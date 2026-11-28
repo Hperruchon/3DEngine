@@ -80,3 +80,4 @@ Weakest:    T207 is not corrected; no test has a write of the command line that 
 - 2026-11-28: opened by TASK-0495, the third codebase review of 2026-11-28.
 - 2026-11-29: E256, E257, E258, E259 and E260 corrected, each with a test that fails with the old code; T208 in part; T207 stays
   open; Q1 A by the standing order of 2026-11-28, in a History line of ADR-0197. Ledger v0.480.
+- 2026-11-29: merge of main after K23 (v0.479); the list "Shipped" of the roadmap had no line for K23, and now has one.

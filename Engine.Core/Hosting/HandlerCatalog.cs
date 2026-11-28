@@ -38,6 +38,7 @@ public static class HandlerCatalog
         // Phase K16 (TASK-0433): the union and the intersection, in the form of Subtract.
         new UnionCommandHandler(),
         new IntersectCommandHandler(),
+        new HoleCommandHandler(), // ADR-0198, phase K23, TASK-0496
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494

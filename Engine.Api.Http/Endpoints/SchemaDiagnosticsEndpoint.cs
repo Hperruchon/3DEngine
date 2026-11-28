@@ -120,6 +120,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.JointLoop,             "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
         new(DiagnosticCodes.JointLimit,            "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
         new(DiagnosticCodes.JointPlaced,           "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
+        new(DiagnosticCodes.HoleFaceNotFound,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
+        new(DiagnosticCodes.HoleFaceCurved,        "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
+        new(DiagnosticCodes.HolePointOffFace,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

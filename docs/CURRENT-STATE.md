@@ -15097,6 +15097,28 @@ New tests: 0. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 20
 low. The failed runs since the entry v0.477, from the API: none.
 
+## v0.479 — The command Hole makes a round hole, blind or through, on a plane face at a point, as one step of the log (K23, TASK-0496)
+
+ADR-0198 records K23, in the same commit as the command. `Hole` records the body, the face as GetFaces names it, a point of the
+Document, the diameter and an optional depth; with no depth the hole goes through. The command consumes the body and makes a new
+body with its name, visibility, placement and role. The engine reads the plane of the face in the owned kernel, projects the point
+on it in exact numbers, and builds a tool of the circle of 64 vertices on the inward normal, which starts one eighth of the
+diameter outside the face; the kernel and the backend subtract it. The new faces are `wall` and `bottom`; `wall` has the curve of
+a cylinder, and `GetMassProperties` gives the volume of the true circle. A rebuild runs the hole again from the face in its new
+place. The thread waits for P19. No change of `Engine.Contracts`, so the standing order of 2026-11-28 answered the choices with the
+recommended option. Three codes are new: `E-HOLE-FACE-NOT-FOUND`, `E-HOLE-FACE-CURVED` and `E-HOLE-POINT-OFF-FACE`.
+
+**Proof.** `dotnet test` passes. Nine tests in `HoleCommandTests` give a blind hole, a through hole, a hole on a placed body, a point
+5e-7 mm off the plane, a rebuild after a new distance of an extrude, a counterbore, a datum fault, the refusals, and an undo, a
+replay and an open. Three injections each made a test fail: no projection on the plane, no rebuild of a hole, and no inverse of
+the placement. The determinism probe holds two holes on a turned and placed box; its local hash is `b42d9ac9…`, and
+`docs/android-test-sheet.md` names it. Not verified: continuous integration has not run on this commit; the phone has not run the
+probe; no test draws the circle of a hole in a view; `CreateDatum` on a face of a hole is refused (`E-DATUM-REFERENCE-INVALID`).
+
+New tests: 9. The test list holds 3467 (2073 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 3. Since the review of v0.478, 1 product milestone and 1 entry
+followed it. The failed runs since the entry v0.478, from the API: none.
+
 ## v0.480 — The medium and low findings of the third codebase review of 2026-11-28 (P0.203, TASK-0498)
 
 The third codebase review of 2026-11-28 found two medium and four low findings, and kept T207 open.
@@ -15129,6 +15151,8 @@ a module initializer is refused (T31); no run of the pipeline failed for it sinc
 **Q1.** The standing order of 2026-11-28 answered Q1 of the review with A: a union or an intersection of two bodies with two roles takes
 the role of the first operand, as it takes its name, with no message (ADR-0197, History).
 
+A correction of the roadmap: its list "Shipped" had no line for K23 (v0.479), and now has one.
+
 **Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Three injections of the old code each made
 the new tests of the file fail: `StlExport.cs` (`The_Check_Of_A_Mesh_Refuses_A_Vertex_That_A_Float_Does_Not_Hold`,
 `A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written` and
@@ -15139,6 +15163,6 @@ the new tests of the file fail: `StlExport.cs` (`The_Check_Of_A_Mesh_Refuses_A_V
 verified: continuous integration has not run on this commit; the behaviour of Windows 10 for a reserved name; the HTTP status of the
 route for E256 before the correction.
 
-New tests: 6. The test list holds 3464 (2070 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 0 product milestones and 1
-entry followed it. The failed runs since the entry v0.478, from the API: none.
+New tests: 6. The test list holds 3473 (2079 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 1 product milestone and 2
+entries followed it. The failed runs since the entry v0.479, from the API: none.

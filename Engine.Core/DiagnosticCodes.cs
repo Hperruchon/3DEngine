@@ -230,4 +230,10 @@ public static class DiagnosticCodes
     public const string JointLoop = "E-JOINT-LOOP";
     public const string JointLimit = "E-JOINT-LIMIT";
     public const string JointPlaced = "E-JOINT-PLACED";
+
+    // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
+    // or at a point that is not on the face.
+    public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";
+    public const string HoleFaceCurved = "E-HOLE-FACE-CURVED";
+    public const string HolePointOffFace = "E-HOLE-POINT-OFF-FACE";
 }
