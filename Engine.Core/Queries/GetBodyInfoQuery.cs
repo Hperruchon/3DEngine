@@ -15,4 +15,5 @@ public sealed record GetBodyInfoQuery : Query
 // effect of the extrude whose handle is the body, or null for each other body (ADR-0049 item 7).
 // ADR-0191 item 8 (phase P11.0, TASK-0474): the placement of the body, null at the identity, so a client that moves a body
 // with the absolute PlaceBody reads where the body is.
-public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null);
+// ADR-0197 item 2 (phase P14, TASK-0494): Role is print, context or excluded.
+public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print);

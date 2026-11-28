@@ -13,17 +13,36 @@ namespace Engine.Api.Http.Endpoints;
 //   GET /export/stl   the bytes of the file, model/stl
 internal static class ExportEndpoint
 {
-    public static async Task<IResult> Stl(EngineHost host, CancellationToken ct)
+    //   GET /export/stl?bodyId=<id>   ADR-0197 item 3 (phase P14, TASK-0494, the answer Q3 A): the print export of one body with
+    //                                 the role print, after the check of its mesh
+    public static async Task<IResult> Stl(HttpRequest request, EngineHost host, CancellationToken ct)
     {
-        var (content, error) = await host.Session.ReadGeometry(StlExport.Write, ct);
-        if (error is null)
-            return Results.File(content!, "model/stl", "document.stl");
+        byte[]? content;
+        Engine.Contracts.ErrorDetail? error;
+        var part = request.Query["bodyId"].ToString();
+        if (part.Length > 0)
+        {
+            if (!Guid.TryParse(part, out var bodyId))
+                return ApiErrorEnvelope.BadRequest("The query parameter bodyId of /export/stl is the id of a body.");
+            (content, _, error) = await host.Session.ReadGeometry((document, backend) => StlExport.Part(document, backend, bodyId), ct);
+            if (error is null)
+                return Results.File(content!, "model/stl", $"{bodyId:D}.stl");
+        }
+        else
+        {
+            (content, error) = await host.Session.ReadGeometry(StlExport.Write, ct);
+            if (error is null)
+                return Results.File(content!, "model/stl", "document.stl");
+        }
 
-        return Results.Json(new ApiErrorEnvelope(new ApiErrorBody(error.Code, error.Message)), ApiJson.Options, statusCode: error.Code switch
+        return Results.Json(new ApiErrorEnvelope(new ApiErrorBody(error!.Code, error.Message)), ApiJson.Options, statusCode: error.Code switch
         {
             DiagnosticCodes.GeomCapMissing => StatusCodes.Status501NotImplemented,
             // Finding E121 (TASK-0160): the bodies of the document do not fit the form of an STL file.
             DiagnosticCodes.ExportRange or DiagnosticCodes.ExportTooLarge => StatusCodes.Status422UnprocessableEntity,
+            // ADR-0197 items 3 and 4: a body that is not to print, and a mesh that fails the check.
+            DiagnosticCodes.ExportNotPrint or DiagnosticCodes.ExportMeshOpen or DiagnosticCodes.ExportMeshDegenerate => StatusCodes.Status422UnprocessableEntity,
+            DiagnosticCodes.GeomBodyNotFound => StatusCodes.Status404NotFound,
             _ => StatusCodes.Status500InternalServerError,
         });
     }

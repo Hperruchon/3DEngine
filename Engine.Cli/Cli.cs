@@ -146,6 +146,9 @@ public static class Cli
     //
     //   engine export stl <document.3de> <file.stl>     { file, triangles, warnings }
     //   engine export step <document.3de> <file.step>   { file, bodies, warnings }
+    //   engine export print <document.3de> <folder>     { folder, files, refused, warnings }
+    // ADR-0197 items 3 to 5 (phase P14, TASK-0494, the answers Q3 A and Q4 A): one STL file for each body with the role print,
+    // in the folder; a part whose mesh fails the check is in "refused", the other parts are written, and the exit code is 1.
     // True when the two paths name one file: the full paths after the link of each of their parts, with no case on
     // Windows and macOS. A hard link to the document is a second name that this test does not see.
     // The review of Codex of v0.200 (TASK-0221): finding 1, a link of a parent folder passed the compare, because only a
@@ -223,10 +226,11 @@ public static class Cli
             args = [.. args[..3], .. args[5..]];
         }
 
-        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue)
-            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>' or 'pdf <document.3de> <file.pdf> --sheet <id>', and then '--folder <path>' or nothing.");
+        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf" or "print"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue)
+            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>', 'pdf <document.3de> <file.pdf> --sheet <id>' or 'print <document.3de> <folder>', and then '--folder <path>' or nothing.");
         var step = format == "step";
-        var label = format.ToUpperInvariant();
+        var print = format == "print";
+        var label = print ? "print" : format.ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(document))
             return ExportFailure(stdout, new ErrorDetail(DiagnosticCodes.IoLoadFailed, "The path of the document file is empty."));
@@ -268,29 +272,42 @@ public static class Cli
         var bodies = 0;
         IReadOnlyList<Engine.Core.Queries.SheetSkippedBody> skipped = [];
         IReadOnlyList<Diagnostic> warnings = [];
+        IReadOnlyList<Engine.Core.Export.StlExport.PrintPart> parts = [];
         var writing = false;
         try
         {
             warnings = await Engine.Core.Persistence.DocumentFile.Read(session, document, ct).ConfigureAwait(false);
-            (content, error, bodies) = await session.ReadGeometry((read, geometry) =>
+            if (print)
             {
-                if (sheet is { } id)
+                parts = await session.ReadGeometry((read, geometry) => Engine.Core.Export.StlExport.Print(read, geometry), ct).ConfigureAwait(false);
+                writing = true;
+                Directory.CreateDirectory(file);
+                foreach (var part in parts.Where(part => part.Content is not null))
+                    await File.WriteAllBytesAsync(Path.Combine(file, part.File), part.Content!, ct).ConfigureAwait(false);
+                error = null;
+            }
+            else
+            {
+                (content, error, bodies) = await session.ReadGeometry((read, geometry) =>
                 {
-                    var (drawing, unshown, refused) = format switch
+                    if (sheet is { } id)
                     {
-                        "dxf" => Engine.Core.Export.DxfExport.Write(read, id, ct),
-                        "pdf" => Engine.Core.Export.PdfExport.Write(read, id, ct),
-                        _ => Engine.Core.Export.SvgExport.Write(read, id, ct),
-                    };
-                    skipped = unshown;
-                    return (drawing, refused, read.Bodies.Count);
-                }
-                var (bytes, failure) = step ? Engine.Core.Export.StepExport.Write(read) : Engine.Core.Export.StlExport.Write(read, geometry);
-                return (bytes, failure, read.Bodies.Count);
-            }, ct).ConfigureAwait(false);
-            writing = true;
-            if (content is not null)
-                await File.WriteAllBytesAsync(file, content, ct).ConfigureAwait(false);
+                        var (drawing, unshown, refused) = format switch
+                        {
+                            "dxf" => Engine.Core.Export.DxfExport.Write(read, id, ct),
+                            "pdf" => Engine.Core.Export.PdfExport.Write(read, id, ct),
+                            _ => Engine.Core.Export.SvgExport.Write(read, id, ct),
+                        };
+                        skipped = unshown;
+                        return (drawing, refused, read.Bodies.Count);
+                    }
+                    var (bytes, failure) = step ? Engine.Core.Export.StepExport.Write(read) : Engine.Core.Export.StlExport.Write(read, geometry);
+                    return (bytes, failure, read.Bodies.Count);
+                }, ct).ConfigureAwait(false);
+                writing = true;
+                if (content is not null)
+                    await File.WriteAllBytesAsync(file, content, ct).ConfigureAwait(false);
+            }
         }
         catch (Engine.Core.Persistence.DocumentFileException ex)
         {
@@ -312,6 +329,18 @@ public static class Cli
             return ExportFailure(stdout, error);
 
         var written = warnings.Select(warning => new { code = warning.Code, message = warning.Message }).ToArray();
+        if (print)
+        {
+            JsonRenderer.WriteValue(new
+            {
+                folder = file,
+                files = parts.Where(part => part.Error is null).Select(part => new { body = part.BodyId, file = part.File, triangles = part.Triangles }).ToArray(),
+                refused = parts.Where(part => part.Error is not null).Select(part => new { body = part.BodyId, code = part.Error!.Code, message = part.Error.Message }).ToArray(),
+                warnings = written,
+            }, stdout);
+            return parts.Any(part => part.Error is not null) ? ExitRejected : ExitApplied;
+        }
+
         if (sheet is not null)
             JsonRenderer.WriteValue(new { file, skipped = skipped.Select(body => new { body = body.Body, reason = body.Reason }).ToArray(), warnings = written }, stdout);
         else if (step)

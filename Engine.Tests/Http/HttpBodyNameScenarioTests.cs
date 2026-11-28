@@ -83,8 +83,8 @@ public class HttpBodyNameScenarioTests
         Assert.Contains("\"GetBodyInfo\"", queries, StringComparison.Ordinal);
         var changed = events.EnumerateArray().Single(entry => entry.GetProperty("kind").GetString() == "body.changed");
         Assert.Equal(
-            // ADR-0191 item 8 (phase P11.0, TASK-0474): and the placement.
-            ["bodyId", "fault", "geometry", "name", "placement", "visible"],
+            // ADR-0191 item 8 (phase P11.0, TASK-0474): and the placement. ADR-0197 item 2 (phase P14, TASK-0494): and the role.
+            ["bodyId", "fault", "geometry", "name", "placement", "role", "visible"],
             changed.GetProperty("payload").EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal));
     }
 

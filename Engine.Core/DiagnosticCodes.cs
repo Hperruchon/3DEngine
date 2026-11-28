@@ -69,6 +69,9 @@ public static class DiagnosticCodes
     // ADR-0028 item 3: a name of a body that breaks the rules of a name.
     public const string ValBodyNameInvalid = "E-VAL-BODY-NAME-INVALID";
 
+    // ADR-0197 item 2 (phase P14, TASK-0494): a role that is not print, context or excluded.
+    public const string ValBodyRoleInvalid = "E-VAL-BODY-ROLE-INVALID";
+
     // ADR-0015 item 6: a log entry of another backend than the backend of the replay.
     public const string IoBackendMismatch = "E-IO-BACKEND-MISMATCH";
 
@@ -148,6 +151,12 @@ public static class DiagnosticCodes
 
     // Findings E121 and E122 of the codebase review of 2026-11-01 (TASK-0160): the STL export of ADR-0048.
     public const string ExportRange = "E-EXPORT-RANGE";
+
+    // ADR-0197 items 3 and 4 (phase P14, TASK-0494): the print export of one body: a body that is not to print, a mesh that is
+    // not closed and oriented, and a mesh with a triangle of no area.
+    public const string ExportNotPrint = "E-EXPORT-NOT-PRINT";
+    public const string ExportMeshOpen = "E-EXPORT-MESH-OPEN";
+    public const string ExportMeshDegenerate = "E-EXPORT-MESH-DEGENERATE";
     public const string ExportTooLarge = "E-EXPORT-TOO-LARGE";
     public const string ExportWriteFailed = "E-EXPORT-WRITE-FAILED";
 

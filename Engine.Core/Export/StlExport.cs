@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
+using Engine.Kernel;
 
 namespace Engine.Core.Export;
 
@@ -38,6 +39,98 @@ public static class StlExport
         {
             return (null, new ErrorDetail(DiagnosticCodes.GeomNativeOp, $"The backend gave no triangles of a body: {ex.Message}"));
         }
+        return Bytes(meshes);
+    }
+
+    // ADR-0197 items 3 and 4 (phase P14, TASK-0494): one part to print of the print export: the body, the name of its file, and
+    // its bytes or the reason that the export refused it.
+    public sealed record PrintPart(Guid BodyId, string File, byte[]? Content, int Triangles, ErrorDetail? Error);
+
+    // ADR-0197 item 3: the file of one live body with the role print, after the check of its mesh (item 4).
+    public static (byte[]? Content, int Triangles, ErrorDetail? Error) Part(Document document, IGeometryBackend backend, Guid bodyId)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(backend);
+        if (document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId) is not { } record)
+            return (null, 0, new ErrorDetail(DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{bodyId}' exists in the Document."));
+        if (record.RoleOrPrint != BodyRecord.Print)
+            return (null, 0, new ErrorDetail(DiagnosticCodes.ExportNotPrint, $"The body '{bodyId}' has the role {record.RoleOrPrint}, and the print export writes a body with the role print only (ADR-0197 item 3)."));
+        if (backend.TryGet<ITessellationOps>() is not { } ops)
+            return (null, 0, new ErrorDetail(DiagnosticCodes.GeomCapMissing, "The backend does not implement ITessellationOps, so it gives no triangles for an STL file."));
+
+        Tessellation mesh;
+        try
+        {
+            mesh = Placements.Tessellate(ops, record);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return (null, 0, new ErrorDetail(DiagnosticCodes.GeomNativeOp, $"The backend gave no triangles of the body '{bodyId}': {ex.Message}"));
+        }
+
+        if (MeshFault(bodyId, mesh) is { } fault)
+            return (null, 0, fault);
+        var (content, error) = Bytes([(bodyId, mesh)]);
+        return (content, content is null ? 0 : (content.Length - 84) / 50, error);
+    }
+
+    // ADR-0197 items 3 to 5: the file of each live body with the role print, in the order of the log. A part that fails gives its
+    // reason, and the other parts keep their files (the answer Q4 A).
+    public static IReadOnlyList<PrintPart> Print(Document document, IGeometryBackend backend)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var parts = LogOrder.Bodies(document).Where(body => body.RoleOrPrint == BodyRecord.Print).ToList();
+        var names = parts.Select(body => FileName(body.Name)).OfType<string>().GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. parts.Select(body =>
+        {
+            var file = (FileName(body.Name) is { } name && names.Contains(name) ? name : body.Handle.Id.ToString("D")) + ".stl";
+            var (content, triangles, error) = Part(document, backend, body.Handle.Id);
+            return new PrintPart(body.Handle.Id, file, content, triangles, error);
+        })];
+    }
+
+    // ADR-0197 item 5: the name of a body as the name of a file, or null. The name has only letters and digits of ASCII, spaces,
+    // dashes, underscores and dots, starts with a letter or a digit, and does not end with a dot or a space, so the file has the
+    // same name on each platform.
+    internal static string? FileName(string? name)
+    {
+        if (string.IsNullOrEmpty(name) || name.Length > 100 || !char.IsAsciiLetterOrDigit(name[0]) || name[^1] is '.' or ' ')
+            return null;
+        return name.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-' or '_' or '.') ? name : null;
+    }
+
+    // ADR-0197 item 4: the check of the mesh of a part, on the coordinates that the file holds, the floats of each vertex. A
+    // triangle with two equal vertices or with an exact area of zero is degenerate. The mesh is closed and oriented when each
+    // directed edge of a triangle is in no other triangle, and its reverse is in one triangle.
+    internal static ErrorDetail? MeshFault(Guid body, Tessellation mesh)
+    {
+        ArgumentNullException.ThrowIfNull(mesh);
+        (float X, float Y, float Z) Key(uint index)
+            => ((float)mesh.Positions[index * 3], (float)mesh.Positions[(index * 3) + 1], (float)mesh.Positions[(index * 3) + 2]);
+        static Vector3R Exact((float X, float Y, float Z) p) => Vector3R.FromDoubles(p.X, p.Y, p.Z);
+
+        var edges = new Dictionary<((float, float, float) From, (float, float, float) To), int>();
+        var count = mesh.Indices.Length / 3;
+        for (var t = 0; t < count; t++)
+        {
+            var (a, b, c) = (Key(mesh.Indices[3 * t]), Key(mesh.Indices[(3 * t) + 1]), Key(mesh.Indices[(3 * t) + 2]));
+            var (ea, eb, ec) = (Exact(a), Exact(b), Exact(c));
+            if (a == b || b == c || c == a || (eb - ea).Cross(ec - ea).IsZero)
+                return new ErrorDetail(DiagnosticCodes.ExportMeshDegenerate, $"The triangle {t} of the body '{body}' has no area in the floats of the STL file, so the print export does not write it (ADR-0197 item 4).");
+            foreach (var edge in new[] { (a, b), (b, c), (c, a) })
+                edges[edge] = edges.GetValueOrDefault(edge) + 1;
+        }
+
+        var open = count == 0 ? 1 : edges.Count(edge => edge.Value != 1 || edges.GetValueOrDefault((edge.Key.To, edge.Key.From)) != 1);
+        return open == 0
+            ? null
+            : new ErrorDetail(DiagnosticCodes.ExportMeshOpen, $"The mesh of the body '{body}' is not closed and oriented: {open} directed edges of its {count} triangles are not in exactly one triangle with their reverse in one other, so the print export does not write it (ADR-0197 item 4).");
+    }
+
+    // The bytes of one STL file of the meshes, in their order.
+    private static (byte[]? Content, ErrorDetail? Error) Bytes(List<(Guid Body, Tessellation Mesh)> meshes)
+    {
         var count = meshes.Sum(item => (long)(item.Mesh.Indices.Length / 3));
         if (count > MaximumTriangles)
             return (null, new ErrorDetail(DiagnosticCodes.ExportTooLarge, $"The live bodies have {count} triangles, and one STL file of the export holds at most {MaximumTriangles}."));

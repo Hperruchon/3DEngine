@@ -329,8 +329,10 @@ public sealed class CommandBus
 
     // ADR-0191 item 8 (phase P11.0, TASK-0474): the placement of the body as an object of the seven numbers, or null at the
     // identity, as the fault is null when the last rebuild succeeded.
-    private static Dictionary<string, object?> Placed(Dictionary<string, object?> payload, BodyPlacement? placement)
+    private static Dictionary<string, object?> Placed(Dictionary<string, object?> payload, BodyPlacement? placement, string role)
     {
+        // ADR-0197 item 2 (phase P14, TASK-0494): the role of the body, print for a record with no role.
+        payload["role"] = role;
         payload["placement"] = placement is { } p
             ? new Dictionary<string, object?> { ["qw"] = p.Qw, ["qx"] = p.Qx, ["qy"] = p.Qy, ["qz"] = p.Qz, ["dx"] = p.Dx, ["dy"] = p.Dy, ["dz"] = p.Dz }
             : null;
@@ -774,7 +776,7 @@ public sealed class CommandBus
                 ["visible"] = body.Visible,
                 ["geometry"] = body.GeometryKey,
                 ["fault"] = Fault(body.Fault),
-            }, body.Placement)));
+            }, body.Placement, body.RoleOrPrint)));
         }
 
         foreach (var handle in consumed)
@@ -809,7 +811,7 @@ public sealed class CommandBus
                 ["visible"] = body.Visible,
                 ["geometry"] = body.GeometryKey,
                 ["fault"] = Fault(body.Fault),
-            }, body.Placement)));
+            }, body.Placement, body.RoleOrPrint)));
         }
 
         // ADR-0033 item 9: a client reads the content of a sketch with GetSketch.

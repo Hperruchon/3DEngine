@@ -7,7 +7,7 @@ date: 2026-10-31
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0083']
+amended-by: ['0083', '0197']
 affects:
   - Engine.Core/Export/**
   - Engine.Api.Http/Endpoints/ExportEndpoint.cs
@@ -66,3 +66,5 @@ event, the Document or the log (`CLAUDE.md`, determinism rule 6). This record is
   the codes of the range and of the size, the status 422, the read with no journal, and the warnings and the code of
   a write of the command line. Until TASK-0160 the verb opened the document file as an edit does.
 - 2026-11-07 · TASK-0257 · ADR-0083 amends the export: it holds the triangles of a mesh body as they are.
+- 2026-11-28 · TASK-0494 · ADR-0197 amends the export: the print export gives one checked file for each body with the role print,
+  on the command line (`engine export print`) and on the route (`/export/stl?bodyId=`); with no `bodyId` the route stays as it was.

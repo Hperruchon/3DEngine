@@ -40,6 +40,7 @@ public static class HandlerCatalog
         new IntersectCommandHandler(),
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
+        new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494
         new UndoCommandHandler(),
         new RedoCommandHandler(),
         new CreateSketchCommandHandler(),
