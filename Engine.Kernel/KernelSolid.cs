@@ -86,6 +86,13 @@ public sealed class KernelSolid
     // The solid moved by an exact offset; each tag stays.
     public KernelSolid Translate(Vector3R offset) => new([.. Polygons.Select(p => p.Moved(offset))]);
 
+    // ADR-0198 item 4 (phase K23, TASK-0496): the solid with the tag of each polygon mapped. Each vertex and each plane stays.
+    public KernelSolid Retagged(Func<FaceTag, FaceTag> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return new([.. Polygons.Select(p => p with { Tag = map(p.Tag) })]);
+    }
+
     // ADR-0112 item 5 (TASK-0335): the solid turned about the origin; x, y and z are the images of the axes, and each tag
     // stays. A map with a determinant of zero or less is not a turn, because it flattens the solid or turns it inside out.
     public KernelSolid Rotate(Vector3R x, Vector3R y, Vector3R z)
