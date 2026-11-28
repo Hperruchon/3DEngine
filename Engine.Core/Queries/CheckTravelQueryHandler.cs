@@ -173,6 +173,14 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         // Items 3 and 4: the conservative advance. At each sample the gap g bounds the turn to the next sample: each point that
         // turns moves at most the radius times the chord of the step, so a step whose chord times the bound is below g passes no
         // contact. The step is the rest of the travel, halved until it is not above a half turn and its chord is small enough.
+        // Finding E259 of the third codebase review of 2026-11-28 (TASK-0498): the turn from the lower to the upper limit in exact
+        // numbers, as JointTree.InLimits takes it. When it is below a half turn and the doubles of the first rest round to a turn
+        // just below a whole turn, the rest is below the rounding, so no travel is left (ADR-0195, History).
+        var (lc, ls) = (Rational.FromDouble(limits.Lower.Cos), Rational.FromDouble(limits.Lower.Sin));
+        var (uc, us) = (Rational.FromDouble(limits.Upper.Cos), Rational.FromDouble(limits.Upper.Sin));
+        var (rc, rs) = ((uc * lc) + (us * ls), (us * lc) - (uc * ls));
+        var belowHalf = rs.Sign > 0 || (rs.Sign == 0 && rc.Sign > 0);
+
         var value = lower;
         for (var samples = 1; ; samples++)
         {
@@ -183,7 +191,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
                 return Success(new TravelInfo(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper)));
 
             var rest = Divide(upper, value);
-            if ((rest.S == 0 && rest.C > 0) || value == upper)
+            if ((rest.S == 0 && rest.C > 0) || value == upper || (samples == 1 && belowHalf && rest.C > 0 && Beyond(rest)))
                 return Success(new TravelInfo(joint.Id, true, null, null, null, null, samples, radius, tolerance, Value(lower), Value(upper)));
 
             var step = rest;
@@ -228,9 +236,14 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         {
             ct.ThrowIfCancellationRequested();
             var solid = Placements.Apply(start[moving.Body.Handle.Id], moving.Shape);
-            var first = ShareVolume(Of(moving.Body.Handle.Id, solid), still) && PlanarBoolean.Intersect(solid, still.Solid, ct) is not null
-                ? Rational.Zero
-                : Sweep(solid, still.Solid, n, span, ct);
+            var part = Of(moving.Body.Handle.Id, solid);
+
+            // Finding E257 of the third codebase review of 2026-11-28 (TASK-0498): a pair that touches at the lower limit, at an
+            // exact distance of zero, has its contact there, as a pivot has (ADR-0196, History). A face parallel to the direction
+            // gives no event of the sweep, so the sweep alone takes a later vertex for the first contact.
+            var overlap = ShareVolume(part, still) && PlanarBoolean.Intersect(solid, still.Solid, ct) is not null;
+            var touch = !overlap && NearestPoints.Nearest(part.Pieces, still.Pieces, ct) is { } near && near.Squared.IsZero;
+            var first = overlap || touch ? Rational.Zero : Sweep(solid, still.Solid, n, span, ct);
             if (first is { } distance && (best is null || distance < best.Value))
                 (best, movingId, stillId) = (distance, moving.Body.Handle.Id, still.Id);
         }

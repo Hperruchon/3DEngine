@@ -635,6 +635,10 @@ Therefore each approved objective must have a track here.
 - P14 — A body has a role, and the print export gives one checked STL file for each part to print. v0.477, TASK-0494,
   ADR-0197.
 - Review — The third codebase review of 2026-11-28. v0.478, TASK-0495.
+- K23 — The command `Hole` makes a round hole, blind or through, on a plane face at a point. v0.479, TASK-0496, ADR-0198.
+- P0.203 — The findings of the third review of 2026-11-28: a part beyond the range of a float, a touch at the lower limit of a
+  slider, the reversal after a refused command, limits of one direction, the names of the files and the tests; T207 stays open.
+  v0.480, TASK-0498.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.

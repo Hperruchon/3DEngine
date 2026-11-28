@@ -423,6 +423,29 @@ public sealed class GroupHistoryTests
         Assert.Equal(false, thrown.Data[DocumentSession.ReversedKey]);
     }
 
+    // Finding E258 of the third codebase review of 2026-11-28 (TASK-0498): the Undo after a refused command of a group can throw
+    // too, and its exception then says where the group stopped and that the steps before it stay.
+    [Fact]
+    public async Task A_Throw_Of_The_Reversal_After_A_Refused_Command_Says_That_The_Steps_Stay()
+    {
+        var (session, _) = NewSession();
+        session.Attach(Engine.Core.Persistence.DocumentJournal.ForTest(
+            Path.Combine(Path.GetTempPath(), $"3de-group-{Guid.NewGuid():N}.3de"), Document.Millimetre,
+            new FailingOnText("\"Undo\"", () => new OperationCanceledException("The write stopped."))));
+        var group = Guid.NewGuid();
+
+        var thrown = await Assert.ThrowsAsync<OperationCanceledException>(() => session.ApplyGroup(
+            [
+                new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1, GroupId = group },
+                new PlaceBodyCommand { BodyId = Guid.NewGuid(), Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 1, Dy = 0, Dz = 0, GroupId = group },
+            ],
+            version: 0));
+
+        Assert.Equal(1, thrown.Data[DocumentSession.FailedIndexKey]);
+        Assert.Equal(false, thrown.Data[DocumentSession.ReversedKey]);
+        Assert.Equal(["CreateBox"], (await Log(session)).Select(command => command.Name));
+    }
+
     // A stream whose write of a line that holds the text fails, as a full disk does.
     private sealed class FailingOnText(string text, Func<Exception>? fault = null) : MemoryStream
     {

@@ -92,3 +92,9 @@ answered "P14, all A" on 2026-11-28.
 ## History
 
 - 2026-11-28 · TASK-0494 · The record, Accepted: the answers "P14, all A" of the owner for Q1 to Q5. Amends ADR-0048.
+- 2026-11-29 · TASK-0498 · Findings E256 and E260 of the third codebase review of 2026-11-28. Item 4: the check of a mesh refuses
+  a vertex that a float does not hold with `E-EXPORT-RANGE`, so the other parts are written. Item 5: a name whose part before the
+  first dot is a reserved name of Windows (CON, PRN, AUX, NUL, COM0 to COM9 and LPT0 to LPT9, with no regard to case), and a name
+  that is the identifier of another part, are not the name of a file. Item 2: the standing order of 2026-11-28 answered Q1 of the
+  review with A, so a union or an intersection of two bodies with two roles takes the role of the first operand, as it takes its
+  name, with no message.

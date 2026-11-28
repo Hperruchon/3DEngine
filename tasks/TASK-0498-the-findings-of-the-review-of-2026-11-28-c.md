@@ -1,17 +1,30 @@
 ---
 id: 0498
 title: The medium and low findings of the third codebase review of 2026-11-28
-status: Ready
+status: Done
 phase: P0.203
 opened: 2026-11-28
 depends-on: [0495]
-governed-by: []
+governed-by: ['0004', '0015', '0016', '0018', '0028', '0033', '0037', '0048', '0060', '0188', '0190', '0191', '0195', '0196', '0197']
 writes:
   create:
     - tasks/TASK-0498-the-findings-of-the-review-of-2026-11-28-c.md
   modify:
+    - tasks/TASK-0498-the-findings-of-the-review-of-2026-11-28-c.md
+    - Engine.Core/Export/StlExport.cs
+    - Engine.Core/DocumentSession.cs
+    - Engine.Core/Queries/CheckTravelQueryHandler.cs
+    - Engine.Tests/Export/PrintExportTests.cs
+    - Engine.Tests/History/GroupHistoryTests.cs
+    - Engine.Tests/Queries/CheckSlideTests.cs
+    - Engine.Tests/Queries/CheckTravelTests.cs
+    - docs/adr/0195-the-travel-of-a-pivot.md
+    - docs/adr/0196-the-exact-sweep-of-a-slider.md
+    - docs/adr/0197-the-role-of-a-body-and-the-print-export.md
+    - docs/diagnostics.md
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
+    - eng/test-floor.txt
 ---
 
 # TASK-0498 — The medium and low findings of the third codebase review of 2026-11-28
@@ -48,19 +61,24 @@ The write set grows when the task starts.
 
 ## Acceptance criteria
 
-- [ ] Each finding of the scope has a test that fails with the old code, or a reason in the ledger.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] Each finding of the scope has a test that fails with the old code, or a reason in the ledger.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Ready · no commit yet
+Status: Done · commit (the merge of the branch p0203-review-findings) · v0.480
 
 ## Method
 
-Mechanical: the probes of the review.
-Judgement:  the correction of each finding.
-Weakest:    not started.
+Mechanical: the probes of the review, as tests; three injections of the old code of each source file.
+Judgement:  the correction of each finding, and the reason for T207.
+Weakest:    T207 is not corrected; no test has a write of the command line that fails part of the way, or a mesh that is
+            inside out; the behaviour of Windows 10 for a reserved name is not verified.
 
 ## Progress
 
 - 2026-11-28: opened by TASK-0495, the third codebase review of 2026-11-28.
+- 2026-11-29: E256, E257, E258, E259 and E260 corrected, each with a test that fails with the old code; T208 in part; T207 stays
+  open; Q1 A by the standing order of 2026-11-28, in a History line of ADR-0197. Ledger v0.480.
+- 2026-11-29: merge of main after K23 (v0.479); the list "Shipped" of the roadmap had no line for K23, and now has one.
+- 2026-11-29: run 46202517759 of `69de9796` passed on each job. Closed at v0.480.

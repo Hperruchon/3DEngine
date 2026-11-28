@@ -114,6 +114,23 @@ public sealed class CheckSlideTests
         Assert.Equal(new JointValue(1, 0, 0), travel.Contact);
     }
 
+    // Finding E257 of the third codebase review of 2026-11-28 (TASK-0498): a box from x = 22 to 34, y = 10 to 15 and z = -5 to 5
+    // touches the face y = 10 of the child at d = 0 and does not overlap it, so the contact is at the lower limit. Before TASK-0498
+    // the sweep gave d = 2, where a vertex of the box crosses the border of that face.
+    [Fact]
+    public async Task A_Body_That_Touches_The_Child_At_The_Lower_Limit_Is_A_Contact_There()
+    {
+        var (session, child, joint) = await Scene();
+        var rail = await Box(session, 12, 5, 10, 28, 12.5, 0);
+
+        var travel = await Travel(session, joint);
+
+        Assert.False(travel.Free);
+        Assert.Equal(new JointValue(1, 0, 0), travel.Contact);
+        Assert.Equal(child, travel.MovingBodyId);
+        Assert.Equal(rail, travel.FixedBodyId);
+    }
+
     // Item 1: a slider needs limits.
     [Fact]
     public async Task A_Slider_With_No_Limits_Has_No_Travel()
