@@ -45,7 +45,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 Row K23. The lamp case of K10b (TASK-0466) makes each hole by a `Subtract` of a cylinder that `CreateCylinder` centres on the
 origin, so a blind hole needs a move that the client computes. A new command is a new record of the log (ADR-0016), so its ADR
 comes in the same commit. The coordinating session of 2026-11-28 gave the numbers TASK-0496, ADR-0198 and R-0084, and the
-version v0.478. The command uses the capabilities that exist, so `Engine.Contracts` does not change, and the standing order of
+version v0.478; on 2026-11-29 it gave v0.479, because the review TASK-0495 takes v0.478. The command uses the capabilities that exist, so `Engine.Contracts` does not change, and the standing order of
 2026-11-28 answers each open choice with the recommended option.
 
 ## Goal
@@ -75,7 +75,7 @@ and a test of each rule.
 
 ## Outcome
 
-Status: Active · ledger v0.478
+Status: Active · ledger v0.479
 
 ## Method
 
@@ -90,3 +90,5 @@ Weakest:    the margin cuts material above the face within one eighth of the dia
   the curves, the rebuild, the measure, the probe, three codes, and 9 tests in `Engine.Tests/Commands/HoleCommandTests.cs`. Three
   injections each made a test fail: no projection on the plane, no rebuild of a hole, and no inverse of the placement. Ledger
   v0.478.
+- 2026-11-29: the coordinating session gave v0.479, because the review TASK-0495 takes v0.478. The ledger entry and the
+  outcome use v0.479.

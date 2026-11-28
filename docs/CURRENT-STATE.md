@@ -15076,7 +15076,7 @@ New tests: 6. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 4. Since the review of v0.471, 4 product milestones and 6 entries
 followed it. The failed runs since the entry v0.476, from the API: none.
 
-## v0.478 — The command Hole makes a round hole, blind or through, on a plane face at a point, as one step of the log (K23, TASK-0496)
+## v0.479 — The command Hole makes a round hole, blind or through, on a plane face at a point, as one step of the log (K23, TASK-0496)
 
 ADR-0198 records K23, in the same commit as the command. `Hole` records the body, the face as GetFaces names it, a point of the
 Document, the diameter and an optional depth; with no depth the hole goes through. The command consumes the body and makes a new
