@@ -153,6 +153,13 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     public void Preview(Guid bodyId, System.Numerics.Vector3 offset) => _bodies.Preview(bodyId, offset);
 
+    // ADR-0199 items 3 and 5 (phase R23, TASK-0497): the placement of a body for the frame of the turn handle, and the preview of a
+    // drag of the handle.
+    public Engine.Contracts.BodyPlacement PlacementOf(Guid bodyId) => _bodies.PlacementOf(bodyId);
+
+    public void PreviewTurn(Guid bodyId, (double X, double Y, double Z) pivot, (double W, double X, double Y, double Z)? turn)
+        => _bodies.PreviewTurn(bodyId, pivot, turn);
+
     // The box around the live bodies that the scene holds, or null.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds => _bodies.Bounds;
 

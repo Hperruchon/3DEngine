@@ -135,6 +135,10 @@ internal sealed record SetBodyValueAction(Guid Sketch, Guid Constraint, double V
 
 internal sealed record SetDistanceAction(Guid Body, double Distance) : PanelAction;
 
+// ADR-0199 item 2 (phase R23, TASK-0497): the cosine and the sine of an apply of the pad of the angle of a pivot, for one
+// SetJointValue.
+internal sealed record SetJointValueAction(Guid Joint, double Cos, double Sin) : PanelAction;
+
 // ADR-0034 item 6: a new sketch on a datum, the edit of a live sketch, and the end of the mode.
 internal sealed record NewSketchAction(Guid Datum) : PanelAction;
 

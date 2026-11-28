@@ -459,7 +459,11 @@ internal sealed unsafe partial class DesktopUi
             if (SketchStep is not null)
                 labels.Add(EditSketchLabel);
             // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): a mesh body takes no move (ADR-0083 item 4).
-            if (body.Kind != Engine.Core.Commands.ImportStlCommandHandler.MeshKind)
+            // ADR-0199 items 1 and 2 (phase R23, TASK-0497): a body that a joint holds takes no move, and the child of a pivot gets
+            // "Turn" in its place.
+            if (Turns(body))
+                labels.Add(TurnLabel);
+            else if (body.Kind != Engine.Core.Commands.ImportStlCommandHandler.MeshKind && !Held(body))
                 labels.Add(MoveLabel);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
@@ -604,7 +608,8 @@ internal sealed unsafe partial class DesktopUi
             var middle = ring.Middle(segment);
             // ADR-0095 item 3: the short label of the render, and a drawn icon above it. SegmentFace gives their places.
             // ADR-0184 items 2 and 3: "Plane" and "Offset" of a section show the plane and the offset.
-            var caption = SegmentText(segment.Label);
+            // ADR-0199 item 2 (phase R23, TASK-0497): "Turn" shows the angle of the pivot.
+            var caption = JointText(segment.Label) ?? SegmentText(segment.Label);
             var (text, captionSize) = RingTextSize(ring, segment, displaySize, _ringLabels);
             var place = face.Place;
             var ink = ImGui.GetColorU32(colours[(int)ImGuiCol.Text]);
@@ -672,7 +677,10 @@ internal sealed unsafe partial class DesktopUi
     // The tool of a segment, as its button of the panel does.
     private void Use(string label, LiveBody body)
     {
-        if (label == MoveLabel)
+        // ADR-0199 item 2 (phase R23, TASK-0497): "Turn" opens the pad of the angle of the pivot.
+        if (label == TurnLabel && Turns(body) && _joint is { } joint)
+            OpenTurnPad(joint);
+        else if (label == MoveLabel)
             OpenPad(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), scope: PadScope.Body);
         else if (label == SetDistanceLabel)
             _actions.Add(new EditDistanceAction(body.Id));

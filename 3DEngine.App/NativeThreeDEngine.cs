@@ -45,6 +45,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0038: the drag of the translate gizmo, and the overlay pipeline that draws it.
     private readonly GizmoActions _gizmo = new();
 
+    // ADR-0199 (phase R23, TASK-0497): the joints of the session, the drag of the turn handle of a pivot, the read of its travel,
+    // and the joint and the frame of the handle that shows now, or null.
+    private SessionJoints? _joints;
+    private TurnActions? _turn;
+    private readonly TravelCache _travel = new();
+    private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? _turnShown;
+
     // ADR-0041 item 6 (phase R11b): the last point of the mouse with no button in the mode Sketch.
     private (double X, double Y)? _hover;
     private OverlayRenderer? _overlay;
@@ -188,6 +195,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         }).GetAwaiter().GetResult();
         _sketches = new SessionSketches(_host);
         _sheets = new SessionSheets(_host);
+        _joints = new SessionJoints(_host);
+        _turn = new TurnActions(_host.Session);
         _sheetActions = new SheetActions(_host.Session);
         _sketchActions = new SketchActions(_host.Session);
         _images = new SessionImages(_host, _assets);
@@ -351,6 +360,11 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         var window = _window.Extent;
         var layout = GizmoLayout();
         _intents.HitTest = layout is null ? null : (x, y) => TranslateGizmo.Hit(layout, x, y);
+        // ADR-0199 item 3 (phase R23, TASK-0497): the turn handle of the child of a pivot takes the place of the gizmo. A press on it
+        // starts a drag of the intent layer of the gizmo; the handle of that drag is not read, because one handle shows.
+        _turnShown = TurnShown();
+        if (_turnShown is { } turnShown && TurnHandle.Layout(Camera, window.width, window.height, turnShown.Axis, turnShown.Joint.Value, turnShown.Joint.Limits, null) is { } turnPicture)
+            _intents.HitTest = (x, y) => TurnHandle.Hit(turnPicture, x, y) ? GizmoHandle.XY : null;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _proposalAccept is not null;
@@ -366,6 +380,14 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 _documentMessage = AcceptHold.Text;
             if (passed is not { } intent)
                 continue;
+
+            // ADR-0199 item 4 (phase R23, TASK-0497): a drag of the turn handle turns the drawing, and its end sends one SetJointValue.
+            if (_turn is not null && _renderer is not null
+                && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, _turn.Send, out var turnRejection))
+            {
+                _documentMessage = turnRejection ?? _documentMessage;
+                continue;
+            }
 
             // ADR-0038 item 2: a drag of the gizmo moves the drawing, and its end sends one Translate.
             if (_actions is not null && _renderer is not null
@@ -441,7 +463,62 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // Finding V198 of the codebase review of 2026-11-18 (TASK-0410): no gizmo while the paper of the lines covers the body.
         if (ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
             return null;
+        // ADR-0199 item 1 (phase R23, TASK-0497): no gizmo on a body that a joint holds; a Translate would consume it and leave the
+        // joint.
+        if (_joints is not null && TurnHandle.HolderOf(_joints.Live, _renderer.LiveBodies, body) is not null)
+            return null;
         return _gizmo.Layout(Camera, window.width, window.height, _renderer.Pivot(body));
+    }
+
+    // ADR-0199 item 3 (phase R23, TASK-0497): the joint and the frame of the turn handle: the selected body is visible, a tight pivot
+    // holds it, and the handle shows where the gizmo would show (the mode Scene, no pad, no home screen and no paper of the lines).
+    private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? TurnShown()
+    {
+        var window = _window.Extent;
+        if (_renderer is null || _joints is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.HomeShown == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera)
+            || _renderer.Pivot(body) is null)
+            return null;
+        if (TurnHandle.HolderOf(_joints.Live, _renderer.LiveBodies, body) is not { Kind: Engine.Contracts.Joints.JointRecord.Pivot } joint)
+            return null;
+        return (joint, TurnHandle.Of(joint, _renderer.PlacementOf(joint.ParentBodyId)));
+    }
+
+    // ADR-0199 item 5: the drawing of the child of the joint and of each body under it turns from the value of the joint to the
+    // value of the drag; null gives each drawing back.
+    private void PreviewTurn(Engine.Contracts.Joints.JointRecord joint, TurnHandle.Axis axis, Engine.Contracts.Joints.JointValue? value)
+    {
+        if (_renderer is null || _joints is null)
+            return;
+        var turn = value is null ? ((double W, double X, double Y, double Z)?)null : TurnHandle.Turn(axis, joint.Value, value);
+        foreach (var body in TurnHandle.Subtree(_joints.Live, joint.ChildBodyId))
+            _renderer.PreviewTurn(body, axis.Pivot, turn);
+    }
+
+    // ADR-0199 items 1 to 6: the joint that holds the selected body for the window, with the picture of the turn handle and the
+    // travel of the joint, read off the frame thread one time for each version of the Document.
+    private JointShown? JointOfSelection(long version)
+    {
+        if (_renderer is null || _joints is null || Selection is not { } body
+            || TurnHandle.HolderOf(_joints.Live, _renderer.LiveBodies, body) is not { } joint)
+            return null;
+        if (_turnShown is not { } shown || shown.Joint.Id != joint.Id)
+            return new JointShown(body, joint.Id, joint.Kind, joint.Value);
+
+        var dragging = _turn?.Joint == joint.Id && _turn.Value is not null;
+        var value = dragging ? _turn!.Value! : joint.Value;
+        var (travel, state, refusal) = (default(Engine.Core.Queries.TravelInfo), TurnHandle.Travel.None, default(string));
+        if (joint.Limits is not null)
+        {
+            var session = _host.Session;
+            var (answer, pending) = _travel.Read(version, joint.Id, () => Task.Run<Engine.Contracts.QueryResult<Engine.Core.Queries.TravelInfo>?>(async () =>
+                await session.Query<Engine.Core.Queries.TravelInfo>(new Engine.Core.Queries.CheckTravelQuery { JointId = joint.Id }).ConfigureAwait(false)));
+            (travel, state, refusal) = TurnHandle.StateOf(answer, pending);
+        }
+
+        var window = _window.Extent;
+        var picture = TurnHandle.Layout(Camera, window.width, window.height, shown.Axis, value, joint.Limits, travel);
+        return new JointShown(body, joint.Id, joint.Kind, value, picture, state, TurnHandle.Note(state, travel, refusal, _renderer.LiveBodies), dragging);
     }
 
     // ADR-0053 item 6: the pick under the tap, then the face, the datum and the sketch. It gives the message of a tap
@@ -701,6 +778,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     break;
                 // ADR-0127 item 2: a value of the window gives the text of its step, as "C3 = 75". ADR-0129 item 3 (V177): for the
                 // identifier of its command.
+                // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
+                case SetJointValueAction setJoint when _turn is not null:
+                    _ui.EndPad(_turn.Send(setJoint.Joint, new Engine.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
+                    break;
                 case SetDistanceAction setDistance:
                     var distanceCommand = Guid.NewGuid();
                     _steps.Expect(distanceCommand, StepTexts.DistanceText(setDistance.Distance));
@@ -1158,6 +1239,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         }
         else
             _ui.ShowLines(null);
+        // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
+        _joints?.Apply();
+        _ui.ShowJoint(JointOfSelection(version));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null));
         _cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
@@ -1209,6 +1293,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _sketches = null;
         _sheets?.Dispose();
         _sheets = null;
+        _joints?.Dispose();
+        _joints = null;
         _changesSubscription?.Dispose();
         _changesSubscription = null;
         _stepsSubscription?.Dispose();

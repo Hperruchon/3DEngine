@@ -146,7 +146,12 @@ internal sealed unsafe partial class DesktopUi
                 // Until TASK-0324 the name held the kind only, and the list showed "Cut with Box" two times.
                 foreach (var tool in bodies.Where(other => other.Id != body.Id && other.Visible))
                     commands.Add(($"{CutLabel} {RowText(tool)}", () => _actions.Add(new CutBodyAction(body.Id, tool.Id))));
-                commands.Add((MoveLabel, () => Use(MoveLabel, body)));
+                // ADR-0199 items 1 and 2 (phase R23, TASK-0497): no move for a body that a joint holds, and "Turn" for the child
+                // of a pivot.
+                if (Turns(body))
+                    commands.Add((TurnLabel, () => Use(TurnLabel, body)));
+                else if (!Held(body))
+                    commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));
                 var visible = body.Visible ? HideLabel : ShowLabel;

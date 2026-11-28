@@ -15075,3 +15075,37 @@ integration has not run on this commit; no test has a real part that the check r
 New tests: 6. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 4. Since the review of v0.471, 4 product milestones and 6 entries
 followed it. The failed runs since the entry v0.476, from the API: none.
+
+## v0.479 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel (R23, TASK-0497)
+
+ADR-0199 records R23 and amends ADR-0038 item 7. The window holds the joints of the Document from one read and from the events of
+the joints. A tight joint whose parent is live holds its child, so the ring and the command line of that child have no "Move", and
+the translate gizmo does not show on it: a `Translate` consumes the body and leaves the joint. The child of a pivot gets "Turn",
+which shows the angle, as "30°", and opens the pad of the angle in degrees; an apply sends one `SetJointValue`. A whole number of
+quarter turns gives the exact numbers 1, 0 and -1, so 90 degrees gives (0, 1).
+
+The turn handle takes the place of the gizmo: a circle of 80 points in the plane of the parent connector, the arc of the limits, and
+a knob at the value. A drag turns the value by the turn of the pointer about the pivot, to a whole degree; an angle outside the
+limits gives the nearer limit with the numbers of the limit itself. The end sends one `SetJointValue` with the cosine and the sine,
+and no angle enters the log (determinism rule 2); a cancel and no change send nothing. During the drag the drawing of the child and
+of each body under it through a tight joint turns about the axis. For a pivot with limits the window reads `CheckTravel` off the
+frame thread, one time for each version and joint: the arc is in the colour "correct" up to the first contact and in the colour of a
+contact after it, with a mark and a note with the names of the two bodies and the angle of the contact, or the code of a refusal.
+The row R23 said "one `Rotate` at the end of a drag"; ADR-0191 and ADR-0193 replaced it, and the roadmap row now says so. The
+envelope waits for K13, and a slider has no handle and no pad. No change of `Engine.Contracts`, `Engine.Core` or `3DEngine.Core`, and no new code; the standing
+order of 2026-11-28 answered the choices with the recommended option.
+
+**Proof.** A clean build gives 0 warnings. `dotnet test` passes with the image tests, but for `A_Review_Is_Not_Overdue`: R23 is the
+fifth product milestone after the review of v0.471, so the next review (TASK-0495) must reach `main` before this branch merges.
+`JointTurnTests` holds a test of each item; `JointTurnImageTests` renders off screen a parent, a child and a knob fixed on the child:
+the preview of a turn of 90 degrees and the picture after the command differ at 0 of 76 800 pixels on the computer of the owner, and
+the turn changes 828 pixels. Twelve injections each made a named test
+fail: no offset in the preview (also the picture test, after a knob off the axis went into it), the lower limit for each angle
+outside the limits, no exact quarter turn, "Move" on a held body, a loose joint that holds, a subtree through a loose joint, an
+answer of another joint in the cache, a free arc that ignores the contact, an end that sends the same value, no `joint.changed`, a
+pad in radians, and no knob. The write-set check passes, and `eng/repo-gates` passes but for the same review check. Not verified: no
+person saw the window, and continuous integration has not run on this commit.
+
+New tests: 17. The test list holds 3475 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.471, 5 product milestones and 7 entries
+followed it. The failed runs since the entry v0.477, from the API: none.
