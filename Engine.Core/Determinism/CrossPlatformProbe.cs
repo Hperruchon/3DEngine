@@ -149,7 +149,30 @@ public static class CrossPlatformProbe
             },
             new PlaceBodyCommand { CommandId = Id(130), BodyId = Id(125), Qw = 0.8, Qx = -0.35, Qy = 0.15, Qz = 0.45, Dx = 260.5, Dy = 2.25, Dz = 1.75 },
             new SetJointValueCommand { CommandId = Id(131), JointId = Id(128), Cos = -0.45, Sin = 0.2 },
+
+            // ADR-0198 item 8 (phase K23, TASK-0496): a box turned by a general quaternion, so its faces have general normals, then
+            // placed by another one, with a blind hole on the top and a through hole on the side. The four platforms compare the
+            // bits of the frame of each tool, from + - * / and sqrt only, of the projection of each point on its face, and of the
+            // cuts. Each point is a point of the face in the Document.
+            new CreateBoxCommand { CommandId = Id(150), SizeX = 14.5, SizeY = 9.25, SizeZ = 6.5 },
+            HoleTurn,
+            new PlaceBodyCommand { CommandId = Id(152), BodyId = Id(151), Qw = HolePlacement.Qw, Qx = HolePlacement.Qx, Qy = HolePlacement.Qy, Qz = HolePlacement.Qz, Dx = HolePlacement.Dx, Dy = HolePlacement.Dy, Dz = HolePlacement.Dz },
+            HoleAt(153, Id(151), "+z", (2.5, -1.25, 3.25), 3.25, 2.75),
+            HoleAt(154, Id(153), "+x", (7.25, 1.5, -0.75), 2, null),
         ];
+    }
+
+    // ADR-0198 item 8: the turn and the placement of the box of the holes of the probe.
+    private static readonly RotateCommand HoleTurn = new() { CommandId = Id(151), BodyId = Id(150), Qw = 0.75, Qx = 0.25, Qy = 0.5, Qz = -0.375 };
+    private static readonly BodyPlacement HolePlacement = new(0.85, 0.2, -0.3, 0.35, 280.5, 1.25, 2.5);
+
+    // ADR-0198 item 8: a hole on the face of the box 150 at the point of the face in the frame of the box, which goes into the
+    // Document by the turn and the placement.
+    private static HoleCommand HoleAt(int id, Guid body, string element, (double X, double Y, double Z) local, double diameter, double? depth)
+    {
+        var (tx, ty, tz) = RotateCommandHandler.Turn(HoleTurn)!.Value.Apply(local.X, local.Y, local.Z);
+        var (x, y, z) = Placements.Apply(HolePlacement, tx, ty, tz);
+        return new HoleCommand { CommandId = Id(id), BodyId = body, FeatureId = Id(150), Element = element, X = x, Y = y, Z = z, Diameter = diameter, Depth = depth };
     }
 
     // Each line of the text ends with a line feed on each platform: AppendLine writes Environment.NewLine,

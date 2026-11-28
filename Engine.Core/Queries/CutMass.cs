@@ -152,6 +152,9 @@ internal static class CutMass
                         return true;
                     handle = subtract.MinuendBodyId;
                     break;
+                // ADR-0198 item 7 (phase K23, TASK-0496): the tool of a Hole is a cylinder.
+                case HoleCommand:
+                    return true;
                 default:
                     return false;
             }
@@ -174,6 +177,7 @@ internal static class CutMass
             TranslateCommand or RotateCommand => BodyPlacement.Identity,
             SubtractCommand subtract when ToolOf(document, subtract.SubtrahendBodyId) is not null
                 => graph.Placement(subtract.MinuendBodyId, graph.Order(subtract.CommandId)),
+            HoleCommand hole when HoleToolOf(document, graph, hole) is not null => graph.Placement(hole.BodyId, graph.Order(hole.CommandId)),
             _ => (BodyPlacement?)null,
         };
         var now = graph.Placement(handle);
@@ -238,6 +242,14 @@ internal static class CutMass
                 return Remove(minuend, tool, () => KernelProjection.Of(document, subtract.MinuendBodyId).Solid);
             }
 
+            // ADR-0198 item 7: a Hole removes its tool from its body, as a Subtract of a cylinder does.
+            case HoleCommand hole when HoleToolOf(document, graph, hole) is { } tool:
+            {
+                if (Walk(document, graph, hole.BodyId) is not { } body)
+                    return null;
+                return Remove(body, tool, () => KernelProjection.Of(document, hole.BodyId).Solid);
+            }
+
             case null:
                 return null;
 
@@ -288,6 +300,17 @@ internal static class CutMass
             default:
                 return null;
         }
+    }
+
+    // ADR-0198 item 7: the tool of a Hole in the Document: the curve of its wall in the frame of its body, with the placement of
+    // the body at the step, or null when the kernel gives no tool.
+    private static Tool? HoleToolOf(Document document, FeatureGraph graph, HoleCommand hole)
+    {
+        var placement = graph.Placement(hole.BodyId, graph.Order(hole.CommandId));
+        if (KernelProjection.Local(document, hole.BodyId).Solid is not { } body || HoleTool.Of(hole, body, placement, check: false).Shape is not { } shape)
+            return null;
+        var curve = HoleTool.Curve(shape);
+        return new Tool(Placements.Point(placement, curve.Base), Placements.Direction(placement, curve.Axis), curve.Radius, Kind.Cylinder, hole.CommandId, new FaceTag(hole.CommandId, HoleTool.Wall));
     }
 
     // The body before the Subtract less the part of the tool that it holds. A tool of a cylinder or a cone joins the open

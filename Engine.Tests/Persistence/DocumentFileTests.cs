@@ -90,6 +90,8 @@ public sealed class DocumentFileTests : IDisposable
         ["Subtract"] = new SubtractCommand { MinuendBodyId = Guid.NewGuid(), SubtrahendBodyId = Guid.NewGuid() },
         ["Union"] = new UnionCommand { FirstBodyId = Guid.NewGuid(), SecondBodyId = Guid.NewGuid(), ExpectedDocumentVersion = 0 },
         ["Intersect"] = new IntersectCommand { FirstBodyId = Guid.NewGuid(), SecondBodyId = Guid.NewGuid() },
+        // ADR-0198 item 1 (TASK-0496): the optional item and depth with a value.
+        ["Hole"] = new HoleCommand { BodyId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), X = 1.5, Y = -2.25, Z = 3, Diameter = 6.5, Depth = 4.75 },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },
         ["Undo"] = new UndoCommand { ExpectedDocumentVersion = 4 },

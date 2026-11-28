@@ -207,7 +207,9 @@ internal static class KernelProjection
             SubtractCommand => PlanarBoolean.Subtract(first, second),
             UnionCommand => PlanarBoolean.Union(first, second),
             IntersectCommand => PlanarBoolean.Intersect(first, second),
-            _ => throw new ArgumentException($"The command '{step.Name}' is not a Subtract, a Union or an Intersect.", nameof(step)),
+            // ADR-0198 item 5 (phase K23, TASK-0496): a Hole subtracts its tool, which is the second solid.
+            HoleCommand => PlanarBoolean.Subtract(first, second),
+            _ => throw new ArgumentException($"The command '{step.Name}' is not a Subtract, a Union, an Intersect or a Hole.", nameof(step)),
         };
         lock (Gate)
             store.Put(new KeptBoolean(key, step.Name, first, second, result));
@@ -361,7 +363,8 @@ internal static class KernelProjection
         var (handle, cut) = (feature, false);
         while (graph.Consumer(handle) is { } consumer)
         {
-            if (consumer is SubtractCommand or UnionCommand or IntersectCommand)
+            // ADR-0198 item 5: a Hole is a cut too.
+            if (consumer is SubtractCommand or UnionCommand or IntersectCommand or HoleCommand)
                 cut = true;
             else if (consumer is not (TranslateCommand or RotateCommand))
                 return (null, cut);
@@ -380,7 +383,7 @@ internal static class KernelProjection
     {
         ArgumentNullException.ThrowIfNull(document);
         var graph = FeatureGraph.Of(document);
-        return Moved(CurvesOf(graph, body, Committed(document), id => DatumResolver.Frame(document, id)), graph.Placement(body));
+        return Moved(CurvesOf(document.DocumentId, graph, body, Committed(document), id => DatumResolver.Frame(document, id)), graph.Placement(body));
     }
 
     // ADR-0191 item 5: each curve with the placement: the base as a point, the axis as a direction.
@@ -400,12 +403,16 @@ internal static class KernelProjection
             SubtractCommand or UnionCommand or IntersectCommand when Pair(step) is var (first, second) && operand == second
                 => Placements.Relative(graph.Placement(first, at), placement),
             SubtractCommand or UnionCommand or IntersectCommand => BodyPlacement.Identity,
+            // ADR-0198 item 5: a Hole cuts its body in the frame of the body.
+            HoleCommand => BodyPlacement.Identity,
             _ => placement,
         };
     }
 
+    // ADR-0198 item 4 (phase K23, TASK-0496): document is the identifier of the Document, under which the walk of a Hole reads
+    // the solid of its body.
     private static Dictionary<FaceTag, Drawing.SideCurve> CurvesOf(
-        FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
     {
         var two = (Rational)2;
         switch (graph.Creator(handle))
@@ -430,25 +437,29 @@ internal static class KernelProjection
             case TranslateCommand translate:
             {
                 var offset = Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz);
-                return Moved(CurvesOf(graph, translate.BodyId, state, frameOf), AtStep(graph, translate.BodyId, translate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = entry.Value.Base + offset });
+                return Moved(CurvesOf(document, graph, translate.BodyId, state, frameOf), AtStep(graph, translate.BodyId, translate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = entry.Value.Base + offset });
             }
             case RotateCommand rotate when RotateCommandHandler.Turn(rotate) is { } r:
             {
                 var (x, y, z) = (Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz));
                 Vector3R Map(Vector3R q) => (x * q.X) + (y * q.Y) + (z * q.Z);
-                return Moved(CurvesOf(graph, rotate.BodyId, state, frameOf), AtStep(graph, rotate.BodyId, rotate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = Map(entry.Value.Base), Axis = Map(entry.Value.Axis) });
+                return Moved(CurvesOf(document, graph, rotate.BodyId, state, frameOf), AtStep(graph, rotate.BodyId, rotate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = Map(entry.Value.Base), Axis = Map(entry.Value.Axis) });
             }
             case SubtractCommand subtract:
             {
-                var curves = CurvesOf(graph, subtract.MinuendBodyId, state, frameOf);
-                foreach (var (tag, curve) in Moved(CurvesOf(graph, subtract.SubtrahendBodyId, state, frameOf), AtStep(graph, subtract.SubtrahendBodyId, subtract)))
+                var curves = CurvesOf(document, graph, subtract.MinuendBodyId, state, frameOf);
+                foreach (var (tag, curve) in Moved(CurvesOf(document, graph, subtract.SubtrahendBodyId, state, frameOf), AtStep(graph, subtract.SubtrahendBodyId, subtract)))
                     curves.TryAdd(tag, curve);
                 return curves;
             }
             // ADR-0181 item 6 (phase K16, TASK-0433): a Union and an Intersect keep the curves of the two bodies, as they keep
             // their tags. The step is a method of its own, so the frame of this recursive method stays small.
             case UnionCommand or IntersectCommand:
-                return PairCurves(graph, graph.Creator(handle)!, state, frameOf);
+                return PairCurves(document, graph, graph.Creator(handle)!, state, frameOf);
+            // ADR-0198 item 4: a Hole keeps the curves of its body and adds the curve of its wall. The step is a method of its own,
+            // so the frame of this recursive method stays small.
+            case HoleCommand hole:
+                return HoleCurves(document, graph, hole, state, frameOf);
             default:
                 return [];
         }
@@ -609,6 +620,10 @@ internal static class KernelProjection
             // method too, with the same message.
             case SubtractCommand or UnionCommand or IntersectCommand:
                 return PairSolid(document, graph, graph.Creator(handle)!, state, frameOf);
+            // ADR-0198 item 5 (phase K23, TASK-0496): the solid of the body less the tool of the hole, a method of its own for the
+            // size of the frame.
+            case HoleCommand hole:
+                return HoleSolid(document, graph, hole, state, frameOf);
             case ImportStlCommand:
                 return (null, $"The body '{handle}' is a mesh body of an STL file, which the owned kernel does not build (ADR-0083 item 4).");
             case null:
@@ -620,11 +635,11 @@ internal static class KernelProjection
 
     // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
     private static Dictionary<FaceTag, Drawing.SideCurve> PairCurves(
-        FeatureGraph graph, Command step, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+        Guid document, FeatureGraph graph, Command step, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
     {
         var pair = Pair(step);
-        var curves = CurvesOf(graph, pair.First, state, frameOf);
-        foreach (var (tag, curve) in Moved(CurvesOf(graph, pair.Second, state, frameOf), AtStep(graph, pair.Second, step)))
+        var curves = CurvesOf(document, graph, pair.First, state, frameOf);
+        foreach (var (tag, curve) in Moved(CurvesOf(document, graph, pair.Second, state, frameOf), AtStep(graph, pair.Second, step)))
             curves.TryAdd(tag, curve);
         return curves;
     }
@@ -644,6 +659,48 @@ internal static class KernelProjection
         second = Placements.Apply(AtStep(graph, secondId, command), second);
         var result = Boolean(document, command, first, second);
         return result is null ? (null, $"The {command.Name} '{command.CommandId}' leaves no solid in the owned kernel.") : (result, null);
+    }
+
+    // ADR-0198 items 3 and 5: the tool of a Hole from the solid of its body in the frame of the body, with the placement of the
+    // body at the step. The walk has no check of the point, so a hole follows a face that a rebuild moves (item 6).
+    private static (KernelSolid? Body, HoleTool.Shape? Shape, string? Reason) HoleShape(
+        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var (body, reason) = Solid(document, graph, hole.BodyId, state, frameOf);
+        if (body is null)
+            return (null, null, reason);
+        var (shape, _, message) = HoleTool.Of(hole, body, graph.Placement(hole.BodyId, graph.Order(hole.CommandId)), check: false);
+        return shape is null ? (null, null, $"The Hole '{hole.CommandId}' has no tool: {message}") : (body, shape, null);
+    }
+
+    // ADR-0198 item 5: the solid of a Hole, from the kept result of the step when the operands are the same.
+    private static (KernelSolid? Solid, string? Reason) HoleSolid(
+        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var (body, shape, reason) = HoleShape(document, graph, hole, state, frameOf);
+        if (body is null || shape is null)
+            return (null, reason);
+        var result = Boolean(document, hole, body, HoleTool.Kernel(hole.CommandId, shape));
+        return result is null ? (null, $"The Hole '{hole.CommandId}' leaves no solid in the owned kernel.") : (result, null);
+    }
+
+    // ADR-0198 item 4: the curves of the body of a Hole and the curve of its wall, in the frame of the body.
+    private static Dictionary<FaceTag, Drawing.SideCurve> HoleCurves(
+        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var curves = CurvesOf(document, graph, hole.BodyId, state, frameOf);
+        if (HoleShape(document, graph, hole, state, frameOf).Shape is { } shape)
+            curves.TryAdd(new FaceTag(hole.CommandId, HoleTool.Wall), HoleTool.Curve(shape));
+        return curves;
+    }
+
+    // ADR-0198 item 6 (phase K23, TASK-0496): the kernel solid of the body in one state of the Document, in the frame of the
+    // body, as the walk reads it. The rebuild of a Hole reads its body in this form.
+    internal static (KernelSolid? Solid, string? Reason) Local(
+        Guid document, FeatureGraph graph, Guid body, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        return Solid(document, graph, body, state, frameOf);
     }
 
     // ADR-0191 items 5 and 6: the solid of an operand in its place at the step that consumes it. A method of its own, which the
