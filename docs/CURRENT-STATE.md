@@ -15076,6 +15076,27 @@ New tests: 6. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 4. Since the review of v0.471, 4 product milestones and 6 entries
 followed it. The failed runs since the entry v0.476, from the API: none.
 
+## v0.478 — The third codebase review of 2026-11-28 (governance, TASK-0495)
+
+Four product milestones (P11b, K12a, K12b and P14) follow v0.470, the version that the review of 2026-11-28 (b) examined, so the
+next product milestone needed a review. The owner answered "Yes, review now". `docs/reviews/2026-11-28-c-codebase-review.md`
+examines `499a7e12`, the merge of P14. Two agents read the range `f75ee752..499a7e12` and changed no file in the repository; the
+session read each of their findings in the code.
+
+The range fixed E251, E252, E253 and E254, and E255 for its form; T206 is smaller, and T207 stays open. No new finding is critical
+or high. Two are medium: E256, the print export throws for a part beyond the range of a float, so the command line writes no part
+and says that the document file could not be read; and E257, `CheckTravel` of a slider along a body that it touches at the lower
+limit gives a contact part of the way. Four are low: E258, E259, E260 and T208. TASK-0498 (P0.203) holds the six and T207 after the
+next product phase. Question Q1 asks which role a boolean of a body to print and a context body takes.
+
+**Proof.** `CodebaseReviewGateTests` passes, `dotnet test` passes, and the write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the probes ran outside the repository; the HTTP status of the route
+for E256 and the behaviour of Windows 10 for E260.
+
+New tests: 0. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 20
+low. The failed runs since the entry v0.477, from the API: none.
+
 ## v0.479 — The command Hole makes a round hole, blind or through, on a plane face at a point, as one step of the log (K23, TASK-0496)
 
 ADR-0198 records K23, in the same commit as the command. `Hole` records the body, the face as GetFaces names it, a point of the
@@ -15095,5 +15116,5 @@ the placement. The determinism probe holds two holes on a turned and placed box;
 probe; no test draws the circle of a hole in a view; `CreateDatum` on a face of a hole is refused (`E-DATUM-REFERENCE-INVALID`).
 
 New tests: 9. The test list holds 3467 (2073 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 3. Since the review of v0.471, 5 product milestones and 7
-entries followed it. The failed runs since the entry v0.477, from the API: none.
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 3. Since the review of v0.478, 1 product milestone and 1 entry
+followed it. The failed runs since the entry v0.478, from the API: none.

@@ -92,3 +92,5 @@ Weakest:    the margin cuts material above the face within one eighth of the dia
   v0.478.
 - 2026-11-29: the coordinating session gave v0.479, because the review TASK-0495 takes v0.478. The ledger entry and the
   outcome use v0.479.
+- 2026-11-29: the review TASK-0495 is on main at a5756671; this merge brings it into the branch. The ledger entry v0.479
+  counts 1 product milestone and 1 entry since the review of v0.478.
