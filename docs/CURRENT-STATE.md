@@ -15051,3 +15051,27 @@ commit; the times come from one run.
 New tests: 0. The test list holds 3452 (2058 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.471, 3 product milestones and 5
 entries followed it. The failed runs since the entry v0.475, from the API: none.
+
+## v0.477 — A body has a role, and the print export gives one checked STL file for each part to print (P14, TASK-0494)
+
+On 2026-11-28 the owner answered "P14, all A" for Q1 to Q5 of `docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md`.
+ADR-0197 records them, in the same commit as the change of `Engine.Contracts`. `BodyRecord` has the optional field `Role`: `print`,
+`context` or `excluded`, and null for `print`, so each log of before gives the same records. `SetBodyRole` sets it as one step. The
+new body of a move and of a boolean keeps the role of its operand, as it keeps its name. The events of a body, the snapshot,
+`GetBodyInfo` and `GetBodies` give the member `role`.
+
+The print export gives one binary STL file for each live body with the role `print`: `engine export print <document> <folder>` writes
+a folder, and `/export/stl?bodyId=<id>` gives one part; with no `bodyId` the route gives each body as before (amends ADR-0048). Before a
+file, the export checks the mesh on the floats that the file holds: a triangle with no area gives `E-EXPORT-MESH-DEGENERATE`, and a
+mesh that is not closed and oriented `E-EXPORT-MESH-OPEN`; the part is refused, and the other parts are written. A file has the name
+of its body when the name is a plain name of ASCII that no other part has, else the identifier. Four codes are new:
+`E-VAL-BODY-ROLE-INVALID`, `E-EXPORT-NOT-PRINT`, `E-EXPORT-MESH-OPEN` and `E-EXPORT-MESH-DEGENERATE`.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Two injections each made a test fail: a
+check that finds nothing (`The_Check_Of_A_Mesh_Finds_An_Open_Mesh_And_A_Degenerate_Triangle`), and a `Translate` that drops the role
+(`A_Move_And_A_Boolean_Keep_The_Role_Of_The_Operand`). The write-set check and `eng/repo-gates` pass. Not verified: continuous
+integration has not run on this commit; no test has a real part that the check refuses; the window shows no role.
+
+New tests: 6. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 4. Since the review of v0.471, 4 product milestones and 6 entries
+followed it. The failed runs since the entry v0.476, from the API: none.

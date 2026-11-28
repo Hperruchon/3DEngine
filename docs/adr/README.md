@@ -61,7 +61,7 @@ names. Do not read all of them.
 | [0045](0045-image-on-a-datum.md) | An image on a datum, and its calibration | Amended | Contracts, vision | 0012, 0031, 0033 | 0083 |
 | [0046](0046-image-in-the-desktop.md) | The image of a datum in the desktop | Accepted | Rendering, vision, clients | — | — |
 | [0047](0047-contour-proposal.md) | The proposal of a contour and its accept as a sketch | Accepted | Vision, clients | 0042 | — |
-| [0048](0048-stl-export.md) | The STL export of the live bodies | Amended | Persistence, clients | — | 0083 |
+| [0048](0048-stl-export.md) | The STL export of the live bodies | Amended | Persistence, clients | — | 0083, 0197 |
 | [0049](0049-edit-of-an-extrude-distance.md) | The edit of the distance of an extrude | Accepted | Geometry, feature graph, clients | 0028, 0037, 0039 | — |
 | [0050](0050-exact-predicates.md) | The exact predicates of the profile of a sketch | Accepted | Geometry, sketch, determinism | 0036, 0040 | — |
 | [0051](0051-references-and-datum-on-a-face.md) | The references to the elements of a feature, and a datum on a face | Amended | Contracts, feature graph, sketch | 0012, 0031, 0033, 0036, 0039 | 0052, 0053, 0059, 0112 |
@@ -202,6 +202,7 @@ names. Do not read all of them.
 | [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Accepted | Contracts, geometry, assembly | 0182, 0193 | — |
 | [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Accepted | Kernel, queries, assembly | 0195 | — |
+| [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Accepted | Contracts, export, assembly | 0048 | — |
 
 ## Topics
 

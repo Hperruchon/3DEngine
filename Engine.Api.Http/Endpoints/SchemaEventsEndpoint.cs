@@ -47,6 +47,8 @@ internal static class SchemaEventsEndpoint
             ["fault"] = new FieldSchema("object", Required: false),
             // ADR-0191 item 8 (phase P11.0, TASK-0474): the seven numbers of the placement, null at the identity.
             ["placement"] = new FieldSchema("object", Required: false),
+            // ADR-0197 item 2 (phase P14, TASK-0494): print, context or excluded.
+            ["role"] = new FieldSchema("string", Required: true),
         };
         return result;
     }

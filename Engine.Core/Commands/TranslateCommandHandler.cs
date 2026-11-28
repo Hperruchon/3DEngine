@@ -115,7 +115,7 @@ public sealed class TranslateCommandHandler : ICommandHandler, ICommandEncoder
 
         return Task.FromResult(CommandHandlerResult.Success(
             outputs,
-            createdBodies: new[] { new BodyRecord(handle, "Solid", source.Name, source.Visible) },
+            createdBodies: new[] { new BodyRecord(handle, "Solid", source.Name, source.Visible, Role: source.Role) /* ADR-0197 item 2 */ },
             consumedBodies: new[] { new BodyHandle(translate.BodyId) }));
     }
 }

@@ -133,7 +133,7 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
             outputs,
             diagnostics: warnings,
             // The result takes the name and the visibility of the minuend (ADR-0028 item 5), and its placement (ADR-0191 item 6).
-            createdBodies: new[] { new BodyRecord(handle, "Solid", minuend.Name, minuend.Visible, Placement: minuend.Placement) },
+            createdBodies: new[] { new BodyRecord(handle, "Solid", minuend.Name, minuend.Visible, Placement: minuend.Placement, Role: minuend.Role) /* ADR-0197 item 2 */ },
             consumedBodies: new[] { new BodyHandle(subtract.MinuendBodyId), new BodyHandle(subtract.SubtrahendBodyId) },
             changedDatums: datums));
     }

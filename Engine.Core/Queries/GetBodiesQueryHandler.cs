@@ -32,7 +32,7 @@ public sealed class GetBodiesQueryHandler : IQueryHandler
         var features = FeatureList.Of(document);
         // ADR-0192 (phase K25, TASK-0478): the order of the log, from the one function that the snapshot and CheckInterference read.
         var bodies = LogOrder.Bodies(document)
-            .Select(body => new BodyInfo(body.Handle.Id, body.Kind, body.Name, body.Visible, features.DistanceInEffect(body.Handle.Id), body.Placement))
+            .Select(body => new BodyInfo(body.Handle.Id, body.Kind, body.Name, body.Visible, features.DistanceInEffect(body.Handle.Id), body.Placement, body.RoleOrPrint))
             .ToList();
         return Task.FromResult(QueryHandlerResult.Success(new BodiesInfo(bodies)));
     }

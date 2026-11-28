@@ -14,6 +14,9 @@ namespace Engine.Contracts;
 // ADR-0191 item 1 (phase P11.0, TASK-0474): Placement is the placement of the body in the Document, or null for the
 // identity. The solid under the geometry key is the shape of the body in its own frame; each reader of the geometry applies
 // the placement. A move with PlaceBody changes only the placement, so the key and the shape stay.
+//
+// ADR-0197 item 1 (phase P14, TASK-0494, the answers Q1 A and Q2 A): Role is the role of the body, one of Roles, or null for
+// Print, so a log of before gives the same record.
 public sealed record BodyRecord(
     BodyHandle Handle,
     string Kind,
@@ -21,8 +24,21 @@ public sealed record BodyRecord(
     bool Visible = true,
     Guid? Geometry = null,
     BodyFault? Fault = null,
-    BodyPlacement? Placement = null)
+    BodyPlacement? Placement = null,
+    string? Role = null)
 {
     // The key of the solid in the backend (ADR-0037 item 2): each read of a solid uses it.
     public Guid GeometryKey => Geometry ?? Handle.Id;
+
+    // ADR-0197 item 1: a part to print; a context volume that the design must clear and that is not printed; a body that the
+    // envelope of K13 does not take and that is not printed.
+    public const string Print = "print";
+    public const string Context = "context";
+    public const string Excluded = "excluded";
+
+    public static readonly IReadOnlyList<string> Roles = [Print, Context, Excluded];
+
+    // The role of the body: Print for null.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string RoleOrPrint => Role ?? Print;
 }

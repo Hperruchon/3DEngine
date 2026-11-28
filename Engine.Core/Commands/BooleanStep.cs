@@ -75,7 +75,7 @@ internal static class BooleanStep
             // ADR-0181 item 2: the result takes the name and the visibility of the first body, as a cut takes those of the
             // minuend (ADR-0028 item 5).
             // ADR-0191 item 6: and the placement of the first body.
-            createdBodies: new[] { new BodyRecord(handle, "Solid", first.Name, first.Visible, Placement: first.Placement) },
+            createdBodies: new[] { new BodyRecord(handle, "Solid", first.Name, first.Visible, Placement: first.Placement, Role: first.Role) /* ADR-0197 item 2 */ },
             consumedBodies: new[] { new BodyHandle(operands.First), new BodyHandle(operands.Second) },
             changedDatums: datums));
     }

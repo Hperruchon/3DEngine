@@ -80,6 +80,8 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveJoint"] = new RemoveJointCommand { JointId = Guid.NewGuid() },
         // ADR-0194 (phase P11b, TASK-0489).
         ["SetJointState"] = new SetJointStateCommand { JointId = Guid.NewGuid(), State = "loose" },
+        // ADR-0197 (phase P14, TASK-0494).
+        ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand
         {
             ParentBodyId = Guid.NewGuid(), ParentDatumId = Guid.NewGuid(),

@@ -1,0 +1,94 @@
+---
+id: 0197
+title: A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print
+status: Accepted
+topic: Contracts, export, assembly
+date: 2026-11-28
+supersedes: []
+superseded-by: []
+amends: ['0048']
+amended-by: []
+affects:
+  - Engine.Contracts/BodyRecord.cs
+  - Engine.Core/Commands/SetBodyRoleCommand.cs
+  - Engine.Core/Commands/SetBodyRoleCommandHandler.cs
+  - Engine.Core/Commands/BooleanStep.cs
+  - Engine.Core/Commands/SubtractCommandHandler.cs
+  - Engine.Core/Commands/RotateCommandHandler.cs
+  - Engine.Core/Commands/TranslateCommandHandler.cs
+  - Engine.Core/CommandBus.cs
+  - Engine.Core/Export/StlExport.cs
+  - Engine.Core/Queries/GetBodyInfoQuery.cs
+  - Engine.Core/Hosting/HandlerCatalog.cs
+  - Engine.Core/DiagnosticCodes.cs
+  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
+  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Engine.Api.Http/WebSockets/WireMessage.cs
+  - Engine.Cli/Cli.cs
+  - Engine.Tests/Export/PrintExportTests.cs
+  - Engine.Tests/Http/HttpBodyNameScenarioTests.cs
+  - Engine.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Engine.Tests/Export/PrintExportTests.cs
+notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
+---
+
+# ADR-0197 — A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+ADR-0126 items 6 and 7 ask for the role of a body (a part to print, a context volume, or excluded from an envelope) and for a print
+export: one STL file for each chosen part, in millimetres, after a check that its mesh is closed and has no degenerate triangle.
+The role is a new field of `BodyRecord`, so it changes the public shape of `Engine.Contracts`. The proposal
+`docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md` gave the facts and the questions Q1 to Q5, and the owner
+answered "P14, all A" on 2026-11-28.
+
+## Decision
+
+1. **The role (Q1 A and Q2 A).** `BodyRecord` has the optional field `Role`: `print`, `context` or `excluded`, and null for
+   `print`, so each log of before gives the same records. `print` is a part to print. `context` is a volume that the design must
+   clear and that is not printed. `excluded` is a body that the envelope of K13 does not take and that is not printed.
+2. **The command and the surface.** `SetBodyRole` (`bodyId`, `role`) is one step, as a visibility is (ADR-0028); the record
+   stores null for `print`, and a role that the body has already is applied. A role that is not one of the three gives
+   `E-VAL-BODY-ROLE-INVALID` (new). The new body of a `Translate`, a `Rotate` and a boolean keeps the role of its operand, as it
+   keeps its name. `body.created`, `body.changed`, the snapshot of `/events`, `GetBodyInfo` and `GetBodies` give the member `role`,
+   `print` for a record with no role.
+3. **The print export (Q3 A; amends ADR-0048).** `StlExport.Print` gives one binary STL file for each live body with the role
+   `print`, in the order of the log, in millimetres, with its placement. The command line writes the files into a folder:
+   `engine export print <document.3de> <folder>` gives `{ folder, files, refused, warnings }`, and the exit code 1 when a part is
+   refused. The route `/export/stl?bodyId=<id>` gives the file of one part to print, so an agent asks for each part; a body with
+   another role gives `E-EXPORT-NOT-PRINT` (new) and HTTP 422, and a body that is not live HTTP 404. With no `bodyId` the route
+   gives each live body in one file with no check, as before.
+4. **The check of a mesh (Q4 A).** Before it writes the file of a part, the export checks the triangles on the coordinates that
+   the file holds, the floats of each vertex, in exact numbers: a triangle with two equal vertices or an exact area of zero gives
+   `E-EXPORT-MESH-DEGENERATE` (new); a directed edge that is in more than one triangle, or whose reverse is in no triangle, and a
+   mesh with no triangle, give `E-EXPORT-MESH-OPEN` (new). The part is refused, and the other parts are written.
+5. **The names of the files.** The name of the body, when it has only letters and digits of ASCII, spaces, dashes, underscores
+   and dots, starts with a letter or a digit, does not end with a dot or a space, and no other part to print has the same name
+   with no regard to case; else the identifier of the body. So a file has the same name on each platform.
+6. **The order (Q5 A).** P14 is the role, the command and the export with its check, with this ADR and a test of each rule
+   (`Engine.Tests/Export/PrintExportTests.cs`). The 3MF export is a later row.
+
+## Alternatives considered
+
+- **A list of roles beside the bodies (Q1 B).** Each reader of a body then reads two lists.
+- **Two marks, print and envelope (Q2 B).** ADR-0126 item 6 names three roles, and a body that is both printed and out of the
+  envelope has no case yet.
+- **One ZIP archive (Q3 B).** A ZIP needs a new format of the surface and of the command line for no gain to an agent.
+- **A refusal of the whole export (Q4 B).** One bad part then hides each good one.
+
+## Consequences
+
+**Good:** a person or an agent marks the context of an assembly, and gets one checked STL file for each part to print.
+
+**Bad:**
+- A version of the app before P14 refuses a file that holds `SetBodyRole`.
+- Each event of a body has the new member `role`, so its bytes change also for a body with no role. The log does not change.
+- The check reads each triangle once more for each part, and a part whose floats merge two vertices is refused, also when its
+  doubles are a closed mesh.
+
+## History
+
+- 2026-11-28 · TASK-0494 · The record, Accepted: the answers "P14, all A" of the owner for Q1 to Q5. Amends ADR-0048.
