@@ -43,7 +43,7 @@ A body has a role, and the export gives one checked STL file for each part to pr
 ## Acceptance criteria
 
 - [x] The proposal gives each fact with its file, and each question with a recommended option.
-- [ ] The owner answers Q1 to Q5, and the first commit after the answers records them.
+- [x] The owner answers Q1 to Q5, and the first commit after the answers records them.
 - [ ] The ADR and the change of `Engine.Contracts` are in one commit, with a test of each rule.
 - [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
@@ -61,3 +61,7 @@ Weakest:    the check of a closed mesh is not yet in code or in a test.
 
 - 2026-11-28: opened under the standing order of 2026-11-28; the proposal with the questions Q1 to Q5. Not merged before the
   answers.
+- 2026-11-28: the owner answered "P14, all A" for Q1 to Q5: a field `Role` of `BodyRecord`, null for `print`; one of the three
+  roles `print`, `context` and `excluded`; a folder of files on the command line and one body for each HTTP request; a part
+  whose mesh fails the check is refused with its own code, and the other parts are written; and P14 is the role, the command and
+  the export with its check in one row, 3MF later. This commit records them.

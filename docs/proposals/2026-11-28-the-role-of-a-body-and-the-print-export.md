@@ -3,6 +3,7 @@
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
 - Date: 2026-11-28. TASK-0494, phase P14. Written under the standing order of 2026-11-28.
+- Answers: on 2026-11-28 the owner answered "P14, all A" for Q1 to Q5 (TASK-0494). The ADR of P14 records them.
 - Status: a proposal. Not a rule. It changes no code, no contract and no ADR. The role is a new field of `BodyRecord`, so it changes
   the public shape of `Engine.Contracts`, and `CLAUDE.md` ("Stop and ask") asks the owner first. The ADR of P14 comes after the
   answers, in the same commit as the change of `Engine.Contracts`.
