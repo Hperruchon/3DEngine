@@ -1,7 +1,7 @@
 ---
 id: 0496
 title: The hole command, a hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log
-status: Active
+status: Done
 phase: K23
 opened: 2026-11-29
 depends-on: [0466]
@@ -71,11 +71,11 @@ and a test of each rule.
 - [x] No change of `Engine.Contracts`.
 - [x] Each new code is in `docs/diagnostics.md`.
 - [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass locally.
-- [ ] Continuous integration passes, with one determinism hash on the three runners.
+- [x] Continuous integration passes, with one determinism hash on the three runners.
 
 ## Outcome
 
-Status: Active · ledger v0.479
+Status: Done · commit (the merge of the branch k23-hole) · v0.479
 
 ## Method
 
@@ -94,3 +94,4 @@ Weakest:    the margin cuts material above the face within one eighth of the dia
   outcome use v0.479.
 - 2026-11-29: the review TASK-0495 is on main at a5756671; this merge brings it into the branch. The ledger entry v0.479
   counts 1 product milestone and 1 entry since the review of v0.478.
+- 2026-11-29: run 46200669885 of `eee2ba24` passed on each job. Closed at v0.479.
