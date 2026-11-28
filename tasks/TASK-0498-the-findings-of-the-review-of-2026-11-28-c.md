@@ -1,7 +1,7 @@
 ---
 id: 0498
 title: The medium and low findings of the third codebase review of 2026-11-28
-status: Active
+status: Done
 phase: P0.203
 opened: 2026-11-28
 depends-on: [0495]
@@ -62,11 +62,11 @@ The write set grows when the task starts.
 ## Acceptance criteria
 
 - [x] Each finding of the scope has a test that fails with the old code, or a reason in the ledger.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p0203-review-findings) · v0.480
+Status: Done · commit (the merge of the branch p0203-review-findings) · v0.480
 
 ## Method
 
@@ -81,3 +81,4 @@ Weakest:    T207 is not corrected; no test has a write of the command line that 
 - 2026-11-29: E256, E257, E258, E259 and E260 corrected, each with a test that fails with the old code; T208 in part; T207 stays
   open; Q1 A by the standing order of 2026-11-28, in a History line of ADR-0197. Ledger v0.480.
 - 2026-11-29: merge of main after K23 (v0.479); the list "Shipped" of the roadmap had no line for K23, and now has one.
+- 2026-11-29: run 46202517759 of `69de9796` passed on each job. Closed at v0.480.
