@@ -58,3 +58,6 @@ straight line, and the first contact is an exact value.
 ## History
 
 - 2026-11-28 · TASK-0491 · The record, Accepted under the standing order of the owner of 2026-11-28. Amends ADR-0195 item 1.
+- 2026-11-29 · TASK-0498 · Finding E257 of the third codebase review of 2026-11-28: a pair at an exact distance of zero at the
+  lower limit has its contact there, as a pivot has. A face parallel to the direction gives no event of the sweep, so the sweep
+  alone took a later vertex for the first contact.

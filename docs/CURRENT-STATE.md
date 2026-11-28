@@ -15096,3 +15096,49 @@ for E256 and the behaviour of Windows 10 for E260.
 New tests: 0. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 20
 low. The failed runs since the entry v0.477, from the API: none.
+
+## v0.480 — The medium and low findings of the third codebase review of 2026-11-28 (P0.203, TASK-0498)
+
+The third codebase review of 2026-11-28 found two medium and four low findings, and kept T207 open.
+
+**E256.** The check of a mesh of the print export converted each float to a rational number, which throws for an infinite float.
+A part placed beyond the range of a float then stopped the whole print export, and the command line said that the document file
+could not be read. The check now refuses such a part with `E-EXPORT-RANGE`, as the whole export does (E121), and the other parts are
+written (ADR-0197, History).
+
+**E257.** `CheckTravel` of a slider tested only an overlap at the lower limit, and a face parallel to the direction gives no event of
+the sweep. A body that touched the child at the start then gave a contact part of the way. A pair at an exact distance of zero at the
+lower limit now has its contact there, as a pivot has (ADR-0196, History).
+
+**E258.** The reversal of a group after a refused or a known command had no `try`. A throw there now sets `FailedIndexKey` and
+`ReversedKey`, as E255 does after a thrown handler.
+
+**E259.** Limits of a pivot of one direction with two lengths, as (-1, 3) and (-7, 21), made the travel turn near 360 degrees, because
+the doubles of the rest rounded below a whole turn. The turn from the lower to the upper limit is now judged in exact numbers at the
+first sample (ADR-0195, History).
+
+**E260.** A name whose part before the first dot is a reserved name of Windows, and a name that is the identifier of another part, are
+no longer the name of a file of the print export (ADR-0197 item 5, History).
+
+**T208, in part.** New tests: a travel that crosses a half turn, and the role through `Rotate`, `Union` and `Intersect`. Open: a write
+of the command line that fails part of the way, and a mesh that is inside out, which the check takes by ADR-0197 item 4.
+
+**T207 stays open.** It needs a change of the shared `WebSocketTestClient`, the factories and each scenario test on a real Kestrel, and
+a module initializer is refused (T31); no run of the pipeline failed for it since v0.467. The next review judges it again.
+
+**Q1.** The standing order of 2026-11-28 answered Q1 of the review with A: a union or an intersection of two bodies with two roles takes
+the role of the first operand, as it takes its name, with no message (ADR-0197, History).
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Three injections of the old code each made
+the new tests of the file fail: `StlExport.cs` (`The_Check_Of_A_Mesh_Refuses_A_Vertex_That_A_Float_Does_Not_Hold`,
+`A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written` and
+`A_Reserved_Name_And_The_Identifier_Of_Another_Part_Are_Not_The_Name_Of_A_File`), `DocumentSession.cs`
+(`A_Throw_Of_The_Reversal_After_A_Refused_Command_Says_That_The_Steps_Stay`), and `CheckTravelQueryHandler.cs`
+(`A_Body_That_Touches_The_Child_At_The_Lower_Limit_Is_A_Contact_There` and
+`Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn`). The write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the behaviour of Windows 10 for a reserved name; the HTTP status of the
+route for E256 before the correction.
+
+New tests: 6. The test list holds 3464 (2070 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 0 product milestones and 1
+entry followed it. The failed runs since the entry v0.478, from the API: none.

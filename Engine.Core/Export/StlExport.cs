@@ -80,7 +80,11 @@ public static class StlExport
     {
         ArgumentNullException.ThrowIfNull(document);
         var parts = LogOrder.Bodies(document).Where(body => body.RoleOrPrint == BodyRecord.Print).ToList();
-        var names = parts.Select(body => FileName(body.Name)).OfType<string>().GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
+        // Finding E260 of the third codebase review of 2026-11-28 (TASK-0498): a name that is the identifier of a part is not
+        // unique, because the file of a part with no plain name has the name of its identifier.
+        var identifiers = parts.Select(body => body.Handle.Id.ToString("D"));
+        var names = parts.Select(body => FileName(body.Name)).OfType<string>().Concat(identifiers)
+            .GroupBy(name => name, StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() == 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         return [.. parts.Select(body =>
         {
@@ -92,13 +96,20 @@ public static class StlExport
 
     // ADR-0197 item 5: the name of a body as the name of a file, or null. The name has only letters and digits of ASCII, spaces,
     // dashes, underscores and dots, starts with a letter or a digit, and does not end with a dot or a space, so the file has the
-    // same name on each platform.
+    // same name on each platform. E260 (TASK-0498): a name whose part before the first dot is a reserved name of Windows, as CON
+    // or COM1, with no regard to case, is not a file name, because Windows can take that file as a device.
     internal static string? FileName(string? name)
     {
         if (string.IsNullOrEmpty(name) || name.Length > 100 || !char.IsAsciiLetterOrDigit(name[0]) || name[^1] is '.' or ' ')
             return null;
+        if (Reserved.Contains(name.Split('.')[0].TrimEnd(' ')))
+            return null;
         return name.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-' or '_' or '.') ? name : null;
     }
+
+    private static readonly HashSet<string> Reserved = new(
+        new[] { "CON", "PRN", "AUX", "NUL" }.Concat(Enumerable.Range(0, 10).SelectMany(digit => new[] { $"COM{digit}", $"LPT{digit}" })),
+        StringComparer.OrdinalIgnoreCase);
 
     // ADR-0197 item 4: the check of the mesh of a part, on the coordinates that the file holds, the floats of each vertex. A
     // triangle with two equal vertices or with an exact area of zero is degenerate. The mesh is closed and oriented when each
@@ -109,12 +120,18 @@ public static class StlExport
         (float X, float Y, float Z) Key(uint index)
             => ((float)mesh.Positions[index * 3], (float)mesh.Positions[(index * 3) + 1], (float)mesh.Positions[(index * 3) + 2]);
         static Vector3R Exact((float X, float Y, float Z) p) => Vector3R.FromDoubles(p.X, p.Y, p.Z);
+        static bool Finite((float X, float Y, float Z) p) => float.IsFinite(p.X) && float.IsFinite(p.Y) && float.IsFinite(p.Z);
 
         var edges = new Dictionary<((float, float, float) From, (float, float, float) To), int>();
         var count = mesh.Indices.Length / 3;
         for (var t = 0; t < count; t++)
         {
             var (a, b, c) = (Key(mesh.Indices[3 * t]), Key(mesh.Indices[(3 * t) + 1]), Key(mesh.Indices[(3 * t) + 2]));
+
+            // Finding E256 of the third codebase review of 2026-11-28 (TASK-0498): a coordinate that a float does not hold is
+            // refused as the whole export refuses it (E121), before its conversion to a rational number throws.
+            if (!Finite(a) || !Finite(b) || !Finite(c))
+                return new ErrorDetail(DiagnosticCodes.ExportRange, $"The triangle {t} of the body '{body}' has a vertex that a float of an STL file does not hold; each coordinate must be finite and at most {float.MaxValue} mm in magnitude.");
             var (ea, eb, ec) = (Exact(a), Exact(b), Exact(c));
             if (a == b || b == c || c == a || (eb - ea).Cross(ec - ea).IsZero)
                 return new ErrorDetail(DiagnosticCodes.ExportMeshDegenerate, $"The triangle {t} of the body '{body}' has no area in the floats of the STL file, so the print export does not write it (ADR-0197 item 4).");

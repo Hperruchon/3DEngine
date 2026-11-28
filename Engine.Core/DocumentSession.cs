@@ -224,7 +224,23 @@ public sealed class DocumentSession
                 if (!known)
                     results.Add(result);
                 if (known || result.Status != CommandStatus.Applied)
-                    return new GroupOutcome(false, start, results, i, known, await ReverseGroup(start, group).ConfigureAwait(false));
+                {
+                    CommandResult? undo;
+                    try
+                    {
+                        undo = await ReverseGroup(start, group).ConfigureAwait(false);
+                    }
+                    catch (Exception exception)
+                    {
+                        // Finding E258 of the third codebase review of 2026-11-28 (TASK-0498): the Undo after a refused or a known
+                        // command throws too, so its exception says where the group stopped and that the steps stay, as E255 does.
+                        exception.Data[FailedIndexKey] = i;
+                        exception.Data[ReversedKey] = false;
+                        throw;
+                    }
+
+                    return new GroupOutcome(false, start, results, i, known, undo);
+                }
             }
 
             return new GroupOutcome(false, start, results, null, false, null);
