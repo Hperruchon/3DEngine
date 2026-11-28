@@ -1,7 +1,7 @@
 ---
 id: 0494
 title: The role of a body and the print export, one STL file for each part to print with a check of its mesh
-status: Active
+status: Done
 phase: P14
 opened: 2026-11-28
 depends-on: [0492]
@@ -76,11 +76,11 @@ A body has a role, and the export gives one checked STL file for each part to pr
 - [x] The proposal gives each fact with its file, and each question with a recommended option.
 - [x] The owner answers Q1 to Q5, and the first commit after the answers records them.
 - [x] The ADR and the change of `Engine.Contracts` are in one commit, with a test of each rule.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p14-roles) · v0.477
+Status: Done · commit (the merge of the branch p14-roles) · v0.477
 
 ## Method
 
@@ -101,3 +101,4 @@ Weakest:    the check reads the floats of the file, so a part whose doubles are 
   the readers, `StlExport.Print` and `Part` with the check of a mesh, `engine export print`, `/export/stl?bodyId=`, four codes, and
   6 tests in `Engine.Tests/Export/PrintExportTests.cs`. Two injections (no check; a move that drops the role) each made a test fail.
   Ledger v0.477.
+- 2026-11-28: run 46168576312 of `b15ffd92` passed on each job. Closed at v0.477.
