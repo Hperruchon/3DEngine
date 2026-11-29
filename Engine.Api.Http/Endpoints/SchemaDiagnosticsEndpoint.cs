@@ -108,6 +108,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.AssemblyReferenceInvalid, "Error", "ASSEMBLY"), // ADR-0071 item 3, TASK-0202
         new(DiagnosticCodes.AssemblyIdInUse,       "Error",   "ASSEMBLY"), // ADR-0071 item 3, TASK-0202
         new(DiagnosticCodes.CheckTravelInvalid,    "Error",   "CHECK"), // ADR-0195 item 5, TASK-0490
+        new(DiagnosticCodes.CheckGroupInvalid,     "Error",   "CHECK"), // ADR-0200 item 1, TASK-0499
         new(DiagnosticCodes.ValBodyRoleInvalid,    "Error",   "VAL"), // ADR-0197 item 2, TASK-0494
         new(DiagnosticCodes.ExportNotPrint,        "Error",   "EXPORT"), // ADR-0197 item 3, TASK-0494
         new(DiagnosticCodes.ExportMeshOpen,        "Error",   "EXPORT"), // ADR-0197 item 4, TASK-0494

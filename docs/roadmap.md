@@ -639,6 +639,8 @@ Therefore each approved objective must have a track here.
 - P0.203 — The findings of the third review of 2026-11-28: a part beyond the range of a float, a touch at the lower limit of a
   slider, the reversal after a refused command, limits of one direction, the names of the files and the tests; T207 stays open.
   v0.480, TASK-0498.
+- K19 — The query `CheckAssemblyOrder` gives an order in which each part leaves along one of the six axis directions, or the
+  parts that no such move takes out. v0.482, TASK-0499, ADR-0200.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1098,7 +1100,7 @@ boundary and each refused rung.
 | K16 | `Union` and `Intersect`, in the form of `Subtract`: each consumes two bodies and makes one. The union gives the knob with a collar of K10; the intersection gives the overlap volume of K11 (kernel boundary: boolean). After K10. TASK-0433, ADR-0181. | 2 |
 | K17 | The connectors of a body: a query gives each named datum of the body, and the implicit frames of its faces: the centre and the normal of a plane face, and the axis of a cylinder face (ADR-0157 item 4). After K10. TASK-0443, ADR-0183. | 1 |
 | K18 | The check of a screw: for a screw of P19 a query gives each body that its axis crosses, the class of each hole from a table (clearance, tapped or overlap), the length of engagement, the seat of the head, and a tip that reaches the end of a blind hole. After P19 and K11. | 2 |
-| K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. | to estimate |
+| K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. The query `CheckAssemblyOrder` takes the six axis directions and the groups; a touch stops a move only when an exact intersection between two events of the sweep shares a volume; the screw axes wait for P19 (ADR-0200, the standing order of 2026-11-28). TASK-0499, ADR-0200. | 1–2 |
 | K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. | to estimate |
 | K21 | A linear and a grid pattern of a body; a radial pattern records a quaternion for each copy, as `Rotate` does. With P20 each copy is an instance. After P20. | 2 |
 | K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer; no edge chain, anti-objective 11). After R24. | to estimate |

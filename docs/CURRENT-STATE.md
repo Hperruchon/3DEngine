@@ -15166,3 +15166,25 @@ route for E256 before the correction.
 New tests: 6. The test list holds 3473 (2079 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 1 product milestone and 2
 entries followed it. The failed runs since the entry v0.479, from the API: none.
+
+## v0.482 — The query CheckAssemblyOrder gives an order in which each part leaves along an axis direction (K19, TASK-0499)
+
+ADR-0200 records K19. `CheckAssemblyOrder` takes the bodies of an assembly and optional groups that move as one. Each part, a body
+or a group, moves along `+x`, `-x`, `+y`, `-y`, `+z` or `-z` of the Document with no turn. The first part that no other part that
+stays stops leaves in its first free direction, and the query continues; the last part is the base. The answer gives the steps,
+or each part that stays with the first body that stops it in each direction and the distance of that stop. A touch at the start
+stops a move only when the move goes into the other body: the exact sweep of the slider gives each distance of a touch, and the
+exact intersection at the middle of each interval between two of them decides. The sweep moved with no change to `ExactSweep.cs`,
+and the travel keeps the rule of E257. The screw axes wait for P19. No change of `Engine.Contracts`, so the standing order of
+2026-11-28 answered the choices with the recommended option. One code is new: `E-CHECK-GROUP-INVALID`.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes. Four tests in `CheckAssemblyOrderTests` give each case of a
+touch (into a face, away, a slide with no obstacle, a slide into a step, a touch at an edge only), a plate that leaves its block
+down, a block in a closed void that is stuck alone and leaves with its cube as a group, and the refusals of a list. The tests of
+the travel and of the slider pass with the moved sweep. Two injections each made a test fail: each touch stops a move, and no
+groups. The write-set check and `eng/repo-gates` pass. Not verified: continuous integration has not run on this commit; no test
+reaches the limit of the work; no test has a curved body.
+
+New tests: 4. The test list holds 3477 (2083 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1. Since the review of v0.478, 3 product milestones (K23, R23
+and K19) and 4 entries followed it. The failed runs since the entry v0.480, from the API: none.
