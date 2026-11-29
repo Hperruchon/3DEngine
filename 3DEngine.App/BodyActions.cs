@@ -305,6 +305,35 @@ internal sealed class BodyActions(DocumentSession session)
         return Rejection(result);
     }
 
+    // ADR-0202 item 2 (phase R27, TASK-0503): the new placement of a turn. PlaceBody keeps the handle of the body, so the selection
+    // and the selected face stay.
+    public string? Place(Guid body, BodyPlacement placement)
+        => Rejection(session.Apply(new PlaceBodyCommand
+        {
+            BodyId = body,
+            Qw = placement.Qw, Qx = placement.Qx, Qy = placement.Qy, Qz = placement.Qz,
+            Dx = placement.Dx, Dy = placement.Dy, Dz = placement.Dz,
+        }).GetAwaiter().GetResult());
+
+    // ADR-0202 item 4: the snap of the child by its face to the face under the hit on the parent, with one PlaceByConnectors. A
+    // part of the parent that GetFaceAt does not name sends nothing.
+    public string? Snap(Guid child, DatumReference childFace, PickHit parent)
+    {
+        if (FaceAt(parent) is not { } parentFace)
+            return SnapArm.UnnamedFaceMessage;
+        return Rejection(session.Apply(new PlaceByConnectorsCommand
+        {
+            ParentBodyId = parent.Id,
+            ParentFeatureId = parentFace.FeatureId,
+            ParentElement = parentFace.Element,
+            ParentItemId = parentFace.ItemId,
+            ChildBodyId = child,
+            ChildFeatureId = childFace.FeatureId,
+            ChildElement = childFace.Element,
+            ChildItemId = childFace.ItemId,
+        }).GetAwaiter().GetResult());
+    }
+
     // ADR-0101 item 8 (phase R17b, TASK-0315): the new body of a move or a cut becomes the selection, and the focus goes to it
     // when the source was the body of the focus.
     private void Follow(Guid source, Guid made)

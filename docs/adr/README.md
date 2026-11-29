@@ -207,6 +207,7 @@ names. Do not read all of them.
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Accepted | Rendering, clients, assembly | 0038 | — |
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Accepted | Kernel, queries, assembly | — | — |
 | [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Accepted | Kernel, queries, assembly | — | — |
+| [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Accepted | Rendering, clients, assembly | — | — |
 
 ## Topics
 

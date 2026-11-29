@@ -73,8 +73,8 @@ public sealed class ProposalArcTests
         Frames(ui, [Card()], Bracket);
 
         // ADR-0101 item 3 (TASK-0315): an extrude has Move, Distance, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
-        // ADR-0122 item 1 (TASK-0348): and Dimensions.
-        var ring = DesktopUi.Layout(Display, Low, 6);
+        // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn".
+        var ring = DesktopUi.Layout(Display, Low, 7);
         Assert.Equal(ring, ui.ProposalRing);
         var band = ring.Inner + (DesktopUi.RingBand / 2f);
         foreach (var (item, least, most) in new[] { (DesktopUi.ProposalRejectItem, 235.0, 235.0), (DesktopUi.ProposalAcceptItem, 255.0, 305.0) })
@@ -90,7 +90,7 @@ public sealed class ProposalArcTests
         }
 
         Assert.True(Middle(Item(ui, DesktopUi.ProposalRejectItem)).X < Middle(Item(ui, DesktopUi.ProposalAcceptItem)).X, "Reject is not at the left end.");
-        var tools = new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel }
+        var tools = new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel }
             .Select(ui.RingTarget).Where(target => target is not null).Select(target => target!.Value).ToList();
         Assert.NotEmpty(tools);
         foreach (var end in new[] { Item(ui, DesktopUi.ProposalAcceptItem), ui.ProposalWords[1] })

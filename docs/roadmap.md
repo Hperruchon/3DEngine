@@ -646,6 +646,8 @@ Therefore each approved objective must have a track here.
 - R23 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the
   arc of the limits; the envelope is not in the window yet. v0.483, TASK-0497, ADR-0199.
 - Review — The codebase review of 2026-11-29. v0.484, TASK-0501.
+- R27 — The turn of a body that no joint holds about the axis of the view, with one `PlaceBody`, and the snap of a body to a
+  face of another body, with one `PlaceByConnectors`. v0.485, TASK-0503, ADR-0202.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1022,7 +1024,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R24 | The end-to-end scenario of the tilting support of a light: the AI finds the contact of the knob with the arm, proposes a new value, runs the checks again, and shows the envelope within 60 mm; the physical load test has its own recorded result, with the criteria C1 to C11 of the design file (ADR-0126, ADR-0157 item 12). After each phase of the assembly work. | 1–2 |
 | R25 | The preview of a proposal in the window: the new shape in dashed amber lines on the present shape, a switch "before, after, both", a table "measure, before, after", and the state of the solver after (gap G12 of the render, ADR-0157 item 8). Desktop first. After P15. The fork reads the triangles of each body with a new solid for a host that draws, and a panel at the lower right holds the switch, the table, the state of the solver and the checks that change. TASK-0462, ADR-0187. | 2 |
 | R26 | The section view: a cut plane on an origin plane or on a datum, a pad for its offset, and a cap on the cut faces; presentation only (kernel boundary: section by a plane). After K10. TASK-0447, ADR-0184. | 1–2 |
-| R27 | A tool of the window that turns a body, and the snap of a body to a body by two connectors (ADR-0157 items 3 and 4). After P11. | 2 |
+| R27 | A tool of the window that turns a body, and the snap of a body to a body by two connectors (ADR-0157 items 3 and 4). After P11. Done at v0.485: "Turn" of a body that no joint holds opens a pad of an angle about the axis of the view and sends one `PlaceBody`; "Snap" of a body with a selected face arms the next tap on a face of another body, which sends one `PlaceByConnectors`; the two tools are in the command line, and on the ring where it has room. TASK-0503, ADR-0202. | 2 |
 | R28 | The end-to-end scenario of the bookcase: the agent places the panels of a module by connectors, uses one module several times, checks the gaps and the screws, and proposes a change of a width, with the criteria C1 to C11 of the design file (ADR-0157 item 12). After P20 and K18. | 1–2 |
 | R29 | The drag of a face as a change of the value that owns the face: the distance of an extrude or the size of a primitive (ADR-0157 item 15). After P12. | to estimate |
 | R30a | The lines of the sheet in a flat view: a query of the lines of one frame from the code of GetSheet, read off the frame thread; a switch "Lines" (key L) with a light background, dashed hidden lines, no fill and no outline of a sketch; Frame fills the free part (ADR-0162 items 2 and 3). After P0.162. TASK-0406, ADR-0166. | 2 |
