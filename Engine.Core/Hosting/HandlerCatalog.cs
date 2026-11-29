@@ -110,6 +110,7 @@ public static class HandlerCatalog
         new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500
         new CheckAssemblyOrderQueryHandler(), // ADR-0200, TASK-0499
         new GetBodiesQueryHandler(),
+        new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

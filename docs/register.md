@@ -342,6 +342,18 @@ Document and places nothing, and the new body has no joint.
 Exit: an ADR decides how a joint follows a change of the shape of its bodies and a body that a command consumes, and a task
 implements it with a test, or the owner accepts the two cases.
 
+### R-0087 · The PDF and the DXF file of a sheet give no dimension line
+- class: debt
+- opened: 2026-11-29
+- due: 2027-05-28
+- extended: no
+- refs: `Engine.Core/Export/PdfExport.cs`, `Engine.Core/Export/DxfExport.cs`, `Engine.Core/Drawing/DimensionLines.cs` (`Strokes`), ADR-0203 item 7, TASK-0504
+Since R22d the SVG draws the extension lines, the dimension line and the arrows of each dimension whose length is true, and puts
+its text beside the line. The PDF and the DXF file still write the text only, centred at the place of the dimension, so the three
+files of one sheet do not show the same drawing.
+Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
+accepts the difference.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
