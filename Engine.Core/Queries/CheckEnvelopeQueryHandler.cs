@@ -90,8 +90,15 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             {
                 if (body.Handle.Id == envelope.BodyId)
                     return Failure(DiagnosticCodes.CheckEnvelopeInvalid, $"The body '{envelope.BodyId}' of the reference face moves with the joint '{jointId}', so the face has no one place (ADR-0201 item 2).");
-                if (KernelProjection.OfRecord(document, body, local: true).Solid is not { } shape)
-                    return Failure(DiagnosticCodes.GeomFacesFailed, $"The body '{body.Handle.Id}' has no solid of its shape.");
+                // Finding E265 of the codebase review of 2026-11-29 (TASK-0502): an excluded body is not taken (item 4), so it needs
+                // no solid; a mesh body or a body with a fault gets the code of the measure queries, as a body that does not move.
+                if (body.RoleOrPrint == BodyRecord.Excluded)
+                    continue;
+                if (body.Kind == ImportStlCommandHandler.MeshKind || body.Fault is not null)
+                    return Failure(MeasureTarget.SolidOf(document, body.Handle.Id).Error!);
+                var (shape, reason) = KernelProjection.OfRecord(document, body, local: true);
+                if (shape is null)
+                    return Failure(new ErrorDetail(DiagnosticCodes.GeomFacesFailed, reason!));
                 moving.Add((body, shape));
             }
 
@@ -137,7 +144,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
                 Take(Beyond(vertex.ToDoubles()), body.Handle.Id, null);
         }
 
-        var turning = moving.Where(item => item.Body.RoleOrPrint != BodyRecord.Excluded).ToList();
+        var turning = moving;
         if (joint is { Limits: { } limits } && at is not null && turning.Count > 0)
         {
             ct.ThrowIfCancellationRequested();

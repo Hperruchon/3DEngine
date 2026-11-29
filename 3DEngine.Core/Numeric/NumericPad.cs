@@ -49,7 +49,10 @@ public sealed class NumericPad
     public void Append(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var accepted = new string(text.Where(Characters.Contains).ToArray());
+        // Finding V245 of the codebase review of 2026-11-29 (TASK-0502), answer Q2 A of the owner: a comma is the decimal sign
+        // of the keyboard of many locales, so it appends a point. The grammar of Expression has no comma, and each field of a pad
+        // is a field of its own. Until TASK-0502 the pad dropped the comma, so "12,5" gave 125 (ADR-0032, History).
+        var accepted = new string(text.Replace(',', '.').Where(Characters.Contains).ToArray());
         var room = Expression.MaximumLength - _texts[Active].Length;
         _texts[Active] += accepted[..Math.Min(accepted.Length, Math.Max(room, 0))];
         Message = null;

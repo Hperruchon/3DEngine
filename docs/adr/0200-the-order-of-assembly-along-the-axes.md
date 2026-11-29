@@ -99,3 +99,7 @@ joint, which has no direction to leave, and wrong for an order of assembly.
 
 - 2026-11-29 · TASK-0499 · The record, Accepted under the standing order of 2026-11-28. The sweep of ADR-0196 moved to
   `ExactSweep.cs`.
+- 2026-11-29 · TASK-0502 · Finding E261 of the codebase review of 2026-11-29: with no `bodyIds` the order needs two live bodies
+  or more too, else `E-CHECK-PAIR-INVALID`, as an explicit list of one body gets (item 1). Until TASK-0502 a Document of no live
+  body threw, and one live body gave a complete order. Finding E262: one round pin in its hole passes the bound of work of item 5;
+  row K24 decides that bound.

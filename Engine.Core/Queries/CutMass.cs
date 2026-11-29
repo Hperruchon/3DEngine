@@ -310,7 +310,13 @@ internal static class CutMass
         if (KernelProjection.Local(document, hole.BodyId).Solid is not { } body || HoleTool.Of(hole, body, placement, check: false).Shape is not { } shape)
             return null;
         var curve = HoleTool.Curve(shape);
-        return new Tool(Placements.Point(placement, curve.Base), Placements.Direction(placement, curve.Axis), curve.Radius, Kind.Cylinder, hole.CommandId, new FaceTag(hole.CommandId, HoleTool.Wall));
+
+        // Finding E263 of the codebase review of 2026-11-29 (TASK-0502), answer Q1 A of the owner: the axis of the measure is the
+        // exact normal of the face, scaled to the height of the tool, not the unit of that normal in doubles. On a turned body the
+        // doubles of the unit were not parallel to the face across the axis, and the measure took the facets (ADR-0198, History).
+        var normal = body.Polygons.First(polygon => polygon.Tag == new FaceTag(hole.FeatureId, hole.Element, hole.ItemId)).Plane.Normal;
+        var axis = normal * -Rational.FromDouble(shape.Height / Math.Sqrt(normal.Dot(normal).ToDouble()));
+        return new Tool(Placements.Point(placement, curve.Base), Placements.Direction(placement, axis), curve.Radius, Kind.Cylinder, hole.CommandId, new FaceTag(hole.CommandId, HoleTool.Wall));
     }
 
     // The body before the Subtract less the part of the tool that it holds. A tool of a cylinder or a cone joins the open

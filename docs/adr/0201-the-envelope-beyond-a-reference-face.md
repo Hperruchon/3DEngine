@@ -83,3 +83,6 @@ the housing and the cable excluded, and gets the body and the turn that reach it
 ## History
 
 - 2026-11-29 · TASK-0500 · The record, Accepted under the standing order of the owner of 2026-11-28.
+- 2026-11-29 · TASK-0502 · Finding E265 of the codebase review of 2026-11-29: a body with the role `excluded` that moves with
+  the joint is not taken and needs no solid (item 4), and a moving mesh body or body with a fault gets the code of the measure
+  queries, `E-MESH-UNSUPPORTED` or `E-GEOM-BODY-FAULTED` (item 6).

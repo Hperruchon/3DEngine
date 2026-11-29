@@ -156,6 +156,11 @@ internal static class TurnHandle
     {
         ArgumentNullException.ThrowIfNull(start);
         var (dc, ds) = ((to.A * from.A) + (to.B * from.B), (to.B * from.A) - (to.A * from.B));
+
+        // Finding V243 of the codebase review of 2026-11-29 (TASK-0502): a turn of the drag that rounds to no whole degree keeps
+        // the start value, so a drag back to its start sends nothing also for a value that is not a whole degree (item 4).
+        if (Math.Round(Math.Atan2(ds, dc) * 180 / Math.PI, MidpointRounding.AwayFromZero) == 0)
+            return start;
         var (c, s) = ((start.Cos * dc) - (start.Sin * ds), (start.Cos * ds) + (start.Sin * dc));
         return Limited(Math.Round(Math.Atan2(s, c) * 180 / Math.PI, MidpointRounding.AwayFromZero), limits);
     }
@@ -269,7 +274,10 @@ internal static class TurnHandle
         var range = Arc(lower, span);
         if (travel is { Free: false, Contact: { } contact })
         {
-            var reach = Math.Min(FromLower(Degrees(contact), limits), span);
+            // Finding V244 of the codebase review of 2026-11-29 (TASK-0502): a contact within LimitDegrees below the lower limit is
+            // the lower limit, as Limited takes it, so the rounding of a contact there gives no free arc.
+            var fromLower = FromLower(Degrees(contact), limits);
+            var reach = 360 - fromLower <= LimitDegrees ? 0 : Math.Min(fromLower, span);
             var blocked = FromLower(Degrees(value), limits) is var at && at > reach + LimitDegrees && at <= span + LimitDegrees;
             return new Picture(pivot, circle, range, Arc(lower, reach), Arc(lower + reach, span - reach), knob, At(lower + reach), blocked);
         }
@@ -375,8 +383,10 @@ internal sealed class TurnActions(DocumentSession session)
                 Follow(camera, width, height, end.X, end.Y, preview);
                 var value = Value;
                 Reset(preview);
-                // An agent or an undo can change the joint during the drag; the end then sends nothing, as a cancel.
-                if (value is { } chosen && shown is { } now && now.Joint.Id == joint.Id && chosen != now.Joint.Value)
+                // An agent or an undo can change the joint during the drag; the end then sends nothing, as a cancel. Finding V241 of
+                // the codebase review of 2026-11-29 (TASK-0502): the record now is compared with the record at the start of the drag,
+                // not only the value of the drag with the value now, so the drag does not write over the value of an agent.
+                if (value is { } chosen && shown is { } now && now.Joint == joint && chosen != joint.Value)
                     rejection = send(joint.Id, chosen);
                 return true;
 

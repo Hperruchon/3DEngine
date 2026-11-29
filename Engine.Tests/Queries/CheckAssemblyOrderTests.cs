@@ -2,6 +2,7 @@ using Engine.Contracts;
 using Engine.Contracts.Geometry;
 using Engine.Core;
 using Engine.Core.Commands;
+using Engine.Core.Geometry;
 using Engine.Core.Hosting;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
@@ -165,6 +166,39 @@ public sealed class CheckAssemblyOrderTests
         }
 
         Assert.True((await Order(session, $"{a},{b}")).Complete);
+    }
+
+    // Item 1 and finding E261 of the codebase review of 2026-11-29 (TASK-0502): with no bodyIds, a Document of no live body or of
+    // one live body gives no order, as an explicit list of one body does; it threw for no body and gave a complete order for one.
+    [Fact]
+    public async Task A_Document_Of_Fewer_Than_Two_Live_Bodies_Gives_No_Order()
+    {
+        var session = NewSession(new InProcessMeshBackend());
+        Assert.Equal(DiagnosticCodes.CheckPairInvalid, (await session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Error?.Code);
+
+        await Box(session, 2, 2, 2, 0, 0, 0);
+        Assert.Equal(DiagnosticCodes.CheckPairInvalid, (await session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Error?.Code);
+
+        var second = Output(await Applied(session, new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 }));
+        await Applied(session, new PlaceBodyCommand { BodyId = second, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 0, Dz = 0 });
+        Assert.True((await Order(session)).Complete);
+    }
+
+    // Item 5 and finding E262 of the codebase review of 2026-11-29: a round pin in a hole of the command Hole needs more tests of
+    // the sweeps than the bound of work, because the facets of the pin and of the hole touch along each move; row K24 decides that
+    // bound. The measure of the review was 5,458,464 tests for this pair.
+    [NativeManifoldFact]
+    public async Task A_Round_Pin_In_Its_Hole_Passes_The_Bound_Of_Work()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
+        Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
+        Output(await Applied(session, new CreateCylinderCommand { Radius = 3, Height = 30 }));
+
+        var result = await session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, result.Error?.Code);
+        Assert.Contains("above the limit of 100000", result.Error!.Message, StringComparison.Ordinal);
     }
 
     // Two steps are equal when they have the same bodies in the same order and the same direction.

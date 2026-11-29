@@ -140,6 +140,41 @@ public sealed class CheckTravelTests
         Assert.InRange(three.Samples, 3, 50);
     }
 
+    // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the upper limit (1.9999999999999998, -5) is a very small turn
+    // clockwise of the lower limit (2, -5), so in exact numbers the travel is a turn just below a whole turn, and the value (1, 0)
+    // is in the limits. A block that the child overlaps at (1, 0) is a contact of that travel. Before TASK-0502 the doubles of the
+    // rest rounded to no turn, and the travel was free after one sample.
+    [Fact]
+    public async Task A_Travel_Just_Below_A_Whole_Turn_Meets_A_Body_On_Its_Way()
+    {
+        var (lowerCos, lowerSin, upperCos, upperSin) = (2.0, -5.0, 1.9999999999999998, -5.0);
+        var limits = new JointLimits(new JointValue(lowerCos, lowerSin, 0), new JointValue(upperCos, upperSin, 0));
+        Assert.True(JointTree.InLimits(JointRecord.Pivot, new JointValue(1, 0, 0), limits));
+
+        async Task<(DocumentSession Session, Guid Joint)> Pivot()
+        {
+            var session = NewSession();
+            var parent = await Box(session, 40, 30, 10);
+            var child = await Box(session, 20, 10, 6);
+            var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
+            {
+                Cos = lowerCos, Sin = lowerSin, LowerCos = lowerCos, LowerSin = lowerSin, UpperCos = upperCos, UpperSin = upperSin,
+            }), "jointId");
+            return (session, joint);
+        }
+
+        var (blocked, joint) = await Pivot();
+        await Box(blocked, 6, 2, 2, 23, 8, 0);
+        var travel = await Travel(blocked, joint);
+        Assert.False(travel.Free);
+        Assert.True(JointTree.InLimits(JointRecord.Pivot, travel.Contact!, limits));
+
+        var (open, free) = await Pivot();
+        var whole = await Travel(open, free);
+        Assert.True(whole.Free);
+        Assert.InRange(whole.Samples, 3, CheckTravelQueryHandler.SampleLimit);
+    }
+
     // Item 3: a body that overlaps a turning body at the lower limit is a contact at the lower limit, with the gap 0.
     [Fact]
     public async Task An_Overlap_At_The_Lower_Limit_Is_A_Contact_There()

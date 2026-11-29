@@ -1,5 +1,6 @@
 using Engine.Contracts;
 using Engine.Contracts.Joints;
+using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Geometry;
@@ -159,6 +160,48 @@ public sealed class CheckEnvelopeTests
         Assert.Equal(DiagnosticCodes.CheckEnvelopeInvalid, (await Envelope(session, parent, "+z", fixedJoint)).Error!.Code);
         Assert.Equal(DiagnosticCodes.JointNotFound, (await Envelope(session, parent, "+z", Guid.NewGuid())).Error!.Code);
         Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await Envelope(session, Guid.NewGuid(), "+z")).Error!.Code);
+    }
+
+    // Items 4 and 6 and finding E265 of the codebase review of 2026-11-29 (TASK-0502): a body with a fault under the child gets
+    // E-GEOM-BODY-FAULTED, as with no joint and as CheckTravel gives it; with the role excluded it is not taken, so the query
+    // answers with and with no joint. Before TASK-0502 the query with the joint asked a solid of it first and gave
+    // E-GEOM-FACES-FAILED for each of the two.
+    [NativeManifoldFact]
+    public async Task A_Moving_Body_With_A_Fault_Gets_The_Code_Of_A_Fault_And_An_Excluded_One_Is_Not_Taken()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        var parent = await Box(session, 40, 30, 10);
+        var child = await Box(session, 20, 10, 6);
+        var joint = Output(await Applied(session, Pivot(0, 1) with
+        {
+            ParentBodyId = parent, ParentFeatureId = parent, ChildBodyId = child, ChildFeatureId = child,
+        }), "jointId");
+
+        var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
+        (double X, double Y)[] corners = [(1, 2), (11, 2), (11, 8), (1, 8)];
+        var points = new Guid[corners.Length];
+        for (var i = 0; i < points.Length; i++)
+            points[i] = Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = corners[i].X, Y = corners[i].Y }), "pointId");
+        for (var i = 0; i < points.Length; i++)
+            await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Length] });
+        var body = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 3 }), "bodyId");
+        await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = child, ParentFeatureId = child, ParentElement = "+z",
+            ChildBodyId = body, ChildFeatureId = body, ChildElement = "start",
+        });
+        Assert.Null((await Envelope(session, parent, "+z", joint)).Error);
+
+        await session.Apply(new MoveSketchPointCommand { CommandId = Guid.NewGuid(), SketchId = sketch, PointId = points[1], X = 5, Y = 12 });
+        Assert.NotNull(await session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == body).Fault));
+        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await Envelope(session, parent, "+z", joint)).Error?.Code);
+        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await Envelope(session, parent, "+z")).Error?.Code);
+
+        await Applied(session, new SetBodyRoleCommand { BodyId = body, Role = BodyRecord.Excluded });
+        var envelope = await Answer(session, parent, "+z", joint);
+        Assert.Equal([body], envelope.Excluded);
+        Assert.Null((await Envelope(session, parent, "+z")).Error);
     }
 
     // Item 1: the side of a cylinder is curved, so it is not the reference of an envelope.

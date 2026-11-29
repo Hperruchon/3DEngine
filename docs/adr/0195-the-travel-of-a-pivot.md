@@ -87,3 +87,6 @@ no contact comes before it.
 - 2026-11-29 · TASK-0498 · Finding E259 of the third codebase review of 2026-11-28: when the turn from the lower to the upper
   limit is below a half turn in exact numbers, and the doubles of the first rest round to a turn just below a whole turn, no
   travel is left. So limits of one direction with two lengths give one sample, as `JointTree.InLimits` takes them.
+- 2026-11-29 · TASK-0502 · Finding E264 of the codebase review of 2026-11-29, the other direction of E259: when the turn from
+  the lower to the upper limit is beyond a half turn in exact numbers, and the doubles of the first rest round to a turn at or
+  just above zero, the travel is a turn just below a whole turn, and its first step is a half turn.

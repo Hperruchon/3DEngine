@@ -444,6 +444,12 @@ public sealed class GroupHistoryTests
         Assert.Equal(1, thrown.Data[DocumentSession.FailedIndexKey]);
         Assert.Equal(false, thrown.Data[DocumentSession.ReversedKey]);
         Assert.Equal(["CreateBox"], (await Log(session)).Select(command => command.Name));
+
+        // Finding E266 of the codebase review of 2026-11-29 (TASK-0502): the exception also holds the results before it, with the
+        // refusal of the command whose Undo threw, so the record of a proposal keeps that refusal.
+        var results = Assert.IsAssignableFrom<IReadOnlyList<CommandResult>>(thrown.Data[DocumentSession.ResultsKey]);
+        Assert.Equal([CommandStatus.Applied, CommandStatus.Rejected], results.Select(result => result.Status));
+        Assert.NotNull(results[1].Error?.Code);
     }
 
     // A stream whose write of a line that holds the text fails, as a full disk does.

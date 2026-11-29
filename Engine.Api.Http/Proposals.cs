@@ -194,6 +194,10 @@ public sealed partial class Proposals : IDisposable
                 if (entry.State == ProposalStates.Applying)
                 {
                     entry.FailedIndex = exception.Data[DocumentSession.FailedIndexKey] is int index ? index : entry.Results.Count;
+                    // Finding E266 of the codebase review of 2026-11-29 (TASK-0502): the results before the throw, with the refusal of
+                    // the command whose Undo threw, go to the record, as after a refusal with no throw.
+                    if (exception.Data[DocumentSession.ResultsKey] is IReadOnlyList<CommandResult> before)
+                        entry.Results.AddRange(before);
                     // TASK-0477 (finding E250 of the codebase review of 2026-11-28): the steps before the command stay applied when
                     // the Undo of the group did not apply, so the code says it, as for a command that does not apply.
                     if (exception.Data[DocumentSession.ReversedKey] is false)

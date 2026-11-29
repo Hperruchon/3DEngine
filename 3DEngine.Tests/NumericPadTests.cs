@@ -39,7 +39,7 @@ public class NumericPadTests
         Assert.Equal(0, pad.Active);
     }
 
-    // ADR-0032 item 3: the pad accepts only the characters of the grammar.
+    // ADR-0032 item 3: the pad accepts only the characters of the grammar; a comma is a point (finding V245, TASK-0502).
     [Fact]
     public void The_Pad_Drops_Each_Character_That_The_Grammar_Does_Not_Have()
     {
@@ -48,7 +48,20 @@ public class NumericPadTests
 
         pad.Append("1,5 €x+pi\t");
 
-        Assert.Equal("15 +pi", pad.Fields[0].Text);
+        Assert.Equal("1.5 +pi", pad.Fields[0].Text);
+    }
+
+    // Finding V245 of the codebase review of 2026-11-29 (TASK-0502), answer Q2 A: a comma is a decimal sign, so "12,5" gives 12.5.
+    // Until TASK-0502 the pad dropped the comma and gave 125.
+    [Fact]
+    public void A_Comma_Is_A_Decimal_Sign()
+    {
+        var pad = new NumericPad("Angle", "°", new PadField("angle", string.Empty));
+
+        pad.Append("12,5");
+
+        Assert.Equal("12.5", pad.Fields[0].Text);
+        Assert.Equal([12.5], pad.Apply()!);
     }
 
     [Fact]

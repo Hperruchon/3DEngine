@@ -131,3 +131,7 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
 ## History
 
 - 2026-11-28 · TASK-0497 · Accepted under the standing order of the owner of 2026-11-28. Amends ADR-0038 item 7.
+- 2026-11-29 · TASK-0502 · Findings V241, V243 and V244 of the codebase review of 2026-11-29: the end of a drag sends nothing
+  when the record of the joint is not the record at the start of the drag (item 4); a turn of the drag that rounds to no whole
+  degree keeps the start value (item 4); and a first contact within `LimitDegrees` below the lower limit is the lower limit on
+  the arc.
