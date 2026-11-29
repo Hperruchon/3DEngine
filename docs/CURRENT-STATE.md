@@ -15212,3 +15212,39 @@ has a curved body.
 New tests: 4. The test list holds 3483 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1. Since the review of v0.478, 3 product milestones and 4
 entries followed it. The failed runs since the entry v0.481, from the API: none.
+
+## v0.483 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel (R23, TASK-0497)
+
+ADR-0199 records R23 and amends ADR-0038 item 7. The window holds the joints of the Document from one read and from the events of
+the joints. A tight joint whose parent is live holds its child, so the ring and the command line of that child have no "Move", and
+the translate gizmo does not show on it: a `Translate` consumes the body and leaves the joint. The child of a pivot gets "Turn",
+which shows the angle, as "30°", and opens the pad of the angle in degrees; an apply sends one `SetJointValue`. A whole number of
+quarter turns gives the exact numbers 1, 0 and -1, so 90 degrees gives (0, 1).
+
+The turn handle takes the place of the gizmo: a circle of 80 points in the plane of the parent connector, the arc of the limits, and
+a knob at the value. A drag turns the value by the turn of the pointer about the pivot, to a whole degree; an angle outside the
+limits gives the nearer limit with the numbers of the limit itself. The end sends one `SetJointValue` with the cosine and the sine,
+and no angle enters the log (determinism rule 2); a cancel and no change send nothing. During the drag the drawing of the child and
+of each body under it through a tight joint turns about the axis. For a pivot with limits the window reads `CheckTravel` off the
+frame thread, one time for each version and joint: the arc is in the colour "correct" up to the first contact and in the colour of a
+contact after it, with a mark and a note with the names of the two bodies and the angle of the contact, or the code of a refusal.
+The row R23 said "one `Rotate` at the end of a drag"; ADR-0191 and ADR-0193 replaced it, and the roadmap row now says so. The
+envelope waits for K13, and a slider has no handle and no pad. No change of `Engine.Contracts`, `Engine.Core` or `3DEngine.Core`, and no new code; the standing
+order of 2026-11-28 answered the choices with the recommended option.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. The branch took `main` at v0.480 with the
+review of v0.478 (TASK-0495), and at v0.482 with K13 and K19; before the first merge only `A_Review_Is_Not_Overdue` failed, and
+the entry had the version v0.479.
+`JointTurnTests` holds a test of each item; `JointTurnImageTests` renders off screen a parent, a child and a knob fixed on the child:
+the preview of a turn of 90 degrees and the picture after the command differ at 0 of 76 800 pixels on the computer of the owner, and
+the turn changes 828 pixels. Twelve injections each made a named test
+fail: no offset in the preview (also the picture test, after a knob off the axis went into it), the lower limit for each angle
+outside the limits, no exact quarter turn, "Move" on a held body, a loose joint that holds, a subtree through a loose joint, an
+answer of another joint in the cache, a free arc that ignores the contact, an end that sends the same value, no `joint.changed`, a
+pad in radians, and no knob. The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass. Not verified: no person
+saw the window, and continuous integration has not run on the merge commit.
+
+New tests: 17. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 4 product milestones and 5 entries
+followed it. The failed runs since the entry v0.482, as the coordinating session read them: run 46200468021 of `f3ae5311` on this
+branch, which failed only on `A_Review_Is_Not_Overdue` before the review was on `main`.

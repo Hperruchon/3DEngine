@@ -401,6 +401,23 @@ internal sealed class SessionBodies : IDisposable
         }
     }
 
+    // ADR-0199 item 5 (phase R23, TASK-0497): the drawing of a body turns by the unit quaternion about the pivot of a drag of the
+    // turn handle. The engine does not change, and null gives the drawing back.
+    public void PreviewTurn(Guid bodyId, (double X, double Y, double Z) pivot, (double W, double X, double Y, double Z)? turn)
+    {
+        if (_entities.TryGetValue(bodyId.ToString(), out var entity))
+        {
+            entity.Transform = turn is { } q
+                ? TurnHandle.Preview(entity.Origin, pivot, q) with { Scale = entity.Transform.Scale }
+                : entity.Transform with { Position = System.Numerics.Vector3.Zero, Rotation = System.Numerics.Quaternion.Identity };
+            _unions = null;
+        }
+    }
+
+    // ADR-0199 item 3: the placement of a live body as its last event gave it, or the identity (ADR-0191 item 1).
+    public BodyPlacement PlacementOf(Guid bodyId)
+        => _geometry.TryGetValue(bodyId, out var key) && key.Placement is { } placement ? placement : BodyPlacement.Identity;
+
     // The box around each visible live body that has a mesh, or null when none has one.
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds => Union(hiddenToo: false);
 
@@ -466,7 +483,9 @@ internal sealed class SessionBodies : IDisposable
     private ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) Shifted(string meshId)
     {
         var (min, max) = _boxes[meshId];
-        var offset = _entities.TryGetValue(meshId, out var entity) ? entity.Transform.Position : System.Numerics.Vector3.Zero;
+        // ADR-0199 item 5 (phase R23, TASK-0497): the drawing of a turn moves no box, because its position is not an offset of the
+        // box; the box stays at rest until the command.
+        var offset = _entities.TryGetValue(meshId, out var entity) && entity.Transform.Rotation.IsIdentity ? entity.Transform.Position : System.Numerics.Vector3.Zero;
         return ((min.X + offset.X, min.Y + offset.Y, min.Z + offset.Z), (max.X + offset.X, max.Y + offset.Y, max.Z + offset.Z));
     }
 

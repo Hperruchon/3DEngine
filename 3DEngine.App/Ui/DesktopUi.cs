@@ -672,6 +672,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         (_dimensionPlates, PlacedLabels) = ([], []);
         if (face is not null && !page)
             FaceOutline(face);
+        // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
+        if (!page && _home is null)
+            TurnPicture();
         // ADR-0083 D6 (TASK-0259): the home screen takes the place of the panel and of the controls of a document.
         if (_home is { } recent)
         {

@@ -1,13 +1,13 @@
 ---
 id: 0038
 title: The translate gizmo of the desktop
-status: Accepted
+status: Amended
 topic: Rendering, clients
 date: 2026-10-30
 supersedes: []
 superseded-by: []
 amends: ['0026']
-amended-by: []
+amended-by: ['0199']
 affects:
   - 3DEngine.Core/Input/**
   - 3DEngine.Core/Gizmo/**
@@ -61,7 +61,9 @@ Four facts constrain the design:
    of the codebase review of 2026-10-30 (b)).
 6. **The keyboard (R9-Q6).** The pad of R10 is the keyboard of the gizmo. The gizmo adds no key other than Escape.
 7. **The scope (R9-Q7).** The gizmo shows on the selected body when the body is live and visible, the mode is
-   `Scene`, and no pad is open. The pivot is the centre of the box of the body. The pick comes from R8b.
+   `Scene`, and no pad is open. The pivot is the centre of the box of the body. The pick comes from R8b. ADR-0199 item 1
+   (TASK-0497): the gizmo does not show on a body that a tight joint with a live parent holds, and the turn handle of a
+   pivot takes its place (ADR-0199 item 3).
 8. **The offset.** An arrow moves the body along its axis: the offset is the change of the point of the axis that is
    nearest to the ray through the pointer. A square moves the body in its plane: the offset is the change of the
    point where the ray meets the plane through the pivot. A ray parallel to the axis or to the plane keeps the last
@@ -90,3 +92,4 @@ the same intents, and a test holds it. The pad stays the exact way to move.
   of the plan of 2026-10-30.
 - 2026-10-30 · TASK-0124 · Item 5: other input during a drag gives nothing (V53, Q2 A of the owner). Item 8: a ray whose
   nearest point to the axis is nearer than the near plane keeps the last offset (V51).
+- 2026-11-28 · TASK-0497 · Amended by ADR-0199: item 7, no gizmo on a body that a joint holds.
