@@ -15248,3 +15248,36 @@ New tests: 17. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngin
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 4 product milestones and 5 entries
 followed it. The failed runs since the entry v0.482, as the coordinating session read them: run 46200468021 of `f3ae5311` on this
 branch, which failed only on `A_Review_Is_Not_Overdue` before the review was on `main`.
+
+## v0.485 — The turn of a body about the axis of the view and the snap of a body to a body by two faces (R27, TASK-0503)
+
+ADR-0202 records R27. A body that is not a mesh and that no joint holds gets "Turn" in the command line, and after "Move" on the
+ring where the ring has room. "Turn" opens a pad of one angle in degrees, which starts at 0; its title names the axis x, y or z of the Document nearest to
+the direction of the view, as "Turn about z". An apply sends one `PlaceBody`: the body turns about the line of that axis through
+the centre of its box, so it stays in its place on the screen. The command holds the seven numbers of the new placement and no
+angle (determinism rule 2), and a whole number of quarter turns gives exact numbers for the half angle. The pad gives a change from
+the placement at the time of the apply, so a change of the body by an agent while the pad is open is not lost.
+
+When a face of such a body is selected, the command line, and the ring where it has room, also have "Snap". On each display "Snap"
+and then "Turn" leave a ring with no room first, before "Rename": the ring with them must keep its inner radius and its span. So a
+small ring and the portrait ring of a phone keep the tools and the layout of v0.483 (the answer "Ring if room" of the owner). It arms the next tap of the mode Scene with
+the body, its face and its placement. A tap on a face of another body sends one `PlaceByConnectors`, with the face under the tap
+for the parent and the armed face for the child, so the child goes onto the parent face to face. A change of the armed body since
+the arm, a tap on no body or on the armed body, and a face that `GetFaceAt` does not name send nothing, with a message; the key
+Escape ends the arm. No change of `Engine.Contracts`, `Engine.Core` or `3DEngine.Core`, and no new code. The owner told the window
+lane to start R27 on 2026-11-29, and each choice takes the recommended option.
+
+**Proof.** A clean build gives 0 warnings. `dotnet test` passes with the image tests, but for `A_Review_Is_Not_Overdue` until the
+review of v0.483 (TASK-0501) is on `main`. A first full run failed in 20 tests of the ring and of the layout, because "Turn" on each
+ring made small rings grow over the rows and the windows; the rule of the room corrected it, and the fixed label lists of the large
+landscape rings now have "Turn". `BodyPlaceTests` holds a test of each item: the turn and the snap against the engine, the arm, the
+ring, the command line and the pad on a landscape display and on a portrait display. Eight injections each made a named test fail: no centre in the new offset, a wrong sign of a quarter turn, the
+smallest part of the view for the axis, "Turn" on a held body, an arm that ignores the placement, the wrong face of the child (after
+a check of the turn of the child went into the test), the wrong axis in the action of the pad, and "Snap" with no selected face; five more for the rule of the room each made a
+named test of the ring or of the layout fail.
+The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass. Not verified: no person saw the window, and
+continuous integration has not run on this branch.
+
+New tests: 8. The test list holds 3508 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1025 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.483, 1 product milestone and 2
+entries followed it. The failed runs since the entry v0.484, from the runs: none on this branch.

@@ -47,9 +47,9 @@ public class RingImageTests
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, body, ringCentre: centre, ringBody: size);
             // ADR-0101 item 3 (TASK-0315): a box has Move, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
-            // ADR-0122 item 1 (TASK-0348): and Dimensions.
-            Assert.Equal([DesktopUi.MoveLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
-            ring = DesktopUi.Layout(new Vector2(Width, Height), centre, 5, size);
+            // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn", where the ring has room for it.
+            Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+            ring = DesktopUi.Layout(new Vector2(Width, Height), centre, 6, size);
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>
                 renderer.Record(commandBuffer, framebuffer, frameExtent, scene, camera,

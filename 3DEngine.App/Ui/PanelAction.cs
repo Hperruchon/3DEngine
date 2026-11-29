@@ -139,6 +139,13 @@ internal sealed record SetDistanceAction(Guid Body, double Distance) : PanelActi
 // SetJointValue.
 internal sealed record SetJointValueAction(Guid Joint, double Cos, double Sin) : PanelAction;
 
+// ADR-0202 items 2 and 3 (phase R27, TASK-0503): an apply of the pad "Turn" of a body that no joint holds, by an angle in degrees
+// about the axis of the Document with the index (0 for x, 1 for y, 2 for z), for one PlaceBody; and "Snap", which arms the next
+// tap for one PlaceByConnectors.
+internal sealed record TurnBodyAction(Guid Body, int Axis, double Degrees) : PanelAction;
+
+internal sealed record SnapBodyAction(Guid Body) : PanelAction;
+
 // ADR-0034 item 6: a new sketch on a datum, the edit of a live sketch, and the end of the mode.
 internal sealed record NewSketchAction(Guid Datum) : PanelAction;
 

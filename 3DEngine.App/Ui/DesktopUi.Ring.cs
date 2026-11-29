@@ -461,10 +461,14 @@ internal sealed unsafe partial class DesktopUi
             // Finding V130 of the codebase review of 2026-11-07 (b) (TASK-0271): a mesh body takes no move (ADR-0083 item 4).
             // ADR-0199 items 1 and 2 (phase R23, TASK-0497): a body that a joint holds takes no move, and the child of a pivot gets
             // "Turn" in its place.
+            // ADR-0202 items 1 and 3 (phase R27, TASK-0503): a body that no joint holds gets "Turn" after "Move", and "Snap" when one of
+            // its faces is selected.
             if (Turns(body))
                 labels.Add(TurnLabel);
-            else if (body.Kind != Engine.Core.Commands.ImportStlCommandHandler.MeshKind && !Held(body))
-                labels.Add(MoveLabel);
+            else if (Places(body))
+                labels.AddRange([MoveLabel, TurnLabel]);
+            if (Places(body) && _face is not null)
+                labels.Add(SnapLabel);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
             labels.Add(body.Visible ? HideLabel : ShowLabel);
@@ -489,6 +493,23 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0119 item 2: on a landscape body ring that has no room for each tool in RingSpan, "Rename" and then "Edit sketch" leave
         // the ring; the first row of the rows renames the body, and the row "Made from" opens its sketch.
         // ADR-0122 item 1 (phase R20b, TASK-0348): then "Dimensions" leaves; the command line and the panel keep its toggle.
+        // ADR-0202 item 1 (phase R27, TASK-0503): on each display, "Snap" and then the "Turn" of a body that no joint holds leave a
+        // body ring that has no room for them, before each other tool: the ring with them must keep the inner radius of the ring
+        // without them, and its segments must stay in RingSpan. So a small ring keeps the layout that it had before R27, and the
+        // command line keeps the two tools.
+        if (!_sketchActive && body is not null && Places(body))
+        {
+            var spares = new[] { SnapLabel, TurnLabel };
+            var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop);
+            foreach (var spare in spares)
+            {
+                var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop);
+                if (trial.Inner == without.Inner && (labels.Count * trial.Segment) + ((labels.Count - 1) * RingGap) <= RingSpan + 0.001f)
+                    break;
+                labels.Remove(spare);
+            }
+        }
+
         if (!_sketchActive && body is not null && !Portrait(displaySize))
         {
             foreach (var spare in new[] { RenameLabel, EditSketchLabel, DimensionsLabel })
@@ -680,6 +701,12 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0199 item 2 (phase R23, TASK-0497): "Turn" opens the pad of the angle of the pivot.
         if (label == TurnLabel && Turns(body) && _joint is { } joint)
             OpenTurnPad(joint);
+        // ADR-0202 items 2 and 3 (phase R27, TASK-0503): "Turn" of a body that no joint holds opens the pad of a turn about the axis
+        // of the view, and "Snap" arms the next tap.
+        else if (label == TurnLabel && Places(body))
+            OpenBodyTurnPad(body);
+        else if (label == SnapLabel && Places(body))
+            _actions.Add(new SnapBodyAction(body.Id));
         else if (label == MoveLabel)
             OpenPad(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), scope: PadScope.Body);
         else if (label == SetDistanceLabel)

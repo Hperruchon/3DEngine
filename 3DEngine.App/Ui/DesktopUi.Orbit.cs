@@ -65,7 +65,9 @@ internal sealed unsafe partial class DesktopUi
          // ADR-0184 item 1 (phase R26, TASK-0447): the tools of the section.
          SectionLabel, SectionPlaneLabel, SectionOffsetLabel, SectionFlipLabel,
          // ADR-0199 item 2 (phase R23, TASK-0497): the tool of a pivot.
-         TurnLabel];
+         TurnLabel,
+         // ADR-0202 item 3 (phase R27, TASK-0503): the snap of a body.
+         SnapLabel];
 
     // The icon of a segment, drawn with the draw list at its centre: none for a label with no icon.
     private static bool RingIcon(ImDrawListPtr list, string label, Vector2 c, uint ink)
@@ -189,7 +191,7 @@ internal sealed unsafe partial class DesktopUi
                 return true;
             // ADR-0184 item 1: the icons of the section. ADR-0199 item 2 (phase R23, TASK-0497): the icon of "Turn".
             default:
-                return SectionIcon(list, label, c, ink, h, w) || TurnIcon(list, label, c, ink, h, w);
+                return SectionIcon(list, label, c, ink, h, w) || TurnIcon(list, label, c, ink, h, w) || SnapIcon(list, label, c, ink, h, w);
         }
     }
 }
