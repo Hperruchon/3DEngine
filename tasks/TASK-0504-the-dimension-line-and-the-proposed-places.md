@@ -84,7 +84,7 @@ ADR-0203 holds the decisions and the alternatives. Each choice takes the recomme
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch r22d-dimension-place) · v0.486
+Status: Active · commit (the merge of the branch r22d-dimension-place) · v0.487
 
 ## Method
 
@@ -106,3 +106,4 @@ SVG; the tests check the numbers of the strokes and of the texts.
   paper, a diameter from the centre, the first side edge of an extrude, a proposal on the side of the view, a value of the sheet
   proposed again, a value that is not true proposed, strokes for a value that is not true (after a diameter seen edge on went into
   the test), no gap of the text, no spacing of the proposals, and no extension lines. Local: 0 warnings, 3516 tests pass.
+- 2026-11-29: took `main` at `8145afb4` (v0.486), with P0.204 (TASK-0502); the ledger entry is v0.487.

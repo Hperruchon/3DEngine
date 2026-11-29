@@ -15306,7 +15306,68 @@ New tests: 8. The test list holds 3508 (2089 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 1 product milestone and 1
 entry followed it. The failed runs since the entry v0.484, from the runs: none on this branch.
 
-## v0.486 — The line of a dimension of a sheet and the places that the engine proposes for an agent (R22d, TASK-0504)
+## v0.486 — The medium and low findings of the codebase review of 2026-11-29 (P0.204, TASK-0502)
+
+The codebase review of 2026-11-29 found two medium and ten low findings. The owner answered its questions "A for both" and then
+"start P0.204".
+
+**E261.** `CheckAssemblyOrder` with no `bodyIds` threw for a Document of no live body and gave a complete order for one. It now
+refuses fewer than two live bodies with `E-CHECK-PAIR-INVALID`, as an explicit list of one body gets (ADR-0200, History). The row
+of the code in `docs/diagnostics.md` names the case.
+
+**V241.** The end of a drag of the turn handle compared the value of the drag with the value of the joint now, so a change of an
+agent or of an undo during the drag did not cancel it, and the drag wrote over that value. The end now sends nothing when the record
+of the joint is not the record at the start of the drag (ADR-0199, History).
+
+**E262.** One round pin in its hole of the command `Hole` passes the bound of work of `CheckAssemblyOrder`. A test records the
+refusal, and row K24 holds the measure of the review: 5,458,464 tests of the sweeps, 55 times the bound.
+
+**E263, answer Q1 A.** The axis of the measure of a hole is now the exact normal of its face, scaled to the height of the tool, so a
+hole on a turned body has the volume of the true circle, as ADR-0198 item 7 says (ADR-0198, History).
+
+**E264.** The other direction of E259: when the exact turn from the lower to the upper limit is beyond a half turn and the doubles
+of the first rest round to no turn, the travel is a turn just below a whole turn, which starts with a half turn (ADR-0195, History).
+
+**E265.** `CheckEnvelope` with a joint asked a solid of each moving body before it removed the excluded bodies. It now skips an
+excluded body, and a moving mesh body or body with a fault gets `E-MESH-UNSUPPORTED` or `E-GEOM-BODY-FAULTED`, as with no joint
+(ADR-0201, History).
+
+**E266.** A throw of the reversal after a refused command now puts the results before it on the exception, under the new key
+`DocumentSession.ResultsKey`, and the record of a proposal keeps them with the refusal of the command.
+
+**V243 and V244.** A turn of a drag that rounds to no whole degree keeps the start value, so a drag back to its start sends nothing
+also for a joint at 12.5 degrees; a first contact within `LimitDegrees` below the lower limit is the lower limit on the arc, so no
+free arc shows (ADR-0199, History).
+
+**V245, answer Q2 A.** A comma that a pad gets appends a point, so "12,5" gives 12.5 and not 125 (ADR-0032, History). The test
+`The_Pad_Drops_Each_Character_That_The_Grammar_Does_Not_Have` held the old rule, and now holds the new one.
+
+**T209, in part.** New tests of the codes `E-MESH-UNSUPPORTED`, `E-GEOM-BODY-FAULTED` and `E-GEOM-CAP-MISSING` of the hole, of
+`E-CHECK-WORK-LIMIT` of the order (E262), and of a change of the joint during a drag (V241). Open: `E-GEOM-FACES-FAILED` of the
+hole, a rebuild that removes the face of a hole or makes it curved, no gizmo on a body that a joint holds, and a refusal of the pad
+with `E-JOINT-LIMIT` that keeps the text.
+
+**V242 stays open.** A command of the window waits while a read of `CheckTravel` holds the serial section of the session. A
+correction needs a cancel of the read at each of about 20 places of the window that send a command, or a read off the serial section,
+which is a change of `Engine.Core`; nobody measured the wait, because no person runs the window, and K24 changes the cost of a
+travel. The next review judges it again. **T207 and T208 stay open** with the reasons of the ledger entry v0.480.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Seven injections of the old code each made
+the new tests of the file fail: `CheckAssemblyOrderQueryHandler.cs` (`A_Document_Of_Fewer_Than_Two_Live_Bodies_Gives_No_Order`),
+`CheckTravelQueryHandler.cs` (`A_Travel_Just_Below_A_Whole_Turn_Meets_A_Body_On_Its_Way`), `CheckEnvelopeQueryHandler.cs`
+(`A_Moving_Body_With_A_Fault_Gets_The_Code_Of_A_Fault_And_An_Excluded_One_Is_Not_Taken`), `CutMass.cs`
+(`A_Hole_On_A_Turned_Body_Has_The_Volume_Of_The_True_Circle`), the two new lines of `DocumentSession.cs`
+(`A_Throw_Of_The_Reversal_After_A_Refused_Command_Says_That_The_Steps_Stay`), `NumericPad.cs` (`A_Comma_Is_A_Decimal_Sign`), and
+`TurnHandle.cs` (`A_Drag_Sends_Nothing_When_The_Joint_Changed_Or_When_It_Comes_Back_To_Its_Start` and
+`A_Contact_At_The_Lower_Limit_Gives_No_Free_Arc`). The hash of the probe of determinism does not change. The write-set check and
+`eng/repo-gates` pass. Not verified: continuous integration has not run on this commit; no person ran the window; the record of a
+proposal after E266 has a test of the session only.
+
+New tests: 9. The test list holds 3517 (2095 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 6 medium and 18 low.
+Since the review of v0.484, 1 product milestone and 2 entries followed it. The failed runs since the entry v0.485: none (the run of main of R27, 46243879956, had not ended at this commit).
+
+## v0.487 — The line of a dimension of a sheet and the places that the engine proposes for an agent (R22d, TASK-0504)
 
 ADR-0203 records R22d and amends ADR-0159 item 5. The engine now finds the measured edge of a dimension in the edges of the live
 bodies: for a length, the edge between the face "end" of an extrude and the side face of the line of the constraint; for a radius,
@@ -15324,8 +15385,8 @@ that is not true keeps its text only. The PDF and the DXF file keep the text onl
 `Engine.Contracts`, of a command, of an event kind or of the window, and no new code. The owner told the window lane to start R22d
 on 2026-11-29, and each choice takes the recommended option.
 
-**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. `SheetDimensionLineTests` holds a test of
-each item, with the numbers of a scene that the test computes by hand: the ends of a length in the Top view and the Front view and
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. The branch took `main` at v0.486 with
+P0.204 (TASK-0502). `SheetDimensionLineTests` holds a test of each item, with the numbers of a scene that the test computes by hand: the ends of a length in the Top view and the Front view and
 not true in the Right view, the far side edge of an extrude, a diameter through its centre, no line for a lost dimension, the
 proposals of two views, the spacing, the refusals, and the strokes and the texts of the SVG. Eleven injections each made a named
 test fail: a length that is always true, no centre of the view on the paper, a diameter from the centre, the first side edge of an
@@ -15334,6 +15395,6 @@ value that is not true (after a diameter seen edge on went into the test), no ga
 extension lines. The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass. Not verified: no person looked at an
 SVG file, and continuous integration has not run on this branch.
 
-New tests: 8. The test list holds 3516 (2097 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1025 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 2
-entries followed it. The failed runs since the entry v0.485, from the runs: none on this branch.
+New tests: 8. The test list holds 3525 (2103 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 3
+entries followed it. The failed runs since the entry v0.486, from the runs: none on this branch.

@@ -258,6 +258,69 @@ public sealed class JointTurnTests
         Assert.False(turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
     }
 
+    // Item 4 and findings V241 and V243 of the codebase review of 2026-11-29 (TASK-0502): a drag whose joint an agent changed
+    // during the drag sends nothing, and a drag of a joint at 12.5 degrees that comes back to its start sends nothing. Before
+    // TASK-0502 the first sent (0, 1) over the value of the agent, and the second sent 13 degrees.
+    [Fact]
+    public void A_Drag_Sends_Nothing_When_The_Joint_Changed_Or_When_It_Comes_Back_To_Its_Start()
+    {
+        var camera = Seen();
+        var axis = new TurnHandle.Axis((20, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0));
+        var (from, to) = (Pixel(camera, Along(axis, 8, 0)), Pixel(camera, Along(axis, 0, 8)));
+        var sent = new List<JointValue>();
+        string? Send(Guid id, JointValue value)
+        {
+            sent.Add(value);
+            return null;
+        }
+
+        static void Preview(JointRecord shown, TurnHandle.Axis axis, JointValue? value)
+        {
+        }
+
+        JointRecord Joint(JointValue value) => new(Guid.NewGuid(), JointRecord.Pivot, Guid.NewGuid(), null!, Guid.NewGuid(), null!, value, null, JointRecord.Tight);
+
+        var turn = new TurnActions(null!);
+        var joint = Joint(new JointValue(1, 0, 0));
+        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (joint, axis), Preview, Send, out _);
+        turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, (joint, axis), Preview, Send, out _);
+        var changed = joint with { Value = TurnHandle.FromDegrees(45)! };
+        turn.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, (changed, axis), Preview, Send, out _);
+        Assert.Empty(sent);
+
+        var half = Joint(TurnHandle.FromDegrees(12.5)!);
+        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        turn.Apply(new GizmoEndIntent(from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        Assert.Empty(sent);
+
+        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        turn.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        Assert.Equal([TurnHandle.FromDegrees(103)!], sent);
+    }
+
+    // Item 4 and finding V244 of the codebase review of 2026-11-29 (TASK-0502): a first contact at the lower limit, as CheckTravel
+    // gives it (the unit of the lower limit), gives no free arc and blocks a knob past it, for each lower limit. Before TASK-0502
+    // four lower limits of 356 rounded the contact to near 360 degrees and showed the whole arc as free.
+    [Fact]
+    public void A_Contact_At_The_Lower_Limit_Gives_No_Free_Arc()
+    {
+        var camera = Seen();
+        var axis = new TurnHandle.Axis((20, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0));
+        for (var degrees = 1; degrees < 360; degrees++)
+        {
+            if (degrees % 90 == 0)
+                continue;
+            var lower = TurnHandle.FromDegrees(degrees)!;
+            var upper = TurnHandle.FromDegrees(degrees + 40)!;
+            var length = Math.Sqrt((lower.Cos * lower.Cos) + (lower.Sin * lower.Sin));
+            var contact = new JointValue(lower.Cos / length, lower.Sin / length, 0);
+            var travel = new TravelInfo(Guid.Empty, false, contact, null, null, 0, 1, 1, 0.01, contact, upper);
+            var picture = TurnHandle.Layout(camera, 1280, 720, axis, TurnHandle.FromDegrees(degrees + 20)!, new JointLimits(lower, upper), travel)!;
+            Assert.True(picture.Blocked.Count > 0 && picture.KnobBlocked, $"The lower limit {degrees} gives a free arc of {picture.Free.Count} points.");
+        }
+    }
+
     // Item 5: the preview of a drag puts each point of each body under the joint where the command puts it: the transform of the
     // drawing of the knob on the child turns a corner of the knob to its place after SetJointValue.
     [Fact]

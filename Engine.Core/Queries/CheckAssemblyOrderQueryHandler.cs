@@ -75,6 +75,10 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         var (ids, listError) = CheckInterferenceQueryHandler.BodyList(document, order.BodyIds);
         if (ids is null)
             return Failure(listError!);
+        // Finding E261 of the codebase review of 2026-11-29 (TASK-0502): no bodyIds gives each live body, and the order needs two
+        // or more of them too, as an explicit list does (item 1, History).
+        if (ids.Count < 2)
+            return Failure(new ErrorDetail(DiagnosticCodes.CheckPairInvalid, $"The Document has {ids.Count} live bodies; an order of assembly needs two bodies or more (ADR-0200 item 1)."));
         var (units, groupError) = Units(order.Groups, ids);
         if (units is null)
             return Failure(groupError!);

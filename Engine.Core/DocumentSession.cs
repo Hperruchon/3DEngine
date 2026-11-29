@@ -176,6 +176,11 @@ public sealed class DocumentSession
     // TASK-0477 the session dropped the result of that Undo, and the accept said that nothing applied.
     public const string ReversedKey = "Engine.Core.DocumentSession.Reversed";
 
+    // Finding E266 of the codebase review of 2026-11-29 (TASK-0502): the same exception holds under this key the results of the
+    // commands of the group before it went out, an IReadOnlyList<CommandResult>, so a caller keeps the refusal of the command
+    // whose Undo threw. Until TASK-0502 the results stayed in a local list of the session.
+    public const string ResultsKey = "Engine.Core.DocumentSession.Results";
+
     public async Task<GroupOutcome> ApplyGroup(IReadOnlyList<Command> commands, long? version, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(commands);
@@ -217,6 +222,7 @@ public sealed class DocumentSession
 
                     exception.Data[FailedIndexKey] = i;
                     exception.Data[ReversedKey] = reversed;
+                    exception.Data[ResultsKey] = results.ToArray();
                     throw;
                 }
 
@@ -236,6 +242,7 @@ public sealed class DocumentSession
                         // command throws too, so its exception says where the group stopped and that the steps stay, as E255 does.
                         exception.Data[FailedIndexKey] = i;
                         exception.Data[ReversedKey] = false;
+                        exception.Data[ResultsKey] = results.ToArray();
                         throw;
                     }
 
