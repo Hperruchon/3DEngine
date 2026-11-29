@@ -1,7 +1,7 @@
 ---
 id: 0504
 title: The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent
-status: Active
+status: Done
 phase: R22d
 opened: 2026-11-29
 depends-on: [0384, 0395, 0422]
@@ -76,7 +76,7 @@ one proposal that the person accepts or rejects; `GetSheet` and the SVG give the
 - [x] A dimension placed at a proposal has the line of the proposal in `GetSheet`; the SVG draws its extension lines and its two
   arrows, and puts its text 1 mm above the line; a dimension that is not true keeps its text only.
 - [x] An injection in each part makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -84,7 +84,7 @@ ADR-0203 holds the decisions and the alternatives. Each choice takes the recomme
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch r22d-dimension-place) · v0.487
+Status: Done · commit (the merge of the branch r22d-dimension-place) · v0.487
 
 ## Method
 
@@ -107,3 +107,4 @@ SVG; the tests check the numbers of the strokes and of the texts.
   proposed again, a value that is not true proposed, strokes for a value that is not true (after a diameter seen edge on went into
   the test), no gap of the text, no spacing of the proposals, and no extension lines. Local: 0 warnings, 3516 tests pass.
 - 2026-11-29: took `main` at `8145afb4` (v0.486), with P0.204 (TASK-0502); the ledger entry is v0.487.
+- 2026-11-29: run 46246204758 of `b7e904c8` passed on each job. Closed at v0.487.
