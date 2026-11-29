@@ -43,6 +43,10 @@ refused, or an answer does not have its shape, the test fails.
   child and the bodies under it from the lower to the upper limit with no change of the Document, and gives `free`, or the first
   `contact` with the pair and its gap; no contact comes before it (ADR-0195). For a slider it gives the exact distance of the
   first contact (ADR-0196).
+- **Check the envelope.** `CheckEnvelope` takes a plane face (`bodyId`, `featureId`, `element`, optional `itemId`) and an
+  optional `jointId` of a pivot or a slider with limits. It gives the largest `extent` of the bodies with the role `print` or
+  `context` beyond the plane of the face, along its outward normal, over the travel of the joint, with the body and the
+  `value` of the joint that reach it, and the `excluded` bodies (ADR-0201).
 - **Mark the context and export the parts to print.** `SetBodyRole` takes `bodyId` and `role`: `print` (the default),
   `context` (a volume that the design must clear, as a lamp) or `excluded` (out of the envelope). `GET /export/stl?bodyId=<id>`
   gives the STL file of one part to print, after a check that its mesh is closed and has no degenerate triangle; `engine export
