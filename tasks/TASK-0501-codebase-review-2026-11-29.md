@@ -1,7 +1,7 @@
 ---
 id: 0501
 title: The codebase review of 2026-11-29 is a record
-status: Active
+status: Done
 phase: governance
 opened: 2026-11-29
 depends-on: [0497]
@@ -55,12 +55,12 @@ section 7.
 
 - [x] Each finding of the review has its place and its evidence, and the session read each finding of the agents in the code.
 - [x] The measures use the method of the last review.
-- [ ] `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass; continuous integration passes on
+- [x] `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass; continuous integration passes on
       the branch and on `main` after the merge.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch review-2026-11-29) · v0.484
+Status: Done · commit (the merge of the branch review-2026-11-29) · v0.484
 
 ## Method
 
@@ -76,3 +76,4 @@ Weakest:    V242 is inferred from a read, because nobody ran the window; the cau
 
 - 2026-11-29: opened after the answer "Yes, review after R23" of the owner, after the merge of R23 (v0.483). The review,
   TASK-0502, the row P0.204, and ledger entry v0.484.
+- 2026-11-29: run 46239715412 of `c8af9992` passed on each job. Closed at v0.484.
