@@ -15167,7 +15167,7 @@ New tests: 6. The test list holds 3473 (2079 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 1 product milestone and 2
 entries followed it. The failed runs since the entry v0.479, from the API: none.
 
-## v0.482 — The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint (K13, TASK-0500)
+## v0.481 — The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint (K13, TASK-0500)
 
 ADR-0201 records K13. `CheckEnvelope` takes a plane face of a live body and an optional pivot or slider with limits. It gives the
 largest distance of a vertex of a taken body beyond the plane of the face, along its outward normal, over the travel of the joint:
@@ -15188,4 +15188,4 @@ not run on this commit; no test has a curved body in the travel; the case of the
 
 New tests: 6. The test list holds 3479 (2085 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1 (`E-CHECK-ENVELOPE-INVALID`). Since the review of v0.478,
-3 product milestones and 4 entries followed it. The failed runs since the entry v0.481, from the API: none.
+2 product milestones and 3 entries followed it. The failed runs since the entry v0.480, from the API: none.

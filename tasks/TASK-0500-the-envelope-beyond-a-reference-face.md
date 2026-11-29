@@ -66,7 +66,7 @@ and gets the body and the value of the joint that reach it, and the excluded bod
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch k13-envelope) · v0.482
+Status: Active · commit (the merge of the branch k13-envelope) · v0.481
 
 ## Method
 
@@ -77,4 +77,5 @@ Weakest:    the extent of a curved body can be below the true extent by about 0.
 ## Progress
 
 - 2026-11-29: opened under the standing order of 2026-11-28. ADR-0201, the query, the code `E-CHECK-ENVELOPE-INVALID`, and 6
-  tests in `Engine.Tests/Queries/CheckEnvelopeTests.cs`. Ledger v0.482.
+  tests in `Engine.Tests/Queries/CheckEnvelopeTests.cs`. Ledger v0.481.
+- 2026-11-29: the coordinating session merges K13 before R23, so K13 takes v0.481.

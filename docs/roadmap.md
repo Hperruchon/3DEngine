@@ -640,7 +640,7 @@ Therefore each approved objective must have a track here.
   slider, the reversal after a refused command, limits of one direction, the names of the files and the tests; T207 stays open.
   v0.480, TASK-0498.
 - K13 — The query `CheckEnvelope` gives the largest extent of the taken bodies beyond a reference face, over the travel of a
-  joint. v0.482, TASK-0500, ADR-0201.
+  joint. v0.481, TASK-0500, ADR-0201.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
