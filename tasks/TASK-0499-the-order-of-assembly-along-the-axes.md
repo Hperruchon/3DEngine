@@ -5,7 +5,7 @@ status: Active
 phase: K19
 opened: 2026-11-29
 depends-on: [0491, 0498]
-governed-by: [0004, 0013, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0089, 0112, 0114, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0182, 0188, 0191, 0192, 0193, 0194, 0195, 0196, 0197, 0198, 0200]
+governed-by: [0004, 0013, 0016, 0018, 0019, 0028, 0033, 0037, 0060, 0083, 0089, 0112, 0114, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0182, 0188, 0191, 0192, 0193, 0194, 0195, 0196, 0197, 0198, 0200, 0201]
 writes:
   create:
     - tasks/TASK-0499-the-order-of-assembly-along-the-axes.md
@@ -67,7 +67,7 @@ with an ADR and a test of each rule.
 
 ## Outcome
 
-Status: Active · ledger v0.483
+Status: Active · ledger v0.482
 
 ## Method
 
@@ -84,3 +84,5 @@ Weakest:    the claim that the solids keep their contact between two events of t
   test fail: each touch stops a move, and no groups. Ledger v0.482.
 - 2026-11-29: the coordinating session gave v0.483, because K13 (TASK-0500) merges after R23 at v0.482. The ledger entry counts
   4 product milestones and 5 entries since the review of v0.478.
+- 2026-11-29: the order is K13 at v0.481, K19 at v0.482, then R23. This merge brings K13 into the branch; the ledger entry
+  is v0.482 again and counts 3 product milestones and 4 entries since the review of v0.478.

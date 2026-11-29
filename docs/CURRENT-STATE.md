@@ -15167,7 +15167,30 @@ New tests: 6. The test list holds 3473 (2079 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 1 product milestone and 2
 entries followed it. The failed runs since the entry v0.479, from the API: none.
 
-## v0.483 — The query CheckAssemblyOrder gives an order in which each part leaves along an axis direction (K19, TASK-0499)
+## v0.481 — The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint (K13, TASK-0500)
+
+ADR-0201 records K13. `CheckEnvelope` takes a plane face of a live body and an optional pivot or slider with limits. It gives the
+largest distance of a vertex of a taken body beyond the plane of the face, along its outward normal, over the travel of the joint:
+the body and the value of the joint that reach it, the count of the taken bodies, and each body with the role `excluded`. The
+taken bodies have the role `print` or `context`. A vertex that a pivot turns is at A + B c + C s for the turn (c, s) from the lower
+limit; three placements of the joint give A, B and C, and the largest value is at an end or at the turn of (B, C) when the travel
+holds it, in the exact order of `JointTree.InLimits`. A slider gives its largest value at an end. The extent of a curved body can be
+below its true extent by about 0.0012 r, because a circle has 64 vertices. No change of `Engine.Contracts`, so the standing order of
+2026-11-28 answered the choices with the recommended option. One code is new: `E-CHECK-ENVELOPE-INVALID`.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. `CheckEnvelopeTests` gives the extent
+sqrt(125) - 5 at the turn (5, 10) / sqrt(125) inside a travel to 90 degrees, 15 / sqrt(2) - 5 at the upper limit of a travel to
+45 degrees, 26 mm at the end of a slider, a context body that counts and an excluded body that is named and not taken, and the
+refusals. Two injections each made a test fail: no turn of (B, C) inside the travel
+(`A_Pivot_Gives_The_Largest_Extent_Inside_Its_Travel`), and an excluded body that is taken
+(`An_Excluded_Body_Is_Named_And_Not_Taken`). The write-set check and `eng/repo-gates` pass. Not verified: continuous integration has
+not run on this commit; no test has a curved body in the travel; the case of the lamp support waits for K24.
+
+New tests: 6. The test list holds 3479 (2085 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1 (`E-CHECK-ENVELOPE-INVALID`). Since the review of v0.478,
+2 product milestones and 3 entries followed it. The failed runs since the entry v0.480, from the API: none.
+
+## v0.482 — The query CheckAssemblyOrder gives an order in which each part leaves along an axis direction (K19, TASK-0499)
 
 ADR-0200 records K19. `CheckAssemblyOrder` takes the bodies of an assembly and optional groups that move as one. Each part, a body
 or a group, moves along `+x`, `-x`, `+y`, `-y`, `+z` or `-z` of the Document with no turn. The first part that no other part that
@@ -15182,9 +15205,10 @@ and the travel keeps the rule of E257. The screw axes wait for P19. No change of
 touch (into a face, away, a slide with no obstacle, a slide into a step, a touch at an edge only), a plate that leaves its block
 down, a block in a closed void that is stuck alone and leaves with its cube as a group, and the refusals of a list. The tests of
 the travel and of the slider pass with the moved sweep. Two injections each made a test fail: each touch stops a move, and no
-groups. The write-set check and `eng/repo-gates` pass. Not verified: continuous integration has not run on this commit; no test
-reaches the limit of the work; no test has a curved body.
+groups. The write-set check and `eng/repo-gates` pass, and runs 46205160795 and 46205266603 of the branch passed. Not
+verified: continuous integration has not run on the merge of K13 into the branch; no test reaches the limit of the work; no test
+has a curved body.
 
-New tests: 4. The test list holds 3477 (2083 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1. Since the review of v0.478, 4 product milestones (K23, R23,
-K13 and K19) and 5 entries followed it. The failed runs since the entry v0.480, from the API: none.
+New tests: 4. The test list holds 3483 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 1. Since the review of v0.478, 3 product milestones and 4
+entries followed it. The failed runs since the entry v0.481, from the API: none.
