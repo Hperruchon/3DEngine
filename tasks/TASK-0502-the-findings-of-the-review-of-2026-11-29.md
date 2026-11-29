@@ -1,7 +1,7 @@
 ---
 id: 0502
 title: The medium and low findings of the codebase review of 2026-11-29
-status: Active
+status: Done
 phase: P0.204
 opened: 2026-11-29
 depends-on: [0501]
@@ -77,11 +77,11 @@ The write set grows when the task starts.
 ## Acceptance criteria
 
 - [x] Each finding of the scope has a test that fails with the old code, or a reason in the ledger.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p0204-review-findings) · v0.486
+Status: Done · commit (the merge of the branch p0204-review-findings) · v0.486
 
 ## Method
 
@@ -98,3 +98,4 @@ Weakest:    no person ran the window, so V241, V243 and V244 have image tests on
   open with their reasons. Ledger v0.486.
 - 2026-11-29: merge of main after R27 (v0.485); the floor, the line in the list "Shipped", the measure of E262 in row K24, and the
   ledger entry v0.486.
+- 2026-11-29: run 46244373488 of `f95fe5ef` passed on each job. Closed at v0.486.
