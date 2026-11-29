@@ -1,7 +1,7 @@
 ---
 id: 0503
 title: The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window
-status: Active
+status: Done
 phase: R27
 opened: 2026-11-29
 depends-on: [0489, 0497]
@@ -83,7 +83,7 @@ body with two taps, with no change of the engine.
 - [x] A snap of the face "-z" of the child to the face "+z" of the parent is one `PlaceByConnectors` and puts the child on the
   parent, face to face; a changed body, a tap on no body or on the armed body, and a face with no name send nothing.
 - [x] An injection in each part makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -91,7 +91,7 @@ ADR-0202 holds the decisions and the alternatives. Each choice takes the recomme
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch r27-turn-and-snap) · v0.485
+Status: Done · commit (the merge of the branch r27-turn-and-snap) · v0.485
 
 ## Method
 
@@ -114,3 +114,4 @@ tested through `BodyActions` with a hit that the test gives, not through the hos
   fixed label lists of the large landscape rings (`RingToolsTests`, `RingImageTests`, `ProposalArcTests`, `JointTurnTests`) now
   have "Turn"; `BodyPlaceTests` has 8 tests, and 5 injections more each failed a named test.
 - 2026-11-29: took `main` at `0f847a22` (v0.484), with the review of 2026-11-29 (TASK-0501); the ledger entry stays v0.485.
+- 2026-11-29: run 46242825415 of `8ae80363` passed on each job. Closed at v0.485.
