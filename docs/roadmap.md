@@ -640,7 +640,7 @@ Therefore each approved objective must have a track here.
   slider, the reversal after a refused command, limits of one direction, the names of the files and the tests; T207 stays open.
   v0.480, TASK-0498.
 - K19 — The query `CheckAssemblyOrder` gives an order in which each part leaves along one of the six axis directions, or the
-  parts that no such move takes out. v0.482, TASK-0499, ADR-0200.
+  parts that no such move takes out. v0.483, TASK-0499, ADR-0200.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.

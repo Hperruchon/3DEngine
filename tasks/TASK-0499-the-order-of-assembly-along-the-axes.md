@@ -67,7 +67,7 @@ with an ADR and a test of each rule.
 
 ## Outcome
 
-Status: Active · ledger v0.482
+Status: Active · ledger v0.483
 
 ## Method
 
@@ -82,3 +82,5 @@ Weakest:    the claim that the solids keep their contact between two events of t
 - 2026-11-29: opened under the standing order of 2026-11-28, after P0.203 on main at 276cb2d1. ADR-0200, `ExactSweep`,
   `CheckAssemblyOrder`, one code, and 4 tests in `Engine.Tests/Queries/CheckAssemblyOrderTests.cs`. Two injections each made a
   test fail: each touch stops a move, and no groups. Ledger v0.482.
+- 2026-11-29: the coordinating session gave v0.483, because K13 (TASK-0500) merges after R23 at v0.482. The ledger entry counts
+  4 product milestones and 5 entries since the review of v0.478.
