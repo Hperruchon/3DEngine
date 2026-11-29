@@ -97,6 +97,61 @@ public sealed class PrintExportTests : IDisposable
         Assert.Equal(BodyRecord.Context, (await Record(session, (Guid)moved!)).Role);
         var cut = (await Applied(session, new SubtractCommand { MinuendBodyId = (Guid)moved, SubtrahendBodyId = tool })).Outputs.Values["bodyId"];
         Assert.Equal(BodyRecord.Context, (await Record(session, (Guid)cut!)).Role);
+
+        // Finding T208 of the third codebase review of 2026-11-28 (TASK-0498): and a Rotate, a Union and an Intersect, which take
+        // the role of the first operand.
+        var turned = (await Applied(session, new RotateCommand { BodyId = (Guid)cut, Qw = 0, Qx = 0, Qy = 0, Qz = 1 })).Outputs.Values["bodyId"];
+        Assert.Equal(BodyRecord.Context, (await Record(session, (Guid)turned!)).Role);
+        var block = await Box(session, "Block", 8);
+        var joined = (await Applied(session, new UnionCommand { FirstBodyId = (Guid)turned, SecondBodyId = block })).Outputs.Values["bodyId"];
+        Assert.Equal(BodyRecord.Context, (await Record(session, (Guid)joined!)).Role);
+        var core = await Box(session, "Core", 6);
+        await Applied(session, new SetBodyRoleCommand { BodyId = core, Role = BodyRecord.Excluded });
+        var common = (await Applied(session, new IntersectCommand { FirstBodyId = core, SecondBodyId = (Guid)joined })).Outputs.Values["bodyId"];
+        Assert.Equal(BodyRecord.Excluded, (await Record(session, (Guid)common!)).Role);
+    }
+
+    // Finding E256 of the third codebase review of 2026-11-28 (TASK-0498): a part whose vertices a float does not hold is refused
+    // with E-EXPORT-RANGE, as the whole export refuses it, and the other parts keep their files (the answer Q4 A).
+    [Fact]
+    public void The_Check_Of_A_Mesh_Refuses_A_Vertex_That_A_Float_Does_Not_Hold()
+        => Assert.Equal(DiagnosticCodes.ExportRange, StlExport.MeshFault(Guid.NewGuid(), new Tessellation([0, 0, 0, 1e39, 0, 0, 0, 1, 0], [0, 1, 2]))!.Code);
+
+    // E256: and through the print export of a Document, with a native backend that gives the triangles.
+    [NativeManifoldFact]
+    public async Task A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var (session, _) = NewSession(backend);
+        var near = await Box(session, "Near");
+        var far = await Box(session, "Far");
+        await Applied(session, new PlaceBodyCommand { BodyId = far, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 1e39, Dy = 0, Dz = 0 });
+
+        var parts = await session.ReadGeometry(StlExport.Print);
+
+        Assert.Equal([near, far], parts.Select(part => part.BodyId));
+        Assert.Null(parts[0].Error);
+        Assert.NotNull(parts[0].Content);
+        Assert.Equal(DiagnosticCodes.ExportRange, parts[1].Error!.Code);
+        Assert.Null(parts[1].Content);
+        Assert.Equal(DiagnosticCodes.ExportRange, (await session.ReadGeometry((document, geometry) => StlExport.Part(document, geometry, far))).Error!.Code);
+    }
+
+    // Finding E260 of the third codebase review of 2026-11-28 (TASK-0498): a reserved name of Windows is not a file name, with no
+    // regard to case and also with an extension; a name that is the identifier of another part is not unique.
+    [Fact]
+    public async Task A_Reserved_Name_And_The_Identifier_Of_Another_Part_Are_Not_The_Name_Of_A_File()
+    {
+        foreach (var name in new[] { "CON", "con", "Nul.part", "COM1", "lpt9", "AUX .x", "PRN" })
+            Assert.Null(StlExport.FileName(name));
+        foreach (var name in new[] { "Console", "COM10", "Null", "Arm 2.1" })
+            Assert.Equal(name, StlExport.FileName(name));
+
+        var (session, _) = NewSession();
+        var plain = await Box(session);
+        var copy = await Box(session, plain.ToString("D"));
+        var parts = await session.ReadGeometry(StlExport.Print);
+        Assert.Equal([$"{plain:D}.stl", $"{copy:D}.stl"], parts.Select(part => part.File));
     }
 
     // Item 4: the check of a mesh, on the floats of the file. A closed and oriented tetrahedron passes; a missing triangle, a

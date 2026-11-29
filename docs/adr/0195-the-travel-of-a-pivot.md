@@ -84,3 +84,6 @@ no contact comes before it.
 
 - 2026-11-28 · TASK-0490 · The record, Accepted under the standing order of the owner of 2026-11-28.
 - 2026-11-28 · TASK-0491 · Amended by ADR-0196: item 1, a slider with limits has a travel, by one exact sweep.
+- 2026-11-29 · TASK-0498 · Finding E259 of the third codebase review of 2026-11-28: when the turn from the lower to the upper
+  limit is below a half turn in exact numbers, and the doubles of the first rest round to a turn just below a whole turn, no
+  travel is left. So limits of one direction with two lengths give one sample, as `JointTree.InLimits` takes them.

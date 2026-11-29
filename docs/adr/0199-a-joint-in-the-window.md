@@ -123,6 +123,8 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
 - A drag past the middle of the arc outside the limits jumps from one limit to the other.
 - Each new version of the Document starts a new travel, also a `SetJointValue` of the same joint, whose travel does not change.
 - When the plane of the turn is seen edge on, the circle is a line, and a drag keeps its last value.
+- During a drag the outline of a selected face and the values on the edges of an extrude stay at rest; they follow the drag of
+  the translate gizmo only.
 - A loose child keeps "Move", which sends a `Translate`; the `Translate` consumes the child and leaves the joint (R-0083).
 - The command line and the ring give "Cut with" to a held body as before; a `Subtract` consumes it too (R-0083).
 

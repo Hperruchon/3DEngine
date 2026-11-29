@@ -203,6 +203,7 @@ names. Do not read all of them.
 | [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Accepted | Kernel, queries, assembly | 0195 | — |
 | [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Accepted | Contracts, export, assembly | 0048 | — |
+| [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Accepted | Rendering, clients, assembly | 0038 | — |
 
 ## Topics

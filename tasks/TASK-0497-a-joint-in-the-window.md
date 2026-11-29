@@ -90,6 +90,22 @@ sees the first contact of the travel of the joint in the view, with no change of
 ADR-0199 holds the decisions and the alternatives. The standing order of the owner of 2026-11-28 answered each choice with the
 recommended option.
 
+## Outcome
+
+Status: Active · commit (the merge of the branch r23-joint-in-window) · v0.481
+
+## Method
+
+Mechanical: the segment "Turn" and its icon, the pad, the joints of the window from the events, the roadmap rows and the counts of
+`eng/test-floor.txt`.
+
+Judgement: no move and no gizmo for a held body, the drag to a whole degree with the nearer limit outside the limits, the exact
+numbers of a quarter turn, the preview about the pivot, and the travel read one time for each version (ADR-0199, "Alternatives
+considered").
+
+Weakest: no person saw the window. `JointTurnImageTests` renders the preview off screen and compares it with the picture after the
+command; the colours, the sizes of the handle and the note under the circle are not checked in a picture.
+
 ## Progress
 
 - 2026-11-28: opened from `499a7e12` (v0.477) on the branch `r23-joint-in-window`; ADR-0199, the joints in the window, "Turn" and
@@ -97,3 +113,5 @@ recommended option.
 - 2026-11-28: local, a clean build with 0 warnings; `dotnet test` gives 3474 passed and 1 failed, `A_Review_Is_Not_Overdue`, because R23
   is the fifth product milestone after the review of v0.471. The review TASK-0495 must reach `main` first; then this branch takes
   `main` again. The write-set check passes, and `eng/repo-gates` fails only on the same check.
+- 2026-11-29: took `main` at `276cb2d1` (v0.480), with the review TASK-0495, K23 and P0.203; the ledger entry is v0.481, and the
+  run 46200468021 of `f3ae5311` failed only on `A_Review_Is_Not_Overdue`, as the coordinating session read it.

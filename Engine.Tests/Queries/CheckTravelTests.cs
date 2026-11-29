@@ -112,6 +112,34 @@ public sealed class CheckTravelTests
         Assert.Equal(new JointValue(0, 1, 0), travel.Upper);
     }
 
+    // Finding E259 of the third codebase review of 2026-11-28 (TASK-0498): the limits (-1, 3) and (-7, 21) are one direction with two
+    // lengths, so the travel is the lower limit only: one sample. Before TASK-0498 the doubles of the rest rounded to a turn just below
+    // a whole turn, and the travel turned near 360 degrees. A travel from (1, 0) to (0, -1) crosses a half turn and is free.
+    [Fact]
+    public async Task Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn()
+    {
+        async Task<TravelInfo> Pivot(double lowerCos, double lowerSin, double upperCos, double upperSin)
+        {
+            var session = NewSession();
+            var parent = await Box(session, 40, 30, 10);
+            var child = await Box(session, 20, 10, 6);
+            var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
+            {
+                Cos = lowerCos, Sin = lowerSin, LowerCos = lowerCos, LowerSin = lowerSin, UpperCos = upperCos, UpperSin = upperSin,
+            }), "jointId");
+            await Box(session, 6, 60, 4, 23, 0, 100);
+            return await Travel(session, joint);
+        }
+
+        var single = await Pivot(-1, 3, -7, 21);
+        Assert.True(single.Free);
+        Assert.Equal(1, single.Samples);
+
+        var three = await Pivot(1, 0, 0, -1);
+        Assert.True(three.Free);
+        Assert.InRange(three.Samples, 3, 50);
+    }
+
     // Item 3: a body that overlaps a turning body at the lower limit is a contact at the lower limit, with the gap 0.
     [Fact]
     public async Task An_Overlap_At_The_Lower_Limit_Is_A_Contact_There()

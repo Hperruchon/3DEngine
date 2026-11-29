@@ -610,7 +610,9 @@ public static class DatumResolver
                     yield return operand;
                 yield return consumer;
             }
-            else if (consumer is SubtractCommand or UnionCommand or IntersectCommand)
+            // ADR-0198 item 5 (phase K23, TASK-0496): a Hole cuts its body in the frame of the body, as the first body of a
+            // boolean, so it gives no step of a placement.
+            else if (consumer is SubtractCommand or UnionCommand or IntersectCommand or HoleCommand)
             {
                 var (first, second) = FeatureGraph.Operands(consumer) is [var a, var b] ? (a, b) : (Guid.Empty, Guid.Empty);
                 if (handle == second && Step(handle, Placements.Relative(graph.Placement(first, at), graph.Placement(handle, at))) is { } relative)
@@ -641,7 +643,7 @@ public static class DatumResolver
         {
             if (consumer is SubtractCommand subtract && subtract.SubtrahendBodyId == handle)
                 turned = !turned;
-            else if (consumer is not (TranslateCommand or RotateCommand or SubtractCommand or UnionCommand or IntersectCommand))
+            else if (consumer is not (TranslateCommand or RotateCommand or SubtractCommand or UnionCommand or IntersectCommand or HoleCommand))
                 break;
             handle = consumer.CommandId;
         }

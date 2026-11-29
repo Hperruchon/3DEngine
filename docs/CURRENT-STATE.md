@@ -15076,7 +15076,98 @@ New tests: 6. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 4. Since the review of v0.471, 4 product milestones and 6 entries
 followed it. The failed runs since the entry v0.476, from the API: none.
 
-## v0.479 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel (R23, TASK-0497)
+## v0.478 — The third codebase review of 2026-11-28 (governance, TASK-0495)
+
+Four product milestones (P11b, K12a, K12b and P14) follow v0.470, the version that the review of 2026-11-28 (b) examined, so the
+next product milestone needed a review. The owner answered "Yes, review now". `docs/reviews/2026-11-28-c-codebase-review.md`
+examines `499a7e12`, the merge of P14. Two agents read the range `f75ee752..499a7e12` and changed no file in the repository; the
+session read each of their findings in the code.
+
+The range fixed E251, E252, E253 and E254, and E255 for its form; T206 is smaller, and T207 stays open. No new finding is critical
+or high. Two are medium: E256, the print export throws for a part beyond the range of a float, so the command line writes no part
+and says that the document file could not be read; and E257, `CheckTravel` of a slider along a body that it touches at the lower
+limit gives a contact part of the way. Four are low: E258, E259, E260 and T208. TASK-0498 (P0.203) holds the six and T207 after the
+next product phase. Question Q1 asks which role a boolean of a body to print and a context body takes.
+
+**Proof.** `CodebaseReviewGateTests` passes, `dotnet test` passes, and the write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the probes ran outside the repository; the HTTP status of the route
+for E256 and the behaviour of Windows 10 for E260.
+
+New tests: 0. The test list holds 3458 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 20
+low. The failed runs since the entry v0.477, from the API: none.
+
+## v0.479 — The command Hole makes a round hole, blind or through, on a plane face at a point, as one step of the log (K23, TASK-0496)
+
+ADR-0198 records K23, in the same commit as the command. `Hole` records the body, the face as GetFaces names it, a point of the
+Document, the diameter and an optional depth; with no depth the hole goes through. The command consumes the body and makes a new
+body with its name, visibility, placement and role. The engine reads the plane of the face in the owned kernel, projects the point
+on it in exact numbers, and builds a tool of the circle of 64 vertices on the inward normal, which starts one eighth of the
+diameter outside the face; the kernel and the backend subtract it. The new faces are `wall` and `bottom`; `wall` has the curve of
+a cylinder, and `GetMassProperties` gives the volume of the true circle. A rebuild runs the hole again from the face in its new
+place. The thread waits for P19. No change of `Engine.Contracts`, so the standing order of 2026-11-28 answered the choices with the
+recommended option. Three codes are new: `E-HOLE-FACE-NOT-FOUND`, `E-HOLE-FACE-CURVED` and `E-HOLE-POINT-OFF-FACE`.
+
+**Proof.** `dotnet test` passes. Nine tests in `HoleCommandTests` give a blind hole, a through hole, a hole on a placed body, a point
+5e-7 mm off the plane, a rebuild after a new distance of an extrude, a counterbore, a datum fault, the refusals, and an undo, a
+replay and an open. Three injections each made a test fail: no projection on the plane, no rebuild of a hole, and no inverse of
+the placement. The determinism probe holds two holes on a turned and placed box; its local hash is `b42d9ac9…`, and
+`docs/android-test-sheet.md` names it. Not verified: continuous integration has not run on this commit; the phone has not run the
+probe; no test draws the circle of a hole in a view; `CreateDatum` on a face of a hole is refused (`E-DATUM-REFERENCE-INVALID`).
+
+New tests: 9. The test list holds 3467 (2073 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 3. Since the review of v0.478, 1 product milestone and 1 entry
+followed it. The failed runs since the entry v0.478, from the API: none.
+
+## v0.480 — The medium and low findings of the third codebase review of 2026-11-28 (P0.203, TASK-0498)
+
+The third codebase review of 2026-11-28 found two medium and four low findings, and kept T207 open.
+
+**E256.** The check of a mesh of the print export converted each float to a rational number, which throws for an infinite float.
+A part placed beyond the range of a float then stopped the whole print export, and the command line said that the document file
+could not be read. The check now refuses such a part with `E-EXPORT-RANGE`, as the whole export does (E121), and the other parts are
+written (ADR-0197, History).
+
+**E257.** `CheckTravel` of a slider tested only an overlap at the lower limit, and a face parallel to the direction gives no event of
+the sweep. A body that touched the child at the start then gave a contact part of the way. A pair at an exact distance of zero at the
+lower limit now has its contact there, as a pivot has (ADR-0196, History).
+
+**E258.** The reversal of a group after a refused or a known command had no `try`. A throw there now sets `FailedIndexKey` and
+`ReversedKey`, as E255 does after a thrown handler.
+
+**E259.** Limits of a pivot of one direction with two lengths, as (-1, 3) and (-7, 21), made the travel turn near 360 degrees, because
+the doubles of the rest rounded below a whole turn. The turn from the lower to the upper limit is now judged in exact numbers at the
+first sample (ADR-0195, History).
+
+**E260.** A name whose part before the first dot is a reserved name of Windows, and a name that is the identifier of another part, are
+no longer the name of a file of the print export (ADR-0197 item 5, History).
+
+**T208, in part.** New tests: a travel that crosses a half turn, and the role through `Rotate`, `Union` and `Intersect`. Open: a write
+of the command line that fails part of the way, and a mesh that is inside out, which the check takes by ADR-0197 item 4.
+
+**T207 stays open.** It needs a change of the shared `WebSocketTestClient`, the factories and each scenario test on a real Kestrel, and
+a module initializer is refused (T31); no run of the pipeline failed for it since v0.467. The next review judges it again.
+
+**Q1.** The standing order of 2026-11-28 answered Q1 of the review with A: a union or an intersection of two bodies with two roles takes
+the role of the first operand, as it takes its name, with no message (ADR-0197, History).
+
+A correction of the roadmap: its list "Shipped" had no line for K23 (v0.479), and now has one.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Three injections of the old code each made
+the new tests of the file fail: `StlExport.cs` (`The_Check_Of_A_Mesh_Refuses_A_Vertex_That_A_Float_Does_Not_Hold`,
+`A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written` and
+`A_Reserved_Name_And_The_Identifier_Of_Another_Part_Are_Not_The_Name_Of_A_File`), `DocumentSession.cs`
+(`A_Throw_Of_The_Reversal_After_A_Refused_Command_Says_That_The_Steps_Stay`), and `CheckTravelQueryHandler.cs`
+(`A_Body_That_Touches_The_Child_At_The_Lower_Limit_Is_A_Contact_There` and
+`Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn`). The write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the behaviour of Windows 10 for a reserved name; the HTTP status of the
+route for E256 before the correction.
+
+New tests: 6. The test list holds 3473 (2079 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1000 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 1 product milestone and 2
+entries followed it. The failed runs since the entry v0.479, from the API: none.
+
+## v0.481 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel (R23, TASK-0497)
 
 ADR-0199 records R23 and amends ADR-0038 item 7. The window holds the joints of the Document from one read and from the events of
 the joints. A tight joint whose parent is live holds its child, so the ring and the command line of that child have no "Move", and
@@ -15095,17 +15186,18 @@ The row R23 said "one `Rotate` at the end of a drag"; ADR-0191 and ADR-0193 repl
 envelope waits for K13, and a slider has no handle and no pad. No change of `Engine.Contracts`, `Engine.Core` or `3DEngine.Core`, and no new code; the standing
 order of 2026-11-28 answered the choices with the recommended option.
 
-**Proof.** A clean build gives 0 warnings. `dotnet test` passes with the image tests, but for `A_Review_Is_Not_Overdue`: R23 is the
-fifth product milestone after the review of v0.471, so the next review (TASK-0495) must reach `main` before this branch merges.
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. The branch took `main` at v0.480 with the
+review of v0.478 (TASK-0495); before that merge only `A_Review_Is_Not_Overdue` failed, and the entry had the version v0.479.
 `JointTurnTests` holds a test of each item; `JointTurnImageTests` renders off screen a parent, a child and a knob fixed on the child:
 the preview of a turn of 90 degrees and the picture after the command differ at 0 of 76 800 pixels on the computer of the owner, and
 the turn changes 828 pixels. Twelve injections each made a named test
 fail: no offset in the preview (also the picture test, after a knob off the axis went into it), the lower limit for each angle
 outside the limits, no exact quarter turn, "Move" on a held body, a loose joint that holds, a subtree through a loose joint, an
 answer of another joint in the cache, a free arc that ignores the contact, an end that sends the same value, no `joint.changed`, a
-pad in radians, and no knob. The write-set check passes, and `eng/repo-gates` passes but for the same review check. Not verified: no
-person saw the window, and continuous integration has not run on this commit.
+pad in radians, and no knob. The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass. Not verified: no person
+saw the window, and continuous integration has not run on the merge commit.
 
-New tests: 17. The test list holds 3475 (2064 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.471, 5 product milestones and 7 entries
-followed it. The failed runs since the entry v0.477, from the API: none.
+New tests: 17. The test list holds 3490 (2079 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 2 product milestones and 3 entries
+followed it. The failed runs since the entry v0.480, as the coordinating session read them: run 46200468021 of `f3ae5311` on this
+branch, which failed only on `A_Review_Is_Not_Overdue` before the review was on `main`.

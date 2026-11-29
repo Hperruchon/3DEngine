@@ -288,6 +288,10 @@ internal static class Regeneration
                 case UnionCommand or IntersectCommand:
                     return EvaluatePair(handle, key, list.Creator(handle)!);
 
+                // ADR-0198 item 6 (phase K23, TASK-0496): a Hole with a changed body runs again, as a Subtract does.
+                case HoleCommand hole:
+                    return EvaluateHole(handle, key, hole);
+
                 case { } other:
                     return (handle, false, $"the command '{other.Name}' that creates the body '{handle}' is not a step that the feature graph knows");
                 default:
@@ -312,6 +316,38 @@ internal static class Regeneration
             return command is UnionCommand
                 ? Call(handle, key, () => ops.Union(new BodyHandle(key), new BodyHandle(first), new BodyHandle(placed())))
                 : Call(handle, key, () => ops.Intersect(new BodyHandle(key), new BodyHandle(first), new BodyHandle(placed())));
+        }
+
+        // ADR-0198 item 6: the step of a Hole. The tool comes from the solid of the body in the state after the edit, with no check
+        // of the point, so the hole follows a face that the edit moves. The tool goes under a key of the key of the step.
+        private (Guid Key, bool Changed, string? Failure) EvaluateHole(Guid handle, Guid key, HoleCommand hole)
+        {
+            var (source, changed, failure) = Evaluate(hole.BodyId);
+            if (failure is not null)
+                return (handle, false, failure);
+            if (!changed)
+                return (handle, false, null);
+            if (backend.TryGet<IExtrudeOps>() is not { } extrude || backend.TryGet<IBooleanOps>() is not { } boolean)
+                return (handle, false, "the active backend does not implement IExtrudeOps and IBooleanOps");
+            var (body, reason) = KernelProjection.Local(document.DocumentId, FeatureGraph.Of(document), hole.BodyId, StateAfter, after);
+            if (body is null)
+                return (handle, false, $"the Hole '{handle}': {reason}");
+            var (shape, _, message) = HoleTool.Of(hole, body, list.BodyPlacement(hole.BodyId, list.Order(hole.CommandId)), check: false);
+            if (shape is null)
+                return (handle, false, $"the Hole '{handle}': {message}");
+            return Call(handle, key, () =>
+            {
+                var tool = new BodyHandle(HoleTool.Key(key));
+                extrude.Extrude(tool, HoleTool.Backend(shape));
+                boolean.Subtract(new BodyHandle(key), new BodyHandle(source), tool);
+            });
+        }
+
+        // The sketch and the distance of an extrude in the state after the edit.
+        private DatumResolver.ExtrudeState StateAfter(ExtrudeCommand extrude)
+        {
+            var input = edit.Targets(extrude) ? edit.After(extrude) : edit.Other(extrude);
+            return new DatumResolver.ExtrudeState(input.Sketch, input.Distance);
         }
 
         // ADR-0191 item 6 (TASK-0474): the call that gives the key of the second operand of a boolean in the frame of the first,
