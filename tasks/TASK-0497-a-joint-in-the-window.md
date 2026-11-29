@@ -92,7 +92,7 @@ recommended option.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch r23-joint-in-window) · v0.481
+Status: Active · commit (the merge of the branch r23-joint-in-window) · v0.483
 
 ## Method
 
@@ -115,3 +115,4 @@ command; the colours, the sizes of the handle and the note under the circle are 
   `main` again. The write-set check passes, and `eng/repo-gates` fails only on the same check.
 - 2026-11-29: took `main` at `276cb2d1` (v0.480), with the review TASK-0495, K23 and P0.203; the ledger entry is v0.481, and the
   run 46200468021 of `f3ae5311` failed only on `A_Review_Is_Not_Overdue`, as the coordinating session read it.
+- 2026-11-29: took `main` at `0f8636ff` (v0.482), with K13 and K19; the ledger entry is v0.483.

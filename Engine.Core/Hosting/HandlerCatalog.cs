@@ -107,6 +107,8 @@ public static class HandlerCatalog
         new GetSheetsQueryHandler(),
         new GetJointsQueryHandler(), // ADR-0193 item 7, TASK-0479
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
+        new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500
+        new CheckAssemblyOrderQueryHandler(), // ADR-0200, TASK-0499
         new GetBodiesQueryHandler(),
     ];
 
