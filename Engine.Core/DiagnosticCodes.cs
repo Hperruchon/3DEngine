@@ -225,6 +225,9 @@ public static class DiagnosticCodes
     // not a pivot or a slider with limits, or whose reference body moves with the joint.
     public const string CheckEnvelopeInvalid = "E-CHECK-ENVELOPE-INVALID";
 
+    // ADR-0200 item 1 (phase K19, TASK-0499): a list of the groups of CheckAssemblyOrder that is not valid.
+    public const string CheckGroupInvalid = "E-CHECK-GROUP-INVALID";
+
     // ADR-0193 item 8 (phase P11a, TASK-0479): the commands of a joint.
     public const string JointIdInUse = "E-JOINT-ID-IN-USE";
     public const string JointNotFound = "E-JOINT-NOT-FOUND";

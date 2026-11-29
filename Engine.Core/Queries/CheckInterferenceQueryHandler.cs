@@ -421,7 +421,8 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     // Item 2: the bodies of the check. With no text, each live body in the order of the log (ADR-0192, phase K25, TASK-0478);
     // else two identifiers or more, separated by commas, each of a live body and each once.
-    private static (List<Guid>? Ids, ErrorDetail? Error) BodyList(Document document, string? text)
+    // ADR-0200 item 1 (phase K19, TASK-0499): CheckAssemblyOrder reads its list of bodies with the same rules.
+    internal static (List<Guid>? Ids, ErrorDetail? Error) BodyList(Document document, string? text)
     {
         if (text is null)
             return ([.. LogOrder.Bodies(document).Select(body => body.Handle.Id)], null);

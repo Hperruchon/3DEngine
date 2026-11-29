@@ -10,6 +10,7 @@ amends: ['0195']
 amended-by: []
 affects:
   - Engine.Core/Queries/CheckTravelQueryHandler.cs
+  - Engine.Core/Queries/ExactSweep.cs
   - Engine.Tests/Queries/CheckSlideTests.cs
 enforced-by: Engine.Tests/Queries/CheckSlideTests.cs
 notes: Phase K12b, TASK-0491. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Engine.Contracts.
@@ -61,3 +62,5 @@ straight line, and the first contact is an exact value.
 - 2026-11-29 · TASK-0498 · Finding E257 of the third codebase review of 2026-11-28: a pair at an exact distance of zero at the
   lower limit has its contact there, as a pivot has. A face parallel to the direction gives no event of the sweep, so the sweep
   alone took a later vertex for the first contact.
+- 2026-11-29 · TASK-0499 · The sweep of item 2 and the count of item 3 moved with no change to `Engine.Core/Queries/ExactSweep.cs`,
+  so the order of assembly of ADR-0200 reads the same sweep. The rule of E257 stays in the travel.
