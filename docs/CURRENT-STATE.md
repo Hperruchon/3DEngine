@@ -15248,3 +15248,27 @@ New tests: 17. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngin
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.478, 4 product milestones and 5 entries
 followed it. The failed runs since the entry v0.482, as the coordinating session read them: run 46200468021 of `f3ae5311` on this
 branch, which failed only on `A_Review_Is_Not_Overdue` before the review was on `main`.
+
+## v0.484 — The codebase review of 2026-11-29 (governance, TASK-0501)
+
+Four product milestones (K23, K13, K19 and R23) follow v0.477, the version that the review of 2026-11-28 (c) examined, so the next
+product milestone needed a review. The owner answered "Yes, review after R23". `docs/reviews/2026-11-29-codebase-review.md`
+examines `d583b84a`, the merge of R23. Three agents read the range `499a7e12..d583b84a` and changed no file in the repository;
+the session read each of their findings in the code.
+
+The range fixed E256, E257, E258, E259 and E260; T208 is smaller, and T207 stays open. No new finding is critical or high. Two
+are medium: E261, `CheckAssemblyOrder` throws for a Document with no live body and gives a complete order for one body; and
+V241, the end of a drag of the turn handle sends its value when an agent or an undo changed the joint during the drag. Ten are
+low: E262 to E266, V242 to V245 and T209. TASK-0502 (P0.204) holds the twelve, and T207 and T208, after the next product phase.
+Question Q1 asks how a hole on a turned body is measured (E263), and Q2 what a comma in a pad gives (V245).
+
+A correction of the roadmap: the line of R23 in the list "Shipped" said that the envelope waits for K13, but K13 merged before
+R23; it now says that the envelope is not in the window yet.
+
+**Proof.** `CodebaseReviewGateTests` passes, `dotnet test` passes, and the write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the probes ran outside the repository; V242 is inferred, because
+nobody ran the window.
+
+New tests: 0. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 27
+low. The failed runs since the entry v0.483, from the runs: none.
