@@ -96,3 +96,5 @@ Weakest:    no person ran the window, so V241, V243 and V244 have image tests on
 - 2026-11-29: the owner answered "A for both" (Q1 A, Q2 A) and "Then start P0.204". E261, V241, E262, E263, E264, E265, E266,
   V243, V244 and V245 corrected or recorded, each with a test that fails with the old code; T209 in part; V242, T207 and T208 stay
   open with their reasons. Ledger v0.486.
+- 2026-11-29: merge of main after R27 (v0.485); the floor, the line in the list "Shipped", the measure of E262 in row K24, and the
+  ledger entry v0.486.
