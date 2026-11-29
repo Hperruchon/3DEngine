@@ -15305,3 +15305,35 @@ continuous integration has not run on this branch.
 New tests: 8. The test list holds 3508 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1025 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 1 product milestone and 1
 entry followed it. The failed runs since the entry v0.484, from the runs: none on this branch.
+
+## v0.486 — The line of a dimension of a sheet and the places that the engine proposes for an agent (R22d, TASK-0504)
+
+ADR-0203 records R22d and amends ADR-0159 item 5. The engine now finds the measured edge of a dimension in the edges of the live
+bodies: for a length, the edge between the face "end" of an extrude and the side face of the line of the constraint; for a radius,
+the same edge of its circle or arc; for the distance of an extrude, a side edge. `GetSheet` gives each dimension the member
+`line`: the two ends on the paper and the flag `trueLength`, which follows the rule of the window (ADR-0146 item 1). A radius goes
+from the centre of its circle to the point nearest to the place of the dimension, and a diameter goes through the centre. A lost
+dimension and a source with no edge have no line. The line comes from the design at each read, with + − × ÷ and sqrt only.
+
+The new query `ProposeSheetDimensions` takes a sheet and a view. It gives each value that the view shows in its true length and
+that the sheet does not show yet, with a place 10 mm from its edge or its circle, away from the place of the view, and 7 mm from an
+earlier proposal. An agent posts the places as a proposal of `PlaceSheetDimension` commands, and the person accepts or rejects it
+on the sheet page, where the proposed values show in amber (ADR-0092, ADR-0177). The SVG now draws the extension lines, the
+dimension line and the arrows of each dimension whose length is true, with its text 1 mm above or left of the line; a dimension
+that is not true keeps its text only. The PDF and the DXF file keep the text only (register entry R-0087). No change of
+`Engine.Contracts`, of a command, of an event kind or of the window, and no new code. The owner told the window lane to start R22d
+on 2026-11-29, and each choice takes the recommended option.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. `SheetDimensionLineTests` holds a test of
+each item, with the numbers of a scene that the test computes by hand: the ends of a length in the Top view and the Front view and
+not true in the Right view, the far side edge of an extrude, a diameter through its centre, no line for a lost dimension, the
+proposals of two views, the spacing, the refusals, and the strokes and the texts of the SVG. Eleven injections each made a named
+test fail: a length that is always true, no centre of the view on the paper, a diameter from the centre, the first side edge of an
+extrude, a proposal on the side of the view, a value of the sheet proposed again, a value that is not true proposed, strokes for a
+value that is not true (after a diameter seen edge on went into the test), no gap of the text, no spacing of the proposals, and no
+extension lines. The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass. Not verified: no person looked at an
+SVG file, and continuous integration has not run on this branch.
+
+New tests: 8. The test list holds 3516 (2097 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1025 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 2
+entries followed it. The failed runs since the entry v0.485, from the runs: none on this branch.

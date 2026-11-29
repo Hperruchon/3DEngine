@@ -97,4 +97,15 @@ public sealed record SheetDimensionInfo(
     double Y,
     bool Lost,
     string? Label,
-    double? Value);
+    double? Value)
+{
+    // ADR-0203 items 1 and 2 (phase R22d, TASK-0504): the line of the dimension on the paper, from the measured edge of the design
+    // now, or null for a lost dimension and for a source with no edge in the design.
+    public SheetDimensionLine? Line { get; init; }
+}
+
+// ADR-0203 items 1 and 2: the line of a dimension on the paper, in millimetres from its lower left corner. A length goes from one
+// end of its measured edge to the other; a radius from the centre of its circle to the point of the circle nearest to the place
+// of the dimension; a diameter between two points of the circle, through its centre. TrueLength is true when the view shows the
+// length of the edge or the circle of the radius in its true size, as the window tests it.
+public sealed record SheetDimensionLine(double FromX, double FromY, double ToX, double ToY, bool TrueLength);

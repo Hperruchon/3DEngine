@@ -164,7 +164,7 @@ names. Do not read all of them.
 | [0156](0156-the-rank-of-a-sketch-at-each-size.md) | The rank of a sketch comes from the rows of its Jacobian at unit length, so the freedom and the fixed lengths do not depend on its size | Amended | Sketch | 0035, 0154 | 0164 |
 | [0157](0157-the-foundations-and-the-order-of-the-assembly-track.md) | The assembly track has shared foundations, the checks and the preview of a proposal come before the joints, and the model of a move waits for a measure | Amended | Assembly, agent | 0126 | 0162, 0191, 0193 |
 | [0158](0158-the-dimensions-of-a-sheet.md) | A dimension of a sheet shows a length or a radius of a sketch or the distance of an extrude, and a read gives its value from the design or "lost" | Amended | Drawing | 0153 | 0165 |
-| [0159](0159-the-svg-export-of-a-sheet.md) | A sheet exports as one SVG file in millimetres of the paper, from the read GetSheet, with exact arcs and the value of each dimension | Amended | Drawing, export | — | 0164, 0165, 0169, 0179 |
+| [0159](0159-the-svg-export-of-a-sheet.md) | A sheet exports as one SVG file in millimetres of the paper, from the read GetSheet, with exact arcs and the value of each dimension | Amended | Drawing, export | — | 0164, 0165, 0169, 0179, 0203 |
 | [0160](0160-the-dxf-export-of-a-sheet.md) | A sheet exports as one DXF file of release 12, from the read GetSheet, with arcs as bulges and ellipses as arcs within 0.001 mm | Amended | Drawing, export | — | 0164, 0165, 0169, 0179 |
 | [0161](0161-the-pdf-export-of-a-sheet.md) | A sheet exports as one PDF file of version 1.4, from the read GetSheet, with arcs as Bézier curves within 0.001 mm | Amended | Drawing, export | — | 0165, 0169, 0179 |
 | [0162](0162-the-workflow-of-the-2d-views.md) | A person sees and designs the 2D views of a part in the window and on a sheet page, with the section view, the centre lines and the title block of ISO 7200 | Accepted | Drawing, window | 0118, 0157 | — |
@@ -208,6 +208,7 @@ names. Do not read all of them.
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Accepted | Kernel, queries, assembly | — | — |
 | [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Accepted | Kernel, queries, assembly | — | — |
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Accepted | Rendering, clients, assembly | — | — |
+| [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Accepted | Drawing, queries, agent | 0159 | — |
 
 ## Topics
 

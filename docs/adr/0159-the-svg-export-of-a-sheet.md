@@ -7,7 +7,7 @@ date: 2026-11-16
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0164', '0165', '0169', '0179']
+amended-by: ['0164', '0165', '0169', '0179', '0203']
 affects:
   - Engine.Core/Export/SvgExport.cs
   - Engine.Core/Queries/GetSheetQueryHandler.cs
@@ -63,6 +63,8 @@ options below, each the smallest one that keeps the exact numbers. The owner can
    arrow: the ends of the measured edge on the paper and the flag "true length" wait for R22d (answer D7 A of 2026-11-15:
    "P10a or R22d").
    ADR-0165 item 4: a diameter has the prefix ⌀.
+   ADR-0203 item 6: a dimension whose length is true in its view has its extension lines, its dimension line and its arrows, and
+   its text 1 mm above or left of its line; the PDF and the DXF file keep the text only (R-0087).
 6. **The numbers.** Each number is the shortest text that reads back as the same double, with the culture of no country,
    and a negative zero is 0. A number that is not finite is 0, and a character that XML 1.0 does not permit is U+FFFD
    (ADR-0164 items 2 and 4). The code uses + − × ÷ and sqrt only, so the file is the same on each platform.
@@ -89,3 +91,4 @@ of the viewer. The read of a curved body takes seconds (R-0069), and the export 
 - 2026-11-18 · TASK-0405 · Amended by ADR-0165 items 3 and 4: the centre lines and the sign of a diameter (R30g).
 - 2026-11-18 · TASK-0411 · Amended by ADR-0169 item 6: the hatch, the cut line, the arrows and the texts of a section (R30h).
 - 2026-11-21 · TASK-0428 · Amended by ADR-0179 items 4 to 7: the title block of ISO 7200, the symbol and the centring marks (R30i).
+- 2026-11-29 · TASK-0504 · Amended by ADR-0203 item 6: the line of a dimension whose length is true (R22d).

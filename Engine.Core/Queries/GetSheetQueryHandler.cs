@@ -60,10 +60,12 @@ public sealed class GetSheetQueryHandler : IQueryHandler
     internal static SheetInfo Read(Document document, SheetRecord sheet, CancellationToken ct)
     {
         var views = new List<SheetViewInfo>(sheet.Views.Count);
+        var centres = new Dictionary<Guid, (double U, double V)>();
         foreach (var view in sheet.Views)
         {
             ct.ThrowIfCancellationRequested();
             var (lines, skipped, texts, centre) = SheetLayout.Place(document, sheet, view);
+            centres[view.Id] = centre;
             views.Add(new SheetViewInfo(view.Id, view.Direction, view.ScaleNumerator, view.ScaleDenominator, view.X, view.Y, lines, skipped, view.HiddenLines, view.CentreLines)
             {
                 Section = view.Section,
@@ -75,14 +77,24 @@ public sealed class GetSheetQueryHandler : IQueryHandler
 
         // ADR-0158 item 4: the value of each dimension from the design now, in the order of the record. A dimension whose source
         // is not in the design is lost; no diagnostic code comes with it (Q6 A).
+        // ADR-0203 items 1 and 2 (phase R22d, TASK-0504): and the line of each dimension that is not lost, on the paper of its view.
         var features = FeatureList.Of(document);
+        var measured = new DimensionLines(document, features);
         var dimensions = new List<SheetDimensionInfo>(sheet.Dimensions.Count);
         foreach (var dimension in sheet.Dimensions)
         {
+            ct.ThrowIfCancellationRequested();
             var value = SheetSources.Value(document, features, dimension.Source, dimension.SourceKind);
+            var view = sheet.Views.FirstOrDefault(candidate => candidate.Id == dimension.ViewId);
+            var line = value is null || view is null || SheetLayout.Frame(view.Direction) is not { } frame || !centres.TryGetValue(view.Id, out var centre)
+                ? null
+                : measured.Line(view, frame, centre, dimension.Source, dimension.SourceKind, value.Value.Label, dimension.X, dimension.Y);
             dimensions.Add(new SheetDimensionInfo(
                 dimension.Id, dimension.ViewId, dimension.Source, dimension.SourceKind, dimension.X, dimension.Y,
-                value is null, value?.Label, value?.Value));
+                value is null, value?.Label, value?.Value)
+            {
+                Line = line,
+            });
         }
 
         var (width, height) = SheetLayout.PaperSize(sheet);

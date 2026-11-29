@@ -111,10 +111,33 @@ public static class SvgExport
             }
         }
 
-        // Item 5: the value of each dimension at its place, or "lost".
+        // ADR-0203 item 6 (phase R22d, TASK-0504): the dimension line, the extension lines and the arrows of each dimension whose
+        // length is true in its view, thin, before the texts.
+        w.Append("<g id=\"dimension-lines\" fill=\"none\" stroke=\"black\">\n");
+        foreach (var dimension in sheet.Dimensions)
+        {
+            foreach (var line in DimensionLines.Strokes(dimension))
+            {
+                w.Append($"<path stroke-width=\"{N(Thin)}\" {svg.Path(line)}/>\n");
+                if (Stroke(line) != LineStroke.Arrow)
+                    continue;
+                var head = Head(line);
+                w.Append($"<path fill=\"black\" stroke=\"none\" d=\"M {N(head[0].X)} {N(svg.Y(head[0].Y))} L {N(head[1].X)} {N(svg.Y(head[1].Y))} L {N(head[2].X)} {N(svg.Y(head[2].Y))} Z\"/>\n");
+            }
+        }
+
+        w.Append("</g>\n");
+
+        // Item 5: the value of each dimension at its place, or "lost". ADR-0203 item 6: a dimension with strokes has its text beside
+        // its line (DimensionLines.TextPlace).
         w.Append("<g id=\"dimensions\" font-family=\"sans-serif\" font-size=\"3.5\" fill=\"black\" text-anchor=\"middle\">\n");
         foreach (var dimension in sheet.Dimensions)
-            w.Append($"<text id=\"dimension-{dimension.DimensionId}\" x=\"{N(dimension.X)}\" y=\"{N(svg.Y(dimension.Y))}\">{Escape(Value(dimension))}</text>\n");
+        {
+            var (x, y, anchor) = DimensionLines.TextPlace(dimension, 3.5);
+            var anchored = anchor == "middle" ? "" : $" text-anchor=\"{anchor}\"";
+            w.Append($"<text id=\"dimension-{dimension.DimensionId}\" x=\"{N(x)}\" y=\"{N(svg.Y(y))}\"{anchored}>{Escape(Value(dimension))}</text>\n");
+        }
+
         w.Append("</g>\n");
         w.Append("</svg>\n");
         return w.ToString();
@@ -140,6 +163,8 @@ public static class SvgExport
             "centre" or "cut" => LineStroke.Chain,
             // ADR-0179 item 4 (TASK-0428): a line between the cells of the title block is thin, as a hatch line.
             "hatch" or "block" => LineStroke.Thin,
+            // ADR-0203 item 6 (phase R22d, TASK-0504): a dimension line and an extension line are thin.
+            "dimension" => LineStroke.Thin,
             "arrow" => LineStroke.Arrow,
             "cut-end" => LineStroke.Thick,
             _ => line.Visible ? LineStroke.Thick : LineStroke.Hidden,
