@@ -1,7 +1,7 @@
 ---
 id: 0497
 title: A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel in the view
-status: Active
+status: Done
 phase: R23
 opened: 2026-11-28
 depends-on: [0489, 0490]
@@ -83,7 +83,7 @@ sees the first contact of the travel of the joint in the view, with no change of
   picture after the command (`JointTurnImageTests`).
 - [x] The arc of the limits shows a free travel, the first contact with its mark and its note, and a refusal with its code.
 - [x] An injection in each part makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -92,7 +92,7 @@ recommended option.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch r23-joint-in-window) · v0.483
+Status: Done · commit (the merge of the branch r23-joint-in-window) · v0.483
 
 ## Method
 
@@ -116,3 +116,4 @@ command; the colours, the sizes of the handle and the note under the circle are 
 - 2026-11-29: took `main` at `276cb2d1` (v0.480), with the review TASK-0495, K23 and P0.203; the ledger entry is v0.481, and the
   run 46200468021 of `f3ae5311` failed only on `A_Review_Is_Not_Overdue`, as the coordinating session read it.
 - 2026-11-29: took `main` at `0f8636ff` (v0.482), with K13 and K19; the ledger entry is v0.483.
+- 2026-11-29: run 46208513592 of `466f57b4` passed on each job. Closed at v0.483.
