@@ -510,9 +510,9 @@ public sealed class JointTurnTests
             Assert.DoesNotContain(DesktopUi.MoveLabel, ui.Commands(Bodies, Arm.Id).Select(command => command.Name));
         }
 
+        // Phase R27 (TASK-0503): the "Turn" of a body that no joint holds is the turn of the body, in BodyPlaceTests.
         using (var ui = Selected(display, null))
         {
-            Assert.DoesNotContain(DesktopUi.TurnLabel, ui.RingLabels);
             Assert.Contains(DesktopUi.MoveLabel, ui.RingLabels);
         }
     }

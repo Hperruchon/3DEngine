@@ -152,6 +152,13 @@ internal sealed unsafe partial class DesktopUi
                     commands.Add((TurnLabel, () => Use(TurnLabel, body)));
                 else if (!Held(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
+                // ADR-0202 items 1 and 3 (phase R27, TASK-0503): "Turn" and "Snap" of a body that no joint holds, as on the ring.
+                if (Places(body))
+                {
+                    commands.Add((TurnLabel, () => Use(TurnLabel, body)));
+                    if (_face is not null)
+                        commands.Add((SnapLabel, () => Use(SnapLabel, body)));
+                }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));
                 var visible = body.Visible ? HideLabel : ShowLabel;

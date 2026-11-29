@@ -52,6 +52,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private readonly TravelCache _travel = new();
     private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? _turnShown;
 
+    // ADR-0202 items 3 and 4 (phase R27, TASK-0503): the arm of "Snap".
+    private readonly SnapArm _snap = new();
+
     // ADR-0041 item 6 (phase R11b): the last point of the mouse with no button in the mode Sketch.
     private (double X, double Y)? _hover;
     private OverlayRenderer? _overlay;
@@ -409,6 +412,15 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 continue;
             }
 
+            // ADR-0202 items 3 and 4 (phase R27, TASK-0503): an armed tap of the mode Scene snaps the selected body to the face
+            // under it; the key Escape ends the arm.
+            if (_snap.Armed is { } armed && _snap.Take(intent, out var snapTap))
+            {
+                _snap.End();
+                _documentMessage = snapTap is null ? null : held ? AcceptHold.Text : Snap(armed, snapTap.X, snapTap.Y);
+                continue;
+            }
+
             // A select, a hide and a show all go to the selection and to the session (ADR-0029). ADR-0077 item 3: near an
             // edge of the selected face, a select gives the edge.
             if (_actions is not null && _renderer is not null && _actions.Apply(intent, Pick, _renderer.LiveBodies, EdgeAt))
@@ -523,6 +535,36 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
     // ADR-0053 item 6: the pick under the tap, then the face, the datum and the sketch. It gives the message of a tap
     // that hits no body or of a refusal, or null.
+    // ADR-0202 item 4: the snap of a tap. A change of the armed body since the arm, a tap on no body and a tap on the armed body
+    // send nothing (SnapArm.Refusal).
+    private string? Snap((Guid Body, Engine.Contracts.Sketch.DatumReference Face, Engine.Contracts.BodyPlacement Placement) armed, double x, double y)
+    {
+        if (_actions is null || _renderer is null)
+            return null;
+        var live = _renderer.LiveBodies.Any(body => body.Id == armed.Body);
+        var hit = Pick(x, y);
+        if (SnapArm.Refusal(armed, _actions.Selection, _actions.Face, live ? _renderer.PlacementOf(armed.Body) : null, hit?.Id) is { } refusal)
+            return refusal;
+        return _actions.Snap(armed.Body, armed.Face, hit!.Value);
+    }
+
+    // ADR-0202 item 3: "Snap" arms the next tap with the selected body, its selected face and its placement now.
+    private string? ArmSnap(Guid body)
+        => _actions is null || _renderer is null
+            ? null
+            : _snap.Arm(_actions.Selection == body ? body : null, _actions.Face, _renderer.PlacementOf(body));
+
+    // ADR-0202 item 2: the turn of the pad. The centre is the centre of the box of the body, the pivot of the gizmo; a hidden body
+    // has none, and a turn of a whole number of turns sends nothing.
+    private string? TurnBody(TurnBodyAction turn)
+    {
+        if (_actions is null || _renderer is null || _renderer.Pivot(turn.Body) is not { } centre)
+            return null;
+        return BodyTurn.Turned(_renderer.PlacementOf(turn.Body), centre, turn.Axis, turn.Degrees) is { } placement
+            ? _actions.Place(turn.Body, placement)
+            : null;
+    }
+
     private string? SketchOnFace(double x, double y)
     {
         var window = _window.Extent;
@@ -781,6 +823,14 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
                 case SetJointValueAction setJoint when _turn is not null:
                     _ui.EndPad(_turn.Send(setJoint.Joint, new Engine.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
+                    break;
+                // ADR-0202 items 2 and 3 (phase R27, TASK-0503): the pad "Turn" of a body sends one PlaceBody, and "Snap" arms the
+                // next tap.
+                case TurnBodyAction turnBody:
+                    _ui.EndPad(TurnBody(turnBody));
+                    break;
+                case SnapBodyAction snapBody:
+                    _documentMessage = ArmSnap(snapBody.Body);
                     break;
                 case SetDistanceAction setDistance:
                     var distanceCommand = Guid.NewGuid();
@@ -1242,6 +1292,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
         _joints?.Apply();
         _ui.ShowJoint(JointOfSelection(version));
+        // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
+        _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null));
         _cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
