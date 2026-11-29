@@ -1,7 +1,7 @@
 ---
 id: 0500
 title: The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint
-status: Active
+status: Done
 phase: K13
 opened: 2026-11-29
 depends-on: [0498]
@@ -62,11 +62,11 @@ and gets the body and the value of the joint that reach it, and the excluded bod
 - [x] ADR-0201 and the query are in one commit, with a test of each rule.
 - [x] No change of `Engine.Contracts`.
 - [x] The new code is in `docs/diagnostics.md`.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch k13-envelope) · v0.481
+Status: Done · commit (the merge of the branch k13-envelope) · v0.481
 
 ## Method
 
@@ -79,3 +79,4 @@ Weakest:    the extent of a curved body can be below the true extent by about 0.
 - 2026-11-29: opened under the standing order of 2026-11-28. ADR-0201, the query, the code `E-CHECK-ENVELOPE-INVALID`, and 6
   tests in `Engine.Tests/Queries/CheckEnvelopeTests.cs`. Ledger v0.481.
 - 2026-11-29: the coordinating session merges K13 before R23, so K13 takes v0.481.
+- 2026-11-29: run 46205246886 of `947ed5e0` passed on each job. Closed at v0.481.
