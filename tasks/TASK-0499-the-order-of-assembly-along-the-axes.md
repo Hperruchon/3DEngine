@@ -1,7 +1,7 @@
 ---
 id: 0499
 title: The order of assembly along the six axis directions, CheckAssemblyOrder, with the groups and the rule of a touch
-status: Active
+status: Done
 phase: K19
 opened: 2026-11-29
 depends-on: [0491, 0498]
@@ -63,11 +63,11 @@ with an ADR and a test of each rule.
 - [x] No change of `Engine.Contracts`.
 - [x] The new code is in `docs/diagnostics.md`.
 - [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass locally.
-- [ ] Continuous integration passes.
+- [x] Continuous integration passes.
 
 ## Outcome
 
-Status: Active · ledger v0.482
+Status: Done · commit (the merge of the branch k19-assembly-order) · v0.482
 
 ## Method
 
@@ -86,3 +86,4 @@ Weakest:    the claim that the solids keep their contact between two events of t
   4 product milestones and 5 entries since the review of v0.478.
 - 2026-11-29: the order is K13 at v0.481, K19 at v0.482, then R23. This merge brings K13 into the branch; the ledger entry
   is v0.482 again and counts 3 product milestones and 4 entries since the review of v0.478.
+- 2026-11-29: run 46206615057 of `0e95e59e` passed on each job. Closed at v0.482.
