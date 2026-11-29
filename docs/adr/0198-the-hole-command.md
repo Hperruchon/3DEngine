@@ -120,3 +120,7 @@ each open choice with the recommended option.
 
 - 2026-11-29 · TASK-0496 · The record, Accepted: the standing order of 2026-11-28 answered the open choices with the recommended
   option.
+- 2026-11-29 · TASK-0502 · Finding E263 of the codebase review of 2026-11-29, answer Q1 A of the owner: the code follows item 7.
+  The axis of the measure of a hole is the exact normal of its face, scaled to the height of the tool, so a hole on a turned body
+  has the volume of the true circle. Until TASK-0502 the axis was the unit of the normal in doubles, which was not parallel to a
+  turned face, and the measure took the facets.

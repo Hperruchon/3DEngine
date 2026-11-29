@@ -154,6 +154,27 @@ public sealed class HoleCommandTests : IDisposable
         Assert.Equal(12000 - (24 * Math.PI), (await Mass(session, hole)).Volume, 9);
     }
 
+    // Item 7 and finding E263 of the codebase review of 2026-11-29 (TASK-0502), answer Q1 A: a through hole of the diameter 2 on a
+    // box of 10 mm that Rotate turned has the volume of the true circle, 1000 - 10 π, not of the 64 facets. Before TASK-0502 the
+    // axis of the measure was the unit of the normal in doubles, which was not parallel to the turned faces, and the measure
+    // took the facets: 968.6345.
+    [NativeManifoldFact]
+    public async Task A_Hole_On_A_Turned_Body_Has_The_Volume_Of_The_True_Circle()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
+        var rotate = new RotateCommand { BodyId = box, Qw = 0.75, Qx = 0.25, Qy = 0.5, Qz = -0.375 };
+        var turned = Output(await Applied(session, rotate));
+        var (x, y, z) = RotateCommandHandler.Turn(rotate)!.Value.Apply(1, 1, 5);
+
+        var hole = Output(await Applied(session, Hole(turned, box, "+z", x, y, z, 2)));
+
+        var mass = await Mass(session, hole);
+        Assert.False(mass.Facets);
+        Assert.Equal(1000 - (10 * Math.PI), mass.Volume, 9);
+    }
+
     // Item 3: the command accepts a point at most 1e-6 mm from the plane of the face, and the hole starts at its projection on
     // the plane, so the volume is the volume of a hole from the face itself.
     [NativeManifoldFact]
@@ -268,6 +289,40 @@ public sealed class HoleCommandTests : IDisposable
 
         Assert.Equal(before, await Live(session));
         Assert.Equal(version, await session.Read((document, _) => document.Version));
+    }
+
+    // Item 2 and finding T209 of the codebase review of 2026-11-29 (TASK-0502): a mesh body of an STL file gets
+    // E-MESH-UNSUPPORTED, a body with a fault E-GEOM-BODY-FAULTED, and a backend with no extrude and no boolean
+    // E-GEOM-CAP-MISSING, each before the backend changes.
+    [NativeManifoldFact]
+    public async Task A_Hole_Is_Refused_On_A_Mesh_Body_On_A_Body_With_A_Fault_And_On_A_Backend_With_No_Boolean()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var assets = new Engine.Core.Assets.AssetBytes();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend, assets: assets));
+        float[] corners = [0f, 0f, 0f, 10f, 0f, 0f, 0f, 10f, 0f];
+        var stl = new byte[84 + 50];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stl.AsSpan(80), 1);
+        for (var i = 0; i < 9; i++)
+            System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(stl.AsSpan(84 + 12 + (i * 4)), corners[i]);
+        var mesh = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(stl) }));
+        Assert.Equal(DiagnosticCodes.MeshUnsupported, (await session.Apply(Hole(mesh, mesh, "+z", 1, 1, 0, 1))).Error?.Code);
+
+        var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
+        (double X, double Y)[] square = [(0, 0), (10, 0), (10, 10), (0, 10)];
+        var points = new Guid[square.Length];
+        for (var i = 0; i < points.Length; i++)
+            points[i] = Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = square[i].X, Y = square[i].Y }), "pointId");
+        for (var i = 0; i < points.Length; i++)
+            await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Length] });
+        var block = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 3 }));
+        await session.Apply(new MoveSketchPointCommand { SketchId = sketch, PointId = points[1], X = 5, Y = 12 });
+        Assert.NotNull(await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == block).Fault));
+        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await session.Apply(Hole(block, block, "end", 5, 5, 3, 1))).Error?.Code);
+
+        var managed = NewSession(new Engine.Core.Geometry.InProcessMeshBackend());
+        var plate = await Plate(managed);
+        Assert.Equal(DiagnosticCodes.GeomCapMissing, (await managed.Apply(Hole(plate, plate, "+z", 5, 3, 5, 6))).Error?.Code);
     }
 
     // ADR-0021, ADR-0031, ADR-0012 §4 and ADR-0014: an undo gives back the plate and a redo gives the hole again; a replay of

@@ -191,7 +191,14 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
                 return Success(new TravelInfo(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper)));
 
             var rest = Divide(upper, value);
-            if ((rest.S == 0 && rest.C > 0) || value == upper || (samples == 1 && belowHalf && rest.C > 0 && Beyond(rest)))
+
+            // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the other direction of E259. When the exact turn is
+            // beyond a half turn and the doubles of the first rest round to a turn at or just above zero, the travel is a turn just
+            // below a whole turn, which starts with a half turn (ADR-0195, History).
+            var nearWhole = samples == 1 && !belowHalf && rest.C > 0 && !Beyond(rest);
+            if (nearWhole)
+                rest = (1, -double.Epsilon);
+            else if ((rest.S == 0 && rest.C > 0) || value == upper || (samples == 1 && belowHalf && rest.C > 0 && Beyond(rest)))
                 return Success(new TravelInfo(joint.Id, true, null, null, null, null, samples, radius, tolerance, Value(lower), Value(upper)));
 
             var step = rest;

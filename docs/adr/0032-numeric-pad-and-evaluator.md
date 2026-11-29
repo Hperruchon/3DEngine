@@ -137,3 +137,6 @@ R-0041 closes.
 - 2026-11-06 · TASK-0244 · ADR-0076 item 7 amends item 4: the list "New" holds the box and the cylinder.
 - 2026-11-08 · TASK-0312 · ADR-0098 item 5 amends item 6: while the pad takes the keys, the release of a key also
   reaches the library.
+- 2026-11-29 · TASK-0502 · Finding V245 of the codebase review of 2026-11-29, answer Q2 A of the owner: a comma that the pad
+  gets appends a point, because a comma is the decimal sign of the keyboard of many locales, the grammar of `Expression` has no
+  comma, and each field of a pad is a field of its own. Until TASK-0502 the pad dropped the comma, so "12,5" gave 125.
