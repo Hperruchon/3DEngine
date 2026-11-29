@@ -644,7 +644,8 @@ Therefore each approved objective must have a track here.
 - K19 — The query `CheckAssemblyOrder` gives an order in which each part leaves along one of the six axis directions, or the
   parts that no such move takes out. v0.482, TASK-0499, ADR-0200.
 - R23 — A joint in the window: a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the
-  arc of the limits; the envelope waits for K13. v0.483, TASK-0497, ADR-0199.
+  arc of the limits; the envelope is not in the window yet. v0.483, TASK-0497, ADR-0199.
+- Review — The codebase review of 2026-11-29. v0.484, TASK-0501.
 - R27 — The turn of a body that no joint holds about the axis of the view, with one `PlaceBody`, and the snap of a body to a
   face of another body, with one `PlaceByConnectors`. v0.485, TASK-0503, ADR-0202.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
@@ -866,6 +867,7 @@ This track removes each condition that blocks other work.
 | P0.201 | The medium and low findings of the second codebase review of 2026-11-28 (E251, E252, E253, E254, E255, T206, T207: the placements of a step keyed by a command identifier that a log can hold two times, two charsets that the check passes, a pivot value on a limit, the child of a joint whose parent is not live, a cancellation of the reversal of a group, the tests of the joints that check records only, and a wall-clock limit of the subscribe frame in the tests). After P11b. TASK-0488. | 1–2 |
 | P0.202 | The order and the row K24 record that K12a and K12b came before K24, against the order of 2026-11-25, and the measures of the pieces of the lamp case for the ADR of K24. After K12b. TASK-0492. | 1 |
 | P0.203 | The medium and low findings of the third codebase review of 2026-11-28 (E256, E257, E258, E259, E260, T208 and T207: a part beyond the range of a float that stops the print export, a slider that touches a body at the lower limit, the reversal of a group after a refused command, a pivot whose limits are one direction with two lengths, the names of the files of the print export, the tests of the travel and of the print export, and the wall-clock limit of the subscribe frame in the tests). After the next product phase. TASK-0498. | 1–2 |
+| P0.204 | The medium and low findings of the codebase review of 2026-11-29 (E261, V241, E262 to E266, V242 to V245, T209, and T207 and T208: an order of fewer than two bodies, a drag whose joint an agent changed, a pin in its hole above the bound of work, the measure of a hole on a turned body, a travel just below a whole turn, the excluded bodies that move with a joint, the refusal in the record of a proposal, the read of the travel of the window, a drag back to its start, a contact at the lower limit on the arc, a comma in a pad, and the tests). After the next product phase. TASK-0502. | 1–2 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1263,6 +1265,10 @@ The tracks are not strictly sequential, but three rules hold:
    After P14 (TASK-0494) the third codebase review of 2026-11-28 (TASK-0495) finds no critical or high finding, so P0.203
    (TASK-0498), which holds the medium and low findings, comes after the next product phase. The lanes of K23 (TASK-0496) and
    R23 (TASK-0497) merge after the review. Its question Q1 asks the owner which role a boolean of two roles takes.
+   After R23 (TASK-0497) the codebase review of 2026-11-29 (TASK-0501) finds no critical or high finding, so P0.204
+   (TASK-0502), which holds the medium and low findings, comes after the next product phase. K24 waits for the answers of
+   the owner to its questions; R27 is the next row of the window lane. Its questions Q1 and Q2 ask the owner how a hole on a
+   turned body is measured and what a comma in a pad gives.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

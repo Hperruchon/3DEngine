@@ -5,7 +5,7 @@ status: Active
 phase: R27
 opened: 2026-11-29
 depends-on: [0489, 0497]
-governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0088, 0089, 0092, 0093, 0095, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0108, 0110, 0111, 0113, 0114, 0116, 0119, 0120, 0122, 0124, 0127, 0128, 0129, 0130, 0131, 0132, 0137, 0138, 0139, 0140, 0150, 0152, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0176, 0177, 0178, 0184, 0187, 0188, 0199, 0202]
+governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0088, 0089, 0092, 0093, 0095, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0116, 0119, 0120, 0122, 0124, 0127, 0128, 0129, 0130, 0131, 0132, 0133, 0135, 0136, 0137, 0138, 0139, 0140, 0150, 0152, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0176, 0177, 0178, 0184, 0187, 0188, 0199, 0202]
 writes:
   create:
     - tasks/TASK-0503-the-turn-and-the-snap-of-a-body.md
@@ -113,3 +113,4 @@ tested through `BodyActions` with a hit that the test gives, not through the hos
   over the rows and the windows. The owner answered "Ring if room": "Snap" and then "Turn" leave a ring with no room first. The
   fixed label lists of the large landscape rings (`RingToolsTests`, `RingImageTests`, `ProposalArcTests`, `JointTurnTests`) now
   have "Turn"; `BodyPlaceTests` has 8 tests, and 5 injections more each failed a named test.
+- 2026-11-29: took `main` at `0f847a22` (v0.484), with the review of 2026-11-29 (TASK-0501); the ledger entry stays v0.485.

@@ -15249,6 +15249,30 @@ New tests: 17. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngin
 followed it. The failed runs since the entry v0.482, as the coordinating session read them: run 46200468021 of `f3ae5311` on this
 branch, which failed only on `A_Review_Is_Not_Overdue` before the review was on `main`.
 
+## v0.484 — The codebase review of 2026-11-29 (governance, TASK-0501)
+
+Four product milestones (K23, K13, K19 and R23) follow v0.477, the version that the review of 2026-11-28 (c) examined, so the next
+product milestone needed a review. The owner answered "Yes, review after R23". `docs/reviews/2026-11-29-codebase-review.md`
+examines `d583b84a`, the merge of R23. Three agents read the range `499a7e12..d583b84a` and changed no file in the repository;
+the session read each of their findings in the code.
+
+The range fixed E256, E257, E258, E259 and E260; T208 is smaller, and T207 stays open. No new finding is critical or high. Two
+are medium: E261, `CheckAssemblyOrder` throws for a Document with no live body and gives a complete order for one body; and
+V241, the end of a drag of the turn handle sends its value when an agent or an undo changed the joint during the drag. Ten are
+low: E262 to E266, V242 to V245 and T209. TASK-0502 (P0.204) holds the twelve, and T207 and T208, after the next product phase.
+Question Q1 asks how a hole on a turned body is measured (E263), and Q2 what a comma in a pad gives (V245).
+
+A correction of the roadmap: the line of R23 in the list "Shipped" said that the envelope waits for K13, but K13 merged before
+R23; it now says that the envelope is not in the window yet.
+
+**Proof.** `CodebaseReviewGateTests` passes, `dotnet test` passes, and the write-set check and `eng/repo-gates` pass. Not
+verified: continuous integration has not run on this commit; the probes ran outside the repository; V242 is inferred, because
+nobody ran the window.
+
+New tests: 0. The test list holds 3500 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1017 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 8 medium and 27
+low. The failed runs since the entry v0.483, from the runs: none.
+
 ## v0.485 — The turn of a body about the axis of the view and the snap of a body to a body by two faces (R27, TASK-0503)
 
 ADR-0202 records R27. A body that is not a mesh and that no joint holds gets "Turn" in the command line, and after "Move" on the
@@ -15267,8 +15291,8 @@ the arm, a tap on no body or on the armed body, and a face that `GetFaceAt` does
 Escape ends the arm. No change of `Engine.Contracts`, `Engine.Core` or `3DEngine.Core`, and no new code. The owner told the window
 lane to start R27 on 2026-11-29, and each choice takes the recommended option.
 
-**Proof.** A clean build gives 0 warnings. `dotnet test` passes with the image tests, but for `A_Review_Is_Not_Overdue` until the
-review of v0.483 (TASK-0501) is on `main`. A first full run failed in 20 tests of the ring and of the layout, because "Turn" on each
+**Proof.** A clean build gives 0 warnings. `dotnet test` passes with the image tests. The branch took `main` at v0.484 with the
+review of 2026-11-29 (TASK-0501); before that merge only `A_Review_Is_Not_Overdue` failed. A first full run failed in 20 tests of the ring and of the layout, because "Turn" on each
 ring made small rings grow over the rows and the windows; the rule of the room corrected it, and the fixed label lists of the large
 landscape rings now have "Turn". `BodyPlaceTests` holds a test of each item: the turn and the snap against the engine, the arm, the
 ring, the command line and the pad on a landscape display and on a portrait display. Eight injections each made a named test fail: no centre in the new offset, a wrong sign of a quarter turn, the
@@ -15279,5 +15303,5 @@ The write-set check with `--range origin/main --strict` and `eng/repo-gates` pas
 continuous integration has not run on this branch.
 
 New tests: 8. The test list holds 3508 (2089 in `Engine.Tests`, 391 in `3DEngine.Tests`, 1025 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.483, 1 product milestone and 2
-entries followed it. The failed runs since the entry v0.484, from the runs: none on this branch.
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 1 product milestone and 1
+entry followed it. The failed runs since the entry v0.484, from the runs: none on this branch.
