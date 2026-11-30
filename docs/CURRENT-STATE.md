@@ -15398,3 +15398,42 @@ SVG file, and continuous integration has not run on this branch.
 New tests: 8. The test list holds 3525 (2103 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 3
 entries followed it. The failed runs since the entry v0.486, from the runs: none on this branch.
+
+## v0.488 — The record of the answers of the owner of 2026-11-30 (P0.205, TASK-0506)
+
+On 2026-11-30 the owner answered in the chat the questions that waited for the owner. This entry records them. No code changes.
+
+**K24.** The owner answered the proposal of TASK-0493 with "Join tiles + box tree", a new option after an explanation of the
+pieces: the check and the travel merge the convex pieces of each face that share an edge, in a copy, so the solids of the
+Document do not change; a tree of boxes, built in a fixed order, takes the place of the filter of item 2 of the proposal, so a
+far piece costs no test of each piece of the other body; a new measure with both sets the new bound, which stays a count. Row K24
+records it. The first commit of K24 records it in the proposal, on the branch `k24-proposal`.
+
+**R-0070.** The owner answered "Accept stand-in sizes". The entry moves to the accepted compromises: the stand-in sizes of K10b are
+the sizes of the lamp case, and ADR-0191 decided the model of a move on 2026-11-28.
+
+**R-0079.** The owner answered "Fix it". Row P0.207 makes `Faults` check each tool of the ring by its target with no skip.
+
+**E6 (b).** ADR-0006 promised a `Cancellable` flag on each command and a bounded queue of 64 with `bus.busy`, and the code never had
+them. The owner answered "Change the ADR": sections 4 and 5, the open challenge of back-pressure and validation rules 3 and 6 now
+give a submission that waits for its turn and no flag (ADR-0006, History). `E-CMD-BUS-BUSY` stays registered and is not raised.
+The part of E6 (b) on the cache of the results of section 7 was not checked.
+
+**E6 (c) and (e), and E39.** The owner answered "Work on a file" and "One shared function". Row P0.206 makes `apply` and `query`
+of the command line read and save a document file through the bus, and gives the choice of the backend of the command line, of
+the server and of the desktop one function in `Engine.Geometry.Manifold`.
+
+**E17, the last part.** The owner answered "Accept, keep it loud": an exception of a handler, other than a cancellation of the
+caller, leaves the bus before the commit, so the Document stays correct, and a crash is a defect to correct (ADR-0006, section 1).
+R-0028 keeps E13 in part.
+
+**The phone.** A lane does R35, then R34, with the owner at the phone (TASK-0505 on the branch `r35-phone-log-values`).
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. The write-set check and
+`eng/repo-gates` pass. Not verified: continuous integration has not run on this commit; the code of the hosts was read for E6
+and E39, and the part of the cache of E6 (b) was not read.
+
+New tests: 0. The test list holds 3525 (2103 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 4
+entries followed it. The failed runs since the entry v0.487, from the runs: none (run 46526815362 on `main` is a skipped re-run
+of a lost runner).
