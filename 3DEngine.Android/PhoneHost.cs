@@ -1,3 +1,5 @@
+using Engine.Contracts;
+using Engine.Core.Commands;
 using Engine.Core.Determinism;
 using Engine.Core.Assets;
 using Engine.Geometry.Manifold;
@@ -18,8 +20,13 @@ internal static class PhoneHost
 {
     // ADR-0079 item 4 (TASK-0255): turn is the turn of the create of the activity of this session (SessionTurns); 0 for a
     // session that takes no turn.
-    public static void Run(bool probe = false, int turn = 0)
+    // Phase R35 (TASK-0505): true until the measure run of PhoneMeasure starts, in the first part document after the start.
+    private static bool _measurePending;
+
+    // Phase R35 (TASK-0505): measure runs the measure of PhoneMeasure in the first part document of this session.
+    public static void Run(bool probe = false, int turn = 0, bool measure = false)
     {
+        _measurePending = measure;
         try
         {
             if (!ManifoldGeometryBackend.IsNativeAvailable())
@@ -165,6 +172,7 @@ internal static class PhoneHost
     private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets)
     {
         using var engine = new NativeThreeDEngine(window, host, document: files, assets: assets);
+        PhoneMeasure? measureRun = null;
         // The audit of Codex of the phone host at d5209a2 (TASK-0286): the surface can be lost while the new engine makes
         // its device, when the activity goes into the background again at once. Until TASK-0286 only a frame had the guard
         // of V124, so the exception ended the session, and the document of the phone, which has no file, was lost.
@@ -208,6 +216,7 @@ internal static class PhoneHost
 
             long now = System.Diagnostics.Stopwatch.GetTimestamp();
             engine.Update(System.Diagnostics.Stopwatch.GetElapsedTime(lastFrame, now));
+            long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             // Finding V124 of the codebase review of 2026-11-07 (TASK-0265): Android destroyed the activity after the first
             // frame (run 42323457861), and the surface was lost before the next event of SDL reached this loop; the session
             // ended with the exception. A lost surface now ends the engine as the background does, and the wait for the
@@ -226,6 +235,8 @@ internal static class PhoneHost
                 return AfterLostSurface(files);
             }
 
+            var renderTime = System.Diagnostics.Stopwatch.GetElapsedTime(renderStart);
+            var interval = System.Diagnostics.Stopwatch.GetElapsedTime(lastFrame, now);
             lastFrame = now;
             if (files.TakeRequestedNew())
                 return Session.NewPart;
@@ -234,10 +245,58 @@ internal static class PhoneHost
             if (first && engine.Drew)
             {
                 Console.Error.WriteLine("3DEngine: the first frame is drawn.");
+                // Phase R35 (TASK-0505, R-0059): the size that the window gives, at each time in the foreground.
+                Console.Error.WriteLine(WindowLine(window));
                 first = false;
+            }
+            else if (!first)
+            {
+                if (_measurePending && !engine.HomeShown)
+                {
+                    _measurePending = false;
+                    measureRun = Measure(engine, host, assets);
+                }
+
+                measureRun?.AfterFrame(renderTime.TotalMilliseconds, interval.TotalMilliseconds);
             }
         }
     }
+
+    // Phase R35 (TASK-0505, R-0059): the line of the size of the window, in its units and in pixels, and the scale of the
+    // display, which tell if SDL_GetWindowSize gives pixels or points on this phone.
+    private static unsafe string WindowLine(Window window)
+    {
+        var extent = window.Extent;
+        var pixels = window.PixelExtent;
+        var handle = SDL_GetWindowFromID(window.Id);
+        return PhoneMeasure.WindowLine((int)extent.width, (int)extent.height, (int)pixels.width, (int)pixels.height,
+            SDL_GetWindowDisplayScale(handle), SDL_GetWindowPixelDensity(handle));
+    }
+
+    // Phase R35 (TASK-0505, R-0061): the measure run on the session of this time in the foreground. The box and the cylinder
+    // are the bodies of steps 2 and 3 of the test sheet of the phone; the octahedron goes through the import of a chosen STL
+    // file (ADR-0083 D1), so its mesh finds its edges on the thread pool (TASK-0345).
+    private static PhoneMeasure Measure(NativeThreeDEngine engine, LocalSessionHost host, AssetStore assets)
+        => new(
+            async () =>
+            {
+                var box = await host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 2 }).ConfigureAwait(false);
+                var cylinder = await host.Session.Apply(new CreateCylinderCommand { Radius = 2, Height = 8 }).ConfigureAwait(false);
+                return box.Status == CommandStatus.Applied && cylinder.Status == CommandStatus.Applied && box.Outputs.TryGet<Guid>("bodyId", out var id)
+                    ? id
+                    : null;
+            },
+            engine.Select,
+            async () =>
+            {
+                var (import, fault) = await StlOpening.Prepare(PhoneMeasure.LargeMeshName, PhoneMeasure.Octahedron(PhoneMeasure.Divisions, PhoneMeasure.Step), assets).ConfigureAwait(false);
+                if (import is null)
+                    throw new InvalidOperationException($"{fault?.Code}: {fault?.Message}");
+                var (_, error) = await StlOpening.Import(host.Session, import).ConfigureAwait(false);
+                if (error is not null)
+                    throw new InvalidOperationException($"{error.Code}: {error.Message}");
+            },
+            Console.Error.WriteLine);
 
     // The wait in the background, until the program is in the foreground again (true) or ends (false). V124 (TASK-0265): the
     // wait ends quietly when a later create of the activity took a turn, because the session of that create holds the window.

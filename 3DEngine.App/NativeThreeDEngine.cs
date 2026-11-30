@@ -110,6 +110,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // desktop kept the point of the last select intent and drew nothing for it.
     public Guid? Selection => _actions?.Selection;
 
+    // Phase R35 (TASK-0505): the measure run of the phone selects the box, as the measure of the edges on the desktop (TASK-0333).
+    internal void Select(Guid body) => _actions?.Select(body);
+
+    // Phase R35: the measure run starts in a part document, not on the home screen, because "New part" starts a new session.
+    internal bool HomeShown => _ui?.HomeShown == true;
+
     private BodyActions? _actions;
 
     // ADR-0104 item 1 (phase R16q, TASK-0325): the steps of the history arc, which come again only for a new version of the
