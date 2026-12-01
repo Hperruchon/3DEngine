@@ -106,6 +106,10 @@ Progress 2026-11-10: the owner answered Q2 B of the codebase reviews of 2026-11-
 and P1 stay.
 Progress 2026-11-28: TASK-0483 (P0.197) fixed E6 (a): a `"datetime"` value binds as UTC, a value with an offset gives its
 instant in UTC and a value with no offset is UTC (ADR-0013, History). E6 (b), (c) and (e), C1 and P1 stay.
+Progress 2026-11-30: TASK-0506 (P0.205) records two answers of the owner. E6 (b): "Change the ADR"; ADR-0006 sections 4 and 5
+now give no `Cancellable` flag and no bounded queue, with the reason (ADR-0006, History); the part on the cache of section 7
+was not checked. E6 (c) and (e): "Work on a file"; row P0.206 makes `apply` and `query` of the command line read and save a
+document file through the bus. E6 (b) in the part of the cache, (c) and (e), C1 and P1 stay.
 
 ### R-0028 · Nine new findings in the engine and the hosts have no task
 - class: debt
@@ -150,6 +154,9 @@ Progress 2026-11-28: TASK-0485 (P0.199) fixed the part of E17 where `QueryBus` g
 type than the caller asks for: the new code `E-QRY-RESULT-TYPE` holds that case. Open: E13 in part, and the part of E17 where
 an exception of a handler, other than a cancellation, leaves the command bus; a rejection in its place changes the commit of
 the bus (ADR-0006), so it needs the owner.
+Progress 2026-11-30: the owner answered "Accept, keep it loud" for the last part of E17 (TASK-0506, P0.205): an exception
+of a handler leaves the bus before the commit, so the Document stays correct, and a crash is a defect to correct (ADR-0006,
+section 1 and History). Open: E13 in part.
 
 ### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
 - class: debt
@@ -215,6 +222,9 @@ only a test or a script replays a log. E34 and E39 stay.
 Progress 2026-11-09: a check found E33 fixed by TASK-0140 (a sink must not throw, and each sink is tested), as the codebase
 review of 2026-10-31 (b) said. Open: E34 (the version of the backend is a constant, and the C API of Manifold gives no
 version) and E39 (the hosts choose the backend in three places).
+Progress 2026-11-30: the owner answered "One shared function" for E39 (TASK-0506, P0.205): row P0.206 gives the choice of
+the backend of the command line, of the server and of the desktop one function in `Engine.Geometry.Manifold`. E34 and E39
+stay until P0.206.
 
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question
@@ -274,6 +284,51 @@ ADR-0109 adds them, with a lower limit of edges if they are too slow.
 Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
 and no time of a frame to the log, so row R35 adds them first; the same run then gives the values of R-0059 and of this entry.
 
+### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
+- class: debt
+- opened: 2026-11-26
+- due: 2027-05-25
+- extended: no
+- refs: `3DEngine.ImageTests/ResponsiveLayoutTests.cs` (`Faults`, `Scrolled`), ADR-0113 item 1, ADR-0163 item 4, TASK-0469
+`Faults` skips each item in the columns of a panel and below it, a tool of the ring too, and it reads the middle of an item, not
+its target. With no skip for a tool of the ring, the state Proposal fails at 360 by 560 to 512 by 560 and at 360 by 640: Hide,
+Focus and Dimensions are under the rows (16, 280, 344, 368 at 360 by 560). Until TASK-0469 the skip also hid "Show hidden" on the
+status line at 640 by 360. At 844 by 390 the target of "Show hidden" of a ring of five or six meets the status line
+(483, 326, 828, 374) by about 17 pixels, and its middle does not.
+Exit: a task makes `Faults` check each tool of the ring by its target with no skip, and corrects each fault or records it in an
+ADR, or the owner accepts these cases.
+Progress 2026-11-30: the owner answered "Fix it" (TASK-0506, P0.205). Row P0.207 does the exit: `Faults` checks each tool
+of the ring by its target with no skip, and each fault is corrected or recorded in an ADR.
+
+### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
+- class: debt
+- opened: 2026-11-28
+- due: 2027-05-27
+- extended: no
+- refs: `Engine.Core/Commands/JointResults.cs` (`Connector`), `Engine.Core/Commands/JointTree.cs` (`Below`), ADR-0193 items 2 and 6, TASK-0479
+`AddJoint` reads the frame of each connector one time. A later change of the shape of the parent or of the child, for example a
+new distance of an extrude, does not move the child, and the next command of the joint uses the old frame. A `Rotate`, a
+`Translate` or a boolean consumes its body and makes a new body with no joint, so the joint of the consumed body stays in the
+Document and places nothing, and the new body has no joint.
+Exit: an ADR decides how a joint follows a change of the shape of its bodies and a body that a command consumes, and a task
+implements it with a test, or the owner accepts the two cases.
+
+### R-0087 · The PDF and the DXF file of a sheet give no dimension line
+- class: debt
+- opened: 2026-11-29
+- due: 2027-05-28
+- extended: no
+- refs: `Engine.Core/Export/PdfExport.cs`, `Engine.Core/Export/DxfExport.cs`, `Engine.Core/Drawing/DimensionLines.cs` (`Strokes`), ADR-0203 item 7, TASK-0504
+Since R22d the SVG draws the extension lines, the dimension line and the arrows of each dimension whose length is true, and puts
+its text beside the line. The PDF and the DXF file still write the text only, centred at the place of the dimension, so the three
+files of one sheet do not show the same drawing.
+Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
+accepts the difference.
+
+## Accepted compromises
+
+These are conditions that the project keeps permanently and by decision. They do not age.
+
 ### R-0070 · K10 waits for the sizes of the two validation cases, and the model of a move of a part is not decided
 - class: question
 - opened: 2026-11-15
@@ -314,49 +369,9 @@ Progress 2026-11-28: ADR-0191 (P11.0, TASK-0474) decides the model of a move: a 
 `PlaceBody`. The measure of K10a again with `PlaceBody`: a numerator of 19 digits after 150 turns (2576 with `Rotate`), and a
 first read of the exact solid in less than 1 ms. The second point of this entry is done; the entry stays open for the measured
 sizes of the support of the lamp.
-
-### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
-- class: debt
-- opened: 2026-11-26
-- due: 2027-05-25
-- extended: no
-- refs: `3DEngine.ImageTests/ResponsiveLayoutTests.cs` (`Faults`, `Scrolled`), ADR-0113 item 1, ADR-0163 item 4, TASK-0469
-`Faults` skips each item in the columns of a panel and below it, a tool of the ring too, and it reads the middle of an item, not
-its target. With no skip for a tool of the ring, the state Proposal fails at 360 by 560 to 512 by 560 and at 360 by 640: Hide,
-Focus and Dimensions are under the rows (16, 280, 344, 368 at 360 by 560). Until TASK-0469 the skip also hid "Show hidden" on the
-status line at 640 by 360. At 844 by 390 the target of "Show hidden" of a ring of five or six meets the status line
-(483, 326, 828, 374) by about 17 pixels, and its middle does not.
-Exit: a task makes `Faults` check each tool of the ring by its target with no skip, and corrects each fault or records it in an
-ADR, or the owner accepts these cases.
-
-### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
-- class: debt
-- opened: 2026-11-28
-- due: 2027-05-27
-- extended: no
-- refs: `Engine.Core/Commands/JointResults.cs` (`Connector`), `Engine.Core/Commands/JointTree.cs` (`Below`), ADR-0193 items 2 and 6, TASK-0479
-`AddJoint` reads the frame of each connector one time. A later change of the shape of the parent or of the child, for example a
-new distance of an extrude, does not move the child, and the next command of the joint uses the old frame. A `Rotate`, a
-`Translate` or a boolean consumes its body and makes a new body with no joint, so the joint of the consumed body stays in the
-Document and places nothing, and the new body has no joint.
-Exit: an ADR decides how a joint follows a change of the shape of its bodies and a body that a command consumes, and a task
-implements it with a test, or the owner accepts the two cases.
-
-### R-0087 · The PDF and the DXF file of a sheet give no dimension line
-- class: debt
-- opened: 2026-11-29
-- due: 2027-05-28
-- extended: no
-- refs: `Engine.Core/Export/PdfExport.cs`, `Engine.Core/Export/DxfExport.cs`, `Engine.Core/Drawing/DimensionLines.cs` (`Strokes`), ADR-0203 item 7, TASK-0504
-Since R22d the SVG draws the extension lines, the dimension line and the arrows of each dimension whose length is true, and puts
-its text beside the line. The PDF and the DXF file still write the text only, centred at the place of the dimension, so the three
-files of one sheet do not show the same drawing.
-Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
-accepts the difference.
-
-## Accepted compromises
-
-These are conditions that the project keeps permanently and by decision. They do not age.
+Accepted 2026-11-30 · TASK-0506 (P0.205) · the owner answered "Accept stand-in sizes". The stand-in sizes of K10b
+(`docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md`) are the sizes of the lamp case, and no measure of the real
+support comes. ADR-0191 decided the model of a move on 2026-11-28, so no part of this entry stays open.
 
 ### R-0008 · The CLI argument parser is a placeholder
 - class: interim

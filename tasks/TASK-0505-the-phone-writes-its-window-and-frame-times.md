@@ -101,3 +101,4 @@ Weakest: the frame times come from the clock of the program, not from the GPU; a
 ## Progress
 
 - 2026-11-30: opened from `0161b03b` (v0.487); `PhoneMeasure`, the extra "measure", the lines of `SessionBodies`, 7 new tests.
+- 2026-12-01: took `main` at `4a687346` (v0.488), with P0.205 (TASK-0506); the ledger entry of this task is v0.489.
