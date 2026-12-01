@@ -46,6 +46,10 @@ CommandResult.Status ∈ { Applied, Rejected, Cancelled }
 
 There is no partial application. A command either lands or does not. This is the strongest invariant in the system and is non-negotiable.
 
+A handler that throws an exception other than a cancellation of the caller has a defect. The exception leaves the bus before
+the commit, so the Document does not change, and the bus gives no fourth state and no event (added 2026-11-30, finding E17,
+see History).
+
 ### 2. The bus is async on the surface, serial in execution
 
 ```
@@ -67,13 +71,14 @@ Task<CommandResult> Apply(Command, CancellationToken)
 
 - Every `Apply` accepts a `CancellationToken`.
 - A command handler **may** observe the token. Handlers that don't observe it are non-cancellable; that's a property of the command, not a bug.
-- Each `Command` declares its `Cancellable` boolean in metadata. Clients use this to decide whether to show a cancel UI.
+- No command declares a `Cancellable` flag. A client that offers a cancel sends the token, and a handler that does not observe
+  it finishes its work (changed 2026-11-30, finding E6 (b), see History).
 - On cancel: the engine rolls back any in-progress kernel work that hasn't already mutated the Document. Because Document mutation is the *last* step of a successful apply (commit-at-end), cancellation before commit is clean. Cancellation after commit is impossible — once committed, the only path back is a compensating command.
 
 ### 5. Back-pressure on submission
 
-- The bus has a **bounded inbound queue** (V1 default: 64 pending commands).
-- Submitters that overflow receive `CommandResult.Rejected` with reason `bus.busy`. The command is not queued; the client decides whether to retry.
+- The bus has no bounded inbound queue and no reason `bus.busy`. A submission waits for its turn on the serial execution of
+  section 2 (changed 2026-11-30, finding E6 (b), see History).
 - This applies symmetrically to all clients. There is no priority lane for the desktop UI in V1.
 
 ### 6. Conflicting submissions
@@ -109,18 +114,28 @@ Task<CommandResult> Apply(Command, CancellationToken)
 
 1. The Document changes only as the *last* step of a successful apply. Any kernel-side mutation visible before commit is a bug.
 2. CI: a "cancel before commit" test confirms a long-running command observing the token leaves the Document untouched.
-3. CI: a "queue overflow" test confirms the 65th simultaneous submission returns `bus.busy` and is not queued.
+3. Removed on 2026-11-30 (finding E6 (b)): the bus has no bounded queue, so no test of an overflow exists.
 4. CI: a "stale version" test confirms a command with a mismatched `expectedDocumentVersion` is rejected.
 5. CI: an "idempotency" test submits the same `CommandId` twice and asserts one application + cached result on the second call.
-6. Every command type declares its `Cancellable` flag in the registry.
+6. Removed on 2026-11-30 (finding E6 (b)): no command type declares a `Cancellable` flag.
 
 ## Open challenges
 
 - **Undo and redo** are closed by ADR-0031. An undo appends the command `Undo` to the log, and the bus reverses the recorded body changes of the last step. Nothing cuts the log, and no command type needs an inverse.
 - **Long-running commands holding the serial slot** stall every other client. If this hurts UX in practice, the answer is *not* parallelism — it is breaking the long command into smaller steps. Architectural pressure points the right direction.
-- **Per-client back-pressure** vs the current global bus queue: with multiple clients, one noisy client can fill the 64-slot queue. Mitigation if observed: per-client quotas; deferred until needed.
+- **Back-pressure.** With no bounded queue, one noisy client can make the submissions of each other client wait. Mitigation if
+  observed: a bounded queue with `bus.busy`, or quotas for each client; deferred until needed.
 
 ## History
 
 - 2026-10-28 · TASK-0093 · ADR-0031 closes the open challenge of undo: an undo appends a command, and nothing
   cuts the log.
+- 2026-11-30 · TASK-0506 · Finding E6 (b) of the codebase review of 2026-09-23 (register entry R-0027): sections 4 and 5
+  promised a `Cancellable` flag on each command and a bounded queue of 64 with the reason `bus.busy`, and the code never had
+  them. The owner answered "Change the ADR": a submission waits for its turn, and a handler that does not observe the token
+  finishes. One person and one agent use the bus, and no client reads a flag. Section 4, section 5, the open challenge of
+  back-pressure and validation rules 3 and 6 now say so. The code `E-CMD-BUS-BUSY` stays registered and is not raised, as
+  `docs/diagnostics.md` says. The part of E6 (b) on the cache of the results of section 7 was not
+  checked in this task. Finding E17 of the codebase review of 2026-09-30 (register entry R-0028): an exception of a handler,
+  other than a cancellation of the caller, leaves the bus. The owner answered "Accept, keep it loud": a crash is a defect to
+  correct, and the commit is the last step, so the Document stays correct. Section 1 now says so.
