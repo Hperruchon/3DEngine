@@ -362,7 +362,7 @@ public sealed class ContainerModelTests : IDisposable
     private static (int Exit, string Output) Run(params string[] args)
     {
         var stdout = new StringWriter();
-        var exit = global::Engine.Cli.Cli.RunAsync(args, stdout, new StringWriter(), CancellationToken.None, global::Engine.Cli.BackendOptions.ManagedForTests).GetAwaiter().GetResult();
+        var exit = global::Engine.Cli.Cli.RunAsync(args, stdout, new StringWriter(), CancellationToken.None, new global::Engine.Geometry.Manifold.BackendChoice(() => new global::Engine.Core.Geometry.InProcessMeshBackend(), () => false)).GetAwaiter().GetResult();
         return (exit, stdout.ToString());
     }
 

@@ -126,12 +126,42 @@ public sealed class CommandBus
     public Document Document => _document;
 
     // ADR-0015 item 4: the file that each applied command goes into before its
-    // result, or null for a bus with no file (a replay, the command line, a test).
+    // result, or null for a bus with no file (a replay, the command line with no --file, a test).
     // The session sets it, in its serial section or before its first command.
     internal Persistence.DocumentJournal? Journal { get; set; }
 
     public Task<CommandResult> Apply(Command command, CancellationToken ct = default)
         => Apply(command, lookUp: true, ct);
+
+    // ADR-0204 item 5 (phase P0.206, TASK-0507, finding E6 (c) of the codebase review of 2026-09-23): a command name that no
+    // handler holds goes through the bus, so its refusal takes the next Seq and gives the event command.rejected with
+    // E-CMD-UNKNOWN, as each other refusal does. No Command exists for such a name, and TASK-0002 refused a sentinel type of
+    // Command, so the bus takes the name. Until TASK-0507 the command line and POST /commands made the refusal outside the bus,
+    // with no event and no Seq. The refusal does not go into the idempotency cache, and the journal writes nothing (ADR-0015
+    // item 1 stores applied commands only). A name that a handler holds is an error of the caller.
+    internal async Task<CommandResult> RefuseUnknown(string name, int schemaVersion, Guid commandId, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (_registry.TryFind(name, schemaVersion, out _))
+            throw new ArgumentException($"A handler holds the command '{name}'@{schemaVersion}.", nameof(name));
+
+        var stopwatch = Stopwatch.StartNew();
+        await _serial.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var (result, record) = Rejection(commandId, name, schemaVersion, UnknownError(name, schemaVersion), stopwatch, diagnostics: null);
+            await _events.Append(record, CancellationToken.None).ConfigureAwait(false);
+            return result;
+        }
+        finally
+        {
+            _serial.Release();
+        }
+    }
+
+    private static ErrorDetail UnknownError(string name, int schemaVersion) => new(
+        DiagnosticCodes.CommandUnknown,
+        $"No handler registered for '{name}'@{schemaVersion}.");
 
     // ADR-0015 item 8: an open applies each entry of the file one time. The file can
     // hold one CommandId two times (E17), and a look-up in the cache skipped the
@@ -208,12 +238,7 @@ public sealed class CommandBus
 
         // 1. Lookup
         if (!_registry.TryFind(command.Name, command.SchemaVersion, out var handler))
-        {
-            var error = new ErrorDetail(
-                DiagnosticCodes.CommandUnknown,
-                $"No handler registered for '{command.Name}'@{command.SchemaVersion}.");
-            return Reject(command, error, stopwatch);
-        }
+            return Reject(command, UnknownError(command.Name, command.SchemaVersion), stopwatch);
 
         // ADR-0015 item 4: after a failed write the file is not the log, so the
         // session refuses each later command before its handler runs.
@@ -1038,19 +1063,32 @@ public sealed class CommandBus
         Stopwatch stopwatch,
         IReadOnlyList<Diagnostic>? diagnostics = null)
     {
+        var (result, record) = Rejection(command.CommandId, command.Name, command.SchemaVersion, error, stopwatch, diagnostics);
+        return (result, [record]);
+    }
+
+    // The one shape of a refusal, for a command and for a name that no handler holds (RefuseUnknown).
+    private (CommandResult, EventRecord) Rejection(
+        Guid commandId,
+        string name,
+        int schemaVersion,
+        ErrorDetail error,
+        Stopwatch stopwatch,
+        IReadOnlyList<Diagnostic>? diagnostics)
+    {
         // A rejection does not change the version (ADR-0020) and takes the next Seq.
         var seq = TakeSeqs(1);
 
-        var record = Event(seq, command, "command.rejected", new Dictionary<string, object?>
+        var record = Event(seq, commandId, "command.rejected", new Dictionary<string, object?>
         {
-            ["name"] = command.Name,
-            ["schemaVersion"] = command.SchemaVersion,
+            ["name"] = name,
+            ["schemaVersion"] = schemaVersion,
             ["errorCode"] = error.Code,
         });
 
         var result = new CommandResult(
-            CommandId: command.CommandId,
-            CommandName: command.Name,
+            CommandId: commandId,
+            CommandName: name,
             Status: CommandStatus.Rejected,
             AppliedAtSeq: null,
             DocumentVersion: _document.Version,
@@ -1058,7 +1096,7 @@ public sealed class CommandBus
             Diagnostics: diagnostics ?? Array.Empty<Diagnostic>(),
             Error: error,
             DurationMs: stopwatch.ElapsedMilliseconds);
-        return (result, [record]);
+        return (result, record);
     }
 
     private (CommandResult, IReadOnlyList<EventRecord>) Cancel(Command command, Stopwatch stopwatch)
@@ -1098,11 +1136,14 @@ public sealed class CommandBus
     // each action of the host and to the ring of /events; until TASK-0074 an action could
     // change the value that the ring kept (finding E63 of the codebase review of
     // 2026-10-13).
-    private EventRecord Event(long seq, Command command, string kind, Dictionary<string, object?> payload) => new(
+    private EventRecord Event(long seq, Command command, string kind, Dictionary<string, object?> payload)
+        => Event(seq, command.CommandId, kind, payload);
+
+    private EventRecord Event(long seq, Guid commandId, string kind, Dictionary<string, object?> payload) => new(
         Seq: seq,
         Timestamp: DateTime.UtcNow,
         DocumentId: _document.DocumentId,
-        CauseCommandId: command.CommandId,
+        CauseCommandId: commandId,
         Kind: kind,
         Payload: new ReadOnlyDictionary<string, object?>(payload));
 }

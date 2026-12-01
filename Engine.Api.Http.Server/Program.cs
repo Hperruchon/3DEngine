@@ -46,11 +46,11 @@ if (refusal is not null)
     return 1;
 }
 
-builder.Services.AddSingleton(HostBackendOptions.Native);
+builder.Services.AddSingleton(Engine.Geometry.Manifold.BackendChoice.Native);
 // ADR-0071 item 4: --kind assembly makes a new document an assembly; a file that exists gives its own kind.
 builder.Services.AddSingleton(new DocumentFileOptions(builder.Configuration["file"], Kind: builder.Configuration["kind"]));
 builder.AddEngineSurface(services => ServerEngine.Create(
-    services.GetRequiredService<HostBackendOptions>(),
+    services.GetRequiredService<Engine.Geometry.Manifold.BackendChoice>(),
     services.GetRequiredService<DocumentFileOptions>(),
     services.GetRequiredService<Engine.Core.Assets.AssetStore>()));
 

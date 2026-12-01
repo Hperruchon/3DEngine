@@ -1,6 +1,4 @@
-using Engine.Contracts.Geometry;
 using Engine.Core;
-using Engine.Core.Geometry;
 using Engine.Geometry.Manifold;
 
 namespace Engine.Api.Http;
@@ -16,44 +14,23 @@ namespace Engine.Api.Http;
 // the program stops before it serves a request, with exit code 3. Until TASK-0036
 // the host took the managed backend with no message, which holds boxes only;
 // anti-objective 9 refuses that silent fallback. Only a test selects the managed
-// backend, through HostBackendOptions in the service container.
+// backend, through the BackendChoice in the service container. ADR-0204 item 6 (TASK-0507,
+// finding E39): the choice is the one function of Engine.Geometry.Manifold that each host
+// uses; until TASK-0507 this file held its own copy and its own record of the options.
 internal static class ServerEngine
 {
     // ADR-0083 item 2 (TASK-0258): assets is the store of the surface, which the import of an STL file reads.
-    public static EngineHost Create(HostBackendOptions options, DocumentFileOptions? file = null, Engine.Core.Assets.IAssetSource? assets = null)
+    // Finding E35 of the codebase review of 2026-10-08 (TASK-0139): /schema/backend gives the identity of the backend that
+    // each entry of the log records (ADR-0015 item 5). ADR-0185 item 2 (TASK-0456): each fork of a preview gets a new backend
+    // of the same kind, from the same factory.
+    public static EngineHost Create(BackendChoice choice, DocumentFileOptions? file = null, Engine.Core.Assets.IAssetSource? assets = null)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(choice);
 
-        if (options.UseManagedBackend)
-        {
-            // Finding E35 of the codebase review of 2026-10-08 (TASK-0139): /schema/backend gave the
-            // version of the assembly Engine.Core, which says nothing. It gives the identity that each
-            // entry of the log records (ADR-0015 item 5), and since TASK-0142 the host reads it (E111).
-            // ADR-0185 item 2 (TASK-0456): each fork of a preview gets a new backend of the same kind.
-            var managed = new InProcessMeshBackend();
-            return new EngineHost(managed, file, assets, () => new InProcessMeshBackend());
-        }
-
-        if (options.IsNativeAvailable())
-        {
-            var native = new ManifoldGeometryBackend();
-            return new EngineHost(native, file, assets, () => new ManifoldGeometryBackend());
-        }
-
-        throw new BackendUnavailableException(
-            $"{DiagnosticCodes.GeomBackendInit}: {ManifoldGeometryBackend.UnavailableReason()}");
+        var create = choice.Choose(out var reason)
+            ?? throw new BackendUnavailableException($"{DiagnosticCodes.GeomBackendInit}: {reason}");
+        return new EngineHost(create(), file, assets, create);
     }
-}
-
-// The backend of the HTTP host. A person has one choice: the native backend, or a
-// stop with E-GEOM-BACKEND-INIT. A test replaces this record in the service
-// container to select the managed backend, or to replace the probe and show the
-// stop (TASK-0036). No argument and no setting of the host selects it.
-internal sealed record HostBackendOptions(bool UseManagedBackend, Func<bool> IsNativeAvailable)
-{
-    public static HostBackendOptions Native { get; } = new(false, ManifoldGeometryBackend.IsNativeAvailable);
-
-    public static HostBackendOptions ManagedForTests { get; } = new(true, () => false);
 }
 
 internal sealed class BackendUnavailableException(string message) : InvalidOperationException(message);

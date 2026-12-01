@@ -42,8 +42,9 @@ internal sealed class DesktopSession : IDisposable
     public static (DesktopSession? Session, int ExitCode, string? Message) Open(IConfiguration configuration, string? file = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        if (!ManifoldGeometryBackend.IsNativeAvailable())
-            return (null, DesktopSurface.ExitBackendUnavailable, $"{DiagnosticCodes.GeomBackendInit}: {ManifoldGeometryBackend.UnavailableReason()}");
+        // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
+        if (BackendChoice.Native.Choose(out var reason) is not { } create)
+            return (null, DesktopSurface.ExitBackendUnavailable, $"{DiagnosticCodes.GeomBackendInit}: {reason}");
 
         var assets = new AssetStore(configuration["Engine:AssetFolder"] is { Length: > 0 } folder ? folder : AssetStore.Default);
         var unsavedFolder = configuration[DesktopSurface.UnsavedFolderSetting] is { Length: > 0 } unsaved ? unsaved : DocumentFile.DefaultUnsavedFolder;
@@ -64,7 +65,7 @@ internal sealed class DesktopSession : IDisposable
         {
             // ADR-0083 item 2 (TASK-0258): the store of the desktop, which the import of an STL file reads.
             // ADR-0185 item 2 (TASK-0456): each fork of the preview of a proposal gets a new native backend.
-            host = new EngineHost(new ManifoldGeometryBackend(), options, assets, () => new ManifoldGeometryBackend());
+            host = new EngineHost(create(), options, assets, create);
         }
         catch (IOException ex)
         {
