@@ -1,7 +1,7 @@
 ---
 id: 0506
 title: The record of the answers of the owner of 2026-11-30
-status: Active
+status: Done
 phase: P0.205
 opened: 2026-11-30
 depends-on: [0504]
@@ -57,11 +57,11 @@ Each answer is in the file that it changes, and each new piece of work has a row
 ## Acceptance criteria
 
 - [x] Each answer of the list is in the file that it changes, with the words of the owner.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p0205-answers) · v0.488
+Status: Done · commit (the merge of the branch p0205-answers) · v0.488
 
 ## Method
 
@@ -74,3 +74,4 @@ Weakest:    the code of each host was read for E6 and E39 on 2026-11-30, and the
 - 2026-11-30: the owner answered in the chat. K24 "Join tiles + box tree"; R-0070 "Accept stand-in sizes"; R-0079 "Fix it";
   E6 (b) "Change the ADR"; E6 (c, e) "Work on a file"; E17 "Accept, keep it loud"; E39 "One shared function". ADR-0006, the
   register and the roadmap record them. Ledger v0.488.
+- 2026-12-01: run 46535133695 of `95634eba` passed on each job. Closed at v0.488.
