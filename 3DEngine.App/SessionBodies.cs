@@ -66,7 +66,13 @@ internal sealed class SessionBodies : IDisposable
     // ADR-0121 (finding V167, TASK-0345): the search of the edges of each mesh with more than MostTrianglesAtUpload
     // triangles, on the thread pool, by the identifier of its mesh. The mesh goes up with no lines; Apply puts it up again
     // with its lines when the search is complete. RemoveMesh drops the search, so a result of an old mesh is not used.
-    private readonly Dictionary<string, (float[] Narrowed, uint[] Indices, Task<float[]?> Lines)> _searches = new(StringComparer.Ordinal);
+    // Phase R35 (TASK-0505): Searched is the time of the search on the thread pool, which the search writes before its task
+    // is complete.
+    private readonly Dictionary<string, (float[] Narrowed, uint[] Indices, Task<float[]?> Lines, System.Runtime.CompilerServices.StrongBox<TimeSpan> Searched)> _searches = new(StringComparer.Ordinal);
+
+    // Phase R35 (TASK-0505, R-0061): the lines of the time of the upload of a mesh that finds its edges on the thread pool and
+    // of the search of its edges. The host gives them to the log; a test reads them.
+    internal Action<string> Note { get; init; } = line => Console.Error.WriteLine(line);
 
     // A test can lower the count to send a small mesh to the thread pool, and hold a search to choose when it is complete.
     internal int MostTrianglesAtUpload { get; set; } = EdgeLines.MostTrianglesAtUpload;
@@ -224,10 +230,12 @@ internal sealed class SessionBodies : IDisposable
             // read the buffers of the old mesh.
             try
             {
+                var started = System.Diagnostics.Stopwatch.GetTimestamp();
                 var replacement = new GpuMesh(device, search.Narrowed, search.Indices, lines);
                 device.WaitIdle();
                 old.Dispose();
                 meshes[meshId] = replacement;
+                Note(FormattableString.Invariant($"3DEngine: the search of the edges of body {meshId} took {search.Searched.Value.TotalMilliseconds:0} ms and found {lines.Length / (EdgeLines.VerticesPerEdge * EdgeLines.FloatsPerVertex)} edges; the mesh with its lines went up again in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms."));
             }
             catch (Exception exception)
             {
@@ -302,6 +310,7 @@ internal sealed class SessionBodies : IDisposable
     // Fetches the triangles of the body and puts its mesh and its entity in place.
     private bool AddMesh(Pending change, Scene scene, IDictionary<string, GpuMesh> meshes, GraphicsDevice device)
     {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         var meshId = change.BodyId.ToString();
         var result = _host.Session.Query<Tessellation>(new GetTessellationQuery { BodyId = change.BodyId })
             .GetAwaiter().GetResult();
@@ -327,17 +336,27 @@ internal sealed class SessionBodies : IDisposable
         // now with no lines.
         var narrowed = MeshVertex.Narrow(tessellation.Positions, centre, 1.0);
         float[]? edges = null;
-        if (tessellation.TriangleCount <= MostTrianglesAtUpload)
+        var onThreadPool = tessellation.TriangleCount > MostTrianglesAtUpload;
+        if (!onThreadPool)
         {
             edges = EdgeLines.Lines(narrowed, tessellation.Positions, tessellation.Indices);
         }
         else
         {
             var (positions, indices) = (tessellation.Positions, tessellation.Indices);
-            _searches[meshId] = (narrowed, indices, RunSearch(() => EdgeLines.Lines(narrowed, positions, indices)));
+            var searched = new System.Runtime.CompilerServices.StrongBox<TimeSpan>();
+            _searches[meshId] = (narrowed, indices, RunSearch(() =>
+            {
+                var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                var lines = EdgeLines.Lines(narrowed, positions, indices);
+                searched.Value = System.Diagnostics.Stopwatch.GetElapsedTime(start);
+                return lines;
+            }), searched);
         }
 
         meshes[meshId] = new GpuMesh(device, narrowed, tessellation.Indices, edges);
+        if (onThreadPool)
+            Note(FormattableString.Invariant($"3DEngine: the mesh of body {change.BodyId} with {tessellation.TriangleCount} triangles went up in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms with no edge lines; the search of its edges runs on the thread pool."));
         Meshes++;
         _entities[meshId] = new Entity { Name = $"Body {change.BodyId}", MeshId = meshId, Origin = centre };
         _boxes[meshId] = Box(tessellation.Positions);

@@ -276,20 +276,10 @@ Exit: a run on the S23 Ultra or on the emulator records the size that the window
 list, with a scale of the user interface if the size is in pixels.
 Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
 to the log, so row R35 adds it first.
-
-### R-0061 · The cost of the edge lines on the phone is not measured
-- class: question
-- opened: 2026-11-10
-- due: 2027-02-08
-- extended: no
-- refs: `docs/adr/0109-the-edges-of-the-body.md` item 5, `3DEngine.Vulkan/EdgeLines.cs`, TASK-0333
-ADR-0109 measured the edge lines on the computer of the owner only: no change of the frame time at 1440 by 900, and about
-0.5 s to find the edges of a mesh of one million triangles at the upload. The phone draws the same lines and finds the same
-edges on a slower processor. This session did not run the APK with the lines.
-Exit: a run on the S23 Ultra or on the emulator records the frame time and the time of the upload of a large mesh, and
-ADR-0109 adds them, with a lower limit of edges if they are too slow.
-Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
-and no time of a frame to the log, so row R35 adds them first; the same run then gives the values of R-0059 and of this entry.
+Progress 2026-12-03: TASK-0505 (R35) wrote the size to the log. On the S23 Ultra of the owner `SDL_GetWindowSize` gives 1440 by
+3088, the same as the pixels, with a scale of the display of 3.75; the emulator gives 1080 by 2253 at 2.625. The units are
+pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 2.6 mm high on that phone. The scale of the user
+interface of the exit is not done, so this entry stays open for it.
 
 ### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
 - class: debt
@@ -331,6 +321,20 @@ its text beside the line. The PDF and the DXF file still write the text only, ce
 files of one sheet do not show the same drawing.
 Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
 accepts the difference.
+
+### R-0088 · On the phone, four new starts of the activity ended with "failed to create window"
+- class: risk
+- opened: 2026-12-03
+- due: 2027-01-02
+- extended: no
+- refs: `3DEngine.Android/PhoneHost.cs` (Run, the constructor of Window), `docs/adr/0079-the-activity-may-start-again.md`,
+  TASK-0505
+In the first run of R35 on the S23 Ultra (2026-12-03, 23:47), the owner sent `am start` with the extra "measure" two times. The
+surface of the first session was lost at 23:47:50 and its activity was destroyed. Then four creates of the activity in 5 s each
+started a session that ended at once with "SDL: failed to create window: Android activity has been destroyed", and each activity
+was destroyed. A new process then started and worked. The cause is not known: the log does not show what the person did, and no
+second run did it again.
+Exit: a run gives the steps that cause it and a task corrects the start of the session, or the owner accepts it.
 
 ## Accepted compromises
 
@@ -510,6 +514,25 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0061 · The cost of the edge lines on the phone is not measured
+- class: question
+- opened: 2026-11-10
+- due: 2027-02-08
+- extended: no
+- refs: `docs/adr/0109-the-edges-of-the-body.md` item 5, `3DEngine.Vulkan/EdgeLines.cs`, TASK-0333
+ADR-0109 measured the edge lines on the computer of the owner only: no change of the frame time at 1440 by 900, and about
+0.5 s to find the edges of a mesh of one million triangles at the upload. The phone draws the same lines and finds the same
+edges on a slower processor. This session did not run the APK with the lines.
+Exit: a run on the S23 Ultra or on the emulator records the frame time and the time of the upload of a large mesh, and
+ADR-0109 adds them, with a lower limit of edges if they are too slow.
+Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
+and no time of a frame to the log, so row R35 adds them first; the same run then gives the values of R-0059 and of this entry.
+Closed 2026-12-03 · resolved · TASK-0505. A run on the S23 Ultra of the owner with the extra "measure" (step 12 of the test
+sheet of the phone): a box and a cylinder with the box selected draw in a median of 1.3 ms (95th percentile 4.9 ms); an
+octahedron of 297,992 triangles goes up in 109 ms, the search of its 2316 edges takes 949 ms on the thread pool, and the frames
+with its lines take a median of 1.6 ms (95th percentile 4.0 ms). ADR-0109 item 5 records the values. The phone is fast enough,
+so the limit of edges stays.
 
 ### R-0077 · A failed start of the renderer of the images leaks the objects that it made before the failure
 - class: debt

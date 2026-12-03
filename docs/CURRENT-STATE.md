@@ -15467,3 +15467,38 @@ continuous integration has not run on this commit; no test shows that a query re
 New tests: 17. The test list holds 3542 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 5
 entries followed it. The failed runs since the entry v0.488, from the runs: none.
+
+## v0.490 — The phone writes the size of its window, its frame times and the time of the upload of a large mesh (R35, TASK-0505)
+
+At the first frame of each time in the foreground, the phone writes the size of its window in the units of `SDL_GetWindowSize` and
+in pixels, the scale of the display and the density of the pixels. With the extra "measure" of the activity, the first part
+document draws a box and a cylinder with the box selected and writes the median and the 95th percentile of the time in `Render`
+and of the frame interval over 300 frames. It then imports an octahedron of 297,992 triangles, the limit of an STL file, waits for
+its edge lines, and writes the frame times again. `SessionBodies` writes the time of the upload of a mesh whose edges come from the
+thread pool, and the time of the search and of the second upload. Step 12 of the test sheet of the phone reads the lines. No
+change of `Engine.Contracts`, of `Engine.Core`, of a command or of an event kind, and no ADR: the values go into the history of
+ADR-0113 and ADR-0109.
+
+**The values.** The owner ran step 12 on the S23 Ultra on 2026-12-03. The window is 1440 by 3088 in the units of
+`SDL_GetWindowSize` and in pixels, at a scale of the display of 3.75; the emulator of run 46598333599 gives 1080 by 2253 at
+2.625. So the units on Android are pixels (ADR-0113 item 7), and R-0059 stays open for a scale of the user interface. A box and
+a cylinder with the box selected draw in a median of 1.3 ms (95th percentile 4.9 ms). The octahedron goes up in 109 ms, the
+search of its 2316 edges takes 949 ms on the thread pool, and the frames with its lines take a median of 1.6 ms (95th percentile
+4.0 ms). The frame interval is the time in `Render` within 0.1 ms, so the swapchain takes mailbox. ADR-0109 item 5 records the
+values, the limit of edges stays, and R-0061 is closed.
+
+**The first run.** A first run of the same day started the frames of the octahedron at its import, so most of them drew it with
+no lines; the measure now waits for the lines (commit `66f003d9`). In that run, four creates of the activity each ended with
+"failed to create window: Android activity has been destroyed", after two commands `am start`. The cause is not known; new entry
+R-0088 holds it.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each made a named test
+fail: no sort of the frame times, no turn of the faces of the octahedron with an odd count of negative signs, no clear of the
+times between the two lines, no line of the search in `SessionBodies`, and no wait for the edge lines. `dotnet build
+3DEngine.Android` gives 0 warnings. The branch took `main` at v0.489 with P0.206 (TASK-0507). The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass.
+Continuous integration passed on `16ad9990` (run 46525897644) and on `e33f1983` (run 46598333599). Not verified: continuous
+integration has not run on the commits of 2026-12-03, and no test runs the measure on a device; the owner ran it two times.
+
+New tests: 7. The test list holds 3549 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 6
+entries followed it. The failed runs since the entry v0.489, from the runs: none.
