@@ -1,7 +1,7 @@
 ---
 id: 0505
 title: The phone writes to its log the size of its window, the scale of the display, the frame times with the edge lines and the time of the upload of a large mesh
-status: Active
+status: Done
 phase: R35
 opened: 2026-11-30
 depends-on: [0227, 0333, 0336, 0345]
@@ -89,7 +89,7 @@ activity, and "measure" follows it. The values go into the history of ADR-0113 a
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch r35-phone-log-values) · v0.490
 
 ## Method
 
@@ -111,3 +111,4 @@ Weakest: the frame times come from the clock of the program, not from the GPU; a
 - 2026-12-03: the second run gave the values. ADR-0113 item 7 and ADR-0109 item 5 record them; R-0059 stays open for a scale of
   the user interface, R-0061 is closed. Closed at v0.489.
 - 2026-12-04: took `main` at `8828a72e` (v0.489), with P0.206 (TASK-0507), which took v0.489 first; this task is v0.490.
+- 2026-12-04: the merge set the task Active (the write-set gate); closed again at v0.490.
