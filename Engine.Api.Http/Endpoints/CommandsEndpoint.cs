@@ -63,24 +63,12 @@ internal static class CommandsEndpoint
         // command. No command name appears in this file.
         if (!host.CommandRegistry.TryFind(body.Name, body.SchemaVersion.Value, out var handler))
         {
-            // Same rationale as Engine.Cli/Cli.cs: Command is abstract and
-            // sentinels are forbidden, so the API surfaces the existing
-            // E-CMD-UNKNOWN diagnostic directly without dispatching.
-            var version = await host.Session
-                .Read((document, _) => document.Version, context.RequestAborted)
+            // ADR-0204 item 5 (TASK-0507, finding E6 (c)): the name goes through the bus, so the refusal takes a Seq and each
+            // subscriber gets the event command.rejected. Until TASK-0507 this file made the refusal with no event, because
+            // Command is abstract and TASK-0007 refused a sentinel type of Command.
+            var unknown = await host.Session
+                .RefuseUnknown(body.Name, body.SchemaVersion.Value, commandId, context.RequestAborted)
                 .ConfigureAwait(false);
-            var unknown = new CommandResult(
-                CommandId: commandId,
-                CommandName: body.Name,
-                Status: CommandStatus.Rejected,
-                AppliedAtSeq: null,
-                DocumentVersion: version,
-                Outputs: Outputs.Empty,
-                Diagnostics: Array.Empty<Diagnostic>(),
-                Error: new ErrorDetail(
-                    DiagnosticCodes.CommandUnknown,
-                    $"No handler registered for command '{body.Name}'@{body.SchemaVersion}."),
-                DurationMs: 0);
             return Results.Json(unknown, ApiJson.Options);
         }
 

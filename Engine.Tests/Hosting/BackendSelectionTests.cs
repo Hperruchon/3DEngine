@@ -23,7 +23,11 @@ namespace Engine.Tests.Hosting;
 // same result on the real programs.
 public class BackendSelectionTests : IClassFixture<WebApplicationFactory<Program>>
 {
-    private static readonly BackendOptions NoNativeLibrary = new(false, () => false);
+    // ADR-0204 item 6 (TASK-0507): the one choice of the backend of each host. A probe that answers false stands for a computer
+    // with no library, and a factory of the managed backend is the choice of a test.
+    private static readonly BackendChoice NoNativeLibrary = new(null, () => false);
+
+    private static readonly BackendChoice Managed = new(() => new InProcessMeshBackend(), () => false);
 
     private readonly WebApplicationFactory<Program> _baseFactory;
 
@@ -88,7 +92,7 @@ public class BackendSelectionTests : IClassFixture<WebApplicationFactory<Program
 
         var exit = await Engine.Cli.Cli.RunAsync(
             ["apply", "CreateBox", "--param", "sizeX=1", "--param", "sizeY=2", "--param", "sizeZ=3"],
-            stdout, new StringWriter(), CancellationToken.None, BackendOptions.ManagedForTests);
+            stdout, new StringWriter(), CancellationToken.None, Managed);
 
         Assert.Equal(Engine.Cli.Cli.ExitApplied, exit);
     }
@@ -97,10 +101,45 @@ public class BackendSelectionTests : IClassFixture<WebApplicationFactory<Program
     public void The_Http_Host_Refuses_To_Build_Its_Engine_When_The_Library_Does_Not_Load()
     {
         var error = Assert.Throws<BackendUnavailableException>(
-            () => ServerEngine.Create(new HostBackendOptions(false, () => false)));
+            () => ServerEngine.Create(NoNativeLibrary));
 
         Assert.StartsWith(DiagnosticCodes.GeomBackendInit + ":", error.Message);
         Assert.Contains(ManifoldGeometryBackend.NativeLibraryName, error.Message);
+    }
+
+    // ADR-0204 item 6 (TASK-0507, finding E39): the one choice gives the factory of a test, the native factory, or the reason of
+    // the stop.
+    [Fact]
+    public void The_Choice_Gives_The_Factory_Of_A_Test_Or_The_Reason_Of_The_Stop()
+    {
+        var managed = Managed.Choose(out var none);
+        var stop = NoNativeLibrary.Choose(out var reason);
+        var native = new BackendChoice(null, () => true).Choose(out var nothing);
+
+        Assert.Null(none);
+        Assert.Equal("managed", managed!().Identity.Name);
+        Assert.Null(stop);
+        Assert.Equal(ManifoldGeometryBackend.UnavailableReason(), reason);
+        Assert.NotNull(native);
+        Assert.Null(nothing);
+    }
+
+    // ADR-0204 item 6 (TASK-0507, finding E39): the hosts held four copies of the choice until TASK-0507. Only the project of the
+    // native backend may probe the library or give the reason of the stop; each host calls BackendChoice.
+    [Fact]
+    public void Only_The_Project_Of_The_Native_Backend_Probes_The_Library()
+    {
+        var root = Governance.RepositoryFiles.Root;
+        var offenders = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Where(path => path.Split('/') is var parts
+                && !parts.Any(part => part is "bin" or "obj" or ".git" or ".claude" || part.Contains("Tests", StringComparison.Ordinal))
+                && parts[0] != "Engine.Geometry.Manifold")
+            .Where(path => System.Text.RegularExpressions.Regex.IsMatch(
+                File.ReadAllText(Path.Combine(root, path)), @"\b(IsNativeAvailable|UnavailableReason)\s*\("))
+            .ToArray();
+
+        Assert.Empty(offenders);
     }
 
     [NativeManifoldFact]
@@ -119,7 +158,7 @@ public class BackendSelectionTests : IClassFixture<WebApplicationFactory<Program
     {
         using var factory = _baseFactory.WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services =>
-                services.Replace(ServiceDescriptor.Singleton(HostBackendOptions.ManagedForTests))));
+                services.Replace(ServiceDescriptor.Singleton(Managed))));
 
         var json = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/schema/backend");
 

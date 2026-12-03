@@ -15437,3 +15437,33 @@ New tests: 0. The test list holds 3525 (2103 in `Engine.Tests`, 392 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 4
 entries followed it. The failed runs since the entry v0.487, from the runs: none (run 46526815362 on `main` is a skipped re-run
 of a lost runner).
+
+## v0.489 — The command line on a document file, an unknown command name through the bus, and one choice of the backend (P0.206, TASK-0507)
+
+On 2026-12-01 the owner said "start P0.206". The owner had answered "Work on a file" for findings E6 (c) and (e) and "One shared
+function" for finding E39 on 2026-11-30 (P0.205). ADR-0204 holds the decisions.
+
+**The command line on a file.** `engine apply` and `engine query` take `--file <document.3de>`. `apply` opens the file as each
+host does, the bus applies the command and writes it to the file, so a second command builds on the first. A file that does not
+exist becomes a new part, or an assembly with `--kind assembly`, and a refused first command deletes it again. `query` reads the
+file with no journal, as the export does, so the file does not change. A `--kind` that differs from the file is a usage error. With
+no `--file` each run keeps the one-shot Document of earlier. Until this entry a query on the command line never found a body (E6 (e)).
+
+**An unknown command name through the bus.** `DocumentSession.RefuseUnknown` takes a name that no handler holds through the bus:
+the refusal takes the next `Seq`, gives the event `command.rejected` with `E-CMD-UNKNOWN` and the version of the Document, and does
+not go into the idempotency cache. The command line and `POST /commands` use it (E6 (c)). With no native library the command line
+has no bus and gives `E-CMD-UNKNOWN` itself, so E37 holds. A subscriber of the server now gets `command.rejected` for an unknown
+name.
+
+**One choice of the backend.** `BackendChoice` in `Engine.Geometry.Manifold` gives the factory of the backend or the reason of the
+stop. The command line, the server, the desktop and the phone call it; each host writes `E-GEOM-BACKEND-INIT` before the reason,
+because the project references `Engine.Contracts` only. Correction of a statement: finding E39 named two copies of the choice,
+and the desktop and the phone held two more. A test refuses a probe of the library outside that project.
+
+**Proof.** A clean build gives 0 warnings, the phone project builds, and `dotnet test` passes with the image tests. Six
+injections each made a named test fail (TASK-0507, Progress). The write-set check and `eng/repo-gates` pass. Not verified:
+continuous integration has not run on this commit; no test shows that a query reads a file that the desktop holds.
+
+New tests: 17. The test list holds 3542 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 5
+entries followed it. The failed runs since the entry v0.488, from the runs: none.

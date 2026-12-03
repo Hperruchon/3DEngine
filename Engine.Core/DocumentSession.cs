@@ -135,6 +135,25 @@ public sealed class DocumentSession
     public Task<CommandResult> Apply(Command command, CancellationToken ct = default)
         => Apply(command, entry: false, ct);
 
+    // ADR-0204 item 5 (TASK-0507, finding E6 (c)): a command name that no handler holds goes through the bus, so its refusal
+    // takes the next Seq and gives the event command.rejected, as each other refusal does. A host calls it after the registry
+    // of the session holds no handler for the name; a name that a handler holds throws ArgumentException.
+    public async Task<CommandResult> RefuseUnknown(string name, int schemaVersion, Guid commandId, CancellationToken ct = default)
+    {
+        RefuseReentry();
+        RefuseClosed();
+        await _serial.WaitAsync(ct).ConfigureAwait(false);
+        Hold();
+        try
+        {
+            return await _commands.RefuseUnknown(name, schemaVersion, commandId, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
     // ADR-0015 item 8: an open applies each entry of the file one time, with no
     // look-up in the idempotency cache (finding E75).
     internal Task<CommandResult> ApplyEntry(Command command, CancellationToken ct = default)

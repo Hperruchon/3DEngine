@@ -11,9 +11,9 @@ internal static class Usage
     private const string Header =
 """
 Usage:
-  engine apply <command-name> [--kind part|assembly] [--folder <path>] [--param k=v ...]
+  engine apply <command-name> [--file <document.3de>] [--kind part|assembly] [--folder <path>] [--param k=v ...]
                                                   Apply a command, print CommandResult JSON.
-  engine query <query-name> [--kind part|assembly] [--folder <path>] [--param k=v ...]
+  engine query <query-name> [--file <document.3de>] [--kind part|assembly] [--folder <path>] [--param k=v ...]
                                                   Run a query, print QueryResult JSON.
   engine asset put <file> [--folder <path>]       Put a file into the store of the assets, print its name.
   engine asset get <name> <file> [--folder <path>]  Write an asset of the store to a file.
@@ -29,8 +29,12 @@ Usage:
                                                   Write one sheet of a document file as one PDF file.
   engine help                                     Print this usage.
 
-Each invocation builds a fresh in-memory engine. There is no persistence
-between invocations. Its document is a part, or an assembly with --kind assembly. The store of the assets is outside the engine, in
+With --file, apply opens the document file, applies the command and writes it to the file, so the next
+apply builds on it and a query finds its bodies. A file that does not exist becomes a new document, a part
+or an assembly with --kind assembly; when the command does not apply, the new file is deleted. With
+--file, query reads the file and does not change it. A warning of the file goes to the error output.
+With no --file, each invocation builds a fresh in-memory engine, with no persistence between
+invocations. Its document is a part, or an assembly with --kind assembly. The store of the assets is outside the engine, in
 <local application data>/3DEngine/assets unless --folder names another. Each command reads the
 store that its --folder names, also for the import of an STL file.
 
