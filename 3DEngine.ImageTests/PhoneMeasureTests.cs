@@ -92,16 +92,22 @@ public sealed class PhoneMeasureTests : IDisposable
         session.Close();
     }
 
-    // The run starts at the first frame, selects the box, writes one line of 300 frames, imports the octahedron, writes one
-    // line of 300 frames again, and ends.
+    // The run starts at the first frame, selects the box, writes one line of 300 frames, imports the octahedron, waits for its
+    // edge lines, writes one line of 300 frames again, and ends. The frames of the wait are not in the line.
     [Fact]
     public void The_Measure_Run_Goes_Through_Its_Stages_In_Order()
     {
-        var box = Guid.NewGuid();
+        var (box, octahedron) = (Guid.NewGuid(), Guid.NewGuid());
         var lines = new List<string>();
         Guid? selected = null;
-        var imports = 0;
-        var run = new PhoneMeasure(() => Task.FromResult<Guid?>(box), body => selected = body, () => { imports++; return Task.CompletedTask; }, lines.Add);
+        Guid? asked = null;
+        var (imports, linesUp) = (0, false);
+        var run = new PhoneMeasure(
+            () => Task.FromResult<Guid?>(box),
+            body => selected = body,
+            () => { imports++; return Task.FromResult(octahedron); },
+            body => { asked = body; return linesUp; },
+            lines.Add);
 
         run.AfterFrame(99, 99);
         Assert.Equal(MeasureStage.DrawSmall, run.Stage);
@@ -111,6 +117,12 @@ public sealed class PhoneMeasureTests : IDisposable
             run.AfterFrame(4, 8);
         Assert.Equal((MeasureStage.ImportLarge, 1), (run.Stage, imports));
         run.AfterFrame(99, 99);
+        Assert.Equal(MeasureStage.WaitLines, run.Stage);
+        for (var i = 0; i < 10; i++)
+            run.AfterFrame(99, 99);
+        Assert.Equal((MeasureStage.WaitLines, octahedron), (run.Stage, asked));
+        linesUp = true;
+        run.AfterFrame(99, 99);
         Assert.Equal(MeasureStage.FramesLarge, run.Stage);
         for (var i = 0; i < PhoneMeasure.Frames; i++)
             run.AfterFrame(6, 16);
@@ -119,7 +131,7 @@ public sealed class PhoneMeasureTests : IDisposable
 
         Assert.Equal(
             [
-                "3DEngine: measure starts: a box of 10 × 10 × 2 and a cylinder of radius 2 and height 8, the box selected.",
+                "3DEngine: measure starts: a box of 10 by 10 by 2 and a cylinder of radius 2 and height 8, the box selected.",
                 "3DEngine: measure 300 frames with edge lines, a box and a cylinder, the box selected: render median 4.0 ms, 95th percentile 4.0 ms; frame interval median 8.0 ms, 95th percentile 8.0 ms.",
                 "3DEngine: measure imports an octahedron of 297992 triangles.",
                 "3DEngine: measure 300 frames with edge lines, the box, the cylinder and the octahedron: render median 6.0 ms, 95th percentile 6.0 ms; frame interval median 16.0 ms, 95th percentile 16.0 ms.",
@@ -128,23 +140,32 @@ public sealed class PhoneMeasureTests : IDisposable
             lines);
     }
 
-    // A refused box and a failed import each end the run with a line that names the fault.
+    // A refused box, a failed import and a large mesh with no edge lines each end the run with a line that names the fault.
     [Fact]
     public void A_Fault_Of_A_Stage_Ends_The_Run_With_Its_Line()
     {
         var lines = new List<string>();
-        var refused = new PhoneMeasure(() => Task.FromResult<Guid?>(null), _ => throw new InvalidOperationException("No select."), () => Task.CompletedTask, lines.Add);
+        var refused = new PhoneMeasure(() => Task.FromResult<Guid?>(null), _ => throw new InvalidOperationException("No select."), () => Task.FromResult(Guid.NewGuid()), _ => true, lines.Add);
         refused.AfterFrame(1, 1);
         refused.AfterFrame(1, 1);
         Assert.Equal(MeasureStage.Done, refused.Stage);
         Assert.Equal("3DEngine: measure ends: the box and the cylinder were not drawn: the engine refused a command.", lines[^1]);
 
         lines.Clear();
-        var failed = new PhoneMeasure(() => Task.FromResult<Guid?>(Guid.NewGuid()), _ => { }, () => Task.FromException(new InvalidOperationException("E-STL-TOO-LARGE: too many")), lines.Add);
+        var failed = new PhoneMeasure(() => Task.FromResult<Guid?>(Guid.NewGuid()), _ => { }, () => Task.FromException<Guid>(new InvalidOperationException("E-STL-TOO-LARGE: too many")), _ => true, lines.Add);
         for (var i = 0; i < PhoneMeasure.Frames + 3; i++)
             failed.AfterFrame(1, 1);
         Assert.Equal(MeasureStage.Done, failed.Stage);
         Assert.Equal("3DEngine: measure ends: the import of the octahedron failed: InvalidOperationException: E-STL-TOO-LARGE: too many.", lines[^1]);
+
+        lines.Clear();
+        var noLines = new PhoneMeasure(() => Task.FromResult<Guid?>(Guid.NewGuid()), _ => { }, () => Task.FromResult(Guid.NewGuid()), _ => false, lines.Add);
+        for (var i = 0; i < PhoneMeasure.Frames + 3 + PhoneMeasure.MostFramesForLines - 1; i++)
+            noLines.AfterFrame(1, 1);
+        Assert.Equal(MeasureStage.WaitLines, noLines.Stage);
+        noLines.AfterFrame(1, 1);
+        Assert.Equal(MeasureStage.Done, noLines.Stage);
+        Assert.Equal("3DEngine: measure ends: the octahedron has no edge lines after 3000 frames.", lines[^1]);
     }
 
     // ADR-0121 and R35: a box with a count of the upload of 11 finds its edges on the thread pool. SessionBodies writes the time

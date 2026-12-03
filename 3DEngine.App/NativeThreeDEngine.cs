@@ -116,6 +116,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // Phase R35: the measure run starts in a part document, not on the home screen, because "New part" starts a new session.
     internal bool HomeShown => _ui?.HomeShown == true;
 
+    // Phase R35: true when the mesh of the body draws its edge lines.
+    internal bool HasEdgeLines(Guid body) => _renderer?.HasEdgeLines(body) == true;
+
     private BodyActions? _actions;
 
     // ADR-0104 item 1 (phase R16q, TASK-0325): the steps of the history arc, which come again only for a new version of the

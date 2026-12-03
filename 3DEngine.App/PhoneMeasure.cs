@@ -21,22 +21,30 @@ internal sealed class PhoneMeasure
 
     public const string LargeMeshName = "measure-octahedron.stl";
 
+    // The most frames that the run waits for the edge lines of the large mesh: about 50 seconds at 60 frames a second.
+    public const int MostFramesForLines = 3000;
+
     private readonly Func<Task<Guid?>> _drawSmall;
     private readonly Action<Guid> _select;
-    private readonly Func<Task> _importLarge;
+    private readonly Func<Task<Guid>> _importLarge;
+    private readonly Func<Guid, bool> _hasLines;
     private readonly Action<string> _log;
     private readonly List<double> _render = new(Frames);
     private readonly List<double> _interval = new(Frames);
     private Task<Guid?>? _small;
-    private Task? _large;
+    private Task<Guid>? _large;
+    private int _waited;
 
     // drawSmall posts the box and the cylinder and gives the box; select selects a body in the window; importLarge imports the
-    // large mesh; log writes one line.
-    public PhoneMeasure(Func<Task<Guid?>> drawSmall, Action<Guid> select, Func<Task> importLarge, Action<string> log)
+    // large mesh and gives its body; hasLines tells if the mesh of a body draws its edge lines; log writes one line.
+    // TASK-0505, the first run on the S23 Ultra (2026-12-03): the frames of the large mesh started at its import, and the search
+    // of its edges took 966 ms, so most of the 300 frames drew it with no lines. The frames now start when its lines are up.
+    public PhoneMeasure(Func<Task<Guid?>> drawSmall, Action<Guid> select, Func<Task<Guid>> importLarge, Func<Guid, bool> hasLines, Action<string> log)
     {
         _drawSmall = drawSmall;
         _select = select;
         _importLarge = importLarge;
+        _hasLines = hasLines;
         _log = log;
     }
 
@@ -122,7 +130,7 @@ internal sealed class PhoneMeasure
         switch (Stage)
         {
             case MeasureStage.Start:
-                _log("3DEngine: measure starts: a box of 10 × 10 × 2 and a cylinder of radius 2 and height 8, the box selected.");
+                _log("3DEngine: measure starts: a box of 10 by 10 by 2 and a cylinder of radius 2 and height 8, the box selected.");
                 _small = _drawSmall();
                 Stage = MeasureStage.DrawSmall;
                 break;
@@ -155,7 +163,13 @@ internal sealed class PhoneMeasure
                     break;
                 }
 
-                Stage = MeasureStage.FramesLarge;
+                Stage = MeasureStage.WaitLines;
+                break;
+            case MeasureStage.WaitLines:
+                if (_hasLines(_large!.Result))
+                    Stage = MeasureStage.FramesLarge;
+                else if (++_waited >= MostFramesForLines)
+                    End(string.Create(CultureInfo.InvariantCulture, $"the octahedron has no edge lines after {MostFramesForLines} frames"));
                 break;
             case MeasureStage.FramesLarge:
                 if (Add(renderMilliseconds, intervalMilliseconds))
@@ -198,6 +212,7 @@ internal enum MeasureStage
     DrawSmall,
     FramesSmall,
     ImportLarge,
+    WaitLines,
     FramesLarge,
     Done,
 }

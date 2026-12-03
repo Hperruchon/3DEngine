@@ -5,7 +5,7 @@ status: Active
 phase: R35
 opened: 2026-11-30
 depends-on: [0227, 0333, 0336, 0345]
-governed-by: [0007, 0019, 0025, 0029, 0031, 0061, 0072, 0073, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0109, 0110, 0111, 0114, 0116, 0120, 0121, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0191, 0199, 0202]
+governed-by: [0007, 0019, 0025, 0029, 0031, 0043, 0061, 0072, 0073, 0075, 0076, 0077, 0078, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0109, 0110, 0111, 0114, 0116, 0120, 0121, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0186, 0187, 0188, 0191, 0199, 0202]
 writes:
   create:
     - tasks/TASK-0505-the-phone-writes-its-window-and-frame-times.md
@@ -17,6 +17,7 @@ writes:
     - 3DEngine.Android/MainActivity.cs
     - 3DEngine.App/SessionBodies.cs
     - 3DEngine.App/NativeThreeDEngine.cs
+    - 3DEngine.App/SceneRenderer.cs
     - docs/android-test-sheet.md
     - docs/adr/0109-the-edges-of-the-body.md
     - docs/adr/0113-the-layout-at-each-phone-size-and-small-window.md

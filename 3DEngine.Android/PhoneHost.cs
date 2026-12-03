@@ -292,10 +292,10 @@ internal static class PhoneHost
                 var (import, fault) = await StlOpening.Prepare(PhoneMeasure.LargeMeshName, PhoneMeasure.Octahedron(PhoneMeasure.Divisions, PhoneMeasure.Step), assets).ConfigureAwait(false);
                 if (import is null)
                     throw new InvalidOperationException($"{fault?.Code}: {fault?.Message}");
-                var (_, error) = await StlOpening.Import(host.Session, import).ConfigureAwait(false);
-                if (error is not null)
-                    throw new InvalidOperationException($"{error.Code}: {error.Message}");
+                var (body, error) = await StlOpening.Import(host.Session, import).ConfigureAwait(false);
+                return body ?? throw new InvalidOperationException($"{error?.Code}: {error?.Message}");
             },
+            engine.HasEdgeLines,
             Console.Error.WriteLine);
 
     // The wait in the background, until the program is in the foreground again (true) or ends (false). V124 (TASK-0265): the
