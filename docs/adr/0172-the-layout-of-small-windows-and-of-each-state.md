@@ -87,7 +87,8 @@ on a narrow landscape display (fact 1) then had no case at a size of the window 
    file group of the panel and the command "Images". Open, they take the place of the panel, or of the rows of a selected
    body, under the top bar, with "Close"; the person does not move them. On a landscape display they end 12 pixels left of
    the command line, and on a portrait display 8 pixels above the ring. They do not show while a sketch is active or a pad
-   is open, and they come back after.
+   is open, and they come back after. TASK-0510 (phase P0.207, register entry R-0079): on a landscape display they also end
+   12 pixels left of each tool of the ring beside them, and they are at least 160 pixels wide, as the rows of item 1.
 5. **The minimum window and the test (amends ADR-0113 item 1 and ADR-0163 item 2).** The desktop window is at least 360
    by 560. The test of ADR-0113 item 1 has ten states: the four states of ADR-0113, the home screen, an active sketch, an
    open pad, the history arc, the button "Images..." in the panel, and the open images with a selected body. Its two
@@ -116,3 +117,6 @@ that is a later task with its own record, and it moves the button "Images..." of
 - 2026-11-18 · TASK-0418 · The record, from the review of the responsive layout and the answers of the owner (Q1 to Q4).
 - 2026-11-19 · TASK-0419 · ADR-0174 item 4 amends item 4: "Images" of the ring of the part opens the images; the button
   "Images..." leaves the panel.
+- 2026-12-04 · TASK-0510 · Item 4 (phase P0.207, register entry R-0079): the images end 12 pixels left of the ring on a
+  landscape display. Until TASK-0510 they covered Move, "Set distance" and Focus of a selected body at 640 by 360, and the
+  target of Move at 712 and 720 by 560.

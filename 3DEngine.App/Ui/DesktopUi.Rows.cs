@@ -127,6 +127,18 @@ internal sealed unsafe partial class DesktopUi
         }
         // ADR-0117 item 1: the first row is one row when the state fits after the name, else the name and a line of the state.
         _titleHeight = RowTitle(body).OneLine ? RowHeight : RowHeight + ImGui.GetTextLineHeight();
+        // TASK-0510 (phase P0.207, register entry R-0079): while a proposal waits on a portrait display, the rows do not go above
+        // the middle of the display (finding V190), so each row, the first rows too, shows only where it has room above the ring.
+        // With no room for the first row the rows do not show; the path line keeps the name of the body, and the rows come back
+        // after the accept or the reject. Until TASK-0510 the first rows always showed, so at 360 by 560 to 512 by 560 and at
+        // 360 by 640 they covered Hide, Focus and Dimensions.
+        var limited = _rowsUnder && _proposals.Count > 0;
+        if (limited && top + _titleHeight > bottom)
+        {
+            (_rowsUnder, _renaming) = (false, null);
+            return;
+        }
+
         var y = top + _titleHeight;
         // ADR-0172 item 1 (TASK-0418): on a landscape display the rows end 8 pixels above the highest tool of the ring of the last
         // frame that is in their column and under the first row, so each later row has room there or does not show, as a value
@@ -141,13 +153,13 @@ internal sealed unsafe partial class DesktopUi
         // show, as the first row does; a value row that has no room keeps its chip. The review of the branch found that the
         // cut had no room on a phone with a ring and a value.
         _cutTools = [.. bodies.Where(other => other.Id != body.Id && other.Visible)];
-        if (_rowsUnder && _cutTools.Count > 0)
+        if (_rowsUnder && _cutTools.Count > 0 && (!limited || y + RowHeight <= bottom))
         {
             _cutRow = new Vector4(left, y, right, y + RowHeight);
             y += RowHeight;
         }
 
-        if (_rowsUnder && _dimensions)
+        if (_rowsUnder && _dimensions && (!limited || y + RowHeight <= bottom))
         {
             _hiddenTooRow = new Vector4(left, y, right, y + RowHeight);
             y += RowHeight;
@@ -456,8 +468,12 @@ internal sealed unsafe partial class DesktopUi
         ImGui.SetNextWindowPos(new Vector2(row.X, row.Y + ((RowHeight - ImGui.GetFrameHeight()) / 2f)), ImGuiCond.Always);
         // ADR-0131 item 1 (phase R18k, TASK-0360): the window of the row has no padding, but the open list keeps the padding of
         // the style, as the list of the panel did, so each entry is inside the list. A window reads the padding at its Begin.
+        // TASK-0510 (phase P0.207, register entry R-0079): the window has the width of the row in this frame. A window that fits
+        // its content reads the content of the last frame, so until TASK-0510 it was narrower than its list for one frame after the
+        // column of the rows grew, as at 640 by 360 with a selected face when the ring of the body turned.
+        ImGui.SetNextWindowSize(new Vector2(row.Z - row.X, ImGui.GetFrameHeight()), ImGuiCond.Always);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        var shown = ImGui.Begin("##RowsCut", FixedFlags);
+        var shown = ImGui.Begin("##RowsCut", FixedFlags & ~ImGuiWindowFlags.AlwaysAutoResize);
         ImGui.PopStyleVar();
         if (shown)
         {
