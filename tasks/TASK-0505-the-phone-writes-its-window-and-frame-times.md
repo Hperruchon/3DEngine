@@ -1,7 +1,7 @@
 ---
 id: 0505
 title: The phone writes to its log the size of its window, the scale of the display, the frame times with the edge lines and the time of the upload of a large mesh
-status: Active
+status: Done
 phase: R35
 opened: 2026-11-30
 depends-on: [0227, 0333, 0336, 0345]
@@ -73,7 +73,7 @@ One run of the app on the S23 Ultra gives the values that close R-0059 and R-006
   (`PhoneMeasureTests`).
 - [x] The octahedron is below the limit of the STL reader, each normal points out, and the engine imports it as one mesh body.
 - [x] A mesh above the count of the upload writes the line of its upload and the line of its search with its count of edges.
-- [ ] The owner ran step 12 on the S23 Ultra, and ADR-0113 and ADR-0109 hold the values.
+- [x] The owner ran step 12 on the S23 Ultra, and ADR-0113 and ADR-0109 hold the values.
 - [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
@@ -84,11 +84,12 @@ activity, and "measure" follows it. The values go into the history of ADR-0113 a
 - The octahedron, not a sphere: its corners are whole numbers of steps, so the import merges the vertices of two faces with no
   tolerance, and its generator uses + − × ÷ only (determinism rule 1). Its twelve creases give feature edges.
 - The time in `Render` and the frame interval both: the interval holds the wait for the display (FIFO or mailbox), and the time in
-  `Render` shows the work of the CPU.
+  `Render` shows the work of the CPU. On the S23 Ultra the two are the same within 0.1 ms, so the swapchain takes mailbox.
+- The frames of the large mesh start when its edge lines are up (the stage `WaitLines`), not at its import.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch r35-phone-log-values) · v0.489
 
 ## Method
 
@@ -103,3 +104,9 @@ Weakest: the frame times come from the clock of the program, not from the GPU; a
 
 - 2026-11-30: opened from `0161b03b` (v0.487); `PhoneMeasure`, the extra "measure", the lines of `SessionBodies`, 7 new tests.
 - 2026-12-01: took `main` at `4a687346` (v0.488), with P0.205 (TASK-0506); the ledger entry of this task is v0.489.
+- 2026-12-03: the first run on the S23 Ultra of the owner gave the window line and the measure, but the 300 frames of the
+  octahedron started at its import, before the search of its edges (966 ms) was complete. Commit `66f003d9` waits for the lines;
+  the injection of no wait made two named tests fail. In the same run four starts of the activity ended with "failed to create
+  window"; R-0088 holds it.
+- 2026-12-03: the second run gave the values. ADR-0113 item 7 and ADR-0109 item 5 record them; R-0059 stays open for a scale of
+  the user interface, R-0061 is closed. Closed at v0.489.

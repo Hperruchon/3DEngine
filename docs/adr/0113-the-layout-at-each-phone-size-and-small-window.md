@@ -77,6 +77,11 @@ A probe of TASK-0336 at v0.316 drew the window at eleven sizes in four states an
 7. **The units.** The sizes are in the units of the window that the host gives the frame (`SDL_GetWindowSize`). This
    record does not know if the S23 Ultra gives pixels or points that do not depend on the density. Register entry
    R-0059 holds the question.
+   TASK-0505 (phase R35) measured it: on Android the units are pixels. The S23 Ultra of the owner (2026-12-03) gives
+   1440 by 3088 in the units of `SDL_GetWindowSize` and 1440 by 3088 pixels, with a scale of the display of 3.75 and a
+   density of the pixels of 1. The emulator of the pipeline (run 46598333599) gives 1080 by 2253 at a scale of 2.625. So
+   a control of 44 units is about 2.6 mm high on the S23 Ultra, and the sizes of item 1 are not the sizes of that phone.
+   The scale of the user interface that this item asks for is not done; R-0059 holds it.
 
 ## Consequences
 
@@ -107,3 +112,5 @@ over the scene, and their labels are 0.50 to 0.73 of the size of the font (item 
   2026-11-26): the landscape ring of the part moves away from the windows of the top left, each segment keeps its angle, and
   its labels side by side get smaller. At 640 by 360 its centre goes up 44 to 46 pixels and its span turns down 0.94 to 1.30
   radians.
+- 2026-12-03 · TASK-0505 · Item 7 (phase R35, register entry R-0059): the S23 Ultra gives 1440 by 3088 pixels in the units of
+  `SDL_GetWindowSize`, with a scale of the display of 3.75; the units on Android are pixels.
