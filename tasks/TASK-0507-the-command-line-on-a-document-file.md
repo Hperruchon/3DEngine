@@ -1,7 +1,7 @@
 ---
 id: 0507
 title: The command line on a document file, an unknown command name through the bus, and one choice of the backend for each host
-status: Active
+status: Done
 phase: P0.206
 opened: 2026-12-01
 depends-on: [0506]
@@ -82,7 +82,7 @@ of the backend.
   Document; with no native library the command line still gives `E-CMD-UNKNOWN` (E37).
 - [x] Only `Engine.Geometry.Manifold` probes the native library; each host calls `BackendChoice`.
 - [x] An injection in each part makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -90,7 +90,7 @@ ADR-0204 holds the decisions and the alternatives. Each choice follows the answe
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p0206-cli-file) · v0.489
+Status: Done · commit (the merge of the branch p0206-cli-file) · v0.489
 
 ## Method
 
@@ -110,3 +110,4 @@ Weakest:    no test shows that a query reads a file that the desktop holds: the 
   (`An_Unknown_Name_Takes_The_Next_Seq_And_Gives_The_Event_Command_Rejected`), a host that probes the library
   (`Only_The_Project_Of_The_Native_Backend_Probes_The_Library`), and a kind that differs
   (`A_Kind_That_Differs_From_The_Kind_Of_The_File_Is_A_Usage_Error`). Each named test failed.
+- 2026-12-03: run 46724411540 of `c4a44f9a` passed on each job. Closed at v0.489.
