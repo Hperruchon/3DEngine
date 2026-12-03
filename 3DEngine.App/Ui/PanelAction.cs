@@ -38,6 +38,9 @@ internal sealed record OpenRecentAction(string Path) : PanelAction;
 
 internal sealed record SaveAsAction : PanelAction;
 
+// ADR-0205 item 2 (phase R34, TASK-0508): "Save" writes the document of the phone to its content address, with no dialog.
+internal sealed record SaveAction : PanelAction;
+
 internal sealed record ExportStlAction : PanelAction;
 
 // ADR-0102 item 5 (Q3 A): the answer to the question before a change of project while the document has no file.
@@ -199,7 +202,8 @@ internal sealed record FaceLine(string Text, bool CanSketch, IReadOnlyList<(Syst
 // ADR-0102 item 7 (TASK-0316): the folder of the file, which the top bar shows after its name, or null.
 // ADR-0100 item 4 (phase R17a, TASK-0314): the kind of the document, "part" or "assembly", for the rows of the document;
 // null gives "part".
-internal sealed record DocumentLine(string? FileName, string? Message, bool Files = true, string? Folder = null, string? Kind = null);
+// ADR-0205 item 2 (TASK-0508): Save is true when the document has an origin where "Save" writes; only the phone has one.
+internal sealed record DocumentLine(string? FileName, string? Message, bool Files = true, string? Folder = null, string? Kind = null, bool Save = false);
 
 // ADR-0034 item 8: what the window of the sketch shows. Live holds each live sketch; Active is the
 // record of the active sketch, or null in the mode Scene.

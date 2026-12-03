@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0030', '0083']
-amended-by: ['0100', '0106', '0174']
+amended-by: ['0100', '0106', '0174', '0205']
 affects:
   - 3DEngine.App/ProjectFiles.cs
   - 3DEngine.App/ISessionHost.cs
@@ -88,8 +88,8 @@ The owner answered the four questions of the task on 2026-11-08:
    least 48 pixels are left of the command line.
 8. **The surface of an agent does not change.** `POST /document/save` and `POST /document/open` keep their names in the
    document folder of ADR-0030 item 2, and `DocumentFolder.Resolve` keeps its rules.
-9. **The phone (Q4 A).** A host with no files shows "Import STL..." and no project. The register was full (15 of 15
-   entries) on 2026-11-08, so this record holds the phone until the owner chooses an entry.
+9. **The phone (Q4 A).** The phone opens and saves a project through a private working file whose origin is a content
+   address of the document picker of Android (ADR-0205). A host with no files shows "Import STL..." and no project.
 10. **No contract change.** No command, no event and no code is new.
 
 ## Consequences
@@ -111,3 +111,4 @@ the dialogs of the system need a person: the tests give their results as samples
 - 2026-11-09 · TASK-0328 · ADR-0106 amends item 1: the dialog of "Open project..." shows "Project or STL" first, and an STL
   file chosen there goes to the import.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 4 amends item 1: the four file controls are in the file menu on the file name.
+- 2026-12-04 · TASK-0508 · ADR-0205 amends item 9: the phone has project files through a private working file.

@@ -66,6 +66,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     public const string OpenProjectLabel = "Open project...";
     public const string ImportStlLabel = "Import STL...";
     public const string SaveAsLabel = "Save as...";
+
+    // ADR-0205 item 2 (phase R34, TASK-0508): "Save" opens no dialog, so its label has no three dots.
+    public const string SaveLabel = "Save";
     public const string ExportStlLabel = "Export STL...";
     public const string DocumentMessageLabel = "Document message";
     public const string UndoLabel = "Undo";
@@ -205,6 +208,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
 
     // ADR-0102 item 1 (TASK-0316): true when the host of this frame has files, so the command line holds their controls.
     private bool _files;
+
+    // ADR-0205 item 2: true when the document of this frame has an origin, so the file menu and the command line hold "Save".
+    private bool _save;
 
     // ADR-0046: the text of the file field and of the distance field of the window of the images.
     private string _imagePath = string.Empty;
@@ -609,6 +615,7 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         _portrait = Portrait(displaySize);
         _face = face;
         _files = document is { Files: true };
+        _save = document is { Files: true, Save: true };
         _sketchActive = sketchPanel?.Active is not null;
         _sketchTool = sketchPanel?.Active is not null ? sketchPanel.Tool : null;
         _sketchPanel = sketchPanel;

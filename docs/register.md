@@ -260,6 +260,8 @@ Android gives a content address, not a path. The owner put the phone out of the 
 Exit: a phase gives the phone a project file through the document picker, or the owner accepts a phone with no project
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
+Progress 2026-12-04: the owner answered Q1 A to Q4 A of the proposal of R34, and ADR-0205 records the model: a private
+working file whose origin is the content address (TASK-0508). The entry closes when the owner runs step 13 of the test sheet.
 
 ### R-0059 · The unit of the size of the window on the phone is not known
 - class: question

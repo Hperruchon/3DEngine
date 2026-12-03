@@ -143,8 +143,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     {
         var error = files.Open(path, CancellationToken.None).GetAwaiter().GetResult();
         return error is null
-            ? new FileOutcome($"Opening {Path.GetFileName(path)}")
-            : new FileOutcome($"{error.Code}: {error.Message}", (error.Code, $"{Path.GetFileName(path)}: {error.Message}"));
+            ? new FileOutcome($"Opening {NameOf(path)}")
+            : new FileOutcome($"{error.Code}: {error.Message}", (error.Code, $"{NameOf(path)}: {error.Message}"));
     }
 
     // Item 2: the result of a dialog that is not an import. A dialog that the person closes gives nothing; a dialog that
@@ -177,38 +177,65 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     }
 
     // Item 3: the session moves its journal to the path (ADR-0015 item 9), and the recent projects remember it.
+    // ADR-0205 item 2 (phase R34, TASK-0508): the files of the host save; the phone writes a copy to a content address.
     private (FileOutcome Outcome, bool Done) Save(string path)
     {
         path = WithExtension(path, ".3de");
         var warnings = new List<Diagnostic>();
-        var error = host.Session.SaveAs(path, warnings).GetAwaiter().GetResult();
+        var error = files.SaveTo(host.Session, path, warnings);
         if (error is not null)
             return (new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message)), false);
         files.Remember(path);
-        var saved = $"Saved as {Path.GetFileName(path)}";
+        var saved = $"Saved as {NameOf(path)}";
         return (new FileOutcome(warnings.Count == 0 ? saved : $"{saved}. {string.Join(" ", warnings.Select(w => $"{w.Code}: {w.Message}"))}"), true);
     }
 
+    // ADR-0205 item 2: "Save" writes the document to its origin with no dialog; with no origin it is "Save as...".
+    public FileOutcome Save()
+    {
+        if (files.Origin is not { } origin)
+            return SaveAs();
+        return files.Save(host.Session) is { } error
+            ? new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message))
+            : new FileOutcome($"Saved {NameOf(origin)}");
+    }
+
     // Item 4: the live bodies as one STL file at the path (ADR-0048 item 6); the file of the project does not change.
+    // ADR-0205 item 6: a content address of the phone takes the bytes through SDL, as the export of a sheet (ADR-0170 item 3).
     private FileOutcome Write(string path)
     {
         path = WithExtension(path, ".stl");
         var (content, error) = host.Session.ReadGeometry(Engine.Core.Export.StlExport.Write).GetAwaiter().GetResult();
         if (error is not null)
             return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
-        try
+        if (IsContent(path))
         {
-            File.WriteAllBytes(path, content!);
+            if (Window.WriteFile(path, content!) is { } failure)
+                return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {failure}", (Engine.Core.DiagnosticCodes.IoSaveFailed, failure));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        else
         {
-            return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {ex.Message}", (Engine.Core.DiagnosticCodes.IoSaveFailed, ex.Message));
+            try
+            {
+                File.WriteAllBytes(path, content!);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {ex.Message}", (Engine.Core.DiagnosticCodes.IoSaveFailed, ex.Message));
+            }
         }
 
-        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {Path.GetFileName(path)}");
+        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {NameOf(path)}");
     }
 
-    // The path with the extension, which a dialog of the system can leave out.
+    // The path with the extension, which a dialog of the system can leave out. ADR-0205 item 6: a content address keeps its
+    // name, as for the export of a sheet (ADR-0170 item 3).
     internal static string WithExtension(string path, string extension)
-        => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? path : path + extension;
+        => IsContent(path) || path.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? path : path + extension;
+
+    // ADR-0205: a content address of the document picker of Android.
+    internal static bool IsContent(string path) => path.StartsWith("content:", StringComparison.Ordinal);
+
+    // The name of the file of a path or of a content address, for a message.
+    internal static string NameOf(string path) => IsContent(path) ? StlOpening.FileName(path) : Path.GetFileName(path);
 }

@@ -55,10 +55,11 @@ when you can.
 | 6 | Drag one finger in the scene, and pinch with two fingers. | The camera turns and zooms; the hole shows. |
 | 7 | Tap Undo, then Redo. | Undo gives the two boxes again; Redo gives the plate with the hole. |
 | 8 | Press Home, wait 10 seconds, and open the app again. | The same plate with the hole. The selection is gone. In the log, the line "goes into the background" comes at the return, just before the line "in the foreground again" (ADR-0073 item 3). |
-| 9 | Close the app from the list of recent apps. | The app ends. A new start gives an empty scene: the phone saves no file yet. |
+| 9 | Close the app from the list of recent apps. | The app ends. A new start gives the home screen: a new part that the person did not save is not kept (ADR-0205 item 4). |
 | 10 | With the cable, start the app with the probe: `"/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" shell am start -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez probe true` | In the log, the line "3DEngine: determinism b42d9ac93a26bc29ed482e32a1ee61da34fef290dd12aa59730d26cdb39f0506", the hash of the desktop runners (ADR-0074); since TASK-0258 it holds the export and the import of the bracket of ADR-0083, since TASK-0299 the cone, the sphere and the torus of ADR-0089, since TASK-0335 the turn of a box of ADR-0112, since TASK-0433 the union and the intersection of ADR-0181, and since TASK-0496 the two holes of ADR-0198. Another hash is a failure of anti-objective 16: copy each line "determinism-line" of the log. |
 | 11 | In the settings of the phone, choose the navigation with three buttons (Display, Navigation bar, Buttons). Open the app, tap New, then Box, give 10, 10 and 2, tap Apply, and tap Undo. | Undo and Redo are above the bar of the three buttons, and the panel starts under the status bar. Undo removes the box (finding V118, TASK-0252). Set the navigation back after the step. |
 | 12 | Close the app. With the cable, start it with the measure: `"/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" shell am start -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez measure true`. Tap "New part" on the home screen. Do not touch the screen for 30 seconds. | After the line "the first frame is drawn", the line "the window is … by … in the units of SDL_GetWindowSize and … by … pixels; the scale of the display is …" (R-0059). Then a box and a cylinder, with the box selected, and the lines "measure 300 frames with edge lines, a box and a cylinder …" and "measure imports an octahedron …". Then an octahedron, and the lines "the mesh of body … went up in … ms", "the search of the edges of body … took … ms", "measure 300 frames with edge lines, the box, the cylinder and the octahedron …" and "measure ends." (R-0061, TASK-0505). Copy each of these lines. |
+| 13 | Tap "New part", then New, then Box, give 10, 10 and 2, and tap Apply. Tap the file name at the top, then "Save as...", and save as shelf.3de in the folder Documents of the phone. Tap New, then Cylinder, give 2 and 8, tap Apply, tap the file name, then "Save". Close the app from the list of recent apps. Open it again, tap "Open project...", and choose Documents/shelf.3de. | After "Save as..." the top bar shows shelf.3de, and the file menu holds "Save". After "Save" the line "Saved shelf.3de". After the open, the box and the cylinder (ADR-0205, R-0056, TASK-0508). In the log, the lines "the document is written to shelf.3de in the background" and "the project shelf.3de is open." Copy them. |
 
 ## 4 Results
 
@@ -76,6 +77,7 @@ when you can.
 | 10 | | |
 | 11 | | |
 | 12 | | |
+| 13 | | |
 
 ## 5 Known limits of this test
 

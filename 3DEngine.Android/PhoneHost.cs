@@ -2,6 +2,7 @@ using Engine.Contracts;
 using Engine.Core.Commands;
 using Engine.Core.Determinism;
 using Engine.Core.Assets;
+using Engine.Core.Persistence;
 using Engine.Geometry.Manifold;
 using SDL;
 using ThreeDEngine.Desktop;
@@ -52,7 +53,30 @@ internal static class PhoneHost
             // ADR-0083 D1 and D6 (TASK-0260): the store of the phone, in the folder of the application, and the files of the run:
             // the home screen at the start, and a new part as a new session in the same window.
             var assets = new AssetStore(AssetStore.Default);
-            var files = new PhoneFiles();
+            // ADR-0205 item 1 (phase R34, TASK-0508): the project files of the phone, with a private folder of working files that
+            // starts empty (item 4). SDL reads and writes a content address of the picker; the check opens a working file in a
+            // scratch session on its own backend (ADR-0030 item 5).
+            var files = new PhoneFiles(
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "3DEngine", "projects"),
+                (path, maximum) =>
+                {
+                    var (content, error, over) = Window.LoadFile(path, maximum);
+                    return (content, over ? $"The file has more than {maximum} bytes." : error);
+                },
+                Window.WriteFile,
+                async (path, ct) =>
+                {
+                    var backend = create();
+                    try
+                    {
+                        return await DocumentFile.Check(path, backend, hold: true, ct, assets).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        (backend as IDisposable)?.Dispose();
+                    }
+                });
+            files.Clear();
             BlockOnPause();
             // ADR-0079 item 4 (P0.103, TASK-0255): a session of a destroyed activity ends before its window, and a session
             // waits until the window of an earlier session is gone. Run 42308415060: the activity was destroyed during the
@@ -69,7 +93,24 @@ internal static class PhoneHost
             // Finding E176 of the codebase review of 2026-11-07 (b) (TASK-0272): the host comes after the checks of the turn
             // and the window, so each way out of Run disposes it; until TASK-0272 a stale session and a timeout of the window
             // left its session and its native backend.
-            var host = new LocalSessionHost(create(), assets);
+            // ADR-0205 item 1: the session of an accepted open holds its working file; a new part journals in the unsaved folder.
+            // An open that fails after its check gives a new part, with a line in the log.
+            LocalSessionHost NewHost(PhoneFiles.OpenRequest? open)
+            {
+                files.Start(open?.Origin);
+                try
+                {
+                    return new LocalSessionHost(create(), assets, open?.Path, files.UnsavedFolder, () => files.OriginName);
+                }
+                catch (IOException ex) when (open is not null)
+                {
+                    Console.Error.WriteLine($"3DEngine: the project {StlOpening.FileName(open.Origin)} did not open: {ex.Message}");
+                    files.Drop(open.Path);
+                    return NewHost(null);
+                }
+            }
+
+            var host = NewHost(null);
             try
             {
                 while (true)
@@ -85,15 +126,25 @@ internal static class PhoneHost
                     var step = Foreground(window, host, files, assets);
                     if (step is Session.NewPart or Session.NewPartInBackground)
                     {
+                        // ADR-0205 item 3: the document goes to its origin before its session ends; its working file stays
+                        // when the write fails, until the next start of the program.
+                        var (written, working) = (WriteOrigin(host, files, "before the change of document"), host.Session.FilePath);
+                        var hadOrigin = files.Origin is not null;
                         host.Dispose();
-                        host = new LocalSessionHost(create(), assets);
-                        Console.Error.WriteLine("3DEngine: a new part document.");
+                        if (hadOrigin && written)
+                            files.Drop(working);
+                        var open = files.TakeOpen();
+                        host = NewHost(open);
+                        Console.Error.WriteLine(open is null ? "3DEngine: a new part document." : $"3DEngine: the project {StlOpening.FileName(open.Origin)} is open.");
                         // E184 (TASK-0281): after a lost surface the next engine waits for the foreground.
                         if (step == Session.NewPartInBackground && !WaitForForeground(turn))
                             break;
                         continue;
                     }
 
+                    // ADR-0205 item 3 (Q2 A): Android can end a program in the background with no notice, so the document goes
+                    // to its origin at the background and at the end.
+                    WriteOrigin(host, files, step == Session.Quit ? "at the end" : "in the background");
                     if (step == Session.Quit || !WaitForForeground(turn))
                         break;
                     Console.Error.WriteLine("3DEngine: the program is in the foreground again, with the same document.");
@@ -113,6 +164,19 @@ internal static class PhoneHost
             foreach (var line in ex.ToString().Split('\n'))
                 Console.Error.WriteLine($"3DEngine: | {line.TrimEnd()}");
         }
+    }
+
+    // ADR-0205 items 2 and 3 (phase R34, TASK-0508): writes the working file of the session to its origin, with a line in the log.
+    // True when the write is complete or the document has no origin.
+    private static bool WriteOrigin(LocalSessionHost host, PhoneFiles files, string when)
+    {
+        if (files.OriginName is not { } name)
+            return true;
+        var error = files.Save(host.Session);
+        Console.Error.WriteLine(error is null
+            ? $"3DEngine: the document is written to {name} {when}."
+            : $"3DEngine: the document could not be written to {name} {when}: {error.Code}: {error.Message}");
+        return error is null;
     }
 
     // True, with a line for the smoke test, when a later create of the activity took a turn after this session.

@@ -684,6 +684,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 case SaveAsAction when _projects is not null:
                     Report(_projects.SaveAs());
                     break;
+                // ADR-0205 item 2 (phase R34, TASK-0508): the phone writes the document to its content address.
+                case SaveAction when _projects is not null:
+                    Report(_projects.Save());
+                    break;
                 case ExportStlAction when _projects is not null:
                     Report(_projects.Export());
                     break;
@@ -1036,8 +1040,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // on the phone, although ADR-0073 item 2 sends it to the line of the document.
     // ADR-0102 item 7 (TASK-0316): and the folder of the file of a project, which the top bar shows after its name.
     // ADR-0100 item 4 (phase R17a, TASK-0314): and the kind of the document, for the rows of the document.
+    // ADR-0205 item 2 (phase R34, TASK-0508): a document with an origin shows "Save", and no folder, because its working file is
+    // in the private folder of the phone.
     internal static DocumentLine LineOf(IDocumentFiles? files, string? fileName, string? message, string? folder = null, string? kind = null)
-        => new(fileName, message, Files: files is { HasFolder: true }, Folder: fileName is null ? null : folder, Kind: kind);
+        => new(fileName, message, Files: files is { HasFolder: true }, Folder: fileName is null || files?.Origin is not null ? null : folder, Kind: kind, Save: files?.Origin is not null);
 
     // V106 (TASK-0243): true when the last Render submitted a frame.
     public bool Drew => _graphicsDevice?.Presenter?.Drew ?? false;

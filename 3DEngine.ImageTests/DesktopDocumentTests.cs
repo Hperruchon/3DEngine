@@ -103,6 +103,41 @@ public sealed class DesktopDocumentTests : IDisposable
         }
     }
 
+    // ADR-0205 item 2 (phase R34, TASK-0508): the file menu holds "Save" after "Open project..." only for a document with an
+    // origin, and "Save" gives its action with no dialog.
+    [Fact]
+    public void The_File_Menu_Holds_Save_Only_For_A_Document_With_An_Origin()
+    {
+        using var ui = Opened();
+        ui.OpenFileMenu();
+        Step(ui);
+        Step(ui);
+        Assert.NotNull(ui.ItemRectangle(DesktopUi.SaveAsLabel));
+        Assert.Null(ui.ItemRectangle(DesktopUi.SaveLabel));
+
+        var saved = new DocumentLine("shelf.3de", null, Save: true);
+        void Frame(params InputSample[] frame)
+        {
+            ui.Route(frame);
+            ui.Frame(1f / 60f, Display, Vector2.One, Bodies, null, saved);
+        }
+
+        Frame();
+        Frame();
+        var open = ui.ItemRectangle(DesktopUi.OpenProjectLabel) ?? throw new InvalidOperationException("No Open project.");
+        var save = ui.ItemRectangle(DesktopUi.SaveLabel) ?? throw new InvalidOperationException("No Save.");
+        Assert.True(save.Y >= open.W - 1f, "Save is not after Open project.");
+        Assert.True(save.W - save.Y >= DesktopUi.MinimumControlHeight);
+
+        var at = ((save.X + save.Z) / 2, (save.Y + save.W) / 2);
+        Frame(new PointerSample(DeviceKind.Touch, 1, 3, at.Item1, at.Item2, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
+        Frame(new PointerSample(DeviceKind.Touch, 1, 3, at.Item1, at.Item2, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
+        Frame();
+
+        Assert.Equal([new SaveAction()], ui.TakeActions());
+        Assert.False(ui.FileMenuOpen);
+    }
+
     [Fact]
     public void A_Panel_With_No_Document_Line_Has_No_File_Controls()
     {

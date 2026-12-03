@@ -53,7 +53,19 @@ internal interface IDocumentFiles
     // ADR-0083 D6: true while the home screen shows; the first session of a program starts with it.
     bool Home { get; set; }
 
-    // ADR-0083 (TASK-0260): true when the host has a document folder, so the panel shows the name, Save as and Open; the
-    // phone has none yet.
+    // ADR-0083 (TASK-0260): true when the host has a document folder, so the panel shows the name, Save as and Open. ADR-0205
+    // item 1 (phase R34, TASK-0508): the phone has its project files too.
     bool HasFolder { get; }
+
+    // ADR-0205 item 2: the content address where "Save" writes the document with no dialog, or null. The desktop has none: its
+    // file is the journal, so it is always up to date.
+    string? Origin => null;
+
+    // ADR-0205 item 2: the save of the document of the session to the path of a dialog. The desktop moves the journal there
+    // (ADR-0015 item 9); the phone writes a copy to a content address.
+    ErrorDetail? SaveTo(DocumentSession session, string path, ICollection<Diagnostic> warnings)
+        => session.SaveAs(path, warnings).GetAwaiter().GetResult();
+
+    // ADR-0205 item 2: "Save" writes the document to its origin; null when the write is complete.
+    ErrorDetail? Save(DocumentSession session) => null;
 }

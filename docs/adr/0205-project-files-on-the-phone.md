@@ -1,0 +1,96 @@
+---
+id: 0205
+title: Project files on the phone through a private working file
+status: Accepted
+topic: Persistence, phone
+date: 2026-12-04
+supersedes: []
+superseded-by: []
+amends: ['0102']
+amended-by: []
+affects:
+  - 3DEngine.App/PhoneFiles.cs
+  - 3DEngine.App/ISessionHost.cs
+  - 3DEngine.App/LocalSessionHost.cs
+  - 3DEngine.App/ProjectFiles.cs
+  - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/Ui/PanelAction.cs
+  - 3DEngine.App/Ui/DesktopUi.cs
+  - 3DEngine.App/Ui/DesktopUi.Command.cs
+  - 3DEngine.App/Ui/DesktopUi.Part.cs
+  - 3DEngine.Android/PhoneHost.cs
+  - 3DEngine.ImageTests/PhoneFilesTests.cs
+  - 3DEngine.ImageTests/DesktopDocumentTests.cs
+enforced-by: 3DEngine.ImageTests/PhoneFilesTests.cs
+notes: Phase R34, TASK-0508. The owner answered Q1 A, Q2 A, Q3 A and Q4 A on 2026-12-04 ("a a a a"). No change of Engine.Contracts, of Engine.Core, of a command or of an event kind.
+---
+
+# ADR-0205 — Project files on the phone through a private working file
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row R34 gives the phone the project files of the desktop (P9g, ADR-0102). Until R34 the phone had no document folder, so
+ADR-0102 item 9 kept it to "Import STL..." and "New part", and R-0056 held the gap.
+
+On the desktop the project file is the journal of the session: `DocumentJournal` holds the file with `FileMode.CreateNew` and
+appends each commit, so the file is always up to date and the window has "Save as..." only. The document picker of Android gives
+a content address (`content://...`), not a path. A `FileStream` cannot open it, so the journal cannot append to it. SDL reads and
+writes a content address as one whole file (`Window.LoadFile`, `Window.WriteFile`), and mode "wb" truncates the file. SDL keeps a
+lasting permission for a folder only, not for a file, so a content address of a file is usable while the program runs, and
+probably not after a new start of the process. Android can end a program in the background with no notice (R-0088 holds four
+failed creates of the activity).
+
+These facts remove the obvious alternative, a journal on the content address (Q1 C): a provider such as Drive may not permit an
+append, and a write that fails in the middle of a commit can damage the file. The proposal
+`docs/proposals/2026-12-04-project-files-on-the-phone.md` gives the facts with their sources and the four questions.
+
+## Decision
+
+1. **A private working file (Q1 A).** "Open project..." on the phone reads the bytes of the chosen content address through SDL, at
+   most 64 MiB, and writes them to a new working file in the private folder of the program (`<local data>/3DEngine/projects`).
+   The check of ADR-0030 item 5 opens the working file in a scratch session. A file that the check refuses leaves the person with
+   the window and its message, and its working file is deleted. An accepted file starts a new session that holds the working file
+   as its journal, as on the desktop. The content address is the origin of the working file. A new part journals in the folder
+   `unsaved` inside the private folder. One change of document waits for the next session: an open refuses while a new part is
+   pending, and a new part refuses while an open is pending.
+2. **Save (Q1 A).** A document with an origin has "Save" after "Open project..." in the file menu and in the command line. "Save"
+   reads the bytes of the working file in the serial section of the session and writes them to the origin, with no dialog. A
+   failed write gives `E-IO-SAVE-FAILED` with the name of the file, and the origin stays. "Save as..." on the phone writes to the
+   content address of the save dialog of Android, which is the origin from then on; a new part first moves its journal from the
+   folder `unsaved` to a working file (ADR-0015 item 9). The top bar shows the name of the origin and no folder. "Save" with no
+   origin is "Save as...".
+3. **The background and the end (Q2 A).** The phone writes the working file to its origin each time the program goes into the
+   background, at the end of the program and before a change of document. A write that fails writes a line to the log, and the
+   working file stays until the next start of the program.
+4. **No recent projects (Q3 A).** The phone keeps no list of recent projects, because SDL keeps no lasting permission for a file.
+   The private folder holds no file that a list names, so the program deletes it at each start.
+5. **The last save wins (Q4 A).** "Save" writes the origin with no check of a change on another device, as a text editor on the
+   phone does.
+6. **A content address keeps its name.** "Export STL..." writes a content address through SDL, as the export of a sheet does
+   (ADR-0170 item 3). A content address gets no extension, because the dialog of Android made the document with its name.
+7. **The desktop does not change.** `IDocumentFiles` gets `Origin`, `SaveTo` and `Save` with the desktop behaviour as the default:
+   no origin, and "Save as..." moves the journal.
+8. **No contract change.** No command, no event, no diagnostic code and no field of `Engine.Contracts` is new. The phone is a
+   client of the existing session.
+
+This record amends ADR-0102 item 9.
+
+## Consequences
+
+**Good:** a person opens, changes and saves a project on the phone from a folder of the phone or from a service such as Drive. A
+commit is safe in the working file at once, as on the desktop, and the background writes the origin, so a program that Android
+ends loses no work that the person sees as saved.
+
+**Bad:** the phone writes the whole file at each save and at each background, which is slow for a large project on a service in
+the network. A program that Android ends before its background write loses the changes since the last write, because the next
+start deletes the private folder (item 4). A change on another device between the open and the save is lost (item 5). The
+person opens a project through the picker each time.
+
+**Next:** R-0056 closes when the owner runs the step of the phone. A list of recent projects needs a lasting permission of a
+file, which is Java code in `MainActivity`: a later row, if the owner asks for it.
+
+## History
+
+- 2026-12-04 · TASK-0508 · The record, with the answers of the owner of 2026-12-04.

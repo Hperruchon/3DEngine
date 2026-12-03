@@ -200,11 +200,12 @@ internal sealed unsafe partial class DesktopUi
         ImGui.PopStyleColor();
         if (shown)
         {
+            // ADR-0205 item 2 (phase R34, TASK-0508): "Save" comes after "Open project..." when the document has an origin.
             foreach (var (label, action) in new (string, PanelAction)[]
             {
-                (OpenProjectLabel, new OpenProjectAction()), (SaveAsLabel, new SaveAsAction()),
+                (OpenProjectLabel, new OpenProjectAction()), (SaveLabel, new SaveAction()), (SaveAsLabel, new SaveAsAction()),
                 (ExportStlLabel, new ExportStlAction()), (ImportStlLabel, new ImportStlAction()),
-            })
+            }.Where(entry => _save || entry.Item1 != SaveLabel))
             {
                 if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, new Vector2(FileMenuWidth, MinimumControlHeight)))
                 {
