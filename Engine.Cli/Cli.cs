@@ -20,16 +20,16 @@ public static class Cli
     internal const int ExitBackendUnavailable = 3;
 
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
-        => RunAsync(args, stdout, stderr, CancellationToken.None, BackendOptions.Native).GetAwaiter().GetResult();
+        => RunAsync(args, stdout, stderr, CancellationToken.None, BackendChoice.Native).GetAwaiter().GetResult();
 
     internal static async Task<int> RunAsync(
         string[] args,
         TextWriter stdout,
         TextWriter stderr,
         CancellationToken ct,
-        BackendOptions? backend = null)
+        BackendChoice? backend = null)
     {
-        backend ??= BackendOptions.Native;
+        backend ??= BackendChoice.Native;
 
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(stdout);
@@ -201,7 +201,7 @@ public static class Cli
         return current;
     }
 
-    private static async Task<int> Export(string[] args, TextWriter stdout, TextWriter stderr, CancellationToken ct, BackendOptions backend)
+    private static async Task<int> Export(string[] args, TextWriter stdout, TextWriter stderr, CancellationToken ct, BackendChoice backend)
     {
         // Finding E171 of the codebase review of 2026-11-07 (TASK-0263): the store of the import of an STL file, after the
         // three words, as "asset" has it. Until TASK-0263 the export read the default store only.
@@ -263,9 +263,13 @@ public static class Cli
             return ExportFailure(stdout, new ErrorDetail(DiagnosticCodes.ExportKindRefused,
                 $"The document file {document} is an {Document.Assembly}. An assembly holds references to parts and no body, and the engine does not resolve a reference yet (ADR-0071 item 7), so the {label} export has nothing to write."));
 
-        var session = BuildSession(backend, stderr, Document.Part, folder);
-        if (session is null)
+        if (backend.Choose(out var reason) is not { } create)
+        {
+            stderr.WriteLine($"{DiagnosticCodes.GeomBackendInit}: {reason}");
             return ExitBackendUnavailable;
+        }
+
+        var session = Session(create, Document.Part, Document.Millimetre, folder);
 
         ErrorDetail? error;
         byte[]? content = null;
@@ -373,7 +377,7 @@ public static class Cli
         TextWriter stdout,
         TextWriter stderr,
         CancellationToken ct,
-        BackendOptions backend)
+        BackendChoice backend)
     {
         if (args.Length == 0)
             return InvalidUsage(stderr, "apply requires a command name.");
@@ -385,11 +389,10 @@ public static class Cli
         if (name.StartsWith("--", StringComparison.Ordinal))
             return InvalidUsage(stderr, $"apply requires the command name before the options; '{name}' is an option.");
         Dictionary<string, string> parameters;
-        string kind;
-        string folder;
+        CliOptions options;
         try
         {
-            (kind, folder, var rest) = Options(args[1..]);
+            (options, var rest) = Options(args[1..]);
             parameters = ArgParser.ParseParams(rest);
         }
         catch (ArgParseException ex)
@@ -403,32 +406,56 @@ public static class Cli
         // with no native library a misspelled command gave the exit code 3 and not E-CMD-UNKNOWN.
         // The catalog needs no backend, so the name and the parameters come before the backend.
         var (commands, _) = Catalog();
-        if (!commands.TryFind(name, DefaultSchemaVersion, out var handler))
+        Command? command = null;
+        if (commands.TryFind(name, DefaultSchemaVersion, out var handler))
         {
-            // No sentinel command: produce the Rejected result client-side.
-            // CommandBus.Apply requires a concrete Command; constructing one
-            // for an unknown name would itself be the sentinel we are forbidden.
-            JsonRenderer.WriteCommandResult(
-                UnknownCommand(name),
-                stdout);
-            return ExitRejected;
+            var bound = ParameterBinder.Bind(handler.Parameters, AsRaw(parameters));
+            if (!bound.IsSuccess)
+                return InvalidUsage(stderr, bound.FirstMessage);
+
+            command = handler.Create(
+                new CommandInput(bound.Values!, Guid.NewGuid(), ExpectedDocumentVersion: null));
         }
 
-        var bound = ParameterBinder.Bind(handler.Parameters, AsRaw(parameters));
-        if (!bound.IsSuccess)
-            return InvalidUsage(stderr, bound.FirstMessage);
+        if (backend.Choose(out var reason) is not { } create)
+        {
+            // E37: with no native library no bus exists, so a name that no handler holds gets its refusal here, with the
+            // version 0. Each other refusal of an unknown name goes through the bus (ADR-0204 item 5).
+            if (command is null)
+            {
+                JsonRenderer.WriteCommandResult(UnknownCommand(name), stdout);
+                return ExitRejected;
+            }
 
-        var command = handler.Create(
-            new CommandInput(bound.Values!, Guid.NewGuid(), ExpectedDocumentVersion: null));
-
-        var session = BuildSession(backend, stderr, kind, folder);
-        if (session is null)
+            stderr.WriteLine($"{DiagnosticCodes.GeomBackendInit}: {reason}");
             return ExitBackendUnavailable;
+        }
 
-        var result = await session.Apply(command, ct).ConfigureAwait(false);
+        var (session, created, exit) = await OpenSession(create, options, write: true, stdout, stderr, ct).ConfigureAwait(false);
+        if (session is null)
+            return exit;
 
-        JsonRenderer.WriteCommandResult(result, stdout);
-        return result.Status == CommandStatus.Applied ? ExitApplied : ExitRejected;
+        var applied = false;
+        try
+        {
+            // ADR-0204 item 5 (TASK-0507, finding E6 (c)): a name that no handler holds goes through the bus, as each command
+            // does, so the result gives the version of the Document. Until TASK-0507 the command line made the refusal here.
+            var result = command is null
+                ? await session.RefuseUnknown(name, DefaultSchemaVersion, Guid.NewGuid(), ct).ConfigureAwait(false)
+                : await session.Apply(command, ct).ConfigureAwait(false);
+
+            JsonRenderer.WriteCommandResult(result, stdout);
+            applied = result.Status == CommandStatus.Applied;
+            return applied ? ExitApplied : ExitRejected;
+        }
+        finally
+        {
+            session.Close();
+            // ADR-0204 item 3: a file that this run made and that no command changed holds a header only, so a refused first
+            // command leaves no file.
+            if (created && !applied)
+                TryDelete(options.File!, stderr);
+        }
     }
 
     private static async Task<int> Query(
@@ -436,7 +463,7 @@ public static class Cli
         TextWriter stdout,
         TextWriter stderr,
         CancellationToken ct,
-        BackendOptions backend)
+        BackendChoice backend)
     {
         if (args.Length == 0)
             return InvalidUsage(stderr, "query requires a query name.");
@@ -448,11 +475,10 @@ public static class Cli
         if (name.StartsWith("--", StringComparison.Ordinal))
             return InvalidUsage(stderr, $"query requires the query name before the options; '{name}' is an option.");
         Dictionary<string, string> parameters;
-        string kind;
-        string folder;
+        CliOptions options;
         try
         {
-            (kind, folder, var rest) = Options(args[1..]);
+            (options, var rest) = Options(args[1..]);
             parameters = ArgParser.ParseParams(rest);
         }
         catch (ArgParseException ex)
@@ -460,7 +486,8 @@ public static class Cli
             return InvalidUsage(stderr, ex.Message);
         }
 
-        // Per ADR-0016: same three steps as Apply. No query name appears here.
+        // Per ADR-0016: same three steps as Apply. No query name appears here. A query gives no event, so an unknown name
+        // stays outside the bus (ADR-0204 item 5).
         var (_, queries) = Catalog();
         if (!queries.TryFind(name, DefaultSchemaVersion, out var handler))
         {
@@ -483,17 +510,98 @@ public static class Cli
 
         var query = handler.Create(new QueryInput(bound.Values!, Guid.NewGuid()));
 
-        var session = BuildSession(backend, stderr, kind, folder);
-        if (session is null)
+        if (backend.Choose(out var reason) is not { } create)
+        {
+            stderr.WriteLine($"{DiagnosticCodes.GeomBackendInit}: {reason}");
             return ExitBackendUnavailable;
+        }
 
-        // The CLI holds each result as an object and writes its fields as JSON,
-        // so a new query needs no change here (ADR-0018 item 7, TASK-0028).
-        // Until TASK-0028 the CLI read each result as an Aabb.
-        var typed = await session.Query<object>(query, ct).ConfigureAwait(false);
-        JsonRenderer.WriteQueryResult(typed, stdout);
-        return typed.Error is null ? ExitApplied : ExitRejected;
+        var (session, _, exit) = await OpenSession(create, options, write: false, stdout, stderr, ct).ConfigureAwait(false);
+        if (session is null)
+            return exit;
 
+        try
+        {
+            // The CLI holds each result as an object and writes its fields as JSON,
+            // so a new query needs no change here (ADR-0018 item 7, TASK-0028).
+            // Until TASK-0028 the CLI read each result as an Aabb.
+            var typed = await session.Query<object>(query, ct).ConfigureAwait(false);
+            JsonRenderer.WriteQueryResult(typed, stdout);
+            return typed.Error is null ? ExitApplied : ExitRejected;
+        }
+        finally
+        {
+            session.Close();
+        }
+    }
+
+    // ADR-0204 items 1 to 4 (phase P0.206, TASK-0507, finding E6 (e) of the codebase review of 2026-09-23): the session of apply
+    // and query. With no --file it is the one-shot Document of earlier. With --file, apply opens the file as each host does: the
+    // entries apply with no write, and the bus then writes each applied command to the file (ADR-0015 items 4 and 8); a file that
+    // does not exist becomes a new document. Query reads the file with read access and no journal, as the export does, so the
+    // file does not change and a file that the desktop holds reads (finding E119). A file gives its kind and its unit; a --kind
+    // that differs is a usage error. A file that does not open gives its error as JSON, with the exit code 1. Each warning of
+    // the file goes to the error output. Until TASK-0507 each run built an empty Document, so a query found no body and a
+    // second command could not build on the first.
+    private static async Task<(DocumentSession? Session, bool Created, int Exit)> OpenSession(
+        Func<IGeometryBackend> create,
+        CliOptions options,
+        bool write,
+        TextWriter stdout,
+        TextWriter stderr,
+        CancellationToken ct)
+    {
+        if (options.File is not { } file)
+            return (Session(create, options.Kind ?? Document.Part, Document.Millimetre, options.Folder), false, ExitApplied);
+
+        DocumentSession? session = null;
+        try
+        {
+            if (File.Exists(file))
+            {
+                var kind = Engine.Core.Persistence.DocumentFile.ReadKind(file);
+                if (options.Kind is { } asked && asked != kind)
+                    return (null, false, InvalidUsage(stderr, $"The document file {file} is a document of the kind {kind}, and '--kind {asked}' asks for another kind."));
+
+                session = Session(create, kind, Engine.Core.Persistence.DocumentFile.ReadLengthUnit(file), options.Folder);
+                var warnings = write
+                    ? await Engine.Core.Persistence.DocumentFile.Open(session, file, ct).ConfigureAwait(false)
+                    : await Engine.Core.Persistence.DocumentFile.Read(session, file, ct).ConfigureAwait(false);
+                foreach (var warning in warnings)
+                    stderr.WriteLine($"{warning.Code}: {warning.Message}");
+                return (session, false, ExitApplied);
+            }
+
+            if (!write)
+                return (null, false, ExportFailure(stdout, new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The document file {file} does not exist.")));
+
+            session = Session(create, options.Kind ?? Document.Part, Document.Millimetre, options.Folder);
+            Engine.Core.Persistence.DocumentFile.Create(session, file);
+            return (session, true, ExitApplied);
+        }
+        catch (Engine.Core.Persistence.DocumentFileException ex)
+        {
+            session?.Close();
+            // The message of the exception starts with its code (DocumentFileException).
+            return (null, false, ExportFailure(stdout, new ErrorDetail(ex.Code, ex.Message.StartsWith(ex.Code + ": ", StringComparison.Ordinal) ? ex.Message[(ex.Code.Length + 2)..] : ex.Message)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            session?.Close();
+            return (null, false, ExportFailure(stdout, new ErrorDetail(DiagnosticCodes.IoLoadFailed, $"The document file {file} could not be read: {ex.Message}")));
+        }
+    }
+
+    private static void TryDelete(string file, TextWriter stderr)
+    {
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            stderr.WriteLine($"The new document file {file} holds no command, and it could not be deleted: {ex.Message}");
+        }
     }
 
     private static IReadOnlyDictionary<string, object?> AsRaw(Dictionary<string, string> parameters)
@@ -514,6 +622,8 @@ public static class Cli
         return (commands, queries);
     }
 
+    // E37: the refusal of an unknown name when no bus exists, because the native library does not load. The message is the
+    // message of the bus (ADR-0204 item 5).
     private static CommandResult UnknownCommand(string name) => new(
         CommandId: Guid.NewGuid(),
         CommandName: name,
@@ -524,55 +634,58 @@ public static class Cli
         Diagnostics: Array.Empty<Diagnostic>(),
         Error: new ErrorDetail(
             DiagnosticCodes.CommandUnknown,
-            $"No handler registered for command '{name}'."),
+            $"No handler registered for '{name}'@{DefaultSchemaVersion}."),
         DurationMs: 0);
 
-    // Every registered handler comes from HandlerCatalog per ADR-0016, so the
-    // CLI, the HTTP host and the canonical replay gate use one set. The CLI has
-    // one caller and one command, and it still uses the session, so that each
-    // host reaches the engine in the same way (TASK-0034).
-    //
-    // The CLI requires the native backend (TASK-0036). When its library does not
-    // load, the CLI writes E-GEOM-BACKEND-INIT and stops before the command, with
-    // the exit code 3. Until TASK-0036 it took the managed backend with no message,
-    // which holds boxes only, and anti-objective 9 refuses that silent fallback.
-    // The one-shot process reclaims the native backend on exit. This choice stays
-    // here, because only a composition root may name Engine.Geometry.Manifold.
-    // ADR-0071 item 4 (phase P8b1, TASK-0202): --kind assembly makes the one-shot Document of apply and query an assembly;
+    // The options of apply and query. Kind is null when no --kind came; File is null when no --file came.
+    private sealed record CliOptions(string? Kind, string Folder, string? File);
+
+    // ADR-0071 item 4 (phase P8b1, TASK-0202): --kind assembly makes a new Document of apply and query an assembly;
     // with no --kind it is a part. Finding E171 (TASK-0263): --folder names the store of the assets, as "asset" has it.
-    // Each option comes one time, in any order, before the first --param.
-    private static (string Kind, string Folder, string[] Others) Options(string[] args)
+    // ADR-0204 item 1 (TASK-0507): --file names the document file. Each option comes one time, in any order, before the first
+    // --param.
+    private static (CliOptions Options, string[] Others) Options(string[] args)
     {
         string? kind = null;
         string? folder = null;
+        string? file = null;
         var at = 0;
-        while (at < args.Length && args[at] is "--kind" or "--folder")
+        while (at < args.Length && args[at] is "--kind" or "--folder" or "--file")
         {
             var option = args[at];
-            if ((option == "--kind" ? kind : folder) is not null)
+            if ((option switch { "--kind" => kind, "--folder" => folder, _ => file }) is not null)
                 throw new ArgParseException($"'{option}' comes one time only.");
             if (at + 1 >= args.Length || args[at + 1].Length == 0)
-                throw new ArgParseException(option == "--kind" ? $"'--kind' requires '{Document.Part}' or '{Document.Assembly}'." : "--folder requires a path.");
+                throw new ArgParseException(option switch
+                {
+                    "--kind" => $"'--kind' requires '{Document.Part}' or '{Document.Assembly}'.",
+                    "--folder" => "--folder requires a path.",
+                    _ => "--file requires the path of a document file.",
+                });
             var value = args[at + 1];
-            if (option == "--kind")
+            switch (option)
             {
-                if (value is not (Document.Part or Document.Assembly))
-                    throw new ArgParseException($"'--kind' requires '{Document.Part}' or '{Document.Assembly}'.");
-                kind = value;
-            }
-            else
-            {
-                folder = ValidFolder(value) ?? throw new ArgParseException($"--folder requires a valid path; '{value}' is not one.");
+                case "--kind":
+                    if (value is not (Document.Part or Document.Assembly))
+                        throw new ArgParseException($"'--kind' requires '{Document.Part}' or '{Document.Assembly}'.");
+                    kind = value;
+                    break;
+                case "--folder":
+                    folder = ValidFolder(value) ?? throw new ArgParseException($"--folder requires a valid path; '{value}' is not one.");
+                    break;
+                default:
+                    file = ValidFolder(value) ?? throw new ArgParseException($"--file requires a valid path; '{value}' is not one.");
+                    break;
             }
 
             at += 2;
         }
 
-        return (kind ?? Document.Part, folder ?? AssetStore.Default, args[at..]);
+        return (new CliOptions(kind, folder ?? AssetStore.Default, file), args[at..]);
     }
 
     // The review of Codex of v0.250 (TASK-0272): a blank folder, or one that is not a path, is a usage error; until TASK-0272
-    // it reached Path.GetFullPath in the store, and the exception ended the program.
+    // it reached Path.GetFullPath in the store, and the exception ended the program. The same check holds for --file.
     private static string? ValidFolder(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -588,40 +701,20 @@ public static class Cli
         }
     }
 
-    private static DocumentSession? BuildSession(BackendOptions options, TextWriter stderr, string kind, string folder)
-    {
-        IGeometryBackend backend;
-        if (options.UseManagedBackend)
-        {
-            backend = new InProcessMeshBackend();
-        }
-        else if (options.IsNativeAvailable())
-        {
-            backend = new ManifoldGeometryBackend();
-        }
-        else
-        {
-            stderr.WriteLine($"{DiagnosticCodes.GeomBackendInit}: {ManifoldGeometryBackend.UnavailableReason()}");
-            return null;
-        }
-
-        // ADR-0083 item 2 (TASK-0258): the store of the account, which the import of an STL file reads.
-        return new DocumentSession(EngineHosting.CreateDefault(backend, kind: kind, assets: new AssetStore(folder)));
-    }
+    // Every registered handler comes from HandlerCatalog per ADR-0016, so the
+    // CLI, the HTTP host and the canonical replay gate use one set. The CLI has
+    // one caller and one command, and it still uses the session, so that each
+    // host reaches the engine in the same way (TASK-0034).
+    //
+    // The CLI requires the native backend (TASK-0036): when its library does not load, the caller writes E-GEOM-BACKEND-INIT
+    // and stops before the command, with the exit code 3. ADR-0204 item 6 (TASK-0507, finding E39): the factory comes from the
+    // one choice of Engine.Geometry.Manifold that each host uses. The one-shot process reclaims the native backend on exit.
+    // ADR-0083 item 2 (TASK-0258): the store of the account, which the import of an STL file reads.
+    private static DocumentSession Session(Func<IGeometryBackend> create, string kind, string unit, string folder)
+        => new(EngineHosting.CreateDefault(create(), unit, kind, new AssetStore(folder)));
 
     // The CLI dispatches by name only. It has no argument for a schema
     // version, therefore it asks for version 1. A second version of a command
     // needs a CLI argument; see ADR-0016 "Next".
     private const int DefaultSchemaVersion = 1;
-}
-
-// The backend of the command line. A person has one choice: the native backend,
-// or a stop with E-GEOM-BACKEND-INIT. A test can select the managed backend, and a
-// test can replace the probe to show the stop (TASK-0036). Neither choice is in the
-// usage text, and neither has an argument.
-internal sealed record BackendOptions(bool UseManagedBackend, Func<bool> IsNativeAvailable)
-{
-    public static BackendOptions Native { get; } = new(false, ManifoldGeometryBackend.IsNativeAvailable);
-
-    public static BackendOptions ManagedForTests { get; } = new(true, () => false);
 }

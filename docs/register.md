@@ -110,6 +110,10 @@ Progress 2026-11-30: TASK-0506 (P0.205) records two answers of the owner. E6 (b)
 now give no `Cancellable` flag and no bounded queue, with the reason (ADR-0006, History); the part on the cache of section 7
 was not checked. E6 (c) and (e): "Work on a file"; row P0.206 makes `apply` and `query` of the command line read and save a
 document file through the bus. E6 (b) in the part of the cache, (c) and (e), C1 and P1 stay.
+Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204) fixed E6 (c) and (e): `apply` and `query` take `--file`, so a query finds
+the bodies of the file and a second command builds on the first, and an unknown command name goes through the bus of the
+command line and of `POST /commands`, with a `Seq` and the event `command.rejected`. E6 (b) in the part of the cache, C1 and
+P1 stay.
 
 ### R-0028 · Nine new findings in the engine and the hosts have no task
 - class: debt
@@ -225,6 +229,9 @@ version) and E39 (the hosts choose the backend in three places).
 Progress 2026-11-30: the owner answered "One shared function" for E39 (TASK-0506, P0.205): row P0.206 gives the choice of
 the backend of the command line, of the server and of the desktop one function in `Engine.Geometry.Manifold`. E34 and E39
 stay until P0.206.
+Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204 item 6) fixed E39: `BackendChoice` in `Engine.Geometry.Manifold` is the one
+choice of the backend of the command line, the server, the desktop and the phone (the finding named two copies; the
+desktop and the phone held two more), and a test refuses a probe of the library outside that project. E34 stays.
 
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question

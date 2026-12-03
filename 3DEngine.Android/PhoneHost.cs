@@ -29,9 +29,10 @@ internal static class PhoneHost
         _measurePending = measure;
         try
         {
-            if (!ManifoldGeometryBackend.IsNativeAvailable())
+            // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
+            if (BackendChoice.Native.Choose(out var reason) is not { } create)
             {
-                Console.Error.WriteLine($"3DEngine: {ManifoldGeometryBackend.UnavailableReason()}");
+                Console.Error.WriteLine($"3DEngine: {reason}");
                 return;
             }
 
@@ -68,7 +69,7 @@ internal static class PhoneHost
             // Finding E176 of the codebase review of 2026-11-07 (b) (TASK-0272): the host comes after the checks of the turn
             // and the window, so each way out of Run disposes it; until TASK-0272 a stale session and a timeout of the window
             // left its session and its native backend.
-            var host = new LocalSessionHost(new ManifoldGeometryBackend(), assets);
+            var host = new LocalSessionHost(create(), assets);
             try
             {
                 while (true)
@@ -85,7 +86,7 @@ internal static class PhoneHost
                     if (step is Session.NewPart or Session.NewPartInBackground)
                     {
                         host.Dispose();
-                        host = new LocalSessionHost(new ManifoldGeometryBackend(), assets);
+                        host = new LocalSessionHost(create(), assets);
                         Console.Error.WriteLine("3DEngine: a new part document.");
                         // E184 (TASK-0281): after a lost surface the next engine waits for the foreground.
                         if (step == Session.NewPartInBackground && !WaitForForeground(turn))

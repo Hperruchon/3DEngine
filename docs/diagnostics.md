@@ -12,7 +12,7 @@ All `E-`/`W-`/`I-` codes used in `Engine.*` code MUST appear here. A code is nev
 
 | Code | Severity | Meaning | Where raised |
 |---|---|---|---|
-| `E-CMD-UNKNOWN` | Error | Command name + schema version is not registered in `CommandRegistry`. | `CommandBus.Apply` when no handler matches. |
+| `E-CMD-UNKNOWN` | Error | Command name + schema version is not registered in `CommandRegistry`. | `CommandBus.Apply` when no handler matches. Since TASK-0507 (ADR-0204 item 5) also `DocumentSession.RefuseUnknown`, which the command line and `POST /commands` call for a name that no handler holds, and the command line itself when no native library loads (E37). |
 | `E-CMD-VERSION-STALE` | Error | Submitted command's `ExpectedDocumentVersion` does not match the Document's current `Version`. | `CommandBus.Apply` optimistic check. |
 | `E-CMD-BUS-BUSY` | Error | Inbound command queue is full; submission rejected without enqueueing. | Reserved for the transport task; not raised in P0 (no inbound queue yet). |
 | `E-CMD-NOTHING-TO-UNDO` | Error | An `Undo` found no step to reverse: the document has no step, or each step is undone. The log and the version do not change. | `CommandBus` (ADR-0031 item 8). |

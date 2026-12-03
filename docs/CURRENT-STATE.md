@@ -15438,7 +15438,37 @@ New tests: 0. The test list holds 3525 (2103 in `Engine.Tests`, 392 in `3DEngine
 entries followed it. The failed runs since the entry v0.487, from the runs: none (run 46526815362 on `main` is a skipped re-run
 of a lost runner).
 
-## v0.489 — The phone writes the size of its window, its frame times and the time of the upload of a large mesh (R35, TASK-0505)
+## v0.489 — The command line on a document file, an unknown command name through the bus, and one choice of the backend (P0.206, TASK-0507)
+
+On 2026-12-01 the owner said "start P0.206". The owner had answered "Work on a file" for findings E6 (c) and (e) and "One shared
+function" for finding E39 on 2026-11-30 (P0.205). ADR-0204 holds the decisions.
+
+**The command line on a file.** `engine apply` and `engine query` take `--file <document.3de>`. `apply` opens the file as each
+host does, the bus applies the command and writes it to the file, so a second command builds on the first. A file that does not
+exist becomes a new part, or an assembly with `--kind assembly`, and a refused first command deletes it again. `query` reads the
+file with no journal, as the export does, so the file does not change. A `--kind` that differs from the file is a usage error. With
+no `--file` each run keeps the one-shot Document of earlier. Until this entry a query on the command line never found a body (E6 (e)).
+
+**An unknown command name through the bus.** `DocumentSession.RefuseUnknown` takes a name that no handler holds through the bus:
+the refusal takes the next `Seq`, gives the event `command.rejected` with `E-CMD-UNKNOWN` and the version of the Document, and does
+not go into the idempotency cache. The command line and `POST /commands` use it (E6 (c)). With no native library the command line
+has no bus and gives `E-CMD-UNKNOWN` itself, so E37 holds. A subscriber of the server now gets `command.rejected` for an unknown
+name.
+
+**One choice of the backend.** `BackendChoice` in `Engine.Geometry.Manifold` gives the factory of the backend or the reason of the
+stop. The command line, the server, the desktop and the phone call it; each host writes `E-GEOM-BACKEND-INIT` before the reason,
+because the project references `Engine.Contracts` only. Correction of a statement: finding E39 named two copies of the choice,
+and the desktop and the phone held two more. A test refuses a probe of the library outside that project.
+
+**Proof.** A clean build gives 0 warnings, the phone project builds, and `dotnet test` passes with the image tests. Six
+injections each made a named test fail (TASK-0507, Progress). The write-set check and `eng/repo-gates` pass. Not verified:
+continuous integration has not run on this commit; no test shows that a query reads a file that the desktop holds.
+
+New tests: 17. The test list holds 3542 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 5
+entries followed it. The failed runs since the entry v0.488, from the runs: none.
+
+## v0.490 — The phone writes the size of its window, its frame times and the time of the upload of a large mesh (R35, TASK-0505)
 
 At the first frame of each time in the foreground, the phone writes the size of its window in the units of `SDL_GetWindowSize` and
 in pixels, the scale of the display and the density of the pixels. With the extra "measure" of the activity, the first part
@@ -15465,10 +15495,10 @@ R-0088 holds it.
 **Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each made a named test
 fail: no sort of the frame times, no turn of the faces of the octahedron with an odd count of negative signs, no clear of the
 times between the two lines, no line of the search in `SessionBodies`, and no wait for the edge lines. `dotnet build
-3DEngine.Android` gives 0 warnings. The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass.
+3DEngine.Android` gives 0 warnings. The branch took `main` at v0.489 with P0.206 (TASK-0507). The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass.
 Continuous integration passed on `16ad9990` (run 46525897644) and on `e33f1983` (run 46598333599). Not verified: continuous
 integration has not run on the commits of 2026-12-03, and no test runs the measure on a device; the owner ran it two times.
 
-New tests: 7. The test list holds 3532 (2103 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 5
-entries followed it. The failed runs since the entry v0.488, from the runs: none.
+New tests: 7. The test list holds 3549 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 6
+entries followed it. The failed runs since the entry v0.489, from the runs: none.
