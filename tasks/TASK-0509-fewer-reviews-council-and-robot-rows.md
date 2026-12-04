@@ -1,7 +1,7 @@
 ---
 id: 0509
 title: A review after fifteen product milestones with a self-review of each task, the record of the council of 2026-12-04, and the rows of the two robots
-status: Active
+status: Done
 phase: P0.208
 opened: 2026-12-04
 depends-on: [0507]
@@ -77,14 +77,30 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 
 ## Acceptance criteria
 
-- [ ] `A_Review_Is_Not_Overdue` uses the limit of fifteen product milestones and no limit of entries.
-- [ ] A Done task of the ledger entry of TASK-0509 or of a later entry without a line "Self-review:" fails a gate; an
+- [x] `A_Review_Is_Not_Overdue` uses the limit of fifteen product milestones and no limit of entries.
+- [x] A Done task of the ledger entry of TASK-0509 or of a later entry without a line "Self-review:" fails a gate; an
   injection shows it.
-- [ ] The two proposals and the rows are in the repository, and each design detail that the owner did not decide is
+- [x] The two proposals and the rows are in the repository, and each design detail that the owner did not decide is
   marked as a proposal.
-- [ ] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
+- [x] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
   "Self-review:".
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p0208-renumber) · v0.493
+
+## Method
+
+Mechanical: the limit of the gate and its cases; the rows K26, K28 and P22a; the record of the council and of the panel.
+Judgement:  the start of the rule at the ledger entry of TASK-0509 and not at a task number; the place of the line
+            "Self-review:" in the block "Method"; which design details of the rows stay proposals.
+Weakest:    the robot counts come from the sizes of the STL files, and nobody imported the files; the council read the code
+            and ran nothing. No gate holds the rule for medium and low findings.
+Self-review: a review agent that did not write the change read the diff of cc37db3d; 87ace1b3 and 9063c7fd correct its
+            findings (TASK-0509, Progress). The session of the merge read the diff against `main` at v0.492 and corrected
+            the counts and the versions of the ledger entry.
 
 ## Progress
 
@@ -100,3 +116,4 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 - 2026-12-04: the owner said "Merge P0.208". The branch p0208-renumber starts at 9063c7fd and takes `main` at v0.492
   (eb1b70ac), with P0.207 (v0.491) and K24 (v0.492). This task takes v0.493. The conflicts were the test floor, the rows
   P0.207 and K24, the section "Order" of the roadmap and the ledger; the counts of the ledger entry are corrected.
+- 2026-12-04: run 47288884919 of `e2aec5d3` passed on each job. Closed at v0.493.
