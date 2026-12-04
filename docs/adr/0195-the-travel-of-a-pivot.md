@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0196']
+amended-by: ['0196', '0206']
 affects:
   - Engine.Core/Queries/CheckTravelQuery.cs
   - Engine.Core/Queries/CheckTravelQueryHandler.cs
@@ -57,7 +57,9 @@ The query changes no file of `Engine.Contracts`: its records are in `Engine.Core
    of one, the pair, and its gap), and the count of the samples, the radius, the tolerance and the two limits. No contact comes
    before the value of `contact`, and its gap is at most the tolerance.
 5. **The limits of the work.** One sample may need at most the work of `CheckInterference` (ADR-0182 item 8), and a travel at
-   most 4096 samples; above either, the query gives `E-CHECK-WORK-LIMIT`. A tolerance that is not a finite length above zero gives
+   most 4096 samples; above either, the query gives `E-CHECK-WORK-LIMIT`. ADR-0206 item 6 (TASK-0493): each sample has its own
+   count of the tests with the limit of one check, and the travel reads the joined tiles of each body and one tree of each body
+   that does not turn. A tolerance that is not a finite length above zero gives
    `E-CHECK-TRAVEL-INVALID` (new).
 
 ## Alternatives considered
@@ -90,3 +92,5 @@ no contact comes before it.
 - 2026-11-29 · TASK-0502 · Finding E264 of the codebase review of 2026-11-29, the other direction of E259: when the turn from
   the lower to the upper limit is beyond a half turn in exact numbers, and the doubles of the first rest round to a turn at or
   just above zero, the travel is a turn just below a whole turn, and its first step is a half turn.
+- 2026-12-04 · TASK-0493 · ADR-0206 amends item 5: each sample counts its tests as they run, with the limit of one check, on the joined tiles of each
+  body.

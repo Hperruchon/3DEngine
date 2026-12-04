@@ -7,7 +7,7 @@ date: 2026-11-21
 supersedes: []
 superseded-by: []
 amends: ['0083']
-amended-by: ['0188', '0192', '0194']
+amended-by: ['0188', '0192', '0194', '0206']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -127,6 +127,10 @@ the contract for a parameter that P11 and P13 replace.
    and of each void whose box shares a volume with both, and the limit applies again. So a refusal of a body by item 7 can
    come after the refusal of the work.
 
+   **The count of the tests (TASK-0493, ADR-0206 items 3 and 4).** ADR-0206 replaces the bound of work above: the check joins
+   the tiles of each face, walks a tree of boxes for the gap, and counts its tests as they run, with a limit of 150,000 tests
+   and a count of 40,000 pieces before the solids. The paragraphs above give the rule until TASK-0493.
+
    **The bound of a preview (TASK-0463, ADR-0188 item 8).** The fork of a preview gives a check a smaller limit, the work that
    the bound of the preview leaves, and reads the work that the check counted. A client cannot give the limit, and the answer
    of the query does not change.
@@ -177,3 +181,5 @@ check. The two lists are text, which a client must build; a typo gives a refusal
   leaves, and reads the work that the check counted.
 - 2026-11-28 · TASK-0478 · ADR-0192 amends item 2: with no `bodyIds` the check takes each live body in the order of the log, not in the order of the Document.
 - 2026-11-28 · TASK-0489 · ADR-0194 amends item 2: each joint of the Document declares its two bodies as an intended pair, with the pairs of `intendedPairs`.
+- 2026-12-04 · TASK-0493 · ADR-0206 amends item 8: the tiles join in a copy, the gap walks a tree of boxes, and the work is a count of the tests as
+  they run, 150,000 at most, with a count of 40,000 pieces before the solids (row K24).

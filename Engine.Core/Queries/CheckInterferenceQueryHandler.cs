@@ -70,24 +70,13 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             parts.Add(part);
         }
 
-        // Item 8 (TASK-0438, finding E233): the work of the check before its first step that splits or measures. Each pair
-        // of bodies costs the product of the counts of their pieces, and each pair of outer shells of a mesh body whose boxes
-        // share a volume the product of the counts of their polygons. Above the limit the check is refused, so it cannot
-        // hold the session for minutes. TASK-0449 (finding E237 of the third codebase review of 2026-11-21): the work of the
-        // pairs comes first, from the count of the triangles of a mesh body, so a large STL file is refused before its exact
-        // volume, its B-Rep and its shells; the work of the shells follows the solid of each mesh body.
-        // ADR-0188 item 8 (phase P16, TASK-0463, Q6 A): the fork of a preview gives a smaller limit, the work that the bound of
-        // the preview leaves, and reads the work of the check in its answer.
-        var limit = Math.Max(0L, Math.Min(WorkLimit, check.WorkLimit));
-        var work = 0L;
-        for (var i = 0; i < parts.Count; i++)
-        {
-            for (var j = i + 1; j < parts.Count; j++)
-                work += parts[i].Pieces * parts[j].Pieces;
-        }
-
-        if (work > limit)
-            return Failure(Limit(work, limit));
+        // ADR-0206 item 4 (phase K24, TASK-0493): the count of the pieces of the bodies before their solids. TASK-0449 (finding
+        // E237 of the third codebase review of 2026-11-21) refused a large STL file before its exact volume, its B-Rep and its
+        // shells; this count keeps that rule, from the count of the triangles of a mesh body.
+        var pieces = parts.Sum(part => part.Pieces);
+        if (pieces > PieceLimit)
+            return Failure(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
+                $"The check holds {pieces} pieces of its bodies, above the limit of {PieceLimit} (ADR-0206 item 4). Give fewer bodies with bodyIds, or bodies with fewer facets."));
 
         var bodies = new List<Body>(parts.Count);
         foreach (var part in parts)
@@ -99,13 +88,14 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             bodies.Add(body);
         }
 
-        work += bodies.Sum(body => body.ShellWork);
-        if (work > limit)
-            return Failure(Limit(work, limit));
-
+        // ADR-0206 item 3: the work of the check is a count of its tests as they run (Work). When the count passes the limit,
+        // the check stops and is refused, so it cannot hold the session for minutes. ADR-0188 item 8 (phase P16, TASK-0463, Q6 A):
+        // the fork of a preview gives a smaller limit, the work that the bound of the preview leaves, and reads the work of the
+        // check in its answer.
+        var work = new NearestPoints.WorkCount(Math.Max(0L, Math.Min(WorkLimit, check.WorkLimit)));
         foreach (var body in bodies)
         {
-            if (Crossing(body, ct) is { } crossing)
+            if (Crossing(body, work, ct) is { } crossing)
                 return Failure(crossing);
         }
 
@@ -116,37 +106,64 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             for (var j = i + 1; j < bodies.Count; j++)
             {
                 ct.ThrowIfCancellationRequested();
-                pairs.Add(Check(bodies[i], bodies[j], intended.Contains(Key(bodies[i].Id, bodies[j].Id)), ct));
+                if (Check(bodies[i], bodies[j], intended.Contains(Key(bodies[i].Id, bodies[j].Id)), work, ct) is not { } pair)
+                    return Failure(Limit(work.Limit));
+                pairs.Add(pair);
             }
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work }));
+        return Task.FromResult(QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used }));
     }
 
-    // Item 8 (TASK-0438, finding E233): the greatest work of one check, as a sum of products of counts of pieces. On the
-    // computer of the owner an intersection of a sphere of 3,968 triangles and a plate (23,808 products) took 3.2 s, and the
-    // gap of two spheres apart (15,745,024 products) took 101 s. At this limit an intersection takes about 13 s and a gap
-    // about 0.6 s. The 171 pairs of the bookcase of K10a need 6,156 products.
-    internal const long WorkLimit = 100_000;
+    // ADR-0206 item 3 (phase K24, TASK-0493; it amends ADR-0182 item 8): the greatest work of one check, as a count of tests. A
+    // test of two boxes of the trees of the gap is 1, a test of two pieces is the product of the counts of their vertices, and
+    // SplitsPerTest splits of an intersection or a subtract of the kernel are 1. On the computer of the owner (a Debug build,
+    // 2026-12-04) a unit took from 30 to 80 µs, so at this limit one check takes about 12 s at most. The 21 pairs of the lamp
+    // case of K10b need about 92,000 tests; until TASK-0493 the limit of 100,000 products refused 8 of them.
+    internal const long WorkLimit = 150_000;
 
-    private static ErrorDetail Limit(long work, long limit) => new(DiagnosticCodes.CheckWorkLimit,
-        $"The check needs {work} products of the pieces of its bodies, above the limit of {limit}. Give fewer bodies with bodyIds, or bodies with fewer facets.");
+    // ADR-0206 item 3: the count of the splits of the kernel that are one test of the work. A split took from 0.2 to 0.64 µs.
+    internal const long SplitsPerTest = 100;
+
+    // ADR-0206 item 4: the greatest count of the pieces of the bodies of one check, before their solids.
+    internal const long PieceLimit = 40_000;
+
+    private static ErrorDetail Limit(long limit) => new(DiagnosticCodes.CheckWorkLimit,
+        $"The check passed the limit of {limit} tests of the pieces of its bodies before its end (ADR-0206 item 3). Give fewer bodies with bodyIds, or bodies with fewer facets.");
+
+    // ADR-0206 item 3: an intersection or a subtract of the kernel under the count of the work. The walk stops at the split that
+    // passes the work that the count leaves; then the count is over and the result is not given.
+    internal static (bool Done, KernelSolid? Solid) Boolean(Func<SplitCount, KernelSolid?> boolean, NearestPoints.WorkCount work)
+    {
+        ArgumentNullException.ThrowIfNull(boolean);
+        ArgumentNullException.ThrowIfNull(work);
+        var left = Math.Max(0L, work.Limit - work.Used);
+        var count = new SplitCount(left * SplitsPerTest);
+        try
+        {
+            var solid = boolean(count);
+            return (!work.Add((count.Used + SplitsPerTest - 1) / SplitsPerTest), solid);
+        }
+        catch (SplitLimitException)
+        {
+            work.Add(left + 1);
+            return (false, null);
+        }
+    }
 
     // TASK-0449 (finding E237): one body of the check before its solid. A body of the kernel has its solid and the count of its
     // polygons; a mesh body has its triangles from the backend and the count of its triangles, which is the count of the
     // polygons of its solid, one for each triangle.
     private sealed record Part(Guid Id, BodyRecord Record, KernelSolid? Solid, Tessellation? Mesh, long Pieces);
 
-    // One body of the check: its solid in the owned kernel, its exact box, its pieces for the gap, and the mark of item 4. A
-    // mesh body of more than one shell also gives the solid and the box of each outer shell and of each void, and the work of
-    // their test.
-    private sealed record Body(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High, IReadOnlyList<NearestPoints.Piece> Pieces, bool MeshOnly)
+    // One body of the check: its solid in the owned kernel with its tiles joined (ADR-0206 item 1), its exact box, the tree of
+    // its pieces for the gap (ADR-0206 item 2), and the mark of item 4. A mesh body of more than one shell also gives the solid
+    // and the box of each outer shell and of each void.
+    private sealed record Body(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High, NearestPoints.Tree Tree, bool MeshOnly)
     {
         public IReadOnlyList<Shell> Shells { get; init; } = [];
 
         public IReadOnlyList<Shell> Voids { get; init; } = [];
-
-        public long ShellWork { get; init; }
     }
 
     // One outer shell of a mesh body, as a solid alone, with its exact box.
@@ -155,11 +172,20 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // Items 3 and 8: the class of one pair. Boxes that share no volume cannot hold an overlap, so the intersection of the
     // kernel runs only for boxes that share a volume. With no shared volume, the nearest pair of the pieces gives the gap: 0
     // is a contact on a face, an edge or a point, and above 0 the bodies are apart. A body cannot lie inside the other with no
-    // shared volume, so the gap needs no test of inside.
-    private static PairCheck Check(Body a, Body b, bool intended, CancellationToken ct)
+    // shared volume, so the gap needs no test of inside. ADR-0206 item 3: null when the work passes its limit.
+    private static PairCheck? Check(Body a, Body b, bool intended, NearestPoints.WorkCount work, CancellationToken ct)
     {
         var meshOnly = a.MeshOnly || b.MeshOnly;
-        if (ShareVolume(a.Low, a.High, b.Low, b.High) && PlanarBoolean.Intersect(a.Solid, b.Solid, ct) is { } overlap)
+        KernelSolid? overlap = null;
+        if (ShareVolume(a.Low, a.High, b.Low, b.High))
+        {
+            var (done, solid) = Boolean(count => PlanarBoolean.Intersect(a.Solid, b.Solid, count, ct), work);
+            if (!done)
+                return null;
+            overlap = solid;
+        }
+
+        if (overlap is not null)
         {
             var (low, high) = BoxOf(overlap);
             var (minX, minY, minZ) = low.ToDoubles();
@@ -168,7 +194,8 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 0, null, null, intended, !intended, meshOnly, CheckBasis.Guaranteed);
         }
 
-        var pair = NearestPoints.Nearest(a.Pieces, b.Pieces, ct)!.Value;
+        if (NearestPoints.Nearest(a.Tree, b.Tree, work, ct) is not { } pair)
+            return null;
         var (ax, ay, az) = pair.A.ToDoubles();
         var (bx, by, bz) = pair.B.ToDoubles();
         return new PairCheck(a.Id, b.Id, pair.Squared.IsZero ? PairClass.Touching : PairClass.Apart, 0, null,
@@ -194,7 +221,9 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // of the shell around the void, and the two share the volume of the island. The voids leave the shared volume first, as a
     // subtract of each void whose box shares a volume with it, so only a volume of material in both shells refuses the body.
     // TASK-0461 (finding E241 of the codebase review of 2026-11-23): the subtract of a void reads the token too (item 8).
-    private static ErrorDetail? Crossing(Body body, CancellationToken ct)
+    // ADR-0206 item 3 (phase K24, TASK-0493): each intersection and each subtract counts in the work of the check, in the place
+    // of a count of products before the test.
+    private static ErrorDetail? Crossing(Body body, NearestPoints.WorkCount work, CancellationToken ct)
     {
         for (var i = 0; i < body.Shells.Count; i++)
         {
@@ -203,16 +232,22 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 var (a, b) = (body.Shells[i], body.Shells[j]);
                 if (!ShareVolume(a.Low, a.High, b.Low, b.High))
                     continue;
-                var shared = PlanarBoolean.Intersect(a.Solid, b.Solid, ct);
+                var (done, shared) = Boolean(count => PlanarBoolean.Intersect(a.Solid, b.Solid, count, ct), work);
                 foreach (var hollow in body.Voids)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (shared is null)
+                    if (!done || shared is null)
                         break;
                     var (low, high) = BoxOf(shared);
                     if (ShareVolume(low, high, hollow.Low, hollow.High))
-                        shared = PlanarBoolean.Subtract(shared, hollow.Solid, ct);
+                    {
+                        var rest = shared;
+                        (done, shared) = Boolean(count => PlanarBoolean.Subtract(rest, hollow.Solid, count, ct), work);
+                    }
                 }
+
+                if (!done)
+                    return Limit(work.Limit);
 
                 if (shared is not null)
                 {
@@ -223,28 +258,6 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         }
 
         return null;
-    }
-
-    // The work of the test of the shells: the product of the counts of the polygons of each pair whose boxes share a volume.
-    // TASK-0449 (finding E236): and for such a pair, the product of the count of the polygons of the two shells and of each
-    // void whose box shares a volume with both, the bound of the subtract of that void.
-    private static long ShellWork(IReadOnlyList<Shell> shells, IReadOnlyList<Shell> voids)
-    {
-        var work = 0L;
-        for (var i = 0; i < shells.Count; i++)
-        {
-            for (var j = i + 1; j < shells.Count; j++)
-            {
-                var (a, b) = (shells[i], shells[j]);
-                if (!ShareVolume(a.Low, a.High, b.Low, b.High))
-                    continue;
-                work += (long)a.Solid.Polygons.Count * b.Solid.Polygons.Count;
-                foreach (var hollow in voids.Where(v => ShareVolume(a.Low, a.High, v.Low, v.High) && ShareVolume(b.Low, b.High, v.Low, v.High)))
-                    work += (long)(a.Solid.Polygons.Count + b.Solid.Polygons.Count) * hollow.Solid.Polygons.Count;
-            }
-        }
-
-        return work;
     }
 
     // The exact box of a solid: the least and the greatest coordinate of its vertices on each axis.
@@ -307,12 +320,14 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 return (null, error);
         }
 
-        var (low, high) = BoxOf(solid!);
-        return (new Body(part.Id, solid!, low, high, [.. solid!.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))], part.Mesh is not null || MeasureTarget.HasCurve(solid))
+        // ADR-0206 items 1 and 2: the check reads a copy of the solid with its tiles joined, and the tree of its pieces. The solid
+        // of the Document does not change.
+        var joined = solid!.JoinedTiles();
+        var (low, high) = BoxOf(joined);
+        return (new Body(part.Id, joined, low, high, new NearestPoints.Tree([.. joined.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]), part.Mesh is not null || MeasureTarget.HasCurve(solid))
         {
             Shells = shells,
             Voids = voids,
-            ShellWork = ShellWork(shells, voids),
         }, null);
     }
 

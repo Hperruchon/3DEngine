@@ -1,13 +1,13 @@
 ---
 id: 0200
 title: The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0206']
 affects:
   - Engine.Core/Queries/CheckAssemblyOrderQuery.cs
   - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -66,7 +66,9 @@ joint, which has no direction to leave, and wrong for an order of assembly.
    keeps the rule of E257.
 5. **The work.** The query counts the work of the sweeps of each pair of a body that moves and a body of another part whose
    boxes the move can bring together, before the first sweep, and the products of the polygons of each intersection, as they
-   come. Each count has the limit of the pair check (ADR-0182 item 8); above it the query gives `E-CHECK-WORK-LIMIT`.
+   come. Each count has the limit of the pair check (ADR-0182 item 8); above it the query gives `E-CHECK-WORK-LIMIT`. ADR-0206
+   item 7 (TASK-0493): the limit of each count is `ExactSweep.SweepLimit`, 100,000, the value of the old limit of the pair check;
+   the new count of the pair check does not apply here.
 6. **Exact and the same on each platform.** Each decision uses `+ - * /` and comparisons on exact rationals, and the directions
    are exact. A distance of the answer leaves as the nearest double.
 
@@ -103,3 +105,5 @@ joint, which has no direction to leave, and wrong for an order of assembly.
   or more too, else `E-CHECK-PAIR-INVALID`, as an explicit list of one body gets (item 1). Until TASK-0502 a Document of no live
   body threw, and one live body gave a complete order. Finding E262: one round pin in its hole passes the bound of work of item 5;
   row K24 decides that bound.
+- 2026-12-04 · TASK-0493 · ADR-0206 amends item 5: the counts of the order keep the limit of 100,000 as `ExactSweep.SweepLimit`; the new count of the
+  pair check does not apply. Finding E262 stays open in R-0089.

@@ -13,6 +13,10 @@ public sealed record CheckTravelQuery : Query
 
     public required Guid JointId { get; init; }
     public double? Tolerance { get; init; }
+
+    // ADR-0206 item 6 (phase K24, TASK-0493): the most tests of one sample, the limit of one pair check. A client cannot give it,
+    // because the binder knows no such parameter; a test gives a smaller limit.
+    internal long WorkLimit { get; init; } = CheckInterferenceQueryHandler.WorkLimit;
 }
 
 // ADR-0195 item 4: the answer of a travel. Free is true when no body that turns comes within the tolerance of a body that does

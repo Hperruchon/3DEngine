@@ -115,12 +115,12 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             }
         }
 
-        if (sweeps > CheckInterferenceQueryHandler.WorkLimit)
+        if (sweeps > ExactSweep.SweepLimit)
             return Failure(Limit($"The sweeps of the order need {sweeps} tests of the features of the bodies"));
 
         // Item 3: for each part and each direction, the distance at which each other body stops it. A body stops a part when it
         // stops one of its bodies, at the smallest distance.
-        var work = new Work(CheckInterferenceQueryHandler.WorkLimit);
+        var work = new Work(ExactSweep.SweepLimit);
         var stops = new Dictionary<int, Rational>[units.Count, Directions.Length];
         for (var u = 0; u < units.Count; u++)
         {
@@ -291,7 +291,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
     private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckGroupInvalid, message);
 
     private static ErrorDetail Limit(string what) => new(DiagnosticCodes.CheckWorkLimit,
-        $"{what}, above the limit of {CheckInterferenceQueryHandler.WorkLimit} (ADR-0200 item 5). Give fewer bodies with bodyIds, or bodies with fewer facets.");
+        $"{what}, above the limit of {ExactSweep.SweepLimit} (ADR-0200 item 5). Give fewer bodies with bodyIds, or bodies with fewer facets.");
 
     private static Task<QueryHandlerResult> Success(AssemblyOrderInfo info) => Task.FromResult(QueryHandlerResult.Success(info));
 
