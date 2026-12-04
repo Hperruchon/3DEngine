@@ -1,7 +1,7 @@
 ---
 id: 0514
 title: The measure of the STL files of the two robots of the owner
-status: Active
+status: Done
 phase: P0.209
 opened: 2026-12-04
 depends-on: [0493, 0511, 0512]
@@ -62,15 +62,30 @@ owner and rows K26, K27, P22a and K28 start from measures and not from estimates
 
 ## Acceptance criteria
 
-- [ ] With the setting, the probe runs on the two robots, and the proposal holds its numbers.
-- [ ] Without the setting, the probe skips, and the test of the attribute passes; an injection in the attribute makes it fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] With the setting, the probe runs on the two robots, and the proposal holds its numbers.
+- [x] Without the setting, the probe skips, and the test of the attribute passes; an injection in the attribute makes it fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The setting is an environment variable, as `DETERMINISM_HASH_FILE` and `STL_WRITE_TESTDATA` are. The folder of one run is a
 copy of the STL files of the two archives in a temporary folder of the session; the archives do not change. These are choices
 of the session that the owner can change.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p0209-robot-measure) · v0.497
+
+## Method
+
+Mechanical: the attribute of a skip, as `NativeManifoldFactAttribute`; the import and the check, as `CheckInterferenceQueryTests`.
+Judgement:  a far box to make the check build the solid of one file; the parts at the position of their files; the message of
+            the kernel for an open file; the four questions and their recommended options.
+Weakest:    the times are of one Debug run on one computer, and the allocated bytes are of the whole process; the probe gives
+            the message of the kernel for the triangles of the file, and the check reads the triangles of the backend.
+Self-review: a review agent that did not write the change read the diff (Progress); this task corrected its two medium and five
+            low findings, and the final run gave the numbers of the proposal.
 
 ## Progress
 
@@ -94,3 +109,4 @@ of the session that the owner can change.
   - STE: one heading, one long sentence and the list "Not verified" of the ledger are corrected.
 - 2026-12-04: the final run of the probe took 3 min 25 s, and the proposal gives the numbers of that run only. The work of each
   check is the same as in the first run; the times differ by a few percent.
+- 2026-12-04: run 47391176763 of `16645ecd` passed on each job. Closed at v0.497.
