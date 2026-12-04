@@ -49,7 +49,8 @@ A session ends only in these conditions:
 
 A codebase review is due when more than fifteen product milestones (tracks R, K, P and V) follow the last
 review, or when the owner asks for one. The build fails when it is late. A medium or low finding gets no task
-of its own: a task that changes its file corrects it. `docs/templates.md`, section 7, gives the form and the
+of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
+that changes the file of an open finding corrects it. `docs/templates.md`, section 7, gives the form and the
 order of its findings. When evidence shows that an objective or
 the roadmap needs a change, report it to the owner. Do not change an objective without the owner.
 

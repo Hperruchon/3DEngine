@@ -15468,46 +15468,87 @@ New tests: 17. The test list holds 3542 (2120 in `Engine.Tests`, 392 in `3DEngin
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 5
 entries followed it. The failed runs since the entry v0.488, from the runs: none.
 
-## v0.492 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
+## v0.490 — The phone writes the size of its window, its frame times and the time of the upload of a large mesh (R35, TASK-0505)
 
-On 2026-12-04 a planning session measured the reviews. The 58 files of `docs/reviews/` hold 721 findings: 2 critical, 60 high,
-204 medium and 455 low. In 2026-11 the rule of TASK-0083 gave 40 reviews, and the last 12 found 0 critical and 2 high findings;
-282 of the 489 ledger entries were reviews or fix tasks. The owner answered in the chat: Q1 A, Q2 A and Q3 A.
+At the first frame of each time in the foreground, the phone writes the size of its window in the units of `SDL_GetWindowSize` and
+in pixels, the scale of the display and the density of the pixels. With the extra "measure" of the activity, the first part
+document draws a box and a cylinder with the box selected and writes the median and the 95th percentile of the time in `Render`
+and of the frame interval over 300 frames. It then imports an octahedron of 297,992 triangles, the limit of an STL file, waits for
+its edge lines, and writes the frame times again. `SessionBodies` writes the time of the upload of a mesh whose edges come from the
+thread pool, and the time of the search and of the second upload. Step 12 of the test sheet of the phone reads the lines. No
+change of `Engine.Contracts`, of `Engine.Core`, of a command or of an event kind, and no ADR: the values go into the history of
+ADR-0113 and ADR-0109.
+
+**The values.** The owner ran step 12 on the S23 Ultra on 2026-12-03. The window is 1440 by 3088 in the units of
+`SDL_GetWindowSize` and in pixels, at a scale of the display of 3.75; the emulator of run 46598333599 gives 1080 by 2253 at
+2.625. So the units on Android are pixels (ADR-0113 item 7), and R-0059 stays open for a scale of the user interface. A box and
+a cylinder with the box selected draw in a median of 1.3 ms (95th percentile 4.9 ms). The octahedron goes up in 109 ms, the
+search of its 2316 edges takes 949 ms on the thread pool, and the frames with its lines take a median of 1.6 ms (95th percentile
+4.0 ms). The frame interval is the time in `Render` within 0.1 ms, so the swapchain takes mailbox. ADR-0109 item 5 records the
+values, the limit of edges stays, and R-0061 is closed.
+
+**The first run.** A first run of the same day started the frames of the octahedron at its import, so most of them drew it with
+no lines; the measure now waits for the lines (commit `66f003d9`). In that run, four creates of the activity each ended with
+"failed to create window: Android activity has been destroyed", after two commands `am start`. The cause is not known; new entry
+R-0088 holds it.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each made a named test
+fail: no sort of the frame times, no turn of the faces of the octahedron with an odd count of negative signs, no clear of the
+times between the two lines, no line of the search in `SessionBodies`, and no wait for the edge lines. `dotnet build
+3DEngine.Android` gives 0 warnings. The branch took `main` at v0.489 with P0.206 (TASK-0507). The write-set check with `--range origin/main --strict` and `eng/repo-gates` pass.
+Continuous integration passed on `16ad9990` (run 46525897644) and on `e33f1983` (run 46598333599). Not verified: continuous
+integration has not run on the commits of 2026-12-03, and no test runs the measure on a device; the owner ran it two times.
+
+New tests: 7. The test list holds 3549 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 6
+entries followed it. The failed runs since the entry v0.489, from the runs: none.
+
+## v0.491 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
+
+On 2026-12-04 a planning session measured the reviews. The 58 reviews of `docs/reviews/` (57 codebase reviews and the rules
+review of 2026-09-25) hold 721 findings: 2 critical, 60 high, 204 medium and 455 low. In 2026-11 the rule of TASK-0083 gave 40
+reviews, and the last 12 found 0 critical and 2 high findings; 282 of the 489 ledger entries were reviews or fix tasks. The owner
+answered in the chat: Q1 A, Q2 A and Q3 A.
 
 **Q1 A, the review rule.** A codebase review is due when more than fifteen product milestones follow the last review, or when
-the owner asks for one; the limit of twelve entries of any kind is gone. A medium or low finding gets no task of its own: it stays
-open in its review file, and a task that changes its file corrects it. Each task from TASK-0509 on reviews its own diff before
-its merge, and its block "Method" has a line "Self-review:" (`docs/templates.md`, sections 2 and 7; `CLAUDE.md`).
-`CodebaseReviewGateTests` holds both rules. Correction of a statement: the row of the gate in `docs/templates.md`, section 5,
-said "more than six milestones", but the limit was four product milestones or twelve entries since TASK-0083.
+the owner asks for one; the limit of twelve entries of any kind is gone. A medium or low finding gets no task of its own. It
+stays open in its review file, and the next review lists it in its section "Findings of the previous review". A task that
+changes the file of such a finding corrects it. Each task from TASK-0509 on reviews its own diff before its merge, and its block
+"Method" has a line "Self-review:" (`docs/templates.md`, sections 2 and 7; `CLAUDE.md`). `CodebaseReviewGateTests` holds the
+limit and the line "Self-review:"; no gate holds the rule for medium and low findings. Correction of a statement: the row of the
+gate in `docs/templates.md`, section 5, said "more than six milestones", but the limit was four product milestones or twelve
+entries since TASK-0083.
 
-**Q2 A, the council.** Six independent review agents on three Claude models read `main` at v0.489 in a read-only worktree, one
-skeptic tried to refute each of the 47 findings, and a judge merged them. `docs/proposals/2026-12-04-architecture-council.md`
-holds the 27 findings that survived: two high, C1 (no gate stops a query handler or a public mutator from writing the Document;
-ADR-0008 validation rule 5 asks for one) and C2 (anti-objective 16 names seven platforms, and the pipeline hashes win-x64,
-linux-x64, osx-arm64 and the x86-64 emulator only), ten medium and fifteen low. Each high finding waits for a decision of the
-owner before the next product phase.
+**Q2 A, the council.** Six independent review agents on three Claude models read `main` at v0.489 in a read-only worktree. One
+skeptic agent tried to refute each of their 47 findings, and a judge agent refuted or narrowed 11 claims and merged the rest.
+`docs/proposals/2026-12-04-architecture-council.md` holds the 27 merged findings. Two are high: C1, no gate stops a query handler
+or a public mutator from writing the Document, although ADR-0008 validation rule 5 asks for one; and C2, anti-objective 16 names
+seven platforms, and the pipeline hashes win-x64, linux-x64, osx-arm64 and the x86-64 emulator only. Ten are medium and fifteen
+are low. By `docs/templates.md`, section 7, C1 and C2 go into a task before the next product phase; the owner decides the task.
 
-**Q3 A, the robots.** The two hexapod robots of the owner (Spiderbot V6, 17 STL files; SIXpack, 7 STL and 7 STEP files and a
-firmware of 12 servos) become the test case after K24. Today a mesh body takes no connector, and the pair check refuses their
-pairs above its bound of work. Row K24 now covers mesh bodies, and the new rows K26 (a connector on a mesh body), K28 (a sequence
-of poses on a preview copy) and P22a (a URDF export) follow it. A planning panel of three agents and a judge wrote
-`docs/proposals/2026-12-04-queue-motion-and-fem.md`: the queue, more rows, and the proposed wording of objective 11, objective
-16, anti-objective 15 and the non-goal "Simulation and analysis" for motion simulation and FEM, in questions Q1 to Q13. The
-charter does not change without the owner.
+**Q3 A, the robots.** The two hexapod robots of the owner become the test case after K24: Spiderbot V6 (17 STL files) and
+SIXpack (7 STL files, 7 STEP files, and a firmware of 12 servos). Today a mesh body takes no connector, and the pair check
+refuses their pairs above its bound of work. Row K24 now covers mesh bodies. The new rows K26 (a connector on a mesh body), K28
+(a sequence of poses on a preview copy) and P22a (a URDF export) follow it; their design details are proposals. A planning panel
+of three agents and a judge wrote `docs/proposals/2026-12-04-queue-motion-and-fem.md`. It holds the queue, more rows, and the
+proposed wording of objective 11, objective 16, anti-objective 15 and the non-goal "Simulation and analysis" for motion
+simulation and for FEM (the finite element method), in questions Q1 to Q13. The charter does not change without the owner.
 
 Correction of a statement: the section "Order" of the roadmap called "CAD on one part" the next milestone; it was complete at
 v0.109.
 
 **Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each did what the
-rule says: the task set to Done without the line made `Each_Done_Task_From_TASK_0509_On_States_Its_Self_Review` fail; a limit of
-14 made the case "fifteen product entries" fail; a limit of 1 made `A_Review_Is_Not_Overdue` fail; a start at TASK-0510 let the
-Done task pass (the start number decides); a pattern with no start of line and no text made four cases of
-`A_Self_Review_Line_Starts_A_Line_And_Has_Text` fail. The write-set check and `eng/repo-gates` pass. Not verified: continuous
-integration has not run on this commit; the pipeline builds the review gate from `main`, so the new limit applies there only
-after the merge; the council read the code and ran nothing.
+rule says. The task set to Done without the line made `Each_Done_Task_From_TASK_0509_On_States_Its_Self_Review` fail. A limit of
+14 made the case "fifteen product entries" fail, and a limit of 1 made `A_Review_Is_Not_Overdue` fail. A start at TASK-0510 let
+the Done task pass, so the start number decides. A pattern with no start of line and no text made four cases of the line fail. A review agent that did not write the change read
+the diff, and this task corrected its findings: the gate now reads the line in the block "Method" only, and two more injections
+made a named case of `A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text` fail (a match in the whole file: the
+line under "## Progress"; a dot for the text: the Windows line end). The write-set check and `eng/repo-gates` pass; the pipeline runs the gates of this branch, because the
+branch changes a gate file. Not verified: continuous integration has not run on this commit; the council read the code and ran
+nothing; the counts of triangles and of products of the robots come from the sizes of the binary STL files, and nobody imported
+the files into the engine.
 
-New tests: 5. The test list holds 3547 (2125 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones
-followed it; the limit is now fifteen. The version v0.492 leaves v0.490 and v0.491 to R35 and R34 of the phone lane. The failed
-runs since the entry v0.489, from the runs: none (run 47222732969 of `main` passed).
+New tests: 8. The test list holds 3557 (2128 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones
+followed it; the limit is now fifteen. The branch took `main` at v0.490 with R35 (TASK-0505); R34 takes the next free version.
+The failed runs since the entry v0.490, from the runs: none (run 47229302038 of `main` passed).

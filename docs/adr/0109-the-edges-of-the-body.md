@@ -67,6 +67,15 @@ device can have no wide lines.
    and a cylinder at 1440 by 900 with the box selected gave a median frame of 22.2 ms before and 22.2 ms after, with the
    copy to the CPU; the difference is below the noise. The search of the edges of a mesh of one million triangles takes
    about 0.3 to 0.5 s, one time, on the thread pool (ADR-0121).
+   TASK-0505 (phase R35, register entry R-0061) measured the S23 Ultra of the owner (2026-12-03), with the extra "measure" of
+   step 12 of the test sheet of the phone, at 1440 by 3088 pixels. A box and a cylinder with the box selected: the time in
+   `Render` has a median of 1.3 ms and a 95th percentile of 4.9 ms over 300 frames. An octahedron of 297,992 triangles (the
+   limit of an STL file) goes up in 109 ms with no lines; the search of its 2316 edges takes 949 ms on the thread pool, and
+   its second upload with the lines 16 ms. With its lines, the box and the cylinder: a median of 1.6 ms and a 95th
+   percentile of 4.0 ms. The frame interval is the same as the time in `Render` within 0.1 ms, so the swapchain does not
+   wait for the display (mailbox), and the interval does not give the refresh rate. The phone is fast enough, so the limit
+   of 100 000 edges stays. A first run of the same day gave the same values, but its frames of the octahedron started
+   before its lines were up; TASK-0505 corrected the measure.
 6. **The shadow.** The soft shadow under the selected body waits. The scene has no ground plane to receive it, and the
    ground of the render comes with R18a (ADR-0108). A later slice can add it after R18a.
 
@@ -78,7 +87,7 @@ lack. A test reads the pixels on each edge of a box, so a pass that draws nothin
 **Bad:** the edges are the creases of the triangles, not the edges of the faces of the kernel: a fillet with a soft
 crease shows no edge, and a coarse curve can show a seam. A silhouette of a curved body (the outline of a sphere) is not
 an edge, so it has no line. The selected body loses its shade, so its form shows only through its edges and its fill. The
-frame time on the phone is not measured; register entry R-0061 holds the question.
+frame time on the phone was not measured until TASK-0505 (item 5); R-0061 is closed.
 
 ## History
 
@@ -90,3 +99,5 @@ frame time on the phone is not measured; register entry R-0061 holds the questio
   turned T-vertex add no line (finding V175 of the codebase review of 2026-11-14).
 - 2026-11-26 · TASK-0470 · ADR-0187 item 9 amends item 3: while a preview shows, the selected body has the accent of the
   theme, and the colour of the fill comes from the draw.
+- 2026-12-03 · TASK-0505 · Item 5 (phase R35, register entry R-0061): the frame times and the upload of a large mesh on the
+  S23 Ultra; the limit of edges stays.

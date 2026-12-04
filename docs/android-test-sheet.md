@@ -58,6 +58,7 @@ when you can.
 | 9 | Close the app from the list of recent apps. | The app ends. A new start gives an empty scene: the phone saves no file yet. |
 | 10 | With the cable, start the app with the probe: `"/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" shell am start -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez probe true` | In the log, the line "3DEngine: determinism b42d9ac93a26bc29ed482e32a1ee61da34fef290dd12aa59730d26cdb39f0506", the hash of the desktop runners (ADR-0074); since TASK-0258 it holds the export and the import of the bracket of ADR-0083, since TASK-0299 the cone, the sphere and the torus of ADR-0089, since TASK-0335 the turn of a box of ADR-0112, since TASK-0433 the union and the intersection of ADR-0181, and since TASK-0496 the two holes of ADR-0198. Another hash is a failure of anti-objective 16: copy each line "determinism-line" of the log. |
 | 11 | In the settings of the phone, choose the navigation with three buttons (Display, Navigation bar, Buttons). Open the app, tap New, then Box, give 10, 10 and 2, tap Apply, and tap Undo. | Undo and Redo are above the bar of the three buttons, and the panel starts under the status bar. Undo removes the box (finding V118, TASK-0252). Set the navigation back after the step. |
+| 12 | Close the app. With the cable, start it with the measure: `"/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" shell am start -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez measure true`. Tap "New part" on the home screen. Do not touch the screen for 30 seconds. | After the line "the first frame is drawn", the line "the window is … by … in the units of SDL_GetWindowSize and … by … pixels; the scale of the display is …" (R-0059). Then a box and a cylinder, with the box selected, and the lines "measure 300 frames with edge lines, a box and a cylinder …" and "measure imports an octahedron …". Then an octahedron, and the lines "the mesh of body … went up in … ms", "the search of the edges of body … took … ms", "measure 300 frames with edge lines, the box, the cylinder and the octahedron …" and "measure ends." (R-0061, TASK-0505). Copy each of these lines. |
 
 ## 4 Results
 
@@ -74,6 +75,7 @@ when you can.
 | 9 | | |
 | 10 | | |
 | 11 | | |
+| 12 | | |
 
 ## 5 Known limits of this test
 

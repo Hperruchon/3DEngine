@@ -2,13 +2,14 @@
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
-- Date: 2026-12-04. The owner asked for it in the chat ("let us use a llm council", answer Q2 A). TASK-0509 (P0.208) holds
+- Date: 2026-12-04. The owner asked for it in the chat ("let's use a llm council on all the task for tonight", answer Q2 A). TASK-0509 (P0.208) holds
   this file.
 - State of the repository: `origin/main` at v0.489 (`8828a72e`), read in a separate read-only worktree.
 - Method: six independent agents (lenses) read the repository: the authority boundary, ADR-0001 to ADR-0100, ADR-0101 to
   ADR-0205, determinism and the kernel, the hosts that draw, and the process rules. They used three Claude models. One
-  skeptic agent tried to refute each of the 47 findings in the files; 46 survived, some with a corrected severity. A judge
-  agent merged the duplicates and checked the two high findings. The planning session checked finding C1 again by hand.
+  skeptic agent tried to refute each of the 47 findings in the files; it refuted one and corrected the severity or the
+  words of others. A judge agent refuted or narrowed 11 claims (section "Refuted"), merged the rest into 27 findings, and
+  checked the two high findings. The planning session checked finding C1 again by hand.
   58 agents ran in about 20 minutes.
 - Status: for decision. It changes no code, no ADR and no objective. A critical or high finding goes into a task before the
   next product phase (`docs/templates.md`, section 7). A medium or low finding stays open here, and a task that changes its

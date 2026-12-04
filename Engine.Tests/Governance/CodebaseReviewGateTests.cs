@@ -260,8 +260,8 @@ public class CodebaseReviewGateTests
         return problems;
     }
 
-    // The decision of the owner of 2026-10-27 (TASK-0083): a review is due when more than
-    // four product milestones, or more than twelve entries of any kind, follow the ledger
+    // The decision of the owner of 2026-10-27 (TASK-0083): until TASK-0509 a review was due when more
+    // than four product milestones, or more than twelve entries of any kind, followed the ledger
     // version of the last review. A product milestone is an entry whose task the row of a
     // phase of track R, K, P or V in docs/roadmap.md names. Until TASK-0098 the phase came
     // from the task file, and the row had to name the same task (finding T73).
@@ -299,7 +299,14 @@ public class CodebaseReviewGateTests
     // block yet, so only a Done task is read.
     private const int SelfReviewFrom = 509;
 
+    // \S does not match \r, so a line "Self-review:" with a Windows line end has no text.
     private static readonly Regex SelfReviewLine = new(@"^Self-review:[ \t]*\S", RegexOptions.Compiled | RegexOptions.Multiline);
+
+    private static readonly Regex MethodBlock = new(@"^## Method[ \t]*\r?$(?<block>.*?)(?=^## |\z)", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.Singleline);
+
+    // True when the block "Method" of a task file, from its heading to the next heading of level 2, has the line.
+    private static bool HasSelfReview(string text)
+        => MethodBlock.Match(text) is { Success: true } method && SelfReviewLine.IsMatch(method.Groups["block"].Value);
 
     [Fact]
     public void Each_Done_Task_From_TASK_0509_On_States_Its_Self_Review()
@@ -308,24 +315,27 @@ public class CodebaseReviewGateTests
             .Where(task => task.Status == "Done"
                 && int.TryParse(task.Id.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
                 && number >= SelfReviewFrom)
-            .Where(task => !SelfReviewLine.IsMatch(File.ReadAllText(task.File)))
+            .Where(task => !HasSelfReview(File.ReadAllText(task.File)))
             .Select(task => $"{task.Id}: the block \"Method\" has no line \"Self-review:\"")
             .ToArray();
 
         Assert.True(
             problems.Length == 0,
             "docs/templates.md, section 2: a task reviews its own diff before its merge and says how in a line "
-            + "\"Self-review:\".\n  " + string.Join("\n  ", problems));
+            + "\"Self-review:\" of its block \"Method\".\n  " + string.Join("\n  ", problems));
     }
 
     [Theory]
-    [InlineData("Self-review: a review agent read the diff; it changed nothing.", true)]
-    [InlineData("Self-review:", false)]
-    [InlineData("Self-review:   ", false)]
-    [InlineData("  Self-review: indented", false)]
-    [InlineData("Weakest: no Self-review: here", false)]
-    public void A_Self_Review_Line_Starts_A_Line_And_Has_Text(string line, bool accepted)
-        => Assert.Equal(accepted, SelfReviewLine.IsMatch($"## Method\n{line}\n"));
+    [InlineData("## Method\nSelf-review: a review agent read the diff; it changed nothing.\n", true)]
+    [InlineData("## Method\r\nWeakest: x\r\nSelf-review: a review agent read the diff.\r\n", true)]
+    [InlineData("## Method\nSelf-review:\n", false)]
+    [InlineData("## Method\nSelf-review:   \n", false)]
+    [InlineData("## Method\r\nSelf-review:\r\n", false)]
+    [InlineData("## Method\n  Self-review: indented\n", false)]
+    [InlineData("## Method\nWeakest: no Self-review: here\n", false)]
+    [InlineData("## Method\nWeakest: x\n\n## Progress\nSelf-review: in the wrong block\n", false)]
+    public void A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text(string text, bool accepted)
+        => Assert.Equal(accepted, HasSelfReview(text));
 
     // The cases of the method of the decision of 2026-10-27. The ledger starts at the
     // reviewed version v0.10; TASK-0001 is governance, TASK-0002 is R7 and its row names

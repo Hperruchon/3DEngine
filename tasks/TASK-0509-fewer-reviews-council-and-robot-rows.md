@@ -79,10 +79,17 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 
 - [ ] `A_Review_Is_Not_Overdue` uses the limit of fifteen product milestones and no limit of entries.
 - [ ] A Done task from TASK-0509 on without a line "Self-review:" fails a gate; an injection shows it.
-- [ ] The two proposals and the rows are in the repository.
+- [ ] The two proposals and the rows are in the repository, and each design detail that the owner did not decide is
+  marked as a proposal.
+- [ ] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
+  "Self-review:".
 - [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Progress
 
 - 2026-12-04: the owner answered Q1 A, Q2 A and Q3 A in the chat. The council runs as a workflow on a read-only worktree at
   `8828a72e` (v0.489): six lenses, one skeptic for each finding, a planning panel of three, and two judges.
+- 2026-12-04: a review agent read the diff. Corrections: the gate reads the line "Self-review:" in the block "Method" only,
+  with a case for a Windows line end; the ledger entry takes v0.491 after R35 (v0.490) on `main`, and R34 takes the next
+  free version; the roadmap rows mark each open design detail as a proposal, and the order says that C1 and C2 wait for
+  the owner; the rule names where a task finds the open medium and low findings. The branch took `main` at v0.490.

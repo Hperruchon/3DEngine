@@ -284,7 +284,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than two codes are reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
 | `ObjectiveReferenceGateTests` | `docs/CHARTER.md` and each document | an objective is not numbered 1 to 20, or a citation names an objective that does not exist |
-| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509; the text said "six milestones" until TASK-0509, although the limit was four product milestones or twelve entries since TASK-0083), or a Done task from TASK-0509 on has no line "Self-review:" |
+| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a Done task from TASK-0509 on has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
 | `SchemaEndpointGateTests` | the `/schema` endpoints and the handlers | the output differs from the declaration, or an endpoint names a command |
@@ -355,9 +355,9 @@ review names one task. An entry with no task is not a product milestone. The gat
 `docs/CURRENT-STATE.md`, not days, because objective 12 says that time is irregular.
 
 **The order of the findings.** A critical or high finding goes into a task that comes before the next product
-phase. A medium or low finding gets no task of its own: it stays open in the review file, and a task that changes
-the file of the finding corrects it and says so in its ledger entry (the owner, 2026-12-04, Q1 A). The next review
-gives the state of each finding, as before. The review asks no question about this order. The answers of the owner to the questions of a review go into the first commit of the next task, not
+phase. A medium or low finding gets no task of its own (the owner, 2026-12-04, Q1 A). It stays open in its review
+file, and the section "Findings of the previous review" of the next review lists it with its state. A task that
+changes the file of an open finding corrects it and says so in its ledger entry. The review asks no question about this order. The answers of the owner to the questions of a review go into the first commit of the next task, not
 into a separate ledger entry.
 
 ```markdown

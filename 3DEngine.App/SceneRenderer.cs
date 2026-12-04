@@ -123,6 +123,10 @@ internal sealed unsafe class SceneRenderer : IDisposable
     // The count of meshes that the scene uploaded (V48, TASK-0118).
     public int Meshes => _bodies.Meshes;
 
+    // Phase R35 (TASK-0505): true when the mesh of the body draws its edge lines, so the measure of the phone draws its frames
+    // after the search of the thread pool is complete.
+    internal bool HasEdgeLines(Guid body) => _meshes.TryGetValue(body.ToString(), out var mesh) && mesh.EdgeVertexCount > 0;
+
     // The triangles of each live body for a pick (ADR-0029 item 1). ADR-0101 item 2: while a focus lasts, a pick finds the
     // body of the focus only.
     public IEnumerable<PickBody> PickBodies
