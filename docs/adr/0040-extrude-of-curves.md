@@ -53,8 +53,9 @@ Q2 A and Q3 A below are the answers of the owner, and this record is Accepted.
      itself, so an arc ends at its point.
    - A circle starts at c + (r, 0) and has the step 2π / 64 after six halvings of 2π.
 3. **The bits.** The polygon depends on the record only, and each operation gives one result on each platform, so
-   a replay and a rebuild give the same solid on Windows, Linux and macOS, on x64 and arm64. A bit test of the
-   polygon of an arc and of a circle runs on the three runners.
+   a replay and a rebuild give the same solid on each supported platform of anti-objective 16. A bit test of the
+   polygon of an arc and of a circle runs on the three runners: win-x64, linux-x64 and osx-arm64. Until TASK-0512 this
+   item said "on x64 and arm64", but no runner proves win-arm64 or linux-arm64.
 4. **The contract.** `IExtrudeOps` and `ExtrudeParameters` do not change (ADR-0036 item 5): the loop is a list of
    (x, y). No public shape of `Engine.Contracts` changes. The polygon is not in the Document (ADR-0007): the log holds
    the command, and the engine computes the polygon at each apply and each rebuild.
@@ -101,3 +102,5 @@ owner chose the same form for `W-SKETCH-REBUILD-FAILED` on 2026-10-30.
   TASK-0126), but the count then depends on the last bit of the halvings.
 - 2026-11-02 · TASK-0164 · ADR-0050 amends item 1: the checks of a cross, a touch and the area of the polygon are
   exact, and a vertex that is not finite gives a reason.
+- 2026-12-04 · TASK-0512 · Item 3 names the supported platforms and the three runners. It said "on x64 and arm64", which
+  was false (finding C2 of the council of 2026-12-04, ADR-0208).

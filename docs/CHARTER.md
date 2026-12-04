@@ -71,7 +71,8 @@ A change to an objective needs a decision from the owner. See `CLAUDE.md`, secti
 
 ### The hard requirements
 
-8. Windows, Linux, macOS and Android each work. A gate verifies each one continuously.
+8. Windows, Linux, macOS and Android each work, on the platforms of anti-objective 16. The pipeline verifies Windows,
+   Linux and macOS continuously, and Android in its emulator. A person verifies Android on the reference phone.
 9. Each operation works by touch. Each operation also works by mouse and keyboard. Neither method is
    secondary.
 10. Learning and usefulness are both objectives. One does not have priority.
@@ -266,9 +267,12 @@ Each refusal below is a measured wall, not a preference. The measurements are in
 
 ### Determinism
 
-16. **A replay gives the same result on each supported platform.** The platforms are Windows, Linux
-    and macOS, on x64 and arm64, and Android on arm64. A build for `android-x64` exists only for the
-    emulator of the pipeline. `CLAUDE.md` holds the operational rules that keep this property.
+16. **A replay gives the same result on each supported platform.** The supported platforms are win-x64, linux-x64,
+    osx-arm64 and android-arm64. The pipeline proves the property on win-x64, linux-x64 and osx-arm64. It also proves it
+    on android-x64 in the emulator, a build that exists only for the pipeline. A person proves it on android-arm64 with the
+    reference phone (`docs/android-test-sheet.md`, step 10), and the ledger records the date. The engine builds no native
+    library for win-arm64, linux-arm64 or osx-x64, so a host stops there (ADR-0208, the decision of the owner of
+    2026-12-04). `CLAUDE.md` holds the operational rules that keep this property.
 
 ## How an agent uses this charter
 

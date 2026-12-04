@@ -101,6 +101,9 @@ public sealed class Judge
             || file == "eng/write-set-cutoff.txt"
             || file == "eng/count-tests.js"
             || file == "eng/test-floor.txt"
+            // Finding C2 of the council of 2026-12-04 (TASK-0512): the scripts that decide the proof of anti-objective 16.
+            || file == "eng/compare-determinism.js"
+            || file == "eng/android/smoke-emulator.sh"
             || file.StartsWith("eng/write-set-check/", StringComparison.Ordinal)
             || file.StartsWith("eng/repo-gates/", StringComparison.Ordinal)
             || file.StartsWith(".github/workflows/", StringComparison.Ordinal);

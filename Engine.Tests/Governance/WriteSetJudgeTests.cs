@@ -89,6 +89,9 @@ public class WriteSetJudgeTests
     [InlineData("directory.build.props")]
     [InlineData("eng/count-tests.js")]
     [InlineData("eng/test-floor.txt")]
+    // Finding C2 of the council of 2026-12-04 (TASK-0512): the two scripts that decide the proof of anti-objective 16.
+    [InlineData("eng/compare-determinism.js")]
+    [InlineData("eng/android/smoke-emulator.sh")]
     public void Each_File_That_Can_Change_A_Judgement_Is_A_Gate_File(string file)
     {
         Assert.True(Judge.IsGateFile(file));

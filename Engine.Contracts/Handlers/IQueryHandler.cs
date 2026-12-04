@@ -8,8 +8,9 @@ namespace Engine.Contracts.Handlers;
 // the registry single-typed and matches the command-side pattern.
 //
 // Per ADR-0008 §6: query handlers MUST NOT mutate Document or backend
-// caches. The bus enforces nothing here; conformance is by convention +
-// validation rule ADR-0008 §Validation 5.
+// caches. The bus enforces nothing here. Since TASK-0512
+// Engine.Tests/Hosting/DocumentWriteGateTests.cs holds ADR-0008
+// validation rule 5 for the Document; no gate holds it for the caches.
 public interface IQueryHandler
 {
     string QueryName { get; }

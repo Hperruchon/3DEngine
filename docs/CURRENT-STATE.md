@@ -15677,3 +15677,63 @@ New tests: 0. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
 followed it; the limit is fifteen. The failed runs since the entry v0.493, from the runs: none (runs 47288884919 and
 47290053710 of the branch `p0208-renumber` and run 47291323330 of `main` passed).
+
+## v0.495 — A gate keeps each write of the Document in the CommandBus, and the charter names the four platforms that the pipeline and the phone prove (P0.211, TASK-0512)
+
+The council of 2026-12-04 found two high findings, C1 and C2. On 2026-12-04 the owner answered "C1 A, C2 A" in the planning
+session. By `docs/templates.md`, section 7, they come before the next product phase.
+
+**C1 A, the writes of the Document.** ADR-0008, validation rule 5, asked for a check that a query does not use a mutating
+API. No check existed. `Engine.Tests/Hosting/DocumentWriteGateTests.cs` holds the rule now, with three checks:
+
+- A scan with Roslyn fails when a file of an `Engine.*` project names a write method of the Document. The one exception is
+  `Engine.Core/CommandBus.cs`. The scan finds a call, a method group and a delegate, and it ignores `nameof`.
+- The write methods come from reflection. Each internal or public method that the Document declares is a write, except
+  `HasBody` and `HasSketch`. So a new method is a write until the test names it as a read.
+- A reflection test fails when the Document has a public method, a setter that is not private, or a field that is not private.
+  Another test fails when `Engine.Contracts` gives its internals to an assembly other than `Engine.Core` and `Engine.Tests`.
+- A behaviour test runs each of the 23 queries of `HandlerCatalog` with its required parameters. The scene has two boxes on a
+  pivot, a datum, a sketch with its extrude and a sheet with a view.
+- After each query, the test compares the version, the log, the events and the time of the last change. It also compares each
+  record by reference and by its JSON value, and the hash of the determinism probe. Each query must succeed.
+
+The class runs engine code, so it is a test only, as `DispatchSurfaceGateTests`. ADR-0008 rule 5, ADR-0004 and the comment of
+`IQueryHandler` name it. No gate holds the second half of rule 5, the caches of the backend. The optional parameters of a query
+are not covered.
+
+**C2 A, the platforms.** Anti-objective 16 named seven platforms, and the engine builds and proves four of them. Anti-objective
+16, objective 8 and `CLAUDE.md` now name the supported platforms: win-x64, linux-x64, osx-arm64 and android-arm64. ADR-0208
+records the decision and amends ADR-0061 item 1.
+
+- The pipeline proves win-x64, linux-x64 and osx-arm64, and android-x64 in the emulator.
+- A person proves android-arm64 with the reference phone. R-0090 holds the proof that is missing, with a date.
+- `Engine.Tests/Governance/SupportedPlatformsGateTests.cs` compares the charter, `CLAUDE.md`, the native builds, the native
+  package, the runners of the job "Gate" and the runners of `eng/compare-determinism.js`.
+- `eng/compare-determinism.js` and `eng/android/smoke-emulator.sh` are gate files of the write-set check now.
+- A missing hash of the emulator fails the run (ADR-0208 item 6). No change of the pipeline was necessary.
+
+Correction of a statement: ADR-0035 item 9 and ADR-0040 item 3 said that the pipeline proves x64 and arm64 on each desktop
+system. No runner proves win-arm64 or linux-arm64. Both ADRs now name the three runners, with a History line.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Nine injections each failed a named
+test. Each file was restored from its saved text:
+
+- a `ReplaceBody` in `GetBodiesQueryHandler` failed the scan and the behaviour test;
+- a method group `ForEach(document.AddBody)` in the same file failed the scan;
+- a public `AddBody` failed `The_Document_Has_No_Public_Write_Member`;
+- an `internal set` on `UpdatedAt` failed the same test;
+- a third friend assembly failed `Engine_Contracts_Gives_Its_Internals_To_Engine_Core_And_Engine_Tests_Only`;
+- a query that adds a view to the sheet failed the behaviour test with "GetBodies changed the value of the record SheetRecord";
+- win-arm64 in the charter, a runner less in `eng/compare-determinism.js` and a platform less in `CLAUDE.md` each failed
+  `The_Supported_Platforms_Of_The_Charter_Agree_With_The_Builds_And_The_Hashes_Of_The_Pipeline`.
+
+The two new rows of `Each_File_That_Can_Change_A_Judgement_Is_A_Gate_File` failed before the change of `Judge.IsGateFile`. A
+review agent read the diff before the commit; this task corrected each finding. The write-set check and `eng/repo-gates` pass.
+Not verified: continuous integration has not run on this commit; the hash of the phone.
+
+New tests: 28. The test list holds 3592 (2162 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0090 is new). New diagnostic codes: 0. Since
+the review of v0.484, 4 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.494, from the
+runs: run 47293363263 of the branch `p0210-motion-record` failed on ubuntu-latest. The test was
+`ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit`, a test of K24 that a time decides. TASK-0513 of
+the queue session takes it.

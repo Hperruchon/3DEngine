@@ -333,6 +333,17 @@ count of the pair check and not the count of the sweeps, which counts features a
 Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
 or the owner accepts the refusal.
 
+### R-0090 · No run of the phone gave the hash of the current probe
+- class: risk
+- opened: 2026-12-04
+- due: 2027-01-03
+- extended: no
+- refs: `docs/CHARTER.md` (anti-objective 16), `docs/android-test-sheet.md` (step 10), ADR-0208 item 3, TASK-0512, finding C2
+  of the council of 2026-12-04, finding V29 of the codebase review of 2026-11-29
+Anti-objective 16 names android-arm64 as a platform that a person proves with the reference phone. Since the probe changed
+last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
+Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

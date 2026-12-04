@@ -131,7 +131,8 @@ The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A and Q4 A.
 8. **The query (Q4).** `GetSketch` gives `solved` and `freedom`. `freedom` is 2·(number of points − 1) less the rank
    of J at the positions of the record. The window "Sketch" of the desktop shows the two values in one line.
 9. **The proof of determinism.** A test solves fixed sketches and compares the bits of each solved position with
-   constants. The pipeline runs it on Windows, Linux and macOS, on x64 and arm64. A difference of one bit fails it.
+   constants. The pipeline runs it on win-x64, linux-x64 and osx-arm64 (anti-objective 16). A difference of one bit fails
+   it. Until TASK-0512 this item said "on x64 and arm64", but no runner proves win-arm64 or linux-arm64.
 10. **Saved files.** A file of v0.100 to v0.102 opens with no change of the log. The open solves each sketch, so its
     points can move to positions that satisfy the constraints. The schema version of each sketch command stays 1,
     because the meaning of each field stays the same: a position of a command is an input of the solver.
@@ -196,3 +197,5 @@ equations of the kinds 6 to 14.
 - 2026-11-03 · TASK-0167 · ADR-0052 amends items 3 and 4: a point of a reference has no variable, as the origin.
 - 2026-11-15 · TASK-0392 · ADR-0156 item 1 amends item 8: the rank comes from the rows of J at unit length, so it does
   not depend on the size of a part of the sketch.
+- 2026-12-04 · TASK-0512 · Item 9 names the three runners that the pipeline uses. It said "on x64 and arm64", which was
+  false (finding C2 of the council of 2026-12-04, ADR-0208).
