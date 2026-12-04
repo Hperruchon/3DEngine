@@ -1,7 +1,7 @@
 ---
 id: 0511
 title: The record of the answers of 2026-12-04 to the questions on motion, simulation and FEM, in the charter and the roadmap
-status: Active
+status: Done
 phase: P0.210
 opened: 2026-12-04
 depends-on: [0509]
@@ -59,14 +59,31 @@ repository and not in a transcript.
 
 ## Acceptance criteria
 
-- [ ] The charter holds the words of items 1 to 4 of the proposal, with the sentence "Code of `Engine.*` starts no external
+- [x] The charter holds the words of items 1 to 4 of the proposal, with the sentence "Code of `Engine.*` starts no external
   program", and the charter still numbers twenty objectives.
-- [ ] ADR-0207 records Q1 A to Q13 A, and ADR-0126 and ADR-0157 name it in `amended-by` and hold the current words.
-- [ ] The roadmap rows of the proposal are in the roadmap, and no row calls a decided detail a proposal.
-- [ ] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
+- [x] ADR-0207 records Q1 A to Q13 A, and ADR-0126 and ADR-0157 name it in `amended-by` and hold the current words.
+- [x] The roadmap rows of the proposal are in the roadmap, and no row calls a decided detail a proposal.
+- [x] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
   "Self-review:".
+
+## Outcome
+
+Status: Done · commit 271e9dd0 · v0.494
+
+## Method
+
+Mechanical: the charter words of items 1 to 4 of the proposal; the rows of the proposal in the roadmap; the index of the
+            ADRs.
+Judgement:  that ADR-0207 amends ADR-0126 item 1; that "all A" covers item 7 of the proposal, which had no question;
+            that `Engine.*` in anti-objective 15 means the engine code of `CLAUDE.md`; that Q4 A is overtaken by K24.
+Weakest:    no gate holds the rule "no external program" or the same export bytes; nobody imported the robot files.
+Self-review: a review agent that did not write the change read the diff before 271e9dd0. It found one must-fix (the
+            reading of `Engine.*`) and eight should-fix points, and 271e9dd0 corrects each one.
 
 ## Progress
 
 - 2026-12-04: the owner answered "C1 A, C2 A, Q1-Q13 all A" in the planning session. The branch starts from `main` after
   the merge of P0.208.
+- 2026-12-04: a review agent read the diff. Corrections: ADR-0207 item 1 says which projects `Engine.*` means; item 14
+  says that the session took "all A" to cover item 7; item 5 makes a new row a decision of the owner; `affects` names the
+  charter; the rows K26, K28 and P22a name the two meanings of "Q3 A"; the row K24 records Q4 A as overtaken.
