@@ -294,10 +294,23 @@ public class CodebaseReviewGateTests
             + "with the form in docs/templates.md, section 7.");
     }
 
-    // The self-review of the decision of 2026-12-04 (Q1 A, TASK-0509): each task from TASK-0509 on reviews its own diff
-    // before its merge, and its block "Method" says so in a line "Self-review:". A Ready or Active task has no such
-    // block yet, so only a Done task is read.
-    private const int SelfReviewFrom = 509;
+    // The self-review of the decision of 2026-12-04 (Q1 A, TASK-0509): a task reviews its own diff before its merge, and
+    // its block "Method" says so in a line "Self-review:". The rule binds each task that the ledger entry of TASK-0509 or
+    // a later entry names. A task number does not mark the start: TASK-0510 merged before TASK-0509, under the old rule,
+    // because parallel sessions take numbers in another order than they merge. A Ready or Active task has no block
+    // "Method" yet, so only a Done task is read.
+    private const string SelfReviewStart = "TASK-0509";
+
+    // The tasks that the ledger entry of SelfReviewStart and each later entry name, or null when no entry names it.
+    internal static HashSet<string>? TasksBoundBySelfReview(string ledger)
+    {
+        var headings = LedgerEntry.Matches(ledger).Select(entry => entry.Groups["rest"].Value).ToList();
+        var start = headings.FindIndex(heading => heading.Contains(SelfReviewStart, StringComparison.Ordinal));
+        return start < 0
+            ? null
+            : headings.Skip(start).SelectMany(heading => Regex.Matches(heading, @"TASK-\d{4}").Select(task => task.Value))
+                .ToHashSet(StringComparer.Ordinal);
+    }
 
     // \S does not match \r, so a line "Self-review:" with a Windows line end has no text.
     private static readonly Regex SelfReviewLine = new(@"^Self-review:[ \t]*\S", RegexOptions.Compiled | RegexOptions.Multiline);
@@ -309,12 +322,13 @@ public class CodebaseReviewGateTests
         => MethodBlock.Match(text) is { Success: true } method && SelfReviewLine.IsMatch(method.Groups["block"].Value);
 
     [Fact]
-    public void Each_Done_Task_From_TASK_0509_On_States_Its_Self_Review()
+    public void Each_Done_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review()
     {
+        var bound = TasksBoundBySelfReview(RepositoryFiles.Read("docs", "CURRENT-STATE.md"));
+        Assert.True(bound is not null, $"No ledger heading names {SelfReviewStart}, so the start of the rule of the self-review is lost.");
+
         var problems = RepositoryFiles.Tasks()
-            .Where(task => task.Status == "Done"
-                && int.TryParse(task.Id.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-                && number >= SelfReviewFrom)
+            .Where(task => task.Status == "Done" && bound!.Contains(task.Id))
             .Where(task => !HasSelfReview(File.ReadAllText(task.File)))
             .Select(task => $"{task.Id}: the block \"Method\" has no line \"Self-review:\"")
             .ToArray();
@@ -336,6 +350,17 @@ public class CodebaseReviewGateTests
     [InlineData("## Method\nWeakest: x\n\n## Progress\nSelf-review: in the wrong block\n", false)]
     public void A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text(string text, bool accepted)
         => Assert.Equal(accepted, HasSelfReview(text));
+
+    // A task of an earlier entry is free of the rule, also when its number is higher (TASK-0510 merged first), and a task
+    // of a later entry is bound, also when its number is lower (TASK-0493).
+    [Fact]
+    public void The_Rule_Of_The_Self_Review_Binds_The_Tasks_Of_The_Ledger_Entry_Of_TASK_0509_And_Of_Each_Later_Entry()
+    {
+        var ledger = "# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n\n## v0.491 — P0.207 (P0.207, TASK-0510)\n\n"
+            + "## v0.492 — The rule (P0.208, TASK-0509)\n\n## v0.493 — K24 (K24, TASK-0493)\n";
+        Assert.Equal(["TASK-0493", "TASK-0509"], TasksBoundBySelfReview(ledger)!.Order(StringComparer.Ordinal));
+        Assert.Null(TasksBoundBySelfReview("# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n"));
+    }
 
     // The cases of the method of the decision of 2026-10-27. The ledger starts at the
     // reviewed version v0.10; TASK-0001 is governance, TASK-0002 is R7 and its row names

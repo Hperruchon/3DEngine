@@ -172,7 +172,9 @@ to write incorrectly. It is necessary for each change that an agent made.
 **The self-review (the owner, 2026-12-04, Q1 A, TASK-0509).** Before the merge, the task reviews its own diff
 one time, for example with a review agent that did not write the change. The task corrects each real finding in
 the same branch. A finding that the task does not correct goes into the line "Self-review" with its reason.
-`CodebaseReviewGateTests` fails for a Done task from TASK-0509 on that has no line "Self-review:".
+`CodebaseReviewGateTests` fails for a Done task that the ledger entry of TASK-0509, or a later entry, names, when its
+block "Method" has no line "Self-review:". A task number does not mark the start, because parallel sessions merge in
+another order than they take numbers.
 
 ---
 
@@ -284,7 +286,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than two codes are reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
 | `ObjectiveReferenceGateTests` | `docs/CHARTER.md` and each document | an objective is not numbered 1 to 20, or a citation names an objective that does not exist |
-| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a Done task from TASK-0509 on has no line "Self-review:" |
+| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a Done task of the ledger entry of TASK-0509 or of a later entry has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
 | `SchemaEndpointGateTests` | the `/schema` endpoints and the handlers | the output differs from the declaration, or an endpoint names a command |

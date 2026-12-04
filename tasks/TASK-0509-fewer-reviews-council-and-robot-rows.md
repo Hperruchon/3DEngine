@@ -60,7 +60,7 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 ## Scope (in)
 
 1. `docs/templates.md` sections 2 and 7, `CLAUDE.md` and `CodebaseReviewGateTests`: the limit of fifteen product milestones,
-   no limit of entries, the line "Self-review:" in the block "Method" of each Done task from TASK-0509 on, and medium and low
+   no limit of entries, the line "Self-review:" in the block "Method" of each Done task of the ledger entry of TASK-0509 or of a later entry, and medium and low
    findings with no task of their own.
 2. `docs/proposals/2026-12-04-architecture-council.md`: the verified findings of the council.
 3. `docs/proposals/2026-12-04-queue-motion-and-fem.md`: the assessment of the queue, the proposed order, and the proposed
@@ -78,7 +78,8 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 ## Acceptance criteria
 
 - [ ] `A_Review_Is_Not_Overdue` uses the limit of fifteen product milestones and no limit of entries.
-- [ ] A Done task from TASK-0509 on without a line "Self-review:" fails a gate; an injection shows it.
+- [ ] A Done task of the ledger entry of TASK-0509 or of a later entry without a line "Self-review:" fails a gate; an
+  injection shows it.
 - [ ] The two proposals and the rows are in the repository, and each design detail that the owner did not decide is
   marked as a proposal.
 - [ ] A review agent that did not write the change reviewed the diff, and the block "Method" of this task has its line
@@ -93,3 +94,6 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
   with a case for a Windows line end; the ledger entry takes v0.491 after R35 (v0.490) on `main`, and R34 takes the next
   free version; the roadmap rows mark each open design detail as a proposal, and the order says that C1 and C2 wait for
   the owner; the rule names where a task finds the open medium and low findings. The branch took `main` at v0.490.
+- 2026-12-04: run 47233957210 of `87ace1b3` passed on each job. A parallel session reported that P0.207 (TASK-0510)
+  merged on `main` at v0.491 and that K24 takes v0.492. TASK-0510 has no line "Self-review:", so the rule now starts at
+  the ledger entry of TASK-0509 and not at a task number. This task takes the next free version at its merge.
