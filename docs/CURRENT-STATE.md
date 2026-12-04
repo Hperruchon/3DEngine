@@ -15580,3 +15580,57 @@ the joined copy and not the solid; only the time and the work show it.
 New tests: 5. The test list holds 3555 (2125 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones and 8
 entries followed it, so the review comes before the next product row. The failed runs since the entry v0.491, from the runs: none.
+
+## v0.493 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
+
+On 2026-12-04 a planning session measured the reviews. The 58 reviews of `docs/reviews/` (57 codebase reviews and the rules
+review of 2026-09-25) hold 721 findings: 2 critical, 60 high, 204 medium and 455 low. In 2026-11 the rule of TASK-0083 gave 40
+reviews, and the last 12 found 0 critical and 2 high findings; 282 of the 489 ledger entries were reviews or fix tasks. The owner
+answered in the chat: Q1 A, Q2 A and Q3 A.
+
+**Q1 A, the review rule.** A codebase review is due when more than fifteen product milestones follow the last review, or when
+the owner asks for one; the limit of twelve entries of any kind is gone. A medium or low finding gets no task of its own. It
+stays open in its review file, and the next review lists it in its section "Findings of the previous review". A task that
+changes the file of such a finding corrects it. Each task of this entry or of a later entry reviews its own diff before its merge, and its block
+"Method" has a line "Self-review:" (`docs/templates.md`, sections 2 and 7; `CLAUDE.md`). `CodebaseReviewGateTests` holds the
+limit and the line "Self-review:"; no gate holds the rule for medium and low findings. Correction of a statement: the row of the
+gate in `docs/templates.md`, section 5, said "more than six milestones", but the limit was four product milestones or twelve
+entries since TASK-0083.
+
+**Q2 A, the council.** Six independent review agents on three Claude models read `main` at v0.489 in a read-only worktree. One
+skeptic agent tried to refute each of their 47 findings, and a judge agent refuted or narrowed 11 claims and merged the rest.
+`docs/proposals/2026-12-04-architecture-council.md` holds the 27 merged findings. Two are high: C1, no gate stops a query handler
+or a public mutator from writing the Document, although ADR-0008 validation rule 5 asks for one; and C2, anti-objective 16 names
+seven platforms, and the pipeline hashes win-x64, linux-x64, osx-arm64 and the x86-64 emulator only. Ten are medium and fifteen
+are low. By `docs/templates.md`, section 7, C1 and C2 go into a task before the next product phase; the owner decides the task.
+
+**Q3 A, the robots.** The two hexapod robots of the owner become the test case after K24: Spiderbot V6 (17 STL files) and
+SIXpack (7 STL files, 7 STEP files, and a firmware of 12 servos). Today a mesh body takes no connector, and the pair check
+refuses their pairs above its bound of work. Row K24 now covers mesh bodies. The new rows K26 (a connector on a mesh body), K28
+(a sequence of poses on a preview copy) and P22a (a URDF export) follow it; their design details are proposals. A planning panel
+of three agents and a judge wrote `docs/proposals/2026-12-04-queue-motion-and-fem.md`. It holds the queue, more rows, and the
+proposed wording of objective 11, objective 16, anti-objective 15 and the non-goal "Simulation and analysis" for motion
+simulation and for FEM (the finite element method), in questions Q1 to Q13. The charter does not change without the owner.
+
+Correction of a statement: the section "Order" of the roadmap called "CAD on one part" the next milestone; it was complete at
+v0.109.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each did what the
+rule says. The task set to Done without the line made `Each_Done_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review`
+fail. A limit of 14 made the case "fifteen product entries" fail, and a limit of 1 made `A_Review_Is_Not_Overdue` fail. A
+pattern with no start of line and no text made four cases of the line fail. A review agent that did not write the change read
+the diff, and this task corrected its findings: the gate now reads the line in the block "Method" only, and two more injections
+made a named case of `A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text` fail (a match in the whole file: the
+line under "## Progress"; a dot for the text: the Windows line end). P0.207 (TASK-0510) merged on `main` under the old rule
+before this task, so the rule starts at the ledger entry of TASK-0509 and not at a task number; two injections made
+`The_Rule_Of_The_Self_Review_Binds_The_Tasks_Of_The_Ledger_Entry_Of_TASK_0509_And_Of_Each_Later_Entry` fail (the entry after
+the start; a start that no heading names, which also fails the gate with "the start of the rule ... is lost"). The write-set check and `eng/repo-gates` pass; the pipeline runs the gates of this branch, because the
+branch changes a gate file. Not verified: continuous integration has not run on this commit; the council read the code and ran
+nothing; the counts of triangles and of products of the robots come from the sizes of the binary STL files, and nobody imported
+the files into the engine.
+
+New tests: 9. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
+followed it (K24 is the fourth); the limit is now fifteen. The owner said "Merge P0.208" on 2026-12-04. The branch took `main`
+at v0.492 with P0.207 (TASK-0510) and K24 (TASK-0493), and this entry takes v0.493; R34 takes the next free version. The
+failed runs since the entry v0.492, from the runs: none (run 47245835742 of `main` passed).

@@ -260,15 +260,17 @@ public class CodebaseReviewGateTests
         return problems;
     }
 
-    // The decision of the owner of 2026-10-27 (TASK-0083): a review is due when more than
-    // four product milestones, or more than twelve entries of any kind, follow the ledger
+    // The decision of the owner of 2026-10-27 (TASK-0083): until TASK-0509 a review was due when more
+    // than four product milestones, or more than twelve entries of any kind, followed the ledger
     // version of the last review. A product milestone is an entry whose task the row of a
     // phase of track R, K, P or V in docs/roadmap.md names. Until TASK-0098 the phase came
     // from the task file, and the row had to name the same task (finding T73).
     // Until TASK-0083 each entry counted, with a limit of six, and the review and the record
     // of the answers of the owner used two of the six.
-    private const int ProductMilestoneLimit = 4;
-    private const int EntryLimit = 12;
+    // The decision of the owner of 2026-12-04 (Q1 A, TASK-0509): a review is due when more than fifteen product
+    // milestones follow it, or when the owner asks; the limit of twelve entries of any kind is gone. In 2026-11 the
+    // limits of four and twelve gave 40 reviews, and the last 12 reviews found 2 high findings.
+    private const int ProductMilestoneLimit = 15;
 
     [Fact]
     public void A_Review_Is_Not_Overdue()
@@ -285,11 +287,79 @@ public class CodebaseReviewGateTests
             RepositoryFiles.Read("docs", "roadmap.md"));
 
         Assert.True(
-            product <= ProductMilestoneLimit && entries <= EntryLimit,
+            product <= ProductMilestoneLimit,
             $"A codebase review is due. The last review, {latest.Name}, examined "
             + $"v{reviewed.Value.Major}.{reviewed.Value.Minor:00}, and {product} product milestones and {entries} entries "
-            + $"of any kind followed it. The limits are {ProductMilestoneLimit} and {EntryLimit}. Write the next review "
+            + $"of any kind followed it. The limit is {ProductMilestoneLimit} product milestones. Write the next review "
             + "with the form in docs/templates.md, section 7.");
+    }
+
+    // The self-review of the decision of 2026-12-04 (Q1 A, TASK-0509): a task reviews its own diff before its merge, and
+    // its block "Method" says so in a line "Self-review:". The rule binds each task that the ledger entry of TASK-0509 or
+    // a later entry names. A task number does not mark the start: TASK-0510 merged before TASK-0509, under the old rule,
+    // because parallel sessions take numbers in another order than they merge. A Ready or Active task has no block
+    // "Method" yet, so only a Done task is read.
+    private const string SelfReviewStart = "TASK-0509";
+
+    // The tasks that the ledger entry of SelfReviewStart and each later entry name, or null when no entry names it.
+    internal static HashSet<string>? TasksBoundBySelfReview(string ledger)
+    {
+        var headings = LedgerEntry.Matches(ledger).Select(entry => entry.Groups["rest"].Value).ToList();
+        var start = headings.FindIndex(heading => heading.Contains(SelfReviewStart, StringComparison.Ordinal));
+        return start < 0
+            ? null
+            : headings.Skip(start).SelectMany(heading => Regex.Matches(heading, @"TASK-\d{4}").Select(task => task.Value))
+                .ToHashSet(StringComparer.Ordinal);
+    }
+
+    // \S does not match \r, so a line "Self-review:" with a Windows line end has no text.
+    private static readonly Regex SelfReviewLine = new(@"^Self-review:[ \t]*\S", RegexOptions.Compiled | RegexOptions.Multiline);
+
+    private static readonly Regex MethodBlock = new(@"^## Method[ \t]*\r?$(?<block>.*?)(?=^## |\z)", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.Singleline);
+
+    // True when the block "Method" of a task file, from its heading to the next heading of level 2, has the line.
+    private static bool HasSelfReview(string text)
+        => MethodBlock.Match(text) is { Success: true } method && SelfReviewLine.IsMatch(method.Groups["block"].Value);
+
+    [Fact]
+    public void Each_Done_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review()
+    {
+        var bound = TasksBoundBySelfReview(RepositoryFiles.Read("docs", "CURRENT-STATE.md"));
+        Assert.True(bound is not null, $"No ledger heading names {SelfReviewStart}, so the start of the rule of the self-review is lost.");
+
+        var problems = RepositoryFiles.Tasks()
+            .Where(task => task.Status == "Done" && bound!.Contains(task.Id))
+            .Where(task => !HasSelfReview(File.ReadAllText(task.File)))
+            .Select(task => $"{task.Id}: the block \"Method\" has no line \"Self-review:\"")
+            .ToArray();
+
+        Assert.True(
+            problems.Length == 0,
+            "docs/templates.md, section 2: a task reviews its own diff before its merge and says how in a line "
+            + "\"Self-review:\" of its block \"Method\".\n  " + string.Join("\n  ", problems));
+    }
+
+    [Theory]
+    [InlineData("## Method\nSelf-review: a review agent read the diff; it changed nothing.\n", true)]
+    [InlineData("## Method\r\nWeakest: x\r\nSelf-review: a review agent read the diff.\r\n", true)]
+    [InlineData("## Method\nSelf-review:\n", false)]
+    [InlineData("## Method\nSelf-review:   \n", false)]
+    [InlineData("## Method\r\nSelf-review:\r\n", false)]
+    [InlineData("## Method\n  Self-review: indented\n", false)]
+    [InlineData("## Method\nWeakest: no Self-review: here\n", false)]
+    [InlineData("## Method\nWeakest: x\n\n## Progress\nSelf-review: in the wrong block\n", false)]
+    public void A_Self_Review_Line_Starts_A_Line_Of_The_Block_Method_And_Has_Text(string text, bool accepted)
+        => Assert.Equal(accepted, HasSelfReview(text));
+
+    // A task of an earlier entry is free of the rule, also when its number is higher (TASK-0510 merged first), and a task
+    // of a later entry is bound, also when its number is lower (TASK-0493).
+    [Fact]
+    public void The_Rule_Of_The_Self_Review_Binds_The_Tasks_Of_The_Ledger_Entry_Of_TASK_0509_And_Of_Each_Later_Entry()
+    {
+        var ledger = "# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n\n## v0.491 — P0.207 (P0.207, TASK-0510)\n\n"
+            + "## v0.492 — The rule (P0.208, TASK-0509)\n\n## v0.493 — K24 (K24, TASK-0493)\n";
+        Assert.Equal(["TASK-0493", "TASK-0509"], TasksBoundBySelfReview(ledger)!.Order(StringComparer.Ordinal));
+        Assert.Null(TasksBoundBySelfReview("# Ledger\n\n## v0.490 — R35 (R35, TASK-0505)\n"));
     }
 
     // The cases of the method of the decision of 2026-10-27. The ledger starts at the
@@ -298,34 +368,34 @@ public class CodebaseReviewGateTests
     // Since TASK-0107 a heading that names a product phase counts (finding T84), and
     // UnnamedProductTasks refuses the row that does not name its task.
     [Theory]
+    // TASK-0509: the limit is fifteen product milestones, and entries of track 0, of governance or with no task never
+    // make a review due.
     [InlineData("seven governance entries", false)]
-    [InlineData("four product entries", false)]
-    [InlineData("five product entries", true)]
-    [InlineData("twelve track 0 entries", false)]
-    [InlineData("thirteen track 0 entries", true)]
-    [InlineData("five product entries under governance headings", true)]
-    [InlineData("five entries of a phase whose row names another task", true)]
-    [InlineData("thirteen entries with no task", true)]
+    [InlineData("fifteen product entries", false)]
+    [InlineData("sixteen product entries", true)]
+    [InlineData("forty track 0 entries", false)]
+    [InlineData("sixteen product entries under governance headings", true)]
+    [InlineData("sixteen entries of a phase whose row names another task", true)]
+    [InlineData("forty entries with no task", false)]
     public void A_Review_Follows_The_Product_Milestones(string scenario, bool overdue)
     {
         var (count, heading) = scenario switch
         {
             "seven governance entries" => (7, "(governance, TASK-0001)"),
-            "four product entries" => (4, "(R7, TASK-0002)"),
-            "five product entries" => (5, "(R7, TASK-0002)"),
-            "twelve track 0 entries" => (12, "(P0.33, TASK-0004)"),
-            "thirteen track 0 entries" => (13, "(P0.33, TASK-0004)"),
-            "five product entries under governance headings" => (5, "(governance, TASK-0002)"),
-            "five entries of a phase whose row names another task" => (5, "(R8, TASK-0003)"),
-            "thirteen entries with no task" => (13, "(governance)"),
+            "fifteen product entries" => (15, "(R7, TASK-0002)"),
+            "sixteen product entries" => (16, "(R7, TASK-0002)"),
+            "forty track 0 entries" => (40, "(P0.33, TASK-0004)"),
+            "sixteen product entries under governance headings" => (16, "(governance, TASK-0002)"),
+            "sixteen entries of a phase whose row names another task" => (16, "(R8, TASK-0003)"),
+            "forty entries with no task" => (40, "(governance)"),
             _ => throw new ArgumentException(scenario),
         };
 
         var ledger = "# Ledger\n\n## v0.9 — Before\n\n## v0.10 — The review (governance, TASK-0001)\n"
             + string.Concat(Enumerable.Range(11, count).Select(minor => $"\n## v0.{minor} — An entry {heading}\n"));
-        var (product, entries) = MilestonesAfter((0, 10), ledger, Rows);
+        var (product, _) = MilestonesAfter((0, 10), ledger, Rows);
 
-        Assert.Equal(overdue, product > ProductMilestoneLimit || entries > EntryLimit);
+        Assert.Equal(overdue, product > ProductMilestoneLimit);
     }
 
     // A ledger heading and the task that it names, for example
