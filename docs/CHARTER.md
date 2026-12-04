@@ -77,7 +77,9 @@ A change to an objective needs a decision from the owner. See `CLAUDE.md`, secti
 10. Learning and usefulness are both objectives. One does not have priority.
 11. Editable parametric CAD is an objective, not an option. Assemblies of the bodies of one part with joints, and the
     geometric checks of their motion, have a place in the roadmap after P10c (ADR-0126, the decision of the owner of
-    2026-11-12).
+    2026-11-12). A body of an assembly is a native body or a mesh body of a file. A check of motion covers the travel of
+    one joint and a sequence of poses of many joints. The engine computes no force and no time (the decision of the owner
+    of 2026-12-04, ADR-0207).
 12. Time is irregular and limited. Each milestone must end in one session. A person must be able to
     continue it after three weeks.
 
@@ -86,8 +88,11 @@ A change to an objective needs a decision from the owner. See `CLAUDE.md`, secti
 13. Scenes become very large.
 14. Materials, chemistry and DNA are directions. They have no dataset and no workflow now.
 15. Machine vision comes before materials, chemistry and DNA.
-16. Simulation is a long-term ambition. Examples are airflow over a car and molecular data. A load check of a printed
-    part follows the assembly work (ADR-0126).
+16. Simulation is a long-term ambition. Examples are airflow over a car and molecular data. The engine computes no
+    dynamics and no stress. It exports a mechanism or the load case of a part in an open format, and a free external
+    program computes the result. That result stays outside the log (anti-objective 5). The first export gives the bodies
+    and the joints of an assembly to a simulator of rigid bodies. A load check of a printed part follows the assembly work
+    (ADR-0126, ADR-0207).
 
 ### The shape of the work
 
@@ -181,7 +186,12 @@ Do not build one of these under a current task.
 - An event schema from a registry.
 - Electrical schematics.
 - Materials, chemistry and biological data.
-- Simulation and analysis, other than the geometric checks and the load check of ADR-0126.
+- Simulation and analysis in the engine, other than the geometric checks, the poses of a motion and the load check of
+  ADR-0126. An export file for an external program is not a simulation (ADR-0207).
+- A solver for a closed loop of joints.
+- A record in the Document of a run of an external program.
+- The result of an external program in the view: a played motion or a field on a body.
+- The static balance of a pose and the torque at a joint.
 - Mesh shaders, and culling on the graphics processor.
 - A renderer that uses WebGPU, for a web client.
 
@@ -247,9 +257,12 @@ Each refusal below is a measured wall, not a preference. The measurements are in
 
 ### What we do not write
 
-15. **No solver for fluid dynamics. No mesh generator. No engine for molecular dynamics.** Each one
-    is the work of many hundreds of people, and each one exists as free software. A small program
-    that teaches you a method is correct. A program that the engine depends on is not.
+15. **No solver for fluid dynamics. No solver for the dynamics of rigid bodies or of contact. No solver for finite
+    elements. No mesh generator for analysis. No engine for molecular dynamics.** Each one is the work of many hundreds
+    of people, and each one exists as free software. A tessellation for the display or for an STL export is not a mesh
+    generator for analysis. A small program of our own that teaches a method is correct. A program of our own that the
+    engine depends on is not. Code of `Engine.*` starts no external program. The engine writes an export file, and a
+    client or a host runs the free program (ADR-0207).
 
 ### Determinism
 
