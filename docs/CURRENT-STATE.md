@@ -15634,3 +15634,46 @@ New tests: 9. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine
 followed it (K24 is the fourth); the limit is now fifteen. The owner said "Merge P0.208" on 2026-12-04. The branch took `main`
 at v0.492 with P0.207 (TASK-0510) and K24 (TASK-0493), and this entry takes v0.493; R34 takes the next free version. The
 failed runs since the entry v0.492, from the runs: none (run 47245835742 of `main` passed).
+
+## v0.494 — The answers on motion, simulation and FEM in the charter, ADR-0207 and the roadmap (P0.210, TASK-0511)
+
+On 2026-12-04 the owner answered the questions of `docs/proposals/2026-12-04-queue-motion-and-fem.md` in the planning
+session: "C1 A, C2 A, Q1-Q13 all A". This entry records Q1 A to Q13 A. P0.211 takes C1 and C2.
+
+**The charter (Q7 A).** Objective 11 says that a body of an assembly is a native body or a mesh body of a file, that a
+check of motion covers the travel of one joint and a sequence of poses, and that the engine computes no force and no time.
+Objective 16 says that the engine exports a mechanism or the load case of a part in an open format, and that a free external
+program computes the result outside the log. Anti-objective 15 now also refuses a solver for the dynamics of rigid bodies or
+of contact, a solver for finite elements and a mesh generator for analysis; it says that a tessellation for the display or
+for an STL export is not one, and that code of `Engine.*` starts no external program. The non-goal "Simulation and analysis"
+says "in the engine", and four non-goals follow it: a solver for a closed loop of joints, a record of a run of an external
+program, the result of an external program in the view, and the static balance of a pose with the torque at a joint (Q10 A).
+The charter still numbers twenty objectives.
+
+**ADR-0207.** It records each answer: the robot files stay outside the repository (Q1 A); the SIXpack is the first case
+(Q2 A); a connector on a mesh body is a frame in the frame of the body (Q3 A); the poses use the preview of a proposal first
+(Q5 A); R24, P12 and P13 come after R37 (Q6 A); MuJoCo, run by hand, comes first (Q8 A); an export has the same bytes on each
+platform of the pipeline (Q9 A); objective 13 and track V get no new row (Q11 A); the legs are serial chains, and the owner
+gives mirrored STL files (Q12 A); the servos are native boxes with the role "context" (Q13 A). Item 7 of the same section of
+the proposal, the rule of acceptance of a motion row, had no question number; the session took "all A" to cover it (ADR-0207
+item 14). Q4 A came after K24 shipped the tree and the join together at v0.492, so it is overtaken, and P0.209 measures the
+robot parts. ADR-0207 amends ADR-0126 item 1 (the earlier charter words) and ADR-0157 item 12: the SIXpack and then the
+Spiderbot V6 are validation cases. ADR-0207 item 1 reads "Code of `Engine.*`" as the engine code of `CLAUDE.md`:
+`Engine.Contracts`, `Engine.Core`, `Engine.Kernel` and `Engine.Geometry.Manifold`. A client, a host and the tests are not
+engine code, and `Engine.Tests` starts `git` and `node` today. The owner can change this reading.
+
+**The roadmap.** New rows: P0.209 (the measure of the robots), P0.210 (this task), P0.211 (C1 and C2), K27, K29, K14.0, R36,
+R37, P22b and P24. K26, K28 and P22a hold the decided form, and no detail of them is a proposal now. The section "Order" gives
+the next rows: P0.211, P0.209, K26, K27, P22a, K28, R36 and R37.
+
+**Proof.** No code changes. A clean build gives 0 warnings, and `dotnet test` passes with the image tests;
+`ObjectiveReferenceGateTests` reads the new charter text. The write-set check and `eng/repo-gates` pass. Not verified:
+continuous integration has not run on this commit; nobody imported the robot files into the engine; no gate holds the
+rule "no external program" or the same export bytes. A review agent that did not write the change read the diff, and this
+task corrected its findings: the reading of `Engine.*`, the two meanings of "Q3 A", the answer Q4 A in the row K24, the
+words of item 14, and `affects` of ADR-0207, which now names the charter.
+
+New tests: 0. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.493, from the runs: none (runs 47288884919 and
+47290053710 of the branch `p0208-renumber` and run 47291323330 of `main` passed).

@@ -7,7 +7,7 @@ date: 2026-11-15
 supersedes: []
 superseded-by: []
 amends: ['0126']
-amended-by: ['0162', '0191', '0193']
+amended-by: ['0162', '0191', '0193', '0207']
 affects:
   - docs/proposals/2026-11-15-assembly-and-agent-design.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
@@ -90,8 +90,9 @@ for A2. The owner accepted the order of the features of the Plasticity file.
     - K19, K20, K22, R29 and P8b, each on its own decision; K14 after R24, as before.
 12. **The validation cases and the criteria (A12).** The tilting support of a light is the case of the fixed mount and of
     the mechanism. The bookcase `Bibliotheque120` of the owner is the case of the furniture, and of the multi-level assembly
-    as modules. The owner gives the sizes. Each end-to-end row (R24, R28) uses the criteria C1 to C11 of section 13 of the
-    design file.
+    as modules. The owner gives the sizes. The hexapod robot SIXpack, and then the Spiderbot V6, are the cases of a mechanism
+    with many joints and of a mesh body in an assembly (ADR-0207). Each end-to-end row (R24, R28) uses the criteria C1 to
+    C11 of section 13 of the design file. R37 uses them where they fit.
 13. **The agent (A13, A15).** The first picture for an agent is the SVG of a view (P10a), which each host can give. A
     rendered picture on the desktop host can follow. A guide for an agent comes first (P17); a server of the Model Context
     Protocol (MCP) that wraps the HTTP surface can follow.
@@ -126,3 +127,4 @@ record and is not in that field. So the code of a later phase cites the ADR of i
 - 2026-11-18 · TASK-0403 · Amended by ADR-0162: P0.162 and the slices R30a to R30i of the 2D views come after P10c and before K10 (the answer of the owner of 2026-11-18 to Q19).
 - 2026-11-28 · TASK-0474 · ADR-0191 amends item 2: the measure of K10a decided the model of a move: a placement as data, set by `PlaceBody`.
 - 2026-11-28 · TASK-0479 · ADR-0193 amends items 3 and 4: the joints of P11a, a pivot for the revolute kind, a connector on a face or a datum with its frame in the frame of its body, and the place of each child from the tree.
+- 2026-12-04 · TASK-0511 · ADR-0207 amends item 12: the two hexapod robots of the owner are validation cases (the answers Q1 A to Q13 A).
