@@ -1,7 +1,7 @@
 ---
 id: 0511
 title: The record of the answers of 2026-12-04 to the questions on motion, simulation and FEM, in the charter and the roadmap
-status: Active
+status: Done
 phase: P0.210
 opened: 2026-12-04
 depends-on: [0509]
@@ -89,3 +89,4 @@ Self-review: a review agent that did not write the change read the diff before 2
   charter; the rows K26, K28 and P22a name the two meanings of "Q3 A"; the row K24 records Q4 A as overtaken.
 - 2026-12-04: the session of the queue merged `main` at v0.494 (P0.212, TASK-0513) into this task on the branch
   `p0210-renumber`, with the approval of the owner in that session; this task takes v0.495.
+- 2026-12-04: run 47317339181 of `57588595` passed on each job. Closed at v0.495.
