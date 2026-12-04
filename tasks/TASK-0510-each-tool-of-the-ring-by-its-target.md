@@ -1,7 +1,7 @@
 ---
 id: 0510
 title: The layout test checks each tool of the ring by its target with no skip, and each fault is corrected
-status: Active
+status: Done
 phase: P0.207
 opened: 2026-12-04
 depends-on: [0506]
@@ -65,7 +65,7 @@ layout has no fault.
 - [x] `Faults` checks each tool of the ring by its target with no skip under a panel.
 - [x] No fault at each size of the list and of a resize, in each state.
 - [x] An injection in each correction makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -85,7 +85,7 @@ them:
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch p0207-ring-faults) · v0.491
+Status: Done · commit (the merge of the branch p0207-ring-faults) · v0.491
 
 ## Method
 
@@ -107,3 +107,4 @@ Weakest:    the frames of the tests are the first three frames; a layout that ne
   (`Each_Control_Stays_In_The_Display_And_Free_For_A_Tap(640, 360)`), images that do not narrow
   (`Each_Size_Of_A_Resize_From_The_Minimum_Keeps_Each_Control_Free(ImagesOpen)`), and a window of a cut that fits its content
   (`Each_Control_Stays_In_The_Display_And_Free_For_A_Tap(640, 360)`). Each named test failed, with no compile error.
+- 2026-12-04: run 47234031424 of `b0b74205` passed on each job. Closed at v0.491.
