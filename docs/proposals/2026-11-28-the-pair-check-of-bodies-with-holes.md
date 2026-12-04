@@ -3,8 +3,8 @@
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
 - Date: 2026-11-28. TASK-0493, phase K24. Written under the standing order of 2026-11-28.
-- Status: a proposal. Not a rule. It changes no code and no ADR. The row K24 says that its ADR decides the method; the method
-  changes the time that a query can hold the session, so the owner chooses it.
+- Status: answered on 2026-11-30 (section 7). ADR-0206 holds the decision. The row K24 says that its ADR decides the method; the
+  method changes the time that a query can hold the session, so the owner chose it.
 
 ## 1 The question
 
@@ -69,3 +69,14 @@ computer of the owner).
 
 - The travel of the lamp case: K12a and K12b work on it when the check works on it.
 - The order of K12 and K24: P0.202 (TASK-0492) records it.
+
+## 7 The answer of the owner
+
+On 2026-11-30 the owner answered "Join tiles + box tree (Recommended)", a new option and not Q1 A as written. P0.205
+(TASK-0506) recorded it in row K24, and TASK-0493 records it here:
+
+1. **Q1.** Item 1 of section 3 (the join of the convex pieces of a face that share an edge), and a tree of boxes, built in a
+   fixed order, in the place of item 2 (the filter of boxes in doubles still compares each piece with each piece). Then item 3:
+   a new bound from a new measure with both.
+2. **Q2 A.** The join runs in a copy for the check and the travel only. The solids of the Document do not change.
+3. **Q3 A.** A new bound from a new measure, which stays a count; the task measures the tree before it sets the bound.
