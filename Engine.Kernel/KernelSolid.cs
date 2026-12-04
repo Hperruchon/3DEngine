@@ -83,6 +83,144 @@ public sealed class KernelSolid
         return Closed(feature, faces);
     }
 
+    // ADR-0206 item 1 (phase K24, TASK-0493; the answer "Join tiles + box tree" of the owner of 2026-11-30): a copy of the solid
+    // with fewer polygons, for the pair check and the travel only. Two convex polygons of one plane, with the same side, that
+    // share an edge (the edge from a to b in one and from b to a in the other) become one polygon when their union is convex.
+    // A vertex of the union on a straight line between its neighbours goes. The union takes the place and the tag of the
+    // earlier polygon. Each test uses + - * and comparisons on exact rationals, so the surface of the copy is the surface of
+    // the solid: each point, each volume and each distance stays. The booleans cut a face into many convex pieces; this joins
+    // the pieces that share a whole edge, and not the pieces that meet at a T-junction.
+    public KernelSolid JoinedTiles()
+    {
+        var groups = new List<List<KernelPolygon?>>();
+        var byPlane = new Dictionary<PlaneR, int>();
+        foreach (var polygon in Polygons)
+        {
+            var key = polygon.Plane.Canonical();
+            if (!byPlane.TryGetValue(key, out var index))
+            {
+                byPlane[key] = index = groups.Count;
+                groups.Add([]);
+            }
+
+            groups[index].Add(polygon);
+        }
+
+        var result = new List<KernelPolygon>(Polygons.Count);
+        foreach (var group in groups)
+        {
+            JoinGroup(group);
+            result.AddRange(group.OfType<KernelPolygon>());
+        }
+
+        return new KernelSolid(result);
+    }
+
+    // The joins of the polygons of one plane, in place. A map gives the polygon of each directed edge, so a polygon finds the
+    // polygon on the other side of each of its edges with no walk of the group. The walk takes the polygons in their order: a
+    // polygon takes the first polygon, in the order of its own edges, whose union with it is convex, and the union goes to the
+    // earlier place of the two. The walk then goes on from that place, so a union that a join makes is tested again, and at the
+    // end no two polygons of the group join. The order of each step is the order of the polygons and of their vertices, so each
+    // run gives the same polygons.
+    private static void JoinGroup(List<KernelPolygon?> group)
+    {
+        if (group.Count < 2)
+            return;
+        var normal = group[0]!.Plane.Normal;
+        var edges = new Dictionary<(Vector3R From, Vector3R To), int>();
+        void Enter(int index)
+        {
+            var vertices = group[index]!.Vertices;
+            for (var v = 0; v < vertices.Count; v++)
+                edges.TryAdd((vertices[v], vertices[(v + 1) % vertices.Count]), index);
+        }
+
+        void Leave(int index)
+        {
+            var vertices = group[index]!.Vertices;
+            for (var v = 0; v < vertices.Count; v++)
+            {
+                var edge = (vertices[v], vertices[(v + 1) % vertices.Count]);
+                if (edges.TryGetValue(edge, out var owner) && owner == index)
+                    edges.Remove(edge);
+            }
+        }
+
+        for (var index = 0; index < group.Count; index++)
+            Enter(index);
+
+        var i = 0;
+        while (i < group.Count)
+        {
+            if (group[i] is not { } p || Partner(p, i) is not { } found)
+            {
+                i++;
+                continue;
+            }
+
+            var (low, high) = i < found.Other ? (i, found.Other) : (found.Other, i);
+            Leave(i);
+            Leave(found.Other);
+            group[low] = group[low]! with { Vertices = found.Vertices };
+            group[high] = null;
+            Enter(low);
+            i = low;
+        }
+
+        // The first polygon, in the order of the edges of p, on the other side of an edge of p, whose union with p is convex.
+        (int Other, List<Vector3R> Vertices)? Partner(KernelPolygon p, int index)
+        {
+            var pv = p.Vertices;
+            for (var v = 0; v < pv.Count; v++)
+            {
+                var (a, b) = (pv[v], pv[(v + 1) % pv.Count]);
+                if (!edges.TryGetValue((b, a), out var other) || other == index || group[other] is not { } q)
+                    continue;
+                var qv = q.Vertices;
+                var k = 0;
+                while (k < qv.Count && (qv[k] != b || qv[(k + 1) % qv.Count] != a))
+                    k++;
+                if (k == qv.Count)
+                    continue;
+
+                // The union goes from b round p to a, then round q back to b.
+                var union = new List<Vector3R>(pv.Count + qv.Count - 2);
+                for (var m = 0; m < pv.Count; m++)
+                    union.Add(pv[(v + 1 + m) % pv.Count]);
+                for (var m = 2; m < qv.Count; m++)
+                    union.Add(qv[(k + m) % qv.Count]);
+                if (Convex(union, normal) is { } vertices)
+                    return (other, vertices);
+            }
+
+            return null;
+        }
+    }
+
+    // The vertices with each vertex on a straight line between its neighbours removed, when each turn is to the left about the
+    // normal; else null. A turn back (a vertex where the polygon folds) is not convex.
+    private static List<Vector3R>? Convex(List<Vector3R> vertices, Vector3R normal)
+    {
+        var kept = new List<Vector3R>(vertices.Count);
+        for (var i = 0; i < vertices.Count; i++)
+        {
+            var (before, at, after) = (vertices[(i + vertices.Count - 1) % vertices.Count], vertices[i], vertices[(i + 1) % vertices.Count]);
+            var turn = (at - before).Cross(after - at).Dot(normal).Sign;
+            if (turn < 0)
+                return null;
+            if (turn == 0)
+            {
+                if ((at - before).Dot(after - at).Sign <= 0)
+                    return null;
+                continue;
+            }
+
+            kept.Add(at);
+        }
+
+        return kept.Count >= 3 ? kept : null;
+    }
+
     // The solid moved by an exact offset; each tag stays.
     public KernelSolid Translate(Vector3R offset) => new([.. Polygons.Select(p => p.Moved(offset))]);
 

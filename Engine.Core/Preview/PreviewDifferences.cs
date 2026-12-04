@@ -267,9 +267,9 @@ internal sealed class PreviewValues
 }
 
 // ADR-0188 item 8 (phase P16, TASK-0463, Q6 A of the codebase review of 2026-11-23): the bound of the sum of the work of the
-// checks of one preview, after the commands and before them. Each check gives its work before it splits (CheckInterferenceQueryHandler), and
-// the fork adds it here. The bound is the limit of one check, so one preview costs at most the work of one check at its limit,
-// about 13 s for an intersection on the computer of the owner. The first pair that its check refuses for the work, and each
+// checks of one preview, after the commands and before them. Each check gives the work that it counted (CheckInterferenceQueryHandler),
+// and the fork adds it here. The bound is the limit of one check, so one preview costs at most the work of one check at its limit,
+// about 12 s on the computer of the owner (ADR-0206 items 3 and 5, phase K24, TASK-0493). The first pair that its check refuses for the work, and each
 // pair after it, has the state limit.
 internal sealed class PreviewWork
 {
@@ -278,7 +278,7 @@ internal sealed class PreviewWork
     // The state of a pair after the bound: limit, with the code of the bound of work and no check.
     public static PairState Bounded { get; } = new(PairStates.Limit, null, new ErrorDetail(
         DiagnosticCodes.CheckWorkLimit,
-        $"The checks of this preview reached the bound of {Most} products of the pieces before this pair (ADR-0188 item 8)."));
+        $"The checks of this preview reached the bound of {Most} tests of the pieces before this pair (ADR-0188 item 8)."));
 
     public PreviewWork(long most = Most) => Left = most;
 

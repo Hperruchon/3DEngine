@@ -80,6 +80,32 @@ public static class PlanarBoolean
         return Solid(left.AllPolygons());
     }
 
+    // ADR-0206 item 3 (phase K24, TASK-0493): a boolean of the pair check with a limit of its splits. The count of the splits
+    // goes into Used, also when the walk stops; past the limit the walk throws SplitLimitException. The limit changes no result
+    // of a walk that ends under it.
+    public static KernelSolid? Intersect(KernelSolid a, KernelSolid b, SplitCount count, CancellationToken cancel)
+        => Limited(count, () => Intersect(a, b, cancel));
+
+    public static KernelSolid? Subtract(KernelSolid a, KernelSolid b, SplitCount count, CancellationToken cancel)
+        => Limited(count, () => Subtract(a, b, cancel));
+
+    private static KernelSolid? Limited(SplitCount count, Func<KernelSolid?> boolean)
+    {
+        ArgumentNullException.ThrowIfNull(count);
+        var start = Bsp.SplitsOnThisThread;
+        var most = Math.Max(count.Most, 0);
+        Bsp.SplitLimitOnThisThread = most > long.MaxValue - start ? long.MaxValue : start + most;
+        try
+        {
+            return boolean();
+        }
+        finally
+        {
+            count.Used = Bsp.SplitsOnThisThread - start;
+            Bsp.SplitLimitOnThisThread = null;
+        }
+    }
+
     // ADR-0057 item 10 (TASK-0445, finding E222): the part of the solid behind the plane through the point, whose normal
     // points to the side that goes, closed by the cap on the plane. Each polygon behind the plane stays, and each polygon
     // that crosses it splits at the exact point of each edge on the plane, as the partition of item 5 splits it; each part

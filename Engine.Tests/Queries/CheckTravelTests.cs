@@ -95,6 +95,21 @@ public sealed class CheckTravelTests
         Assert.InRange((10 * fine.Contact!.Sin) + (5 * fine.Contact.Cos), 8 - 1e-4 - 1e-9, 8 + 1e-9);
     }
 
+    // ADR-0206 item 6 (phase K24, TASK-0493): each sample counts its tests as they run. With a limit of one test, the first sample
+    // passes the limit and the travel is refused with E-CHECK-WORK-LIMIT; with the limit of one check, the same travel has its
+    // contact.
+    [Fact]
+    public async Task A_Sample_Whose_Tests_Pass_The_Limit_Refuses_The_Travel()
+    {
+        var (session, _, _, joint) = await Scene();
+        await Box(session, 6, 60, 4, 23, 0, 10);
+
+        var refused = await session.Query<TravelInfo>(new CheckTravelQuery { JointId = joint, WorkLimit = 1 });
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
+        Assert.Contains("limit of 1 tests", refused.Error!.Message, StringComparison.Ordinal);
+        Assert.False((await Travel(session, joint)).Free);
+    }
+
     // Item 2: the child touches its parent at each turn, and the pair of a joint is exempt, so a travel with no
     // other body near is free, from the lower to the upper limit.
     [Fact]

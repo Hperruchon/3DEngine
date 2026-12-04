@@ -5,7 +5,7 @@ status: Active
 phase: K24
 opened: 2026-11-28
 depends-on: [0492]
-governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0057, 0060, 0076, 0089, 0112, 0180, 0181, 0182, 0185, 0188, 0191, 0192, 0194, 0195, 0196, 0198, 0200]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0057, 0060, 0076, 0089, 0112, 0180, 0181, 0182, 0185, 0188, 0191, 0192, 0194, 0195, 0196, 0198, 0200, 0206]
 writes:
   create:
     - tasks/TASK-0493-the-pair-check-of-bodies-with-holes.md
@@ -23,6 +23,7 @@ writes:
     - Engine.Core/Queries/NearestPoints.cs
     - Engine.Core/Queries/CheckInterferenceQuery.cs
     - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
+    - Engine.Core/Queries/CheckTravelQuery.cs
     - Engine.Core/Queries/CheckTravelQueryHandler.cs
     - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
     - Engine.Core/Queries/ExactSweep.cs
@@ -30,6 +31,7 @@ writes:
     - Engine.Tests/Assembly/LampSupportCaseTests.cs
     - Engine.Tests/Http/ProposalAcceptTests.cs
     - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
+    - Engine.Tests/Queries/CheckTravelTests.cs
     - docs/adr/0182-the-pair-check-at-one-position.md
     - docs/adr/0188-the-accept-after-a-preview-and-the-group-in-the-log.md
     - docs/adr/0195-the-travel-of-a-pivot.md

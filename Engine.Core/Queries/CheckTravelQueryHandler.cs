@@ -55,8 +55,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         Tolerance = input.Parameters.GetValueOrDefault("tolerance") as double?,
     };
 
-    // A body of the travel: its solid and its pieces in the Document now, or the solid of its shape for a body that turns.
-    private sealed record Part(Guid Id, KernelSolid Solid, IReadOnlyList<NearestPoints.Piece> Pieces, Vector3R Low, Vector3R High);
+    // A body of the travel: its solid and the tree of its pieces in the Document now, or the solid of its shape for a body that
+    // turns. ADR-0206 items 1 and 2 (phase K24, TASK-0493): each solid is a copy with its tiles joined.
+    private sealed record Part(Guid Id, KernelSolid Solid, NearestPoints.Tree Tree, Vector3R Low, Vector3R High);
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
@@ -90,20 +91,25 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         }
 
         var turning = moving.Select(item => item.Body.Handle.Id).ToHashSet();
-        var still = new List<Part>();
+        var still = new List<(Guid Id, KernelSolid Solid)>();
         foreach (var body in LogOrder.Bodies(document).Where(body => !turning.Contains(body.Handle.Id)))
         {
             var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
             if (solid is null)
                 return Failure(error!);
-            still.Add(Of(body.Handle.Id, solid));
+            still.Add((body.Handle.Id, solid));
         }
 
+        // ADR-0206 items 3 and 4 (phase K24, TASK-0493): the count of the pieces before the join, with the limit of the pair check;
+        // then each sample counts its tests as they run, with the limit of one check.
+        var pieces = moving.Sum(m => (long)m.Shape.Polygons.Count) + still.Sum(s => (long)s.Solid.Polygons.Count);
+        if (pieces > CheckInterferenceQueryHandler.PieceLimit)
+            return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel holds {pieces} pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0206 item 4).");
+        moving = [.. moving.Select(m => (m.Body, m.Shape.JoinedTiles()))];
+        var parts = still.Select(s => Of(s.Id, s.Solid.JoinedTiles())).ToList();
+
         var exempt = document.Joints.Select(other => Key(other.ParentBodyId, other.ChildBodyId)).ToHashSet();
-        var pairs = moving.SelectMany(m => still.Where(s => !exempt.Contains(Key(m.Body.Handle.Id, s.Id))).Select(s => (Moving: m, Still: s))).ToList();
-        var work = pairs.Sum(pair => (long)pair.Moving.Shape.Polygons.Count * pair.Still.Pieces.Count);
-        if (work > CheckInterferenceQueryHandler.WorkLimit)
-            return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel needs {work} products of the pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.WorkLimit}.");
+        var pairs = moving.SelectMany(m => parts.Where(s => !exempt.Contains(Key(m.Body.Handle.Id, s.Id))).Select(s => (Moving: m, Still: s))).ToList();
 
         // Item 2: the placement of each body that turns at a value of the joint.
         Dictionary<Guid, BodyPlacement> At(JointValue value)
@@ -116,7 +122,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         }
 
         if (joint.Kind == JointRecord.Slider)
-            return Slide(joint, limits, parentPlacement, At(limits.Lower), pairs, tolerance, ct);
+            return Slide(joint, limits, parentPlacement, At(limits.Lower), pairs, tolerance, travel.WorkLimit, ct);
 
         var (lower, upper) = (Unit(limits.Lower.Cos, limits.Lower.Sin), Unit(limits.Upper.Cos, limits.Upper.Sin));
 
@@ -145,10 +151,12 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         var bound = (radius * (1 + 1e-9)) + 1e-9;
 
         // Item 3: the smallest gap of a pair at a value of the joint. The first sample also finds an overlap, which has the gap 0;
-        // after it a contact comes before an overlap, because no step passes a gap.
-        (double Gap, Guid Moving, Guid Still) Sample((double C, double S) value, bool first)
+        // after it a contact comes before an overlap, because no step passes a gap. ADR-0206 item 3: a sample whose tests pass the
+        // limit of one check gives null.
+        (double Gap, Guid Moving, Guid Still)? Sample((double C, double S) value, bool first)
         {
             var placed = At(Value(value));
+            var work = new NearestPoints.WorkCount(travel.WorkLimit);
             var best = (Gap: double.PositiveInfinity, Moving: Guid.Empty, Still: Guid.Empty);
             foreach (var group in pairs.GroupBy(pair => pair.Moving.Body.Handle.Id))
             {
@@ -157,11 +165,22 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
                 foreach (var (_, other) in group)
                 {
                     ct.ThrowIfCancellationRequested();
+                    var overlap = false;
+                    if (first && ShareVolume(part, other))
+                    {
+                        var (done, solid) = CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(part.Solid, other.Solid, count, ct), work);
+                        if (!done)
+                            return null;
+                        overlap = solid is not null;
+                    }
+
                     double gap;
-                    if (first && ShareVolume(part, other) && PlanarBoolean.Intersect(part.Solid, other.Solid, ct) is not null)
+                    if (overlap)
                         gap = 0;
+                    else if (NearestPoints.Nearest(part.Tree, other.Tree, work, ct) is { } near)
+                        gap = Math.Sqrt(near.Squared.ToDouble());
                     else
-                        gap = Math.Sqrt(NearestPoints.Nearest(part.Pieces, other.Pieces, ct)!.Value.Squared.ToDouble());
+                        return null;
                     if (gap < best.Gap)
                         best = (gap, group.Key, other.Id);
                 }
@@ -186,7 +205,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         {
             if (samples > SampleLimit)
                 return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel needs more than {SampleLimit} samples at the tolerance {tolerance} mm (ADR-0195 item 5).");
-            var (gap, movingId, stillId) = pairs.Count == 0 ? (double.PositiveInfinity, Guid.Empty, Guid.Empty) : Sample(value, samples == 1);
+            if ((pairs.Count == 0 ? (double.PositiveInfinity, Guid.Empty, Guid.Empty) : Sample(value, samples == 1)) is not var (gap, movingId, stillId))
+                return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
             if (gap <= tolerance)
                 return Success(new TravelInfo(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper)));
 
@@ -226,6 +246,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         Dictionary<Guid, BodyPlacement> start,
         List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> pairs,
         double tolerance,
+        long limit,
         CancellationToken ct)
     {
         var frame = joint.Parent.Frame;
@@ -233,9 +254,11 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         var n = Vector3R.FromDoubles(nx, ny, nz);
         var low = Rational.FromDouble(limits.Lower.Distance);
         var span = Rational.FromDouble(limits.Upper.Distance) - low;
-        var work = pairs.Sum(pair => ExactSweep.Work(pair.Moving.Shape, pair.Still.Solid));
-        if (work > CheckInterferenceQueryHandler.WorkLimit)
-            return Failure(DiagnosticCodes.CheckWorkLimit, $"The sweep of the slider needs {work} tests of the features of its bodies, above the limit of {CheckInterferenceQueryHandler.WorkLimit} (ADR-0196 item 3).");
+        var sweeps = pairs.Sum(pair => ExactSweep.Work(pair.Moving.Shape, pair.Still.Solid));
+        if (sweeps > ExactSweep.SweepLimit)
+            return Failure(DiagnosticCodes.CheckWorkLimit, $"The sweep of the slider needs {sweeps} tests of the features of its bodies, above the limit of {ExactSweep.SweepLimit} (ADR-0196 item 3).");
+        var work = new NearestPoints.WorkCount(limit);
+        var refused = Failure(DiagnosticCodes.CheckWorkLimit, $"The test of the contacts at the lower limit of the slider passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
 
         Rational? best = null;
         var (movingId, stillId) = (Guid.Empty, Guid.Empty);
@@ -248,8 +271,23 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
             // Finding E257 of the third codebase review of 2026-11-28 (TASK-0498): a pair that touches at the lower limit, at an
             // exact distance of zero, has its contact there, as a pivot has (ADR-0196, History). A face parallel to the direction
             // gives no event of the sweep, so the sweep alone takes a later vertex for the first contact.
-            var overlap = ShareVolume(part, still) && PlanarBoolean.Intersect(solid, still.Solid, ct) is not null;
-            var touch = !overlap && NearestPoints.Nearest(part.Pieces, still.Pieces, ct) is { } near && near.Squared.IsZero;
+            var overlap = false;
+            if (ShareVolume(part, still))
+            {
+                var (done, shared) = CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(solid, still.Solid, count, ct), work);
+                if (!done)
+                    return refused;
+                overlap = shared is not null;
+            }
+
+            var touch = false;
+            if (!overlap)
+            {
+                if (NearestPoints.Nearest(part.Tree, still.Tree, work, ct) is not { } near)
+                    return refused;
+                touch = near.Squared.IsZero;
+            }
+
             var first = overlap || touch ? Rational.Zero : ExactSweep.First(solid, still.Solid, n, span, ct);
             if (first is { } distance && (best is null || distance < best.Value))
                 (best, movingId, stillId) = (distance, moving.Body.Handle.Id, still.Id);
@@ -265,7 +303,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         var vertices = solid.Polygons.SelectMany(polygon => polygon.Vertices).ToList();
         var low = new Vector3R(vertices.Min(v => v.X), vertices.Min(v => v.Y), vertices.Min(v => v.Z));
         var high = new Vector3R(vertices.Max(v => v.X), vertices.Max(v => v.Y), vertices.Max(v => v.Z));
-        return new Part(id, solid, [.. solid.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))], low, high);
+        return new Part(id, solid, new NearestPoints.Tree([.. solid.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]), low, high);
     }
 
     // True when two boxes share a length above zero on each axis, as in CheckInterference.
