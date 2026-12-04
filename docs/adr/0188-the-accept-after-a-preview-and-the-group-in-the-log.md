@@ -7,7 +7,7 @@ date: 2026-11-24
 supersedes: []
 superseded-by: []
 amends: ['0015', '0031', '0092', '0130', '0182', '0185', '0187']
-amended-by: ['0190']
+amended-by: ['0190', '0206']
 affects:
   - Engine.Contracts/Command.cs
   - Engine.Core/Persistence/EntryCodec.cs
@@ -141,7 +141,8 @@ TASK-0462), and ordered "Start P16" in the chat on 2026-11-24:
    gives the work that it counted to the fork. The first pair that its check refuses for the work, and each pair after it in the
    order of the plan, has the state `limit`, and the fork does not check it. So one preview costs at most the work of one check
    at its limit, about 13 s for an intersection on the computer of the owner. A client cannot give the limit: the query has no
-   such parameter, and its answer does not change.
+   such parameter, and its answer does not change. ADR-0206 item 5 (TASK-0493): the bound is now 150,000 tests of the count of
+   ADR-0206 item 3, and a check that the count stops has spent the work that it got.
 9. **The window (amends ADR-0187 items 3 and 6).** The window gives the accept the version of the preview that its last frame
    showed. The frame draws the shapes of "Both" also when no panel shows (a portrait display, under 1024 by 600, or the sheet
    page, ADR-0187 item 6), so the shapes count as the preview that the person saw, without the measures and the checks. `Proposals.Kept` gives the code of the note of a held accept, and the panel shows the note first. The line of the
@@ -205,3 +206,5 @@ bytes, so each older file opens and replays as before.
   each case (finding E245 of the codebase review of 2026-11-25).
 - 2026-11-27 · TASK-0473 · ADR-0190 amends items 1, 3 and 4: the `Undo` that reverses a failed group has the group of the
   proposal, the bus takes it from the session and from the log only, and it puts nothing on the redo list (finding E242).
+- 2026-12-04 · TASK-0493 · ADR-0206 amends item 8: the bound of one preview is the limit of one check, 150,000 tests of the new count, and a check that
+  the count stops has spent the work that it got.

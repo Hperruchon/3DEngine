@@ -9,6 +9,11 @@ namespace Engine.Core.Queries;
 // own rule for a pair that touches at the distance zero.
 internal static class ExactSweep
 {
+    // ADR-0206 item 6 (phase K24, TASK-0493): the most tests of the sweeps of one query, and of the intersections of the order of
+    // assembly, as products of the counts of the pieces (ADR-0196 item 3, ADR-0200 item 5). It keeps the value of the limit of the
+    // pair check until TASK-0493; the new count of the pair check (ADR-0206 item 3) does not count a sweep.
+    internal const long SweepLimit = 100_000;
+
     // ADR-0196 item 3: the count of the tests of one pair, for the limit of the work.
     public static long Work(KernelSolid a, KernelSolid b)
     {

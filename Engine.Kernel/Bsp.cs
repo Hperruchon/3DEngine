@@ -148,6 +148,8 @@ internal sealed class Bsp
         List<KernelPolygon> coplanarFront, List<KernelPolygon> coplanarBack, List<KernelPolygon> front, List<KernelPolygon> back)
     {
         splits++;
+        if (splits > splitLimit)
+            throw new SplitLimitException();
         var sides = Sides(plane, approximate, polygon.Vertices);
         var hasFront = sides.Any(side => side > 0);
         var hasBack = sides.Any(side => side < 0);
@@ -212,6 +214,18 @@ internal sealed class Bsp
     private static long splits;
 
     internal static long SplitsOnThisThread => splits;
+
+    // ADR-0206 item 3 (phase K24, TASK-0493): the count of the splits on this thread above which a split stops the walk, or null
+    // for no limit. PlanarBoolean sets it for one boolean with a limit and clears it after. A count and not a time, so each
+    // computer stops at the same split.
+    [ThreadStatic]
+    private static long? splitLimit;
+
+    internal static long? SplitLimitOnThisThread
+    {
+        get => splitLimit;
+        set => splitLimit = value;
+    }
 
     // TASK-0452 (register entry R-0073): the count of the exact signs of a side on this thread, each side that the filter of
     // doubles cannot decide. An exact sign costs products of large integers, and a filter that decides less makes this count

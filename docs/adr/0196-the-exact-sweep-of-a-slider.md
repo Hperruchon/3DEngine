@@ -1,13 +1,13 @@
 ---
 id: 0196
 title: CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0195']
-amended-by: []
+amended-by: ['0206']
 affects:
   - Engine.Core/Queries/CheckTravelQueryHandler.cs
   - Engine.Core/Queries/ExactSweep.cs
@@ -40,7 +40,9 @@ straight line, and the first contact is an exact value.
 3. **The answer and the work.** `TravelInfo` gives the contact as the distance of the slider, `samples` 1, `radius` 0 and the gap
    0; the tolerance is not used, because the sweep is exact. One travel tests at most the work of `CheckInterference`
    (ADR-0182 item 8), counted as the vertices of the one body times the faces of the other, both ways, and the vertices of the
-   one times the vertices of the other for the edges; above it the query gives `E-CHECK-WORK-LIMIT`.
+   one times the vertices of the other for the edges; above it the query gives `E-CHECK-WORK-LIMIT`. ADR-0206 item 7 (TASK-0493):
+   the limit is `ExactSweep.SweepLimit`, 100,000, the value of the old limit of the pair check, and the sweep reads the joined
+   tiles of each body; the test of a contact at the lower limit has the count of ADR-0206 item 3.
 
 ## Alternatives considered
 
@@ -64,3 +66,5 @@ straight line, and the first contact is an exact value.
   alone took a later vertex for the first contact.
 - 2026-11-29 · TASK-0499 · The sweep of item 2 and the count of item 3 moved with no change to `Engine.Core/Queries/ExactSweep.cs`,
   so the order of assembly of ADR-0200 reads the same sweep. The rule of E257 stays in the travel.
+- 2026-12-04 · TASK-0493 · ADR-0206 amends item 3: the sweep has its own limit, `ExactSweep.SweepLimit`, with the value 100,000, and reads the joined
+  tiles; the test of a contact at the lower limit counts its tests as the pair check does.

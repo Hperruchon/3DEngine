@@ -281,22 +281,6 @@ Progress 2026-12-03: TASK-0505 (R35) wrote the size to the log. On the S23 Ultra
 pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 2.6 mm high on that phone. The scale of the user
 interface of the exit is not done, so this entry stays open for it.
 
-### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
-- class: debt
-- opened: 2026-11-26
-- due: 2027-05-25
-- extended: no
-- refs: `3DEngine.ImageTests/ResponsiveLayoutTests.cs` (`Faults`, `Scrolled`), ADR-0113 item 1, ADR-0163 item 4, TASK-0469
-`Faults` skips each item in the columns of a panel and below it, a tool of the ring too, and it reads the middle of an item, not
-its target. With no skip for a tool of the ring, the state Proposal fails at 360 by 560 to 512 by 560 and at 360 by 640: Hide,
-Focus and Dimensions are under the rows (16, 280, 344, 368 at 360 by 560). Until TASK-0469 the skip also hid "Show hidden" on the
-status line at 640 by 360. At 844 by 390 the target of "Show hidden" of a ring of five or six meets the status line
-(483, 326, 828, 374) by about 17 pixels, and its middle does not.
-Exit: a task makes `Faults` check each tool of the ring by its target with no skip, and corrects each fault or records it in an
-ADR, or the owner accepts these cases.
-Progress 2026-11-30: the owner answered "Fix it" (TASK-0506, P0.205). Row P0.207 does the exit: `Faults` checks each tool
-of the ring by its target with no skip, and each fault is corrected or recorded in an ADR.
-
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt
 - opened: 2026-11-28
@@ -335,6 +319,19 @@ started a session that ended at once with "SDL: failed to create window: Android
 was destroyed. A new process then started and worked. The cause is not known: the log does not show what the person did, and no
 second run did it again.
 Exit: a run gives the steps that cause it and a task corrects the start of the session, or the owner accepts it.
+
+### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
+- class: question
+- opened: 2026-12-04
+- due: 2027-03-04
+- extended: no
+- refs: `Engine.Core/Queries/ExactSweep.cs` (`SweepLimit`), `Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs`, ADR-0200 item 5,
+  ADR-0206 item 7, TASK-0493, finding E262 of the codebase review of 2026-11-29
+Finding E262: one round pin in its hole of the command `Hole` needs 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, 55
+times the limit of 100,000, so the order of a part with a pin is refused with `E-CHECK-WORK-LIMIT`. Row K24 (ADR-0206) changed the
+count of the pair check and not the count of the sweeps, which counts features and not tests of a tree.
+Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
+or the owner accepts the refusal.
 
 ## Accepted compromises
 
@@ -514,6 +511,26 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
+- class: debt
+- opened: 2026-11-26
+- due: 2027-05-25
+- extended: no
+- refs: `3DEngine.ImageTests/ResponsiveLayoutTests.cs` (`Faults`, `Scrolled`), ADR-0113 item 1, ADR-0163 item 4, TASK-0469
+`Faults` skips each item in the columns of a panel and below it, a tool of the ring too, and it reads the middle of an item, not
+its target. With no skip for a tool of the ring, the state Proposal fails at 360 by 560 to 512 by 560 and at 360 by 640: Hide,
+Focus and Dimensions are under the rows (16, 280, 344, 368 at 360 by 560). Until TASK-0469 the skip also hid "Show hidden" on the
+status line at 640 by 360. At 844 by 390 the target of "Show hidden" of a ring of five or six meets the status line
+(483, 326, 828, 374) by about 17 pixels, and its middle does not.
+Exit: a task makes `Faults` check each tool of the ring by its target with no skip, and corrects each fault or records it in an
+ADR, or the owner accepts these cases.
+Progress 2026-11-30: the owner answered "Fix it" (TASK-0506, P0.205). Row P0.207 does the exit: `Faults` checks each tool
+of the ring by its target with no skip, and each fault is corrected or recorded in an ADR.
+Closed 2026-12-04 · resolved · TASK-0510. The owner answered "Fix it" on 2026-11-30. `Faults` checks each tool of the ring by its
+target with no skip. The new check found nine cases, and each one is corrected: the rows while a proposal waits on a portrait
+display (ADR-0131 item 1), the ring of the part and a window below its centre, the ring of a body that turns away from the
+windows (ADR-0113 item 5), the open images beside the ring (ADR-0172 item 4), and the width of the window of the row of a cut.
 
 ### R-0061 · The cost of the edge lines on the phone is not measured
 - class: question

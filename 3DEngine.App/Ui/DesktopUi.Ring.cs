@@ -270,14 +270,14 @@ internal sealed unsafe partial class DesktopUi
     // the labels side by side get smaller (ADR-0132 item 2, the answer A of the owner of 2026-11-26). Until TASK-0469, at 640 by
     // 360 "New" of the ring of the part with six segments was under the windows of the top left, and the last tool of a ring of
     // five or six segments was on the status line.
+    // TASK-0510 (phase P0.207, register entry R-0079): when a target of a tool meets a window below the centre, as the status
+    // line, and none of the top left, the ring first tries the place of Layout with no turn: the centre moves up or down as
+    // little as it can, and the labels keep their size. Until TASK-0510 only a window of the top left moved the ring, so at 844
+    // by 390 the target of "Show hidden" of a ring of five or six met the status line by 2 to 17 pixels.
     private RingLayout AwayFromWindows(RingLayout ring, IReadOnlyList<string> labels, Vector2 displaySize)
     {
         var windows = _panels.Concat(_fixed).ToList();
-        List<(Vector4 Face, Vector4 Target)> Boxes(RingLayout trial) => [.. trial.Segments(labels).Select(segment =>
-        {
-            var face = FaceBox(trial, segment, SegmentFace(trial, segment, displaySize, false, labels), displaySize, labels);
-            return (face, TargetOf(new Vector2(face.X, face.Y), new Vector2(face.Z, face.W)));
-        })];
+        List<(Vector4 Face, Vector4 Target)> Boxes(RingLayout trial) => RingBoxes(trial, labels, displaySize);
         bool Free(RingLayout trial)
         {
             var boxes = Boxes(trial);
@@ -287,15 +287,27 @@ internal sealed unsafe partial class DesktopUi
         }
 
         var topLeft = windows.Where(window => window.W < ring.Centre.Y && window.X < ring.Centre.X).ToList();
-        if (!Boxes(ring).Any(box => topLeft.Any(window => Meets(window, box.Target))))
+        var turnFirst = Boxes(ring).Any(box => topLeft.Any(window => Meets(window, box.Target)));
+        if (!turnFirst && !Boxes(ring).Any(box => windows.Any(window => Meets(window, box.Target))))
             return ring;
-        var above = windows.Where(window => window.W < ring.Centre.Y).Select(window => window.W).DefaultIfEmpty(_inset.Y).Max();
-        var below = windows.Where(window => window.Y > ring.Centre.Y).Select(window => window.Y).DefaultIfEmpty(displaySize.Y - _inset.W).Min();
-        for (var step = 1; step <= AwayTurnSteps; step++)
+        for (var step = turnFirst ? 1 : 0; step <= AwayTurnSteps; step++)
         {
-            var turned = ring with { Start = ring.Start + (step * 0.01f), Moved = true };
+            var turned = ring with { Start = ring.Start + (step * 0.01f), Moved = step > 0 };
             var targets = Boxes(turned).Select(box => box.Target).ToList();
-            var (low, high) = (above - targets.Min(target => target.Y), below - targets.Max(target => target.W));
+            // TASK-0510: each target keeps under the windows above the centre and over the windows below it that share its columns,
+            // and in the display. Until TASK-0510 each window above or below the centre counted for each target.
+            var (low, high) = (_inset.Y - targets.Min(target => target.Y), displaySize.Y - _inset.W - targets.Max(target => target.W));
+            foreach (var target in targets)
+            {
+                foreach (var window in windows.Where(window => window.X < target.Z && target.X < window.Z))
+                {
+                    if (window.W < ring.Centre.Y)
+                        low = Math.Max(low, window.W - target.Y);
+                    else if (window.Y > ring.Centre.Y)
+                        high = Math.Min(high, window.Y - target.W);
+                }
+            }
+
             if (low > high)
                 continue;
             var moved = turned with { Centre = turned.Centre + new Vector2(0f, Math.Clamp(0f, low, high)) };
@@ -305,6 +317,38 @@ internal sealed unsafe partial class DesktopUi
 
         return ring;
     }
+
+    // TASK-0510: the turn of a landscape ring of a body away from the windows, with no move of its centre.
+    private RingLayout TurnedFromWindows(RingLayout ring, IReadOnlyList<string> labels, Vector2 displaySize)
+    {
+        var windows = _panels.Concat(_fixed).ToList();
+        bool Free(RingLayout trial)
+        {
+            var boxes = RingBoxes(trial, labels, displaySize);
+            return boxes.All(box => box.Target.X >= 0f && box.Target.Y >= 0f && box.Target.Z <= displaySize.X && box.Target.W <= displaySize.Y
+                    && !windows.Any(window => Meets(window, box.Target)))
+                && boxes.Select((box, i) => boxes.Skip(i + 1).All(other => !Meets(box.Face, other.Face))).All(apart => apart);
+        }
+
+        if (Free(ring))
+            return ring;
+        for (var step = 1; step <= AwayTurnSteps; step++)
+        {
+            var turned = ring with { Start = ring.Start + (step * 0.01f) };
+            if (Free(turned))
+                return turned;
+        }
+
+        return ring;
+    }
+
+    // The box of the label and the icon of each segment of a landscape ring of a body or of the part, and the target of its tap.
+    private List<(Vector4 Face, Vector4 Target)> RingBoxes(RingLayout ring, IReadOnlyList<string> labels, Vector2 displaySize)
+        => [.. ring.Segments(labels).Select(segment =>
+        {
+            var face = FaceBox(ring, segment, SegmentFace(ring, segment, displaySize, false, labels), displaySize, labels);
+            return (face, TargetOf(new Vector2(face.X, face.Y), new Vector2(face.Z, face.W)));
+        })];
 
     // ADR-0132 item 1 (phase R18l, TASK-0363): on the corner ring of a portrait display the segments near its top are side by
     // side, so a label is drawn smaller, down to RingTextMinimum of the size of the font, until it is no wider than the
@@ -526,6 +570,12 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0113 item 5 (phase R32b, TASK-0469): the landscape ring of the part moves away from the windows of the top left.
         if (!_sketchActive && _partRing && !Portrait(displaySize))
             ring = AwayFromWindows(ring, labels, displaySize);
+        // TASK-0510 (phase P0.207, register entry R-0079): a landscape ring of a body keeps its centre at the body, and its span
+        // turns down from its start in steps of 0.01 radians until no target of a tool meets a window and each target is in the
+        // display; its labels keep their size. With no such step it keeps the place of Layout. Until TASK-0510, at 640 by 360
+        // with a selected face, the target of Move met the path line by 2 pixels and the command line by 11.
+        else if (!_sketchActive && body is not null && !Portrait(displaySize))
+            ring = TurnedFromWindows(ring, labels, displaySize);
         _ring = ring;
         _ringLabels = labels;
         // ADR-0116 item 1 (phase R20a, TASK-0341): the face of each segment, and on a body ring the target of its tap. A ring of a

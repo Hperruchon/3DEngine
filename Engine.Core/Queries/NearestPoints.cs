@@ -55,44 +55,187 @@ internal static class NearestPoints
     }
 
     // The nearest pair of points between a piece of a and a piece of b, the first in the order of a, then of b, when
-    // several pairs give the minimum. A pair whose boxes are not nearer than the best pair cannot give a nearer pair.
-    // TASK-0438 (finding E233 of the second codebase review of 2026-11-21): the pair check gives its token, and the outer
-    // loop reads it for each piece.
+    // several pairs give the minimum. TASK-0438 (finding E233 of the second codebase review of 2026-11-21): the pair check
+    // gives its token. ADR-0206 item 2 (phase K24, TASK-0493): the search walks a tree of boxes of each side (Tree), so a far
+    // piece costs no test with each piece of the other side. The answer is the answer of the loop over each piece of a, then
+    // each piece of b, that the search had until TASK-0493.
     public static Pair? Nearest(IReadOnlyList<Piece> a, IReadOnlyList<Piece> b, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
-        Pair? best = null;
-        foreach (var x in a)
+        return a.Count == 0 || b.Count == 0 ? null : Nearest(new Tree(a), new Tree(b), null, cancel);
+    }
+
+    // ADR-0206 items 2 and 3: the search on two trees, with a count of its work. Each test of two boxes of the trees adds one,
+    // and each test of two pieces adds the product of the counts of their vertices. When the count goes past its limit, the
+    // search stops and gives null; the caller reads Over. With no count the search has no limit.
+    //
+    // The answer is the pair of pieces with the least square of the distance, and of those the first in the order of a, then
+    // of b. A pair of nodes whose boxes are further than the best pair cannot hold a better pair; at the same distance it can
+    // only when its first pieces come before the best pair, because each pair in it comes at or after them. Of the pairs of
+    // children, the nearest comes first, so the best pair is soon near. Each step is exact, so each run gives the same answer.
+    internal static Pair? Nearest(Tree a, Tree b, WorkCount? work, CancellationToken cancel)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        if (a.Nodes.Count == 0 || b.Nodes.Count == 0)
+            return null;
+        (Pair Pair, int A, int B)? best = null;
+        bool Hopeless(Rational gap, int firstA, int firstB)
+            => best is { } known && (gap > known.Pair.Squared || (gap == known.Pair.Squared && (firstA > known.A || (firstA == known.A && firstB >= known.B))));
+
+        var stack = new Stack<(int A, int B, Rational Gap)>();
+        stack.Push((0, 0, Gap(a.Nodes[0].Low, a.Nodes[0].High, b.Nodes[0].Low, b.Nodes[0].High)));
+        var children = new List<(int A, int B, Rational Gap)>(4);
+        while (stack.Count > 0)
         {
             cancel.ThrowIfCancellationRequested();
-            foreach (var y in b)
+            var (i, j, gap) = stack.Pop();
+            var (x, y) = (a.Nodes[i], b.Nodes[j]);
+            if (Hopeless(gap, x.First, y.First))
+                continue;
+            if (x.Leaf && y.Leaf)
             {
-                if (best is { } known && BoxGap(x, y) >= known.Squared)
-                    continue;
-                var pair = Between(x, y);
-                if (best is null || pair.Squared < best.Value.Squared)
-                    best = pair;
-                if (best.Value.Squared.IsZero)
-                    return best;
+                for (var m = x.Start; m < x.Start + x.Count; m++)
+                {
+                    var p = a.Pieces[a.Order[m]];
+                    for (var n = y.Start; n < y.Start + y.Count; n++)
+                    {
+                        var q = b.Pieces[b.Order[n]];
+                        if (work is not null && work.Add(1))
+                            return null;
+                        if (Hopeless(BoxGap(p, q), a.Order[m], b.Order[n]))
+                            continue;
+                        if (work is not null && work.Add((long)p.Vertices.Count * q.Vertices.Count))
+                            return null;
+                        var pair = Between(p, q);
+                        if (best is not { } known || pair.Squared < known.Pair.Squared
+                            || (pair.Squared == known.Pair.Squared && (a.Order[m] < known.A || (a.Order[m] == known.A && b.Order[n] < known.B))))
+                            best = (pair, a.Order[m], b.Order[n]);
+                    }
+                }
+
+                continue;
             }
+
+            // The larger node opens; a leaf does not.
+            children.Clear();
+            var openA = !x.Leaf && (y.Leaf || x.Count >= y.Count);
+            foreach (var (ci, cj) in openA ? [(x.Left, j), (x.Right, j)] : new[] { (i, y.Left), (i, y.Right) })
+            {
+                if (work is not null && work.Add(1))
+                    return null;
+                children.Add((ci, cj, Gap(a.Nodes[ci].Low, a.Nodes[ci].High, b.Nodes[cj].Low, b.Nodes[cj].High)));
+            }
+
+            // The nearer pair, or at the same distance the pair with the first pieces, goes on the top of the stack.
+            var (c0, c1) = (children[0], children[1]);
+            var firstIsNearer = c0.Gap < c1.Gap || (c0.Gap == c1.Gap && (a.Nodes[c0.A].First < a.Nodes[c1.A].First
+                || (a.Nodes[c0.A].First == a.Nodes[c1.A].First && b.Nodes[c0.B].First <= b.Nodes[c1.B].First)));
+            stack.Push(firstIsNearer ? c1 : c0);
+            stack.Push(firstIsNearer ? c0 : c1);
         }
 
-        return best;
+        return best?.Pair;
+    }
+
+    // ADR-0206 item 3: the count of the work of a search, and its limit. Add gives true when the count goes past the limit.
+    internal sealed class WorkCount(long limit)
+    {
+        public long Limit { get; } = limit;
+
+        public long Used { get; private set; }
+
+        public bool Over => Used > Limit;
+
+        public bool Add(long amount)
+        {
+            Used += amount;
+            return Used > Limit;
+        }
+    }
+
+    // ADR-0206 item 2 (phase K24, TASK-0493): a tree of the boxes of the pieces of one side, built in a fixed order. A node
+    // holds a run of the order of the pieces, its exact box, and the first index of a piece in it. A node of more than Leaf
+    // pieces splits on the axis where its box is longest (x, then y, then z for the same length): the pieces go in the order
+    // of the centre of their box on that axis, then of their index, and the first half goes left. The tree holds the same
+    // pieces in each run, so each search gives the same answer.
+    internal sealed class Tree
+    {
+        internal const int Leaf = 4;
+
+        public Tree(IReadOnlyList<Piece> pieces)
+        {
+            ArgumentNullException.ThrowIfNull(pieces);
+            Pieces = pieces;
+            Order = [.. Enumerable.Range(0, pieces.Count)];
+            if (pieces.Count > 0)
+                Build(0, pieces.Count);
+        }
+
+        public IReadOnlyList<Piece> Pieces { get; }
+
+        public int[] Order { get; }
+
+        public List<Node> Nodes { get; } = [];
+
+        // One node: its run of Order, its box, the least index of a piece in it, and its two children (no child for a leaf).
+        internal sealed record Node(int Start, int Count, Vector3R Low, Vector3R High, int First)
+        {
+            public int Left { get; set; } = -1;
+
+            public int Right { get; set; } = -1;
+
+            public bool Leaf => Left < 0;
+        }
+
+        private int Build(int start, int count)
+        {
+            var (low, high) = (Pieces[Order[start]].Low, Pieces[Order[start]].High);
+            var first = Order[start];
+            for (var k = start + 1; k < start + count; k++)
+            {
+                var piece = Pieces[Order[k]];
+                low = new Vector3R(Min(low.X, piece.Low.X), Min(low.Y, piece.Low.Y), Min(low.Z, piece.Low.Z));
+                high = new Vector3R(Max(high.X, piece.High.X), Max(high.Y, piece.High.Y), Max(high.Z, piece.High.Z));
+                first = Math.Min(first, Order[k]);
+            }
+
+            var index = Nodes.Count;
+            var node = new Node(start, count, low, high, first);
+            Nodes.Add(node);
+            if (count <= Leaf)
+                return index;
+            var size = high - low;
+            var axis = size.X >= size.Y && size.X >= size.Z ? 0 : size.Y >= size.Z ? 1 : 2;
+            static Rational On(Vector3R v, int axis) => axis == 0 ? v.X : axis == 1 ? v.Y : v.Z;
+            Array.Sort(Order, start, count, Comparer<int>.Create((p, q) =>
+            {
+                var order = (On(Pieces[p].Low, axis) + On(Pieces[p].High, axis)).CompareTo(On(Pieces[q].Low, axis) + On(Pieces[q].High, axis));
+                return order != 0 ? order : p.CompareTo(q);
+            }));
+            var half = count / 2;
+            node.Left = Build(start, half);
+            node.Right = Build(start + half, count - half);
+            return index;
+        }
     }
 
     // The square of the distance between the boxes of two pieces, the lower bound of the distance between the pieces.
-    internal static Rational BoxGap(Piece x, Piece y)
+    internal static Rational BoxGap(Piece x, Piece y) => Gap(x.Low, x.High, y.Low, y.High);
+
+    // The square of the distance between two boxes.
+    internal static Rational Gap(Vector3R lowX, Vector3R highX, Vector3R lowY, Vector3R highY)
     {
-        Rational Axis(Rational lowX, Rational highX, Rational lowY, Rational highY)
+        static Rational Axis(Rational lowX, Rational highX, Rational lowY, Rational highY)
         {
             var gap = lowY > highX ? lowY - highX : lowX > highY ? lowX - highY : Rational.Zero;
             return gap * gap;
         }
 
-        return Axis(x.Low.X, x.High.X, y.Low.X, y.High.X)
-            + Axis(x.Low.Y, x.High.Y, y.Low.Y, y.High.Y)
-            + Axis(x.Low.Z, x.High.Z, y.Low.Z, y.High.Z);
+        return Axis(lowX.X, highX.X, lowY.X, highY.X)
+            + Axis(lowX.Y, highX.Y, lowY.Y, highY.Y)
+            + Axis(lowX.Z, highX.Z, lowY.Z, highY.Z);
     }
 
     // The nearest pair between two pieces. Between two convex polygons, a nearest pair has a point on an edge of one of

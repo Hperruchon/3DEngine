@@ -88,23 +88,23 @@ public sealed class LampSupportCaseTests : IDisposable
     // contacts touch, and each other pair is apart, so no pair overlaps and no pair is a fault. The shaft of the knob is 0.25 mm
     // from the wall of the hole of the pivot. A curved body gives the answer of its facets (MeshOnly).
     //
-    // Null: the bound of work of ADR-0182 item 8 refuses the pair with E-CHECK-WORK-LIMIT. A body with a hole has many pieces,
-    // so 8 of the 21 pairs need from 126,968 to 2,801,550 products, above the limit of 100,000, and the check of the whole case
-    // needs 6,133,070. Row K24 removes this gap; then this table gets the class of each pair, and this test fails until it does.
-    private static readonly IReadOnlyDictionary<string, PairClass?> Classes = new Dictionary<string, PairClass?>(StringComparer.Ordinal)
+    // Until TASK-0493 the bound of work of ADR-0182 item 8 refused 8 of the 21 pairs with E-CHECK-WORK-LIMIT: a body with a hole
+    // has many pieces, so they needed from 126,968 to 2,801,550 products, above the limit of 100,000. ADR-0206 (phase K24,
+    // TASK-0493): the check joins the tiles of each face and walks a tree of boxes, and each pair gets its class.
+    private static readonly IReadOnlyDictionary<string, PairClass> Classes = new Dictionary<string, PairClass>(StringComparer.Ordinal)
     {
-        [Key(LampSupportCase.Crossbar, LampSupportCase.Bracket)] = null,
-        [Key(LampSupportCase.Crossbar, LampSupportCase.Arm)] = null,
-        [Key(LampSupportCase.Crossbar, LampSupportCase.Knob)] = null,
-        [Key(LampSupportCase.Crossbar, LampSupportCase.Lamp)] = null,
+        [Key(LampSupportCase.Crossbar, LampSupportCase.Bracket)] = PairClass.Touching,
+        [Key(LampSupportCase.Crossbar, LampSupportCase.Arm)] = PairClass.Apart,
+        [Key(LampSupportCase.Crossbar, LampSupportCase.Knob)] = PairClass.Apart,
+        [Key(LampSupportCase.Crossbar, LampSupportCase.Lamp)] = PairClass.Apart,
         [Key(LampSupportCase.Crossbar, LampSupportCase.Housing)] = PairClass.Touching,
-        [Key(LampSupportCase.Crossbar, LampSupportCase.Cable)] = null,
-        [Key(LampSupportCase.Bracket, LampSupportCase.Arm)] = null,
-        [Key(LampSupportCase.Bracket, LampSupportCase.Knob)] = null,
+        [Key(LampSupportCase.Crossbar, LampSupportCase.Cable)] = PairClass.Apart,
+        [Key(LampSupportCase.Bracket, LampSupportCase.Arm)] = PairClass.Touching,
+        [Key(LampSupportCase.Bracket, LampSupportCase.Knob)] = PairClass.Apart,
         [Key(LampSupportCase.Bracket, LampSupportCase.Lamp)] = PairClass.Apart,
         [Key(LampSupportCase.Bracket, LampSupportCase.Housing)] = PairClass.Apart,
         [Key(LampSupportCase.Bracket, LampSupportCase.Cable)] = PairClass.Apart,
-        [Key(LampSupportCase.Arm, LampSupportCase.Knob)] = null,
+        [Key(LampSupportCase.Arm, LampSupportCase.Knob)] = PairClass.Touching,
         [Key(LampSupportCase.Arm, LampSupportCase.Lamp)] = PairClass.Touching,
         [Key(LampSupportCase.Arm, LampSupportCase.Housing)] = PairClass.Apart,
         [Key(LampSupportCase.Arm, LampSupportCase.Cable)] = PairClass.Apart,
@@ -133,12 +133,7 @@ public sealed class LampSupportCaseTests : IDisposable
                 var key = Key(names[i], names[j]);
                 var intended = contacts.Contains(key);
                 var result = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}", IntendedPairs = intended ? $"{a}:{b}" : null });
-                if (Classes[key] is not { } expected)
-                {
-                    Assert.True(result.Error?.Code == DiagnosticCodes.CheckWorkLimit, $"{key}: the table gives the refusal of the bound of work, and the check gave {result.Error?.Code ?? "an answer"}.");
-                    continue;
-                }
-
+                var expected = Classes[key];
                 Assert.True(result.Error is null, $"{key}: {result.Error?.Code} {result.Error?.Message}");
                 var pair = Assert.Single(result.Result!.Pairs);
                 Assert.True(pair.Class == expected, $"{key}: the class is {pair.Class} with a gap of {pair.Gap} mm, and the table gives {expected}.");
@@ -150,13 +145,14 @@ public sealed class LampSupportCaseTests : IDisposable
 
         session.Close();
         Assert.Equal(21, Classes.Count);
-        Assert.Equal(13, checkedPairs);
+        Assert.Equal(21, checkedPairs);
         // Each intended contact that the check answers touches; the table names each of the six.
         Assert.All(contacts, key => Assert.True(Classes.ContainsKey(key), $"{key} is not in the table."));
     }
 
-    // TASK-0473 (finding T200 of the codebase review of 2026-11-25): the bound of work refuses the check of 8 pairs, so the test
-    // above checks them by their boxes only. Here each of the 8 pairs shares no volume: the intersection of its two bodies is
+    // TASK-0473 (finding T200 of the codebase review of 2026-11-25): until TASK-0493 the bound of work refused the check of 8
+    // pairs, so the test above checked them by their boxes only. The test stays as a check of the answer of the owned kernel
+    // with the intersection of Manifold: each of the 8 pairs shares no volume: the intersection of its two bodies is
     // refused with "share no volume", or it gives a body of no volume (Manifold gives a flat solid for two bodies that touch on
     // a face, ADR-0181 item 3). A builder that moves the shaft of the knob into the arm or into the lug gives a volume, and this
     // test fails. An Undo after each intersection gives the two bodies back for the next pair.
@@ -166,7 +162,13 @@ public sealed class LampSupportCaseTests : IDisposable
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
         var built = await LampSupportCase.Build(session);
-        var refused = Classes.Where(entry => entry.Value is null).Select(entry => entry.Key).ToHashSet(StringComparer.Ordinal);
+        HashSet<string> refused = new(StringComparer.Ordinal)
+        {
+            Key(LampSupportCase.Crossbar, LampSupportCase.Bracket), Key(LampSupportCase.Crossbar, LampSupportCase.Arm),
+            Key(LampSupportCase.Crossbar, LampSupportCase.Knob), Key(LampSupportCase.Crossbar, LampSupportCase.Lamp),
+            Key(LampSupportCase.Crossbar, LampSupportCase.Cable), Key(LampSupportCase.Bracket, LampSupportCase.Arm),
+            Key(LampSupportCase.Bracket, LampSupportCase.Knob), Key(LampSupportCase.Arm, LampSupportCase.Knob),
+        };
         var names = built.Keys.ToList();
         var checkedPairs = 0;
         for (var i = 0; i < names.Count; i++)

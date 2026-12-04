@@ -97,3 +97,6 @@ The review rule, its gate and the self-review follow Q1 A, and the council repor
 - 2026-12-04: run 47233957210 of `87ace1b3` passed on each job. A parallel session reported that P0.207 (TASK-0510)
   merged on `main` at v0.491 and that K24 takes v0.492. TASK-0510 has no line "Self-review:", so the rule now starts at
   the ledger entry of TASK-0509 and not at a task number. This task takes the next free version at its merge.
+- 2026-12-04: the owner said "Merge P0.208". The branch p0208-renumber starts at 9063c7fd and takes `main` at v0.492
+  (eb1b70ac), with P0.207 (v0.491) and K24 (v0.492). This task takes v0.493. The conflicts were the test floor, the rows
+  P0.207 and K24, the section "Order" of the roadmap and the ledger; the counts of the ledger entry are corrected.

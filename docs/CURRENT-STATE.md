@@ -15503,7 +15503,85 @@ New tests: 7. The test list holds 3549 (2120 in `Engine.Tests`, 392 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 6
 entries followed it. The failed runs since the entry v0.489, from the runs: none.
 
-## v0.491 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
+## v0.491 — The layout test checks each tool of the ring by its target, and each fault is corrected (P0.207, TASK-0510)
+
+On 2026-11-30 the owner answered "Fix it" for register entry R-0079 (P0.205). On 2026-12-04 the owner ordered a session that
+finishes the queue alone; this is its first row. The way of each correction is a choice of the session that the owner can
+change, and the ADRs record it.
+
+**The check.** `Faults` in `ResponsiveLayoutTests` reads each tool of the ring by its target of a tap (ADR-0116 item 1), with no
+skip of a control that a panel scrolls out of view: the target is in the display and meets no window and no rows. A tool that a
+proposal hides has no target and is not checked. The check found nine cases, and R-0079 named three of them.
+
+**The corrections.**
+
+- While a proposal waits on a portrait display, the rows show only where they have room above the ring, the first rows too. At
+  360 by 560 to 512 by 560 and at 360 by 640 they do not show, and the path line keeps the name of the body (ADR-0131 item 1).
+- A window below the centre also moves the ring of the part, and the move up or down reads only the windows in the columns of a
+  target. At 844 by 390 the span turns down 0.01 radians with five tools and 0.16 with six, so "Show hidden" is off the status
+  line. At 640 by 360 it turns down 0.52 and 0.77 radians, against 0.94 to 1.30 before (ADR-0113 item 5).
+- A landscape ring of a body keeps its centre and turns its span down until no target meets a window: 0.13 radians at 640 by
+  360 with a selected face, where Move met the path line and the command line (ADR-0113 item 5).
+- The open images end 12 pixels left of the ring on a landscape display, as the rows (ADR-0172 item 4). They covered Move, "Set
+  distance" and Focus at 640 by 360, and Move at 712 and 720 by 560.
+- The window of the row of a cut gets the width of the row in this frame. A window that fits its content read the last frame,
+  so it was narrower than its list for one frame after the turn of the ring of the body.
+
+**A correction of a statement.** The list "Shipped" of the roadmap had no line for R35 (v0.490); this entry adds it.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Six injections each made a named test
+fail: the first rows that always show, a move of the ring of the part for a window of the top left only, a move that reads each
+window, no turn of the ring of a body, images that do not narrow, and a window of a cut that fits its content (TASK-0510,
+Progress). The write-set check and `eng/repo-gates` pass. The picture with a proposal at 360 by 780 shows the rows above the ring.
+Not verified: continuous integration has not run on this commit, and no picture shows a corrected case.
+
+New tests: 1. The test list holds 3550 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 7
+entries followed it. The failed runs since the entry v0.490, from the runs: none.
+
+## v0.492 — The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes and counts its tests (K24, TASK-0493)
+
+On 2026-11-30 the owner answered the proposal of TASK-0493 with "Join tiles + box tree (Recommended)" (P0.205). The session of
+the standing order of 2026-12-04 recorded the answer first, in the proposal and the task. The values of the limits and the way
+of the count are choices of the session that the owner can change; ADR-0206 records them and amends ADR-0182 item 8, ADR-0188
+item 8, ADR-0195 item 5, ADR-0196 item 3 and ADR-0200 item 5.
+
+**The joined tiles.** `KernelSolid.JoinedTiles` gives a copy of a solid in which two convex polygons of one plane that share a
+whole edge become one polygon when their union is convex. The pair check and the travel read the copy, so the solids of the
+Document, the faces, the exports and the hashes do not change. The crossbar of the lamp case goes from 1,966 to 784 pieces, the
+bracket from 1,425 to 599.
+
+**The tree of boxes.** `NearestPoints.Tree` holds the pieces of one body in a tree of exact boxes, built in a fixed order. The
+search walks two trees and gives the pair of the old loop over each pair of pieces, with the same rule for a tie. Two spheres
+of 3,968 triangles, 10 mm apart, need about 1,100 tests; until this task they were refused at 15,745,024 products.
+
+**The count of the work.** The check counts its tests as they run: a test of two boxes is 1, a test of two pieces the product of
+the counts of their vertices, and 100 splits of a boolean of the kernel are 1 (`PlanarBoolean` takes a `SplitCount`). The limit of
+one check is 150,000 tests, about 12 s at the slowest measured rate, and a count of 40,000 pieces comes before the solids, so a
+large STL file is refused before its solid (E237). Each sample of a travel has its own count. The sweeps keep their limit of
+100,000 as `ExactSweep.SweepLimit`, so one round pin in its hole still has no order (E262): new register entry R-0089.
+
+**The lamp case.** `LampSupportCaseTests` gives the class of each of the 21 pairs: the six intended contacts touch, and each
+other pair is apart. Until this task 8 pairs were refused.
+
+**Tests that changed.** Five tests read the old count of products, and they now read the new count: the refusal of two spheres
+(now apart, and a sphere and a plate stopped at a limit of one test less than their work), the count before the solid of a mesh
+body (now 40,006 pieces), the test of the shells of a mesh (now refused as two shells that share a volume, and stopped by a limit
+of one test), the bound of a preview (now from the work of each pair of the shelf), and the token of each boolean (now with its
+count). The probe tests of the measures were not committed.
+
+**Proof.** A clean build of the solution gives 0 warnings, and `dotnet test` passes: 2125 in `Engine.Tests`. Eight injections
+each made a named test fail: a join that keeps a turn to the right, a tree that prunes each pair at the same distance, a search
+that does not stop at its count, a split that does not stop at its limit, booleans outside the count, no count of the pieces,
+shells outside the count, and no count in a sample of the travel (TASK-0493, Progress). The write-set check and
+`eng/repo-gates` pass. Not verified: continuous integration has not run on this commit, and no test shows that the check reads
+the joined copy and not the solid; only the time and the work show it.
+
+New tests: 5. The test list holds 3555 (2125 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones and 8
+entries followed it, so the review comes before the next product row. The failed runs since the entry v0.491, from the runs: none.
+
+## v0.493 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
 
 On 2026-12-04 a planning session measured the reviews. The 58 reviews of `docs/reviews/` (57 codebase reviews and the rules
 review of 2026-09-25) hold 721 findings: 2 critical, 60 high, 204 medium and 455 low. In 2026-11 the rule of TASK-0083 gave 40
@@ -15551,7 +15629,8 @@ branch changes a gate file. Not verified: continuous integration has not run on 
 nothing; the counts of triangles and of products of the robots come from the sizes of the binary STL files, and nobody imported
 the files into the engine.
 
-New tests: 9. The test list holds 3558 (2129 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones
-followed it; the limit is now fifteen. The branch took `main` at v0.490 with R35 (TASK-0505); R34 takes the next free version.
-The failed runs since the entry v0.490, from the runs: none (run 47229302038 of `main` passed).
+New tests: 9. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
+followed it (K24 is the fourth); the limit is now fifteen. The owner said "Merge P0.208" on 2026-12-04. The branch took `main`
+at v0.492 with P0.207 (TASK-0510) and K24 (TASK-0493), and this entry takes v0.493; R34 takes the next free version. The
+failed runs since the entry v0.492, from the runs: none (run 47245835742 of `main` passed).

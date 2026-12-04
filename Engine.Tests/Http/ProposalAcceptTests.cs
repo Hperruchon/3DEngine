@@ -420,9 +420,11 @@ public sealed class ProposalAcceptTests
                     $"{type.Name}.{property.Name} is a {property.PropertyType.Name}: the equality of the record compares it by reference (ADR-0188 item 6).");
     }
 
-    // Item 8 (Q6 A): the check gives the work that it counted before it splits and refuses a pair above the limit that it got;
-    // the checks of one preview share one bound, and the first pair above the work that the bound leaves, and each pair after
-    // it, has the state limit. The answer of the query gives no work to a client.
+    // Item 8 (Q6 A): the check gives the work that it counted and refuses a pair above the limit that it got; the checks of one
+    // preview share one bound, and the first pair above the work that the bound leaves, and each pair after it, has the state
+    // limit. The answer of the query gives no work to a client. ADR-0206 item 3 (phase K24, TASK-0493): the work of a pair is a
+    // count of the tests of its gap, so it depends on the place of the two bodies; the test reads the work of each pair of the
+    // shelf on the session after the same commands.
     [NativeManifoldFact]
     public async Task The_Checks_Of_One_Preview_Share_One_Bound_Of_Work()
     {
@@ -451,11 +453,25 @@ public sealed class ProposalAcceptTests
             var whole = await DocumentFork.Run(source, shelf, backends, null, default, 0, PreviewWork.Most);
             Assert.DoesNotContain(whole.Checks, change => change.After?.State == PairStates.Limit);
 
-            // Each pair of the new shelf with one of the 19 bodies costs the same work here, so a bound of five pairs checks five.
-            var bounded = await DocumentFork.Run(source, shelf, backends, null, default, 0, 5 * work);
-            var limited = bounded.Checks.Where(change => change.After?.State == PairStates.Limit).ToList();
-            Assert.Equal(19 - 5, limited.Count);
-            Assert.All(limited, change => Assert.Equal(DiagnosticCodes.CheckWorkLimit, change.After!.Error?.Code));
+            // The work of each pair of the new shelf, A before B in the order of the identifiers, as the plan of the preview checks
+            // it (PreviewPlan.Of). A bound of the sum checks each pair; a bound of one less stops at the last pair.
+            foreach (var command in shelf)
+                Assert.Equal(CommandStatus.Applied, (await session.Apply(command)).Status);
+            var ids = await session.Read((document, _) => document.Bodies.Select(body => body.Handle.Id).ToList());
+            var added = Assert.Single(ids, id => !bodies.Values.Contains(id));
+            var total = 0L;
+            foreach (var other in ids.Where(id => id != added))
+            {
+                (Guid a, Guid b) = added.CompareTo(other) < 0 ? (added, other) : (other, added);
+                total += (await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}" })).Result!.Work;
+            }
+
+            Assert.DoesNotContain((await DocumentFork.Run(source, shelf, backends, null, default, 0, total)).Checks, change => change.After?.State == PairStates.Limit);
+            var bounded = await DocumentFork.Run(source, shelf, backends, null, default, 0, total - 1);
+            var limited = Assert.Single(bounded.Checks, change => change.After?.State == PairStates.Limit);
+            Assert.Equal(DiagnosticCodes.CheckWorkLimit, limited.After!.Error?.Code);
+            var none = await DocumentFork.Run(source, shelf, backends, null, default, 0, 0);
+            Assert.Equal(19, none.Checks.Count(change => change.After?.State == PairStates.Limit));
         }
         finally
         {
