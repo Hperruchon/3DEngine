@@ -1,7 +1,7 @@
 ---
 id: 0515
 title: The connector of a mesh body
-status: Active
+status: Done
 phase: K26
 opened: 2026-12-04
 depends-on: [0493, 0514]
@@ -73,10 +73,10 @@ on each platform.
 
 ## Acceptance criteria
 
-- [ ] The tests of `MeshConnectorTests` pass: the frame of each mode, each refusal, the place of the child, the zero of the
+- [x] The tests of `MeshConnectorTests` pass: the frame of each mode, each refusal, the place of the child, the zero of the
       angle, the flip by the order of the points, the same frame at each placement, `PlaceByConnectors`, Undo and an open.
-- [ ] An injection in each rule of the frame and of the refusals makes a test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes with the
+- [x] An injection in each rule of the frame and of the refusals makes a test fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes with the
       same determinism hash on each platform of the pipeline.
 
 ## Decisions
@@ -84,6 +84,21 @@ on each platform.
 The owner made the four decisions of ADR-0209. The session chose the names of the fields (`parentMesh`, `parentX1` to
 `parentZ3`), the unit kind `length` for each number, the code `E-JOINT-CONNECTOR-INVALID` for each refusal, the numbers of
 the probe, and the limit of a sine of 1e-6 under which two directions count as one line (ADR-0209 item 3). The owner can change these choices.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch k26-mesh-connector) · v0.498
+
+## Method
+
+Mechanical: the ten fields of each side as the fields of a face and a datum, with a script; the tests as `JointTests` and
+            `PlaceBodyTests`.
+Judgement:  the frame of the body as the frame of the STL file; the formula of the centre of a circle; the limit of a sine of
+            1e-6; the division by the largest part; a second bracket in the probe.
+Weakest:    the limit of 1e-6 is a choice of the session and not a measure of the robot files; no robot part has a joint yet.
+Self-review: a review agent that did not write the change read the diff (Progress); this task corrected its two medium and
+            seven low findings, and three more injections proved the corrections.
 
 ## Progress
 
@@ -120,3 +135,4 @@ the probe, and the limit of a sine of 1e-6 under which two directions count as o
 - 2026-12-04: three more injections, each built and run, then restored. Each one made a test fail with no compile error: no
   check that a number is finite (1 test, the message); the limit of the sine set to 0 (1 test); no division by the largest part
   (1 test).
+- 2026-12-04: run 47411901081 of `e8b7f85c` passed on each job, with the same hash on each platform of the pipeline. Closed at v0.498.
