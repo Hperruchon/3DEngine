@@ -102,3 +102,5 @@ The Document is already defined as the source of truth for *data* (commands + ma
   current shapes were in two other records: ADR-0011 made the server the default on 2026-05-12, and
   ADR-0019 replaced that default with the hybrid topology on 2026-09-25. Items 2 and 5 lose Blazor,
   which TASK-0033 removed.
+- 2026-12-04 · TASK-0512 · `Engine.Tests/Hosting/DocumentWriteGateTests.cs` holds the rule that only the `CommandBus`
+  changes the Document (finding C1 of the council of 2026-12-04, ADR-0008 validation rule 5).

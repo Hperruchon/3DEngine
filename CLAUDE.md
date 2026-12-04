@@ -89,8 +89,8 @@ processes.
 
 ## Determinism rules
 
-A replay must give the same result on Windows, Linux and macOS, on x64 and arm64, and on Android on arm64. Anti-objective
-16 in `docs/CHARTER.md` gives the property. These rules keep it.
+A replay must give the same result on each supported platform: win-x64, linux-x64, osx-arm64 and android-arm64.
+Anti-objective 16 in `docs/CHARTER.md` gives the property and the proof of each platform. These rules keep it.
 
 The operations `+`, `-`, `*`, `/` and `sqrt` give one correct result on each platform. Code that uses
 only those operations and comparisons is safe.

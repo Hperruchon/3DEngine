@@ -196,7 +196,7 @@ Since TASK-0139 a test also holds the routes of the surface under `/schema` equa
 2. Every query type registered has a schema entry under `/schema/queries`. Same.
 3. `CommandResult.Status == Applied ⇒ Error == null`. Property-based test.
 4. `CommandResult.Status == Rejected ⇒ Error != null`. Same.
-5. Query handlers do not have write access to the Document or backend caches. CI dependency check: `IQueryHandler` implementations may not depend on `CommandBus` or any mutating API.
+5. Query handlers do not have write access to the Document or backend caches. CI dependency check: `IQueryHandler` implementations may not depend on `CommandBus` or any mutating API. Since TASK-0512 `Engine.Tests/Hosting/DocumentWriteGateTests.cs` holds the half of the Document. Only `Engine.Core/CommandBus.cs` names a write method of the Document. The Document has no public write member. `Engine.Contracts` gives its internals to `Engine.Core` and `Engine.Tests` only. Each query of the catalog leaves the Document as it was. No gate holds the half of the backend caches.
 6. Diagnostic codes used in shipped code appear in `docs/diagnostics.md`. CI scan (string match on `E-` / `W-` / `I-` prefixes) reports unregistered codes.
 7. Command handlers do not import any client/UI assembly. (Already enforced by ADR 0004.)
 8. Queries do not appear in the event stream. Negative test asserts no event with `Kind = "query.*"` exists.
@@ -218,3 +218,5 @@ Serial execution, atomic commit, idempotency window, optimistic version check, a
 
 - 2026-10-31 · TASK-0139 · Section 9 lists `/schema/backend`, which TASK-0036 added with no line here (finding E35 of
   the codebase review of 2026-10-08), and a test holds the routes equal to the list.
+- 2026-12-04 · TASK-0512 · Validation rule 5 names its gate for the Document (finding C1 of the council of 2026-12-04, the
+  answer C1 A of the owner). Until this task no check existed, although the rule said "CI dependency check".

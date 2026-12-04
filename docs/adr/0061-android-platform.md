@@ -1,13 +1,13 @@
 ---
 id: 0061
 title: Android is a platform of the program, with the person on the phone and no surface
-status: Accepted
+status: Amended
 topic: Platform, clients, rendering
 date: 2026-11-05
 supersedes: []
 superseded-by: []
 amends: ['0017', '0027', '0030']
-amended-by: []
+amended-by: ['0208']
 affects:
   - 3DEngine.Android/**
   - 3DEngine/DesktopSession.cs
@@ -51,7 +51,8 @@ No fact is false in a way that blocks the order.
 
 1. **The platforms.** Objective 8 becomes "Windows, Linux, macOS and Android each work. A gate verifies each one
    continuously." Anti-objective 16 adds Android on arm64. A build for `android-x64` exists only for the emulator of
-   the pipeline. R-0020 closes with this decision.
+   the pipeline. R-0020 closes with this decision. ADR-0208 amends this item: the supported platforms are win-x64,
+   linux-x64, osx-arm64 and android-arm64, and a person proves android-arm64 with the reference phone.
 2. **The reference device.** A Samsung Galaxy S23 Ultra (Snapdragon 8 Gen 2, GPU Adreno 740). The minimum version is
    Android 13 (API level 33), the first version that requires Vulkan 1.3 on a new device.
 3. **The Vulkan floor.** Vulkan 1.3 stays the floor. This record does not lower it.
@@ -107,3 +108,5 @@ owner is the only tester on a real device.
   order answers the questions of this record in advance with the recommended option.
 - 2026-11-05 · TASK-0194 · R14b applies item 9: the host owns the session (`DesktopSession`), the surface mounts on it
   with the new form of `AddEngineSurface`, and an open stays in the same process. This amends ADR-0030 item 4.
+- 2026-12-04 · TASK-0512 · ADR-0208 amends item 1: objective 8 and anti-objective 16 name the four platforms that the pipeline
+  and the phone prove (finding C2 of the council of 2026-12-04).
