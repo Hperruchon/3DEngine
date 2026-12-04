@@ -344,6 +344,19 @@ Anti-objective 16 names android-arm64 as a platform that a person proves with th
 last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
 Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
 
+### R-0091 · The measure of the robot parts asks four questions
+- class: question
+- opened: 2026-12-04
+- due: 2027-03-04
+- extended: no
+- refs: `docs/proposals/2026-12-04-the-measure-of-the-robot-parts.md` (section 5), `Engine.Tests/Assembly/RobotPartsProbeTests.cs`,
+  ADR-0206 items 3 and 4, ADR-0207 items 2 and 5, TASK-0514
+The measure of P0.209 found four points. 5 of the 17 Spiderbot files are refused as open because of triangles of zero area
+(Q1). The message of `E-MESH-UNSUPPORTED` then says "do not close a solid" (Q2). The Spiderbot body is above the count of pieces
+(Q3). A test of an overlap of two meshes takes from 0.39 to 1.69 ms, not 30 to 80 µs, so one SIXpack check is refused after
+83.4 s (Q4).
+Exit: the owner answers Q1 to Q4, and a task records the answers in the roadmap and, where an answer needs one, in an ADR.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
