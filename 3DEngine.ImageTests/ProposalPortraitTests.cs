@@ -84,26 +84,31 @@ public sealed class ProposalPortraitTests
     }
 
     // Item 3: the rows of the selected body stay under the sheet, at each portrait size, also where the room under the middle
-    // of the display is lower than the first rows.
+    // of the display is lower than the first rows. TASK-0510 (phase P0.207, register entry R-0079, ADR-0131 item 1): where the
+    // room between the middle of the display and the ring is lower than the first row, the rows do not show, so they cover no tool
+    // of the ring. Until TASK-0510 the first rows showed at 360 by 640 and at 390 by 560 on Hide, Focus and Dimensions.
     [Theory]
-    [InlineData(360, 640)]
-    [InlineData(390, 560)]
-    [InlineData(390, 844)]
-    [InlineData(768, 1024)]
-    public void The_Rows_Stay_Under_The_Sheet(int width, int height)
+    [InlineData(360, 640, false)]
+    [InlineData(390, 560, false)]
+    [InlineData(390, 844, true)]
+    [InlineData(768, 1024, true)]
+    public void The_Rows_Stay_Under_The_Sheet(int width, int height, bool shown)
     {
         using var ui = Shown(new Vector2(width, height), []);
-        var rows = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
+        Assert.Equal(shown, ui.RowsArea is not null);
+        if (ui.RowsArea is not { } rows)
+            return;
         var sheet = Sheet(ui);
         Assert.True(rows.Y >= sheet.W, $"{width}x{height}: the rows {rows} go above the bottom of the sheet {sheet}.");
     }
 
     // Finding V190 of the codebase review of 2026-11-14 (d) (TASK-0374): in the first frame of a proposal the rows are already
     // under the sheet. Until TASK-0374 the floor of the rows came from the sheet of the last frame.
+    // TASK-0510 (ADR-0131 item 1): at 360 by 640 the rows have no room above the ring, so they do not show.
     [Theory]
-    [InlineData(360, 640)]
-    [InlineData(390, 844)]
-    public void In_The_First_Frame_Of_A_Proposal_The_Rows_Are_Under_The_Sheet(int width, int height)
+    [InlineData(360, 640, false)]
+    [InlineData(390, 844, true)]
+    public void In_The_First_Frame_Of_A_Proposal_The_Rows_Are_Under_The_Sheet(int width, int height, bool shown)
     {
         var display = new Vector2(width, height);
         using var ui = new DesktopUi("http://127.0.0.1:5180", Engine.Contracts.Document.Millimetre);
@@ -115,7 +120,9 @@ public sealed class ProposalPortraitTests
 
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: new Vector2(width / 2f, height * 0.4f), history: Steps, proposals: [Card]);
-        var rows = ui.RowsArea ?? throw new InvalidOperationException("No rows.");
+        Assert.Equal(shown, ui.RowsArea is not null);
+        if (ui.RowsArea is not { } rows)
+            return;
         var sheet = Sheet(ui);
         Assert.True(rows.Y >= sheet.W, $"{width}x{height}: the rows {rows} go above the bottom of the sheet {sheet} in the first frame.");
     }

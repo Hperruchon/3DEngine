@@ -50,7 +50,9 @@ A probe of TASK-0336 at v0.316 drew the window at eleven sizes in four states an
    in the panel and its middle is at or below the bottom (ADR-0163 item 4). The minimum window of the desktop, 360 by 560,
    is a size too, and a second test applies the rule at each step of a resize (ADR-0163 items 2 and 4, ADR-0172 item 5). The sheet of a
    proposal may cover the panel (ADR-0092 item 7), but not a tool of the ring (ADR-0111 item 4). The test reads each
-   control of the last frame through `DesktopUi.ItemRectangles`. Each test applies the rule in the ten states of ADR-0172
+   control of the last frame through `DesktopUi.ItemRectangles`. TASK-0510 (phase P0.207, register entry R-0079): the test
+   reads each tool of the ring by its target of a tap (ADR-0116 item 1), with no skip of a control that a panel scrolls out
+   of view: the target is in the display, and it meets no window and no rows. Each test applies the rule in the ten states of ADR-0172
    item 6.
 2. **A row that does not fit (fault 1, amends ADR-0093 item 2).** A control of the panel stays on its line when it fits
    there; else it starts a new line. A field that a button follows (the filter and "Clear", the name and "Rename") is
@@ -72,6 +74,12 @@ A probe of TASK-0336 at v0.316 drew the window at eleven sizes in four states an
    step where each target is in the display and meets no window, and no two labels with their icons meet, gives the place.
    The labels side by side get smaller (ADR-0132 item 2). With no such step the ring keeps its place. A body ring does not
    move: its tools leave it (ADR-0119 item 2).
+   TASK-0510 (phase P0.207, register entry R-0079, a choice of the session that the owner can change): a window below the
+   centre, as the status line, also moves the ring of the part, and then the first trial is the place of Layout with no
+   turn. The move up or down reads only the windows above or below a target that share its columns. A landscape ring of a
+   body keeps its centre at the body: when the target of a tool meets a window or leaves the display, its span turns down
+   in steps of 0.01 radians to the first step where no target meets a window, each target is in the display and no two
+   labels meet; its labels keep their size. With no such step it keeps the place of Layout.
 6. **The text of a proposal in the ring (fault 5).** The caption goes inside the ring when a fixed window covers its
    place above the arc, and the lines inside the ring start under a fixed window that covers the first line.
 7. **The units.** The sizes are in the units of the window that the host gives the frame (`SDL_GetWindowSize`). This
@@ -112,5 +120,11 @@ over the scene, and their labels are 0.50 to 0.73 of the size of the font (item 
   2026-11-26): the landscape ring of the part moves away from the windows of the top left, each segment keeps its angle, and
   its labels side by side get smaller. At 640 by 360 its centre goes up 44 to 46 pixels and its span turns down 0.94 to 1.30
   radians.
+- 2026-12-04 · TASK-0510 · Items 1 and 5 (phase P0.207, register entry R-0079, the answer "Fix it" of the owner of
+  2026-11-30): the test reads each tool of the ring by its target with no skip. A window below the centre moves the ring of
+  the part, the move reads the windows in the columns of a target, and a landscape ring of a body turns away from the
+  windows. At 844 by 390 the span of the ring of the part turns down 0.01 radians with five tools and 0.16 with six; at 640
+  by 360 it turns down 0.52 with five and 0.77 with six, and its centre is at a height of 141 and 138 pixels. At 640 by 360
+  with a selected face the ring of the body turns down 0.13 radians. The size of the moved labels was not measured again.
 - 2026-12-03 · TASK-0505 · Item 7 (phase R35, register entry R-0059): the S23 Ultra gives 1440 by 3088 pixels in the units of
   `SDL_GetWindowSize`, with a scale of the display of 3.75; the units on Android are pixels.

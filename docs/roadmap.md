@@ -657,6 +657,10 @@ Therefore each approved objective must have a track here.
   with no bounded queue and no flag `Cancellable`, and an exception of a handler that leaves the bus. v0.488, TASK-0506.
 - P0.206 — The command line on a document file: `apply` and `query` take `--file`, an unknown command name goes through the
   bus, and one choice of the backend for each host (findings E6 (c), E6 (e) and E39). v0.489, TASK-0507, ADR-0204.
+- R35 — The phone writes the size of its window, the scale of the display, its frame times and the time of the upload of a
+  large mesh; the values of the S23 Ultra close R-0061. v0.490, TASK-0505.
+- P0.207 — The layout test checks each tool of the ring by its target with no skip, and the rows, the ring of the part, the ring
+  of a body, the images and the row of a cut are corrected (R-0079). v0.491, TASK-0510.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -879,7 +883,7 @@ This track removes each condition that blocks other work.
 | P0.204 | The medium and low findings of the codebase review of 2026-11-29 (E261, V241, E262 to E266, V242 to V245, T209, and T207 and T208: an order of fewer than two bodies, a drag whose joint an agent changed, a pin in its hole above the bound of work, the measure of a hole on a turned body, a travel just below a whole turn, the excluded bodies that move with a joint, the refusal in the record of a proposal, the read of the travel of the window, a drag back to its start, a contact at the lower limit on the arc, a comma in a pad, and the tests). After the next product phase. TASK-0502. | 1–2 |
 | P0.205 | The record of the answers of the owner of 2026-11-30: the method of K24, R-0070 accepted with the stand-in sizes, R-0079 to correct, ADR-0006 with no bounded queue and no flag `Cancellable` (finding E6 (b)), an exception of a handler that leaves the bus (finding E17), and rows P0.206 and P0.207. After R22d. TASK-0506. | 1 |
 | P0.206 | The command line works on a document file: `apply` and `query` read a document file, run the command or the query through the bus, and `apply` saves the file, so a query finds the bodies and a second command builds on the first; an unknown command name goes through the bus (findings E6 (c) and (e), R-0027). One function of `Engine.Geometry.Manifold` chooses the backend or the stop with `E-GEOM-BACKEND-INIT` for the command line, the server and the desktop (finding E39, R-0036). After P0.205. TASK-0507, ADR-0204. | 1–2 |
-| P0.207 | The layout test `Faults` checks each tool of the ring by its target with no skip under a panel, and each fault at 360 by 560 to 512 by 560, at 360 by 640 and at 844 by 390 is corrected or recorded in an ADR (R-0079). After P0.205. | 1–2 |
+| P0.207 | The layout test `Faults` checks each tool of the ring by its target with no skip under a panel, and each fault at 360 by 560 to 512 by 560, at 360 by 640 and at 844 by 390 is corrected or recorded in an ADR (R-0079). After P0.205. Done at v0.491: the check found nine cases, each one corrected (ADR-0113 items 1 and 5, ADR-0131 item 1, ADR-0172 item 4). TASK-0510. | 1–2 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1285,6 +1289,7 @@ The tracks are not strictly sequential, but three rules hold:
    TASK-0506). A lane of the phone does R35, then R34, with the owner at the phone. The next rows: P0.206 and P0.207, then
    K24 with its answer.
    On 2026-12-01 the owner said "start P0.206" (TASK-0507). The next rows: P0.207, then K24.
+   On 2026-12-04 the owner ordered a session that finishes the queue alone. It did P0.207 (TASK-0510). The next row: K24.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

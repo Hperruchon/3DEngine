@@ -15502,3 +15502,39 @@ integration has not run on the commits of 2026-12-03, and no test runs the measu
 New tests: 7. The test list holds 3549 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1034 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 6
 entries followed it. The failed runs since the entry v0.489, from the runs: none.
+
+## v0.491 — The layout test checks each tool of the ring by its target, and each fault is corrected (P0.207, TASK-0510)
+
+On 2026-11-30 the owner answered "Fix it" for register entry R-0079 (P0.205). On 2026-12-04 the owner ordered a session that
+finishes the queue alone; this is its first row. The way of each correction is a choice of the session that the owner can
+change, and the ADRs record it.
+
+**The check.** `Faults` in `ResponsiveLayoutTests` reads each tool of the ring by its target of a tap (ADR-0116 item 1), with no
+skip of a control that a panel scrolls out of view: the target is in the display and meets no window and no rows. A tool that a
+proposal hides has no target and is not checked. The check found nine cases, and R-0079 named three of them.
+
+**The corrections.**
+
+- While a proposal waits on a portrait display, the rows show only where they have room above the ring, the first rows too. At
+  360 by 560 to 512 by 560 and at 360 by 640 they do not show, and the path line keeps the name of the body (ADR-0131 item 1).
+- A window below the centre also moves the ring of the part, and the move up or down reads only the windows in the columns of a
+  target. At 844 by 390 the span turns down 0.01 radians with five tools and 0.16 with six, so "Show hidden" is off the status
+  line. At 640 by 360 it turns down 0.52 and 0.77 radians, against 0.94 to 1.30 before (ADR-0113 item 5).
+- A landscape ring of a body keeps its centre and turns its span down until no target meets a window: 0.13 radians at 640 by
+  360 with a selected face, where Move met the path line and the command line (ADR-0113 item 5).
+- The open images end 12 pixels left of the ring on a landscape display, as the rows (ADR-0172 item 4). They covered Move, "Set
+  distance" and Focus at 640 by 360, and Move at 712 and 720 by 560.
+- The window of the row of a cut gets the width of the row in this frame. A window that fits its content read the last frame,
+  so it was narrower than its list for one frame after the turn of the ring of the body.
+
+**A correction of a statement.** The list "Shipped" of the roadmap had no line for R35 (v0.490); this entry adds it.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Six injections each made a named test
+fail: the first rows that always show, a move of the ring of the part for a window of the top left only, a move that reads each
+window, no turn of the ring of a body, images that do not narrow, and a window of a cut that fits its content (TASK-0510,
+Progress). The write-set check and `eng/repo-gates` pass. The picture with a proposal at 360 by 780 shows the rows above the ring.
+Not verified: continuous integration has not run on this commit, and no picture shows a corrected case.
+
+New tests: 1. The test list holds 3550 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 7
+entries followed it. The failed runs since the entry v0.490, from the runs: none.

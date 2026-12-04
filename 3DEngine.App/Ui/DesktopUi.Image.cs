@@ -31,6 +31,11 @@ internal sealed unsafe partial class DesktopUi
         var bottom = displaySize.Y - 16f - AnchorRow - _inset.W;
         if (_portrait && RingTop() is { } ringTop && ringTop - 8f - top >= PathHeight)
             bottom = Math.Min(bottom, ringTop - 8f);
+        // TASK-0510 (phase P0.207, register entry R-0079): on a landscape display the images end 12 pixels left of each tool of the
+        // ring beside them, and they are at least 160 pixels wide, as the rows (ADR-0172 item 1). Until TASK-0510 they covered
+        // Move, "Set distance" and Focus of a selected body at 640 by 360.
+        if (!_portrait && RingLeftBeside(left, top, top + Math.Min(_imagesHeight ?? (bottom - top), bottom - top)) is { } ringLeft)
+            width = Math.Min(width, Math.Max(ringLeft - 12f - left, 160f));
         ImGui.SetNextWindowPos(new Vector2(left, top), ImGuiCond.Always);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, Math.Max(bottom - top, MinimumControlHeight)));
         ImGui.SetNextWindowSize(new Vector2(width, Math.Min(_imagesHeight ?? (bottom - top), Math.Max(bottom - top, MinimumControlHeight))), ImGuiCond.Always);

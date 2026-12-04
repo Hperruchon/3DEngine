@@ -59,6 +59,10 @@ its Q4 A: the controls of a selected body leave the panel.
    and always show, because the ring and the command line of a portrait display hold no cut. The first rows always show: when the room is lower than it, it moves up, and not
    above the top of the panel, so it covers no tool of the ring and no part of the sheet. A sheet that has no room above the
    ring covers the ring, as ADR-0111 item 4 permits.
+   TASK-0510 (phase P0.207, register entry R-0079, a choice of the session that the owner can change): while a proposal
+   waits, the rows do not go above the middle of the display (ADR-0135 item 3), so each row shows only where it has room
+   above the ring, the first rows too. With no room for the first row the rows do not show; the path line keeps the name of
+   the body, and the rows come back after the accept or the reject.
 2. **The chips (amends ADR-0084 item 4).** A chip that the placement puts on rows under the part goes above them, because
    the ring and the anchors are under them; on a landscape display it goes under them, as before.
 3. **Hidden too.** While the dimensions are on, the rows have a row "Hidden too" with its state, "on" or "off"; a tap on
@@ -92,3 +96,6 @@ No person used the change on a tablet or on the S23.
   display and always show; the review of the branch found no room for the cut on a phone with a ring and a value.
 - 2026-11-14 · TASK-0368 · ADR-0135 item 3 amends item 1: the rows no longer end above the sheet of a proposal, which is
   under the arc at the top; while a proposal waits they do not go above the bottom of the sheet.
+- 2026-12-04 · TASK-0510 · Item 1 (phase P0.207, register entry R-0079): while a proposal waits, the first rows also show
+  only where they have room above the ring. Until TASK-0510 they covered Hide, Focus and Dimensions at 360 by 560 to 512 by
+  560 and at 360 by 640.
