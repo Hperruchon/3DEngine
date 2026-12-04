@@ -77,7 +77,7 @@ The pair check gives the class of each pair of the lamp case, with an ADR that d
 
 - [x] The proposal gives each fact with its source or its measure, and each question with a recommended option.
 - [x] The owner answers Q1 to Q3, and the first commit after the answers records them.
-- [ ] `LampSupportCaseTests` gives the class of each pair.
+- [x] `LampSupportCaseTests` gives the class of each pair.
 - [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
@@ -89,14 +89,16 @@ bound and the way of the count are choices of the session that the owner can cha
 
 ## Outcome
 
-Status: Active · no commit on `main` yet
+Status: Active · commit (the merge of the branch k24-pair-check) · v0.492
 
 ## Method
 
 Mechanical: two probe tests that were not committed: the pieces of each body, a merge of the pieces that share an edge, and the
-            time of the gap search for three pairs.
-Judgement:  the recommended method; a proposal and not a decision, because the method changes the time of a query.
-Weakest:    the times come from one run of a Debug build.
+            time of the gap search for three pairs; on 2026-12-04 the same probes measured the join and the tree.
+Judgement:  the recommended method of the proposal; the count of 100 splits as one test, the limit of 150,000 tests and of
+            40,000 pieces; the sweeps that keep their limit of 100,000 (R-0089).
+Weakest:    the times come from one run of a Debug build. No test shows that the check reads the joined copy and not the solid:
+            the answer is the same, and only the time and the work change.
 
 ## Progress
 
@@ -104,3 +106,15 @@ Weakest:    the times come from one run of a Debug build.
   before the answers.
 - 2026-12-04: the answer of the owner of 2026-11-30 recorded in the proposal (section 7) and here, under the standing order of
   2026-12-04. The write set grows for the ADR, the code and the tests.
+- 2026-12-04: ADR-0206, the code and the tests. The measures: the join takes the crossbar from 1,966 to 784 pieces in 264 ms;
+  the 21 pairs of the lamp case need about 92,000 tests, at most 58,142 for the bracket and the knob (4.5 s, Debug build). The
+  injections, each in the code of one rule: a join that keeps a turn to the right
+  (`Triangles_Of_An_L_Join_Only_To_Convex_Polygons`), a tree that prunes each pair at the same distance and a search that does
+  not stop at its count (`The_Tree_Gives_The_Pair_Of_The_Loop_Over_Each_Pair_Of_Pieces`), a split that does not stop at its
+  limit (`A_Boolean_With_A_Count_Stops_At_The_Split_Past_The_Count`), booleans outside the count
+  (`Two_Spheres_Apart_Need_Few_Tests_And_A_Check_Stops_At_Its_Limit`), no count of the pieces
+  (`The_Bound_Of_The_Work_Comes_Before_The_Solid_Of_A_Mesh_Body`), shells outside the count
+  (`The_Test_Of_The_Shells_Of_A_Mesh_Counts_In_The_Work_Of_The_Check`), and no count in a sample of the travel
+  (`A_Sample_Whose_Tests_Pass_The_Limit_Refuses_The_Travel`). Each named test failed, with no compile error. The first form of
+  the first injection was not caught by the plate with holes: the booleans split a convex piece by a line, so two of their
+  pieces that share a whole edge always give a convex union; the test of the L was added for it.

@@ -15538,3 +15538,45 @@ Not verified: continuous integration has not run on this commit, and no picture 
 New tests: 1. The test list holds 3550 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: 0. Since the review of v0.484, 3 product milestones and 7
 entries followed it. The failed runs since the entry v0.490, from the runs: none.
+
+## v0.492 — The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes and counts its tests (K24, TASK-0493)
+
+On 2026-11-30 the owner answered the proposal of TASK-0493 with "Join tiles + box tree (Recommended)" (P0.205). The session of
+the standing order of 2026-12-04 recorded the answer first, in the proposal and the task. The values of the limits and the way
+of the count are choices of the session that the owner can change; ADR-0206 records them and amends ADR-0182 item 8, ADR-0188
+item 8, ADR-0195 item 5, ADR-0196 item 3 and ADR-0200 item 5.
+
+**The joined tiles.** `KernelSolid.JoinedTiles` gives a copy of a solid in which two convex polygons of one plane that share a
+whole edge become one polygon when their union is convex. The pair check and the travel read the copy, so the solids of the
+Document, the faces, the exports and the hashes do not change. The crossbar of the lamp case goes from 1,966 to 784 pieces, the
+bracket from 1,425 to 599.
+
+**The tree of boxes.** `NearestPoints.Tree` holds the pieces of one body in a tree of exact boxes, built in a fixed order. The
+search walks two trees and gives the pair of the old loop over each pair of pieces, with the same rule for a tie. Two spheres
+of 3,968 triangles, 10 mm apart, need about 1,100 tests; until this task they were refused at 15,745,024 products.
+
+**The count of the work.** The check counts its tests as they run: a test of two boxes is 1, a test of two pieces the product of
+the counts of their vertices, and 100 splits of a boolean of the kernel are 1 (`PlanarBoolean` takes a `SplitCount`). The limit of
+one check is 150,000 tests, about 12 s at the slowest measured rate, and a count of 40,000 pieces comes before the solids, so a
+large STL file is refused before its solid (E237). Each sample of a travel has its own count. The sweeps keep their limit of
+100,000 as `ExactSweep.SweepLimit`, so one round pin in its hole still has no order (E262): new register entry R-0089.
+
+**The lamp case.** `LampSupportCaseTests` gives the class of each of the 21 pairs: the six intended contacts touch, and each
+other pair is apart. Until this task 8 pairs were refused.
+
+**Tests that changed.** Five tests read the old count of products, and they now read the new count: the refusal of two spheres
+(now apart, and a sphere and a plate stopped at a limit of one test less than their work), the count before the solid of a mesh
+body (now 40,006 pieces), the test of the shells of a mesh (now refused as two shells that share a volume, and stopped by a limit
+of one test), the bound of a preview (now from the work of each pair of the shelf), and the token of each boolean (now with its
+count). The probe tests of the measures were not committed.
+
+**Proof.** A clean build of the solution gives 0 warnings, and `dotnet test` passes: 2125 in `Engine.Tests`. Eight injections
+each made a named test fail: a join that keeps a turn to the right, a tree that prunes each pair at the same distance, a search
+that does not stop at its count, a split that does not stop at its limit, booleans outside the count, no count of the pieces,
+shells outside the count, and no count in a sample of the travel (TASK-0493, Progress). The write-set check and
+`eng/repo-gates` pass. Not verified: continuous integration has not run on this commit, and no test shows that the check reads
+the joined copy and not the solid; only the time and the work show it.
+
+New tests: 5. The test list holds 3555 (2125 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones and 8
+entries followed it, so the review comes before the next product row. The failed runs since the entry v0.491, from the runs: none.
