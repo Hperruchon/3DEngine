@@ -15763,3 +15763,43 @@ New tests: 28. The test list holds 3592 (2162 in `Engine.Tests`, 392 in `3DEngin
 the review of v0.484, 4 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.495, from the
 runs: none on `main` (run 47319712456 of `df824abf` passed). The session of the queue merged `main` at v0.495 into this task on
 the branch `p0211-renumber`, so this entry takes v0.496; the owner approved the merge in that session on 2026-12-04.
+
+## v0.497 — The measure of the STL files of the two robots of the owner (P0.209, TASK-0514)
+
+On 2026-12-04 the owner approved the merge of P0.210 and P0.211 in the session of the queue and said "Yes, continue". The session
+then took row P0.209 under the standing order of 2026-12-04.
+
+**The probe.** `Engine.Tests/Assembly/RobotPartsProbeTests.cs` runs only when the setting `ENGINE_ROBOT_FILES` names a folder
+that exists and the native backend loads (ADR-0207 item 2); `RobotFilesFactAttribute` gives the reason of a skip, and a test of
+it runs each time. For each robot folder the probe imports each STL file, and checks it with a far box. It also checks each pair
+at the position of the files and all the files together, and it gives the work, the time and the allocated bytes. The robot files
+stay in two archives in the folder `Downloads` of the owner, and no file enters the repository.
+
+**The numbers** (`docs/proposals/2026-12-04-the-measure-of-the-robot-parts.md`, one run, a Debug build):
+
+- Each of the 7 SIXpack files gives a solid of one shell, and each of its 21 pairs gets a class. One check of the 7 files needs
+  179,307 tests, above the limit of 150,000, and is refused after 83.4 s with 62 GB allocated.
+- A test of a pair that shares a volume takes from 0.39 to 1.69 ms, and ADR-0206 item 3 measured from 30 to 80 µs. So one check
+  at the limit can take about 4 min. No time decides a result, so the answers stay the same on each platform.
+- 6 of the 17 Spiderbot files give no solid (35 %). The check refuses 5 of them as open meshes (29 %), and both numbers are
+  above the 20 % of row P0.209. For each of the 5 files the kernel gives "The face 'mesh' has no plane.": the files hold
+  triangles of zero area and no hole. The check then says "do not close a solid", which is false for these files.
+- The check refuses the sixth file, the Spiderbot body, by the count of pieces: it has 48,970 triangles, above 40,000.
+
+The proposal asks Q1 to Q4 (a new export of the Spiderbot, the message, the count of pieces, and the time of an overlap for K27),
+and R-0091 holds them. None of them stops K26.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes; the probe skips in it. One injection made the test of the
+attribute fail: the skip without the test of the folder. The write-set check and `eng/repo-gates` pass. A review agent read the
+diff, and this task corrected its findings (Progress of TASK-0514).
+
+Not verified:
+- Continuous integration has not run on this commit.
+- The probe reads the message of the kernel for the triangles of the file, and not the message of the check, which reads the
+  triangles of the backend.
+- The probe does not measure the peak of the memory.
+
+New tests: 2 (1 runs each time; the probe skips without the setting). The test list holds 3593 (2163 in `Engine.Tests`, 392 in
+`3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0091 is new). New
+diagnostic codes: 0. Since the review of v0.484, 4 product milestones followed it; the limit is fifteen. P0.209 is not a product
+milestone. The failed runs since the entry v0.496, from the runs: none on `main` (run 47323357799 of `9499f3d6` passed).
