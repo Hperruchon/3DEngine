@@ -15635,7 +15635,32 @@ followed it (K24 is the fourth); the limit is now fifteen. The owner said "Merge
 at v0.492 with P0.207 (TASK-0510) and K24 (TASK-0493), and this entry takes v0.493; R34 takes the next free version. The
 failed runs since the entry v0.492, from the runs: none (run 47245835742 of `main` passed).
 
-## v0.494 — The answers on motion, simulation and FEM in the charter, ADR-0207 and the roadmap (P0.210, TASK-0511)
+## v0.494 — The test of a pair above the bound of work of a preview gives a small bound, so no time decides it (P0.212, TASK-0513)
+
+On 2026-12-04 the job "Gate on ubuntu-latest" of run 47293363263 (a branch of the planning session with documents only) failed on
+`ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit`. The planning session reported it to the session of
+the queue, which took this task under the standing order of 2026-12-04.
+
+**The cause.** K24 (v0.492, ADR-0206 item 3) counts the tests of a check as they run. Until K24 a count of products refused two
+spheres before any work; since K24 the preview of two spheres in the same place spends the whole bound of 150,000 tests before
+the state limit. The test took 6 s on the computer of the owner and more than its wait of 60 s on a Linux runner with the other
+tests, so a time decided it, against the rule of P0.173 (ADR-0173). The runs of K24 and of `main` passed by chance of the load.
+
+**The correction.** The test runs `DocumentFork.Run` with a bound of 1,000 tests, as the tests of the bound in
+`ProposalAcceptTests` do, and it takes 1 to 2 s. The message of the wait of `Preview` said "30 s" for a wait of 60 s; it now
+gives the limit from the same value. The bound of a preview and of one check does not change.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes. One injection made the test fail: the state limit of a
+refused pair mapped to the state refused. The write-set check and `eng/repo-gates` pass. Not verified: continuous integration
+has not run on this commit. No test shows that the queue of proposals gives the state limit of a fork: the queue copies the
+checks of the fork.
+
+New tests: 0. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
+followed it, of a limit of fifteen. The failed runs since the entry v0.493, from the runs: none on `main` (run 47291323330
+passed); the failed job of run 47293363263 is on a branch, and this entry gives its cause.
+
+## v0.495 — The answers on motion, simulation and FEM in the charter, ADR-0207 and the roadmap (P0.210, TASK-0511)
 
 On 2026-12-04 the owner answered the questions of `docs/proposals/2026-12-04-queue-motion-and-fem.md` in the planning
 session: "C1 A, C2 A, Q1-Q13 all A". This entry records Q1 A to Q13 A. P0.211 takes C1 and C2.
@@ -15675,10 +15700,12 @@ words of item 14, and `affects` of ADR-0207, which now names the charter.
 
 New tests: 0. The test list holds 3564 (2134 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 4 product milestones
-followed it; the limit is fifteen. The failed runs since the entry v0.493, from the runs: none (runs 47288884919 and
-47290053710 of the branch `p0208-renumber` and run 47291323330 of `main` passed).
+followed it; the limit is fifteen. The failed runs since the entry v0.494, from the runs: none on `main` (run 47297619584 of
+`b02c4088` passed). The failed job of run 47293363263 of the branch `p0210-motion-record` is the test that the entry v0.494
+corrects. The session of the queue merged `main` at v0.494 into this task on the branch `p0210-renumber`, so this entry
+takes v0.495; the owner approved the merge in that session on 2026-12-04.
 
-## v0.495 — A gate keeps each write of the Document in the CommandBus, and the charter names the four platforms that the pipeline and the phone prove (P0.211, TASK-0512)
+## v0.496 — A gate keeps each write of the Document in the CommandBus, and the charter names the four platforms that the pipeline and the phone prove (P0.211, TASK-0512)
 
 The council of 2026-12-04 found two high findings, C1 and C2. On 2026-12-04 the owner answered "C1 A, C2 A" in the planning
 session. By `docs/templates.md`, section 7, they come before the next product phase.
@@ -15733,7 +15760,6 @@ Not verified: continuous integration has not run on this commit; the hash of the
 
 New tests: 28. The test list holds 3592 (2162 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0090 is new). New diagnostic codes: 0. Since
-the review of v0.484, 4 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.494, from the
-runs: run 47293363263 of the branch `p0210-motion-record` failed on ubuntu-latest. The test was
-`ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit`, a test of K24 that a time decides. TASK-0513 of
-the queue session takes it.
+the review of v0.484, 4 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.495, from the
+runs: none on `main` (run 47319712456 of `df824abf` passed). The session of the queue merged `main` at v0.495 into this task on
+the branch `p0211-renumber`, so this entry takes v0.496; the owner approved the merge in that session on 2026-12-04.

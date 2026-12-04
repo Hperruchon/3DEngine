@@ -1,7 +1,7 @@
 ---
 id: 0512
 title: A gate keeps each write of the Document in the CommandBus, and the charter names the four platforms that the pipeline and the phone prove
-status: Done
+status: Active
 phase: P0.211
 opened: 2026-12-04
 depends-on: [0511]
@@ -87,7 +87,7 @@ fails when the charter and the pipeline disagree about the supported platforms.
 
 ## Outcome
 
-Status: Done · v0.495
+Status: Done · v0.496
 
 ## Method
 
@@ -106,3 +106,5 @@ Self-review: a review agent that did not write the change read the diff before t
 
 - 2026-12-04: the owner answered "C1 A, C2 A" in the planning session. The branch starts from `p0210-motion-record`, because
   both tasks change the charter.
+- 2026-12-04: the session of the queue merged `main` at v0.495 (P0.212 at v0.494 and P0.210 at v0.495) into this task on
+  the branch `p0211-renumber`, with the approval of the owner in that session; this task takes v0.496.

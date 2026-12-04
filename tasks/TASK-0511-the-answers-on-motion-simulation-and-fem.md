@@ -68,7 +68,7 @@ repository and not in a transcript.
 
 ## Outcome
 
-Status: Done · commit 271e9dd0 · v0.494
+Status: Done · commit 271e9dd0 · v0.495
 
 ## Method
 
@@ -87,3 +87,6 @@ Self-review: a review agent that did not write the change read the diff before 2
 - 2026-12-04: a review agent read the diff. Corrections: ADR-0207 item 1 says which projects `Engine.*` means; item 14
   says that the session took "all A" to cover item 7; item 5 makes a new row a decision of the owner; `affects` names the
   charter; the rows K26, K28 and P22a name the two meanings of "Q3 A"; the row K24 records Q4 A as overtaken.
+- 2026-12-04: the session of the queue merged `main` at v0.494 (P0.212, TASK-0513) into this task on the branch
+  `p0210-renumber`, with the approval of the owner in that session; this task takes v0.495.
+- 2026-12-04: run 47317339181 of `57588595` passed on each job. Closed at v0.495.
