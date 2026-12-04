@@ -1,7 +1,7 @@
 ---
 id: 0513
 title: The test of a pair above the bound of work of a preview gives a small bound, so no time decides it
-status: Active
+status: Done
 phase: P0.212
 opened: 2026-12-04
 depends-on: [0493, 0509]
@@ -56,15 +56,29 @@ the limit of the wait gives the true limit.
 
 ## Acceptance criteria
 
-- [ ] The test of the state limit runs the fork with a bound of 1,000 tests, and an injection in the state of a pair makes it fail.
-- [ ] The message of the wait gives 60 s.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] The test of the state limit runs the fork with a bound of 1,000 tests, and an injection in the state of a pair makes it fail.
+- [x] The message of the wait gives 60 s.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The test calls `DocumentFork.Run` with its bound, as `ProposalAcceptTests` does, and not the route of the queue of proposals.
 The queue only copies the checks of the fork into the preview, and a seam of the bound in `Proposals` would be code for a test
 only. This is a choice of the session that the owner can change.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p0212-limit-test) · v0.494
+
+## Method
+
+Mechanical: the call of `DocumentFork.Run` with a bound, as in `ProposalAcceptTests`; the limit of the wait from one value.
+Judgement:  the test of the fork and not of the queue of proposals; the bound of 1,000 tests.
+Weakest:    no test runs the public overload of `DocumentFork.Run` or the queue up to `PreviewWork.Most`, so a bound too large
+            there has no test; a bound too small makes other preview tests fail.
+Self-review: a review agent that did not write the change read the diff (Progress); the comment of the test is corrected, the
+            open point of the bound is under "Weakest", and the gate gave the list of governed-by.
 
 ## Progress
 
@@ -76,3 +90,4 @@ only. This is a choice of the session that the owner can change.
   overload of `DocumentFork.Run` or the queue up to `PreviewWork.Most`, so a bound too large there has no test (recorded under
   "Weakest"); the branch p0210-motion-record also takes v0.494, and the planning session renumbers its entries if this task
   merges first; governed-by lacked ADR-0185, and the gate `TaskGovernanceGateTests` gave the list 0185, 0187 and 0188.
+- 2026-12-04: run 47295339712 of `8c11bdb3` passed on each job. Closed at v0.494.
