@@ -94,11 +94,13 @@ public sealed class ProposalPreviewTests
         return JsonDocument.Parse(text).RootElement.GetProperty("id").GetGuid();
     }
 
-    // The limit of 30 s only ends a test that would wait for ever, for example when no fork computes the preview; a pass does not
-    // wait for it.
+    // The limit only ends a test that would wait for ever, for example when no fork computes the preview; a pass does not wait
+    // for it. TASK-0513: the message gives the limit from the same value.
+    private static readonly TimeSpan PreviewWait = TimeSpan.FromSeconds(60);
+
     private static async Task<ProposalPreview> Preview(Served served, Guid id)
     {
-        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        using var limit = new CancellationTokenSource(PreviewWait);
         ProposalPreview? preview;
         try
         {
@@ -106,7 +108,7 @@ public sealed class ProposalPreviewTests
         }
         catch (OperationCanceledException) when (limit.IsCancellationRequested)
         {
-            Assert.Fail($"No preview of the proposal {id} came in 30 s.");
+            Assert.Fail($"No preview of the proposal {id} came in {PreviewWait.TotalSeconds} s.");
             throw;
         }
 
@@ -278,19 +280,34 @@ public sealed class ProposalPreviewTests
         Unchanged(before, await Read(served.Host));
     }
 
-    // P15b item 10 (Q4 A): a pair above the bound of work of CheckInterference (ADR-0182 item 8) has the state limit, with
+    // P15b item 10 (Q4 A): a pair above the bound of work of the preview (ADR-0188 item 8) has the state limit, with
     // E-CHECK-WORK-LIMIT and no answer of a check. A body that the proposal adds counts as apart before it, so the pair is a
-    // difference.
+    // difference. TASK-0513: the fork gets a bound of 1,000 tests, so the work of the test does not depend on PreviewWork.Most;
+    // two spheres 10 mm apart already need about 1,100 tests, so the place of the second sphere does not change the state.
+    // Since K24 (ADR-0206 item 3) the check counts its tests as they run, and two spheres in the same place used the whole
+    // bound of 150,000 tests before the state limit: more than 60 s on a Linux runner of the pipeline (run 47293363263).
     [NativeManifoldFact]
     public async Task A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit()
     {
-        await using var served = await Served.Start(Native, Native);
-        var first = BookcaseCase.Output(await BookcaseCase.Applied(served.Host.Session, new CreateSphereCommand { Radius = 10 }));
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(Engine.Core.Hosting.EngineHosting.CreateDefault(backend));
+        Guid first;
+        ForkSource source;
+        try
+        {
+            first = BookcaseCase.Output(await BookcaseCase.Applied(session, new CreateSphereCommand { Radius = 10 }));
+            source = await session.Read((document, _) => ForkSource.Of(document));
+        }
+        finally
+        {
+            session.Close();
+        }
 
-        var made = Guid.NewGuid();
-        var id = await Post(served, "Make a second sphere", $"{{\"name\":\"CreateSphere\",\"schemaVersion\":1,\"commandId\":\"{made}\",\"parameters\":{{\"radius\":10}}}}");
-        var preview = await Preview(served, id);
+        var second = new CreateSphereCommand { Radius = 10 };
+        var made = second.CommandId;
+        var preview = await DocumentFork.Run(source, [second], Native, null, default, 0, 1_000);
 
+        Assert.Null(preview.FailedIndex);
         var pair = Assert.Single(preview.Checks!);
         Assert.Equal(new[] { first, made }.Order(), new[] { pair.BodyIdA, pair.BodyIdB });
         Assert.Null(pair.Before);
