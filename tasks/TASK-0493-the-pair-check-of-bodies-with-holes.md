@@ -1,7 +1,7 @@
 ---
 id: 0493
 title: The pair check of bodies with holes, with fewer pieces and a faster gap search
-status: Active
+status: Done
 phase: K24
 opened: 2026-11-28
 depends-on: [0492]
@@ -78,7 +78,7 @@ The pair check gives the class of each pair of the lamp case, with an ADR that d
 - [x] The proposal gives each fact with its source or its measure, and each question with a recommended option.
 - [x] The owner answers Q1 to Q3, and the first commit after the answers records them.
 - [x] `LampSupportCaseTests` gives the class of each pair.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -89,7 +89,7 @@ bound and the way of the count are choices of the session that the owner can cha
 
 ## Outcome
 
-Status: Active · commit (the merge of the branch k24-pair-check) · v0.492
+Status: Done · commit (the merge of the branch k24-pair-check) · v0.492
 
 ## Method
 
@@ -118,3 +118,4 @@ Weakest:    the times come from one run of a Debug build. No test shows that the
   (`A_Sample_Whose_Tests_Pass_The_Limit_Refuses_The_Travel`). Each named test failed, with no compile error. The first form of
   the first injection was not caught by the plate with holes: the booleans split a convex piece by a line, so two of their
   pieces that share a whole edge always give a convex union; the test of the L was added for it.
+- 2026-12-04: run 47240171294 of `bec9c9de` passed on each job, the compare of the determinism hashes too. Closed at v0.492.
