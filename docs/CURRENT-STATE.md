@@ -15803,3 +15803,37 @@ New tests: 2 (1 runs each time; the probe skips without the setting). The test l
 `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0091 is new). New
 diagnostic codes: 0. Since the review of v0.484, 4 product milestones followed it; the limit is fifteen. P0.209 is not a product
 milestone. The failed runs since the entry v0.496, from the runs: none on `main` (run 47323357799 of `9499f3d6` passed).
+
+## v0.498 — The connector of a mesh body (K26, TASK-0515)
+
+On 2026-12-04 the owner said "Yes, start K26" and answered the four questions of the session with the recommended option (Q1 to
+Q4 A). ADR-0209 records the answers.
+
+**The connector.** `AddJoint` and `PlaceByConnectors` take ten new fields on each side: `parentMesh` ("frame" or "rim") and
+`parentX1` to `parentZ3`, and the same for the child. The numbers are in the frame of the body, which is the frame of the STL
+file, so the frame has the same bits at each placement of the body. The record `JointConnector` keeps its fields: a connector
+with no face and no datum is a frame from numbers. The log does not write an absent field, so an old log keeps its bytes.
+
+**The frame.** "frame" takes an origin, a normal and a point for U. "rim" takes three points on the rim of a hole: the engine
+computes the centre of the circle and the normal with + − × ÷ and sqrt only, and U goes from the centre to the first point. The
+order of the points gives the direction of the normal, so a pin gives one side in the other order. Two directions whose sine
+is at most 1e-6 count as one line. Each refusal is `E-JOINT-CONNECTOR-INVALID`; no new code.
+
+**The probe.** `CrossPlatformProbe.Import` puts a second bracket on a pivot of two mesh frames, so the hash of the probe
+changes. The Windows run of this task gives `3466949c9434c266446bdeb74bfc4f98340a2fc42e0f0f62976157cb7c7eafad`, and step 10 of
+`docs/android-test-sheet.md` gives it. No run of the phone gives it yet (R-0090).
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes. Nine injections made a test fail, each with no compile
+error (Progress of TASK-0515). The write-set check and `eng/repo-gates` pass. A review agent read the diff. This task
+corrected its two medium findings (decimal points on one line, the hash of the phone sheet) and its low findings.
+
+Not verified:
+- Continuous integration has not run on this commit, so the hash of Linux, macOS and the emulator is not compared yet.
+- No robot part has a joint yet: the SIXpack is row R37.
+- The HTTP surface takes the new fields through the parameters of the handler; no test of this task sends them over HTTP.
+
+New tests: 11 in `MeshConnectorTests`; `DocumentFileTests` holds the new fields in its two samples. The test list holds 3604
+(2174 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries:
+13 of 15. New diagnostic codes: 0. Since the review of v0.484, 5 product milestones followed it; the limit is fifteen. The
+failed runs since the entry v0.497, from the runs: run 47394144725 of `e9b89c01` on `main` lost its macOS runner in attempt
+1 (cancelled, the hashes skipped); the re-run workflow started attempt 2, which passed each of its 7 jobs.

@@ -75,6 +75,11 @@ public sealed class DocumentFileTests : IDisposable
             Kind = "pivot", ParentBodyId = Guid.NewGuid(), ParentFeatureId = Guid.NewGuid(), ParentElement = "+x", ParentItemId = Guid.NewGuid(),
             ChildBodyId = Guid.NewGuid(), ChildDatumId = Guid.NewGuid(), Cos = 0.6, Sin = -0.8, LowerCos = -0.0, LowerSin = 1e-300,
             UpperCos = 1.0 / 3, UpperSin = 5e-324, LowerDistance = -2.5, UpperDistance = 7,
+            // ADR-0209 (phase K26, TASK-0515): the mode and the nine numbers of a mesh frame, on each side.
+            ParentMesh = "rim", ParentX1 = -0.0, ParentY1 = 1e-300, ParentZ1 = 1.0 / 3, ParentX2 = 5e-324, ParentY2 = -123456789.125, ParentZ2 = 0.1,
+            ParentX3 = 7, ParentY3 = -2.5, ParentZ3 = double.Epsilon,
+            ChildMesh = "frame", ChildX1 = 0.1, ChildY1 = -0.0, ChildZ1 = 2.0 / 3, ChildX2 = 1e-300, ChildY2 = 5e-324, ChildZ2 = -1,
+            ChildX3 = 123456789.125, ChildY3 = 3, ChildZ3 = -7.75,
         },
         ["SetJointValue"] = new SetJointValueCommand { JointId = Guid.NewGuid(), Distance = -123456789.125 },
         ["RemoveJoint"] = new RemoveJointCommand { JointId = Guid.NewGuid() },
@@ -86,6 +91,8 @@ public sealed class DocumentFileTests : IDisposable
         {
             ParentBodyId = Guid.NewGuid(), ParentDatumId = Guid.NewGuid(),
             ChildBodyId = Guid.NewGuid(), ChildFeatureId = Guid.NewGuid(), ChildElement = "-z", ChildItemId = Guid.NewGuid(),
+            ParentMesh = "frame", ParentX1 = 1, ParentY1 = -0.0, ParentZ1 = 1e-300, ParentX2 = 0, ParentY2 = 0, ParentZ2 = 1, ParentX3 = 2, ParentY3 = 5e-324, ParentZ3 = 1.0 / 3,
+            ChildMesh = "rim", ChildX1 = 1, ChildY1 = 0, ChildZ1 = 0, ChildX2 = 0, ChildY2 = 1, ChildZ2 = 0, ChildX3 = -1, ChildY3 = 0, ChildZ3 = -123456789.125,
         },
         ["Subtract"] = new SubtractCommand { MinuendBodyId = Guid.NewGuid(), SubtrahendBodyId = Guid.NewGuid() },
         ["Union"] = new UnionCommand { FirstBodyId = Guid.NewGuid(), SecondBodyId = Guid.NewGuid(), ExpectedDocumentVersion = 0 },

@@ -7,7 +7,7 @@ date: 2026-11-15
 supersedes: []
 superseded-by: []
 amends: ['0126']
-amended-by: ['0162', '0191', '0193', '0207']
+amended-by: ['0162', '0191', '0193', '0207', '0209']
 affects:
   - docs/proposals/2026-11-15-assembly-and-agent-design.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
@@ -128,3 +128,4 @@ record and is not in that field. So the code of a later phase cites the ADR of i
 - 2026-11-28 · TASK-0474 · ADR-0191 amends item 2: the measure of K10a decided the model of a move: a placement as data, set by `PlaceBody`.
 - 2026-11-28 · TASK-0479 · ADR-0193 amends items 3 and 4: the joints of P11a, a pivot for the revolute kind, a connector on a face or a datum with its frame in the frame of its body, and the place of each child from the tree.
 - 2026-12-04 · TASK-0511 · ADR-0207 amends item 12: the two hexapod robots of the owner are validation cases (the answers Q1 A to Q13 A).
+- 2026-12-04 · TASK-0515 · ADR-0209 amends item 4: a connector can also be a frame from a mode and nine numbers on a mesh body.

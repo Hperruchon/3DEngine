@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: ['0044', '0045', '0048']
-amended-by: ['0102', '0127', '0182']
+amended-by: ['0102', '0127', '0182', '0209']
 affects:
   - Engine.Contracts/Geometry/IMeshImportOps.cs
   - Engine.Core/Commands/ImportStlCommand.cs
@@ -220,3 +220,5 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
   "Home" leave the row of the anchors; the command line holds them, and the key F frames. A portrait display keeps them.
 - 2026-11-21 · TASK-0436 · ADR-0182 item 10 amends item 4: the pair check `CheckInterference` reads the triangles of a
   closed mesh body, with the mark `meshOnly` (ADR-0157 item 6).
+- 2026-12-04 · TASK-0515 · ADR-0209 item 6 amends item 4: a mesh body permits a connector of a joint and of
+  `PlaceByConnectors`, a frame from a mode and nine numbers; a face connector and a datum on a mesh body stay refused.

@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194']
+amended-by: ['0194', '0209']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -159,3 +159,5 @@ preview need no change.
   placements of a step is keyed by the place of the entry in the log (finding E251). No change of the log or of a record.
 - 2026-11-28 · TASK-0489 · Amended by ADR-0194: item 6, a `PlaceBody` of the child of a loose joint applies, and a loose joint
   places nothing; the state, the intended pairs and `PlaceByConnectors` of item 10.
+- 2026-12-04 · TASK-0515 · Amended by ADR-0209: item 2, a connector on a mesh body is a frame from a mode and nine numbers in
+  the frame of the body, with no face and no datum; the place of item 3 does not change.
