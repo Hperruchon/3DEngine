@@ -6,6 +6,8 @@ namespace Engine.Core.Commands;
 // the child and each body under it. Each side names a face (FeatureId, Element and an optional ItemId) or a datum (DatumId).
 // A pivot takes Cos and Sin, a slider takes Distance, and a fixed joint takes no value. The limits are optional. The joint
 // takes the identifier of the command. The log holds the numbers of the command and no angle (CLAUDE.md, determinism rule 2).
+// ADR-0209 item 2 (phase K26, TASK-0515): a side on a mesh body names no face and no datum, and gives Mesh, "frame" or "rim", and
+// the nine numbers X1 to Z3 in the frame of the body.
 public sealed record AddJointCommand : Command
 {
     public override string Name => "AddJoint";
@@ -17,11 +19,31 @@ public sealed record AddJointCommand : Command
     public string? ParentElement { get; init; }
     public Guid? ParentItemId { get; init; }
     public Guid? ParentDatumId { get; init; }
+    public string? ParentMesh { get; init; }
+    public double? ParentX1 { get; init; }
+    public double? ParentY1 { get; init; }
+    public double? ParentZ1 { get; init; }
+    public double? ParentX2 { get; init; }
+    public double? ParentY2 { get; init; }
+    public double? ParentZ2 { get; init; }
+    public double? ParentX3 { get; init; }
+    public double? ParentY3 { get; init; }
+    public double? ParentZ3 { get; init; }
     public required Guid ChildBodyId { get; init; }
     public Guid? ChildFeatureId { get; init; }
     public string? ChildElement { get; init; }
     public Guid? ChildItemId { get; init; }
     public Guid? ChildDatumId { get; init; }
+    public string? ChildMesh { get; init; }
+    public double? ChildX1 { get; init; }
+    public double? ChildY1 { get; init; }
+    public double? ChildZ1 { get; init; }
+    public double? ChildX2 { get; init; }
+    public double? ChildY2 { get; init; }
+    public double? ChildZ2 { get; init; }
+    public double? ChildX3 { get; init; }
+    public double? ChildY3 { get; init; }
+    public double? ChildZ3 { get; init; }
     public double? Cos { get; init; }
     public double? Sin { get; init; }
     public double? Distance { get; init; }

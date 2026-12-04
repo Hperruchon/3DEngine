@@ -35,6 +35,11 @@ refused, or an answer does not have its shape, the test fails.
   takes `cos` and `sin`, a slider takes `distance`, and the limits are optional. `SetJointValue` moves the joint, and the
   child and each body under it follow; a `PlaceBody` of a child is refused, and a `PlaceBody` of a root moves its tree.
   `GetJoints` gives the joints (ADR-0193).
+- **Connect a part of an STL file.** A mesh body has no face and no datum, so its connector is numbers in the frame of the
+  STL file: `parentMesh` "rim" with three points on the rim of a hole, `parentX1` to `parentZ3`, or "frame" with an origin, a
+  normal and a point for U. The order of the rim points gives the normal by the right-hand rule, and U goes from the centre to
+  the first point. Two rims that meet give their points in opposite turns. The same fields exist for the child and for
+  `PlaceByConnectors` (ADR-0209).
 - **Move the child of a joint away, and snap a part to a part.** `SetJointState` with `state` "loose" keeps the joint and lets
   you move its child with `PlaceBody`; "tight" puts it back at the value of the joint. `PlaceByConnectors` takes the fields of
   the bodies and the connectors of `AddJoint`, places the child on the parent one time, and records no joint. `CheckInterference`

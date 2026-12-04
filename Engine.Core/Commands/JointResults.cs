@@ -8,6 +8,14 @@ using Engine.Core.Sketch;
 
 namespace Engine.Core.Commands;
 
+// ADR-0209 item 2 (phase K26, TASK-0515): the mode and the nine numbers x1 to z3 of one side of a joint on a mesh body, as the
+// command gives them. "frame": an origin, a normal and a point for U. "rim": three points on the rim of a hole.
+internal sealed record MeshPoints(string? Mode, IReadOnlyList<double?> Numbers)
+{
+    public const string Frame = "frame";
+    public const string Rim = "rim";
+}
+
 // ADR-0193 items 2, 4, 5 and 8 (phase P11a, TASK-0479): the shared checks and results of the commands of a joint.
 internal static class JointResults
 {
@@ -29,8 +37,12 @@ internal static class JointResults
     // cylinder; a datum is in effect, has no fault, and is on a feature whose chain of consumers ends at the body (the rule of
     // GetConnectors). The frame goes into the frame of the body with the placement of the body now.
     public static (JointConnector? Connector, CommandHandlerResult? Refusal) Connector(
-        Document document, BodyRecord body, string side, Guid? featureId, string? element, Guid? itemId, Guid? datumId)
+        Document document, BodyRecord body, string side, Guid? featureId, string? element, Guid? itemId, Guid? datumId, MeshPoints mesh)
     {
+        ArgumentNullException.ThrowIfNull(mesh);
+        if (mesh.Mode is not null || mesh.Numbers.Any(number => number is not null))
+            return MeshConnector(body, side, featureId is not null || element is not null || itemId is not null || datumId is not null, mesh);
+
         var placement = Placements.Of(body);
         if (datumId is { } id)
         {
@@ -46,7 +58,9 @@ internal static class JointResults
         }
 
         if (featureId is not { } feature || element is not { } name)
-            return (null, Bad($"The {side} connector names no face and no datum: a face needs its featureId and its element (ADR-0193 item 2)."));
+            return (null, Bad(body.Kind == ImportStlCommandHandler.MeshKind
+                ? $"The {side} connector names no face and no datum, and the body '{body.Handle.Id}' is a mesh body: its connector is a mode and nine numbers (ADR-0209 item 2)."
+                : $"The {side} connector names no face and no datum: a face needs its featureId and its element (ADR-0193 item 2)."));
         var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
         if (solid is null)
             return (null, Bad($"The {side} connector is on the body '{body.Handle.Id}', which has no faces to read: {error!.Message}"));
@@ -66,6 +80,30 @@ internal static class JointResults
         }
 
         return (new JointConnector(reference, null, JointTree.InBody(placement, JointTree.FaceFrame(point, direction))), null);
+    }
+
+    // ADR-0209 items 1 to 4 (phase K26, TASK-0515): the connector of a mesh body, from a mode and nine numbers in the frame of the
+    // body, which is the frame of the STL file. The record holds no face and no datum, and the frame has the same bits at each
+    // placement of the body. No face is fitted to the triangles, so the numbers need not be on the mesh (anti-objective 9).
+    private static (JointConnector? Connector, CommandHandlerResult? Refusal) MeshConnector(BodyRecord body, string side, bool named, MeshPoints mesh)
+    {
+        if (named)
+            return (null, Bad($"The {side} connector names a face or a datum and a mesh frame; it names one of them (ADR-0209 item 2)."));
+        if (body.Kind != ImportStlCommandHandler.MeshKind)
+            return (null, Bad($"The {side} connector is a mesh frame, and the body '{body.Handle.Id}' is not a mesh body: name a face or a datum (ADR-0209 item 2)."));
+        if (mesh.Mode is not (MeshPoints.Frame or MeshPoints.Rim))
+            return (null, Bad($"The mode '{mesh.Mode}' of the {side} connector is not a mode of a mesh frame: frame or rim (ADR-0209 item 2)."));
+        if (mesh.Numbers.Count != 9 || mesh.Numbers.Any(number => number is not { } value || !double.IsFinite(value)))
+            return (null, Bad($"The {side} connector in the mode '{mesh.Mode}' takes nine finite numbers, x1 to z3 (ADR-0209 item 2)."));
+
+        var n = mesh.Numbers.Select(number => number!.Value).ToArray();
+        var (p1, p2, p3) = ((n[0], n[1], n[2]), (n[3], n[4], n[5]), (n[6], n[7], n[8]));
+        var frame = mesh.Mode == MeshPoints.Frame ? JointTree.MeshFrame(p1, p2, p3) : JointTree.RimFrame(p1, p2, p3);
+        return frame is null
+            ? (null, Bad(mesh.Mode == MeshPoints.Frame
+                ? $"The numbers of the {side} connector give no frame: the normal is zero, or the point for U is on the line of the normal or nearly on it, with a sine of at most 1e-6 (ADR-0209 item 3)."
+                : $"The three points of the {side} connector give no circle: two points are the same, the points are on one line or nearly on it, with a sine of at most 1e-6, or the result is not finite (ADR-0209 item 3)."))
+            : (new JointConnector(null, null, frame), null);
     }
 
     private static CommandHandlerResult Bad(string message) => Failure(DiagnosticCodes.JointConnectorInvalid, message);

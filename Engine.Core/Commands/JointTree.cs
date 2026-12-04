@@ -113,6 +113,72 @@ internal static class JointTree
         return new DatumFrame(origin, u, v, n);
     }
 
+    // ADR-0209 item 3 (phase K26, TASK-0515): two directions whose sine is at most 1e-6 count as one line, so a rounding remainder
+    // of decimal numbers gives no frame. The square of the sine is compared, with no root.
+    private const double Straight = 1e-12;
+
+    // ADR-0209 item 3, the mode "frame": the origin o, the normal along n, and U along the point q less o, less its part along
+    // the normal; each direction is divided by its length, and V = normal × U. Null when the normal is zero, when q - o is on
+    // the line of the normal or nearly on it, or when a number is not finite.
+    public static DatumFrame? MeshFrame((double X, double Y, double Z) o, (double X, double Y, double Z) n, (double X, double Y, double Z) q)
+        => Unit(n) is { } normal && Unit((q.X - o.X, q.Y - o.Y, q.Z - o.Z)) is { } d ? Frame(o, normal, d) : null;
+
+    // ADR-0209 item 3, the mode "rim": three points p1, p2 and p3 on the rim of a hole. With a = p2 - p1, b = p3 - p1 and
+    // m = a × b, the centre of the circle is c = p1 + (|a|² (b × m) + |b|² (m × a)) / (2 m · m), the normal is m divided by its
+    // length (the right-hand rule on the order of the points), and U goes from c to p1. Null when two points are the same, when
+    // the points are on one line or nearly on it, or when a number is not finite.
+    public static DatumFrame? RimFrame((double X, double Y, double Z) p1, (double X, double Y, double Z) p2, (double X, double Y, double Z) p3)
+    {
+        var a = (X: p2.X - p1.X, Y: p2.Y - p1.Y, Z: p2.Z - p1.Z);
+        var b = (X: p3.X - p1.X, Y: p3.Y - p1.Y, Z: p3.Z - p1.Z);
+        if (Unit(a) is not { } ua || Unit(b) is not { } ub)
+            return null;
+        var sine = Cross(ua, ub);
+        if (!((sine.X * sine.X) + (sine.Y * sine.Y) + (sine.Z * sine.Z) > Straight))
+            return null;
+        var m = Cross(a, b);
+        var mm = (m.X * m.X) + (m.Y * m.Y) + (m.Z * m.Z);
+        var aa = (a.X * a.X) + (a.Y * a.Y) + (a.Z * a.Z);
+        var bb = (b.X * b.X) + (b.Y * b.Y) + (b.Z * b.Z);
+        var (bm, ma) = (Cross(b, m), Cross(m, a));
+        var twice = 2 * mm;
+        var c = (
+            X: p1.X + (((aa * bm.X) + (bb * ma.X)) / twice),
+            Y: p1.Y + (((aa * bm.Y) + (bb * ma.Y)) / twice),
+            Z: p1.Z + (((aa * bm.Z) + (bb * ma.Z)) / twice));
+        return Unit(m) is { } normal && Unit((p1.X - c.X, p1.Y - c.Y, p1.Z - c.Z)) is { } d ? Frame(c, normal, d) : null;
+    }
+
+    // The frame of a mesh connector from its origin, its unit normal n and a unit direction d: U is d less its part along n,
+    // divided by its length, and V = n × U. Null when d is on the line of n or nearly on it, or when a number is not finite.
+    private static DatumFrame? Frame((double X, double Y, double Z) origin, (double X, double Y, double Z) n, (double X, double Y, double Z) d)
+    {
+        var along = (d.X * n.X) + (d.Y * n.Y) + (d.Z * n.Z);
+        var rest = (X: d.X - (along * n.X), Y: d.Y - (along * n.Y), Z: d.Z - (along * n.Z));
+        if (!((rest.X * rest.X) + (rest.Y * rest.Y) + (rest.Z * rest.Z) > Straight) || Unit(rest) is not { } u)
+            return null;
+        var v = Cross(n, u);
+        double[] all = [origin.X, origin.Y, origin.Z, v.X, v.Y, v.Z];
+        return all.All(double.IsFinite)
+            ? new DatumFrame(new DatumPoint(origin.X, origin.Y, origin.Z), new DatumAxis(u.X, u.Y, u.Z), new DatumAxis(v.X, v.Y, v.Z), new DatumAxis(n.X, n.Y, n.Z))
+            : null;
+    }
+
+    // A direction divided by its length. The direction is first divided by its largest part, so its square neither overflows nor
+    // loses its bits for a very large or a very small direction. Null for a zero direction or a part that is not finite.
+    private static (double X, double Y, double Z)? Unit((double X, double Y, double Z) v)
+    {
+        var largest = Math.Max(Math.Abs(v.X), Math.Max(Math.Abs(v.Y), Math.Abs(v.Z)));
+        if (!(largest > 0) || !double.IsFinite(largest))
+            return null;
+        var w = (X: v.X / largest, Y: v.Y / largest, Z: v.Z / largest);
+        var length = Math.Sqrt((w.X * w.X) + (w.Y * w.Y) + (w.Z * w.Z));
+        return (w.X / length, w.Y / length, w.Z / length);
+    }
+
+    private static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+        => ((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
+
     // Item 2: the frame of the Document in the frame of a body with the placement: the inverse placement applied to the origin
     // and to each axis.
     public static DatumFrame InBody(BodyPlacement placement, DatumFrame frame)

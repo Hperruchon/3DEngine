@@ -280,6 +280,21 @@ public static class CrossPlatformProbe
         if (imported.Status != CommandStatus.Applied || damaged.Status != CommandStatus.Rejected)
             throw new InvalidOperationException($"The import of the bracket gave {imported.Status} {imported.Error?.Code}, and of its half {damaged.Status}.");
 
+        // ADR-0209 item 3 (phase K26, TASK-0515): a second bracket on a pivot of two mesh frames, a rim of three general points on
+        // the first bracket and a frame on the second. The state holds no frame of a joint, so the four platforms compare the
+        // placed triangles of the second bracket, which come from the centre of the circle and the normals, with + - * / and sqrt only.
+        var pinned = await bus.Apply(new ImportStlCommand { CommandId = Id(202), Asset = good, BodyName = "bracket-pinned.stl" }, ct).ConfigureAwait(false);
+        var pivot = await bus.Apply(new AddJointCommand
+        {
+            CommandId = Id(203), Kind = "pivot", ParentBodyId = Id(200), ParentMesh = "rim",
+            ParentX1 = 15.25, ParentY1 = 27, ParentZ1 = 0.5, ParentX2 = 12.125, ParentY2 = 24, ParentZ2 = 0.75, ParentX3 = 15, ParentY3 = 21, ParentZ3 = 0.625,
+            ChildBodyId = Id(202), ChildMesh = "frame",
+            ChildX1 = 45, ChildY1 = 24, ChildZ1 = 4, ChildX2 = 0.125, ChildY2 = -0.25, ChildZ2 = 1, ChildX3 = 48, ChildY3 = 24.5, ChildZ3 = 4,
+            Cos = -0.6, Sin = 0.8,
+        }, ct).ConfigureAwait(false);
+        if (pinned.Status != CommandStatus.Applied || pivot.Status != CommandStatus.Applied)
+            throw new InvalidOperationException($"The second bracket gave {pinned.Status} {pinned.Error?.Code}, and its pivot {pivot.Status} {pivot.Error?.Code}.");
+
         var (hash, lines) = State(kit.Document, backend);
         var triangles = backend.TryGet<ITessellationOps>()!.Tessellate(new BodyHandle(Id(200))).Indices.Length / 3;
         var summary = $"stl bracket.stl triangles {triangles} bracket-damaged.stl {damaged.Error?.Code}";
