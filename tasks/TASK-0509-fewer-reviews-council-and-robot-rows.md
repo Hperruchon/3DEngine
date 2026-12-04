@@ -1,0 +1,88 @@
+---
+id: 0509
+title: A review after fifteen product milestones with a self-review of each task, the record of the council of 2026-12-04, and the rows of the two robots
+status: Active
+phase: P0.208
+opened: 2026-12-04
+depends-on: [0507]
+governed-by: []
+writes:
+  create:
+    - tasks/TASK-0509-fewer-reviews-council-and-robot-rows.md
+    - docs/proposals/2026-12-04-architecture-council.md
+    - docs/proposals/2026-12-04-queue-motion-and-fem.md
+  modify:
+    - tasks/TASK-0509-fewer-reviews-council-and-robot-rows.md
+    - CLAUDE.md
+    - docs/templates.md
+    - Engine.Tests/Governance/CodebaseReviewGateTests.cs
+    - eng/test-floor.txt
+    - docs/roadmap.md
+    - docs/CURRENT-STATE.md
+  forbid:
+    - Engine.Contracts/**
+    - Engine.Core/**
+    - Engine.Kernel/**
+    - 3DEngine/**
+    - 3DEngine.App/**
+    - 3DEngine.Android/**
+    - docs/CHARTER.md
+---
+
+# TASK-0509 — A review after fifteen product milestones with a self-review of each task, the record of the council of 2026-12-04, and the rows of the two robots
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+On 2026-12-04 a planning session measured the cost of the codebase reviews. The 58 files of `docs/reviews/` hold 721
+findings: 2 critical, 60 high, 204 medium and 455 low. In 2026-11 the rule of TASK-0083 (a review after four product
+milestones or twelve ledger entries) gave 40 reviews, and the last 12 of them found 0 critical and 2 high findings. 282 of the
+489 ledger entries are reviews or fix tasks.
+
+The owner answered three questions in the chat on 2026-12-04:
+
+- **Q1 A.** A deep review only after fifteen product milestones, or when the owner asks for one; no limit of twelve
+  entries; each task reviews its own diff before its merge; a medium or low finding gets no task of its own, and a task that
+  changes its file corrects it.
+- **Q2 A.** A council of independent review agents examines the coherence of the charter, the ADRs, the gates and the code
+  one time now. The owner said: "let's use a llm council on all the task for tonight".
+- **Q3 A.** Four new rows make the two hexapod robots of the owner (Spiderbot V6 and SIXpack) the test case after K24: a
+  connector on a mesh body, K24 also for mesh bodies, a sequence of poses on a preview copy, and a URDF export. The owner also
+  asked how to formulate the next objectives for the simulation of an assembly in motion, and maybe for FEM (finite element
+  method).
+
+## Goal
+
+The review rule, its gate and the self-review follow Q1 A, and the council report and the plan of Q2 A and Q3 A are in
+`docs/proposals/` with their rows in the roadmap.
+
+## Scope (in)
+
+1. `docs/templates.md` sections 2 and 7, `CLAUDE.md` and `CodebaseReviewGateTests`: the limit of fifteen product milestones,
+   no limit of entries, the line "Self-review:" in the block "Method" of each Done task from TASK-0509 on, and medium and low
+   findings with no task of their own.
+2. `docs/proposals/2026-12-04-architecture-council.md`: the verified findings of the council.
+3. `docs/proposals/2026-12-04-queue-motion-and-fem.md`: the assessment of the queue, the proposed order, and the proposed
+   wording of the objectives for motion simulation and FEM, for a decision of the owner.
+4. `docs/roadmap.md`: the four rows of Q3 A, the order of 2026-12-04, and the correction of the false sentence "The next
+   milestone is 'CAD on one part'" (that milestone was complete at v0.109).
+
+## Scope (out)
+
+- A change of `docs/CHARTER.md`: the owner decides each objective. The proposal gives the wording only.
+- A correction of a finding of the council: each one waits for the owner, or for the task that changes its file.
+- The code of the four new rows.
+- The branches of the phone lane (R34, R35).
+
+## Acceptance criteria
+
+- [ ] `A_Review_Is_Not_Overdue` uses the limit of fifteen product milestones and no limit of entries.
+- [ ] A Done task from TASK-0509 on without a line "Self-review:" fails a gate; an injection shows it.
+- [ ] The two proposals and the rows are in the repository.
+- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+
+## Progress
+
+- 2026-12-04: the owner answered Q1 A, Q2 A and Q3 A in the chat. The council runs as a workflow on a read-only worktree at
+  `8828a72e` (v0.489): six lenses, one skeptic for each finding, a planning panel of three, and two judges.

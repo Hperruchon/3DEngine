@@ -15467,3 +15467,47 @@ continuous integration has not run on this commit; no test shows that a query re
 New tests: 17. The test list holds 3542 (2120 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones and 5
 entries followed it. The failed runs since the entry v0.488, from the runs: none.
+
+## v0.492 — A review after fifteen product milestones with a self-review of each task, the council of 2026-12-04, and the rows of the two robots (P0.208, TASK-0509)
+
+On 2026-12-04 a planning session measured the reviews. The 58 files of `docs/reviews/` hold 721 findings: 2 critical, 60 high,
+204 medium and 455 low. In 2026-11 the rule of TASK-0083 gave 40 reviews, and the last 12 found 0 critical and 2 high findings;
+282 of the 489 ledger entries were reviews or fix tasks. The owner answered in the chat: Q1 A, Q2 A and Q3 A.
+
+**Q1 A, the review rule.** A codebase review is due when more than fifteen product milestones follow the last review, or when
+the owner asks for one; the limit of twelve entries of any kind is gone. A medium or low finding gets no task of its own: it stays
+open in its review file, and a task that changes its file corrects it. Each task from TASK-0509 on reviews its own diff before
+its merge, and its block "Method" has a line "Self-review:" (`docs/templates.md`, sections 2 and 7; `CLAUDE.md`).
+`CodebaseReviewGateTests` holds both rules. Correction of a statement: the row of the gate in `docs/templates.md`, section 5,
+said "more than six milestones", but the limit was four product milestones or twelve entries since TASK-0083.
+
+**Q2 A, the council.** Six independent review agents on three Claude models read `main` at v0.489 in a read-only worktree, one
+skeptic tried to refute each of the 47 findings, and a judge merged them. `docs/proposals/2026-12-04-architecture-council.md`
+holds the 27 findings that survived: two high, C1 (no gate stops a query handler or a public mutator from writing the Document;
+ADR-0008 validation rule 5 asks for one) and C2 (anti-objective 16 names seven platforms, and the pipeline hashes win-x64,
+linux-x64, osx-arm64 and the x86-64 emulator only), ten medium and fifteen low. Each high finding waits for a decision of the
+owner before the next product phase.
+
+**Q3 A, the robots.** The two hexapod robots of the owner (Spiderbot V6, 17 STL files; SIXpack, 7 STL and 7 STEP files and a
+firmware of 12 servos) become the test case after K24. Today a mesh body takes no connector, and the pair check refuses their
+pairs above its bound of work. Row K24 now covers mesh bodies, and the new rows K26 (a connector on a mesh body), K28 (a sequence
+of poses on a preview copy) and P22a (a URDF export) follow it. A planning panel of three agents and a judge wrote
+`docs/proposals/2026-12-04-queue-motion-and-fem.md`: the queue, more rows, and the proposed wording of objective 11, objective
+16, anti-objective 15 and the non-goal "Simulation and analysis" for motion simulation and FEM, in questions Q1 to Q13. The
+charter does not change without the owner.
+
+Correction of a statement: the section "Order" of the roadmap called "CAD on one part" the next milestone; it was complete at
+v0.109.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes with the image tests. Five injections each did what the
+rule says: the task set to Done without the line made `Each_Done_Task_From_TASK_0509_On_States_Its_Self_Review` fail; a limit of
+14 made the case "fifteen product entries" fail; a limit of 1 made `A_Review_Is_Not_Overdue` fail; a start at TASK-0510 let the
+Done task pass (the start number decides); a pattern with no start of line and no text made four cases of
+`A_Self_Review_Line_Starts_A_Line_And_Has_Text` fail. The write-set check and `eng/repo-gates` pass. Not verified: continuous
+integration has not run on this commit; the pipeline builds the review gate from `main`, so the new limit applies there only
+after the merge; the council read the code and ran nothing.
+
+New tests: 5. The test list holds 3547 (2125 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1027 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Since the review of v0.484, 2 product milestones
+followed it; the limit is now fifteen. The version v0.492 leaves v0.490 and v0.491 to R35 and R34 of the phone lane. The failed
+runs since the entry v0.489, from the runs: none (run 47222732969 of `main` passed).

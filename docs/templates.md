@@ -163,10 +163,16 @@ Status: Done · commit <hash> · v0.nn
 Mechanical: <the work that needed no decision>
 Judgement:  <the work that needed a decision, and the decision>
 Weakest:    <the part that is most probably incorrect, and the test that shows it>
+Self-review: <who reviewed the diff of the task before the merge, how, and what the review changed>
 ```
 
 This block has high value. It tells the reader where to look. It costs one minute. It is difficult
 to write incorrectly. It is necessary for each change that an agent made.
+
+**The self-review (the owner, 2026-12-04, Q1 A, TASK-0509).** Before the merge, the task reviews its own diff
+one time, for example with a review agent that did not write the change. The task corrects each real finding in
+the same branch. A finding that the task does not correct goes into the line "Self-review" with its reason.
+`CodebaseReviewGateTests` fails for a Done task from TASK-0509 on that has no line "Self-review:".
 
 ---
 
@@ -278,7 +284,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than two codes are reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
 | `ObjectiveReferenceGateTests` | `docs/CHARTER.md` and each document | an objective is not numbered 1 to 20, or a citation names an objective that does not exist |
-| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md` and the ledger | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, or more than six milestones follow the last review |
+| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509; the text said "six milestones" until TASK-0509, although the limit was four product milestones or twelve entries since TASK-0083), or a Done task from TASK-0509 on has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
 | `SchemaEndpointGateTests` | the `/schema` endpoints and the handlers | the output differs from the declaration, or an endpoint names a command |
@@ -336,19 +342,22 @@ the name `YYYY-MM-DD-codebase-review.md`. A second review on one day adds a suff
 letters or digits after the date, for example `YYYY-MM-DD-b-codebase-review.md` (TASK-0073). Do not change an earlier review to agree with the code. Write
 the next one. `Engine.Tests/Governance/CodebaseReviewGateTests.cs` reads this form.
 
-**When.** A review is due when more than four product milestones, or more than twelve ledger entries of any
-kind, follow the ledger version that the last review examined (the owner, 2026-10-27, TASK-0083). A product
+**When.** A review is due when more than fifteen product milestones follow the ledger version that the last
+review examined, or when the owner asks for one (the owner, 2026-12-04, Q1 A, TASK-0509). Until TASK-0509 the
+limit was four product milestones or twelve ledger entries of any kind (the owner, 2026-10-27, TASK-0083): in
+2026-11 that rule gave 40 reviews, and the last 12 of them found 2 high findings. A product
 milestone is a ledger entry whose task has a phase of track R, K, P or V, for example R7, K0, P8a or V1; a
 phase of track 0 (P0.nn) and a governance entry do not count. The gate counts an entry as a product milestone
 when the row of a product phase in `docs/roadmap.md` names its task, and the task file must give the phase of
 that row (TASK-0098). It also counts an entry whose heading names a product phase, and the heading must give the
 phase of the task file (TASK-0107). Each ledger version is greater than the one before it, and each heading after the last
-review names one task. An entry with no task counts toward the limit of twelve only. The gate counts ledger entries in
+review names one task. An entry with no task is not a product milestone. The gate counts ledger entries in
 `docs/CURRENT-STATE.md`, not days, because objective 12 says that time is irregular.
 
 **The order of the findings.** A critical or high finding goes into a task that comes before the next product
-phase. A medium or low finding goes into a task that comes after it. The review asks no question about this
-order. The answers of the owner to the questions of a review go into the first commit of the next task, not
+phase. A medium or low finding gets no task of its own: it stays open in the review file, and a task that changes
+the file of the finding corrects it and says so in its ledger entry (the owner, 2026-12-04, Q1 A). The next review
+gives the state of each finding, as before. The review asks no question about this order. The answers of the owner to the questions of a review go into the first commit of the next task, not
 into a separate ledger entry.
 
 ```markdown
