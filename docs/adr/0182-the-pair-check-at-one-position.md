@@ -7,7 +7,7 @@ date: 2026-11-21
 supersedes: []
 superseded-by: []
 amends: ['0083']
-amended-by: ['0188', '0192', '0194', '0206']
+amended-by: ['0188', '0192', '0194', '0206', '0210']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -71,20 +71,24 @@ the contract for a parameter that P11 and P13 replace.
 
    The intersection runs only when the exact boxes of the two bodies share a length above zero on each axis; else the bodies
    cannot share a volume. With no shared volume, one body cannot lie inside the other, so the gap needs no test of inside.
+   ADR-0210 items 2 to 4 (TASK-0516): for a pair with a mesh body, the crossings of the boundaries and one test of a point
+   inside decide the class first, and the intersection runs only when they do not.
 4. **The values.** For `Overlapping`: `volume`, the exact volume of the intersection in mm³, and `box`, its exact box, each as
    the nearest double; `gap` is 0 and `pointA` and `pointB` are null (the box says where). For `Touching` and `Apart`: `volume`
    is 0 and `box` is null; `gap` is the root of the exact square of the minimum distance, and `pointA` and `pointB` are the
    exact nearest pair of ADR-0180 item 4, the first in the order of the pieces. `meshOnly` is true when a body is a mesh body of
    an STL file, or has a curved face (a face name on more than one plane, ADR-0180 item 6): the class and each value are then
    exact for the triangles or the facets, and not for the curve of the design (ADR-0157 item 6). The closed forms of the curve
-   of K15b are not used, because they refuse many pairs of curved faces, and a check must answer each pair.
+   of K15b are not used, because they refuse many pairs of curved faces, and a check must answer each pair. ADR-0210 item 1
+   (TASK-0516): an overlap from crossings gives `volume` 0 and `box` null.
 5. **The intended pairs (ADR-0157 item 5).** `intended` is true for a pair of `intendedPairs`. `fault` is true for a pair that
    overlaps and is not intended. A contact is not a fault: the modules of the furniture of ADR-0157 item 12 touch by design,
    and the tools of the design file keep "touching" as its own class. An intended pair that is apart is not a fault in K11;
    the joints of P11 give the rule for a pair that must touch.
 6. **The basis (ADR-0157 item 7).** Each pair gives `basis`, with the value `Guaranteed`: the class, the volume, the box and
    the gap come from the geometry of the Document alone. The marks `intended` and `fault` repeat the data that the caller
-   gives. A later check adds the value of its own class, as the rule of a gap of P13 adds "depends on data".
+   gives. A later check adds the value of its own class, as the rule of a gap of P13 adds "depends on data". ADR-0210 item 1
+   (TASK-0516) adds `Crossings`: the class of a pair with a mesh body comes from the crossings of the boundaries, with no volume.
 7. **The refusals.** One refusal refuses the whole query, as for the measure queries. A text of `bodyIds` or
    `intendedPairs` that is not valid gives `E-CHECK-PAIR-INVALID` (new): an item that is not an identifier, a body twice, one
    body only, an empty text, a pair that is not two identifiers separated by a colon, a pair of one body, a pair with a body
@@ -134,11 +138,15 @@ the contract for a parameter that P11 and P13 replace.
    **The bound of a preview (TASK-0463, ADR-0188 item 8).** The fork of a preview gives a check a smaller limit, the work that
    the bound of the preview leaves, and reads the work that the check counted. A client cannot give the limit, and the answer
    of the query does not change.
+
+   **The crossings of a mesh pair (TASK-0516, ADR-0210 item 5).** The walk of the evidence and the test of a point inside count
+   their tests in the same work.
 9. **Determinism.** Each step that decides a class uses `+`, `-`, `*`, `/` and comparisons on exact rationals. A double of
    the triangles of a mesh body enters exactly. The gap is one `Math.Sqrt` of the nearest double to an exact square; each other
    value is the nearest double to an exact value. No transcendental function is called.
 10. **A mesh body in a check.** This amends ADR-0083 item 4: the pair check reads the triangles of a closed mesh body and gives
-    its result with `meshOnly` true; each other operation of item 4 still refuses a mesh body.
+    its result with `meshOnly` true; each other operation of item 4 still refuses a mesh body. ADR-0210 (TASK-0516) gives the
+    class of a pair with a mesh body from the crossings of the boundaries and one test of a point inside, before the intersection.
 
 ## Alternatives considered
 
@@ -183,3 +191,5 @@ check. The two lists are text, which a client must build; a typo gives a refusal
 - 2026-11-28 · TASK-0489 · ADR-0194 amends item 2: each joint of the Document declares its two bodies as an intended pair, with the pairs of `intendedPairs`.
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 8: the tiles join in a copy, the gap walks a tree of boxes, and the work is a count of the tests as
   they run, 150,000 at most, with a count of 40,000 pieces before the solids (row K24).
+- 2026-12-05 · TASK-0516 · ADR-0210 amends items 3, 4, 6, 8 and 10: for a pair with a mesh body, the crossings of the
+  boundaries give `Overlapping` with the basis `Crossings` and no volume, and one test of a point inside finds a nested body (row K27).

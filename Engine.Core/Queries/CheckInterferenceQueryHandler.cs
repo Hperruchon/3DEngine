@@ -158,9 +158,14 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     // One body of the check: its solid in the owned kernel with its tiles joined (ADR-0206 item 1), its exact box, the tree of
     // its pieces for the gap (ADR-0206 item 2), and the mark of item 4. A mesh body of more than one shell also gives the solid
-    // and the box of each outer shell and of each void.
+    // and the box of each outer shell and of each void. ADR-0210 (phase K27, TASK-0516): Mesh is true for a mesh body of an STL
+    // file, and OneShell for a mesh body of one shell with no void.
     private sealed record Body(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High, NearestPoints.Tree Tree, bool MeshOnly)
     {
+        public bool Mesh { get; init; }
+
+        public bool OneShell { get; init; }
+
         public IReadOnlyList<Shell> Shells { get; init; } = [];
 
         public IReadOnlyList<Shell> Voids { get; init; } = [];
@@ -176,8 +181,20 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     private static PairCheck? Check(Body a, Body b, bool intended, NearestPoints.WorkCount work, CancellationToken ct)
     {
         var meshOnly = a.MeshOnly || b.MeshOnly;
+        var shared = ShareVolume(a.Low, a.High, b.Low, b.High);
+        NearestPoints.Pair? known = null;
+        if (shared && (a.Mesh || b.Mesh))
+        {
+            var (done, result, gap) = MeshPair(a, b, intended, meshOnly, work, ct);
+            if (!done)
+                return null;
+            if (result is not null)
+                return result;
+            known = gap;
+        }
+
         KernelSolid? overlap = null;
-        if (ShareVolume(a.Low, a.High, b.Low, b.High))
+        if (shared)
         {
             var (done, solid) = Boolean(count => PlanarBoolean.Intersect(a.Solid, b.Solid, count, ct), work);
             if (!done)
@@ -194,13 +211,68 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 0, null, null, intended, !intended, meshOnly, CheckBasis.Guaranteed);
         }
 
-        if (NearestPoints.Nearest(a.Tree, b.Tree, work, ct) is not { } pair)
+        if ((known ?? NearestPoints.Nearest(a.Tree, b.Tree, work, ct)) is not { } pair)
             return null;
+        return Gap(a, b, pair, intended, meshOnly);
+    }
+
+    // The answer of a pair that does not overlap: Touching at a gap of zero, else Apart, with the gap and its two points.
+    private static PairCheck Gap(Body a, Body b, NearestPoints.Pair pair, bool intended, bool meshOnly)
+    {
         var (ax, ay, az) = pair.A.ToDoubles();
         var (bx, by, bz) = pair.B.ToDoubles();
         return new PairCheck(a.Id, b.Id, pair.Squared.IsZero ? PairClass.Touching : PairClass.Apart, 0, null,
             Math.Sqrt(pair.Squared.ToDouble()), new DatumPoint(ax, ay, az), new DatumPoint(bx, by, bz), intended, false, meshOnly, CheckBasis.Guaranteed);
     }
+
+    // ADR-0210 items 1 to 4 (phase K27, TASK-0516; the answers of the owner of 2026-12-04): a pair with a mesh body whose boxes
+    // share a volume, with no exact intersection when the geometry decides the class first:
+    // 1. evidence of a crossing (MeshCrossings.Evidence) gives Overlapping with the basis Crossings, and no volume and no box;
+    // 2. else the gap: above zero, the boundaries do not meet, so for two bodies of one shell each, one body is inside the other
+    //    or the two are apart. A body is inside the other when its box is in the box of the other and its first vertex is inside
+    //    the other; then the overlap is the whole body, with its exact volume and box, and the basis Guaranteed;
+    // 3. else the caller runs the exact intersection, with the gap of step 2, as for two solids: for a contact with no crossing,
+    //    a native body or a mesh body of more than one shell with no crossing, and a point whose six rays each meet an edge.
+    // Done is false when the work passes its limit; Result is null for step 3.
+    private static (bool Done, PairCheck? Result, NearestPoints.Pair? Gap) MeshPair(Body a, Body b, bool intended, bool meshOnly, NearestPoints.WorkCount work, CancellationToken ct)
+    {
+        switch (MeshCrossings.Evidence(a.Tree, b.Tree, work, ct))
+        {
+            case MeshCrossings.Outcome.Over:
+                return (false, null, null);
+            case MeshCrossings.Outcome.Found:
+                return (true, new PairCheck(a.Id, b.Id, PairClass.Overlapping, 0, null, 0, null, null, intended, !intended, meshOnly, CheckBasis.Crossings), null);
+        }
+
+        if (NearestPoints.Nearest(a.Tree, b.Tree, work, ct) is not { } pair)
+            return (false, null, null);
+        if (pair.Squared.IsZero || !a.OneShell || !b.OneShell)
+            return (true, null, pair);
+
+        foreach (var (inner, outer) in new[] { (a, b), (b, a) })
+        {
+            if (!Within(inner.Low, inner.High, outer.Low, outer.High))
+                continue;
+            switch (MeshCrossings.Inside(inner.Solid.Polygons[0].Vertices[0], outer.Tree.Pieces, work, ct))
+            {
+                case MeshCrossings.Outcome.Over:
+                    return (false, null, null);
+                case null:
+                    return (true, null, pair);
+                case MeshCrossings.Outcome.Found:
+                    var (minX, minY, minZ) = inner.Low.ToDoubles();
+                    var (maxX, maxY, maxZ) = inner.High.ToDoubles();
+                    return (true, new PairCheck(a.Id, b.Id, PairClass.Overlapping, inner.Solid.Volume().ToDouble(), new Aabb(minX, minY, minZ, maxX, maxY, maxZ),
+                        0, null, null, intended, !intended, meshOnly, CheckBasis.Guaranteed), null);
+            }
+        }
+
+        return (true, Gap(a, b, pair, intended, meshOnly), null);
+    }
+
+    // True when the box of the first body is inside the box of the second, its faces included.
+    private static bool Within(Vector3R low, Vector3R high, Vector3R outerLow, Vector3R outerHigh)
+        => low.X >= outerLow.X && low.Y >= outerLow.Y && low.Z >= outerLow.Z && high.X <= outerHigh.X && high.Y <= outerHigh.Y && high.Z <= outerHigh.Z;
 
     // True when two boxes share a length above zero on each axis.
     private static bool ShareVolume(Vector3R lowA, Vector3R highA, Vector3R lowB, Vector3R highB)
@@ -328,6 +400,8 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         {
             Shells = shells,
             Voids = voids,
+            Mesh = part.Mesh is not null,
+            OneShell = part.Mesh is not null && shells.Count == 0 && voids.Count == 0,
         }, null);
     }
 

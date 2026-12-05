@@ -15837,3 +15837,52 @@ New tests: 11 in `MeshConnectorTests`; `DocumentFileTests` holds the new fields 
 13 of 15. New diagnostic codes: 0. Since the review of v0.484, 5 product milestones followed it; the limit is fifteen. The
 failed runs since the entry v0.497, from the runs: run 47394144725 of `e9b89c01` on `main` lost its macOS runner in attempt
 1 (cancelled, the hashes skipped); the re-run workflow started attempt 2, which passed each of its 7 jobs.
+
+## v0.499 — The class of a mesh pair from crossings (K27, TASK-0516)
+
+The owner answered the two questions of K27 and the four questions of R-0091 with the recommended option (K27 Q1 A and Q2 A,
+R-0091 Q1 A to Q4 A). ADR-0210 records the answers, and R-0091 is closed.
+
+**The class.** For a pair with a mesh body whose boxes share a volume, `CheckInterference` first walks the two trees of boxes of
+K24 for evidence of a crossing. Evidence is an edge of one side that goes through a polygon of the other side strictly inside
+it, or two polygons of one plane with normals in the same direction that share an area. Evidence gives `Overlapping` with the
+new basis `Crossings`, `volume` 0 and `box` null. With no evidence and a gap above zero, one test of a point inside finds a mesh
+body inside a mesh body of one shell. The test uses the parity of a ray in one of six fixed directions. The pair then gets the
+exact volume and box of the inner body. A contact with no crossing, a body of more shells, a native body with no crossing and
+a point whose six rays each meet an edge take the exact intersection, as before. Two triangles that only meet are `Touching`
+(K27 Q2 A).
+
+**The measure.** One check of the 7 SIXpack files on the computer of the owner gives 10 pairs apart and 11 overlapping, with
+143,903 tests in 3.3 s to 5.5 s. Before this task it was refused after 179,307 tests and 83.4 s. This meets R-0091 Q4 A: less
+than 12 s, within the limit of 150,000 tests. The margin is small. In the walk of evidence, the test of a pair of leaves holds
+the boxes of their polygons, at most 4 × 4, and counts 1. With each of those boxes counted as 1, as the walk of the gap counts
+them, the same check counts 180,049 tests and is refused (ADR-0210 item 5).
+
+**The cost of a contact.** A contact of two meshes with no crossing now walks for evidence before the exact path. The bracket and
+a mesh box flush on it count 7,843 tests in about 233 ms, against 158 tests in about 178 ms before. R-0092 records the risk for
+the check of an assembled robot (R37).
+
+**The answers of R-0091.** Q1: the owner gives a new export of the Spiderbot files later. Q2: the new row P0.213 corrects the
+message of `E-MESH-UNSUPPORTED` for a triangle with no plane. Q3: the limit of 40,000 pieces does not change. Q4: no new row.
+
+**Corrections.** Section 12 of `docs/guides/agent-loop.md` gave the bound of work before K24 (100,000 products before the first
+pair). It now gives the count of the tests of ADR-0206: 150,000 tests and 40,000 pieces. The comment of `CheckBasis` said that
+the check gives only "Guaranteed". `PlaceBodyTests` read the volume of a mesh cube that crosses a native box; its other body is
+now a mesh cube inside the placed cube.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes. 18 injections made a test fail, each with no compile error
+(Progress of TASK-0516). The write-set check and `eng/repo-gates` pass. A review agent read the diff. It found no false class
+for a closed surface. This task corrected its findings or recorded them: material of zero thickness in "Bad" of ADR-0210, the
+cost of a contact in R-0092, and the count of the boxes of polygons in ADR-0210 item 5.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- The SIXpack measure is local: the files of the owner are not in the repository, and the pipeline does not run the probe.
+- No test reaches, through the check, the step where each of the six rays of a point meets an edge. A unit test of
+  `MeshCrossings.Inside` gives null for such a point.
+- Material of zero thickness can give `Crossings` where the exact path gives `Touching` (ADR-0210, "Bad"). No test holds it.
+
+New tests: 13 in `MeshCrossingsTests`. The test list holds 3617 (2187 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0091 closed, R-0092 opened). New diagnostic
+codes: 0. Since the review of v0.484, 6 product milestones followed it; the limit is fifteen. The failed runs since the entry
+v0.498, from the runs: none; run 47415363180 of `43f8ef06` on `main` passed each of its 7 jobs in attempt 1.

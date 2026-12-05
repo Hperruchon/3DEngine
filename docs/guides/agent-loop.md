@@ -714,14 +714,15 @@ DELETE /proposals/<proposal>
   tube give the volume of their curve. A body with no closed form, as a hole at an angle or a notch, gives `facets` true.
   No query names a vertex, so no measure starts at a vertex (ADR-0180 item 23, row K15d).
 - **The cost of a check.** `CheckInterference` holds the session for its whole work, and each command waits for it. The
-  work is the sum, over each pair, of the product of the counts of the facets of the two bodies. Above 100,000 the check is
-  refused with `E-CHECK-WORK-LIMIT` before its first pair. The 19 boxes of the bookcase need 6,156, a sphere and a plate
-  23,808, and two spheres 15,745,024. The count of the triangles of an STL file comes before its solid, so a large file is
-  refused before that work. Below the limit a check can still hold the session for some seconds. A cancel stops it inside
-  a pair (ADR-0182 item 8). Check the bodies near your change, not each body.
+  work is a count of the tests of the check as they run. Above 150,000 tests the check stops and is refused with
+  `E-CHECK-WORK-LIMIT`. Above 40,000 pieces of its bodies, one for each triangle of an STL file, it is refused before its
+  first solid (ADR-0206 items 3 and 4). Below the limit a check can still hold the session for some seconds. A cancel stops
+  it inside a pair (ADR-0182 item 8). Check the bodies near your change, not each body.
 - **Curved and mesh bodies in a check.** A body with a curved face is checked on its facets, with `meshOnly` true. A body
   of an STL file is checked on its triangles, with `meshOnly` true. A closed mesh is refused with `E-MESH-UNSUPPORTED`
-  when two of its shells share a volume outside its voids (ADR-0182 item 7).
+  when two of its shells share a volume outside its voids (ADR-0182 item 7). A pair with a mesh body whose triangles cross
+  is `Overlapping` with `basis` `Crossings`: `volume` is 0 and `box` is null, because the check does not compute the
+  overlap. A mesh body fully inside a mesh body gives its exact volume, with `basis` `Guaranteed` (ADR-0210).
 - **Connectors.** `GetConnectors` gives the axis of the side of a cylinder or of an extrude of a circle. The body must have
   no step after that command other than `Translate` and `Rotate`. The side of a hole that a `Subtract` made is
   `Curved`, with no axis. A datum keeps the frame of the place where it was made. A later `Translate` or `Rotate` of its
