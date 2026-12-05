@@ -79,3 +79,8 @@ the mesh bodies of the SIXpack. The owner can change this judgement.
   contacts.
 - 2026-12-05: the session read its own staged diff. The host was freed only at the end of the test, so a failed assertion
   left it; it is now a `using` variable.
+- 2026-12-05: run 47557626922 of `520b9e5e` failed in the job "Gate on windows-latest" only:
+  `EventsEndpointWireShapeTests.Subscription_Reset_Snapshot_Matches_ADR_0010_Shape` got the close 1007 with
+  `E-API-WS-INVALID-SUBSCRIBE`, as main run 46113600404 did before TASK-0484 raised the wait to 30 s. The other six jobs
+  passed, and the test passes locally. This commit starts a new run; a second failure of the same kind makes the session look
+  for a cause in `PoseSequenceTests`.
