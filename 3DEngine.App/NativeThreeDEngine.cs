@@ -55,6 +55,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0202 items 3 and 4 (phase R27, TASK-0503): the arm of "Snap".
     private readonly SnapArm _snap = new();
 
+    // ADR-0212 item 5 (phase R36, TASK-0520): the arm of "Joint".
+    private readonly JointArm _jointArm = new();
+
     // ADR-0041 item 6 (phase R11b): the last point of the mouse with no button in the mode Sketch.
     private (double X, double Y)? _hover;
     private OverlayRenderer? _overlay;
@@ -423,10 +426,22 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
             // ADR-0202 items 3 and 4 (phase R27, TASK-0503): an armed tap of the mode Scene snaps the selected body to the face
             // under it; the key Escape ends the arm.
+            // ADR-0212 item 4 (phase R36, TASK-0520): the snap of a mesh body takes a first tap on the body and keeps the arm, so the
+            // method Snap ends the arm after a tap.
             if (_snap.Armed is { } armed && _snap.Take(intent, out var snapTap))
             {
-                _snap.End();
+                if (snapTap is null || held)
+                    _snap.End();
                 _documentMessage = snapTap is null ? null : held ? AcceptHold.Text : Snap(armed, snapTap.X, snapTap.Y);
+                continue;
+            }
+
+            // ADR-0212 item 5 (phase R36, TASK-0520): an armed tap of "Joint" is a point of a rim; the key Escape ends the arm.
+            if (_jointArm.Take(intent, out var jointTap))
+            {
+                if (jointTap is null || held)
+                    _jointArm.End();
+                _documentMessage = jointTap is null ? null : held ? AcceptHold.Text : JointTap(jointTap.X, jointTap.Y);
                 continue;
             }
 
@@ -546,22 +561,88 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // that hits no body or of a refusal, or null.
     // ADR-0202 item 4: the snap of a tap. A change of the armed body since the arm, a tap on no body and a tap on the armed body
     // send nothing (SnapArm.Refusal).
-    private string? Snap((Guid Body, Engine.Contracts.Sketch.DatumReference Face, Engine.Contracts.BodyPlacement Placement) armed, double x, double y)
+    // ADR-0212 item 4 (phase R36, TASK-0520): the first tap of the snap of a mesh body gives the connector of the child, and the arm
+    // waits for the next tap; a side on a mesh body gives the connector of its tap (MeshTap.Frame) in place of a face.
+    private string? Snap((Guid Body, Engine.Contracts.Sketch.DatumReference? Face, Engine.Contracts.BodyPlacement Placement) armed, double x, double y)
+    {
+        var child = _snap.WaitsForChild;
+        var childMesh = _snap.ChildMesh;
+        if (!child)
+            _snap.End();
+        if (_actions is null || _renderer is null)
+        {
+            _snap.End();
+            return null;
+        }
+
+        var live = _renderer.LiveBodies.Any(body => body.Id == armed.Body);
+        var placement = live ? _renderer.PlacementOf(armed.Body) : (Engine.Contracts.BodyPlacement?)null;
+        var hit = Pick(x, y);
+        if (child)
+        {
+            if (SnapArm.ChildRefusal(armed, _actions.Selection, placement, hit?.Id) is { } stopped)
+            {
+                _snap.End();
+                return stopped;
+            }
+
+            return _snap.TakeChild(MeshTap.Frame(hit!.Value, placement!.Value));
+        }
+
+        if (SnapArm.Refusal(armed, _actions.Selection, _actions.Face, placement, hit?.Id) is { } refusal)
+            return refusal;
+        var parentMesh = IsMesh(hit!.Value.Id) ? MeshTap.Frame(hit.Value, _renderer.PlacementOf(hit.Value.Id)) : null;
+        return _actions.Snap(armed.Body, armed.Face, hit.Value, childMesh, parentMesh);
+    }
+
+    // ADR-0202 item 3: "Snap" arms the next tap with the selected body, its selected face and its placement now. ADR-0212 item 4: a
+    // mesh body arms with no face, and the first tap is on the body; each arm ends the arm of "Joint".
+    private string? ArmSnap(Guid body)
     {
         if (_actions is null || _renderer is null)
             return null;
-        var live = _renderer.LiveBodies.Any(body => body.Id == armed.Body);
-        var hit = Pick(x, y);
-        if (SnapArm.Refusal(armed, _actions.Selection, _actions.Face, live ? _renderer.PlacementOf(armed.Body) : null, hit?.Id) is { } refusal)
-            return refusal;
-        return _actions.Snap(armed.Body, armed.Face, hit!.Value);
+        _jointArm.End();
+        var selected = _actions.Selection == body ? body : (Guid?)null;
+        return IsMesh(body)
+            ? _snap.ArmMesh(selected, _renderer.PlacementOf(body))
+            : _snap.Arm(selected, _actions.Face, _renderer.PlacementOf(body));
     }
 
-    // ADR-0202 item 3: "Snap" arms the next tap with the selected body, its selected face and its placement now.
-    private string? ArmSnap(Guid body)
-        => _actions is null || _renderer is null
-            ? null
-            : _snap.Arm(_actions.Selection == body ? body : null, _actions.Face, _renderer.PlacementOf(body));
+    // ADR-0212 item 1: true for a live mesh body.
+    private bool IsMesh(Guid body)
+        => _renderer?.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Engine.Core.Commands.ImportStlCommandHandler.MeshKind;
+
+    // ADR-0212 item 5: "Joint" arms the six taps for the selected mesh body, and ends the arm of "Snap".
+    private string? ArmJoint(Guid body)
+    {
+        if (_actions?.Selection != body || !IsMesh(body))
+            return null;
+        _snap.End();
+        return _jointArm.Arm(body);
+    }
+
+    // ADR-0212 items 5 and 6: a tap of the arm of "Joint": the hit under it, whether its body is a mesh body, its placement now, and
+    // the direction to the eye, the ray of the tap reversed.
+    private string? JointTap(double x, double y)
+    {
+        var window = _window.Extent;
+        if (_renderer is null || window.width == 0 || window.height == 0)
+        {
+            _jointArm.End();
+            return null;
+        }
+
+        var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
+        var hit = Picker.Nearest(ray, _renderer.PickBodies);
+        return _jointArm.Tap(hit, hit is { } on && IsMesh(on.Id), hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
+            (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z));
+    }
+
+    // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends.
+    private string? SendJoint(string kind)
+        => _actions is not null && _jointArm.Send() is { } joint
+            ? _actions.AddJoint(kind, joint.Child, joint.ChildRim, joint.Parent, joint.ParentRim)
+            : null;
 
     // ADR-0202 item 2: the turn of the pad. The centre is the centre of the box of the body, the pivot of the gizmo; a hidden body
     // has none, and a turn of a whole number of turns sends nothing.
@@ -840,6 +921,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     break;
                 case SnapBodyAction snapBody:
                     _documentMessage = ArmSnap(snapBody.Body);
+                    break;
+                // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends one AddJoint.
+                case JointArmAction jointArm:
+                    _documentMessage = ArmJoint(jointArm.Body);
+                    break;
+                case JointKindAction jointKind:
+                    _documentMessage = SendJoint(jointKind.Kind);
                     break;
                 case SetDistanceAction setDistance:
                     var distanceCommand = Guid.NewGuid();
@@ -1303,6 +1391,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _ui.ShowJoint(JointOfSelection(version));
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
+        // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
+        _ui.ShowJointChoice(_jointArm.Ready ? _jointArm.Child : null);
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null));
         _cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.

@@ -211,7 +211,8 @@ public sealed class BodyPlaceTests
 
     // Items 1 and 3: a body that no joint holds has "Move" and "Turn", and "Snap" when a face is selected, on a ring with room for
     // them; a portrait ring has no room, so it keeps the tools that it had before R27, and the command line has the two tools; a
-    // mesh body and a body that a joint holds have neither.
+    // body that a joint holds has neither. ADR-0212 (phase R36, TASK-0520) gives the tools of a mesh body (MeshToolTests); until
+    // TASK-0520 this test said that a mesh body had neither.
     [Fact]
     public void A_Free_Body_Has_Turn_And_Snap_On_A_Ring_With_Room_And_In_The_Command_Line()
     {
@@ -238,13 +239,6 @@ public sealed class BodyPlaceTests
             var names = ui.Commands(Bodies, Arm.Id).Select(command => command.Name).ToList();
             Assert.Contains(DesktopUi.TurnLabel, names);
             Assert.Contains(DesktopUi.SnapLabel, names);
-        }
-
-        using (var ui = Selected(landscape, Mesh.Id, Face))
-        {
-            Assert.DoesNotContain(DesktopUi.TurnLabel, ui.RingLabels);
-            Assert.DoesNotContain(DesktopUi.SnapLabel, ui.RingLabels);
-            Assert.DoesNotContain(DesktopUi.TurnLabel, ui.Commands(Bodies, Mesh.Id).Select(command => command.Name));
         }
 
         using (var ui = Selected(landscape, Arm.Id, Face, new JointShown(Arm.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None)))

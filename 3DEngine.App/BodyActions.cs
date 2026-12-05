@@ -317,20 +317,58 @@ internal sealed class BodyActions(DocumentSession session)
 
     // ADR-0202 item 4: the snap of the child by its face to the face under the hit on the parent, with one PlaceByConnectors. A
     // part of the parent that GetFaceAt does not name sends nothing.
-    public string? Snap(Guid child, DatumReference childFace, PickHit parent)
+    // ADR-0212 item 4 (phase R36, TASK-0520): a side on a mesh body gives the connector of its tap in place of a face.
+    public string? Snap(Guid child, DatumReference? childFace, PickHit parent, MeshConnector? childMesh = null, MeshConnector? parentMesh = null)
     {
-        if (FaceAt(parent) is not { } parentFace)
+        DatumReference? parentFace = null;
+        if (parentMesh is null && (parentFace = FaceAt(parent)) is null)
             return SnapArm.UnnamedFaceMessage;
+        if (childFace is null && childMesh is null)
+            return SnapArm.NoFaceMessage;
         return Rejection(session.Apply(new PlaceByConnectorsCommand
         {
             ParentBodyId = parent.Id,
-            ParentFeatureId = parentFace.FeatureId,
-            ParentElement = parentFace.Element,
-            ParentItemId = parentFace.ItemId,
+            ParentFeatureId = parentFace?.FeatureId,
+            ParentElement = parentFace?.Element,
+            ParentItemId = parentFace?.ItemId,
+            ParentMesh = parentMesh?.Mode,
+            ParentX1 = parentMesh?.P1.X, ParentY1 = parentMesh?.P1.Y, ParentZ1 = parentMesh?.P1.Z,
+            ParentX2 = parentMesh?.P2.X, ParentY2 = parentMesh?.P2.Y, ParentZ2 = parentMesh?.P2.Z,
+            ParentX3 = parentMesh?.P3.X, ParentY3 = parentMesh?.P3.Y, ParentZ3 = parentMesh?.P3.Z,
             ChildBodyId = child,
-            ChildFeatureId = childFace.FeatureId,
-            ChildElement = childFace.Element,
-            ChildItemId = childFace.ItemId,
+            ChildFeatureId = childFace?.FeatureId,
+            ChildElement = childFace?.Element,
+            ChildItemId = childFace?.ItemId,
+            ChildMesh = childMesh?.Mode,
+            ChildX1 = childMesh?.P1.X, ChildY1 = childMesh?.P1.Y, ChildZ1 = childMesh?.P1.Z,
+            ChildX2 = childMesh?.P2.X, ChildY2 = childMesh?.P2.Y, ChildZ2 = childMesh?.P2.Z,
+            ChildX3 = childMesh?.P3.X, ChildY3 = childMesh?.P3.Y, ChildZ3 = childMesh?.P3.Z,
+        }).GetAwaiter().GetResult());
+    }
+
+    // ADR-0212 item 5 (phase R36, TASK-0520): the joint of the tool "Joint": one AddJoint of the kind with two connectors of the
+    // mode "rim". A pivot starts at the angle 0 and a slider at the distance 0, with no limits.
+    public string? AddJoint(string kind, Guid child, MeshConnector childRim, Guid parent, MeshConnector parentRim)
+    {
+        ArgumentNullException.ThrowIfNull(childRim);
+        ArgumentNullException.ThrowIfNull(parentRim);
+        var pivot = kind == Engine.Contracts.Joints.JointRecord.Pivot;
+        return Rejection(session.Apply(new AddJointCommand
+        {
+            Kind = kind,
+            ParentBodyId = parent,
+            ParentMesh = parentRim.Mode,
+            ParentX1 = parentRim.P1.X, ParentY1 = parentRim.P1.Y, ParentZ1 = parentRim.P1.Z,
+            ParentX2 = parentRim.P2.X, ParentY2 = parentRim.P2.Y, ParentZ2 = parentRim.P2.Z,
+            ParentX3 = parentRim.P3.X, ParentY3 = parentRim.P3.Y, ParentZ3 = parentRim.P3.Z,
+            ChildBodyId = child,
+            ChildMesh = childRim.Mode,
+            ChildX1 = childRim.P1.X, ChildY1 = childRim.P1.Y, ChildZ1 = childRim.P1.Z,
+            ChildX2 = childRim.P2.X, ChildY2 = childRim.P2.Y, ChildZ2 = childRim.P2.Z,
+            ChildX3 = childRim.P3.X, ChildY3 = childRim.P3.Y, ChildZ3 = childRim.P3.Z,
+            Cos = pivot ? 1 : null,
+            Sin = pivot ? 0 : null,
+            Distance = kind == Engine.Contracts.Joints.JointRecord.Slider ? 0 : null,
         }).GetAwaiter().GetResult());
     }
 

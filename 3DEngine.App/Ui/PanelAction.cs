@@ -146,6 +146,12 @@ internal sealed record TurnBodyAction(Guid Body, int Axis, double Degrees) : Pan
 
 internal sealed record SnapBodyAction(Guid Body) : PanelAction;
 
+// ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps on the rims of the selected mesh body and of one other mesh
+// body, and a kind after the sixth tap sends one AddJoint.
+internal sealed record JointArmAction(Guid Body) : PanelAction;
+
+internal sealed record JointKindAction(string Kind) : PanelAction;
+
 // ADR-0034 item 6: a new sketch on a datum, the edit of a live sketch, and the end of the mode.
 internal sealed record NewSketchAction(Guid Datum) : PanelAction;
 
