@@ -208,6 +208,26 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
         Assert.Equal(DiagnosticCodes.MeshUnsupported, await Refusal(session, Ids(open, beside)));
     }
 
+    // Row P0.213 (TASK-0517, R-0091 Q2 A): the cube of 10 with its top split on the diagonal from (0, 0, 10) to (10, 10, 10) by
+    // the point (5, 5, 10), and a triangle of zero area on that diagonal. Each edge has one coedge in each direction, but the
+    // triangle has no plane, so the check refuses the mesh. The message names the triangle and its three points; before
+    // P0.213 it said that the triangles "do not close a solid".
+    [NativeManifoldFact]
+    public async Task A_Mesh_With_A_Triangle_Of_Zero_Area_Is_Refused_With_The_Triangle_In_The_Message()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var assets = new AssetBytes();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend, assets: assets));
+        float[][] top = [[0, 0, 10, 10, 0, 10, 10, 10, 10], [0, 0, 10, 5, 5, 10, 0, 10, 10], [5, 5, 10, 10, 10, 10, 0, 10, 10], [0, 0, 10, 10, 10, 10, 5, 5, 10]];
+        var mesh = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl([.. Cube.Where(t => t[2] != 10 || t[5] != 10 || t[8] != 10), .. top])) }));
+        var beside = await Box(session, 10, 30, 5, 5);
+
+        var error = (await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(mesh, beside) })).Error;
+        Assert.Equal(DiagnosticCodes.MeshUnsupported, error?.Code);
+        Assert.Contains("has no plane", error!.Message, StringComparison.Ordinal);
+        Assert.Contains("(0, 0, 10), (10, 10, 10) and (5, 5, 10) are on one line", error.Message, StringComparison.Ordinal);
+    }
+
     // Item 7: a body that is not live gives E-GEOM-BODY-NOT-FOUND; a list that is not valid gives E-CHECK-PAIR-INVALID.
     [NativeManifoldFact]
     public async Task A_Body_That_Is_Not_Live_Or_A_List_That_Is_Not_Valid_Is_Refused()
