@@ -16015,7 +16015,7 @@ Not verified:
 - Continuous integration has not run on this commit.
 
 New tests: 0. The test list holds 3636 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of v0.484, 8 product milestones
-followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run 47557626922 of `520b9e5e` (the
+`3DEngine.VisionTests`). Open entries: 15 of 15, so the register is full until one entry closes. New diagnostic codes: 0. Since the
+review of v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run 47557626922 of `520b9e5e` (the
 commit of v0.502) failed in the job "Gate on windows-latest" only (TASK-0519, Progress); run 47560182154 of `f69339a3` on
 `main` passed in attempt 1. The entry v0.503 is on the unmerged branch `constraints-record`.

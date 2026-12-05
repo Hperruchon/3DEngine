@@ -132,3 +132,5 @@ Self-review: five goldfish reviewers with no earlier context read the first vers
     of P17b.
   - Design 9, the last point (what happens if `constraints-record` changes): the rows on `main` (P26, R43) do not depend on
     it; P17b changes text only after that branch merges.
+- 2026-12-05: the planning session found that the replace of "Q1 to Q8" in `bc1c47a1` also changed the exit line of the
+  closed entry R-0067. This commit restores that line. The ledger entry now says that the register is full (15 of 15).
