@@ -1,7 +1,7 @@
 ---
 id: 0519
 title: A sequence of poses on the preview
-status: Active
+status: Done
 phase: K28
 opened: 2026-12-05
 depends-on: [0518]
@@ -55,17 +55,29 @@ An agent knows how to check a sequence of poses with the routes of today, and th
 
 ## Acceptance criteria
 
-- [ ] The test walks 20 poses through the routes of the surface, finds the fault at the one pose that has it, and leaves the
+- [x] The test walks 20 poses through the routes of the surface, finds the fault at the one pose that has it, and leaves the
       Document unchanged.
-- [ ] The guide gives the steps, the time of one pose and of 20 poses, and says that the check is of the poses and not of
+- [x] The guide gives the steps, the time of one pose and of 20 poses, and says that the check is of the poses and not of
       the path between them.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The owner decided step 1 (ADR-0207 item 6). The session chose the scene, the gait and the free obstacle. The session judged
 that 1.0 s for one pose and 10.3 s for 20 poses do not make step 2 necessary for bodies of the engine, and that R37 measures
 the mesh bodies of the SIXpack. The owner can change this judgement.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch k28-pose-sequence) · v0.502
+
+## Method
+
+Mechanical: the host and the routes as ProposalPreviewTests; the commands of a joint as JointTests.
+Judgement:  the scene, the gait and the free obstacle; that the times do not make step 2 necessary for bodies of the engine.
+Weakest:    one local run on Windows with the managed backend; no mesh body and no SIXpack.
+Self-review: the session read its own staged diff (Progress); the host is now a using variable, so a failed assertion frees it.
 
 ## Progress
 
@@ -84,3 +96,4 @@ the mesh bodies of the SIXpack. The owner can change this judgement.
   `E-API-WS-INVALID-SUBSCRIBE`, as main run 46113600404 did before TASK-0484 raised the wait to 30 s. The other six jobs
   passed, and the test passes locally. This commit starts a new run; a second failure of the same kind makes the session look
   for a cause in `PoseSequenceTests`.
+- 2026-12-05: run 47558513373 of `380fd60e` passed on each job. Closed at v0.502.
