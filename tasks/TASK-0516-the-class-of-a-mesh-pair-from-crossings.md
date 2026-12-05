@@ -1,7 +1,7 @@
 ---
 id: 0516
 title: The class of a mesh pair from crossings
-status: Active
+status: Done
 phase: K27
 opened: 2026-12-05
 depends-on: [0493, 0514]
@@ -65,13 +65,13 @@ answer on each platform.
 
 ## Acceptance criteria
 
-- [ ] The tests of `MeshCrossingsTests` pass: crossings in a general turn, a flush offset, a contact on a face, a body inside
+- [x] The tests of `MeshCrossingsTests` pass: crossings in a general turn, a flush offset, a contact on a face, a body inside
       the other, a pair apart in shared boxes, the exact path for a contact, a mesh and a native box, the class of each pair
       the same as the class from `PlanarBoolean.Intersect`, and the count of work.
-- [ ] One check of the 7 SIXpack files gives a class for each pair, within the limit of work and in less than 12 s, on the
+- [x] One check of the 7 SIXpack files gives a class for each pair, within the limit of work and in less than 12 s, on the
       computer of the owner (R-0091 Q4 A).
-- [ ] An injection in each rule of the evidence, of the test of a point inside and of the nested body makes a test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes with the
+- [x] An injection in each rule of the evidence, of the test of a point inside and of the nested body makes a test fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes with the
       same determinism hash on each platform of the pipeline.
 
 ## Decisions
@@ -79,6 +79,21 @@ answer on each platform.
 The owner made the decisions of ADR-0210 (K27 Q1 A and Q2 A, R-0091 Q1 A to Q4 A). The session chose the two kinds of evidence,
 the test of the first vertex of the first polygon, the six directions of the ray, and the exact path for each case that the
 evidence and the gap do not decide. The owner can change these choices.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch k27-mesh-crossings) · v0.499
+
+## Method
+
+Mechanical: the walk of the evidence as the walk of the gap of K24; the tests of the check as `CheckInterferenceQueryTests`.
+Judgement:  the two kinds of evidence; the test of the first vertex of the first polygon; the six directions of the ray; the
+            walk of evidence before the gap; one count for the boxes of the polygons of a pair of leaves.
+Weakest:    the margin of the SIXpack check is small (143,903 of 150,000 tests), and a contact of two meshes costs more work
+            (R-0092); material of zero thickness can give Crossings where the exact path gives Touching.
+Self-review: a review agent that did not write the change read the diff (Progress); this task corrected its findings or
+            recorded them in ADR-0210 and R-0092, and measured the two that it did not change.
 
 ## Progress
 
@@ -128,3 +143,4 @@ evidence and the gap do not decide. The owner can change these choices.
 - 2026-12-05: a test of the order with the gap first: Body × Lid counts 54,096 tests in place of 41,053, and the SIXpack check
   is refused. The walk of evidence stays first.
 - 2026-12-05: the last run of the SIXpack check gives 10 pairs apart and 11 overlapping, with 143,903 tests in 3,320 ms.
+- 2026-12-05: run 47547844528 of `d4250b02` passed on each job, with the same hash on each platform of the pipeline. Closed at v0.499.
