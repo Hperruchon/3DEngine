@@ -15979,3 +15979,40 @@ New tests: 1 in `PoseSequenceTests`. The test list holds 3636 (2206 in `Engine.T
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of
 v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.501, from the runs: none;
 runs 47555211002 of `5724507b` and 47556072965 of `4d00ff5c` on `p22a-urdf-export` passed each of their 7 jobs in attempt 1.
+
+## v0.504 — Research and one model of the interaction of the person and the agent (P0.215, TASK-0521)
+
+The owner review of 2026-12-04 asks for the loop "understand the target, propose a change, preview it, validate it, accept it,
+and keep an editable assembly". A planning session asked how to stop the direct changes of an agent (row P17b, branch
+`constraints-record`), and the owner asked for research first. This task gives the research and one model. It changes no code,
+no ADR, no roadmap row and no guide.
+
+- `docs/proposals/2026-12-05-research-ai-interaction.md` is the research report: how the repository compares with the
+  research on mixed-initiative interfaces, approval fatigue, over-reliance, pointing, review of changes and undo by actor, and
+  with the AI features of shipped CAD and design tools. Each claim gives the source that a research agent of the session
+  opened, and section 7 lists the sources that the agents could not open.
+- `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` gives the model "one door, three answers, two
+  pointers, one history", six changes, the rows P17b (changed), P26, R42, R43 (new), P23 and R39 (changed text), and the
+  questions Q1 to Q8 with "A" as the recommendation. The mockups are a design canvas on claude.ai
+  (`https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`), as for the earlier proposals of the redesign.
+- Register entry R-0094 holds the eight questions.
+
+Correction: row P17b on `constraints-record` asks for a rule that section 1 of `docs/guides/agent-loop.md` already holds ("Do
+not change the Document of a person with `POST /commands`"). The proposal replaces its text; the roadmap changes only after the
+answers.
+
+**Proof.** The write-set check, `eng/repo-gates` and `dotnet test` pass locally.
+
+Not verified:
+- The session checked three claims of the research again (Horvitz, the merge of Onshape, Mozannar et al.). The other claims
+  rest on the notes of four research agents.
+- The planning session reports that the review sessions changed the Document with `POST /commands`. This session did not see
+  those sessions.
+- Nobody ran a shipped tool of the survey, and the mockups are drawings, not the window.
+- Continuous integration has not run on this commit.
+
+New tests: 0. The test list holds 3636 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of v0.484, 8 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run 47557626922 of `520b9e5e` (the
+commit of v0.502) failed in the job "Gate on windows-latest" only (TASK-0519, Progress); run 47560182154 of `f69339a3` on
+`main` passed in attempt 1. The entry v0.503 is on the unmerged branch `constraints-record`.
