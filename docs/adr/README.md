@@ -207,7 +207,7 @@ names. Do not read all of them.
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Accepted | Rendering, clients, assembly | 0038 | — |
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206 |
 | [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Accepted | Kernel, queries, assembly | — | — |
-| [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Accepted | Rendering, clients, assembly | — | — |
+| [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212 |
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Accepted | Drawing, queries, agent | 0159 | — |
 | [0204](0204-the-command-line-on-a-document-file-and-one-backend-choice.md) | The command line on a document file, an unknown command name through the bus, and one choice of the backend | Accepted | Command line, hosts | — | — |
 | [0206](0206-the-pair-check-of-bodies-with-holes.md) | The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run | Accepted | Kernel, queries, assembly | 0182, 0188, 0195, 0196, 0200 | — |
@@ -216,6 +216,7 @@ names. Do not read all of them.
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Accepted | Contracts, assembly | 0083, 0157, 0193 | — |
 | [0210](0210-the-class-of-a-mesh-pair-from-crossings.md) | The class of a pair with a mesh body comes from the crossings of the boundaries and one test of a point inside, before the exact intersection | Accepted | Kernel, queries, assembly | 0182 | — |
 | [0211](0211-the-urdf-export-of-the-joints-of-a-part.md) | The URDF export of the joints of a part, with a base link, lengths in metres and the print mesh of each link | Accepted | Assembly, simulation, export | — | — |
+| [0212](0212-the-mesh-tools-of-the-window.md) | The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim | Accepted | Window, assembly | 0202 | — |
 
 ## Topics
 

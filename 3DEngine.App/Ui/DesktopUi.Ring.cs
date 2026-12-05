@@ -497,6 +497,11 @@ internal sealed unsafe partial class DesktopUi
         {
             labels.AddRange(PartRingLabels(bodies));
         }
+        // ADR-0212 item 5 (phase R36, TASK-0520): after the sixth tap of "Joint", the ring of the child shows the three kinds only.
+        else if (body is not null && ChoosesJoint(body))
+        {
+            labels.AddRange(JointKinds.Select(kind => kind.Label));
+        }
         else if (body is not null)
         {
             // ADR-0119 item 1 (phase R18e, TASK-0346): "Edit sketch" first, for a body that a sketch made, as the render.
@@ -507,12 +512,18 @@ internal sealed unsafe partial class DesktopUi
             // "Turn" in its place.
             // ADR-0202 items 1 and 3 (phase R27, TASK-0503): a body that no joint holds gets "Turn" after "Move", and "Snap" when one of
             // its faces is selected.
+            // ADR-0212 item 1 (phase R36, TASK-0520): a mesh body that no joint holds gets "Turn" with no "Move", "Snap" with no
+            // selected face, and "Joint".
             if (Turns(body))
+                labels.Add(TurnLabel);
+            else if (Places(body) && Mesh(body))
                 labels.Add(TurnLabel);
             else if (Places(body))
                 labels.AddRange([MoveLabel, TurnLabel]);
-            if (Places(body) && _face is not null)
+            if (Places(body) && (_face is not null || Mesh(body)))
                 labels.Add(SnapLabel);
+            if (Places(body) && Mesh(body))
+                labels.Add(JointLabel);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
             labels.Add(body.Visible ? HideLabel : ShowLabel);
@@ -541,9 +552,10 @@ internal sealed unsafe partial class DesktopUi
         // body ring that has no room for them, before each other tool: the ring with them must keep the inner radius of the ring
         // without them, and its segments must stay in RingSpan. So a small ring keeps the layout that it had before R27, and the
         // command line keeps the two tools.
-        if (!_sketchActive && body is not null && Places(body))
+        // ADR-0212 item 1 (phase R36, TASK-0520): "Joint" leaves first, before "Snap" and "Turn".
+        if (!_sketchActive && body is not null && Places(body) && !ChoosesJoint(body))
         {
-            var spares = new[] { SnapLabel, TurnLabel };
+            var spares = new[] { JointLabel, SnapLabel, TurnLabel };
             var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop);
             foreach (var spare in spares)
             {
@@ -757,6 +769,11 @@ internal sealed unsafe partial class DesktopUi
             OpenBodyTurnPad(body);
         else if (label == SnapLabel && Places(body))
             _actions.Add(new SnapBodyAction(body.Id));
+        // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends the joint.
+        else if (label == JointLabel && Places(body) && Mesh(body))
+            _actions.Add(new JointArmAction(body.Id));
+        else if (ChoosesJoint(body) && JointKinds.FirstOrDefault(kind => kind.Label == label) is { Kind: { } jointKind })
+            _actions.Add(new JointKindAction(jointKind));
         else if (label == MoveLabel)
             OpenPad(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), scope: PadScope.Body);
         else if (label == SetDistanceLabel)

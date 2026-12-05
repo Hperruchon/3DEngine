@@ -18,6 +18,10 @@ public readonly record struct PickHit(Guid Id, double Distance)
     public (double X, double Y, double Z) Point { get; init; }
 
     public (double X, double Y, double Z) Normal { get; init; }
+
+    // ADR-0212 item 3 (phase R36, TASK-0520): the first corner of the hit triangle, in the order of the vertices of the
+    // tessellation, for the direction U of the connector of a tap on a mesh body.
+    public (double X, double Y, double Z) Corner { get; init; }
 }
 
 // The pick of the desktop (ADR-0029 item 1, TASK-0086): the ray of a pixel, and the nearest
@@ -84,6 +88,7 @@ public static class Picker
                     {
                         Point = (ray.Origin.X + (distance * ray.Direction.X), ray.Origin.Y + (distance * ray.Direction.Y), ray.Origin.Z + (distance * ray.Direction.Z)),
                         Normal = normal,
+                        Corner = a,
                     };
                 }
             }

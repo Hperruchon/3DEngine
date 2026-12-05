@@ -1,13 +1,13 @@
 ---
 id: 0202
 title: The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window
-status: Accepted
+status: Amended
 topic: Rendering, clients, assembly
 date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0212']
 affects:
   - 3DEngine.App/BodyTurn.cs
   - 3DEngine.App/SnapArm.cs
@@ -117,3 +117,5 @@ body with two taps and no number. The log gets one `PlaceBody` or one `PlaceByCo
 
 - 2026-11-29 · TASK-0503 · Accepted. The owner told the window lane to start R27; each choice takes the recommended option. The
   owner answered "Ring if room" for the place of the two tools on the ring (item 1).
+- 2026-12-05 · TASK-0520 · Amended by ADR-0212: a mesh body that no joint holds gets "Turn", "Snap" with no selected face and
+  "Joint" (items 1 and 5).
