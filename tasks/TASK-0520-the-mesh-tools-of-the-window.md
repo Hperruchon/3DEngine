@@ -1,7 +1,7 @@
 ---
 id: 0520
 title: The mesh tools of the window
-status: Active
+status: Done
 phase: R36
 opened: 2026-12-05
 depends-on: [0497, 0503, 0515]
@@ -74,7 +74,7 @@ A person in the window turns a mesh body, snaps it by a tapped triangle, and joi
 - [x] Each pair of sides of "Snap" with a mesh puts the tap points together, through the engine.
 - [x] Six taps and a kind give one `AddJoint` whose child rim meets the parent rim, and each wrong tap ends the arm.
 - [x] The turn handle of a mesh child has its pivot at the centre of the rim of the parent.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -84,7 +84,7 @@ can change them.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch r36-mesh-tools) · v0.503
 
 ## Method
 
@@ -101,3 +101,4 @@ Self-review: the session read its own diff, and a review agent read it with no c
   the wall of a hole (medium); no test of a fixed joint; a false sentence in ADR-0212 item 3; two messages that name a face of a
   mesh body; an arm that stays after a change of the selection through the rows (low). The first four are corrected: the side
   now comes from the directions to the eye. ADR-0212 records the fifth as a consequence. 31 injections, each caught.
+- 2026-12-05: run 47570201939 of `36052f3f` passed on each job. Closed at v0.503.
