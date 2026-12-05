@@ -562,6 +562,28 @@ sides and the back, and it is 373 mm from each other shelf. No pair is a fault.
 A pair with `fault` true starts the loop again: read, measure, and propose a correction. A gap that is not the gap of
 your plan does the same. To remove an accepted change, propose the opposite change; the person can also undo it in the window.
 
+### A sequence of poses
+
+To check a gait or another sequence of poses, do not apply the joint values to the Document. For each pose:
+
+1. Turn each angle of the table into a cosine and a sine. A command records those two numbers and no angle.
+2. Post one proposal with one `SetJointValue` for each joint (`POST /proposals`).
+3. Read `GET /proposals/{id}/preview` and its `checks`.
+4. Withdraw the proposal (`DELETE /proposals/{id}`). At most 8 proposals are open.
+
+`checks` gives only the pairs whose state changes against the Document. So start from a pose of the Document with no fault.
+Read `fault` in `after.check`, and not `state`. Two bodies that a joint joins touch at their connectors. At a turned pose the
+rounding of the placements can give that pair the class `Overlapping` with a volume near 1e-13 mm³, or `Apart` with a gap
+near 1e-15 mm. Such a pair has `fault` false (R-0093).
+
+The result checks each pose, and not the path between two poses. A body can go through another body between two poses that
+are both free. Add poses between them when a step is large.
+
+The time (K28, TASK-0519, one local run on Windows with the managed backend): one pose of 9 commands on a log of 21 entries
+took 1.0 s, and 20 poses took 10.3 s. Each preview replays the whole log, so the time grows with the log. The check of a mesh
+body costs more (ADR-0210). R37 measures the SIXpack. A query `CheckPoses` comes only if that measure shows that this path is
+too slow (ADR-0207 item 6).
+
 ## 10 The picture
 
 `GetViewLines` gives the lines of the live bodies along one exact frame. It changes nothing and needs no sheet. The nine

@@ -15951,3 +15951,31 @@ New tests: 17 in `UrdfExportTests`. The test list holds 3635 (2205 in `Engine.Te
 Since the review of v0.484, 7 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.500,
 from the runs: none; runs 47550496236 of `8ce1469e` and 47551384970 of `313db807` on `p0213-mesh-message` and run 47552407902
 of `21a517f3` on `main` passed each of their 7 jobs in attempt 1.
+
+## v0.502 — A sequence of poses on the preview, step 1 (K28, TASK-0519)
+
+Step 1 of row K28 (ADR-0207 item 6, the answer Q5 A of the owner) adds no engine code. An agent checks a sequence of poses
+with the routes of today: for each pose it posts one proposal of `SetJointValue` commands, reads the `checks` of its preview,
+and withdraws it with `DELETE /proposals/{id}`. Section 9 of `docs/guides/agent-loop.md` gives the steps.
+
+**The measure.** `PoseSequenceTests` walks 20 poses of a gait through the HTTP surface: a root with four legs of a hip and a
+knee, and a slider whose probe meets a free obstacle at one pose. The test finds the fault at that pose only, and the Document
+does not change. On Windows with the managed backend, one pose of 9 commands on a log of 21 entries took 1.0 s, and 20 poses
+took 10.3 s. Each preview replays the whole log, so the time grows with the log. The session judged that step 2, a query
+`CheckPoses`, is not necessary for bodies of the engine; R37 measures the mesh bodies of the SIXpack.
+
+**A finding.** Two bodies that a joint joins touch at their connectors. After a turn of the joints, the preview gave such a
+pair the class `Overlapping` with a volume of 1.6e-13 mm³ or `Apart` with a gap of 2.2e-15 mm, from the rounding of the
+placements. The pair has `fault` false. The guide tells an agent to read `fault`, and register entry R-0093 records the noise.
+
+**Proof.** The test passes. A clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- The times are one local run on Windows with the managed backend, not with the native backend and not on the SIXpack.
+- The main run of v0.501 had not ended when this entry was written.
+
+New tests: 1 in `PoseSequenceTests`. The test list holds 3636 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of
+v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.501, from the runs: none;
+runs 47555211002 of `5724507b` and 47556072965 of `4d00ff5c` on `p22a-urdf-export` passed each of their 7 jobs in attempt 1.

@@ -357,6 +357,19 @@ changes little, but the count of work grows. An assembled robot has many contact
 Exit: R37 measures the check of the assembled SIXpack, and a task changes the count or the order of the walk, or the owner
 accepts the cost.
 
+### R-0093 · The class of a joined contact at a turned pose depends on the rounding
+- class: risk
+- opened: 2026-12-05
+- due: 2027-01-04
+- extended: no
+- refs: `docs/guides/agent-loop.md` (section 9, "A sequence of poses"), ADR-0185 item 10, ADR-0193 item 3, TASK-0519, row R37
+Two bodies that a joint joins touch at their connectors. In the pose sequence of K28, after a turn of the joints, the preview
+gave such a pair the class `Overlapping` with a volume of 1.6e-13 mm³, `Apart` with a gap of 2.2e-15 mm, or `Touching`, from
+the rounding of the placements. The pair has `fault` false, so an agent that reads `fault` is correct, but the list of
+changed pairs of a preview holds this noise, and an agent that reads the class is wrong.
+Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
+owner accepts the noise.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

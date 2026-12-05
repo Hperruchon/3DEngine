@@ -1,0 +1,81 @@
+---
+id: 0519
+title: A sequence of poses on the preview
+status: Active
+phase: K28
+opened: 2026-12-05
+depends-on: [0518]
+governed-by: []
+writes:
+  create:
+    - tasks/TASK-0519-a-sequence-of-poses-on-the-preview.md
+    - Engine.Tests/Http/PoseSequenceTests.cs
+  modify:
+    - tasks/TASK-0519-a-sequence-of-poses-on-the-preview.md
+    - docs/guides/agent-loop.md
+    - docs/register.md
+    - eng/test-floor.txt
+    - docs/roadmap.md
+    - docs/CURRENT-STATE.md
+  forbid:
+    - Engine.Contracts/**
+    - Engine.Core/**
+    - Engine.Kernel/**
+    - Engine.Api.Http/**
+---
+
+# TASK-0519 — A sequence of poses on the preview
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row K28 of `docs/roadmap.md`, step 1. The owner answered Q5 A of the proposal of 2026-12-04 (ADR-0207 item 6): an agent sends
+one proposal of `SetJointValue` commands for each pose to the fork preview (ADR-0185), with no new engine code, and the guide
+records the time of one pose and of 20 poses. Step 2 adds a query `CheckPoses` only if that measure shows that step 1 is too
+slow.
+
+## Goal
+
+An agent knows how to check a sequence of poses with the routes of today, and the guide gives the time.
+
+## Scope (in)
+
+1. A test that walks 20 poses through the HTTP surface: post, preview, withdraw. It finds the one pose with a fault and
+   writes the times.
+2. The section "A sequence of poses" in `docs/guides/agent-loop.md`, with the steps, the reading of `fault`, the limit of a
+   check of poses and the time.
+3. The register entry of the finding of the measure.
+
+## Scope (out)
+
+- The query `CheckPoses` (step 2).
+- The measure of the SIXpack: R37.
+- A tolerance of the check for a joined contact (R-0093).
+
+## Acceptance criteria
+
+- [ ] The test walks 20 poses through the routes of the surface, finds the fault at the one pose that has it, and leaves the
+      Document unchanged.
+- [ ] The guide gives the steps, the time of one pose and of 20 poses, and says that the check is of the poses and not of
+      the path between them.
+- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+
+## Decisions
+
+The owner decided step 1 (ADR-0207 item 6). The session chose the scene, the gait and the free obstacle. The session judged
+that 1.0 s for one pose and 10.3 s for 20 poses do not make step 2 necessary for bodies of the engine, and that R37 measures
+the mesh bodies of the SIXpack. The owner can change this judgement.
+
+## Progress
+
+- 2026-12-05: the first scene slid the probe into the root, to which a slider joins it. The preview gave contacts of joined
+  bodies the class `Overlapping` with a volume of 1.6e-13 mm³ or `Apart` with a gap of 2.2e-15 mm after a turn, with `fault`
+  false. The test now reads `fault`, the probe meets a free obstacle, and register entry R-0093 records the noise.
+- 2026-12-05: the measure on Windows with the managed backend: one pose of 9 commands on a log of 21 entries took 1045 ms,
+  and 20 poses took 10252 ms.
+- 2026-12-05: an injection that keeps the probe at 5 mm at pose 7 made the test fail (no pose with a fault); the file was
+  restored from its saved text. An earlier run showed that a test that reads the class and not `fault` fails on the joined
+  contacts.
+- 2026-12-05: the session read its own staged diff. The host was freed only at the end of the test, so a failed assertion
+  left it; it is now a `using` variable.
