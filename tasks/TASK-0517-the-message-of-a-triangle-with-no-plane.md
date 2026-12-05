@@ -1,7 +1,7 @@
 ---
 id: 0517
 title: The message of a triangle with no plane
-status: Active
+status: Done
 phase: P0.213
 opened: 2026-12-05
 depends-on: [0516]
@@ -50,15 +50,28 @@ A mesh with a triangle of zero area is refused with a message that names the tri
 
 ## Acceptance criteria
 
-- [ ] A test of a closed mesh with a triangle of zero area gets `E-MESH-UNSUPPORTED` with the triangle and its three points in
+- [x] A test of a closed mesh with a triangle of zero area gets `E-MESH-UNSUPPORTED` with the triangle and its three points in
       the message.
-- [ ] An injection that removes the test of the triangle makes the test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] An injection that removes the test of the triangle makes the test fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The owner decided the task (R-0091 Q2 A). The session chose the words of the message, the number of the triangle in the order
 of the backend, and the points as the doubles of the backend. The owner can change these choices.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p0213-mesh-message) · v0.500
+
+## Method
+
+Mechanical: the test as the tests of a refused mesh in `CheckInterferenceQueryTests`.
+Judgement:  the words of the message; the number of the triangle in the order of the backend; the scan before the solid.
+Weakest:    no run on the Spiderbot files of the owner gives the new message yet; the test uses one cube.
+Self-review: the session read its own staged diff (Progress); it moved the helper `Point`, which stood between the comment of
+            `MeshSolid` and its method.
 
 ## Progress
 
@@ -68,3 +81,4 @@ of the backend, and the points as the doubles of the backend. The owner can chan
 - 2026-12-05: the self-review of the diff found that the new helper `Point` stood between the comment of `MeshSolid` and its
   method. Corrected: `Point` comes before that comment. The scan of the triangles is one cross product for each triangle, as
   the solid of the kernel computes each plane, so it adds no count of work.
+- 2026-12-05: run 47550496236 of `8ce1469e` passed on each job. Closed at v0.500.
