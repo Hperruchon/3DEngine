@@ -15979,3 +15979,44 @@ New tests: 1 in `PoseSequenceTests`. The test list holds 3636 (2206 in `Engine.T
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of
 v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.501, from the runs: none;
 runs 47555211002 of `5724507b` and 47556072965 of `4d00ff5c` on `p22a-urdf-export` passed each of their 7 jobs in attempt 1.
+
+## v0.503 — The constraints of an assembly and the context of the person (P0.214, TASK-0520)
+
+On 2026-12-04 the owner gave a review of the PC sessions with the shelf and the lamp bracket. On 2026-12-05 a planning session
+answered it with two proposals, and the owner answered both. This task records the answers. It changes no code.
+
+- `docs/proposals/2026-12-04-owner-review-pc.md` holds the review as the owner gave it, and a map of its eight items to the
+  repository at v0.497.
+- `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` holds Q1 to Q7, answered "All A".
+- `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md` holds C1 to C6, answered "All A", after the owner doubted the
+  fixed joint of the first answer. The owner kept the joint at the current place (research question Q9 A, then "Yes, confirm
+  J1").
+- `docs/proposals/2026-12-05-research-constraint-issues.md` is the research report on the known problems of assembly
+  constraints, from the local branch `claude/constraint-research-2026-12-05` at `998cc0be`.
+- ADR-0212 records the decision. A constraint is a joint of ADR-0193 with a joint at the current place, a connector from
+  numbers on each body, and the kind `planar` (a face on a face, with its free values stored from the current place). After
+  R37, a body takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and
+  an overlap of a joint pair is a fault again. References that follow an edit get a later proposal (R-0083 stays open). At
+  each change of the selection the window sends its host one context message, which never enters the Document or the log.
+- ADR-0212 amends no ADR now; the record keeps Q1 A (no solver in the engine). Each row amends the earlier ADR when it changes the code (ADR-0212 item 12).
+- `docs/roadmap.md` has the new rows P0.214, P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30. The next
+  rows: P17b, P11c and R38, then R36 and R37.
+
+Correction: a first record of Q1 to Q7 (ADR-0210, P0.213, TASK-0516, v0.499) was made on the branch
+`owner-review-2026-12-04` and not merged. `main` gave those numbers to K27 and to the message of a triangle with no plane, so
+this record takes new numbers, and that branch stays unmerged.
+
+**Proof.** The write-set check and `eng/repo-gates` pass, and `dotnet test` of `Engine.Tests` passes.
+
+Not verified:
+- The closed forms of P11d and the projection of a free degree of freedom are checked on paper only.
+- The behaviour of Onshape, SolidWorks and Fusion 360 comes from their own pages and from the research agents. Nobody ran
+  these tools.
+- Continuous integration has not run on this commit.
+
+New tests: 0. The test list holds 3636 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 8 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run 47557626922 of `520b9e5e` (the commit of v0.502)
+failed in the job "Gate on windows-latest" only: `EventsEndpointWireShapeTests.Subscription_Reset_Snapshot_Matches_ADR_0010_Shape`
+got the close 1007 with `E-API-WS-INVALID-SUBSCRIBE` (TASK-0519, Progress). Runs 47558513373 of `380fd60e` and 47559388417
+of `0b8272f7` on `k28-pose-sequence`, and 47560182154 of `f69339a3` on `main`, passed in attempt 1.
