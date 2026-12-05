@@ -187,7 +187,7 @@ names. Do not read all of them.
 | [0179](0179-the-title-block-of-a-sheet.md) | A sheet holds the fields of the title block of ISO 7200, SetSheetTitle gives them, and the frame shows the block, the symbol of the projection and the centring marks | Accepted | Contracts, drawing | 0153, 0155, 0159, 0160, 0161 | — |
 | [0180](0180-the-measure-queries-of-plane-faces.md) | The measure queries GetMassProperties, GetDistance and GetAngle read the exact solid of the owned kernel and the curve of the design | Accepted | Kernel, queries | — | — |
 | [0181](0181-the-union-and-the-intersection-of-two-bodies.md) | The union and the intersection of two bodies, in the form of the subtract | Accepted | Kernel, geometry, commands | 0012, 0057, 0058 | — |
-| [0182](0182-the-pair-check-at-one-position.md) | The pair check CheckInterference at one position, from the exact solids of the owned kernel | Amended | Kernel, queries, assembly | 0083 | 0188, 0192, 0194, 0206 |
+| [0182](0182-the-pair-check-at-one-position.md) | The pair check CheckInterference at one position, from the exact solids of the owned kernel | Amended | Kernel, queries, assembly | 0083 | 0188, 0192, 0194, 0206, 0210 |
 | [0183](0183-the-connectors-of-a-body.md) | The query GetConnectors gives the named datums of a body and the implicit frames of its faces | Accepted | Kernel, queries, assembly | — | — |
 | [0184](0184-the-section-view.md) | The section view of the window, a cut of each body by a plane with a cap | Accepted | Clients, rendering | 0174 | — |
 | [0185](0185-the-preview-of-a-proposal-on-a-fork.md) | The preview of a proposal on a fork of the Document, a replay of a copy of its log off the serial lock | Amended | Surface, agent | 0092 | 0187, 0188 |
@@ -214,6 +214,7 @@ names. Do not read all of them.
 | [0207](0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md) | The geometry of a motion in the engine, its physics in a free external program, and the two hexapod robots as validation cases | Accepted | Assembly, simulation | 0126, 0157 | — |
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Accepted | Determinism, charter | 0061 | — |
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Accepted | Contracts, assembly | 0083, 0157, 0193 | — |
+| [0210](0210-the-class-of-a-mesh-pair-from-crossings.md) | The class of a pair with a mesh body comes from the crossings of the boundaries and one test of a point inside, before the exact intersection | Accepted | Kernel, queries, assembly | 0182 | — |
 
 ## Topics
 

@@ -33,11 +33,15 @@ public enum PairClass
     Overlapping,
 }
 
-// Item 6: the basis of the geometric answer, one of the classes of a check result. The pair check gives only "Guaranteed": the
-// class, the volume, the box and the gap come from the geometry alone. A later check adds the other classes.
+// Item 6: the basis of the geometric answer, one of the classes of a check result. "Guaranteed": the class, the volume, the
+// box and the gap come from the geometry alone. ADR-0210 adds "Crossings". A later check adds the other classes.
 public enum CheckBasis
 {
     Guaranteed,
+
+    // ADR-0210 item 1 (phase K27, TASK-0516, the answer of the owner of 2026-12-04): the class comes from the geometry alone, from
+    // the crossings of the boundaries of a pair with a mesh body; the pair gives no volume (0) and no box (null).
+    Crossings,
 }
 
 // Items 3 to 6: the answer for one pair, A before B in the order of the bodies of the check. Volume is the volume of the

@@ -255,10 +255,14 @@ public sealed class PlaceBodyTests : IDisposable
     }
 
     // Items 4 and 7: a mesh body of an STL file takes a placement, and its check reads its triangles in its place. A Rotate
-    // refuses a mesh body (ADR-0112 item 1), so the other scene imports the cube with its points already moved.
+    // refuses a mesh body (ADR-0112 item 1), so the other scene imports the cube with its points already moved. TASK-0516
+    // (ADR-0210 item 3): the other body is a mesh cube of 1 at (10.5, 4.5, 4.5), inside the cube from x = 2 to x = 12 and
+    // outside the cube from x = 0 to x = 10. So the check finds it inside only in the place of the cube, with the exact
+    // volume 1. Before TASK-0516 the other body was a native box that crosses the cube, which now gives no volume.
     [NativeManifoldFact]
     public async Task A_Placed_Mesh_Body_Is_Checked_In_Its_Place()
     {
+        float[][] small = [.. Cube(0).Select(triangle => triangle.Select((v, i) => (v / 10) + (i % 3 == 0 ? 10.5f : 4.5f)).ToArray())];
         var offset = new BodyPlacement(1, 0, 0, 0, 2, 0, 0);
         async Task<PairCheck> Scene(bool place)
         {
@@ -268,12 +272,12 @@ public sealed class PlaceBodyTests : IDisposable
             var mesh = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(Cube(place ? 0 : 2))) }));
             if (place)
                 await Applied(session, Place(mesh, offset));
-            await Box(session, FixedId, 10, 10, 10);
+            await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(small)) });
             return Assert.Single((await Read<InterferenceInfo>(session, new CheckInterferenceQuery())).Pairs);
         }
 
         var (moved, placed) = (await Scene(false), await Scene(true));
-        Assert.Equal(PairClass.Overlapping, placed.Class);
+        Assert.Equal((PairClass.Overlapping, 1.0, CheckBasis.Guaranteed), (placed.Class, placed.Volume, placed.Basis));
         Near(moved.Volume, placed.Volume, 1e-9, "shared volume");
         Near(moved.Box!.Value, placed.Box!.Value, 1e-9, "shared box");
     }

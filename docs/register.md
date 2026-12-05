@@ -344,18 +344,18 @@ Anti-objective 16 names android-arm64 as a platform that a person proves with th
 last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
 Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
 
-### R-0091 · The measure of the robot parts asks four questions
-- class: question
-- opened: 2026-12-04
-- due: 2027-03-04
+### R-0092 · A contact of two meshes costs more work after K27
+- class: risk
+- opened: 2026-12-05
+- due: 2027-01-04
 - extended: no
-- refs: `docs/proposals/2026-12-04-the-measure-of-the-robot-parts.md` (section 5), `Engine.Tests/Assembly/RobotPartsProbeTests.cs`,
-  ADR-0206 items 3 and 4, ADR-0207 items 2 and 5, TASK-0514
-The measure of P0.209 found four points. 5 of the 17 Spiderbot files are refused as open because of triangles of zero area
-(Q1). The message of `E-MESH-UNSUPPORTED` then says "do not close a solid" (Q2). The Spiderbot body is above the count of pieces
-(Q3). A test of an overlap of two meshes takes from 0.39 to 1.69 ms, not 30 to 80 µs, so one SIXpack check is refused after
-83.4 s (Q4).
-Exit: the owner answers Q1 to Q4, and a task records the answers in the roadmap and, where an answer needs one, in an ADR.
+- refs: `docs/adr/0210-the-class-of-a-mesh-pair-from-crossings.md` (items 2 and 5, "Bad"), ADR-0206 item 3, TASK-0516, row R37
+For a pair with a mesh body whose boxes share a volume, the check walks the contact for evidence of a crossing before the exact
+path. The bracket and a mesh box flush on it count 7,843 tests in about 233 ms, against 158 tests in about 178 ms before K27. The time
+changes little, but the count of work grows. An assembled robot has many contacts, so its check can pass the limit of
+150,000 tests.
+Exit: R37 measures the check of the assembled SIXpack, and a task changes the count or the order of the walk, or the owner
+accepts the cost.
 
 ## Accepted compromises
 
@@ -535,6 +535,23 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0091 · The measure of the robot parts asks four questions
+- class: question
+- opened: 2026-12-04
+- due: 2027-03-04
+- extended: no
+- refs: `docs/proposals/2026-12-04-the-measure-of-the-robot-parts.md` (section 5), `Engine.Tests/Assembly/RobotPartsProbeTests.cs`,
+  ADR-0206 items 3 and 4, ADR-0207 items 2 and 5, TASK-0514
+The measure of P0.209 found four points. 5 of the 17 Spiderbot files are refused as open because of triangles of zero area
+(Q1). The message of `E-MESH-UNSUPPORTED` then says "do not close a solid" (Q2). The Spiderbot body is above the count of pieces
+(Q3). A test of an overlap of two meshes takes from 0.39 to 1.69 ms, not 30 to 80 µs, so one SIXpack check is refused after
+83.4 s (Q4).
+Exit: the owner answers Q1 to Q4, and a task records the answers in the roadmap and, where an answer needs one, in an ADR.
+Closed 2026-12-05 · resolved · TASK-0516. The owner answered Q1 A to Q4 A on 2026-12-05. Q1: the owner gives a new export of
+the Spiderbot files later. Q2: row P0.213 corrects the message of `E-MESH-UNSUPPORTED` for a triangle with no plane, after K27.
+Q3: the limit of 40,000 pieces does not change now. Q4: no new row; K27 gives the class of a mesh pair from the crossings of
+the triangles (ADR-0210), and one check of the 7 SIXpack files gives a class for each pair with 143,903 tests in 3.3 s to 5.5 s.
 
 ### R-0079 · The layout test skips a tool of the ring under a panel as a control that the panel scrolls out of view
 - class: debt
