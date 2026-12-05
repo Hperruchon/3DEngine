@@ -160,6 +160,10 @@ public static class DiagnosticCodes
     public const string ExportTooLarge = "E-EXPORT-TOO-LARGE";
     public const string ExportWriteFailed = "E-EXPORT-WRITE-FAILED";
 
+    // ADR-0211 items 3 and 4 (phase P22a, TASK-0518): the URDF export of the joints of a part: no tight joint holds a body, a slider
+    // has no limits, or a placement or a limit gives a number that is not finite.
+    public const string ExportUrdfInvalid = "E-EXPORT-URDF-INVALID";
+
     // ADR-0083 (phase P9b, TASK-0258): the import of an STL file as a mesh body, and the operations that a mesh body refuses.
     public const string StlTruncated = "E-STL-TRUNCATED";
     public const string StlSyntax = "E-STL-SYNTAX";

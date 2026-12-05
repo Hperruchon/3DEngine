@@ -114,6 +114,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ExportNotPrint,        "Error",   "EXPORT"), // ADR-0197 item 3, TASK-0494
         new(DiagnosticCodes.ExportMeshOpen,        "Error",   "EXPORT"), // ADR-0197 item 4, TASK-0494
         new(DiagnosticCodes.ExportMeshDegenerate,  "Error",   "EXPORT"), // ADR-0197 item 4, TASK-0494
+        new(DiagnosticCodes.ExportUrdfInvalid,     "Error",   "EXPORT"), // ADR-0211 items 3 and 4, TASK-0518
         new(DiagnosticCodes.JointIdInUse,          "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
         new(DiagnosticCodes.JointNotFound,         "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
         new(DiagnosticCodes.JointInvalid,          "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479

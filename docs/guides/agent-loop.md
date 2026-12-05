@@ -56,6 +56,11 @@ refused, or an answer does not have its shape, the test fails.
   `context` (a volume that the design must clear, as a lamp) or `excluded` (out of the envelope). `GET /export/stl?bodyId=<id>`
   gives the STL file of one part to print, after a check that its mesh is closed and has no degenerate triangle; `engine export
   print <document.3de> <folder>` writes one file for each part to print (ADR-0197).
+- **Export the joints for a simulator.** `GET /export/urdf` gives the URDF file of the joints of the part: the link `base`, a
+  fixed joint to the root of each tree, and one link for each body that a tight joint holds, with lengths in metres. A link to
+  print uses the mesh `meshes/{id}.stl`, which `GET /export/stl?bodyId=<id>` gives. `engine export urdf <document.3de>
+  <folder>` writes the file and the meshes. A slider needs limits. The person runs the simulator; the engine does not
+  (ADR-0211).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

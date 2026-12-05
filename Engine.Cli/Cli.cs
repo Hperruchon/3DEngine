@@ -226,10 +226,13 @@ public static class Cli
             args = [.. args[..3], .. args[5..]];
         }
 
-        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf" or "print"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue)
-            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>', 'pdf <document.3de> <file.pdf> --sheet <id>' or 'print <document.3de> <folder>', and then '--folder <path>' or nothing.");
+        if (args is not [var format and ("stl" or "step" or "svg" or "dxf" or "pdf" or "print" or "urdf"), var document, var file] || (format is "svg" or "dxf" or "pdf") != sheet.HasValue)
+            return InvalidUsage(stderr, "export requires 'stl <document.3de> <file.stl>', 'step <document.3de> <file.step>', 'svg <document.3de> <file.svg> --sheet <id>', 'dxf <document.3de> <file.dxf> --sheet <id>', 'pdf <document.3de> <file.pdf> --sheet <id>', 'print <document.3de> <folder>' or 'urdf <document.3de> <folder>', and then '--folder <path>' or nothing.");
         var step = format == "step";
         var print = format == "print";
+        // ADR-0211 item 6 (phase P22a, TASK-0518, the answer 1 of the owner): the URDF file and the mesh of each link to print, in
+        // one folder.
+        var urdf = format == "urdf";
         var label = print ? "print" : format.ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(document))
@@ -281,7 +284,31 @@ public static class Cli
         try
         {
             warnings = await Engine.Core.Persistence.DocumentFile.Read(session, document, ct).ConfigureAwait(false);
-            if (print)
+            if (urdf)
+            {
+                (content, error, parts) = await session.ReadGeometry((read, geometry) =>
+                {
+                    var (robot, refused) = Engine.Core.Export.UrdfExport.Write(read);
+                    IReadOnlyList<Engine.Core.Export.StlExport.PrintPart> meshes = robot is null ? [] : [.. robot.Meshes.Select(id =>
+                    {
+                        var (bytes, triangles, failure) = Engine.Core.Export.StlExport.Part(read, geometry, id);
+                        return new Engine.Core.Export.StlExport.PrintPart(id, $"{id:D}.stl", bytes, triangles, failure);
+                    })];
+                    return (robot?.Content, refused, meshes);
+                }, ct).ConfigureAwait(false);
+                writing = true;
+                // ADR-0211 item 6: a refused mesh gives no file at all, because a URDF file that names a mesh that is not there,
+                // or an older mesh, does not load or loads the wrong part.
+                if (content is not null && parts.All(part => part.Error is null))
+                {
+                    var meshFolder = Path.Combine(file, Engine.Core.Export.UrdfExport.MeshFolder);
+                    Directory.CreateDirectory(meshFolder);
+                    await File.WriteAllBytesAsync(Path.Combine(file, Engine.Core.Export.UrdfExport.FileName), content, ct).ConfigureAwait(false);
+                    foreach (var part in parts.Where(part => part.Content is not null))
+                        await File.WriteAllBytesAsync(Path.Combine(meshFolder, part.File), part.Content!, ct).ConfigureAwait(false);
+                }
+            }
+            else if (print)
             {
                 parts = await session.ReadGeometry((read, geometry) => Engine.Core.Export.StlExport.Print(read, geometry), ct).ConfigureAwait(false);
                 writing = true;
@@ -333,6 +360,21 @@ public static class Cli
             return ExportFailure(stdout, error);
 
         var written = warnings.Select(warning => new { code = warning.Code, message = warning.Message }).ToArray();
+        if (urdf)
+        {
+            // ADR-0211 item 6: a mesh that the check of the print export refuses gives its reason, and the export writes no file.
+            var complete = parts.All(part => part.Error is null);
+            JsonRenderer.WriteValue(new
+            {
+                folder = file,
+                urdf = complete ? Engine.Core.Export.UrdfExport.FileName : null,
+                files = (complete ? parts : []).Select(part => new { body = part.BodyId, file = $"{Engine.Core.Export.UrdfExport.MeshFolder}/{part.File}", triangles = part.Triangles }).ToArray(),
+                refused = parts.Where(part => part.Error is not null).Select(part => new { body = part.BodyId, code = part.Error!.Code, message = part.Error.Message }).ToArray(),
+                warnings = written,
+            }, stdout);
+            return parts.Any(part => part.Error is not null) ? ExitRejected : ExitApplied;
+        }
+
         if (print)
         {
             JsonRenderer.WriteValue(new

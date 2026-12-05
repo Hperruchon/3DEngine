@@ -27,6 +27,10 @@ Usage:
                                                   Write one sheet of a document file as one DXF file.
   engine export pdf <document.3de> <file.pdf> --sheet <id> [--folder <path>]
                                                   Write one sheet of a document file as one PDF file.
+  engine export print <document.3de> <folder> [--folder <path>]
+                                                  Write each body to print of a document file as one STL file.
+  engine export urdf <document.3de> <folder> [--folder <path>]
+                                                  Write the joints of a document file as robot.urdf and meshes/*.stl.
   engine help                                     Print this usage.
 
 With --file, apply opens the document file, applies the command and writes it to the file, so the next
