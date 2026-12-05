@@ -405,6 +405,10 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         }, null);
     }
 
+    // The point of a vertex of the backend as "(x, y, z)" in mm, each number in its shortest form that reads back the same.
+    private static string Point(Tessellation mesh, int vertex)
+        => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({mesh.Positions[3 * vertex]:R}, {mesh.Positions[(3 * vertex) + 1]:R}, {mesh.Positions[(3 * vertex) + 2]:R})");
+
     // Item 4: the triangles of a mesh body as an exact solid of the kernel. Each double of the backend enters exactly. The
     // solid is valid when each edge has one coedge in each direction (Brep.Valid) and its volume is above zero. Item 7: a
     // valid mesh of more than one shell also gives its outer shells, which the check tests before its pairs, and its voids.
@@ -429,6 +433,16 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         try
         {
             int[] indices = [.. mesh.Indices.Select(index => (int)index)];
+
+            // Row P0.213 (TASK-0517, R-0091 Q2 A of the owner): a triangle whose three points are on one line has no plane, and
+            // the solid cannot hold it. The message names the first such triangle and its three points, not an open solid.
+            for (var t = 0; t + 2 < indices.Length; t += 3)
+            {
+                var (a, b, c) = (vertices[indices[t]], vertices[indices[t + 1]], vertices[indices[t + 2]]);
+                if ((b - a).Cross(c - a).IsZero)
+                    return (null, [], [], new ErrorDetail(DiagnosticCodes.MeshUnsupported, $"The triangle {t / 3} of the mesh body '{record.Handle.Id}' has no plane: its points {Point(mesh, indices[t])}, {Point(mesh, indices[t + 1])} and {Point(mesh, indices[t + 2])} are on one line. So the pair check cannot make its solid. Remove the triangles of zero area from the STL file."));
+            }
+
             var solid = KernelSolid.Mesh(record.Handle.Id, "mesh", vertices, indices);
             if (solid.Volume().Sign <= 0 || !Brep.Of(solid).Valid)
                 return (null, [], [], open);

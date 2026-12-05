@@ -15886,3 +15886,29 @@ New tests: 13 in `MeshCrossingsTests`. The test list holds 3617 (2187 in `Engine
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0091 closed, R-0092 opened). New diagnostic
 codes: 0. Since the review of v0.484, 6 product milestones followed it; the limit is fifteen. The failed runs since the entry
 v0.498, from the runs: none; run 47415363180 of `43f8ef06` on `main` passed each of its 7 jobs in attempt 1.
+
+## v0.500 — The message of a triangle with no plane (P0.213, TASK-0517)
+
+The owner answered R-0091 Q2 with A on 2026-12-05: a small P0 task corrects the message of `E-MESH-UNSUPPORTED` for a triangle
+of zero area. 5 of the 17 Spiderbot files have such triangles, and the pair check said that their triangles "do not close a
+solid".
+
+**The message.** Before the solid of a mesh body, `CheckInterference` looks for the first triangle whose three points are on one
+line, with exact rationals. It refuses the body with the same code, and the message names the triangle, its number in the order
+of the backend, and its three points. The message also tells the person to remove the triangles of zero area from the STL
+file. The engine does not change the mesh (anti-objective 9). `docs/diagnostics.md` gives the new message in the line of the
+code; the code and its meaning do not change.
+
+**Proof.** A clean build gives 0 warnings, and `dotnet test` passes. An injection that skips the test of the triangle made the
+new test fail with no compile error. The write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- The Spiderbot files of the owner are not in the repository; the test uses a cube with one triangle of zero area on the
+  diagonal of its top. No run of the probe on the Spiderbot files gives the new message yet.
+
+New tests: 1 in `CheckInterferenceQueryTests`. The test list holds 3618 (2188 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035
+in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Since the review of
+v0.484, 6 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.499, from the runs: none;
+runs 47547844528 of `d4250b02` and 47548747139 of `183f51b5` on `k27-mesh-crossings` and run 47549541918 of `c8b95043` on
+`main` passed each of their 7 jobs in attempt 1.
