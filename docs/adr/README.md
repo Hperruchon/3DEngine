@@ -215,6 +215,7 @@ names. Do not read all of them.
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Accepted | Determinism, charter | 0061 | — |
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Accepted | Contracts, assembly | 0083, 0157, 0193 | — |
 | [0210](0210-the-class-of-a-mesh-pair-from-crossings.md) | The class of a pair with a mesh body comes from the crossings of the boundaries and one test of a point inside, before the exact intersection | Accepted | Kernel, queries, assembly | 0182 | — |
+| [0211](0211-the-urdf-export-of-the-joints-of-a-part.md) | The URDF export of the joints of a part, with a base link, lengths in metres and the print mesh of each link | Accepted | Assembly, simulation, export | — | — |
 
 ## Topics
 

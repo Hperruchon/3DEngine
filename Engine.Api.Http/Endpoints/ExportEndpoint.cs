@@ -47,6 +47,23 @@ internal static class ExportEndpoint
         });
     }
 
+    // ADR-0211 item 6 (phase P22a, TASK-0518, the answer 1 of the owner): the joints of the part as one URDF file. A client takes
+    // the mesh of each link from GET /export/stl?bodyId=<id> and puts it in the folder meshes next to the file.
+    //
+    //   GET /export/urdf   the bytes of the file, application/xml
+    public static async Task<IResult> Urdf(EngineHost host, CancellationToken ct)
+    {
+        var (file, error) = await host.Session.Read((document, _) => UrdfExport.Write(document), ct);
+        if (error is null)
+            return Results.File(file!.Content, "application/xml", UrdfExport.FileName);
+
+        return Results.Json(new ApiErrorEnvelope(new ApiErrorBody(error.Code, error.Message)), ApiJson.Options, statusCode: error.Code switch
+        {
+            DiagnosticCodes.ExportUrdfInvalid => StatusCodes.Status422UnprocessableEntity,
+            _ => StatusCodes.Status500InternalServerError,
+        });
+    }
+
     // ADR-0070 item 4 (phase K6a, TASK-0200): the live bodies as one STEP file of AP214, from the owned kernel.
     //
     //   GET /export/step   the bytes of the file, model/step

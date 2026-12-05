@@ -164,6 +164,8 @@ public static class EngineSurface
         app.MapGet("/export/dxf", ExportEndpoint.Dxf);
         // ADR-0161 item 8: one sheet as one PDF file.
         app.MapGet("/export/pdf", ExportEndpoint.Pdf);
+        // ADR-0211 item 6: the joints of the part as one URDF file.
+        app.MapGet("/export/urdf", ExportEndpoint.Urdf);
 
         // ADR-0092 item 2 (TASK-0326): the proposals of an agent. No route accepts or rejects a proposal.
         app.MapPost("/proposals", ProposalsEndpoint.Post);

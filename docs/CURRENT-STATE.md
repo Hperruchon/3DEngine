@@ -15912,3 +15912,42 @@ in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. 
 v0.484, 6 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.499, from the runs: none;
 runs 47547844528 of `d4250b02` and 47548747139 of `183f51b5` on `k27-mesh-crossings` and run 47549541918 of `c8b95043` on
 `main` passed each of their 7 jobs in attempt 1.
+
+## v0.501 — The URDF export of the joints of a part (P22a, TASK-0518)
+
+The owner answered the four questions of P22a with the recommended option on 2026-12-05: `engine export urdf` writes a folder
+and each route gives one file; each length is in metres and each mesh stays in millimetres with a scale; the file has no mass;
+an empty link `base` has a fixed joint to the root of each tree. ADR-0211 records the answers and the choices of the session.
+
+**The export.** `UrdfExport.Write` reads the Document and changes nothing. A body that a tight joint with a live parent holds is
+a link, and so is the root of its tree. The link of a held body is the frame of the parent connector after the motion of the
+joint, because a URDF joint puts its motion last. The value 0 of each joint of the file is its value in the Document, so a
+simulator starts at the pose of the engine and in the limits. A pivot is `revolute` with limits and `continuous` with none, a
+slider is `prismatic`, and the axis is `0 0 1`. A slider with no limits, a Document with no held body, and a number that is not
+finite give the new code `E-EXPORT-URDF-INVALID`. A link to print has the mesh `meshes/{id}.stl`, the file of
+`GET /export/stl?bodyId=`, in `<visual>` and in `<collision>`; a link with another role has no mesh. Each angle comes from
+`MeasureCurve.Angle`, and each number is the shortest decimal text of its double with no exponent. An element `<mujoco>` tells
+MuJoCo where the meshes are.
+
+**The surface.** `GET /export/urdf` gives the file. `engine export urdf <document.3de> <folder>` writes `robot.urdf` and the
+meshes; a refused mesh gives its reason, the exit code 1 and no file. The usage text of the command line did not list `engine
+export print` (TASK-0494); this task adds that line with the new verb.
+
+**Proof.** The file is made at joint values that are not zero. At ten sets of values of a revolute, a prismatic and a continuous
+joint on a turned root, the forward kinematics of the file, read as a simulator reads it, give each mesh point of the engine
+within 1e-6 m. A test holds the hash of the file of one scene. A review agent with no context found six faults, which the task
+corrected (TASK-0518, Progress). 20 injections, one for each rule of the export, each made a test fail with no compile error. A
+clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit, so the hash is proved on Windows only.
+- No simulator loaded the file. The owner runs MuJoCo by hand (ADR-0207 item 8). The session read the MuJoCo documentation for
+  the element `<mujoco>`, but it did not find the URDF default of `strippath`, so the file sets it.
+- MuJoCo takes `effort="0"` as the range of the force of a joint, and a link with no mesh has no mass. Either can stop a run;
+  ADR-0211 "Bad" records both.
+
+New tests: 17 in `UrdfExportTests`. The test list holds 3635 (2205 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 1 (`E-EXPORT-URDF-INVALID`).
+Since the review of v0.484, 7 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.500,
+from the runs: none; runs 47550496236 of `8ce1469e` and 47551384970 of `313db807` on `p0213-mesh-message` and run 47552407902
+of `21a517f3` on `main` passed each of their 7 jobs in attempt 1.

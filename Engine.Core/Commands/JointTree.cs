@@ -12,7 +12,7 @@ internal static class JointTree
 {
     // Item 3: the turn of a half turn about the axis U of a connector, so that the normal of the child connector is opposite to
     // the normal of the parent connector, as two faces that meet (the answer Q2 A).
-    private static readonly BodyPlacement Flip = new(0, 1, 0, 0, 0, 0, 0);
+    internal static readonly BodyPlacement Flip = new(0, 1, 0, 0, 0, 0, 0);
 
     // Item 6: the joint whose child is the body, or null. A body has at most one parent joint.
     public static JointRecord? ParentOf(IEnumerable<JointRecord> joints, Guid body)
