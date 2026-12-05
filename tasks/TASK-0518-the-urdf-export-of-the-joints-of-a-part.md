@@ -1,7 +1,7 @@
 ---
 id: 0518
 title: The URDF export of the joints of a part
-status: Active
+status: Done
 phase: P22a
 opened: 2026-12-05
 depends-on: [0515, 0516]
@@ -63,18 +63,32 @@ equal the poses of the engine.
 
 ## Acceptance criteria
 
-- [ ] At ten sets of joint values, the forward kinematics of the file give the place of each mesh point of the engine within
+- [x] At ten sets of joint values, the forward kinematics of the file give the place of each mesh point of the engine within
       1e-6 m (`The_Kinematics_Of_The_File_Give_The_Places_Of_The_Engine_At_Ten_Joint_Values`).
-- [ ] A test holds the hash of the file of one scene, and continuous integration passes it on each platform.
-- [ ] A Document with no held body and a slider with no limits give `E-EXPORT-URDF-INVALID`; a loose joint is not written.
-- [ ] An injection into each rule of the export makes a test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A test holds the hash of the file of one scene, and continuous integration passes it on each platform.
+- [x] A Document with no held body and a slider with no limits give `E-EXPORT-URDF-INVALID`; a loose joint is not written.
+- [x] An injection into each rule of the export makes a test fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The owner made the decisions of ADR-0211 items 2, 3, 6 and 8 (the four answers of 2026-12-05). The session chose the frame of a
 link, the convention of the angles and the branch at a quarter turn of the pitch (item 4), the mesh origin and the collision
 element (item 5), and the element `<mujoco>` (item 7). The owner can change these choices.
+
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p22a-urdf-export) · v0.501
+
+## Method
+
+Mechanical: the route, the verb and the tests as the print export of TASK-0494; the diagnostic code in its three places.
+Judgement:  the frame of a link; the value 0 of a joint at its value in the Document; the exact turn of the limits; the
+            element <mujoco>; no file when a mesh is refused.
+Weakest:    no simulator loaded the file; the owner runs MuJoCo by hand, and effort="0" or a link with no mass can stop the run.
+Self-review: the session read its own staged diff (Progress); it corrected the comment of the new code and the list of files
+            of the verb. A review agent with no context found six faults before the commit, and the task corrected each.
 
 ## Progress
 
@@ -106,3 +120,4 @@ element (item 5), and the element `<mujoco>` (item 7). The owner can change thes
 - 2026-12-05: the session read its own staged diff. It corrected the comment of `E-EXPORT-URDF-INVALID` in `DiagnosticCodes`
   and in the schema list, which did not name a number that is not finite, and the list of files of the verb, which it wrote
   again so that a reader sees the condition.
+- 2026-12-05: run 47555211002 of `5724507b` passed on each job. Closed at v0.501.
