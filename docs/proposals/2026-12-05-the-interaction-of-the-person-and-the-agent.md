@@ -6,7 +6,8 @@ TASK-0521 (P0.215) wrote this proposal on 2026-12-05 from the research report
 `docs/proposals/2026-12-05-research-ai-interaction.md`. It changes nothing yet. Each row waits for the answers of the owner,
 and each row that changes the surface or the window opens its own ADR.
 
-**What the owner must read:** section 1 (the model, five lines), section 3 (four questions), and the boards of the canvas
+**What the owner must read:** section 1 (the model, five lines), section 3 (four questions), section 6 (the second
+check and Q5), and the boards of the canvas
 `https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`. Each board draws the window of today, from the image test
 `preview-changed-1280x720.png`, with one change. Nothing on a board is built.
 
@@ -171,3 +172,55 @@ proposal:
 - The first R43 showed the actor in a list of steps that does not exist. The list moved to R44 in section 4, and R43 got a
   rule for each count of its label.
 - Eight questions became four. The other choices are defaults in section 4.
+
+## 6 After the answers: the second check
+
+On 2026-12-05 the owner took A for Q1 to Q4 and asked if this is the most interesting model after the latest work. Section 8
+of the report gives the facts of a second search. Section 9 gives the judgement of three reviewers with no earlier context.
+
+**The result.** The door, the reasons and the visible consequence are right, and they protect the edits of the person better
+than the products of 2026, which act first and rely on a linear undo. Two parts are too small: the unit of review for a long
+task, and the attention of the person. These changes keep each A answer:
+
+1. **Q3 A, corrected.** The line "Not checked: strength, supports, the order of assembly" leaves the decision path, because a
+   line that never changes habituates. The guide and the header of the panel hold it. The label of Accept shows "K not checked"
+   only when K is above 0.
+2. **P17b, one more rule in the guide.** An edit of the person while a proposal waits is intent. The agent builds on it and
+   never proposes to revert it.
+3. **Q4 A, corrected.** R37 does not send proposals of at most 16 commands, and it does not use the start option. It uses the
+   unit of Q5. The row of Q5 comes before R37.
+4. **The charter.** P17b gives the window a right that the agent does not have on the desktop. The charter says "No consumer
+   has a privilege" (`docs/CHARTER.md`, "Mission"). The ADR of P17b must say how the two agree: the commands, the queries and
+   the events stay the same for each consumer, and the host decides who may commit without a review. The owner decides that
+   text.
+
+**Q5. The unit of review for a long task.** "A" is the recommendation.
+
+- A: **A draft (new row P27).** The agent opens a proposal as a draft, adds commands to it with a new route
+  (`POST /proposals/{id}/commands`, a bound such as 256), and marks it ready. While the agent works, the window shows a small
+  indicator "AGENT IS WORKING · n commands" and does not dim the tools. The preview on the fork runs again at each commit of
+  the person, and a command that no longer applies shows as `failedIndex` to the agent. When the agent marks the draft ready,
+  the draft freezes, and the arc, the preview and the label of R43 appear. The accept stays one `ApplyGroup` and one step of
+  undo. Because a ready draft does not change, the accept keeps the key of the version (ADR-0188 item 6).
+- B: **A stack.** A proposal names the proposal under it, its fork replays the ones under it first, and the person accepts a
+  part of the stack from the bottom. Each layer is one step of undo. A reject of a layer fails each layer above it.
+- C: **As today.** Proposals of at most 16 commands, or the start option for a long task.
+
+A gives one decision for one task, which is the size that 8.2 asks for, and it does not change the key of the accept. B keeps
+one step of undo for each layer, but each layer still asks for a decision. C keeps the flood or the second door.
+
+What A costs and leaves open: it amends ADR-0092 items 2, 3 and 7 and ADR-0185 items 2 and 3. The queue lives in memory
+(ADR-0092 item 1), so a draft is lost when the desktop closes. A query of the agent on its own draft needs a fork that lives
+on, which ADR-0185 item 5 does not allow; until a row allows it, the agent reads the `failedIndex` and the checks of the
+preview only. A long draft is one large step of undo; R44 must show the steps inside a group.
+
+**Later, with no answer needed now.**
+
+- R43b: a second step only when the preview adds a fault or removes a body, and a count of the time to accept and of the
+  share of rejects, to measure habituation. After R43 and after a measure.
+- An event that tells the agent which of its target bodies the person changed after the post. After P23.
+- A set of variants that the person chooses from with "1 of 3". It can make R42 smaller.
+- R44 marks each step "proposed by the agent, accepted by the person" with the reason, and offers "restore to before the
+  steps of the agent".
+- Not taken: option D of Q1, because "no fault" does not mean "the right value"; a revision key now, because a ready draft
+  does not change (the design review asked for it).

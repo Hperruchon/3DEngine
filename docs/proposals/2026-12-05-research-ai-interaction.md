@@ -282,3 +282,98 @@ No claim of this report comes from these sources.
 - The full papers of Juxtapose and Design Galleries, and the results of Dream Lens (abstract only).
 - The CADialogue journal page (time-out); Point and Instruct; three arXiv papers on the time of a clarification question.
 - Solid Edge, Onshape agents beyond one blog post, and the Cambridge study of ChatGPT for collaborative CAD.
+
+## 8 A second check of the latest work (2026-12-05, after the answers)
+
+The owner took A for Q1 to Q4 and asked: is this the most interesting model, after the latest work? This section gives
+the facts of a second search. Section 9 compares them with the model. Each item says what the session read.
+
+### 8.1 Products
+
+- **Agents act directly; the person undoes.** The Figma agent edits the file directly. Undo is in the chat and reverts
+  the most recent change; for a comparison, the help page tells the person to duplicate the file
+  (https://help.figma.com/hc/en-us/articles/37998629035799, read, no date). The tldraw MCP App draws directly; the person
+  can edit the canvas, and the agent sees those edits (https://tldraw.dev/blog/text-is-not-enough, read, 2026-03-30).
+  Zookeeper edits parametric CAD with incremental commands, sees the selection of the person, and can make "parametric
+  variants on demand to compare options" (https://zoo.dev/docs/zoo-design-studio/zookeeper, read, no date). Adam edits
+  the feature tree of Onshape and does not label its changes; the person reads the history and rolls back (search
+  snippets only, not opened).
+- **The agent is visible on the canvas.** Figma shows an animated indicator where a prompt runs; a tap opens its steps.
+  The tldraw "Fairies" are visible characters, and several agents edit one drawing at the same time, "effectively
+  blind" to each other (https://ai.engineer/talks/agents-on-the-canvas-in-tldraw, page read, the talk not watched).
+- **The unit of review grows.** Cursor 3.0 (2026-04-02) runs many agents in parallel in worktrees, and `/best-of-n` runs
+  one task on several models and compares the results (https://cursor.com/changelog/3-0, read). Forum posts say that the
+  default moved from review per change to review per session, and that users ask for the review per change back (search
+  snippets only). A Cursor staff reply says that parallel agents multiply the review work (snippet only).
+- **CAD vendors plan agents as members of the team.** An Onshape blog (2026-09-16) says that an agent should have
+  permissions that the owner can revoke, that a person should see what an agent changed, and that a person should
+  restore the design to a point before the agent changes. It is a plan, not a product
+  (https://www.onshape.com/en/blog/4-ways-ai-transforming-cad-cloud-native-advantage, read).
+
+### 8.2 Research
+
+- **Approval decays with use.** "Habituation at the Gate" (arXiv 2606.22721, full text read) follows 400 reviewers of
+  11 429 reviews of pull requests by agents over seven months. Approval rose from 30.1 % to 36.8 %, requests for change
+  fell from 11.2 % to 5.6 %, and comments per review fell by 22 %. The approval of pull requests by persons did not rise
+  in the same period. The study is observational; it does not measure the quality of the code.
+- **Attention is a budget.** "Oversight Has a Capacity" (arXiv 2606.08919, full text read) is a model with simulated
+  reviewers, not a study of persons. A guard that asks about everything lets a flood of small actions through; a guard
+  that asks about a part, by risk and by the load of the reviewer, holds longer.
+- **Permission depends on scope, risk and reversibility.** "Let the Agent Do It?" (arXiv 2610.06047, abstract only;
+  18 interviews and 115 answers to a survey) recommends: make a consequential action easier to review, make the
+  reversibility clear, do not treat repeated approvals as a stable preference, and tell the rejection of one action from
+  the rejection of the approach.
+- **Persons edit while the agent works.** "When to Hand Off, When to Work Together" (arXiv 2603.02050 v4, the first
+  quarter read) studies a Figma agent with 10 designers in each of two studies. Persons acted while the agent worked in
+  31.8 % of 214 turns. A probe that did not know the context took the edit of the person as an error and reverted it.
+  The second probe reads each edit of the person as feedback on the plan or as independent work.
+- **Provenance records decisions, not regions.** "Who Shaped What?" (arXiv 2610.37469, first third read, 20 image
+  editors) found that persons credit themselves for the direction and the AI for the details. A map of regions did not
+  change that view. The authors recommend a record of who started a change and who decided each detail.
+- **A design space for the UX of agents.** Cheng, Liang, Schoop and Nichols (IUI 2026, arXiv 2602.07283, first third
+  read) list four groups: the query of the person, the explanation of the activity (plan, preview of the next step,
+  status), the control of the person (stop, take over, revert, permission for a high impact), and the mental model of
+  the person. Their summary says that a confirmation should scale with the impact.
+- **A shared medium.** "Terminal Is All You Need" (arXiv 2603.10664, full text read, a poster of a CHI 2026 workshop, no
+  study) asks for three properties: the agent works in the medium of the person, the history is inspectable, and the
+  person joins at a low cost.
+- An oversight study of eight tutors (arXiv 2610.16410, first quarter read) found that repetition and an unclear effect
+  of an intervention hurt the work of oversight. It groups similar cases. The authors call the rest a problem of the
+  oversight, not of the interface.
+- Not opened: the 2026 papers MiXR (2605.09620), EZBlender (2601.07143) and AgentDSE (2606.21836); the Fusion MCP
+  server; Autodesk Assistant pages; the claim of a news site that persons approve 93 % of the prompts of an agent.
+
+## 9 The model against the second check
+
+Three goldfish reviewers with no earlier context (zoom-out, inventive catalyst, design) read the model and section 8. Each
+answer below is in at least two of the three reviews, except where the text says otherwise. The session checked the cited
+lines on disk: `MostOpen = 8` and `MostCommands = 16` in `Engine.Api.Http/Proposals.cs`, the dim tools while a proposal
+waits in ADR-0092 item 7, and "No consumer has a privilege" in `docs/CHARTER.md` line 21.
+
+- **Where the model is ahead.** The products of 8.1 let the agent act and the person undo. The undo of this engine is
+  linear, and persons edit while the agent works (31.8 % of turns). Under "act, then undo", the edits of the person get
+  stuck under the steps of the agent. The door of P17b and the accept that compares the result with the seen preview
+  (ADR-0188 item 6) protect those edits. None of the products of 8.1 gives that protection. (All three reviews.)
+- **Where the model is too small: the unit of review.** A proposal holds 1 to 16 commands, and the queue holds 8. A long
+  task such as R37 then sends many small proposals, which is the flood that 8.2 warns about, or it uses the start option,
+  which reopens the second door for the largest change. A fork applies only the commands of its own proposal (ADR-0185
+  item 2), so a proposal cannot build on a proposal that waits; this is an inference of the design review. While a
+  proposal waits, the tools of the ring are dim (ADR-0092 item 7), so an agent that proposes all the time dims the tools
+  of the person. The reviews propose two shapes: a draft that the agent fills and the person reviews once (design), or a
+  stack of proposals where each names the one under it (inventive catalyst). The zoom-out review asks only that the size
+  of a proposal is one decision of the person, not a count of commands.
+- **Where the model is too small: attention.** The fixed line "Not checked: strength, supports, the order of assembly"
+  is on every preview, so it is a warning that never changes, which habituates (zoom-out). A count that changes ("K not
+  checked") keeps the signal. The inventive review adds: a second step only when the preview adds a fault or removes a
+  body, and a count of the time to accept and of the share of rejects, so habituation can be measured.
+- **Where the model is silent: the edit of the person while a proposal waits.** The agent gets no sign that the person
+  changed a body that its proposal touches (`Proposals.cs`, `OnEvent` and `HeldLocked`). The guide can say now: an edit of
+  the person is intent, never revert it (all three). An event that names the overlap can come later (design, inventive).
+- **Not recommended by the reviews.** Option D of Q1 (a clean preview is accepted alone): "no fault" does not mean "the right
+  value" (zoom-out). A review of a whole session before a list of steps exists (zoom-out).
+- **Later.** A set of variants that the person chooses from (Zookeeper, `/best-of-n`; inventive). A mark "proposed by the
+  agent, accepted by the person" with the reason, and "restore to before the steps of the agent" (Onshape, "Who Shaped
+  What?"), written into R44 (inventive, design).
+- **One open point.** The design review asks for a revision key now, always 0, to prepare R42. The session does not take it:
+  a draft that freezes when the agent marks it ready keeps the key of the version, and CLAUDE.md says not to add an
+  abstraction that a later change can add at a low cost.

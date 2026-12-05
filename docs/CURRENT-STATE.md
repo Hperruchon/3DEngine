@@ -15995,7 +15995,11 @@ no ADR, no roadmap row and no guide.
   pointers, visible effects", the rows P17b (changed text), P26 and R43 (new), and the questions Q1 to Q4 with "A" as the
   recommendation. An edit of a value (R42) and a list of steps with the actor (R44) wait, with their reasons. The mockups are a design canvas on claude.ai
   (`https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`), as for the earlier proposals of the redesign.
-- Register entry R-0094 holds the four questions.
+- Register entry R-0094 holds the questions. The owner took A for Q1 to Q4. A second search (sections 8 and 9 of the
+  report) and three more goldfish reviewers (zoom-out, inventive catalyst, design) correct Q3 A (the fixed line "Not
+  checked" leaves the decision path) and Q4 A (R37 uses neither chunks of 16 commands nor the start option), add a rule of
+  the guide (an edit of the person is intent), and ask Q5: the unit of review for a long task, with A a draft that the
+  agent fills and the person reviews once (row P27). Section 6 of the proposal holds them.
 - Five goldfish reviewers with no earlier context (design, zoom-out, inventive catalyst, codebase details, implementation
   readiness) read the first version. The proposal records what they changed in its section 5, and the task records what it
   did not change.

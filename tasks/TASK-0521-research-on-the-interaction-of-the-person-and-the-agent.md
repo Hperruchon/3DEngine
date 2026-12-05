@@ -134,3 +134,10 @@ Self-review: five goldfish reviewers with no earlier context read the first vers
     it; P17b changes text only after that branch merges.
 - 2026-12-05: the planning session found that the replace of "Q1 to Q8" in `bc1c47a1` also changed the exit line of the
   closed entry R-0067. This commit restores that line. The ledger entry now says that the register is full (15 of 15).
+- 2026-12-05: the owner answered "all A" for Q1 to Q4 and asked if the model is the most interesting one after the latest
+  work. The session searched the web again (section 8 of the report) and asked three goldfish reviewers (inventive
+  catalyst, zoom-out, design) to judge the model against those facts.
+- 2026-12-05: the three reviews agree that the door, the reasons and the consequence are right, and that the unit of
+  review and the attention of the person are too small. Section 9 of the report and section 6 of the proposal record
+  them: Q3 A and Q4 A corrected, one rule of the guide, a note on the charter ("No consumer has a privilege"), and Q5 (a
+  draft, row P27). Not taken: the revision key now (design review), because a ready draft does not change.

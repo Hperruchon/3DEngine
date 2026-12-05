@@ -370,17 +370,19 @@ changed pairs of a preview holds this noise, and an agent that reads the class i
 Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
 owner accepts the noise.
 
-### R-0094 · The model of the interaction of the person and the agent waits for four answers
+### R-0094 · The model of the interaction of the person and the agent waits for Q5 and a record
 - class: question
 - opened: 2026-12-05
 - due: 2027-01-04
 - extended: no
-- refs: `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` (Q1 to Q4),
+- refs: `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` (Q1 to Q5),
   `docs/proposals/2026-12-05-research-ai-interaction.md`, row P17b (branch `constraints-record`), ADR-0092, TASK-0521
 An agent can still change the Document of a person with `POST /commands`, and the person can answer a proposal only with
-Accept or Reject. The proposal gives one model, three rows and the questions Q1 to Q4. Row P17b waits for Q1. The due date is 30 days
+Accept or Reject. The owner took A for Q1 to Q4 on 2026-12-05. A second check (section 6 of the proposal) corrects Q3 A and
+Q4 A and asks Q5, the unit of review for a long task (row P27). The due date is 30 days
 and not 90, because P17b comes before R37 in the order of ADR-0212 item 11.
-Exit: the owner answers Q1 to Q4, and a task records the answers in an ADR and the roadmap. Or the owner rejects the model,
+Exit: the owner answers Q5 and accepts the corrections of section 6, and a task records the answers in an ADR and the
+roadmap. Or the owner rejects the model,
 and the entry closes with that reason.
 
 ## Accepted compromises
