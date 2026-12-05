@@ -214,6 +214,7 @@ names. Do not read all of them.
 | [0207](0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md) | The geometry of a motion in the engine, its physics in a free external program, and the two hexapod robots as validation cases | Accepted | Assembly, simulation | 0126, 0157 | — |
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Accepted | Determinism, charter | 0061 | — |
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Accepted | Contracts, assembly | 0083, 0157, 0193 | — |
+| [0210](0210-the-relations-of-an-assembly-and-the-context-of-the-person.md) | The relations of an assembly stay a tree with no solver, and the person sends the context of the selection as a message of the session | Accepted | Assembly, agent | — | — |
 
 ## Topics
 

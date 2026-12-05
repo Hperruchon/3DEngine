@@ -15837,3 +15837,38 @@ New tests: 11 in `MeshConnectorTests`; `DocumentFileTests` holds the new fields 
 13 of 15. New diagnostic codes: 0. Since the review of v0.484, 5 product milestones followed it; the limit is fifteen. The
 failed runs since the entry v0.497, from the runs: run 47394144725 of `e9b89c01` on `main` lost its macOS runner in attempt
 1 (cancelled, the hashes skipped); the re-run workflow started attempt 2, which passed each of its 7 jobs.
+
+## v0.499 — The relations of an assembly stay a tree with no solver, and the person sends the context of the selection as a message of the session (P0.213, TASK-0516)
+
+On 2026-12-04 the owner gave a review of the PC sessions with the shelf and the lamp bracket. On 2026-12-05 the owner asked to
+compare the fixed joint with the usual constraints of a CAD tool, and to send the selection through the message system. A
+planning session wrote `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` with Q1 to Q7, and the owner
+answered "All A". This task records the answers. It changes no code.
+
+- `docs/proposals/2026-12-04-owner-review-pc.md` holds the review as the owner gave it, and a map of its eight items to the
+  repository at v0.497.
+- ADR-0210 records the decision. The joints stay a tree with no solver (ADR-0157 item 3), with five additions: a joint at the
+  current place, a connector from numbers on each body, the ground, the status of each body, and a fixed joint that closes a
+  loop as a check with a tolerance of 0.001 mm. At each change of the selection the window sends its host one context
+  message, which never enters the Document or the log. A proposal can name targets. "Open project..." shows project files
+  only. The thinnest wall and the smallest gap become print checks after P13.
+- ADR-0210 amends no ADR now. Each row amends the earlier ADR when it changes the code (ADR-0210 item 8).
+- `docs/roadmap.md` has the new rows P0.213, P11c, P11d, P17b, P23, P25, R38, R39, R40, R41 and K30. The next rows: P17b,
+  P11c and R38, then K27, P22a, K28, R36 and R37.
+
+Correction of the proposal: K26 was done at v0.498 before the answer, so the connector from numbers on each body goes into
+P11c; P17 was done, so the rule "propose first" is the new row P17b. The proposal names these points, the fixed kind of a
+closing joint, and three dependencies of the order that the session added.
+
+**Proof.** The write-set check and `eng/repo-gates` pass, and `dotnet test` of `Engine.Tests` passes (2174). A review agent
+read the diff and found no must-fix; this task corrected its four should-fix points and five nits.
+
+Not verified:
+- The behaviour of SolidWorks, Fusion 360 and Onshape in the proposal comes from general knowledge.
+- Nobody ran the window for the map of the review.
+- Continuous integration has not run on this commit.
+
+New tests: 0. The test list holds 3604 (2174 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Since the review of v0.484, 5 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.498, from the runs: none; run 47415363180 of `43f8ef06`
+on `main` passed.
