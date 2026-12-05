@@ -370,17 +370,17 @@ changed pairs of a preview holds this noise, and an agent that reads the class i
 Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
 owner accepts the noise.
 
-### R-0094 · The model of the interaction of the person and the agent waits for eight answers
+### R-0094 · The model of the interaction of the person and the agent waits for four answers
 - class: question
 - opened: 2026-12-05
 - due: 2027-01-04
 - extended: no
-- refs: `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` (Q1 to Q8),
+- refs: `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` (Q1 to Q4),
   `docs/proposals/2026-12-05-research-ai-interaction.md`, row P17b (branch `constraints-record`), ADR-0092, TASK-0521
 An agent can still change the Document of a person with `POST /commands`, and the person can answer a proposal only with
-Accept or Reject. The proposal gives one model and the questions Q1 to Q8. Row P17b waits for Q1. The due date is 30 days
+Accept or Reject. The proposal gives one model, three rows and the questions Q1 to Q4. Row P17b waits for Q1. The due date is 30 days
 and not 90, because P17b comes before R37 in the order of ADR-0212 item 11.
-Exit: the owner answers Q1 to Q8, and a task records the answers in an ADR and the roadmap. Or the owner rejects the model,
+Exit: the owner answers Q1 to Q4, and a task records the answers in an ADR and the roadmap. Or the owner rejects the model,
 and the entry closes with that reason.
 
 ## Accepted compromises
@@ -1107,7 +1107,7 @@ After R22c (v0.369) each product row waits for P10, the sheet in the Document. P
 event kinds to `Engine.Contracts`, so its ADR and a question to the owner come first. The proposal gives Q1 to Q8, each with a
 recommended option: the record of a sheet, the paper, the direction and the scale of a view, a dimension and a lost dimension,
 the commands, and the source of a view.
-Exit: the owner answers Q1 to Q8, and the first commit of P10 records the answers with its ADR.
+Exit: the owner answers Q1 to Q4, and the first commit of P10 records the answers with its ADR.
 
 Closed 2026-11-15 · resolved · TASK-0389 · ADR-0153. On 2026-11-14 the owner took option A for each of Q1 to Q8. ADR-0153
 records the answers, and P10.1 adds the record of a sheet and its first three commands.

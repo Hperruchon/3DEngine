@@ -14,7 +14,8 @@ guide changes. The short proposal that follows from it is `docs/proposals/2026-1
   no edit. An agent can still change the Document with `POST /commands`, and nothing in the window says that it did.
 - The research agrees on four points. Make undo the main safety net and confirm only what is costly to reverse. Let the
   person answer with more than yes or no. Show the target and the effect, not a persuasive text. Mark who changed what.
-- The proposal gives one model, "one door, three answers, two pointers, one history", with six changes and seven questions.
+- The proposal gives one model, "one door, two answers, two pointers, visible effects", with three rows and four questions.
+  Five reviewers with no earlier context checked the first version, and the proposal records what they changed.
 
 ## 1 Method and limits
 
@@ -43,10 +44,10 @@ Each line names a file that this session read on `main` at `f69339a3`, or on the
 | The preview in the window | Dashed amber lines of each new shape, the switch "Before, After, Both", a panel with the measures, the solver and the checks that change | ADR-0187 items 4 to 6 |
 | The accept | The accept applies only when the result equals the preview that the person saw; else it holds the proposal with `W-API-PROPOSAL-RESULT-CHANGED` and shows the new preview | ADR-0188 item 6; guide section 8 |
 | Undo | One proposal is one group in the log (`groupId`) and one step of undo, also after a save and an open | ADR-0188 items 1 to 3; `Engine.Contracts/Command.cs` |
-| The text of a step | The window gives the summary of a proposal as the text of its step, in the session only; after an open the step has the names of its commands | `3DEngine.App/StepTexts.cs` (`ExpectGroup`); `3DEngine.App/NativeThreeDEngine.cs` line 782 |
+| The text of a step | The window gives the summary of a proposal of two or more commands as the text of its step, in the session only. A proposal of one command, and each step after an open, show the text of the command; the Undo shows the text of the last step only | `3DEngine.App/StepTexts.cs` (`ExpectGroup`, `Seed`); `3DEngine.App/NativeThreeDEngine.cs` line 782 |
 | Reject | The window calls `Reject(Guid id)`; no reason travels | `Engine.Api.Http/Proposals.cs` line 240; `3DEngine/HostedSession.cs` line 44 |
 | A direct change | `POST /commands` applies a command at once. The guide says "Do not change the Document of a person with `POST /commands`", in text only | guide section 1, third rule; `Engine.Api.Http/Endpoints/CommandsEndpoint.cs` |
-| Who changed it | No command records its author. The window shows "agent connected" while a client listens to the event stream | ADR-0092 "Bad"; `3DEngine.App/Ui/DesktopUi.Fixed.cs` line 322 |
+| Who changed it | No command records its author (ADR-0092, Context), except that `groupId` marks the commands of an accepted proposal (ADR-0188 item 1). The window shows "agent connected" while a client listens to the event stream | ADR-0092 Context; ADR-0188; `3DEngine.App/Ui/DesktopUi.Fixed.cs` line 322 |
 | The selection | A state of the client (ADR-0007). The agent does not see it | ADR-0007, table "Permitted ephemeral state" |
 | Planned: the context of the person | A message at each change of the selection, `GET /context`, targets of a proposal, a proposal with targets and no command as a question | ADR-0212 item 8, rows P23 and R39 (branch `constraints-record`) |
 | Planned: the propose-first rule | Row P17b adds the rule to the guide | row P17b (branch `constraints-record`) |
@@ -56,7 +57,7 @@ Two facts follow from the table:
 1. Row P17b asks for a rule that section 1 of the guide already holds. The planning session reports that the review
    sessions changed the Document directly anyway. This session did not see those sessions, so it did not verify that report.
    A rule in text only is a rule that an agent breaks (`CLAUDE.md`, section "Method").
-2. The owner review of 2026-12-04, item 3, asks for "Accept, reject, and revise actions" and "a concise explanation". Revise
+2. The owner review of 2026-12-04 (branch `constraints-record`), item 3, asks for "Accept, reject, and revise actions" and "a concise explanation". Revise
    does not exist. The explanation is the summary of 120 characters.
 
 ## 3 Findings of the survey
@@ -182,8 +183,9 @@ change, which the preview of the bodies already gives.
   again). Gao et al. (2026): about 80 % of AI-assisted pull requests from persons who did not own the code merged with no
   explicit review (https://arxiv.org/html/2601.13754v1, opened).
 
-**For this repository:** the log already holds the group of an accepted proposal (ADR-0188 item 2). So the window can mark
-each step of an agent with no change of the log. The summary of the step after an open needs a new member of the log. A
+**For this repository:** the log already holds the group of an accepted proposal (ADR-0188 item 2). So the window could mark
+each step of an agent with no change of the log, but it has no list of steps today: it shows only the text of the next Undo
+(`3DEngine.App/Ui/DesktopUi.Fixed.cs`). The summary of the step after an open needs a new member of the log. A
 selective undo of one agent step under later steps of the person needs rules for each command; it is a later idea.
 
 ### 3.6 Trust and over-reliance
@@ -218,14 +220,14 @@ means `Engine.Api.Http`. No candidate changes the replay or adds a transcendenta
 
 | # | Candidate | Source | Fit |
 |---|---|---|---|
-| C1 | The desktop host refuses `POST /commands` while a window is open, unless the person sets "Agent: changes directly" | 3.1; P17b option A | Surface and window only. A new diagnostic code. Amends ADR-0092 item 2 and the guide. No contract change |
-| C2 | With the setting on, each direct command shows a notice with Undo, and the steps of undo mark it | 3.1 (undo over warnings); P17b option B | Window and host. The mark needs the host to know that a command came over HTTP; the log does not record it |
-| C3 | Reject with a reason: four chips and a free text, given to the agent on the closed proposal | 3.3 | Surface (a member of the proposal) and window. No contract change |
-| C4 | Edit a value of a command before the accept; the fork runs again | 3.3 (Claude Code, Figma Make, CADAM) | Surface and window. The host replaces a parameter of an envelope and binds it again. The agent reads the edits |
+| C1 | The desktop host refuses the routes that change the Document or its file (`POST /commands`, `POST /document/open`, `POST /document/save`) | 3.1; P17b option A | A write policy that the desktop host gives to the surface. A new diagnostic code. Amends ADR-0019 item 2 and ADR-0092 item 2, and the guide. No contract change |
+| C2 | A way for a development run to change directly: a setting with a notice for each direct change, or a start option of the desktop | 3.1 (undo over warnings); P17b option B | A notice with its own group gives `groupId` a new meaning (ADR-0188 items 1 and 4) and fails after an open. A start option needs no group and no mark |
+| C3 | Reject with a reason: five reasons and a free text, given to the agent on the closed proposal | 3.3 | Surface (a member of the proposal) and window. No contract change |
+| C4 | Edit a value of a command before the accept; the fork runs again | 3.3 (Claude Code, Figma Make, CADAM) | Surface and window. The accept matches the preview by the version of the Document only (`Engine.Api.Http/Proposals.cs` line 139), so an edit needs a revision in that key: it amends ADR-0185 items 5 and 7 and ADR-0188 items 6 and 9 |
 | C5 | The agent marks a value as assumed, and the window shows it first | 3.6 (Microsoft synthesis) | Surface: an optional member of `POST /proposals` |
 | C6 | Accept a prefix of the commands | 3.3 (Copilot) | Needs a second preview of the prefix. Later |
 | C7 | Accept names the consequence; the panel says what the checks prove and do not check; a body that goes has its own outline | 3.2, 3.6 | Window only, from the preview and ADR-0157 item 7 |
-| C8 | The steps of undo show the actor and the summary | 3.5 | Window only from `groupId`; the summary after an open needs a member of the log (contract, ADR) |
+| C8 | The steps of undo show the actor and the summary | 3.5 | The window has no list of steps today (`3DEngine.App/Ui/DesktopUi.Fixed.cs`, "Undo: text"). The mark "Agent" can come from `groupId`; the summary after an open needs a member of the log (contract, ADR) |
 | C9 | The context of the person and targets of a proposal (P23, R39), with the selection at the time of the message | 3.4 | Already decided (ADR-0212 item 8). The time of the selection is a detail of P23 |
 | C10 | A question proposal answered with another piece | 3.4 (Clark and Brennan) | R39 plus the context message: "No", then a new selection, then "Yes" |
 | C11 | Alternatives: the agent posts two or three proposals as one set, and the person picks one | 3.2 (Chateau, Parallel Paths, Fusion) | Surface: a set identifier; the window shows "1 of 3". Later |
@@ -253,15 +255,14 @@ Each idea was not found in the pages that the agents opened. That is not proof t
 
 ## 6 Open questions
 
-The proposal asks these questions with a recommendation:
+The proposal asks four questions with a recommendation:
 
-- Q1: one door, or a notice, or text only (C1, C2).
+- Q1: the door of an agent (C1, C2, and the inventive option D of the review: the host turns a direct command into a proposal).
 - Q2: a reason with a reject (C3).
-- Q3: an edit of a value before the accept, and assumed values (C4, C5).
-- Q4: a part accept (C6) or a split of the proposal.
-- Q5: the marks of the actor in the steps of undo, with or without a member of the log (C8).
-- Q6: a chat in the window (C13).
-- Q7: a forcing function for a proposal with a new fault.
+- Q3: the consequence before the accept (C7).
+- Q4: the order of the rows.
+
+The proposal leaves C4, C5, C6, C8, C11, C12 and C13 for later, as defaults that the owner can overrule.
 
 ## 7 Sources that the agents found and could not open
 

@@ -15991,11 +15991,14 @@ no ADR, no roadmap row and no guide.
   research on mixed-initiative interfaces, approval fatigue, over-reliance, pointing, review of changes and undo by actor, and
   with the AI features of shipped CAD and design tools. Each claim gives the source that a research agent of the session
   opened, and section 7 lists the sources that the agents could not open.
-- `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` gives the model "one door, three answers, two
-  pointers, one history", six changes, the rows P17b (changed), P26, R42, R43 (new), P23 and R39 (changed text), and the
-  questions Q1 to Q8 with "A" as the recommendation. The mockups are a design canvas on claude.ai
+- `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` gives the model "one door, two answers, two
+  pointers, visible effects", the rows P17b (changed text), P26 and R43 (new), and the questions Q1 to Q4 with "A" as the
+  recommendation. An edit of a value (R42) and a list of steps with the actor (R44) wait, with their reasons. The mockups are a design canvas on claude.ai
   (`https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`), as for the earlier proposals of the redesign.
-- Register entry R-0094 holds the eight questions.
+- Register entry R-0094 holds the four questions.
+- Five goldfish reviewers with no earlier context (design, zoom-out, inventive catalyst, codebase details, implementation
+  readiness) read the first version. The proposal records what they changed in its section 5, and the task records what it
+  did not change.
 
 Correction: row P17b on `constraints-record` asks for a rule that section 1 of `docs/guides/agent-loop.md` already holds ("Do
 not change the Document of a person with `POST /commands`"). The proposal replaces its text; the roadmap changes only after the

@@ -81,6 +81,13 @@ interaction for this repository, with the rows that it adds or changes and quest
 The mockups are a page on claude.ai, as the earlier proposals of the redesign did (`docs/proposals/2026-11-10-gaps-to-the-render.md`).
 The repository holds no picture in `docs/`.
 
+## Method
+
+Mechanical: the table of what the repository has today; the URLs of the sources from the notes of the research agents.
+Judgement:  one model of five items, three rows (P17b changed, P26, R43) and four questions; the start option of P17b.
+Weakest:    the claims from abstracts and product pages that the session did not open; section 7 of the report lists them.
+Self-review: five goldfish reviewers with no earlier context read the first version; Progress lists each correction and each refusal.
+
 ## Progress
 
 - 2026-12-05: the task opened on the branch `research-ai-interaction` from `main` at `f69339a3`. TASK-0520, ADR-0212 and
@@ -90,3 +97,38 @@ The repository holds no picture in `docs/`.
   principles 5 and 8 from the PDF text, the merge of Onshape, and the figures of Mozannar et al.
 - 2026-12-05: the report, the proposal, register entry R-0094 and the ledger entry v0.504 are written. The mockups are seven
   boards on the canvas `https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`.
+- 2026-12-05: the first commit (`0e8271a4`) came before `dotnet test` ended, because the first run printed nothing through a
+  filter that matched no line. The run after it passed: 3636 tests, 0 failed (2206 in `Engine.Tests` with 1 skipped, 392,
+  1035 and 3).
+- 2026-12-05: the goldfish review. Five reviewers with no earlier context (egm-design, egm-zoom-out, egm-inventive-catalyst,
+  egm-codebase-details, egm-implementation-readiness) read the first version. Corrected:
+  - P17b made each direct command a group of its own. That gives `groupId` a new meaning (ADR-0188 item 1), refuses an
+    `Undo` of the agent (item 4), and cannot tell a direct command from a proposal after an open (design 2, codebase 1,
+    readiness 3). The setting is now a start option, with no group, no notice and no mark.
+  - P17b refused only `POST /commands`; `POST /document/open` and `POST /document/save` also change the Document or its file
+    (readiness 1, codebase 3). It now amends ADR-0019 item 2 and is a write policy that the host gives to the surface
+    (design 3). The refusal has a status (409) and the error envelope; its task names the code (readiness 4).
+  - R42 said that ADR-0188 item 6 does not change; the accept matches the preview by the version only (design 1,
+    codebase 2). R42 moved to "later" with the revision key and the coupled parameters (design 6, readiness 6).
+  - R43 showed the actor in a list of steps that does not exist (codebase 4, design 8). The list moved to a later row R44;
+    R43 got a rule for each count, the state `limit`, and no count while the preview updates (design 7, readiness 7).
+  - P26 got the wire values of the reasons, the null rule, "Not now", the two taps, and the guide (readiness 8).
+  - Eight questions became four, with the other choices as defaults (zoom-out 3). Q1 got option D, the auto-accept of a
+    clean direct change (inventive 1). The details for P23 and R39 became notes, not row changes (zoom-out 5).
+  - The text of a step, the author of a command, the citation of the owner review on `constraints-record`, the counts of
+    chips and questions, and the captions of the boards (codebase 5 to 7, design 9, readiness 11, inventive 6).
+  - Board 1b no longer draws an applied change in amber, which means a waiting proposal (design 8).
+- 2026-12-05: not corrected, with the reason:
+  - Zoom-out 1 (no second door at all) and zoom-out 2 (defer R42): Q1 B gives the owner the choice with no start option; R42
+    is deferred as zoom-out asked.
+  - Zoom-out 4 (defer the label of Accept): kept as Q3 A, with Q3 B as the choice without it, because the owner review asks
+    for "highlighted additions, removals" and the label costs no new data.
+  - Inventive 2 (a review list of unchecked steps now), 3 (a part accept by the closure of names), 4 (a reason from the
+    gesture) and 5 (a consequence against the selection): recorded as later ideas in section 4 of the proposal and section 5
+    of the report. Each needs P23 or a list of steps first.
+  - Readiness 2 (R37 and the door): the answer is in Q4 A (proposals of at most 16 commands, or the start option); the row
+    R37 does not change before the answers.
+  - Design 5 (the agent learns the policy only from a refusal): the refusal names the policy; a read route waits for the task
+    of P17b.
+  - Design 9, the last point (what happens if `constraints-record` changes): the rows on `main` (P26, R43) do not depend on
+    it; P17b changes text only after that branch merges.

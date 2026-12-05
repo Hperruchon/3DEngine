@@ -6,156 +6,168 @@ TASK-0521 (P0.215) wrote this proposal on 2026-12-05 from the research report
 `docs/proposals/2026-12-05-research-ai-interaction.md`. It changes nothing yet. Each row waits for the answers of the owner,
 and each row that changes the surface or the window opens its own ADR.
 
-The mockups are a design canvas on claude.ai: `https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`. Each board draws the window
-of today, from the image test `preview-changed-1280x720.png`, with one change. Nothing on a board is built.
+**What the owner must read:** section 1 (the model, five lines), section 3 (four questions), and the boards of the canvas
+`https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`. Each board draws the window of today, from the image test
+`preview-changed-1280x720.png`, with one change. Nothing on a board is built.
 
 ## Context
 
 The owner wants the loop "understand the target, propose a change, preview it, validate it, accept it, and keep an editable
-assembly" (`docs/proposals/2026-12-04-owner-review-pc.md`, "Final assessment"). The preview and the accept exist (ADR-0185,
-ADR-0187, ADR-0188). A planning session asked how to stop direct changes of an agent (row P17b, options A, B and C), and the
-owner asked for research first, so that the interaction is planned as a whole.
+assembly" (`docs/proposals/2026-12-04-owner-review-pc.md`, "Final assessment", on the unmerged branch `constraints-record`).
+The preview and the accept exist (ADR-0185, ADR-0187, ADR-0188). A planning session asked how to stop direct changes of an
+agent (row P17b, options A, B and C), and the owner asked for research first, so that the interaction is planned as a whole.
 
-## 1 The model: one door, three answers, two pointers, one history
+## 1 The model: one door, two answers, two pointers, visible effects
 
-1. **One door.** While the window shows the Document of a person, an agent changes the Document only with a proposal. Each
-   query stays free. The person can open a second door for one session with the setting "Agent: changes directly"; each
-   direct change then shows a notice with Undo. *Why:* undo is a better safety net than a warning that people learn to ignore
-   (report 3.1), and the level of autonomy must be one visible control (Amershi et al. G17).
-2. **One proposal, one decision, three answers.** A proposal carries one intent. The person answers with Accept, with Reject
-   and a reason, or with an edit of a value and then "Accept edited". No part of a proposal is accepted alone: the reason "Too
-   much at once" asks the agent to split it. *Why:* a later command names the body of an earlier command, so a free part accept
-   is not well defined (report 3.3), and a reason lets the next proposal answer the cause.
+1. **One door.** While the desktop host runs, an agent changes the Document of the person only with a proposal. Each query
+   stays free. A development session can start the desktop with a start option that opens the second door; the top bar then
+   says so. *Why:* the rule "propose first" exists in text only and agents broke it; a mechanical rule holds (`CLAUDE.md`,
+   "Method"). A frequent confirmation gets ignored, so the door is one decision at the start, not one at each command
+   (report 3.1).
+2. **Two answers.** The person accepts, or rejects with a reason. To revise, the person rejects with "wrong value" or "wrong
+   approach" and a text, and the agent sends a new proposal. *Why:* no shipped tool in the survey records a reason, and the
+   reason lets the next proposal answer the cause (report 3.3). An edit of a value in the window is better, but it needs a new
+   key for the preview (section 4), so it comes later.
 3. **Two pointers.** The person points with the selection, which the agent reads (P23). The agent points with targets and with
-   a question that has no command (R39). The preview marks every body that will change, not only the named one. *Why:* both
-   partners need evidence of one referent (Clark and Brennan), and the change can touch more than the named piece (DirectGPT;
-   report 3.4).
-4. **Effects, not persuasion.** The panel shows what changes and what the checks prove and do not check. Accept names the
-   consequence. A value that the agent guessed is marked. *Why:* a text of reasons raises acceptance whether the AI is right or
-   wrong; an effect that is cheap to check reduces over-reliance (report 3.6).
-5. **One history.** Each step of undo names its actor: You, Agent, or Agent direct. Undo stays linear, and a step of the agent
-   is its whole proposal (ADR-0188). *Why:* the person must see who changed what (report 3.5); a selective undo needs rules for
-   each command and comes later.
-
-The model does not add a chat to the window, a part accept, a selective undo, a set of alternatives, or a forcing step. The
-report lists them as candidates C6, C11, C12 and C13.
+   a question that has no command (R39). Both rows exist on `constraints-record` and do not change. *Why:* both partners need
+   evidence of one referent (Clark and Brennan; report 3.4).
+4. **Visible effects.** Accept names the consequence. A body that goes has its own outline. The panel says what the preview did
+   not check. *Why:* an effect that is cheap to check reduces over-reliance; a text of reasons does not (report 3.6). The owner
+   review asks that a check is not "presented as proof" (item 1).
+5. **One linear undo.** A proposal stays one step of undo (ADR-0188). The window does not yet show who made each step; that
+   needs a list of steps, which does not exist (section 4).
 
 ## 2 The changes
 
-| # | Change | Board of the canvas | Row | Size |
-|---|---|---|---|---|
-| 1 | The desktop host refuses `POST /commands` while its window is open, unless the setting "Agent: changes directly" is on. With the setting on, a notice names each direct change, with Undo, Show and "Propose only from now" | 1 and 1b | P17b, changed | 1–2 |
-| 2 | Reject opens five reason chips and takes a free text; the closed proposal gives the agent `answer` | 2 | P26, new | 1 |
-| 3 | Each number of a command line is a chip that the person edits with the numeric pad; the fork runs again; the agent reads `edits`. The agent can mark a value as assumed, and the chip shows it | 3 | R42, new | 2 |
-| 4 | Accept names the consequence; a body that goes has a dotted outline and the word "goes"; the panel says what the checks prove and do not check | 4 | R43, new | 1–2 |
-| 5 | The context message and the targets, as ADR-0212 item 8 decided, plus two details: the agent names the context that it read, and "No" with a new selection answers a question | 5 | P23 and R39, changed | no change of size |
-| 6 | The steps of undo show the actor, from the group of an accepted proposal, and a tap on a step shows its bodies in amber | 6 | R43, with change 4 | in R43 |
+"Size" has the unit of the column "Size" of `docs/roadmap.md`.
+
+| # | Change | Board | Row | Size | Needs `constraints-record` |
+|---|---|---|---|---|---|
+| 1 | The desktop host refuses the routes that change the Document or its file, unless it started with the start option | 1 and 1b | P17b, changed text | 1 | yes, P17b is there |
+| 2 | Reject opens five reasons and takes a free text; the closed proposal gives the agent `answer` | 2 | P26, new | 1 | no |
+| 3 | Accept names the consequence; a body that goes has a dotted outline and the word "goes"; the panel says what the preview did not check | 4 | R43, new | 1 | no |
+
+Boards 3, 5 and 6 show later work: an edit of a value (R42), the pointers of P23 and R39 as ADR-0212 item 8 decided them, and
+a list of steps with the actor (R44).
 
 ### The rows
 
-These are the texts that the roadmap would get after the answers. P17b, P23 and R39 are on the unmerged branch
-`constraints-record`; this proposal changes their text only.
+- **P17b (changed text).** One door for an agent. The desktop host gives the surface a write policy, as it gives the Host
+  filter: while the policy is on, `POST /commands`, `POST /document/open` and `POST /document/save` give HTTP 409 with the error
+  envelope and a new code that tells the agent to send `POST /proposals`. `PUT /assets` stays open, because an asset changes
+  nothing until a command uses it. Each query, each export and each route of the proposals stays open. The desktop starts with
+  the policy on, also on the home screen. A start option of the desktop turns it off for one run, and the top bar then shows
+  "AGENT CHANGES DIRECTLY". `engine-api-http` sets no policy and does not change. The window still applies the commands of the
+  person, so the ADR amends ADR-0019 item 2 ("No privileged lane") and ADR-0092 item 2, and changes section 1 of the guide. The
+  policy is a state of the host, not of the client, so ADR-0007 does not apply to it. No group, no mark and no change of the
+  log. Acceptance: an agent that sends `POST /commands` to the desktop gets the refusal and the code, and the Document does not
+  change; with the start option the same command applies.
+- **P26 (new).** A reason with a reject. Reject opens a panel of reasons: "Wrong piece", "Wrong value", "Wrong approach",
+  "Split it", "Not now", and "No reason". A tap on a reason, or Enter after a text in the command line, rejects. A reason and a
+  text can go together. "No reason" or Escape rejects with none, so a reject is two taps. The closed proposal gives
+  `answer`: `reason` is one of `wrong-target`, `wrong-value`, `wrong-approach`, `split`, `later`, or null; `text` is at most
+  280 characters, or null. "Not now" closes the proposal as `rejected`, as each other reason does. The guide gets the meaning
+  of each reason, for example "split: send the same change as smaller proposals". Its ADR amends ADR-0092 items 4 and 6, and
+  `IProposalDesk.Reject` takes the reason and the text. Acceptance: the person rejects with "Wrong value" and the text "keep
+  70", and `GET /proposals/{id}` gives both.
+- **R43 (new).** The consequence on Accept. From the shown preview:
+  - N, the count of pairs in `checks` whose state after has `fault` true and whose state before has not;
+  - M, the count of bodies in `bodies.removed`;
+  - K, the count of pairs in the state `limit`.
 
-- **P17b (changed).** One door for an agent. While the desktop host has a window, `POST /commands` gives a refusal with a new
-  code that tells the agent to send `POST /proposals`, unless the person turned on "Agent: changes directly" in the top bar.
-  The setting is a state of the host session: it starts off at each start of the window and is never in the Document. With
-  the setting on, each command of the surface is a group of its own, and the window shows a notice with Undo. The program
-  `engine-api-http` has no window and does not change. Section 1 of the guide gives the refusal. Its ADR amends ADR-0092
-  item 2 and says how the setting meets condition 4 of ADR-0007. Acceptance: an agent that sends `POST /commands` to the
-  desktop gets the refusal, and with the setting on the person undoes the change from the notice.
-- **P26 (new).** A reason with a reject. The window gives five reasons (wrong piece, wrong value, wrong approach, too much at
-  once, not now) and a free text of at most 280 characters from the command line. A rejected proposal gives `answer` with the
-  reason and the text, and "No reason" stays one tap. Its ADR amends ADR-0092 items 4 and 6. After P17b.
-- **R42 (new).** An edit of a value before the accept. Each number in a command line of the proposal is a chip; a tap opens the
-  numeric pad, and Apply replaces that parameter in the envelope, binds it again, and starts a new preview. The proposal gives
-  `edits` (the index of the command, the parameter, the value of the agent and the value of the person). `POST /proposals`
-  takes an optional list of assumed values, and the window draws them with a dashed chip and a question mark. The accept
-  compares with the preview of the edited proposal (ADR-0188 item 6 does not change). After P26.
-- **R43 (new).** The consequence and the actor. Accept says the consequence of the preview: "Accept · 1 overlap", "Accept ·
-  2 bodies go", or "Accept" when nothing in the checks changes to a fault. In "Both" a body that goes has a dotted grey outline
-  and the word "goes". The panel adds "What the checks prove" and "Not checked" from the class of each result (ADR-0157
-  item 7). The steps of undo show "Agent" for a group of a proposal, "Agent direct" for a command of the surface with the
-  setting on, and "You" for the others; a tap on a step draws its bodies in amber. The summary of a step after an open waits
-  for Q5. After P17b.
-- **P23 (changed text).** Add: the context message has a sequence number. A proposal can name the sequence of the context that
-  the agent read, and the window says "The selection changed after the agent read it" when the selection is newer.
-- **R39 (changed text).** Add: on a question with targets, the person can tap "No", select the right piece and tap "Yes"; the
-  answer gives the new selection.
+  The Accept says "Accept", then "· N new faults", "· M bodies go" and "· K not checked" for each count above 0, in that order,
+  with "1 new fault" and "1 body goes" for one. While the panel says "updating", the Accept shows no count. In "Both" a body
+  that goes has a dotted grey outline and the word "goes". The panel ends with the fixed line "Not checked: strength,
+  supports, the order of assembly". Its ADR amends ADR-0187 items 4 to 6 and ADR-0092 item 7, and the task checks the longest
+  label against the rule of ADR-0136 (no word of Accept on a target of a tool). Acceptance: a proposal that removes the back
+  panel and makes one overlap shows "Accept · 1 new fault · 1 body goes" and the outline.
 
-### What each change needs
+### What the three rows need
 
-- No change of `Engine.Contracts` and no change of the log, except Q5 B. The new members are members of the surface
+- No change of `Engine.Contracts` and no change of the log. `answer` is a member of the proposal of the surface
   (`Engine.Api.Http`), as the proposal itself is (ADR-0092 item 1).
-- New diagnostic codes: one for the refusal of P17b, and one for an edit that does not bind in R42. Each task registers its
-  code in `docs/diagnostics.md`.
-- The authority diagram holds. The window reaches the queue of the host through `IProposalDesk`, as Accept and Reject do today
-  (`3DEngine.App/NativeThreeDEngine.cs`). No client reads the internal state of another client.
-- No change of the replay: a refusal applies nothing, and an edit changes a proposal before it enters the log.
+- One new diagnostic code, for the refusal of P17b. Its task registers it in `docs/diagnostics.md`.
+- The window reaches the queue through `IProposalDesk` (`3DEngine.App/NativeThreeDEngine.cs` line 1374), as Accept and Reject
+  do today. The host can tell a command of the surface from a command of the window: the window applies through its session,
+  and the surface through `CommandsEndpoint.Handle`.
+- No change of the replay: a refusal applies nothing.
 
 ## 3 Questions for the owner
 
 "A" is the recommendation for each question.
 
 **Q1. The door of an agent.**
-- A: The desktop host refuses `POST /commands` while its window is open. A setting "Agent: changes directly" opens it for one
-  session, and each direct change then shows a notice with Undo (boards 1 and 1b).
-- B: No refusal. Each direct change shows the notice with Undo.
-- C: Text only, as today (guide section 1).
+- A: The desktop host refuses the routes that change the Document (P17b above), with a start option for a development run that
+  the top bar names (boards 1 and 1b).
+- B: As A, with no start option.
+- C: No refusal; a notice with Undo after each direct change.
+- D: No refusal; the host turns each direct command into a proposal, accepts it alone when its preview adds no fault, and
+  queues it when the preview adds one.
 
-A makes the rule mechanical (`CLAUDE.md`, "A rule in text only is a rule that an agent will break") and keeps a fast way for a
-run that the person trusts. B lets an agent change the Document first and lets the person find it later.
+A makes the rule mechanical and keeps a way for the sessions that drive the desktop for a picture or a test. B is simpler, but
+each such session must then accept its own changes by hand. C lets the agent change first and the person find it later; a
+notice after each of many commands gets ignored. D keeps the agent fast and checked, but each command costs one replay of the
+log on the fork (about 1 s for 21 entries in K28, more for a longer log), and "no fault" is a policy that must be visible.
 
 **Q2. A reason with a reject.**
-- A: Five reason chips and a free text, given to the agent on the closed proposal (board 2).
+- A: Five reasons, a free text, and "No reason", given to the agent on the closed proposal (P26, board 2).
 - B: A free text only.
 - C: No reason, as today.
 
-A costs one tap and lets the agent tell "wrong value" from "wrong approach".
+A costs one tap more than today and lets the agent tell "wrong value" from "wrong approach", which a study recommends (Salerno
+et al. 2026, abstract only). B needs typing, which is slow on a touch display (objective 9 of the charter).
 
-**Q3. An edit before the accept.**
-- A: The person edits each number of the proposal, the preview runs again, and the agent can mark assumed values (board 3).
-- B: The edit of numbers only, with no assumed values.
-- C: No edit. The person rejects with a reason, and the agent sends a new proposal.
+**Q3. The consequence before the accept.**
+- A: The label of Accept, the outline of a body that goes, and the line "Not checked" (R43, board 4).
+- B: The outline and the line only.
+- C: Nothing, as today.
 
-A answers "revise" of the owner review (item 3) without a round trip to the agent. A study found that edited plans were slightly
-worse on average, so the fork checks the edited proposal as it checks the first one.
+A makes each accept look different when the consequence differs, which resists habituation (Vance et al.), and it shows the
+pairs that the preview did not check. The transfer of that study from security warnings to CAD is an inference of this report.
 
-**Q4. A part of a proposal.**
-- A: No part accept. The reason "Too much at once" asks the agent to split; the queue holds 8 proposals.
-- B: Accept the first k commands, with a second preview of that prefix.
-- C: A switch on each command.
+**Q4. The order.**
+- A: P26 and R43 now, from `main`, because they do not need `constraints-record`. P17b right after that branch merges, before
+  R37. R37 then sends its changes as proposals of at most 16 commands, or runs with the start option of Q1 A.
+- B: All three after R37.
+- C: P17b first, and P26 and R43 after R37.
 
-C is not well defined when a later command names a body of an earlier command. B is possible later.
+## 4 What the model leaves for later, and why
 
-**Q5. The actor in the steps of undo.**
-- A: The window marks each step from the group of the log; the summary shows in the session only (board 6).
-- B: As A, and a new optional member of the log keeps the summary and the actor after an open. This changes
-  `Engine.Contracts` and needs an ADR.
-- C: No mark.
+These are defaults. The owner can overrule each one.
 
-A needs no change of the log. B is the complete record, at the cost of a change of the file format.
+- **An edit of a value before the accept (R42, board 3).** The research supports it (Claude Code, Figma Make, CADAM), and it is
+  the "revise" of the owner review. It is not ready: the window and the queue match the preview that the person saw by the
+  version of the Document only (`Engine.Api.Http/Proposals.cs` lines 139 and 219, `3DEngine.App/NativeThreeDEngine.cs` line
+  791), and an edit does not change that version. So R42 needs a revision of each proposal in the key of the preview and of the
+  accept, which amends ADR-0185 items 5 and 7 and ADR-0188 items 6 and 9. It also needs a list of the parameters that a person
+  can edit: a quaternion and a pair of a cosine and a sine change together, and the client computes them from an angle
+  (determinism rule 2). Values that the agent marks as assumed belong to the same row.
+- **The actor in the steps of undo (R44, board 6).** The window has no list of steps: it shows one item, "Undo: text"
+  (`3DEngine.App/Ui/DesktopUi.Fixed.cs`). A list, the bodies of each step, and a mark "Agent" from `groupId` are a row of their
+  own. A mark of a direct command of the surface needs a record of the host by command identifier, for the session only.
+- **A part of a proposal.** No part accept. "Split it" asks the agent to send smaller proposals. A set of commands that holds
+  each command that it names is well defined and could get a second preview later.
+- **A chat in the window.** No. The chat stays in the client of the agent.
+- **A second step for a risky proposal.** No. The label of R43 names the consequence instead.
+- **A set of alternatives, and a review list of accepted steps that nobody checked.** Ideas 6 and 7 of the report. Each needs a
+  proposal of its own.
+- **Notes for the session that opens P23 and R39.** The pointing usually comes before the words "this piece" (Oviatt et al.
+  1997), so the agent must use the context of the time of the message; a proposal can name the context that it read, and the
+  window can say when the selection changed after it. On a question, "No" followed by a new selection and "Yes" can answer with
+  the right piece. These notes change no row now.
 
-**Q6. A chat in the window.**
-- A: No chat. The chat stays in the client of the agent, and the command line takes the text of a reason.
-- B: A chat panel in the window.
+## 5 What the review changed
 
-B is a large change of scope, and the research shows no need for it before the loop works.
+Five reviewers with no earlier context read the first version (TASK-0521, Progress). Their main findings changed this
+proposal:
 
-**Q7. A second step for a risky proposal.**
-- A: No second step. Accept names the consequence, so two accepts seldom look the same (board 4).
-- B: A proposal whose checks add a fault needs a second tap.
-- C: The person says what they expect to change before the preview shows.
-
-B and C reduce over-reliance in studies, but people like them least, and they slow each accept.
-
-**Q8. The order.**
-- A: P17b and P26 before R37, because each is small and stops the bypass now. R43 and R42 come after R37, with P23 and R39.
-- B: All after R37.
-- C: All before R37.
-
-## 4 What this proposal does not cover
-
-- The phone has no HTTP surface (ADR-0092 item 8), so no change here reaches the phone.
-- A selective undo of one agent step, a set of alternatives, and a review list of unchecked steps are ideas of the report
-  (section 5). Each needs its own proposal.
-- The time of the research: the sources are from 1980 to 2026, and several of 2026 are not yet peer reviewed.
+- The first P17b made each direct command a group of its own, with a notice and a mark "Agent direct". That gives `groupId` a
+  new meaning (ADR-0188 item 1), refuses an `Undo` of the agent (ADR-0188 item 4), and cannot tell a direct command from a
+  proposal after an open. The setting is now a start option, with no group, no notice and no mark.
+- The first P17b refused only `POST /commands`; `POST /document/open` and `POST /document/save` also change the Document of the
+  person or its file.
+- The first R42 said that ADR-0188 item 6 did not change. It does, because the accept matches the preview by the version of the
+  Document only. R42 moved to section 4.
+- The first R43 showed the actor in a list of steps that does not exist. The list moved to R44 in section 4, and R43 got a
+  rule for each count of its label.
+- Eight questions became four. The other choices are defaults in section 4.
