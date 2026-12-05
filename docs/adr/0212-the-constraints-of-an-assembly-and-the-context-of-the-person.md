@@ -53,7 +53,8 @@ The planning session found these facts in the repository:
   carries them to the agent.
 
 The owner kept the joint at the current place (research question Q9 A, then "Yes, confirm J1" in the planning session), and
-answered "All A" to C1 to C6.
+answered "All A" to C1 to C6. Then the owner added a requirement: "how do we distinguish a piece just laying on top of
+another and one that is set with rule on it?"
 
 ## Decision
 
@@ -149,6 +150,16 @@ answered "All A" to C1 to C6.
     - R41 amends ADR-0106.
 
     Until each row is built, the earlier ADR stays in force, so the ADRs and the code agree.
+13. **The constraints in the view (the owner, 2026-12-05).** A person must see in the view which body a constraint holds,
+    with no selection. So a body that only rests on another body looks different from a body that a constraint holds.
+    - The view draws a mark of the kind of each constraint on the connector of its child, and outlines the face or the frame
+      of its parent connector. "As placed" has a mark of its own.
+    - A body that no constraint holds has no mark.
+    - A selected body shows its free motions as arrows.
+    - A switch of the view hides the marks. The marks are on when the Document has a constraint.
+    - The marks are presentation. They never enter the Document, a command or the log.
+
+    Row R38 builds them with P11c, before R37. Its task gives the form of each mark.
 
 ## Alternatives considered
 
@@ -176,7 +187,7 @@ answered "All A" to C1 to C6.
 
 ## Consequences
 
-**Good:** A layout that a person placed becomes an assembly with no move. A board can slide along the face that holds it. A
+**Good:** A layout that a person placed becomes an assembly with no move. The view shows which body a constraint holds. A board can slide along the face that holds it. A
 shelf board can take its place from several neighbours later, with no solver. A constraint can no longer hide an overlap. The
 agent knows what the person selected, and the person sees what the agent means before an accept. No message changes the log,
 so a replay does not change.
@@ -196,4 +207,4 @@ so a replay does not change.
 ## History
 
 - 2026-12-05 · TASK-0520 · The owner answered "All A" to Q1 to Q7, kept the joint at the current place, and answered "All A"
-  to C1 to C6. The roadmap records the rows and the order.
+  to C1 to C6. The roadmap records the rows and the order. The owner added item 13, the constraints in the view.

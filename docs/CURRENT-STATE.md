@@ -15998,6 +15998,8 @@ answered it with two proposals, and the owner answered both. This task records t
   R37, a body takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and
   an overlap of a joint pair is a fault again. References that follow an edit get a later proposal (R-0083 stays open). At
   each change of the selection the window sends its host one context message, which never enters the Document or the log.
+- The owner then added a requirement: the view shows each constraint with no selection, so a body that only rests on another
+  looks different from a body that a constraint holds (ADR-0212 item 13, row R38).
 - ADR-0212 amends no ADR now; the record keeps Q1 A (no solver in the engine). Each row amends the earlier ADR when it changes the code (ADR-0212 item 12).
 - `docs/roadmap.md` has the new rows P0.214, P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30. The next
   rows: P17b, P11c and R38, then R36 and R37.

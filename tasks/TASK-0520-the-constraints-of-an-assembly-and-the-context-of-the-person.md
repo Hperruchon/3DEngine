@@ -44,6 +44,8 @@ session wrote two proposals and the owner answered them:
 - `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md`, Q1 to Q7: "All A".
 - The joint at the current place: kept (research question Q9 A, then "Yes, confirm J1").
 - `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md`, C1 to C6: "All A".
+- A requirement: the view shows each constraint, so a body that only rests on another looks different from a body that a
+  constraint holds.
 
 A first record of Q1 to Q7 (P0.213, TASK-0516, ADR-0210, v0.499) was made on the branch `owner-review-2026-12-04` and not
 merged. Other work then took those numbers on `main`, and the constraint proposal replaced part of that record. This task
@@ -105,3 +107,5 @@ Self-review: a review agent that did not write the change read the staged diff. 
 - 2026-12-05: the owner answered C1 to C6 "All A" in the planning session. The branch `constraints-record` starts from
   `main` at v0.502 (`f69339a3`).
 - 2026-12-05: a review agent read the staged diff; this task corrected its findings (block "Method").
+- 2026-12-05: commit `bd0cdffc`. Then the owner added the requirement to see each constraint in the view: ADR-0212 item 13
+  and row R38.

@@ -4,8 +4,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Planning session, 2026-12-05. Status: answered. The second version answered a goldfish review. The third version adds the
 joint at the current place, which the owner kept on 2026-12-05. On 2026-12-05 the owner answered "All A" to C1 to C6 of
-section 7. ADR-0212 (P0.214, TASK-0520) records the decision. The record on the branch `owner-review-2026-12-04` stays
-unmerged.
+section 7. ADR-0212 (P0.214, TASK-0520) records the decision. The owner then added a requirement: the view shows each
+constraint (ADR-0212 item 13, row R38). The record on the branch `owner-review-2026-12-04` stays unmerged.
 
 Abbreviations: DOF (degree of freedom), DAG (directed acyclic graph), ADR (architecture decision record).
 
