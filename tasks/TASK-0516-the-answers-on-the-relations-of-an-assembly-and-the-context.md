@@ -1,7 +1,7 @@
 ---
 id: 0516
 title: The record of the answers of 2026-12-05 on the relations of an assembly and the context of the person, in an ADR and the roadmap
-status: Active
+status: Done
 phase: P0.213
 opened: 2026-12-05
 depends-on: [0515]
@@ -69,7 +69,7 @@ transcript.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit 661f46b7 · v0.499
 
 ## Method
 
@@ -91,3 +91,4 @@ Self-review: a review agent that did not write the change read the staged diff. 
 - 2026-12-05: the owner answered "All A" in the planning session. The branch `owner-review-2026-12-04` starts from `main` at
   v0.498 (43f8ef06).
 - 2026-12-05: a review agent read the staged diff; this task corrected its findings (block "Method").
+- 2026-12-05: run 47546884349 of `661f46b7` passed on each of its 7 jobs. Closed at v0.499.
