@@ -24,6 +24,8 @@ comes first, and the findings on the place of R37 change. Questions G3 and G5 sa
   R-0093 (G11): row K33 closes R-0093, and R-0092 waits for the owner.
 - 2026-12-06: the owner confirmed that row K33 closes R-0093: "Yes, K33 closes it".
 - 2026-12-06: the owner answered "A for R-0092 and R-0095": the register accepts the cost of both entries.
+- 2026-12-06: the owner chose the words of the twenty-first objective for G12 item 9 (answer A). ADR-0213 item 16 and row
+  P0.219 hold them.
 - TASK-0523 records all the answers in one step: ADR-0213 item 14, the rows of `docs/roadmap.md`, and its section "Order".
   G2 A amends ADR-0214 items 1 and 5.
 

@@ -16199,13 +16199,15 @@ the pending roadmap, and the owner answered their questions G1 to G12. This task
     R37;
   - the section "Order" starts with what waits for the owner and the lists "Next", "Parked" and "Dropped"; the dated order
     moves to a new section "History of the order".
-- The next rows: R46, R47, R48, P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P26, R43 and P25.
+- The next rows: R46, R47, R48, P0.219, P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P26, R43 and P25.
 - `docs/proposals/2026-12-06-owner-review-phone.md` holds the review of the phone. On the order of the owner ("Yes, run it")
   the planning session ran it on the S23 Ultra through `adb`, and the owner said "Commit and map it". In two of two tries
   the app stayed black after a return from the background (new entry R-0096). The review gives steps for the message of
   R-0088 and the cost of R-0059, and asks Q1 to Q6. Row R14g cites it. The owner answered "All A for Q1-Q6". ADR-0213 item 15
   records them: new rows R46 (the phone keeps its document), R47 (controls of 48 dp), R48 (a new name for "Home", and a home view) and R49
   (the overlaps in the status line), and additions to K32 (the name of a moved body) and P11c1 ("Joint" for each body).
+- The owner chose the words of the twenty-first objective, the work of a person with an agent (answer A). ADR-0213 item 16
+  and row P0.219 hold them; P0.219 adds them to the charter and changes the gate to 21 objectives.
 
 Correction:
 - Step 1 of `docs/android-test-sheet.md` named "Open file" and "No recent file" on the home screen of the phone. The phone shows

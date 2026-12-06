@@ -927,7 +927,7 @@ This track removes each condition that blocks other work.
 | P0.216 | The record of the answers on the interaction of the person and the agent: one door, a reason with a reject, the consequence on Accept, and a draft for a long task (Q1 A to Q5 A of R-0094). G2 A of 2026-12-06 replaces the door and the draft with the fork of the agent (ADR-0213 item 14). Done at v0.505. TASK-0522, ADR-0214. | 1 |
 | P0.217 | The record of the answers of 2026-12-05 to the review of the owner on the PC (`docs/proposals/2026-12-04-owner-review-pc.md`): "All A" to Q1 to Q7 of `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md`, the joint at the current place kept, and "All A" to C1 to C6 of `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md`. The constraints of an assembly, the context of the selection as a message of the session, the rows P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30 with their order, and the requirement to see each constraint in the view; then the answers "All A" to G1 to G12 of `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` (2026-12-06). After P0.216. Done at v0.509. TASK-0523, ADR-0213. | 1 |
 | P0.218 | A gate fails when a row is done and the section "Shipped" has no line for it (G10 A of 2026-12-06). The task first injects a row with no line and watches the gate fail. | 1 |
-| P0.219 | The charter gets an objective for the work of the person with an agent, and each pending row cites its objectives (G12 item 9 A of 2026-12-06). The owner gives the words of the objective. `ObjectiveReferenceGateTests` checks each citation. | 1 |
+| P0.219 | The charter gets an objective for the work of the person with an agent, and each pending row cites its objectives (G12 item 9 A of 2026-12-06). The owner chose the words on 2026-12-06 (the answer A): the twenty-first objective, "A person and an agent design together. The agent proposes a change, and the person sees the result and its checks before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The agent uses the same commands and queries as each other consumer." The words "in a host that draws" keep anti-objective 7 true: with no person, automation drives each capability. The charter gets a section "The work with an agent" after objective 20; the heading, `docs/glossary.md`, `docs/INDEX.md` and `ObjectiveReferenceGateTests` (its count of 20) change to 21, and an injection proves the gate. Each "No objective yet" of the section "Order" becomes a citation of the new objective. `ObjectiveReferenceGateTests` checks each citation. | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1245,12 +1245,12 @@ adds a dated paragraph to the history.
 - A run of the phone: step 10 of `docs/android-test-sheet.md` gives the hash of the current probe (R-0090, due 2027-01-03).
   G11 A puts the run after P11c1. If P11c1 is not done by 2027-01-02, the owner runs the phone first, or extends R-0090.
   Row R46 closes R-0088.
-- The words of the objective of P0.219.
 
 ### Next
 
 Each line gives the row, what the owner gets, its objectives and the reason for its place. The two lanes can run at the
-same time (G3 A). "No objective yet" means the work of the person with an agent, which P0.219 adds to the charter.
+same time (G3 A). "No objective yet" means the work of the person with an agent: the owner chose its words on 2026-12-06,
+and P0.219 adds them to the charter as the twenty-first objective.
 
 Now, in either lane:
 
@@ -1259,6 +1259,7 @@ Now, in either lane:
   the phone).
 - R47 — controls of at least 48 dp on the phone. Objectives 8 and 9. After R46 (Q2).
 - R48 — a name for "Home" that says what it does, for example "Start", and a home view. Objective 9. After R47 (Q3).
+- P0.219 — the twenty-first objective in the charter, with the words of the owner, and the gate counts 21. Track 0 comes first (rule 1).
 - P0.218 — the section "Shipped" stays complete. A gate. Track 0 comes first (rule 1).
 - R41 — "Open project..." opens a project, and "Import..." takes an STL file. Objective 10. One evening, and the review
   of the owner rated a clear open "High" (G3 A).

@@ -138,6 +138,9 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
             medium points: R48 and R49 added work that the answers did not hold; R49 needed P11c1; P11c1 did not name
             ADR-0212; the phone run still named R-0088; and the history of the order had no paragraph. This task corrected
             each one, and eight low points.
+            Sixth change (2026-12-06, the words of the twenty-first objective): the session reviewed its own diff, because the
+            change is 20 lines. The objective gate refused each citation of the new number before the charter holds it, so the
+            text names it "the twenty-first objective" until P0.219. The words in ADR-0213 item 16 and row P0.219 are option A.
 
 ## Progress
 
@@ -180,3 +183,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
 - 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. ADR-0213 item 15 and the roadmap record them:
   rows R46 to R49 in the section "Order", and additions to K32 and P11c1.
 - 2026-12-06: a fifth review agent read the staged diff; this task corrected its findings (block "Method").
+- 2026-12-06: the owner chose the words of the twenty-first objective (answer A). ADR-0213 item 16 and row P0.219 hold
+  them, and P0.219 goes into the list "Now".

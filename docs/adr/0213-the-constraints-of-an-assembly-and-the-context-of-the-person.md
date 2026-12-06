@@ -219,6 +219,17 @@ another and one that is set with rule on it?"
     - R48 amends ADR-0083 and ADR-0127;
     - R49 amends ADR-0093 item 3, ADR-0124 item 2 and ADR-0127;
     - P11c1 also amends ADR-0212 items 1 and 5.
+16. **The words of the twenty-first objective (2026-12-06).** The owner answered A. Row P0.219 adds the objective to
+    the charter with these words:
+
+    > A person and an agent design together. The agent proposes a change, and the person sees the result and its checks
+    > before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The agent
+    > uses the same commands and queries as each other consumer.
+
+    The planning session also gave a detailed option B, with the fork of the agent and the context of the person, and an
+    option C, one sentence in objective 9. The owner took the short option. So the fork (item 14) and the context message
+    (item 8) stay decisions of the ADRs, and a later ADR can change them with no change to the charter. The words "in a
+    host that draws" keep anti-objective 7 true: with no person, automation drives each capability.
 
 ## Alternatives considered
 
@@ -264,8 +275,8 @@ so a replay does not change.
 - The phone has no HTTP surface (ADR-0092 item 8), so it sends no context.
 - Components and subassemblies still wait (the decision of 2026-11-08).
 
-**Next:** the section "Order" of `docs/roadmap.md`: R46, R47, R48, P0.218 and R41 now; K33, P13a and K32 in the lane of the constraints;
-P26, R43 and P25 in the lane of the agent.
+**Next:** the section "Order" of `docs/roadmap.md`: R46, R47, R48, P0.219, P0.218 and R41 now; K33, P13a and K32 in the
+lane of the constraints; P26, R43 and P25 in the lane of the agent.
 
 ## History
 
@@ -281,3 +292,4 @@ P26, R43 and P25 in the lane of the agent.
   fork of P27. ADR-0216 is outside the write set of TASK-0523.
 - 2026-12-06 · TASK-0523 · The owner answered "All A for Q1-Q6" of the review of the phone (item 15): rows R46 to R49, and
   additions to K32 and P11c1.
+- 2026-12-06 · TASK-0523 · The owner chose the words of the twenty-first objective (item 16).
