@@ -1,7 +1,7 @@
 ---
 id: 0529
 title: The fork of the agent
-status: Active
+status: Done
 phase: P27
 opened: 2026-12-06
 depends-on: [0527, 0523]
@@ -91,7 +91,7 @@ the whole change in one step.
 - [x] The time of one replay with 40 commands is measured on the shelf and on the SIXpack, and is under the limit of ADR-0220.
 - [x] The window says "AGENT IS WORKING · n commands" with no arc and no dim, and the longest word lies on no text and no panel.
 - [x] The guide shows the fork, and its examples run.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -101,7 +101,7 @@ the limit of 2 seconds, the worker of the replay, and the word of the draft bran
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch p27-agent-fork) · v0.513
 
 ## Method
 
@@ -134,3 +134,5 @@ Self-review: the session read its own diff. A replay that a request stopped left
 - 2026-12-06: the session read its own diff. A replay that a request stopped set the fork current and left it at the old
   base; the fork is now behind again after a stop. `Dispose` freed the token of the stop, which a late request reads; it no
   longer frees it. No test covers the stopped replay: the stop of a request inside a replay of 10 ms is not repeatable.
+- 2026-12-06: run 47707944412 of `52d3a47e` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.513.
