@@ -97,7 +97,7 @@ preview only. A long draft is one large step of undo until R44 shows the steps i
 the agent does not have on the desktop, and the charter text must say so.
 
 **Next:** the rows P26, R43 and P27 in `docs/roadmap.md`, and the order. The new text of P17b when `constraints-record`
-merges. R-0094 closes. A session that starts R37 before P17b and P27 must ask the owner first.
+merges. R-0094 closes. On 2026-12-06 the owner confirmed that R37 waits for P17b and P27 ("Yes, R37 waits").
 
 ## History
 

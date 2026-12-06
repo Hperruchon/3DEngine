@@ -16088,8 +16088,8 @@ That branch must renumber its ADR-0212 before it merges.
 
 **Not verified.**
 - A session that plans R37 used TASK-0521, ADR-0213 and v0.504 in a note of 2026-12-06. This branch holds TASK-0521, v0.504,
-  TASK-0522, ADR-0214 and v0.505. The branch that merges second renumbers. If R37 started before P17b and P27, the owner
-  decides if it waits.
+  TASK-0522, ADR-0214 and v0.505. The branch that merges second renumbers. The owner confirmed on 2026-12-06 that R37
+  waits for P17b and P27 ("Yes, R37 waits"); the session of the queue got a message. No R37 branch existed.
 
 New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones

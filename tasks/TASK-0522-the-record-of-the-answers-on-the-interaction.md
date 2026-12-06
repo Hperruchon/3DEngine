@@ -1,7 +1,7 @@
 ---
 id: 0522
 title: The record of the answers of the owner on the interaction of the person and the agent, in an ADR and the roadmap
-status: Done
+status: Active
 phase: P0.216
 opened: 2026-12-06
 depends-on: [0521]
@@ -78,7 +78,7 @@ Status: Done · commit (the merge of the branch research-ai-interaction) · v0.5
 
 Mechanical: the index line, the closed entry R-0094, the ledger entry and the citations of ADR-0212 of `constraints-record`.
 Judgement:  the text of each row and of ADR-0214 from the answers; the order of P26, R43, P27, P17b and R37.
-Weakest:    the order puts R37 after P17b and P27, while a session may already work on R37; the owner decides.
+Weakest:    R37 waits for two rows, one of which waits for the merge of `constraints-record` (the owner confirmed it).
 Self-review: the session read its own staged diff against the proposal; it found the citations of the wrong ADR-0212.
 
 ## Progress
@@ -89,3 +89,6 @@ Self-review: the session read its own staged diff against the proposal; it found
 - 2026-12-06: ADR-0214, the rows P26, R43 and P27, the note on R37, the order, the closed R-0094 and the ledger entry v0.505.
   The proposal, the report and R-0094 cited the ADR-0212 of `constraints-record`, which on `main` is now the mesh tools of
   R36; each citation now names the branch. The write set got the report for that correction.
+- 2026-12-06: the owner answered "Yes, R37 waits" to the question if R37 waits for P17b and P27. ADR-0214 ("Next") and the
+  ledger entry record it. No branch of R37 existed; the session "Finish the work queue in autonomy" got a message with the
+  decision and the numbers of this branch.
