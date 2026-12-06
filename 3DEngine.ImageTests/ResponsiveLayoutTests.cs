@@ -24,6 +24,7 @@ public sealed class ResponsiveLayoutTests
     private static readonly LiveBody Plate = new(A, "Extrude", "Plate", true);
     private static readonly LiveBody Rib = new(B, "Extrude", "Rib", true, new BodyFault("E-KERNEL-EXTRUDE-OPEN", "The profile is not closed."));
     // ADR-0178 item 2 (TASK-0424): a hidden body for the state Hidden.
+    private static readonly LiveBody Bracket = new(A, Engine.Core.Commands.ImportStlCommandHandler.MeshKind, "Bracket", true);
     private static readonly LiveBody Back = new(Guid.Parse("cccccccc-0000-0000-0000-000000000000"), "Extrude", "Back", false);
     private static readonly DocumentLine Shelf = new("entry-hall-shelf.3de", null, Kind: Document.Part);
 
@@ -38,7 +39,9 @@ public sealed class ResponsiveLayoutTests
     // ADR-0184 item 1 (TASK-0447): the state Section has a section and no selection, so the ring of the part holds the tools of
     // the section, with the name of the plane and the offset on their segments. TASK-0449 (finding T189 of the third codebase
     // review of 2026-11-21): the state SixSegments has "Images" and a hidden body and no selection, so the ring of the part has
-    // the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden.
+    // the six segments of ADR-0184 "Bad": New, Sketch, Bodies, Section, Images and Show hidden. Finding T212 of the codebase
+    // review of 2026-12-06 (phase R47, TASK-0531): the state MeshBody selects a mesh body, so the ring has no Move, and Turn, Snap and Joint
+    // when they fit (ADR-0212 item 1), and the state JointChoice shows the three kinds of a joint only (ADR-0212 item 5).
     public enum State
     {
         Nothing,
@@ -58,6 +61,8 @@ public sealed class ResponsiveLayoutTests
         Hidden,
         Section,
         SixSegments,
+        MeshBody,
+        JointChoice,
     }
 
     // The sizes of ADR-0113 item 1: the phones in portrait and in landscape, a tablet in both, and two windows.
@@ -270,7 +275,11 @@ public sealed class ResponsiveLayoutTests
             ? [new HistoryStep(A, "Extrude", "Plate", "correct", null, HistoryTap.SelectBody), new HistoryStep(B, "CreateSketch", "Plate on XY", "correct", null, HistoryTap.EditSketch, MadeFrom: true)]
             : null;
         var images = state is State.Images or State.ImagesOpen or State.SixSegments ? new ImagePanel([], null, 0, null) : null;
-        IReadOnlyList<LiveBody> bodies = state is State.Hidden or State.SixSegments ? [Plate, Rib, Back] : [Plate, Rib];
+        IReadOnlyList<LiveBody> bodies = state is State.Hidden or State.SixSegments ? [Plate, Rib, Back]
+            : state is State.MeshBody or State.JointChoice ? [Bracket, Rib]
+            : [Plate, Rib];
+        if (state == State.JointChoice)
+            ui.ShowJointChoice(A);
         for (var i = 0; i < 3; i++)
         {
             if (state == State.Pad && i == 1)
@@ -314,6 +323,10 @@ public sealed class ResponsiveLayoutTests
         var faults = new List<string>();
         if (state == State.SixSegments && ui.RingLabels.Count != 6)
             faults.Add($"the ring of the part has {ui.RingLabels.Count} segments ({string.Join(", ", ui.RingLabels)}), not six");
+        if (state == State.MeshBody && ui.RingLabels.Contains(DesktopUi.MoveLabel))
+            faults.Add($"the ring of the mesh body has {string.Join(", ", ui.RingLabels)}, which holds Move");
+        if (state == State.JointChoice && ui.RingLabels.Count != 3)
+            faults.Add($"the ring of the choice of the joint has {string.Join(", ", ui.RingLabels)}, not the three kinds");
         foreach (var (name, r) in ui.ItemRectangles)
         {
             // TASK-0510 (phase P0.207, register entry R-0079): the loop of the tools of the ring below checks each tool by its

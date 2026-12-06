@@ -23,6 +23,7 @@ writes:
     - 3DEngine.Vulkan/SdlInput.cs
     - 3DEngine.Tests/SdlInputTests.cs
     - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
+    - 3DEngine.ImageTests/TypedValueTests.cs
     - eng/android/smoke-emulator.sh
     - eng/test-floor.txt
     - docs/adr/0113-the-layout-at-each-phone-size-and-small-window.md
@@ -62,6 +63,8 @@ display, and the desktop does not change.
 3. The densities on a phone (item 4) and the amendment of ADR-0113 item 7 (item 5).
 4. `PhoneTargetTests`, the tests of the input, and the check of the scale in the job of the emulator (item 6).
 5. ADR-0221, the history of ADR-0113 and ADR-0175, the test sheet, the register, the roadmap and the ledger.
+6. The findings V245 and T212 of the codebase review of 2026-12-06, because this task changes their files: a comma is the
+   decimal sign of the command line and of the calibration, and the layout test gets the states MeshBody and JointChoice.
 
 ## Scope (out)
 
@@ -93,3 +96,6 @@ item 7). The owner can change them.
   on a device. Locally the 1082 image tests pass with no change of an image of the desktop.
 - 2026-12-06: the branch merged `main` at `299e19f8` (R46, v0.512). The counts of `eng/test-floor.txt` had a conflict; each
   count is the sum of the two changes.
+- 2026-12-06: V245 and T212 of the codebase review of 2026-12-06. Four injections, each restored from its saved text, each
+  made a test fail: the command line and the calibration that refuse a comma (`TypedValueTests`), and a mesh body with Move
+  and a choice of a joint that shows the tools (`ResponsiveLayoutTests`).
