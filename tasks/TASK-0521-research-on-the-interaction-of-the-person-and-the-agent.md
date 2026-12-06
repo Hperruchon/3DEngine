@@ -1,7 +1,7 @@
 ---
 id: 0521
 title: A research report and one model of the interaction of the person and the agent in the window, with questions for the owner
-status: Active
+status: Done
 phase: P0.215
 opened: 2026-12-05
 depends-on: [0519]
@@ -81,12 +81,17 @@ interaction for this repository, with the rows that it adds or changes and quest
 The mockups are a page on claude.ai, as the earlier proposals of the redesign did (`docs/proposals/2026-11-10-gaps-to-the-render.md`).
 The repository holds no picture in `docs/`.
 
+## Outcome
+
+Status: Done · commit (the merge of the branch research-ai-interaction) · v0.504
+
 ## Method
 
 Mechanical: the table of what the repository has today; the URLs of the sources from the notes of the research agents.
 Judgement:  one model of five items, three rows (P17b changed, P26, R43) and four questions; the start option of P17b.
 Weakest:    the claims from abstracts and product pages that the session did not open; section 7 of the report lists them.
-Self-review: five goldfish reviewers with no earlier context read the first version; Progress lists each correction and each refusal.
+Self-review: five goldfish reviewers read the first version and three read the second check; Progress lists each correction
+             and each refusal; the planning session found the changed line of R-0067, and the task restored it.
 
 ## Progress
 
@@ -145,3 +150,5 @@ Self-review: five goldfish reviewers with no earlier context read the first vers
   waits for a task that records Q1 to Q5 in an ADR and the roadmap; this task may not write either (its write set).
 - 2026-12-06: merged `main` at `cc86a476` (R36, v0.503) into the branch. The one conflict was the end of the ledger; the
   entry v0.503 now comes before v0.504, and the counts of v0.504 follow the merge (3645 tests, 9 product milestones).
+- 2026-12-06: closed. The owner answered Q1 to Q5. TASK-0522 (P0.216) records the answers in an ADR and the roadmap, and
+  closes R-0094.
