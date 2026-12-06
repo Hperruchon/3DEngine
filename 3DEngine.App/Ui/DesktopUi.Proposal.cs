@@ -32,6 +32,26 @@ internal sealed unsafe partial class DesktopUi
     internal const float ProposalTextSize = 20f;
 
     public const string AgentWaitingText = "AGENT IS WAITING";
+
+    // ADR-0220 item 5 (phase P27, TASK-0529): while an agent works on its fork and no proposal waits, the top bar says
+    // "AGENT IS WORKING · n commands" in the place of "AGENT IS WAITING", in the colour of a quiet text. The tools do not dim.
+    public const string ProposalWorkingItem = "Proposal:working";
+
+    public static string AgentWorkingText(int commands) => $"AGENT IS WORKING · {commands} {(commands == 1 ? "command" : "commands")}";
+
+    // ADR-0220 item 5: the short word when the whole word and its dot do not fit the width of the display less 16 pixels at each
+    // side, for example 256 commands on a portrait display of 390 pixels.
+    public static string AgentWorkingShortText(int commands) => $"AGENT IS WORKING · {commands}";
+
+    // ADR-0220 item 5: the count of the commands of the fork of the agent in this frame, or null with no fork that works.
+    private int? _working;
+
+    // ADR-0220 item 5: the host gives the count before each frame.
+    public void ShowWorking(int? commands) => _working = commands;
+
+    // ADR-0220 item 5: the word of the top bar in this frame: "AGENT IS WAITING" while a proposal waits, else "AGENT IS
+    // WORKING · n commands" while the agent works on its fork, else none.
+    private string? AgentWord => _proposals.Count > 0 ? AgentWaitingText : _working is { } working && _home is null ? AgentWorkingText(working) : null;
     public const string ProposalStaleText = "The document changed after the proposal";
 
     public const string ProposalRejectItem = "Proposal:reject";
@@ -226,7 +246,7 @@ internal sealed unsafe partial class DesktopUi
     private void BeginProposal(IReadOnlyList<ProposalCard>? proposals)
     {
         _proposals = _home is null ? proposals ?? [] : [];
-        if (_proposals.Count == 0)
+        if (AgentWord is null)
             _waitingLine = 0f;
         // ADR-0218 item 1 (TASK-0527): the counts come from the preview of the shown proposal only.
         _acceptLines = AcceptLines(_proposals.Count > 0 && _preview is { } preview && preview.Proposal == _proposals[0].Id ? preview : null);
@@ -258,10 +278,20 @@ internal sealed unsafe partial class DesktopUi
         if (_proposals.Count == 0 || _proposals[0].Id != _reasonsFor || _proposals[0].Applying || ImGui.IsKeyPressed(ImGuiKey.Escape))
             _reasonsFor = null;
         if (_proposals.Count == 0)
+        {
+            // ADR-0220 item 5 (phase P27, TASK-0529): the work of an agent on its fork has no arc, no glow and no dim; only the
+            // word of the top bar.
+            if (AgentWord is { } working && _working is { } count)
+            {
+                if (ImGui.CalcTextSize(working).X + WaitingDot > displaySize.X - 32f - _inset.X - _inset.Z)
+                    working = AgentWorkingShortText(count);
+                AgentWaiting(displaySize, working, ProposalWorkingItem, ImGui.GetColorU32(ImGuiCol.TextDisabled));
+            }
             return;
+        }
 
         var card = _proposals[0];
-        AgentWaiting(displaySize);
+        AgentWaiting(displaySize, AgentWaitingText, ProposalWaitingItem, DimensionColour);
         ProposalGlow(displaySize);
         // ADR-0177 item 5 (phase R30f, TASK-0422): while the sheet page shows the sheet of this proposal, the boxes and the values on
         // the paper show its sheet items, so the arc keeps its caption, Reject, Accept and the count, and the lines of those items,
@@ -905,10 +935,12 @@ internal sealed unsafe partial class DesktopUi
         ImGui.End();
     }
 
-    // Item 7: "AGENT IS WAITING" in amber with an amber dot, in the top bar, or under it when the top bar has no room.
-    private void AgentWaiting(Vector2 displaySize)
+    // Item 7: "AGENT IS WAITING" in amber with an amber dot, in the top bar, or under it when the top bar has no room. ADR-0220
+    // item 5 (phase P27, TASK-0529): "AGENT IS WORKING · n commands" in the same place, with the same dot, in the colour of a
+    // quiet text.
+    private void AgentWaiting(Vector2 displaySize, string text, string item, uint colour)
     {
-        var size = ImGui.CalcTextSize(AgentWaitingText);
+        var size = ImGui.CalcTextSize(text);
         var title = _items.TryGetValue(TitleItem, out var bar) ? bar : new Vector4(16f + _inset.X, 16f + _inset.Y, 16f + _inset.X, 16f + _inset.Y + TopBarHeight);
         var landscape = displaySize.X >= displaySize.Y;
         var right = displaySize.X - 16f - _inset.Z - (landscape ? CommandLineWidth(displaySize) + 12f : 0f);
@@ -934,8 +966,8 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0108 item 6: the amber dot before the word.
         var list = ImGui.GetBackgroundDrawList();
         list.AddCircleFilled(new Vector2(at.X - dot + 4f, at.Y + (size.Y / 2f)), 4f, DimensionColour);
-        list.AddText(at, DimensionColour, AgentWaitingText);
-        Shown(ProposalWaitingItem, AgentWaitingText, new Vector4(at.X - dot, at.Y, at.X + size.X, at.Y + size.Y));
+        list.AddText(at, colour, text);
+        Shown(item, text, new Vector4(at.X - dot, at.Y, at.X + size.X, at.Y + size.Y));
         // Finding V179 (TASK-0362): the word is no window either, so it is a cover of the plates of the next frame.
         _proposalCovers.Add(new Vector4(at.X - dot, at.Y, at.X + size.X, at.Y + size.Y));
     }

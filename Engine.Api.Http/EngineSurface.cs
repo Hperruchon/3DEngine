@@ -175,6 +175,14 @@ public static class EngineSurface
         // ADR-0185 item 3 (TASK-0456): the preview of a proposal on a fork of the Document.
         app.MapGet("/proposals/{id}/preview", ProposalsEndpoint.Preview);
 
+        // ADR-0220 item 1 (phase P27, TASK-0529): the fork of an agent.
+        app.MapPost("/fork", AgentForkEndpoint.Open);
+        app.MapGet("/fork", AgentForkEndpoint.Get);
+        app.MapDelete("/fork", AgentForkEndpoint.Close);
+        app.MapPost("/fork/commands", AgentForkEndpoint.Command);
+        app.MapPost("/fork/queries", AgentForkEndpoint.Query);
+        app.MapPost("/fork/review", AgentForkEndpoint.Review);
+
         return app;
     }
 

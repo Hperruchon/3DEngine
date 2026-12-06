@@ -100,7 +100,7 @@ public static class DocumentFork
             }
             finally
             {
-                Close(session);
+                CloseSession(session);
             }
         }
         finally
@@ -123,7 +123,7 @@ public static class DocumentFork
                 }
                 finally
                 {
-                    Close(session);
+                    CloseSession(session);
                 }
             }
             finally
@@ -137,6 +137,24 @@ public static class DocumentFork
     }
 
     // The bodies and the sketches of the Document, as arrays: the function of a read must not keep a reference to the Document.
+    // ADR-0220 item 2 (phase P27, TASK-0529): the fork of an agent stays open. Open replays the copy of the log on the backend,
+    // as Run does, and gives the session of the fork; the caller applies its commands and queries to it, and calls Close at the
+    // end. The caller owns the backend and frees it after Close. A copy that does not replay throws, as in Run, and closes its
+    // session.
+    public static Task<DocumentSession> Open(ForkSource source, IGeometryBackend backend, IAssetSource? assets = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(backend);
+        return Replay(source, backend, assets, ct);
+    }
+
+    // ADR-0220 item 2: the end of a session that Open gave.
+    public static void Close(DocumentSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        CloseSession(session);
+    }
+
     private static (BodyRecord[] Bodies, Engine.Contracts.Sketch.SketchRecord[] Sketches) Records(Document document, IEventSink events)
         => ([.. document.Bodies], [.. document.Sketches]);
 
@@ -178,13 +196,13 @@ public static class DocumentFork
         }
         catch
         {
-            Close(session);
+            CloseSession(session);
             throw;
         }
     }
 
     // The session of a fork closes, and the kept booleans of the fork leave (TASK-0461).
-    private static void Close(DocumentSession session)
+    private static void CloseSession(DocumentSession session)
     {
         try
         {

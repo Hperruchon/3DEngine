@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218']
+amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220']
 affects:
   - Engine.Api.Http/Proposals.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
@@ -176,3 +176,6 @@ first one.
   its value and the text of the command line, and a rejected proposal gives `answer` with `reason` and `text`.
 - 2026-12-06 · TASK-0527 · ADR-0218 item 1 amends item 7: under the word Accept, one line for each count of the preview above 0,
   "· N new faults", "· M bodies go" and "· K not checked", and no count while the preview is not current.
+- 2026-12-06 · TASK-0529 · ADR-0220 amends items 2, 3 and 7: the routes of the fork of an agent, a review of a fork that holds
+  up to 256 commands and counts in the 8 open proposals, and "AGENT IS WORKING · n commands" in the top bar with no arc and no
+  dim while the agent works on its fork.

@@ -375,7 +375,8 @@ public sealed class AcceptConsequenceTests
     }
 
     // The desktop host of a test, with a document file in a new folder, as ProposalPreviewWindowTests starts it.
-    private static async Task Hosted(Func<DesktopSurface, Task> test)
+    // ADR-0220 (TASK-0529): AgentForkWindowTests starts its host here too.
+    internal static async Task Hosted(Func<DesktopSurface, Task> test)
     {
         var folder = Path.Combine(Path.GetTempPath(), "3de-accept-consequence-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(folder, "documents"));
