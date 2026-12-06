@@ -1,7 +1,7 @@
 ---
 id: 0526
 title: A reason with a reject
-status: Active
+status: Done
 phase: P26
 opened: 2026-12-06
 depends-on: [0522]
@@ -70,7 +70,7 @@ The person rejects a proposal with a reason and a text in two taps, and the agen
 - [x] In the window a reject costs two taps: Reject, then a reason; the text comes from the command line.
 - [x] A proposal that is not rejected gives `"answer": null`.
 - [x] The guide gives the meaning of each reason and says that an agent ignores a value that it does not know.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -80,7 +80,7 @@ owner can change them.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch p26-reject-reason) · v0.509
 
 ## Method
 
@@ -98,3 +98,5 @@ Self-review: the session read its own staged diff (Progress); one count of the l
 - 2026-12-06: the session read its own staged diff. The ledger first said that five tests of the arc and the page tap a reason;
   four do, and the fifth checks that a second tap on Reject closes the list. It is corrected. A key F while the list shows and
   no field has the keys still frames the view; that is not a change of this task.
+- 2026-12-06: run 47669161498 of `8fab9613` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.509.
