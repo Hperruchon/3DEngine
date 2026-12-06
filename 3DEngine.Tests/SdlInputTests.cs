@@ -83,6 +83,47 @@ public unsafe class SdlInputTests
         Assert.All(intents, intent => Assert.Equal(-6, ((OrbitIntent)intent).YawDegrees, 3));
     }
 
+    // ADR-0221 item 1 (phase R47, TASK-0531): on a phone SDL gives the place of a mouse in pixels, and the window is in points
+    // of Android, so the place divides by the scale of the user interface. A finger is a fraction of the window, so the scale
+    // does not change it.
+    [Fact]
+    public void The_Place_Of_A_Mouse_Divides_By_The_Scale_Of_The_User_Interface()
+    {
+        var input = new SdlInput();
+        SDL_Event motion = default;
+        motion.type = (uint)SDL_EventType.SDL_EVENT_MOUSE_MOTION;
+        motion.motion.which = (SDL_MouseID)1;
+        motion.motion.x = 375f;
+        motion.motion.y = 750f;
+        SDL_Event press = default;
+        press.type = (uint)SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN;
+        press.button.which = (SDL_MouseID)1;
+        press.button.button = 1;
+        press.button.down = true;
+        press.button.x = 750f;
+        press.button.y = 1500f;
+
+        input.Translate(motion, 384, 823, 3.75f);
+        input.Translate(press, 384, 823, 3.75f);
+        input.Translate(Finger(SDL_EventType.SDL_EVENT_FINGER_DOWN, 9, 0.25f, 0.5f, 3), 384, 823, 3.75f);
+
+        var samples = input.TakeFrame().Cast<PointerSample>().ToList();
+        Assert.Equal((100.0, 200.0), (samples[0].X, samples[0].Y));
+        Assert.Equal((200.0, 400.0), (samples[1].X, samples[1].Y));
+        Assert.Equal((96.0, 411.5), (samples[2].X, samples[2].Y));
+    }
+
+    // ADR-0221 item 1: the S23 Ultra gives 1440 by 3088 pixels at a scale of 3.75, and the emulator 1080 by 2253 at 2.625.
+    [Theory]
+    [InlineData(1440, 3.75f, 384u)]
+    [InlineData(3088, 3.75f, 823u)]
+    [InlineData(1080, 2.625f, 411u)]
+    [InlineData(2253, 2.625f, 858u)]
+    [InlineData(1280, 1f, 1280u)]
+    [InlineData(1000, 3.75f, 267u)]
+    public void A_Length_Of_SDL_Is_In_Units_Of_The_User_Interface(int sdl, float scale, uint units)
+        => Assert.Equal(units, Window.InUnits(sdl, scale));
+
     [Fact]
     public void A_Finger_Is_A_Touch_Sample_In_Pixels_Of_The_Window()
     {

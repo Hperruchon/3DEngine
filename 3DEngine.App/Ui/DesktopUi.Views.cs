@@ -133,7 +133,7 @@ internal sealed unsafe partial class DesktopUi
             PortraitViewsButton(displaySize);
         if (!_viewsOpen || !_items.TryGetValue(ViewsLabel, out var opener))
             return;
-        var cell = new Vector2(ViewCellWidth(displaySize), MinimumControlHeight);
+        var cell = new Vector2(ViewCellWidth(displaySize), LeastControlHeight);
         // ADR-0167 item 2 (phase R30b, TASK-0407): a fourth row holds "Add to sheet" and "Standard views".
         var size = new Vector2((4f * cell.X) + (3f * ViewGap), (4f * cell.Y) + (3f * ViewGap));
         var at = portrait

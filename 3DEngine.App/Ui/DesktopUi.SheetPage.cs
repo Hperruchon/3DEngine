@@ -278,7 +278,7 @@ internal sealed unsafe partial class DesktopUi
             // Finding V207 of the codebase review of 2026-11-18 (b) (TASK-0416): and under room for the highest of the rows that
             // change, at the width of the page. Until TASK-0416 a phone of 390 pixels needed four rows for the actions of a view,
             // and the paper went 54 pixels down at the first tap.
-            var row = MinimumControlHeight + ImGui.GetStyle().ItemSpacing.Y;
+            var row = LeastControlHeight + ImGui.GetStyle().ItemSpacing.Y;
             var top = Math.Max(ImGui.GetCursorScreenPos().Y, room.Y + 8f + (3f * row));
             if (_pageStateTop is { } stateTop)
                 top = Math.Max(top, stateTop + (PageStateRows(width) * row));
@@ -297,7 +297,7 @@ internal sealed unsafe partial class DesktopUi
     // or the views to place at a tap on the free paper.
     private void PageHeader()
     {
-        var height = new Vector2(0f, MinimumControlHeight);
+        var height = new Vector2(0f, LeastControlHeight);
         if (ImGui.Button($"{PageCloseLabel}##Page", height))
             ClosePage();
         Item(PageItem(PageCloseLabel));
@@ -369,7 +369,7 @@ internal sealed unsafe partial class DesktopUi
                 if (!firstFormat)
                     SameLineIfFits(ButtonWidth(label));
                 firstFormat = false;
-                if (ImGui.Button($"{label}##Export", new Vector2(Math.Max(ButtonWidth(label), 72f), MinimumControlHeight)))
+                if (ImGui.Button($"{label}##Export", new Vector2(Math.Max(ButtonWidth(label), 72f), LeastControlHeight)))
                 {
                     _actions.Add(new SheetExportAction(sheet.SheetId, format));
                     _exportOpen = false;

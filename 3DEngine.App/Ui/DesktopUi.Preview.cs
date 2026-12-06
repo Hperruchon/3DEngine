@@ -206,7 +206,7 @@ internal sealed unsafe partial class DesktopUi
         // panel, under the title. When the panel gets narrower beside a tool of the ring, the lines wrap again at the new width,
         // and the panel grows up by each added line.
         var never = Wrapped(ImGui.GetFont(), size, PreviewNeverText, width - (2f * pad));
-        var fixedHeight = pad + ((1 + never.Count) * step) + MinimumControlHeight + 8f + pad;
+        var fixedHeight = pad + ((1 + never.Count) * step) + LeastControlHeight + 8f + pad;
         var room = Math.Max(1, (int)((bottom - least - fixedHeight) / step));
         if (lines.Count > room)
             lines = [.. lines.Take(room - 1), new PreviewLine("Preview:more", $"and {lines.Count - room + 1} more lines", Quiet: true)];
@@ -261,7 +261,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 var (mode, label) = PreviewModes[i];
                 var min = new Vector2(left + pad + (i * segment), y);
-                var max = min + new Vector2(segment, MinimumControlHeight);
+                var max = min + new Vector2(segment, LeastControlHeight);
                 ImGui.SetCursorScreenPos(min);
                 if (ImGui.InvisibleButton(PreviewSwitchItem(mode), max - min))
                     _previewMode = mode;
@@ -277,7 +277,7 @@ internal sealed unsafe partial class DesktopUi
                 _previewTexts[PreviewSwitchItem(mode)] = label;
             }
 
-            y += MinimumControlHeight + 8f;
+            y += LeastControlHeight + 8f;
 
             // Item 6: the lines; a row of the table has three columns, the values at the right of their column.
             var (nameEnd, beforeEnd) = (left + pad + (inner * 0.42f), left + pad + (inner * 0.71f));

@@ -206,7 +206,7 @@ internal sealed unsafe partial class DesktopUi
                 (ExportStlLabel, new ExportStlAction()), (ImportStlLabel, new ImportStlAction()),
             })
             {
-                if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, new Vector2(FileMenuWidth, MinimumControlHeight)))
+                if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, new Vector2(FileMenuWidth, LeastControlHeight)))
                 {
                     _actions.Add(action);
                     _fileMenuOpen = false;

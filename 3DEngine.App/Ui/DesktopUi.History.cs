@@ -56,7 +56,7 @@ internal sealed unsafe partial class DesktopUi
     private bool OverHistory(double x, double y) => HistoryAt(new Vector2((float)x, (float)y)) is not null;
 
     private HistoryStep? HistoryAt(Vector2 point)
-        => _historyNodes.FirstOrDefault(node => Vector2.Distance(point, node.Centre) <= HistoryNode / 2f
+        => _historyNodes.FirstOrDefault(node => Vector2.Distance(point, node.Centre) <= TargetSize / 2f
             || (point.X >= node.Text.X && point.X < node.Text.Z && point.Y >= node.Text.Y && point.Y < node.Text.W)).Step;
 
     // Item 3: the arc of the selected body, with the ring of this frame. None on a portrait display, while a sketch is active,
@@ -77,7 +77,7 @@ internal sealed unsafe partial class DesktopUi
         var radius = ring.Inner + (RingBand / 2f);
         var (upper, lower) = (MathF.PI * 0.75f, MathF.PI / 2f);
         HistoryArc = (ring.Centre, radius, upper, lower);
-        var step = Math.Max((upper - lower) / (HistorySteps.Most - 1), (HistoryNode + 4f) / radius);
+        var step = Math.Max((upper - lower) / (HistorySteps.Most - 1), (TargetSize + 4f) / radius);
         Vector2 At(float angle) => ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius);
         var lineHeight = ImGui.GetTextLineHeight();
         var left = 16f + _inset.X;
@@ -92,12 +92,12 @@ internal sealed unsafe partial class DesktopUi
             // The text is at the left of the node, out of the body. When it has no room there, or it is on the rows of the body,
             // it is at the right of the node.
             var width = ImGui.CalcTextSize(HistoryText(steps[i])).X;
-            var text = new Vector4(centre.X - (HistoryNode / 2f) - HistoryTextGap - width, centre.Y - (lineHeight / 2f), centre.X - (HistoryNode / 2f) - HistoryTextGap, centre.Y + (lineHeight / 2f));
+            var text = new Vector4(centre.X - (TargetSize / 2f) - HistoryTextGap - width, centre.Y - (lineHeight / 2f), centre.X - (TargetSize / 2f) - HistoryTextGap, centre.Y + (lineHeight / 2f));
             var onRows = _rowsArea is { } rows && text.X < rows.Z && rows.X < text.Z && text.Y < rows.W && rows.Y < text.W;
             // ADR-0172 item 3 (TASK-0418): a text on a fixed control, as the anchors on a low display, is at the right of the
             // node too. Until TASK-0418 the text of the lower node was under Undo at 640 by 360.
             if (text.X < left || onRows || OnFixed(text))
-                text = new Vector4(centre.X + (HistoryNode / 2f) + HistoryTextGap, text.Y, centre.X + (HistoryNode / 2f) + HistoryTextGap + width, text.W);
+                text = new Vector4(centre.X + (TargetSize / 2f) + HistoryTextGap, text.Y, centre.X + (TargetSize / 2f) + HistoryTextGap + width, text.W);
             _historyNodes.Add((steps[i], centre, text));
         }
 
@@ -145,7 +145,7 @@ internal sealed unsafe partial class DesktopUi
             var selected = shown.Id == body.Id;
             var mark = shown.Fault ? ImGui.GetColorU32(FailedColour) : AccentAlpha(1f);
             if (hovered)
-                list.AddCircleFilled(centre, HistoryNode / 2f, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 32);
+                list.AddCircleFilled(centre, TargetSize / 2f, ImGui.GetColorU32(colours[(int)ImGuiCol.ButtonHovered]), 32);
             if (selected)
             {
                 list.AddCircleFilled(centre, HistoryDotSelected + 6f, shown.Fault ? ImGui.GetColorU32(FailedColour & 0x40FFFFFF) : AccentAlpha(0.25f), 32);
@@ -164,7 +164,7 @@ internal sealed unsafe partial class DesktopUi
             // the arc (ADR-0116 item 2); until TASK-0350 it kept its full alpha during a gesture.
             if (shown.Fault)
                 list.AddText(new Vector2(text.X + ImGui.CalcTextSize(words).X, text.Y), ImGui.GetColorU32(FailedColour), HistoryState(shown));
-            _items[HistoryItem(shown.Id)] = new Vector4(centre.X - (HistoryNode / 2f), centre.Y - (HistoryNode / 2f), centre.X + (HistoryNode / 2f), centre.Y + (HistoryNode / 2f));
+            _items[HistoryItem(shown.Id)] = new Vector4(centre.X - (TargetSize / 2f), centre.Y - (TargetSize / 2f), centre.X + (TargetSize / 2f), centre.Y + (TargetSize / 2f));
             _items[HistoryTextItem(shown.Id)] = text;
         }
 
@@ -179,15 +179,15 @@ internal sealed unsafe partial class DesktopUi
             list.AddCircleFilled(centre, HistoryDot, ImGui.GetColorU32(Theme.Plate(1f)), 24);
             list.AddCircle(centre, HistoryDot, amber, 24, 2f);
             var width = ImGui.CalcTextSize(pendingText).X;
-            var at = new Vector2(centre.X - (HistoryNode / 2f) - HistoryTextGap - width, centre.Y - (lineHeight / 2f));
+            var at = new Vector2(centre.X - (TargetSize / 2f) - HistoryTextGap - width, centre.Y - (lineHeight / 2f));
             if (at.X < left)
-                at = new Vector2(centre.X + (HistoryNode / 2f) + HistoryTextGap, at.Y);
+                at = new Vector2(centre.X + (TargetSize / 2f) + HistoryTextGap, at.Y);
             // Finding V220 of the codebase review of 2026-11-20 (TASK-0423): the pending text has the ground and is a cover too.
             var pendingBox = new Vector4(at.X, at.Y, at.X + width, at.Y + lineHeight);
             Ground(list, pendingBox);
             list.AddText(at, amber, pendingText);
             _items[HistoryPendingTextItem] = pendingBox;
-            _items[HistoryPendingItem] = new Vector4(centre.X - (HistoryNode / 2f), centre.Y - (HistoryNode / 2f), centre.X + (HistoryNode / 2f), centre.Y + (HistoryNode / 2f));
+            _items[HistoryPendingItem] = new Vector4(centre.X - (TargetSize / 2f), centre.Y - (TargetSize / 2f), centre.X + (TargetSize / 2f), centre.Y + (TargetSize / 2f));
             _proposalTexts[HistoryPendingItem] = pendingText;
         }
 
@@ -195,7 +195,7 @@ internal sealed unsafe partial class DesktopUi
         var size = ImGui.CalcTextSize(caption);
         var end = At(lower);
         // The caption is at the left of the lower end of the arc, under the text of its node, as in the render.
-        var place = new Vector2(end.X - (HistoryNode / 2f) - HistoryTextGap - size.X, end.Y + (HistoryNode / 2f) + 6f);
+        var place = new Vector2(end.X - (TargetSize / 2f) - HistoryTextGap - size.X, end.Y + (TargetSize / 2f) + 6f);
         // ADR-0172 item 3 (TASK-0418): when the caption has no room under the lower end, inside the display and off the fixed
         // controls, it is over the upper end of the arc. Until TASK-0418 it went under the bottom edge of a landscape display
         // of 720 pixels or less, and on Undo and Views.
@@ -203,7 +203,7 @@ internal sealed unsafe partial class DesktopUi
         if (below.W > displaySize.Y - _inset.W || below.X < left || OnFixed(below))
         {
             var start = At(upper);
-            place = new Vector2(start.X - (size.X / 2f), start.Y - (HistoryNode / 2f) - 6f - size.Y);
+            place = new Vector2(start.X - (size.X / 2f), start.Y - (TargetSize / 2f) - 6f - size.Y);
         }
         Ground(list, new Vector4(place.X, place.Y, place.X + size.X, place.Y + size.Y));
         list.AddText(place, quiet, caption);

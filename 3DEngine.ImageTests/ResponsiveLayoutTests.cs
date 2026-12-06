@@ -245,11 +245,12 @@ public sealed class ResponsiveLayoutTests
         }
     }
 
-    // The faults of the layout at one size in one state, after three frames.
-    internal static IReadOnlyList<string> Faults(int width, int height, State state)
+    // The faults of the layout at one size in one state, after three frames. ADR-0221 item 2 (phase R47, TASK-0531): phone gives
+    // the interface of a phone, and inspect reads the interface after the frames.
+    internal static IReadOnlyList<string> Faults(int width, int height, State state, bool phone = false, Action<DesktopUi>? inspect = null)
     {
         Interlocked.Increment(ref _layouts);
-        using var ui = new DesktopUi(string.Empty, Document.Millimetre);
+        using var ui = new DesktopUi(string.Empty, Document.Millimetre, phone);
         var display = new Vector2(width, height);
         Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.StructureForTouch or State.FileMenu or State.ViewsOpen or State.Section or State.SixSegments ? null : A;
         var face = state == State.Face ? new FaceLine("Face +z: 100 square mm", true, [], null, null, "Face +z", null) : null;
@@ -297,6 +298,7 @@ public sealed class ResponsiveLayoutTests
             ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, ringCentre: selection is null && sketchPanel is null && state is not (State.StructureOpen or State.StructureForTouch) ? null : new Vector2(width / 2f, height * 0.55f), ringBody: 120f, history: history, proposals: cards);
         }
 
+        inspect?.Invoke(ui);
         var panels = ui.PanelRectangles.ToList();
         var accept = ui.ItemRectangle(DesktopUi.ProposalAcceptItem);
         // The sheet is the smallest panel that holds Accept; on a phone the panel of the bodies holds it too.

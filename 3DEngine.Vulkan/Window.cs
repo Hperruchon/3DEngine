@@ -185,15 +185,30 @@ public sealed unsafe partial class Window : IDisposable
     public string Title { get; }
 
     public SDL_WindowID Id { get; }
+
+    // ADR-0221 item 1 (phase R47, TASK-0531): the number of units of SDL in one unit of the user interface. On Android SDL
+    // gives pixels, and the host sets the scale of the display, so a unit is a point of Android (dp). Each other host keeps 1.
+    // Extent, SafeInsets and the place of a mouse (SdlInput) divide by it; PixelExtent does not.
+    public float UiScale
+    {
+        get => _uiScale;
+        set => _uiScale = value > 0f && float.IsFinite(value) ? value : 1f;
+    }
+
+    private float _uiScale = 1f;
+
     public VkExtent2D Extent
     {
         get
         {
             int width, height;
             _ = SDL_GetWindowSize(_window, &width, &height);
-            return new(width, height);
+            return new(InUnits(width, _uiScale), InUnits(height, _uiScale));
         }
     }
+
+    // ADR-0221 item 1: a length of SDL in the units of the user interface, to the nearest unit.
+    public static uint InUnits(int sdl, float scale) => (uint)Math.Max(Math.Round(sdl / (double)scale), 0d);
 
     // Finding V2 of the codebase review of 2026-09-23 (R-0022, TASK-0319): the size of the window in pixels, for a surface
     // that leaves the extent to the swapchain. Extent is in logical units, which the input and the safe area use; with a
@@ -223,7 +238,7 @@ public sealed unsafe partial class Window : IDisposable
             int width, height;
             if (!SDL_GetWindowSafeArea(_window, &area) || !SDL_GetWindowSize(_window, &width, &height) || area.w <= 0 || area.h <= 0)
                 return default;
-            return (area.x, area.y, Math.Max(width - area.x - area.w, 0), Math.Max(height - area.y - area.h, 0));
+            return (area.x / _uiScale, area.y / _uiScale, Math.Max(width - area.x - area.w, 0) / _uiScale, Math.Max(height - area.y - area.h, 0) / _uiScale);
         }
     }
 

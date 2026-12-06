@@ -283,6 +283,8 @@ interface of the exit is not done, so this entry stays open for it.
 Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) shows the cost. A control of 44 pixels is about 2.2 mm
 high at about 500 pixels per inch; the line of 2026-12-03 gave 2.6 mm in error. The home panel is about 420 by 170 pixels on a screen of 1440 by 3088. The setting "For touch" was on and does not
 change it (TASK-0523). The owner answered "All A for Q1-Q6": row R47 is the task of the exit.
+Progress 2026-12-06: TASK-0531 (R47, ADR-0221) gives the window of the phone the scale of the display, so its units are dp
+(384 by 823 on the S23 Ultra), and adds those sizes to the layout tests of a phone. The entry closes when R47 merges.
 
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt

@@ -347,7 +347,7 @@ internal sealed unsafe partial class DesktopUi
         var right = displaySize.X - 16f - _inset.Z;
         // The layout gives the height and the radius of a ring of a body. The arc draws only the top of the ring, so its centre
         // stays at the middle of the room, where the layout would move it to keep the whole ring in the display.
-        var ring = Layout(displaySize, new Vector2((left + right) / 2f, displaySize.Y / 2f), 1, 0f, _inset, _anchorsTop);
+        var ring = Layout(displaySize, new Vector2((left + right) / 2f, displaySize.Y / 2f), 1, 0f, _inset, _anchorsTop, TargetSize);
         var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(AcceptLabel).X);
         var room = ((right - left) / 2f) - (ProposalButton / 2f) - 8f - word;
         var fit = (room / MathF.Cos(ProposalTo)) - (RingBand / 2f);
@@ -1022,7 +1022,7 @@ internal sealed unsafe partial class DesktopUi
         {
             ImGui.PushFont(_monoFont);
             // With the button the line is as high as a target of ADR-0027 item 6, and each text is in its middle.
-            var top = _proposalUndo ? (MinimumControlHeight - ImGui.GetTextLineHeight()) / 2f : 0f;
+            var top = _proposalUndo ? (LeastControlHeight - ImGui.GetTextLineHeight()) / 2f : 0f;
             ImGui.SetCursorPosY(top);
             ImGui.TextUnformatted(text);
             Item(ProposalOutcomeItem);
@@ -1035,7 +1035,7 @@ internal sealed unsafe partial class DesktopUi
                 ImGui.SameLine(0f, 0f);
                 ImGui.SetCursorPosY(0f);
                 var at = ImGui.GetCursorScreenPos();
-                if (ImGui.InvisibleButton(ProposalUndoItem, new Vector2(ImGui.CalcTextSize(ProposalUndoLabel).X, MinimumControlHeight)))
+                if (ImGui.InvisibleButton(ProposalUndoItem, new Vector2(ImGui.CalcTextSize(ProposalUndoLabel).X, LeastControlHeight)))
                 {
                     _actions.Add(new UndoAction());
                     (_proposalOutcome, _proposalUndo) = (null, false);
@@ -1060,7 +1060,7 @@ internal sealed unsafe partial class DesktopUi
     {
         const float padding = 8f;
         var half = ProposalButton / 2f;
-        var row = new Vector2(RejectReasons.Max(reason => ImGui.CalcTextSize(reason.Label).X) + 48f, MinimumControlHeight);
+        var row = new Vector2(RejectReasons.Max(reason => ImGui.CalcTextSize(reason.Label).X) + 48f, LeastControlHeight);
         var size = new Vector2(row.X + (2f * padding), (RejectReasons.Count * row.Y) + (2f * padding));
         var (top, bottom) = (16f + _inset.Y, displaySize.Y - 16f - _inset.W);
         var (below, above) = (reject.Y + half + 8f, reject.Y - half - 8f - size.Y);

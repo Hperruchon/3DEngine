@@ -1,13 +1,13 @@
 ---
 id: 0175
 title: Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch"
-status: Accepted
+status: Amended
 topic: Clients, layout
 date: 2026-11-20
 supersedes: []
 superseded-by: []
 amends: ['0027', '0091', '0174']
-amended-by: []
+amended-by: ['0221']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Density.cs
   - 3DEngine.App/Ui/DesktopUi.Panel.cs
@@ -41,6 +41,8 @@ pixels in a row of 30 pixels leaves 2 pixels above and below, and the row line t
    device starts "Compact". The density does not change with the last input. Each other control keeps 44 pixels: the
    ring, the anchors, the pad, the path line, the file menu, the filter, "Show all", the rows of a selected body and the
    cells of the net of the views.
+   ADR-0221 item 4 (phase R47, TASK-0531): on a phone a row "For touch" and each other control is 48 units (48 dp), and a
+   row "Compact" keeps 30 units.
 2. **The setting (amends ADR-0174 item 5).** The net of the views holds "Compact" in the cell at the left of "Top" and "For
    touch" in the cell at its right, on the row of "Top". The cell of the density in use has the colour of a tool in use. A
    tap sets that density and does not close the net. The text of a cell that is too wide gets smaller, as for
@@ -79,3 +81,4 @@ the structure view (ADR-0174) use the same densities.
 
 - 2026-11-20 · TASK-0420 · The record, from the choice of the owner of 2026-11-18 (density B, 30 pixels) and the order "start
   R31b" of 2026-11-20.
+- 2026-12-06 · TASK-0531 · ADR-0221 item 4 amends item 1: on a phone each control and a row "For touch" are 48 units.

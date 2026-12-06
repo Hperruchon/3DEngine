@@ -80,7 +80,7 @@ internal sealed unsafe partial class DesktopUi
         var (left, top, width) = PadPlace(displaySize, _padCompact);
         var bottom = displaySize.Y - 16f - (_padLow ? 0f : AnchorRow) - _inset.W;
         var rows = PadLines(portrait);
-        var height = Math.Max(Math.Min(PadNeed(pad, rows.Length, _padCompact), bottom - top), MinimumControlHeight);
+        var height = Math.Max(Math.Min(PadNeed(pad, rows.Length, _padCompact), bottom - top), LeastControlHeight);
         ImGui.SetNextWindowPos(new Vector2(left, top), ImGuiCond.Always);
         ImGui.SetNextWindowSize(new Vector2(width, height), ImGuiCond.Always);
         if (ImGui.Begin(PadName, PadFlags))
@@ -97,7 +97,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 if (_padCompact && index > 0)
                     ImGui.SameLine();
-                if (ImGui.Selectable($"{fields[index].Name} = {fields[index].Text}  {pad.Unit}##field{index}", pad.Active == index, ImGuiSelectableFlags.None, new Vector2(fieldWidth, MinimumControlHeight)))
+                if (ImGui.Selectable($"{fields[index].Name} = {fields[index].Text}  {pad.Unit}##field{index}", pad.Active == index, ImGuiSelectableFlags.None, new Vector2(fieldWidth, LeastControlHeight)))
                     pad.Select(index);
                 Item(PadItem(fields[index].Name));
             }
@@ -108,7 +108,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 if (_padCompact)
                     ImGui.SameLine();
-                if (ImGui.Button(PutOnSheetLabel, new Vector2(_padCompact ? fieldWidth : ImGui.GetContentRegionAvail().X, MinimumControlHeight)))
+                if (ImGui.Button(PutOnSheetLabel, new Vector2(_padCompact ? fieldWidth : ImGui.GetContentRegionAvail().X, LeastControlHeight)))
                     _actions.Add(new PutOnSheetAction(flat, sheetValue));
                 Item(PadItem(PutOnSheetLabel));
             }
@@ -134,7 +134,7 @@ internal sealed unsafe partial class DesktopUi
                         ImGui.SameLine();
                     var text = ImGui.CalcTextSize(row[column]).X;
                     ImGui.SetWindowFontScale(Math.Clamp((key - (2f * PadKeyMargin)) / Math.Max(text, 1f), PadKeyLeastScale, 1f));
-                    if (ImGui.Button(row[column], new Vector2(key, MinimumControlHeight)))
+                    if (ImGui.Button(row[column], new Vector2(key, LeastControlHeight)))
                         Press(pad, row[column]);
                     ImGui.SetWindowFontScale(1f);
                     Item(PadItem(row[column]));
@@ -214,7 +214,7 @@ internal sealed unsafe partial class DesktopUi
     private string[][] PadLines(bool portrait) => _padCompact && !portrait ? PadLinesOfTen : PadRows;
 
     // The bottom of the command line on a landscape display, and the gap under it.
-    private float CommandBottom => 16f + _inset.Y + MinimumControlHeight + 8f;
+    private float CommandBottom => 16f + _inset.Y + LeastControlHeight + 8f;
 
     // ADR-0172 item 2: the height of the pad with a number of lines of keys: the padding, the title, a row of each field,
     // the line of the value, the line of a message, the separator, and the lines of keys, each with the gap of an item. A
@@ -224,10 +224,10 @@ internal sealed unsafe partial class DesktopUi
         var style = ImGui.GetStyle();
         var gap = style.ItemSpacing.Y;
         var text = ImGui.GetTextLineHeight() + gap;
-        var fields = compact ? MinimumControlHeight + gap : text + (pad.Fields.Count * (MinimumControlHeight + gap));
+        var fields = compact ? LeastControlHeight + gap : text + (pad.Fields.Count * (LeastControlHeight + gap));
         return (2f * style.WindowPadding.Y) + fields + text
-            + (pad.Message is null ? 0f : text) + (compact || SheetValue() is null ? 0f : MinimumControlHeight + gap)
-            + 1f + gap + (lines * (MinimumControlHeight + gap)) - gap;
+            + (pad.Message is null ? 0f : text) + (compact || SheetValue() is null ? 0f : LeastControlHeight + gap)
+            + 1f + gap + (lines * (LeastControlHeight + gap)) - gap;
     }
 
     // ADR-0176 item 2 (phase R30e, TASK-0421): the words of the line of the pad that puts its value on a sheet.

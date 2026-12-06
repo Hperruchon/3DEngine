@@ -314,7 +314,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 // Finding V153 (TASK-0324): each listed command has an identifier of its own, also when two names are equal.
                 // Until TASK-0324 two equal names shared one identifier, and a tap on the second one gave no action.
-                if (ImGui.Selectable($"{matches[index].Name}##Command{index}", index == _commandIndex, ImGuiSelectableFlags.None, new Vector2(width, MinimumControlHeight)))
+                if (ImGui.Selectable($"{matches[index].Name}##Command{index}", index == _commandIndex, ImGuiSelectableFlags.None, new Vector2(width, LeastControlHeight)))
                     chosen = matches[index];
                 Item(CommandListItem(matches[index].Name));
             }

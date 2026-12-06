@@ -105,6 +105,14 @@ if [ "$drawn" = 1 ]; then
   component=org.threedengine.phone/org.threedengine.phone.MainActivity
   first_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
   wait_draw 1 "the start"
+  # ADR-0221 item 1 (TASK-0531): the window takes the scale of the display, so its units are the points of Android.
+  scale=$(grep -m 1 "The scale of the user interface is " "$report" || true)
+  [ -n "$scale" ] || lifecycle_fail "the log gives no scale of the user interface"
+  echo "::notice title=Scale::${scale:0:300}"
+  case "$scale" in
+    *"the scale of the display is 1 "*) ;;
+    *"The scale of the user interface is 1,"*) lifecycle_fail "the scale of the user interface is 1 on a display with another scale" ;;
+  esac
   # 1 The picker: the program opened it after its first frame, and Back cancels it.
   picker=""
   for _ in $(seq 1 15); do

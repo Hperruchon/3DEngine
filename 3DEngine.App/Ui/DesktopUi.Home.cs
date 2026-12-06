@@ -61,10 +61,10 @@ internal sealed unsafe partial class DesktopUi
         ImGui.SetNextWindowSize(new Vector2(width, 0f), ImGuiCond.Always);
         // ADR-0172 item 3 (TASK-0418): the home screen is at most as high as the display less its margins, and a long list of
         // recent projects scrolls. Until TASK-0418 the last recent project was under the bottom edge at 640 by 360.
-        ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, Math.Max(displaySize.Y - 32f - _inset.Y - _inset.W, MinimumControlHeight)));
+        ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, Math.Max(displaySize.Y - 32f - _inset.Y - _inset.W, LeastControlHeight)));
         if (ImGui.Begin("3DEngine###Home", ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings))
         {
-            var full = new Vector2(-1f, MinimumControlHeight);
+            var full = new Vector2(-1f, LeastControlHeight);
             // ADR-0102 item 1 (TASK-0316): "Open project..." and "Import STL..." are two actions, so a person cannot take an
             // import for the open of a project.
             if (_homeProjects)
@@ -90,13 +90,13 @@ internal sealed unsafe partial class DesktopUi
                 foreach (var path in recent)
                 {
                     var start = ImGui.GetCursorScreenPos();
-                    if (ImGui.Selectable($"{Path.GetFileNameWithoutExtension(path)}##{RecentItem(path)}", false, ImGuiSelectableFlags.None, new Vector2(0f, MinimumControlHeight)))
+                    if (ImGui.Selectable($"{Path.GetFileNameWithoutExtension(path)}##{RecentItem(path)}", false, ImGuiSelectableFlags.None, new Vector2(0f, LeastControlHeight)))
                         _actions.Add(new OpenRecentAction(path));
                     Item(RecentItem(path));
                     var name = ImGui.CalcTextSize(Path.GetFileNameWithoutExtension(path)).X + 16f;
                     var room = ImGui.GetItemRectMax().X - start.X - name;
                     if (Path.GetDirectoryName(path) is { Length: > 0 } folder && room >= 48f)
-                        ImGui.GetWindowDrawList().AddText(new Vector2(start.X + name, start.Y + ((MinimumControlHeight - ImGui.GetTextLineHeight()) / 2f)),
+                        ImGui.GetWindowDrawList().AddText(new Vector2(start.X + name, start.Y + ((LeastControlHeight - ImGui.GetTextLineHeight()) / 2f)),
                             ImGui.GetColorU32(ImGuiCol.TextDisabled), FitStart(folder, room));
                 }
             }
@@ -118,7 +118,7 @@ internal sealed unsafe partial class DesktopUi
             ImGui.TextUnformatted(message.Text);
             ImGui.PopTextWrapPos();
             ImGui.TextDisabled(message.Code);
-            var full = new Vector2(-1f, MinimumControlHeight);
+            var full = new Vector2(-1f, LeastControlHeight);
             if (ImGui.Button(ChooseAnotherLabel, full))
             {
                 _message = null;
@@ -149,7 +149,7 @@ internal sealed unsafe partial class DesktopUi
             ImGui.TextUnformatted("This part has no file. Save it as a project before the change?");
             ImGui.PopTextWrapPos();
             Item(QuestionItem);
-            var full = new Vector2(-1f, MinimumControlHeight);
+            var full = new Vector2(-1f, LeastControlHeight);
             foreach (var (label, answer) in new[] { (SaveAsLabel, ChangeAnswer.SaveAs), (DiscardLabel, ChangeAnswer.Discard), (CancelLabel, ChangeAnswer.Cancel) })
             {
                 if (ImGui.Button($"{label}##Question", full))
