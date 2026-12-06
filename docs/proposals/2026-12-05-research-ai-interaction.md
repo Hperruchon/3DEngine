@@ -49,7 +49,7 @@ Each line names a file that this session read on `main` at `f69339a3`, or on the
 | A direct change | `POST /commands` applies a command at once. The guide says "Do not change the Document of a person with `POST /commands`", in text only | guide section 1, third rule; `Engine.Api.Http/Endpoints/CommandsEndpoint.cs` |
 | Who changed it | No command records its author (ADR-0092, Context), except that `groupId` marks the commands of an accepted proposal (ADR-0188 item 1). The window shows "agent connected" while a client listens to the event stream | ADR-0092 Context; ADR-0188; `3DEngine.App/Ui/DesktopUi.Fixed.cs` line 322 |
 | The selection | A state of the client (ADR-0007). The agent does not see it | ADR-0007, table "Permitted ephemeral state" |
-| Planned: the context of the person | A message at each change of the selection, `GET /context`, targets of a proposal, a proposal with targets and no command as a question | ADR-0212 item 8, rows P23 and R39 (branch `constraints-record`) |
+| Planned: the context of the person | A message at each change of the selection, `GET /context`, targets of a proposal, a proposal with targets and no command as a question | ADR-0212 item 8 of `constraints-record`, rows P23 and R39 (branch `constraints-record`) |
 | Planned: the propose-first rule | Row P17b adds the rule to the guide | row P17b (branch `constraints-record`) |
 
 Two facts follow from the table:
@@ -164,7 +164,7 @@ commands is not.
   target to the person before it acts; the CAD agents of research check their own work after the action with renders
   (CAD-Assistant, https://arxiv.org/html/2412.13810; CADCodeVerify, https://arxiv.org/html/2410.05340; both opened).
 
-**For this repository:** P23 and R39 (ADR-0212 item 8) match this research. Two details are new. The pointing comes before the
+**For this repository:** P23 and R39 (ADR-0212 item 8 of `constraints-record`) match this research. Two details are new. The pointing comes before the
 words, so the agent must use the selection at the time of the message, not a later one. And the highlight must cover what will
 change, which the preview of the bodies already gives.
 
@@ -228,7 +228,7 @@ means `Engine.Api.Http`. No candidate changes the replay or adds a transcendenta
 | C6 | Accept a prefix of the commands | 3.3 (Copilot) | Needs a second preview of the prefix. Later |
 | C7 | Accept names the consequence; the panel says what the checks prove and do not check; a body that goes has its own outline | 3.2, 3.6 | Window only, from the preview and ADR-0157 item 7 |
 | C8 | The steps of undo show the actor and the summary | 3.5 | The window has no list of steps today (`3DEngine.App/Ui/DesktopUi.Fixed.cs`, "Undo: text"). The mark "Agent" can come from `groupId`; the summary after an open needs a member of the log (contract, ADR) |
-| C9 | The context of the person and targets of a proposal (P23, R39), with the selection at the time of the message | 3.4 | Already decided (ADR-0212 item 8). The time of the selection is a detail of P23 |
+| C9 | The context of the person and targets of a proposal (P23, R39), with the selection at the time of the message | 3.4 | Already decided (ADR-0212 item 8 of `constraints-record`). The time of the selection is a detail of P23 |
 | C10 | A question proposal answered with another piece | 3.4 (Clark and Brennan) | R39 plus the context message: "No", then a new selection, then "Yes" |
 | C11 | Alternatives: the agent posts two or three proposals as one set, and the person picks one | 3.2 (Chateau, Parallel Paths, Fusion) | Surface: a set identifier; the window shows "1 of 3". Later |
 | C12 | Selective undo of one agent step | 3.5 (Prakash and Knister) | Rules for each command kind; a large engine change. Later |

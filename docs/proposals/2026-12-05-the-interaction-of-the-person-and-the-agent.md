@@ -6,6 +6,9 @@ TASK-0521 (P0.215) wrote this proposal on 2026-12-05 from the research report
 `docs/proposals/2026-12-05-research-ai-interaction.md`. It changes nothing yet. Each row waits for the answers of the owner,
 and each row that changes the surface or the window opens its own ADR.
 
+**Recorded.** The owner took A for Q1 to Q5 (2026-12-05 and 2026-12-06). ADR-0214 (TASK-0522) records the answers and the
+corrections of section 6, and `docs/roadmap.md` has the rows P26, R43 and P27.
+
 **What the owner must read:** section 1 (the model, five lines), section 3 (four questions), section 6 (the second
 check and Q5), and the boards of the canvas
 `https://claude.ai/artifact/AXEMteBuKJYc35eeCb2uSW`. Each board draws the window of today, from the image test
@@ -48,7 +51,7 @@ agent (row P17b, options A, B and C), and the owner asked for research first, so
 | 2 | Reject opens five reasons and takes a free text; the closed proposal gives the agent `answer` | 2 | P26, new | 1 | no |
 | 3 | Accept names the consequence; a body that goes has a dotted outline and the word "goes"; the panel says what the preview did not check | 4 | R43, new | 1 | no |
 
-Boards 3, 5 and 6 show later work: an edit of a value (R42), the pointers of P23 and R39 as ADR-0212 item 8 decided them, and
+Boards 3, 5 and 6 show later work: an edit of a value (R42), the pointers of P23 and R39 as ADR-0212 item 8 of `constraints-record` decided them, and
 a list of steps with the actor (R44).
 
 ### The rows

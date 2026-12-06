@@ -16066,3 +16066,31 @@ New tests: 0. The test list holds 3645 after the merge of `main` (2206 in `Engin
 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15, so the register is full until one entry
 closes. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones followed it; the limit is fifteen. The
 failed runs since the entry v0.503, from the runs: none. Run 47571697004 of `cc86a476` on `main` passed in attempt 1.
+
+## v0.505 — The record of the answers on the interaction of the person and the agent (P0.216, TASK-0522)
+
+The owner took A for Q1 to Q4 of the model of the interaction of the person and the agent on 2026-12-05, and A for Q5 on
+2026-12-06, and said "Yes, record them". This task records them. It changes no code and no guide.
+
+- ADR-0214 holds the decisions: one door for an agent on the desktop with a start option for a development run (P17b), the
+  rule "an edit of the person is intent" for the guide, a reason with a reject (P26), the consequence on Accept (R43), a draft
+  for a long task (P27), the order, the later work and what the model does not take.
+- `docs/roadmap.md` gets the rows P26, R43 and P27. R37 now comes after P17b and P27 and sends its long task as a draft. The
+  section "Order" gives the next rows: P26, R43, P27, P17b, then R37.
+- Register entry R-0094 is closed. The new text of P17b waits for the merge of `constraints-record`, which holds the row.
+
+Correction: the report, the proposal and R-0094 cited "ADR-0212 item 8" and "ADR-0212 item 11". Those are items of the
+ADR-0212 of the branch `constraints-record`; on `main` ADR-0212 is the mesh tools of R36. Each citation now names the branch.
+That branch must renumber its ADR-0212 before it merges.
+
+**Proof.** The write-set check, `eng/repo-gates` and `dotnet test` pass locally on the branch after the merge of `main` at
+`cc86a476`.
+
+**Not verified.**
+- A session that plans R37 used TASK-0521, ADR-0213 and v0.504 in a note of 2026-12-06. This branch holds TASK-0521, v0.504,
+  TASK-0522, ADR-0214 and v0.505. The branch that merges second renumbers. If R37 started before P17b and P27, the owner
+  decides if it waits.
+
+New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.504, from the runs: none.
