@@ -111,7 +111,7 @@ internal static class PhoneHost
                         break;
                     }
 
-                    var step = Foreground(window, host, files, assets, number);
+                    var step = Foreground(window, host, files, assets, number, turn);
                     if (step is Session.NewPart or Session.NewPartAfterLostSurface)
                     {
                         host.Dispose();
@@ -226,8 +226,9 @@ internal static class PhoneHost
         return !after.NewPart ? Session.LostSurface : after.Wait ? Session.NewPartAfterLostSurface : Session.NewPart;
     }
 
-    // The loop of one time in the foreground. number is the number of the document of the host (ADR-0219 item 2).
-    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number)
+    // The loop of one time in the foreground. number is the number of the document of the host (ADR-0219 item 2), and turn is
+    // the turn of the activity of the session.
+    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number, int turn)
     {
         using var engine = new NativeThreeDEngine(window, host, document: files, assets: assets);
         PhoneMeasure? measureRun = null;
@@ -270,6 +271,15 @@ internal static class PhoneHost
                 }
 
                 engine.HandleEvent(sdlEvent);
+            }
+
+            // ADR-0219 item 3 (TASK-0528): a newer activity holds SDL from its create, and the callbacks of this activity leave
+            // SDL then (MainActivity). So the engine of a stale session ends at its next frame, and the session gives up the
+            // window; until run 47712828799 it drew on until its surface was lost, and SDL then paused it with no resume.
+            if (turn != 0 && !SessionTurns.Phone.IsLast(turn))
+            {
+                Console.Error.WriteLine("3DEngine: a newer activity was created, so the engine of this session ends.");
+                return Session.Quit;
             }
 
             long now = System.Diagnostics.Stopwatch.GetTimestamp();

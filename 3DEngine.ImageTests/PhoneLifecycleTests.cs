@@ -143,19 +143,57 @@ public sealed class PhoneLifecycleTests
         }
     }
 
-    // ADR-0219 item 3 (phase R46, TASK-0528), run 47711192286: Android creates the new activity before it destroys the old one
-    // after a start with CLEAR_TASK. The destroy of a stale activity must not reach the events of SDL of the newest activity,
-    // so it runs the onDestroy of SDL with mBrokenLibraries true, and gives the flag back.
+    // ADR-0219 item 3 (phase R46, TASK-0528): after a start with CLEAR_TASK, Android creates the new activity before it stops
+    // and destroys the old one. The destroy (run 47711192286), the stop (run 47712817236) and the lost surface (run
+    // 47712828799) of the old activity reached SDL of the newest activity. So each callback of a stale activity runs the
+    // callback of SDLActivity with mBrokenLibraries true and gets back the flag and the state, and its surface skips SDL.
     [Fact]
-    public void The_Destroy_Of_A_Stale_Activity_Leaves_The_Events_Of_SDL()
+    public void Each_Callback_Of_A_Stale_Activity_Leaves_SDL()
+    {
+        var activity = ReadSource("3DEngine.Android", "MainActivity.cs");
+        Assert.Matches(@"private bool IsStale => _turn != 0 && !SessionTurns\.Phone\.IsLast\(_turn\);", activity);
+        Assert.Matches(
+            @"private void ForSdl\(string callback, Action call\)\s*\{\s*if \(!LeavesSdl\(callback\)\)\s*\{\s*call\(\);\s*return;\s*\}\s*var broken = MBrokenLibraries;\s*var next = MNextNativeState;\s*var resumed = MIsResumedCalled;\s*MBrokenLibraries = true;\s*try\s*\{\s*call\(\);\s*\}\s*finally\s*\{\s*MBrokenLibraries = broken;\s*MNextNativeState = next;\s*MIsResumedCalled = resumed;\s*\}\s*\}",
+            activity);
+        foreach (var callback in new[] { "OnStart", "OnResume", "OnPause", "OnStop" })
+            Assert.Matches(@"protected override void " + callback + @"\(\) => ForSdl\(""[a-z ]+"", base\." + callback + @"\);", activity);
+        Assert.Matches(@"public override void OnWindowFocusChanged\(bool hasFocus\) => ForSdl\(""[a-z ]+"", \(\) => base\.OnWindowFocusChanged\(hasFocus\)\);", activity);
+        Assert.Matches(@"protected override void OnDestroy\(\)\s*\{(?:(?!\n    \})[\s\S])*ForSdl\(""destroy"", base\.OnDestroy\);\s*\}", activity);
+        Assert.Matches(@"protected override SDLSurface\? CreateSDLSurface\(Context\? context\) => new ActivitySurface\(context, this\);", activity);
+        foreach (var callback in new[] { "SurfaceCreated(holder)", "SurfaceChanged(holder, format, width, height)", "SurfaceDestroyed(holder)" })
+            Assert.Matches(@"if \(!_activity\.LeavesSdl\(""[a-z ]+""\)\)\s*base\." + System.Text.RegularExpressions.Regex.Escape(callback) + ";", activity);
+    }
+
+    // ADR-0219 item 3 (TASK-0528), run 47712828799: the engine of a stale session drew on until its surface was lost, and SDL
+    // then paused it with no resume, so it kept the window. The engine now ends at the first frame after a newer create.
+    [Fact]
+    public void The_Engine_Of_A_Stale_Session_Ends_At_Its_Next_Frame()
+    {
+        var host = ReadSource("3DEngine.Android", "PhoneHost.cs");
+        Assert.Contains("Foreground(window, host, files, assets, number, turn);", host, StringComparison.Ordinal);
+        Assert.Matches(
+            @"engine\.HandleEvent\(sdlEvent\);\s*\}\s*(//[^\n]*\n\s*)*if \(turn != 0 && !SessionTurns\.Phone\.IsLast\(turn\)\)\s*\{[^}]*return Session\.Quit;\s*\}\s*long now",
+            host);
+    }
+
+    // ADR-0219 item 3 (TASK-0528): a session that SDL paused in the background waits for a resume with no time limit, and the
+    // callbacks of its stale activity leave SDL. So the create of a new activity resumes SDL for it, before base.OnCreate
+    // makes a new semaphore for the events of the life cycle.
+    [Fact]
+    public void A_Create_Resumes_A_Paused_Earlier_Session_Before_SDL_Starts_Again()
+    {
+        var activity = ReadSource("3DEngine.Android", "MainActivity.cs");
+        Assert.Matches(
+            @"protected override void OnCreate\(Bundle\? savedInstanceState\)\s*\{\s*_turn = SessionTurns\.Phone\.Begin\(\);[^\n]*\n\s*Console\.Error\.WriteLine\([^\n]*\n(\s*//[^\n]*\n)*\s*if \(MSDLThread is not null && NativeState\.Paused!\.Equals\(MCurrentNativeState\)\)\s*\{[^}]*NativeResume\(\);\s*\}\s*base\.OnCreate\(savedInstanceState\);",
+            activity);
+    }
+
+    private static string ReadSource(string project, string file)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "3DEngine.sln")))
             directory = directory.Parent;
-        var activity = File.ReadAllText(Path.Combine(directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln."), "3DEngine.Android", "MainActivity.cs"));
-        Assert.Matches(
-            @"protected override void OnDestroy\(\)\s*\{[\s\S]*?if \(_turn != 0 && !SessionTurns\.Phone\.IsLast\(_turn\)\)\s*\{[^}]*var broken = MBrokenLibraries;\s*MBrokenLibraries = true;\s*try\s*\{\s*base\.OnDestroy\(\);\s*\}\s*finally\s*\{\s*MBrokenLibraries = broken;\s*\}\s*return;\s*\}\s*base\.OnDestroy\(\);\s*\}",
-            activity);
+        return File.ReadAllText(Path.Combine(directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln."), project, file));
     }
 
     // The review of Codex of v0.271 (TASK-0287): each query of a surface in the code of Vulkan checks its result, so a lost

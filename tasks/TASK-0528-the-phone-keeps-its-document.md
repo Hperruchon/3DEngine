@@ -124,3 +124,17 @@ Self-review: the session read its own diff of the code before the close. It foun
   seconds after the last draw (finding D5). `governed-by` gets ADR-0220 of P27, which the merge of `main` brought (finding
   D4). Four injections, each restored from its saved text, each made a test of `PhoneLifecycleTests` fail: the stale
   destroy that reaches SDL, the flag not given back, the take before the window, and the hint before the hold.
+- 2026-12-06: runs 47712817236 and 47712828799 of `7046bca0` failed on the emulator in two other orders. In the first, the
+  `onStop` of the old activity paused SDL after the new session started, and the new session waited for a resume that
+  never came. In the second, the old engine drew on until the old surface was destroyed after the new session started; SDL
+  paused, the old session waited for a resume inside the pump of SDL, and it kept the window, so the new session ended
+  with "The window of an earlier session of this process stayed for 10 seconds". Each callback of the life cycle of a stale
+  activity now runs with `mBrokenLibraries` true and gets back the state of SDL, its surface skips SDL, and the engine of a
+  stale session ends at its next frame. Four injections, each restored from its saved text, each made a test of
+  `PhoneLifecycleTests` fail: the stop that reaches SDL, the next state not given back, the lost surface that reaches SDL,
+  and the engine that draws on.
+- 2026-12-06: the self-review of that change found one more order. A create resets the thread of SDL and sends no resume, so
+  a session that SDL paused in the background (the Home key, then a start with CLEAR_TASK) waited with no time limit and
+  kept the window. The create now resumes SDL for it before `base.OnCreate`, because `nativeSetupJNI` there makes a new
+  semaphore for the events of the life cycle. The job of the emulator adds this destroy in the background. Two injections
+  made `A_Create_Resumes_A_Paused_Earlier_Session_Before_SDL_Starts_Again` fail: no resume, and the resume after the create.
