@@ -148,16 +148,26 @@ internal sealed unsafe partial class DesktopUi
                     commands.Add(($"{CutLabel} {RowText(tool)}", () => _actions.Add(new CutBodyAction(body.Id, tool.Id))));
                 // ADR-0199 items 1 and 2 (phase R23, TASK-0497): no move for a body that a joint holds, and "Turn" for the child
                 // of a pivot.
+                // ADR-0212 items 1 and 5 (phase R36, TASK-0520): no move for a mesh body, which a Translate refuses (E-MESH-UNSUPPORTED);
+                // until TASK-0520 the command line gave it "Move". After the sixth tap of "Joint", the three kinds of the joint.
+                if (ChoosesJoint(body))
+                {
+                    foreach (var (label, _) in JointKinds)
+                        commands.Add((label, () => Use(label, body)));
+                }
                 if (Turns(body))
                     commands.Add((TurnLabel, () => Use(TurnLabel, body)));
-                else if (!Held(body))
+                else if (!Held(body) && !Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
                 // ADR-0202 items 1 and 3 (phase R27, TASK-0503): "Turn" and "Snap" of a body that no joint holds, as on the ring.
+                // ADR-0212 item 1: "Snap" of a mesh body with no selected face, and "Joint".
                 if (Places(body))
                 {
                     commands.Add((TurnLabel, () => Use(TurnLabel, body)));
-                    if (_face is not null)
+                    if (_face is not null || Mesh(body))
                         commands.Add((SnapLabel, () => Use(SnapLabel, body)));
+                    if (Mesh(body))
+                        commands.Add((JointLabel, () => Use(JointLabel, body)));
                 }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));

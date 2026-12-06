@@ -143,3 +143,5 @@ Self-review: five goldfish reviewers with no earlier context read the first vers
   draft, row P27). Not taken: the revision key now (design review), because a ready draft does not change.
 - 2026-12-06: the owner took Q5 A (a draft, row P27). The proposal, R-0094 and the ledger entry record it. R-0094 now
   waits for a task that records Q1 to Q5 in an ADR and the roadmap; this task may not write either (its write set).
+- 2026-12-06: merged `main` at `cc86a476` (R36, v0.503) into the branch. The one conflict was the end of the ledger; the
+  entry v0.503 now comes before v0.504, and the counts of v0.504 follow the merge (3645 tests, 9 product milestones).

@@ -15980,6 +15980,48 @@ New tests: 1 in `PoseSequenceTests`. The test list holds 3636 (2206 in `Engine.T
 v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.501, from the runs: none;
 runs 47555211002 of `5724507b` and 47556072965 of `4d00ff5c` on `p22a-urdf-export` passed each of their 7 jobs in attempt 1.
 
+## v0.503 — The mesh tools of the window (R36, TASK-0520)
+
+Row R36 gives a person in the window the tools of a mesh body that K26 (ADR-0209) made possible. The owner answered the two
+questions of the row on 2026-12-05 with the recommended option, and ADR-0212 records them: Q1 A, a ring tool "Joint" of three
+taps on each rim and a kind, which sends one `AddJoint` of two connectors of the mode "rim"; Q2 A, "Snap" on the plane of the
+tapped triangle, a connector of the mode "frame". ADR-0212 amends ADR-0202 items 1 and 5. No change of `Engine.Contracts` or of
+`Engine.Core`.
+
+**The tools.** A mesh body that no joint holds gets "Turn", "Snap" and "Joint" on the ring and in the command line, and no
+"Move". "Turn" is the pad of ADR-0202 with no change. "Snap" of a mesh child arms a first tap on the child, because a mesh body
+has no face to select. A tap on a mesh gives the tap point, the normal of the tapped triangle turned to the eye, and the first
+corner of the triangle, each in the frame of the body; `PickHit` now gives that corner (`Corner`). "Joint" arms three taps on the
+rim of a hole of the child and three on one other mesh body; then the ring of the child shows "Fixed", "Pivot" and "Slider". The
+window puts the points of each rim in the order whose normal points to the eye, so the two visible sides face each other.
+
+**Corrections.** The command line gave "Move" to a mesh body, which a `Translate` refuses (`E-MESH-UNSUPPORTED`); it now does not.
+The test of R27 said that a mesh body has no "Turn" and no "Snap"; that part moved to `MeshToolTests` with the new rule. A
+review agent read the diff: the side of a rim came from the normals of the tapped triangles, which are at a right angle to the rim
+for a tap on the wall of a hole, so the side was random there; it now comes from the directions to the eye of the taps. The same
+review corrected two messages, a false sentence of the ADR and a test comment with no test of a fixed joint.
+
+**The turn handle.** The handle of R23 reads the frame of the parent connector in the joint record, and a mesh connector has
+it. A test shows that the handle of a mesh child has its pivot at the centre of the rim of the parent, with no code change.
+
+**Proof.** `MeshToolTests` (9 tests) checks the frame of a tap, the order of a rim, the corner of the pick, each pair of
+sides of "Snap" through the engine, the six taps and the kind of "Joint" through the engine, the wrong taps, the ring and the
+command line. 31 injections in the window code, each caught by a test, and each file restored from its saved text. A clean
+build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- No person saw the window, and continuous integration has not run on this commit.
+- The host code that picks the taps and sends the commands (`NativeThreeDEngine`) has no test, because it needs a window.
+- The first corner of a triangle comes from the tessellation of the window, so the zero of the angle of a snap on a mesh is not
+  visible to a person.
+
+New tests: 9 in `MeshToolTests`. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of
+v0.484, 9 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run
+47557626922 of `520b9e5e` on `k28-pose-sequence` failed in attempt 1 in the job "Gate on windows-latest" only, with the close
+1007 of `EventsEndpointWireShapeTests.Subscription_Reset_Snapshot_Matches_ADR_0010_Shape`; the next commit started run
+47558513373, which passed each of its 7 jobs, as did runs 47559388417 and 47560182154 (main).
+
 ## v0.504 — Research and one model of the interaction of the person and the agent (P0.215, TASK-0521)
 
 The owner review of 2026-12-04 asks for the loop "understand the target, propose a change, preview it, validate it, accept it,
@@ -16017,10 +16059,10 @@ Not verified:
 - The planning session reports that the review sessions changed the Document with `POST /commands`. This session did not see
   those sessions.
 - Nobody ran a shipped tool of the survey, and the mockups are drawings, not the window.
-- Continuous integration has not run on this commit.
+- Continuous integration ran on the branch before the merge of `main` (runs 47570739385, 47571132328, 47572493685 and
+  47644039797), and each passed in attempt 1.
 
-New tests: 0. The test list holds 3636 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1035 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 15 of 15, so the register is full until one entry closes. New diagnostic codes: 0. Since the
-review of v0.484, 8 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.502, from the runs: run 47557626922 of `520b9e5e` (the
-commit of v0.502) failed in the job "Gate on windows-latest" only (TASK-0519, Progress); run 47560182154 of `f69339a3` on
-`main` passed in attempt 1. The entry v0.503 is on the unmerged branch `constraints-record`.
+New tests: 0. The test list holds 3645 after the merge of `main` (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044
+in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15, so the register is full until one entry
+closes. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones followed it; the limit is fifteen. The
+failed runs since the entry v0.503, from the runs: none. Run 47571697004 of `cc86a476` on `main` passed in attempt 1.
