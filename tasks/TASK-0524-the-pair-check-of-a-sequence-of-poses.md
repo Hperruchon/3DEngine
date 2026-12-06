@@ -1,7 +1,7 @@
 ---
 id: 0524
 title: The pair check of a sequence of poses
-status: Active
+status: Done
 phase: K28
 opened: 2026-12-06
 depends-on: [0519]
@@ -77,7 +77,7 @@ pose of the SIXpack.
 - [x] The margin clears a far pair, and an intended pair is not checked.
 - [x] A pair above the limit of work has no answer, and the pose goes on.
 - [x] A text of poses that is not valid is refused with its code.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -87,7 +87,7 @@ for each pair, and the shape of the answer. The owner can change them.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch k28-check-poses) · v0.507
 
 ## Method
 
@@ -120,3 +120,5 @@ Self-review: the session read its own diff (Progress); two comments gave times t
 - 2026-12-06: the session read its own diff. Two comments of the handler gave times that the measure no longer supports; the
   comment of `MeasureTarget` did not say what the error of `OfRecord` is; the comment of the mesh test named 45 degrees only.
   Each is corrected.
+- 2026-12-06: run 47655980212 of `09f6d1c7` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.507.
