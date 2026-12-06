@@ -16164,3 +16164,38 @@ New tests: 4 in `SixpackArrangementTests`, and 1 in `SixpackScenarioTests` that 
 15 of 15. New diagnostic codes: 0. Since the review of v0.484, 11 product milestones followed it; the limit is fifteen. The
 failed runs since the entry v0.507, from the runs: none; runs 47655980212 of `09f6d1c7` on `k28-check-poses` and 47657085787 of
 `2e9327e5` on `main` passed each of their 7 jobs in attempt 1.
+
+## v0.509 — A reason with a reject (P26, TASK-0526)
+
+Row P26 gives a reason with a reject (ADR-0217), as the owner decided on 2026-12-05 (Q2 A of R-0094, ADR-0214 item 3). Until
+this entry a tap on Reject closed the proposal at once, and the agent read only the state `rejected`.
+
+**The window.** A tap on Reject opens a list of six reasons under its circle: "Wrong piece", "Wrong value", "Wrong approach",
+"Split it", "Not now" and "No reason". A tap on a reason closes the proposal with that reason, so a reject costs two taps. The
+reject takes the text of the command line, at most 280 characters; while the list shows, the empty field says "Add a text,
+then tap a reason" and lists no command. A second tap on Reject, Escape, Accept or another shown proposal closes the list with
+no reject. A portrait display has no command line, so its reject has no text.
+
+**The surface.** A rejected proposal gives `answer` on `GET /proposals/{id}`: `reason` is `wrong-target`, `wrong-value`,
+`wrong-approach`, `split`, `later` or null, and `text` is the text or null. Each other state gives `"answer": null`. No
+route rejects, so `Proposals.Reject` refuses a value out of that set with an exception and no new diagnostic code.
+`Engine.Contracts` does not change. The guide for an agent gives the meaning of each reason, says that an agent ignores a value
+that it does not know, and shows a reject with "Wrong value" and a text as a runnable example.
+
+**Proof.** The acceptance of the row: a reject with `wrong-value` and "keep 70" gives both on `GET /proposals/{id}`, in the
+tests of the surface and through the host of the desktop. In the window, a test types "keep 70", taps Reject and taps "Wrong
+value", and gets both in the reject. Four injections, each restored from its saved text, made a test fail: the queue drops the
+answer, the window gives no value for a reason, a tap on Reject rejects at once, and the command line lists commands while the
+list shows. A first run found that the list sized itself only in its second frame, so a tap in the next frame missed it; the
+list now has a fixed size. A clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- No person tried the two taps on a touch display; the tests drive the window with no GPU.
+
+New tests: 5 in `Engine.Tests` (the answer over HTTP and four refusals) and 9 in `RejectReasonTests`; four tests of the arc
+and the page now tap a reason after Reject. The test list holds 3670 (2222 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1053 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of
+v0.484, 12 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none;
+runs 47658338178 of `db547956` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed each of their 7 jobs in
+attempt 1.

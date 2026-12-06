@@ -521,10 +521,22 @@ public sealed class ProposedSheetTests
             ui.TakeActions();
             var at = Middle(ui.ItemRectangle(accept ? DesktopUi.ProposalAcceptItem : DesktopUi.ProposalRejectItem) ?? throw new InvalidOperationException("No end of the arc."));
             Assert.NotNull(ui.PagePaper);
-            Frame(Pointer(at, PointerButtons.None, PointerPhase.Move, 0));
-            Frame(Pointer(at, PointerButtons.Left, PointerPhase.Down, 50_000_000));
-            Frame(Pointer(at, PointerButtons.Left, PointerPhase.Up, 100_000_000));
-            Frame();
+            void Click(Vector2 point)
+            {
+                Frame(Pointer(point, PointerButtons.None, PointerPhase.Move, 0));
+                Frame(Pointer(point, PointerButtons.Left, PointerPhase.Down, 50_000_000));
+                Frame(Pointer(point, PointerButtons.Left, PointerPhase.Up, 100_000_000));
+                Frame();
+            }
+
+            Click(at);
+            // ADR-0217 item 2 (phase P26, TASK-0526): Reject opens the reasons over the page, and a reason rejects.
+            if (!accept)
+            {
+                Assert.Empty(ui.TakeActions());
+                Click(Middle(ui.ItemRectangle(DesktopUi.ProposalReasonItem("No reason")) ?? throw new InvalidOperationException("No reasons.")));
+            }
+
             Assert.Equal(accept ? [new AcceptProposalAction(proposal.Proposal)] : [new RejectProposalAction(proposal.Proposal)], ui.TakeActions());
             Assert.True(ui.PageOpen);
         }

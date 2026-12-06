@@ -50,6 +50,45 @@ internal sealed unsafe partial class DesktopUi
 
     public static string ProposalLineItem(int index) => $"Proposal:line:{index}";
 
+    // ADR-0217 item 2 (phase P26, TASK-0526): the list of the reasons that a tap on Reject opens, and each reason in it.
+    public const string ProposalReasonsItem = "Proposal:reasons";
+
+    public static string ProposalReasonItem(string label) => $"Proposal:reason:{label}";
+
+    // ADR-0217 item 2: the reasons in their order, each with the value of the answer of the proposal (ProposalReasons of the
+    // surface, which this project does not reference); "No reason" gives no value. A test compares the values with the surface.
+    public static IReadOnlyList<(string Label, string? Value)> RejectReasons { get; } =
+    [
+        ("Wrong piece", "wrong-target"),
+        ("Wrong value", "wrong-value"),
+        ("Wrong approach", "wrong-approach"),
+        ("Split it", "split"),
+        ("Not now", "later"),
+        ("No reason", null),
+    ];
+
+    // ADR-0217 item 3: the longest text of a reject, and the text of the empty command line while the reasons show.
+    public const int MostRejectText = 280;
+    public const string RejectTextHint = "Add a text, then tap a reason";
+    public const string RejectTextHintShort = "Add a text";
+
+    // ADR-0217 item 2: the proposal whose reasons show, or null.
+    private Guid? _reasonsFor;
+
+    // ADR-0217 item 2: true while the reasons of the shown proposal show.
+    internal bool ReasonsOpen => _reasonsFor is not null;
+
+    // ADR-0217 item 3: the text of a reject from the text of the command line: no control character, no space at an end, at
+    // most 280 characters with no half of a pair of surrogates at the cut, or null when nothing stays.
+    internal static string? RejectText(string typed)
+    {
+        ArgumentNullException.ThrowIfNull(typed);
+        var text = new string([.. typed.Where(character => !char.IsControl(character))]).Trim();
+        if (text.Length > MostRejectText)
+            text = text[..(char.IsHighSurrogate(text[MostRejectText - 1]) ? MostRejectText - 1 : MostRejectText)].TrimEnd();
+        return text.Length == 0 ? null : text;
+    }
+
     // The waiting proposals of this frame, the oldest first; the window shows the first one.
     private IReadOnlyList<ProposalCard> _proposals = [];
 
@@ -151,6 +190,9 @@ internal sealed unsafe partial class DesktopUi
     private void Proposal(Vector2 displaySize, LiveBody? body)
     {
         ProposalOutcomeLine(displaySize);
+        // ADR-0217 item 2: the reasons close when their proposal is no longer the shown proposal or applies, and on Escape.
+        if (_proposals.Count == 0 || _proposals[0].Id != _reasonsFor || _proposals[0].Applying || ImGui.IsKeyPressed(ImGuiKey.Escape))
+            _reasonsFor = null;
         if (_proposals.Count == 0)
             return;
 
@@ -493,7 +535,13 @@ internal sealed unsafe partial class DesktopUi
         // TASK-0422 the page took each tap on Accept and Reject.
         if (!card.Applying && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !(OverWindowAtRelease() && !_pageHovered) && ChipAt(io.MousePos) is null && RowAt(io.MousePos) is null
             && ProposalTargetAt(io.MousePos) is { } released && ProposalTargetAt(io.MouseClickedPos[0]) == released)
-            _actions.Add(released ? new AcceptProposalAction(card.Id) : new RejectProposalAction(card.Id));
+        {
+            // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject opens the reasons, and a second tap closes them; a tap on a
+            // reason rejects. Until TASK-0526 a tap on Reject rejected with no reason.
+            if (released)
+                _actions.Add(new AcceptProposalAction(card.Id));
+            _reasonsFor = released || _reasonsFor == card.Id ? null : card.Id;
+        }
 
         // The band of the arc: a light amber ground and an amber outline.
         // Finding V221 of the codebase review of 2026-11-20 (TASK-0426): while the sheet page shows, the arc draws on the list in
@@ -531,6 +579,8 @@ internal sealed unsafe partial class DesktopUi
         list.AddText(new Vector2(acceptWord.X, acceptWord.Y), Faded(DimensionColour, fade), AcceptLabel);
         _items[ProposalRejectItem] = new Vector4(reject.X - half, reject.Y - half, reject.X + half, reject.Y + half);
         _items[ProposalAcceptItem] = new Vector4(accept.X - half, accept.Y - half, accept.X + half, accept.Y + half);
+        if (_reasonsFor == card.Id)
+            ReasonList(displaySize, card, reject);
 
         // The caption above the arc, under the top bar. When the room above the arc is too small, the caption is the first
         // line inside the ring.
@@ -886,6 +936,48 @@ internal sealed unsafe partial class DesktopUi
         ImGui.PopStyleVar();
     }
 
+    // ADR-0217 item 2 (phase P26, TASK-0526): the six reasons in a list under the circle of Reject, each as high as a target of
+    // ADR-0027 item 6, so a reject costs two taps. The list goes above the circle when the room under it is too small, and else
+    // to the bottom of the display. A tap on a reason gives the reject with its value and the text of the command line.
+    private void ReasonList(Vector2 displaySize, ProposalCard card, Vector2 reject)
+    {
+        const float padding = 8f;
+        var half = ProposalButton / 2f;
+        var row = new Vector2(RejectReasons.Max(reason => ImGui.CalcTextSize(reason.Label).X) + 48f, MinimumControlHeight);
+        var size = new Vector2(row.X + (2f * padding), (RejectReasons.Count * row.Y) + (2f * padding));
+        var (top, bottom) = (16f + _inset.Y, displaySize.Y - 16f - _inset.W);
+        var (below, above) = (reject.Y + half + 8f, reject.Y - half - 8f - size.Y);
+        var y = below + size.Y <= bottom ? below : above >= top ? above : Math.Max(top, bottom - size.Y);
+        var x = Math.Clamp(reject.X - half, 16f + _inset.X, Math.Max(16f + _inset.X, displaySize.X - 16f - _inset.Z - size.X));
+        // The list has its size in its first frame, so a tap in the frame after the tap on Reject reaches its reason.
+        ImGui.SetNextWindowPos(new Vector2(x, y), ImGuiCond.Always);
+        ImGui.SetNextWindowSize(size, ImGuiCond.Always);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(padding));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, Vector2.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new Vector2(0.5f));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 8f);
+        if (ImGui.Begin("##ProposalReasons", FixedFlags & ~(ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.AlwaysAutoResize)))
+        {
+            foreach (var (label, value) in RejectReasons)
+            {
+                if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, row))
+                {
+                    _actions.Add(new RejectProposalAction(card.Id, value, RejectText(_command)));
+                    (_reasonsFor, _command, _commandIndex, _dropFocus) = (null, string.Empty, 0, true);
+                }
+
+                Item(ProposalReasonItem(label));
+            }
+
+            var (position, shown) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
+            _items[ProposalReasonsItem] = new Vector4(position.X, position.Y, position.X + shown.X, position.Y + shown.Y);
+            AddWindowRectangle();
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar(4);
+    }
+
     private void Shown(string item, string text, Vector4 rectangle)
     {
         _items[item] = rectangle;
@@ -981,4 +1073,5 @@ internal sealed record ProposalOutcome(string? State, int Applied, int Count, in
 // ADR-0092 item 6: Reject and Accept of the waiting proposal. The host applies them; no route of the surface does.
 internal sealed record AcceptProposalAction(Guid Proposal) : PanelAction;
 
-internal sealed record RejectProposalAction(Guid Proposal) : PanelAction;
+// ADR-0217 item 1 (phase P26, TASK-0526): a reject carries the value of its reason and its text, or null for each.
+internal sealed record RejectProposalAction(Guid Proposal, string? Reason = null, string? Text = null) : PanelAction;
