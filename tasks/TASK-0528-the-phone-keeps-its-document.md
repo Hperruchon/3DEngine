@@ -1,7 +1,7 @@
 ---
 id: 0528
 title: The phone keeps its document through the background, the picker and the Back key
-status: Active
+status: Done
 phase: R46
 opened: 2026-12-06
 depends-on: [0523]
@@ -90,9 +90,12 @@ Mechanical: the life cycle of ADR-0073 and ADR-0079, the turns of the sessions, 
 Judgement:  a surface and no open background event, not a foreground event, start the next engine; the process keeps the
             document of a destroyed activity; `SDL_Quit` after each window.
 Weakest:    the emulator destroys the activity with a start that clears its task, not with Back, because the keyboard takes
-            each Back (B4); the owner repeats Back on the S23 Ultra (R-0097).
+            each Back (B4); the owner repeats Back on the S23 Ultra (R-0097). The resume at the create covers an order that
+            no run gave (ADR-0219, Consequences).
 Self-review: the session read its own diff of the code before the close. It found no fault. The text of R-0097 still named
-            the Back key as a proof of the emulator; it is corrected.
+            the Back key as a proof of the emulator; it is corrected. After runs 47711192286, 47712817236 and 47712828799
+            the session read each callback of SDLActivity and SDLSurface that a stale activity can call, and found the
+            paused session in the background; `d16065b9` corrects it.
 
 ## Progress
 
@@ -138,3 +141,7 @@ Self-review: the session read its own diff of the code before the close. It foun
   kept the window. The create now resumes SDL for it before `base.OnCreate`, because `nativeSetupJNI` there makes a new
   semaphore for the events of the life cycle. The job of the emulator adds this destroy in the background. Two injections
   made `A_Create_Resumes_A_Paused_Earlier_Session_Before_SDL_Starts_Again` fail: no resume, and the resume after the create.
+- 2026-12-06: run 47714998998 of `d16065b9` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1
+  after the picker, the Home key, the destroy and the destroy in the background, in the same process. In the background
+  Android destroyed the old activity before the new create, so the resume at the create came after the end of the earlier
+  session and did no harm. Closed again at v0.512.

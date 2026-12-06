@@ -118,7 +118,8 @@ cases at each run.
 **Bad:** the causes come from the source of SDL, not from a device. The emulator runs Vulkan in software, and the S23 Ultra
 can give another order of events. The selection, the open pad and the camera still go at each return (ADR-0073). While the
 keyboard is open, the Back key closes only the keyboard, so the emulator tests a destroy by a new start and not by Back.
-Android can end the process in the background, and the document then goes. The test needs the first frame, which the
+Android can end the process in the background, and the document then goes. The resume at the create covers an order that
+no run gave: on the emulator Android destroyed the activity in the background before the new create (run 47714998998). The test needs the first frame, which the
 emulator can fail to draw (ADR-0061 item 3); the job then gives a warning and does not test the life cycle.
 
 **Next:** the owner repeats the three cases on the S23 Ultra (R-0097). Row R34 takes this record before its merge, and its
