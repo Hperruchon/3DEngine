@@ -87,3 +87,5 @@ process after a destroy, `SDL_Quit` at the end of each session, the Back key of 
   with no foreground event of SDL"). Its first Back went to the keyboard of Android, so the test now presses Back again.
   The injection of the old wait (run 47706943608) failed at "after the picker", and the injection with no `SDL_Quit` (run
   47706947490) failed in `PhoneLifecycleTests`.
+- 2026-12-06: run 47707800000 pressed Back three times, and each Back went to the keyboard of Android, which the program
+  keeps open (B4). The test now destroys the activity with the setting "Don't keep activities" and the Home key.

@@ -82,10 +82,11 @@ A also covers a destroy that the person does not cause, as R-0088 shows. B leave
    new start of the activity (ADR-0079 item 1) is a static of SDL, and `SDL_Quit` keeps it.
 4. **The test on the emulator.** The extra "picker" of the activity opens the picker of "Import STL..." after the first
    frame, as a tap does. `eng/android/smoke-emulator.sh` then cancels the picker with Back, presses the Home key and starts
-   the activity with the intent of the first start, presses Back, and starts the activity from the launcher. After each
+   the activity with the intent of the first start, destroys the activity, and starts it from the launcher. After each
    return the engine must draw document 1, in the same process, with no "failed to create window". A failure fails the job.
-   When the keyboard of Android is open, a Back closes only the keyboard, so the test presses Back again after 6 and after
-   12 seconds while the session lives (run 47706918490).
+   The program keeps the keyboard of Android open, and the keyboard takes each Back key (runs 47706918490 and
+   47707800000; B4, row R14g). So the test destroys the activity with the setting "Don't keep activities" of Android and
+   the Home key, as Android can destroy an activity in the background.
 5. **The amendments.** This record amends ADR-0073 item 3: a new engine needs a surface and no open background event, not a
    foreground event. It amends ADR-0079 item 3: a new start of the activity in the same process keeps the document of the
    session that ran.
@@ -101,9 +102,10 @@ lives. A destroy of the activity by Android, as in R-0088, keeps the document to
 cases at each run.
 
 **Bad:** the causes come from the source of SDL, not from a device. The emulator runs Vulkan in software, and the S23 Ultra
-can give another order of events. The selection, the open pad and the camera still go at each return (ADR-0073). Android can
-end the process in the background, and the document then goes. The test needs the first frame, which the emulator can fail
-to draw (ADR-0061 item 3); the job then gives a warning and does not test the life cycle.
+can give another order of events. The selection, the open pad and the camera still go at each return (ADR-0073). While the
+keyboard is open, the Back key closes only the keyboard, so the emulator tests a destroy by Android and not by the Back key.
+Android can end the process in the background, and the document then goes. The test needs the first frame, which the
+emulator can fail to draw (ADR-0061 item 3); the job then gives a warning and does not test the life cycle.
 
 **Next:** the owner repeats the three cases on the S23 Ultra (R-0097). Row R34 takes this record before its merge, and its
 hang after "Save as..." is checked again.
