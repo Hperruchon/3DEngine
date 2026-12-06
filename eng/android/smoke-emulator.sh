@@ -10,8 +10,8 @@
 # lines; the script writes them to the hash file, in the form of the hash file of the desktop runners, and fails
 # with no hash.
 # ADR-0219 (phase R46, TASK-0528): after the first frame the script checks the life cycle. The program opens the picker of
-# "Import STL..." (the extra "picker"), Back cancels it, the Home key and a new start follow, and the Back key destroys the
-# activity before a start from the launcher. After each return the engine must draw document 1 again, in the same process.
+# "Import STL..." (the extra "picker"), Back cancels it, the Home key and a new start follow, and a destroy of the activity
+# comes before a start from the launcher. After each return the engine must draw document 1 again, in the same process.
 # Usage: eng/android/smoke-emulator.sh <file.apk> <report file> <log of the emulator> <hash file>
 set -euo pipefail
 
@@ -121,12 +121,14 @@ if [ "$drawn" = 1 ]; then
   sleep 3
   timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
   wait_draw 3 "after the Home key"
-  # 3 The Back key destroys the activity, and a start from the launcher creates it again in the same process. A Back can
-  # close only the keyboard of Android, which the program opens at its start (run 47706918490), so the test presses Back
-  # again after 6 and 12 seconds while the session has not ended.
+  # 3 A destroy of the activity, and a start from the launcher that creates it again in the same process. The program keeps
+  # the keyboard of Android open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4 of the review of
+  # the phone, row R14g). So the test destroys the activity as Android can destroy an activity in the background: with the
+  # setting "Don't keep activities" of the options for developers, and the Home key.
+  timeout 30 "$adb" shell settings put global always_finish_activities 1 || true
+  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
   kept=0
-  for i in $(seq 1 15); do
-    case $i in 1|4|7) timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true ;; esac
+  for _ in $(seq 1 15); do
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
     if grep -q "3DEngine: the session keeps document 1 " "$report"; then
@@ -134,10 +136,11 @@ if [ "$drawn" = 1 ]; then
       break
     fi
   done
-  [ "$kept" = 1 ] || lifecycle_fail "after the Back key the session did not keep its document in 30 seconds"
+  timeout 30 "$adb" shell settings put global always_finish_activities 0 || true
+  [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
   timeout 60 "$adb" shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$component" > /dev/null 2>&1 || true
-  wait_draw 4 "after the Back key"
-  grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the Back key the new session did not take document 1"
+  wait_draw 4 "after the destroy"
+  grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
   if grep -q "failed to create window" "$report"; then
     lifecycle_fail "a session could not make its window: $(grep -m 1 "failed to create window" "$report" | cut -c1-300)"
   fi
@@ -145,7 +148,7 @@ if [ "$drawn" = 1 ]; then
   if [ -z "$first_pid" ] || [ "$first_pid" != "$last_pid" ]; then
     lifecycle_fail "the process changed from '$first_pid' to '$last_pid', so the test proves nothing"
   fi
-  echo "::notice title=Life cycle::the picker, the Home key and the Back key kept document 1 in process $first_pid"
+  echo "::notice title=Life cycle::the picker, the Home key and a destroy of the activity kept document 1 in process $first_pid"
 else
   echo "::warning title=Life cycle::the program drew no first frame, so the test of the life cycle did not run"
 fi
