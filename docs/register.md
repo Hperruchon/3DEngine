@@ -381,6 +381,9 @@ The query `CheckPoses` took 205 s for 5 poses of the SIXpack walk, and a query h
 runs, a command of the person in the window waits; a query of 20 such poses holds the Document for about 14 minutes.
 Exit: R37 measures the walk with the corrected order of the legs, and a task makes one pose of the SIXpack faster or runs the
 query outside the lock, or the owner accepts the cost.
+Progress 2026-12-06: R37 (TASK-0525) measured the walk with the order of the firmware: 5 poses took 244 s. A check of 17 poses
+of two bodies, the U bracket of leg 0 and the leg of leg 2, took 145 s: about 8.5 s for one moved mesh body and one pair. The
+session did not measure which part of that time is the build of the solid and which part is the check of the pair.
 
 ## Accepted compromises
 
