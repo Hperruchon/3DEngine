@@ -1,7 +1,7 @@
 ---
 id: 0522
 title: The record of the answers of the owner on the interaction of the person and the agent, in an ADR and the roadmap
-status: Active
+status: Done
 phase: P0.216
 opened: 2026-12-06
 depends-on: [0521]
