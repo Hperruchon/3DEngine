@@ -16200,8 +16200,14 @@ the pending roadmap, and the owner answered their questions G1 to G12. This task
   - the section "Order" starts with what waits for the owner and the lists "Next", "Parked" and "Dropped"; the dated order
     moves to a new section "History of the order".
 - The next rows: P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P26, R43 and P25.
+- `docs/proposals/2026-12-06-owner-review-phone.md` holds the review of the phone. On the order of the owner ("Yes, run it")
+  the planning session ran it on the S23 Ultra through `adb`, and the owner said "Commit and map it". In two of two tries
+  the app stayed black after a return from the background (new entry R-0096). The review gives steps for the message of
+  R-0088 and the cost of R-0059, and asks Q1 to Q6. Row R14g cites it.
 
 Correction:
+- Step 1 of `docs/android-test-sheet.md` named "Open file" and "No recent file" on the home screen of the phone. The phone shows
+  "Import STL..." and "New part"; the step now says so.
 - Two earlier records were not merged: ADR-0210 (P0.213, TASK-0516, v0.499) on the branch `owner-review-2026-12-04`, and
   ADR-0212 (P0.214, TASK-0520, v0.503) on the branch `constraints-record`. `main` gave those numbers to other work, except P0.214,
   which stays unused. So this record takes new numbers, and the two branches stay unmerged.
@@ -16223,10 +16229,11 @@ Not verified:
 - The behaviour of Onshape, SolidWorks and Fusion 360 comes from their own pages and from the research agents. Nobody ran
   these tools.
 - Nobody measured the replay of the log of a fork at a commit of the person, which row P27 needs.
+- The causes of B1 and B2 of the review of the phone are probable causes; nobody tested them.
 - Continuous integration has not run on this commit.
 
 New tests: 0. The test list holds 3656 (2217 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 13 of 15 (R-0092 and R-0095 accepted). New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
+`3DEngine.VisionTests`). Open entries: 14 of 15 (R-0092 and R-0095 accepted, R-0096 opened). New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
 followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none; runs 47658974351 of
 `2100e26f` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed in attempt 1, and runs 47650147509,
 47651668948 and 47652610421 of this branch passed in attempt 1.

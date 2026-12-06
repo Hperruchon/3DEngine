@@ -1034,7 +1034,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R14f1 | The pipeline builds the APK of the phone at each push, checks its ABIs and its native libraries, and keeps the APK for the owner (ADR-0061 item 9). TASK-0228. | 1 |
 | R14f2 | The APK holds its assemblies, and the pipeline starts it on the x86-64 emulator with Vulkan in software and reads its log (ADR-0061 item 9). TASK-0229. | 1–2 |
 | R14f3 | The probe of the determinism hash moves into `Engine.Core`, the program of the phone runs it on the emulator, and the pipeline compares four platforms (ADR-0061 item 8, ADR-0074). TASK-0233. | 1–2 |
-| R14g | The layout of the phone, inside the redesign of the desktop: each region of the redesign gives its form on the screen of the S23 Ultra (ADR-0061 item 9). | 8–15 |
+| R14g | The layout of the phone, inside the redesign of the desktop: each region of the redesign gives its form on the screen of the S23 Ultra (ADR-0061 item 9). The review of the phone of 2026-12-06 (`docs/proposals/2026-12-06-owner-review-phone.md`, B3, B4 and B8) is an input: controls of about 2.2 mm, the keyboard at the start and not at a name, and "Show" in the status line. | 8–15 |
 | R15 | The user interface of the desktop is one partial file for each region: the panel, the overlays, the window of the sketch, the window of the images and the pad, with no change of a line of code (the fallback queue of the owner, 2026-11-05). TASK-0234. | 1 |
 | R16 | The redesign of the desktop and of the phone, from the designer brief of 2026-11-05 (the "mix" direction): the theme and the fonts, then the layout slice by slice, with no change of the contract (the owner, 2026-11-06, evening). | 20–40 |
 | R16a | The theme "Proposed (harmonized)" of the brief: the colours of the panels, the clear of the scene, the colours of the marks and a casing under each mark, with no change of layout (ADR-0078). TASK-0246. | 1 |
@@ -1242,6 +1242,9 @@ adds a dated paragraph to the history.
   and the same run looks at the start of the activity (R-0088, due 2027-01-02). G11 A puts the run after P11c1. If P11c1 is
   not done by 2027-01-02, the owner runs the phone first, or extends the two entries.
 - The words of the objective of P0.219.
+- Q1 to Q6 of the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, section 8): the background of the phone (R-0096,
+  R-0088), the scale of the user interface (R-0059), the name of "Home", the name of a moved body, an overlap in the status
+  line, and "Joint" on the ring for a box (P11c1).
 
 ### Next
 

@@ -15,7 +15,9 @@ writes:
     - docs/proposals/2026-12-05-the-constraints-of-an-assembly.md
     - docs/proposals/2026-12-05-research-constraint-issues.md
     - docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md
+    - docs/proposals/2026-12-06-owner-review-phone.md
   modify:
+    - docs/android-test-sheet.md
     - tasks/TASK-0523-the-constraints-of-an-assembly-and-the-context-of-the-person.md
     - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
     - docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md
@@ -124,6 +126,12 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
             P11d; the map cited ADR-0214 item 1; and the plan that K33 closes R-0093 came from the session, not from the
             owner, with no line in the register. This task corrected each one: the register gets a progress line on
             R-0092 and R-0093, and the owner confirms K33. It corrected nine low points and three words of the language.
+            Fourth review (2026-12-06, of the review of the phone and its map): a new review agent read the staged diff. It
+            found one high point: B7 and part of B8 are the decided behaviour of ADR-0124 items 1 and 3; the map now says
+            so. It found five medium points: R-0088 claimed the same steps as its first case; "each return" claimed more
+            than two tries; three sizes for one control; the evidence outside the repository; and new scope in P11c1 with
+            no question. This task corrected each one: the text gives two of two tries and 2.2 mm, the review names where
+            the screenshots stay, and P11c1 becomes question Q6. It corrected ten low points and the language.
 
 ## Progress
 
@@ -159,3 +167,7 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   register, the review file and the entry v0.509 record it.
 - 2026-12-06: the owner answered "A for R-0092 and R-0095". Both entries move to the section "Accepted compromises" of the
   register, and leave the list "Waiting for the owner" of the roadmap. Open entries: 13 of 15.
+- 2026-12-06: on the order "Yes, run it", the planning session ran the review of the phone on the S23 Ultra through `adb`
+  (`main` 91027fcf). The owner said "Commit and map it". The review file maps each fault: new entry R-0096, progress lines of
+  R-0088 and R-0059, row R14g, step 1 of the test sheet, and Q1 to Q6 in "Waiting for the owner".
+- 2026-12-06: a fourth review agent read the staged diff; this task corrected its findings (block "Method").

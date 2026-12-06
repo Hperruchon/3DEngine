@@ -280,6 +280,9 @@ Progress 2026-12-03: TASK-0505 (R35) wrote the size to the log. On the S23 Ultra
 3088, the same as the pixels, with a scale of the display of 3.75; the emulator gives 1080 by 2253 at 2.625. The units are
 pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 2.6 mm high on that phone. The scale of the user
 interface of the exit is not done, so this entry stays open for it.
+Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) shows the cost. A control of 44 pixels is about 2.2 mm
+high at about 500 pixels per inch; the line of 2026-12-03 gave 2.6 mm in error. The home panel is about 420 by 170 pixels on a screen of 1440 by 3088. The setting "For touch" was on and does not
+change it (TASK-0523).
 
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt
@@ -319,6 +322,11 @@ started a session that ended at once with "SDL: failed to create window: Android
 was destroyed. A new process then started and worked. The cause is not known: the log does not show what the person did, and no
 second run did it again.
 Exit: a run gives the steps that cause it and a task corrects the start of the session, or the owner accepts it.
+Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B2) gives steps that give the same message. Press
+Back in a part document, so that Android destroys the activity and the process stays; each later start from the launcher then
+gives "SDL: failed to create window: Android activity has been destroyed" (20:38:42 and 20:38:58, process 17717). Only a
+force stop gives a working start. The same cause as the case of 2026-12-03 is probable, but nobody tested it. A task must
+still correct the start (TASK-0523).
 
 ### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
 - class: question
@@ -359,6 +367,20 @@ owner accepts the noise.
 Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. The planning session proposes row K33, one
 tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
 confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
+
+### R-0096 · On the phone the app stayed black after a return from the background
+- class: risk
+- opened: 2026-12-06
+- due: 2027-01-05
+- extended: no
+- refs: `docs/proposals/2026-12-06-owner-review-phone.md` (B1), `3DEngine.Android/PhoneHost.cs` (`AfterLostSurface`, `WaitForForeground`),
+  `docs/adr/0073-the-phone-cuts-and-keeps-its-document.md`, row R14e3, TASK-0523
+On the S23 Ultra at `main` `91027fcf` (v0.509), the Android picker of "Import STL..." and the Home button of the phone each
+left the app black at the return (two of two tries), and only a force stop ended it, so the document was not seen again. The
+log gives "the surface of the window is lost, so the engine ends as in the background" just after `onResume()`, and then no
+line "in the foreground again", which row R14e3 (v0.212) promised; a probable cause, not tested, is in the review, section 6.
+Exit: a task makes the phone keep its document through the background and the picker, with a test that proves it, or the
+owner accepts the loss.
 
 ## Accepted compromises
 
