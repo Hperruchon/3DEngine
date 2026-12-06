@@ -225,6 +225,10 @@ public static class DiagnosticCodes
     // finite length above zero.
     public const string CheckTravelInvalid = "E-CHECK-TRAVEL-INVALID";
 
+    // ADR-0215 items 1, 3 and 4 (phase K28 step 2, TASK-0524): a text of poses of CheckPoses that is not valid, more poses than the
+    // limit, or a margin that is not a finite length of zero or more.
+    public const string CheckPoseInvalid = "E-CHECK-POSE-INVALID";
+
     // ADR-0201 items 1 and 2 (phase K13, TASK-0500): an envelope whose reference is not a plane face of the body, whose joint is
     // not a pivot or a slider with limits, or whose reference body moves with the joint.
     public const string CheckEnvelopeInvalid = "E-CHECK-ENVELOPE-INVALID";

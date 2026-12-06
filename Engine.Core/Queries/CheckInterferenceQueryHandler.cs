@@ -154,13 +154,13 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // TASK-0449 (finding E237): one body of the check before its solid. A body of the kernel has its solid and the count of its
     // polygons; a mesh body has its triangles from the backend and the count of its triangles, which is the count of the
     // polygons of its solid, one for each triangle.
-    private sealed record Part(Guid Id, BodyRecord Record, KernelSolid? Solid, Tessellation? Mesh, long Pieces);
+    internal sealed record Part(Guid Id, BodyRecord Record, KernelSolid? Solid, Tessellation? Mesh, long Pieces);
 
     // One body of the check: its solid in the owned kernel with its tiles joined (ADR-0206 item 1), its exact box, the tree of
     // its pieces for the gap (ADR-0206 item 2), and the mark of item 4. A mesh body of more than one shell also gives the solid
     // and the box of each outer shell and of each void. ADR-0210 (phase K27, TASK-0516): Mesh is true for a mesh body of an STL
     // file, and OneShell for a mesh body of one shell with no void.
-    private sealed record Body(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High, NearestPoints.Tree Tree, bool MeshOnly)
+    internal sealed record Body(Guid Id, KernelSolid Solid, Vector3R Low, Vector3R High, NearestPoints.Tree Tree, bool MeshOnly)
     {
         public bool Mesh { get; init; }
 
@@ -172,13 +172,13 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     }
 
     // One outer shell of a mesh body, as a solid alone, with its exact box.
-    private sealed record Shell(KernelSolid Solid, Vector3R Low, Vector3R High);
+    internal sealed record Shell(KernelSolid Solid, Vector3R Low, Vector3R High);
 
     // Items 3 and 8: the class of one pair. Boxes that share no volume cannot hold an overlap, so the intersection of the
     // kernel runs only for boxes that share a volume. With no shared volume, the nearest pair of the pieces gives the gap: 0
     // is a contact on a face, an edge or a point, and above 0 the bodies are apart. A body cannot lie inside the other with no
     // shared volume, so the gap needs no test of inside. ADR-0206 item 3: null when the work passes its limit.
-    private static PairCheck? Check(Body a, Body b, bool intended, NearestPoints.WorkCount work, CancellationToken ct)
+    internal static PairCheck? Check(Body a, Body b, bool intended, NearestPoints.WorkCount work, CancellationToken ct)
     {
         var meshOnly = a.MeshOnly || b.MeshOnly;
         var shared = ShareVolume(a.Low, a.High, b.Low, b.High);
@@ -295,7 +295,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // TASK-0461 (finding E241 of the codebase review of 2026-11-23): the subtract of a void reads the token too (item 8).
     // ADR-0206 item 3 (phase K24, TASK-0493): each intersection and each subtract counts in the work of the check, in the place
     // of a count of products before the test.
-    private static ErrorDetail? Crossing(Body body, NearestPoints.WorkCount work, CancellationToken ct)
+    internal static ErrorDetail? Crossing(Body body, NearestPoints.WorkCount work, CancellationToken ct)
     {
         for (var i = 0; i < body.Shells.Count; i++)
         {
@@ -357,11 +357,17 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // the backend and their count. Each other body gives the solid of the measure queries, with their refusals, and the count
     // of its polygons.
     private static (Part? Part, ErrorDetail? Error) Prepare(Document document, IGeometryBackend backend, Guid id)
+        => Prepare(document, backend, document.Bodies.First(body => body.Handle.Id == id));
+
+    // ADR-0215 item 2 (phase K28 step 2, TASK-0524): the same body at another placement, for CheckPoses. The record is the record of
+    // the Document with the placement of a pose, and the solid and the triangles follow that placement.
+    internal static (Part? Part, ErrorDetail? Error) Prepare(Document document, IGeometryBackend backend, BodyRecord record)
     {
-        var record = document.Bodies.First(body => body.Handle.Id == id);
+        ArgumentNullException.ThrowIfNull(record);
+        var id = record.Handle.Id;
         if (record.Kind != Commands.ImportStlCommandHandler.MeshKind)
         {
-            var (solid, error) = MeasureTarget.SolidOf(document, id);
+            var (solid, error) = MeasureTarget.SolidOf(document, record);
             return solid is null ? (null, error) : (new Part(id, record, solid, null, solid.Polygons.Count), null);
         }
 
@@ -381,7 +387,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     // Items 4 and 7: the solid of one body. A mesh body of an STL file gives the solid of its triangles, from the doubles of
     // the backend, when they close a solid; else it is refused. Each other body has the solid of the measure queries.
-    private static (Body? Body, ErrorDetail? Error) Resolve(Part part)
+    internal static (Body? Body, ErrorDetail? Error) Resolve(Part part)
     {
         KernelSolid? solid = part.Solid;
         IReadOnlyList<Shell> shells = [], voids = [];
@@ -553,7 +559,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     // Items 2 and 5: the intended pairs, each as "a:b", separated by commas. The two bodies of a pair are two bodies of the check,
     // and each pair is given once, in either order.
-    private static (HashSet<(Guid, Guid)>? Pairs, ErrorDetail? Error) Intended(string? text, List<Guid> ids)
+    internal static (HashSet<(Guid, Guid)>? Pairs, ErrorDetail? Error) Intended(string? text, List<Guid> ids)
     {
         var pairs = new HashSet<(Guid, Guid)>();
         if (text is null)
@@ -576,7 +582,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     }
 
     // The key of a pair in either order.
-    private static (Guid, Guid) Key(Guid a, Guid b) => a.CompareTo(b) < 0 ? (a, b) : (b, a);
+    internal static (Guid, Guid) Key(Guid a, Guid b) => a.CompareTo(b) < 0 ? (a, b) : (b, a);
 
     private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckPairInvalid, message);
 

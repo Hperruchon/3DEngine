@@ -1,0 +1,270 @@
+using System.Globalization;
+using Engine.Contracts;
+using Engine.Contracts.Geometry;
+using Engine.Contracts.Handlers;
+using Engine.Contracts.Joints;
+using Engine.Contracts.Schema;
+using Engine.Core.Commands;
+using Engine.Kernel;
+
+namespace Engine.Core.Queries;
+
+// ADR-0215 (phase K28 step 2, TASK-0524): the pair check of a sequence of poses, in one query. Step 1 of K28 sent one proposal for
+// each pose to the preview of a fork. On the SIXpack that path took about 20 s for one pose, and almost each pair that it gave
+// was at the bound of work of the preview before the pose, so it gave no answer. This query places the bodies in memory through
+// the joint tree, keeps the solid of each body that a pose does not move, and checks only the pairs that are near. Each placement uses + - * / and sqrt only, as the placements
+// of SetJointValue, so each platform gives the same answer, and the query writes nothing to the log.
+public sealed class CheckPosesQueryHandler : IQueryHandler
+{
+    public string QueryName => "CheckPoses";
+    public int SchemaVersion => 1;
+
+    // Item 3: the margin by default, in millimetres.
+    public const double DefaultMargin = 1;
+
+    // Item 4: the most poses of one query, a cycle of a gait. One pose of the SIXpack took about 40 s, and the query holds the
+    // session for each pose that it checks (R-0095).
+    public const int PoseLimit = 20;
+
+    public IReadOnlyDictionary<string, FieldSchema> Parameters { get; } =
+        new Dictionary<string, FieldSchema>
+        {
+            ["poses"] = new("string", Required: true),
+            ["bodyIds"] = new("string"),
+            ["intendedPairs"] = new("string"),
+            ["margin"] = new("number", Unit: UnitKinds.Length),
+        };
+
+    public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
+        new Dictionary<string, FieldSchema>
+        {
+            ["poses"] = new("array"),
+            ["margin"] = new("number", Unit: UnitKinds.Length),
+        };
+
+    // Per ADR-0016.
+    public Query Create(QueryInput input) => new CheckPosesQuery
+    {
+        QueryId = input.QueryId,
+        Poses = (string)input.Parameters["poses"]!,
+        BodyIds = input.Parameters.GetValueOrDefault("bodyIds") as string,
+        IntendedPairs = input.Parameters.GetValueOrDefault("intendedPairs") as string,
+        Margin = input.Parameters.GetValueOrDefault("margin") as double?,
+    };
+
+    public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var check = (CheckPosesQuery)query;
+        var margin = check.Margin ?? DefaultMargin;
+        if (!(margin >= 0 && double.IsFinite(margin)))
+            return Failure(DiagnosticCodes.CheckPoseInvalid, $"The margin of a pose check is a finite length of zero or more, and the query gives {margin} (ADR-0215 item 3).");
+        var (poses, poseError) = Parse(document, check.Poses);
+        if (poses is null)
+            return Failure(poseError!);
+        var (ids, listError) = CheckInterferenceQueryHandler.BodyList(document, check.BodyIds);
+        if (ids is null)
+            return Failure(listError!);
+        var (intended, pairError) = CheckInterferenceQueryHandler.Intended(check.IntendedPairs, ids);
+        if (intended is null)
+            return Failure(pairError!);
+        foreach (var joint in document.Joints)
+            intended.Add(CheckInterferenceQueryHandler.Key(joint.ParentBodyId, joint.ChildBodyId));
+
+        var records = document.Bodies.ToDictionary(body => body.Handle.Id);
+        var gap = Rational.FromDouble(margin);
+        // Item 2: the solid of each body at its last placement. A body that the next pose does not move keeps it, with the test of
+        // its shells, so a pose pays only for the bodies that it moves.
+        var cache = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Body Body)>();
+        var answers = new List<PoseCheck>(poses.Count);
+        for (var index = 0; index < poses.Count; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var placed = Place(document, poses[index]);
+            var limit = Math.Max(0L, Math.Min(CheckInterferenceQueryHandler.WorkLimit, check.WorkLimit));
+            var (used, limited) = (0L, new List<PairIds>());
+            var bodies = new List<CheckInterferenceQueryHandler.Body?>(ids.Count);
+            foreach (var id in ids)
+            {
+                var placement = placed.TryGetValue(id, out var at) ? at : Placements.Of(records[id]);
+                if (cache.TryGetValue(id, out var kept) && kept.Placement == placement)
+                {
+                    bodies.Add(kept.Body);
+                    continue;
+                }
+
+                var record = records[id] with { Placement = Placements.Stored(placement) };
+                var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
+                if (part is null)
+                    return Failure(error!);
+                if (part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
+                    return Failure(DiagnosticCodes.CheckWorkLimit, $"The body '{id}' holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0215 item 4).");
+                var (body, bodyError) = CheckInterferenceQueryHandler.Resolve(part);
+                if (body is null)
+                    return Failure(bodyError!);
+                var work = new NearestPoints.WorkCount(limit);
+                var crossing = CheckInterferenceQueryHandler.Crossing(body, work, ct);
+                used += work.Used;
+                if (crossing is { Code: not DiagnosticCodes.CheckWorkLimit })
+                    return Failure(crossing);
+                if (crossing is not null)
+                {
+                    limited.Add(new PairIds(id, id));
+                    bodies.Add(null);
+                    continue;
+                }
+
+                cache[id] = (placement, body);
+                bodies.Add(body);
+            }
+
+            answers.Add(Pose(index, bodies, intended, gap, margin, limit, used, limited, ct));
+        }
+
+        return Task.FromResult(QueryHandlerResult.Success(new PosesInfo(answers, margin)));
+    }
+
+    // Items 3 to 5: the pairs of one pose, each pair once in the order of the bodies. An intended pair is not checked. A pair whose
+    // boxes are apart by more than the margin on one axis is clear, because its gap is at least that distance. Item 4: each pair
+    // has the limit of one check; a pair above it has no answer, and the pose goes on with the next pair. A body whose shells
+    // passed the limit (null) gives no pair.
+    private static PoseCheck Pose(int index, List<CheckInterferenceQueryHandler.Body?> bodies, HashSet<(Guid, Guid)> intended, Rational gap, double margin, long limit, long used, List<PairIds> limited, CancellationToken ct)
+    {
+        var (faults, near) = (new List<PairCheck>(), new List<PairCheck>());
+        PairCheck? closest = null;
+        var (clear, skipped, checkedPairs) = (0, 0, 0);
+        for (var i = 0; i < bodies.Count; i++)
+        {
+            for (var j = i + 1; j < bodies.Count; j++)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (bodies[i] is not { } a || bodies[j] is not { } b)
+                    continue;
+                if (intended.Contains(CheckInterferenceQueryHandler.Key(a.Id, b.Id)))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                if (Apart(a.Low.X, a.High.X, b.Low.X, b.High.X, gap) || Apart(a.Low.Y, a.High.Y, b.Low.Y, b.High.Y, gap) || Apart(a.Low.Z, a.High.Z, b.Low.Z, b.High.Z, gap))
+                {
+                    clear++;
+                    continue;
+                }
+
+                var work = new NearestPoints.WorkCount(limit);
+                var pair = CheckInterferenceQueryHandler.Check(a, b, intended: false, work, ct);
+                used += work.Used;
+                if (pair is null)
+                {
+                    limited.Add(new PairIds(a.Id, b.Id));
+                    continue;
+                }
+
+                checkedPairs++;
+                if (pair.Fault)
+                {
+                    faults.Add(pair);
+                    continue;
+                }
+
+                if (pair.Gap <= margin)
+                    near.Add(pair);
+                if (closest is null || pair.Gap < closest.Gap)
+                    closest = pair;
+            }
+        }
+
+        return new PoseCheck(index, limited.Count == 0 ? Checked : Limit, faults, near, closest, clear, skipped, checkedPairs, used, limited);
+    }
+
+    private const string Checked = "checked";
+    private const string Limit = "limit";
+
+    // True when the interval [lowB, highB] begins more than gap after the end of [lowA, highA], or the reverse.
+    private static bool Apart(Rational lowA, Rational highA, Rational lowB, Rational highB, Rational gap)
+        => lowB - highA > gap || lowA - highB > gap;
+
+    // Item 2: the placement of each body that the values of one pose move. Each value takes the placement of the parent of its
+    // joint as the pose has it, so the order of the values does not change the result: a value of a joint above another one moves
+    // the whole subtree again with the values of the pose.
+    private static Dictionary<Guid, BodyPlacement> Place(Document document, IReadOnlyList<(JointRecord Joint, JointValue Value)> pose)
+    {
+        var joints = document.Joints.ToList();
+        foreach (var (joint, value) in pose)
+            joints[joints.FindIndex(other => other.Id == joint.Id)] = joint with { Value = value };
+        var placed = new Dictionary<Guid, BodyPlacement>();
+        var records = document.Bodies.ToDictionary(body => body.Handle.Id);
+        foreach (var (joint, _) in pose)
+        {
+            var changed = joints.First(other => other.Id == joint.Id);
+            if (changed.State != JointRecord.Tight || !records.TryGetValue(changed.ParentBodyId, out var parent) || !records.ContainsKey(changed.ChildBodyId))
+                continue;
+            var at = JointTree.Child(placed.TryGetValue(parent.Handle.Id, out var moved) ? moved : Placements.Of(parent), changed);
+            placed[changed.ChildBodyId] = at;
+            foreach (var (body, placement) in JointTree.Subtree(document, joints, changed.ChildBodyId, at))
+                placed[body.Handle.Id] = placement;
+        }
+
+        return placed;
+    }
+
+    // Item 1: the text of the poses. Each value is checked as SetJointValue checks it: the joint exists and is not fixed, the value
+    // has the form of the kind of the joint, and it is inside the limits of the joint.
+    internal static (List<IReadOnlyList<(JointRecord Joint, JointValue Value)>>? Poses, ErrorDetail? Error) Parse(Document document, string? text)
+    {
+        if (text is null)
+            return (null, Invalid("The query gives no poses (ADR-0215 item 1)."));
+        var items = text.Split('|');
+        if (items.Length > PoseLimit)
+            return (null, Invalid($"The query gives {items.Length} poses, above the limit of {PoseLimit} (ADR-0215 item 4)."));
+        var poses = new List<IReadOnlyList<(JointRecord Joint, JointValue Value)>>(items.Length);
+        for (var index = 0; index < items.Length; index++)
+        {
+            var values = new List<(JointRecord Joint, JointValue Value)>();
+            foreach (var item in items[index].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                var fields = item.Split(':');
+                if (!Guid.TryParse(fields[0], out var id))
+                    return (null, Invalid($"Pose {index}: the value '{item}' does not begin with the identifier of a joint (ADR-0215 item 1)."));
+                if (document.Joints.FirstOrDefault(joint => joint.Id == id) is not { } joint)
+                    return (null, new ErrorDetail(DiagnosticCodes.JointNotFound, $"Pose {index}: no joint with id '{id}' exists in the document."));
+                if (values.Any(value => value.Joint.Id == id))
+                    return (null, Invalid($"Pose {index} gives the joint '{id}' twice (ADR-0215 item 1)."));
+                var numbers = new double[fields.Length - 1];
+                for (var k = 1; k < fields.Length; k++)
+                {
+                    if (!double.TryParse(fields[k], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[k - 1]))
+                        return (null, Invalid($"Pose {index}: '{fields[k]}' in the value '{item}' is not a number (ADR-0215 item 1)."));
+                }
+
+                var (cos, sin, distance) = numbers.Length switch
+                {
+                    2 => ((double?)numbers[0], (double?)numbers[1], (double?)null),
+                    1 => (null, null, (double?)numbers[0]),
+                    _ => (null, null, null),
+                };
+                if (numbers.Length is not (1 or 2))
+                    return (null, Invalid($"Pose {index}: the value '{item}' is not 'jointId:cos:sin' or 'jointId:distance' (ADR-0215 item 1)."));
+                if (joint.Kind == JointRecord.Fixed)
+                    return (null, new ErrorDetail(DiagnosticCodes.JointInvalid, $"Pose {index}: the joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0215 item 1)."));
+                var (value, refusal) = JointResults.Value(joint.Kind, "value", cos, sin, distance);
+                if (refusal is not null)
+                    return (null, refusal.Error);
+                if (JointResults.OutsideLimits(joint.Kind, value!, joint.Limits) is { } outside)
+                    return (null, outside.Error);
+                values.Add((joint, value!));
+            }
+
+            poses.Add(values);
+        }
+
+        return (poses, null);
+    }
+
+    private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckPoseInvalid, message);
+
+    private static Task<QueryHandlerResult> Failure(ErrorDetail error) => Task.FromResult(QueryHandlerResult.Failure(error));
+
+    private static Task<QueryHandlerResult> Failure(string code, string message) => Failure(new ErrorDetail(code, message));
+}
