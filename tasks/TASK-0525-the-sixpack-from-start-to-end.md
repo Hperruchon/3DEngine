@@ -1,7 +1,7 @@
 ---
 id: 0525
 title: The SIXpack from start to end
-status: Active
+status: Done
 phase: R37
 opened: 2026-12-06
 depends-on: [0524]
@@ -63,7 +63,7 @@ person accepts, and the owner can run MuJoCo on the result.
 - [x] On the files of the owner, each pose of the walk is checked with no fault and no pair above the limit.
 - [x] The two proposals of the limits have no fault in their preview, and the test accepts them as the window does.
 - [x] The URDF file has twelve revolute joints with their limits and no continuous joint, and each mesh is exported.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -73,7 +73,7 @@ the swing check. The owner can change them.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch r37-sixpack) · v0.508
 
 ## Method
 
@@ -101,3 +101,5 @@ Self-review: the session read its own staged diff (Progress); two texts said tha
   again. Row K31 records it.
 - 2026-12-06: the session read its own staged diff. Two texts said that the person accepts the proposals, where the test accepts
   them as the window does; a progress line of R-0095 gave a cause that the session did not measure. Each is corrected.
+- 2026-12-06: run 47658338178 of `db547956` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.508.
