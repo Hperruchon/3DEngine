@@ -74,8 +74,9 @@ internal sealed unsafe partial class DesktopUi
                 // "AGENT IS WAITING", its dot and a gap of 16 pixels, so a long folder is cut at its start and the word keeps its
                 // place left of the command line (ADR-0108 item 6). Until TASK-0461 the folder took that room, and the word went
                 // under the title, where the rows lay on it.
-                if (_proposals.Count > 0)
-                    room -= ImGui.CalcTextSize(AgentWaitingText).X + WaitingDot + 16f;
+                // ADR-0220 item 5 (phase P27, TASK-0529): the same for "AGENT IS WORKING · n commands".
+                if (AgentWord is { } word)
+                    room -= ImGui.CalcTextSize(word).X + WaitingDot + 16f;
                 Label(program, quiet: false, pad);
                 ImGui.SameLine(0f, 12f);
                 PathRow(document, body, room, pad);

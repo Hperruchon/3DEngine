@@ -16324,3 +16324,55 @@ the review of v0.484, 13 product milestones followed it; the limit is fifteen. T
 the runs: none; runs 47696265944 of `217be2fd` on `r43-accept-consequence` and 47696292868 of `9033170f` on `main` passed
 in attempt 1, and runs 47650147509, 47651668948, 47652610421, 47689561381, 47690789310, 47694139683, 47695888791 and
 47698133932 and 47698753506 of this branch passed in attempt 1.
+
+## v0.513 — The fork of the agent (P27, TASK-0529)
+
+Row P27 gives an agent a fork of the Document that stays open (ADR-0220), as the owner decided on 2026-12-06 (G2 A and G12 A of
+the review of the roadmap, ADR-0213 item 14). The owner then said "Start new P27". P25 is first in the lane of the agent, but it
+changes the contract and waits for the owner. The number v0.512 belongs to the lane of R46, which runs at the same time. Until
+this entry an agent sent its commands to the Document of the person, or sent proposals of at most 16 commands, and it could not
+check its work before the person saw it.
+
+**The fork.** `POST /fork` opens a second `DocumentSession` with its own backend at the version of the Document of the person
+(class `AgentFork` in `Engine.Api.Http`). `POST /fork/commands` and `POST /fork/queries` take the bodies of `POST /commands` and
+`POST /queries`, and apply them to the fork only. The commands that the fork applied are the list of the agent: at most 256,
+with no expected version, and the bus refuses an `Undo` or a `Redo` on the fork, because each command of the fork has the group
+of the fork. `GET /fork` gives the state, and `DELETE /fork` closes it. `Engine.Core` gives the public `DocumentFork.Open` and
+`DocumentFork.Close`. A host with no factory of backends gives HTTP 501.
+
+**The review.** `POST /fork/review` adds the list to the queue as one proposal. Its arc, preview, label of R43 and accept are
+those of each proposal, so the accept is one `ApplyGroup` and one step of undo. While the proposal waits, the fork takes queries
+and no command. An accept empties the list; a reject gives it back to the agent.
+
+**The replay.** At each commit of the person a worker of the fork copies the log again and applies the list again. The first
+command that no longer applies cuts the list: `failedIndex`, `failedCode` and `dropped` give it to the agent. The measure, one
+run of a Debug build with the native backend: 2 ms on the shelf (58 entries in the log) and 10 ms on the SIXpack of the owner
+(69 entries) for one replay with 40 commands. The limit is 2 seconds, so the fork from a checkpoint is not built.
+
+**The window.** While the fork is open and not in review, and no proposal waits, the top bar says "AGENT IS WORKING · n
+commands" in the colour of a quiet text, with no arc and no dim. The word and its tests come from the draft branch
+`p27-agent-draft` (commit `513f98fe`), which is not merged.
+
+**New codes:** `E-API-FORK-NOT-FOUND`, `E-API-FORK-IN-REVIEW`, `E-API-FORK-FULL` and `E-API-FORK-FAILED`, in
+`docs/diagnostics.md` and `GET /schema/diagnostics`. The guide for an agent has a new section 13 with examples that
+`AgentGuideExamplesTests` runs. `Engine.Contracts`, the events and the log do not change.
+
+**Proof.** `AgentForkTests` gives the acceptance of the row on the shelf: 40 commands on the fork, a query on the fork, a commit
+of the person during the work, one accept, and one `Undo` that takes the change back. Other tests give the cut at a consumed
+body, the review and the reject, the bound and the refusal of `Undo` with `E-CMD-GROUP-MOVE`, a command with an expected
+version, a host with no fork, and the stop of the host. The test of the SIXpack runs only when its files are on the computer.
+Eleven injections, each restored from its saved text, each made a test fail (TASK-0529 gives the list). The guide test also
+found the last injection in a test binary that was not built again after its restore; a clean build corrected it. The gate of
+ADR-0016 refused the names "Undo" and "Redo" in the endpoint, so the fork gives its commands a group and the bus refuses them by
+its own rule. A clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- No person used the fork in the window of the desktop; the window tests run with no GPU.
+- The measure is one run on one computer.
+
+New tests: 9 in `AgentForkTests` (one runs only with the files of the robot) and 8 in `AgentForkWindowTests`. The test list
+holds 3694 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1069 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open
+entries: 14 of 15. New diagnostic codes: 4. Since the review of v0.484, 14 product milestones followed it; the limit is fifteen.
+The failed runs since the entry v0.511, from the runs: none; run 47699752282 of `c2717615` on `main` passed each of its 7 jobs
+in attempt 1.

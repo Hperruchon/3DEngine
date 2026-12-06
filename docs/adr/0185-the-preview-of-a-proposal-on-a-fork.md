@@ -7,7 +7,7 @@ date: 2026-11-22
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: ['0187', '0188']
+amended-by: ['0187', '0188', '0220']
 affects:
   - Engine.Core/Preview/**
   - Engine.Core/Features/KernelProjection.cs
@@ -263,3 +263,5 @@ serves P16, R25, K12 and P15b.
   HTTP 404 for a proposal that leaves the queue during the wait, and HTTP 503 with `E-API-HOST-STOPPED` for a stop of the host.
   Item 7 (T192): the text says where the fork reads the token of the stop; `ProposalPreviewTests` now holds items 2, 3, 7 and
   10 (the backends, one fork for a burst, the stop and the cancel of a wait, a measure and a pair with a refusal).
+- 2026-12-06 · TASK-0529 · ADR-0220 items 2 and 3 amend items 2, 3 and 5: the fork of an agent stays open with its backend,
+  and it replays the log and the commands of the agent at each commit of the person.

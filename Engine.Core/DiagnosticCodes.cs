@@ -53,6 +53,13 @@ public static class DiagnosticCodes
     // TASK-0461 (finding E240 of the codebase review of 2026-11-23): the host stopped while a request waited for the preview of
     // a proposal, so the request gets no preview.
     public const string ApiHostStopped = "E-API-HOST-STOPPED";
+
+    // ADR-0220 (phase P27, TASK-0529): the fork of an agent. No fork is open; the fork is in review, so it takes no command; the
+    // fork holds 256 commands; the fork could not replay the log of the Document.
+    public const string ApiForkNotFound = "E-API-FORK-NOT-FOUND";
+    public const string ApiForkInReview = "E-API-FORK-IN-REVIEW";
+    public const string ApiForkFull = "E-API-FORK-FULL";
+    public const string ApiForkFailed = "E-API-FORK-FAILED";
     public const string GeomCapMissing = "E-GEOM-CAP-MISSING";
     public const string GeomInvalidParam = "E-GEOM-INVALID-PARAM";
     public const string GeomBodyNotFound = "E-GEOM-BODY-NOT-FOUND";

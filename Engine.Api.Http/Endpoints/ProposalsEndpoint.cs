@@ -157,7 +157,7 @@ internal static class ProposalsEndpoint
 
     // One envelope as POST /commands checks it: the envelope, its handler, and the bind of its parameters (ADR-0016). The
     // handler builds the command at the post, so an accept applies the command that the post checked.
-    private static ((ProposedCommand, Command)? Built, string? Refusal) Build(EngineHost host, JsonElement element)
+    internal static ((ProposedCommand, Command)? Built, string? Refusal) Build(EngineHost host, JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object)
             return (null, "The envelope is not a JSON object.");
