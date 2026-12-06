@@ -370,6 +370,21 @@ changed pairs of a preview holds this noise, and an agent that reads the class i
 Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
 owner accepts the noise.
 
+### R-0095 · A pose check of mesh bodies holds the Document for about 40 s for each pose
+- class: risk
+- opened: 2026-12-06
+- due: 2027-01-05
+- extended: no
+- refs: `docs/adr/0215-the-pair-check-of-a-sequence-of-poses.md` ("Bad" and "Next"), `Engine.Core/Queries/CheckPosesQueryHandler.cs`,
+  `Engine.Core/DocumentSession.cs` (`Query`), TASK-0524, row R37
+The query `CheckPoses` took 205 s for 5 poses of the SIXpack walk, and a query holds the serial lock of the session. While it
+runs, a command of the person in the window waits; a query of 20 such poses holds the Document for about 14 minutes.
+Exit: R37 measures the walk with the corrected order of the legs, and a task makes one pose of the SIXpack faster or runs the
+query outside the lock, or the owner accepts the cost.
+Progress 2026-12-06: R37 (TASK-0525) measured the walk with the order of the firmware: 5 poses took 244 s. A check of 17 poses
+of two bodies, the U bracket of leg 0 and the leg of leg 2, took 145 s: about 8.5 s for one moved mesh body and one pair. The
+session did not measure which part of that time is the build of the solid and which part is the check of the pair.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

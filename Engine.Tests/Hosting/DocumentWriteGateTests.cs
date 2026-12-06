@@ -183,6 +183,7 @@ public class DocumentWriteGateTests
         ["featureIdB"] = scene.Child,
         ["elementB"] = "-z",
         ["jointId"] = scene.Joint,
+        ["poses"] = $"|{scene.Joint}:0:1",
         ["datumId"] = scene.Datum,
         ["sketchId"] = scene.Sketch,
         ["sheetId"] = scene.Sheet,

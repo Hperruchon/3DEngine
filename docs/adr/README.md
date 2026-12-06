@@ -218,7 +218,9 @@ names. Do not read all of them.
 | [0211](0211-the-urdf-export-of-the-joints-of-a-part.md) | The URDF export of the joints of a part, with a base link, lengths in metres and the print mesh of each link | Accepted | Assembly, simulation, export | — | — |
 | [0212](0212-the-mesh-tools-of-the-window.md) | The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim | Accepted | Window, assembly | 0202 | — |
 | [0213](0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md) | The constraints of an assembly are a joint at the current place and a face-on-face constraint, with several parents later, and the person sends the context of the selection as a message of the session | Accepted | Assembly, agent | — | — |
-| [0214](0214-the-interaction-of-the-person-and-the-agent.md) | The interaction of the person and the agent in the window - one door, a reason with a reject, the consequence on Accept, and a draft for a long task | Accepted | Agent, window | — | — |
+| [0214](0214-the-interaction-of-the-person-and-the-agent.md) | The interaction of the person and the agent in the window - one door, a reason with a reject, the consequence on Accept, and a draft for a long task | Amended | Agent, window | — | 0215 |
+| [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Accepted | Assembly, agent, checks | 0214 | — |
+| [0216](0216-the-sixpack-from-start-to-end.md) | The SIXpack from start to end - the arrangement from the STEP files, the walk of the firmware, the limits of the walk and the URDF file | Accepted | Assembly, agent, simulation | — | — |
 
 ## Topics
 

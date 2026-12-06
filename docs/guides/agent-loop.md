@@ -564,7 +564,46 @@ your plan does the same. To remove an accepted change, propose the opposite chan
 
 ### A sequence of poses
 
-To check a gait or another sequence of poses, do not apply the joint values to the Document. For each pose:
+To check a gait or another sequence of poses, do not apply the joint values to the Document. Send the query `CheckPoses`
+(ADR-0215). It places the bodies of each pose in memory and changes nothing. `poses` holds at most 20 poses separated by
+`|`; a pose holds values separated by `,`: `jointId:cos:sin` for a pivot, `jointId:distance` for a slider. Turn each angle
+of the table into a cosine and a sine. A joint that a pose does not name keeps its value in the Document, and an empty pose is
+the Document as it is. Two poses of one pivot, at 0° and at 45°, are `"<pivot>:1:0|<pivot>:0.7071067811865476:0.7071067811865476"`.
+The bookcase has no joint, so this example sends one empty pose for two bodies.
+
+```http agent-request
+POST /queries
+Content-Type: application/json
+
+{
+  "name": "CheckPoses",
+  "schemaVersion": 1,
+  "parameters": { "poses": "", "bodyIds": "<Cote gauche>,<Milieu>", "margin": 1 }
+}
+```
+
+```json agent-result
+{
+  "result": {
+    "poses": [ { "index": 0, "state": "checked", "faults": [], "limited": [] } ],
+    "margin": 1
+  },
+  "error": null
+}
+```
+
+The answer holds one item in `poses` for each pose, in the same order: `state` (`checked` or `limit`), `faults`, `near` (each
+pair with a gap of at most `margin`), `closest`, the counts `clear`, `intended` and `checked`, `work`, and `limited`. The
+query does not check the two bodies of a joint or a pair of `intendedPairs`. A pair whose boxes are apart by more than
+`margin` on one axis is clear. Each pair has the limit of work of one check; a pair above it is in `limited`, has no answer,
+and makes the state `limit`. Give a pair in `limited` its own `CheckInterference`, or give fewer bodies with `bodyIds`.
+
+The query holds the Document while it runs, and a command of the person waits. On the SIXpack (28 bodies, most of them mesh
+bodies) one pose took about 40 s, so send a few poses in one query and not 20 (R-0095).
+
+The preview of a proposal is the other path. It gives only the pairs whose state changes against the Document, and its check
+of all the pairs has one limit of work. On the SIXpack each pair that it gave was at that limit before the pose, so it showed
+no fault. Use it for a few bodies of the engine. For each pose:
 
 1. Turn each angle of the table into a cosine and a sine. A command records those two numbers and no angle.
 2. Post one proposal with one `SetJointValue` for each joint (`POST /proposals`).
@@ -579,10 +618,9 @@ near 1e-15 mm. Such a pair has `fault` false (R-0093).
 The result checks each pose, and not the path between two poses. A body can go through another body between two poses that
 are both free. Add poses between them when a step is large.
 
-The time (K28, TASK-0519, one local run on Windows with the managed backend): one pose of 9 commands on a log of 21 entries
-took 1.0 s, and 20 poses took 10.3 s. Each preview replays the whole log, so the time grows with the log. The check of a mesh
-body costs more (ADR-0210). R37 measures the SIXpack. A query `CheckPoses` comes only if that measure shows that this path is
-too slow (ADR-0207 item 6).
+The time of the preview path (K28, TASK-0519, one local run on Windows with the managed backend): one pose of 9 commands on a
+log of 21 entries took 1.0 s, and 20 poses took 10.3 s. Each preview replays the whole log, so the time grows with the log. On
+the SIXpack, with a log of 68 entries and the native backend, one preview took 18.6 s to 23.2 s (TASK-0524).
 
 ## 10 The picture
 

@@ -137,3 +137,7 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   questions G1 to G12 for the owner.
 - 2026-12-06: the owner answered "All A for G1-G5" after a drawing of each question; the review file records it. The rows
   change when G6 to G12 have answers.
+- 2026-12-06: `main` merged K28 step 2 (TASK-0524, ADR-0215, v0.507) and R37 (TASK-0525, ADR-0216, v0.508, row K31). This
+  branch merges `main` at `b0d7c4d7`: the ADR index keeps ADR-0213 before ADR-0214 to ADR-0216, row R37 takes the text of
+  `main` (Done), K30 and K31 are both kept, and the ledger entry of this task moves after v0.508 as v0.509. R37 cites no
+  ADR-0213 on `main`.
