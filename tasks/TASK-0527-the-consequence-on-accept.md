@@ -1,7 +1,7 @@
 ---
 id: 0527
 title: The consequence on Accept
-status: Active
+status: Done
 phase: R43
 opened: 2026-12-06
 depends-on: [0526]
@@ -70,7 +70,7 @@ Before the tap on Accept, the person sees what the accept breaks, what it remove
 - [x] While the panel says "updating", Accept shows no count.
 - [x] The longest label lies on no tool of the ring and in the display, at each tested size, wherever the word alone does.
 - [x] The header of the panel and the guide say what the preview never checks.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -81,7 +81,7 @@ alone, the text of the header, the grey and the dots, and the place of the word 
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch r43-accept-consequence) · v0.510
 
 ## Method
 
@@ -108,3 +108,5 @@ Self-review: the session read its own staged diff (Progress); one comment had a 
   clear and the label is not. ADR-0218 records it as a bad consequence.
 - 2026-12-06: the session read its own staged diff. A comment of `GoingWords` had a broken line wrap; it is corrected. The
   windows are now obstacles of the end of the arc also with no tool on the ring, which is the intent of ADR-0218 item 1.
+- 2026-12-06: run 47695518975 of `cb494764` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.510.
