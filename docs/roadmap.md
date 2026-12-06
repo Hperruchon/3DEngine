@@ -1241,10 +1241,6 @@ adds a dated paragraph to the history.
 - A run of the phone: step 10 of `docs/android-test-sheet.md` gives the hash of the current probe (R-0090, due 2027-01-03),
   and the same run looks at the start of the activity (R-0088, due 2027-01-02). G11 A puts the run after P11c1. If P11c1 is
   not done by 2027-01-02, the owner runs the phone first, or extends the two entries.
-- R-0092 (due 2027-01-04): R37 checked the walk of the SIXpack, and no pair passed the limit of work (ADR-0216). The owner
-  accepts the cost, or a task changes the count. G11 A expected R37 to close it; R37 did not.
-- R-0095 (due 2027-01-05): one pose of the SIXpack holds the Document for about 40 s, and the 5 poses of the walk took
-  244 s. The owner accepts the cost, or a task makes a pose faster.
 - The words of the objective of P0.219.
 
 ### Next

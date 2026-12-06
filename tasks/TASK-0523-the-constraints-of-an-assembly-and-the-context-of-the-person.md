@@ -157,3 +157,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
 - 2026-12-06: a third review agent read the staged diff; this task corrected its findings (block "Method").
 - 2026-12-06: the owner confirmed that row K33 closes R-0093 ("Yes, K33 closes it"). The roadmap, ADR-0213 item 14, the
   register, the review file and the entry v0.509 record it.
+- 2026-12-06: the owner answered "A for R-0092 and R-0095". Both entries move to the section "Accepted compromises" of the
+  register, and leave the list "Waiting for the owner" of the roadmap. Open entries: 13 of 15.

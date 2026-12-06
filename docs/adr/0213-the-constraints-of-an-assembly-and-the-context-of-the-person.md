@@ -197,7 +197,7 @@ another and one that is set with rule on it?"
     - G10: the section "Order" starts with lists, the dated order moves to the section "History of the order", "Shipped"
       gets its missing lines, and row P0.218 adds a gate.
     - G11: the run of the phone for R-0090 and R-0088 comes after P11c1. R37 did not close R-0092 and R-0093: K33 closes
-      R-0093 (the owner confirmed it on 2026-12-06), and R-0092 waits for the owner.
+      R-0093 (the owner confirmed it on 2026-12-06), and the owner accepted the cost of R-0092 ("A for R-0092 and R-0095").
     - G12: P12 goes with the shelf; P13 splits into P13a and P13b, and K30 into K30a and K30b; P24 leaves the order; R40
       reads the kind of a dimension from its faces, with R38; row P28 is a scenario harness; row P29 moves the proposal
       queue to the session of the host; P27 measures the time of its replay at each commit of the person; a row that

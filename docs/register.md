@@ -344,21 +344,6 @@ Anti-objective 16 names android-arm64 as a platform that a person proves with th
 last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
 Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
 
-### R-0092 · A contact of two meshes costs more work after K27
-- class: risk
-- opened: 2026-12-05
-- due: 2027-01-04
-- extended: no
-- refs: `docs/adr/0210-the-class-of-a-mesh-pair-from-crossings.md` (items 2 and 5, "Bad"), ADR-0206 item 3, TASK-0516, row R37
-For a pair with a mesh body whose boxes share a volume, the check walks the contact for evidence of a crossing before the exact
-path. The bracket and a mesh box flush on it count 7,843 tests in about 233 ms, against 158 tests in about 178 ms before K27. The time
-changes little, but the count of work grows. An assembled robot has many contacts, so its check can pass the limit of
-150,000 tests.
-Exit: R37 measures the check of the assembled SIXpack, and a task changes the count or the order of the walk, or the owner
-accepts the cost.
-Progress 2026-12-06: R37 (TASK-0525) checked the five poses of the walk of the SIXpack, and no pair passed the limit of work
-(ADR-0216). The owner accepts the cost, or a task changes the count (`docs/roadmap.md`, "Waiting for the owner"; TASK-0523).
-
 ### R-0093 · The class of a joined contact at a turned pose depends on the rounding
 - class: risk
 - opened: 2026-12-05
@@ -375,6 +360,10 @@ Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. 
 tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
 confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
 
+## Accepted compromises
+
+These are conditions that the project keeps permanently and by decision. They do not age.
+
 ### R-0095 · A pose check of mesh bodies holds the Document for about 40 s for each pose
 - class: risk
 - opened: 2026-12-06
@@ -389,10 +378,27 @@ query outside the lock, or the owner accepts the cost.
 Progress 2026-12-06: R37 (TASK-0525) measured the walk with the order of the firmware: 5 poses took 244 s. A check of 17 poses
 of two bodies, the U bracket of leg 0 and the leg of leg 2, took 145 s: about 8.5 s for one moved mesh body and one pair. The
 session did not measure which part of that time is the build of the solid and which part is the check of the pair.
+Accepted 2026-12-06 · TASK-0523 · the owner answered "A for R-0092 and R-0095". A pose check of the SIXpack holds the
+Document for about 40 s, and a command of the person waits. The guide tells an agent to send a few poses in one query
+(`docs/guides/agent-loop.md`), and the section "Next" of ADR-0215 keeps the ways to make a pose faster.
 
-## Accepted compromises
-
-These are conditions that the project keeps permanently and by decision. They do not age.
+### R-0092 · A contact of two meshes costs more work after K27
+- class: risk
+- opened: 2026-12-05
+- due: 2027-01-04
+- extended: no
+- refs: `docs/adr/0210-the-class-of-a-mesh-pair-from-crossings.md` (items 2 and 5, "Bad"), ADR-0206 item 3, TASK-0516, row R37
+For a pair with a mesh body whose boxes share a volume, the check walks the contact for evidence of a crossing before the exact
+path. The bracket and a mesh box flush on it count 7,843 tests in about 233 ms, against 158 tests in about 178 ms before K27. The time
+changes little, but the count of work grows. An assembled robot has many contacts, so its check can pass the limit of
+150,000 tests.
+Exit: R37 measures the check of the assembled SIXpack, and a task changes the count or the order of the walk, or the owner
+accepts the cost.
+Progress 2026-12-06: R37 (TASK-0525) checked the five poses of the walk of the SIXpack, and no pair passed the limit of work
+(ADR-0216). The owner accepts the cost, or a task changes the count (`docs/roadmap.md`, "Waiting for the owner"; TASK-0523).
+Accepted 2026-12-06 · TASK-0523 · the owner answered "A for R-0092 and R-0095". R37 checked the five poses of the walk of the
+SIXpack, and no pair passed the limit of 150,000 tests (ADR-0216). The count of work grows, but the time changes little, so
+the walk of the contact stays as it is.
 
 ### R-0070 · K10 waits for the sizes of the two validation cases, and the model of a move of a part is not decided
 - class: question

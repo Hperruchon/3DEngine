@@ -16212,7 +16212,8 @@ Correction:
 - This record was v0.506 on its branch. `main` took v0.507 (K28 step 2) and v0.508 (R37) first, so the branch merged `main`
   at `b0d7c4d7` and the record became v0.509.
 - G11 A expected R37 to close R-0092 and R-0093. R37 did not. The planning session proposed that K33 closes R-0093, and the
-  owner confirmed it ("Yes, K33 closes it"). R-0092 is in the list "Waiting for the owner". Each entry has a progress line.
+  owner confirmed it ("Yes, K33 closes it"). The owner answered "A for R-0092 and R-0095", so the register accepts the cost of
+  both entries and moves them to the section "Accepted compromises".
 
 **Proof.** The write-set check, the range check against `main` and `eng/repo-gates` pass, and `dotnet test` of
 `Engine.Tests` passes.
@@ -16225,7 +16226,7 @@ Not verified:
 - Continuous integration has not run on this commit.
 
 New tests: 0. The test list holds 3656 (2217 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
+`3DEngine.VisionTests`). Open entries: 13 of 15 (R-0092 and R-0095 accepted). New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
 followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none; runs 47658974351 of
 `2100e26f` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed in attempt 1, and runs 47650147509,
 47651668948 and 47652610421 of this branch passed in attempt 1.
