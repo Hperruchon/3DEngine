@@ -14,6 +14,14 @@ for the owner. It changes nothing yet.
 from another session said that the owner told the queue session "Finish now" for K28 step 2 and R37. If that is correct, R37
 comes first, and the findings on the place of R37 change. Questions G3 and G5 say where.
 
+## 0 The answers of the owner
+
+- 2026-12-06: "All A for G1-G5", after a drawing that showed each question today and with answer A. G6 to G12 wait.
+- The rows of `docs/roadmap.md` and the ADR do not change yet. They change in one step when G6 to G12 have answers, because
+  G6 and G7 change the same rows as G1 and G5.
+- G2 A opens again ADR-0214 items 5 and 6: the fork of the agent replaces the draft of P27. G3 A does not decide the place of
+  R37: the order of the owner to the session that builds R37 decides it.
+
 ## 1 What the five reviews agree on
 
 - The plan serves the charter in most places. No solver, the closed forms, the rows that wait for a measure (K28 step 2, K29,

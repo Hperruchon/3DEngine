@@ -135,3 +135,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   end. Run 47650147509 of `3d339724` passed each of its 7 jobs. Five review agents with no earlier context read the
   roadmap against the charter; `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` holds their findings as
   questions G1 to G12 for the owner.
+- 2026-12-06: the owner answered "All A for G1-G5" after a drawing of each question; the review file records it. The rows
+  change when G6 to G12 have answers.
