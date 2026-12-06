@@ -92,7 +92,7 @@ transcript.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch constraints-record-b) · v0.511
 
 ## Method
 
@@ -187,3 +187,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   them, and P0.219 goes into the list "Now".
 - 2026-12-06: the owner said "Merge it to main". `main` took v0.509 (P26) and v0.510 (R43), so the branch merged `main`
   at `9033170f` and the record became v0.511. P26 and R43 leave the lane of the agent, and "Shipped" gets their lines.
+- 2026-12-06: run 47698753506 of `11a755b8` passed each of its 7 jobs in attempt 1, with the comparison of the
+  determinism hashes. Closed at v0.511.

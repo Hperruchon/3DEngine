@@ -16316,11 +16316,11 @@ Not verified:
   these tools.
 - Nobody measured the replay of the log of a fork at a commit of the person, which row P27 needs.
 - The causes of B1 and B2 of the review of the phone are probable causes; nobody tested them.
-- Continuous integration has not run on this commit.
+- The run of the merge commit on `main`. The next entry names it.
 
 New tests: 0. The test list holds 3678 (2222 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1061 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 14 of 15 (R-0092 and R-0095 accepted, R-0096 opened). New diagnostic codes: 0. Since
 the review of v0.484, 13 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.510, from
 the runs: none; runs 47696265944 of `217be2fd` on `r43-accept-consequence` and 47696292868 of `9033170f` on `main` passed
 in attempt 1, and runs 47650147509, 47651668948, 47652610421, 47689561381, 47690789310, 47694139683, 47695888791 and
-47698133932 of this branch passed in attempt 1.
+47698133932 and 47698753506 of this branch passed in attempt 1.
