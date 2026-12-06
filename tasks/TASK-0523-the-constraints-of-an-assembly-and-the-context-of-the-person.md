@@ -132,6 +132,12 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
             than two tries; three sizes for one control; the evidence outside the repository; and new scope in P11c1 with
             no question. This task corrected each one: the text gives two of two tries and 2.2 mm, the review names where
             the screenshots stay, and P11c1 becomes question Q6. It corrected ten low points and the language.
+            Fifth review (2026-12-06, of the record of Q1 A to Q6 A): a new review agent read the staged diff. It found two
+            high points: R46 cited ADR-0079 as the keeper of the document, but its item 3 loses the document, so R46 now
+            amends it; and the scale alone gives 44 dp, so R47 now makes each touch target at least 48 units. It found six
+            medium points: R48 and R49 added work that the answers did not hold; R49 needed P11c1; P11c1 did not name
+            ADR-0212; the phone run still named R-0088; and the history of the order had no paragraph. This task corrected
+            each one, and eight low points.
 
 ## Progress
 
@@ -171,3 +177,6 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   (`main` 91027fcf). The owner said "Commit and map it". The review file maps each fault: new entry R-0096, progress lines of
   R-0088 and R-0059, row R14g, step 1 of the test sheet, and Q1 to Q6 in "Waiting for the owner".
 - 2026-12-06: a fourth review agent read the staged diff; this task corrected its findings (block "Method").
+- 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. ADR-0213 item 15 and the roadmap record them:
+  rows R46 to R49 in the section "Order", and additions to K32 and P11c1.
+- 2026-12-06: a fifth review agent read the staged diff; this task corrected its findings (block "Method").

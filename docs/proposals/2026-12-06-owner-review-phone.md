@@ -1,6 +1,6 @@
 # The review of the phone, 2026-12-06
 
-**Status: recorded with no correction of the owner (TASK-0523).** On 2026-12-06 the owner said "Yes, run it": the planning
+**Status: recorded with no correction of the owner, and answered (section 9; TASK-0523).** On 2026-12-06 the owner said "Yes, run it": the planning
 session ran the phone review itself through `adb` (screenshots, taps, swipes and the log). The owner then said "Commit and
 map it", with no change to the text. The owner can still add what only a person can judge: the feel of the touch, the size
 of the text, and the purpose of the phone. The review of the PC is
@@ -134,3 +134,16 @@ owner for a decision that no row holds yet.
   checks stay queries. Recommended: A, after K33, which gives one class of a contact.
 - **Q6, a joint for a box.** A: row P11c1 also puts "Joint" on the ring for each body, so that its acceptance works on the
   phone. B: the ring keeps "Joint" for a mesh body only. Recommended: A.
+
+## 9 The answers of the owner
+
+On 2026-12-06 the owner answered "All A for Q1-Q6". TASK-0523 records them in ADR-0213 item 15 and in `docs/roadmap.md`:
+
+- Q1 A: row R46, first in the section "Order". It closes R-0096 and R-0088.
+- Q2 A: row R47, after R46. It closes R-0059. Section 8 said that the scale alone gives 48 dp. It does not: a control
+  is 44 units (ADR-0175 item 1), so row R47 also makes each touch target on a phone at least 48 units.
+- Q3 A: row R48, after R47. The way back from the home screen to the document (B5) is not in Q3 A; the ADR of R48
+  says if it comes.
+- Q4 A: row K32 also keeps the name and the place of a body.
+- Q5 A: row R49, after K33 and P11c1, in the lane of the constraints.
+- Q6 A: row P11c1 also puts "Joint" on the ring for each body.

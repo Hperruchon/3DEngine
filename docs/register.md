@@ -282,7 +282,7 @@ pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 
 interface of the exit is not done, so this entry stays open for it.
 Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) shows the cost. A control of 44 pixels is about 2.2 mm
 high at about 500 pixels per inch; the line of 2026-12-03 gave 2.6 mm in error. The home panel is about 420 by 170 pixels on a screen of 1440 by 3088. The setting "For touch" was on and does not
-change it (TASK-0523).
+change it (TASK-0523). The owner answered "All A for Q1-Q6": row R47 is the task of the exit.
 
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt
@@ -326,7 +326,7 @@ Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-r
 Back in a part document, so that Android destroys the activity and the process stays; each later start from the launcher then
 gives "SDL: failed to create window: Android activity has been destroyed" (20:38:42 and 20:38:58, process 17717). Only a
 force stop gives a working start. The same cause as the case of 2026-12-03 is probable, but nobody tested it. A task must
-still correct the start (TASK-0523).
+still correct the start (TASK-0523). The owner answered "All A for Q1-Q6": row R46 is that task.
 
 ### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
 - class: question
@@ -381,6 +381,8 @@ log gives "the surface of the window is lost, so the engine ends as in the backg
 line "in the foreground again", which row R14e3 (v0.212) promised; a probable cause, not tested, is in the review, section 6.
 Exit: a task makes the phone keep its document through the background and the picker, with a test that proves it, or the
 owner accepts the loss.
+Progress 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. Row R46 is the task of the exit, first in
+the section "Order" (TASK-0523).
 
 ## Accepted compromises
 

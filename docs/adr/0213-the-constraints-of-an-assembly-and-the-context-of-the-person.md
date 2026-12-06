@@ -203,6 +203,22 @@ another and one that is set with rule on it?"
       queue to the session of the host; P27 measures the time of its replay at each commit of the person; a row that
       changes the probe ends with the hash of the phone; row P0.219 adds an objective for the work with an agent; the map
       of the review names its rows; the section "Order" lists what waits for the owner.
+15. **The review of the phone (Q1 A to Q6 A, 2026-12-06).** On the order of the owner the planning session ran the review
+    of the phone on the S23 Ultra (`docs/proposals/2026-12-06-owner-review-phone.md`), and the owner answered
+    "All A for Q1-Q6". The decisions:
+    - Q1: row R46 makes the phone keep its document through the background, the picker and Back, before R34 and R41.
+    - Q2: row R47 takes the scale of the user interface from the scale of the display, and each touch target on a phone
+      is at least 48 units, so at least 48 dp.
+    - Q3: row R48 gives "Home" a name for the home screen, and a home view.
+    - Q4: row K32 also keeps the name and the place of a body that a `Translate`, a `Rotate` or a boolean consumes.
+    - Q5: row R49 shows the count of the overlaps in the status line, after K33.
+    - Q6: row P11c1 also puts "Joint" on the ring for each body, native or mesh.
+    This item amends no ADR. Each row amends the earlier ADR in the task that builds it:
+    - R46 amends ADR-0073 item 3 and ADR-0079 item 3;
+    - R47 amends ADR-0113 item 7 and ADR-0175;
+    - R48 amends ADR-0083 and ADR-0127;
+    - R49 amends ADR-0093 item 3, ADR-0124 item 2 and ADR-0127;
+    - P11c1 also amends ADR-0212 items 1 and 5.
 
 ## Alternatives considered
 
@@ -248,7 +264,7 @@ so a replay does not change.
 - The phone has no HTTP surface (ADR-0092 item 8), so it sends no context.
 - Components and subassemblies still wait (the decision of 2026-11-08).
 
-**Next:** the section "Order" of `docs/roadmap.md`: P0.218 and R41 now; K33, P13a and K32 in the lane of the constraints;
+**Next:** the section "Order" of `docs/roadmap.md`: R46, R47, R48, P0.218 and R41 now; K33, P13a and K32 in the lane of the constraints;
 P26, R43 and P25 in the lane of the agent.
 
 ## History
@@ -263,3 +279,5 @@ P26, R43 and P25 in the lane of the agent.
   as v0.509.
   ADR-0216 still says that a draft of P27 removes a limit later (ADR-0214 item 5); after item 14 that limit goes to the
   fork of P27. ADR-0216 is outside the write set of TASK-0523.
+- 2026-12-06 · TASK-0523 · The owner answered "All A for Q1-Q6" of the review of the phone (item 15): rows R46 to R49, and
+  additions to K32 and P11c1.
