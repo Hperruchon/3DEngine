@@ -9,6 +9,9 @@
 # Phase R14f3 (ADR-0074, TASK-0233): the program starts with the extra "probe" and writes the determinism hash and its
 # lines; the script writes them to the hash file, in the form of the hash file of the desktop runners, and fails
 # with no hash.
+# ADR-0219 (phase R46, TASK-0528): after the first frame the script checks the life cycle. The program opens the picker of
+# "Import STL..." (the extra "picker"), Back cancels it, the Home key and a new start follow, and a start with CLEAR_TASK
+# destroys the activity and creates a new one. After each return the engine must draw document 1 again, in the same process.
 # Usage: eng/android/smoke-emulator.sh <file.apk> <report file> <log of the emulator> <hash file>
 set -euo pipefail
 
@@ -56,7 +59,7 @@ timeout 30 "$adb" logcat -c || true
 # failed gave no cause.
 # TASK-0239: GitHub keeps 10 annotations of each level for each step. The seven lines of the start took seven notices,
 # and the line of the exception of the program was lost (run 42270121672), so the start is one notice.
-start=$(timeout 60 "$adb" shell am start -W -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez probe true 2>&1 \
+start=$(timeout 60 "$adb" shell am start -W -n org.threedengine.phone/org.threedengine.phone.MainActivity --ez probe true --ez picker true 2>&1 \
   | tr -d '\r' | paste -sd '|' - || true)
 echo "::notice title=am start::${start:0:600}"
 
@@ -75,6 +78,95 @@ done
 if [ "$drawn" = 1 ]; then
   sleep 5
   timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+fi
+
+# ADR-0219 (TASK-0528): the life cycle, after the first frame only, because the engine draws document 1 after each return.
+lifecycle_fail() {
+  grep "3DEngine:" "$report" | grep -v "3DEngine: determinism-line \|3DEngine: | " | tail -n 6 \
+    | while IFS= read -r line; do echo "::warning title=Last lines::${line:0:300}"; done || true
+  fail "$1"
+}
+# wait_draw <n> <case>: 60 seconds at most for the n-th line "draws document", which must name document 1.
+wait_draw() {
+  local line=""
+  for _ in $(seq 1 30); do
+    sleep 2
+    timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+    line=$(grep "3DEngine: the engine draws document " "$report" | sed -n "$1p" || true)
+    [ -n "$line" ] && break
+  done
+  [ -n "$line" ] || lifecycle_fail "$2: the engine drew no frame in 60 seconds"
+  case "$line" in
+    *"draws document 1.") echo "::notice title=Life cycle::$2: ${line:0:200}" ;;
+    *) lifecycle_fail "$2: the engine draws another document: ${line:0:200}" ;;
+  esac
+}
+if [ "$drawn" = 1 ]; then
+  component=org.threedengine.phone/org.threedengine.phone.MainActivity
+  first_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
+  wait_draw 1 "the start"
+  # 1 The picker: the program opened it after its first frame, and Back cancels it.
+  picker=""
+  for _ in $(seq 1 15); do
+    picker=$(timeout 30 "$adb" shell dumpsys activity activities 2>/dev/null | tr -d '\r' \
+      | grep -iE "(mResumedActivity|topResumedActivity).*documentsui" | head -1 || true)
+    [ -n "$picker" ] && break
+    sleep 2
+  done
+  [ -n "$picker" ] || lifecycle_fail "the picker of Android did not open in 30 seconds"
+  timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true
+  wait_draw 2 "after the picker"
+  # 2 The Home key, then a start with the intent of the first start, which brings its task to the front.
+  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
+  sleep 3
+  timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
+  wait_draw 3 "after the Home key"
+  # 3 A destroy of the activity, and a new activity in the same process (R-0088). The program keeps the keyboard of Android
+  # open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4 of the review of the phone, row R14g),
+  # and the setting "Don't keep activities" did not destroy the activity (run 47708799780). So the test starts the activity
+  # with the flags NEW_TASK and CLEAR_TASK: Android destroys the activity and creates a new one in the same process.
+  timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
+  kept=0
+  for _ in $(seq 1 15); do
+    sleep 2
+    timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+    if grep -q "3DEngine: the session keeps document 1 " "$report"; then
+      kept=1
+      break
+    fi
+  done
+  [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
+  wait_draw 4 "after the destroy"
+  # Finding D5 of the codebase review of 2026-12-06: a crash a few seconds after the last draw must fail the job, so the log
+  # is read again after 5 seconds, before the checks below and the checks of a crash. ADR-0219 item 3 (runs 47711192286,
+  # 47712817236 and 47712828799): Android stops and destroys the old activity after it creates the new one, and each callback
+  # of the old activity must leave SDL.
+  sleep 5
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+  grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
+  # 4 A destroy of the activity in the background (ADR-0219 item 3). The Home key pauses SDL, and the session waits for a
+  # resume with no time limit. The create of the new activity resumes SDL first, so the earlier session sees its stale turn.
+  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
+  sleep 3
+  timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
+  wait_draw 5 "after the destroy in the background"
+  sleep 5
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+  grep -q "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." "$report" \
+    || lifecycle_fail "after the Home key the create did not resume the earlier session"
+  grep -E "3DEngine: (a newer activity|an earlier session waits)" "$report" | head -n 12 | while IFS= read -r stale; do
+    echo "::notice title=Life cycle::${stale:0:200}"
+  done
+  if grep -q "failed to create window" "$report"; then
+    lifecycle_fail "a session could not make its window: $(grep -m 1 "failed to create window" "$report" | cut -c1-300)"
+  fi
+  last_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
+  if [ -z "$first_pid" ] || [ "$first_pid" != "$last_pid" ]; then
+    lifecycle_fail "the process changed from '$first_pid' to '$last_pid', so the test proves nothing"
+  fi
+  echo "::notice title=Life cycle::the picker, the Home key and two destroys of the activity kept document 1 in process $first_pid"
+else
+  echo "::warning title=Life cycle::the program drew no first frame, so the test of the life cycle did not run"
 fi
 
 # TASK-0239: the lines of the program, with no line of the determinism hash, which the hash file holds. The lines of

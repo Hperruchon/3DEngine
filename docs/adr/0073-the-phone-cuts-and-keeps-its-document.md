@@ -7,7 +7,7 @@ date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0079']
+amended-by: ['0079', '0219']
 affects:
   - 3DEngine.App/PhoneLifecycle.cs
   - 3DEngine.App/Ui/DesktopUi.cs
@@ -65,8 +65,9 @@ no test can run before a device does. **Recommended: A.**
    subtrahend. The new body becomes the selection, as after a move; a rejection goes to the line of the document. A host
    with no files, as the phone, has a line of the document with the message only.
 3. **The background.** `PhoneLifecycle` gives a step for each event of SDL: a quit, a close and `TERMINATING` end the
-   program; `WILL_ENTER_BACKGROUND` and `DID_ENTER_BACKGROUND` end the engine; `DID_ENTER_FOREGROUND` makes a new engine
-   on the same window and the same session. The document stays; the selection and the state of the panel do not. The
+   program; `WILL_ENTER_BACKGROUND` and `DID_ENTER_BACKGROUND` end the engine; `DID_ENTER_FOREGROUND` closes the
+   background. ADR-0219 item 1: a new engine on the same window and the same session starts when no background is open
+   and the window has a surface of Android, also with no foreground event. The document stays; the selection and the state of the panel do not. The
    host sets `SDL_HINT_ANDROID_BLOCK_ON_PAUSE` to 1: SDL blocks the thread of the program while it is paused, so the
    loop reads the events of the background at the return, and the engine ends then, just before the new engine starts.
 4. **The orientation.** The activity stays in portrait until a slice of the pre-rotation.
@@ -92,3 +93,5 @@ the pre-rotation.
 - 2026-11-06 · TASK-0234 · The affects field names `DesktopUi.Panel.cs`, which holds the code of items 1 and 2 since the
   split of the user interface.
 - 2026-11-06 · TASK-0247 · ADR-0079 amends item 3: a new start of the activity starts the program again in its process.
+- 2026-12-06 · TASK-0528 · ADR-0219 amends item 3: a new engine needs a surface and no open background, not a foreground
+  event, because SDL can drop both events (B1 of the review of the phone of 2026-12-06).

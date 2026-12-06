@@ -1085,6 +1085,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     }
 
     // ADR-0083 D1: the dialog of an STL file, for a host with no project path (the phone).
+    // ADR-0219 item 4 (phase R46, TASK-0528): the test of the emulator opens the picker of "Import STL..." as a tap does.
+    internal void OpenStlPicker() => Report(_projects is not null ? _projects.Change(_projects.ImportStl) : ImportStl());
+
     private FileOutcome ImportStl()
         => _window.OpenFile(ProjectFiles.StlFilter, ProjectFiles.StlPattern, (int)DialogPurpose.ImportStl)
             ? default

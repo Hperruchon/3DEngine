@@ -16325,6 +16325,84 @@ the runs: none; runs 47696265944 of `217be2fd` on `r43-accept-consequence` and 4
 in attempt 1, and runs 47650147509, 47651668948, 47652610421, 47689561381, 47690789310, 47694139683, 47695888791 and
 47698133932 and 47698753506 of this branch passed in attempt 1.
 
+## v0.512 — The phone keeps its document (R46, TASK-0528)
+
+Row R46 makes the phone keep its document through the picker of Android, the Home key and a destroy of the activity
+(ADR-0219), as the owner decided on 2026-12-06 (Q1 A of the review of the phone). Until this entry the app stayed black after a
+return from the picker or the Home key (B1, R-0096), and after Back each new start failed with "failed to create window" (B2,
+R-0088). P27 merged first and left v0.512 to this row. Each ledger version is greater than the one before it, so this
+entry stands before the entry v0.513, which is older.
+
+**The wait for the next engine.** SDL 3.5.0 removes a queued pause when a resume comes before the session reads it, so the
+session got no foreground event and waited for ever. The next engine now starts when the window has a surface of Android again
+and no background event is open (`EngineWait`). A wait after a background event still waits for its foreground event.
+
+**The destroy of the activity.** SDL marks its events as destroyed at the destroy of the activity, and only `SDL_Quit` clears the
+mark. Each session now ends SDL after its window. A session that ends at the destroy of its activity keeps its document, its
+files and its store for the next session of the process, which takes them only when it holds the window and its own window
+exists. The log names the number of the document of each engine.
+
+**The order of the old and the new activity.** After a start with NEW_TASK and CLEAR_TASK, Android creates the new activity
+before it stops and destroys the old one, and SDL keeps the state of its life cycle in statics that both activities share. So
+SDL belongs to the newest activity from its create. Each callback of the life cycle of a stale activity runs while
+`mBrokenLibraries` is true and gets back the state of SDL, its surface skips SDL, and the engine of a stale session ends at its
+next frame. A create resumes a session that SDL paused in the background, before the create of SDL (ADR-0219 item 3).
+
+**The test of the emulator.** The extra "picker" opens the picker of "Import STL..." after the first frame. The job then
+cancels the picker, presses the Home key and starts the app again, and starts the activity with NEW_TASK and CLEAR_TASK, so
+Android destroys it and creates a new one in the same process. Then it presses the Home key and starts the activity so again,
+for a destroy in the background. After each return the engine must draw document 1 in the same
+process. The program keeps the keyboard of Android open, and the keyboard took each Back key (runs 47706918490 and
+47707800000; B4), so the job does not use Back. The setting "Don't keep activities" only stopped the activity (run
+47708799780).
+
+**Proof.** Run 47714998998 of `d16065b9` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1 after
+the picker, after the Home key, after the destroy and after the destroy in the background, in the same process. Run
+47709728245 of `7b286f7a` passed before only because the old activity was destroyed before the new window; three later runs
+failed in other orders (below). Two injections, each on its own branch: the old wait for a foreground event (run 47706943608) failed after the picker,
+and no `SDL_Quit` (run 47709731610) failed in `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew
+no frame in 60 seconds"). Ten local injections, each restored from its saved text, failed in `PhoneLifecycleTests`: the take
+of the document before the window, the hint before the hold of the window, the stop, the destroy and the lost surface of a
+stale activity that reach SDL, the flag and the next state that do not come back, the engine of a stale session that draws
+on, no resume at the create, and the resume after the create of SDL. A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set
+check and `eng/repo-gates` pass.
+
+Correction:
+- R-0097 said that the job of the emulator proves the Back key. It proves a destroy of the activity by a new start; the entry
+  now says so.
+- The first close of R46 (`f74b4790`) set TASK-0528 Done before its run was green. Run 47711192286 failed on the emulator, and
+  runs 47712817236 and 47712828799 of the first fix (`7046bca0`) failed too. `d16065b9` sets the task Done again, and this
+  entry gives its run.
+- The codebase review of 2026-12-06 read the branch at `eb22fa4f` and found four defects: the take of the document before the
+  window (D1), `governed-by` without ADR-0220 (D4), and the hint and the flags of the test before the hold of the window (D6,
+  D7). This row corrects each one before its merge. The job of the emulator also reads its log again 5 seconds after the
+  draw, so a later crash fails it (D5).
+
+Open findings in the files of this row:
+- V143 stays open. The check of a stale session in `MainActivity.Main` can still race with a new create. This row makes the
+  callbacks of a stale activity leave SDL, but no run shows the race of V143.
+- V144 stays open. ADR-0079 item 5 still gives an inferred cause as fact. ADR-0219 amends item 3 only, and no run shows the
+  cause of V141.
+
+Not verified:
+- No run tested the Back key: the keyboard takes it on the emulator. The owner repeats the three cases on the S23 Ultra
+  (R-0097).
+- The emulator runs Vulkan in software. The S23 Ultra can give another order of the events of Android.
+- In run 47714998998 Android destroyed the activity in the background before it created the new one, so the destroy woke
+  the earlier session, and the resume at the create came after its end. The run shows that the resume does no harm, not that
+  it is necessary. No run gave the other order.
+
+New tests: 6 in `PhoneLifecycleTests`. The test list holds 3700 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1075 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0097 opened, R-0088 and R-0096 closed). New
+diagnostic codes: 0. Since the review of v0.484, 15 product milestones followed it; the limit is fifteen, so a review is due
+before the next product milestone. The failed runs since the entry v0.513, from the runs: runs 47706918490 of `cac04a37`,
+47707800000 of `ee21bf02` and 47708799780 of `8f9fa784` on `r46-phone-keeps-document` failed at the job of the emulator in
+attempt 1 (the Back key and the setting above); runs 47706943608 on `r46-inject-b1` and 47706947490, 47707813243,
+47708803608 and 47709731610 on `r46-inject-b2` failed as the injections must; runs 47711192286 of `f74b4790` and 47712817236
+of `7046bca0` on `r46-phone-keeps-document` and 47712828799 of `7046bca0` on `r46-second-run` failed at the job of the
+emulator in attempt 1 (the order of the activities above). Run 47708916215 of `f8efdd68` on `main` passed
+each of its 7 jobs in attempt 1.
+
 ## v0.513 — The fork of the agent (P27, TASK-0529)
 
 Row P27 gives an agent a fork of the Document that stays open (ADR-0220), as the owner decided on 2026-12-06 (G2 A and G12 A of

@@ -309,25 +309,6 @@ files of one sheet do not show the same drawing.
 Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
 accepts the difference.
 
-### R-0088 · On the phone, four new starts of the activity ended with "failed to create window"
-- class: risk
-- opened: 2026-12-03
-- due: 2027-01-02
-- extended: no
-- refs: `3DEngine.Android/PhoneHost.cs` (Run, the constructor of Window), `docs/adr/0079-the-activity-may-start-again.md`,
-  TASK-0505
-In the first run of R35 on the S23 Ultra (2026-12-03, 23:47), the owner sent `am start` with the extra "measure" two times. The
-surface of the first session was lost at 23:47:50 and its activity was destroyed. Then four creates of the activity in 5 s each
-started a session that ended at once with "SDL: failed to create window: Android activity has been destroyed", and each activity
-was destroyed. A new process then started and worked. The cause is not known: the log does not show what the person did, and no
-second run did it again.
-Exit: a run gives the steps that cause it and a task corrects the start of the session, or the owner accepts it.
-Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B2) gives steps that give the same message. Press
-Back in a part document, so that Android destroys the activity and the process stays; each later start from the launcher then
-gives "SDL: failed to create window: Android activity has been destroyed" (20:38:42 and 20:38:58, process 17717). Only a
-force stop gives a working start. The same cause as the case of 2026-12-03 is probable, but nobody tested it. A task must
-still correct the start (TASK-0523). The owner answered "All A for Q1-Q6": row R46 is that task.
-
 ### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
 - class: question
 - opened: 2026-12-04
@@ -368,21 +349,19 @@ Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. 
 tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
 confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
 
-### R-0096 · On the phone the app stayed black after a return from the background
-- class: risk
+### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
+- class: question
 - opened: 2026-12-06
 - due: 2027-01-05
 - extended: no
-- refs: `docs/proposals/2026-12-06-owner-review-phone.md` (B1), `3DEngine.Android/PhoneHost.cs` (`AfterLostSurface`, `WaitForForeground`),
-  `docs/adr/0073-the-phone-cuts-and-keeps-its-document.md`, row R14e3, TASK-0523
-On the S23 Ultra at `main` `91027fcf` (v0.509), the Android picker of "Import STL..." and the Home button of the phone each
-left the app black at the return (two of two tries), and only a force stop ended it, so the document was not seen again. The
-log gives "the surface of the window is lost, so the engine ends as in the background" just after `onResume()`, and then no
-line "in the foreground again", which row R14e3 (v0.212) promised; a probable cause, not tested, is in the review, section 6.
-Exit: a task makes the phone keep its document through the background and the picker, with a test that proves it, or the
-owner accepts the loss.
-Progress 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. Row R46 is the task of the exit, first in
-the section "Order" (TASK-0523).
+- refs: `docs/android-test-sheet.md` (steps 8, 13 and 14), `docs/adr/0219-the-phone-keeps-its-document.md`, TASK-0528
+The job of the emulator proves the picker, the Home key and a destroy of the activity of row R46 at each run. The keyboard
+of Android takes each Back key on the emulator (B4), so a start with CLEAR_TASK destroys the activity there, and no run tested
+Back. The emulator runs Vulkan in software, and the S23 Ultra can give another order of the events of Android. Rows R47
+and R48 change the size of the controls and the name of "Home", which only the owner can judge on the phone. The phone was
+not on the cable during the session of R46 to R48.
+Exit: the owner runs steps 8, 13 and 14 of the test sheet, and the steps of R47 and R48, on the S23 Ultra, and a task records
+the result; or the owner accepts the proof of the emulator.
 
 ## Accepted compromises
 
@@ -598,6 +577,52 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0096 · On the phone the app stayed black after a return from the background
+- class: risk
+- opened: 2026-12-06
+- due: 2027-01-05
+- extended: no
+- refs: `docs/proposals/2026-12-06-owner-review-phone.md` (B1), `3DEngine.Android/PhoneHost.cs` (`AfterLostSurface`, `WaitForForeground`),
+  `docs/adr/0073-the-phone-cuts-and-keeps-its-document.md`, row R14e3, TASK-0523
+On the S23 Ultra at `main` `91027fcf` (v0.509), the Android picker of "Import STL..." and the Home button of the phone each
+left the app black at the return (two of two tries), and only a force stop ended it, so the document was not seen again. The
+log gives "the surface of the window is lost, so the engine ends as in the background" just after `onResume()`, and then no
+line "in the foreground again", which row R14e3 (v0.212) promised; a probable cause, not tested, is in the review, section 6.
+Exit: a task makes the phone keep its document through the background and the picker, with a test that proves it, or the
+owner accepts the loss.
+Progress 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. Row R46 is the task of the exit, first in
+the section "Order" (TASK-0523).
+
+Closed 2026-12-06 · resolved · TASK-0528 · ADR-0219. The next engine starts when the window has a surface again and no
+background event is open, and not at a foreground event that SDL can drop. Run 47709728245 drew document 1 on the emulator
+after the picker and after the Home key; the injection of the old wait (run 47706943608) failed after the picker. The owner
+repeats the cases on the S23 Ultra (R-0097).
+
+### R-0088 · On the phone, four new starts of the activity ended with "failed to create window"
+- class: risk
+- opened: 2026-12-03
+- due: 2027-01-02
+- extended: no
+- refs: `3DEngine.Android/PhoneHost.cs` (Run, the constructor of Window), `docs/adr/0079-the-activity-may-start-again.md`,
+  TASK-0505
+In the first run of R35 on the S23 Ultra (2026-12-03, 23:47), the owner sent `am start` with the extra "measure" two times. The
+surface of the first session was lost at 23:47:50 and its activity was destroyed. Then four creates of the activity in 5 s each
+started a session that ended at once with "SDL: failed to create window: Android activity has been destroyed", and each activity
+was destroyed. A new process then started and worked. The cause is not known: the log does not show what the person did, and no
+second run did it again.
+Exit: a run gives the steps that cause it and a task corrects the start of the session, or the owner accepts it.
+Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B2) gives steps that give the same message. Press
+Back in a part document, so that Android destroys the activity and the process stays; each later start from the launcher then
+gives "SDL: failed to create window: Android activity has been destroyed" (20:38:42 and 20:38:58, process 17717). Only a
+force stop gives a working start. The same cause as the case of 2026-12-03 is probable, but nobody tested it. A task must
+still correct the start (TASK-0523). The owner answered "All A for Q1-Q6": row R46 is that task.
+
+Closed 2026-12-06 · resolved · TASK-0528 · ADR-0219. SDL marks its events as destroyed at the destroy of the activity, and
+only `SDL_Quit` clears the mark, so each session now ends SDL after its window. A session that ends at the destroy keeps its
+document for the next session of the process. In run 47709728245 a start with CLEAR_TASK destroyed the activity on the
+emulator, and the new activity drew document 1 in the same process; the injection with no `SDL_Quit` (run 47709731610)
+failed there. The keyboard took each Back key on the emulator (B4), so Back on the S23 Ultra stays with R-0097.
 
 ### R-0094 · The answers on the interaction of the person and the agent wait for a record
 - class: question
