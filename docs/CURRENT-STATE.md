@@ -16211,9 +16211,8 @@ Correction:
   `constraints-record`. Those citations now mean ADR-0213 and P0.217. R37 merged with no citation of ADR-0213.
 - This record was v0.506 on its branch. `main` took v0.507 (K28 step 2) and v0.508 (R37) first, so the branch merged `main`
   at `b0d7c4d7` and the record became v0.509.
-- G11 A expected R37 to close R-0092 and R-0093. R37 did not. The planning session proposes that K33 closes R-0093; the
-  owner confirms it, and R-0092 waits for the owner. Both are in the list "Waiting for the owner", and each entry has a
-  progress line.
+- G11 A expected R37 to close R-0092 and R-0093. R37 did not. The planning session proposed that K33 closes R-0093, and the
+  owner confirmed it ("Yes, K33 closes it"). R-0092 is in the list "Waiting for the owner". Each entry has a progress line.
 
 **Proof.** The write-set check, the range check against `main` and `eng/repo-gates` pass, and `dotnet test` of
 `Engine.Tests` passes.

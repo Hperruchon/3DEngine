@@ -1246,7 +1246,6 @@ adds a dated paragraph to the history.
 - R-0095 (due 2027-01-05): one pose of the SIXpack holds the Document for about 40 s, and the 5 poses of the walk took
   244 s. The owner accepts the cost, or a task makes a pose faster.
 - The words of the objective of P0.219.
-- A confirmation that K33 closes R-0093. G11 A named R37, and K33 is the plan of the planning session, not an answer.
 
 ### Next
 

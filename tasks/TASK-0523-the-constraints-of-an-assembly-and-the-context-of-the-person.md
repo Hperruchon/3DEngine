@@ -155,3 +155,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   with its lists, the section "History of the order", and the column of rows in the map of the review of the owner. `main`
   finished R37 before the answers, so G5 A, G8 A, G11 A and G12 item 7 A use the next rows.
 - 2026-12-06: a third review agent read the staged diff; this task corrected its findings (block "Method").
+- 2026-12-06: the owner confirmed that row K33 closes R-0093 ("Yes, K33 closes it"). The roadmap, ADR-0213 item 14, the
+  register, the review file and the entry v0.509 record it.

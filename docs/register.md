@@ -372,8 +372,8 @@ changed pairs of a preview holds this noise, and an agent that reads the class i
 Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
 owner accepts the noise.
 Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. The planning session proposes row K33, one
-tolerance from the global length value for the class of a contact, as the task of the exit; the owner confirms it
-(`docs/roadmap.md`, "Waiting for the owner"; TASK-0523).
+tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
+confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
 
 ### R-0095 · A pose check of mesh bodies holds the Document for about 40 s for each pose
 - class: risk
