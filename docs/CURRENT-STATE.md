@@ -16165,55 +16165,68 @@ New tests: 4 in `SixpackArrangementTests`, and 1 in `SixpackScenarioTests` that 
 failed runs since the entry v0.507, from the runs: none; runs 47655980212 of `09f6d1c7` on `k28-check-poses` and 47657085787 of
 `2e9327e5` on `main` passed each of their 7 jobs in attempt 1.
 
-## v0.509 — The constraints of an assembly and the context of the person (P0.217, TASK-0523)
+## v0.509 — The constraints of an assembly, the context of the person, and the review of the roadmap (P0.217, TASK-0523)
 
 On 2026-12-04 the owner gave a review of the PC sessions with the shelf and the lamp bracket. On 2026-12-05 a planning session
-answered it with two proposals, and the owner answered both. This task records the answers. It changes no code.
+answered it with two proposals, and the owner answered both. On 2026-12-06 five review agents with no earlier context read
+the pending roadmap, and the owner answered their questions G1 to G12. This task records the answers. It changes no code.
 
 - `docs/proposals/2026-12-04-owner-review-pc.md` holds the review as the owner gave it, and a map of its eight items to the
-  repository at v0.497.
+  repository at v0.497. The map now names the rows that answer each item (G12 item 10 A).
 - `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` holds Q1 to Q7, answered "All A".
 - `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md` holds C1 to C6, answered "All A", after the owner doubted the
   fixed joint of the first answer. The owner kept the joint at the current place (research question Q9 A, then "Yes, confirm
   J1").
 - `docs/proposals/2026-12-05-research-constraint-issues.md` is the research report on the known problems of assembly
   constraints, from the local branch `claude/constraint-research-2026-12-05` at `998cc0be`.
-- `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` holds the findings of five review agents with no earlier
-  context on the pending roadmap, as questions G1 to G12 for the owner. It changes no row yet.
+- `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` holds the findings of the five agents as questions G1 to G12.
+  The owner answered "All A for G1-G5" and "All A for G6-G12", each after a drawing.
 - ADR-0213 records the decision. A constraint is a joint of ADR-0193 with a joint at the current place, a connector from
-  numbers on each body, and the kind `planar` (a face on a face, with its free values stored from the current place). After
-  R37, a body takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and
-  an overlap of a joint pair is a fault again. References that follow an edit get a later proposal (R-0083 stays open). At
-  each change of the selection the window sends its host one context message, which never enters the Document or the log.
-- The owner then added a requirement: the view shows each constraint with no selection, so a body that only rests on another
-  looks different from a body that a constraint holds (ADR-0213 item 13, row R38).
-- ADR-0213 amends no ADR now, and the record keeps Q1 A (no solver in the engine). Each row amends the earlier ADR when it
-  changes the code (ADR-0213 item 12).
-- `docs/roadmap.md` has the new rows P0.217, P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30. Row P17b
-  takes the text of ADR-0214 items 1 and 2: one door for an agent on the desktop. Row R37 now also comes after P11c and R38.
-  The next rows: P26, R43, P27, P17b, P11c and R38, then R37.
+  numbers on each body, and the kind `planar` (a face on a face, with its free values stored from the current place). A body
+  later takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and an
+  overlap of a joint pair is a fault again. At each change of the selection the window sends its host one context message,
+  which never enters the Document or the log. The view shows each constraint with no selection (item 13).
+- ADR-0213 item 14 records G1 A to G12 A, and amends ADR-0214 items 1 and 5: the agent gets a fork of the Document that lives
+  on (row P27), its log since the base is the proposal, and row P17b sends the commands of an agent to that fork. The
+  charter line "No consumer has a privilege" stays true. ADR-0214 item 2 stays.
+- `docs/roadmap.md`:
+  - new rows K32 (a joint follows an edit; it closes R-0083), K33 (one tolerance from the global length value; it closes
+    R-0093), P11c1 and P11c2 (P11c split), P11d1 (the proof, with tests only) and P11d2, P13a and P13b, K30a and K30b, P28 (a
+    scenario harness), P29 (the proposal queue in the session of the host), R45 (the shelf with the person and the agent,
+    which the owner closes), P0.218 (a gate for "Shipped") and P0.219 (an objective for the work with an agent);
+  - changed rows P11e, P12, P17b, P18, P19, P23, P25, P27, R34, R38, R38b, R40, R41, R43 and K18; P24 leaves the order;
+  - rows P0.215 and P0.216, and the lines of "Shipped" for K26, K27, P0.213, P22a, K28 (two steps), R36, P0.215, P0.216 and
+    R37;
+  - the section "Order" starts with what waits for the owner and the lists "Next", "Parked" and "Dropped"; the dated order
+    moves to a new section "History of the order".
+- The next rows: P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P26, R43 and P25.
 
 Correction:
 - Two earlier records were not merged: ADR-0210 (P0.213, TASK-0516, v0.499) on the branch `owner-review-2026-12-04`, and
   ADR-0212 (P0.214, TASK-0520, v0.503) on the branch `constraints-record`. `main` gave those numbers to other work, except P0.214,
   which stays unused. So this record takes new numbers, and the two branches stay unmerged.
 - The map of the review said that the agent has no rule to propose first. The guide has the rule since P17 (TASK-0439,
-  2026-11-21), but no route sends an agent to it, and nothing enforces it. Row P17b (ADR-0214 item 1) will enforce it. The
-  map now says so.
+  2026-11-21), but no route sends an agent to it, and nothing enforces it. Row P17b will enforce it. The map now says so.
 - ADR-0214, `docs/register.md` (R-0094) and the two proposals of the interaction cite ADR-0212 and the branch
-  `constraints-record`. Those citations now mean ADR-0213 and P0.217. The local branch `r37-sixpack-wip` cites ADR-0213 for
-  its own record; R37 must renumber those citations before its merge.
+  `constraints-record`. Those citations now mean ADR-0213 and P0.217. R37 merged with no citation of ADR-0213.
+- This record was v0.506 on its branch. `main` took v0.507 (K28 step 2) and v0.508 (R37) first, so the branch merged `main`
+  at `b0d7c4d7` and the record became v0.509.
+- G11 A expected R37 to close R-0092 and R-0093. R37 did not. The planning session proposes that K33 closes R-0093; the
+  owner confirms it, and R-0092 waits for the owner. Both are in the list "Waiting for the owner", and each entry has a
+  progress line.
 
-**Proof.** The write-set check and `eng/repo-gates` pass, and `dotnet test` of `Engine.Tests` passes.
+**Proof.** The write-set check, the range check against `main` and `eng/repo-gates` pass, and `dotnet test` of
+`Engine.Tests` passes.
 
 Not verified:
-- The closed forms of P11d and the projection of a free degree of freedom are checked on paper only.
+- The closed forms of P11d1 and the projection of a free degree of freedom are checked on paper only.
 - The behaviour of Onshape, SolidWorks and Fusion 360 comes from their own pages and from the research agents. Nobody ran
   these tools.
+- Nobody measured the replay of the log of a fork at a commit of the person, which row P27 needs.
 - Continuous integration has not run on this commit.
 
-New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones
-followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none; runs 47647812361 of
-`acd3f75c` and 47648115516 of `ffff80f1` on `research-ai-interaction`, and 47649096105 of `efae18b9` on `main`, passed in
-attempt 1.
+New tests: 0. The test list holds 3656 (2217 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none; runs 47658974351 of
+`2100e26f` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed in attempt 1, and runs 47650147509,
+47651668948 and 47652610421 of this branch passed in attempt 1.

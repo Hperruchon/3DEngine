@@ -21,7 +21,9 @@ writes:
     - docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md
     - docs/proposals/2026-12-05-the-constraints-of-an-assembly.md
     - docs/proposals/2026-12-04-owner-review-pc.md
+    - docs/adr/0214-the-interaction-of-the-person-and-the-agent.md
     - docs/adr/README.md
+    - docs/register.md
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
@@ -116,6 +118,12 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
             files on `main` cite ADR-0212 of `constraints-record`. This task corrected each one, and three nits: item 11
             cites the section "Order", row P17b no longer gives the targets of P23, and a progress line keeps ADR-0212.
             It kept `governed-by: [0213]`: the gate takes the ADRs whose `affects` meets the write set, and ADR-0214 is not one.
+            Third review (2026-12-06, of the record of G1 A to G12 A): a new review agent read the staged diff. It found one
+            high point: R43 waited for P13a, which was late in the other lane, so the lane of the agent stalled; P13a now
+            comes second. It found four medium points: row R43 lacked its link to P13a; ADR-0213 item 5 gave the length to
+            P11d; the map cited ADR-0214 item 1; and the plan that K33 closes R-0093 came from the session, not from the
+            owner, with no line in the register. This task corrected each one: the register gets a progress line on
+            R-0092 and R-0093, and the owner confirms K33. It corrected nine low points and three words of the language.
 
 ## Progress
 
@@ -141,3 +149,9 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   branch merges `main` at `b0d7c4d7`: the ADR index keeps ADR-0213 before ADR-0214 to ADR-0216, row R37 takes the text of
   `main` (Done), K30 and K31 are both kept, and the ledger entry of this task moves after v0.508 as v0.509. R37 cites no
   ADR-0213 on `main`.
+- 2026-12-06: the owner answered "All A for G6-G12" after a drawing of each question. This task records G1 A to G12 A in
+  one step: ADR-0213 item 14 (which amends ADR-0214 items 1 and 5), the new rows K32, K33, P11c1, P11c2, P11d1, P11d2, P13a,
+  P13b, K30a, K30b, P28, P29, R45, P0.215, P0.216, P0.218 and P0.219, the missing lines of "Shipped", the section "Order"
+  with its lists, the section "History of the order", and the column of rows in the map of the review of the owner. `main`
+  finished R37 before the answers, so G5 A, G8 A, G11 A and G12 item 7 A use the next rows.
+- 2026-12-06: a third review agent read the staged diff; this task corrected its findings (block "Method").

@@ -16,11 +16,14 @@ comes first, and the findings on the place of R37 change. Questions G3 and G5 sa
 
 ## 0 The answers of the owner
 
-- 2026-12-06: "All A for G1-G5", after a drawing that showed each question today and with answer A. G6 to G12 wait.
-- The rows of `docs/roadmap.md` and the ADR do not change yet. They change in one step when G6 to G12 have answers, because
-  G6 and G7 change the same rows as G1 and G5.
-- G2 A opens again ADR-0214 items 5 and 6: the fork of the agent replaces the draft of P27. G3 A does not decide the place of
-  R37: the order of the owner to the session that builds R37 decides it.
+- 2026-12-06: "All A for G1-G5", after a drawing that showed each question today and with answer A.
+- 2026-12-06: "All A for G6-G12", after a drawing of each question as the person sees it.
+- The same day, before the answers changed a row, `main` merged K28 step 2 (v0.507) and R37 (v0.508) on the order "Finish
+  now" of the owner (ADR-0215 item 6). So R37 does not split (G5), `RemoveBody` comes early in the lane of the agent (G8),
+  and P27, not R37, measures the time of a preview at each commit of the person (G12 item 7). R37 did not close R-0092 and
+  R-0093 (G11): row K33 closes R-0093, and R-0092 waits for the owner.
+- TASK-0523 records all the answers in one step: ADR-0213 item 14, the rows of `docs/roadmap.md`, and its section "Order".
+  G2 A amends ADR-0214 items 1 and 5.
 
 ## 1 What the five reviews agree on
 
