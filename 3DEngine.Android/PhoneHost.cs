@@ -367,13 +367,13 @@ internal static class PhoneHost
     // foreground event (EngineWait); background is true when a background event ended the engine.
     private static unsafe bool WaitForEngine(int turn, Window window, bool background)
     {
-        var wait = new EngineWait(background);
+        var wait = new EngineWait(true);
         SDL_Event sdlEvent;
         while (true)
         {
             var step = SDL_WaitEventTimeout(&sdlEvent, 500) ? PhoneLifecycle.Of(sdlEvent.Type) : (PhoneStep?)null;
             var stale = turn != 0 && !SessionTurns.Phone.IsLast(turn);
-            if (wait.After(step, stale, HasSurface(window)) is { } result)
+            if (wait.After(step, stale, step == PhoneStep.Foreground) is { } result)
             {
                 if (stale)
                     Console.Error.WriteLine("3DEngine: the activity of this session was destroyed, so the session ends.");
