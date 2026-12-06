@@ -5,7 +5,7 @@ status: Done
 phase: R46
 opened: 2026-12-06
 depends-on: [0523]
-governed-by: [0007, 0019, 0025, 0029, 0061, 0072, 0073, 0074, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0110, 0111, 0114, 0116, 0120, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0199, 0202, 0204, 0208, 0212, 0217, 0218, 0219]
+governed-by: [0007, 0019, 0025, 0029, 0061, 0072, 0073, 0074, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0110, 0111, 0114, 0116, 0120, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0199, 0202, 0204, 0208, 0212, 0217, 0218, 0219, 0220]
 writes:
   create:
     - tasks/TASK-0528-the-phone-keeps-its-document.md
@@ -90,9 +90,12 @@ Mechanical: the life cycle of ADR-0073 and ADR-0079, the turns of the sessions, 
 Judgement:  a surface and no open background event, not a foreground event, start the next engine; the process keeps the
             document of a destroyed activity; `SDL_Quit` after each window.
 Weakest:    the emulator destroys the activity with a start that clears its task, not with Back, because the keyboard takes
-            each Back (B4); the owner repeats Back on the S23 Ultra (R-0097).
+            each Back (B4); the owner repeats Back on the S23 Ultra (R-0097). The resume at the create covers an order that
+            no run gave (ADR-0219, Consequences).
 Self-review: the session read its own diff of the code before the close. It found no fault. The text of R-0097 still named
-            the Back key as a proof of the emulator; it is corrected.
+            the Back key as a proof of the emulator; it is corrected. After runs 47711192286, 47712817236 and 47712828799
+            the session read each callback of SDLActivity and SDLSurface that a stale activity can call, and found the
+            paused session in the background; `d16065b9` corrects it.
 
 ## Progress
 
@@ -113,3 +116,32 @@ Self-review: the session read its own diff of the code before the close. It foun
   1 of the earlier session. The injection with no `SDL_Quit` (run 47709731610 of `94cf2287`) failed in
   `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew no frame in 60 seconds").
 - 2026-12-06: the self-review read the diff of the code and found no fault. Closed at v0.512.
+- 2026-12-06: run 47711192286 of the close (`f74b4790`) failed on the emulator: "after the destroy: the engine drew no
+  frame in 60 seconds". Android created the new activity before it destroyed the old one. The `onDestroy` of SDL of the old
+  activity came after the new session took document 1, queued a destroy for the events of SDL and destroyed the mutexes of
+  the new create, and the window of the new session failed with "Android activity has been destroyed". Document 1 was
+  lost with it, because the session took it before its window (finding D1 of the codebase review of 2026-12-06). Run
+  47709728245 passed only because the destroy came before the new window. The destroy of a stale activity now runs the
+  `onDestroy` of SDL with `mBrokenLibraries` true, the session takes the document after its window, and the hint and the
+  flags of the test come after the hold of the window (findings D6 and D7). The job of the emulator reads its log again 5
+  seconds after the last draw (finding D5). `governed-by` gets ADR-0220 of P27, which the merge of `main` brought (finding
+  D4). Four injections, each restored from its saved text, each made a test of `PhoneLifecycleTests` fail: the stale
+  destroy that reaches SDL, the flag not given back, the take before the window, and the hint before the hold.
+- 2026-12-06: runs 47712817236 and 47712828799 of `7046bca0` failed on the emulator in two other orders. In the first, the
+  `onStop` of the old activity paused SDL after the new session started, and the new session waited for a resume that
+  never came. In the second, the old engine drew on until the old surface was destroyed after the new session started; SDL
+  paused, the old session waited for a resume inside the pump of SDL, and it kept the window, so the new session ended
+  with "The window of an earlier session of this process stayed for 10 seconds". Each callback of the life cycle of a stale
+  activity now runs with `mBrokenLibraries` true and gets back the state of SDL, its surface skips SDL, and the engine of a
+  stale session ends at its next frame. Four injections, each restored from its saved text, each made a test of
+  `PhoneLifecycleTests` fail: the stop that reaches SDL, the next state not given back, the lost surface that reaches SDL,
+  and the engine that draws on.
+- 2026-12-06: the self-review of that change found one more order. A create resets the thread of SDL and sends no resume, so
+  a session that SDL paused in the background (the Home key, then a start with CLEAR_TASK) waited with no time limit and
+  kept the window. The create now resumes SDL for it before `base.OnCreate`, because `nativeSetupJNI` there makes a new
+  semaphore for the events of the life cycle. The job of the emulator adds this destroy in the background. Two injections
+  made `A_Create_Resumes_A_Paused_Earlier_Session_Before_SDL_Starts_Again` fail: no resume, and the resume after the create.
+- 2026-12-06: run 47714998998 of `d16065b9` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1
+  after the picker, the Home key, the destroy and the destroy in the background, in the same process. In the background
+  Android destroyed the old activity before the new create, so the resume at the create came after the end of the earlier
+  session and did no harm. Closed again at v0.512.

@@ -74,16 +74,30 @@ A also covers a destroy that the person does not cause, as R-0088 shows. B leave
    background can be gone (Context, fact 1). A quit or a stale turn ends the session, as before (ADR-0079 item 4).
 2. **The document after a destroy (B2).** A session that ends because its activity is destroyed (a quit, or a stale turn)
    keeps its host, its files of the phone and its store of assets in the process (`PhoneHost.s_kept`). The next session
-   takes them after it holds the window (ADR-0079 item 4), so the earlier session stored them first. The home screen and the
-   import that waits pass with the files. Each document of the process has a number, and the log of each engine names it.
-   A session that ends with an exception disposes its host.
+   takes them after it holds the window (ADR-0079 item 4) and after its own window exists, so the earlier session stored them
+   first, and a window that fails leaves them for the next session. The home screen and the import that waits pass with the
+   files. Each document of the process has a number, and the log of each engine names it. A session that ends with an
+   exception disposes its host.
 3. **The end of SDL.** At its end, each session disposes its window and then calls `SDL_Quit`, before it gives up the window.
    The next window starts the events of SDL again, and `Android_Destroyed` is false again (Context, fact 2). The flag of a
-   new start of the activity (ADR-0079 item 1) is a static of SDL, and `SDL_Quit` keeps it.
+   new start of the activity (ADR-0079 item 1) is a static of SDL, and `SDL_Quit` keeps it. `SDL_Quit` removes each other
+   hint, so a session sets its hint and the flags of the test only after it holds the window. After a start with NEW_TASK and
+   CLEAR_TASK, Android creates the new activity before it stops and destroys the old one. SDL keeps the state of its life cycle
+   in statics of `SDLActivity`, so the callbacks of the old activity reach the session of the new one. The `onDestroy` of SDL
+   queued a destroy for the events of SDL and destroyed the mutexes of the new create (run 47711192286: "failed to create
+   window"). The `onStop` of the old activity paused SDL after the new session started (run 47712817236), and the
+   `surfaceDestroyed` of its surface paused the earlier session (run 47712828799); a paused session waits for a resume, and
+   none came. So SDL belongs to the newest activity from its create. Each callback of the life cycle of a stale activity runs
+   the callback of SDL with `mBrokenLibraries` true, which skips its native work, and gets back the flag and the state that
+   SDL set before it read the flag. The surface of a stale activity skips the work of SDL. The engine of a stale session ends
+   at its next frame, so the session gives up the window. A session that SDL paused in the background waits for a resume with
+   no time limit, and the create of SDL sends none. So, when SDL is paused, the create of a new activity resumes SDL before
+   the create of SDL, which makes a new semaphore for the events of the life cycle.
 4. **The test on the emulator.** The extra "picker" of the activity opens the picker of "Import STL..." after the first
    frame, as a tap does. `eng/android/smoke-emulator.sh` then cancels the picker with Back, presses the Home key and starts
    the activity with the intent of the first start, and then starts it with the flags NEW_TASK and CLEAR_TASK, so Android
-   destroys the activity and creates a new one in the same process. After each return the engine must draw document 1, in
+   destroys the activity and creates a new one in the same process. Then it presses the Home key and starts the activity
+   with the same flags again, for a destroy in the background. After each return the engine must draw document 1, in
    the same process, with no "failed to create window". A failure fails the job. The test does not use the Back key: the
    program keeps the keyboard of Android open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4,
    row R14g). The setting "Don't keep activities" did not destroy the activity on the emulator (run 47708799780).
@@ -104,7 +118,8 @@ cases at each run.
 **Bad:** the causes come from the source of SDL, not from a device. The emulator runs Vulkan in software, and the S23 Ultra
 can give another order of events. The selection, the open pad and the camera still go at each return (ADR-0073). While the
 keyboard is open, the Back key closes only the keyboard, so the emulator tests a destroy by a new start and not by Back.
-Android can end the process in the background, and the document then goes. The test needs the first frame, which the
+Android can end the process in the background, and the document then goes. The resume at the create covers an order that
+no run gave: on the emulator Android destroyed the activity in the background before the new create (run 47714998998). The test needs the first frame, which the
 emulator can fail to draw (ADR-0061 item 3); the job then gives a warning and does not test the life cycle.
 
 **Next:** the owner repeats the three cases on the S23 Ultra (R-0097). Row R34 takes this record before its merge, and its
@@ -113,3 +128,9 @@ hang after "Save as..." is checked again.
 ## History
 
 - 2026-12-06 · TASK-0528 · The record, with the recommended options as choices of the session (rules of the run of R46 to R48).
+- 2026-12-06 · TASK-0528 · Items 2 and 3: the take after the window, the hint after the hold of the window, and the destroy
+  of a stale activity that leaves the events of SDL (run 47711192286; findings D1, D6 and D7 of the codebase review of
+  2026-12-06).
+- 2026-12-06 · TASK-0528 · Item 3: each callback of a stale activity and of its surface leaves SDL, and the engine of a
+  stale session ends at its next frame; the create resumes a paused earlier session; the test adds a destroy in the
+  background (runs 47712817236 and 47712828799).

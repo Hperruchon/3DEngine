@@ -91,3 +91,5 @@ item 7). The owner can change them.
 
 - 2026-12-06: no phone on the cable and no local emulator, so the job of the emulator in continuous integration is the proof
   on a device. Locally the 1082 image tests pass with no change of an image of the desktop.
+- 2026-12-06: the branch merged `main` at `299e19f8` (R46, v0.512). The counts of `eng/test-floor.txt` had a conflict; each
+  count is the sum of the two changes.
