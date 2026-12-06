@@ -131,6 +131,31 @@ public sealed class PhoneLifecycleTests
         var held = host.IndexOf("SessionTurns.Phone.HoldWindow(", StringComparison.Ordinal);
         var taken = host.IndexOf("Interlocked.Exchange(ref s_kept, null)", StringComparison.Ordinal);
         Assert.True(held > 0 && taken > held, "The session takes the kept document before it holds the window.");
+        // Finding D1 of the codebase review of 2026-12-06 (run 47711192286): the session takes the document only after its
+        // window exists, so a window that fails leaves the document for the next session.
+        var window = host.IndexOf("new Window(", StringComparison.Ordinal);
+        Assert.True(window > held && taken > window, "The session takes the kept document before its window exists.");
+        // Findings D6 and D7: the hint of SDL and the flags of the test come after the earlier session gave up the window.
+        foreach (var late in new[] { "BlockOnPause();", "_measurePending = measure;", "_pickerPending = picker;" })
+        {
+            var at = host.IndexOf(late, StringComparison.Ordinal);
+            Assert.True(at > held && at < window, $"\"{late}\" is not between the hold of the window and the window.");
+        }
+    }
+
+    // ADR-0219 item 3 (phase R46, TASK-0528), run 47711192286: Android creates the new activity before it destroys the old one
+    // after a start with CLEAR_TASK. The destroy of a stale activity must not reach the events of SDL of the newest activity,
+    // so it runs the onDestroy of SDL with mBrokenLibraries true, and gives the flag back.
+    [Fact]
+    public void The_Destroy_Of_A_Stale_Activity_Leaves_The_Events_Of_SDL()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "3DEngine.sln")))
+            directory = directory.Parent;
+        var activity = File.ReadAllText(Path.Combine(directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln."), "3DEngine.Android", "MainActivity.cs"));
+        Assert.Matches(
+            @"protected override void OnDestroy\(\)\s*\{[\s\S]*?if \(_turn != 0 && !SessionTurns\.Phone\.IsLast\(_turn\)\)\s*\{[^}]*var broken = MBrokenLibraries;\s*MBrokenLibraries = true;\s*try\s*\{\s*base\.OnDestroy\(\);\s*\}\s*finally\s*\{\s*MBrokenLibraries = broken;\s*\}\s*return;\s*\}\s*base\.OnDestroy\(\);\s*\}",
+            activity);
     }
 
     // The review of Codex of v0.271 (TASK-0287): each query of a surface in the code of Vulkan checks its result, so a lost

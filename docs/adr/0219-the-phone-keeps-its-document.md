@@ -74,12 +74,18 @@ A also covers a destroy that the person does not cause, as R-0088 shows. B leave
    background can be gone (Context, fact 1). A quit or a stale turn ends the session, as before (ADR-0079 item 4).
 2. **The document after a destroy (B2).** A session that ends because its activity is destroyed (a quit, or a stale turn)
    keeps its host, its files of the phone and its store of assets in the process (`PhoneHost.s_kept`). The next session
-   takes them after it holds the window (ADR-0079 item 4), so the earlier session stored them first. The home screen and the
-   import that waits pass with the files. Each document of the process has a number, and the log of each engine names it.
-   A session that ends with an exception disposes its host.
+   takes them after it holds the window (ADR-0079 item 4) and after its own window exists, so the earlier session stored them
+   first, and a window that fails leaves them for the next session. The home screen and the import that waits pass with the
+   files. Each document of the process has a number, and the log of each engine names it. A session that ends with an
+   exception disposes its host.
 3. **The end of SDL.** At its end, each session disposes its window and then calls `SDL_Quit`, before it gives up the window.
    The next window starts the events of SDL again, and `Android_Destroyed` is false again (Context, fact 2). The flag of a
-   new start of the activity (ADR-0079 item 1) is a static of SDL, and `SDL_Quit` keeps it.
+   new start of the activity (ADR-0079 item 1) is a static of SDL, and `SDL_Quit` keeps it. `SDL_Quit` removes each other
+   hint, so a session sets its hint and the flags of the test only after it holds the window. After a start with NEW_TASK and
+   CLEAR_TASK, Android creates the new activity before it destroys the old one. The `onDestroy` of SDL then queues a destroy
+   for the events of SDL, which the new session reads at its window, and destroys the mutexes and the semaphore that the create
+   of the new activity made (run 47711192286: "failed to create window"). So the destroy of an activity whose turn is not the
+   last one runs the `onDestroy` of SDL with `mBrokenLibraries` true, which skips that work, and gives the flag back.
 4. **The test on the emulator.** The extra "picker" of the activity opens the picker of "Import STL..." after the first
    frame, as a tap does. `eng/android/smoke-emulator.sh` then cancels the picker with Back, presses the Home key and starts
    the activity with the intent of the first start, and then starts it with the flags NEW_TASK and CLEAR_TASK, so Android
@@ -113,3 +119,6 @@ hang after "Save as..." is checked again.
 ## History
 
 - 2026-12-06 · TASK-0528 · The record, with the recommended options as choices of the session (rules of the run of R46 to R48).
+- 2026-12-06 · TASK-0528 · Items 2 and 3: the take after the window, the hint after the hold of the window, and the destroy
+  of a stale activity that leaves the events of SDL (run 47711192286; findings D1, D6 and D7 of the codebase review of
+  2026-12-06).

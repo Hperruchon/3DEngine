@@ -137,6 +137,14 @@ if [ "$drawn" = 1 ]; then
   done
   [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
   wait_draw 4 "after the destroy"
+  # Finding D5 of the codebase review of 2026-12-06: a crash a few seconds after the last draw must fail the job, so the log
+  # is read again after 5 seconds, before the checks below and the checks of a crash. ADR-0219 item 3 (run 47711192286):
+  # Android destroys the old activity after it creates the new one, and that destroy must leave the events of SDL.
+  sleep 5
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+  if stale=$(grep -m 1 "3DEngine: a newer activity holds SDL" "$report"); then
+    echo "::notice title=Life cycle::${stale:0:200}"
+  fi
   grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
   if grep -q "failed to create window" "$report"; then
     lifecycle_fail "a session could not make its window: $(grep -m 1 "failed to create window" "$report" | cut -c1-300)"

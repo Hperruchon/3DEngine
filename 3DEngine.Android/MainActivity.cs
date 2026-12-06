@@ -54,6 +54,30 @@ public sealed class MainActivity : SDLActivity
         // Finding V124 of the codebase review of 2026-11-07 (TASK-0265): the line names a change of the configuration that
         // destroys the activity, so the next run of the emulator names the cause of a new create.
         Console.Error.WriteLine($"3DEngine: the activity is destroyed (a change of the configuration: {IsChangingConfigurations}, 0x{(int)ChangingConfigurations:x}).");
+        // ADR-0219 item 3 (phase R46, TASK-0528): with NEW_TASK and CLEAR_TASK, Android creates the new activity before it
+        // destroys the old one. The onDestroy of SDL 3.5.0 then queues a destroy for the events of SDL, which the new session
+        // reads at its window, and destroys the mutexes and the semaphore that the create of the new activity made. In run
+        // 47711192286 the window of the new session failed with "Android activity has been destroyed". SDL belongs to the
+        // newest activity, so the destroy of a stale activity skips that work: onDestroy of SDL does only the destroy of the
+        // activity while mBrokenLibraries is true. The flag is static, and each method of SDLActivity that reads it runs on the
+    // main thread of Android, as this one does.
+        if (_turn != 0 && !SessionTurns.Phone.IsLast(_turn))
+        {
+            Console.Error.WriteLine("3DEngine: a newer activity holds SDL, so this destroy leaves the events of SDL.");
+            var broken = MBrokenLibraries;
+            MBrokenLibraries = true;
+            try
+            {
+                base.OnDestroy();
+            }
+            finally
+            {
+                MBrokenLibraries = broken;
+            }
+
+            return;
+        }
+
         base.OnDestroy();
     }
 

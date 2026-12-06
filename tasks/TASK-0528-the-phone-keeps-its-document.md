@@ -1,11 +1,11 @@
 ---
 id: 0528
 title: The phone keeps its document through the background, the picker and the Back key
-status: Done
+status: Active
 phase: R46
 opened: 2026-12-06
 depends-on: [0523]
-governed-by: [0007, 0019, 0025, 0029, 0061, 0072, 0073, 0074, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0110, 0111, 0114, 0116, 0120, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0199, 0202, 0204, 0208, 0212, 0217, 0218, 0219]
+governed-by: [0007, 0019, 0025, 0029, 0061, 0072, 0073, 0074, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0110, 0111, 0114, 0116, 0120, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0199, 0202, 0204, 0208, 0212, 0217, 0218, 0219, 0220]
 writes:
   create:
     - tasks/TASK-0528-the-phone-keeps-its-document.md
@@ -113,3 +113,14 @@ Self-review: the session read its own diff of the code before the close. It foun
   1 of the earlier session. The injection with no `SDL_Quit` (run 47709731610 of `94cf2287`) failed in
   `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew no frame in 60 seconds").
 - 2026-12-06: the self-review read the diff of the code and found no fault. Closed at v0.512.
+- 2026-12-06: run 47711192286 of the close (`f74b4790`) failed on the emulator: "after the destroy: the engine drew no
+  frame in 60 seconds". Android created the new activity before it destroyed the old one. The `onDestroy` of SDL of the old
+  activity came after the new session took document 1, queued a destroy for the events of SDL and destroyed the mutexes of
+  the new create, and the window of the new session failed with "Android activity has been destroyed". Document 1 was
+  lost with it, because the session took it before its window (finding D1 of the codebase review of 2026-12-06). Run
+  47709728245 passed only because the destroy came before the new window. The destroy of a stale activity now runs the
+  `onDestroy` of SDL with `mBrokenLibraries` true, the session takes the document after its window, and the hint and the
+  flags of the test come after the hold of the window (findings D6 and D7). The job of the emulator reads its log again 5
+  seconds after the last draw (finding D5). `governed-by` gets ADR-0220 of P27, which the merge of `main` brought (finding
+  D4). Four injections, each restored from its saved text, each made a test of `PhoneLifecycleTests` fail: the stale
+  destroy that reaches SDL, the flag not given back, the take before the window, and the hint before the hold.
