@@ -16128,3 +16128,39 @@ Not verified:
 New tests: 7 in `CheckPosesTests`. The test list holds 3652 (2213 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 1 (`E-CHECK-POSE-INVALID`). Since the review of
 v0.484, 10 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.505, from the runs: none.
+
+## v0.508 — The SIXpack from start to end (R37, TASK-0525)
+
+Row R37 takes the SIXpack of the owner from its files to a URDF file (ADR-0216). An agent builds the robot with commands: the
+six of the seven STL files (the head is not in the scenario), with the bracket and the leg six times each, the six hip servos and six knee servos as boxes with the role "context", twelve pivots and twelve fixed joints,
+in a log of 68 entries. The arrangement comes from the STEP files, and the owner confirmed its picture.
+
+**The walk.** The order of the legs comes from the firmware: legs 2 and 3 are the middle legs, and legs 1, 3 and 5 are on one
+side. `CheckPoses` checks the five poses of "Walk forward" with a margin of 5 mm and three intended contacts (the lid, and each
+cap on its front hip servo). Each pose has no fault and no pair above the limit. The closest pair is the U bracket of leg 0 and
+the leg of leg 2, at 0.88 mm, where leg 2 swings to the front. A check of that pair along the swing of leg 2, in 17 poses, gives
+0.88 mm at the end of the swing and at least 2.61 mm before it.
+
+**The change.** The agent proposes the travel that the check covered as the limits of the twelve joints: each hip from -40 to 40
+degrees, each knee from -40 to 0 degrees. Two proposals of 12 commands each have no fault in their preview, and the test accepts
+each one as the person does in the window. The URDF file then has twelve revolute joints with their limits and the meshes of 13 links. The owner runs
+MuJoCo on the exported folder; this session did not.
+
+**A gap.** No command changes the limits of a joint, so the change removed each joint and added it again with a new identity.
+Row K31 records the gap.
+
+**Proof.** Four tests of the arrangement run each time: the joints at zero, the servo boxes, a lift and a step of each leg, and
+the tripods of the firmware. Two injections made a test fail: the earlier order of the legs, and a hip turn with no sign for the
+side. The scenario passed on the files of the owner in one local run on Windows. A clean build gives 0 warnings, and
+`dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit, and it skips the scenario, which needs the files of the owner.
+- The servo boxes are estimates, the answer is of the poses, and the swing samples one leg and one pair.
+- No run of MuJoCo.
+
+New tests: 4 in `SixpackArrangementTests`, and 1 in `SixpackScenarioTests` that skips with no files. The test list holds 3656
+(2217 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries:
+15 of 15. New diagnostic codes: 0. Since the review of v0.484, 11 product milestones followed it; the limit is fifteen. The
+failed runs since the entry v0.507, from the runs: none; runs 47655980212 of `09f6d1c7` on `k28-check-poses` and 47657085787 of
+`2e9327e5` on `main` passed each of their 7 jobs in attempt 1.
