@@ -873,7 +873,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     _proposalAccept = Task.Run(() => desk.Accept(accept.Proposal, seen));
                     break;
                 case RejectProposalAction reject when _proposalDesk is { } desk && _proposalAccept is null:
-                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal).Text);
+                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal, reject.Reason, reject.Text).Text);
                     break;
                 case UndoAction:
                     _documentMessage = _actions.Undo();
@@ -1351,6 +1351,18 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             : null;
         _ui.ShowProposalPreview(preview);
         _shownPreview = preview;
+        // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
+        // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
+        // of the eye has no place.
+        _ui.ShowGoing(preview?.Bodies?.Removed
+            .Select(record => (record.Handle.Id, Box: _renderer.BoxOf(record.Handle.Id)))
+            .Select(gone => (gone.Id, Corners: gone.Box is not { } box ? [] : new[] { box.Min.X, box.Max.X }
+                .SelectMany(x => new[] { box.Min.Y, box.Max.Y }.SelectMany(y => new[] { box.Min.Z, box.Max.Z }.Select(z => (x, y, z))))
+                .Select(corner => SketchOverlay.Segment(Camera, window.width, window.height, corner, corner)?.A)
+                .OfType<Vector2>().ToList()))
+            .Where(gone => gone.Corners.Count > 0)
+            .Select(gone => (gone.Id, new Vector2((gone.Corners.Min(corner => corner.X) + gone.Corners.Max(corner => corner.X)) / 2f, gone.Corners.Min(corner => corner.Y))))
+            .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
         _ui.ShowQuestion(_projects?.Asking ?? false);
@@ -1471,8 +1483,9 @@ internal interface IProposalDesk
     // accept applies only when the result at the version of its apply equals that preview, as one step of undo.
     Task<ProposalOutcome> Accept(Guid id, long? seen);
 
-    // Closes the proposal with no command.
-    ProposalOutcome Reject(Guid id);
+    // Closes the proposal with no command. ADR-0217 item 1 (phase P26, TASK-0526): with the reason and the text of the person, or
+    // null for each.
+    ProposalOutcome Reject(Guid id, string? reason, string? text);
 
     // ADR-0187 item 3 (phase R25, TASK-0462): the last preview of the proposal on a fork of the Document, with the shapes after
     // its commands, or null before its first preview. No read of the session and no wait, so the frame calls it.

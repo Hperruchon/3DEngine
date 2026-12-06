@@ -403,6 +403,49 @@ public sealed class ProposalsEndpointTests : IAsyncLifetime
         Assert.Null(await _host.Proposals.Accept(id));
     }
 
+    // ADR-0217 item 1 (phase P26, TASK-0526): a reject keeps the answer of the person, and GET /proposals/{id} gives it. The
+    // acceptance of row P26: a reject with "Wrong value" and the text "keep 70" gives both. "No reason" gives an answer with two
+    // nulls, and each state that is not rejected gives no answer.
+    [Fact]
+    public async Task A_Reject_Keeps_The_Reason_And_The_Text_Of_The_Person()
+    {
+        var open = await Posted("Open", NoOp);
+        Assert.Equal(JsonValueKind.Null, (await Read(open)).GetProperty("answer").ValueKind);
+
+        var id = await Posted("Widen the bracket to 75 mm", NoOp);
+        var rejected = _host.Proposals.Reject(id, ProposalReasons.WrongValue, "keep 70");
+        Assert.Equal(new ProposalAnswer("wrong-value", "keep 70"), rejected?.Answer);
+        var answer = (await Read(id)).GetProperty("answer");
+        Assert.Equal("wrong-value", answer.GetProperty("reason").GetString());
+        Assert.Equal("keep 70", answer.GetProperty("text").GetString());
+
+        var none = await Posted("No reason", NoOp);
+        _host.Proposals.Reject(none);
+        var empty = (await Read(none)).GetProperty("answer");
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null), (empty.GetProperty("reason").ValueKind, empty.GetProperty("text").ValueKind));
+
+        var accepted = await Posted("Accepted", NoOp);
+        Assert.Equal(ProposalStates.Accepted, (await _host.Proposals.Accept(accepted))?.State);
+        Assert.Equal(JsonValueKind.Null, (await Read(accepted)).GetProperty("answer").ValueKind);
+        Assert.Equal(["wrong-target", "wrong-value", "wrong-approach", "split", "later"], ProposalReasons.Known);
+    }
+
+    // ADR-0217 item 1: no route rejects, so a reason out of the set or a text out of its limits is a fault of the window. The
+    // queue refuses it and the proposal stays open.
+    [Theory]
+    [InlineData("wrong", null)]
+    [InlineData(null, "")]
+    [InlineData(null, "two\nlines")]
+    [InlineData("later", null, 281)]
+    public async Task A_Reject_Refuses_An_Unknown_Reason_Or_A_Bad_Text(string? reason, string? text, int length = 0)
+    {
+        var id = await Posted("Open", NoOp);
+        var said = length > 0 ? new string('x', length) : text;
+        Assert.Throws<ArgumentException>(() => _host.Proposals.Reject(id, reason, said));
+        Assert.Equal(ProposalStates.Open, (await Read(id)).GetProperty("state").GetString());
+        Assert.NotNull(_host.Proposals.Reject(id, null, length > 0 ? new string('x', ProposalReasons.MostText) : null));
+    }
+
     // Item 4: a command that applies after the post marks each open proposal as stale; a later proposal is not stale, and a
     // rejected command changes no version and marks nothing.
     [Fact]

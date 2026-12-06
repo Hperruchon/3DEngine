@@ -185,3 +185,5 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
 - 2026-12-06: a fifth review agent read the staged diff; this task corrected its findings (block "Method").
 - 2026-12-06: the owner chose the words of the twenty-first objective (answer A). ADR-0213 item 16 and row P0.219 hold
   them, and P0.219 goes into the list "Now".
+- 2026-12-06: the owner said "Merge it to main". `main` took v0.509 (P26) and v0.510 (R43), so the branch merged `main`
+  at `9033170f` and the record became v0.511. P26 and R43 leave the lane of the agent, and "Shipped" gets their lines.

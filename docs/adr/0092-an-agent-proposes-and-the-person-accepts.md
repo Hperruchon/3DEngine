@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188']
+amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218']
 affects:
   - Engine.Api.Http/Proposals.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
@@ -172,3 +172,7 @@ first one.
 - 2026-11-24 · TASK-0463 · ADR-0188 amends items 4 and 6: the accept compares the result with the result that the person saw,
   applies the commands as one group and one step of undo, applies nothing when a command stops, and holds a changed result
   with `held`.
+- 2026-12-06 · TASK-0526 · ADR-0217 amends items 4 and 6: a tap on Reject opens six reasons, a tap on a reason rejects with
+  its value and the text of the command line, and a rejected proposal gives `answer` with `reason` and `text`.
+- 2026-12-06 · TASK-0527 · ADR-0218 item 1 amends item 7: under the word Accept, one line for each count of the preview above 0,
+  "· N new faults", "· M bodies go" and "· K not checked", and no count while the preview is not current.

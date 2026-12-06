@@ -293,3 +293,5 @@ lane of the constraints; P26, R43 and P25 in the lane of the agent.
 - 2026-12-06 · TASK-0523 · The owner answered "All A for Q1-Q6" of the review of the phone (item 15): rows R46 to R49, and
   additions to K32 and P11c1.
 - 2026-12-06 · TASK-0523 · The owner chose the words of the twenty-first objective (item 16).
+- 2026-12-06 · TASK-0523 · `main` took v0.509 (P26) and v0.510 (R43) before the merge, so this record is v0.511. R43 was
+  done before G8 A and G12 item 2 A, so its row did not wait for P13a.

@@ -22,6 +22,22 @@ internal sealed unsafe partial class DesktopUi
     public const string PreviewChangedItem = "Preview:changed";
     public const string PreviewChangedText = "The result changed: check it";
 
+    // ADR-0218 item 2 (phase R43, TASK-0527): what the preview never checks, in the header of the panel under the title. The
+    // line does not change, so it is not on Accept.
+    public const string PreviewNeverItem = "Preview:never";
+    public const string PreviewNeverText = "Never checked: strength, supports, the order of assembly";
+
+    // ADR-0218 item 3: the word on each body that the proposal removes, in the mode Both.
+    public const string PreviewGoesText = "goes";
+
+    public static string PreviewGoesItem(Guid body) => $"Preview:goes:{body}";
+
+    // ADR-0218 item 3: the middle of the top edge of the box on the screen of each body that the proposal removes, which the host
+    // gives before each frame.
+    private IReadOnlyList<(Guid Body, Vector2 At)> _going = [];
+
+    public void ShowGoing(IReadOnlyList<(Guid Body, Vector2 At)>? going) => _going = going ?? [];
+
     // Item 6: the least display that shows the panel, and the most rows of each part of the panel.
     internal static readonly Vector2 PreviewLeast = new(1024f, 600f);
     public const int PreviewRows = 4;
@@ -186,7 +202,11 @@ internal sealed unsafe partial class DesktopUi
         // The panel starts at least 8 pixels under the top bar and the command line, so the lines that do not fit go,
         // and the last line says how many.
         var least = 16f + _inset.Y + Math.Max(TopBarHeight, ImGui.GetFrameHeight()) + 8f;
-        var fixedHeight = pad + step + MinimumControlHeight + 8f + pad;
+        // ADR-0218 item 2 (TASK-0527): the lines of what the preview never checks, wrapped at its spaces to the width of the
+        // panel, under the title. When the panel gets narrower beside a tool of the ring, the lines wrap again at the new width,
+        // and the panel grows up by each added line.
+        var never = Wrapped(ImGui.GetFont(), size, PreviewNeverText, width - (2f * pad));
+        var fixedHeight = pad + ((1 + never.Count) * step) + MinimumControlHeight + 8f + pad;
         var room = Math.Max(1, (int)((bottom - least - fixedHeight) / step));
         if (lines.Count > room)
             lines = [.. lines.Take(room - 1), new PreviewLine("Preview:more", $"and {lines.Count - room + 1} more lines", Quiet: true)];
@@ -198,6 +218,10 @@ internal sealed unsafe partial class DesktopUi
         if (beside.Count > 0 && right - (beside.Max(target => target.Z) + 8f) >= PreviewLeastWidth)
             width = right - (beside.Max(target => target.Z) + 8f);
         var left = right - width;
+        var narrower = Wrapped(ImGui.GetFont(), size, PreviewNeverText, width - (2f * pad));
+        if (narrower.Count > never.Count)
+            (top, height) = (top - ((narrower.Count - never.Count) * step), height + ((narrower.Count - never.Count) * step));
+        never = narrower;
 
         ImGui.SetNextWindowPos(new Vector2(left, top), ImGuiCond.Always, Vector2.Zero);
         ImGui.SetNextWindowSize(new Vector2(width, height), ImGuiCond.Always);
@@ -225,6 +249,11 @@ internal sealed unsafe partial class DesktopUi
             // The title, with "updating" while a later version waits for its preview.
             Put(PreviewTitleItem, FitTo(card.Current ? PreviewTitleText : $"{PreviewTitleText} · {PreviewUpdatingText}", inner), new Vector2(left + pad, y), DimensionColour);
             y += step;
+            for (var line = 0; line < never.Count; line++)
+            {
+                Put(line == 0 ? PreviewNeverItem : $"{PreviewNeverItem}:{line}", FitTo(never[line], inner), new Vector2(left + pad, y), quiet);
+                y += step;
+            }
 
             // Item 4: the switch, three segments of the height of a target (ADR-0027 item 6); the mode in use has the amber.
             var segment = inner / PreviewModes.Length;
@@ -276,5 +305,50 @@ internal sealed unsafe partial class DesktopUi
         }
 
         ImGui.End();
+    }
+
+    // ADR-0218 item 2: a text in lines that each fit the width, cut at its spaces; a word wider than the width is a line alone.
+    internal static List<string> Wrapped(ImFontPtr font, float size, string text, float width)
+    {
+        var (lines, line) = (new List<string>(), string.Empty);
+        foreach (var word in text.Split(' '))
+        {
+            var longer = line.Length == 0 ? word : $"{line} {word}";
+            if (line.Length == 0 || font.CalcTextSizeA(size, float.MaxValue, 0f, longer).X <= width)
+            {
+                line = longer;
+                continue;
+            }
+
+            lines.Add(line);
+            line = word;
+        }
+
+        lines.Add(line);
+        return lines;
+    }
+
+    // ADR-0218 item 3 (phase R43, TASK-0527): in the mode Both, the word "goes" over each body that the proposal removes, 6 pixels
+    // above the middle of the top edge of its box on the screen, so the word does not hide the outline, in the grey of a disabled
+    // text on a plate of the colour of the windows. The scene draws the outline (SceneRenderer); the words follow the mode of
+    // this frame, so the words and the outline show together. No word on the sheet page, which replaces the scene.
+    private void GoingWords()
+    {
+        if (_proposals.Count == 0 || _preview is not { Bodies.Removed: { Count: > 0 } removed } card || card.Proposal != _proposals[0].Id
+            || PreviewMode != PreviewMode.Both || PageOpen)
+            return;
+        var list = ImGui.GetBackgroundDrawList();
+        var colours = ImGui.GetStyle().Colors;
+        var size = ImGui.CalcTextSize(PreviewGoesText);
+        foreach (var (body, at) in _going)
+        {
+            if (!removed.Any(record => record.Handle.Id == body))
+                continue;
+            var corner = new Vector2(at.X - (size.X / 2f), at.Y - 6f - size.Y);
+            list.AddRectFilled(corner - new Vector2(6f, 2f), corner + size + new Vector2(6f, 2f), ImGui.GetColorU32(colours[(int)ImGuiCol.WindowBg] with { W = 0.8f }), 6f);
+            list.AddText(corner, ImGui.GetColorU32(colours[(int)ImGuiCol.TextDisabled]), PreviewGoesText);
+            _items[PreviewGoesItem(body)] = new Vector4(corner.X, corner.Y, corner.X + size.X, corner.Y + size.Y);
+            _previewTexts[PreviewGoesItem(body)] = PreviewGoesText;
+        }
     }
 }

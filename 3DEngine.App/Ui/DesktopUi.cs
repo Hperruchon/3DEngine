@@ -483,7 +483,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         // ADR-0127 item 4 (phase R18g, TASK-0354): F frames, while no field, no pad and no home screen takes the keys.
         // ADR-0168 item 6 (phase R30c, TASK-0408, finding V199 of the codebase review of 2026-11-18): the pad of a sheet and the
         // sheet page hold the keys of the frame in which they show, also the Escape that closes them, so it reaches no intent.
-        var holdKeys = _textActive || _pad is not null || _sheetPad is not null || PageOpen;
+        // ADR-0217 item 2 (phase P26, TASK-0526): while the reasons of a reject show, the keys go to the window, so Escape closes
+        // them and reaches no intent.
+        var holdKeys = _textActive || _pad is not null || _sheetPad is not null || PageOpen || ReasonsOpen;
         // Finding V203 of the codebase review of 2026-11-18 (b) (TASK-0416): a field or a pad that holds the keys at the start of
         // the frame keeps them for the whole frame, so the Escape that closes the pad of a sheet or cancels a numeric pad does
         // not also reach the page. Until TASK-0416 the page read the pads after WatchSheetPadKeys had closed its pad, and it did
@@ -746,6 +748,8 @@ internal sealed unsafe partial class DesktopUi : IDisposable
             Proposal(displaySize, selectedBody);
             // ADR-0187 items 4 and 6 (phase R25, TASK-0462): the panel of the preview of the proposal, at the lower right.
             PreviewPanel(displaySize, bodies);
+            // ADR-0218 item 3 (phase R43, TASK-0527): the word "goes" on each body that the proposal removes, in the mode Both.
+            GoingWords();
             // The review of Codex of v0.252 (TASK-0271): the window of the live sketches is at the upper right too, so while
             // the rows show, they take its place (ADR-0084 item 6); the window of an active sketch shows as before.
             // ADR-0107 (TASK-0330): while a proposal waits, the window of the live sketches does not show, so it covers no end

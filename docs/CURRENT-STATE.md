@@ -16165,7 +16165,87 @@ New tests: 4 in `SixpackArrangementTests`, and 1 in `SixpackScenarioTests` that 
 failed runs since the entry v0.507, from the runs: none; runs 47655980212 of `09f6d1c7` on `k28-check-poses` and 47657085787 of
 `2e9327e5` on `main` passed each of their 7 jobs in attempt 1.
 
-## v0.509 — The constraints of an assembly, the context of the person, and the review of the roadmap (P0.217, TASK-0523)
+## v0.509 — A reason with a reject (P26, TASK-0526)
+
+Row P26 gives a reason with a reject (ADR-0217), as the owner decided on 2026-12-05 (Q2 A of R-0094, ADR-0214 item 3). Until
+this entry a tap on Reject closed the proposal at once, and the agent read only the state `rejected`.
+
+**The window.** A tap on Reject opens a list of six reasons under its circle: "Wrong piece", "Wrong value", "Wrong approach",
+"Split it", "Not now" and "No reason". A tap on a reason closes the proposal with that reason, so a reject costs two taps. The
+reject takes the text of the command line, at most 280 characters; while the list shows, the empty field says "Add a text,
+then tap a reason" and lists no command. A second tap on Reject, Escape, Accept or another shown proposal closes the list with
+no reject. A portrait display has no command line, so its reject has no text.
+
+**The surface.** A rejected proposal gives `answer` on `GET /proposals/{id}`: `reason` is `wrong-target`, `wrong-value`,
+`wrong-approach`, `split`, `later` or null, and `text` is the text or null. Each other state gives `"answer": null`. No
+route rejects, so `Proposals.Reject` refuses a value out of that set with an exception and no new diagnostic code.
+`Engine.Contracts` does not change. The guide for an agent gives the meaning of each reason, says that an agent ignores a value
+that it does not know, and shows a reject with "Wrong value" and a text as a runnable example.
+
+**Proof.** The acceptance of the row: a reject with `wrong-value` and "keep 70" gives both on `GET /proposals/{id}`, in the
+tests of the surface and through the host of the desktop. In the window, a test types "keep 70", taps Reject and taps "Wrong
+value", and gets both in the reject. Four injections, each restored from its saved text, made a test fail: the queue drops the
+answer, the window gives no value for a reason, a tap on Reject rejects at once, and the command line lists commands while the
+list shows. A first run found that the list sized itself only in its second frame, so a tap in the next frame missed it; the
+list now has a fixed size. A clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- No person tried the two taps on a touch display; the tests drive the window with no GPU.
+
+New tests: 5 in `Engine.Tests` (the answer over HTTP and four refusals) and 9 in `RejectReasonTests`; four tests of the arc
+and the page now tap a reason after Reject. The test list holds 3670 (2222 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1053 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 0. Since the review of
+v0.484, 12 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none;
+runs 47658338178 of `db547956` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed each of their 7 jobs in
+attempt 1.
+
+## v0.510 — The consequence on Accept (R43, TASK-0527)
+
+Row R43 gives the consequence on Accept (ADR-0218), as the owner decided on 2026-12-05 (Q3 A of R-0094, corrected by the
+second check, ADR-0214 item 4). Until this entry Accept said only its word, and the person saw the faults of an accept only in
+the panel of the preview.
+
+**The counts.** From the shown preview, Accept gives one line under its word for each count above 0: "· N new faults" (the
+pairs whose check after the commands is a fault and before is not), "· M bodies go" (the bodies of `bodies.removed`) and
+"· K not checked" (the pairs whose state after is `limit`), with "1 new fault" and "1 body goes" for one. No count shows while
+the panel says "updating", for a failed preview, and for a preview that stops at a command. A tap on a count accepts.
+
+**The end of the arc.** The label has two parts, the word and the lines of the counts, and the rule of ADR-0136 tests each part
+against the tools of the ring and against each window except the sheet page. When no angle keeps the counts under the word
+clear, a second pass puts them under the circle. The place of the ring still comes from the word alone, so the ring does not
+move when a preview arrives.
+
+**The panel and the scene.** Under the title of the panel, the line "Never checked: strength, supports, the order of assembly"
+wraps to the width of the panel. In "Both" each body that goes keeps its fill, has a dotted grey outline, and has the word
+"goes" 6 pixels above its box on the screen. The guide for an agent gives the meaning of each count and what the preview never
+checks. `Engine.Contracts`, the surface and the log do not change.
+
+**Proof.** The engine has no command that removes one body alone: a boolean consumes two bodies and `Translate` consumes the
+moved body. So the acceptance test builds the preview of the row, and shows "Accept · 1 new fault · 1 body goes" and the
+outline at three sizes. A test on Linux with the GPU posts a real `Translate` that lowers the post into the shelf, reads
+"Accept · 1 new fault · 1 body goes" from its fork, and finds the dotted grey outline in "Both" and not in "Before". A test
+checks 341 places of the ring at 11 landscape sizes: where the word alone lies on no tool and in the display, the whole label
+does too. Nine injections, each restored from its saved text: seven made a test fail (an old fault counted as new, the
+counts of a preview that is not current, a solid outline, the word "goes" in each mode, no header line, no
+second pass, the windows not obstacles). Two passed: the rule that tests the word alone, and the rule with no right edge. At
+the tested places and at 120 more places near the right edge, the second pass and the windows keep the counts clear first;
+ADR-0218 records it. A first run found three faults that the change caused, and corrected them: the label passed the command
+line at 640 by 360, a wider label moved the ring at 960 by 540, and the header did not wrap again in a narrower panel. A clean
+build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- No person saw the counts and the outline on a touch display; the window tests run with no GPU, and one test with the GPU
+  runs on Linux only.
+
+New tests: 8 in `AcceptConsequenceTests`, one of them with the GPU. The test list holds 3678 (2222 in `Engine.Tests`, 392 in
+`3DEngine.Tests`, 1061 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic
+codes: 0. Since the review of v0.484, 13 product milestones followed it; the limit is fifteen. The failed runs since the entry
+v0.509, from the runs: none; runs 47669972627 of `0b6396fa` on `p26-reject-reason` and 47670041851 of `91027fcf` on
+`main` passed each of their 7 jobs in attempt 1.
+
+## v0.511 — The constraints of an assembly, the context of the person, and the review of the roadmap (P0.217, TASK-0523)
 
 On 2026-12-04 the owner gave a review of the PC sessions with the shelf and the lamp bracket. On 2026-12-05 a planning session
 answered it with two proposals, and the owner answered both. On 2026-12-06 five review agents with no earlier context read
@@ -16199,7 +16279,7 @@ the pending roadmap, and the owner answered their questions G1 to G12. This task
     R37;
   - the section "Order" starts with what waits for the owner and the lists "Next", "Parked" and "Dropped"; the dated order
     moves to a new section "History of the order".
-- The next rows: R46, R47, R48, P0.219, P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P26, R43 and P25.
+- The next rows: R46, R47, R48, P0.219, P0.218 and R41 now; the lane of the constraints K33, P13a and K32; the lane of the agent P25, P27 and P17b.
 - `docs/proposals/2026-12-06-owner-review-phone.md` holds the review of the phone. On the order of the owner ("Yes, run it")
   the planning session ran it on the S23 Ultra through `adb`, and the owner said "Commit and map it". In two of two tries
   the app stayed black after a return from the background (new entry R-0096). The review gives steps for the message of
@@ -16220,7 +16300,9 @@ Correction:
 - ADR-0214, `docs/register.md` (R-0094) and the two proposals of the interaction cite ADR-0212 and the branch
   `constraints-record`. Those citations now mean ADR-0213 and P0.217. R37 merged with no citation of ADR-0213.
 - This record was v0.506 on its branch. `main` took v0.507 (K28 step 2) and v0.508 (R37) first, so the branch merged `main`
-  at `b0d7c4d7` and the record became v0.509.
+  at `b0d7c4d7` and the record became v0.509. Then `main` took v0.509 (P26) and v0.510 (R43), so the branch merged `main`
+  at `9033170f` and the record became v0.511. P26 and R43 are done, so they leave the lane of the agent, and the section
+  "Shipped" gets their lines. R43 was done before G8 A and G12 item 2 A, and its row says so.
 - G11 A expected R37 to close R-0092 and R-0093. R37 did not. The planning session proposed that K33 closes R-0093, and the
   owner confirmed it ("Yes, K33 closes it"). The owner answered "A for R-0092 and R-0095", so the register accepts the cost of
   both entries and moves them to the section "Accepted compromises".
@@ -16236,8 +16318,9 @@ Not verified:
 - The causes of B1 and B2 of the review of the phone are probable causes; nobody tested them.
 - Continuous integration has not run on this commit.
 
-New tests: 0. The test list holds 3656 (2217 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 14 of 15 (R-0092 and R-0095 accepted, R-0096 opened). New diagnostic codes: 0. Since the review of v0.484, 11 product milestones
-followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none; runs 47658974351 of
-`2100e26f` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed in attempt 1, and runs 47650147509,
-47651668948 and 47652610421 of this branch passed in attempt 1.
+New tests: 0. The test list holds 3678 (2222 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1061 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 14 of 15 (R-0092 and R-0095 accepted, R-0096 opened). New diagnostic codes: 0. Since
+the review of v0.484, 13 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.510, from
+the runs: none; runs 47696265944 of `217be2fd` on `r43-accept-consequence` and 47696292868 of `9033170f` on `main` passed
+in attempt 1, and runs 47650147509, 47651668948, 47652610421, 47689561381, 47690789310, 47694139683, 47695888791 and
+47698133932 of this branch passed in attempt 1.

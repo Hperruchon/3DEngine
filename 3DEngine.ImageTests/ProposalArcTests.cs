@@ -182,10 +182,23 @@ public sealed class ProposalArcTests
                 Assert.True(part.X >= 0 && part.Z <= display.X, $"{width}x{height}: {part} is out of the display.");
             }
 
-            var at = Middle(Item(ui, item));
-            LiveSketchFrame(ui, [card], display, new PointerSample(DeviceKind.Touch, 1, 3UL, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
-            LiveSketchFrame(ui, [card], display, new PointerSample(DeviceKind.Touch, 1, 3UL, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
-            LiveSketchFrame(ui, [card], display);
+            void TapAt(Vector2 at)
+            {
+                LiveSketchFrame(ui, [card], display, new PointerSample(DeviceKind.Touch, 1, 3UL, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
+                LiveSketchFrame(ui, [card], display, new PointerSample(DeviceKind.Touch, 1, 3UL, at.X, at.Y, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Up, 0));
+                LiveSketchFrame(ui, [card], display);
+            }
+
+            TapAt(Middle(Item(ui, item)));
+            // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject opens the reasons, in the display, and "No reason" rejects.
+            if (item == DesktopUi.ProposalRejectItem)
+            {
+                Assert.Empty(ui.TakeActions());
+                var reasons = Item(ui, DesktopUi.ProposalReasonsItem);
+                Assert.True(reasons.X >= 0 && reasons.Y >= 0 && reasons.Z <= display.X && reasons.W <= display.Y, $"{width}x{height}: the reasons {reasons} are out of the display.");
+                TapAt(Middle(Item(ui, DesktopUi.ProposalReasonItem("No reason"))));
+            }
+
             Assert.Equal([expected], ui.TakeActions());
         }
     }
@@ -214,7 +227,11 @@ public sealed class ProposalArcTests
         var reject = Middle(Item(ui, DesktopUi.ProposalRejectItem));
         var accept = Middle(Item(ui, DesktopUi.ProposalAcceptItem));
 
+        // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject opens the reasons, and a tap on a reason rejects.
         Tap(ui, [card], reject, reject, kind);
+        Assert.Empty(ui.TakeActions());
+        var none = Middle(Item(ui, DesktopUi.ProposalReasonItem("No reason")));
+        Tap(ui, [card], none, none, kind);
         Assert.Equal([new RejectProposalAction(card.Id)], ui.TakeActions());
         Tap(ui, [card], accept, accept, kind);
         Assert.Equal([new AcceptProposalAction(card.Id)], ui.TakeActions());
@@ -261,7 +278,8 @@ public sealed class ProposalArcTests
         Assert.NotEmpty(ui.HiddenTools);
         var onTools = 0;
         var words = ui.ProposalWords;
-        foreach (var (item, word, expected) in new[] { (DesktopUi.ProposalRejectItem, words[0], (PanelAction)new RejectProposalAction(card.Id)), (DesktopUi.ProposalAcceptItem, words[1], new AcceptProposalAction(card.Id)) })
+        // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject gives no action and opens the reasons, which a second tap closes.
+        foreach (var (item, word, expected) in new[] { (DesktopUi.ProposalRejectItem, words[0], (PanelAction?)null), (DesktopUi.ProposalAcceptItem, words[1], new AcceptProposalAction(card.Id)) })
         {
             var middle = Middle(Item(ui, item));
             var points = new[] { Vector2.Zero, new Vector2(16, 0), new Vector2(-16, 0), new Vector2(0, 16), new Vector2(0, -16) }.Select(offset => middle + offset)
@@ -277,8 +295,17 @@ public sealed class ProposalArcTests
                 Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0));
                 Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0));
                 Step();
-                Assert.Equal([expected], ui.TakeActions());
+                Assert.Equal(expected is null ? [] : [expected], ui.TakeActions());
                 Assert.Null(ui.Pad);
+                Assert.Equal(expected is null, ui.ReasonsOpen);
+                if (expected is not null)
+                    continue;
+                // A second tap on Reject closes the reasons with no action.
+                Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0));
+                Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0));
+                Step();
+                Assert.Empty(ui.TakeActions());
+                Assert.False(ui.ReasonsOpen);
             }
         }
 
@@ -433,7 +460,11 @@ public sealed class ProposalArcTests
         Assert.Equal([new AcceptProposalAction(card.Id)], ui.TakeActions());
         var reject = Middle(Item(ui, DesktopUi.ProposalRejectItem));
         Tap(ui, [card, Card("Second")], reject, reject, kind, portrait);
-        Assert.Equal([new RejectProposalAction(card.Id)], ui.TakeActions());
+        Assert.Empty(ui.TakeActions());
+        // ADR-0217 item 3 (phase P26, TASK-0526): a portrait display has no command line, so its reject has no text.
+        var later = Middle(Item(ui, DesktopUi.ProposalReasonItem("Not now")));
+        Tap(ui, [card, Card("Second")], later, later, kind, portrait);
+        Assert.Equal([new RejectProposalAction(card.Id, "later", null)], ui.TakeActions());
     }
 
     // ADR-0135 item 3: on a portrait display the arc and the sheet are at the top, so each tool of the corner ring is free and
@@ -609,8 +640,14 @@ public sealed class ProposalArcTests
                 // ADR-0188 item 6 (TASK-0463): the person saw the preview of the proposal, so the accept compares with it.
                 var accepted = await desk.Accept(waiting[0].Id, (await surface.Host.Proposals.Preview(waiting[0].Id))!.DocumentVersion);
                 Assert.Equal(("accepted", 1, 1), (accepted.State, accepted.Applied, accepted.Count));
-                var rejected = desk.Reject(waiting[1].Id);
+                // ADR-0217 item 1 (phase P26, TASK-0526): the reason and the text of the window reach the answer of the proposal.
+                var rejected = desk.Reject(waiting[1].Id, "wrong-value", "keep 70");
                 Assert.Equal(("rejected", 0), (rejected.State, rejected.Applied));
+                using (var read = JsonDocument.Parse(await client.GetStringAsync($"/proposals/{waiting[1].Id}")))
+                {
+                    var answer = read.RootElement.GetProperty("answer");
+                    Assert.Equal(("wrong-value", "keep 70"), (answer.GetProperty("reason").GetString(), answer.GetProperty("text").GetString()));
+                }
 
                 Assert.Empty(desk.Waiting());
                 Assert.Equal(1, await surface.Host.Session.Read((document, _) => document.Bodies.Count));
