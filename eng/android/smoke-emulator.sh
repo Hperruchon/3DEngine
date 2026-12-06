@@ -121,10 +121,12 @@ if [ "$drawn" = 1 ]; then
   sleep 3
   timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
   wait_draw 3 "after the Home key"
-  # 3 The Back key destroys the activity, and a start from the launcher creates it again in the same process.
-  timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true
+  # 3 The Back key destroys the activity, and a start from the launcher creates it again in the same process. A Back can
+  # close only the keyboard of Android, which the program opens at its start (run 47706918490), so the test presses Back
+  # again after 6 and 12 seconds while the session has not ended.
   kept=0
-  for _ in $(seq 1 15); do
+  for i in $(seq 1 15); do
+    case $i in 1|4|7) timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true ;; esac
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
     if grep -q "3DEngine: the session keeps document 1 " "$report"; then

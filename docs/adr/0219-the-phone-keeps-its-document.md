@@ -84,6 +84,8 @@ A also covers a destroy that the person does not cause, as R-0088 shows. B leave
    frame, as a tap does. `eng/android/smoke-emulator.sh` then cancels the picker with Back, presses the Home key and starts
    the activity with the intent of the first start, presses Back, and starts the activity from the launcher. After each
    return the engine must draw document 1, in the same process, with no "failed to create window". A failure fails the job.
+   When the keyboard of Android is open, a Back closes only the keyboard, so the test presses Back again after 6 and after
+   12 seconds while the session lives (run 47706918490).
 5. **The amendments.** This record amends ADR-0073 item 3: a new engine needs a surface and no open background event, not a
    foreground event. It amends ADR-0079 item 3: a new start of the activity in the same process keeps the document of the
    session that ran.
