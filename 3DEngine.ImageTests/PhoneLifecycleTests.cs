@@ -24,6 +24,7 @@ public sealed class PhoneLifecycleTests
     // Finding E172 of the codebase review of 2026-11-07 (b) (TASK-0269), ADR-0079 item 4: the wait in the background ends a
     // session whose turn is stale at each return, also at the foreground event of the new activity. Until TASK-0269 the wait
     // checked the turn only after 500 ms with no event, so the stale session took that event and kept the window.
+    // ADR-0219 item 1 (TASK-0528): the wait after a background event, with a surface.
     [Theory]
     [InlineData(null, false, null)]
     [InlineData(PhoneStep.None, false, null)]
@@ -34,7 +35,32 @@ public sealed class PhoneLifecycleTests
     [InlineData(PhoneStep.None, true, false)]
     [InlineData(PhoneStep.Foreground, true, false)]
     public void A_Stale_Turn_Ends_The_Wait_At_Each_Return(PhoneStep? step, bool stale, bool? result)
-        => Assert.Equal(result, PhoneLifecycle.AfterWait(step, stale));
+        => Assert.Equal(result, new EngineWait(background: true).After(step, stale, hasSurface: true));
+
+    // ADR-0219 item 1 (phase R46, TASK-0528), B1 of the review of the phone of 2026-12-06: SDL removed the queued pause at the
+    // resume, so after a lost surface no event came, and the session waited for a foreground event that never came. A wait
+    // after a lost surface makes the next engine when the window has a surface again, with no event.
+    [Fact]
+    public void After_A_Lost_Surface_The_Surface_Alone_Ends_The_Wait()
+    {
+        var wait = new EngineWait(background: false);
+        Assert.Null(wait.After(null, stale: false, hasSurface: false));
+        Assert.True(wait.After(null, stale: false, hasSurface: true));
+    }
+
+    // ADR-0219 item 1 (TASK-0528): a background event keeps the wait until a foreground event, also with a surface, and a
+    // foreground event with no surface waits for the surface.
+    [Fact]
+    public void A_Background_Event_Holds_The_Wait_Until_A_Foreground_Event_And_A_Surface()
+    {
+        var wait = new EngineWait(background: false);
+        Assert.Null(wait.After(PhoneStep.Background, stale: false, hasSurface: true));
+        Assert.Null(wait.After(null, stale: false, hasSurface: true));
+        Assert.Null(wait.After(PhoneStep.None, stale: false, hasSurface: true));
+        Assert.Null(wait.After(PhoneStep.Foreground, stale: false, hasSurface: false));
+        Assert.False(wait.Background);
+        Assert.True(wait.After(null, stale: false, hasSurface: true));
+    }
 
     // Finding E184 of the codebase review of 2026-11-07 (c) (TASK-0281): a lost surface always waits for the foreground before
     // the next engine, and a new part that waits gets its host first. Until TASK-0281 a lost surface with a new part waiting
@@ -87,6 +113,24 @@ public sealed class PhoneLifecycleTests
         var waits = new System.Text.RegularExpressions.Regex(
             @"protected override void Main\(\)\s*\{\s*PhoneHost\.Run\([^;]*\);\s*if \(_turn != 0 && !SessionTurns\.Phone\.IsLast\(_turn\)\)\s*\{[^}]*Thread\.Sleep\(Timeout\.Infinite\);\s*\}\s*\}");
         Assert.True(waits.IsMatch(activity), "The main function of the activity returns after a stale session.");
+    }
+
+    // ADR-0219 items 2 and 3 (phase R46, TASK-0528), B2 of the review of the phone of 2026-12-06: a session that ends at the
+    // destroy of its activity keeps its document for the next session of the process, which takes it only when it holds the
+    // window, and it ends SDL after its window, so that the next window starts the events of SDL again. The phone host runs
+    // on no computer here, so the test reads its source; the test of the emulator proves the behaviour.
+    [Fact]
+    public void A_Destroyed_Session_Keeps_Its_Document_And_Ends_SDL_After_Its_Window()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "3DEngine.sln")))
+            directory = directory.Parent;
+        var host = File.ReadAllText(Path.Combine(directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln."), "3DEngine.Android", "PhoneHost.cs"));
+        Assert.Matches(@"finally\s*\{\s*if \(keep && host is not null\)\s*\{\s*Volatile\.Write\(ref s_kept, new KeptDocument\(", host);
+        Assert.Matches(@"window\.Dispose\(\);\s*SDL_Quit\(\);\s*\}", host);
+        var held = host.IndexOf("SessionTurns.Phone.HoldWindow(", StringComparison.Ordinal);
+        var taken = host.IndexOf("Interlocked.Exchange(ref s_kept, null)", StringComparison.Ordinal);
+        Assert.True(held > 0 && taken > held, "The session takes the kept document before it holds the window.");
     }
 
     // The review of Codex of v0.271 (TASK-0287): each query of a surface in the code of Vulkan checks its result, so a lost

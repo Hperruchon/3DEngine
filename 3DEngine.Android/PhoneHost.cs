@@ -23,10 +23,23 @@ internal static class PhoneHost
     // Phase R35 (TASK-0505): true until the measure run of PhoneMeasure starts, in the first part document after the start.
     private static bool _measurePending;
 
+    // ADR-0219 item 2 (phase R46, TASK-0528): the document that a session left at the destroy of its activity, for the next
+    // session of this process; null when no session left one. The count gives each document of the process its number, which
+    // the log of each engine names, so that the test of the emulator sees the same document after a return.
+    private static KeptDocument? s_kept;
+    private static int s_documents;
+
+    private sealed record KeptDocument(LocalSessionHost Host, PhoneFiles Files, AssetStore Assets, int Number);
+
+    // ADR-0219 item 4 (phase R46, TASK-0528): true until the first engine of the session opens the picker for the test.
+    private static bool _pickerPending;
+
     // Phase R35 (TASK-0505): measure runs the measure of PhoneMeasure in the first part document of this session.
-    public static void Run(bool probe = false, int turn = 0, bool measure = false)
+    // ADR-0219 item 4 (TASK-0528): picker opens the picker of "Import STL..." after the first frame of the session.
+    public static void Run(bool probe = false, int turn = 0, bool measure = false, bool picker = false)
     {
         _measurePending = measure;
+        _pickerPending = picker;
         try
         {
             // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
@@ -49,10 +62,6 @@ internal static class PhoneHost
                     Console.Error.WriteLine($"3DEngine: determinism-line {line}");
             }
 
-            // ADR-0083 D1 and D6 (TASK-0260): the store of the phone, in the folder of the application, and the files of the run:
-            // the home screen at the start, and a new part as a new session in the same window.
-            var assets = new AssetStore(AssetStore.Default);
-            var files = new PhoneFiles();
             BlockOnPause();
             // ADR-0079 item 4 (P0.103, TASK-0255): a session of a destroyed activity ends before its window, and a session
             // waits until the window of an earlier session is gone. Run 42308415060: the activity was destroyed during the
@@ -63,15 +72,29 @@ internal static class PhoneHost
                 ?? throw new TimeoutException("The window of an earlier session of this process stayed for 10 seconds.");
             if (Stale(turn))
                 return;
+            // ADR-0219 item 2 (phase R46, TASK-0528): the document of an earlier session of this process, which its destroyed
+            // activity left, goes on in this session; the earlier session stored it before it gave up the window. Else ADR-0083
+            // D1 and D6 (TASK-0260): the store of the phone, in the folder of the application, and the files of the run: the
+            // home screen at the start, and a new part as a new session in the same window.
+            var document = Interlocked.Exchange(ref s_kept, null);
+            if (document is not null)
+                Console.Error.WriteLine($"3DEngine: the session takes document {document.Number} of the earlier session.");
+            var assets = document?.Assets ?? new AssetStore(AssetStore.Default);
+            var files = document?.Files ?? new PhoneFiles();
             // Finding V112 (TASK-0250): the session destroys its window at its end, so a later session of this process, after a
             // new start of the activity (ADR-0079), makes its own; SDL on Android permits one window.
-            using var window = new Window("3DEngine", 1080, 2316);
-            // Finding E176 of the codebase review of 2026-11-07 (b) (TASK-0272): the host comes after the checks of the turn
-            // and the window, so each way out of Run disposes it; until TASK-0272 a stale session and a timeout of the window
-            // left its session and its native backend.
-            var host = new LocalSessionHost(create(), assets);
+            var window = new Window("3DEngine", 1080, 2316);
+            LocalSessionHost? host = null;
+            var number = 0;
+            var keep = false;
             try
             {
+                // Finding E176 of the codebase review of 2026-11-07 (b) (TASK-0272): the host comes after the checks of the
+                // turn and the window, so each way out of Run disposes it; until TASK-0272 a stale session and a timeout of the
+                // window left its session and its native backend. ADR-0219 item 2 (TASK-0528): an end at the destroy of the
+                // activity keeps it.
+                host = document?.Host ?? new LocalSessionHost(create(), assets);
+                number = document?.Number ?? Interlocked.Increment(ref s_documents);
                 while (true)
                 {
                     // Finding E172 of the codebase review of 2026-11-07 (b) (TASK-0269): the turn at each pass, so a session
@@ -79,29 +102,55 @@ internal static class PhoneHost
                     if (turn != 0 && !SessionTurns.Phone.IsLast(turn))
                     {
                         Console.Error.WriteLine("3DEngine: the activity of this session was destroyed, so the session ends.");
+                        keep = true;
                         break;
                     }
 
-                    var step = Foreground(window, host, files, assets);
-                    if (step is Session.NewPart or Session.NewPartInBackground)
+                    var step = Foreground(window, host, files, assets, number);
+                    if (step is Session.NewPart or Session.NewPartAfterLostSurface)
                     {
                         host.Dispose();
                         host = new LocalSessionHost(create(), assets);
-                        Console.Error.WriteLine("3DEngine: a new part document.");
-                        // E184 (TASK-0281): after a lost surface the next engine waits for the foreground.
-                        if (step == Session.NewPartInBackground && !WaitForForeground(turn))
+                        number = Interlocked.Increment(ref s_documents);
+                        Console.Error.WriteLine($"3DEngine: a new part document, document {number}.");
+                        // E184 (TASK-0281): after a lost surface the next engine waits. ADR-0219 item 1: for a surface.
+                        if (step == Session.NewPartAfterLostSurface && !WaitForEngine(turn, window, background: false))
+                        {
+                            keep = true;
                             break;
+                        }
+
                         continue;
                     }
 
-                    if (step == Session.Quit || !WaitForForeground(turn))
+                    // ADR-0219 item 2: each end of the session at this point comes from the destroy of its activity.
+                    if (step == Session.Quit || !WaitForEngine(turn, window, background: step == Session.Background))
+                    {
+                        keep = true;
                         break;
+                    }
+
                     Console.Error.WriteLine("3DEngine: the program is in the foreground again, with the same document.");
                 }
             }
             finally
             {
-                host.Dispose();
+                if (keep && host is not null)
+                {
+                    Volatile.Write(ref s_kept, new KeptDocument(host, files, assets, number));
+                    Console.Error.WriteLine($"3DEngine: the session keeps document {number} for the next start of the activity.");
+                }
+                else
+                {
+                    host?.Dispose();
+                }
+
+                // ADR-0219 item 3 (TASK-0528): SDL marks its events as destroyed at the destroy of the activity, and only a new
+                // start of its events clears the mark (Android_InitEvents). Without SDL_Quit each later window of this process
+                // failed with "Android activity has been destroyed" (B2 of the review of the phone, R-0088). The quit comes
+                // after the window and before the next session gets the window.
+                window.Dispose();
+                SDL_Quit();
             }
         }
         catch (Exception ex)
@@ -158,19 +207,22 @@ internal static class PhoneHost
         Background,
         NewPart,
 
-        // E184 (TASK-0281): a new part whose host comes now and whose engine waits for the foreground.
-        NewPartInBackground,
+        // ADR-0219 item 1 (TASK-0528): a lost surface with no background event; the wait does not start in the background.
+        LostSurface,
+
+        // E184 (TASK-0281): a new part whose host comes now and whose engine waits for a surface (ADR-0219 item 1).
+        NewPartAfterLostSurface,
     }
 
     // E184 (TASK-0281): the session after a lost surface, in the start of an engine or in a frame.
     private static Session AfterLostSurface(PhoneFiles files)
     {
         var after = PhoneLifecycle.AfterLostSurface(files.TakeRequestedNew());
-        return !after.NewPart ? Session.Background : after.Wait ? Session.NewPartInBackground : Session.NewPart;
+        return !after.NewPart ? Session.LostSurface : after.Wait ? Session.NewPartAfterLostSurface : Session.NewPart;
     }
 
-    // The loop of one time in the foreground.
-    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets)
+    // The loop of one time in the foreground. number is the number of the document of the host (ADR-0219 item 2).
+    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number)
     {
         using var engine = new NativeThreeDEngine(window, host, document: files, assets: assets);
         PhoneMeasure? measureRun = null;
@@ -248,7 +300,15 @@ internal static class PhoneHost
                 Console.Error.WriteLine("3DEngine: the first frame is drawn.");
                 // Phase R35 (TASK-0505, R-0059): the size that the window gives, at each time in the foreground.
                 Console.Error.WriteLine(WindowLine(window));
+                // ADR-0219 item 2 (TASK-0528): the test of the emulator reads the number after each return.
+                Console.Error.WriteLine($"3DEngine: the engine draws document {number}.");
                 first = false;
+                if (_pickerPending)
+                {
+                    _pickerPending = false;
+                    engine.OpenStlPicker();
+                    Console.Error.WriteLine("3DEngine: the picker of Android opens for the test.");
+                }
             }
             else if (!first)
             {
@@ -299,24 +359,37 @@ internal static class PhoneHost
             engine.HasEdgeLines,
             Console.Error.WriteLine);
 
-    // The wait in the background, until the program is in the foreground again (true) or ends (false). V124 (TASK-0265): the
-    // wait ends quietly when a later create of the activity took a turn, because the session of that create holds the window.
-    // Finding E172 of the codebase review of 2026-11-07 (b) (TASK-0269): the turn at each return of the wait, also at an
-    // event; until TASK-0269 only a quiet wait of 500 ms read it, so the stale session took the foreground event of the new
-    // activity and kept the window (PhoneLifecycle.AfterWait).
-    private static unsafe bool WaitForForeground(int turn)
+    // The wait for the next engine (true) or for the end of the session (false). V124 (TASK-0265): the wait ends quietly when
+    // a later create of the activity took a turn, because the session of that create holds the window. Finding E172 of the
+    // codebase review of 2026-11-07 (b) (TASK-0269): the turn at each return of the wait, also at an event; until TASK-0269
+    // only a quiet wait of 500 ms read it, so the stale session took the foreground event of the new activity and kept the
+    // window. ADR-0219 item 1 (TASK-0528): the condition is a surface of Android and no open background event, not a
+    // foreground event (EngineWait); background is true when a background event ended the engine.
+    private static unsafe bool WaitForEngine(int turn, Window window, bool background)
     {
+        var wait = new EngineWait(background);
         SDL_Event sdlEvent;
         while (true)
         {
             var step = SDL_WaitEventTimeout(&sdlEvent, 500) ? PhoneLifecycle.Of(sdlEvent.Type) : (PhoneStep?)null;
             var stale = turn != 0 && !SessionTurns.Phone.IsLast(turn);
-            if (PhoneLifecycle.AfterWait(step, stale) is { } result)
+            if (wait.After(step, stale, HasSurface(window)) is { } result)
             {
                 if (stale)
                     Console.Error.WriteLine("3DEngine: the activity of this session was destroyed, so the session ends.");
+                else if (result && !background && step != PhoneStep.Foreground)
+                    Console.Error.WriteLine("3DEngine: the window has a surface again, with no foreground event of SDL.");
                 return result;
             }
         }
+    }
+
+    // ADR-0219 item 1 (TASK-0528): true while the window has a surface of Android. SDL sets the property at surfaceCreated and
+    // clears it at surfaceDestroyed (onNativeSurfaceCreated and onNativeSurfaceDestroyed of SDL 3.5.0).
+    private static unsafe bool HasSurface(Window window)
+    {
+        var handle = SDL_GetWindowFromID(window.Id);
+        return handle != null
+            && SDL_GetPointerProperty(SDL_GetWindowProperties(handle), SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, IntPtr.Zero) != IntPtr.Zero;
     }
 }

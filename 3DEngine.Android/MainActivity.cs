@@ -58,7 +58,9 @@ public sealed class MainActivity : SDLActivity
     }
 
     // The extra "probe" runs the probe of the determinism hash before the session (ADR-0074 item 3). Phase R35 (TASK-0505):
-    // the extra "measure" writes the frame times and the time of the upload of a large mesh to the log.
+    // the extra "measure" writes the frame times and the time of the upload of a large mesh to the log. ADR-0219 item 4
+    // (phase R46, TASK-0528): the extra "picker" opens the picker of "Import STL..." after the first frame, as a tap does, so
+    // that the test of the emulator can return from the picker.
     // Finding V141 of the codebase review of 2026-11-08 (TASK-0294, ADR-0079 item 5): when a main function returns,
     // SDLMain.run sets mSDLThread to null and finishes mSingleton, which is the newest activity, not the activity of this
     // main. In run 42433201851 the stale session of the first activity returned, SDL finished the second activity, its
@@ -68,7 +70,8 @@ public sealed class MainActivity : SDLActivity
     // finish the new activity; the window is short, and no run showed it.
     protected override void Main()
     {
-        PhoneHost.Run(Intent?.GetBooleanExtra("probe", false) ?? false, _turn, Intent?.GetBooleanExtra("measure", false) ?? false);
+        PhoneHost.Run(Intent?.GetBooleanExtra("probe", false) ?? false, _turn, Intent?.GetBooleanExtra("measure", false) ?? false,
+            Intent?.GetBooleanExtra("picker", false) ?? false);
         if (_turn != 0 && !SessionTurns.Phone.IsLast(_turn))
         {
             Console.Error.WriteLine("3DEngine: the main function of this stale session waits, so SDL keeps the newest activity.");

@@ -1,0 +1,85 @@
+---
+id: 0528
+title: The phone keeps its document through the background, the picker and the Back key
+status: Active
+phase: R46
+opened: 2026-12-06
+depends-on: [0523]
+governed-by: [0007, 0019, 0025, 0029, 0061, 0072, 0073, 0074, 0075, 0076, 0077, 0079, 0080, 0081, 0082, 0083, 0085, 0086, 0092, 0100, 0101, 0102, 0104, 0105, 0106, 0110, 0111, 0114, 0116, 0120, 0124, 0127, 0129, 0130, 0137, 0138, 0140, 0163, 0166, 0167, 0168, 0170, 0171, 0174, 0176, 0177, 0184, 0187, 0188, 0199, 0202, 0204, 0208, 0212, 0217, 0218, 0219]
+writes:
+  create:
+    - tasks/TASK-0528-the-phone-keeps-its-document.md
+    - docs/adr/0219-the-phone-keeps-its-document.md
+  modify:
+    - tasks/TASK-0528-the-phone-keeps-its-document.md
+    - docs/adr/0219-the-phone-keeps-its-document.md
+    - 3DEngine.Android/MainActivity.cs
+    - 3DEngine.Android/PhoneHost.cs
+    - 3DEngine.App/PhoneLifecycle.cs
+    - 3DEngine.App/NativeThreeDEngine.cs
+    - 3DEngine.ImageTests/PhoneLifecycleTests.cs
+    - eng/android/smoke-emulator.sh
+    - eng/test-floor.txt
+    - docs/adr/0073-the-phone-cuts-and-keeps-its-document.md
+    - docs/adr/0079-the-activity-may-start-again.md
+    - docs/adr/README.md
+    - docs/android-test-sheet.md
+    - docs/register.md
+    - docs/roadmap.md
+    - docs/CURRENT-STATE.md
+  forbid:
+    - Engine.Contracts/**
+    - Engine.Core/**
+    - Engine.Kernel/**
+    - Engine.Api.Http/**
+---
+
+# TASK-0528 — The phone keeps its document through the background, the picker and the Back key
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row R46 of `docs/roadmap.md`. The review of the phone of 2026-12-06 (`docs/proposals/2026-12-06-owner-review-phone.md`)
+found B1: after the picker or the Home key the app stayed black (R-0096), and B2: after Back each new start failed with
+"failed to create window" (R-0088). The owner answered Q1 A (ADR-0213 item 15). On 2026-12-06 the owner ordered a session
+to do R46, R47 and R48 in that order.
+
+## Goal
+
+After the picker, the Home key and the Back key, the phone shows the same document again, in the same process.
+
+## Scope (in)
+
+1. The wait for the next engine ends when the window has a surface again (ADR-0219 item 1).
+2. A session that ends at the destroy of its activity keeps its document for the next session (item 2).
+3. Each session ends SDL after its window (item 3).
+4. The extra "picker" and the steps of the life cycle in the test of the emulator (item 4).
+5. ADR-0219, the history of ADR-0073 and ADR-0079, the test sheet, the register, the roadmap and the ledger.
+
+## Scope (out)
+
+- A project file on the phone (row R34).
+- The selection, the open pad and the camera after a return (ADR-0073).
+- A new surface in place, in the Vulkan layer (option B of ADR-0219).
+
+## Acceptance criteria
+
+- [ ] On the emulator, after the picker and after the Home key, the engine draws document 1 again.
+- [ ] On the emulator, after Back, a start from the launcher draws document 1, in the same process, with no "failed to
+      create window".
+- [ ] The tests of `EngineWait` and of the source of the host pass.
+- [ ] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
+      `eng/repo-gates` pass, and continuous integration passes.
+- [ ] The owner repeats the three cases on the S23 Ultra (R-0097; this criterion does not hold the merge).
+
+## Decisions
+
+The owner decided the row (Q1 A). The session chose the condition of a surface for the next engine, the document in the
+process after a destroy, `SDL_Quit` at the end of each session, the Back key of Android with no override, and the extra
+"picker" for the test (ADR-0219 item 6). The owner can change them.
+
+## Progress
+
+- 2026-12-06: no phone on the cable and no local emulator, so the job of the emulator in continuous integration is the proof
+  on a device. The session read the source of SDL 3.5.0 at `ea7a2da` for the causes (ADR-0219, Context).

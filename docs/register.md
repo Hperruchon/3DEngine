@@ -383,6 +383,18 @@ Exit: a task makes the phone keep its document through the background and the pi
 owner accepts the loss.
 Progress 2026-12-06: the owner answered "All A for Q1-Q6" of the review of the phone. Row R46 is the task of the exit, first in
 the section "Order" (TASK-0523).
+### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
+- class: question
+- opened: 2026-12-06
+- due: 2027-01-05
+- extended: no
+- refs: `docs/android-test-sheet.md` (steps 8, 13 and 14), `docs/adr/0219-the-phone-keeps-its-document.md`, TASK-0528
+The job of the emulator proves the picker, the Home key and the Back key of row R46 at each run, but the emulator runs Vulkan
+in software, and the S23 Ultra can give another order of the events of Android. Rows R47 and R48 change the size of the
+controls and the name of "Home", which only the owner can judge on the phone. The phone was not on the cable during the
+session of R46 to R48.
+Exit: the owner runs steps 8, 13 and 14 of the test sheet, and the steps of R47 and R48, on the S23 Ultra, and a task records
+the result; or the owner accepts the proof of the emulator.
 
 ## Accepted compromises
 

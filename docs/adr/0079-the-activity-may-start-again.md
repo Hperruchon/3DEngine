@@ -1,13 +1,13 @@
 ---
 id: 0079
 title: The activity of the phone may start again in its process
-status: Accepted
+status: Amended
 topic: Clients, platform
 date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: ['0073']
-amended-by: []
+amended-by: ['0219']
 affects:
   - 3DEngine.Android/MainActivity.cs
   - 3DEngine.Android/PhoneHost.cs
@@ -59,7 +59,8 @@ The standing order of 2026-11-05 gives A for each question.
    loaded SDL, and writes one line. A later create in the same process finds the hint set, and SDL goes on.
 2. **The changes (Q2 A).** `ConfigurationChanges` names `FontWeightAdjustment` and `GrammaticalGender` too.
 3. **The amendment.** This record amends ADR-0073 item 3: the phone keeps its document through the background, and a new
-   start of the activity starts the program again in its process; the document of a session that ran is lost.
+   start of the activity starts the program again in its process. ADR-0219 item 2: the new session takes the document of
+   the session that ran, and each session ends SDL after its window (ADR-0219 item 3).
 4. **The turns (TASK-0255).** Each create of the activity takes a turn (`SessionTurns`). A session whose turn is no
    longer the last one ends before its window, with one line, because its activity was destroyed. A session holds the
    window from its make to its dispose, and a later session waits for it, for 10 seconds at most; SDL on Android permits
@@ -106,3 +107,5 @@ gave `Window` a `Dispose`, so a later session of the process makes its own windo
 - 2026-11-08 · TASK-0294 · Item 5 shipped at v0.277.
 - 2026-11-08 · TASK-0303 · Item 5: the cause of V141 is inferred, a stale session also calls SDL after its destroy, and
   a create between the check and the return stays possible (findings V143 and V144 of the codebase review of 2026-11-08 (b)).
+- 2026-12-06 · TASK-0528 · ADR-0219 amends item 3: a new start in the same process keeps the document of the session that
+  ran, and the session ends SDL after its window, so the new window is not refused (B2 of the review of the phone, R-0088).
