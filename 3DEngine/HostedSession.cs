@@ -41,7 +41,8 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
     // ADR-0188 item 6 (phase P16, TASK-0463): seen is the version of the preview that the panel showed, or null.
     public async Task<ProposalOutcome> Accept(Guid id, long? seen) => Outcome(await Host.Proposals.Accept(id, seen).ConfigureAwait(false));
 
-    public ProposalOutcome Reject(Guid id) => Outcome(Host.Proposals.Reject(id));
+    // ADR-0217 item 1 (phase P26, TASK-0526): the reason and the text of the person go to the answer of the proposal.
+    public ProposalOutcome Reject(Guid id, string? reason, string? text) => Outcome(Host.Proposals.Reject(id, reason, text));
 
     // ADR-0187 item 3: the last preview of the proposal with its shapes, from the lock of the queue only, or null. ADR-0188 item
     // 6: with the code of the note of an accept that applied nothing because the result changed.

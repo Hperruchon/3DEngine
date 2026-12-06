@@ -25,7 +25,8 @@ namespace Engine.Tests.Guides;
 // - "http agent-refusal": a request that the host must refuse.
 // - "json agent-result" (or "text agent-result"): the shape of the answer of the request above it (or the start of an answer
 //   that is not JSON).
-// - "text agent-person": an action of the person in the window, "accept <id>" or "reject <id>". No route does it, so the test
+// - "text agent-person": an action of the person in the window, "accept <id>" or "reject <id>". ADR-0217 (phase P26, TASK-0526):
+//   "reject <id> reason text" gives the reason and the text of the person, as the reasons of the window do. No route does it, so the test
 //   calls Proposals.Accept or Proposals.Reject, as the window does. P16 (TASK-0463): "rename <body> name" is a change of the
 //   person in the window, and an accept compares with the last preview of the proposal that the agent read.
 // A text between < and > is a placeholder: the first answer that gives it binds it, a request uses the bound value, and a
@@ -269,7 +270,9 @@ public sealed class AgentGuideExamplesTests
         var closed = parts[0] switch
         {
             "accept" => seen.TryGetValue(id, out var version) ? await host.Proposals.Accept(id, version) : await host.Proposals.Accept(id),
-            "reject" => host.Proposals.Reject(id),
+            "reject" => parts.ElementAtOrDefault(2) is { Length: > 0 } rest
+                ? host.Proposals.Reject(id, rest.Split(' ', 2)[0], rest.Split(' ', 2).ElementAtOrDefault(1))
+                : host.Proposals.Reject(id),
             _ => throw new InvalidOperationException($"{where}: the action \"{parts[0]}\" is not accept, reject or rename."),
         };
         Assert.True(closed is not null, $"{where}: the person could not {parts[0]} the proposal {id}; it is not open.");

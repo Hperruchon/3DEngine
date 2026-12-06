@@ -170,7 +170,7 @@ public sealed class ProposalPreviewWindowTests
             Assert.True(again.Current);
             Assert.True(again.Version > first.Version);
             Assert.Equal(PreviewStates.Ready, (await surface.Host.Proposals.Preview(second))?.State);
-            Assert.Equal(Engine.Api.Http.ProposalStates.Rejected, desk.Reject(second).State);
+            Assert.Equal(Engine.Api.Http.ProposalStates.Rejected, desk.Reject(second, null, null).State);
             Assert.Empty(desk.Preview(second)?.Shapes ?? []);
         });
     }

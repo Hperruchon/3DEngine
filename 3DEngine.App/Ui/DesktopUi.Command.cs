@@ -79,6 +79,9 @@ internal sealed unsafe partial class DesktopUi
     private float CommandLeft(Vector2 display) => display.X - 16f - _inset.Z - CommandLineWidth(display);
 
     private string _command = string.Empty;
+
+    // The text of the empty field in the last frame, for a test.
+    internal string? CommandHintShown { get; private set; }
     private int _commandIndex;
     private bool _focusCommand;
 
@@ -287,8 +290,11 @@ internal sealed unsafe partial class DesktopUi
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, ImGui.GetFrameHeight() / 2f);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(CommandTextLeft, ImGui.GetStyle().FramePadding.Y));
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
-            var shown = CommandHintFor(width);
-            var enter = ImGui.InputTextWithHint("##CommandText", shown, ref _command, 128, ImGuiInputTextFlags.EnterReturnsTrue);
+            // ADR-0217 item 3 (phase P26, TASK-0526): while the reasons of a reject show, the field takes the text of the reject, up
+            // to 280 characters of four bytes, and lists no command.
+            var shown = ReasonsOpen ? (2f * CommandTextLeft) + ImGui.CalcTextSize(RejectTextHint).X <= width ? RejectTextHint : RejectTextHintShort : CommandHintFor(width);
+            CommandHintShown = shown;
+            var enter = ImGui.InputTextWithHint("##CommandText", shown, ref _command, ReasonsOpen ? (uint)((4 * MostRejectText) + 1) : 128u, ImGuiInputTextFlags.EnterReturnsTrue);
             ImGui.PopStyleVar(3);
             var active = ImGui.IsItemActive();
             var left = ImGui.IsItemDeactivated();
@@ -296,7 +302,7 @@ internal sealed unsafe partial class DesktopUi
             CommandMarks(_command.Length == 0, shown);
 
             // ADR-0128 item 1: the values that the typed number can set come before the commands whose name holds it.
-            IReadOnlyList<(string Name, Action Run)> matches = [.. ValueCommands(_command).Concat(Matches(Commands(bodies, selection), _command)).Take(CommandListLength)];
+            IReadOnlyList<(string Name, Action Run)> matches = ReasonsOpen ? [] : [.. ValueCommands(_command).Concat(Matches(Commands(bodies, selection), _command)).Take(CommandListLength)];
             if (active && ImGui.IsKeyPressed(ImGuiKey.DownArrow))
                 _commandIndex++;
             if (active && ImGui.IsKeyPressed(ImGuiKey.UpArrow))

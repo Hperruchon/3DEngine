@@ -237,10 +237,21 @@ public sealed partial class Proposals : IDisposable
     }
 
     // Item 6: the person rejects the proposal; no command applies. The result is null when the proposal is not open.
-    public Proposal? Reject(Guid id)
+    // ADR-0217 item 1 (phase P26, TASK-0526): the reject keeps the answer of the person, a reason of ProposalReasons or null,
+    // and a text of 1 to 280 characters or null. No route calls Reject, so a value out of that set is a fault of the window.
+    public Proposal? Reject(Guid id, string? reason = null, string? text = null)
     {
+        if (reason is not null && !ProposalReasons.Known.Contains(reason))
+            throw new ArgumentException($"The reason \"{reason}\" is not one of {string.Join(", ", ProposalReasons.Known)}.", nameof(reason));
+        if (text is not null && (text.Length is 0 or > ProposalReasons.MostText || text.Any(char.IsControl)))
+            throw new ArgumentException($"The text of a reject has 1 to {ProposalReasons.MostText} characters and no control character.", nameof(text));
         lock (_lock)
-            return Of(id) is { State: ProposalStates.Open } entry ? CloseLocked(entry, ProposalStates.Rejected) : null;
+        {
+            if (Of(id) is not { State: ProposalStates.Open } entry)
+                return null;
+            entry.Answer = new ProposalAnswer(reason, text);
+            return CloseLocked(entry, ProposalStates.Rejected);
+        }
     }
 
     // ADR-0185 item 7: the subscription ends first, then the fork that runs now stops and the queue waits for its end.
@@ -293,7 +304,7 @@ public sealed partial class Proposals : IDisposable
     }
 
     private static Proposal View(Entry entry)
-        => new(entry.Id, entry.Summary, entry.State, entry.Version, entry.Stale, entry.Texts, [.. entry.Results], entry.FailedIndex, entry.FailedCode, entry.Held);
+        => new(entry.Id, entry.Summary, entry.State, entry.Version, entry.Stale, entry.Texts, [.. entry.Results], entry.FailedIndex, entry.FailedCode, entry.Held, entry.Answer);
 
     private sealed class Entry(Guid id, string summary, IReadOnlyList<ProposedCommand> texts, IReadOnlyList<Command> commands, long version)
     {
@@ -320,6 +331,9 @@ public sealed partial class Proposals : IDisposable
         // ADR-0188 item 6 (phase P16, TASK-0463): the note of the last accept that applied nothing because the result changed,
         // or null. The next accept clears it.
         public ErrorDetail? Held { get; set; }
+
+        // ADR-0217 item 1 (phase P26, TASK-0526): the answer of the person to a rejected proposal, or null in each other state.
+        public ProposalAnswer? Answer { get; set; }
 
         // ADR-0188 item 5: true while the group of the accept commits, so its own commits ask for no preview of the proposal.
         public bool Committing { get; set; }
@@ -362,6 +376,7 @@ public static class ProposalStates
 // (phase P16, TASK-0463): a failed proposal applied nothing, because one Undo of its group reversed each command that ran.
 // TASK-0473 (finding E245): the one exception is the code E-API-PROPOSAL-NOT-REVERSED, when that Undo did not apply.
 // Held is the note of the last accept that applied nothing because the result changed (W-API-PROPOSAL-RESULT-CHANGED), or null.
+// ADR-0217 item 1 (phase P26, TASK-0526): Answer is the answer of the person to a rejected proposal, and null in each other state.
 public sealed record Proposal(
     Guid Id,
     string Summary,
@@ -372,7 +387,27 @@ public sealed record Proposal(
     IReadOnlyList<CommandResult> Results,
     int? FailedIndex,
     string? FailedCode,
-    ErrorDetail? Held = null);
+    ErrorDetail? Held = null,
+    ProposalAnswer? Answer = null);
+
+// ADR-0217 item 1 (phase P26, TASK-0526): the answer of the person to a rejected proposal. Reason is a value of ProposalReasons,
+// or null for "No reason"; Text is the text of the person, or null.
+public sealed record ProposalAnswer(string? Reason, string? Text);
+
+// ADR-0217 item 1: the reasons of a reject, as the answer gives them, and the longest text. An agent ignores a value that it
+// does not know, so a later task can add a value.
+public static class ProposalReasons
+{
+    public const string WrongTarget = "wrong-target";
+    public const string WrongValue = "wrong-value";
+    public const string WrongApproach = "wrong-approach";
+    public const string Split = "split";
+    public const string Later = "later";
+
+    public const int MostText = 280;
+
+    public static IReadOnlyList<string> Known { get; } = [WrongTarget, WrongValue, WrongApproach, Split, Later];
+}
 
 // ADR-0092 item 2: one envelope of a proposal, as the agent posted it, with the name and the version of its handler and the
 // identifier of its command (the identifier of the envelope, or a new one).

@@ -524,6 +524,57 @@ GET /proposals/<second proposal>
 }
 ```
 
+### When the person rejects
+
+Reject opens six reasons in the window, and the person taps one (ADR-0217). Before that tap, the person can type a text of at
+most 280 characters in the command line. The rejected proposal gives `answer` with `reason` and `text`; each can be null.
+A proposal in another state gives `"answer": null`.
+
+| `reason` | The window says | What to do |
+|---|---|---|
+| `wrong-target` | Wrong piece | The commands act on the wrong body, face, sketch or value. Find the correct one, then propose again. |
+| `wrong-value` | Wrong value | The piece is correct, and a number or a name is not. Read `text`, then propose again with that value. |
+| `wrong-approach` | Wrong approach | The goal is correct, and the method is not. Propose another method, or ask the person. |
+| `split` | Split it | The proposal is too large to decide. Propose its parts one at a time. |
+| `later` | Not now | The change can be correct, but not now. Do not propose it again until the person asks. |
+| null | No reason | The person gave no reason. Read `text` if it is there, and do not propose the same change again. |
+
+A later version can add a value of `reason`. Ignore a value that you do not know, and read `text`.
+
+In this example the agent proposes a new name for the middle shelf, and the person rejects it with "Wrong value" and a text.
+
+```http agent-request
+POST /proposals
+Content-Type: application/json
+
+{
+  "summary": "Name the middle shelf Shelf B",
+  "commands": [
+    { "name": "RenameBody", "schemaVersion": 1, "commandId": "<third name>", "parameters": { "bodyId": "<Milieu>", "name": "Shelf B" } }
+  ]
+}
+```
+
+```json agent-result
+{ "id": "<third proposal>", "state": "open", "answer": null }
+```
+
+```text agent-person
+reject <third proposal> wrong-value keep Middle shelf
+```
+
+```http agent-request
+GET /proposals/<third proposal>
+```
+
+```json agent-result
+{
+  "id": "<third proposal>",
+  "state": "rejected",
+  "answer": { "reason": "wrong-value", "text": "keep Middle shelf" }
+}
+```
+
 ## 9 Check
 
 `CheckInterference` gives the class of each pair of bodies: `Apart`, `Touching` or `Overlapping`. The parameter `bodyIds`

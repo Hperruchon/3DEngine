@@ -873,7 +873,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     _proposalAccept = Task.Run(() => desk.Accept(accept.Proposal, seen));
                     break;
                 case RejectProposalAction reject when _proposalDesk is { } desk && _proposalAccept is null:
-                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal).Text);
+                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal, reject.Reason, reject.Text).Text);
                     break;
                 case UndoAction:
                     _documentMessage = _actions.Undo();
@@ -1471,8 +1471,9 @@ internal interface IProposalDesk
     // accept applies only when the result at the version of its apply equals that preview, as one step of undo.
     Task<ProposalOutcome> Accept(Guid id, long? seen);
 
-    // Closes the proposal with no command.
-    ProposalOutcome Reject(Guid id);
+    // Closes the proposal with no command. ADR-0217 item 1 (phase P26, TASK-0526): with the reason and the text of the person, or
+    // null for each.
+    ProposalOutcome Reject(Guid id, string? reason, string? text);
 
     // ADR-0187 item 3 (phase R25, TASK-0462): the last preview of the proposal on a fork of the Document, with the shapes after
     // its commands, or null before its first preview. No read of the session and no wait, so the frame calls it.
