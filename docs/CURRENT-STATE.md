@@ -16108,6 +16108,8 @@ answered it with two proposals, and the owner answered both. This task records t
   J1").
 - `docs/proposals/2026-12-05-research-constraint-issues.md` is the research report on the known problems of assembly
   constraints, from the local branch `claude/constraint-research-2026-12-05` at `998cc0be`.
+- `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` holds the findings of five review agents with no earlier
+  context on the pending roadmap, as questions G1 to G12 for the owner. It changes no row yet.
 - ADR-0213 records the decision. A constraint is a joint of ADR-0193 with a joint at the current place, a connector from
   numbers on each body, and the kind `planar` (a face on a face, with its free values stored from the current place). After
   R37, a body takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and

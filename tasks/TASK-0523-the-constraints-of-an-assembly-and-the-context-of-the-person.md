@@ -14,6 +14,7 @@ writes:
     - docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md
     - docs/proposals/2026-12-05-the-constraints-of-an-assembly.md
     - docs/proposals/2026-12-05-research-constraint-issues.md
+    - docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md
   modify:
     - tasks/TASK-0523-the-constraints-of-an-assembly-and-the-context-of-the-person.md
     - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
@@ -130,3 +131,7 @@ Self-review: first review (2026-12-05, of the record as ADR-0212 and v0.503): a 
   `r37-sixpack-wip` (`6080b21d`) cites "ADR-0213" in `Engine.Tests/Assembly/SixpackScenarioTests.cs`; R37 must renumber
   those citations before its merge.
 - 2026-12-06: a second review agent read the rebuilt diff; this task corrected its findings (block "Method").
+- 2026-12-06: the owner chose to keep this branch open while the review of the roadmap goes on, and to merge once at the
+  end. Run 47650147509 of `3d339724` passed each of its 7 jobs. Five review agents with no earlier context read the
+  roadmap against the charter; `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` holds their findings as
+  questions G1 to G12 for the owner.
