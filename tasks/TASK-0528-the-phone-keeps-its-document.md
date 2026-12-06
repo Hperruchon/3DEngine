@@ -89,3 +89,5 @@ process after a destroy, `SDL_Quit` at the end of each session, the Back key of 
   47706947490) failed in `PhoneLifecycleTests`.
 - 2026-12-06: run 47707800000 pressed Back three times, and each Back went to the keyboard of Android, which the program
   keeps open (B4). The test now destroys the activity with the setting "Don't keep activities" and the Home key.
+- 2026-12-06: in run 47708799780 the setting "Don't keep activities" only stopped the activity. The test now starts the
+  activity with NEW_TASK and CLEAR_TASK, which destroys it and creates a new one in the same process (R-0088).

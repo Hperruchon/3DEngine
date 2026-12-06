@@ -10,8 +10,8 @@
 # lines; the script writes them to the hash file, in the form of the hash file of the desktop runners, and fails
 # with no hash.
 # ADR-0219 (phase R46, TASK-0528): after the first frame the script checks the life cycle. The program opens the picker of
-# "Import STL..." (the extra "picker"), Back cancels it, the Home key and a new start follow, and a destroy of the activity
-# comes before a start from the launcher. After each return the engine must draw document 1 again, in the same process.
+# "Import STL..." (the extra "picker"), Back cancels it, the Home key and a new start follow, and a start with CLEAR_TASK
+# destroys the activity and creates a new one. After each return the engine must draw document 1 again, in the same process.
 # Usage: eng/android/smoke-emulator.sh <file.apk> <report file> <log of the emulator> <hash file>
 set -euo pipefail
 
@@ -121,12 +121,11 @@ if [ "$drawn" = 1 ]; then
   sleep 3
   timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
   wait_draw 3 "after the Home key"
-  # 3 A destroy of the activity, and a start from the launcher that creates it again in the same process. The program keeps
-  # the keyboard of Android open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4 of the review of
-  # the phone, row R14g). So the test destroys the activity as Android can destroy an activity in the background: with the
-  # setting "Don't keep activities" of the options for developers, and the Home key.
-  timeout 30 "$adb" shell settings put global always_finish_activities 1 || true
-  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
+  # 3 A destroy of the activity, and a new activity in the same process (R-0088). The program keeps the keyboard of Android
+  # open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4 of the review of the phone, row R14g),
+  # and the setting "Don't keep activities" did not destroy the activity (run 47708799780). So the test starts the activity
+  # with the flags NEW_TASK and CLEAR_TASK: Android destroys the activity and creates a new one in the same process.
+  timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
   kept=0
   for _ in $(seq 1 15); do
     sleep 2
@@ -136,9 +135,7 @@ if [ "$drawn" = 1 ]; then
       break
     fi
   done
-  timeout 30 "$adb" shell settings put global always_finish_activities 0 || true
   [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
-  timeout 60 "$adb" shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$component" > /dev/null 2>&1 || true
   wait_draw 4 "after the destroy"
   grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
   if grep -q "failed to create window" "$report"; then
