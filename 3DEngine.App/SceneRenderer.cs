@@ -95,6 +95,15 @@ internal sealed unsafe class SceneRenderer : IDisposable
     internal static readonly System.Numerics.Vector4 PreviewSelectedFill = PreviewSelectedEdgeColour with { W = 0.25f };
     internal const float PreviewFillAlpha = 0.15f;
 
+    // ADR-0218 item 3 (phase R43, TASK-0527): in "Both" each body that the proposal removes keeps its fill, and its edges are a
+    // dotted grey line in the place of the light line of a body: dots of GoneDash pixels, at GoneHiddenAlpha behind the scene. So
+    // the person sees which present body goes before Accept. The selected body keeps the colour of the selection.
+    internal static readonly System.Numerics.Vector4 GoneColour = new(0.6f, 0.6f, 0.62f, 1.0f);
+    internal const float GoneHalfWidth = 1.0f;
+    internal const float GoneDash = 2f;
+    internal const float GoneHiddenAlpha = 0.45f;
+    private readonly List<DrawRecord> _gone = new();
+
     // ADR-0187 item 5: the shapes of the preview, for a test.
     internal PreviewMeshes PreviewMeshes => _preview;
 
@@ -280,14 +289,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
         _selected.Clear();
         _others.Clear();
         _caps.Clear();
+        _gone.Clear();
         var selectedMesh = selected?.ToString();
         // ADR-0187 item 4: in the mode "After" each body that the proposal removes or gives a new solid does not draw.
         var replaced = ProposalPreview is { Mode: PreviewMode.After } after ? after.Card.Replaced : null;
+        // ADR-0218 item 3 (TASK-0527): in the mode "Both" each body that the proposal removes has a dotted grey outline.
+        var going = ProposalPreview is { Mode: PreviewMode.Both, Card.Bodies.Removed: { Count: > 0 } removed }
+            ? removed.Select(body => body.Handle.Id.ToString()).ToHashSet(StringComparer.Ordinal)
+            : null;
         foreach (var record in _drawList.Records)
         {
             if (replaced is { Count: > 0 } && Guid.TryParse(record.MeshId, out var gone) && replaced.Contains(gone))
                 continue;
-            var list = record.MeshId == selectedMesh ? _selected : _others;
+            var list = record.MeshId == selectedMesh ? _selected : going is not null && going.Contains(record.MeshId) ? _gone : _others;
             // ADR-0184 item 4: while a section lasts, a cut body draws its kept part in the place of its mesh, and its cap with
             // the same model-view matrix; a body on the side that goes draws nothing.
             if (Section is not null && Guid.TryParse(record.MeshId, out var body) && _section.Draws(body) is { } cut)
@@ -303,6 +317,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         }
 
         _executor.Execute(commandBuffer, extent, _others, _meshes, projection);
+        _executor.Execute(commandBuffer, extent, _gone, _meshes, projection);
         // ADR-0184 item 5: each cap is opaque with the shading of a body, also the cap of the selected body, and its hatch is in
         // the accent colour.
         _executor.Execute(commandBuffer, extent, _caps, _meshes, projection);
@@ -310,6 +325,11 @@ internal sealed unsafe class SceneRenderer : IDisposable
             _images.Record(commandBuffer, extent, images.Select(quad => (quad.ImageId, quad.ModelView(camera))), projection);
         _edges.Execute(commandBuffer, extent, _others, _meshes, projection, EdgeColour, EdgeHalfWidth, 0f);
         _edges.Execute(commandBuffer, extent, _caps, _meshes, projection, HatchColour, HatchHalfWidth, 0f);
+        if (_gone.Count > 0)
+        {
+            _hiddenEdges.Execute(commandBuffer, extent, _gone, _meshes, projection, GoneColour with { W = GoneHiddenAlpha }, GoneHalfWidth, GoneDash);
+            _edges.Execute(commandBuffer, extent, _gone, _meshes, projection, GoneColour, GoneHalfWidth, GoneDash);
+        }
 
         if (_selected.Count > 0)
         {

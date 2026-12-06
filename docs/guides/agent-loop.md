@@ -397,6 +397,22 @@ To withdraw an open proposal, send `DELETE /proposals/{id}`.
 The window shows the proposal as an amber arc, with its summary, its commands and the buttons Reject and Accept. Wait for
 the person. In this example the person accepts.
 
+Under the word Accept the window shows the consequence of your proposal from its preview (ADR-0218), one line for each count
+above 0:
+
+- `· N new faults`: the pairs in `checks` whose check after the commands has `fault` true, an overlap that is not intended,
+  and whose check before has not.
+- `· M bodies go`: the bodies in `bodies.removed`. A body that `Translate` or a boolean consumes counts too, because the
+  command makes a new body. In the mode "Both" the window draws each such body with a dotted grey outline and the word
+  "goes".
+- `· K not checked`: the pairs in `checks` whose state after the commands is `limit`.
+
+The window shows no count while the preview is not current, for a failed preview, and for a preview that stops at a command.
+So send a proposal that the person can accept with no new fault, or say in the summary why a fault stays.
+
+The preview never checks the strength of a part, its supports or the order of assembly, and the header of the panel of the
+preview says so. Do not let the person read "no new fault" as "the design works".
+
 ```text agent-person
 accept <proposal>
 ```

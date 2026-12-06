@@ -1351,6 +1351,18 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             : null;
         _ui.ShowProposalPreview(preview);
         _shownPreview = preview;
+        // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
+        // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
+        // of the eye has no place.
+        _ui.ShowGoing(preview?.Bodies?.Removed
+            .Select(record => (record.Handle.Id, Box: _renderer.BoxOf(record.Handle.Id)))
+            .Select(gone => (gone.Id, Corners: gone.Box is not { } box ? [] : new[] { box.Min.X, box.Max.X }
+                .SelectMany(x => new[] { box.Min.Y, box.Max.Y }.SelectMany(y => new[] { box.Min.Z, box.Max.Z }.Select(z => (x, y, z))))
+                .Select(corner => SketchOverlay.Segment(Camera, window.width, window.height, corner, corner)?.A)
+                .OfType<Vector2>().ToList()))
+            .Where(gone => gone.Corners.Count > 0)
+            .Select(gone => (gone.Id, new Vector2((gone.Corners.Min(corner => corner.X) + gone.Corners.Max(corner => corner.X)) / 2f, gone.Corners.Min(corner => corner.Y))))
+            .ToList());
 
         // ADR-0102 item 5 (Q3 A): the question shows while a change of project waits for its answer.
         _ui.ShowQuestion(_projects?.Asking ?? false);
