@@ -150,7 +150,6 @@ internal static class PhoneHost
                 // failed with "Android activity has been destroyed" (B2 of the review of the phone, R-0088). The quit comes
                 // after the window and before the next session gets the window.
                 window.Dispose();
-                SDL_Quit();
             }
         }
         catch (Exception ex)

@@ -83,3 +83,4 @@ process after a destroy, `SDL_Quit` at the end of each session, the Back key of 
 
 - 2026-12-06: no phone on the cable and no local emulator, so the job of the emulator in continuous integration is the proof
   on a device. The session read the source of SDL 3.5.0 at `ea7a2da` for the causes (ADR-0219, Context).
+- 2026-12-06: injection b2 (temporary branch, not merged).
