@@ -16199,3 +16199,48 @@ and the page now tap a reason after Reject. The test list holds 3670 (2222 in `E
 v0.484, 12 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.508, from the runs: none;
 runs 47658338178 of `db547956` on `r37-sixpack` and 47659044761 of `b0d7c4d7` on `main` passed each of their 7 jobs in
 attempt 1.
+
+## v0.510 — The consequence on Accept (R43, TASK-0527)
+
+Row R43 gives the consequence on Accept (ADR-0218), as the owner decided on 2026-12-05 (Q3 A of R-0094, corrected by the
+second check, ADR-0214 item 4). Until this entry Accept said only its word, and the person saw the faults of an accept only in
+the panel of the preview.
+
+**The counts.** From the shown preview, Accept gives one line under its word for each count above 0: "· N new faults" (the
+pairs whose check after the commands is a fault and before is not), "· M bodies go" (the bodies of `bodies.removed`) and
+"· K not checked" (the pairs whose state after is `limit`), with "1 new fault" and "1 body goes" for one. No count shows while
+the panel says "updating", for a failed preview, and for a preview that stops at a command. A tap on a count accepts.
+
+**The end of the arc.** The label has two parts, the word and the lines of the counts, and the rule of ADR-0136 tests each part
+against the tools of the ring and against each window except the sheet page. When no angle keeps the counts under the word
+clear, a second pass puts them under the circle. The place of the ring still comes from the word alone, so the ring does not
+move when a preview arrives.
+
+**The panel and the scene.** Under the title of the panel, the line "Never checked: strength, supports, the order of assembly"
+wraps to the width of the panel. In "Both" each body that goes keeps its fill, has a dotted grey outline, and has the word
+"goes" 6 pixels above its box on the screen. The guide for an agent gives the meaning of each count and what the preview never
+checks. `Engine.Contracts`, the surface and the log do not change.
+
+**Proof.** The engine has no command that removes one body alone: a boolean consumes two bodies and `Translate` consumes the
+moved body. So the acceptance test builds the preview of the row, and shows "Accept · 1 new fault · 1 body goes" and the
+outline at three sizes. A test on Linux with the GPU posts a real `Translate` that lowers the post into the shelf, reads
+"Accept · 1 new fault · 1 body goes" from its fork, and finds the dotted grey outline in "Both" and not in "Before". A test
+checks 341 places of the ring at 11 landscape sizes: where the word alone lies on no tool and in the display, the whole label
+does too. Nine injections, each restored from its saved text: seven made a test fail (an old fault counted as new, the
+counts of a preview that is not current, a solid outline, the word "goes" in each mode, no header line, no
+second pass, the windows not obstacles). Two passed: the rule that tests the word alone, and the rule with no right edge. At
+the tested places and at 120 more places near the right edge, the second pass and the windows keep the counts clear first;
+ADR-0218 records it. A first run found three faults that the change caused, and corrected them: the label passed the command
+line at 640 by 360, a wider label moved the ring at 960 by 540, and the header did not wrap again in a narrower panel. A clean
+build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- No person saw the counts and the outline on a touch display; the window tests run with no GPU, and one test with the GPU
+  runs on Linux only.
+
+New tests: 8 in `AcceptConsequenceTests`, one of them with the GPU. The test list holds 3678 (2222 in `Engine.Tests`, 392 in
+`3DEngine.Tests`, 1061 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic
+codes: 0. Since the review of v0.484, 13 product milestones followed it; the limit is fifteen. The failed runs since the entry
+v0.509, from the runs: none; runs 47669972627 of `0b6396fa` on `p26-reject-reason` and 47670041851 of `91027fcf` on
+`main` passed each of their 7 jobs in attempt 1.

@@ -72,6 +72,68 @@ internal sealed unsafe partial class DesktopUi
     public const string RejectTextHint = "Add a text, then tap a reason";
     public const string RejectTextHintShort = "Add a text";
 
+    // ADR-0218 item 1 (phase R43, TASK-0527): the rectangle of the whole label of Accept, the word and each count, for a test.
+    public const string ProposalAcceptWordItem = "Proposal:accept:word";
+
+    // ADR-0218 item 1: the text of the label of Accept in the last frame, its lines with a space between them, for a test. It is
+    // not a text of ProposalTexts, which holds the caption and the lines of the proposal.
+    internal string AcceptShown { get; private set; } = AcceptLabel;
+
+    // ADR-0218 item 1: the lines of the label of Accept in this frame: the word, then one line for each count above 0.
+    private IReadOnlyList<string> _acceptLines = [AcceptLabel];
+
+    // ADR-0218 item 1: the consequence of an accept from the shown preview. Faults: the pairs that the commands make a fault, as
+    // the fault of the check (an overlap that is not intended), from no fault before. Going: the bodies that the commands remove.
+    // NotChecked: the pairs whose check after the commands is above the bound of work, the state limit. The preview lists only
+    // the pairs whose state changes, so a pair that stays in limit does not count.
+    internal static (int Faults, int Going, int NotChecked) Consequence(PreviewCard card)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        var faults = card.Checks.Count(pair => pair.After?.Check?.Fault == true && pair.Before?.Check?.Fault != true);
+        var notChecked = card.Checks.Count(pair => pair.After?.State == Engine.Core.Preview.PairStates.Limit);
+        return (faults, card.Bodies?.Removed.Count ?? 0, notChecked);
+    }
+
+    // ADR-0218 item 1: "Accept", then "· 1 new fault", "· 2 bodies go" and "· 3 not checked" for each count above 0, in that
+    // order, each on a line of its own under the word. No count while the preview is not current ("updating"), for a failed
+    // preview, and for a preview that stops at a command, because the accept then applies nothing.
+    internal static IReadOnlyList<string> AcceptLines(PreviewCard? card)
+    {
+        if (card is not { Current: true, Error: null, FailedIndex: null })
+            return [AcceptLabel];
+        var (faults, going, notChecked) = Consequence(card);
+        var lines = new List<string> { AcceptLabel };
+        if (faults > 0)
+            lines.Add($"· {(faults == 1 ? "1 new fault" : $"{faults} new faults")}");
+        if (going > 0)
+            lines.Add($"· {(going == 1 ? "1 body goes" : $"{going} bodies go")}");
+        if (notChecked > 0)
+            lines.Add($"· {notChecked} not checked");
+        return lines;
+    }
+
+    // ADR-0218 item 1: the place of each line of the label of Accept beside the circle at the end, and the box of the label. The
+    // word is right of the circle, at its middle height. Each count is a line under the word, or, with under or when the counts
+    // pass the right limit, a line under the circle from its left edge, further left when the counts pass the limit there.
+    // The parts of the label are the box of the word and, with counts, the box of their lines; Box holds both.
+    private (Vector4 Box, Vector4[] Parts, List<Vector2> At) AcceptLayout(Vector2 end, float right, bool under)
+    {
+        var (half, lineHeight) = (ProposalButton / 2f, ImGui.GetTextLineHeight());
+        var word = new Vector2(end.X + half + 8f, end.Y - (lineHeight / 2f));
+        var at = new List<Vector2> { word };
+        var counts = _acceptLines.Skip(1).Select(line => ImGui.CalcTextSize(line).X).DefaultIfEmpty(0f).Max();
+        var first = new Vector2(word.X, word.Y + lineHeight);
+        if (under || word.X + counts > right)
+            first = new Vector2(Math.Max(Math.Min(end.X - half, right - counts), 16f + _inset.X), Math.Max(first.Y, end.Y + half + 2f));
+        for (var line = 1; line < _acceptLines.Count; line++)
+            at.Add(first + new Vector2(0f, (line - 1) * lineHeight));
+        var wordBox = new Vector4(word.X, word.Y, word.X + ImGui.CalcTextSize(AcceptLabel).X, word.Y + lineHeight);
+        Vector4[] parts = at.Count == 1
+            ? [wordBox]
+            : [wordBox, new Vector4(first.X, first.Y, first.X + counts, at[^1].Y + lineHeight)];
+        return (new Vector4(parts.Min(part => part.X), parts.Min(part => part.Y), parts.Max(part => part.Z), parts.Max(part => part.W)), parts, at);
+    }
+
     // ADR-0217 item 2: the proposal whose reasons show, or null.
     private Guid? _reasonsFor;
 
@@ -166,6 +228,8 @@ internal sealed unsafe partial class DesktopUi
         _proposals = _home is null ? proposals ?? [] : [];
         if (_proposals.Count == 0)
             _waitingLine = 0f;
+        // ADR-0218 item 1 (TASK-0527): the counts come from the preview of the shown proposal only.
+        _acceptLines = AcceptLines(_proposals.Count > 0 && _preview is { } preview && preview.Proposal == _proposals[0].Id ? preview : null);
         _proposalTexts.Clear();
         _lastProposalTargets = _proposalTargets;
         _proposalTargets = [];
@@ -286,16 +350,18 @@ internal sealed unsafe partial class DesktopUi
     // Finding V186 of the codebase review of 2026-11-14 (d) (TASK-0373): the same for Reject and its word, from 235 degrees up,
     // while the arc keeps at least 40 degrees. With no such angle the arc starts at 235 degrees. Until TASK-0373 Reject was not
     // tested, and lay on Move or Set distance on a small landscape display.
-    private (float From, float To) ArcEnds(Vector2 centre, float radius)
+    // ADR-0218 item 1 (phase R43, TASK-0527; amends ADR-0136 item 1): the end of the arc also comes earlier when the label of
+    // Accept passes the right edge of the safe area less 16 pixels; the lines of the counts make the label wider than the word.
+    private (float From, float To) ArcEnds(Vector2 centre, float radius, float right)
     {
-        var to = ArcEnd(centre, radius);
+        var to = ArcEnd(centre, radius, right);
         if (_ringTargets is not { Count: > 0 } targets)
             return (ProposalFrom, to);
         for (var degrees = 235; degrees * MathF.PI / 180f <= to - (40f * MathF.PI / 180f); degrees++)
         {
             var angle = degrees * MathF.PI / 180f;
             var (circle, label) = EndBoxes(centre, radius, angle, accept: false);
-            if (!targets.Values.Any(target => Meets(target, circle) || Meets(target, label)))
+            if (!targets.Values.Any(target => Meets(target, circle) || label.Any(part => Meets(target, part))))
                 return (angle, to);
         }
 
@@ -303,30 +369,44 @@ internal sealed unsafe partial class DesktopUi
     }
 
     // The box of the circle of an end of the arc at an angle, and the box of its word: Reject at the left, Accept at the right.
-    private static (Vector4 Circle, Vector4 Word) EndBoxes(Vector2 centre, float radius, float angle, bool accept)
+    // ADR-0218 item 1 (TASK-0527): the label of Accept has a line for each count under the word, so its box goes down.
+    private (Vector4 Circle, Vector4[] Words) EndBoxes(Vector2 centre, float radius, float angle, bool accept, float right = float.MaxValue, bool under = false)
     {
         var (half, lineHeight) = (ProposalButton / 2f, ImGui.GetTextLineHeight());
-        var word = ImGui.CalcTextSize(accept ? AcceptLabel : RejectLabel).X;
+        var word = ImGui.CalcTextSize(RejectLabel).X;
         var end = centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius);
         var circle = new Vector4(end.X - half, end.Y - half, end.X + half, end.Y + half);
-        var label = accept
-            ? new Vector4(end.X + half + 8f, end.Y - (lineHeight / 2f), end.X + half + 8f + word, end.Y + (lineHeight / 2f))
-            : new Vector4(end.X - half - 8f - word, end.Y - (lineHeight / 2f), end.X - half - 8f, end.Y + (lineHeight / 2f));
+        Vector4[] label = accept
+            ? AcceptLayout(end, right, under).Parts
+            : [new Vector4(end.X - half - 8f - word, end.Y - (lineHeight / 2f), end.X - half - 8f, end.Y + (lineHeight / 2f))];
         return (circle, label);
     }
 
-    private float ArcEnd(Vector2 centre, float radius)
+    // ADR-0218 item 1: a first pass with the counts beside the circle, then a second pass with the counts under the circle
+    // (AcceptLayout); _acceptUnder keeps the pass that the end takes. Each window of this frame and of the last frame is an
+    // obstacle too, as a target of a tool, because a window takes the tap; the window of the sheet page lies under the arc
+    // (ADR-0177 item 5), so it is not.
+    private bool _acceptUnder;
+
+    private float ArcEnd(Vector2 centre, float radius, float right)
     {
-        if (_ringTargets is not { Count: > 0 } targets)
-            return ProposalTo;
-        for (var degrees = 305; degrees >= 255; degrees--)
+        var windows = _panels.Concat(_lastPanels).Concat(_fixed).Concat(_lastFixed).Where(window => window != _pageRectangle);
+        var targets = (_ringTargets?.Values ?? Enumerable.Empty<Vector4>()).Concat(windows).ToList();
+        foreach (var under in new[] { false, true })
         {
-            var angle = degrees * MathF.PI / 180f;
-            var (circle, label) = EndBoxes(centre, radius, angle, accept: true);
-            if (!targets.Values.Any(target => Meets(target, circle) || Meets(target, label)))
-                return angle;
+            for (var degrees = 305; degrees >= 255; degrees--)
+            {
+                var angle = degrees * MathF.PI / 180f;
+                var (circle, label) = EndBoxes(centre, radius, angle, accept: true, under ? right : float.MaxValue, under);
+                if (label.All(part => part.Z <= right) && !targets.Any(target => Meets(target, circle) || label.Any(part => Meets(target, part))))
+                {
+                    _acceptUnder = under;
+                    return angle;
+                }
+            }
         }
 
+        _acceptUnder = false;
         return ProposalTo;
     }
 
@@ -507,7 +587,7 @@ internal sealed unsafe partial class DesktopUi
         var radius = ring.Inner + (RingBand / 2f);
         Vector2 At(float angle, float distance) => ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance);
         // Finding V184 of the codebase review of 2026-11-14 (c) (TASK-0367): the arc ends before each tool of the ring.
-        var (from, to) = ArcEnds(ring.Centre, radius);
+        var (from, to) = ArcEnds(ring.Centre, radius, displaySize.X - 16f - _inset.Z);
         var (reject, accept) = (At(from, radius), At(to, radius));
 
         // ADR-0152 item 3 (phase P0.157, TASK-0388): the box of the band of the arc, from the end of Reject to the end of Accept,
@@ -520,8 +600,10 @@ internal sealed unsafe partial class DesktopUi
         var lineHeight = ImGui.GetTextLineHeight();
         var rejectWidth = ImGui.CalcTextSize(RejectLabel).X;
         var rejectWord = new Vector4(reject.X - (ProposalButton / 2f) - 8f - rejectWidth, reject.Y - (lineHeight / 2f), reject.X - (ProposalButton / 2f) - 8f, reject.Y + (lineHeight / 2f));
-        var acceptWord = new Vector4(accept.X + (ProposalButton / 2f) + 8f, accept.Y - (lineHeight / 2f), accept.X + (ProposalButton / 2f) + 8f + ImGui.CalcTextSize(AcceptLabel).X, accept.Y + (lineHeight / 2f));
-        _proposalTargets = [(false, reject, rejectWord), (true, accept, acceptWord)];
+        // ADR-0218 item 1 (phase R43, TASK-0527): the label of Accept has a line for each count under the word, and its box holds
+        // each line, so a tap on a count accepts too.
+        var (acceptWord, acceptParts, acceptAt) = AcceptLayout(accept, displaySize.X - 16f - _inset.Z, _acceptUnder);
+        _proposalTargets = [(false, reject, rejectWord), .. acceptParts.Select(part => (true, accept, part))];
         foreach (var (_, centre, word) in _proposalTargets)
         {
             var box = new Vector4(centre.X - (ProposalButton / 2f), centre.Y - (ProposalButton / 2f), centre.X + (ProposalButton / 2f), centre.Y + (ProposalButton / 2f));
@@ -576,7 +658,10 @@ internal sealed unsafe partial class DesktopUi
         list.AddLine(accept + new Vector2(-10f, 1f), accept + new Vector2(-3f, 8f), tick, 3f);
         list.AddLine(accept + new Vector2(-3f, 8f), accept + new Vector2(11f, -8f), tick, 3f);
         list.AddText(new Vector2(rejectWord.X, rejectWord.Y), ink, RejectLabel);
-        list.AddText(new Vector2(acceptWord.X, acceptWord.Y), Faded(DimensionColour, fade), AcceptLabel);
+        for (var line = 0; line < _acceptLines.Count; line++)
+            list.AddText(acceptAt[line], Faded(DimensionColour, fade), _acceptLines[line]);
+        _items[ProposalAcceptWordItem] = acceptWord;
+        AcceptShown = string.Join(' ', _acceptLines);
         _items[ProposalRejectItem] = new Vector4(reject.X - half, reject.Y - half, reject.X + half, reject.Y + half);
         _items[ProposalAcceptItem] = new Vector4(accept.X - half, accept.Y - half, accept.X + half, accept.Y + half);
         if (_reasonsFor == card.Id)

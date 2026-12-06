@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0092', '0133']
-amended-by: ['0139']
+amended-by: ['0139', '0218']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine.ImageTests/ProposalArcTests.cs
@@ -62,3 +62,7 @@ summary takes several lines over the part.
 - 2026-11-14 · TASK-0367 · Shipped at v0.353.
 - 2026-11-14 · TASK-0373 · ADR-0139 items 2 and 3 amend item 1: Reject starts at 235 degrees or later, and a tool under
   an end hides while the proposal waits.
+- 2026-12-06 · TASK-0527 · ADR-0218 item 1 amends item 1: the rule tests each part of the label of Accept, the word and the
+  lines of the counts, against the targets and against each window except the sheet page, and the arc also ends earlier when
+  a part passes the right edge of the safe area less 16 pixels; with no such angle, a second pass puts the counts under the
+  circle.
