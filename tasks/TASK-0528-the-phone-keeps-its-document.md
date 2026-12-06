@@ -1,7 +1,7 @@
 ---
 id: 0528
 title: The phone keeps its document through the background, the picker and the Back key
-status: Active
+status: Done
 phase: R46
 opened: 2026-12-06
 depends-on: [0523]
@@ -65,11 +65,12 @@ After the picker, the Home key and the Back key, the phone shows the same docume
 
 ## Acceptance criteria
 
-- [ ] On the emulator, after the picker and after the Home key, the engine draws document 1 again.
-- [ ] On the emulator, after Back, a start from the launcher draws document 1, in the same process, with no "failed to
-      create window".
-- [ ] The tests of `EngineWait` and of the source of the host pass.
-- [ ] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
+- [x] On the emulator, after the picker and after the Home key, the engine draws document 1 again.
+- [x] On the emulator, after Back, a start from the launcher draws document 1, in the same process, with no "failed to
+      create window". The keyboard takes each Back on the emulator (B4), so a start with CLEAR_TASK destroys the activity
+      in its place (Progress).
+- [x] The tests of `EngineWait` and of the source of the host pass.
+- [x] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
       `eng/repo-gates` pass, and continuous integration passes.
 - [ ] The owner repeats the three cases on the S23 Ultra (R-0097; this criterion does not hold the merge).
 
@@ -78,6 +79,20 @@ After the picker, the Home key and the Back key, the phone shows the same docume
 The owner decided the row (Q1 A). The session chose the condition of a surface for the next engine, the document in the
 process after a destroy, `SDL_Quit` at the end of each session, the Back key of Android with no override, and the extra
 "picker" for the test (ADR-0219 item 6). The owner can change them.
+
+## Outcome
+
+Status: Done · commit (the merge of the branch r46-phone-keeps-document) · v0.512
+
+## Method
+
+Mechanical: the life cycle of ADR-0073 and ADR-0079, the turns of the sessions, the job of the emulator.
+Judgement:  a surface and no open background event, not a foreground event, start the next engine; the process keeps the
+            document of a destroyed activity; `SDL_Quit` after each window.
+Weakest:    the emulator destroys the activity with a start that clears its task, not with Back, because the keyboard takes
+            each Back (B4); the owner repeats Back on the S23 Ultra (R-0097).
+Self-review: the session read its own diff of the code before the close. It found no fault. The text of R-0097 still named
+            the Back key as a proof of the emulator; it is corrected.
 
 ## Progress
 
@@ -93,3 +108,8 @@ process after a destroy, `SDL_Quit` at the end of each session, the Back key of 
   activity with NEW_TASK and CLEAR_TASK, which destroys it and creates a new one in the same process (R-0088).
 - 2026-12-06: the branch merged `main` at `f8efdd68` (P27, v0.513). The list of the ADRs and the counts of the tests of
   `eng/test-floor.txt` had a conflict; the list holds both rows, and each count is the sum of the two changes.
+- 2026-12-06: run 47709728245 of `7b286f7a` passed each of its 7 jobs in attempt 1. On the emulator, after the picker,
+  the Home key and a start with CLEAR_TASK, the engine drew document 1 in process 3488, and the new session took document
+  1 of the earlier session. The injection with no `SDL_Quit` (run 47709731610 of `94cf2287`) failed in
+  `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew no frame in 60 seconds").
+- 2026-12-06: the self-review read the diff of the code and found no fault. Closed at v0.512.

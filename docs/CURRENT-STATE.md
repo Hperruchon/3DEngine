@@ -16325,6 +16325,55 @@ the runs: none; runs 47696265944 of `217be2fd` on `r43-accept-consequence` and 4
 in attempt 1, and runs 47650147509, 47651668948, 47652610421, 47689561381, 47690789310, 47694139683, 47695888791 and
 47698133932 and 47698753506 of this branch passed in attempt 1.
 
+## v0.512 — The phone keeps its document (R46, TASK-0528)
+
+Row R46 makes the phone keep its document through the picker of Android, the Home key and a destroy of the activity
+(ADR-0219), as the owner decided on 2026-12-06 (Q1 A of the review of the phone). Until this entry the app stayed black after a
+return from the picker or the Home key (B1, R-0096), and after Back each new start failed with "failed to create window" (B2,
+R-0088). P27 merged first and left v0.512 to this row. Each ledger version is greater than the one before it, so this
+entry stands before the entry v0.513, which is older.
+
+**The wait for the next engine.** SDL 3.5.0 removes a queued pause when a resume comes before the session reads it, so the
+session got no foreground event and waited for ever. The next engine now starts when the window has a surface of Android again
+and no background event is open (`EngineWait`). A wait after a background event still waits for its foreground event.
+
+**The destroy of the activity.** SDL marks its events as destroyed at the destroy of the activity, and only `SDL_Quit` clears the
+mark. Each session now ends SDL after its window. A session that ends at the destroy of its activity keeps its document, its
+files and its store for the next session of the process, which takes them only when it holds the window. The log names the
+number of the document of each engine.
+
+**The test of the emulator.** The extra "picker" opens the picker of "Import STL..." after the first frame. The job then
+cancels the picker, presses the Home key and starts the app again, and starts the activity with NEW_TASK and CLEAR_TASK, so
+Android destroys it and creates a new one in the same process. After each return the engine must draw document 1 in the same
+process. The program keeps the keyboard of Android open, and the keyboard took each Back key (runs 47706918490 and
+47707800000; B4), so the job does not use Back. The setting "Don't keep activities" only stopped the activity (run
+47708799780).
+
+**Proof.** Run 47709728245 of `7b286f7a` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1
+after the picker, after the Home key and after the destroy, in process 3488, and the new session took document 1 of the earlier
+session. Two injections, each on its own branch: the old wait for a foreground event (run 47706943608) failed after the picker,
+and no `SDL_Quit` (run 47709731610) failed in `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew
+no frame in 60 seconds"). A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set
+check and `eng/repo-gates` pass.
+
+Correction:
+- R-0097 said that the job of the emulator proves the Back key. It proves a destroy of the activity by a new start; the entry
+  now says so.
+
+Not verified:
+- No run tested the Back key: the keyboard takes it on the emulator. The owner repeats the three cases on the S23 Ultra
+  (R-0097).
+- The emulator runs Vulkan in software. The S23 Ultra can give another order of the events of Android.
+
+New tests: 3 in `PhoneLifecycleTests`. The test list holds 3697 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1072 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0097 opened, R-0088 and R-0096 closed). New
+diagnostic codes: 0. Since the review of v0.484, 15 product milestones followed it; the limit is fifteen, so a review is due
+before the next product milestone. The failed runs since the entry v0.513, from the runs: runs 47706918490 of `cac04a37`,
+47707800000 of `ee21bf02` and 47708799780 of `8f9fa784` on `r46-phone-keeps-document` failed at the job of the emulator in
+attempt 1 (the Back key and the setting above); runs 47706943608 on `r46-inject-b1` and 47706947490, 47707813243,
+47708803608 and 47709731610 on `r46-inject-b2` failed as the injections must. Run 47708916215 of `f8efdd68` on `main` passed
+each of its 7 jobs in attempt 1.
+
 ## v0.513 — The fork of the agent (P27, TASK-0529)
 
 Row P27 gives an agent a fork of the Document that stays open (ADR-0220), as the owner decided on 2026-12-06 (G2 A and G12 A of
