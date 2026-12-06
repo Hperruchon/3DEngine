@@ -214,6 +214,9 @@ What A costs and leaves open: it amends ADR-0092 items 2, 3 and 7 and ADR-0185 i
 on, which ADR-0185 item 5 does not allow; until a row allows it, the agent reads the `failedIndex` and the checks of the
 preview only. A long draft is one large step of undo; R44 must show the steps inside a group.
 
+**The answer.** On 2026-12-06 the owner took Q5 A: a draft (row P27). The corrections 1 to 4 above stand as defaults, as
+section 4 says of each default.
+
 **Later, with no answer needed now.**
 
 - R43b: a second step only when the preview adds a fault or removes a body, and a count of the time to accept and of the

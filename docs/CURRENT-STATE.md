@@ -15999,7 +15999,8 @@ no ADR, no roadmap row and no guide.
   report) and three more goldfish reviewers (zoom-out, inventive catalyst, design) correct Q3 A (the fixed line "Not
   checked" leaves the decision path) and Q4 A (R37 uses neither chunks of 16 commands nor the start option), add a rule of
   the guide (an edit of the person is intent), and ask Q5: the unit of review for a long task, with A a draft that the
-  agent fills and the person reviews once (row P27). Section 6 of the proposal holds them.
+  agent fills and the person reviews once (row P27). Section 6 of the proposal holds them. The owner took Q5 A on
+  2026-12-06.
 - Five goldfish reviewers with no earlier context (design, zoom-out, inventive catalyst, codebase details, implementation
   readiness) read the first version. The proposal records what they changed in its section 5, and the task records what it
   did not change.

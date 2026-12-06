@@ -141,3 +141,5 @@ Self-review: five goldfish reviewers with no earlier context read the first vers
   review and the attention of the person are too small. Section 9 of the report and section 6 of the proposal record
   them: Q3 A and Q4 A corrected, one rule of the guide, a note on the charter ("No consumer has a privilege"), and Q5 (a
   draft, row P27). Not taken: the revision key now (design review), because a ready draft does not change.
+- 2026-12-06: the owner took Q5 A (a draft, row P27). The proposal, R-0094 and the ledger entry record it. R-0094 now
+  waits for a task that records Q1 to Q5 in an ADR and the roadmap; this task may not write either (its write set).
