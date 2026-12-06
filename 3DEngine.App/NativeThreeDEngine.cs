@@ -1353,6 +1353,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             ? kept with { SketchNames = (_sketches?.Live ?? []).Where(sketch => sketch.Name is not null).ToDictionary(sketch => sketch.SketchId, sketch => sketch.Name!) }
             : null;
         _ui.ShowProposalPreview(preview);
+        // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
+        _ui.ShowWorking(_proposalDesk?.Working());
         _shownPreview = preview;
         // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
         // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
@@ -1480,6 +1482,10 @@ internal interface IProposalDesk
 {
     // The open proposals and the proposal that applies now, the oldest first, with no read of the session.
     IReadOnlyList<ProposalCard> Waiting();
+
+    // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent while it is open and not in
+    // review, else null, with no read of a session.
+    int? Working();
 
     // Applies the commands of the proposal in their order, as the commands of a person. The window calls it off the thread of
     // the frame. ADR-0188 item 6 (phase P16, TASK-0463): seen is the version of the preview that the panel showed, or null; the

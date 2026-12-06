@@ -297,7 +297,7 @@ public sealed class SixpackScenarioTests(ITestOutputHelper output)
         public IEnumerable<Guid> All => [Body, .. Others, .. Brackets, .. Legs, .. HipServos, .. KneeServos];
     }
 
-    private static async Task<Robot> Build(DocumentSession session, AssetBytes assets, string folder)
+    internal static async Task<Robot> Build(DocumentSession session, AssetBytes assets, string folder)
     {
         async Task<Guid> Import(string name)
         {

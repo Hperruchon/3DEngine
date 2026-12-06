@@ -17,7 +17,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Nothing enters the log before the person accepts.** A proposal waits in a queue of the host, outside the log. Each
   query reads the Document and changes nothing.
 - **Do not change the Document of a person with `POST /commands`.** That route applies a command at once, with no accept.
-  Use it only on a Document that is yours, for example a host that you started for your own work.
+  Use it only on a Document that is yours, for example a host that you started for your own work. For a long task, work on
+  your fork (section 13).
 - **An accept is one step of undo, and applies each command or none.** The accept runs the commands again on the Document as
   it is. It applies only when the result equals the preview that the person saw, and one `Undo` then reverses the whole
   proposal. When a command stops, nothing stays applied (ADR-0188).
@@ -255,7 +256,8 @@ Content-Type: application/json
 
 ## 7 Propose
 
-A proposal has a summary of at most 120 characters, and from 1 to 16 envelopes. An envelope is the body of
+A proposal has a summary of at most 120 characters, and from 1 to 16 envelopes (the review of a fork holds more, see section
+13). An envelope is the body of
 `POST /commands`. `CreateBox` makes a box with its centre at the origin, `Translate` moves it, and `RenameBody` gives it its
 name. `Translate` makes a new body with the identifier of the `Translate` command, so `<Milieu>` is the identifier of the
 new shelf. The first envelope has the guard `expectedDocumentVersion`.
@@ -758,6 +760,10 @@ status `Rejected`. A request that the surface refuses gives HTTP 4xx with `{ "er
 | `E-API-PROPOSAL-COMMAND-KNOWN` | The `failedCode` of a proposal whose command had a known `commandId`. | Make a new UUID for each command. |
 | `E-CMD-GROUP-MOVE` | The `failedCode` of a proposal with an `Undo` or a `Redo`: a proposal is one group of steps. | Leave the undo to the person; propose the opposite change. |
 | `W-API-PROPOSAL-RESULT-CHANGED` | The `held` of an open proposal: the result changed after the preview that the person saw, and nothing applied. | Read the new preview; the person accepts again. |
+| `E-API-FORK-NOT-FOUND` | No fork is open (HTTP 404). | Open one with `POST /fork`. |
+| `E-API-FORK-IN-REVIEW` | A command or a review on a fork whose proposal waits for the person (HTTP 409). | Read the proposal, or withdraw it. |
+| `E-API-FORK-FULL` | The fork holds 256 commands (HTTP 409). | Ask for a review, or close the fork. |
+| `E-API-FORK-FAILED` | The fork could not replay the log of the Document (HTTP 500). | Read `GET /fork` for the cause, close the fork and open a new one. |
 | `E-API-OPEN-PENDING` | The host opens another file (HTTP 503). | Connect again after the start. |
 | `E-API-HOST-STOPPED` | The host stopped while `GET /proposals/{id}/preview` waited (HTTP 503). | Connect again after the start, and post the proposal again. |
 
@@ -925,4 +931,143 @@ Content-Type: application/json
   },
   "error": null
 }
+```
+
+## 13 A long task: the fork of the agent
+
+A long task has more steps than one proposal holds, and you want to check your work before the person sees it. Do not send
+the steps as many proposals: the person then decides each one with no view of the whole. Work on your fork (ADR-0220):
+
+1. `POST /fork` opens a fork of the Document at its version, with HTTP 201. A second `POST /fork` gives the open fork with
+   HTTP 200. The host has one fork.
+2. `POST /fork/commands` takes the body of `POST /commands`, and `POST /fork/queries` the body of `POST /queries`. They apply
+   to the fork only: the Document of the person does not change, and the person sees no Accept. A command that the fork
+   applies joins the list of the fork. A refused command does not.
+3. `POST /fork/review` with `{ "summary": string }` adds the list as one proposal, with the arc, the preview and the label of
+   Accept in the window. While it waits, the fork takes queries and no command.
+4. When the person accepts, the list is empty and the fork starts again on the new Document. When the person rejects, read
+   the answer (section 8): the list is yours again, so change it and ask again. `DELETE /fork` closes the fork.
+
+`GET /fork` gives the state: `working`, `review` or `failed`, the `baseVersion` of the Document that the fork copied, the
+`version` of the fork, the `commands` of the list, and `proposalId`. While you work, the window shows "AGENT IS WORKING ·
+n commands", and the person goes on with the work. Each commit of the person moves the base: the fork applies your list again
+on the new Document. An edit of the person is intent, so build on it. A command that no longer applies cuts the list there:
+`failedIndex` and `failedCode` name it, and `dropped` holds it and each later command, until your next command.
+
+Rules of the fork:
+
+- The fork holds at most 256 commands. It refuses an `Undo` and a `Redo` with `E-CMD-GROUP-MOVE`: the list is the proposal.
+  To go back, close the fork and open a new one.
+- The fork keeps each command with no `expectedDocumentVersion`, because the base moves. The field still guards the command
+  against the version of the fork when you send it.
+- The fork lives in the memory of the host: it is lost when the desktop closes.
+
+In this example the agent gives two panels new names on its fork, reads one of them on the fork and on the Document of the
+person, and asks for a review. The person accepts the two commands in one step.
+
+```http agent-request
+POST /fork
+Content-Type: application/json
+
+{}
+```
+
+```json agent-result
+{ "state": "working", "baseVersion": "<fork base>", "version": "<fork base>", "proposalId": null, "commands": [] }
+```
+
+```http agent-request
+POST /fork/commands
+Content-Type: application/json
+
+{ "name": "RenameBody", "schemaVersion": 1, "commandId": "<fork name 1>", "parameters": { "bodyId": "<Cote gauche>", "name": "Left side" } }
+```
+
+```json agent-result
+{ "commandId": "<fork name 1>", "status": "Applied" }
+```
+
+```http agent-request
+POST /fork/commands
+Content-Type: application/json
+
+{ "name": "RenameBody", "schemaVersion": 1, "commandId": "<fork name 2>", "parameters": { "bodyId": "<Cote droit>", "name": "Right side" } }
+```
+
+```json agent-result
+{ "commandId": "<fork name 2>", "status": "Applied" }
+```
+
+```http agent-request
+POST /fork/queries
+Content-Type: application/json
+
+{ "name": "GetBodyInfo", "schemaVersion": 1, "parameters": { "bodyId": "<Cote gauche>" } }
+```
+
+```json agent-result
+{ "result": { "bodyId": "<Cote gauche>", "name": "Left side" }, "error": null }
+```
+
+The Document of the person keeps the old name:
+
+```http agent-request
+POST /queries
+Content-Type: application/json
+
+{ "name": "GetBodyInfo", "schemaVersion": 1, "parameters": { "bodyId": "<Cote gauche>" } }
+```
+
+```json agent-result
+{ "result": { "bodyId": "<Cote gauche>", "name": "Cote gauche" }, "error": null }
+```
+
+```http agent-request
+POST /fork/review
+Content-Type: application/json
+
+{ "summary": "Name the two sides" }
+```
+
+```json agent-result
+{
+  "id": "<fork proposal>",
+  "state": "open",
+  "commands": [ { "commandId": "<fork name 1>" }, { "commandId": "<fork name 2>" } ]
+}
+```
+
+While the proposal waits, the fork takes no command:
+
+```http agent-refusal
+POST /fork/commands
+Content-Type: application/json
+
+{ "name": "RenameBody", "schemaVersion": 1, "parameters": { "bodyId": "<Bas>", "name": "Bottom" } }
+```
+
+```json agent-result
+{ "error": { "code": "E-API-FORK-IN-REVIEW" } }
+```
+
+The preview of the proposal is the preview that the person sees:
+
+```http agent-request
+GET /proposals/<fork proposal>/preview
+```
+
+```json agent-result
+{ "proposalId": "<fork proposal>", "state": "ready", "failedIndex": null }
+```
+
+```text agent-person
+accept <fork proposal>
+```
+
+```http agent-request
+GET /fork
+```
+
+```json agent-result
+{ "state": "working", "proposalId": null, "commands": [], "failedIndex": null }
 ```

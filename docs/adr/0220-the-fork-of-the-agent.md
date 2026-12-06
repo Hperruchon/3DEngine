@@ -1,0 +1,126 @@
+---
+id: 0220
+title: The fork of the agent - a second session that stays open, its commands as the proposal, and the replay at each commit of the person
+status: Accepted
+topic: Surface, agent, window
+date: 2026-12-06
+supersedes: []
+superseded-by: []
+amends: ['0092', '0185']
+amended-by: []
+affects:
+  - Engine.Core/Preview/DocumentFork.cs
+  - Engine.Core/DiagnosticCodes.cs
+  - Engine.Api.Http/AgentFork.cs
+  - Engine.Api.Http/Endpoints/AgentForkEndpoint.cs
+  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Engine.Api.Http/EngineHost.cs
+  - Engine.Api.Http/EngineSurface.cs
+  - 3DEngine/HostedSession.cs
+  - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
+  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
+  - Engine.Tests/Http/AgentForkTests.cs
+  - 3DEngine.ImageTests/AgentForkWindowTests.cs
+enforced-by: Engine.Tests/Http/AgentForkTests.cs
+notes: Phase P27, TASK-0529. The owner took G2 A and G12 A of the review of the roadmap on 2026-12-06 (ADR-0213 item 14), and said "Start new P27". Items 1, 3, 4 and 5 hold choices of the session about the routes, the codes, the limit and the bound; the owner can change them.
+---
+
+# ADR-0220 — The fork of the agent: a second session that stays open, its commands as the proposal, and the replay at each commit of the person
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+ADR-0092 lets an agent propose from 1 to 16 commands, and the person accepts or rejects them in the window. ADR-0185 runs the
+commands of a proposal on a fork of the Document for its preview, and frees the fork after each preview. So an agent that works
+on a long task has two bad choices: it sends its commands to the Document of the person, or it sends many small proposals and the
+person decides each one with no view of the whole. The agent also cannot check its own work before it asks the person.
+
+ADR-0214 item 5 gave a draft: a proposal that the agent fills and then marks ready. The review of the roadmap by five agents with
+no earlier context found that the draft gives the agent no place to check its work (G2). The owner answered G2 A on 2026-12-06
+(ADR-0213 item 14): "the agent gets a fork of the Document that stays open (row P27). It sends normal commands and queries to its
+fork and reads its own checks. Its log since the base is the proposal, and only the Accept of the person changes the Document of
+the person. The fork replaces the draft of ADR-0214 item 5". G12 A adds: "P27 measures the time of its replay at each commit of
+the person". Row P27 asks for a fork from a checkpoint only if the measure does not pass the limit.
+
+## Decision
+
+1. **The fork and its routes.** The host gives an agent one fork of the Document (`EngineHost.Fork`, class `AgentFork` in
+   `Engine.Api.Http`). The fork is a second `DocumentSession` with its own backend from the factory of ADR-0185 item 2. The routes:
+   - `POST /fork` opens the fork at the version of the Document of the person: HTTP 201 with the state. When a fork is open, the
+     route gives its state with HTTP 200.
+   - `GET /fork` gives the state: `state` (`working`, `review` or `failed`), `baseVersion`, `version`, `proposalId`,
+     `commands`, `failedIndex`, `failedCode`, `dropped` and `error`.
+   - `DELETE /fork` closes the fork, HTTP 204. A proposal of the fork stays in the queue.
+   - `POST /fork/commands` takes the body of `POST /commands`, and `POST /fork/queries` the body of `POST /queries`.
+   - `POST /fork/review` takes `{ "summary": string }` and gives the proposal, HTTP 201 (item 5).
+
+   The codes are new: `E-API-FORK-NOT-FOUND` (HTTP 404, no fork is open), `E-API-FORK-IN-REVIEW` (HTTP 409),
+   `E-API-FORK-FULL` (HTTP 409) and `E-API-FORK-FAILED` (HTTP 500, the fork could not replay the log of the Document). A host
+   with no factory gives HTTP 501 with `E-API-NOT-SUPPORTED`. `Engine.Core` gives the public `DocumentFork.Open` and
+   `DocumentFork.Close` for a fork that stays open; the caller owns the backend.
+2. **The fork stays open (amends ADR-0185 items 2 and 5).** The fork of an agent lives from `POST /fork` to `DELETE /fork`, a
+   failure of its replay, or the stop of the host. Its backend lives as long as it does. So the bound of ADR-0185 item 5 gets one
+   more Document with a backend and at most 256 commands (item 4) for each host. The forks of the previews do not change.
+3. **The replay at each commit of the person (amends ADR-0185 item 3).** The subscription of the fork marks it behind at each
+   commit of the person and asks its worker for one replay. A burst of commits gives one replay. The replay copies the log
+   inside a read, opens a new fork, and applies the commands of the agent again in their order. The first command that does not
+   apply cuts the list: `failedIndex` and `failedCode` name it, as in a preview, and `dropped` holds it and each later command.
+   The cut stays in the state until the next command of the agent. An edit of the person is intent (ADR-0214 item 2), so the
+   agent builds on it.
+   - **The measure (G12 A).** TASK-0529 measured the time of one replay at a commit of the person, with 40 commands of the agent,
+     a Debug build, the native backend, one run on the computer of the owner: on the shelf (58 entries in the log) 2 ms; on the
+     SIXpack of the owner (69 entries) 10 ms, and 14 ms for the open of the fork.
+   - **The limit.** One replay with 40 commands takes less than 2 seconds. The measure is far below it, so the fork from a
+     checkpoint is not built. `AgentForkTests` holds the limit on the shelf at each run and on the SIXpack when its files are on
+     the computer.
+4. **The commands of the agent (amends ADR-0092 item 2).** The surface checks a command for the fork as it checks an envelope of
+   a proposal, and the fork applies it as `POST /commands` does. The answer is the result of the fork. Only a command that the
+   fork applied joins the list, with no expected version, because the accept applies the list as a group at the version of its
+   result (ADR-0188 item 6). A command that the fork knows gives an earlier version and does not join. The fork holds at most
+   256 commands. Each command of the fork has the group of the fork, so the bus refuses an `Undo` and a `Redo` with
+   `E-CMD-GROUP-MOVE` (ADR-0188 item 4), as in the accept of a proposal: the commands of the fork are the proposal, and the host
+   names no command (ADR-0016). The agent closes the fork and opens a new one to go back. The queries of the agent read the fork, also in review.
+5. **The review and the window (amends ADR-0092 items 3 and 7).** `POST /fork/review` adds the commands of the fork to the queue
+   as one proposal, with the summary of the agent, inside a read of the Document of the person. The proposal counts in the 8
+   open proposals, and it holds the commands of the fork, so it can hold more than 16. Its arc, its preview, the label of R43 and
+   its accept are those of each proposal: the accept is one `ApplyGroup` and one step of undo with the key of the version
+   (ADR-0188 item 6). While the proposal waits or applies, the fork takes queries and no command, and it does not replay. When
+   the person accepts, the list is empty and the fork replays on the new base. When the person rejects, when the agent withdraws
+   or when the accept fails, the agent gets its list back.
+
+   While the fork is open and not in review, and no proposal waits, the top bar says "AGENT IS WORKING · n commands" in the
+   place of "AGENT IS WAITING", in the colour of a quiet text, with the same dot. The tools do not dim, and no arc shows. When
+   the word does not fit, it is "AGENT IS WORKING · n". The window reads the count with no lock (`AgentFork.Count`).
+6. **The life of the fork.** The fork lives in the memory of the host, and it is lost when the desktop closes. The fork sends no
+   event to a client, and the Document of the person, its log, its version and its events change only at the accept.
+
+## Alternatives considered
+
+- **The draft of ADR-0214 item 5.** The agent fills a proposal and marks it ready. The agent cannot check its work with a query
+  before the review, so the owner rejected it (G2 A).
+- **A fork from a checkpoint.** The fork keeps the state of the Document at its base and applies only the new commits of the
+  person. It is faster for a long log, but it needs a copy of the state of a session. The measure gives 10 ms on the SIXpack, so
+  the row does not ask for it.
+- **The replay at the next request of the agent only.** It is simpler, but the count of the window then stays old until the agent
+  asks again. The worker replays at the commit, and each request also replays when the fork is behind.
+- **An `Undo` on the fork that removes the last command.** It is useful, but the row does not ask for it, and a later task can add
+  it at a low cost.
+
+## Consequences
+
+- Good: the agent checks its work with the same queries as the person, and the person sees one proposal for one task.
+- Good: no new event kind, no change of `Engine.Contracts`, and no new field in the log.
+- Good: the routes of the fork are a new door for each client of the surface, so the charter line "No consumer has a privilege"
+  stays true. Row P17b sends `POST /commands` of the desktop to the fork.
+- Bad: one fork for each host. Two agents share it. A later row can give a fork to each agent.
+- Bad: a replay applies the whole log again. The measure is far below the limit today; a document with a much longer log can
+  need the fork from a checkpoint.
+- Bad: after a reject, the word "AGENT IS WORKING" comes back at the next request of the agent or the next commit, not at once.
+
+## History
+
+- 2026-12-06 · TASK-0529 · Accepted with the answers G2 A and G12 A of the owner of 2026-12-06 (ADR-0213 item 14). Shipped at
+  v0.513.

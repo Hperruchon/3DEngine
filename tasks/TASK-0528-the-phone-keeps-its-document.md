@@ -91,3 +91,5 @@ process after a destroy, `SDL_Quit` at the end of each session, the Back key of 
   keeps open (B4). The test now destroys the activity with the setting "Don't keep activities" and the Home key.
 - 2026-12-06: in run 47708799780 the setting "Don't keep activities" only stopped the activity. The test now starts the
   activity with NEW_TASK and CLEAR_TASK, which destroys it and creates a new one in the same process (R-0088).
+- 2026-12-06: the branch merged `main` at `f8efdd68` (P27, v0.513). The list of the ADRs and the counts of the tests of
+  `eng/test-floor.txt` had a conflict; the list holds both rows, and each count is the sum of the two changes.

@@ -76,6 +76,10 @@ public sealed class EngineHost : IDisposable
         // with the forks of its previews.
         Proposals = new Proposals(Session, Subscribe, forks, assets);
 
+        // ADR-0220 item 1 (phase P27, TASK-0529): the fork of an agent, on a backend of the same factory. A host with no forks
+        // gives an agent no fork, and its routes give HTTP 501.
+        Fork = forks is null ? null : new AgentFork(Session, Proposals, Subscribe, forks, assets);
+
         try
         {
             if (file?.Path is { } path)
@@ -131,6 +135,8 @@ public sealed class EngineHost : IDisposable
     // withdraw them; only the window accepts or rejects one.
     public Proposals Proposals { get; }
 
+    public AgentFork? Fork { get; }
+
     // The name and the version of the backend that the host composed, for
     // /schema/backend. Until TASK-0142 a host gave them as two free strings, and a test
     // host gave "test" for a backend that records "1" (E111).
@@ -173,6 +179,7 @@ public sealed class EngineHost : IDisposable
     // 2026-10-17, TASK-0079). The container of a host calls this after the stop.
     public void Dispose()
     {
+        Fork?.Dispose();
         Proposals.Dispose();
         Session.Close();
         (Backend as IDisposable)?.Dispose();
