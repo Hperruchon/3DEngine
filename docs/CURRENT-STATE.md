@@ -16094,3 +16094,54 @@ That branch must renumber its ADR-0212 before it merges.
 New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones
 followed it; the limit is fifteen. The failed runs since the entry v0.504, from the runs: none.
+
+## v0.506 — The constraints of an assembly and the context of the person (P0.217, TASK-0523)
+
+On 2026-12-04 the owner gave a review of the PC sessions with the shelf and the lamp bracket. On 2026-12-05 a planning session
+answered it with two proposals, and the owner answered both. This task records the answers. It changes no code.
+
+- `docs/proposals/2026-12-04-owner-review-pc.md` holds the review as the owner gave it, and a map of its eight items to the
+  repository at v0.497.
+- `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md` holds Q1 to Q7, answered "All A".
+- `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md` holds C1 to C6, answered "All A", after the owner doubted the
+  fixed joint of the first answer. The owner kept the joint at the current place (research question Q9 A, then "Yes, confirm
+  J1").
+- `docs/proposals/2026-12-05-research-constraint-issues.md` is the research report on the known problems of assembly
+  constraints, from the local branch `claude/constraint-research-2026-12-05` at `998cc0be`.
+- ADR-0213 records the decision. A constraint is a joint of ADR-0193 with a joint at the current place, a connector from
+  numbers on each body, and the kind `planar` (a face on a face, with its free values stored from the current place). After
+  R37, a body takes `planar` constraints from several parents in a graph with no cycle, with closed forms and no solver, and
+  an overlap of a joint pair is a fault again. References that follow an edit get a later proposal (R-0083 stays open). At
+  each change of the selection the window sends its host one context message, which never enters the Document or the log.
+- The owner then added a requirement: the view shows each constraint with no selection, so a body that only rests on another
+  looks different from a body that a constraint holds (ADR-0213 item 13, row R38).
+- ADR-0213 amends no ADR now, and the record keeps Q1 A (no solver in the engine). Each row amends the earlier ADR when it
+  changes the code (ADR-0213 item 12).
+- `docs/roadmap.md` has the new rows P0.217, P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30. Row P17b
+  takes the text of ADR-0214 items 1 and 2: one door for an agent on the desktop. Row R37 now also comes after P11c and R38.
+  The next rows: P26, R43, P27, P17b, P11c and R38, then R37.
+
+Correction:
+- Two earlier records were not merged: ADR-0210 (P0.213, TASK-0516, v0.499) on the branch `owner-review-2026-12-04`, and
+  ADR-0212 (P0.214, TASK-0520, v0.503) on the branch `constraints-record`. `main` gave those numbers to other work, except P0.214,
+  which stays unused. So this record takes new numbers, and the two branches stay unmerged.
+- The map of the review said that the agent has no rule to propose first. The guide has the rule since P17 (TASK-0439,
+  2026-11-21), but no route sends an agent to it, and nothing enforces it. Row P17b (ADR-0214 item 1) will enforce it. The
+  map now says so.
+- ADR-0214, `docs/register.md` (R-0094) and the two proposals of the interaction cite ADR-0212 and the branch
+  `constraints-record`. Those citations now mean ADR-0213 and P0.217. The local branch `r37-sixpack-wip` cites ADR-0213 for
+  its own record; R37 must renumber those citations before its merge.
+
+**Proof.** The write-set check and `eng/repo-gates` pass, and `dotnet test` of `Engine.Tests` passes.
+
+Not verified:
+- The closed forms of P11d and the projection of a free degree of freedom are checked on paper only.
+- The behaviour of Onshape, SolidWorks and Fusion 360 comes from their own pages and from the research agents. Nobody ran
+  these tools.
+- Continuous integration has not run on this commit.
+
+New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones
+followed it; the limit is fifteen. The failed runs since the entry v0.505, from the runs: none; runs 47647812361 of
+`acd3f75c` and 47648115516 of `ffff80f1` on `research-ai-interaction`, and 47649096105 of `efae18b9` on `main`, passed in
+attempt 1.
