@@ -16454,3 +16454,29 @@ holds 3694 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1069 in `3DEngine.I
 entries: 14 of 15. New diagnostic codes: 4. Since the review of v0.484, 14 product milestones followed it; the limit is fifteen.
 The failed runs since the entry v0.511, from the runs: none; run 47699752282 of `c2717615` on `main` passed each of its 7 jobs
 in attempt 1.
+
+## v0.514 — The codebase review of 2026-12-06 (governance, TASK-0530)
+
+Fifteen product milestones follow v0.483, the version that the review of 2026-11-29 examined, so the next product milestone,
+R47, needed a review. `docs/reviews/2026-12-06-codebase-review.md` examines `299e19f8`, the merge of R46. Four agents read the
+range `0f847a22..eb22fa4f` and changed no file in the repository; the session read each of their findings in the code, and read
+the last changes of R46 and their runs.
+
+The range fixed nine findings that the last review counted open: E261, V241, E263 to E266, V243, V244 and E39. R46 fixed the
+last part of V124, and the owner closed E17. The review found four defects of R46 before its merge (D1, D4, D6 and D7), and
+R46 corrected them, so they have no identifier. No new finding is critical or high. Five are medium: E267, a pair that the
+piece limit refuses ends the checks of a preview; E268, the join of the tiles costs time in the square of the facets of one
+flat face; E269, the replay of the fork of the agent can leave the fork on an old base; T213, the gate of the platforms passes
+an emulator job that never runs; and T214, the gate of the self-review skips a task that stays Active. Seven are low: E270,
+V246, V247, T210, T211, T212 and T215. A medium or low finding gets no task of its own (`docs/templates.md`, section 7); a task
+that changes its file corrects it. The review asks no question.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Run 47716199553 of
+`5523ab7c`, which has the tree of the examined merge, passed each of its 7 jobs in attempt 1. Not verified: continuous
+integration has not run on this commit; the probes ran outside the repository; V247 is plausible only, because nobody ran the
+window.
+
+New tests: 0. The test list holds 3700 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1075 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 11 medium and 26
+low. The failed runs since the entry v0.512, from the runs: none; run 47716941670 of `299e19f8` on `main` passed each
+of its 7 jobs in attempt 1.
