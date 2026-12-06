@@ -35,12 +35,29 @@ internal static class MeasureTarget
         ArgumentNullException.ThrowIfNull(document);
         if (document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId) is not { } record)
             return (null, new ErrorDetail(DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{bodyId}' exists in the Document."));
+        return SolidOf(document, record);
+    }
+
+    // ADR-0215 item 2 (phase K28 step 2, TASK-0524): the solid of a body record, which can hold the placement of a pose.
+    internal static (KernelSolid? Solid, ErrorDetail? Error) SolidOf(Document document, BodyRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var bodyId = record.Handle.Id;
         if (record.Kind == Commands.ImportStlCommandHandler.MeshKind)
             return (null, new ErrorDetail(DiagnosticCodes.MeshUnsupported,
                 $"The body '{bodyId}' is a mesh body of an STL file, which the owned kernel does not hold."));
         if (record.Fault is { } fault)
             return (null, new ErrorDetail(DiagnosticCodes.GeomBodyFaulted,
                 $"The body '{bodyId}' has the fault {fault.Code}, so its solid comes from an earlier state and it has no measure."));
+        // ADR-0215 item 2: the record of a pose differs from the record of the Document in its placement only. OfRecord keeps a
+        // solid under a key with the placement of the record, but on a miss it builds the solid at the placement of the Document.
+        // So the solid of a pose is the shape of the body at the placement of the pose, as OfRecord places it.
+        if (document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId) is { } live && live != record)
+        {
+            var (shape, why) = KernelProjection.OfRecord(document, live, local: true);
+            return shape is null ? (null, new ErrorDetail(DiagnosticCodes.GeomFacesFailed, why!)) : (Placements.Apply(Placements.Of(record), shape), null);
+        }
+
         var (solid, reason) = KernelProjection.OfRecord(document, record);
         return solid is null ? (null, new ErrorDetail(DiagnosticCodes.GeomFacesFailed, reason!)) : (solid, null);
     }

@@ -1,13 +1,13 @@
 ---
 id: 0214
 title: The interaction of the person and the agent in the window - one door, a reason with a reject, the consequence on Accept, and a draft for a long task
-status: Accepted
+status: Amended
 topic: Agent, window
 date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0215']
 affects:
   - docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
@@ -102,3 +102,5 @@ merges. R-0094 closes. On 2026-12-06 the owner confirmed that R37 waits for P17b
 ## History
 
 - 2026-12-06 · TASK-0522 · Records the answers Q1 A to Q5 A and the corrections of the second check.
+- 2026-12-06 · TASK-0524 · Amended by ADR-0215 item 6: the owner answered "Finish now", so K28 step 2 and R37 come before P26,
+  R43, P27 and P17b, and R37 does not wait for P17b and P27 (item 6).

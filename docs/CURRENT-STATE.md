@@ -16094,3 +16094,37 @@ That branch must renumber its ADR-0212 before it merges.
 New tests: 0. The test list holds 3645 (2206 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 14 of 15. New diagnostic codes: 0. Since the review of v0.484, 9 product milestones
 followed it; the limit is fifteen. The failed runs since the entry v0.504, from the runs: none.
+
+## v0.507 — The pair check of a sequence of poses (K28, TASK-0524)
+
+Step 2 of row K28 adds the query `CheckPoses` (ADR-0215). It takes a text of at most 20 poses, each a list of joint values
+(`jointId:cos:sin` or `jointId:distance`), and gives for each pose the faults, the near pairs, the closest pair, the counts of the
+clear, the intended and the checked pairs, the work and the pairs above the limit. It places the bodies of each pose in memory
+through the joint tree, keeps the solid of each body that a pose does not move, and checks only the pairs whose boxes are within
+the margin (1 mm by default). Each pair has its own limit of work. The query writes nothing to the log and changes nothing.
+
+**Why step 2.** On the SIXpack of R37 (28 bodies, 12 joints, a log of 68 entries, the native backend) the preview of one pose of
+step 1 took 18.6 s to 23.2 s, and each of the 48 pairs that it gave was at the bound of work of the preview before the pose. The
+preview gave no fault. `CheckPoses` took 205 s for 5 poses of the walk and gave two faults at each pose: each cap overlaps its
+front hip servo. The query holds the session for each pose, about 40 s on the SIXpack; register entry R-0095 records the cost.
+
+**A correction.** `KernelProjection.OfRecord` keeps a solid under a key with the placement of the record, but on a miss it builds
+the solid at the placement of the Document. No query used a record with another placement before this one. `MeasureTarget`
+now places the shape of the body at the placement of the pose.
+
+**The order.** On 2026-12-06 the owner answered "Finish now" to the question "Should I finish K28 step 2 and R37 now, or should
+R37 wait as ADR-0214 says?". ADR-0215 item 6 amends ADR-0214 item 6: R37 comes next, then P26, R43, P27 and P17b. The branch
+`constraints-record-b` holds TASK-0523, ADR-0213 and v0.506, so this task takes TASK-0524, ADR-0215 and v0.507.
+
+**Proof.** `CheckPosesTests` compares each pose with `SetJointValue` and `CheckInterference`, for bodies of the engine and for a
+mesh body on the native backend. The guide sends a `CheckPoses` example to a host. Three injections made a test fail: the
+solid of a pose at the placement of the Document, a kept solid used after its body moved, and a wrong state in the result of
+the example of the guide. A clean build gives 0 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- Continuous integration has not run on this commit.
+- The times are one local run on Windows, with the earlier order of the legs of the SIXpack; R37 measures again.
+
+New tests: 7 in `CheckPosesTests`. The test list holds 3652 (2213 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1044 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 15 of 15. New diagnostic codes: 1 (`E-CHECK-POSE-INVALID`). Since the review of
+v0.484, 10 product milestones followed it; the limit is fifteen. The failed runs since the entry v0.505, from the runs: none.
