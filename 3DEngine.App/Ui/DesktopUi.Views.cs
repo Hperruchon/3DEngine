@@ -6,7 +6,7 @@ using ThreeDEngine.Core.Models;
 namespace ThreeDEngine.Desktop.Ui;
 
 // ADR-0138 (phase R21b, TASK-0370): the controls of the six flat views of the camera and of the return to the 3D view: a net of
-// a cube, with Top over Left, Front, Right and Back, Bottom under Front, and "3D" at the right of Top. The button "Views" opens
+// a cube, with Top over Left, Front, Right and Back, Bottom under Front, and "3D" at the right of Top ("Home" since ADR-0222). The button "Views" opens
 // and closes it: on a landscape display after Redo on the row of the anchors, with the net above the anchors; on a portrait
 // display at the upper right, where a portrait display has no command line, with the net under it and under the path line. A tap on a view closes
 // the net. The cell of the view of the camera has the colour of a tool in use. The keys 1, 3 and 7 give Front, Right and
@@ -14,6 +14,14 @@ namespace ThreeDEngine.Desktop.Ui;
 internal sealed unsafe partial class DesktopUi
 {
     public const string ViewsLabel = "Views";
+
+    // ADR-0222 item 2 (phase R48, TASK-0532): the home view, the view of a new document, in the cell of "3D" at the right of
+    // "Top"; its item, and its word in the command line. The key 0 and the command "3D" keep the return to the view with
+    // perspective before the flat views.
+    public const string HomeViewLabel = "Home";
+    public const string HomeViewItem = "View:Home";
+    public const string HomeViewCommand = "Home view";
+    internal const int HomeViewColumn = 3;
 
     // The item of the cell of a view, or of "3D" with no view.
     public static string ViewItem(FlatView? view) => $"View:{view?.ToString() ?? "3D"}";
@@ -63,7 +71,6 @@ internal sealed unsafe partial class DesktopUi
     internal static readonly IReadOnlyList<(int Column, int Row, FlatView? View, string Label)> ViewNet =
     [
         (1, 0, FlatView.Top, "Top"),
-        (3, 0, null, "3D"),
         (0, 1, FlatView.Left, "Left"),
         (1, 1, FlatView.Front, "Front"),
         (2, 1, FlatView.Right, "Right"),
@@ -186,6 +193,7 @@ internal sealed unsafe partial class DesktopUi
             // ADR-0175 item 2 (phase R31b, TASK-0420): the density of the rows of the structure view.
             DensityCells(cell, accent);
             SheetRow(cell);
+            HomeViewCell(cell);
 
             ImGui.PopStyleVar();
 
@@ -194,6 +202,22 @@ internal sealed unsafe partial class DesktopUi
 
         ImGui.End();
         ImGui.PopStyleVar();
+    }
+
+    // ADR-0222 item 2 (phase R48, TASK-0532): the home view gives the camera of a new document, framed on the bodies. A tap
+    // closes the net, as a tap on a view does.
+    private void HomeViewCell(Vector2 cell)
+    {
+        ImGui.SetCursorPos(new Vector2(HomeViewColumn * (cell.X + ViewGap), 0f));
+        if (ImGui.Button($"{HomeViewLabel}##View", cell))
+        {
+            _actions.Add(new HomeViewAction());
+            _viewsOpen = false;
+        }
+
+        Item(HomeViewItem);
+        if (_items.TryGetValue(HomeViewItem, out var box))
+            ImGui.GetWindowDrawList().AddRect(new Vector2(box.X + 1f, box.Y + 1f), new Vector2(box.Z - 1f, box.W - 1f), ImGui.GetColorU32(ImGuiCol.Border), ImGui.GetStyle().FrameRounding, ImDrawFlags.None, Theme.OutlineWidth);
     }
 
     // ADR-0174 item 5 (phase R31a, TASK-0419): "Dimensions" at the left of "Bottom" and "Hidden too" at its right, on the row of

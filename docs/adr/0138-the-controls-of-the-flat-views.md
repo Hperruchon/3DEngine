@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0100', '0127', '0137']
-amended-by: ['0166', '0167', '0168']
+amended-by: ['0166', '0167', '0168', '0222']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Views.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
@@ -42,6 +42,8 @@ On 2026-11-14 the owner ordered work alone until Sunday, with the recommended op
 1. **The net.** A net of a cube holds the views: Top over Left, Front, Right and Back, Bottom under Front, and "3D" at the
    right of Top. Each cell is at least 44 pixels high and as wide as the widest word, at most a quarter of the safe width.
    The cell of the view of the camera has the colour of a tool in use.
+   ADR-0222 item 2 (phase R48, TASK-0532): the cell at the right of Top says "Home" and gives the home view; the key 0 and
+   the command "3D" keep the 3D view.
 2. **The button "Views" (amends ADR-0127 item 4 and ADR-0100 item 1).** "Views" opens and closes the net. On a landscape
    display it is on the row of the anchors after Redo, before the step of Undo, and the net opens above the anchors. On a
    portrait display, which has no command line, it is at the upper right; the top bar and the path line end 12 pixels left
@@ -77,3 +79,4 @@ is closed.
   key L changes it.
 - 2026-11-18 · TASK-0407 · ADR-0167 item 2 amends item 1: a fourth row of the net holds "Add to sheet" and "Standard views".
 - 2026-11-18 · TASK-0408 · ADR-0168 item 1 amends item 2: a button "Sheet" stands beside "Views" while a live sheet exists.
+- 2026-12-06 · TASK-0532 · ADR-0222 item 2 amends item 1: the cell "3D" gives the home view and says "Home" (phase R48).

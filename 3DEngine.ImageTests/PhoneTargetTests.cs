@@ -116,7 +116,7 @@ public sealed class PhoneTargetTests
 
     // The controls of the home screen, the anchors and the pad, by the names of their items.
     private static bool Target(string name)
-        => name is DesktopUi.OpenProjectLabel or DesktopUi.ImportStlLabel or DesktopUi.NewPartLabel or DesktopUi.FrameLabel or DesktopUi.HomeLabel
+        => name is DesktopUi.OpenProjectLabel or DesktopUi.ImportStlLabel or DesktopUi.NewPartLabel or DesktopUi.FrameLabel or DesktopUi.StartLabel
             || name.StartsWith("Recent:", StringComparison.Ordinal)
             || name.StartsWith(DesktopUi.PadName + " ", StringComparison.Ordinal);
 }

@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0083', '0093', '0098']
-amended-by: ['0129', '0138']
+amended-by: ['0129', '0138', '0222']
 affects:
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/NativeThreeDEngine.cs
@@ -82,6 +82,7 @@ history to a client. The owner answered four questions on 2026-11-12, each with 
    layout, as Z, Y and K do (ADR-0032 item 9, ADR-0098 item 1). F is not an intent of the intent machine, because a touch
    has no gesture for it (objective 9, `IntentParityTests`). A portrait display has no command line, so it keeps the two
    buttons on the row, and the step of Undo does not show there.
+   ADR-0222 item 1 (phase R48, TASK-0532): the button and the command Home say "Start".
 5. **The save (amends ADR-0093 item 1).** The top bar ends with "mm · saved" when the document has its own project file,
    and "mm · not saved" while it is in the folder of the unsaved documents (ADR-0030 item 4). A host with no folder of
    documents, as the phone, shows the unit alone.
@@ -121,3 +122,4 @@ change in the window.
   command, not for its name (finding V177 of the codebase review of 2026-11-14).
 - 2026-11-14 · TASK-0370 · ADR-0138 item 2 amends item 4: on a landscape display the row of the anchors holds "Views"
   after Redo, before the step of Undo.
+- 2026-12-06 · TASK-0532 · ADR-0222 item 1 amends item 4: Home says "Start" (phase R48).

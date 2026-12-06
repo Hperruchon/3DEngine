@@ -10,7 +10,12 @@ namespace ThreeDEngine.Desktop.Ui;
 internal sealed unsafe partial class DesktopUi
 {
     public const string NewPartLabel = "New part";
-    public const string HomeLabel = "Home";
+    // ADR-0222 item 1 (phase R48, TASK-0532): the control of the home screen says what it does. Until TASK-0532 its word was
+    // "Home", and a person took it for the home view (B5 of the review of the phone).
+    public const string StartLabel = "Start";
+
+    // ADR-0222 item 3: the way back from the home screen to the open document.
+    public const string BackToDocumentLabel = "Back to the document";
     public const string FrameLabel = "Frame";
     public const string ChooseAnotherLabel = "Choose another file";
     public const string CloseMessageLabel = "Close";
@@ -25,6 +30,7 @@ internal sealed unsafe partial class DesktopUi
 
     private IReadOnlyList<string>? _home;
     private bool _homeProjects = true;
+    private bool _homeBack;
     private (string Code, string Text)? _message;
     private bool _question;
 
@@ -34,9 +40,10 @@ internal sealed unsafe partial class DesktopUi
     // Shows the home screen with the paths of the recent projects, or hides it with null. ADR-0102 item 1: a host with no
     // files (the phone) shows no "Open project..." and no recent rows.
     // ADR-0168 item 6 (TASK-0408): the home screen closes the sheet page and the pad of a sheet (finding V195).
-    public void ShowHome(IReadOnlyList<string>? recent, bool projects = true)
+    // ADR-0222 item 3: back gives "Back to the document", when the home screen opens over an open document.
+    public void ShowHome(IReadOnlyList<string>? recent, bool projects = true, bool back = false)
     {
-        (_home, _homeProjects) = (recent, projects);
+        (_home, _homeProjects, _homeBack) = (recent, projects, back && recent is not null);
         if (recent is not null)
         {
             ClosePage();
@@ -65,6 +72,15 @@ internal sealed unsafe partial class DesktopUi
         if (ImGui.Begin("3DEngine###Home", ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings))
         {
             var full = new Vector2(-1f, LeastControlHeight);
+            // ADR-0222 item 3 (phase R48, TASK-0532): the home screen that "Start" opened goes back to the document. Until
+            // TASK-0532 it had no way back, and the Back key of the phone left the app (B5).
+            if (_homeBack)
+            {
+                if (ImGui.Button(BackToDocumentLabel, full))
+                    _actions.Add(new CloseHomeAction());
+                Item(BackToDocumentLabel);
+            }
+
             // ADR-0102 item 1 (TASK-0316): "Open project..." and "Import STL..." are two actions, so a person cannot take an
             // import for the open of a project.
             if (_homeProjects)
@@ -182,7 +198,7 @@ internal sealed unsafe partial class DesktopUi
         return "...";
     }
 
-    // "Frame" and "Home" after Redo, in the window of the anchors (see FixedControls), each as high as an anchor. ADR-0127
+    // "Frame" and "Start" after Redo, in the window of the anchors (see FixedControls), each as high as an anchor. ADR-0127
     // item 4 (phase R18g, TASK-0354): on a portrait display only, which has no command line.
     private void ViewButtons()
     {
@@ -192,9 +208,9 @@ internal sealed unsafe partial class DesktopUi
             _actions.Add(new FrameAction());
         Item(FrameLabel);
         ImGui.SameLine();
-        if (ImGui.Button(HomeLabel, size))
+        if (ImGui.Button(StartLabel, size))
             _actions.Add(new HomeAction());
-        Item(HomeLabel);
+        Item(StartLabel);
     }
 
     private void AddPanelRectangle()

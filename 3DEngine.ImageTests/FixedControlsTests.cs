@@ -248,7 +248,7 @@ public sealed class FixedControlsTests
 
         Frame();
         Frame();
-        var home = ui.ItemRectangle(DesktopUi.HomeLabel) ?? throw new InvalidOperationException("No Home.");
+        var home = ui.ItemRectangle(DesktopUi.StartLabel) ?? throw new InvalidOperationException("No Home.");
         var status = ui.ItemRectangle(DesktopUi.StatusLabel);
         if (status is { } shown)
             Assert.True(shown.X >= home.Z, $"The status line at {shown} covers Home at {home} on {display}.");
@@ -256,7 +256,7 @@ public sealed class FixedControlsTests
             Assert.NotNull(status);
 
         ulong ms = 1000;
-        foreach (var label in new[] { DesktopUi.FrameLabel, DesktopUi.HomeLabel })
+        foreach (var label in new[] { DesktopUi.FrameLabel, DesktopUi.StartLabel })
         {
             var button = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"No {label}.");
             var (x, y) = ((button.X + button.Z) / 2, (button.Y + button.W) / 2);
