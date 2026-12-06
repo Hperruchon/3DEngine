@@ -702,6 +702,7 @@ Therefore each approved objective must have a track here.
   commit of the person. v0.513, TASK-0529, ADR-0220.
 - R46 — The phone keeps its document through the picker, the Home key and a destroy of the activity: a surface starts the
   next engine, the process keeps the document, and `SDL_Quit` after each window. v0.512, TASK-0528, ADR-0219.
+- Review — The codebase review of 2026-12-06. v0.514, TASK-0530.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1537,7 +1538,8 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-06 the owner said "Start new P27". P25 changes the contract and waits for the owner, so P27 (TASK-0529, v0.513,
    ADR-0220) came first in the lane of the agent and gives the fork of the agent. The lane of the agent is now P25, P17b and P29.
    R46 (TASK-0528, v0.512, ADR-0219) keeps the document of the phone. It merged after P27, which left v0.512 to it. The next
-   rows: R47 and R48, after the codebase review that the gate makes due.
+   rows: R47 and R48, after the codebase review that the gate makes due. The codebase review of 2026-12-06 (TASK-0530,
+   v0.514) finds no critical or high finding, so R47 comes next.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
