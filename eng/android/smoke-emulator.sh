@@ -101,6 +101,22 @@ wait_draw() {
     *) lifecycle_fail "$2: the engine draws another document: ${line:0:200}" ;;
   esac
 }
+# press_home: the Home key, and 30 seconds at most for the stop of the activity. SDL pauses at the stop, not at the pause, so
+# the engine ends only then. In run 47719652034 the activity had no stop 3 seconds after the Home key, the same engine drew
+# on, and the next check waited for an engine that did not come (TASK-0531).
+press_home() {
+  local before after
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+  before=$(grep -c "SDL *: onStop()" "$report" || true)
+  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
+  for _ in $(seq 1 15); do
+    sleep 2
+    timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+    after=$(grep -c "SDL *: onStop()" "$report" || true)
+    [ "$after" -gt "$before" ] && return 0
+  done
+  lifecycle_fail "the Home key did not stop the activity in 30 seconds"
+}
 if [ "$drawn" = 1 ]; then
   component=org.threedengine.phone/org.threedengine.phone.MainActivity
   first_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
@@ -125,8 +141,7 @@ if [ "$drawn" = 1 ]; then
   timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true
   wait_draw 2 "after the picker"
   # 2 The Home key, then a start with the intent of the first start, which brings its task to the front.
-  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
-  sleep 3
+  press_home
   timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
   wait_draw 3 "after the Home key"
   # 3 A destroy of the activity, and a new activity in the same process (R-0088). The program keeps the keyboard of Android
@@ -154,8 +169,7 @@ if [ "$drawn" = 1 ]; then
   grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
   # 4 A destroy of the activity in the background (ADR-0219 item 3). The Home key pauses SDL, and the session waits for a
   # resume with no time limit. The create of the new activity resumes SDL first, so the earlier session sees its stale turn.
-  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
-  sleep 3
+  press_home
   timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
   wait_draw 5 "after the destroy in the background"
   sleep 5

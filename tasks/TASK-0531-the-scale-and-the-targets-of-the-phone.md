@@ -118,3 +118,9 @@ Self-review: the session read its own diff before the close: the division of `Ex
   and a choice of a joint that shows the tools (`ResponsiveLayoutTests`).
 - 2026-12-06: run 47718714854 of `93a5b0a2` passed each of its 7 jobs in attempt 1. The job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
   Closed at v0.515.
+- 2026-12-06: run 47719652034 of the close (`4a6faeee`) failed on the emulator: "after the Home key: the engine drew no
+  frame in 60 seconds". Android paused the activity at the Home key but did not stop it in 3 seconds, so SDL did not pause,
+  the same engine drew on, and the test waited for a new engine that did not come. The program was right; the step of the
+  test was not tied to its event (finding T215). Each Home key of the test now waits up to 30 seconds for the stop of the
+  activity. No local emulator, so only a run of the job proves the change.
+- 2026-12-06: run 47720568065 of `008eb546` passed each of its 7 jobs in attempt 1. Closed again at v0.515.

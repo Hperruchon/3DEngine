@@ -16495,7 +16495,7 @@ of the window, the safe insets and the place of a mouse divide by it; the swapch
 the tools of the ring, the chips, the history, the rows, the path line, the pad, the home screen and the lists. The desktop keeps
 44 units, and its images do not change. A phone starts "For touch"; "Compact" keeps rows of 30 units for the pen.
 
-**Proof.** Run 47718714854 of `93a5b0a2` passed each of its 7 jobs in attempt 1; the job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
+**Proof.** Run 47720568065 of `008eb546` passed each of its 7 jobs in attempt 1. Run 47718714854 of `93a5b0a2` passed before; the job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
 `PhoneTargetTests` holds a target of at least 48 units for each control of the home screen, each tool of the ring and each field
 and key of the pad, and the layout rule at the sizes of a phone. A clean build gives 0 warnings, and `dotnet build
 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass.
@@ -16508,11 +16508,22 @@ Findings of the codebase review of 2026-12-06 in the files of this row:
 - V246 and V247 stay open. This row changes one call in `NativeThreeDEngine.cs`, not the flow of the arms of Turn, Snap and
   Joint, which V246 needs in a class of its own.
 
+**The test of the life cycle.** Run 47719652034 of the first close (`4a6faeee`) failed on the emulator after the Home key.
+Android paused the activity but did not stop it in 3 seconds, so SDL did not pause, the same engine drew on, and the test waited
+for a new engine. The program was right; the step of the test was not tied to its event, a form of T215. Each Home key of the
+test now waits up to 30 seconds for the stop of the activity. T215 stays open for the other steps.
+
+Correction:
+- The first close of R47 (`4a6faeee`) set TASK-0531 Done before its run was green. `008eb546` sets the task Active, and
+  this entry gives the run that passed.
+
 Not verified:
 - The emulator gives the scale 2.625. No run on the S23 Ultra gave 3.75 with this change; the owner checks the controls there
   (R-0097).
+- No local emulator, so no injection proves the wait for the stop; only the run of the job shows it.
 
 New tests: 28 (7 in `3DEngine.Tests`, 21 in `3DEngine.ImageTests`). The test list holds 3728 (2230 in `Engine.Tests`, 399 in
 `3DEngine.Tests`, 1096 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0059 closed). New
 diagnostic codes: 0. Since the review of v0.513, 1 product milestone followed it. The failed runs since the entry v0.514, from
-the runs: none; run 47718692708 of `29d07114` on `main` passed each of its 7 jobs in attempt 1.
+the runs: run 47719652034 of `4a6faeee` on `r47-phone-targets` failed at the job of the emulator in attempt 1 (above);
+run 47718692708 of `29d07114` on `main` passed each of its 7 jobs in attempt 1.
