@@ -180,7 +180,9 @@ public sealed class AgentGuideExamplesTests
 
         // ADR-0185 item 2 (TASK-0456): the host makes the preview of a proposal on a fork with its own native backend, as the
         // desktop does.
-        using var host = new EngineHost(new ManifoldGeometryBackend(), forks: () => new ManifoldGeometryBackend());
+        // ADR-0223 (phase P17b, TASK-0533): the guide is for an agent on the Document of a person, so the host has the write policy
+        // of the desktop: POST /commands goes to the fork of the agent.
+        using var host = new EngineHost(new ManifoldGeometryBackend(), forks: () => new ManifoldGeometryBackend()) { CommandsToFork = true };
         var folder = new DocumentFolder(Path.Combine(Path.GetTempPath(), "3de-guide-" + Guid.NewGuid().ToString("N")));
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");

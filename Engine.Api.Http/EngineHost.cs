@@ -137,6 +137,23 @@ public sealed class EngineHost : IDisposable
 
     public AgentFork? Fork { get; }
 
+    // ADR-0223 item 1 (phase P17b, TASK-0533): the write policy of the desktop. While it is true, POST /commands applies each
+    // command of an agent to its fork (Fork) and opens the fork when none is open, POST /queries reads the fork while one is
+    // open, and POST /document/open and POST /document/save give E-API-PERSON-ONLY. Only the accept of the person changes the
+    // Document. A host with no fork cannot set it. engine-api-http sets no policy, so its commands change its Document.
+    public bool CommandsToFork
+    {
+        get => _commandsToFork;
+        init
+        {
+            if (value && Fork is null)
+                throw new InvalidOperationException("A host with no factory of backends has no fork, so it cannot send the commands of an agent to a fork (ADR-0223 item 1).");
+            _commandsToFork = value;
+        }
+    }
+
+    private readonly bool _commandsToFork;
+
     // The name and the version of the backend that the host composed, for
     // /schema/backend. Until TASK-0142 a host gave them as two free strings, and a test
     // host gave "test" for a backend that records "1" (E111).

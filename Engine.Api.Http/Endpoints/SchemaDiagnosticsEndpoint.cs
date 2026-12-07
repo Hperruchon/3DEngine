@@ -50,6 +50,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ApiForkInReview,       "Error",   "API"), // ADR-0220, TASK-0529
         new(DiagnosticCodes.ApiForkFull,           "Error",   "API"), // ADR-0220, TASK-0529
         new(DiagnosticCodes.ApiForkFailed,         "Error",   "API"), // ADR-0220, TASK-0529
+        new(DiagnosticCodes.ApiPersonOnly,         "Error",   "API"), // ADR-0223, TASK-0533
         new(DiagnosticCodes.IoBackendMismatch,     "Error",   "IO"),  // ADR-0015 item 6, TASK-0091
         new(DiagnosticCodes.IoNotEncodable,        "Error",   "IO"),  // ADR-0015 item 4, TASK-0091
         new(DiagnosticCodes.IoWriteFailed,         "Error",   "IO"),  // ADR-0015 item 4, TASK-0091

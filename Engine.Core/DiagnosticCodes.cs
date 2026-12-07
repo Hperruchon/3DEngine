@@ -60,6 +60,9 @@ public static class DiagnosticCodes
     public const string ApiForkInReview = "E-API-FORK-IN-REVIEW";
     public const string ApiForkFull = "E-API-FORK-FULL";
     public const string ApiForkFailed = "E-API-FORK-FAILED";
+
+    // ADR-0223 item 3 (phase P17b, TASK-0533): on the desktop only the person opens and saves the Document.
+    public const string ApiPersonOnly = "E-API-PERSON-ONLY";
     public const string GeomCapMissing = "E-GEOM-CAP-MISSING";
     public const string GeomInvalidParam = "E-GEOM-INVALID-PARAM";
     public const string GeomBodyNotFound = "E-GEOM-BODY-NOT-FOUND";

@@ -21,11 +21,12 @@ namespace ThreeDEngine.Desktop;
 // stops when the native library does not load (TASK-0036).
 internal sealed class DesktopSession : IDisposable
 {
-    private DesktopSession(EngineHost host, DesktopDocument document, AssetStore assets)
+    private DesktopSession(EngineHost host, DesktopDocument document, AssetStore assets, bool agentDirect)
     {
         Host = host;
         Document = document;
         Assets = assets;
+        AgentDirect = agentDirect;
     }
 
     // The session of the document.
@@ -37,11 +38,18 @@ internal sealed class DesktopSession : IDisposable
     // ADR-0046 item 2: the store of the assets, so the window and an agent read the same bytes.
     public AssetStore Assets { get; }
 
+    // ADR-0223 item 4 (phase P17b, TASK-0533): true for a run with the setting "Desktop:AgentDirect": the commands of an agent
+    // change the Document directly, and the window says so. Else the host sends them to the fork of the agent (ADR-0223 item 1).
+    public bool AgentDirect { get; }
+
     // The session for the settings, or null with an exit code and a message. A file that is not null replaces the
     // setting "file": the host gives the file of an open.
     public static (DesktopSession? Session, int ExitCode, string? Message) Open(IConfiguration configuration, string? file = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
+        var directSetting = configuration[DesktopSurface.AgentDirectSetting] ?? "false";
+        if (!bool.TryParse(directSetting, out var agentDirect))
+            return (null, DesktopSurface.ExitSettingInvalid, $"The setting '{DesktopSurface.AgentDirectSetting}' must be true or false, and '{directSetting}' is not.");
         // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
         if (BackendChoice.Native.Choose(out var reason) is not { } create)
             return (null, DesktopSurface.ExitBackendUnavailable, $"{DiagnosticCodes.GeomBackendInit}: {reason}");
@@ -65,7 +73,9 @@ internal sealed class DesktopSession : IDisposable
         {
             // ADR-0083 item 2 (TASK-0258): the store of the desktop, which the import of an STL file reads.
             // ADR-0185 item 2 (TASK-0456): each fork of the preview of a proposal gets a new native backend.
-            host = new EngineHost(create(), options, assets, create);
+            // ADR-0223 item 1 (phase P17b, TASK-0533): the commands of an agent go to its fork, unless the run has the setting
+            // "Desktop:AgentDirect".
+            host = new EngineHost(create(), options, assets, create) { CommandsToFork = !agentDirect };
         }
         catch (IOException ex)
         {
@@ -88,7 +98,7 @@ internal sealed class DesktopSession : IDisposable
         // ADR-0102 item 6: a project that a session holds, from the window, an agent or the setting "file", is a recent project.
         if (host.FileName is not null && host.Session.FilePath is { } held)
             document.Remember(held);
-        return (new DesktopSession(host, document, assets), 0, null);
+        return (new DesktopSession(host, document, assets, agentDirect), 0, null);
     }
 
     // The session closes first and waits for a command that still runs, then the backend is freed (EngineHost.Dispose).

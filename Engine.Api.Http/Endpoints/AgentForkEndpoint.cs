@@ -162,7 +162,8 @@ internal static class AgentForkEndpoint
         return Results.Json(proposal, ApiJson.Options, statusCode: StatusCodes.Status201Created);
     }
 
-    private static IResult Refused(string code) => code switch
+    // ADR-0223 item 1: also for POST /commands and POST /queries on the desktop.
+    internal static IResult Refused(string code) => code switch
     {
         DiagnosticCodes.ApiForkNotFound => NotFound(),
         DiagnosticCodes.ApiForkInReview => Failure(code, "The fork is in review: the person decides its proposal now, so the fork takes no command. Read the proposal, or withdraw it.", StatusCodes.Status409Conflict),

@@ -141,13 +141,17 @@ public sealed class AgentFork : IDisposable
     // version of its result (item 4). Each command of the fork has the group of the fork, so the bus refuses an Undo and a Redo
     // with E-CMD-GROUP-MOVE, as it refuses them in the accept of a proposal. The refusal is the code of a fork that cannot take
     // the command, else null.
-    internal async Task<(CommandResult? Result, string? Refusal)> Apply(ProposedCommand text, Command command, CancellationToken ct)
+    // ADR-0223 item 1 (phase P17b, TASK-0533): open is true for POST /commands on the desktop, which opens the fork when none is
+    // open.
+    internal async Task<(CommandResult? Result, string? Refusal)> Apply(ProposedCommand text, Command command, CancellationToken ct, bool open = false)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stop.Token);
         await _gate.WaitAsync(linked.Token).ConfigureAwait(false);
         try
         {
             await SyncLocked(linked.Token).ConfigureAwait(false);
+            if (open)
+                await OpenLocked(linked.Token).ConfigureAwait(false);
             if (RefusalLocked() is { } refusal)
                 return (null, refusal);
             if (_review is not null)
@@ -168,6 +172,27 @@ public sealed class AgentFork : IDisposable
 
             PublishLocked();
             return (result, null);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    // ADR-0223 item 1 (phase P17b, TASK-0533): POST /commands on the desktop with a name that no handler knows. The bus of the fork
+    // refuses it with E-CMD-UNKNOWN, as the bus of the Document does on engine-api-http, and the event goes to no client. The
+    // fork opens when none is open.
+    internal async Task<(CommandResult? Result, string? Refusal)> RefuseUnknown(string name, int schemaVersion, Guid commandId, CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stop.Token);
+        await _gate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            await SyncLocked(linked.Token).ConfigureAwait(false);
+            await OpenLocked(linked.Token).ConfigureAwait(false);
+            if (RefusalLocked() is { } refusal)
+                return (null, refusal);
+            return (await _session!.RefuseUnknown(name, schemaVersion, commandId, linked.Token).ConfigureAwait(false), null);
         }
         finally
         {
@@ -434,6 +459,17 @@ public sealed class AgentFork : IDisposable
         Interlocked.Exchange(ref _lastReplayTicks, clock.Elapsed.Ticks);
         Interlocked.Increment(ref _replays);
         PublishLocked();
+    }
+
+    // ADR-0223 item 1: opens the fork at the version of the Document of the person when no fork is open, as POST /fork does. A
+    // fork that failed stays failed until the agent closes it.
+    private async Task OpenLocked(CancellationToken ct)
+    {
+        if (_session is not null || _error is not null)
+            return;
+        ResetLocked();
+        _behind = true;
+        await ReplayLocked(ct).ConfigureAwait(false);
     }
 
     private string? RefusalLocked()
