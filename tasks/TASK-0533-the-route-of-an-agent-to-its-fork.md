@@ -1,7 +1,7 @@
 ---
 id: 0533
 title: The route of an agent to its fork
-status: Active
+status: Done
 phase: P17b
 opened: 2026-12-07
 depends-on: [0529, 0523]
@@ -85,14 +85,14 @@ the proposal of the fork, and only the accept of the person applies it.
 
 ## Acceptance criteria
 
-- [ ] An agent sends `POST /commands` to the desktop, the Document of the person does not change, and the change shows as the
+- [x] An agent sends `POST /commands` to the desktop, the Document of the person does not change, and the change shows as the
       proposal of the fork.
-- [ ] `POST /queries` reads the fork while one is open, and the Document of the person with no fork.
-- [ ] An open and a save of an agent on the desktop give `E-API-PERSON-ONLY`, and `engine-api-http` keeps its direct commands.
-- [ ] The setting `Desktop:AgentDirect` gives a direct run, the top bar says "AGENT CHANGES DIRECTLY", and the word lies on no
+- [x] `POST /queries` reads the fork while one is open, and the Document of the person with no fork.
+- [x] An open and a save of an agent on the desktop give `E-API-PERSON-ONLY`, and `engine-api-http` keeps its direct commands.
+- [x] The setting `Desktop:AgentDirect` gives a direct run, the top bar says "AGENT CHANGES DIRECTLY", and the word lies on no
       text and no panel.
-- [ ] The guide gives the route and the rule of intent, and its examples run.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] The guide gives the route and the rule of intent, and its examples run.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
@@ -103,7 +103,7 @@ change them.
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch p17b-agent-route) · v0.517
 
 ## Method
 
@@ -123,3 +123,5 @@ Self-review: the session read its own diff. It found no fault. A command with a 
   `StlOpenTests` (finding V125). They now start the desktop with the setting `Desktop:AgentDirect`, so each still tests its
   path and not the new refusal. The guide test gives its host the policy of the desktop; its example of the Document of the
   person in section 13 now reads `GET /document`, because `POST /queries` reads the fork.
+- 2026-12-07: run 47765621836 of `bb3dc6ea` passed each of its 7 jobs in attempt 1, with the comparison of the determinism
+  hashes. Closed at v0.517.

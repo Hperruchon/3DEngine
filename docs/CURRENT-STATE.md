@@ -16581,7 +16581,7 @@ DIRECTLY" in amber, with the dot of "AGENT IS WAITING", when no other word of th
 **The guide.** `docs/guides/agent-loop.md` gives the route, the refusal of an open and a save, and the rule that an edit of the
 person is intent (ADR-0214 item 2). Its test now runs on a host with the policy of the desktop.
 
-**Proof.** `AgentRouteTests` and `AgentRouteWindowTests` hold the route, the query, the refusals, the setting and the word.
+**Proof.** Run 47765621836 of `bb3dc6ea` passed each of its 7 jobs in attempt 1. `AgentRouteTests` and `AgentRouteWindowTests` hold the route, the query, the refusals, the setting and the word.
 Eleven injections, each restored from its saved text, made a named test fail (TASK-0533, Progress). A clean build gives 0
 warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
 
