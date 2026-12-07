@@ -1,7 +1,7 @@
 ---
 id: 0533
 title: The charter gets the twenty-first objective, the work of a person with an agent, and the gate checks each citation
-status: Active
+status: Done
 phase: P0.219
 opened: 2026-12-07
 depends-on: [0523]
@@ -60,16 +60,31 @@ and each line of the list "Next".
 
 ## Acceptance criteria
 
-- [ ] The charter numbers each objective from 1 to 21, and objective 21 has the words of the owner.
-- [ ] An injection of a citation in the plural with a number that the charter does not define makes the gate fail.
-- [ ] An injection of "No objective yet" in the list "Next" makes the gate fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] The charter numbers each objective from 1 to 21, and objective 21 has the words of the owner.
+- [x] An injection of a citation in the plural with a number that the charter does not define makes the gate fail.
+- [x] An injection of "No objective yet" in the list "Next" makes the gate fail.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Decisions
 
 The owner decided the words (ADR-0213 item 16, answer A). The session chose the words of the heading of the section, the
 form of a citation in the plural that the gate reads, and "Track 0" as the mark of a row with no objective. The owner can
 change these choices.
+
+## Outcome
+
+Status: Done · commit (the merge of the branch p0219-agent-objective) · v0.517
+
+## Method
+
+Mechanical: the heading, the count and the words of objective 21 in the charter, the glossary and the index; "Objective 21"
+            for P17b, P23 and R39.
+Judgement:  the pattern of a citation in the plural; "Track 0" as the mark of a row of track 0; the done rows R47, R48 and
+            P0.219 leave the list "Now".
+Weakest:    the gate checks each number of a citation, not that a row cites the correct objective; that stays a judgement.
+Self-review: the session read its own diff before the close: the words of objective 21 against ADR-0213 item 16, the
+            pattern on each plural citation of the repository, and the lines of continuation of the list "Next". The run
+            of the tests found two faults in this task file, which the session corrected (Progress).
 
 ## Progress
 
@@ -78,3 +93,4 @@ change these choices.
   task, so the criterion now gives no number. Three injections, each restored from its saved text, made the named test fail:
   the number 23 after the objective 8 of P29, in the plural, "No objective yet" for P17b, and the charter with no number 21. The old pattern finds no
   citation in that plural text.
+- 2026-12-07: run 47765145625 of `6091cd67` passed each of its 7 jobs in attempt 1. Closed at v0.517.

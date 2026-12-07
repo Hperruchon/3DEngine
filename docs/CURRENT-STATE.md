@@ -16560,3 +16560,37 @@ New tests: 5 in `3DEngine.ImageTests`. The test list holds 3733 (2230 in `Engine
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
 v0.513, 2 product milestones followed it. The failed runs since the entry v0.515, from the runs: none; run 47722449920 of
 `f5409f6b`, the merge of R47 on `main`, passed each of its 7 jobs in attempt 1.
+
+## v0.517 — The twenty-first objective, the work of a person with an agent (P0.219, TASK-0533)
+
+Row P0.219 adds the objective that the owner chose on 2026-12-06 (ADR-0213 item 16, G12 item 9 A of the review of the
+roadmap). Until this entry the charter had twenty objectives, and the list "Next" of the roadmap said "No objective yet" for
+P17b, P23 and R39.
+
+**The charter.** The heading is "The twenty-one objectives". The section "The work with an agent" follows objective 20 and
+holds objective 21: "A person and an agent design together. The agent proposes a change, and the person sees the result and
+its checks before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The
+agent uses the same commands and queries as each other consumer." The words "in a host that draws" keep anti-objective 7
+true. `docs/glossary.md` and `docs/INDEX.md` say "twenty-one".
+
+**The gate.** `ObjectiveReferenceGateTests` counts 21. It now reads a citation in the plural, as "Objectives 9 and 11",
+"objectives 5, 12" and "Objectives 17 to 20", and checks each number; until this entry such a citation had no check. A new
+test fails when a line of the list "Next" of the section "Order" cites no objective and does not say "Track 0". P17b, P23 and
+R39 cite objective 21. The done rows R47, R48 and P0.219 leave the list "Now".
+
+**Proof.** Run 47765145625 of `6091cd67` passed each of its 7 jobs in attempt 1. Three injections, each restored from its saved
+text, made the named test fail: a plural citation with the number 23 for P29, "No objective yet" for P17b, and the charter with
+no number 21. The old pattern finds no citation in that plural text. A clean build gives 0 warnings, and `dotnet build
+3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+**The task file.** The first local run of the tests found two faults in the task file of this entry: a plural citation of a
+number that the charter does not define, and a field `governed-by` that named ADR-0213, whose affects do not include the
+charter. The field now names ADR-0055, ADR-0118, ADR-0126 and ADR-0207. Both were corrected before the first commit.
+
+Not verified:
+- The gate checks that each cited number exists, not that a row cites the correct objective.
+
+New tests: 1 in `Engine.Tests`. The test list holds 3734 (2231 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1101 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
+v0.513, 2 product milestones followed it. The failed runs since the entry v0.516, from the runs: none; run 47724578711 of
+`a6d07fdc` on `main` passed each of its 7 jobs in attempt 1.
