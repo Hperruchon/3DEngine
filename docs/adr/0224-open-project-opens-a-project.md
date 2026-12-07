@@ -87,3 +87,4 @@ the screen any more, so a diagnosis needs the error output.
 
 - 2026-12-08 · TASK-0536 · The record, with Q5 A of 2026-12-05; the label "Import STL...", the names of the filters and the
   words of items 3 and 4 are choices of the session.
+- 2026-12-08 · TASK-0536 · Shipped at v0.520.

@@ -1,7 +1,7 @@
 ---
 id: 0536
 title: "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do
-status: Active
+status: Done
 phase: R41
 opened: 2026-12-08
 depends-on: [0535]
@@ -62,13 +62,13 @@ what to do.
 
 ## Acceptance criteria
 
-- [ ] "Open project..." asks for one filter, "3DEngine project (.3de)", and "Import STL..." for "STL file (.stl)".
-- [ ] An STL file from the dialog of the open is refused with the way to import it; no project opens and no import waits.
-- [ ] A project whose log does not bind gives words that name no command, although the message of the engine names
+- [x] "Open project..." asks for one filter, "3DEngine project (.3de)", and "Import STL..." for "STL file (.stl)".
+- [x] An STL file from the dialog of the open is refused with the way to import it; no project opens and no import waits.
+- [x] A project whose log does not bind gives words that name no command, although the message of the engine names
       `CreateBox`; a moved project and a held project each give their own words.
-- [ ] After a refused open of a project, "Choose another file" asks for the open of a project.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] After a refused open of a project, "Choose another file" asks for the open of a project.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -76,6 +76,24 @@ what to do.
 The owner decided the task (Q5 A). The session chose the label "Import STL..." in place of "Import...", the names of the
 filters, the words of a failed open, and the decision for the phone (ADR-0224 item 5), as the recommended options. The owner
 can change these choices.
+
+## Outcome
+
+Status: Done · commit (the merge of the branch r41-open-and-import) · v0.520
+
+## Method
+
+Mechanical: one filter for the open, the names of the filters, the removal of `PurposeOf` and of its theory, the flag of a
+            project in `FileOutcome` and in the message of the home screen.
+Judgement:  the words of a failed open, chosen from what the window knows and from two phrases of the engine; the label
+            "Import STL..." in place of "Import..."; the decision for the phone (ADR-0224 item 5).
+Weakest:    no person ran the dialog of the system with this change; the step of the host that gives the flag of a project to
+            the home screen has no test, because it needs a window. The words depend on two phrases of the messages of the
+            engine.
+Self-review: the session read its own staged diff before the commit: the open, the refusal of an STL file before the check,
+            the words of each failure, the message of the engine on the error output, and "Choose another file". It read
+            ADR-0102, ADR-0106, ADR-0213 item 9 and ADR-0222, not each ADR of the field `governed-by`, which the gate
+            computes from the write set. It found no fault.
 
 ## Progress
 
@@ -88,3 +106,4 @@ can change these choices.
 - 2026-12-08: run 47941809175 of `bae4d00a` failed on Linux and macOS: a second open of a held project succeeded there, so
   the test of the held file got no refusal. The lock of a journal is advisory on those systems (ADR-0015 item 13), and the
   other tests of a held file assert the refusal on Windows only. The test now does the same, and ADR-0224 says so.
+- 2026-12-08: run 47943979008 of `44154aa8` passed each of its 7 jobs in attempt 1. Closed at v0.520.

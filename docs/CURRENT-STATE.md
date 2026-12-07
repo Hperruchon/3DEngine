@@ -16669,3 +16669,48 @@ v0.513, 3 product milestones followed it. The failed runs since the entry v0.518
 run 47920256784 of `faf0eb99` on `p0218-shipped-gate`: the job on macOS waited for a runner and was cancelled, so the run
 failed; each other job passed, and attempt 2 passed each job. Run 47770284015 of
 `05322380`, the merge of P0.219 on `main`, passed each of its 7 jobs in attempt 1.
+
+## v0.520 — "Open project..." shows project files only, and a failed open says what to do (R41, TASK-0536)
+
+Row R41 builds the answer Q5 A of the owner of 2026-12-05 (ADR-0213 item 9) to item 7 of the review of the owner on the PC:
+the open of a project was confusing. Until this entry "Open project..." showed "Project or STL" first and sent an STL file
+to the import (ADR-0106), a failed open gave the message of the engine, and "Choose another file" opened the dialog of an STL
+file after each refusal. ADR-0224 amends ADR-0106 items 1 and 2.
+
+**The open.** "Open project..." opens the dialog of the system with one filter, "3DEngine project (.3de)". "Import STL..."
+keeps one filter, "STL file (.stl)", and "Save as..." and "Export STL..." show the same names. Each dialog keeps its purpose.
+An STL file that the person types in the dialog of the open is refused before the check, with the words "<name> is an STL
+file, not a project. To make a new part from it, use "Import STL..."". No project opens and no import waits.
+
+**A failed open.** The message of the home screen and the line of the document give what happened and what to do, with no
+name of a command of the log: a file that is not in its folder any more, a file that another program or window holds,
+another open in progress, or a file that this version cannot open or that is damaged. The code stays under the message, and
+the message of the engine goes to the error output. After a refused open of a project, "Choose another file" opens the dialog
+of a project again.
+
+**The phone.** ADR-0224 item 5 decides the open of a project for R34: the picker of Android shows each file, because a file
+`.3de` has no MIME type, and the host applies the same refusal and the same words to the name of the chosen document.
+
+**Proof.** Run 47943979008 of `44154aa8` passed each of its 7 jobs in attempt 1. `ProjectPathTests` and `StlOpenTests` hold the filters, the refusal of an
+STL file, the words of a log that does not bind although the message of the engine names CreateBox, the words of a moved and
+of a held project, and "Choose another file". Five injections, each restored from its saved text and followed by a build,
+made the named test fail. A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set
+check and `eng/repo-gates` pass.
+
+**A held file.** Run 47941809175 of `bae4d00a` failed on Linux and macOS: a second open of a held project succeeded there.
+The lock of a journal is advisory on those systems (ADR-0015 item 13), as the other tests of a held file already say, so the
+test asserts the words of a held file on Windows only, and ADR-0224 says so.
+
+Not verified:
+- No person ran the dialog of the system with this change. The owner checks the open on the PC.
+- On Linux and macOS the open does not refuse a project that another window holds, so the words of a held file show on
+  Windows only. This is the behaviour of ADR-0015 item 13 before this row.
+- The step of the host that gives the flag of a project to the home screen has no test, because it needs a window.
+- The words of a held file and of an open in progress depend on two phrases of the messages of the engine.
+
+New tests: 3 in `3DEngine.ImageTests`; the theory of `PurposeOf`, 6 cases, goes with the method. The test list holds 3747
+(2238 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1107 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries:
+12 of 15. New diagnostic codes: 0. Since the review of v0.513, 4 product milestones followed it. The failed runs since the
+entry v0.519, from the runs: run 47941809175 of `bae4d00a` on `r41-open-and-import` failed on the gates of Ubuntu and
+macOS in attempt 1 (above). Run 47929460376 of `53716096`, the merge of P0.218 on `main`, passed each of its 7 jobs in
+attempt 1.
