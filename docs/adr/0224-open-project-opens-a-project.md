@@ -77,7 +77,8 @@ bind". After a failed open of a project, "Choose another file" opened the dialog
 what happened and what to do, in words, and "Choose another file" goes back to the same kind of file.
 
 **Bad:** the words of item 4 depend on two phrases of the messages of the engine, "cannot be held" and "already in progress".
-A change of those messages gives the general words; `ProjectPathTests` holds the held file. The message of the engine is not on
+A change of those messages gives the general words; `ProjectPathTests` holds the held file on Windows, because on Linux
+and macOS the lock of a journal is advisory (ADR-0015 item 13) and a second open of a held file succeeds there. The message of the engine is not on
 the screen any more, so a diagnosis needs the error output.
 
 **Next:** R34 builds item 5 on the phone. The owner checks the open on the PC.

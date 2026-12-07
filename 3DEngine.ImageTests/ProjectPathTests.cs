@@ -548,7 +548,8 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Null(session.Document.RequestedOpen);
     }
 
-    // ADR-0224 item 4: a recent project that was moved, and a project that another window holds, each give their own words.
+    // ADR-0224 item 4: a recent project that was moved, and a project that another window holds, each give their own words. On
+    // Linux and macOS the lock of a journal is advisory, so only Windows refuses the hold (ADR-0015 item 13, DocumentFileTests).
     [Fact]
     public async Task A_Moved_Project_And_A_Held_Project_Each_Say_What_To_Do()
     {
@@ -560,8 +561,10 @@ public sealed class ProjectPathTests : IDisposable
         {
             using var other = Started(Settings());
             var projects = new ProjectFiles(new HostedSession(other.Host), other.Document, new Dialogs());
-            Assert.Equal("EntryHallShelf.3de is open in another program or in another window of 3DEngine. Close it there, then open it again.",
-                projects.OpenPath(file).Refusal?.Text);
+            var held = projects.OpenPath(file);
+            if (OperatingSystem.IsWindows())
+                Assert.Equal("EntryHallShelf.3de is open in another program or in another window of 3DEngine. Close it there, then open it again.",
+                    held.Refusal?.Text);
         }
 
         var moved = Path.Combine(_folder, "Moved.3de");

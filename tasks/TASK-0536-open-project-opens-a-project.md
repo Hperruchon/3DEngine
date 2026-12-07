@@ -85,3 +85,6 @@ can change these choices.
   with the STL filter too; no refusal of an STL file; the message of the engine on the screen; no words for a held file; and
   "Choose another file" that opens the import. The step of the host that gives the flag of a project to the home screen has
   no test, because it needs a window (ADR-0106, "Consequences").
+- 2026-12-08: run 47941809175 of `bae4d00a` failed on Linux and macOS: a second open of a held project succeeded there, so
+  the test of the held file got no refusal. The lock of a journal is advisory on those systems (ADR-0015 item 13), and the
+  other tests of a held file assert the refusal on Windows only. The test now does the same, and ADR-0224 says so.
