@@ -1,7 +1,7 @@
 ---
 id: 0532
 title: The control of the home screen is "Start", the net of the views has a home view, and the home screen goes back
-status: Active
+status: Done
 phase: R48
 opened: 2026-12-06
 depends-on: [0531]
@@ -77,10 +77,10 @@ screen goes back to the document.
 
 ## Acceptance criteria
 
-- [ ] The control and the command of the home screen say "Start", and no control or command says "Home" for it.
-- [ ] A tap on "Home" in the net of the views gives the view of a new document (yaw 135, pitch 30) with no flat view.
-- [ ] The home screen that "Start" opens goes back to the document; the home screen at the start has no way back.
-- [ ] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
+- [x] The control and the command of the home screen say "Start", and no control or command says "Home" for it.
+- [x] A tap on "Home" in the net of the views gives the view of a new document (yaw 135, pitch 30) with no flat view.
+- [x] The home screen that "Start" opens goes back to the document; the home screen at the start has no way back.
+- [x] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
       `eng/repo-gates` pass, and continuous integration passes.
 - [ ] The owner checks "Start", the home view and the way back on the S23 Ultra (R-0097; this criterion does not hold the
       merge).
@@ -90,6 +90,20 @@ screen goes back to the document.
 The owner decided the row (Q3 A). The session chose the word "Start", the home view in the cell of "3D", the way back with
 the words "Back to the document", and no key for the home view (ADR-0222 item 5). The owner can change them.
 
+## Outcome
+
+Status: Done · commit (the merge of the branch r48-start-and-home-view-b) · v0.516
+
+## Method
+
+Mechanical: the word of the control and of the command, the cell of the net, the camera of a new document, and the way back.
+Judgement:  the word "Start", the home view in the cell of "3D" after a fifth row failed the layout test at 640 by 360, the
+            way back with the words "Back to the document", and no key for the home view.
+Weakest:    no device ran "Start", the home view or the way back; the owner checks them on the S23 Ultra (R-0097). V246 and
+            V247 stay open: this task changes one call in `NativeThreeDEngine.cs`, not the flow of the arms.
+Self-review: the session read its own diff before the close: each place that said "Home" for the home screen, the camera of
+            the home view against `SessionScene`, and the way back on the home screen at the start. It found no fault.
+
 ## Progress
 
 - 2026-12-06: a fifth row of the net for the home view failed the layout test at 640 by 360, so the home view takes the
@@ -98,3 +112,4 @@ the words "Back to the document", and no key for the home view (ADR-0222 item 5)
   on each home screen, the home view in a flat view, the cell of the 3D view, and no command "Home view".
 - 2026-12-06: the branch merged the close of R47 (`4a6faeee`, v0.515), which holds `main` at `29d07114` (the codebase
   review, v0.514). The counts of `eng/test-floor.txt` had a conflict; each count is the sum of the two changes.
+- 2026-12-06: run 47720033426 of `0c70983e` passed each of its 7 jobs in attempt 1. Closed at v0.516.

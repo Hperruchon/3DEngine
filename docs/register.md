@@ -339,6 +339,9 @@ and R48 change the size of the controls and the name of "Home", which only the o
 not on the cable during the session of R46 to R48.
 Exit: the owner runs steps 8, 13 and 14 of the test sheet, and the steps of R47 and R48, on the S23 Ultra, and a task records
 the result; or the owner accepts the proof of the emulator.
+Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. The job of the emulator also proves a
+destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
+run on a device; their tests run on the computer.
 
 ## Accepted compromises
 

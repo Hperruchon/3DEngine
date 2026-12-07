@@ -16527,3 +16527,36 @@ New tests: 28 (7 in `3DEngine.Tests`, 21 in `3DEngine.ImageTests`). The test lis
 diagnostic codes: 0. Since the review of v0.513, 1 product milestone followed it. The failed runs since the entry v0.514, from
 the runs: run 47719652034 of `4a6faeee` on `r47-phone-targets` failed at the job of the emulator in attempt 1 (above);
 run 47718692708 of `29d07114` on `main` passed each of its 7 jobs in attempt 1.
+
+## v0.516 — "Start" and the home view (R48, TASK-0532)
+
+Row R48 gives the control of the home screen a name for what it does, "Start", and gives the views a home view (ADR-0222), as
+the owner decided on 2026-12-06 (Q3 A of the review of the phone). Until this entry "Home" opened the home screen, and no
+control gave the view of a new document again.
+
+**"Start".** The control and the command of the home screen say "Start"; no control and no command says "Home" for it. The home
+screen that "Start" opens has "Back to the document" first; a tap closes it, and the document, the selection and the camera do
+not change. The home screen at the start of the program has no way back.
+
+**The home view.** The cell of "3D" in the net of the views says "Home". A tap gives the view with perspective at the yaw of 135
+degrees and the pitch of 30 degrees of a new document, framed, and closes the net. A fifth row of the net failed the layout test
+at 640 by 360, so the home view takes that cell; the key 0 and the command "3D" keep the view with perspective. The command line
+has "Home view".
+
+**Proof.** Run 47720033426 of `0c70983e` passed each of its 7 jobs in attempt 1. `StartAndHomeViewTests` and
+`FlatViewControlsTests` hold the word, the view, the cell and the way back. Five injections, each restored from its saved
+text, made a named test fail: the word "Home", the way back on each home screen, the home view in a flat view, the cell of the
+3D view, and no command "Home view". A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the
+write-set check and `eng/repo-gates` pass.
+
+Findings of the codebase review of 2026-12-06 in the files of this row:
+- V246 and V247 stay open. This row changes one call in `NativeThreeDEngine.cs`, not the flow of the arms of Turn, Snap and
+  Joint.
+
+Not verified:
+- No device ran "Start", the home view or the way back. The owner checks them on the S23 Ultra (R-0097).
+
+New tests: 5 in `3DEngine.ImageTests`. The test list holds 3733 (2230 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1101 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
+v0.513, 2 product milestones followed it. The failed runs since the entry v0.515, from the runs: none; run 47722449920 of
+`f5409f6b`, the merge of R47 on `main`, passed each of its 7 jobs in attempt 1.
