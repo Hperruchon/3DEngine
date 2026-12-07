@@ -1,13 +1,13 @@
 ---
 id: 0106
 title: "Open project..." shows an STL file too, and an STL file goes to the import
-status: Accepted
+status: Amended
 topic: Persistence, clients
 date: 2026-11-09
 supersedes: []
 superseded-by: []
 amends: ['0102']
-amended-by: []
+amended-by: ['0224']
 affects:
   - 3DEngine.App/ProjectFiles.cs
   - 3DEngine.App/NativeThreeDEngine.cs
@@ -58,3 +58,5 @@ import of a path.
 
 - 2026-11-09 · TASK-0328 · The record, with the order of the owner of 2026-11-09.
 - 2026-11-09 · TASK-0328 · Shipped at v0.312.
+- 2026-12-08 · TASK-0536 · ADR-0224 items 1 and 2 amend items 1 and 2: "Open project..." shows project files only, and an
+  STL file from its dialog is refused with the way to import it (Q5 A of 2026-12-05, row R41).

@@ -57,7 +57,11 @@ internal sealed unsafe partial class DesktopUi
     internal bool QuestionShown => _question;
 
     // Shows the message of a file that does not open, or hides it with null.
-    public void ShowMessage((string Code, string Text)? message) => _message = message;
+    // ADR-0224 item 4 (phase R41, TASK-0536): project is true for a refusal of the open of a project, so "Choose another file"
+    // opens the dialog of a project. Until TASK-0536 it opened the dialog of an STL file after each refusal.
+    public void ShowMessage((string Code, string Text)? message, bool project = false) => (_message, _messageProject) = (message, project);
+
+    private bool _messageProject;
 
     internal (string Code, string Text)? Message => _message;
 
@@ -138,7 +142,7 @@ internal sealed unsafe partial class DesktopUi
             if (ImGui.Button(ChooseAnotherLabel, full))
             {
                 _message = null;
-                _actions.Add(new ImportStlAction());
+                _actions.Add(_messageProject ? new OpenProjectAction() : new ImportStlAction());
             }
 
             Item(ChooseAnotherLabel);

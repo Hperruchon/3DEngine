@@ -135,7 +135,7 @@ public sealed class ProjectPathTests : IDisposable
             var dialogs = new Dialogs();
             var projects = new ProjectFiles(new HostedSession(again.Host), again.Document, dialogs);
             Assert.Equal(default, projects.Change(projects.OpenProject));
-            Assert.Equal([(ProjectFiles.ProjectOrStlFilter, "3de;stl", DialogPurpose.OpenProject, (string?)null, false)], dialogs.Asked);
+            Assert.Equal([(ProjectFiles.ProjectFilter, "3de", DialogPurpose.OpenProject, (string?)null, false)], dialogs.Asked);
 
             Assert.Equal("Opening EntryHallShelf.3de", projects.Take(file, null, DialogPurpose.OpenProject).Line);
             Assert.Equal(file, again.Document.RequestedOpen);
@@ -465,10 +465,11 @@ public sealed class ProjectPathTests : IDisposable
         Assert.False(ui.QuestionShown);
     }
 
-    // ADR-0106 (phase P0.137, TASK-0328): "Open project..." shows "Project or STL" first, then a project and an STL file
-    // apart; "Import STL..." keeps its one filter. Until TASK-0328 the dialog of the open showed projects only.
+    // ADR-0224 items 1 and 2 (phase R41, TASK-0536): "Open project..." shows project files only, and "Import STL..." STL files
+    // only; the name of each filter gives its extension. From TASK-0328 (ADR-0106) to TASK-0536 the open showed "Project or
+    // STL" first.
     [Fact]
-    public void Open_Project_Shows_A_Project_Or_An_Stl_File_First()
+    public void Open_Project_Shows_Project_Files_Only()
     {
         using var session = Started(Settings());
         var dialogs = new Dialogs();
@@ -477,24 +478,12 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(default, projects.Change(projects.OpenProject));
         Assert.Equal(default, projects.Change(projects.ImportStl));
 
-        Assert.Equal([("Project or STL", "3de;stl"), ("3DEngine project", "3de"), ("STL file", "stl")], dialogs.Filters[0]);
-        Assert.Equal([("STL file", "stl")], dialogs.Filters[1]);
+        Assert.Equal([("3DEngine project (.3de)", "3de")], dialogs.Filters[0]);
+        Assert.Equal([("STL file (.stl)", "stl")], dialogs.Filters[1]);
         Assert.Equal([DialogPurpose.OpenProject, DialogPurpose.ImportStl], dialogs.Asked.Select(asked => asked.Purpose));
     }
 
-    // ADR-0106: the extension of the chosen file gives its path, with no regard to the case of the letters. Only the
-    // dialog of the open sends an STL file to the import; a dialog of the import keeps its purpose for each file.
-    [Theory]
-    [InlineData("C:/Projects/EntryHallShelf.3de", (int)DialogPurpose.OpenProject, (int)DialogPurpose.OpenProject)]
-    [InlineData("C:/Downloads/bracket.stl", (int)DialogPurpose.OpenProject, (int)DialogPurpose.ImportStl)]
-    [InlineData("C:/Downloads/BRACKET.STL", (int)DialogPurpose.OpenProject, (int)DialogPurpose.ImportStl)]
-    [InlineData("C:/parts.stl/EntryHallShelf.3de", (int)DialogPurpose.OpenProject, (int)DialogPurpose.OpenProject)]
-    [InlineData("C:/Downloads/bracket.stl", (int)DialogPurpose.SaveProject, (int)DialogPurpose.SaveProject)]
-    [InlineData("C:/Projects/EntryHallShelf.3de", (int)DialogPurpose.ImportStl, (int)DialogPurpose.ImportStl)]
-    public void The_Extension_Of_The_Chosen_File_Gives_Its_Path(string path, int given, int expected)
-        => Assert.Equal((DialogPurpose)expected, ProjectFiles.PurposeOf(path, (DialogPurpose)given));
-
-    // ADR-0106, the extension .3de: a project file from the dialog of the open is a request to open that project.
+    // ADR-0102 item 1: a project file from the dialog of the open is a request to open that project.
     [Fact]
     public async Task A_Project_File_From_The_Open_Dialog_Opens_The_Project()
     {
@@ -504,18 +493,17 @@ public sealed class ProjectPathTests : IDisposable
 
         using var again = Started(Settings());
         var projects = new ProjectFiles(new HostedSession(again.Host), again.Document, new Dialogs());
-        var purpose = ProjectFiles.PurposeOf(file, DialogPurpose.OpenProject);
 
-        Assert.Equal(DialogPurpose.OpenProject, purpose);
-        Assert.Equal("Opening EntryHallShelf.3de", projects.Take(file, null, purpose).Line);
+        Assert.Equal("Opening EntryHallShelf.3de", projects.Take(file, null, DialogPurpose.OpenProject).Line);
         Assert.Equal(file, again.Document.RequestedOpen);
         Assert.Null(again.Document.TakeImport());
     }
 
-    // ADR-0106, the extension .stl: an STL file from the dialog of the open goes to the import of P9c, so the next session
-    // is a new part document with that file, and no project opens.
+    // ADR-0224 item 3 (phase R41, TASK-0536): an STL file that the person chooses as a project, with each case of the letters,
+    // is refused before the check, with the way to import it; no project opens and no import waits. From TASK-0328 (ADR-0106)
+    // to TASK-0536 it went to the import.
     [Fact]
-    public async Task An_Stl_File_From_The_Open_Dialog_Goes_To_The_Import()
+    public async Task An_Stl_File_From_The_Open_Dialog_Is_Refused_With_The_Way_To_Import_It()
     {
         byte[] stl;
         using (var probe = new ManifoldGeometryBackend())
@@ -525,10 +513,62 @@ public sealed class ProjectPathTests : IDisposable
         await File.WriteAllBytesAsync(file, stl);
 
         using var session = Started(Settings());
-        Assert.Equal(DialogPurpose.ImportStl, ProjectFiles.PurposeOf(file, DialogPurpose.OpenProject));
-        Assert.Null(NativeThreeDEngine.ImportFile(file, session.Assets, session.Document));
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
+        var outcome = projects.Take(file, null, DialogPurpose.OpenProject);
 
-        Assert.Equal("BRACKET.STL", session.Document.TakeImport()?.Name);
-        Assert.Equal(DesktopDocument.NewDocument, session.Document.RequestedOpen);
+        Assert.Equal((string.Empty, "BRACKET.STL is an STL file, not a project. To make a new part from it, use \"Import STL...\"."), outcome.Refusal);
+        Assert.True(outcome.Project);
+        Assert.Null(session.Document.RequestedOpen);
+        Assert.Null(session.Document.TakeImport());
+    }
+
+    // ADR-0224 item 4 (phase R41, TASK-0536): a project whose log does not bind gives a message in words that names no command,
+    // although the message of the engine names CreateBox; the message says what to do, and the document stays.
+    [Fact]
+    public async Task A_Failed_Open_Says_What_To_Do_And_Names_No_Command()
+    {
+        var file = Path.Combine(Projects, "EntryHallShelf.3de");
+        using (var first = Started(Settings(file)))
+            await first.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
+        var text = await File.ReadAllTextAsync(file);
+        Assert.Contains("1200", text, StringComparison.Ordinal);
+        await File.WriteAllTextAsync(file, text.Replace("1200", "\"wide\"", StringComparison.Ordinal));
+
+        using var session = Started(Settings());
+        var engine = await session.Document.Open(file, CancellationToken.None);
+        Assert.Contains(nameof(CreateBoxCommand)[..^"Command".Length], engine?.Message ?? string.Empty, StringComparison.Ordinal);
+
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
+        var outcome = projects.Take(file, null, DialogPurpose.OpenProject);
+
+        Assert.Equal((DiagnosticCodes.IoLoadFailed, "EntryHallShelf.3de is not a project that this version of 3DEngine can open, or the file is damaged. Choose a project file (.3de)."), outcome.Refusal);
+        Assert.Equal($"{DiagnosticCodes.IoLoadFailed}: {outcome.Refusal!.Value.Text}", outcome.Line);
+        Assert.DoesNotContain("CreateBox", outcome.Line, StringComparison.Ordinal);
+        Assert.True(outcome.Project);
+        Assert.Null(session.Document.RequestedOpen);
+    }
+
+    // ADR-0224 item 4: a recent project that was moved, and a project that another window holds, each give their own words.
+    [Fact]
+    public async Task A_Moved_Project_And_A_Held_Project_Each_Say_What_To_Do()
+    {
+        var file = Path.Combine(Projects, "EntryHallShelf.3de");
+        using (var first = Started(Settings(file)))
+            await first.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
+
+        using (var holder = Started(Settings(file)))
+        {
+            using var other = Started(Settings());
+            var projects = new ProjectFiles(new HostedSession(other.Host), other.Document, new Dialogs());
+            Assert.Equal("EntryHallShelf.3de is open in another program or in another window of 3DEngine. Close it there, then open it again.",
+                projects.OpenPath(file).Refusal?.Text);
+        }
+
+        var moved = Path.Combine(_folder, "Moved.3de");
+        File.Move(file, moved);
+        using var session = Started(Settings());
+        var again = new ProjectFiles(new HostedSession(session.Host), session.Document, new Dialogs());
+        Assert.Equal("EntryHallShelf.3de is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.",
+            again.OpenPath(file).Refusal?.Text);
     }
 }

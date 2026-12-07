@@ -258,8 +258,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         var (done, path, failure, given) = Window.TakeOpenedFile();
         if (!done || _ui is null)
             return;
-        // ADR-0106 (TASK-0328): an STL file from the dialog of "Open project..." goes to the import below.
-        var purpose = ProjectFiles.PurposeOf(path, (DialogPurpose)given);
+        // ADR-0224 item 1 (phase R41, TASK-0536): each dialog keeps its purpose. From TASK-0328 (ADR-0106) to TASK-0536 an STL
+        // file from the dialog of "Open project..." went to the import below.
+        var purpose = (DialogPurpose)given;
         // ADR-0170 items 2 and 3 (phase R30d, TASK-0412): the path of the export of a sheet; the file is read and written off the
         // frame thread, in the queue of the commands of the sheet page.
         if (SheetExports.FormatOf(purpose) is { } format)
@@ -1093,7 +1094,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         if (outcome.Line is { } line)
             _documentMessage = line;
         if (outcome.Refusal is { } refusal && _ui?.HomeShown == true)
-            _ui.ShowMessage(refusal);
+            _ui.ShowMessage(refusal, outcome.Project);
     }
 
     // ADR-0083 D1: the dialog of an STL file, for a host with no project path (the phone).
