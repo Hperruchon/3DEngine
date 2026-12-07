@@ -1,7 +1,7 @@
 ---
 id: 0531
 title: The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp
-status: Active
+status: Done
 phase: R47
 opened: 2026-12-06
 depends-on: [0528]
@@ -74,13 +74,13 @@ display, and the desktop does not change.
 
 ## Acceptance criteria
 
-- [ ] On a phone each control of the home screen, each target of a tool of the ring and each field and key of the pad is
+- [x] On a phone each control of the home screen, each target of a tool of the ring and each field and key of the pad is
       at least 48 units in each direction (`PhoneTargetTests`).
-- [ ] The layout rule of ADR-0113 item 1 holds for the interface of a phone at 384 by 823, 411 by 858, both in landscape,
+- [x] The layout rule of ADR-0113 item 1 holds for the interface of a phone at 384 by 823, 411 by 858, both in landscape,
       and 360 by 640.
-- [ ] The image tests of the desktop do not change.
-- [ ] The job of the emulator gives the scale 2.625 and the size 411 by 858 units.
-- [ ] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
+- [x] The image tests of the desktop do not change.
+- [x] The job of the emulator gives the scale 2.625 and the size 411 by 858 units.
+- [x] A clean build with 0 warnings, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and
       `eng/repo-gates` pass, and continuous integration passes.
 - [ ] The owner checks the size of the controls on the S23 Ultra (R-0097; this criterion does not hold the merge).
 
@@ -89,6 +89,23 @@ display, and the desktop does not change.
 The owner decided the row (Q2 A). The session chose the scale of the display as the scale (option A of ADR-0221), the text
 at 26 units, rows of 30 units for "Compact" on a phone, and the scale read at each time in the foreground (ADR-0221
 item 7). The owner can change them.
+
+## Outcome
+
+Status: Done · commit (the merge of the branch r47-phone-targets) · v0.515
+
+## Method
+
+Mechanical: the scale in the window, the input and the phone host; the sizes of the controls with the flag `phone`; the
+            states of the layout test; the comma of V245.
+Judgement:  the scale of the display as the unit (option A of ADR-0221), the text at 26 units, rows of 30 units for "Compact"
+            on a phone, and the scale read at each time in the foreground.
+Weakest:    the emulator proves the scale 2.625, not the 3.75 of the S23 Ultra; the owner checks the controls on the phone
+            (R-0097). V246 and V247 stay open: this task changes one call in `NativeThreeDEngine.cs`, not the flow of the arms.
+Self-review: the session read its own diff before the close: the division of `Extent`, `SafeInsets` and the place of a
+            mouse by one scale, the sizes that the flag `phone` changes, and the two states of the layout test. It found that
+            the check of the ring of a mesh body asked for "Joint" at each size, but "Joint" leaves a ring that has no room
+            (ADR-0212 item 1); the check now asks for no "Move".
 
 ## Progress
 
@@ -99,3 +116,5 @@ item 7). The owner can change them.
 - 2026-12-06: V245 and T212 of the codebase review of 2026-12-06. Four injections, each restored from its saved text, each
   made a test fail: the command line and the calibration that refuse a comma (`TypedValueTests`), and a mesh body with Move
   and a choice of a joint that shows the tools (`ResponsiveLayoutTests`).
+- 2026-12-06: run 47718714854 of `93a5b0a2` passed each of its 7 jobs in attempt 1. The job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
+  Closed at v0.515.

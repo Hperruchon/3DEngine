@@ -16480,3 +16480,39 @@ New tests: 0. The test list holds 3700 (2230 in `Engine.Tests`, 392 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 11 medium and 26
 low. The failed runs since the entry v0.512, from the runs: none; run 47716941670 of `299e19f8` on `main` passed each
 of its 7 jobs in attempt 1.
+
+## v0.515 — The scale of the display and targets of 48 dp on the phone (R47, TASK-0531)
+
+Row R47 gives the window of the phone the scale of the display, so a unit of the user interface is a dp, and makes each target
+of a phone at least 48 dp (ADR-0221), as the owner decided on 2026-12-06 (Q2 A of the review of the phone; B3). Until this
+entry a control of 44 pixels was about 2.2 mm high on the S23 Ultra.
+
+**The units.** `Window.UiScale` is the scale of the display when the size of SDL is in pixels, and 1 on each other host. The size
+of the window, the safe insets and the place of a mouse divide by it; the swapchain keeps the pixels. The S23 Ultra gives 384 by
+823 units and the emulator 411 by 858. The letters draw at the pixels of the display, so a letter of 26 units is sharp.
+
+**The targets.** With the flag `phone`, each control is at least 48 units high and each target at least 48 units on each side:
+the tools of the ring, the chips, the history, the rows, the path line, the pad, the home screen and the lists. The desktop keeps
+44 units, and its images do not change. A phone starts "For touch"; "Compact" keeps rows of 30 units for the pen.
+
+**Proof.** Run 47718714854 of `93a5b0a2` passed each of its 7 jobs in attempt 1; the job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
+`PhoneTargetTests` holds a target of at least 48 units for each control of the home screen, each tool of the ring and each field
+and key of the pad, and the layout rule at the sizes of a phone. A clean build gives 0 warnings, and `dotnet build
+3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Findings of the codebase review of 2026-12-06 in the files of this row:
+- V245 is fixed: a comma is the decimal sign of the command line and of the distance of a calibration, as in the pad
+  (`TypedValueTests`). Two injections, each restored from its saved text, made the test fail.
+- T212 is fixed: the layout test has the states MeshBody and JointChoice. Two injections, a mesh body with "Move" and a choice
+  of a joint that shows the tools, made the layout tests fail.
+- V246 and V247 stay open. This row changes one call in `NativeThreeDEngine.cs`, not the flow of the arms of Turn, Snap and
+  Joint, which V246 needs in a class of its own.
+
+Not verified:
+- The emulator gives the scale 2.625. No run on the S23 Ultra gave 3.75 with this change; the owner checks the controls there
+  (R-0097).
+
+New tests: 28 (7 in `3DEngine.Tests`, 21 in `3DEngine.ImageTests`). The test list holds 3728 (2230 in `Engine.Tests`, 399 in
+`3DEngine.Tests`, 1096 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0059 closed). New
+diagnostic codes: 0. Since the review of v0.513, 1 product milestone followed it. The failed runs since the entry v0.514, from
+the runs: none; run 47718692708 of `29d07114` on `main` passed each of its 7 jobs in attempt 1.
