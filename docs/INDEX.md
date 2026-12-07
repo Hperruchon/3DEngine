@@ -45,7 +45,7 @@ it is not correct and it must not be used.
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md` | Your position: the language, the workflow, the authority diagram, the determinism rules, the stop conditions, the tests, and the rules with no other home. |
-| `docs/CHARTER.md` | Mission, the twenty objectives, target consumers, non-goals against anti-objectives, the kernel boundary, the agent scope test. Read first if you do not know whether to act. |
+| `docs/CHARTER.md` | Mission, the twenty-one objectives, target consumers, non-goals against anti-objectives, the kernel boundary, the agent scope test. Read first if you do not know whether to act. |
 | `docs/INDEX.md` | This map. |
 | `docs/templates.md` | The forms for an ADR, a task, a commit and a codebase review; the code conventions; the gate table; the rule for rules. |
 | `docs/register.md` | Known problems, questions, accepted compromises and temporary mechanisms. Each entry has a date and a time limit. |
