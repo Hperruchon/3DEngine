@@ -191,7 +191,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
         _uiRenderer = new UiRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);
         _overlay = new OverlayRenderer(_graphicsDevice, _graphicsDevice.Presenter.RenderPass);
-        _ui = new DesktopUi(_address, _host.Session.LengthUnit);
+        // ADR-0221 items 1 and 2 (phase R47, TASK-0531): a phone gets the controls of a phone and letters at the pixels of its
+        // display.
+        _ui = new DesktopUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
         var (width, height, rgba) = _ui.FontAtlas();
         _ui.SetFontTexture(_uiRenderer.CreateTexture(width, height, rgba));
         _actions = new BodyActions(_host.Session);
@@ -354,7 +356,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     public void HandleEvent(in SDL_Event sdlEvent)
     {
         var size = _window.Extent;
-        _input.Translate(sdlEvent, size.width, size.height);
+        _input.Translate(sdlEvent, size.width, size.height, _window.UiScale);
     }
 
     // The intents of the samples of one frame, applied to the camera and the selection.

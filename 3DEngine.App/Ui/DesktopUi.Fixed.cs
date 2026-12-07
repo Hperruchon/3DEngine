@@ -107,14 +107,13 @@ internal sealed unsafe partial class DesktopUi
 
     // ADR-0101 item 4: the room of the word "Focus" and of its space, and the room of the close mark and of its gap.
     private float FocusRoom(LiveBody? body)
-        => Focus is not null && body is not null ? ImGui.CalcTextSize(FocusLabel).X + 8f + MinimumControlHeight + 8f : 0f;
+        => Focus is not null && body is not null ? ImGui.CalcTextSize(FocusLabel).X + 8f + LeastControlHeight + 8f : 0f;
 
     // ADR-0100 item 1: the height of a segment, the width of the place of a separator between two segments, and the space
     // above the text of a segment.
-    internal const float PathHeight = MinimumControlHeight;
     internal const float PathSeparator = 24f;
 
-    private static float PathPad => Math.Max((PathHeight - ImGui.GetTextLineHeight()) / 2f, 0f);
+    private float PathPad => Math.Max((LeastControlHeight - ImGui.GetTextLineHeight()) / 2f, 0f);
 
     // ADR-0100 item 1: the segments of the path line, each with its level. The document is the file, "unsaved", or "Document"
     // for a host with no files; then the body, by its name or its kind; then the face and the edge, by their short names.
@@ -184,14 +183,14 @@ internal sealed unsafe partial class DesktopUi
             if (i > 0)
             {
                 ImGui.SameLine(0f, 0f);
-                ImGui.Dummy(new Vector2(PathSeparator, PathHeight));
+                ImGui.Dummy(new Vector2(PathSeparator, LeastControlHeight));
                 var middle = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2f;
                 list.AddLine(middle + new Vector2(-3f, -6f), middle + new Vector2(3f, 0f), quiet, 2f);
                 list.AddLine(middle + new Vector2(3f, 0f), middle + new Vector2(-3f, 6f), quiet, 2f);
                 ImGui.SameLine(0f, 0f);
             }
 
-            var size = new Vector2(ImGui.CalcTextSize(texts[i]).X, PathHeight);
+            var size = new Vector2(ImGui.CalcTextSize(texts[i]).X, LeastControlHeight);
             var level = segments[i].Level;
             // ADR-0101 item 4: "Focus" in the quiet colour before the name of the body; it takes no tap.
             if (focus && level == PathLevel.Body)
@@ -234,7 +233,7 @@ internal sealed unsafe partial class DesktopUi
         if (focus)
         {
             ImGui.SameLine(0f, 8f);
-            if (ImGui.InvisibleButton("##pathClose", new Vector2(MinimumControlHeight, MinimumControlHeight)))
+            if (ImGui.InvisibleButton("##pathClose", new Vector2(LeastControlHeight, LeastControlHeight)))
                 _actions.Add(new EndFocusAction());
             Item(FocusCloseItem);
             var (min, max) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
@@ -251,7 +250,7 @@ internal sealed unsafe partial class DesktopUi
         if (_pathHidden is { } hidden)
         {
             ImGui.SameLine(0f, PathHiddenGap);
-            if (ImGui.InvisibleButton("##pathHidden", new Vector2(ImGui.CalcTextSize(hidden).X, PathHeight)))
+            if (ImGui.InvisibleButton("##pathHidden", new Vector2(ImGui.CalcTextSize(hidden).X, LeastControlHeight)))
                 _hiddenOpen = !_hiddenOpen;
             Item(PathHiddenItem);
             var (low, high) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
@@ -562,7 +561,7 @@ internal sealed unsafe partial class DesktopUi
 
     private void ShowAllRow(float width)
     {
-        if (ImGui.Button($"{ShowAllLabel}##hidden", new Vector2(width, MinimumControlHeight)))
+        if (ImGui.Button($"{ShowAllLabel}##hidden", new Vector2(width, LeastControlHeight)))
             _actions.Add(new ShowAllAction());
         Item(HiddenShowAllItem);
     }
@@ -610,12 +609,12 @@ internal sealed unsafe partial class DesktopUi
             ImGui.SetNextWindowPos(new Vector2(_statusRight, bottom), ImGuiCond.Always, new Vector2(1f, 1f));
         }
 
-        ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(displaySize.X, Math.Max(bottom - top, MinimumControlHeight)));
+        ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(displaySize.X, Math.Max(bottom - top, LeastControlHeight)));
 
         // Finding V174 of the codebase review of 2026-11-14 (TASK-0356, ADR-0129 item 1): the list has no scroll bar, and a
         // touch does not scroll it, so the rows that do not fit went under the display. When the rows do not fit, "Show all"
         // comes first, then the hidden bodies that fit, then the count of the others; each row shows in the display.
-        var room = (int)((bottom - top - (2f * style.WindowPadding.Y) + style.ItemSpacing.Y) / (MinimumControlHeight + style.ItemSpacing.Y));
+        var room = (int)((bottom - top - (2f * style.WindowPadding.Y) + style.ItemSpacing.Y) / (LeastControlHeight + style.ItemSpacing.Y));
         var fits = hidden.Count + (hidden.Count > 1 ? 1 : 0) <= room;
         var shown = fits ? hidden.Count : Math.Max(room - 2, 0);
         // ADR-0178 item 2: under the path line the list is over the structure view. A tap brings a window to the front, so the
@@ -630,14 +629,14 @@ internal sealed unsafe partial class DesktopUi
                 ShowAllRow(width);
             for (var i = 0; i < shown; i++)
             {
-                if (ImGui.Button($"{labels[i]}##{hidden[i].Id}", new Vector2(width, MinimumControlHeight)))
+                if (ImGui.Button($"{labels[i]}##{hidden[i].Id}", new Vector2(width, LeastControlHeight)))
                     _actions.Add(new SetVisibleAction(hidden[i].Id, true));
                 Item(HiddenRowItem(hidden[i].Id));
             }
 
             if (!fits)
             {
-                ImGui.Dummy(new Vector2(width, (MinimumControlHeight - ImGui.GetTextLineHeight()) / 2f));
+                ImGui.Dummy(new Vector2(width, (LeastControlHeight - ImGui.GetTextLineHeight()) / 2f));
                 ImGui.TextDisabled(HiddenMoreText(hidden.Count - shown));
                 Item(HiddenMoreItem);
             }

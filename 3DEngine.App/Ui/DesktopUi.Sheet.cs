@@ -191,7 +191,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 if (chosen)
                     ImGui.PushStyleColor(ImGuiCol.Button, accent);
-                if (ImGui.Button($"{label}##{id ?? label}", new Vector2(0f, MinimumControlHeight)))
+                if (ImGui.Button($"{label}##{id ?? label}", new Vector2(0f, LeastControlHeight)))
                     press();
                 if (chosen)
                     ImGui.PopStyleColor();
@@ -234,12 +234,12 @@ internal sealed unsafe partial class DesktopUi
             ImGui.Separator();
 
             var go = pad.NewSheet ? SheetPadAdd : SheetPadApply;
-            if (ImGui.Button(go, new Vector2(108f, MinimumControlHeight)))
+            if (ImGui.Button(go, new Vector2(108f, LeastControlHeight)))
                 SheetPadGo(pad);
 
             Item(SheetPadItem(go));
             ImGui.SameLine();
-            if (ImGui.Button(SheetPadCancel, new Vector2(108f, MinimumControlHeight)))
+            if (ImGui.Button(SheetPadCancel, new Vector2(108f, LeastControlHeight)))
                 _sheetPad = null;
             Item(SheetPadItem(SheetPadCancel));
         }

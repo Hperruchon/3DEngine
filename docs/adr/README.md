@@ -118,7 +118,7 @@ names. Do not read all of them.
 | [0110](0110-a-proposal-shows-each-value-on-its-chip.md) | A proposal shows each value that it changes on the chip of that value | Amended | Clients, surface | 0092 | 0114, 0115, 0130 |
 | [0111](0111-a-proposal-takes-its-own-taps-and-commands.md) | A proposal takes its own taps, its own command identifiers and its own steps | Amended | Surface, clients | 0092 | 0114, 0135 |
 | [0112](0112-a-command-turns-a-body.md) | A command turns a body by a quaternion about the origin of the Document | Amended | Contracts, geometry | 0012, 0039, 0051, 0058, 0059, 0060 | 0114, 0191 |
-| [0113](0113-the-layout-at-each-phone-size-and-small-window.md) | The layout keeps each control in the display and free for a tap at each phone size and in a small window | Amended | Clients, layout | 0081, 0092, 0093, 0098 | 0108, 0114, 0163, 0172 |
+| [0113](0113-the-layout-at-each-phone-size-and-small-window.md) | The layout keeps each control in the display and free for a tap at each phone size and in a small window | Amended | Clients, layout | 0081, 0092, 0093, 0098 | 0108, 0114, 0163, 0172, 0221 |
 | [0114](0114-the-findings-of-the-review-of-2026-11-10.md) | A turn refuses a quaternion of very small parts, a proposal shows an angle in degrees, and an accept holds less | Accepted | Geometry, clients | 0110, 0111, 0112, 0113 | — |
 | [0115](0115-the-values-as-in-the-render.md) | A value shows three decimals on a pill on its dimension line, outside the outline of the body | Accepted | Clients, rendering | 0082, 0105, 0110 | — |
 | [0116](0116-the-ring-takes-a-tap-only-on-its-labels.md) | Only the icon and the label of a segment of a body ring take a tap, and the ring fades while the view moves | Accepted | Clients, input | 0081, 0104 | — |
@@ -180,7 +180,7 @@ names. Do not read all of them.
 | [0172](0172-the-layout-of-small-windows-and-of-each-state.md) | The layout of small windows and of each state, down to 360 by 560 | Amended | Clients, layout | 0097, 0099, 0104, 0113, 0163 | 0174 |
 | [0173](0173-a-lost-runner-gets-one-automatic-re-run.md) | A run of CI whose only failures are faults of the GitHub service gets one automatic re-run, and no time limit decides a test that passes | Accepted | Pipeline | 0154, 0164 | — |
 | [0174](0174-the-tools-of-the-part-on-the-ring-and-a-structure-view.md) | The tools of the part on the ring, a file menu, and a structure view in the place of the panel | Amended | Clients, layout | 0056, 0076, 0081, 0093, 0100, 0102, 0172 | 0175, 0184 |
-| [0175](0175-compact-rows-of-the-structure-view.md) | Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch" | Accepted | Clients, layout | 0027, 0091, 0174 | — |
+| [0175](0175-compact-rows-of-the-structure-view.md) | Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch" | Amended | Clients, layout | 0027, 0091, 0174 | 0221 |
 | [0176](0176-put-a-value-on-a-sheet-from-the-window.md) | "Put on sheet" in the pad of a value of a flat view places that value on the view of the sheet with the same frame | Accepted | Drawing, window | — | — |
 | [0177](0177-the-proposal-of-the-agent-on-the-sheet-page.md) | The sheet page shows a proposal of the agent as amber boxes of views and amber values before the accept | Accepted | Drawing, window | 0092, 0168 | — |
 | [0178](0178-show-hidden-on-the-ring-of-the-part-and-the-path-line.md) | "Show hidden" is on the ring of the part, and the count of the hidden bodies goes on the path line where the status line has no room | Accepted | Clients, rendering | 0124 | — |
@@ -225,6 +225,7 @@ names. Do not read all of them.
 | [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Accepted | Agent, window | 0092, 0136, 0187 | — |
 | [0219](0219-the-phone-keeps-its-document.md) | The phone keeps its document through the background, the picker and the Back key | Accepted | Clients, platform | 0073, 0079 | — |
 | [0220](0220-the-fork-of-the-agent.md) | The fork of the agent - a second session that stays open, its commands as the proposal, and the replay at each commit of the person | Accepted | Surface, agent, window | 0092, 0185 | — |
+| [0221](0221-the-scale-and-the-targets-of-the-phone.md) | The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp | Accepted | Clients, layout | 0113, 0175 | — |
 
 ## Topics
 

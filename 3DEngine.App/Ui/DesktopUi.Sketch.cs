@@ -73,7 +73,7 @@ internal sealed unsafe partial class DesktopUi
             }
         }
         var room = Math.Max(displaySize.Y - PanelTop - 16f - AnchorRow - _inset.W, 0f);
-        if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= PathHeight)
+        if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= LeastControlHeight)
             room = Math.Min(room, ringTop - 8f - PanelTop);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, room));
         ImGui.SetNextWindowSize(new Vector2(width, Math.Min(_sketchHeight ?? room, room)), ImGuiCond.Always);
@@ -227,12 +227,12 @@ internal sealed unsafe partial class DesktopUi
         var names = SketchText.Labels(sketch);
         var colours = ImGui.GetStyle().Colors;
         var separator = ImGui.GetColorU32(colours[(int)ImGuiCol.Separator]);
-        var pad = (MinimumControlHeight - ImGui.GetTextLineHeight()) / 2f;
+        var pad = (LeastControlHeight - ImGui.GetTextLineHeight()) / 2f;
         foreach (var constraint in sketch.Constraints)
         {
             var (left, right) = ConstraintRow(sketch, constraint, names);
             var selected = panel.Selection.Contains(constraint.Id);
-            if (ImGui.Selectable($"##row{constraint.Id}", selected, ImGuiSelectableFlags.None, new Vector2(0f, MinimumControlHeight)))
+            if (ImGui.Selectable($"##row{constraint.Id}", selected, ImGuiSelectableFlags.None, new Vector2(0f, LeastControlHeight)))
                 _actions.Add(new ToggleSketchItemAction(constraint.Id));
             var (min, max) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
             list.AddText(new Vector2(min.X, min.Y + pad), ImGui.GetColorU32(ImGuiCol.Text), left);
@@ -247,7 +247,7 @@ internal sealed unsafe partial class DesktopUi
         // selects the body.
         foreach (var made in panel.Makes ?? [])
         {
-            if (ImGui.Selectable($"##makes{made.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, MinimumControlHeight)))
+            if (ImGui.Selectable($"##makes{made.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, LeastControlHeight)))
             {
                 _actions.Add(new FinishSketchAction());
                 _actions.Add(new SelectBodyAction(made.Id));

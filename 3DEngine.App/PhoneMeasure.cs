@@ -56,6 +56,15 @@ internal sealed class PhoneMeasure
         => string.Create(CultureInfo.InvariantCulture,
             $"3DEngine: the window is {width} by {height} in the units of SDL_GetWindowSize and {pixelWidth} by {pixelHeight} pixels; the scale of the display is {displayScale:0.###} and the density of the pixels is {pixelDensity:0.###}.");
 
+    // ADR-0221 item 1 (phase R47, TASK-0531): the scale of the user interface of a window of a phone. When SDL gives the size in
+    // pixels (R-0059: the S23 Ultra gives 1440 by 3088 at a scale of the display of 3.75), the scale is the scale of the
+    // display, so a unit is a point of Android (dp). When SDL gives points already, or the scale is not a number above 1, the
+    // scale is 1.
+    public static float UiScale(int width, int height, int pixelWidth, int pixelHeight, float displayScale)
+        => width > 0 && height > 0 && width == pixelWidth && height == pixelHeight && float.IsFinite(displayScale) && displayScale > 1f
+            ? displayScale
+            : 1f;
+
     // The value at the rank of the fraction in the sorted values (the method of the nearest rank).
     public static double Rank(IReadOnlyList<double> sorted, double fraction)
     {

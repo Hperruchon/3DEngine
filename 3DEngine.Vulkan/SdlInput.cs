@@ -42,21 +42,23 @@ public sealed unsafe class SdlInput
         return frame;
     }
 
-    // One event of a window of this size in pixels; an event that gives no sample is left out.
-    public void Translate(in SDL_Event sdlEvent, double windowWidth, double windowHeight)
+    // One event of a window of this size in pixels; an event that gives no sample is left out. ADR-0221 item 1 (phase R47,
+    // TASK-0531): the size is in the units of the user interface, and scale is Window.UiScale, so the place of a mouse, which SDL
+    // gives in its own units, divides by it.
+    public void Translate(in SDL_Event sdlEvent, double windowWidth, double windowHeight, float scale = 1f)
     {
         var time = sdlEvent.common.timestamp;
         switch (sdlEvent.Type)
         {
             case SDL_EventType.SDL_EVENT_MOUSE_MOTION when sdlEvent.motion.which != SDL_TOUCH_MOUSEID:
-                _frame.Add(Mouse(sdlEvent.motion.which, sdlEvent.motion.x, sdlEvent.motion.y, Buttons(sdlEvent.motion.state), PointerPhase.Move, time));
+                _frame.Add(Mouse(sdlEvent.motion.which, sdlEvent.motion.x / scale, sdlEvent.motion.y / scale, Buttons(sdlEvent.motion.state), PointerPhase.Move, time));
                 break;
 
             case SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN or SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP when sdlEvent.button.which != SDL_TOUCH_MOUSEID:
                 _frame.Add(Mouse(
                     sdlEvent.button.which,
-                    sdlEvent.button.x,
-                    sdlEvent.button.y,
+                    sdlEvent.button.x / scale,
+                    sdlEvent.button.y / scale,
                     Button(sdlEvent.button.button),
                     sdlEvent.Type == SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN ? PointerPhase.Down : PointerPhase.Up,
                     time));

@@ -40,7 +40,7 @@ internal sealed unsafe partial class DesktopUi
 
     // ADR-0117 item 1: the height of the first row of this frame: one row, or two lines when the state has no room after the
     // name.
-    private float _titleHeight = RowHeight;
+    private float _titleHeight = ValueSize;
 
     // ADR-0117 item 1: the gap between the name and the state on one line.
     internal const float TitleGap = 12f;
@@ -108,7 +108,7 @@ internal sealed unsafe partial class DesktopUi
         // frame beside the first row, and it is at least RowsLeast wide. Until TASK-0418 it was 360 pixels wide at each size, so
         // it went under Move in a window less than about 600 pixels wide.
         _rowsWidth = RowsWidth;
-        if (!Portrait(displaySize) && RingLeftBeside(left, top, top + RowHeight + ImGui.GetTextLineHeight()) is { } ringLeft)
+        if (!Portrait(displaySize) && RingLeftBeside(left, top, top + TargetSize + ImGui.GetTextLineHeight()) is { } ringLeft)
             _rowsWidth = MathF.Floor(Math.Clamp(ringLeft - 12f - left, RowsLeast, _rowsWidth));
         var right = left + _rowsWidth;
         var bottom = displaySize.Y - 32f - _inset.W - AnchorSize;
@@ -126,7 +126,7 @@ internal sealed unsafe partial class DesktopUi
             // longer end above it, as ADR-0131 item 1 said.
         }
         // ADR-0117 item 1: the first row is one row when the state fits after the name, else the name and a line of the state.
-        _titleHeight = RowTitle(body).OneLine ? RowHeight : RowHeight + ImGui.GetTextLineHeight();
+        _titleHeight = RowTitle(body).OneLine ? TargetSize : TargetSize + ImGui.GetTextLineHeight();
         // TASK-0510 (phase P0.207, register entry R-0079): while a proposal waits on a portrait display, the rows do not go above
         // the middle of the display (finding V190), so each row, the first rows too, shows only where it has room above the ring.
         // With no room for the first row the rows do not show; the path line keeps the name of the body, and the rows come back
@@ -153,24 +153,24 @@ internal sealed unsafe partial class DesktopUi
         // show, as the first row does; a value row that has no room keeps its chip. The review of the branch found that the
         // cut had no room on a phone with a ring and a value.
         _cutTools = [.. bodies.Where(other => other.Id != body.Id && other.Visible)];
-        if (_rowsUnder && _cutTools.Count > 0 && (!limited || y + RowHeight <= bottom))
+        if (_rowsUnder && _cutTools.Count > 0 && (!limited || y + TargetSize <= bottom))
         {
-            _cutRow = new Vector4(left, y, right, y + RowHeight);
-            y += RowHeight;
+            _cutRow = new Vector4(left, y, right, y + TargetSize);
+            y += TargetSize;
         }
 
-        if (_rowsUnder && _dimensions && (!limited || y + RowHeight <= bottom))
+        if (_rowsUnder && _dimensions && (!limited || y + TargetSize <= bottom))
         {
-            _hiddenTooRow = new Vector4(left, y, right, y + RowHeight);
-            y += RowHeight;
+            _hiddenTooRow = new Vector4(left, y, right, y + TargetSize);
+            y += TargetSize;
         }
 
         // ADR-0117 item 2 (ADR-0099 Q2): the row "Made from" with the sketch of the body: the first step of its history that
         // opens a sketch. A body that no sketch made, as a box, has no such row.
-        if (SketchStep is { } sketchStep && y + RowHeight <= bottom)
+        if (SketchStep is { } sketchStep && y + TargetSize <= bottom)
         {
-            _madeFrom = (sketchStep, new Vector4(left, y, right, y + RowHeight));
-            y += RowHeight;
+            _madeFrom = (sketchStep, new Vector4(left, y, right, y + TargetSize));
+            y += TargetSize;
         }
         foreach (var value in values ?? [])
         {
@@ -178,24 +178,24 @@ internal sealed unsafe partial class DesktopUi
             // of a chain is not a value of the design, so it has no row.
             if (value.Body != body.Id || value.Reference || value.Free)
                 continue;
-            if (y + RowHeight > bottom)
+            if (y + TargetSize > bottom)
                 break;
-            _rows.Add((value, new Vector4(left, y, right, y + RowHeight)));
-            y += RowHeight;
+            _rows.Add((value, new Vector4(left, y, right, y + TargetSize)));
+            y += TargetSize;
         }
 
         // ADR-0099 item 4: the row of the list of a cut, while another body is visible, as in the panel (ADR-0073 item 1).
-        if (!_rowsUnder && _cutTools.Count > 0 && y + RowHeight <= bottom)
+        if (!_rowsUnder && _cutTools.Count > 0 && y + TargetSize <= bottom)
         {
-            _cutRow = new Vector4(left, y, right, y + RowHeight);
-            y += RowHeight;
+            _cutRow = new Vector4(left, y, right, y + TargetSize);
+            y += TargetSize;
         }
 
         // ADR-0131 item 3 (phase R18k, TASK-0360): the row of "Hidden too" while the dimensions show, where it has room.
-        if (!_rowsUnder && _dimensions && y + RowHeight <= bottom)
+        if (!_rowsUnder && _dimensions && y + TargetSize <= bottom)
         {
-            _hiddenTooRow = new Vector4(left, y, right, y + RowHeight);
-            y += RowHeight;
+            _hiddenTooRow = new Vector4(left, y, right, y + TargetSize);
+            y += TargetSize;
         }
 
         // ADR-0099 item 3: the lines that the panel gave until TASK-0313, each where it has room: the selected face, the
@@ -351,12 +351,12 @@ internal sealed unsafe partial class DesktopUi
         var quiet = ImGui.GetColorU32(colours[(int)ImGuiCol.TextDisabled]);
         var line = ImGui.GetColorU32(colours[(int)ImGuiCol.Separator]);
         var (left, top, right) = (area.X, area.Y, area.Z);
-        var middle = (RowHeight - ImGui.GetTextLineHeight()) / 2f;
+        var middle = (TargetSize - ImGui.GetTextLineHeight()) / 2f;
         var (name, parts, oneLine) = RowTitle(body);
         var lineHeight = ImGui.GetTextLineHeight();
         // ADR-0117 item 1: the name in the font of a title, drawn a second time 1 pixel to the right, because the binding draws
         // the weight 400 only; its state after it on the same line, on the line of the text under it, or under it.
-        var nameAt = new Vector2(left, top + ((RowHeight - TitleSize) / 2f));
+        var nameAt = new Vector2(left, top + ((TargetSize - TitleSize) / 2f));
         if (_renaming == body.Id)
             RenameField(body, titleArea);
         else
@@ -366,7 +366,7 @@ internal sealed unsafe partial class DesktopUi
         }
 
         var x = oneLine ? left + TitleWidth(name) + TitleGap : left;
-        var stateY = oneLine ? nameAt.Y + TitleSize - lineHeight - 2f : top + RowHeight;
+        var stateY = oneLine ? nameAt.Y + TitleSize - lineHeight - 2f : top + TargetSize;
         foreach (var (part, red) in parts)
         {
             // ADR-0108 item 5 (phase R18a, TASK-0332): "correct" is green, as the render. ADR-0117 item 1: the kind too, as the
@@ -465,7 +465,7 @@ internal sealed unsafe partial class DesktopUi
     private void CutRow(LiveBody body, Vector4 row)
     {
         var width = 160f;
-        ImGui.SetNextWindowPos(new Vector2(row.X, row.Y + ((RowHeight - ImGui.GetFrameHeight()) / 2f)), ImGuiCond.Always);
+        ImGui.SetNextWindowPos(new Vector2(row.X, row.Y + ((TargetSize - ImGui.GetFrameHeight()) / 2f)), ImGuiCond.Always);
         // ADR-0131 item 1 (phase R18k, TASK-0360): the window of the row has no padding, but the open list keeps the padding of
         // the style, as the list of the panel did, so each entry is inside the list. A window reads the padding at its Begin.
         // TASK-0510 (phase P0.207, register entry R-0079): the window has the width of the row in this frame. A window that fits
@@ -485,7 +485,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 foreach (var tool in _cutTools)
                 {
-                    if (ImGui.Selectable($"{RowText(tool)}##cut{tool.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, MinimumControlHeight)))
+                    if (ImGui.Selectable($"{RowText(tool)}##cut{tool.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, LeastControlHeight)))
                         _actions.Add(new CutBodyAction(body.Id, tool.Id));
                     Item(CutItem(tool.Id));
                 }

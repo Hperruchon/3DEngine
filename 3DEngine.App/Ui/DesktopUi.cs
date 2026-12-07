@@ -41,6 +41,20 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     public const float FramePaddingY = 9f;
     public const float MinimumControlHeight = 44f;
 
+    // ADR-0221 item 2 (phase R47, TASK-0531): on a phone a control is at least 48 units high. The units of a phone are the
+    // points of Android (item 1), so a target is at least 48 dp. The text keeps 26 units, and the vertical frame padding
+    // grows to 11. Each other device keeps 44 units.
+    public const float PhoneFramePaddingY = 11f;
+    public const float PhoneControlHeight = 48f;
+
+    // ADR-0221 item 2: true when this interface runs on a phone. The host gives it at the construction.
+    internal bool Phone { get; }
+
+    // ADR-0221 item 2: the least height of a control in this interface, and the least side of a target: a chip of a value, a
+    // tool of the ring, a node of the history and a row of a selected body.
+    internal float LeastControlHeight => Phone ? PhoneControlHeight : MinimumControlHeight;
+    internal float TargetSize => Phone ? PhoneControlHeight : ValueSize;
+
     // ADR-0163 item 2 (TASK-0404): the smallest size of the window of the desktop, in the units of the window. The width is
     // the smallest width of ADR-0113 item 1. A probe of TASK-0404 found faults of the layout below a height of 570 when the
     // width is less than 750, so the height kept a margin of 30 pixels. The test of the layout reads both numbers.
@@ -247,7 +261,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     // V47: the action that the pad added in this frame, until the scope check of the frame.
     private PanelAction? _padAction;
 
-    public DesktopUi(string address, string lengthUnit)
+    // ADR-0221 items 1 and 2 (phase R47, TASK-0531): phone gives the controls of a phone, and fontDensity is the number of pixels
+    // in one unit of the window, so the atlas draws each letter at the pixels of the display.
+    public DesktopUi(string address, string lengthUnit, bool phone = false, float fontDensity = 1f)
     {
         ArgumentNullException.ThrowIfNull(lengthUnit);
         if (!UiDrawDataConverter.VertexLayoutAgrees)
@@ -255,6 +271,8 @@ internal sealed unsafe partial class DesktopUi : IDisposable
 
         _address = address;
         _unit = lengthUnit;
+        Phone = phone;
+        _density = phone ? RowDensity.ForTouch : DeviceDensity;
         _context = ImGui.CreateContext();
         ImGui.SetCurrentContext(_context);
 
@@ -271,6 +289,7 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         _fontData = [FontData("InstrumentSans.ttf"), FontData("JetBrainsMono.ttf")];
         ImFontConfigPtr font = ImGuiNative.ImFontConfig_ImFontConfig();
         font.FontDataOwnedByAtlas = false;
+        font.RasterizerDensity = fontDensity > 0f && float.IsFinite(fontDensity) ? fontDensity : 1f;
         io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, FontSize, font);
         _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
         // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
@@ -281,7 +300,7 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         font.Destroy();
 
         var style = ImGui.GetStyle();
-        style.FramePadding = new Vector2(12f, FramePaddingY);
+        style.FramePadding = new Vector2(12f, phone ? PhoneFramePaddingY : FramePaddingY);
         style.ItemSpacing = new Vector2(12f, 10f);
         style.WindowPadding = new Vector2(14f, 14f);
         style.ScrollbarSize = 24f;

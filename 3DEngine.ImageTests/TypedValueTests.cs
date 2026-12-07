@@ -76,6 +76,23 @@ public sealed class TypedValueTests
         Assert.Equal([new SetDistanceAction(Body, 75)], ui.TakeActions());
     }
 
+    // Finding V245 of the codebase reviews of 2026-11-29 and 2026-12-06 (phase R47, TASK-0531): a comma is the decimal sign of
+    // the command line and of the distance of a calibration, as in the pad. Until TASK-0531 "12,5" gave no value command, and
+    // the calibration got NaN.
+    [Fact]
+    public void A_Comma_Is_The_Decimal_Sign_Of_The_Command_Line_And_The_Calibration()
+    {
+        using var ui = new DesktopUi("http://127.0.0.1:5180", Engine.Contracts.Document.Millimetre);
+        var state = new State(BodyValues, Body, null, null);
+        Frame(ui, state);
+        Frame(ui, state);
+
+        Assert.Equal(["Distance = 12.500 mm", "C3 = 12.500 mm"], ui.ValueCommands("12,5").Select(command => command.Name));
+        Assert.Equal(12.5, DesktopUi.CalibrationDistance(" 12,5 "));
+        Assert.Equal(12.5, DesktopUi.CalibrationDistance("12.5"));
+        Assert.True(double.IsNaN(DesktopUi.CalibrationDistance("12 mm")));
+    }
+
     // Item 1: the arrows choose the second value, and its pad changes the constraint of the sketch of the extrude.
     [Fact]
     public void The_Arrows_Choose_The_Value_Of_A_Constraint()

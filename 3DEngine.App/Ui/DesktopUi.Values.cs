@@ -98,7 +98,7 @@ internal sealed unsafe partial class DesktopUi
         Vector2 Size(string text)
         {
             var pill = PillSize(text);
-            return new Vector2(Math.Max(pill.X, ValueSize), Math.Max(pill.Y, ValueSize));
+            return new Vector2(Math.Max(pill.X, TargetSize), Math.Max(pill.Y, TargetSize));
         }
 
         // ADR-0115 item 2: the dimension line goes past the outline by the gap and the half of the pill along its normal, so

@@ -225,9 +225,11 @@ internal sealed unsafe partial class DesktopUi
     // command for each value that the frame shows, and "Extrude" while a sketch is active, each named with the result. A
     // run opens the pad of that value with the typed text, so the pad and its evaluator apply it (ADR-0032 item 1). The
     // values are the chips of the last frame, the ones that the person sees.
+    // Finding V245 of the codebase reviews of 2026-11-29 and 2026-12-06 (phase R47, TASK-0531): a comma is the decimal sign, as
+    // in the pad (NumericPad.Append, answer Q2 A of the owner), so "12,5" gives the commands of 12.5.
     internal IReadOnlyList<(string Name, Action Run)> ValueCommands(string text)
     {
-        var typed = text.Trim();
+        var typed = text.Trim().Replace(',', '.');
         if (typed.Length == 0 || Expression.Evaluate(typed) is not { IsValue: true } result)
             return [];
         var shown = $"{EdgeValues.Exact(result.Value)} {_unit}";
@@ -314,7 +316,7 @@ internal sealed unsafe partial class DesktopUi
             {
                 // Finding V153 (TASK-0324): each listed command has an identifier of its own, also when two names are equal.
                 // Until TASK-0324 two equal names shared one identifier, and a tap on the second one gave no action.
-                if (ImGui.Selectable($"{matches[index].Name}##Command{index}", index == _commandIndex, ImGuiSelectableFlags.None, new Vector2(width, MinimumControlHeight)))
+                if (ImGui.Selectable($"{matches[index].Name}##Command{index}", index == _commandIndex, ImGuiSelectableFlags.None, new Vector2(width, LeastControlHeight)))
                     chosen = matches[index];
                 Item(CommandListItem(matches[index].Name));
             }

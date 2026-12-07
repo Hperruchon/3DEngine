@@ -31,7 +31,7 @@ internal sealed unsafe partial class DesktopUi
         var room = Math.Max(displaySize.Y - PanelTop - 16f - AnchorRow - _inset.W, 0f);
         // ADR-0100 item 5 (phase R17a, TASK-0314): on a portrait display the panel ends 8 pixels above the ring of the last
         // frame, as the sheet of a proposal does, when one row of 44 pixels still fits; so each tool of the ring takes its tap.
-        if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= PathHeight)
+        if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= LeastControlHeight)
             room = Math.Min(room, ringTop - 8f - PanelTop);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, room));
         // ADR-0093 item 2: the panel is as high as its content in the last frame. A window that sizes itself hides its items in
@@ -285,7 +285,7 @@ internal sealed unsafe partial class DesktopUi
     // display, under the path line.
     // ADR-0113 item 3 (phase R19, TASK-0336): and under "AGENT IS WAITING" when it is a line of its own there. Finding V235
     // (TASK-0461): on a landscape display too.
-    private float PanelTop => 16f + _inset.Y + TopBarHeight + 8f + (_portrait ? PathHeight : 0f) + _waitingLine;
+    private float PanelTop => 16f + _inset.Y + TopBarHeight + 8f + (_portrait ? LeastControlHeight : 0f) + _waitingLine;
 
     // The width of the open images on a display that is wide enough (V142, TASK-0302). Until TASK-0419 the panel had it too.
     private const float PanelWidth = 460f;

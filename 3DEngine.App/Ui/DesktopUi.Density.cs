@@ -7,6 +7,8 @@ namespace ThreeDEngine.Desktop.Ui;
 // the text of a list, for a mouse or a pen; "For touch" gives rows of 44 pixels, the target of a finger of ADR-0027 item 6.
 // The device gives the first density, and the net of the views changes it. Only the rows of the structure view change: the
 // ring, the anchors, the pad, the filter, "Show all" and each other control keep 44 pixels.
+// ADR-0221 item 4 (phase R47, TASK-0531): on a phone a row "For touch" and each other control are 48 units (48 dp), and a
+// row "Compact" keeps 30 units.
 internal sealed unsafe partial class DesktopUi
 {
     // ADR-0175 item 1: the two densities.
@@ -43,7 +45,7 @@ internal sealed unsafe partial class DesktopUi
     }
 
     // ADR-0175 item 1: the height of a row of the structure view in this density.
-    internal float StructureRowHeight => _density == RowDensity.Compact ? CompactRowHeight : RowHeight;
+    internal float StructureRowHeight => _density == RowDensity.Compact ? CompactRowHeight : TargetSize;
 
     // ADR-0175 item 2: "Compact" at the left of "Top" and "For touch" at its right. The cell of the density in use has the
     // colour of a tool in use. A tap changes the density and does not close the net, so the person sees the rows change.

@@ -7,7 +7,7 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0081', '0092', '0093', '0098']
-amended-by: ['0108', '0114', '0163', '0172']
+amended-by: ['0108', '0114', '0163', '0172', '0221']
 affects:
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Panel.cs
@@ -90,6 +90,9 @@ A probe of TASK-0336 at v0.316 drew the window at eleven sizes in four states an
    density of the pixels of 1. The emulator of the pipeline (run 46598333599) gives 1080 by 2253 at a scale of 2.625. So
    a control of 44 units is about 2.6 mm high on the S23 Ultra, and the sizes of item 1 are not the sizes of that phone.
    The scale of the user interface that this item asks for is not done; R-0059 holds it.
+   ADR-0221 item 5 (phase R47, TASK-0531): the window of a phone takes the scale of the display, so the units of a phone
+   are dp. The S23 Ultra gives 384 by 823 units and the emulator 411 by 858, and the rule of item 1 holds for the interface
+   of a phone at those sizes, both in landscape, and at 360 by 640.
 
 ## Consequences
 
@@ -128,3 +131,4 @@ over the scene, and their labels are 0.50 to 0.73 of the size of the font (item 
   with a selected face the ring of the body turns down 0.13 radians. The size of the moved labels was not measured again.
 - 2026-12-03 · TASK-0505 · Item 7 (phase R35, register entry R-0059): the S23 Ultra gives 1440 by 3088 pixels in the units of
   `SDL_GetWindowSize`, with a scale of the display of 3.75; the units on Android are pixels.
+- 2026-12-06 · TASK-0531 · ADR-0221 item 5 amends item 7: the units of a phone are dp (phase R47, register entry R-0059).

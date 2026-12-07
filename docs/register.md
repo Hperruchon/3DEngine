@@ -261,29 +261,6 @@ Exit: a phase gives the phone a project file through the document picker, or the
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
 
-### R-0059 · The unit of the size of the window on the phone is not known
-- class: question
-- opened: 2026-11-10
-- due: 2027-02-08
-- extended: no
-- refs: `3DEngine.Vulkan/Window.cs` (Extent), `docs/adr/0113-the-layout-at-each-phone-size-and-small-window.md` item 7,
-  TASK-0336
-The layout of ADR-0113 holds at sizes in the units of `SDL_GetWindowSize`. At its default resolution the S23 Ultra gives
-1080 by 2316 if that size is in pixels, or about 384 by 824 if it is in points that do not depend on the density. In
-pixels, a control of 44 pixels is about 2 millimetres high on that screen, and the test sizes do not include 1080 by 2316.
-This session did not read the value on the phone or on the emulator; the numbers come from general knowledge.
-Exit: a run on the S23 Ultra or on the emulator records the size that the window gives, and ADR-0113 adds that size to its
-list, with a scale of the user interface if the size is in pixels.
-Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
-to the log, so row R35 adds it first.
-Progress 2026-12-03: TASK-0505 (R35) wrote the size to the log. On the S23 Ultra of the owner `SDL_GetWindowSize` gives 1440 by
-3088, the same as the pixels, with a scale of the display of 3.75; the emulator gives 1080 by 2253 at 2.625. The units are
-pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 2.6 mm high on that phone. The scale of the user
-interface of the exit is not done, so this entry stays open for it.
-Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) shows the cost. A control of 44 pixels is about 2.2 mm
-high at about 500 pixels per inch; the line of 2026-12-03 gave 2.6 mm in error. The home panel is about 420 by 170 pixels on a screen of 1440 by 3088. The setting "For touch" was on and does not
-change it (TASK-0523). The owner answered "All A for Q1-Q6": row R47 is the task of the exit.
-
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt
 - opened: 2026-11-28
@@ -577,6 +554,35 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0059 · The unit of the size of the window on the phone is not known
+- class: question
+- opened: 2026-11-10
+- due: 2027-02-08
+- extended: no
+- refs: `3DEngine.Vulkan/Window.cs` (Extent), `docs/adr/0113-the-layout-at-each-phone-size-and-small-window.md` item 7,
+  TASK-0336
+The layout of ADR-0113 holds at sizes in the units of `SDL_GetWindowSize`. At its default resolution the S23 Ultra gives
+1080 by 2316 if that size is in pixels, or about 384 by 824 if it is in points that do not depend on the density. In
+pixels, a control of 44 pixels is about 2 millimetres high on that screen, and the test sizes do not include 1080 by 2316.
+This session did not read the value on the phone or on the emulator; the numbers come from general knowledge.
+Exit: a run on the S23 Ultra or on the emulator records the size that the window gives, and ADR-0113 adds that size to its
+list, with a scale of the user interface if the size is in pixels.
+Progress 2026-11-26: the owner asked how to install the app for this run (TASK-0472). The app writes no size of its window
+to the log, so row R35 adds it first.
+Progress 2026-12-03: TASK-0505 (R35) wrote the size to the log. On the S23 Ultra of the owner `SDL_GetWindowSize` gives 1440 by
+3088, the same as the pixels, with a scale of the display of 3.75; the emulator gives 1080 by 2253 at 2.625. The units are
+pixels, and ADR-0113 item 7 records the values. A control of 44 pixels is about 2.6 mm high on that phone. The scale of the user
+interface of the exit is not done, so this entry stays open for it.
+Progress 2026-12-06: the review of the phone (`docs/proposals/2026-12-06-owner-review-phone.md`, B3) shows the cost. A control of 44 pixels is about 2.2 mm
+high at about 500 pixels per inch; the line of 2026-12-03 gave 2.6 mm in error. The home panel is about 420 by 170 pixels on a screen of 1440 by 3088. The setting "For touch" was on and does not
+change it (TASK-0523). The owner answered "All A for Q1-Q6": row R47 is the task of the exit.
+Progress 2026-12-06: TASK-0531 (R47, ADR-0221) gives the window of the phone the scale of the display, so its units are dp
+(384 by 823 on the S23 Ultra), and adds those sizes to the layout tests of a phone. The entry closes when R47 merges.
+
+Closed 2026-12-06 · resolved · TASK-0531 · ADR-0221. The window of the phone takes the scale of the display, so its
+units are dp, and each target of a phone is at least 48 dp. Run 47718714854 on the emulator gave the scale 2.625 and the size 411
+by 858 units. The owner checks the size of the controls on the S23 Ultra (R-0097).
 
 ### R-0096 · On the phone the app stayed black after a return from the background
 - class: risk

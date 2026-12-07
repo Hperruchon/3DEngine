@@ -90,7 +90,7 @@ internal sealed unsafe partial class DesktopUi
     // Finding V136 of the codebase review of 2026-11-07 (c) (TASK-0281): the portrait corner is 8 pixels above the top of the
     // anchors (anchorsTop), so no segment is under Frame; until TASK-0281 the first segment, Line or Move, was under it at 390
     // by 844.
-    internal static RingLayout Layout(Vector2 display, Vector2 centre, int count, float body = 0f, Vector4 inset = default, float anchorsTop = float.MaxValue)
+    internal static RingLayout Layout(Vector2 display, Vector2 centre, int count, float body = 0f, Vector4 inset = default, float anchorsTop = float.MaxValue, float least = ValueSize)
     {
         var span = (count * RingSegment) + ((count - 1) * RingGap);
         if (Portrait(display))
@@ -98,7 +98,7 @@ internal sealed unsafe partial class DesktopUi
             var segment = Math.Min(RingSegment, ((MathF.PI / 2f) - ((count - 1) * RingGap)) / Math.Max(count, 1));
             // ADR-0086 item 3 (TASK-0275): the inner radius grows when a narrow segment would be less than 46 pixels at it
             // (44 and a margin of 2), as the five tools of a sketch need (0.28 radians).
-            var portraitInner = Math.Max(150f, (ValueSize + 2f) / segment);
+            var portraitInner = Math.Max(150f, (least + 2f) / segment);
             return new RingLayout(new Vector2(display.X - 16f - inset.Z, Math.Min(display.Y - 16f - inset.W, anchorsTop - 8f)), portraitInner, MathF.PI, 1f, segment);
         }
 
@@ -114,7 +114,7 @@ internal sealed unsafe partial class DesktopUi
         var clamped = new Vector2(Math.Clamp(centre.X, reach, Math.Max(reach, display.X - reach)), Math.Clamp(centre.Y, reach, Math.Max(reach, display.Y - reach)));
         // ADR-0119 item 2 (phase R18e, TASK-0346): the segments of a landscape ring span at most RingSpan; more than four segments
         // are narrower, and each keeps at least 46 pixels at the inner radius.
-        var landscapeSegment = Math.Min(RingSegment, Math.Max((RingSpan - ((count - 1) * RingGap)) / Math.Max(count, 1), (ValueSize + 2f) / inner));
+        var landscapeSegment = Math.Min(RingSegment, Math.Max((RingSpan - ((count - 1) * RingGap)) / Math.Max(count, 1), (least + 2f) / inner));
         var landscapeSpan = (count * landscapeSegment) + ((count - 1) * RingGap);
         return new RingLayout(clamped, inner, -landscapeSpan / 2f, 1f, landscapeSegment);
     }
@@ -131,18 +131,18 @@ internal sealed unsafe partial class DesktopUi
     // right, and the rows then end left of it (ActiveSketchRows). Its first tool starts under a line "above", the bottom of
     // the command line on a landscape display. Until TASK-0418 the ring went past the right edge at 600 by 560, and its
     // first tool was under the command line at 640 by 360.
-    internal static RingLayout SketchLayout(Vector2 display, Vector2 centre, int count, float sketch, float rowsRight, float above = 0f)
+    internal static RingLayout SketchLayout(Vector2 display, Vector2 centre, int count, float sketch, float rowsRight, float above = 0f, float least = ValueSize)
     {
         var span = (count * RingSegment) + ((count - 1) * RingGap);
         // ADR-0120 item 2 (phase R18f, TASK-0347): the rule of the span of a body ring (ADR-0119 item 2), so the tools of a sketch
         // end before Accept of a proposal. A sketch needs each of its tools, so the inner radius grows until a narrowed segment is
         // at least 46 pixels at it, as a portrait ring does (ADR-0086 item 3), up to the half of the display.
         var target = (RingSpan - ((count - 1) * RingGap)) / Math.Max(count, 1);
-        var inner = Math.Min(Math.Max(Math.Max(100f, sketch + 24f), target < RingSegment ? (ValueSize + 2f) / target : 0f), Math.Max(100f, (display.Y / 2f) - 16f - RingBand));
+        var inner = Math.Min(Math.Max(Math.Max(100f, sketch + 24f), target < RingSegment ? (least + 2f) / target : 0f), Math.Max(100f, (display.Y / 2f) - 16f - RingBand));
         var reach = inner + RingBand + 16f;
         var x = Math.Max(Math.Min(centre.X, display.X - reach), Math.Min(rowsRight, display.X - reach));
         var y = Math.Clamp(centre.Y, reach, Math.Max(reach, display.Y - reach));
-        var segment = Math.Min(RingSegment, Math.Max(target, (ValueSize + 2f) / inner));
+        var segment = Math.Min(RingSegment, Math.Max(target, (least + 2f) / inner));
         var narrowed = (count * segment) + ((count - 1) * RingGap);
         var start = -narrowed / 2f;
         var outer = inner + RingBand;
@@ -231,11 +231,11 @@ internal sealed unsafe partial class DesktopUi
     }
 
     // ADR-0116 item 1: the box of a face of a segment, grown by the margin and then to at least 44 by 44 pixels about its centre.
-    internal static Vector4 TargetOf(Vector2 min, Vector2 max)
+    internal static Vector4 TargetOf(Vector2 min, Vector2 max, float least = ValueSize)
     {
         var (a, b) = (min - new Vector2(RingTargetMargin), max + new Vector2(RingTargetMargin));
         var centre = (a + b) / 2f;
-        var half = Vector2.Max((b - a) / 2f, new Vector2(ValueSize / 2f));
+        var half = Vector2.Max((b - a) / 2f, new Vector2(least / 2f));
         return new Vector4(centre.X - half.X, centre.Y - half.Y, centre.X + half.X, centre.Y + half.Y);
     }
 
@@ -244,7 +244,7 @@ internal sealed unsafe partial class DesktopUi
     private Vector4 TargetOfFace(RingLayout ring, RingSegmentLayout segment, (Vector2 Place, Vector2? Icon, bool Plate) face, Vector2 displaySize, IReadOnlyList<string> labels)
     {
         var box = FaceBox(ring, segment, face, displaySize, labels);
-        return TargetOf(new Vector2(box.X, box.Y), new Vector2(box.Z, box.W));
+        return TargetOf(new Vector2(box.X, box.Y), new Vector2(box.Z, box.W), TargetSize);
     }
 
     // The box of the label and of the icon of a segment.
@@ -347,7 +347,7 @@ internal sealed unsafe partial class DesktopUi
         => [.. ring.Segments(labels).Select(segment =>
         {
             var face = FaceBox(ring, segment, SegmentFace(ring, segment, displaySize, false, labels), displaySize, labels);
-            return (face, TargetOf(new Vector2(face.X, face.Y), new Vector2(face.Z, face.W)));
+            return (face, TargetOf(new Vector2(face.X, face.Y), new Vector2(face.Z, face.W), TargetSize));
         })];
 
     // ADR-0132 item 1 (phase R18l, TASK-0363): on the corner ring of a portrait display the segments near its top are side by
@@ -556,10 +556,10 @@ internal sealed unsafe partial class DesktopUi
         if (!_sketchActive && body is not null && Places(body) && !ChoosesJoint(body))
         {
             var spares = new[] { JointLabel, SnapLabel, TurnLabel };
-            var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop);
+            var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop, TargetSize);
             foreach (var spare in spares)
             {
-                var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop);
+                var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
                 if (trial.Inner == without.Inner && (labels.Count * trial.Segment) + ((labels.Count - 1) * RingGap) <= RingSpan + 0.001f)
                     break;
                 labels.Remove(spare);
@@ -570,15 +570,15 @@ internal sealed unsafe partial class DesktopUi
         {
             foreach (var spare in new[] { RenameLabel, EditSketchLabel, DimensionsLabel })
             {
-                var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop);
+                var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
                 if ((labels.Count * trial.Segment) + ((labels.Count - 1) * RingGap) <= RingSpan + 0.001f)
                     break;
                 labels.Remove(spare);
             }
         }
         var ring = sketchRing
-            ? SketchLayout(displaySize, at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + MinimumControlHeight + 8f)
-            : Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop);
+            ? SketchLayout(displaySize, at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + LeastControlHeight + 8f, TargetSize)
+            : Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
         // ADR-0113 item 5 (phase R32b, TASK-0469): the landscape ring of the part moves away from the windows of the top left.
         if (!_sketchActive && _partRing && !Portrait(displaySize))
             ring = AwayFromWindows(ring, labels, displaySize);

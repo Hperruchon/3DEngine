@@ -230,6 +230,9 @@ internal static class PhoneHost
     // the turn of the activity of the session.
     private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number, int turn)
     {
+        // ADR-0221 item 1 (phase R47, TASK-0531): the units of the user interface are the points of Android, so a control of
+        // 48 units is 48 dp at each scale of the display. The engine reads the scale when it makes its interface.
+        window.UiScale = UiScaleOf(window);
         using var engine = new NativeThreeDEngine(window, host, document: files, assets: assets);
         PhoneMeasure? measureRun = null;
         // The audit of Codex of the phone host at d5209a2 (TASK-0286): the surface can be lost while the new engine makes
@@ -340,13 +343,28 @@ internal static class PhoneHost
 
     // Phase R35 (TASK-0505, R-0059): the line of the size of the window, in its units and in pixels, and the scale of the
     // display, which tell if SDL_GetWindowSize gives pixels or points on this phone.
+    // ADR-0221 item 1 (TASK-0531): the line also gives the scale of the user interface and the size in its units.
     private static unsafe string WindowLine(Window window)
     {
-        var extent = window.Extent;
-        var pixels = window.PixelExtent;
+        int width, height;
         var handle = SDL_GetWindowFromID(window.Id);
-        return PhoneMeasure.WindowLine((int)extent.width, (int)extent.height, (int)pixels.width, (int)pixels.height,
-            SDL_GetWindowDisplayScale(handle), SDL_GetWindowPixelDensity(handle));
+        _ = SDL_GetWindowSize(handle, &width, &height);
+        var pixels = window.PixelExtent;
+        var units = window.Extent;
+        return PhoneMeasure.WindowLine(width, height, (int)pixels.width, (int)pixels.height,
+            SDL_GetWindowDisplayScale(handle), SDL_GetWindowPixelDensity(handle))
+            + string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $" The scale of the user interface is {window.UiScale:0.###}, so the window is {units.width} by {units.height} units.");
+    }
+
+    // ADR-0221 item 1: the scale of the user interface of this window (PhoneMeasure.UiScale).
+    private static unsafe float UiScaleOf(Window window)
+    {
+        int width, height;
+        var handle = SDL_GetWindowFromID(window.Id);
+        _ = SDL_GetWindowSize(handle, &width, &height);
+        var pixels = window.PixelExtent;
+        return PhoneMeasure.UiScale(width, height, (int)pixels.width, (int)pixels.height, SDL_GetWindowDisplayScale(handle));
     }
 
     // Phase R35 (TASK-0505, R-0061): the measure run on the session of this time in the foreground. The box and the cylinder
