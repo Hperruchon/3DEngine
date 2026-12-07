@@ -96,3 +96,5 @@ the words "Back to the document", and no key for the home view (ADR-0222 item 5)
   cell of "3D" (ADR-0222, Context).
 - 2026-12-06: five injections, each restored from its saved text, made a named test fail: the word "Home", the way back
   on each home screen, the home view in a flat view, the cell of the 3D view, and no command "Home view".
+- 2026-12-06: the branch merged the close of R47 (`4a6faeee`, v0.515), which holds `main` at `29d07114` (the codebase
+  review, v0.514). The counts of `eng/test-floor.txt` had a conflict; each count is the sum of the two changes.

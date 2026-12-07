@@ -38,8 +38,6 @@ internal static class PhoneHost
     // ADR-0219 item 4 (TASK-0528): picker opens the picker of "Import STL..." after the first frame of the session.
     public static void Run(bool probe = false, int turn = 0, bool measure = false, bool picker = false)
     {
-        _measurePending = measure;
-        _pickerPending = picker;
         try
         {
             // ADR-0204 item 6 (TASK-0507, finding E39): the one choice of the backend of each host.
@@ -62,7 +60,6 @@ internal static class PhoneHost
                     Console.Error.WriteLine($"3DEngine: determinism-line {line}");
             }
 
-            BlockOnPause();
             // ADR-0079 item 4 (P0.103, TASK-0255): a session of a destroyed activity ends before its window, and a session
             // waits until the window of an earlier session is gone. Run 42308415060: the activity was destroyed during the
             // probe, the new session made its window, and this session then could not make one.
@@ -72,18 +69,26 @@ internal static class PhoneHost
                 ?? throw new TimeoutException("The window of an earlier session of this process stayed for 10 seconds.");
             if (Stale(turn))
                 return;
+            // ADR-0219 item 3 (TASK-0528, findings D6 and D7 of the codebase review of 2026-12-06): the hint and the flags of
+            // the test come after the earlier session gave up the window, because its SDL_Quit removes each hint of SDL and it
+            // reads the flags until its end.
+            BlockOnPause();
+            _measurePending = measure;
+            _pickerPending = picker;
+            // Finding V112 (TASK-0250): the session destroys its window at its end, so a later session of this process, after a
+            // new start of the activity (ADR-0079), makes its own; SDL on Android permits one window.
+            var window = new Window("3DEngine", 1080, 2316);
             // ADR-0219 item 2 (phase R46, TASK-0528): the document of an earlier session of this process, which its destroyed
             // activity left, goes on in this session; the earlier session stored it before it gave up the window. Else ADR-0083
             // D1 and D6 (TASK-0260): the store of the phone, in the folder of the application, and the files of the run: the
-            // home screen at the start, and a new part as a new session in the same window.
+            // home screen at the start, and a new part as a new session in the same window. Finding D1 of the codebase review
+            // of 2026-12-06: the session takes the document only after its window exists, so a window that fails leaves the
+            // document for the next session (run 47711192286).
             var document = Interlocked.Exchange(ref s_kept, null);
             if (document is not null)
                 Console.Error.WriteLine($"3DEngine: the session takes document {document.Number} of the earlier session.");
             var assets = document?.Assets ?? new AssetStore(AssetStore.Default);
             var files = document?.Files ?? new PhoneFiles();
-            // Finding V112 (TASK-0250): the session destroys its window at its end, so a later session of this process, after a
-            // new start of the activity (ADR-0079), makes its own; SDL on Android permits one window.
-            var window = new Window("3DEngine", 1080, 2316);
             LocalSessionHost? host = null;
             var number = 0;
             var keep = false;
@@ -106,7 +111,7 @@ internal static class PhoneHost
                         break;
                     }
 
-                    var step = Foreground(window, host, files, assets, number);
+                    var step = Foreground(window, host, files, assets, number, turn);
                     if (step is Session.NewPart or Session.NewPartAfterLostSurface)
                     {
                         host.Dispose();
@@ -221,8 +226,9 @@ internal static class PhoneHost
         return !after.NewPart ? Session.LostSurface : after.Wait ? Session.NewPartAfterLostSurface : Session.NewPart;
     }
 
-    // The loop of one time in the foreground. number is the number of the document of the host (ADR-0219 item 2).
-    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number)
+    // The loop of one time in the foreground. number is the number of the document of the host (ADR-0219 item 2), and turn is
+    // the turn of the activity of the session.
+    private static unsafe Session Foreground(Window window, LocalSessionHost host, PhoneFiles files, AssetStore assets, int number, int turn)
     {
         // ADR-0221 item 1 (phase R47, TASK-0531): the units of the user interface are the points of Android, so a control of
         // 48 units is 48 dp at each scale of the display. The engine reads the scale when it makes its interface.
@@ -268,6 +274,15 @@ internal static class PhoneHost
                 }
 
                 engine.HandleEvent(sdlEvent);
+            }
+
+            // ADR-0219 item 3 (TASK-0528): a newer activity holds SDL from its create, and the callbacks of this activity leave
+            // SDL then (MainActivity). So the engine of a stale session ends at its next frame, and the session gives up the
+            // window; until run 47712828799 it drew on until its surface was lost, and SDL then paused it with no resume.
+            if (turn != 0 && !SessionTurns.Phone.IsLast(turn))
+            {
+                Console.Error.WriteLine("3DEngine: a newer activity was created, so the engine of this session ends.");
+                return Session.Quit;
             }
 
             long now = System.Diagnostics.Stopwatch.GetTimestamp();

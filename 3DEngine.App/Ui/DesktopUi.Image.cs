@@ -102,7 +102,7 @@ internal sealed unsafe partial class DesktopUi
                 SameLineIfFits(ButtonWidth(ApplyCalibrationLabel));
                 // A text that is not a number gives NaN, and the engine refuses it with its reason.
                 if (ImGui.Button(ApplyCalibrationLabel))
-                    _actions.Add(new CalibrateImageAction(double.TryParse(_distance, NumberStyles.Float, CultureInfo.InvariantCulture, out var distance) ? distance : double.NaN));
+                    _actions.Add(new CalibrateImageAction(CalibrationDistance(_distance)));
                 Item(ApplyCalibrationLabel);
                 if (ImGui.Button(CancelCalibrationLabel))
                     _actions.Add(new CancelCalibrationAction());
@@ -142,6 +142,12 @@ internal sealed unsafe partial class DesktopUi
     private Vector4? _imagesBox;
 
     public Vector4? ImagesRectangle => _imagesBox;
+
+    // The distance of the calibration of an image. A text that is not a number gives NaN, and the engine refuses it with its
+    // reason. Finding V245 of the codebase reviews of 2026-11-29 and 2026-12-06 (phase R47, TASK-0531): a comma is the decimal
+    // sign, as in the pad (NumericPad.Append, answer Q2 A of the owner); until TASK-0531 "12,5" gave NaN.
+    internal static double CalibrationDistance(string text)
+        => double.TryParse(text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var distance) ? distance : double.NaN;
 
     // The short name of the asset of an image, its size in pixels, its datum and its scale.
     public static string ImageTitle(ImageRecord image)

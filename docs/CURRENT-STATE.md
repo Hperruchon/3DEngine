@@ -16339,39 +16339,68 @@ and no background event is open (`EngineWait`). A wait after a background event 
 
 **The destroy of the activity.** SDL marks its events as destroyed at the destroy of the activity, and only `SDL_Quit` clears the
 mark. Each session now ends SDL after its window. A session that ends at the destroy of its activity keeps its document, its
-files and its store for the next session of the process, which takes them only when it holds the window. The log names the
-number of the document of each engine.
+files and its store for the next session of the process, which takes them only when it holds the window and its own window
+exists. The log names the number of the document of each engine.
+
+**The order of the old and the new activity.** After a start with NEW_TASK and CLEAR_TASK, Android creates the new activity
+before it stops and destroys the old one, and SDL keeps the state of its life cycle in statics that both activities share. So
+SDL belongs to the newest activity from its create. Each callback of the life cycle of a stale activity runs while
+`mBrokenLibraries` is true and gets back the state of SDL, its surface skips SDL, and the engine of a stale session ends at its
+next frame. A create resumes a session that SDL paused in the background, before the create of SDL (ADR-0219 item 3).
 
 **The test of the emulator.** The extra "picker" opens the picker of "Import STL..." after the first frame. The job then
 cancels the picker, presses the Home key and starts the app again, and starts the activity with NEW_TASK and CLEAR_TASK, so
-Android destroys it and creates a new one in the same process. After each return the engine must draw document 1 in the same
+Android destroys it and creates a new one in the same process. Then it presses the Home key and starts the activity so again,
+for a destroy in the background. After each return the engine must draw document 1 in the same
 process. The program keeps the keyboard of Android open, and the keyboard took each Back key (runs 47706918490 and
 47707800000; B4), so the job does not use Back. The setting "Don't keep activities" only stopped the activity (run
 47708799780).
 
-**Proof.** Run 47709728245 of `7b286f7a` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1
-after the picker, after the Home key and after the destroy, in process 3488, and the new session took document 1 of the earlier
-session. Two injections, each on its own branch: the old wait for a foreground event (run 47706943608) failed after the picker,
+**Proof.** Run 47714998998 of `d16065b9` passed each of its 7 jobs in attempt 1. On the emulator the engine drew document 1 after
+the picker, after the Home key, after the destroy and after the destroy in the background, in the same process. Run
+47709728245 of `7b286f7a` passed before only because the old activity was destroyed before the new window; three later runs
+failed in other orders (below). Two injections, each on its own branch: the old wait for a foreground event (run 47706943608) failed after the picker,
 and no `SDL_Quit` (run 47709731610) failed in `PhoneLifecycleTests` and on the emulator ("after the destroy: the engine drew
-no frame in 60 seconds"). A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set
+no frame in 60 seconds"). Ten local injections, each restored from its saved text, failed in `PhoneLifecycleTests`: the take
+of the document before the window, the hint before the hold of the window, the stop, the destroy and the lost surface of a
+stale activity that reach SDL, the flag and the next state that do not come back, the engine of a stale session that draws
+on, no resume at the create, and the resume after the create of SDL. A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set
 check and `eng/repo-gates` pass.
 
 Correction:
 - R-0097 said that the job of the emulator proves the Back key. It proves a destroy of the activity by a new start; the entry
   now says so.
+- The first close of R46 (`f74b4790`) set TASK-0528 Done before its run was green. Run 47711192286 failed on the emulator, and
+  runs 47712817236 and 47712828799 of the first fix (`7046bca0`) failed too. `d16065b9` sets the task Done again, and this
+  entry gives its run.
+- The codebase review of 2026-12-06 read the branch at `eb22fa4f` and found four defects: the take of the document before the
+  window (D1), `governed-by` without ADR-0220 (D4), and the hint and the flags of the test before the hold of the window (D6,
+  D7). This row corrects each one before its merge. The job of the emulator also reads its log again 5 seconds after the
+  draw, so a later crash fails it (D5).
+
+Open findings in the files of this row:
+- V143 stays open. The check of a stale session in `MainActivity.Main` can still race with a new create. This row makes the
+  callbacks of a stale activity leave SDL, but no run shows the race of V143.
+- V144 stays open. ADR-0079 item 5 still gives an inferred cause as fact. ADR-0219 amends item 3 only, and no run shows the
+  cause of V141.
 
 Not verified:
 - No run tested the Back key: the keyboard takes it on the emulator. The owner repeats the three cases on the S23 Ultra
   (R-0097).
 - The emulator runs Vulkan in software. The S23 Ultra can give another order of the events of Android.
+- In run 47714998998 Android destroyed the activity in the background before it created the new one, so the destroy woke
+  the earlier session, and the resume at the create came after its end. The run shows that the resume does no harm, not that
+  it is necessary. No run gave the other order.
 
-New tests: 3 in `PhoneLifecycleTests`. The test list holds 3697 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1072 in
+New tests: 6 in `PhoneLifecycleTests`. The test list holds 3700 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1075 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0097 opened, R-0088 and R-0096 closed). New
 diagnostic codes: 0. Since the review of v0.484, 15 product milestones followed it; the limit is fifteen, so a review is due
 before the next product milestone. The failed runs since the entry v0.513, from the runs: runs 47706918490 of `cac04a37`,
 47707800000 of `ee21bf02` and 47708799780 of `8f9fa784` on `r46-phone-keeps-document` failed at the job of the emulator in
 attempt 1 (the Back key and the setting above); runs 47706943608 on `r46-inject-b1` and 47706947490, 47707813243,
-47708803608 and 47709731610 on `r46-inject-b2` failed as the injections must. Run 47708916215 of `f8efdd68` on `main` passed
+47708803608 and 47709731610 on `r46-inject-b2` failed as the injections must; runs 47711192286 of `f74b4790` and 47712817236
+of `7046bca0` on `r46-phone-keeps-document` and 47712828799 of `7046bca0` on `r46-second-run` failed at the job of the
+emulator in attempt 1 (the order of the activities above). Run 47708916215 of `f8efdd68` on `main` passed
 each of its 7 jobs in attempt 1.
 
 ## v0.513 — The fork of the agent (P27, TASK-0529)
@@ -16425,3 +16454,65 @@ holds 3694 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1069 in `3DEngine.I
 entries: 14 of 15. New diagnostic codes: 4. Since the review of v0.484, 14 product milestones followed it; the limit is fifteen.
 The failed runs since the entry v0.511, from the runs: none; run 47699752282 of `c2717615` on `main` passed each of its 7 jobs
 in attempt 1.
+
+## v0.514 — The codebase review of 2026-12-06 (governance, TASK-0530)
+
+Fifteen product milestones follow v0.483, the version that the review of 2026-11-29 examined, so the next product milestone,
+R47, needed a review. `docs/reviews/2026-12-06-codebase-review.md` examines `299e19f8`, the merge of R46. Four agents read the
+range `0f847a22..eb22fa4f` and changed no file in the repository; the session read each of their findings in the code, and read
+the last changes of R46 and their runs.
+
+The range fixed nine findings that the last review counted open: E261, V241, E263 to E266, V243, V244 and E39. R46 fixed the
+last part of V124, and the owner closed E17. The review found four defects of R46 before its merge (D1, D4, D6 and D7), and
+R46 corrected them, so they have no identifier. No new finding is critical or high. Five are medium: E267, a pair that the
+piece limit refuses ends the checks of a preview; E268, the join of the tiles costs time in the square of the facets of one
+flat face; E269, the replay of the fork of the agent can leave the fork on an old base; T213, the gate of the platforms passes
+an emulator job that never runs; and T214, the gate of the self-review skips a task that stays Active. Seven are low: E270,
+V246, V247, T210, T211, T212 and T215. A medium or low finding gets no task of its own (`docs/templates.md`, section 7); a task
+that changes its file corrects it. The review asks no question.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Run 47716199553 of
+`5523ab7c`, which has the tree of the examined merge, passed each of its 7 jobs in attempt 1. Not verified: continuous
+integration has not run on this commit; the probes ran outside the repository; V247 is plausible only, because nobody ran the
+window.
+
+New tests: 0. The test list holds 3700 (2230 in `Engine.Tests`, 392 in `3DEngine.Tests`, 1075 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 11 medium and 26
+low. The failed runs since the entry v0.512, from the runs: none; run 47716941670 of `299e19f8` on `main` passed each
+of its 7 jobs in attempt 1.
+
+## v0.515 — The scale of the display and targets of 48 dp on the phone (R47, TASK-0531)
+
+Row R47 gives the window of the phone the scale of the display, so a unit of the user interface is a dp, and makes each target
+of a phone at least 48 dp (ADR-0221), as the owner decided on 2026-12-06 (Q2 A of the review of the phone; B3). Until this
+entry a control of 44 pixels was about 2.2 mm high on the S23 Ultra.
+
+**The units.** `Window.UiScale` is the scale of the display when the size of SDL is in pixels, and 1 on each other host. The size
+of the window, the safe insets and the place of a mouse divide by it; the swapchain keeps the pixels. The S23 Ultra gives 384 by
+823 units and the emulator 411 by 858. The letters draw at the pixels of the display, so a letter of 26 units is sharp.
+
+**The targets.** With the flag `phone`, each control is at least 48 units high and each target at least 48 units on each side:
+the tools of the ring, the chips, the history, the rows, the path line, the pad, the home screen and the lists. The desktop keeps
+44 units, and its images do not change. A phone starts "For touch"; "Compact" keeps rows of 30 units for the pen.
+
+**Proof.** Run 47718714854 of `93a5b0a2` passed each of its 7 jobs in attempt 1; the job of the emulator gave "The scale of the user interface is 2.625, so the window is 411 by 858 units".
+`PhoneTargetTests` holds a target of at least 48 units for each control of the home screen, each tool of the ring and each field
+and key of the pad, and the layout rule at the sizes of a phone. A clean build gives 0 warnings, and `dotnet build
+3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Findings of the codebase review of 2026-12-06 in the files of this row:
+- V245 is fixed: a comma is the decimal sign of the command line and of the distance of a calibration, as in the pad
+  (`TypedValueTests`). Two injections, each restored from its saved text, made the test fail.
+- T212 is fixed: the layout test has the states MeshBody and JointChoice. Two injections, a mesh body with "Move" and a choice
+  of a joint that shows the tools, made the layout tests fail.
+- V246 and V247 stay open. This row changes one call in `NativeThreeDEngine.cs`, not the flow of the arms of Turn, Snap and
+  Joint, which V246 needs in a class of its own.
+
+Not verified:
+- The emulator gives the scale 2.625. No run on the S23 Ultra gave 3.75 with this change; the owner checks the controls there
+  (R-0097).
+
+New tests: 28 (7 in `3DEngine.Tests`, 21 in `3DEngine.ImageTests`). The test list holds 3728 (2230 in `Engine.Tests`, 399 in
+`3DEngine.Tests`, 1096 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0059 closed). New
+diagnostic codes: 0. Since the review of v0.513, 1 product milestone followed it. The failed runs since the entry v0.514, from
+the runs: none; run 47718692708 of `29d07114` on `main` passed each of its 7 jobs in attempt 1.

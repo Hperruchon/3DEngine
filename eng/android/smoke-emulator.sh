@@ -145,7 +145,26 @@ if [ "$drawn" = 1 ]; then
   done
   [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
   wait_draw 4 "after the destroy"
+  # Finding D5 of the codebase review of 2026-12-06: a crash a few seconds after the last draw must fail the job, so the log
+  # is read again after 5 seconds, before the checks below and the checks of a crash. ADR-0219 item 3 (runs 47711192286,
+  # 47712817236 and 47712828799): Android stops and destroys the old activity after it creates the new one, and each callback
+  # of the old activity must leave SDL.
+  sleep 5
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
   grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
+  # 4 A destroy of the activity in the background (ADR-0219 item 3). The Home key pauses SDL, and the session waits for a
+  # resume with no time limit. The create of the new activity resumes SDL first, so the earlier session sees its stale turn.
+  timeout 30 "$adb" shell input keyevent KEYCODE_HOME || true
+  sleep 3
+  timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
+  wait_draw 5 "after the destroy in the background"
+  sleep 5
+  timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+  grep -q "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." "$report" \
+    || lifecycle_fail "after the Home key the create did not resume the earlier session"
+  grep -E "3DEngine: (a newer activity|an earlier session waits)" "$report" | head -n 12 | while IFS= read -r stale; do
+    echo "::notice title=Life cycle::${stale:0:200}"
+  done
   if grep -q "failed to create window" "$report"; then
     lifecycle_fail "a session could not make its window: $(grep -m 1 "failed to create window" "$report" | cut -c1-300)"
   fi
@@ -153,7 +172,7 @@ if [ "$drawn" = 1 ]; then
   if [ -z "$first_pid" ] || [ "$first_pid" != "$last_pid" ]; then
     lifecycle_fail "the process changed from '$first_pid' to '$last_pid', so the test proves nothing"
   fi
-  echo "::notice title=Life cycle::the picker, the Home key and a destroy of the activity kept document 1 in process $first_pid"
+  echo "::notice title=Life cycle::the picker, the Home key and two destroys of the activity kept document 1 in process $first_pid"
 else
   echo "::warning title=Life cycle::the program drew no first frame, so the test of the life cycle did not run"
 fi
