@@ -42,10 +42,11 @@ Each domain keeps its own model. The platform does not put CAD, electrical diagr
 biological data in one geometry structure. A domain object gives its own data, and it gives one or
 more visual representations. The visual representation is derived. It is never the authority.
 
-## The twenty objectives
+## The twenty-one objectives
 
-The owner confirmed each objective on 2026-09-20, in step 1 of the review that TASK-0015 records.
-No file held the list until TASK-0029 recorded it. A document cites an objective by its number.
+The owner confirmed objectives 1 to 20 on 2026-09-20, in step 1 of the review that TASK-0015 records.
+No file held the list until TASK-0029 recorded it. The owner chose the words of objective 21 on 2026-12-06
+(ADR-0213 item 16), and TASK-0533 recorded it. A document cites an objective by its number.
 `Engine.Tests/Governance/ObjectiveReferenceGateTests.cs` fails when a cited number does not exist.
 
 A change to an objective needs a decision from the owner. See `CLAUDE.md`, section "Workflow".
@@ -104,6 +105,12 @@ A change to an objective needs a decision from the owner. See `CLAUDE.md`, secti
 19. C# and the .NET platform are the default for the engine. Another language is acceptable when
     learning that language is also a goal.
 20. The project stays open source.
+
+### The work with an agent
+
+21. A person and an agent design together. The agent proposes a change, and the person sees the result and its checks
+    before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The agent
+    uses the same commands and queries as each other consumer.
 
 ## Target consumers
 
