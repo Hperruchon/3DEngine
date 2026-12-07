@@ -111,7 +111,7 @@ names. Do not read all of them.
 | [0103](0103-the-vision-library-stays-in-the-spike-on-opencvsharp5.md) | The vision library stays in the spike, on OpenCvSharp5 | Accepted | Vision | 0042 | — |
 | [0104](0104-the-history-arc.md) | The history arc shows the steps that made the selected body | Amended | Clients, rendering | — | 0116, 0119, 0123, 0130, 0172 |
 | [0105](0105-the-values-on-the-edges-of-an-active-sketch.md) | The values of an active sketch show on its edges | Amended | Clients, rendering | — | 0115 |
-| [0106](0106-open-project-shows-an-stl-file-too.md) | "Open project..." shows an STL file too, and an STL file goes to the import | Accepted | Persistence, clients | 0102 | — |
+| [0106](0106-open-project-shows-an-stl-file-too.md) | "Open project..." shows an STL file too, and an STL file goes to the import | Amended | Persistence, clients | 0102 | 0224 |
 | [0107](0107-the-arc-of-a-proposal-is-in-the-free-room.md) | With no ring of a body, the arc of a proposal is in the room right of the panel | Accepted | Clients | 0092 | — |
 | [0108](0108-the-look-of-the-render.md) | The window has the look of the render, an almost black ground and outlined controls with no fill | Amended | Clients, rendering | 0078, 0081, 0092, 0095, 0098, 0113 | 0150, 0186 |
 | [0109](0109-the-edges-of-the-body.md) | The edges of a body are lines, and the selected body is transparent with dashed hidden edges | Amended | Rendering, clients | 0029 | 0121, 0129, 0187 |
@@ -228,6 +228,7 @@ names. Do not read all of them.
 | [0221](0221-the-scale-and-the-targets-of-the-phone.md) | The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp | Accepted | Clients, layout | 0113, 0175 | — |
 | [0222](0222-start-and-the-home-view.md) | The control of the home screen is "Start", the net of the views has a home view, and the home screen goes back | Accepted | Clients, layout | 0083, 0127, 0138 | — |
 | [0223](0223-the-route-of-an-agent-to-its-fork.md) | The route of an agent to its fork - the commands of an agent on the desktop go to its fork, and only the person opens and saves | Accepted | Surface, agent, window | 0019, 0092, 0214, 0220 | — |
+| [0224](0224-open-project-opens-a-project.md) | "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do | Accepted | Persistence, clients | 0106 | — |
 
 ## Topics
 

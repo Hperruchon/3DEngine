@@ -39,26 +39,26 @@ internal sealed class WindowDialogs(Window window) : IFileDialogs
 }
 
 // The result of a step of the project path: the line of the document, or null to keep it, and a refusal that the home screen
-// shows as its message (finding V127, TASK-0271).
-internal readonly record struct FileOutcome(string? Line, (string Code, string Text)? Refusal = null);
+// shows as its message (finding V127, TASK-0271). ADR-0224 item 4 (phase R41, TASK-0536): Project is true when the refusal
+// comes from the open of a project, so that "Choose another file" opens the dialog of a project again, not of an STL file.
+internal readonly record struct FileOutcome(string? Line, (string Code, string Text)? Refusal = null, bool Project = false);
 
 // ADR-0102 (phase P9g, TASK-0316): the project path of the window, with no terminal. A person opens a project in each folder,
 // saves it in the folder that the person chooses, and exports an STL file apart from the project. The surface of an agent
 // keeps the document folder of ADR-0030 item 2.
 internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFileDialogs dialogs)
 {
-    public const string ProjectFilter = "3DEngine project";
+    // ADR-0224 item 2 (phase R41, TASK-0536): the name of each filter gives its extension, so the dialog of the system shows
+    // the format that it accepts. Until TASK-0536 the names were "3DEngine project" and "STL file".
+    public const string ProjectFilter = "3DEngine project (.3de)";
     public const string ProjectPattern = "3de";
-    public const string StlFilter = "STL file";
+    public const string StlFilter = "STL file (.stl)";
     public const string StlPattern = "stl";
-    public const string ProjectOrStlFilter = "Project or STL";
-    public const string ProjectOrStlPattern = "3de;stl";
 
-    // ADR-0106 (phase P0.137, TASK-0328): the filters of "Open project...". The first one shows a project and an STL file
-    // together, and the two after it show one kind each. Until TASK-0328 the dialog showed projects only, so a person who
-    // looked there for an STL file saw nothing.
-    public static readonly IReadOnlyList<(string Name, string Pattern)> OpenFilters =
-        [(ProjectOrStlFilter, ProjectOrStlPattern), (ProjectFilter, ProjectPattern), (StlFilter, StlPattern)];
+    // ADR-0224 item 1 (phase R41, TASK-0536, Q5 A of 2026-12-05): "Open project..." shows project files only, and "Import
+    // STL..." takes an STL file. From TASK-0328 (ADR-0106) to TASK-0536 the dialog of the open showed "Project or STL" first
+    // and sent an STL file to the import, and the review of the owner on the PC found the open confusing.
+    public static readonly IReadOnlyList<(string Name, string Pattern)> OpenFilters = [(ProjectFilter, ProjectPattern)];
 
     public static readonly IReadOnlyList<(string Name, string Pattern)> ImportFilters = [(StlFilter, StlPattern)];
     public const string Busy = "A file dialog is open already.";
@@ -120,14 +120,6 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
     public FileOutcome ImportStl() => dialogs.Open(ImportFilters, DialogPurpose.ImportStl) ? default : BusyOutcome;
 
-    // ADR-0106: a file with the extension .stl from the dialog of "Open project..." goes to the import of P9c, as the result
-    // of "Import STL..." does; each other file stays the open of a project. The question of item 5 came before the dialog,
-    // because "Open project..." and "Import STL..." each are a change of project.
-    public static DialogPurpose PurposeOf(string? path, DialogPurpose purpose)
-        => purpose == DialogPurpose.OpenProject && path is not null && path.EndsWith(".stl", StringComparison.OrdinalIgnoreCase)
-            ? DialogPurpose.ImportStl
-            : purpose;
-
     // Items 3 and 4: the save dialog starts at the file of the project, and the export dialog at its name with ".stl".
     public FileOutcome SaveAs()
         => dialogs.Save(ProjectFilter, ProjectPattern, DialogPurpose.SaveProject, Project()) ? default : BusyOutcome;
@@ -139,12 +131,43 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     private string? Project() => host.FileName is not null ? host.Session.FilePath : null;
 
     // Item 1: the check of ADR-0030 item 5 and the next session (R14b), for a path in each folder.
+    // ADR-0224 items 3 and 4 (phase R41, TASK-0536): an STL file is refused before the check, with the way to import it, and
+    // a failed open says in words what happened and what to do. The message of the engine can name a command of the log, so
+    // it goes to the error output only. Until TASK-0536 the line and the message of the home screen gave the message of the
+    // engine, for example "The entry of version 3 (CreateBox) does not bind".
     public FileOutcome OpenPath(string path)
     {
+        var name = Path.GetFileName(path);
+        if (path.EndsWith(".stl", StringComparison.OrdinalIgnoreCase))
+        {
+            var stl = StlText(name);
+            return new FileOutcome(stl, (string.Empty, stl), Project: true);
+        }
+
         var error = files.Open(path, CancellationToken.None).GetAwaiter().GetResult();
-        return error is null
-            ? new FileOutcome($"Opening {Path.GetFileName(path)}")
-            : new FileOutcome($"{error.Code}: {error.Message}", (error.Code, $"{Path.GetFileName(path)}: {error.Message}"));
+        if (error is null)
+            return new FileOutcome($"Opening {name}");
+
+        Console.Error.WriteLine($"3DEngine: {name} did not open: {error.Code}: {error.Message}");
+        var text = FailureText(path, error.Message);
+        return new FileOutcome($"{error.Code}: {text}", (error.Code, text), Project: true);
+    }
+
+    // ADR-0224 item 3: the words for an STL file that the person chose as a project.
+    internal static string StlText(string name)
+        => $"{name} is an STL file, not a project. To make a new part from it, use \"{DesktopUi.ImportStlLabel}\".";
+
+    // ADR-0224 item 4: what happened, in words, and what to do; the words name no command of the log and no code.
+    internal static string FailureText(string path, string engineMessage)
+    {
+        var name = Path.GetFileName(path);
+        if (!File.Exists(path))
+            return $"{name} is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.";
+        if (engineMessage.Contains("cannot be held", StringComparison.Ordinal))
+            return $"{name} is open in another program or in another window of 3DEngine. Close it there, then open it again.";
+        if (engineMessage.Contains("already in progress", StringComparison.Ordinal))
+            return $"Another open is in progress, so {name} did not open. Wait for the other open, then try again.";
+        return $"{name} is not a project that this version of 3DEngine can open, or the file is damaged. Choose a project file (.3de).";
     }
 
     // Item 2: the result of a dialog that is not an import. A dialog that the person closes gives nothing; a dialog that
