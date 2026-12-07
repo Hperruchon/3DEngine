@@ -16636,3 +16636,36 @@ New tests: 1 in `Engine.Tests`. The test list holds 3748 (2236 in `Engine.Tests`
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
 v0.513, 3 product milestones followed it. The failed runs since the entry v0.517, from the runs: none; run 47766857129 of
 `c1e02a9f`, the merge of P17b on `main`, passed each of its 7 jobs in attempt 1.
+
+## v0.519 — A gate keeps the section "Shipped" complete (P0.218, TASK-0535)
+
+Row P0.218 adds the gate of G10 A of the review of the roadmap of 2026-12-06 (ADR-0213 item 14). That review found eight
+done phases with no line in "Shipped". The roadmap says that a phase that is not in "Shipped" is pending, so a missing line
+gave a false answer to the question "did this phase ship". Until this entry no gate read "Shipped".
+
+**The gate.** `ShippedGateTests` has two checks. A row of a table of phases is done when its text says "Done at", or when a
+task with the status Done names the row in its field `phase`; the status of the task file is the authority, and only 31
+rows say "Done at". Each done row must be in the label of a line of "Shipped", the text between "- " and " — "; a label can
+name more than one row, with ", ", " and " or ", then ". The second check fails when a line of "Shipped" has no label, so that
+the parser cannot drop a line with no error. The gate passes on the 475 lines of `main`. `docs/templates.md` has the row of
+the gate.
+
+**Proof.** Run 47920256784 of `faf0eb99` passed each of its 7 jobs in attempt 2. Four injections, each restored from its saved
+text, made the named test fail and named the row: no line for P0.219; no line for R2, whose row does not say "Done at"
+(TASK-0028 is Done); a row P0.299 that says "Done at" with no task and no line; and a line "- P0.219:" with no label. A clean
+build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` (550 runs
+of 181 checks) pass.
+
+Correction:
+- Entry v0.518 changed `ObjectiveReferenceGateTests` to 21 objectives, but its row in `docs/templates.md` still said "1 to
+  20". The row now says "1 to 21" and names the checks of a plural citation and of the list "Next".
+
+Not verified:
+- The gate checks that a line names the row, not that it gives the correct version or task.
+
+New tests: 2 in `Engine.Tests`. The test list holds 3750 (2238 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1110 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
+v0.513, 3 product milestones followed it. The failed runs since the entry v0.518, from the runs: attempt 1 of
+run 47920256784 of `faf0eb99` on `p0218-shipped-gate`: the job on macOS waited for a runner and was cancelled, so the run
+failed; each other job passed, and attempt 2 passed each job. Run 47770284015 of
+`05322380`, the merge of P0.219 on `main`, passed each of its 7 jobs in attempt 1.

@@ -711,6 +711,8 @@ Therefore each approved objective must have a track here.
   reads it, only the person opens and saves, and a direct run says "AGENT CHANGES DIRECTLY". v0.517, TASK-0533, ADR-0223.
 - P0.219 — The twenty-first objective, the work of a person with an agent, in the words of the owner; the gate reads a
   citation in the plural, and each line of the list "Next" cites an objective. v0.518, TASK-0534.
+- P0.218 — A gate keeps the section "Shipped" complete: each done row, by its words "Done at" or by its Done task, has a
+  line. v0.519, TASK-0535.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -943,7 +945,7 @@ This track removes each condition that blocks other work.
 | P0.215 | Research and one model of the interaction of the person and the agent: `docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md` and its questions Q1 to Q5 (R-0094). Done at v0.504. TASK-0521. | 1 |
 | P0.216 | The record of the answers on the interaction of the person and the agent: one door, a reason with a reject, the consequence on Accept, and a draft for a long task (Q1 A to Q5 A of R-0094). G2 A of 2026-12-06 replaces the door and the draft with the fork of the agent (ADR-0213 item 14). Done at v0.505. TASK-0522, ADR-0214. | 1 |
 | P0.217 | The record of the answers of 2026-12-05 to the review of the owner on the PC (`docs/proposals/2026-12-04-owner-review-pc.md`): "All A" to Q1 to Q7 of `docs/proposals/2026-12-05-constraints-shared-context-and-roadmap.md`, the joint at the current place kept, and "All A" to C1 to C6 of `docs/proposals/2026-12-05-the-constraints-of-an-assembly.md`. The constraints of an assembly, the context of the selection as a message of the session, the rows P11c, P11d, P11e, P17b, P23, P25, R38, R38b, R39, R40, R41 and K30 with their order, and the requirement to see each constraint in the view; then the answers "All A" to G1 to G12 of `docs/proposals/2026-12-06-goldfish-review-of-the-roadmap.md` (2026-12-06). After P0.216. Done at v0.511. TASK-0523, ADR-0213. | 1 |
-| P0.218 | A gate fails when a row is done and the section "Shipped" has no line for it (G10 A of 2026-12-06). The task first injects a row with no line and watches the gate fail. | 1 |
+| P0.218 | A gate fails when a row is done and the section "Shipped" has no line for it (G10 A of 2026-12-06). The task first injects a row with no line and watches the gate fail. Done at v0.519 (TASK-0535): `ShippedGateTests` fails when a row says "Done at", or a Done task names it as its phase, and no line of "Shipped" names it, and when a line of "Shipped" has no label. | 1 |
 | P0.219 | The charter gets an objective for the work of the person with an agent, and each pending row cites its objectives (G12 item 9 A of 2026-12-06). The owner chose the words on 2026-12-06 (the answer A): the twenty-first objective, "A person and an agent design together. The agent proposes a change, and the person sees the result and its checks before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The agent uses the same commands and queries as each other consumer." The words "in a host that draws" keep anti-objective 7 true: with no person, automation drives each capability. The charter gets a section "The work with an agent" after objective 20; the heading, `docs/glossary.md`, `docs/INDEX.md` and `ObjectiveReferenceGateTests` (its count of 20) change to 21, and an injection proves the gate. Each "No objective yet" of the section "Order" becomes a citation of the new objective. `ObjectiveReferenceGateTests` checks each citation. Done at v0.518 (TASK-0534): the charter has "The twenty-one objectives" and the section "The work with an agent" with objective 21 in the words of the owner; the gate reads a citation in the plural ("Objectives 9 and 11") and fails when a line of the list "Next" cites no objective and does not say "Track 0"; P23 and R39 cite objective 21. | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
@@ -1271,7 +1273,6 @@ cites no objective and does not say "Track 0" (P0.219).
 
 Now, in either lane:
 
-- P0.218 — the section "Shipped" stays complete. A gate. Track 0 comes first (rule 1).
 - R41 — "Open project..." opens a project, and "Import..." takes an STL file. Objective 10. One evening, and the review
   of the owner rated a clear open "High" (G3 A).
 
@@ -1550,6 +1551,8 @@ The rules and the dated order until 2026-12-06:
    to its fork. The lane of the agent is now P25 and P29, and the next row is P0.219.
    On 2026-12-07 the owner said "start P0.219". P0.219 (TASK-0534, v0.518) adds objective 21 to the charter, and R47,
    R48 and P0.219 leave the list "Now". The next row is P0.218.
+   On 2026-12-07 the owner said "go". P0.218 (TASK-0535, v0.519) adds `ShippedGateTests` and leaves the list "Now". The
+   next row is R41.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
