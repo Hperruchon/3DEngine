@@ -1,7 +1,7 @@
 ---
 id: 0531
 title: The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp
-status: Active
+status: Done
 phase: R47
 opened: 2026-12-06
 depends-on: [0528]
@@ -123,3 +123,4 @@ Self-review: the session read its own diff before the close: the division of `Ex
   the same engine drew on, and the test waited for a new engine that did not come. The program was right; the step of the
   test was not tied to its event (finding T215). Each Home key of the test now waits up to 30 seconds for the stop of the
   activity. No local emulator, so only a run of the job proves the change.
+- 2026-12-06: run 47720568065 of `008eb546` passed each of its 7 jobs in attempt 1. Closed again at v0.515.
