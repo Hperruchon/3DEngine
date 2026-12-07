@@ -302,11 +302,12 @@ public sealed class ProjectPathTests : IDisposable
     }
 
     // Finding E197 of the codebase review of 2026-11-09 (TASK-0324): a save of the surface, POST /document/save, puts the file
-    // into the recent projects, as a save from the window does (ADR-0102 item 6).
+    // into the recent projects, as a save from the window does (ADR-0102 item 6). ADR-0223 item 3 (phase P17b, TASK-0533): the
+    // desktop refuses a save of an agent unless the run has the setting "Desktop:AgentDirect", so this test gives it.
     [Fact]
     public async Task A_Save_Of_The_Surface_Goes_Into_The_Recent_Projects()
     {
-        var (surface, code, message) = DesktopSurface.Start(Arguments());
+        var (surface, code, message) = DesktopSurface.Start([.. Arguments(), $"--{DesktopSurface.AgentDirectSetting}=true"]);
         Assert.True(surface is not null, $"{code}: {message}");
         using (surface.Session)
         using (surface)

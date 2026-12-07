@@ -16560,3 +16560,41 @@ New tests: 5 in `3DEngine.ImageTests`. The test list holds 3733 (2230 in `Engine
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 0. Since the review of
 v0.513, 2 product milestones followed it. The failed runs since the entry v0.515, from the runs: none; run 47722449920 of
 `f5409f6b`, the merge of R47 on `main`, passed each of its 7 jobs in attempt 1.
+
+## v0.517 — The route of an agent to its fork (P17b, TASK-0533)
+
+Row P17b sends the commands of an agent on the desktop to the fork of the agent of P27 (ADR-0223), as the owner decided on
+2026-12-05 (Q1 A of ADR-0214) and 2026-12-06 (G2 A, ADR-0213 item 14). The owner said "Start P17b" on 2026-12-07. Until this
+entry an agent changed the Document of the person with `POST /commands`, with no accept.
+
+**The route.** The desktop sets the write policy `EngineHost.CommandsToFork`. `POST /commands` then applies each command to the
+fork, opens the fork at the first command, and gives the result of the fork. `POST /queries` reads the fork while one is open,
+and the Document of the person with no fork. Only the accept of the person changes the Document. `engine-api-http` sets no
+policy and keeps its direct commands.
+
+**Open and save.** On the desktop `POST /document/open` and `POST /document/save` give HTTP 409 with the new code
+`E-API-PERSON-ONLY`.
+
+**A direct run.** The setting `Desktop:AgentDirect=true` turns the policy off for one run. The top bar then says "AGENT CHANGES
+DIRECTLY" in amber, with the dot of "AGENT IS WAITING", when no other word of the agent shows.
+
+**The guide.** `docs/guides/agent-loop.md` gives the route, the refusal of an open and a save, and the rule that an edit of the
+person is intent (ADR-0214 item 2). Its test now runs on a host with the policy of the desktop.
+
+**Proof.** Run 47765621836 of `bb3dc6ea` passed each of its 7 jobs in attempt 1. `AgentRouteTests` and `AgentRouteWindowTests` hold the route, the query, the refusals, the setting and the word.
+Eleven injections, each restored from its saved text, made a named test fail (TASK-0533, Progress). A clean build gives 0
+warnings, and `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Changes of earlier tests:
+- `ProjectPathTests` (finding E197) and `StlOpenTests` (finding V125) start the desktop with `Desktop:AgentDirect=true`, so each
+  still tests the save or the open of an agent.
+
+Not verified:
+- No person ran the desktop with an agent on the fork, or with the direct run. The window tests run with no GPU.
+- While its fork is open, an agent on the desktop cannot read the Document of the person with a query (ADR-0223,
+  "Consequences").
+
+New tests: 5 in `Engine.Tests`, 9 in `3DEngine.ImageTests`. The test list holds 3747 (2235 in `Engine.Tests`, 399 in
+`3DEngine.Tests`, 1110 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes:
+1 (`E-API-PERSON-ONLY`). Since the review of v0.513, 3 product milestones followed it. The failed runs since the entry v0.516,
+from the runs: none; run 47724578711 of `a6d07fdc`, the merge of R48 on `main`, passed each of its 7 jobs in attempt 1.

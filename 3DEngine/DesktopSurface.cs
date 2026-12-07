@@ -35,6 +35,10 @@ namespace ThreeDEngine.Desktop;
 // the present path by a person (finding V16 of the codebase review of 2026-10-17,
 // TASK-0079). Give it as --Desktop:SynchronizationValidation=true.
 //
+// ADR-0223 item 4 (phase P17b, TASK-0533): the setting "Desktop:AgentDirect" (true or false, false by default) lets the commands
+// of an agent change the Document directly for one run, and the top bar says "AGENT CHANGES DIRECTLY". By default each command
+// of POST /commands goes to the fork of the agent (DesktopSession). Give it as --Desktop:AgentDirect=true.
+//
 // The document file (ADR-0030, TASK-0092): DesktopSession gives the rules.
 internal sealed class DesktopSurface : IDisposable
 {
@@ -63,6 +67,8 @@ internal sealed class DesktopSurface : IDisposable
     public const string PortSetting = "Desktop:Port";
 
     public const string SynchronizationValidationSetting = "Desktop:SynchronizationValidation";
+
+    public const string AgentDirectSetting = "Desktop:AgentDirect";
 
     private readonly WebApplication _app;
 

@@ -22,6 +22,9 @@ namespace Engine.Api.Http.Endpoints;
 //
 // Response: HTTP 200 with QueryResult JSON when the engine answers.
 // HTTP 4xx only for transport-level problems.
+//
+// ADR-0223 item 2 (phase P17b, TASK-0533): on a host that sends the commands of an agent to its fork (the desktop), a query reads
+// the fork while one is open, so the agent reads the result of its own commands. With no fork it reads the Document of the person.
 internal static class QueriesEndpoint
 {
     public static async Task<IResult> Handle(HttpContext context, EngineHost host)
@@ -83,6 +86,13 @@ internal static class QueriesEndpoint
         // Each result is held as an object and written with its fields, so a new
         // query needs no change here (ADR-0018 item 7, TASK-0028). Until TASK-0028
         // the surface read each result as an Aabb.
+        if (host.CommandsToFork)
+        {
+            var (forked, code) = await host.Fork!.Query(query, context.RequestAborted).ConfigureAwait(false);
+            if (code != DiagnosticCodes.ApiForkNotFound)
+                return code is null ? Results.Json(forked, ApiJson.Options) : AgentForkEndpoint.Refused(code);
+        }
+
         var result = await host.Session
             .Query<object>(query, context.RequestAborted)
             .ConfigureAwait(false);

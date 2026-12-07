@@ -15,10 +15,11 @@ namespace ThreeDEngine.Desktop;
 // window reads the last preview of the shown proposal through Preview.
 internal sealed class HostedSession : ISessionHost, IProposalDesk
 {
-    public HostedSession(EngineHost host)
+    public HostedSession(EngineHost host, bool agentDirect = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         Host = host;
+        AgentDirect = agentDirect;
         host.Proposals.KeepShapes = true;
     }
 
@@ -40,6 +41,9 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
 
     // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
     public int? Working() => Host.Fork?.Count();
+
+    // ADR-0223 item 4 (phase P17b, TASK-0533): true for a run with the setting "Desktop:AgentDirect", for "AGENT CHANGES DIRECTLY".
+    public bool AgentDirect { get; }
 
     // ADR-0188 item 6 (phase P16, TASK-0463): seen is the version of the preview that the panel showed, or null.
     public async Task<ProposalOutcome> Accept(Guid id, long? seen) => Outcome(await Host.Proposals.Accept(id, seen).ConfigureAwait(false));

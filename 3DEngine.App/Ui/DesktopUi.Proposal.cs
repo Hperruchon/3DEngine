@@ -49,9 +49,26 @@ internal sealed unsafe partial class DesktopUi
     // ADR-0220 item 5: the host gives the count before each frame.
     public void ShowWorking(int? commands) => _working = commands;
 
+    // ADR-0223 item 4 (phase P17b, TASK-0533): in a run with the setting "Desktop:AgentDirect" the commands of an agent change the
+    // Document directly, and the top bar says "AGENT CHANGES DIRECTLY" in amber, with the same dot, when no other word shows.
+    public const string AgentDirectText = "AGENT CHANGES DIRECTLY";
+
+    public const string ProposalDirectItem = "Proposal:direct";
+
+    private bool _direct;
+
+    // ADR-0223 item 4: the host gives the mode before each frame.
+    public void ShowDirect(bool direct) => _direct = direct;
+
     // ADR-0220 item 5: the word of the top bar in this frame: "AGENT IS WAITING" while a proposal waits, else "AGENT IS
-    // WORKING · n commands" while the agent works on its fork, else none.
-    private string? AgentWord => _proposals.Count > 0 ? AgentWaitingText : _working is { } working && _home is null ? AgentWorkingText(working) : null;
+    // WORKING · n commands" while the agent works on its fork, else "AGENT CHANGES DIRECTLY" in a run of ADR-0223 item 4, else
+    // none. The home screen shows none.
+    private string? AgentWord
+        => _proposals.Count > 0 ? AgentWaitingText
+            : _home is not null ? null
+            : _working is { } working ? AgentWorkingText(working)
+            : _direct ? AgentDirectText
+            : null;
     public const string ProposalStaleText = "The document changed after the proposal";
 
     public const string ProposalRejectItem = "Proposal:reject";
@@ -286,6 +303,11 @@ internal sealed unsafe partial class DesktopUi
                 if (ImGui.CalcTextSize(working).X + WaitingDot > displaySize.X - 32f - _inset.X - _inset.Z)
                     working = AgentWorkingShortText(count);
                 AgentWaiting(displaySize, working, ProposalWorkingItem, ImGui.GetColorU32(ImGuiCol.TextDisabled));
+            }
+            else if (AgentWord is { } direct)
+            {
+                // ADR-0223 item 4: amber, the colour of "AGENT IS WAITING", because the Document changes with no review.
+                AgentWaiting(displaySize, direct, ProposalDirectItem, DimensionColour);
             }
             return;
         }

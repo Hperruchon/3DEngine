@@ -59,13 +59,24 @@ terminal (ADR-0102):
 - Before an open, a new part or an import, a part with no file and with a command asks: "Save
   as...", "Discard" (its file stays in the folder of unsaved documents) or "Cancel".
 
-An agent uses the document folder, `<documents>/3DEngine` (the setting `Desktop:DocumentFolder`), with `GET /document`, `POST /document/save {"name": "plate"}` and
-`POST /document/open {"name": "plate"}`.
+An agent reads the document with `GET /document`. Only the person opens and saves the document: `POST /document/save` and
+`POST /document/open` give `E-API-PERSON-ONLY` (ADR-0223).
+
+The commands of an agent go to the fork of the agent, not to the document of the person (ADR-0223). `POST /commands`
+applies a command to the fork and opens the fork at the first command, and `POST /queries` reads the fork while it is
+open. The top bar says "AGENT IS WORKING · n commands". The agent asks for a review with `POST /fork/review`, and the
+person accepts or rejects the whole change in one step. The guide `docs/guides/agent-loop.md` gives the routes.
+
+For one run in which an agent changes the document directly, start with `--Desktop:AgentDirect=true`. The top bar then
+says "AGENT CHANGES DIRECTLY", and an agent can also save and open with `POST /document/save {"name": "plate"}` and
+`POST /document/open {"name": "plate"}` in the document folder, `<documents>/3DEngine` (the setting
+`Desktop:DocumentFolder`).
 
 Undo reverses the last command that changed the document, and Redo applies it again (ADR-0031). The
 document has one history, so an undo can reverse a command of an agent. A new command after an undo
-clears the redo list. The history is in the file, so an undo works after an open. An agent sends
-`POST /commands {"name": "Undo"}` and `{"name": "Redo"}`. When nothing is left to undo or to redo,
+clears the redo list. The history is in the file, so an undo works after an open. In a run with
+`--Desktop:AgentDirect=true` an agent sends `POST /commands {"name": "Undo"}` and `{"name": "Redo"}`; the fork of an
+agent refuses them. When nothing is left to undo or to redo,
 the panel shows the code. The keys are Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z; on a touch screen, a tap of
 three fingers undoes and a tap of four fingers redoes (ADR-0032).
 

@@ -11,6 +11,9 @@ namespace Engine.Api.Http.Endpoints;
 //   GET  /document                     { name, lengthUnit, version }
 //   POST /document/save { "name": n }  saves the file as n.3de in the document folder; the answer lists its warnings
 //   POST /document/open { "name": n }  only on a host that opens a file (the desktop)
+//
+// ADR-0223 item 3 (phase P17b, TASK-0533): a host that sends the commands of an agent to its fork (the desktop) refuses the save
+// and the open with E-API-PERSON-ONLY: the person opens and saves the Document in the window.
 internal static class DocumentEndpoint
 {
     public static async Task<IResult> Get(EngineHost host, CancellationToken ct)
@@ -21,6 +24,8 @@ internal static class DocumentEndpoint
 
     public static async Task<IResult> Save(HttpRequest request, EngineHost host, DocumentFolder folder, CancellationToken ct)
     {
+        if (host.CommandsToFork)
+            return PersonOnly("saves");
         // ADR-0030 item 4: a host with no document file refuses a save, as it refuses an open.
         // Until TASK-0099 it gave HTTP 409 with E-IO-SAVE-FAILED (finding E85 of the second
         // codebase review of 2026-10-28).
@@ -49,8 +54,10 @@ internal static class DocumentEndpoint
             : Failure(error.Code, error.Message, StatusCodes.Status409Conflict);
     }
 
-    public static async Task<IResult> Open(HttpRequest request, DocumentFolder folder, CancellationToken ct)
+    public static async Task<IResult> Open(HttpRequest request, EngineHost host, DocumentFolder folder, CancellationToken ct)
     {
+        if (host.CommandsToFork)
+            return PersonOnly("opens");
         if (folder.Reopen is null)
             return Failure(
                 DiagnosticCodes.ApiNotSupported,
@@ -70,6 +77,12 @@ internal static class DocumentEndpoint
     }
 
     // ADR-0030 item 4: the reply to a command, a save or an open after an accepted open (V37).
+    private static IResult PersonOnly(string verb)
+        => Failure(
+            DiagnosticCodes.ApiPersonOnly,
+            $"On the desktop only the person {verb} the Document. Your commands go to your fork; ask the person for a review with POST /fork/review (ADR-0223 item 3).",
+            StatusCodes.Status409Conflict);
+
     internal static IResult OpenPending()
         => Failure(
             DiagnosticCodes.ApiOpenPending,

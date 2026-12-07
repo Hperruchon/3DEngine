@@ -1,13 +1,13 @@
 ---
 id: 0220
 title: The fork of the agent - a second session that stays open, its commands as the proposal, and the replay at each commit of the person
-status: Accepted
+status: Amended
 topic: Surface, agent, window
 date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0092', '0185']
-amended-by: []
+amended-by: ['0223']
 affects:
   - Engine.Core/Preview/DocumentFork.cs
   - Engine.Core/DiagnosticCodes.cs
@@ -124,3 +124,5 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 
 - 2026-12-06 · TASK-0529 · Accepted with the answers G2 A and G12 A of the owner of 2026-12-06 (ADR-0213 item 14). Shipped at
   v0.513.
+- 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 1: on the desktop `POST /commands` is the route of the fork and opens it
+  at the first command, and `POST /queries` reads the fork while one is open.

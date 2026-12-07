@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220']
+amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223']
 affects:
   - Engine.Api.Http/Proposals.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
@@ -179,3 +179,6 @@ first one.
 - 2026-12-06 · TASK-0529 · ADR-0220 amends items 2, 3 and 7: the routes of the fork of an agent, a review of a fork that holds
   up to 256 commands and counts in the 8 open proposals, and "AGENT IS WORKING · n commands" in the top bar with no arc and no
   dim while the agent works on its fork.
+- 2026-12-07 · TASK-0533 · ADR-0223 items 1 to 3 amend item 2: on the desktop `POST /commands` applies a command of an agent to
+  its fork, `POST /queries` reads the fork while one is open, and `POST /document/open` and `POST /document/save` give
+  `E-API-PERSON-ONLY`.

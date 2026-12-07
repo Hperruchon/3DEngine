@@ -16,9 +16,14 @@ refused, or an answer does not have its shape, the test fails.
   window of the desktop. No route accepts or rejects a proposal, so an agent cannot accept its own proposal (ADR-0092).
 - **Nothing enters the log before the person accepts.** A proposal waits in a queue of the host, outside the log. Each
   query reads the Document and changes nothing.
-- **Do not change the Document of a person with `POST /commands`.** That route applies a command at once, with no accept.
-  Use it only on a Document that is yours, for example a host that you started for your own work. For a long task, work on
-  your fork (section 13).
+- **On the desktop, your commands go to your fork.** `POST /commands` on the desktop applies a command to your fork and never
+  to the Document of the person, and `POST /queries` reads your fork while it is open. Only the accept of the person changes
+  the Document (ADR-0223). On `engine-api-http` `POST /commands` applies a command at once, with no accept: use it only on a
+  Document that is yours. Section 13 gives the fork.
+- **An edit of the person is intent.** When the person changes the Document while your proposal waits or while you work on
+  your fork, build on the change. Never propose to revert it (ADR-0214 item 2).
+- **Only the person opens and saves the Document on the desktop.** `POST /document/open` and `POST /document/save` give
+  `E-API-PERSON-ONLY` there.
 - **An accept is one step of undo, and applies each command or none.** The accept runs the commands again on the Document as
   it is. It applies only when the result equals the preview that the person saw, and one `Undo` then reverses the whole
   proposal. When a command stops, nothing stays applied (ADR-0188).
@@ -97,7 +102,7 @@ its identifier.
 The task of the agent: add a middle shelf, "Milieu", at the same distance from "Bas" and from "Haut".
 
 The desktop serves the surface on `http://127.0.0.1:5180` by default. The program `engine-api-http` serves it too, but it
-has no window, so no person accepts a proposal there.
+has no window, so no person accepts a proposal there. The examples run on a host with the rules of the desktop (ADR-0223).
 
 ## 4 Find the surface
 
@@ -758,6 +763,7 @@ status `Rejected`. A request that the surface refuses gives HTTP 4xx with `{ "er
 | `E-API-PROPOSAL-NOT-FOUND` | No open or kept proposal has the identifier (HTTP 404). | Post the proposal again if you need it. |
 | `E-API-PROPOSAL-CLOSED` | A withdraw of a proposal that is not open (HTTP 409). | Read the proposal; the person decided. |
 | `E-API-PROPOSAL-COMMAND-KNOWN` | The `failedCode` of a proposal whose command had a known `commandId`. | Make a new UUID for each command. |
+| `E-API-PERSON-ONLY` | An open or a save of the Document by an agent on the desktop (HTTP 409). | Ask the person to open or save it. |
 | `E-CMD-GROUP-MOVE` | The `failedCode` of a proposal with an `Undo` or a `Redo`: a proposal is one group of steps. | Leave the undo to the person; propose the opposite change. |
 | `W-API-PROPOSAL-RESULT-CHANGED` | The `held` of an open proposal: the result changed after the preview that the person saw, and nothing applied. | Read the new preview; the person accepts again. |
 | `E-API-FORK-NOT-FOUND` | No fork is open (HTTP 404). | Open one with `POST /fork`. |
@@ -943,6 +949,11 @@ the steps as many proposals: the person then decides each one with no view of th
 2. `POST /fork/commands` takes the body of `POST /commands`, and `POST /fork/queries` the body of `POST /queries`. They apply
    to the fork only: the Document of the person does not change, and the person sees no Accept. A command that the fork
    applies joins the list of the fork. A refused command does not.
+
+   On the desktop `POST /commands` is the same route as `POST /fork/commands`, and it opens the fork when none is open.
+   `POST /queries` is the same route as `POST /fork/queries` while the fork is open (ADR-0223). So an agent that knows only
+   `POST /commands` and `POST /queries` works on its fork, and it asks for a review with `POST /fork/review`. The versions in
+   the answers are the versions of the fork; `GET /document` gives the version of the Document of the person.
 3. `POST /fork/review` with `{ "summary": string }` adds the list as one proposal, with the arc, the preview and the label of
    Accept in the window. While it waits, the fork takes queries and no command.
 4. When the person accepts, the list is empty and the fork starts again on the new Document. When the person rejects, read
@@ -962,8 +973,9 @@ Rules of the fork:
   against the version of the fork when you send it.
 - The fork lives in the memory of the host: it is lost when the desktop closes.
 
-In this example the agent gives two panels new names on its fork, reads one of them on the fork and on the Document of the
-person, and asks for a review. The person accepts the two commands in one step.
+In this example the agent gives two panels new names on its fork, with `POST /fork/commands` and then with `POST /commands`,
+reads one of them on the fork, checks that the Document of the person did not change, and asks for a review. The person
+accepts the two commands in one step.
 
 ```http agent-request
 POST /fork
@@ -987,8 +999,10 @@ Content-Type: application/json
 { "commandId": "<fork name 1>", "status": "Applied" }
 ```
 
+On the desktop `POST /commands` goes to the same fork:
+
 ```http agent-request
-POST /fork/commands
+POST /commands
 Content-Type: application/json
 
 { "name": "RenameBody", "schemaVersion": 1, "commandId": "<fork name 2>", "parameters": { "bodyId": "<Cote droit>", "name": "Right side" } }
@@ -1009,17 +1023,27 @@ Content-Type: application/json
 { "result": { "bodyId": "<Cote gauche>", "name": "Left side" }, "error": null }
 ```
 
-The Document of the person keeps the old name:
+The Document of the person keeps the version of the base of the fork:
 
 ```http agent-request
-POST /queries
-Content-Type: application/json
-
-{ "name": "GetBodyInfo", "schemaVersion": 1, "parameters": { "bodyId": "<Cote gauche>" } }
+GET /document
 ```
 
 ```json agent-result
-{ "result": { "bodyId": "<Cote gauche>", "name": "Cote gauche" }, "error": null }
+{ "version": "<fork base>" }
+```
+
+The person opens and saves the Document, not the agent:
+
+```http agent-refusal
+POST /document/save
+Content-Type: application/json
+
+{ "name": "renamed" }
+```
+
+```json agent-result
+{ "error": { "code": "E-API-PERSON-ONLY" } }
 ```
 
 ```http agent-request
