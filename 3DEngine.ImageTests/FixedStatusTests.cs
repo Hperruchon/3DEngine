@@ -176,7 +176,7 @@ public sealed class FixedStatusTests
 
         var (redo, step, status) = (ui.ItemRectangle(DesktopUi.RedoLabel)!.Value, ui.ItemRectangle(DesktopUi.UndoStepItem), ui.ItemRectangle(DesktopUi.StatusLabel)!.Value);
         Assert.Null(ui.ItemRectangle(DesktopUi.FrameLabel));
-        Assert.Null(ui.ItemRectangle(DesktopUi.HomeLabel));
+        Assert.Null(ui.ItemRectangle(DesktopUi.StartLabel));
         var text = step ?? throw new InvalidOperationException("No step of Undo on the landscape row.");
         Assert.True(text.X >= redo.Z + 16f && text.Y >= redo.Y && text.W <= redo.W, $"The step at {text} is not right of Redo at {redo}.");
         Assert.True(status.X >= text.Z + 12f, $"The status line at {status} covers the step at {text}.");
@@ -195,7 +195,7 @@ public sealed class FixedStatusTests
         Step(ui, Phone);
         Step(ui, Phone);
         Assert.NotNull(ui.ItemRectangle(DesktopUi.FrameLabel));
-        Assert.NotNull(ui.ItemRectangle(DesktopUi.HomeLabel));
+        Assert.NotNull(ui.ItemRectangle(DesktopUi.StartLabel));
         Assert.Null(ui.ItemRectangle(DesktopUi.UndoStepItem));
     }
 

@@ -20,6 +20,7 @@ internal static class AcceptHold
     {
         ArgumentNullException.ThrowIfNull(action);
         return action is not (SelectBodyAction or PathAction or FocusAction or EndFocusAction or FrameAction or HomeAction
+            or HomeViewAction or CloseHomeAction
             or EditDistanceAction or SketchToolAction or ToggleSketchItemAction or SketchOnFaceAction or CancelCalibrationAction
             or AcceptProposalAction or RejectProposalAction);
     }

@@ -782,7 +782,17 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     break;
                 case HomeAction when _document is not null:
                     _document.Home = true;
-                    _ui.ShowHome(_document.Recent(RecentCount), _document.HasFolder);
+                    // ADR-0222 item 3 (phase R48, TASK-0532): the home screen over a document goes back to it.
+                    _ui.ShowHome(_document.Recent(RecentCount), _document.HasFolder, back: true);
+                    break;
+                case CloseHomeAction when _document is not null:
+                    _document.Home = false;
+                    _ui.ShowHome(null);
+                    break;
+                // ADR-0222 item 2: the camera of a new document (SessionScene), framed on the bodies.
+                case HomeViewAction:
+                    SessionScene.ShowHomeView(Camera);
+                    FrameBodies();
                     break;
                 // ADR-0167 items 2 and 5 (phase R30b, TASK-0407): a view to the first live sheet, or the pad of a new sheet; the
                 // pad gives the new sheet or the scale of each view. Finding V196 of the codebase review of 2026-11-18

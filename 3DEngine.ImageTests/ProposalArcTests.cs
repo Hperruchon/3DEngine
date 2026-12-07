@@ -538,7 +538,7 @@ public sealed class ProposalArcTests
             Assert.True(AcceptHold.Holds(action), $"{action.GetType().Name} is not held.");
         PanelAction[] free =
         [
-            new SelectBodyAction(body), new FrameAction(), new HomeAction(), new EditDistanceAction(body),
+            new SelectBodyAction(body), new FrameAction(), new HomeAction(), new HomeViewAction(), new CloseHomeAction(), new EditDistanceAction(body),
             new AcceptProposalAction(body), new RejectProposalAction(body),
         ];
         foreach (var action in free)

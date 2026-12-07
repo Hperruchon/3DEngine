@@ -33,9 +33,10 @@ public sealed class FlatViewControlsTests
 
     private static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
 
-    // A tap on "Views" opens the net, with each view and "3D" inside the display and at least 44 pixels high; on a landscape
-    // display the button is on the row of the anchors and the net above it, on a portrait display the button is at the upper
-    // right and the net under it. A tap on a view gives its action and closes the net. The net lies on no other fixed control.
+    // A tap on "Views" opens the net, with each view and "Home" (ADR-0222 item 2, the cell of "3D" until TASK-0532) inside
+    // the display and at least 44 pixels high; on a landscape display the button is on the row of the anchors and the net
+    // above it, on a portrait display the button is at the upper right and the net under it. A tap on a view gives its
+    // action and closes the net. The net lies on no other fixed control.
     [Theory]
     [InlineData(1440, 900, false)]
     [InlineData(1280, 720, true)]
@@ -58,8 +59,9 @@ public sealed class FlatViewControlsTests
         Tap(ui, display, selection, button);
         Assert.True(ui.ViewsOpen, "The net does not open.");
 
-        var cells = DesktopUi.ViewNet.Select(cell => (cell.View, Box: Item(ui, DesktopUi.ViewItem(cell.View)))).ToList();
-        Assert.Equal(7, cells.Count);
+        var cells = DesktopUi.ViewNet.Select(cell => (View: cell.View?.ToString(), Box: Item(ui, DesktopUi.ViewItem(cell.View)))).ToList();
+        Assert.Equal(6, cells.Count);
+        cells.Add((DesktopUi.HomeViewLabel, Item(ui, DesktopUi.HomeViewItem)));
         foreach (var (view, box) in cells)
         {
             Assert.True(box.X >= 0f && box.Y >= 0f && box.Z <= width && box.W <= height, $"{width}x{height}: {view} {box} is out of the display.");
@@ -69,10 +71,16 @@ public sealed class FlatViewControlsTests
         }
 
         ui.TakeActions();
-        Tap(ui, display, selection, cells.Single(cell => cell.View == FlatView.Front).Box);
+        Tap(ui, display, selection, cells.Single(cell => cell.View == nameof(FlatView.Front)).Box);
         Assert.Equal([new FlatViewAction(FlatView.Front)], ui.TakeActions());
         Assert.False(ui.ViewsOpen, "The net stays open after a view.");
         Assert.Null(ui.ItemRectangle(DesktopUi.ViewItem(FlatView.Front)));
+
+        // ADR-0222 item 2 (phase R48, TASK-0532): a tap on "Home" gives the home view and closes the net.
+        Tap(ui, display, selection, button);
+        Tap(ui, display, selection, Item(ui, DesktopUi.HomeViewItem));
+        Assert.Equal([new HomeViewAction()], ui.TakeActions());
+        Assert.False(ui.ViewsOpen, "The net stays open after the home view.");
     }
 
     // The keys 1, 3 and 7 give Front, Right and Top, with Control Back, Left and Bottom, and 0 the 3D view; on the home screen

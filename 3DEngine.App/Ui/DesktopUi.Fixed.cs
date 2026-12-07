@@ -422,7 +422,7 @@ internal sealed unsafe partial class DesktopUi
                 ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
                 ViewButtons();
                 ImGui.PopStyleVar();
-                foreach (var label in new[] { FrameLabel, HomeLabel })
+                foreach (var label in new[] { FrameLabel, StartLabel })
                 {
                     if (_items.TryGetValue(label, out var button))
                         ImGui.GetWindowDrawList().AddRect(new Vector2(button.X + 1f, button.Y + 1f), new Vector2(button.Z - 1f, button.W - 1f), ImGui.GetColorU32(ImGuiCol.Border), ImGui.GetStyle().FrameRounding, ImDrawFlags.None, Theme.OutlineWidth);

@@ -187,8 +187,10 @@ internal sealed unsafe partial class DesktopUi
         commands.Add((RedoLabel, () => _actions.Add(new RedoAction())));
         commands.Add((FrameLabel, () => _actions.Add(new FrameAction())));
         // ADR-0127 item 4 (phase R18g, TASK-0354): Home left the row of the anchors on a landscape display, so the command
-        // line holds it, as it holds Frame.
-        commands.Add((HomeLabel, () => _actions.Add(new HomeAction())));
+        // line holds it, as it holds Frame. ADR-0222 items 1 and 2 (phase R48, TASK-0532): its word is "Start", and the home view
+        // of the net of the views is a command too.
+        commands.Add((StartLabel, () => _actions.Add(new HomeAction())));
+        commands.Add((HomeViewCommand, () => _actions.Add(new HomeViewAction())));
         // ADR-0137 item 4 (phase R21a, TASK-0369): the six flat views and the return to the view with perspective.
         foreach (var (label, view) in FlatViews)
             commands.Add((label, () => _actions.Add(new FlatViewAction(view))));

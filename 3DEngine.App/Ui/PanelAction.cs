@@ -86,6 +86,12 @@ internal sealed record NewPartAction : PanelAction;
 
 internal sealed record HomeAction : PanelAction;
 
+// ADR-0222 items 2 and 3 (phase R48, TASK-0532): the home view of the camera, and the way back from the home screen to the
+// open document.
+internal sealed record HomeViewAction : PanelAction;
+
+internal sealed record CloseHomeAction : PanelAction;
+
 internal sealed record FrameAction : PanelAction;
 
 // ADR-0137 item 4 (phase R21a, TASK-0369): a flat view of the camera, or with no view the return to the view with perspective.

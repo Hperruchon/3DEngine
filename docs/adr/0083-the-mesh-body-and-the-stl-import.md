@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: ['0044', '0045', '0048']
-amended-by: ['0102', '0127', '0182', '0209']
+amended-by: ['0102', '0127', '0182', '0209', '0222']
 affects:
   - Engine.Contracts/Geometry/IMeshImportOps.cs
   - Engine.Core/Commands/ImportStlCommand.cs
@@ -222,3 +222,5 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
   closed mesh body, with the mark `meshOnly` (ADR-0157 item 6).
 - 2026-12-04 · TASK-0515 · ADR-0209 item 6 amends item 4: a mesh body permits a connector of a joint and of
   `PlaceByConnectors`, a frame from a mode and nine numbers; a face connector and a datum on a mesh body stay refused.
+- 2026-12-06 · TASK-0532 · ADR-0222 item 1: the control "Home" of the desktop part of TASK-0259 says "Start", and the home
+  screen that it opens has "Back to the document" (phase R48).
