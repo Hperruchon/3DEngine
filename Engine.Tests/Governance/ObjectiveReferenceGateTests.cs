@@ -10,34 +10,48 @@ namespace Engine.Tests.Governance;
 //
 // A citation that names no objective is a statement about the repository that
 // did not come from the repository. This gate makes that condition loud.
+//
+// Row P0.219 (TASK-0534, ADR-0213 item 16): the owner chose the words of objective 21,
+// the work of a person with an agent. Until TASK-0534 the gate read a citation in the
+// singular only, so "Objectives 9 and 11" passed with no check, and the list "Next" of
+// the roadmap could say "No objective yet".
 public class ObjectiveReferenceGateTests
 {
-    private const int ObjectiveCount = 20;
+    private const int ObjectiveCount = 21;
+
+    private const string ObjectivesHeading = "## The twenty-one objectives";
 
     private static readonly Regex Item = new(@"^(\d+)\. ", RegexOptions.Compiled | RegexOptions.Multiline);
 
-    // "Objective 11" and "objective 11", but not "anti-objective 11".
+    // "Objective 11" and "objective 11", but not "anti-objective 11". A citation in the
+    // plural gives each of its numbers: "Objectives 9 and 11", "objectives 5, 12",
+    // "Objectives 17 to 20".
     private static readonly Regex ObjectiveCitation = new(
-        @"(?<![Aa]nti-)\b[Oo]bjective (\d+)\b", RegexOptions.Compiled);
+        @"(?<![Aa]nti-)\b[Oo]bjectives? (\d+(?:(?:, | and | or | to )\d+\b)*)\b", RegexOptions.Compiled);
+
+    private static readonly Regex Number = new(@"\d+", RegexOptions.Compiled);
+
+    // An item of a list: "- R47 — ..." or "1. K33 — ...". A line with an indent continues it.
+    private static readonly Regex ListItem = new(@"^(- |\d+\. )", RegexOptions.Compiled);
 
     private static readonly Regex AntiObjectiveCitation = new(
         @"\b[Aa]nti-objective (\d+)\b", RegexOptions.Compiled);
 
     [Fact]
-    public void The_Charter_Numbers_Each_Objective_From_1_To_20()
+    public void The_Charter_Numbers_Each_Objective_In_Order()
     {
-        var numbers = Numbers(Section(Charter(), "## The twenty objectives"));
+        var numbers = Numbers(Section(Charter(), ObjectivesHeading));
 
         Assert.True(
             numbers.SequenceEqual(Enumerable.Range(1, ObjectiveCount)),
-            $"docs/CHARTER.md, section \"The twenty objectives\", must number each objective from 1 to "
+            $"docs/CHARTER.md, section \"{ObjectivesHeading[3..]}\", must number each objective from 1 to "
             + $"{ObjectiveCount} in order. Found: {string.Join(", ", numbers)}");
     }
 
     [Fact]
     public void Each_Cited_Objective_Exists()
     {
-        var known = Numbers(Section(Charter(), "## The twenty objectives")).ToHashSet();
+        var known = Numbers(Section(Charter(), ObjectivesHeading)).ToHashSet();
         var problems = Citations(ObjectiveCitation, known, "objective");
 
         Assert.True(
@@ -58,6 +72,60 @@ public class ObjectiveReferenceGateTests
             + string.Join("\n  ", problems));
     }
 
+    // Row P0.219 (G12 item 9 A of 2026-12-06): each pending row of the order cites its
+    // objectives. A row of track 0 says "Track 0" in place of an objective.
+    [Fact]
+    public void Each_Line_Of_The_List_Next_Cites_An_Objective()
+    {
+        var problems = NextItems()
+            .Where(item => !ObjectiveCitation.IsMatch(item) && !item.Contains("Track 0", StringComparison.Ordinal))
+            .Select(item => item.Length > 80 ? item[..80] + "..." : item)
+            .ToList();
+
+        Assert.True(
+            problems.Count == 0,
+            "docs/roadmap.md, section \"Order\", list \"Next\": each line must cite an objective of docs/CHARTER.md, "
+            + "or say \"Track 0\".\n  " + string.Join("\n  ", problems));
+    }
+
+    // Each item of the lists of the subsection "### Next" of the section "## Order", with its
+    // lines of continuation joined.
+    private static List<string> NextItems()
+    {
+        var lines = RepositoryFiles.Read("docs", "roadmap.md").Replace("\r", string.Empty).Split('\n');
+        var order = Array.FindIndex(lines, l => l == "## Order");
+        Assert.True(order >= 0, "docs/roadmap.md has no heading \"## Order\".");
+        var start = Array.FindIndex(lines, order, l => l == "### Next");
+        Assert.True(start >= 0, "docs/roadmap.md, section \"Order\", has no heading \"### Next\".");
+
+        var items = new List<string>();
+        string? current = null;
+        for (var i = start + 1; i < lines.Length && !lines[i].StartsWith('#'); i++)
+        {
+            if (ListItem.IsMatch(lines[i]))
+            {
+                if (current is not null)
+                    items.Add(current);
+                current = lines[i];
+            }
+            else if (current is not null && lines[i].StartsWith(' '))
+            {
+                current += " " + lines[i].Trim();
+            }
+            else
+            {
+                if (current is not null)
+                    items.Add(current);
+                current = null;
+            }
+        }
+
+        if (current is not null)
+            items.Add(current);
+        Assert.True(items.Count > 0, "docs/roadmap.md, section \"Order\", list \"Next\" has no item.");
+        return items;
+    }
+
     private static List<string> Citations(Regex citation, HashSet<int> known, string kind)
     {
         var problems = new List<string>();
@@ -69,9 +137,12 @@ public class ObjectiveReferenceGateTests
             {
                 foreach (Match match in citation.Matches(lines[i]))
                 {
-                    var number = int.Parse(match.Groups[1].Value);
-                    if (!known.Contains(number))
-                        problems.Add($"{RepositoryFiles.Relative(file)}:{i + 1} cites {kind} {number}");
+                    foreach (Match digits in Number.Matches(match.Groups[1].Value))
+                    {
+                        var number = int.Parse(digits.Value);
+                        if (!known.Contains(number))
+                            problems.Add($"{RepositoryFiles.Relative(file)}:{i + 1} cites {kind} {number}");
+                    }
                 }
             }
         }

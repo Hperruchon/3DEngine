@@ -1264,8 +1264,8 @@ adds a dated paragraph to the history.
 ### Next
 
 Each line gives the row, what the owner gets, its objectives and the reason for its place. The two lanes can run at the
-same time (G3 A). "No objective yet" means the work of the person with an agent: the owner chose its words on 2026-12-06,
-and P0.219 adds them to the charter as the twenty-first objective.
+same time (G3 A). A row of track 0 says "Track 0" in place of an objective. `ObjectiveReferenceGateTests` fails when a line
+cites no objective and does not say "Track 0" (P0.219).
 
 Now, in either lane:
 
@@ -1304,8 +1304,8 @@ The lane of the agent:
 
 Then the shelf, before the Spiderbot V6 (G3 A, G4 A):
 
-1. P23, then R39 — the selection of the person reaches the agent, and the targets of a proposal show in amber. No objective
-   yet. After R38b.
+1. P23, then R39 — the selection of the person reaches the agent, and the targets of a proposal show in amber. Objective 21.
+   After R38b.
 2. P28 — one harness for the scenarios. Objective 11. Before R45 (G12 item 5 A).
 3. P12 — the checks run again after a rebuild. Objective 11. With the rows of the shelf (G12 item 1 A).
 4. R45 — the shelf with the person and the agent, which the owner closes in the window. Objective 11. The end of the loop of
