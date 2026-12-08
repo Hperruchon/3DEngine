@@ -202,7 +202,10 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             overlap = solid;
         }
 
-        if (overlap is not null)
+        // ADR-0225 item 3 (row K33, TASK-0537): an overlap whose mean thickness is at most the global length value is a contact,
+        // as the layer that the rounding of two placements leaves between two faces that touch (R-0093). Its class comes from
+        // the gap, as for two bodies that share no volume.
+        if (overlap is not null && !Exact.LengthTolerance.IsContactOverlap(overlap))
         {
             var (low, high) = BoxOf(overlap);
             var (minX, minY, minZ) = low.ToDoubles();
@@ -216,12 +219,13 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         return Gap(a, b, pair, intended, meshOnly);
     }
 
-    // The answer of a pair that does not overlap: Touching at a gap of zero, else Apart, with the gap and its two points.
+    // The answer of a pair that does not overlap: Touching at a gap of zero, else Apart, with the gap and its two points. ADR-0225
+    // item 2 (row K33, TASK-0537): a gap of at most the global length value is Touching, and the gap keeps its value.
     private static PairCheck Gap(Body a, Body b, NearestPoints.Pair pair, bool intended, bool meshOnly)
     {
         var (ax, ay, az) = pair.A.ToDoubles();
         var (bx, by, bz) = pair.B.ToDoubles();
-        return new PairCheck(a.Id, b.Id, pair.Squared.IsZero ? PairClass.Touching : PairClass.Apart, 0, null,
+        return new PairCheck(a.Id, b.Id, Exact.LengthTolerance.IsContactGap(pair.Squared) ? PairClass.Touching : PairClass.Apart, 0, null,
             Math.Sqrt(pair.Squared.ToDouble()), new DatumPoint(ax, ay, az), new DatumPoint(bx, by, bz), intended, false, meshOnly, CheckBasis.Guaranteed);
     }
 

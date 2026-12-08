@@ -7,7 +7,7 @@ date: 2026-11-21
 supersedes: []
 superseded-by: []
 amends: ['0083']
-amended-by: ['0188', '0192', '0194', '0206', '0210']
+amended-by: ['0188', '0192', '0194', '0206', '0210', '0225']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -193,3 +193,5 @@ check. The two lists are text, which a client must build; a typo gives a refusal
   they run, 150,000 at most, with a count of 40,000 pieces before the solids (row K24).
 - 2026-12-05 · TASK-0516 · ADR-0210 amends items 3, 4, 6, 8 and 10: for a pair with a mesh body, the crossings of the
   boundaries give `Overlapping` with the basis `Crossings` and no volume, and one test of a point inside finds a nested body (row K27).
+- 2026-12-08 · TASK-0537 · ADR-0225 amends item 3: a gap of at most the global length value of 0.01 mm is `Touching`, and an
+  overlap whose mean thickness is at most that value is a contact (row K33).
