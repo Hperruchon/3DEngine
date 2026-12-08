@@ -121,3 +121,4 @@ crossings (R-0098), so P11e must decide them before an overlap of a joint pair b
 
 - 2026-12-08 · TASK-0537 · The record: the global length value, the classes of a contact and of an overlap, "parallel",
   "redundant" and an intended contact (row K33, G7 A of 2026-12-06, the answers of the owner of 2026-12-08).
+- 2026-12-08 · TASK-0537 · Shipped at v0.521.

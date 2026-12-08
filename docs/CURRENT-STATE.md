@@ -16714,3 +16714,48 @@ New tests: 3 in `3DEngine.ImageTests`; the theory of `PurposeOf`, 6 cases, goes 
 entry v0.519, from the runs: run 47941809175 of `bae4d00a` on `r41-open-and-import` failed on the gates of Ubuntu and
 macOS in attempt 1 (above). Run 47929460376 of `53716096`, the merge of P0.218 on `main`, passed each of its 7 jobs in
 attempt 1.
+
+## v0.521 — One tolerance of 0.01 mm for the checks of an assembly (K33, TASK-0537)
+
+Row K33 builds G7 A of the review of 2026-12-06 (ADR-0213 items 5 and 6): one function gives, from the global length value of
+the charter, the class of a contact, "parallel", "redundant" and the meaning of an intended contact. Until this entry the code
+had no global length value, and `CheckInterference` decided each class on exact rationals: at a turned pose the rounding of
+the placements gave a joined contact `Overlapping` with about 1e-13 mm³ or `Apart` with about 1e-15 mm (R-0093). ADR-0225
+amends ADR-0182 item 3.
+
+**The value.** `LengthTolerance.Length` in `Engine.Core/Exact` is 0.01 mm, the default gap of a contact of `CheckTravel`
+(ADR-0195). The owner chose it on 2026-12-08 against 1e-6 mm, after the measure of the SIXpack below.
+
+**The rules.** A gap of at most 0.01 mm is `Touching` and keeps its value. An overlap whose mean thickness, twice its volume
+divided by the area of its boundary, is at most 0.01 mm is a contact, and its class comes from the gap. Two directions are
+parallel when the sine of their angle is at most 1e-6, which is 0.01 mm over a reference length of 10,000 mm. Two planes are
+redundant when their normals are parallel and their places are within 0.01 mm, and they conflict at two places. An intended
+contact holds when its pair is `Touching`. A mesh pair whose triangles cross stays `Overlapping` with the basis
+`Crossings` (ADR-0210 item 2, the owner, 2026-12-08).
+
+**The SIXpack.** A local run with the robot files and a probe that was not committed measured the joined pairs of the walk. At
+each of the 5 poses, 22 joined pairs gave `Overlapping` from crossings and 6 gave `Apart` at 3.5 mm. At pose 0 the exact
+intersections of the 22 pairs have a mean thickness from 2.6e-8 mm to 0.0056 mm, and one took up to 37 s and 16,009 tests.
+They come from the STL files, not from the rounding of a turn. A rule that ignored an end of an edge within the tolerance of a
+plane changed none of them, because a long edge that enters a mesh through a side face has its two ends far from that face;
+the session removed it. The owner kept the rule of K27, so the SIXpack part of the acceptance went to R-0098 for P11e.
+
+**Proof.** Run 48164875053 of `1bb16f35` passed each of its 7 jobs in attempt 2, after attempt 1 lost the gate on macOS. `LengthToleranceTests` holds the value, a gap and an overlap of 0.005 mm
+and of 0.02 mm, a mesh pair whose triangles cross and a mesh gap, "parallel", "redundant" and an intended contact.
+`PoseSequenceTests` asserts that no joined pair changes its state at its 20 poses; an injection of the exact rule made it fail
+at pose 0. Two injections, a gap of zero and a volume of zero, each restored from its saved text and followed by a build, made
+the named tests fail. A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check
+and `eng/repo-gates` pass.
+
+Not verified:
+- The SIXpack was measured on one computer with a probe that is not in the repository; the robot files are not in the
+  repository, and the test of the SIXpack skips in continuous integration.
+- A real overlap that touches the layer of a contact is measured with it, so an overlap of a volume below about 0.01 mm × the
+  area of the layer is a contact ("Bad" of ADR-0225).
+
+New tests: 7 in `Engine.Tests`. The test list holds 3754 (2245 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1107 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15; R-0093 closed and R-0098 opened. New diagnostic
+codes: 0. Since the review of v0.513, 5 product milestones followed it. The failed runs since the entry v0.520, from the runs:
+run 48164875053 of `1bb16f35` on `k33-one-tolerance`: in attempt 1 the gate on macOS was cancelled and the comparison of the
+determinism hashes was skipped; the automatic attempt 2 passed each job. Run 47946950700 of `52b06a47`, the merge of R41 on
+`main`, passed each of its 7 jobs in attempt 1.

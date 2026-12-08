@@ -310,22 +310,6 @@ Anti-objective 16 names android-arm64 as a platform that a person proves with th
 last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
 Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
 
-### R-0093 · The class of a joined contact at a turned pose depends on the rounding
-- class: risk
-- opened: 2026-12-05
-- due: 2027-01-04
-- extended: no
-- refs: `docs/guides/agent-loop.md` (section 9, "A sequence of poses"), ADR-0185 item 10, ADR-0193 item 3, TASK-0519, row R37
-Two bodies that a joint joins touch at their connectors. In the pose sequence of K28, after a turn of the joints, the preview
-gave such a pair the class `Overlapping` with a volume of 1.6e-13 mm³, `Apart` with a gap of 2.2e-15 mm, or `Touching`, from
-the rounding of the placements. The pair has `fault` false, so an agent that reads `fault` is correct, but the list of
-changed pairs of a preview holds this noise, and an agent that reads the class is wrong.
-Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
-owner accepts the noise.
-Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. The planning session proposes row K33, one
-tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
-confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
-
 ### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
 - class: question
 - opened: 2026-12-06
@@ -572,6 +556,28 @@ accepts the faults.
 ---
 
 ## Closed
+
+### R-0093 · The class of a joined contact at a turned pose depends on the rounding
+- class: risk
+- opened: 2026-12-05
+- due: 2027-01-04
+- extended: no
+- refs: `docs/guides/agent-loop.md` (section 9, "A sequence of poses"), ADR-0185 item 10, ADR-0193 item 3, TASK-0519, row R37
+Two bodies that a joint joins touch at their connectors. In the pose sequence of K28, after a turn of the joints, the preview
+gave such a pair the class `Overlapping` with a volume of 1.6e-13 mm³, `Apart` with a gap of 2.2e-15 mm, or `Touching`, from
+the rounding of the placements. The pair has `fault` false, so an agent that reads `fault` is correct, but the list of
+changed pairs of a preview holds this noise, and an agent that reads the class is wrong.
+Exit: R37 shows if the noise hides a fault of the SIXpack, and a task gives the check a tolerance for a joined contact, or the
+owner accepts the noise.
+Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. The planning session proposes row K33, one
+tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
+confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
+
+
+Closed 2026-12-08 · resolved · TASK-0537 · ADR-0225. A gap of at most 0.01 mm and an overlap whose mean thickness is at most
+0.01 mm are `Touching`, so the rounding of the placements no longer decides the class of a joined contact. The test of the
+pose sequence asserts that no joined pair changes its state at its 20 poses. The joined pairs of the SIXpack are meshes whose
+triangles cross, not noise of a turn: R-0098 holds them.
 
 ### R-0059 · The unit of the size of the window on the phone is not known
 - class: question

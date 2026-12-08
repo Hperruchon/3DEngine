@@ -715,6 +715,7 @@ Therefore each approved objective must have a track here.
   line. v0.519, TASK-0535.
 - R41 — "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to
   do. v0.520, TASK-0536, ADR-0224.
+- K33 — One tolerance of 0.01 mm for the class of a contact, "parallel" and "redundant". v0.521, TASK-0537, ADR-0225.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1234,7 +1235,7 @@ boundary and each refused rung.
 | K30b | The pass or the fail of each measure of K30a against a limit of a requirement of P13a, with the class "depends on data" (ADR-0157 item 7; G12 item 2 A of 2026-12-06). After K30a and P13a. | 1 |
 | K31 | A command that changes the limits of a joint and keeps the joint, its identity and its value. R37 found the gap: to give the twelve joints of the SIXpack the limits of the walk, the agent removed each joint and added it again, so each joint got a new identity and the change took 24 commands in two proposals (ADR-0216 item 5). Its ADR amends ADR-0193. After R37. | 1 |
 | K32 | A joint follows an edit (G1 A of 2026-12-06; R-0083). A joint names its two bodies through the chain of consumers, as a datum names its part (ADR-0157 item 1): a `Translate`, a `Rotate` or a boolean that consumes a body gives the joint to the new body. Each rebuild reads the connector frames again, as a step of the regeneration of P8d2, so a new distance of an extrude moves the child. The replay of an earlier log gives the same placements, or the ADR names each change. Its ADR amends ADR-0193 items 2 and 6. A body also keeps its name and its place in the list of the bodies after a `Translate`, a `Rotate` or a boolean that consumes it (Q4 A of the review of the phone, B6), and the ADR decides where the name lives. Acceptance: a shelf keeps its joint, and the names and the places in the list of its bodies, after a `Translate` of the side and after a new thickness of the side, and the board follows. It closes R-0083. Before P11c1. | 2 |
-| K33 | One tolerance for the checks of an assembly (G7 A of 2026-12-06; ADR-0213 items 5 and 6). One function computes, from the global length value of the charter, the class of a contact (`Touching`, `Apart` or `Overlapping`), "parallel" and "redundant", and the meaning of an intended contact. A joined contact at a turned pose then gets `Touching`, and the rounding of the placements does not decide the class (R-0093). P11c2, P11d1, P11d2, P11e, P13a and K30a use it. The charter keeps one global length value and no tolerance on an entity (anti-objective 13). Its ADR amends ADR-0182. Acceptance: the joined contacts of the pose sequence of the SIXpack give `Touching`, and an overlap above the tolerance stays `Overlapping`. It closes R-0093, which is due on 2027-01-04. | 1–2 |
+| K33 | One tolerance for the checks of an assembly (G7 A of 2026-12-06; ADR-0213 items 5 and 6). One function computes, from the global length value of the charter, the class of a contact (`Touching`, `Apart` or `Overlapping`), "parallel" and "redundant", and the meaning of an intended contact. A joined contact at a turned pose then gets `Touching`, and the rounding of the placements does not decide the class (R-0093). P11c2, P11d1, P11d2, P11e, P13a and K30a use it. The charter keeps one global length value and no tolerance on an entity (anti-objective 13). Its ADR amends ADR-0182. Acceptance: the joined contacts of the pose sequence of the SIXpack give `Touching`, and an overlap above the tolerance stays `Overlapping`. It closes R-0093, which is due on 2027-01-04. Done at v0.521 (TASK-0537, ADR-0225): `LengthTolerance` gives the global length value, 0.01 mm (the owner, 2026-12-08); a gap of at most 0.01 mm and an overlap whose mean thickness is at most 0.01 mm are `Touching`, so the joined contacts of the pose sequence of `PoseSequenceTests` keep their state at each pose; "parallel" has a sine of at most 1e-6, "redundant" compares two places within 0.01 mm, and an intended contact holds when its pair touches. The joined pairs of the SIXpack are meshes whose triangles cross, with a mean thickness of up to 0.0056 mm; the owner kept the rule of K27, so they stay `Overlapping` from crossings, and R-0098 holds them for P11e. | 1–2 |
 
 ## Track V — Machine vision
 
@@ -1277,23 +1278,22 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. K33 — one answer for a contact of two bodies, and one rule for "parallel". Objective 11. It closes R-0093 before
-   2027-01-04, and P11c2, P11d1, P13a and K30a use it (G7 A).
-2. P13a — a requirement with a value and a status. Objective 11. Early, because P11e needs it (G12 item 2 A). R43 was
+1. P13a — a requirement with a value and a status. Objective 11. Early, because P11e needs it (G12 item 2 A). R43 was
    done before the answer.
-3. K32 — a joint that stays after a move or an edit of its bodies. Objective 11. Before P11c1, because each new kind raises
+2. K32 — a joint that stays after a move or an edit of its bodies. Objective 11. Before P11c1, because each new kind raises
    the cost of this change (G1 A). It closes R-0083.
-4. P11c1 — a shelf that the person placed by hand gets its constraints with no move. Objective 11. After K32, and its probe
+3. P11c1 — a shelf that the person placed by hand gets its constraints with no move. Objective 11. After K32, and its probe
    step starts the run of the phone (G11 A).
-5. R49 — the status line counts the overlaps. Objective 11. After K33 and P11c1 (Q5 of the review of the phone).
-6. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
+4. R49 — the status line counts the overlaps. Objective 11. After K33 and P11c1 (Q5 of the review of the phone).
+5. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
    final (G6 A).
-7. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
-8. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
-9. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
-10. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
-11. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a.
-12. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
+6. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
+7. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
+8. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
+9. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
+10. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
+    the SIXpack, which are meshes whose triangles cross (R-0098).
+11. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
 
 The lane of the agent:
 
@@ -1555,6 +1555,9 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-08 the owner said "Start R41". R41 (TASK-0536, v0.520, ADR-0224) makes "Open project..." show project files
    only and leaves the list "Now". The next rows: K33 in the lane of the constraints, and P25 in the lane of the agent, which
    changes the contract and waits for the owner.
+   On 2026-12-08 the owner said "Start K33". K33 (TASK-0537, v0.521, ADR-0225) gives one tolerance of 0.01 mm. The owner chose
+   the value and kept the rule of K27 for a mesh pair whose triangles cross, so the SIXpack part of its acceptance went to
+   R-0098, which P11e decides. The next row of the lane of the constraints is P13a.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

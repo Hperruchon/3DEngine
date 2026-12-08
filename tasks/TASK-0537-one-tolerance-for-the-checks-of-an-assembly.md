@@ -1,7 +1,7 @@
 ---
 id: 0537
 title: One tolerance for the checks of an assembly, from the global length value
-status: Active
+status: Done
 phase: K33
 opened: 2026-12-08
 depends-on: [0536]
@@ -70,7 +70,7 @@ an assembly reads one tolerance.
 - [x] A gap and a layer of 0.005 mm are a contact; a gap and a layer of 0.02 mm are not; a mesh pair whose triangles cross
       stays an overlap.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -81,7 +81,7 @@ thickness of an overlap, as the recommended options. The owner can change these 
 
 ## Outcome
 
-Status: Active
+Status: Done · commit (the merge of the branch k33-one-tolerance) · v0.521
 
 ## Method
 
@@ -108,3 +108,4 @@ Self-review: the session read its own staged diff before the commit: the functio
 - 2026-12-08: two injections, each restored from its saved text and followed by a build: a gap of zero only made the tests
   of a gap, of a mesh gap and of the pose sequence fail; a volume of zero only made the tests of an overlap and of the pose
   sequence fail. A clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2245, 399, 3 and 1107.
+- 2026-12-08: run 48164875053 of `1bb16f35` passed each of its 7 jobs in attempt 2, after attempt 1 lost the gate on macOS. Closed at v0.521.
