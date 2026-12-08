@@ -685,9 +685,10 @@ no fault. Use it for a few bodies of the engine. For each pose:
 4. Withdraw the proposal (`DELETE /proposals/{id}`). At most 8 proposals are open.
 
 `checks` gives only the pairs whose state changes against the Document. So start from a pose of the Document with no fault.
-Read `fault` in `after.check`, and not `state`. Two bodies that a joint joins touch at their connectors. At a turned pose the
-rounding of the placements can give that pair the class `Overlapping` with a volume near 1e-13 mm³, or `Apart` with a gap
-near 1e-15 mm. Such a pair has `fault` false (R-0093).
+Read `fault` in `after.check`, and not `state`. Two bodies that a joint joins touch at their connectors. A gap of at most
+0.01 mm, or an overlap whose mean thickness is at most 0.01 mm, is `Touching` (ADR-0225), so the rounding of a turned pose
+does not change the state of that pair. Two meshes whose triangles cross stay `Overlapping`, also at a joint: on the SIXpack
+such a pair has `fault` false until row P11e (R-0098).
 
 The result checks each pose, and not the path between two poses. A body can go through another body between two poses that
 are both free. Add poses between them when a step is large.

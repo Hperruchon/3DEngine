@@ -554,6 +554,21 @@ second thread could change while the render loop reads it; only the render loop 
 Accepted 2026-11-10 · TASK-0331 · the owner answered Q4 A of the codebase reviews of 2026-11-09: part 6 of V7 stays, because
 only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and parts 1 to 5 of V7 are fixed.
 
+### R-0098 · The joined pairs of the SIXpack are overlaps from crossings, and P11e makes such an overlap a fault
+- class: risk
+- opened: 2026-12-08
+- due: 2027-01-07
+- extended: no
+- refs: `docs/adr/0225-one-tolerance-for-the-checks-of-an-assembly.md` ("Context", item 3), ADR-0210 item 2, ADR-0213 item 6,
+  TASK-0537, rows K33 and P11e
+At each pose of the walk of the SIXpack, 22 pairs that a joint joins are meshes whose triangles cross, so the check gives
+`Overlapping` with the basis `Crossings`. At pose 0 their exact intersections have a mean thickness from 2.6e-8 mm to 0.0056 mm,
+below the global length value of 0.01 mm, but the crossings give no thickness. The owner kept the rule of K27 on 2026-12-08,
+because the exact intersection of one such pair took up to 37 s. Row P11e makes an overlap of a joint pair a fault, so the
+walk of the SIXpack would then report 22 faults at each pose.
+Exit: P11e decides a joint pair of meshes whose triangles cross before it makes such an overlap a fault, or the owner
+accepts the faults.
+
 ---
 
 ## Closed

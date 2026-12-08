@@ -52,25 +52,27 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
     // The scene: a root of 100 x 60 x 10 mm; on each side face a hip pivot to a thigh, and on the end face of each thigh a knee
     // pivot to a shin; on the top face a slider to a probe of 10 mm; and an obstacle of 10 mm that no joint holds, from 30 to 40 mm
     // above the centre of the root. The probe stays apart from the obstacle at the start.
-    private sealed record Scene(Guid Root, Guid Probe, Guid Obstacle, Guid[] Hips, Guid[] Knees, Guid Slider);
+    private sealed record Scene(Guid Root, Guid Probe, Guid Obstacle, Guid[] Hips, Guid[] Knees, Guid Slider, (Guid, Guid)[] Joined);
 
     private static async Task<Scene> Build(DocumentSession session)
     {
         var root = await Box(session, 100, 60, 10);
-        var (hips, knees) = (new List<Guid>(), new List<Guid>());
+        var (hips, knees, joined) = (new List<Guid>(), new List<Guid>(), new List<(Guid, Guid)>());
         foreach (var face in new[] { "+x", "-x", "+y", "-y" })
         {
             var thigh = await Box(session, 8, 8, 30);
             var shin = await Box(session, 6, 6, 40);
             hips.Add(Output(await Applied(session, Joint(JointRecord.Pivot, root, face, thigh, "-z") with { Cos = 1, Sin = 0 }), "jointId"));
             knees.Add(Output(await Applied(session, Joint(JointRecord.Pivot, thigh, "+z", shin, "-z") with { Cos = 1, Sin = 0 }), "jointId"));
+            joined.AddRange([Ordered(root, thigh), Ordered(thigh, shin)]);
         }
 
         var probe = await Box(session, 10, 10, 10);
         var slider = Output(await Applied(session, Joint(JointRecord.Slider, root, "+z", probe, "-z") with { Distance = 5, LowerDistance = 0, UpperDistance = 30 }), "jointId");
         var obstacle = await Box(session, 10, 10, 10);
         await Applied(session, new PlaceBodyCommand { BodyId = obstacle, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 35 });
-        return new Scene(root, probe, obstacle, [.. hips], [.. knees], slider);
+        joined.Add(Ordered(root, probe));
+        return new Scene(root, probe, obstacle, [.. hips], [.. knees], slider, [.. joined]);
     }
 
     // The envelope of one SetJointValue. The client turns the degrees of a gait table into a cosine and a sine (determinism rule
@@ -84,9 +86,12 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
     private static string Slide(Guid joint, double distance)
         => $"{{\"name\":\"SetJointValue\",\"schemaVersion\":1,\"commandId\":\"{Guid.NewGuid()}\",\"parameters\":{{\"jointId\":\"{joint}\",\"distance\":{Number(distance)}}}}}";
 
-    // A pair that overlaps after the commands and that no joint joins. A joint joins its two bodies at a contact, and at a turned
-    // pose the rounding of the placements gives that contact a class of touching, of overlapping with a volume near 1e-13, or of
-    // apart with a gap near 1e-15 (register R-0093). Such a pair has fault false, so an agent reads fault and not the state.
+    // The two bodies of a pair in one order.
+    private static (Guid, Guid) Ordered(Guid a, Guid b) => a.CompareTo(b) < 0 ? (a, b) : (b, a);
+
+    // A pair that overlaps after the commands and that no joint joins. A joint joins its two bodies at a contact. Until row K33 the
+    // rounding of the placements gave that contact at a turned pose a class of touching, of overlapping with a volume near 1e-13,
+    // or of apart with a gap near 1e-15 (register R-0093). ADR-0225 (TASK-0537): the contact is touching at each pose.
     private static bool Fault(JsonElement pair)
         => pair.GetProperty("after") is { ValueKind: JsonValueKind.Object } after
             && after.GetProperty("state").GetString() == "overlapping"
@@ -94,7 +99,7 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
 
     // One pose as an agent sends it: the post, the preview, the withdraw. It gives the pairs that overlap with a fault after the
     // commands, and the checks of the preview for a message.
-    private static async Task<(List<(Guid A, Guid B)> Overlaps, string Checks)> Pose(HttpClient http, int index, IEnumerable<string> envelopes)
+    private static async Task<(List<(Guid A, Guid B)> Overlaps, string Checks, List<(Guid, Guid)> Changed)> Pose(HttpClient http, int index, IEnumerable<string> envelopes)
     {
         var json = $"{{\"summary\":\"pose {index}\",\"commands\":[{string.Join(",", envelopes)}]}}";
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
@@ -115,7 +120,10 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
 
         using var withdrawn = await http.DeleteAsync($"/proposals/{id}");
         Assert.True(withdrawn.IsSuccessStatusCode, $"The withdraw of pose {index} gave {withdrawn.StatusCode}.");
-        return (overlaps, body.GetProperty("checks").ToString());
+        var changed = body.GetProperty("checks").EnumerateArray()
+            .Select(pair => Ordered(pair.GetProperty("bodyIdA").GetGuid(), pair.GetProperty("bodyIdB").GetGuid()))
+            .ToList();
+        return (overlaps, body.GetProperty("checks").ToString(), changed);
     }
 
     // The gait: each hip swings by ±25 degrees and each knee bends by 0 to 40 degrees, in a cycle of 20 poses; at pose 7 the
@@ -150,7 +158,7 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
         var version = await host.Session.Read((document, _) => document.Version);
 
         var first = Stopwatch.StartNew();
-        var (none, start) = await Pose(http, 0, Gait(scene, 0));
+        var (none, start, _) = await Pose(http, 0, Gait(scene, 0));
         first.Stop();
         Assert.True(none.Count == 0, start);
 
@@ -159,7 +167,10 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
         var probe = (new[] { scene.Obstacle, scene.Probe }.Min(), new[] { scene.Obstacle, scene.Probe }.Max());
         for (var step = 0; step < 20; step++)
         {
-            var (overlaps, checks) = await Pose(http, step, Gait(scene, step));
+            var (overlaps, checks, changed) = await Pose(http, step, Gait(scene, step));
+
+            // ADR-0225 items 2 and 3: the state of a joined contact does not change at a turned pose.
+            Assert.True(!changed.Intersect(scene.Joined).Any(), $"pose {step}: a joined pair changes its state: {checks}");
             if (overlaps.Count > 0)
             {
                 Assert.True(overlaps.SequenceEqual([probe]), $"pose {step}: {checks}");
