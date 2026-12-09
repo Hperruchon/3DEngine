@@ -97,9 +97,23 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         })
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
+        // A requirement with a value and one with none, a test with no note, a removal, then an undo and a redo, so that each
+        // requirement event comes with each optional field once as null (ADR-0226 item 5, TASK-0538).
+        var need = await host.Session.Apply(new AddRequirementCommand { Text = "R", Value = 1, Unit = "mm", References = $"body:{cube},face:{cube}:+z", Status = "to-verify" });
+        Assert.True(need.Outputs.TryGet<Guid>("requirementId", out var requirement));
+        foreach (var step in new Command[]
+        {
+            new AddRequirementCommand { Text = "S", Status = "estimated" },
+            new SetRequirementStatusCommand { RequirementId = requirement, Status = "verified", Date = "2026-12-09", Result = "pass" },
+            new RemoveRequirementCommand { RequirementId = requirement },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
-                "datum.changed", "datum.created", "datum.removed", "sketch.changed", "sketch.created", "sketch.removed"],
+                "datum.changed", "datum.created", "datum.removed", "requirement.changed", "requirement.created", "requirement.removed",
+                "sketch.changed", "sketch.created", "sketch.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));
@@ -157,6 +171,10 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         double or float => "number",
         bool => "boolean",
         null => "null",
+        // ADR-0226 item 5 (TASK-0538): a requirement event carries a list and a record, the first such fields of this test.
+        System.Collections.IDictionary or IReadOnlyDictionary<string, object?> => "object",
+        System.Collections.IEnumerable => "array",
+        { } when value.GetType().IsClass => "object",
         _ => value.GetType().Name,
     };
 }

@@ -78,6 +78,10 @@ public sealed class Document
     private readonly Dictionary<Guid, Joints.JointRecord> _joints = new();
     public IReadOnlyCollection<Joints.JointRecord> Joints => _joints.Values;
 
+    // ADR-0226 item 1 (phase P13a, TASK-0538): one record for each requirement of the design, as for a joint.
+    private readonly Dictionary<Guid, Requirements.RequirementRecord> _requirements = new();
+    public IReadOnlyCollection<Requirements.RequirementRecord> Requirements => _requirements.Values;
+
     public Document(Guid? projectId = null, int schemaVersion = 1, string lengthUnit = Millimetre, string kind = Part)
     {
         if (lengthUnit != Millimetre)
@@ -156,6 +160,18 @@ public sealed class Document
         if (!_joints.ContainsKey(joint.Id))
             throw new InvalidOperationException($"No joint {joint.Id} to replace.");
         _joints[joint.Id] = joint;
+    }
+
+    // ADR-0226 item 1: a requirement is added, replaced by a new record with the same identifier, or removed.
+    internal void AddRequirement(Requirements.RequirementRecord requirement) => _requirements[requirement.Id] = requirement;
+
+    internal void RemoveRequirement(Guid id) => _requirements.Remove(id);
+
+    internal void ReplaceRequirement(Requirements.RequirementRecord requirement)
+    {
+        if (!_requirements.ContainsKey(requirement.Id))
+            throw new InvalidOperationException($"No requirement {requirement.Id} to replace.");
+        _requirements[requirement.Id] = requirement;
     }
 
     // ADR-0045 item 1: an edit gives a new record with the same identifier.

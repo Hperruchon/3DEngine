@@ -73,7 +73,7 @@ names. Do not read all of them.
 | [0057](0057-planar-subtract-in-the-owned-kernel.md) | The exact planar subtract of the owned kernel, with the provenance of each face | Amended | Kernel, geometry, determinism | — | 0058, 0181 |
 | [0058](0058-the-engine-reads-the-owned-kernel.md) | The engine reads the owned kernel for the faces of a body | Amended | Kernel, geometry, queries | 0057 | 0059, 0112, 0181 |
 | [0059](0059-references-by-the-identity-of-a-face.md) | The references by the identity of a face, and a datum on a face that a cut removed | Amended | Kernel, feature graph, sketch | 0051, 0053, 0055, 0058 | 0112 |
-| [0060](0060-unit-kind-in-the-command-schema.md) | The unit kind of each number parameter in the command schema | Amended | Contracts, clients | 0013 | 0071, 0112 |
+| [0060](0060-unit-kind-in-the-command-schema.md) | The unit kind of each number parameter in the command schema | Amended | Contracts, clients | 0013 | 0071, 0112, 0226 |
 | [0061](0061-android-platform.md) | Android is a platform of the program, with the person on the phone and no surface | Amended | Platform, clients, rendering | 0017, 0027, 0030 | 0208 |
 | [0070](0070-step-export-of-the-owned-kernel.md) | The STEP export of the planar faces of the owned kernel | Accepted | Kernel, persistence, clients | — | — |
 | [0071](0071-container-model.md) | The container model, a part or an assembly of references at a fixed version | Accepted | Contracts, persistence | 0012, 0015, 0030, 0031, 0060 | — |
@@ -229,7 +229,8 @@ names. Do not read all of them.
 | [0222](0222-start-and-the-home-view.md) | The control of the home screen is "Start", the net of the views has a home view, and the home screen goes back | Accepted | Clients, layout | 0083, 0127, 0138 | — |
 | [0223](0223-the-route-of-an-agent-to-its-fork.md) | The route of an agent to its fork - the commands of an agent on the desktop go to its fork, and only the person opens and saves | Accepted | Surface, agent, window | 0019, 0092, 0214, 0220 | — |
 | [0224](0224-open-project-opens-a-project.md) | "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do | Accepted | Persistence, clients | 0106 | — |
-| [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Accepted | Kernel, queries, assembly | 0182 | — |
+| [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Amended | Kernel, queries, assembly | 0182 | 0226 |
+| [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Accepted | Contracts, assembly | 0060, 0225 | — |
 
 ## Topics
 

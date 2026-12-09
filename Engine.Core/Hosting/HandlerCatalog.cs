@@ -83,6 +83,9 @@ public static class HandlerCatalog
         new RemoveJointCommandHandler(),
         // ADR-0194 items 2 and 4 (phase P11b, TASK-0489).
         new SetJointStateCommandHandler(),
+        new AddRequirementCommandHandler(), // ADR-0226 item 6, TASK-0538
+        new SetRequirementStatusCommandHandler(), // ADR-0226 item 6, TASK-0538
+        new RemoveRequirementCommandHandler(), // ADR-0226 item 6, TASK-0538
         new PlaceByConnectorsCommandHandler(),
     ];
 
@@ -106,6 +109,7 @@ public static class HandlerCatalog
         new GetConnectorsQueryHandler(),
         new GetSheetsQueryHandler(),
         new GetJointsQueryHandler(), // ADR-0193 item 7, TASK-0479
+        new GetRequirementsQueryHandler(), // ADR-0226 item 7, TASK-0538
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524
         new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500

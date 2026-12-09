@@ -8,6 +8,7 @@ using Engine.Contracts.Assembly;
 using Engine.Contracts.Drawing;
 using Engine.Contracts.Images;
 using Engine.Contracts.Joints;
+using Engine.Contracts.Requirements;
 using Engine.Contracts.Sketch;
 using Engine.Core.Geometry;
 
@@ -66,6 +67,9 @@ public sealed class CommandBus
 
     // ADR-0193 item 6 (phase P11a, TASK-0479): the identifier of each joint that this bus created, as for a sheet.
     private readonly HashSet<Guid> _createdJoints = [];
+
+    // ADR-0226 item 5 (phase P13a, TASK-0538): the identifier of each requirement that this bus created, as for a joint.
+    private readonly HashSet<Guid> _createdRequirements = [];
 
     // ADR-0193 item 9: for each applied step that changes the placement of a body, each such body and its new placement. A joint
     // places bodies that its command does not name, so the feature list reads the placements of a step here (PlacedBy), and
@@ -300,6 +304,7 @@ public sealed class CommandBus
         RefuseWrongReferenceLists(command, handlerResult);
         RefuseWrongSheetLists(command, handlerResult);
         RefuseWrongJointLists(command, handlerResult);
+        RefuseWrongRequirementLists(command, handlerResult);
 
         if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
             return refused;
@@ -332,7 +337,10 @@ public sealed class CommandBus
             handlerResult.RemovedSheets.Select(LiveSheet).ToList(),
             handlerResult.CreatedJoints,
             handlerResult.ChangedJoints.Select(joint => (LiveJoint(joint.Id), joint)).ToList(),
-            handlerResult.RemovedJoints.Select(LiveJoint).ToList());
+            handlerResult.RemovedJoints.Select(LiveJoint).ToList(),
+            handlerResult.CreatedRequirements,
+            handlerResult.ChangedRequirements.Select(requirement => (LiveRequirement(requirement.Id), requirement)).ToList(),
+            handlerResult.RemovedRequirements.Select(LiveRequirement).ToList());
         var committed = Commit(
             command,
             [new Effect(
@@ -342,7 +350,8 @@ public sealed class CommandBus
                 handlerResult.CreatedDatums, [], handlerResult.ChangedDatums,
                 handlerResult.CreatedReferences, [],
                 handlerResult.CreatedSheets, handlerResult.RemovedSheets, handlerResult.ChangedSheets,
-                handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints)],
+                handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
+                handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements)],
             handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
         _history.Record(step);
         return committed;
@@ -382,6 +391,9 @@ public sealed class CommandBus
     private JointRecord LiveJoint(Guid id)
         => _document.Joints.First(joint => joint.Id == id);
 
+    private RequirementRecord LiveRequirement(Guid id)
+        => _document.Requirements.First(requirement => requirement.Id == id);
+
     // ADR-0031 items 4, 7 and 8: an Undo or a Redo. The bus makes the lists from the
     // step, so RefuseWrongBodyLists does not judge them: a reversal makes a consumed body
     // live again, which ADR-0021 item 1, as amended, permits only here. No call of the
@@ -400,7 +412,9 @@ public sealed class CommandBus
                 + handlerResult.CreatedDatums.Count + handlerResult.ChangedDatums.Count
                 + handlerResult.CreatedReferences.Count
                 + handlerResult.CreatedSheets.Count + handlerResult.ChangedSheets.Count + handlerResult.RemovedSheets.Count
-                + handlerResult.CreatedJoints.Count + handlerResult.ChangedJoints.Count + handlerResult.RemovedJoints.Count > 0)
+                + handlerResult.CreatedJoints.Count + handlerResult.ChangedJoints.Count + handlerResult.RemovedJoints.Count
+                + handlerResult.CreatedRequirements.Count + handlerResult.ChangedRequirements.Count
+                + handlerResult.RemovedRequirements.Count > 0)
             throw new InvalidOperationException(
                 $"The handler of '{command.Name}'@{command.SchemaVersion} gives the move {handlerResult.History} and a list of "
                 + "bodies, sketches, images, datums or references, or a move that does not exist. ADR-0031 item 7: the bus computes the changes of a move.");
@@ -468,7 +482,9 @@ public sealed class CommandBus
         step.RemovedSheets, step.CreatedSheets.Select(sheet => sheet.Id).ToList(),
         step.ChangedSheets.Select(change => change.Before).ToList(),
         step.RemovedJoints, step.CreatedJoints.Select(joint => joint.Id).ToList(),
-        step.ChangedJoints.Select(change => change.Before).ToList());
+        step.ChangedJoints.Select(change => change.Before).ToList(),
+        step.RemovedRequirements, step.CreatedRequirements.Select(requirement => requirement.Id).ToList(),
+        step.ChangedRequirements.Select(change => change.Before).ToList());
 
     // ADR-0031 item 4: a Redo of one step gives the changes of its first commit.
     private static Effect Repeat(Step step) => new(
@@ -481,7 +497,9 @@ public sealed class CommandBus
         step.CreatedSheets, step.RemovedSheets.Select(sheet => sheet.Id).ToList(),
         step.ChangedSheets.Select(change => change.After).ToList(),
         step.CreatedJoints, step.RemovedJoints.Select(joint => joint.Id).ToList(),
-        step.ChangedJoints.Select(change => change.After).ToList());
+        step.ChangedJoints.Select(change => change.After).ToList(),
+        step.CreatedRequirements, step.RemovedRequirements.Select(requirement => requirement.Id).ToList(),
+        step.ChangedRequirements.Select(change => change.After).ToList());
 
     // ADR-0015 item 4: the entry goes into the file before the commit, so each
     // applied command is in the file before its result. A command that the file
@@ -699,6 +717,27 @@ public sealed class CommandBus
         }
     }
 
+    // ADR-0226 item 5 (phase P13a, TASK-0538): the rule of the joints, for the requirements.
+    private void RefuseWrongRequirementLists(Command command, CommandHandlerResult result)
+    {
+        var seen = new HashSet<Guid>();
+        foreach (var requirement in result.CreatedRequirements)
+        {
+            if (_createdRequirements.Contains(requirement.Id) || !seen.Add(requirement.Id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} creates requirement {requirement.Id}, which this bus "
+                    + "created before or which is in a list two times. ADR-0226 item 5: an identifier is given one time.");
+        }
+
+        foreach (var id in result.ChangedRequirements.Select(requirement => requirement.Id).Concat(result.RemovedRequirements))
+        {
+            if (!_document.Requirements.Any(requirement => requirement.Id == id) || !seen.Add(id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} changes or removes requirement {id}, which is not in "
+                    + "the Document or which is in a list two times. ADR-0226 item 5 permits one change or one removal of a requirement.");
+        }
+    }
+
     // The changes of one commit to the live bodies, sketches, images, datums and references. Only an
     // Undo removes a body, a sketch, an image, a datum or a reference.
     private sealed record Effect(
@@ -722,7 +761,10 @@ public sealed class CommandBus
         IReadOnlyList<SheetRecord> ChangedSheets,
         IReadOnlyList<JointRecord> CreatedJoints,
         IReadOnlyList<Guid> RemovedJoints,
-        IReadOnlyList<JointRecord> ChangedJoints);
+        IReadOnlyList<JointRecord> ChangedJoints,
+        IReadOnlyList<RequirementRecord> CreatedRequirements,
+        IReadOnlyList<Guid> RemovedRequirements,
+        IReadOnlyList<RequirementRecord> ChangedRequirements);
 
     // 4. Commit: compute each Seq, append the log, register the created bodies,
     // remove the consumed and the removed bodies, then the same for the sketches. The
@@ -753,7 +795,8 @@ public sealed class CommandBus
             + effect.CreatedSheets.Count + effect.RemovedSheets.Count + effect.ChangedSheets.Count
             + effect.CreatedDatums.Count + effect.RemovedDatums.Count + effect.ChangedDatums.Count
             + effect.CreatedReferences.Count + effect.RemovedReferences.Count
-            + effect.CreatedJoints.Count + effect.RemovedJoints.Count + effect.ChangedJoints.Count);
+            + effect.CreatedJoints.Count + effect.RemovedJoints.Count + effect.ChangedJoints.Count
+            + effect.CreatedRequirements.Count + effect.RemovedRequirements.Count + effect.ChangedRequirements.Count);
         var appliedSeq = TakeSeqs(count);
         var events = new List<EventRecord>(count)
         {
@@ -1013,6 +1056,33 @@ public sealed class CommandBus
             events.Add(Event(lastSeq, command, "joint.changed", JointFields(joint)));
         }
 
+        // ADR-0226 item 5 (phase P13a, TASK-0538): each requirement.created, each requirement.removed and each
+        // requirement.changed, after the joint events.
+        foreach (var requirement in effect.CreatedRequirements)
+        {
+            _document.AddRequirement(requirement);
+            _createdRequirements.Add(requirement.Id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "requirement.created", RequirementFields(requirement)));
+        }
+
+        foreach (var id in effect.RemovedRequirements)
+        {
+            _document.RemoveRequirement(id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "requirement.removed", new Dictionary<string, object?>
+            {
+                ["requirementId"] = id,
+            }));
+        }
+
+        foreach (var requirement in effect.ChangedRequirements)
+        {
+            _document.ReplaceRequirement(requirement);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "requirement.changed", RequirementFields(requirement)));
+        }
+
         return lastSeq;
     }
 
@@ -1043,6 +1113,18 @@ public sealed class CommandBus
         ["limits"] = joint.Limits,
         // ADR-0194 item 1 (phase P11b, TASK-0489): "tight" or "loose".
         ["state"] = joint.State,
+    };
+
+    // ADR-0226 item 5: the record of a requirement is small, so its event carries it.
+    private static Dictionary<string, object?> RequirementFields(RequirementRecord requirement) => new()
+    {
+        ["requirementId"] = requirement.Id,
+        ["text"] = requirement.Text,
+        ["value"] = requirement.Value,
+        ["unit"] = requirement.Unit,
+        ["references"] = requirement.References,
+        ["status"] = requirement.Status,
+        ["verification"] = requirement.Verification,
     };
 
     private static Dictionary<string, object?> ImageFields(ImageRecord image) => new()

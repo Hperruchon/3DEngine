@@ -256,6 +256,12 @@ public static class DiagnosticCodes
     public const string JointLimit = "E-JOINT-LIMIT";
     public const string JointPlaced = "E-JOINT-PLACED";
 
+    // ADR-0226 item 8 (phase P13a, TASK-0538): the commands of a requirement.
+    public const string RequirementIdInUse = "E-REQUIREMENT-ID-IN-USE";
+    public const string RequirementNotFound = "E-REQUIREMENT-NOT-FOUND";
+    public const string RequirementInvalid = "E-REQUIREMENT-INVALID";
+    public const string RequirementReferenceInvalid = "E-REQUIREMENT-REFERENCE-INVALID";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";

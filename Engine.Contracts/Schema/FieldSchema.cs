@@ -50,6 +50,10 @@ public static class UnitKinds
     // turn (ADR-0112 item 2, TASK-0335).
     public const string Quaternion = "quaternion";
 
+    // ADR-0226 item 3 (phase P13a, TASK-0538): the value of a requirement, in the unit that its parameter "unit" gives: mm,
+    // mm2, mm3, deg, g, N, or no unit.
+    public const string RequirementValue = "requirement-value";
+
     public static IReadOnlyList<string> All { get; } =
-        [Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion];
+        [Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion, RequirementValue];
 }
