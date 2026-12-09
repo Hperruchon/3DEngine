@@ -82,6 +82,16 @@ internal static class SchemaEventsEndpoint
         ["limits"] = new FieldSchema("object", Required: false),
     };
 
+    // ADR-0226 item 5 (phase P13a, TASK-0538): requirement.created and requirement.changed carry the whole record. A
+    // requirement with no number has a null value, and a requirement that is not "verified" has a null verification.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> RequirementFields = new Dictionary<string, FieldSchema>(Fields(
+        ("requirementId", "guid"), ("text", "string"), ("unit", "string"), ("references", "array"), ("status", "string")),
+        StringComparer.Ordinal)
+    {
+        ["value"] = new FieldSchema("number", Required: false),
+        ["verification"] = new FieldSchema("object", Required: false),
+    };
+
     // ADR-0051 item 9: a datum can have no name, so the name can be null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> DatumCreatedFields = new Dictionary<string, FieldSchema>(Fields(("datumId", "guid")), StringComparer.Ordinal)
     {
@@ -126,6 +136,9 @@ internal static class SchemaEventsEndpoint
         new("joint.created", JointFields), // ADR-0193 item 6, TASK-0479
         new("joint.changed", JointFields), // ADR-0193 item 6, TASK-0479
         new("joint.removed", Fields(("jointId", "guid"))), // ADR-0193 item 6, TASK-0479
+        new("requirement.created", RequirementFields), // ADR-0226 item 5, TASK-0538
+        new("requirement.changed", RequirementFields), // ADR-0226 item 5, TASK-0538
+        new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 
     public static IResult Handle() => Results.Json(Kinds, ApiJson.Options);

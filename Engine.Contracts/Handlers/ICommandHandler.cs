@@ -120,6 +120,14 @@ public sealed record CommandHandlerResult(
 
     public IReadOnlyList<Guid> RemovedJoints { get; init; } = Array.Empty<Guid>();
 
+    // ADR-0226 item 5 (phase P13a, TASK-0538): the requirements, with the rule of the joints. The commit emits
+    // requirement.created, requirement.changed and requirement.removed after the joint events. Empty by default.
+    public IReadOnlyList<Requirements.RequirementRecord> CreatedRequirements { get; init; } = Array.Empty<Requirements.RequirementRecord>();
+
+    public IReadOnlyList<Requirements.RequirementRecord> ChangedRequirements { get; init; } = Array.Empty<Requirements.RequirementRecord>();
+
+    public IReadOnlyList<Guid> RemovedRequirements { get; init; } = Array.Empty<Guid>();
+
     public static CommandHandlerResult Success(
         Outputs outputs,
         IReadOnlyList<Diagnostic>? diagnostics = null,
@@ -138,7 +146,10 @@ public sealed record CommandHandlerResult(
         IReadOnlyList<Guid>? removedSheets = null,
         IReadOnlyList<Joints.JointRecord>? createdJoints = null,
         IReadOnlyList<Joints.JointRecord>? changedJoints = null,
-        IReadOnlyList<Guid>? removedJoints = null)
+        IReadOnlyList<Guid>? removedJoints = null,
+        IReadOnlyList<Requirements.RequirementRecord>? createdRequirements = null,
+        IReadOnlyList<Requirements.RequirementRecord>? changedRequirements = null,
+        IReadOnlyList<Guid>? removedRequirements = null)
         => new(
             outputs,
             diagnostics ?? Array.Empty<Diagnostic>(),
@@ -160,6 +171,9 @@ public sealed record CommandHandlerResult(
             CreatedJoints = createdJoints ?? Array.Empty<Joints.JointRecord>(),
             ChangedJoints = changedJoints ?? Array.Empty<Joints.JointRecord>(),
             RemovedJoints = removedJoints ?? Array.Empty<Guid>(),
+            CreatedRequirements = createdRequirements ?? Array.Empty<Requirements.RequirementRecord>(),
+            ChangedRequirements = changedRequirements ?? Array.Empty<Requirements.RequirementRecord>(),
+            RemovedRequirements = removedRequirements ?? Array.Empty<Guid>(),
         };
 
     public static CommandHandlerResult Failure(

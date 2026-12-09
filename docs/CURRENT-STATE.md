@@ -16759,3 +16759,41 @@ codes: 0. Since the review of v0.513, 5 product milestones followed it. The fail
 run 48164875053 of `1bb16f35` on `k33-one-tolerance`: in attempt 1 the gate on macOS was cancelled and the comparison of the
 determinism hashes was skipped; the automatic attempt 2 passed each job. Run 47946950700 of `52b06a47`, the merge of R41 on
 `main`, passed each of its 7 jobs in attempt 1.
+
+## v0.522 — A requirement in the Document, with a value, a unit, references and a status (P13a, TASK-0538)
+
+Row P13a builds G12 item 2 A of the review of 2026-12-06 (ADR-0213 item 14): a thin requirement in the Document. Until this
+entry the Document held no data for the class "depends on data" of ADR-0157 item 7. ADR-0226 changes the contract of
+`Engine.Contracts` and amends ADR-0060 item 2 and ADR-0225 item 6.
+
+**The record.** `Document.Requirements` holds `RequirementRecord`: the identifier of its command, a text of 1 to 500
+characters, an optional finite value, a unit (`mm`, `mm2`, `mm3`, `deg`, `g`, `N` or none), the references, and a
+status (`measured`, `estimated`, `to-verify` or `verified`). Only `verified` has a test: a date as yyyy-mm-dd that the
+client gives, a result `pass` or `fail`, and a note of at most 200 characters. The owner chose the commands, the form of
+the references, the units and the test on 2026-12-09; the session chose the names of the statuses and the limits.
+
+**The surface.** `AddRequirement` takes `references` as one text list: `body:<id>`, `joint:<id>` or
+`face:<featureId>:<element>` with an optional item. At the command a body is live, a joint exists, and a face names a
+feature of the log; its element is not read. A reference stays when its target goes away. `SetRequirementStatus` changes the
+status and the test, and `RemoveRequirement` removes a requirement. `GetRequirements` gives them in the order of the log.
+The events `requirement.created`, `requirement.changed` and `requirement.removed` come after the joint events, and Undo
+and Redo move a requirement as a joint. The parameter `value` has the new unit kind `requirement-value`. P13a stores no
+intended contact: each joint declares its pair, and P13b stores the others (ADR-0226 item 9).
+
+**Proof.** Run 48385329190 of `852f9ba7` passed each of its 7 jobs in attempt 2, after attempt 1 lost the gate on macOS (cancelled) and skipped the comparison of the determinism hashes. `RequirementTests` holds the record, the query and the event, each field and each reference that is
+not valid, the status and the test, a removal with Undo and Redo, a reference whose body and joint go away, and an open of
+the file. `EventPayloadSchemaTests` now emits the three requirement events and reads a list and a record; before this entry
+it read neither, so an injection of the event schema first made no test fail. Six injections, each restored from its saved
+text and followed by a build, made a named test fail. A clean build gives 0 warnings, and `dotnet build 3DEngine.Android`,
+`dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- No client shows a requirement. The window and the phone ignore the three events, and the HTTP surface gives the commands.
+- A reference to a body goes unresolved after a boolean operation, and no check reports it before P25.
+
+New tests: 7 in `Engine.Tests`. The test list holds 3761 (2252 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1107 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15. New diagnostic codes: 4
+(`E-REQUIREMENT-ID-IN-USE`, `E-REQUIREMENT-NOT-FOUND`, `E-REQUIREMENT-INVALID`, `E-REQUIREMENT-REFERENCE-INVALID`). Since
+the review of v0.513, 6 product milestones followed it. The failed runs since the entry v0.521, from the runs: run
+48174054835 of `83f3541e`, the merge of K33 on `main`: in attempts 1 and 2 the job of macOS was not acquired by a runner;
+the owner re-ran it, and attempt 3 passed each of its 7 jobs.

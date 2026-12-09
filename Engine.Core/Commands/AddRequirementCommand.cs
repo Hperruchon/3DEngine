@@ -1,0 +1,20 @@
+using Engine.Contracts;
+
+namespace Engine.Core.Commands;
+
+// ADR-0226 item 6 (phase P13a, TASK-0538): adds a requirement to the Document. References is one text list (item 2). Value
+// is null for a requirement with no number. Date, Result and Note are for the status "verified" only (item 4).
+public sealed record AddRequirementCommand : Command
+{
+    public override string Name => "AddRequirement";
+    public override int SchemaVersion => 1;
+
+    public required string Text { get; init; }
+    public double? Value { get; init; }
+    public string Unit { get; init; } = "";
+    public string? References { get; init; }
+    public required string Status { get; init; }
+    public string? Date { get; init; }
+    public string? Result { get; init; }
+    public string? Note { get; init; }
+}

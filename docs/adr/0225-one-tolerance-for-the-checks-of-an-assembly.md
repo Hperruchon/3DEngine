@@ -1,13 +1,13 @@
 ---
 id: 0225
 title: One tolerance for the checks of an assembly, from the global length value of the charter
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-12-08
 supersedes: []
 superseded-by: []
 amends: ['0182']
-amended-by: []
+amended-by: ['0226']
 affects:
   - Engine.Core/Exact/LengthTolerance.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -122,3 +122,4 @@ crossings (R-0098), so P11e must decide them before an overlap of a joint pair b
 - 2026-12-08 · TASK-0537 · The record: the global length value, the classes of a contact and of an overlap, "parallel",
   "redundant" and an intended contact (row K33, G7 A of 2026-12-06, the answers of the owner of 2026-12-08).
 - 2026-12-08 · TASK-0537 · Shipped at v0.521.
+- 2026-12-09 · TASK-0538 · ADR-0226 item 9 amends item 6: P13b, not P13a, stores the intended contacts that no joint declares.

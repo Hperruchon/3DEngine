@@ -67,6 +67,12 @@ refused, or an answer does not have its shape, the test fails.
   print uses the mesh `meshes/{id}.stl`, which `GET /export/stl?bodyId=<id>` gives. `engine export urdf <document.3de>
   <folder>` writes the file and the meshes. A slider needs limits. The person runs the simulator; the engine does not
   (ADR-0211).
+- **Record a requirement.** `AddRequirement` takes a `text`, an optional `value` with a `unit` (`mm`, `mm2`, `mm3`, `deg`, `g`,
+  `N` or none), `references` as one text (`body:<id>`, `joint:<id>` or `face:<featureId>:<element>`, between commas) and a
+  `status`: `measured`, `estimated`, `to-verify` or `verified`. A `verified` status takes the `date` of the physical test as
+  yyyy-mm-dd, its `result` `pass` or `fail`, and an optional `note`. `SetRequirementStatus` changes the status,
+  `RemoveRequirement` removes a requirement, and `GetRequirements` gives them. A reference stays when its body goes away
+  (ADR-0226).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

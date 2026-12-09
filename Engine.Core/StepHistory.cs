@@ -28,7 +28,11 @@ internal sealed record Step(
     IReadOnlyList<Engine.Contracts.Drawing.SheetRecord> RemovedSheets,
     IReadOnlyList<Engine.Contracts.Joints.JointRecord> CreatedJoints,
     IReadOnlyList<(Engine.Contracts.Joints.JointRecord Before, Engine.Contracts.Joints.JointRecord After)> ChangedJoints,
-    IReadOnlyList<Engine.Contracts.Joints.JointRecord> RemovedJoints);
+    IReadOnlyList<Engine.Contracts.Joints.JointRecord> RemovedJoints,
+    // ADR-0226 item 5 (phase P13a, TASK-0538): the requirements of the step, as for the joints.
+    IReadOnlyList<Engine.Contracts.Requirements.RequirementRecord> CreatedRequirements,
+    IReadOnlyList<(Engine.Contracts.Requirements.RequirementRecord Before, Engine.Contracts.Requirements.RequirementRecord After)> ChangedRequirements,
+    IReadOnlyList<Engine.Contracts.Requirements.RequirementRecord> RemovedRequirements);
 
 // ADR-0031 item 2: one history for the Document. The command bus owns it and changes
 // it only in its commit, so a rejected Undo or Redo leaves it as it was. The history
