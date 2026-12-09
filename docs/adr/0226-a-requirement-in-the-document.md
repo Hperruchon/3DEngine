@@ -141,3 +141,4 @@ limit; R43 and P11e follow.
 - 2026-12-09 · TASK-0538 · The record: a requirement with a text, a value, a unit, references and a status, the three commands,
   the query, the events and four codes (row P13a, G12 item 2 A of 2026-12-06, the answers of the owner of 2026-12-09). It
   amends ADR-0060 item 2 (the unit kind `requirement-value`) and ADR-0225 item 6 (P13b stores the intended contacts).
+- 2026-12-09 · TASK-0538 · Shipped at v0.522.

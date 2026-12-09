@@ -1,7 +1,7 @@
 ---
 id: 0538
 title: A requirement in the Document, with a text, a value, a unit, references and a status
-status: Active
+status: Done
 phase: P13a
 opened: 2026-12-09
 depends-on: [0537]
@@ -90,7 +90,7 @@ the Document and in its log.
 - [x] `RemoveRequirement`, Undo and Redo move a requirement; a reference stays when its body and its joint go away.
 - [x] An open of the file gives the same requirements.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -124,3 +124,5 @@ Self-review: the session read its own diff before the commit: the record, the bu
   events and the tests. Six injections, each restored from its saved text and followed by a build: a unit `cm`, a body that is
   not live, a test with the status `estimated`, no refusal of a command with no change, an Undo with no requirement, and no
   schema entry of `requirement.created`; each made one named test fail.
+- 2026-12-09: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2252, 399, 3 and 1107;
+  the write-set check and `eng/repo-gates` pass. Run 48385329190 of `852f9ba7` passed each of its 7 jobs in attempt 2, after attempt 1 lost the gate on macOS (cancelled) and skipped the comparison of the determinism hashes. Closed at v0.522.
