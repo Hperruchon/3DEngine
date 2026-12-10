@@ -1,7 +1,7 @@
 ---
 id: 0539
 title: A joint follows an edit, and a body keeps its shown name and its place through its origin
-status: Active
+status: Done
 phase: K32
 opened: 2026-12-10
 depends-on: [0538]
@@ -88,7 +88,7 @@ each body.
       follows the new body.
 - [x] A boolean gives the joint to its result; a boolean of the two bodies of a joint leaves the joint as it was.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -118,4 +118,5 @@ Self-review: the session read its own diff before the commit: the bus, the follo
 
 - 2026-12-10: opened. The owner took the recommended option of three questions. The follow, the refusal, the origin, the
   client and the tests. Four injections, each restored from its saved text, made a named test fail.
-- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2255, 399, 3 and 1109.
+- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2255, 399, 3 and 1109;
+  the write-set check and `eng/repo-gates` pass. Run 48435993398 of `9e9a6ad8` passed each of its 7 jobs in attempt 1. Closed at v0.523.

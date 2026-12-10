@@ -110,3 +110,4 @@ a cut removes keeps its old frame, and no check reports it before P25.
 
 - 2026-12-10 · TASK-0539 · The record, Accepted: the answers Q1 A, Q2 A and Q3 A of the owner of 2026-12-10. Amends ADR-0193
   items 2 and 6 and the consequence of finding E254 in ADR-0194. Closes R-0083.
+- 2026-12-10 · TASK-0539 · Shipped at v0.523.
