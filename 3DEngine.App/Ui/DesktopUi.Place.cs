@@ -10,6 +10,8 @@ namespace ThreeDEngine.Desktop.Ui;
 // "Snap" shows when a face of the body is selected, and arms the next tap for the face of the other body.
 // ADR-0212 (phase R36, TASK-0520): a mesh body that no joint holds gets "Turn", "Snap" with no selected face, and "Joint", which arms
 // six taps on two rims; after them the host gives the child (ShowJointChoice), and its ring shows the three kinds of a joint.
+// ADR-0228 item 4 (phase P11c1, TASK-0540): each body that no joint holds gets "Joint", and the kinds of a joint as placed are the
+// same three labels.
 internal sealed unsafe partial class DesktopUi
 {
     // Item 3: the tool of the ring that snaps the selected body by its selected face.

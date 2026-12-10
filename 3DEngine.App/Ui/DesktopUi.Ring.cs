@@ -522,7 +522,8 @@ internal sealed unsafe partial class DesktopUi
                 labels.AddRange([MoveLabel, TurnLabel]);
             if (Places(body) && (_face is not null || Mesh(body)))
                 labels.Add(SnapLabel);
-            if (Places(body) && Mesh(body))
+            // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds, native or mesh.
+            if (Places(body))
                 labels.Add(JointLabel);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
@@ -770,7 +771,7 @@ internal sealed unsafe partial class DesktopUi
         else if (label == SnapLabel && Places(body))
             _actions.Add(new SnapBodyAction(body.Id));
         // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends the joint.
-        else if (label == JointLabel && Places(body) && Mesh(body))
+        else if (label == JointLabel && Places(body))
             _actions.Add(new JointArmAction(body.Id));
         else if (ChoosesJoint(body) && JointKinds.FirstOrDefault(kind => kind.Label == label) is { Kind: { } jointKind })
             _actions.Add(new JointKindAction(jointKind));

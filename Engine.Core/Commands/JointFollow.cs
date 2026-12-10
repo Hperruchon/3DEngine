@@ -1,5 +1,6 @@
 using Engine.Contracts;
 using Engine.Contracts.Joints;
+using Engine.Contracts.Sketch;
 using Engine.Core.Features;
 using Engine.Core.Sketch;
 
@@ -21,12 +22,14 @@ internal static class JointFollow
     // its part. Item 2: the connector of a side is read again when its body is new or when the step changed the shape of its body
     // (reshaped), or when the step changed its datum. A connector whose face or datum is gone keeps its frame. A joint whose two
     // bodies end at one body keeps its record and places nothing. Item 3: the tree of each changed joint places its
-    // children again from its root.
-    public static Outcome After(Document document, IReadOnlySet<Guid> reshaped, IReadOnlySet<Guid> datums)
+    // children again from its root. ADR-0228 item 5 (phase P11c1, TASK-0540): a frame from numbers goes through the move of the
+    // step that consumed its body, whose record before the step is in consumed.
+    public static Outcome After(Document document, IReadOnlySet<Guid> reshaped, IReadOnlySet<Guid> datums, IReadOnlyDictionary<Guid, BodyRecord> consumed)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(reshaped);
         ArgumentNullException.ThrowIfNull(datums);
+        ArgumentNullException.ThrowIfNull(consumed);
         if (document.Joints.Count == 0)
             return Outcome.None;
 
@@ -52,8 +55,8 @@ internal static class JointFollow
             {
                 ParentBodyId = parent,
                 ChildBodyId = child,
-                Parent = Read(document, live, parent, parent != joint.ParentBodyId || reshaped.Contains(parent) || Changed(joint.Parent, datums), "parent", joint.Parent),
-                Child = Read(document, live, child, child != joint.ChildBodyId || reshaped.Contains(child) || Changed(joint.Child, datums), "child", joint.Child),
+                Parent = Read(document, live, parent, parent != joint.ParentBodyId || reshaped.Contains(parent) || Changed(joint.Parent, datums), "parent", Numbers(graph, live, consumed, joint.ParentBodyId, parent, joint.Parent)),
+                Child = Read(document, live, child, child != joint.ChildBodyId || reshaped.Contains(child) || Changed(joint.Child, datums), "child", Numbers(graph, live, consumed, joint.ChildBodyId, child, joint.Child)),
             };
             all.Add(next);
             if (next != joint)
@@ -94,6 +97,25 @@ internal static class JointFollow
     private static Guid End(FeatureGraph graph, IReadOnlyDictionary<Guid, BodyRecord> live, Guid body)
         => KernelProjection.End(graph, body).End is { } end && live.ContainsKey(end) ? end : body;
 
+    // ADR-0228 item 5 (the answer Q4 A of 2026-12-10): a frame is in the frame of its body. When the step consumed the body and
+    // made the new body at, the frame goes to the frame of the new body: new⁻¹ · move · old, where move is the translation of a
+    // Translate, the turn of a Rotate about the origin of the Document, and nothing for a boolean or a Hole, which keep the shape
+    // in the frame of the body. A frame from numbers keeps this frame; a frame of a face or a datum is read again (item 2) and
+    // keeps the direction U of this frame (item 6).
+    private static JointConnector Numbers(FeatureGraph graph, IReadOnlyDictionary<Guid, BodyRecord> live, IReadOnlyDictionary<Guid, BodyRecord> consumed, Guid body, Guid at, JointConnector connector)
+    {
+        if (at == body || !consumed.TryGetValue(body, out var old) || !live.TryGetValue(at, out var now))
+            return connector;
+        var move = graph.Consumer(body) switch
+        {
+            TranslateCommand translate => new BodyPlacement(1, 0, 0, 0, translate.Dx, translate.Dy, translate.Dz),
+            RotateCommand rotate => new BodyPlacement(rotate.Qw, rotate.Qx, rotate.Qy, rotate.Qz, 0, 0, 0),
+            _ => BodyPlacement.Identity,
+        };
+        var through = Placements.Compose(Placements.Inverse(Placements.Of(now)), Placements.Compose(move, Placements.Of(old)));
+        return connector with { Frame = JointTree.Through(through, connector.Frame) };
+    }
+
     private static bool Changed(JointConnector connector, IReadOnlySet<Guid> datums)
         => connector.DatumId is { } datum && datums.Contains(datum);
 
@@ -107,6 +129,25 @@ internal static class JointFollow
         var (read, _) = connector.Face is { } face
             ? JointResults.Connector(document, record, side, face.FeatureId, face.Element, face.ItemId, null, none)
             : JointResults.Connector(document, record, side, null, null, null, connector.DatumId, none);
-        return read ?? connector;
+        return read is null ? connector : read with { Frame = Aligned(read.Frame, connector.Frame.U) };
+    }
+
+    // ADR-0228 item 6 (phase P11c1, TASK-0540): a frame that is read again keeps the direction U of the frame before, less its
+    // part along the new normal, so a Rotate of the body does not turn the child about the normal. The rule of the frame of a
+    // face (JointTree.FaceFrame) picks U from the axes of the Document, and a turn of the body can change that pick. When the
+    // old U is on the line of the new normal or nearly on it, with a sine of at most 1e-6, the frame that was read stays.
+    private static DatumFrame Aligned(DatumFrame frame, DatumAxis before)
+    {
+        var n = frame.Normal;
+        var along = (before.X * n.X) + (before.Y * n.Y) + (before.Z * n.Z);
+        var (ux, uy, uz) = (before.X - (along * n.X), before.Y - (along * n.Y), before.Z - (along * n.Z));
+        var square = (ux * ux) + (uy * uy) + (uz * uz);
+        var full = (before.X * before.X) + (before.Y * before.Y) + (before.Z * before.Z);
+        if (!(square > 1e-12 * full))
+            return frame;
+        var length = Math.Sqrt(square);
+        var u = new DatumAxis(ux / length, uy / length, uz / length);
+        var v = new DatumAxis((n.Y * u.Z) - (n.Z * u.Y), (n.Z * u.X) - (n.X * u.Z), (n.X * u.Y) - (n.Y * u.X));
+        return frame with { U = u, V = v };
     }
 }

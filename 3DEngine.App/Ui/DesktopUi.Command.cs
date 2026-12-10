@@ -169,8 +169,8 @@ internal sealed unsafe partial class DesktopUi
                     commands.Add((TurnLabel, () => Use(TurnLabel, body)));
                     if (_face is not null || Mesh(body))
                         commands.Add((SnapLabel, () => Use(SnapLabel, body)));
-                    if (Mesh(body))
-                        commands.Add((JointLabel, () => Use(JointLabel, body)));
+                    // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds.
+                    commands.Add((JointLabel, () => Use(JointLabel, body)));
                 }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));

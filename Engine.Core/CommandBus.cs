@@ -380,7 +380,7 @@ public sealed class CommandBus
     {
         var reshaped = step.Changed.Where(change => change.Before.GeometryKey != change.After.GeometryKey).Select(change => change.After.Handle.Id).ToHashSet();
         var datums = step.ChangedDatums.Select(change => change.After.Id).ToHashSet();
-        var outcome = Commands.JointFollow.After(_document, reshaped, datums);
+        var outcome = Commands.JointFollow.After(_document, reshaped, datums, step.Consumed.ToDictionary(body => body.Handle.Id));
         if (outcome.Joints.Count == 0 && outcome.Bodies.Count == 0)
             return (step, events);
 

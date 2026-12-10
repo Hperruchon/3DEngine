@@ -51,9 +51,11 @@ public class CrossPlatformHashTests
         // ADR-0181 item 9 (TASK-0433): the moved union and the moved intersection are the tenth and the eleventh body.
         // ADR-0193 (TASK-0479): the root of the joints and its two children are the thirteenth to the fifteenth body.
         // ADR-0198 item 8 (TASK-0496): the turned and placed box with two holes is the sixteenth body, with the placement.
-        Assert.Equal(16, one.Document.Bodies.Count);
+        // ADR-0228 (TASK-0540): the side, the board and the box of the joints as placed and from numbers are three more.
+        Assert.Equal(19, one.Document.Bodies.Count);
         Assert.NotNull(one.Document.Bodies.Single(body => body.Handle.Id == Id(154)).Placement);
-        Assert.Equal(2, one.Document.Joints.Count);
+        Assert.Equal(4, one.Document.Joints.Count);
+        Assert.All(one.Document.Joints.Where(joint => joint.Id == Id(158) || joint.Id == Id(161)), joint => Assert.Equal(Id(163), joint.ParentBodyId));
         Assert.All(new[] { Id(125), Id(126), Id(127) }, id => Assert.NotNull(one.Document.Bodies.Single(body => body.Handle.Id == id).Placement));
         // ADR-0191 item 6 (TASK-0474): the cut of two placed boxes has the placement of the first box.
         Assert.NotNull(one.Document.Bodies.Single(body => body.Handle.Id == Id(124)).Placement);

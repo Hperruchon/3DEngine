@@ -73,8 +73,8 @@ public sealed class ProposalArcTests
         Frames(ui, [Card()], Bracket);
 
         // ADR-0101 item 3 (TASK-0315): an extrude has Move, Distance, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
-        // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn".
-        var ring = DesktopUi.Layout(Display, Low, 7);
+        // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn". ADR-0228 item 4 (TASK-0540): and "Joint".
+        var ring = DesktopUi.Layout(Display, Low, 8);
         Assert.Equal(ring, ui.ProposalRing);
         var band = ring.Inner + (DesktopUi.RingBand / 2f);
         foreach (var (item, least, most) in new[] { (DesktopUi.ProposalRejectItem, 235.0, 235.0), (DesktopUi.ProposalAcceptItem, 255.0, 305.0) })
