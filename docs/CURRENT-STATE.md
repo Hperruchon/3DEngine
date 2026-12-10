@@ -16874,7 +16874,8 @@ of this Windows computer is `48d8591edf3bde6979ada600eb8ca1e0647cd4ffa453fba8aaa
 `docs/android-test-sheet.md` gives it. The probe of before this task still gives `3466949c…`. The run of the phone stays with
 R-0090.
 
-**Proof.** `JointAsPlacedTests` holds the shelf of the row: a board turned and placed by hand, a fixed joint as placed to the
+**Proof.** Run 48494525104 of `779bfd53` passed each of its 7 jobs in attempt 1, and the job that compares the determinism
+hashes passed. `JointAsPlacedTests` holds the shelf of the row: a board turned and placed by hand, a fixed joint as placed to the
 face "+x" of the side, no change of the record of the board, a `PlaceBody` of the side that carries it, and an open of the
 file. It also holds a pivot and a slider as placed, the refusals, the bytes of an entry with no option, a frame from numbers on
 a box, and a `Translate` and a `Rotate` of the side with a frame from numbers and with a face. `MeshToolTests` holds the tool
