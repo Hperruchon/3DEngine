@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0029', '0093']
-amended-by: ['0129', '0178']
+amended-by: ['0129', '0178', '0229']
 affects:
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
@@ -82,3 +82,5 @@ phone of 390 pixels does not show the part, so there the way back is still the p
   then the hidden bodies that fit, then "N more" (finding V174 of the codebase review of 2026-11-14).
 - 2026-11-20 · TASK-0427 · ADR-0178 amends items 2 and 4: "Show hidden" is a segment of the ring of the part, and the part
   "N hidden · Show" goes on the path line where the status line has no room (the answer of the owner to R-0064).
+- 2026-12-10 · TASK-0541 · ADR-0229 item 4 keeps the order of the fit of item 2; the state is longer, so a narrow room drops
+  it sooner (phase R49).

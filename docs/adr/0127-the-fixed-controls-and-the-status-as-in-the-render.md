@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0083', '0093', '0098']
-amended-by: ['0129', '0138', '0222']
+amended-by: ['0129', '0138', '0222', '0229']
 affects:
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/NativeThreeDEngine.cs
@@ -123,3 +123,5 @@ change in the window.
 - 2026-11-14 · TASK-0370 · ADR-0138 item 2 amends item 4: on a landscape display the row of the anchors holds "Views"
   after Redo, before the step of Undo.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 1 amends item 4: Home says "Start" (phase R48).
+- 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends items 1 and 3: the state after the count of the log holds the count of
+  the overlaps, from a check that the host runs after each change of the bodies (phase R49).

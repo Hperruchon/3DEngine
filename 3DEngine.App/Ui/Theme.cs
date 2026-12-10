@@ -69,6 +69,9 @@ internal static class Theme
     internal const uint Accent = 0xFFFFEA30;        // #30eaff
     internal const uint Correct = 0xFFBFF48C;       // #8cf4bf
 
+    // ADR-0229 item 1 (phase R49, TASK-0541): the quiet colour of a part of the state, chrome-text-disabled #8a939f of Chrome.
+    internal const uint Quiet = 0xFF9F938A;
+
     // ADR-0108 item 2: the width of the outline of a control, and of the mark of the tool in use.
     internal const float OutlineWidth = 1f;
     internal const float InUseWidth = 2.5f;

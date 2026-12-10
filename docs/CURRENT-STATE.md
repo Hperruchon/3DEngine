@@ -16895,3 +16895,38 @@ New tests: 8 in `Engine.Tests`, 3 in `3DEngine.ImageTests`. The test list holds 
 `3DEngine.Tests`, 1112 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic
 codes: none; the rows of `E-JOINT-INVALID` and `E-JOINT-CONNECTOR-INVALID` name the new cases. Since the review of v0.513, 8
 product milestones followed it. The failed runs since the entry v0.523: none.
+
+## v0.525 — The status line and the first row of the panel count the overlaps (R49, TASK-0541)
+
+Row R49 builds Q5 A of the review of the phone, B9, and item 5 of the review of the owner on the PC. Until this entry the
+state of the status line and of the first row of the panel counted the failed features only, so three boxes that overlap at
+the origin showed "all correct". ADR-0229 amends ADR-0093 item 3, ADR-0100 item 4, ADR-0108 item 5, ADR-0124 item 2, ADR-0127
+items 1 and 3, and ADR-0188 item 8. The owner took the recommended option of three questions on 2026-12-10.
+
+**The state.** The state is "all correct" only with no failed feature and no overlap. Else it is "N failed", then "N
+overlaps" (or "1 overlap"), separated by " · ", each in red and each only when its count is above zero. An overlap is a pair
+of live bodies that `CheckInterference` gives with `Fault`: the two overlap, and no joint joins them. The first row of the
+panel gives the same state.
+
+**The check.** After each change of the bodies (the version of the lines of a flat view), the host asks `CheckInterference`
+for each live body on the thread pool, one check at a time. The frame does not wait: the state keeps the count of the last
+check that ended, and the count before the first check is zero. The check has a tenth of the full limit of work, 15,000
+tests, so a command waits about 1 s at most. A check that does not end gives "overlaps not checked" in the quiet colour, and
+"all correct" does not show. `CheckInterferenceQuery.WorkLimit` is now public for a host in the same process; the schema of
+the query does not change, so a client of the surface still cannot give it.
+
+**Proof.** `OverlapStatusTests` holds the acceptance of the row: three boxes at the origin give 3, and the shelf of P11c1 gives
+1 before its joint as placed and 0 after it. It also holds the limit of work, a refused check, the cache of the last count, and
+the text, the colours and the panel row. Eight injections, each restored from its saved text, made a named test fail: no part
+of the overlaps, a panel row with no overlaps, a joint pair that counts, the full limit, two checks at a time, a refused check
+that counts 0, "overlaps not checked" in red, and a failed check that loses the last count.
+
+Not verified:
+- The host has no test of its own: the frame of `NativeThreeDEngine` needs a window. The tests prove the check, the cache and
+  the text, and the host joins them in four lines.
+- No picture of the window, and no run of the phone.
+- The time of a check of a large mesh assembly at the new limit is from the measure of ADR-0206 item 3, not a new measure.
+
+New tests: 5 in `3DEngine.ImageTests`. The test list holds 3782 (2263 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1117 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
+v0.513, 9 product milestones followed it. The failed runs since the entry v0.524: none.

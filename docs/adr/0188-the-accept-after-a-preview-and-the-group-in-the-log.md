@@ -7,7 +7,7 @@ date: 2026-11-24
 supersedes: []
 superseded-by: []
 amends: ['0015', '0031', '0092', '0130', '0182', '0185', '0187']
-amended-by: ['0190', '0206']
+amended-by: ['0190', '0206', '0229']
 affects:
   - Engine.Contracts/Command.cs
   - Engine.Core/Persistence/EntryCodec.cs
@@ -208,3 +208,5 @@ bytes, so each older file opens and replays as before.
   proposal, the bus takes it from the session and from the log only, and it puts nothing on the redo list (finding E242).
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 8: the bound of one preview is the limit of one check, 150,000 tests of the new count, and a check that
   the count stops has spent the work that it got.
+- 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends item 8: a host in the same process gives a smaller limit to the check of
+  its status line; a client of the surface still cannot give it (phase R49).

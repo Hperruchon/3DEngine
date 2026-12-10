@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0080']
-amended-by: ['0099', '0100', '0113', '0124', '0127', '0174']
+amended-by: ['0099', '0100', '0113', '0124', '0127', '0174', '0229']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
   - 3DEngine.App/Ui/DesktopUi.Panel.cs
@@ -98,3 +98,5 @@ ground of the theme. The person can no longer move the panel out of the way. The
 - 2026-11-12 · TASK-0354 · ADR-0127 amends items 1 and 3: "saved" or "not saved" in the top bar, and the log and the
   agent in the status line.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 3 amends item 2: the panel is the structure view, with the ground of a window.
+- 2026-12-10 · TASK-0541 · ADR-0229 item 1 amends item 3: the state of the status line counts the pairs of bodies that
+  overlap with no joint between them (phase R49).

@@ -306,11 +306,10 @@ internal sealed unsafe partial class DesktopUi
     // which the rows show, and "agent connected" while a client listens to the event stream of the surface.
     internal string StatusText(IReadOnlyList<LiveBody> bodies, bool address = true, bool agent = true)
     {
-        var failed = bodies.Count(body => body.Fault is not null);
-        var parts = new List<string>(4);
+        var parts = new List<string>(5);
         if (_status.Log is { } log)
             parts.Add($"log {log}");
-        parts.Add(failed == 0 ? "all correct" : $"{failed} failed");
+        parts.Add(string.Join(StatusSeparator, StateParts(bodies)));
         if (agent && _status.Agent)
             parts.Add(AgentText);
         if (address && _address.Length > 0)
@@ -320,6 +319,28 @@ internal sealed unsafe partial class DesktopUi
 
     // ADR-0127 item 3: the part of the status line while a client listens.
     public const string AgentText = "agent connected";
+
+    // ADR-0229 items 1 and 2 (phase R49, TASK-0541): the parts of the state, the same in the status line and in the first row of
+    // the panel. "all correct" only when no feature failed and no pair overlaps; else "N failed" when a feature failed, then
+    // "N overlaps" when a pair of bodies with no joint between them overlaps, or the text of a check that did not end.
+    internal IReadOnlyList<string> StateParts(IReadOnlyList<LiveBody> bodies)
+    {
+        var failed = bodies.Count(body => body.Fault is not null);
+        var parts = new List<string>(2);
+        if (failed > 0)
+            parts.Add($"{failed} failed");
+        if (_status.Overlaps is not { } overlaps)
+            parts.Add(NotCheckedText);
+        else if (overlaps > 0)
+            parts.Add(overlaps == 1 ? "1 overlap" : $"{overlaps} overlaps");
+        return parts.Count == 0 ? [CorrectText] : parts;
+    }
+
+    // ADR-0108 item 5: the state when nothing failed.
+    public const string CorrectText = "all correct";
+
+    // ADR-0229 item 3: the part of the state when the check of the overlaps did not end, for example at its limit of work.
+    public const string NotCheckedText = "overlaps not checked";
 
     // ADR-0127 items 1 to 3: the state of the session that the host gives for each frame.
     private SessionStatus _status = SessionStatus.None;
@@ -657,23 +678,35 @@ internal sealed unsafe partial class DesktopUi
     private bool OverHidden(double x, double y)
         => new[] { HiddenListItem, HiddenItem, PathHiddenItem }.Any(item => _items.TryGetValue(item, out var r) && x >= r.X && x < r.Z && y >= r.Y && y < r.W);
 
-    // ADR-0108 item 5: the parts of the status line, and the colour of the part of the state; the other parts keep the text
-    // colour of the panels.
+    // ADR-0108 item 5: the parts of the status line, and the colour of each part of the state; the other parts keep the text
+    // colour of the panels. ADR-0229 item 1 (phase R49, TASK-0541): "N failed" and "N overlaps" are each red, and the text of a
+    // check that did not end is quiet. The text before, between and after these parts keeps no colour, so a line with one part
+    // of the state gives three parts.
     internal static IReadOnlyList<(string Text, uint? Colour)> StatusParts(string status)
     {
-        foreach (var (state, colour) in new[] { ("all correct", Theme.Correct), (" failed", FailedColour) })
+        var parts = new List<(string Text, uint? Colour)>(5);
+        var from = 0;
+        foreach (System.Text.RegularExpressions.Match match in StatePattern().Matches(status))
         {
-            var at = status.IndexOf(state, StringComparison.Ordinal);
-            if (at < 0)
-                continue;
-            // "2 failed": the count goes with the word, so the red part is "2 failed".
-            var start = state[0] == ' ' ? status.LastIndexOf(' ', Math.Max(at - 1, 0)) + 1 : at;
-            var end = at + state.Length;
-            return [(status[..start], null), (status[start..end], colour), (status[end..], null)];
+            parts.Add((status[from..match.Index], null));
+            var colour = match.Value switch
+            {
+                CorrectText => Theme.Correct,
+                NotCheckedText => Theme.Quiet,
+                _ => FailedColour,
+            };
+            parts.Add((match.Value, colour));
+            from = match.Index + match.Length;
         }
 
-        return [(status, null)];
+        if (parts.Count == 0)
+            return [(status, null)];
+        parts.Add((status[from..], null));
+        return parts;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"all correct|overlaps not checked|\d+ failed|\d+ overlaps?")]
+    private static partial System.Text.RegularExpressions.Regex StatePattern();
 
     private void AddWindowRectangle()
     {
@@ -711,7 +744,9 @@ internal sealed unsafe partial class DesktopUi
 // entries of the log (null before the first read), true while a client listens to the event stream of the surface, the
 // text of the step that Undo reverses (null when no step is left), and true when the document has its own file, false
 // while it is in the folder of the unsaved documents, null for a host with no folder of documents.
-internal sealed record SessionStatus(int? Log, bool Agent, string? Undo, bool? Saved)
+// ADR-0229 item 3 (phase R49, TASK-0541): Overlaps is the count of the pairs of live bodies that overlap with no joint between
+// them, from the last check that ended; null when that check did not end (its limit of work, a body it cannot read).
+internal sealed record SessionStatus(int? Log, bool Agent, string? Undo, bool? Saved, int? Overlaps = 0)
 {
     public static SessionStatus None { get; } = new(null, false, null, null);
 }

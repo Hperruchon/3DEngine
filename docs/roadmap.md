@@ -722,6 +722,8 @@ Therefore each approved objective must have a track here.
   v0.523, TASK-0539, ADR-0227.
 - P11c1 — A joint at the current place of the child, a connector from numbers on each body, and "Joint" on each body.
   v0.524, TASK-0540, ADR-0228.
+- R49 — The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them.
+  v0.525, TASK-0541, ADR-0229.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1159,7 +1161,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R46 | The phone keeps its document through the background, the picker of Android and the Back key (Q1 A of the review of the phone of 2026-12-06, `docs/proposals/2026-12-06-owner-review-phone.md`, B1 and B2). Today a return from the background left the app black in two of two tries, and after Back each new start fails with "failed to create window" (R-0096, R-0088). The engine makes a new engine at each return, as row R14e3 promised, and a new create of the activity in the same process makes its window and keeps the document. Its ADR amends ADR-0073 item 3 and ADR-0079 item 3, because today a new start of the activity loses the document. Acceptance: a test on the emulator proves each of the three cases. After the background and after the picker, the same document shows. After Back, a new start from the launcher opens the app with the same document. The owner repeats the three cases on the S23 Ultra. It closes R-0096 and R-0088. Before R34 and R41. Done at v0.512 (TASK-0528, ADR-0219): the next engine starts when the window has a surface again and no background event is open, a session that ends at the destroy of its activity keeps its document for the next session of the process, and each session ends SDL after its window. The emulator proves the picker, the Home key and a destroy of the activity by a start with CLEAR_TASK; the keyboard of Android takes each Back key there (B4), so the owner repeats Back on the S23 Ultra (R-0097). | 1–2 |
 | R47 | The scale of the user interface on the phone (Q2 A of the review of the phone; B3). The layout uses pixels, and the S23 Ultra has a scale of the display of 3.75, so a control of 44 pixels is about 2.2 mm high. The window takes its scale from the scale of the display, and the text grows with it. Each touch target on a phone is at least 48 units, so it is at least 48 dp (180 pixels on the S23 Ultra); today a control is 44 units (ADR-0175 item 1). The ADR decides what "Compact" and "For touch" give on a phone. Its ADR amends ADR-0113 item 7 and ADR-0175. Acceptance: on the emulator and on the S23 Ultra, each control of the home screen, the ring and the number pad is at least 48 dp, and the image tests of the desktop do not change. It closes R-0059. After R46. Done at v0.515 (TASK-0531, ADR-0221): the window of a phone takes the scale of the display, so a unit is a dp (384 by 823 on the S23 Ultra, 411 by 858 on the emulator); each control is at least 48 units high and each target at least 48 units on each side; the letters draw at the pixels of the display; "Compact" keeps rows of 30 units on a phone. The emulator gave the scale 2.625; the owner checks the controls on the S23 Ultra (R-0097). | 1–2 |
 | R48 | "Home" gets a name for what it does, and the views get a home view (Q3 A of the review of the phone; B5; the review of the owner on the PC, item 8). Today the control "Home" beside "Frame" opens the home screen of the app over the model (ADR-0083, TASK-0259), and the home screen has no way back to the document. The control gets a name for the home screen, for example "Start", and "Views" gets a home view, the view of a new document. The ADR says if the home screen also gets a way back to the open document (B5). Its ADR amends ADR-0083 and ADR-0127. Acceptance: the control shows its new name, and the home view gives the view of a new document. After R47. Done at v0.516 (TASK-0532, ADR-0222): the control and the command of the home screen say "Start"; the cell of "3D" in the net of the views says "Home" and gives the view of a new document (yaw 135, pitch 30), framed; the command line has "Home view"; the home screen that "Start" opens has "Back to the document". The owner checks them on the S23 Ultra (R-0097). | 1 |
-| R49 | The status line shows an overlap (Q5 A of the review of the phone; B9; the review of the owner on the PC, item 5). "All correct" counts failed features only, so three boxes that overlap at the origin show "all correct". The status line adds the count of the pairs of bodies with no joint between them whose class is "Overlapping" (K33), Its ADR amends ADR-0093 item 3, ADR-0124 item 2 and ADR-0127. Acceptance: three boxes at the origin give three overlaps, and the shelf of P11c1 gives none. After K33 and P11c1. | 1–2 |
+| R49 | The status line shows an overlap (Q5 A of the review of the phone; B9; the review of the owner on the PC, item 5). "All correct" counts failed features only, so three boxes that overlap at the origin show "all correct". The status line adds the count of the pairs of bodies with no joint between them whose class is "Overlapping" (K33), Its ADR amends ADR-0093 item 3, ADR-0124 item 2 and ADR-0127. Acceptance: three boxes at the origin give three overlaps, and the shelf of P11c1 gives none. After K33 and P11c1. Done at v0.525 (TASK-0541, ADR-0229): the state is "all correct" with no failed feature and no overlap, else "N failed · N overlaps" in red (the owner, 2026-12-10, Q1 A); the first row of the panel gives the same state (Q2 A). The host checks after each change of the bodies, off the thread of the frame, with a tenth of the limit of work, and a check that does not end gives "overlaps not checked" (Q3 A). | 1–2 |
 
 ## Track K — The kernel
 
@@ -1284,16 +1286,15 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. R49 — the status line counts the overlaps. Objective 11. After K33 and P11c1 (Q5 of the review of the phone).
-2. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
+1. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
    final (G6 A).
-3. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
-4. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
-5. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
-6. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
-7. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
+2. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
+3. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
+4. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
+5. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
+6. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
    the SIXpack, which are meshes whose triangles cross (R-0098).
-8. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
+7. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
 
 The lane of the agent:
 
@@ -1567,6 +1568,9 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-10 the owner said "yes" to P11c1. P11c1 (TASK-0540, v0.524, ADR-0228) gives a joint at the current place of the
    child, a connector from numbers on each body and "Joint" on each body. The owner took the recommended option of its four
    questions. The next row of the lane of the constraints is R49, and the run of the phone can start (R-0090).
+   On 2026-12-10 the owner said "Start R49". R49 (TASK-0541, v0.525, ADR-0229) counts the pairs of bodies that overlap with
+   no joint between them in the status line and in the first row of the panel. The owner took the recommended option of its
+   three questions. The next row of the lane of the constraints is P11d1.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
