@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209']
+amended-by: ['0194', '0209', '0227']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -161,3 +161,6 @@ preview need no change.
   places nothing; the state, the intended pairs and `PlaceByConnectors` of item 10.
 - 2026-12-04 · TASK-0515 · Amended by ADR-0209: item 2, a connector on a mesh body is a frame from a mode and nine numbers in
   the frame of the body, with no face and no datum; the place of item 3 does not change.
+- 2026-12-10 · TASK-0539 · Amended by ADR-0227: item 2, the bus reads a connector again when its body is new or changed its
+  shape, and a joint names the end of the chain of consumers of each body; item 6, a `Translate` or a `Rotate` of the tight
+  child of a joint is refused.

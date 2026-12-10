@@ -100,7 +100,7 @@ internal sealed unsafe partial class DesktopUi
         if (card.FailedIndex is { } failed)
             lines.Add(new("Preview:stop", $"Stops at command {failed + 1} of {proposal.Commands.Count}{(card.FailedCode is { } code ? $" ({code})" : string.Empty)}", Amber: true));
 
-        string Name(Guid id) => card.BodyName(id) ?? (bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Name ?? live.Kind : id.ToString()[..8]);
+        string Name(Guid id) => card.BodyName(id) ?? (bodies.FirstOrDefault(body => body.Id == id) is { } live ? live.Name ?? live.ShownKind : id.ToString()[..8]);
 
         // The table "measure, before, after" (ADR-0187 item 6): the volume of each body that the commands add or change.
         if (card.Measures.Count == 0)

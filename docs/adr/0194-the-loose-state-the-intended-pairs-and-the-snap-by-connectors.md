@@ -1,13 +1,13 @@
 ---
 id: 0194
 title: A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time
-status: Accepted
+status: Amended
 topic: Contracts, geometry, assembly
 date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0182', '0193']
-amended-by: []
+amended-by: ['0227']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Core/CommandBus.cs
@@ -94,3 +94,6 @@ contacts of the joints with no parameter, and a body snaps to another by two fac
   review of 2026-11-28, finding E254).
 - 2026-11-28 · TASK-0489 · The record, Accepted: the answers Q5 A and Q6 A of the owner of 2026-11-28. Amends ADR-0182 item 2 and
   ADR-0193 item 6.
+- 2026-12-10 · TASK-0539 · Amended by ADR-0227 item 7: a tight joint whose parent a `Translate`, a `Rotate` or a boolean
+  consumed names the new body and holds its child. The consequence of finding E254 stays only for a joint whose two bodies end
+  at one body.

@@ -119,7 +119,7 @@ internal static class ProposedValues
         if (value is { Extrude: { } extrude } && bodies.FirstOrDefault(body => body.Id == extrude) is { } live)
         {
             var now = values?.FirstOrDefault(chip => chip.Constraint is null && chip.Body == extrude);
-            return value with { Name = live.Name ?? live.Kind, Label = DistanceLabel, Now = now?.Number };
+            return value with { Name = live.Name ?? live.ShownKind, Label = DistanceLabel, Now = now?.Number };
         }
 
         return value;

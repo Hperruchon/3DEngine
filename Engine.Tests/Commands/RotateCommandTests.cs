@@ -100,7 +100,8 @@ public sealed class RotateCommandTests : IDisposable
         Assert.Equal((-5.0, -10.0, -15.0, 5.0, 10.0, 15.0), await Bounds(session, turned));
         var bodies = await session.Read((document, _) => document.Bodies.ToList());
         var record = Assert.Single(bodies);
-        Assert.Equal(new BodyRecord(new BodyHandle(turned), "Solid", "Shelf", true), record);
+        // ADR-0227 item 5 (phase K32, TASK-0539): the turned body has the box as its origin.
+        Assert.Equal(new BodyRecord(new BodyHandle(turned), "Solid", "Shelf", true, Origin: new BodyOrigin(box, "Box")), record);
     }
 
     // Item 2: a quaternion that gives no turn is refused before the capability; an unknown body is refused; the managed

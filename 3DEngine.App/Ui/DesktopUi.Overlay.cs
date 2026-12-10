@@ -184,7 +184,7 @@ internal sealed unsafe partial class DesktopUi
     {
         if (measured.Mark == DimensionOverlay.Mark.Overall || selected is null)
             return $"{OverallWord} · {measured.Text}";
-        var name = selected.Name ?? $"{selected.Kind} {selected.Id.ToString()[..8]}";
+        var name = selected.Name ?? $"{selected.ShownKind} {selected.ShownId.ToString()[..8]}";
         return $"{FitWith(_monoFont, FontSize, name, DimensionNameWidth)} · {measured.Text}";
     }
 

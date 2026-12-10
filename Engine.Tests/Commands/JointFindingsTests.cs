@@ -129,10 +129,11 @@ public sealed class JointFindingsTests : IDisposable
         Assert.Equal(DiagnosticCodes.JointLimit, await Refused(session, new SetJointValueCommand { JointId = joint, Cos = -1e150, Sin = 1e150 }));
     }
 
-    // E254 (the answer Q1 A of the review): a tight joint whose parent a command consumed does not hold its child, so a PlaceBody of
-    // the child applies; the joint still counts for the one parent.
+    // E254 (the answer Q1 A of the review): a tight joint whose parent a command consumed does not hold its child. ADR-0227 item 1
+    // (phase K32, TASK-0539) gives the joint to the body that the Translate makes, so the joint still holds its child, the child
+    // follows the parent, and a PlaceBody of the child is refused; the joint still counts for the one parent.
     [NativeManifoldFact]
-    public async Task The_Child_Of_A_Joint_Whose_Parent_Is_Consumed_Takes_A_PlaceBody()
+    public async Task The_Child_Of_A_Joint_Whose_Parent_Is_Moved_Follows_It()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
@@ -142,7 +143,8 @@ public sealed class JointFindingsTests : IDisposable
         Assert.Equal(DiagnosticCodes.JointPlaced, await Refused(session, Move(child, 1)));
 
         await Applied(session, new TranslateCommand { BodyId = parent, Dx = 0, Dy = 50, Dz = 0 });
-        await Applied(session, Move(child, 1));
+        Near((23, 60, 0), Assert.Single(await Faces(session, child), face => face.Reference == new DatumReference(child, "+x", null)).Point);
+        Assert.Equal(DiagnosticCodes.JointPlaced, await Refused(session, Move(child, 1)));
         Assert.Equal(DiagnosticCodes.JointParentInUse, await Refused(session, Joint(JointRecord.Fixed, third, "+x", child, "-x")));
     }
 

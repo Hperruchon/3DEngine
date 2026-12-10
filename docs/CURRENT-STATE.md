@@ -16797,3 +16797,48 @@ New tests: 7 in `Engine.Tests`. The test list holds 3761 (2252 in `Engine.Tests`
 the review of v0.513, 6 product milestones followed it. The failed runs since the entry v0.521, from the runs: run
 48174054835 of `83f3541e`, the merge of K33 on `main`: in attempts 1 and 2 the job of macOS was not acquired by a runner;
 the owner re-ran it, and attempt 3 passed each of its 7 jobs.
+
+## v0.523 — A joint follows an edit, and a body keeps its shown name and its place (K32, TASK-0539)
+
+Row K32 builds G1 A of the review of 2026-12-06 and Q4 A of the review of the phone (item B6). Until this entry `AddJoint`
+read each connector frame one time, a later edit of a shape did not move the child, and a `Translate`, a `Rotate` or a
+boolean left the joint on a consumed body, where it placed nothing (R-0083). The same consumption changed the shown name of a
+body and moved it to the end of the list. ADR-0227 changes the contract of `Engine.Contracts` and amends ADR-0193 items 2
+and 6 and the consequence of finding E254 in ADR-0194. The owner took the recommended option of three questions on
+2026-12-10.
+
+**The follow.** After the changes of the handler of each command, the bus gives each joint the live body at the end of the
+chain of consumers of each of its two bodies. It reads a connector again when its body is new, when the step changed the
+geometry key of its body, or when the step changed its datum, and it places the tree of each changed joint from its root. The
+follow is a part of the step of the command: its `joint.changed` and `body.changed` events come after the events of the
+handler, one Undo reverses both, and the feature list takes the placements of the follow, so the faces of a moved child are
+where its record is. A joint whose two bodies end at one body keeps its record and places nothing.
+
+**The refusal.** A `Translate` and a `Rotate` of the tight child of a joint are refused with `E-JOINT-PLACED`, as a
+`PlaceBody` is. A loose child moves, and its joint follows the new body.
+
+**The origin.** `BodyRecord` has the optional field `Origin` (the identifier and the kind of the first body of the chain of
+consumers), and `body.created` has the member `origin`. The bus gives it to each body that a step makes from a consumed
+body. The window and the phone show an unnamed body as the kind and the identifier of its origin, give a created body the place
+of the live body with the same origin, and order the first read by the place in the log of the origins.
+
+**Proof.** Run 48435993398 of `9e9a6ad8` passed each of its 7 jobs in attempt 1. `JointFollowTests` holds the shelf of the row: a side of 200 x 200 x 18 and a board
+joined to its face "end", a `Translate` of the side by 50 mm, an Undo and a Redo, a new thickness of 30 mm, and an open of
+the file; the board follows in its record, its box and its faces. It also holds the refusal of a move of a tight child and a
+boolean on the side. `BodyOriginTests` holds the shown name and the place in the list of the window after an event, after the
+first read of a new client and after an Undo. Four injections, each restored from its saved text, made a named test fail: no
+placements of the follow in the feature list, an append in place of the insert in the list of the window, no schema member
+`origin`, and no refusal of a `Translate` of a tight child. The first injection found a fault of the first version: the
+shelf test read only the box of the board, and the faces were in the old place; the session added the face check. A clean
+build gives 0 warnings, and `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass.
+
+Not verified:
+- A log of before K32 can give other placements, or not open when it moves a tight child (ADR-0227 items 4 and 6). The repository
+  holds no document file, and no test log does either.
+- A connector whose face a cut removes keeps its old frame, and no check reports it before P25.
+- No picture of the window or of the phone after a move. The test reads the list of the window, not the screen.
+
+New tests: 3 in `Engine.Tests`, 2 in `3DEngine.ImageTests`. The test list holds 3766 (2255 in `Engine.Tests`, 399 in
+`3DEngine.Tests`, 1109 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15; R-0083 is closed.
+New diagnostic codes: none. Since the review of v0.513, 7 product milestones followed it. The failed runs since the entry
+v0.522: none.

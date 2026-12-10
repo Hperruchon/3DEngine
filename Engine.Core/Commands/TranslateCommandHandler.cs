@@ -76,6 +76,13 @@ public sealed class TranslateCommandHandler : ICommandHandler, ICommandEncoder
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{translate.BodyId}' is a mesh body of an STL file, which does not move (ADR-0083 item 4).")));
 
+        // ADR-0227 item 6 (phase K32, TASK-0539, the answer Q2 A): the joint gives the place of its tight child, so a Translate of
+        // the child is refused, as a PlaceBody of the child is.
+        if (JointTree.HolderOf(document, source.Handle.Id) is { } holder)
+            return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
+                DiagnosticCodes.JointPlaced,
+                $"The body '{source.Handle.Id}' is the child of the joint '{holder.Id}', and the joint gives its placement: make the joint loose, or move its parent (ADR-0227 item 6).")));
+
         // 2. Backend must support transforms (the managed stub does not).
         var transform = backend.TryGet<ITransformOps>();
         if (transform is null)

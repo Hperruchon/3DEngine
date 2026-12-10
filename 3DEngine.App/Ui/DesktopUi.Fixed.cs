@@ -588,7 +588,7 @@ internal sealed unsafe partial class DesktopUi
         }
 
         var hidden = bodies.Where(body => !body.Visible).ToList();
-        var labels = hidden.Select(body => body.Name ?? $"{body.Kind}  {body.Id.ToString()[..8]}").ToList();
+        var labels = hidden.Select(body => body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}").ToList();
         if (hidden.Count > 1)
             labels.Add(ShowAllLabel);
         var style = ImGui.GetStyle();
