@@ -131,6 +131,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0166 item 2 (phase R30a, TASK-0406): the lines of the flat view, read off the thread of the frame.
     private readonly ViewLinesCache _viewLines = new();
 
+    // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps of the status line, checked off the thread of the frame.
+    private readonly OverlapCheck _overlaps = new();
+
     // ADR-0120 item 2 (phase R18f, TASK-0347): the bodies that the active sketch makes, read off the frame thread as the history.
     private readonly HistoryCache _makes = new();
 
@@ -1434,7 +1437,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
         _ui.ShowJointChoice(_jointArm.Ready ? _jointArm.Child : null);
-        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null));
+        // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps after each change of the bodies, with the version of
+        // the lines (ViewLines.ChangesLines), so a command of a sheet starts no check.
+        var session = _host.Session;
+        var overlaps = _overlaps.Overlaps(session, Interlocked.Read(ref _lineChanges), () => Task.Run(async () =>
+            OverlapCheck.Count(await session.Query<Engine.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
+        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps));
         _cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
         var panel = pageShown

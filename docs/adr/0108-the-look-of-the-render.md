@@ -7,7 +7,7 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: ['0078', '0081', '0092', '0095', '0098', '0113']
-amended-by: ['0150', '0186']
+amended-by: ['0150', '0186', '0229']
 affects:
   - 3DEngine.App/Ui/Theme.cs
   - 3DEngine.App/Ui/DesktopUi.cs
@@ -90,3 +90,5 @@ the scene waits.
 - 2026-11-24 · TASK-0461 · Item 6 with no change of the item (finding V235, the answer Q8 A of the owner of 2026-11-24): while
   a proposal waits on a landscape display, the path of the top bar leaves the room of "AGENT IS WAITING", so a long folder is
   cut at its start and the word keeps its place left of the command line (phase P0.187).
+- 2026-12-10 · TASK-0541 · ADR-0229 item 1 amends item 5: "N overlaps" is red too, and "overlaps not checked" is quiet
+  (phase R49).

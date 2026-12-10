@@ -21,7 +21,13 @@ public sealed record CheckInterferenceQuery : Query
     // ADR-0188 item 8 (phase P16, TASK-0463, Q6 A of the codebase review of 2026-11-23): the most work that this check may do,
     // as a count of tests (ADR-0206 item 3, phase K24, TASK-0493). The fork of a preview gives the work that its bound leaves; a client
     // cannot give it, because the binder knows no such parameter, so a check of a client has the limit of ADR-0182 item 8.
-    internal long WorkLimit { get; init; } = CheckInterferenceQueryHandler.WorkLimit;
+    // ADR-0229 item 3 (phase R49, TASK-0541): public, so a host in the same process gives a smaller limit for the count of the
+    // status line. The schema of the query does not change: a client of the surface still cannot give it. A value above
+    // FullWork gives FullWork.
+    public long WorkLimit { get; init; } = CheckInterferenceQueryHandler.WorkLimit;
+
+    // ADR-0229 item 3: the limit of a check that gives no WorkLimit (ADR-0206 item 3).
+    public const long FullWork = CheckInterferenceQueryHandler.WorkLimit;
 }
 
 // Item 3: the class of a pair. Apart: a gap above zero. Touching: no shared volume and a gap of zero, on a face, an edge or a

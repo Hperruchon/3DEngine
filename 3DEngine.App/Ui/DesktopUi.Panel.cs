@@ -234,12 +234,23 @@ internal sealed unsafe partial class DesktopUi
         };
 
     // ADR-0100 item 4: the parts of the second line of the first row: the unit and the count of the live bodies, then "all
-    // correct", or the count that failed with the word "failed" in red.
+    // correct", or the count that failed with the word "failed" in red. ADR-0229 item 2 (phase R49, TASK-0541): the state of
+    // the status line, so the two never disagree; "N overlaps" is red too, and the text of a check that did not end is not.
     internal IReadOnlyList<(string Text, bool Red)> DocumentState(IReadOnlyList<LiveBody> bodies)
     {
-        var failed = bodies.Count(body => body.Fault is not null);
         var count = bodies.Count == 1 ? "1 body" : $"{bodies.Count} bodies";
-        return failed == 0 ? [($"{_unit} · {count} · all correct", false)] : [($"{_unit} · {count} · ", false), ($"{failed} failed", true)];
+        var state = StateParts(bodies);
+        if (state is [CorrectText])
+            return [($"{_unit} · {count} · {CorrectText}", false)];
+        var parts = new List<(string Text, bool Red)>(4) { ($"{_unit} · {count} · ", false) };
+        for (var i = 0; i < state.Count; i++)
+        {
+            if (i > 0)
+                parts.Add((StatusSeparator, false));
+            parts.Add((state[i], state[i] != NotCheckedText));
+        }
+
+        return parts;
     }
 
     // The rectangle of the open list of a cut in this frame, or null.

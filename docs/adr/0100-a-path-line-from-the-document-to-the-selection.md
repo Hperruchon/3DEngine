@@ -7,7 +7,7 @@ date: 2026-11-09
 supersedes: []
 superseded-by: []
 amends: ['0075', '0077', '0093', '0099', '0102']
-amended-by: ['0101', '0138', '0174']
+amended-by: ['0101', '0138', '0174', '0229']
 affects:
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
@@ -116,3 +116,5 @@ line in this window yet.
   button "Views" at the upper right.
 - 2026-11-19 · TASK-0419 · ADR-0174 items 3 and 4 amend items 4 and 5: the rows of the document are the structure view
   on each display, folded to the first row; with no selection the file name opens the file menu.
+- 2026-12-10 · TASK-0541 · ADR-0229 item 2 amends item 4: the first row gives the state of the status line, with the
+  count of the overlaps (phase R49).
