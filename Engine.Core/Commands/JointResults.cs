@@ -83,14 +83,13 @@ internal static class JointResults
     }
 
     // ADR-0209 items 1 to 4 (phase K26, TASK-0515): the connector of a mesh body, from a mode and nine numbers in the frame of the
-    // body, which is the frame of the STL file. The record holds no face and no datum, and the frame has the same bits at each
+    // body, which is the frame of the STL file. ADR-0228 item 3 (phase P11c1, TASK-0540, J2): the modes take each body, native or
+    // mesh; the numbers are in the frame of the body. The record holds no face and no datum, and the frame has the same bits at each
     // placement of the body. No face is fitted to the triangles, so the numbers need not be on the mesh (anti-objective 9).
     private static (JointConnector? Connector, CommandHandlerResult? Refusal) MeshConnector(BodyRecord body, string side, bool named, MeshPoints mesh)
     {
         if (named)
             return (null, Bad($"The {side} connector names a face or a datum and a mesh frame; it names one of them (ADR-0209 item 2)."));
-        if (body.Kind != ImportStlCommandHandler.MeshKind)
-            return (null, Bad($"The {side} connector is a mesh frame, and the body '{body.Handle.Id}' is not a mesh body: name a face or a datum (ADR-0209 item 2)."));
         if (mesh.Mode is not (MeshPoints.Frame or MeshPoints.Rim))
             return (null, Bad($"The mode '{mesh.Mode}' of the {side} connector is not a mode of a mesh frame: frame or rim (ADR-0209 item 2)."));
         if (mesh.Numbers.Count != 9 || mesh.Numbers.Any(number => number is not { } value || !double.IsFinite(value)))

@@ -53,8 +53,8 @@ public sealed class RingToolsTests
         Step(ui, Landscape, Extrude, Made);
         Step(ui, Landscape, Extrude, Made);
         // ADR-0122 item 1 (phase R20b, TASK-0348): "Dimensions" is before "Rename". Phase R27 (TASK-0503): "Turn" after "Move", where the
-        // ring has room for it.
-        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+        // ring has room for it. ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint" after "Turn".
+        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
 
         Assert.Equal([new EditSketchAction(SketchStep)], Tap(ui, Landscape, Extrude, Made, DesktopUi.RingItem(DesktopUi.EditSketchLabel)));
         Assert.Null(ui.ItemRectangle(DesktopUi.RenameItem));
@@ -71,9 +71,9 @@ public sealed class RingToolsTests
         using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Landscape, Box, [Made[0]]);
         Step(ui, Landscape, Box, [Made[0]]);
-        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
 
-        // Phase R27 (TASK-0503): the portrait ring has no room for "Turn", so it keeps its tools.
+        // Phase R27 (TASK-0503): the portrait ring has no room for "Turn", so it keeps its tools. ADR-0228 item 4: nor for "Joint".
         var portrait = new Vector2(390, 844);
         Step(ui, portrait, Extrude, Made);
         Step(ui, portrait, Extrude, Made);
@@ -83,8 +83,9 @@ public sealed class RingToolsTests
     // Item 2: the segments of a landscape ring span at most four segments, so the top one ends before Accept of a proposal at
     // 305 degrees; six segments are narrower, and each narrowed one is at least 46 pixels at the inner radius. On a small ring with no room,
     // "Rename" and then "Edit sketch" leave the ring; phase R27 (TASK-0503) adds "Turn" at 1440 by 900, the only size with room for it.
+    // ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint" there.
     [Theory]
-    [InlineData(1440, 900, 8)]
+    [InlineData(1440, 900, 9)]
     [InlineData(1280, 720, 7)]
     [InlineData(915, 412, 4)]
     [InlineData(844, 390, 4)]

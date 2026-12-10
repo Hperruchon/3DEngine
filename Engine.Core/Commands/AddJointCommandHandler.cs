@@ -58,6 +58,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             ["upperSin"] = new("number", Unit: UnitKinds.Sine),
             ["lowerDistance"] = new("number", Unit: UnitKinds.Length),
             ["upperDistance"] = new("number", Unit: UnitKinds.Length),
+            // ADR-0228 item 1 (phase P11c1, TASK-0540): a joint at the current place of the child.
+            ["asPlaced"] = new("boolean", Required: false),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -112,6 +114,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             ["upperSin"] = add.UpperSin,
             ["lowerDistance"] = add.LowerDistance,
             ["upperDistance"] = add.UpperDistance,
+            // ADR-0228 item 1: only when true, so an entry with no option keeps the bytes of an entry of before P11c1.
+            ["asPlaced"] = add.AsPlaced ? true : null,
         };
     }
 
@@ -159,6 +163,7 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
         UpperSin = input.Parameters.GetValueOrDefault("upperSin") as double?,
         LowerDistance = input.Parameters.GetValueOrDefault("lowerDistance") as double?,
         UpperDistance = input.Parameters.GetValueOrDefault("upperDistance") as double?,
+        AsPlaced = input.Parameters.GetValueOrDefault("asPlaced") is true,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -192,6 +197,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             new MeshPoints(add.ParentMesh, [add.ParentX1, add.ParentY1, add.ParentZ1, add.ParentX2, add.ParentY2, add.ParentZ2, add.ParentX3, add.ParentY3, add.ParentZ3]));
         if (parentRefusal is not null)
             return Task.FromResult(parentRefusal);
+        if (add.AsPlaced)
+            return AsPlaced(document, add, parent, child, parentConnector!);
         var (childConnector, childRefusal) = JointResults.Connector(document, child, "child", add.ChildFeatureId, add.ChildElement, add.ChildItemId, add.ChildDatumId,
             new MeshPoints(add.ChildMesh, [add.ChildX1, add.ChildY1, add.ChildZ1, add.ChildX2, add.ChildY2, add.ChildZ2, add.ChildX3, add.ChildY3, add.ChildZ3]));
         if (childRefusal is not null)
@@ -212,5 +219,30 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             outputs,
             changedBodies: JointResults.Moved(document, [.. document.Joints, joint], joint),
             createdJoints: [joint]));
+    }
+
+    // ADR-0228 items 1 and 2 (the answers Q1 A and Q2 A of 2026-12-10): a joint at the current place of the child. The child side
+    // names nothing and the command gives no value: the value is the zero of the kind, and the limits hold it. The child
+    // connector is the frame child⁻¹ · parent · frame(parent connector) · motion · flip, with no face and no datum, so the
+    // placement that the joint gives is the placement of the child now, and the step moves no body.
+    private static Task<CommandHandlerResult> AsPlaced(Document document, AddJointCommand add, BodyRecord parent, BodyRecord child, JointConnector parentConnector)
+    {
+        if (add.ChildFeatureId is not null || add.ChildElement is not null || add.ChildItemId is not null || add.ChildDatumId is not null || add.ChildMesh is not null
+            || new[] { add.ChildX1, add.ChildY1, add.ChildZ1, add.ChildX2, add.ChildY2, add.ChildZ2, add.ChildX3, add.ChildY3, add.ChildZ3 }.Any(number => number is not null))
+            return JointResults.Refused(DiagnosticCodes.JointConnectorInvalid, "A joint as placed names no child connector: the engine computes it from the placements now (ADR-0228 item 1).");
+        if (add.Cos is not null || add.Sin is not null || add.Distance is not null)
+            return Task.FromResult(JointResults.Invalid("A joint as placed takes no value: its value is the zero of its kind (ADR-0228 item 2)."));
+
+        var value = JointValue.None;
+        var (limits, limitsRefusal) = JointResults.Limits(add.Kind, add.LowerCos, add.LowerSin, add.UpperCos, add.UpperSin, add.LowerDistance, add.UpperDistance);
+        if (limitsRefusal is not null)
+            return Task.FromResult(limitsRefusal);
+        if (JointResults.OutsideLimits(add.Kind, value, limits) is { } outside)
+            return Task.FromResult(outside);
+
+        var frame = JointTree.AsPlaced(Placements.Of(parent), parentConnector.Frame, add.Kind, value, Placements.Of(child));
+        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, new JointConnector(null, null, frame), value, limits);
+        var outputs = new Outputs(new Dictionary<string, object?> { ["jointId"] = joint.Id });
+        return Task.FromResult(CommandHandlerResult.Success(outputs, createdJoints: [joint]));
     }
 }

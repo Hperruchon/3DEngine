@@ -1,13 +1,13 @@
 ---
 id: 0209
 title: The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-04
 supersedes: []
 superseded-by: []
 amends: ['0083', '0157', '0193']
-amended-by: []
+amended-by: ['0228']
 affects:
   - Engine.Core/Commands/AddJointCommand.cs
   - Engine.Core/Commands/AddJointCommandHandler.cs
@@ -109,3 +109,4 @@ null is a new meaning of the record, so this ADR comes with the change, as `CLAU
 - 2026-12-04 · TASK-0515 · Accepted: the four answers of the owner, the fields, the two modes and the probe. A review agent found
   that decimal points on one line gave a frame from a rounding remainder; item 3 now gives the limit of a sine of 1e-6 and the
   division by the largest part.
+- 2026-12-10 · TASK-0540 · Amended by ADR-0228: item 2, the modes take each body, native or mesh.

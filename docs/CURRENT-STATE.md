@@ -16842,3 +16842,55 @@ New tests: 3 in `Engine.Tests`, 2 in `3DEngine.ImageTests`. The test list holds 
 `3DEngine.Tests`, 1109 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15; R-0083 is closed.
 New diagnostic codes: none. Since the review of v0.513, 7 product milestones followed it. The failed runs since the entry
 v0.522: none.
+
+## v0.524 — A joint at the current place of the child, and a connector from numbers on each body (P11c1, TASK-0540)
+
+Row P11c1 builds Q2 A and C1 A of 2026-12-05, G5 A of 2026-12-06 and Q6 A of the review of the phone. Until this entry
+`AddJoint` moved the child until its connector met the connector of the parent, so a person could not fix the panels of a
+shelf where the person placed them. A frame from numbers took only a mesh body, and "Joint" was on the ring of a mesh body
+only. ADR-0228 amends ADR-0193 items 3, 4 and 6, ADR-0209 item 2, ADR-0212 items 1 and 5, and ADR-0227 item 2. The owner took
+the recommended option of four questions on 2026-12-10.
+
+**The joint as placed.** `AddJoint` takes the optional boolean `asPlaced`. The child side then names nothing, and the command
+gives no value: the value is the zero of the kind, and limits must hold it. The engine computes the child connector as
+child⁻¹ · parent · frame(parent connector) · motion · flip and stores it as a frame with no face and no datum, so the step moves
+no body. The log writes `asPlaced` only when it is true.
+
+**Numbers on each body.** The modes "frame" and "rim" of a mesh frame take a native body too.
+
+**The follow of a frame.** When a step consumes the body of a connector, the bus takes the frame into the frame of the new
+body through the move of the step: the translation of a `Translate`, the turn of a `Rotate`, or nothing for a boolean or a
+`Hole`. A face frame that the bus reads again keeps its direction U, so a `Rotate` of a parent no longer turns the child about
+the normal.
+
+**The window.** Each body that no joint holds has "Joint" on the ring and in the command line. A first tap on a face of another
+native body, or three taps on the rim of a hole of a mesh body, gives the parent; then "Fixed", "Pivot" or "Slider" sends one
+`AddJoint` with `asPlaced`. A first tap on the selected mesh body keeps the six taps of R36. The ring of a native body on a
+display of 1440 by 900 has one more segment.
+
+**The probe.** `CrossPlatformProbe` has a new step: a board placed by hand and joined as placed by a pivot, then turned; a box
+on a frame from numbers on the side and a rim from numbers on the box; then a `Translate` and a `Rotate` of the side. The hash
+of this Windows computer is `48d8591edf3bde6979ada600eb8ca1e0647cd4ffa453fba8aaaf0c9ad674adbd`, and step 10 of
+`docs/android-test-sheet.md` gives it. The probe of before this task still gives `3466949c…`. The run of the phone stays with
+R-0090.
+
+**Proof.** `JointAsPlacedTests` holds the shelf of the row: a board turned and placed by hand, a fixed joint as placed to the
+face "+x" of the side, no change of the record of the board, a `PlaceBody` of the side that carries it, and an open of the
+file. It also holds a pivot and a slider as placed, the refusals, the bytes of an entry with no option, a frame from numbers on
+a box, and a `Translate` and a `Rotate` of the side with a frame from numbers and with a face. `MeshToolTests` holds the tool
+"Joint" on a native body, with a face parent and with a mesh parent, the wrong taps, and the ring and the command line. Nine
+injections, each restored from its saved text, made a named test fail: no flip in the computed frame, no follow of a frame, no
+kept U, the refusal of numbers on a native body, the option written when false, a value accepted, "Joint" on a mesh body only,
+no joint as placed in the arm, and no option in the command of the window.
+
+Not verified:
+- No run of the phone with the new probe (R-0090).
+- A log of K32 (v0.523) whose `Rotate` turned a parent with a joint, or moved the body of a frame from numbers, can give
+  other placements (ADR-0228 item 7). No such log is in the samples or the tests.
+- The computed child connector names no face, so an edit of the shape of the child does not move it.
+- No picture of the window. The tests read the ring, the command line and the arm, not the screen.
+
+New tests: 8 in `Engine.Tests`, 3 in `3DEngine.ImageTests`. The test list holds 3777 (2263 in `Engine.Tests`, 399 in
+`3DEngine.Tests`, 1112 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic
+codes: none; the rows of `E-JOINT-INVALID` and `E-JOINT-CONNECTOR-INVALID` name the new cases. Since the review of v0.513, 8
+product milestones followed it. The failed runs since the entry v0.523: none.

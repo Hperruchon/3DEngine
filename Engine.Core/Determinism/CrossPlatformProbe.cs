@@ -159,6 +159,25 @@ public static class CrossPlatformProbe
             new PlaceBodyCommand { CommandId = Id(152), BodyId = Id(151), Qw = HolePlacement.Qw, Qx = HolePlacement.Qx, Qy = HolePlacement.Qy, Qz = HolePlacement.Qz, Dx = HolePlacement.Dx, Dy = HolePlacement.Dy, Dz = HolePlacement.Dz },
             HoleAt(153, Id(151), "+z", (2.5, -1.25, 3.25), 3.25, 2.75),
             HoleAt(154, Id(153), "+x", (7.25, 1.5, -0.75), 2, null),
+
+            // ADR-0228 items 1, 3 and 5 (phase P11c1, TASK-0540): a board placed by hand with a general quaternion and joined as
+            // placed by a pivot to a side, then turned; a third box on a frame from numbers on the side and a rim from numbers on
+            // the box; then a Translate and a Rotate of the side, which carry the two children and the frames.
+            new CreateBoxCommand { CommandId = Id(155), SizeX = 1.5, SizeY = 7.25, SizeZ = 9.5 },
+            new CreateBoxCommand { CommandId = Id(156), SizeX = 8.75, SizeY = 6.5, SizeZ = 1.25 },
+            new PlaceBodyCommand { CommandId = Id(157), BodyId = Id(156), Qw = 0.85, Qx = 0.15, Qy = -0.3, Qz = 0.4, Dx = 280.25, Dy = 1.5, Dz = 3.75 },
+            new AddJointCommand { CommandId = Id(158), Kind = "pivot", ParentBodyId = Id(155), ParentFeatureId = Id(155), ParentElement = "+x", ChildBodyId = Id(156), AsPlaced = true },
+            new SetJointValueCommand { CommandId = Id(159), JointId = Id(158), Cos = -0.6, Sin = 0.45 },
+            new CreateBoxCommand { CommandId = Id(160), SizeX = 2.25, SizeY = 2.5, SizeZ = 3.125 },
+            new AddJointCommand
+            {
+                CommandId = Id(161), Kind = "fixed", ParentBodyId = Id(155), ParentMesh = "frame",
+                ParentX1 = -0.75, ParentY1 = 1.25, ParentZ1 = 2.5, ParentX2 = -1, ParentY2 = 0.125, ParentZ2 = 0.25, ParentX3 = 0.5, ParentY3 = 3.75, ParentZ3 = -1.5,
+                ChildBodyId = Id(160), ChildMesh = "rim",
+                ChildX1 = 1.125, ChildY1 = 0, ChildZ1 = -1.5625, ChildX2 = -0.5, ChildY2 = 1.25, ChildZ2 = -1.5625, ChildX3 = 0.25, ChildY3 = -1.0, ChildZ3 = -1.5625,
+            },
+            new TranslateCommand { CommandId = Id(162), BodyId = Id(155), Dx = 1.25, Dy = -0.5, Dz = 2.0625 },
+            new RotateCommand { CommandId = Id(163), BodyId = Id(162), Qw = 0.6, Qx = -0.2, Qy = 0.35, Qz = 0.5 },
         ];
     }
 

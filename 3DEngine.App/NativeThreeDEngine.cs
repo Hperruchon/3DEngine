@@ -615,13 +615,14 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private bool IsMesh(Guid body)
         => _renderer?.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Engine.Core.Commands.ImportStlCommandHandler.MeshKind;
 
-    // ADR-0212 item 5: "Joint" arms the six taps for the selected mesh body, and ends the arm of "Snap".
+    // ADR-0212 item 5: "Joint" arms the six taps for the selected mesh body, and ends the arm of "Snap". ADR-0228 item 4 (phase
+    // P11c1, TASK-0540): and a joint as placed for each selected body.
     private string? ArmJoint(Guid body)
     {
-        if (_actions?.Selection != body || !IsMesh(body))
+        if (_actions?.Selection != body)
             return null;
         _snap.End();
-        return _jointArm.Arm(body);
+        return _jointArm.Arm(body, IsMesh(body));
     }
 
     // ADR-0212 items 5 and 6: a tap of the arm of "Joint": the hit under it, whether its body is a mesh body, its placement now, and
@@ -637,15 +638,23 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
         var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
         var hit = Picker.Nearest(ray, _renderer.PickBodies);
-        return _jointArm.Tap(hit, hit is { } on && IsMesh(on.Id), hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
-            (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z));
+        var mesh = hit is { } on && IsMesh(on.Id);
+        // ADR-0228 item 4: the face under a first tap on another native body, for a joint as placed.
+        var face = hit is { } other && !mesh && other.Id != _jointArm.Child ? _actions?.FaceAt(other) : null;
+        return _jointArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
+            (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z), face);
     }
 
-    // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends.
+    // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends. ADR-0228 item 4: the kind of a
+    // joint as placed sends one AddJoint with the option asPlaced.
     private string? SendJoint(string kind)
-        => _actions is not null && _jointArm.Send() is { } joint
-            ? _actions.AddJoint(kind, joint.Child, joint.ChildRim, joint.Parent, joint.ParentRim)
-            : null;
+    {
+        if (_actions is null)
+            return null;
+        if (_jointArm.AsPlaced)
+            return _jointArm.SendAsPlaced() is { } placed ? _actions.AddJointAsPlaced(kind, placed.Child, placed.Parent, placed.ParentFace, placed.ParentRim) : null;
+        return _jointArm.Send() is { } joint ? _actions.AddJoint(kind, joint.Child, joint.ChildRim, joint.Parent, joint.ParentRim) : null;
+    }
 
     // ADR-0202 item 2: the turn of the pad. The centre is the centre of the box of the body, the pivot of the gizmo; a hidden body
     // has none, and a turn of a whole number of turns sends nothing.

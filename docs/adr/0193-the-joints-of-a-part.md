@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227']
+amended-by: ['0194', '0209', '0227', '0228']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -164,3 +164,5 @@ preview need no change.
 - 2026-12-10 · TASK-0539 · Amended by ADR-0227: item 2, the bus reads a connector again when its body is new or changed its
   shape, and a joint names the end of the chain of consumers of each body; item 6, a `Translate` or a `Rotate` of the tight
   child of a joint is refused.
+- 2026-12-10 · TASK-0540 · Amended by ADR-0228: items 3 and 6, `AddJoint` with `asPlaced` computes the child connector so that
+  nothing moves; item 4, a joint as placed takes no value.

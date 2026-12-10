@@ -158,8 +158,9 @@ public sealed class MeshConnectorTests : IDisposable
         Assert.NotNull(JointTree.RimFrame((0, 0, 0), (1, 0, 0), (2, 1e-5, 0)));
     }
 
-    // Items 2 and 3: a mesh frame is for a mesh body only, it names no face and no datum, its mode is "frame" or "rim", it takes
-    // nine finite numbers, and the numbers give a frame. Each refusal is E-JOINT-CONNECTOR-INVALID and adds no joint.
+    // Items 2 and 3: a mesh frame names no face and no datum, its mode is "frame" or "rim", it takes nine finite numbers, and the
+    // numbers give a frame. Each refusal is E-JOINT-CONNECTOR-INVALID and adds no joint. ADR-0228 item 3 (TASK-0540): a mesh frame
+    // takes a native body too; until TASK-0540 a box was refused with "is not a mesh body".
     [Fact]
     public async Task A_Mesh_Connector_That_Gives_No_Frame_Is_Refused()
     {
@@ -180,7 +181,6 @@ public sealed class MeshConnectorTests : IDisposable
             (good with { ChildMesh = "frame", ChildX1 = 0, ChildY1 = 0, ChildZ1 = 0, ChildX2 = 0, ChildY2 = 0, ChildZ2 = 1, ChildX3 = 0, ChildY3 = 0, ChildZ3 = 4 }, "give no frame"),
             (good with { ChildDatumId = Guid.NewGuid() }, "names a face or a datum and a mesh frame"),
             (good with { ChildFeatureId = child, ChildElement = "+z" }, "names a face or a datum and a mesh frame"),
-            (good with { ChildBodyId = box }, "is not a mesh body"),
             (good with { ChildMesh = null, ChildX1 = null, ChildY1 = null, ChildZ1 = null, ChildX2 = null, ChildY2 = null, ChildZ2 = null, ChildX3 = null, ChildY3 = null, ChildZ3 = null },
                 "is a mesh body: its connector is a mode and nine numbers"),
         ];
@@ -193,6 +193,7 @@ public sealed class MeshConnectorTests : IDisposable
 
         Assert.Empty(await Joints(session));
         await Applied(session, good);
+        await Applied(session, good with { ParentBodyId = child, ChildBodyId = box });
     }
 
     // Items 3 and 4 (the answers Q3 A and Q4 A): a fixed joint puts the centre of the child rim on the centre of the parent rim,

@@ -8,6 +8,8 @@ namespace Engine.Core.Commands;
 // takes the identifier of the command. The log holds the numbers of the command and no angle (CLAUDE.md, determinism rule 2).
 // ADR-0209 item 2 (phase K26, TASK-0515): a side on a mesh body names no face and no datum, and gives Mesh, "frame" or "rim", and
 // the nine numbers X1 to Z3 in the frame of the body.
+// ADR-0228 items 1 and 2 (phase P11c1, TASK-0540): with AsPlaced, the child side names nothing and the command gives no value;
+// the engine computes the child connector from the placements now, so nothing moves. The modes of a mesh frame take each body.
 public sealed record AddJointCommand : Command
 {
     public override string Name => "AddJoint";
@@ -53,4 +55,5 @@ public sealed record AddJointCommand : Command
     public double? UpperSin { get; init; }
     public double? LowerDistance { get; init; }
     public double? UpperDistance { get; init; }
+    public bool AsPlaced { get; init; }
 }

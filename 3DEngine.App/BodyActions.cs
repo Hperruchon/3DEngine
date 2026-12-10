@@ -372,6 +372,24 @@ internal sealed class BodyActions(DocumentSession session)
         }).GetAwaiter().GetResult());
     }
 
+    // ADR-0228 item 4 (phase P11c1, TASK-0540): the joint as placed of the tool "Joint": one AddJoint of the kind with the option
+    // asPlaced, the face or the rim of the parent, and no value; the engine keeps the child where it is.
+    public string? AddJointAsPlaced(string kind, Guid child, Guid parent, DatumReference? parentFace, MeshConnector? parentRim)
+        => Rejection(session.Apply(new AddJointCommand
+        {
+            Kind = kind,
+            ParentBodyId = parent,
+            ParentFeatureId = parentFace?.FeatureId,
+            ParentElement = parentFace?.Element,
+            ParentItemId = parentFace?.ItemId,
+            ParentMesh = parentRim?.Mode,
+            ParentX1 = parentRim?.P1.X, ParentY1 = parentRim?.P1.Y, ParentZ1 = parentRim?.P1.Z,
+            ParentX2 = parentRim?.P2.X, ParentY2 = parentRim?.P2.Y, ParentZ2 = parentRim?.P2.Z,
+            ParentX3 = parentRim?.P3.X, ParentY3 = parentRim?.P3.Y, ParentZ3 = parentRim?.P3.Z,
+            ChildBodyId = child,
+            AsPlaced = true,
+        }).GetAwaiter().GetResult());
+
     // ADR-0101 item 8 (phase R17b, TASK-0315): the new body of a move or a cut becomes the selection, and the focus goes to it
     // when the source was the body of the focus.
     private void Follow(Guid source, Guid made)
@@ -382,8 +400,8 @@ internal sealed class BodyActions(DocumentSession session)
             Focus = made;
     }
 
-    // The name of the face under a hit, from GetFaceAt (ADR-0053 item 1), or null.
-    private DatumReference? FaceAt(PickHit hit)
+    // The name of the face under a hit, from GetFaceAt (ADR-0053 item 1), or null. ADR-0228 item 4: the arm of "Joint" reads it.
+    public DatumReference? FaceAt(PickHit hit)
         => session.Query<FaceInfo>(new GetFaceAtQuery
         {
             BodyId = hit.Id,

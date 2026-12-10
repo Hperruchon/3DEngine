@@ -253,7 +253,7 @@ public sealed class MeshToolTests
         // gives the side (item 6). The eye is below the child and above the parent, with a small tilt.
         (double X, double Y, double Z) Below = (0.2, 0.1, -1), Above = (-0.1, 0.3, 1);
 
-        Assert.Equal(JointArm.ChildMessage(1), arm.Arm(child));
+        Assert.Equal(JointArm.MeshFirstMessage, arm.Arm(child));
         Assert.Equal(JointArm.ChildMessage(2), arm.Tap(Hit(child, (50, 5, 0), (1, 0, 0), (40, 0, 0)), true, childPlacement, Below));
         Assert.Equal(JointArm.ChildMessage(3), arm.Tap(Hit(child, (45, 10, 0), (0, 1, 0), (40, 0, 0)), true, childPlacement, Below));
         Assert.Equal(JointArm.ParentMessage(1), arm.Tap(Hit(child, (40, 5, 0), (-1, 0, 0), (40, 0, 0)), true, childPlacement, Below));
@@ -445,5 +445,123 @@ public sealed class MeshToolTests
 
         using (var ui = Selected(display, choice: Base.Id))
             Assert.DoesNotContain(DesktopUi.PivotLabel, ui.RingLabels);
+    }
+
+    // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on a native body. A tap on a face of one other native body and a kind send one
+    // AddJoint with the option asPlaced, and the child stays where it is; a mesh parent takes three taps on its rim.
+    [Fact]
+    public async Task The_Joint_Tool_Joins_A_Native_Body_Where_It_Is()
+    {
+        var (session, assets) = NewSession();
+        var actions = new BodyActions(session);
+        var side = Output(await Applied(session, new CreateBoxCommand { SizeX = 18, SizeY = 300, SizeZ = 400 }), "bodyId");
+        var board = Output(await Applied(session, new CreateBoxCommand { SizeX = 400, SizeY = 300, SizeZ = 18 }), "bodyId");
+        await Applied(session, new PlaceBodyCommand { BodyId = board, Qw = 0.98, Qx = 0, Qy = 0, Qz = 0.2, Dx = 209, Dy = 2.5, Dz = 150 });
+        var before = await PlacementOf(session, board);
+        var arm = new JointArm();
+
+        Assert.Equal(JointArm.AsPlacedMessage, arm.Arm(board, mesh: false));
+        var onSide = Hit(side, (9, 10, 20), (1, 0, 0), (9, 0, 0));
+        Assert.Equal(JointArm.ChooseAsPlacedMessage, arm.Tap(onSide, false, BodyPlacement.Identity, (1, 0, 0), actions.FaceAt(onSide)));
+        Assert.True(arm.Ready);
+        var placed = arm.SendAsPlaced() ?? throw new InvalidOperationException("No joint.");
+        Assert.Null(arm.Child);
+        Assert.Equal((board, side, "+x", (MeshConnector?)null), (placed.Child, placed.Parent, placed.ParentFace?.Element, placed.ParentRim));
+        var count = LogOf(session).Count;
+        Assert.Null(actions.AddJointAsPlaced(JointRecord.Fixed, placed.Child, placed.Parent, placed.ParentFace, placed.ParentRim));
+        var added = Assert.IsType<AddJointCommand>(Assert.Single(LogOf(session).Skip(count)));
+        Assert.True(added.AsPlaced);
+        Assert.Equal((side, "+x", (double?)null), (added.ParentFeatureId, added.ParentElement, added.Cos));
+        Assert.Equal(before, await PlacementOf(session, board));
+
+        // A mesh parent: three taps on its rim, as for the six taps, then a kind; the child stays where it is.
+        var cube = await Mesh(session, assets, 0, 0, 300);
+        var top = await Applied(session, new CreateBoxCommand { SizeX = 4, SizeY = 4, SizeZ = 4 });
+        var pin = Output(top, "bodyId");
+        await Place(session, pin, 5, 5, 320);
+        var pinAt = await PlacementOf(session, pin);
+        var cubeAt = await PlacementOf(session, cube);
+        (double X, double Y, double Z) Above = (-0.1, 0.3, 1);
+        arm.Arm(pin, mesh: false);
+        Assert.Equal(JointArm.ParentMessage(2), arm.Tap(Hit(cube, (10, 5, 310), (1, 0, 0), (0, 0, 310)), true, cubeAt, Above));
+        Assert.Equal(JointArm.ParentMessage(3), arm.Tap(Hit(cube, (5, 10, 310), (0, 1, 0), (0, 0, 310)), true, cubeAt, Above));
+        Assert.Equal(JointArm.ChooseAsPlacedMessage, arm.Tap(Hit(cube, (0, 5, 310), (-1, 0, 0), (0, 0, 310)), true, cubeAt, Above));
+        Assert.Null(arm.Send());
+        arm.Arm(pin, mesh: false);
+        foreach (var point in new[] { (10.0, 5.0), (5.0, 10.0), (0.0, 5.0) })
+            arm.Tap(Hit(cube, (point.Item1, point.Item2, 310), (1, 0, 0), (0, 0, 310)), true, cubeAt, Above);
+        var rim = arm.SendAsPlaced() ?? throw new InvalidOperationException("No joint.");
+        Assert.Equal((pin, cube, (Engine.Contracts.Sketch.DatumReference?)null), (rim.Child, rim.Parent, rim.ParentFace));
+        Assert.Equal(new MeshConnector(MeshConnector.Rim, (10, 5, 10), (5, 10, 10), (0, 5, 10)), rim.ParentRim);
+        Assert.Null(actions.AddJointAsPlaced(JointRecord.Pivot, rim.Child, rim.Parent, rim.ParentFace, rim.ParentRim));
+        Assert.Equal(pinAt, await PlacementOf(session, pin));
+        Assert.Equal(2, await session.Read((document, _) => document.Joints.Count));
+    }
+
+    // ADR-0228 item 4: a native child takes no tap on itself and no tap of the empty scene; a tap on a part of another native body
+    // that names no face ends the arm; a mesh parent takes its three taps on one body. A first tap of a mesh child on one other
+    // body makes a joint as placed, and Send gives nothing for it, as SendAsPlaced gives nothing for the six taps.
+    [Fact]
+    public void A_Wrong_Tap_Of_A_Joint_As_Placed_Ends_The_Arm()
+    {
+        var (child, parent, other) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var placement = BodyPlacement.Identity;
+        var face = new Engine.Contracts.Sketch.DatumReference(parent, "+x", null);
+        PickHit On(Guid body, double x) => Hit(body, (x, 0, 0), (0, 0, 1), (0, 0, 0));
+        JointArm Native()
+        {
+            var arm = new JointArm();
+            arm.Arm(child, mesh: false);
+            return arm;
+        }
+
+        Assert.Equal(JointArm.NotFaceMessage, Native().Tap(On(child, 0), false, placement, (0, 0, 1), face));
+        Assert.Equal(JointArm.NotFaceMessage, Native().Tap(null, false, placement, (0, 0, 1)));
+        var arm = Native();
+        Assert.Equal(JointArm.NotFaceMessage, arm.Tap(On(parent, 0), false, placement, (0, 0, 1)));
+        Assert.Null(arm.Child);
+        arm = Native();
+        arm.Tap(On(parent, 0), true, placement, (0, 0, 1));
+        Assert.Equal(JointArm.NotParentMessage, arm.Tap(On(other, 0), true, placement, (0, 0, 1)));
+        Assert.Null(arm.Child);
+
+        arm = new JointArm();
+        Assert.Equal(JointArm.MeshFirstMessage, arm.Arm(child));
+        Assert.Equal(JointArm.ChooseAsPlacedMessage, arm.Tap(On(parent, 0), false, placement, (0, 0, 1), face));
+        Assert.True(arm.AsPlaced);
+        Assert.Null(arm.Send());
+        arm.Arm(child);
+        for (var i = 0; i < 3; i++)
+            arm.Tap(On(child, i), true, placement, (0, 0, 1));
+        for (var i = 0; i < 3; i++)
+            arm.Tap(On(parent, i), true, placement, (0, 0, 1));
+        Assert.True(arm.Ready);
+        Assert.Null(arm.SendAsPlaced());
+    }
+
+    // ADR-0228 item 4: a native body that no joint holds has "Joint" on the ring and in the command line, and each gives one
+    // JointArmAction; a body that a joint holds has no "Joint".
+    [Fact]
+    public void A_Free_Native_Body_Has_Joint()
+    {
+        var display = new Vector2(1440, 900);
+        using (var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre))
+        {
+            for (var i = 0; i < 3; i++)
+                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null), ringCentre: display / 2f, ringBody: 80f);
+            Assert.Contains(DesktopUi.JointLabel, ui.RingLabels);
+            ui.TakeActions();
+            ui.Commands(Bodies, Base.Id).Single(command => command.Name == DesktopUi.JointLabel).Run();
+            Assert.Equal([new JointArmAction(Base.Id)], ui.TakeActions());
+        }
+
+        using (var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre))
+        {
+            ui.ShowJoint(new JointShown(Base.Id, Guid.NewGuid(), JointRecord.Fixed, JointValue.None));
+            for (var i = 0; i < 3; i++)
+                ui.Frame(1f / 60f, display, Vector2.One, Bodies, Base.Id, new DocumentLine("robot.3de", null), ringCentre: display / 2f, ringBody: 80f);
+            Assert.DoesNotContain(DesktopUi.JointLabel, ui.RingLabels);
+            Assert.DoesNotContain(DesktopUi.JointLabel, ui.Commands(Bodies, Base.Id).Select(command => command.Name));
+        }
     }
 }

@@ -720,6 +720,8 @@ Therefore each approved objective must have a track here.
   status with the physical test. v0.522, TASK-0538, ADR-0226.
 - K32 — A joint follows a move and an edit of its bodies, and a moved body keeps its shown name and its place in the list.
   v0.523, TASK-0539, ADR-0227.
+- P11c1 — A joint at the current place of the child, a connector from numbers on each body, and "Joint" on each body.
+  v0.524, TASK-0540, ADR-0228.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -993,7 +995,7 @@ This track removes each condition that blocks other work.
 | P11.0 | The model of a move: a body has a placement, a turn and an offset, and the absolute command `PlaceBody` sets it, so a move keeps the identity and the exact shape of a body; each reader of the geometry applies the placement, with a test of each; the measure of K10a again with `PlaceBody` (the answers Q1 to Q7 A of the owner of 2026-11-27). TASK-0474, ADR-0191. | 2–3 |
 | P11a | The joints of a part: the record of a joint in the Document, a connector on a face or a datum with its frame in the frame of its body, the kinds fixed, pivot and slider, a value and limits as a cosine and a sine or a distance, a tree with one parent and no loop, the commands `AddJoint`, `SetJointValue` and `RemoveJoint`, which place the child and each body under it, and the query `GetJoints` (the answers "Yes, all A" of the owner of 2026-11-28 to Q1 to Q7). P11b adds the loose state, the intended pairs in `CheckInterference` and `PlaceByConnectors`. TASK-0479, ADR-0193. | 2–3 |
 | P11b | The rest of row P11: a joint is tight or loose, and `SetJointState` sets it; each joint of the Document is an intended pair of `CheckInterference`; `PlaceByConnectors` places a child by two connectors one time and records no joint (the answers Q5 A and Q6 A of the owner of 2026-11-28). After the second review of 2026-11-28. TASK-0489, ADR-0194. | 1–2 |
-| P11c1 | A joint at the current place and a connector from numbers on each body (the owner, 2026-12-05, Q2 A and C1 A; G5 A of 2026-12-06; ADR-0213 items 1 and 2). `AddJoint` takes an option that keeps the placement of the child, for each kind: the engine computes the frame of the child connector as child⁻¹ · parent · frame(parent connector) · motion · flip, and nothing moves. The modes of a mesh frame of ADR-0209 take each body, native or mesh. The probe of the determinism hash gets a step, and the row ends with the hash of the phone (step 10 of `docs/android-test-sheet.md`). Its ADR amends ADR-0193, ADR-0209 item 2 and ADR-0212 items 1 and 5; P11c1 and P11c2 together amend ADR-0193 items 1 to 6. The ring offers "Joint" on each body, native or mesh, and not only on a mesh body as since R36 (Q6 A of the review of the phone). Acceptance: a person fixes the panels of a shelf that the person placed by hand, and nothing moves. After K32. | 1 |
+| P11c1 | A joint at the current place and a connector from numbers on each body (the owner, 2026-12-05, Q2 A and C1 A; G5 A of 2026-12-06; ADR-0213 items 1 and 2). `AddJoint` takes an option that keeps the placement of the child, for each kind: the engine computes the frame of the child connector as child⁻¹ · parent · frame(parent connector) · motion · flip, and nothing moves. The modes of a mesh frame of ADR-0209 take each body, native or mesh. The probe of the determinism hash gets a step, and the row ends with the hash of the phone (step 10 of `docs/android-test-sheet.md`). Its ADR amends ADR-0193, ADR-0209 item 2 and ADR-0212 items 1 and 5; P11c1 and P11c2 together amend ADR-0193 items 1 to 6. The ring offers "Joint" on each body, native or mesh, and not only on a mesh body as since R36 (Q6 A of the review of the phone). Acceptance: a person fixes the panels of a shelf that the person placed by hand, and nothing moves. After K32. Done at v0.524 (TASK-0540, ADR-0228): `AddJoint` takes the option `asPlaced` with no value, and the engine computes the child connector, so nothing moves (the owner, 2026-12-10, Q1 A and Q2 A). The modes of a mesh frame take each body. "Joint" is on each body that no joint holds, and a tap on the other body gives the parent (Q3 A). A frame goes through each `Translate` and `Rotate` of its body (Q4 A). The probe has the new step; the run of the phone stays with R-0090. | 1 |
 | P11c2 | The kind `planar` and the free motions (the owner, 2026-12-05, C1 A; G5 A and G6 A of 2026-12-06; ADR-0213 items 3 and 4). `planar` puts a face of the child on a face of the parent, with one parent: it stores the two distances along the face and the turn as a cosine and a sine from the current place, an offset along the normal and the alignment (default opposite), and no limits; `SetJointValue` drags the child along the face. The fields of the record come from the proof of P11d1, so that several parents need no new record later. A query gives the free motions of each body in the tree. Each consumer that switches on the kind of a joint decides `planar`: the URDF export, `CheckTravel` and `CheckEnvelope` refuse it with a code, and no consumer treats it as another kind (today `UrdfExport` ends with `_ => "fixed"`). The probe of the determinism hash gets a step, and the row ends with the hash of the phone. Its ADR amends ADR-0193, uses the function of K33 and registers the codes. Acceptance: a board slides along its side with `SetJointValue`, a move of the side carries the board, and an export of a `planar` joint gives the code. After P11c1, P11d1 and K33. | 1–2 |
 | P11d1 | The proof of several parents, with tests only (G6 A of 2026-12-06; ADR-0213 item 4). Tests prove the closed forms of the turn and of the translation for `planar` constraints from several parents, and the projection of a free degree of freedom onto the set that the other constraints allow, with + − × ÷ and sqrt only. No command, no change of the contract and no record; the result gives the fields that P11c2 stores. If a closed form fails, the task stops and asks the owner. After K33. | 1 |
 | P11d2 | Several parents for `planar` constraints (the owner, 2026-12-05, C2 A, C3 A and C6 A, ADR-0213 items 4 and 5). The constraints make a directed graph of bodies with no cycle, and one pass places each body after its live parents, with the order of the log for a tie. The placing set is chosen in the order of the log, and each other constraint is a check with a fault state; a failed check refuses no edit. A degree of freedom that stays free takes its value from the first constraint, projected onto the set that the others allow. The turn and the translation have closed forms; another combination is refused with a code that names the case. The function of K33 decides "parallel" and "redundant". The pass gives the status: each body free, partly fixed or fixed, with its free motions, and each constraint places, holds or fails. The closed forms and the projection come from the proof of P11d1. Its ADR says how a constraint names a group of P18 (G9 A of 2026-12-06). Its ADR amends ADR-0193 item 6 and ADR-0157 item 3, and gives a rule to `SetJointValue`, `PlaceBody`, `PlaceByConnectors`, the loose state and the travel checks. Acceptance: a shelf board on the left side, on the back and at a distance from the floor is fixed, and a move of the back moves it. After P11c2 and P18. | 2–3 |
@@ -1269,7 +1271,7 @@ adds a dated paragraph to the history.
 - The run of MuJoCo on the folder of the URDF file of R37 (ADR-0216). Its result is a note in the task until a row records it.
 - The mirrored STL files of the Spiderbot V6 (Q12 A of P0.210).
 - A run of the phone: step 10 of `docs/android-test-sheet.md` gives the hash of the current probe (R-0090, due 2027-01-03).
-  G11 A puts the run after P11c1. If P11c1 is not done by 2027-01-02, the owner runs the phone first, or extends R-0090.
+  G11 A puts the run after P11c1, which is done at v0.524, so the run can start now.
   Row R46 closes R-0088.
 
 ### Next
@@ -1282,18 +1284,16 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. P11c1 — a shelf that the person placed by hand gets its constraints with no move. Objective 11. After K32, and its probe
-   step starts the run of the phone (G11 A).
-2. R49 — the status line counts the overlaps. Objective 11. After K33 and P11c1 (Q5 of the review of the phone).
-3. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
+1. R49 — the status line counts the overlaps. Objective 11. After K33 and P11c1 (Q5 of the review of the phone).
+2. P11d1 — the proof of the closed forms, with tests only. Objective 11. Before P11c2, so that the record of `planar` is
    final (G6 A).
-4. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
-5. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
-6. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
-7. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
-8. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
+3. P11c2 — a board that slides on its face, and the free motions of each body. Objective 11. After P11d1 and K33 (G5 A).
+4. R38, with R40 — the constraints in the view, and the kind of each dimension. Objectives 9 and 11. After P11c2.
+5. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
+6. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
+7. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
    the SIXpack, which are meshes whose triangles cross (R-0098).
-9. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
+8. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
 
 The lane of the agent:
 
@@ -1564,6 +1564,9 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-10 the owner said "Start K32". K32 (TASK-0539, v0.523, ADR-0227) makes a joint follow a move and an edit of its
    bodies, and gives a body an origin for its shown name and its place. The owner took the recommended option of its three
    questions. The next row of the lane of the constraints is P11c1.
+   On 2026-12-10 the owner said "yes" to P11c1. P11c1 (TASK-0540, v0.524, ADR-0228) gives a joint at the current place of the
+   child, a connector from numbers on each body and "Joint" on each body. The owner took the recommended option of its four
+   questions. The next row of the lane of the constraints is R49, and the run of the phone can start (R-0090).
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

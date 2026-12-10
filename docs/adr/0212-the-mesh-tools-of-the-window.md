@@ -1,13 +1,13 @@
 ---
 id: 0212
 title: The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim
-status: Accepted
+status: Amended
 topic: Window, assembly
 date: 2026-12-05
 supersedes: []
 superseded-by: []
 amends: ['0202']
-amended-by: []
+amended-by: ['0228']
 affects:
   - 3DEngine.Core/Picking/Picker.cs
   - 3DEngine.App/MeshTap.cs
@@ -126,3 +126,5 @@ with six taps and one choice. The log gets one `PlaceBody`, one `PlaceByConnecto
 - 2026-12-05 · TASK-0520 · Accepted: the two answers of the owner, the tools of a mesh body, the connector of a tap, the Joint tool
   and the direction of a rim. A review agent found that the normals of the tapped triangles gave no side for a tap on the wall of
   a hole; item 6 now takes the directions to the eye.
+- 2026-12-10 · TASK-0540 · Amended by ADR-0228: items 1 and 5, each body that no joint holds gets "Joint", and a first tap on one
+  other body makes a joint as placed.

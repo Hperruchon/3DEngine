@@ -1,13 +1,13 @@
 ---
 id: 0227
 title: A joint follows an edit, and a body keeps its shown name and its place through its origin
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0193', '0194']
-amended-by: []
+amended-by: ['0228']
 affects:
   - Engine.Contracts/BodyRecord.cs
   - Engine.Core/CommandBus.cs
@@ -111,3 +111,5 @@ a cut removes keeps its old frame, and no check reports it before P25.
 - 2026-12-10 · TASK-0539 · The record, Accepted: the answers Q1 A, Q2 A and Q3 A of the owner of 2026-12-10. Amends ADR-0193
   items 2 and 6 and the consequence of finding E254 in ADR-0194. Closes R-0083.
 - 2026-12-10 · TASK-0539 · Shipped at v0.523.
+- 2026-12-10 · TASK-0540 · Amended by ADR-0228: item 2, a frame goes through the move of the step that consumed its body, and a
+  frame that the bus reads again keeps its direction U.

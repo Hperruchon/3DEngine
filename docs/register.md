@@ -296,6 +296,8 @@ or the owner accepts the refusal.
 Anti-objective 16 names android-arm64 as a platform that a person proves with the reference phone. Since the probe changed
 last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
 Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
+Progress 2026-12-10: TASK-0540 (P11c1, ADR-0228 item 7) adds a step to the probe, so step 10 gives the new hash
+`48d8591e…`. G11 A put the run after P11c1, so the run can start now.
 
 ### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
 - class: question

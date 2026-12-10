@@ -181,6 +181,32 @@ internal static class JointTree
 
     // Item 2: the frame of the Document in the frame of a body with the placement: the inverse placement applied to the origin
     // and to each axis.
+    // ADR-0228 item 1 (phase P11c1, TASK-0540): the frame of the child connector that keeps the child at its placement child,
+    // child⁻¹ · parent · frame(parent connector) · motion · flip, in the frame of the child. Child of this frame gives the
+    // placement child again, up to the rounding.
+    public static DatumFrame AsPlaced(BodyPlacement parent, DatumFrame parentFrame, string kind, JointValue value, BodyPlacement child)
+    {
+        var at = Placements.Compose(Placement(parentFrame), Placements.Compose(Motion(kind, value), Flip));
+        return Through(Placements.Compose(Placements.Inverse(child), Placements.Compose(parent, at)), Axes);
+    }
+
+    // The frame of the axes x, y and z at the origin.
+    private static readonly DatumFrame Axes = new(new DatumPoint(0, 0, 0), new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1));
+
+    // ADR-0228 items 1 and 5: the frame through the placement: its origin and its axes, placed. InBody is the reverse.
+    public static DatumFrame Through(BodyPlacement placement, DatumFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        var (ox, oy, oz) = Placements.Apply(placement, frame.Origin.X, frame.Origin.Y, frame.Origin.Z);
+        DatumAxis Axis(DatumAxis a)
+        {
+            var (x, y, z) = Placements.Direction(placement, a.X, a.Y, a.Z);
+            return new DatumAxis(x, y, z);
+        }
+
+        return new DatumFrame(new DatumPoint(ox, oy, oz), Axis(frame.U), Axis(frame.V), Axis(frame.Normal));
+    }
+
     public static DatumFrame InBody(BodyPlacement placement, DatumFrame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
