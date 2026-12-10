@@ -60,6 +60,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             ["upperDistance"] = new("number", Unit: UnitKinds.Length),
             // ADR-0228 item 1 (phase P11c1, TASK-0540): a joint at the current place of the child.
             ["asPlaced"] = new("boolean", Required: false),
+            // ADR-0231 item 1 (phase P11c2, TASK-0543): "opposite" or "same", for a planar joint.
+            ["alignment"] = new("string", Required: false),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -116,6 +118,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             ["upperDistance"] = add.UpperDistance,
             // ADR-0228 item 1: only when true, so an entry with no option keeps the bytes of an entry of before P11c1.
             ["asPlaced"] = add.AsPlaced ? true : null,
+            // ADR-0231 item 1: a null alignment is not written, so an earlier entry keeps its bytes.
+            ["alignment"] = add.Alignment,
         };
     }
 
@@ -164,6 +168,7 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
         LowerDistance = input.Parameters.GetValueOrDefault("lowerDistance") as double?,
         UpperDistance = input.Parameters.GetValueOrDefault("upperDistance") as double?,
         AsPlaced = input.Parameters.GetValueOrDefault("asPlaced") is true,
+        Alignment = input.Parameters.GetValueOrDefault("alignment") as string,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -175,7 +180,10 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             return JointResults.Refused(DiagnosticCodes.JointIdInUse, $"The log holds a command with the id '{add.CommandId}', and a joint takes the id of its command.");
 
         if (!JointRecord.Kinds.Contains(add.Kind))
-            return Task.FromResult(JointResults.Invalid($"The kind '{add.Kind}' is not a kind of a joint: fixed, pivot or slider (ADR-0193 item 1)."));
+            return Task.FromResult(JointResults.Invalid($"The kind '{add.Kind}' is not a kind of a joint: fixed, pivot, slider or planar (ADR-0193 item 1, ADR-0231 item 1)."));
+        // ADR-0231 item 1: the alignment of a planar joint.
+        if (add.Alignment is { } alignment && (!JointRecord.Alignments.Contains(alignment) || add.Kind != JointRecord.Planar))
+            return Task.FromResult(JointResults.Invalid($"The alignment '{alignment}' is not taken: a planar joint takes \"opposite\" or \"same\", and another kind takes none (ADR-0231 item 1)."));
 
         var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == add.ParentBodyId);
         if (parent is null)
@@ -203,6 +211,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
             new MeshPoints(add.ChildMesh, [add.ChildX1, add.ChildY1, add.ChildZ1, add.ChildX2, add.ChildY2, add.ChildZ2, add.ChildX3, add.ChildY3, add.ChildZ3]));
         if (childRefusal is not null)
             return Task.FromResult(childRefusal);
+        if (add.Kind == JointRecord.Planar)
+            return Planar(document, add, parent, child, parentConnector!, childConnector!);
 
         var (value, valueRefusal) = JointResults.Value(add.Kind, "value", add.Cos, add.Sin, add.Distance);
         if (valueRefusal is not null)
@@ -240,9 +250,36 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
         if (JointResults.OutsideLimits(add.Kind, value, limits) is { } outside)
             return Task.FromResult(outside);
 
-        var frame = JointTree.AsPlaced(Placements.Of(parent), parentConnector.Frame, add.Kind, value, Placements.Of(child));
-        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, new JointConnector(null, null, frame), value, limits);
+        var alignment = add.Alignment ?? JointRecord.Opposite;
+        var frame = JointTree.AsPlaced(Placements.Of(parent), parentConnector.Frame, add.Kind, value, Placements.Of(child), alignment);
+        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, new JointConnector(null, null, frame), value, limits, Alignment: alignment);
         var outputs = new Outputs(new Dictionary<string, object?> { ["jointId"] = joint.Id });
         return Task.FromResult(CommandHandlerResult.Success(outputs, createdJoints: [joint]));
+    }
+
+    // ADR-0231 item 3 (the answer Q2 A of 2026-12-10): a planar joint with a child connector. The turn about the normal and the two
+    // distances along the face come from the place of the child now (JointTree.PlanarValue); the tilt and the offset along the
+    // normal come from the joint, so the child moves onto the face of the parent at the offset, and keeps its place along it. The
+    // command gives no turn and no limits; Distance is the offset, 0 by default.
+    private static Task<CommandHandlerResult> Planar(Document document, AddJointCommand add, BodyRecord parent, BodyRecord child, JointConnector parentConnector, JointConnector childConnector)
+    {
+        if (add.Cos is not null || add.Sin is not null)
+            return Task.FromResult(JointResults.Invalid("A planar joint takes its turn from the place of the child, and AddJoint takes no cos and no sin for it (ADR-0231 item 3)."));
+        if (add.Distance is { } given && !double.IsFinite(given))
+            return Task.FromResult(JointResults.Invalid("The offset of a planar joint along the normal is a finite distance (ADR-0231 item 3)."));
+        var (_, limitsRefusal) = JointResults.Limits(add.Kind, add.LowerCos, add.LowerSin, add.UpperCos, add.UpperSin, add.LowerDistance, add.UpperDistance);
+        if (limitsRefusal is not null)
+            return Task.FromResult(limitsRefusal);
+
+        var alignment = add.Alignment ?? JointRecord.Opposite;
+        if (JointTree.PlanarValue(Placements.Of(parent), parentConnector.Frame, Placements.Of(child), childConnector.Frame, alignment, add.Distance ?? 0) is not { } value)
+            return JointResults.Refused(DiagnosticCodes.JointConnectorInvalid, $"The face of the child has no turn about the normal of the face of the parent: it looks the other way of the alignment \"{alignment}\" (ADR-0231 item 3).");
+
+        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, childConnector, value, null, Alignment: alignment);
+        var outputs = new Outputs(new Dictionary<string, object?> { ["jointId"] = joint.Id });
+        return Task.FromResult(CommandHandlerResult.Success(
+            outputs,
+            changedBodies: JointResults.Moved(document, [.. document.Joints, joint], joint),
+            createdJoints: [joint]));
     }
 }

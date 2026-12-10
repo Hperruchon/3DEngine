@@ -246,6 +246,9 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
                 };
                 if (numbers.Length is not (1 or 2))
                     return (null, Invalid($"Pose {index}: the value '{item}' is not 'jointId:cos:sin' or 'jointId:distance' (ADR-0215 item 1)."));
+                // ADR-0231 item 5 (phase P11c2, TASK-0543): a pose gives a turn or a distance, and a planar joint has five parts.
+                if (joint.Kind == JointRecord.Planar)
+                    return (null, new ErrorDetail(DiagnosticCodes.JointKindUnsupported, $"Pose {index}: the joint '{joint.Id}' is planar, and CheckPoses takes a pivot or a slider only (ADR-0231 item 5)."));
                 if (joint.Kind == JointRecord.Fixed)
                     return (null, new ErrorDetail(DiagnosticCodes.JointInvalid, $"Pose {index}: the joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0215 item 1)."));
                 var (value, refusal) = JointResults.Value(joint.Kind, "value", cos, sin, distance);

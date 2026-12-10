@@ -51,21 +51,49 @@ internal static class JointTree
     public static BodyPlacement Child(BodyPlacement parent, JointRecord joint)
     {
         ArgumentNullException.ThrowIfNull(joint);
-        var inner = Placements.Compose(Motion(joint.Kind, joint.Value), Placements.Compose(Flip, Placements.Inverse(Placement(joint.Child.Frame))));
+        var inner = Placements.Compose(Motion(joint.Kind, joint.Value), Placements.Compose(FlipOf(joint.Alignment), Placements.Inverse(Placement(joint.Child.Frame))));
         return Placements.Compose(parent, Placements.Compose(Placement(joint.Parent.Frame), inner));
     }
 
     // Item 3: the motion of the joint in the frame of the parent connector. A fixed joint moves nothing, a pivot turns about the
-    // normal, and a slider moves along the normal.
+    // normal, and a slider moves along the normal. ADR-0231 item 2 (phase P11c2, TASK-0543): a planar joint moves by U along U, by V
+    // along V and by Distance along the normal, and turns about the normal at that point. Each kind has its own branch, so no kind
+    // falls into the motion of another.
     public static BodyPlacement Motion(string kind, JointValue value)
     {
         ArgumentNullException.ThrowIfNull(value);
         return kind switch
         {
+            JointRecord.Fixed => BodyPlacement.Identity,
             JointRecord.Pivot => Turn(value.Cos, value.Sin),
             JointRecord.Slider => new BodyPlacement(1, 0, 0, 0, 0, 0, value.Distance),
-            _ => BodyPlacement.Identity,
+            JointRecord.Planar => Turn(value.Cos, value.Sin) with { Dx = value.U, Dy = value.V, Dz = value.Distance },
+            _ => throw new ArgumentException($"The kind '{kind}' is not a kind of a joint.", nameof(kind)),
         };
+    }
+
+    // ADR-0231 item 1: the flip of ADR-0193 item 3 for the alignment "opposite", and no flip for "same".
+    public static BodyPlacement FlipOf(string alignment) => alignment == JointRecord.Same ? BodyPlacement.Identity : Flip;
+
+    // ADR-0231 item 3 (the answer Q2 A of 2026-12-10): the value of a planar joint from the places now. The motion that keeps the
+    // child where it is, frame(parent connector)⁻¹ · parent⁻¹ · child · frame(child connector) · flip⁻¹, gives the two distances
+    // along the face (its offset in U and V) and the turn about the normal that is nearest to its turn: the cosine and the sine are
+    // in the ratio (m00 + m11) : (m10 - m01) of its matrix. The tilt and the distance along the normal come from the joint, so the
+    // child moves onto the face at the offset. Null when the face of the child looks the other way of the alignment: the normal of
+    // the motion is opposite to the normal of the parent connector, by the test "parallel" of K33 (LengthTolerance.Parallel), so
+    // the turn about the normal has no nearest value.
+    public static JointValue? PlanarValue(BodyPlacement parent, DatumFrame parentFrame, BodyPlacement child, DatumFrame childFrame, string alignment, double offset)
+    {
+        var motion = Placements.Compose(
+            Placements.Inverse(Placements.Compose(parent, Placement(parentFrame))),
+            Placements.Compose(child, Placements.Compose(Placement(childFrame), Placements.Inverse(FlipOf(alignment)))));
+        if (Exact.LengthTolerance.Parallel(Placements.Direction(motion, 0, 0, 1), (0, 0, 1)) == Exact.LengthTolerance.Direction.Opposite)
+            return null;
+        var (x, y) = (Placements.Direction(motion, 1, 0, 0), Placements.Direction(motion, 0, 1, 0));
+        var (c, s) = (x.X + y.Y, x.Y - y.X);
+        if (!((c * c) + (s * s) > 0) || !double.IsFinite((c * c) + (s * s)) || !double.IsFinite(motion.Dx) || !double.IsFinite(motion.Dy))
+            return null;
+        return new JointValue(c, s, offset) { U = motion.Dx, V = motion.Dy };
     }
 
     // Item 4 (the answer Q3 A): the quaternion of the turn about z whose cosine and sine are in the ratio c : s. With r the
@@ -184,9 +212,10 @@ internal static class JointTree
     // ADR-0228 item 1 (phase P11c1, TASK-0540): the frame of the child connector that keeps the child at its placement child,
     // child⁻¹ · parent · frame(parent connector) · motion · flip, in the frame of the child. Child of this frame gives the
     // placement child again, up to the rounding.
-    public static DatumFrame AsPlaced(BodyPlacement parent, DatumFrame parentFrame, string kind, JointValue value, BodyPlacement child)
+    // ADR-0231 item 1: the flip of the alignment.
+    public static DatumFrame AsPlaced(BodyPlacement parent, DatumFrame parentFrame, string kind, JointValue value, BodyPlacement child, string alignment = JointRecord.Opposite)
     {
-        var at = Placements.Compose(Placement(parentFrame), Placements.Compose(Motion(kind, value), Flip));
+        var at = Placements.Compose(Placement(parentFrame), Placements.Compose(Motion(kind, value), FlipOf(alignment)));
         return Through(Placements.Compose(Placements.Inverse(child), Placements.Compose(parent, at)), Axes);
     }
 
@@ -230,6 +259,7 @@ internal static class JointTree
             return true;
         if (kind == JointRecord.Slider)
             return value.Distance >= limits.Lower.Distance && value.Distance <= limits.Upper.Distance;
+        // ADR-0231 item 4: a planar joint takes no limits, so its record has none.
         if (kind != JointRecord.Pivot)
             return true;
         // Finding E253 of the second codebase review of 2026-11-28 (TASK-0488): the turn back by the lower limit and the order of

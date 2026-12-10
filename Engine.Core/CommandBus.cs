@@ -1186,6 +1186,8 @@ public sealed class CommandBus
         ["limits"] = joint.Limits,
         // ADR-0194 item 1 (phase P11b, TASK-0489): "tight" or "loose".
         ["state"] = joint.State,
+        // ADR-0231 item 1 (phase P11c2, TASK-0543): "opposite" or "same".
+        ["alignment"] = joint.Alignment,
     };
 
     // ADR-0226 item 5: the record of a requirement is small, so its event carries it.

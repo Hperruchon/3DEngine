@@ -178,6 +178,26 @@ public static class CrossPlatformProbe
             },
             new TranslateCommand { CommandId = Id(162), BodyId = Id(155), Dx = 1.25, Dy = -0.5, Dz = 2.0625 },
             new RotateCommand { CommandId = Id(163), BodyId = Id(162), Qw = 0.6, Qx = -0.2, Qy = 0.35, Qz = 0.5 },
+
+            // ADR-0231 items 2 to 4 (phase P11c2, TASK-0543): a board placed by hand with a general quaternion and put on a side by
+            // a planar joint, which keeps its place along the face and its nearest turn; then a value of five parts; a box on the
+            // board with the alignment "same"; then a Translate of the side, which carries the board and the box.
+            new CreateBoxCommand { CommandId = Id(164), SizeX = 1.25, SizeY = 8.5, SizeZ = 9.75 },
+            new CreateBoxCommand { CommandId = Id(165), SizeX = 7.5, SizeY = 5.25, SizeZ = 0.875 },
+            new PlaceBodyCommand { CommandId = Id(166), BodyId = Id(165), Qw = 0.7, Qx = 0.2, Qy = 0.45, Qz = -0.35, Dx = 300.5, Dy = 2.75, Dz = 4.25 },
+            new AddJointCommand
+            {
+                CommandId = Id(167), Kind = "planar", ParentBodyId = Id(164), ParentFeatureId = Id(164), ParentElement = "+x",
+                ChildBodyId = Id(165), ChildFeatureId = Id(165), ChildElement = "-z", Distance = 0.25,
+            },
+            new SetJointValueCommand { CommandId = Id(168), JointId = Id(167), Cos = -0.35, Sin = 0.8, U = 1.75, V = -0.625 },
+            new CreateBoxCommand { CommandId = Id(169), SizeX = 1.5, SizeY = 1.25, SizeZ = 0.75 },
+            new AddJointCommand
+            {
+                CommandId = Id(170), Kind = "planar", ParentBodyId = Id(165), ParentFeatureId = Id(165), ParentElement = "+z",
+                ChildBodyId = Id(169), ChildFeatureId = Id(169), ChildElement = "+z", Alignment = "same", Distance = -0.5,
+            },
+            new TranslateCommand { CommandId = Id(171), BodyId = Id(164), Dx = 0.75, Dy = 1.5, Dz = -1.125 },
         ];
     }
 

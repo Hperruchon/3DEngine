@@ -10,6 +10,9 @@ namespace Engine.Core.Commands;
 // the nine numbers X1 to Z3 in the frame of the body.
 // ADR-0228 items 1 and 2 (phase P11c1, TASK-0540): with AsPlaced, the child side names nothing and the command gives no value;
 // the engine computes the child connector from the placements now, so nothing moves. The modes of a mesh frame take each body.
+// ADR-0231 items 1 and 3 (phase P11c2, TASK-0543): the kind "planar" takes its turn and its two distances along the face from the
+// place of the child now, and Distance is its offset along the normal, 0 when the command gives none. Alignment is "opposite"
+// (the default) or "same", for a planar joint only.
 public sealed record AddJointCommand : Command
 {
     public override string Name => "AddJoint";
@@ -56,4 +59,5 @@ public sealed record AddJointCommand : Command
     public double? LowerDistance { get; init; }
     public double? UpperDistance { get; init; }
     public bool AsPlaced { get; init; }
+    public string? Alignment { get; init; }
 }

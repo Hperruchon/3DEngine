@@ -20,6 +20,9 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
             ["cos"] = new("number", Unit: UnitKinds.Cosine),
             ["sin"] = new("number", Unit: UnitKinds.Sine),
             ["distance"] = new("number", Unit: UnitKinds.Length),
+            // ADR-0231 item 4 (phase P11c2, TASK-0543): the two distances of a planar joint along its face.
+            ["u"] = new("number", Unit: UnitKinds.Length),
+            ["v"] = new("number", Unit: UnitKinds.Length),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -37,6 +40,8 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
             ["cos"] = set.Cos,
             ["sin"] = set.Sin,
             ["distance"] = set.Distance,
+            ["u"] = set.U,
+            ["v"] = set.V,
         };
     }
 
@@ -48,6 +53,8 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
         Cos = input.Parameters.GetValueOrDefault("cos") as double?,
         Sin = input.Parameters.GetValueOrDefault("sin") as double?,
         Distance = input.Parameters.GetValueOrDefault("distance") as double?,
+        U = input.Parameters.GetValueOrDefault("u") as double?,
+        V = input.Parameters.GetValueOrDefault("v") as double?,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -58,7 +65,11 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
         if (joint.Kind == Contracts.Joints.JointRecord.Fixed)
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0193 item 4)."));
 
-        var (value, refusal) = JointResults.Value(joint.Kind, "value", set.Cos, set.Sin, set.Distance);
+        if (joint.Kind != Contracts.Joints.JointRecord.Planar && (set.U is not null || set.V is not null))
+            return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is a {joint.Kind}, and only a planar joint takes u and v (ADR-0231 item 4)."));
+        var (value, refusal) = joint.Kind == Contracts.Joints.JointRecord.Planar
+            ? JointResults.PlanarParts(joint.Value, set.Cos, set.Sin, set.Distance, set.U, set.V)
+            : JointResults.Value(joint.Kind, "value", set.Cos, set.Sin, set.Distance);
         if (refusal is not null)
             return Task.FromResult(refusal);
         if (JointResults.OutsideLimits(joint.Kind, value!, joint.Limits) is { } outside)

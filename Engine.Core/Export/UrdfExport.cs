@@ -39,6 +39,10 @@ public static class UrdfExport
         var held = LogOrder.Bodies(document).Where(body => JointTree.HolderOf(document, body.Handle.Id) is not null).ToList();
         if (held.Count == 0)
             return (null, new ErrorDetail(DiagnosticCodes.ExportUrdfInvalid, "No tight joint holds a body of the Document, so the URDF export has no joint to write (ADR-0211 item 3)."));
+        // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no type of this export, so the export refuses it and does
+        // not write it as another type.
+        if (held.Select(body => JointTree.HolderOf(document, body.Handle.Id)!).FirstOrDefault(joint => joint.Kind is not (JointRecord.Fixed or JointRecord.Pivot or JointRecord.Slider)) is { } other)
+            return (null, new ErrorDetail(DiagnosticCodes.JointKindUnsupported, $"The joint '{other.Id}' is {other.Kind}, and the URDF export writes fixed, pivot and slider joints only (ADR-0231 item 5)."));
         var roots = new HashSet<Guid>();
         foreach (var body in held)
         {
@@ -87,7 +91,8 @@ public static class UrdfExport
     {
         JointRecord.Pivot => joint.Limits is null ? "continuous" : "revolute",
         JointRecord.Slider => "prismatic",
-        _ => "fixed",
+        JointRecord.Fixed => "fixed",
+        _ => throw new InvalidOperationException($"The kind '{joint.Kind}' has no type of the export; Write refuses it first (ADR-0231 item 5)."),
     };
 
     // Item 4: the frame of a held body in its link. The link is the frame of the parent connector after the motion of the

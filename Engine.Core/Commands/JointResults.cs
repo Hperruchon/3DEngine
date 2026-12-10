@@ -125,6 +125,10 @@ internal static class JointResults
                 if (!(double.IsFinite(c) && double.IsFinite(s) && double.IsFinite((c * c) + (s * s))) || Placements.Turn(JointTree.Turn(c, s)) is null)
                     return (null, Invalid($"The cosine and the sine of the {what} of a pivot are finite and not both zero, and give a turn (ADR-0193 item 4)."));
                 return (new JointValue(c, s, 0), null);
+            case JointRecord.Planar:
+                // ADR-0231 item 4 (phase P11c2, TASK-0543): a planar joint takes its value from the place of its child or from
+                // its parts (PlanarParts), and no limits.
+                return (null, Invalid($"A planar joint takes no {what} of this form: AddJoint takes its value from the place of the child, and SetJointValue takes cos and sin, u, v and distance (ADR-0231 item 4)."));
             default:
                 if (cos is not null || sin is not null)
                     return (null, Invalid($"A slider takes a distance for its {what}, and no cosine and no sine (ADR-0193 item 4)."));
@@ -132,6 +136,23 @@ internal static class JointResults
                     return (null, Invalid($"A slider takes a finite distance for its {what} (ADR-0193 item 4)."));
                 return (new JointValue(1, 0, d), null);
         }
+    }
+
+    // ADR-0231 item 4: the new value of a planar joint from the parts of SetJointValue. Each part that the command gives replaces
+    // its part of the current value, and each other part stays, so a drag along the face gives U and V only. The cosine and the
+    // sine come together and give a turn; each number is finite; the command gives one part at least.
+    public static (JointValue? Value, CommandHandlerResult? Refusal) PlanarParts(JointValue current, double? cos, double? sin, double? distance, double? u, double? v)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        if (cos is null && sin is null && distance is null && u is null && v is null)
+            return (null, Invalid("A planar joint takes one part of its value at least: cos and sin, u, v or distance (ADR-0231 item 4)."));
+        if ((cos is null) != (sin is null))
+            return (null, Invalid("The cosine and the sine of a planar joint come together (ADR-0231 item 4)."));
+        if (new[] { cos, sin, distance, u, v }.Any(part => part is { } number && !double.IsFinite(number)))
+            return (null, Invalid("Each part of the value of a planar joint is finite (ADR-0231 item 4)."));
+        if (cos is { } c && sin is { } s && (!double.IsFinite((c * c) + (s * s)) || Placements.Turn(JointTree.Turn(c, s)) is null))
+            return (null, Invalid("The cosine and the sine of a planar joint are not both zero, and give a turn (ADR-0231 item 4)."));
+        return (new JointValue(cos ?? current.Cos, sin ?? current.Sin, distance ?? current.Distance) { U = u ?? current.U, V = v ?? current.V }, null);
     }
 
     // Item 5: the limits of a joint of the kind, or null. The four numbers of the limits of a pivot, or the two distances of a
@@ -145,6 +166,8 @@ internal static class JointResults
             return (null, null);
         if (kind == JointRecord.Fixed)
             return (null, Invalid("A fixed joint has no limits (ADR-0193 item 5)."));
+        if (kind == JointRecord.Planar)
+            return (null, Invalid("A planar joint has no limits (ADR-0231 item 4)."));
         if (kind == JointRecord.Pivot && (distances.Any(part => part is not null) || turns.Any(part => part is null)))
             return (null, Invalid("The limits of a pivot are lowerCos, lowerSin, upperCos and upperSin, all four, and no distance (ADR-0193 item 5)."));
         if (kind == JointRecord.Slider && (turns.Any(part => part is not null) || distances.Any(part => part is null)))
