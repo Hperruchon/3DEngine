@@ -1,7 +1,7 @@
 ---
 id: 0542
 title: The closed forms that place a body from several planar parents, proved by tests before the record of planar
-status: Active
+status: Done
 phase: P11d1
 opened: 2026-12-10
 depends-on: [0537]
@@ -62,7 +62,7 @@ P11c2 and P11d2 start from closed forms that tests prove, with `+`, `-`, `*`, `/
 - [x] A redundant face holds, a conflict fails, and a parallel face before the third fixes no move.
 - [x] A turn that cannot hold is the nearest one, and its constraint fails; the alignment gives the sense of the normal.
 - [x] An injection for each rule makes a named test fail, and a transcendental call fails the determinism gate.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -90,4 +90,5 @@ Self-review: the session read its own diff before the commit: the forms, the tes
 - 2026-12-10: opened. The owner took the recommended option of two questions. The forms and ten tests. Ten injections, each
   restored from its saved text, made a named test fail; one first made no test fail, because the point of the first face of
   the angle test was on the line of its normal, so the test now uses a point off that line.
-- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2273, 399, 3 and 1117.
+- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2273, 399, 3 and 1117; the write-set check and `eng/repo-gates` pass. Run 48651151499 of `5c8a53e7` passed
+  each of its 7 jobs in attempt 1. Closed at v0.526.
