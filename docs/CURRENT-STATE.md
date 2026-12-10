@@ -16930,3 +16930,36 @@ Not verified:
 New tests: 5 in `3DEngine.ImageTests`. The test list holds 3782 (2263 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1117 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
 v0.513, 9 product milestones followed it. The failed runs since the entry v0.524: none.
+
+## v0.526 — The closed forms of several planar parents, proved by tests (P11d1, TASK-0542)
+
+Row P11d1 builds G6 A of 2026-12-06 and ADR-0213 item 4. It proves the closed forms that place a body from several `planar`
+constraints before row P11c2 fixes the record of `planar`. No command, no change of the contract and no record. ADR-0230 is
+new and amends no ADR. The owner took the recommended option of two questions on 2026-12-10.
+
+**The forms.** `PlanarForms.Place` in `Engine.Core/Commands` is internal, and no command calls it before P11d2. It takes the place
+that the first constraint gives and the constraints in the order of the log. The first constraint turns its child normal onto
+its target. The first later constraint whose two normals are not parallel to the first ones fixes the turn about that target;
+when it cannot hold, the turn brings it nearest, and it fails. The point of the first child face is the start of the move. Each
+constraint whose parent normal is not in the span of the earlier ones fixes one move, and the move is the nearest place:
+one plane by its perpendicular, two by a 2 by 2 system, three by Cramer's rule. Each constraint places, holds or fails, with the
+parallel test and the global length value of ADR-0225. Each step uses `+`, `-`, `*`, `/` and `Math.Sqrt`.
+
+**The fields.** The forms read the connectors, the alignment and the offset of each constraint, and the free values of the first
+constraint only. So the fields of ADR-0213 item 3 are enough for several parents.
+
+**Proof.** Run 48651151499 of `5c8a53e7` passed each of its 7 jobs in attempt 1. `PlanarFormsTests` holds ten tests: one, two and three constraints; the shelf board of the acceptance of P11d2 on a
+side, a back panel and 150 mm above the floor, also in a turned Document; two planes at an angle, with the nearest place; a
+redundant face, a conflict and a difference at the global length value; a parallel face before the third; a board that is not
+square; a face that cannot fix the turn; and the alignment. Ten injections, each restored from its saved text, made a named test
+fail: the turn in the wrong order, no test of the child normals, each third normal independent, two planes taken as square,
+a sign of Cramer's rule, the start without the face point, the sense of the normal ignored, no global length value, the free
+turn not counted, and `Math.Pow` in place of `Math.Sqrt`, which the determinism gate caught.
+
+Not verified:
+- The forms have no caller, so no command, log or file uses them yet. The pass of P11d2 is not proved here.
+- The inputs of the tests are exact numbers and quaternions with rational parts; no measured model is in the tests.
+
+New tests: 10 in `Engine.Tests`. The test list holds 3792 (2273 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1117 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
+v0.513, 10 product milestones followed it. The failed runs since the entry v0.525: none.
