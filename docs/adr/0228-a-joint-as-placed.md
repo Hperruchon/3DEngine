@@ -88,8 +88,10 @@ On 2026-12-10 the owner took the recommended option of four questions:
    item 1, stay at the same place on the body. ADR-0227 item 2 kept a frame from numbers with no change.
 6. **A face frame keeps its direction U.** A frame that the bus reads again from a face or a datum (ADR-0227 item 2) keeps
    the direction U of the frame of item 5, less its part along the new normal, and V = normal × U. ADR-0193 item 2 picks U
-   from the axes of the Document, so before this item a `Rotate` of a parent could turn the child about the normal. When the
-   old U is on the line of the new normal, with a sine of at most 1e-6, the frame that was read stays.
+   from the axes of the Document, so before this item a `Rotate` of a parent could turn the child about the normal. A datum
+   on a face takes its U by the same kind of rule (`DatumResolver`), so a datum connector keeps its U too: at a new read the
+   datum gives the origin and the normal, and the joint keeps U (amends ADR-0193 item 2 for a new read). When the old U is on
+   the line of the new normal, with a sine of at most 1e-6, the frame that was read stays.
 7. **Replay and the probe.** Items 1, 5 and 6 use `+`, `-`, `*`, `/` and `sqrt` only, through `Placements.Compose`,
    `Placements.Inverse` and the frame code of ADR-0193. The probe of the determinism hash (`CrossPlatformProbe`) gets a step: a
    board placed by hand with a general quaternion and joined as placed by a pivot to a face of a side, then turned; a box on
@@ -97,7 +99,8 @@ On 2026-12-10 the owner took the recommended option of four questions:
    of the desktop runners changes, and step 10 of `docs/android-test-sheet.md` gives the new one. The run of the phone is the
    step of the owner (R-0090). A log of K32 (v0.523) whose `Rotate` turned a parent with a joint can give another turn of the
    child about the normal (item 6), and a log whose `Translate` or `Rotate` moved the body of a frame from numbers gives
-   another frame (item 5). The session found no such log in the samples and the tests.
+   another frame (item 5). After a new read with no turn, U goes through a projection and a division by its length, so the
+   last bits of a frame can differ from the frame of K32. The session found no such log in the samples and the tests.
 
 ## Alternatives considered
 

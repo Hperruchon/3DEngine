@@ -1,7 +1,7 @@
 ---
 id: 0540
 title: A joint at the current place of the child, and a connector from numbers on each body
-status: Done
+status: Active
 phase: P11c1
 opened: 2026-12-10
 depends-on: [0539]
@@ -122,3 +122,7 @@ Self-review: the session read its own diff before the commit: the handler, the f
 
 - 2026-12-10: opened. The owner took the recommended option of four questions. The engine, the probe, the window and the
   tests. Nine injections, each restored from its saved text, made a named test fail.
+- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2263, 399, 3 and 1112;
+  the write-set check and `eng/repo-gates` pass. Run 48494525104 of `779bfd53` passed each of its 7 jobs in attempt 1, with
+  the same hash on the three runners. The self-review found that item 6 also keeps the U of a datum connector; a datum takes
+  its U by a rule of the axes too, so the session kept the code and made items 6 and 7 of ADR-0228 say it.
