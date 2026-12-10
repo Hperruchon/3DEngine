@@ -261,19 +261,6 @@ Exit: a phase gives the phone a project file through the document picker, or the
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
 
-### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
-- class: debt
-- opened: 2026-11-28
-- due: 2027-05-27
-- extended: no
-- refs: `Engine.Core/Commands/JointResults.cs` (`Connector`), `Engine.Core/Commands/JointTree.cs` (`Below`), ADR-0193 items 2 and 6, TASK-0479
-`AddJoint` reads the frame of each connector one time. A later change of the shape of the parent or of the child, for example a
-new distance of an extrude, does not move the child, and the next command of the joint uses the old frame. A `Rotate`, a
-`Translate` or a boolean consumes its body and makes a new body with no joint, so the joint of the consumed body stays in the
-Document and places nothing, and the new body has no joint.
-Exit: an ADR decides how a joint follows a change of the shape of its bodies and a body that a command consumes, and a task
-implements it with a test, or the owner accepts the two cases.
-
 ### R-0087 · The PDF and the DXF file of a sheet give no dimension line
 - class: debt
 - opened: 2026-11-29
@@ -556,6 +543,21 @@ accepts the faults.
 ---
 
 ## Closed
+
+### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
+- class: debt
+- opened: 2026-11-28
+- due: 2027-05-27
+- extended: no
+- refs: `Engine.Core/Commands/JointResults.cs` (`Connector`), `Engine.Core/Commands/JointTree.cs` (`Below`), ADR-0193 items 2 and 6, TASK-0479
+`AddJoint` reads the frame of each connector one time. A later change of the shape of the parent or of the child, for example a
+new distance of an extrude, does not move the child, and the next command of the joint uses the old frame. A `Rotate`, a
+`Translate` or a boolean consumes its body and makes a new body with no joint, so the joint of the consumed body stays in the
+Document and places nothing, and the new body has no joint.
+Exit: an ADR decides how a joint follows a change of the shape of its bodies and a body that a command consumes, and a task
+implements it with a test, or the owner accepts the two cases.
+Progress 2026-12-10: K32 (TASK-0539, ADR-0227) makes each joint follow the end of the chain of consumers of its two
+bodies and read its connectors again after a change of their shapes, with the shelf of the row as a test. Closed.
 
 ### R-0093 · The class of a joined contact at a turned pose depends on the rounding
 - class: risk

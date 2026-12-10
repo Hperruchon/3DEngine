@@ -146,7 +146,7 @@ internal sealed class HistoryCache
             for (var guard = 0; at.ConsumedBy is { } next && byId.TryGetValue(next, out var consumer) && guard < byId.Count; guard++)
                 at = consumer;
             if (bodies.FirstOrDefault(body => body.Id == at.FeatureId) is { } live && made.All(step => step.Id != live.Id))
-                made.Add(new HistoryStep(live.Id, at.Kind, live.Name ?? live.Kind, at.State, at.Fault?.Code, HistoryTap.SelectBody));
+                made.Add(new HistoryStep(live.Id, at.Kind, live.Name ?? live.ShownKind, at.State, at.Fault?.Code, HistoryTap.SelectBody));
         }
 
         return made;

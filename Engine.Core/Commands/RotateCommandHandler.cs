@@ -86,6 +86,13 @@ public sealed class RotateCommandHandler : ICommandHandler, ICommandEncoder
             return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
                 DiagnosticCodes.MeshUnsupported, $"The body '{rotate.BodyId}' is a mesh body of an STL file, which does not turn (ADR-0112 item 1).")));
 
+        // ADR-0227 item 6 (phase K32, TASK-0539, the answer Q2 A): the joint gives the place of its tight child, so a Rotate of the
+        // child is refused, as a PlaceBody of the child is.
+        if (JointTree.HolderOf(document, source.Handle.Id) is { } holder)
+            return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
+                DiagnosticCodes.JointPlaced,
+                $"The body '{source.Handle.Id}' is the child of the joint '{holder.Id}', and the joint gives its placement: make the joint loose, or turn its parent (ADR-0227 item 6).")));
+
         if (Turn(rotate) is not { } turn)
             return Task.FromResult(CommandHandlerResult.Failure(TooSmall(rotate)
                 ? new ErrorDetail(

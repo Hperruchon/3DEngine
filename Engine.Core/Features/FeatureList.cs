@@ -148,6 +148,31 @@ public sealed class FeatureList
         return null;
     }
 
+    // ADR-0227 item 3 (phase K32, TASK-0539): the follow of the joints reads faces after the log holds the entry, so the list can
+    // have walked the entry before the follow gave its placements. A list that walked the last entry takes the placements of the
+    // follow for it; a list that did not walk it reads them from the bus later.
+    internal static void Followed(Document document, IReadOnlyList<(Guid Body, BodyPlacement Placement)> placed)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(placed);
+        if (placed.Count == 0 || !Lists.TryGetValue(document, out var list))
+            return;
+        lock (list._gate)
+        {
+            if (list._applied != document.Log.Count || list._done.Count == 0)
+                return;
+            var order = list._done.Count - 1;
+            list._donePlaced[^1] = [.. (list._donePlaced[^1] ?? []).Where(item => placed.All(follow => follow.Body != item.Body)), .. placed];
+            foreach (var (body, placement) in placed)
+            {
+                if (!list._placements.TryGetValue(body, out var stack))
+                    list._placements[body] = stack = [];
+                stack.RemoveAll(item => item.Order == order);
+                stack.Add((order, placement));
+            }
+        }
+    }
+
     private void Advance(IReadOnlyList<LogEntry> log)
     {
         lock (_gate)

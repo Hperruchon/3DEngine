@@ -164,7 +164,7 @@ internal sealed unsafe partial class DesktopUi
             var state = body.Fault is { } fault ? $"failed {fault.Code}" : "correct";
             var hidden = body.Visible ? string.Empty : " · hidden";
             var stateWidth = ImGui.CalcTextSize(state + hidden).X;
-            list.AddText(new Vector2(min.X, min.Y + middle), body.Visible ? text : quiet, Fit(body.Name ?? $"{body.Kind}  {body.Id.ToString()[..8]}", Math.Max(max.X - min.X - stateWidth - 12f, 48f)));
+            list.AddText(new Vector2(min.X, min.Y + middle), body.Visible ? text : quiet, Fit(body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}", Math.Max(max.X - min.X - stateWidth - 12f, 48f)));
             list.AddText(new Vector2(max.X - stateWidth, min.Y + middle), body.Fault is null ? quiet : FailedColour, state);
             if (hidden.Length > 0)
                 list.AddText(new Vector2(max.X - ImGui.CalcTextSize(hidden).X, min.Y + middle), quiet, hidden);

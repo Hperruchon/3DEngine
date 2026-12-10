@@ -616,7 +616,7 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     // "hidden" for a hidden body (ADR-0029 item 7), and the word "fault" for a body whose last
     // rebuild failed (ADR-0037 item 6, K0c).
     public static string RowText(LiveBody body)
-        => (body.Name ?? $"{body.Kind}  {body.Id.ToString()[..8]}") + (body.Visible ? string.Empty : "  (hidden)")
+        => (body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}") + (body.Visible ? string.Empty : "  (hidden)")
         + (body.Fault is null ? string.Empty : "  (fault)");
 
     // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.

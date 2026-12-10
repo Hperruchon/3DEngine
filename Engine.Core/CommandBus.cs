@@ -309,6 +309,10 @@ public sealed class CommandBus
         if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
             return refused;
 
+        // ADR-0227 item 5 (phase K32, TASK-0539): a body that a step makes from the bodies that it consumes takes the origin of
+        // the first of them.
+        var created = Originated(handlerResult);
+
         // ADR-0193 item 9: the placements of the step, before the log holds its command.
         var placed = handlerResult.ChangedBodies
             .Where(body => LiveRecord(body.Handle).Placement != body.Placement)
@@ -322,7 +326,7 @@ public sealed class CommandBus
         var step = new Step(
             command.CommandId,
             command.GroupId,
-            handlerResult.CreatedBodies,
+            created,
             handlerResult.ConsumedBodies.Select(LiveRecord).ToList(),
             handlerResult.ChangedBodies.Select(body => (LiveRecord(body.Handle), body)).ToList(),
             handlerResult.CreatedSketches,
@@ -344,7 +348,7 @@ public sealed class CommandBus
         var committed = Commit(
             command,
             [new Effect(
-                handlerResult.CreatedBodies, handlerResult.ConsumedBodies, [], handlerResult.ChangedBodies,
+                created, handlerResult.ConsumedBodies, [], handlerResult.ChangedBodies,
                 handlerResult.CreatedSketches, [], handlerResult.ChangedSketches,
                 handlerResult.CreatedImages, [], handlerResult.ChangedImages,
                 handlerResult.CreatedDatums, [], handlerResult.ChangedDatums,
@@ -353,8 +357,75 @@ public sealed class CommandBus
                 handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
                 handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements)],
             handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
-        _history.Record(step);
-        return committed;
+        var (followed, events) = Follow(command, step, committed.Item2);
+        _history.Record(followed);
+        return (committed.Item1, events);
+    }
+
+    // ADR-0227 item 5: the created bodies of the result. When the step consumes a body, each created body with no origin takes
+    // the origin of the first consumed body, or that body itself when it has no origin.
+    private IReadOnlyList<BodyRecord> Originated(CommandHandlerResult result)
+    {
+        if (result.ConsumedBodies.Count == 0)
+            return result.CreatedBodies;
+        var first = LiveRecord(result.ConsumedBodies[0]);
+        var origin = first.Origin ?? new BodyOrigin(first.Handle.Id, first.Kind);
+        return [.. result.CreatedBodies.Select(body => body.Origin is null ? body with { Origin = origin } : body)];
+    }
+
+    // ADR-0227 items 1 to 4: after the changes of the handler, each joint follows its two bodies in the same commit, and the
+    // tree of each changed joint places its children. The follow is a part of the step, so one Undo reverses the command and
+    // the follow together, and a Redo gives both. Its events come after the events of the handler, with the next sequences.
+    private (Step Step, IReadOnlyList<EventRecord> Events) Follow(Command command, Step step, IReadOnlyList<EventRecord> events)
+    {
+        var reshaped = step.Changed.Where(change => change.Before.GeometryKey != change.After.GeometryKey).Select(change => change.After.Handle.Id).ToHashSet();
+        var datums = step.ChangedDatums.Select(change => change.After.Id).ToHashSet();
+        var outcome = Commands.JointFollow.After(_document, reshaped, datums);
+        if (outcome.Joints.Count == 0 && outcome.Bodies.Count == 0)
+            return (step, events);
+
+        var joints = outcome.Joints.Select(joint => (Before: LiveJoint(joint.Id), After: joint)).ToList();
+        var bodies = outcome.Bodies.Select(body => (Before: LiveRecord(body.Handle), After: body)).ToList();
+        var all = new List<EventRecord>(events);
+        var first = TakeSeqs(joints.Count + bodies.Count);
+        Apply(command, new Effect(
+            Created: [], Consumed: [], Removed: [], Changed: outcome.Bodies,
+            CreatedSketches: [], RemovedSketches: [], ChangedSketches: [],
+            CreatedImages: [], RemovedImages: [], ChangedImages: [],
+            CreatedDatums: [], RemovedDatums: [], ChangedDatums: [],
+            CreatedReferences: [], RemovedReferences: [],
+            CreatedSheets: [], RemovedSheets: [], ChangedSheets: [],
+            CreatedJoints: [], RemovedJoints: [], ChangedJoints: outcome.Joints,
+            CreatedRequirements: [], RemovedRequirements: [], ChangedRequirements: []), all, first - 1);
+
+        // ADR-0193 item 9: the follow moves bodies, so the entry of the command records their placements too.
+        var entry = _document.Log.Count - 1;
+        var moved = bodies.Where(pair => pair.Before.Placement != pair.After.Placement).Select(pair => (Body: pair.After.Handle.Id, Placement: Placements.Of(pair.After))).ToList();
+        var placed = _placedBy.GetValueOrDefault(entry)?.ToList() ?? [];
+        placed.RemoveAll(item => moved.Any(move => move.Body == item.Body));
+        placed.AddRange(moved);
+        if (placed.Count > 0)
+            _placedBy[entry] = placed;
+        Features.FeatureList.Followed(_document, moved);
+
+        // A record that the handler created or changed takes its record after the follow; each other record is a new change.
+        static BodyRecord? Body(IReadOnlyList<(BodyRecord Before, BodyRecord After)> pairs, Guid id)
+            => pairs.FirstOrDefault(pair => pair.After.Handle.Id == id).After;
+        static JointRecord? Joint(IReadOnlyList<(JointRecord Before, JointRecord After)> pairs, Guid id)
+            => pairs.FirstOrDefault(pair => pair.After.Id == id).After;
+        var changedBodies = step.Changed.Select(change => (change.Before, Body(bodies, change.After.Handle.Id) ?? change.After)).ToList();
+        changedBodies.AddRange(bodies.Where(pair => step.Created.All(body => body.Handle.Id != pair.After.Handle.Id)
+            && step.Changed.All(change => change.After.Handle.Id != pair.After.Handle.Id)));
+        var changedJoints = step.ChangedJoints.Select(change => (change.Before, Joint(joints, change.After.Id) ?? change.After)).ToList();
+        changedJoints.AddRange(joints.Where(pair => step.CreatedJoints.All(joint => joint.Id != pair.After.Id)
+            && step.ChangedJoints.All(change => change.After.Id != pair.After.Id)));
+        return (step with
+        {
+            Created = [.. step.Created.Select(body => Body(bodies, body.Handle.Id) ?? body)],
+            Changed = changedBodies,
+            CreatedJoints = [.. step.CreatedJoints.Select(joint => Joint(joints, joint.Id) ?? joint)],
+            ChangedJoints = changedJoints,
+        }, all);
     }
 
     // ADR-0037 item 8: the fault of a body in an event, or null.
@@ -844,6 +915,8 @@ public sealed class CommandBus
                 ["visible"] = body.Visible,
                 ["geometry"] = body.GeometryKey,
                 ["fault"] = Fault(body.Fault),
+                // ADR-0227 item 5 (phase K32, TASK-0539): the first body of the chain of consumers, or null.
+                ["origin"] = body.Origin is { } origin ? new Dictionary<string, object?> { ["id"] = origin.Id, ["kind"] = origin.Kind } : null,
             }, body.Placement, body.RoleOrPrint)));
         }
 

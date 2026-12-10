@@ -13,7 +13,16 @@ namespace ThreeDEngine.Desktop;
 // One live body as the desktop holds it: its identifier, its kind, its name and its
 // visibility (ADR-0028), for the panel and the selection, and the fault of its last
 // rebuild, or null (ADR-0037 item 6).
-internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible, BodyFault? Fault = null);
+//
+// ADR-0227 item 5 (phase K32, TASK-0539): Origin is the first body of the chain of consumers of the body, or null. An unnamed
+// body shows the kind and the identifier of its origin, so a Translate, a Rotate or a boolean changes no shown name.
+internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible, BodyFault? Fault = null, BodyOrigin? Origin = null)
+{
+    // The kind and the identifier that the client shows for the body when it has no name.
+    public string ShownKind => Origin?.Kind ?? Kind;
+
+    public Guid ShownId => Origin?.Id ?? Id;
+}
 
 // The projection of the live bodies of the session into the scene of the desktop
 // (roadmap phase R5, ADR-0009, ADR-0024). It reads the live bodies and subscribes to
@@ -42,8 +51,9 @@ internal sealed class SessionBodies : IDisposable
     // One change of the queue, from an event or from the first read of the session.
     // ADR-0191 item 8 (phase P11.0, TASK-0474): the placement of the body, null at the identity. GetTessellation gives the
     // triangles with the placement, so another placement is another mesh, as another key is.
+    // ADR-0227 item 5: the origin of a created body, or null.
     private readonly record struct Pending(
-        Change Change, Guid BodyId, string Kind, string? Name, bool Visible, Guid Geometry, BodyFault? Fault, BodyPlacement? Placement = null);
+        Change Change, Guid BodyId, string Kind, string? Name, bool Visible, Guid Geometry, BodyFault? Fault, BodyPlacement? Placement = null, BodyOrigin? Origin = null);
 
     private readonly ISessionHost _host;
     private readonly ConcurrentQueue<Pending> _changes = new();
@@ -90,8 +100,12 @@ internal sealed class SessionBodies : IDisposable
         // read, behind newer events (finding E61 of the codebase review of 2026-10-13).
         _subscription = host.Session.Read((document, _) =>
         {
-            foreach (var body in document.Bodies)
-                _changes.Enqueue(new Pending(Change.Created, body.Handle.Id, body.Kind, body.Name, body.Visible, body.GeometryKey, body.Fault, body.Placement));
+            // ADR-0227 item 5: the bodies in the order of the log of their origins, so a moved body keeps its place in the list.
+            var order = new Dictionary<Guid, int>();
+            for (var i = 0; i < document.Log.Count; i++)
+                order.TryAdd(document.Log[i].Command.CommandId, i);
+            foreach (var body in document.Bodies.OrderBy(body => order.GetValueOrDefault(body.Origin?.Id ?? body.Handle.Id, int.MaxValue)))
+                _changes.Enqueue(new Pending(Change.Created, body.Handle.Id, body.Kind, body.Name, body.Visible, body.GeometryKey, body.Fault, body.Placement, body.Origin));
             return host.Subscribe(OnEvent);
         }).GetAwaiter().GetResult();
     }
@@ -114,7 +128,7 @@ internal sealed class SessionBodies : IDisposable
         switch (record.Kind)
         {
             case "body.created":
-                _changes.Enqueue(new Pending(Change.Created, bodyId, payload.GetValueOrDefault("kind") as string ?? string.Empty, name, visible, geometry, fault, placement));
+                _changes.Enqueue(new Pending(Change.Created, bodyId, payload.GetValueOrDefault("kind") as string ?? string.Empty, name, visible, geometry, fault, placement, Origin(payload.GetValueOrDefault("origin"))));
                 break;
             // ADR-0031 item 11: a body that an Undo removed leaves the scene as a consumed body does.
             case "body.consumed":
@@ -126,6 +140,12 @@ internal sealed class SessionBodies : IDisposable
                 break;
         }
     }
+
+    // ADR-0227 item 5: the member origin of an event, or null when the event has none.
+    private static BodyOrigin? Origin(object? member)
+        => member is IReadOnlyDictionary<string, object?> o && o.GetValueOrDefault("id") is Guid id && o.GetValueOrDefault("kind") is string kind
+            ? new BodyOrigin(id, kind)
+            : null;
 
     // ADR-0191 item 8: the seven numbers of the member placement of an event, or null when the event has none.
     private static BodyPlacement? Placement(object? member)
@@ -301,7 +321,14 @@ internal sealed class SessionBodies : IDisposable
                 return Show(meshId, scene, change.Visible);
         }
 
-        _live.Add(new LiveBody(change.BodyId, change.Kind, change.Name, change.Visible, change.Fault));
+        // ADR-0227 item 5: a body with the origin of a live body takes the place of that body in the list. The commit gives
+        // body.created before body.consumed, so the body of the same origin is still in the list.
+        var created = new LiveBody(change.BodyId, change.Kind, change.Name, change.Visible, change.Fault, change.Origin);
+        var place = _live.FindIndex(body => body.ShownId == created.ShownId);
+        if (place < 0)
+            _live.Add(created);
+        else
+            _live.Insert(place, created);
         _geometry[change.BodyId] = (change.Geometry, change.Placement);
         _visibility.Set(meshId, change.Visible);
         return AddMesh(change, scene, meshes, device);

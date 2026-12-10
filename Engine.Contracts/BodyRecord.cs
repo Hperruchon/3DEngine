@@ -17,6 +17,10 @@ namespace Engine.Contracts;
 //
 // ADR-0197 item 1 (phase P14, TASK-0494, the answers Q1 A and Q2 A): Role is the role of the body, one of Roles, or null for
 // Print, so a log of before gives the same record.
+//
+// ADR-0227 item 5 (phase K32, TASK-0539, the answer Q3 A): Origin is the first body of the chain of consumers of the body, or
+// null for a body that no command made from another body. A client shows an unnamed body as the kind and the identifier of its
+// origin, and keeps one place in its list for each origin, so a Translate, a Rotate or a boolean changes no shown name.
 public sealed record BodyRecord(
     BodyHandle Handle,
     string Kind,
@@ -25,7 +29,8 @@ public sealed record BodyRecord(
     Guid? Geometry = null,
     BodyFault? Fault = null,
     BodyPlacement? Placement = null,
-    string? Role = null)
+    string? Role = null,
+    BodyOrigin? Origin = null)
 {
     // The key of the solid in the backend (ADR-0037 item 2): each read of a solid uses it.
     public Guid GeometryKey => Geometry ?? Handle.Id;
@@ -42,3 +47,6 @@ public sealed record BodyRecord(
     [System.Text.Json.Serialization.JsonIgnore]
     public string RoleOrPrint => Role ?? Print;
 }
+
+// ADR-0227 item 5: the identifier and the kind of the first body of a chain of consumers.
+public sealed record BodyOrigin(Guid Id, string Kind);
