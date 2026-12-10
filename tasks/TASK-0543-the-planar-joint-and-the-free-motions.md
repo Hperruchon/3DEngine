@@ -1,7 +1,7 @@
 ---
 id: 0543
 title: The planar joint puts a face of the child on a face of the parent, and a query gives the free motions of each body
-status: Active
+status: Done
 phase: P11c2
 opened: 2026-12-10
 depends-on: [0540, 0542, 0537]
@@ -93,7 +93,7 @@ the side carries the board. An agent reads how each body can move.
 - [x] A value with `U` and `V` of 0 and an `AddJoint` with no alignment keep their bytes; an open and an Undo give the same
       places.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -118,3 +118,6 @@ Self-review: the session read its own diff before the commit: the contract, the 
 
 - 2026-12-10: opened. The owner took the recommended option of four questions. The kind, the query, the probe step and
   eleven tests. Sixteen injections, each restored from its saved text, made a named test fail.
+- 2026-12-11: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2284, 399, 3 and 1117; the
+  write-set check and `eng/repo-gates` pass. Run 48668251997 of `b5529e66` passed each of its 7 jobs in attempt 1, with the
+  comparison of the determinism hashes. Closed at v0.527.

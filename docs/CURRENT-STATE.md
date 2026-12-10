@@ -16992,7 +16992,7 @@ on the path to its root, the nearest joint first: the joint, "turn" or "move", a
 `Translate` of the side. Step 10 of `docs/android-test-sheet.md` gives the new hash
 `3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d` of the local Windows run.
 
-**Proof.** `PlanarJointTests` holds eleven tests: the board onto the face, the turn kept, the slide by `u` and `v`, the move of
+**Proof.** Run 48668251997 of `b5529e66` passed each of its 7 jobs in attempt 1. `PlanarJointTests` holds eleven tests: the board onto the face, the turn kept, the slide by `u` and `v`, the move of
 the side, the alignment "same", a face that looks the other way, the refusals, the shared code of the four consumers, the free
 motions, the bytes, and an open and an Undo. Sixteen injections, each restored from its saved text, made a named test fail: the
 motion without the turn, the alignment ignored, the two distances of the place not kept, the sine of the nearest turn reversed,
