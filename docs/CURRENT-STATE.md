@@ -16915,7 +16915,7 @@ tests, so a command waits about 1 s at most. A check that does not end gives "ov
 "all correct" does not show. `CheckInterferenceQuery.WorkLimit` is now public for a host in the same process; the schema of
 the query does not change, so a client of the surface still cannot give it.
 
-**Proof.** `OverlapStatusTests` holds the acceptance of the row: three boxes at the origin give 3, and the shelf of P11c1 gives
+**Proof.** Run 48635327965 of `0f885c84` passed each of its 7 jobs in attempt 1. `OverlapStatusTests` holds the acceptance of the row: three boxes at the origin give 3, and the shelf of P11c1 gives
 1 before its joint as placed and 0 after it. It also holds the limit of work, a refused check, the cache of the last count, and
 the text, the colours and the panel row. Eight injections, each restored from its saved text, made a named test fail: no part
 of the overlaps, a panel row with no overlaps, a joint pair that counts, the full limit, two checks at a time, a refused check

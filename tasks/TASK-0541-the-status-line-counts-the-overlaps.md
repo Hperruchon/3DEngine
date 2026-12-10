@@ -1,7 +1,7 @@
 ---
 id: 0541
 title: The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them
-status: Active
+status: Done
 phase: R49
 opened: 2026-12-10
 depends-on: [0537, 0540]
@@ -72,7 +72,7 @@ The person sees an overlap of two bodies with no joint between them in the statu
 - [x] The check has a tenth of the full limit of work, and a check that does not end gives "overlaps not checked".
 - [x] One check runs at a time, and the line keeps the last count until a check ends.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes.
 
 ## Decisions
@@ -100,4 +100,5 @@ Self-review: the session read its own diff before the commit: the state, the col
 
 - 2026-12-10: opened. The owner took the recommended option of three questions. The window, the host and the tests. Eight
   injections, each restored from its saved text, made a named test fail.
-- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2263, 399, 3 and 1117.
+- 2026-12-10: a clean build has 0 warnings; `dotnet build 3DEngine.Android` passes; the tests give 2263, 399, 3 and 1117; the write-set check and `eng/repo-gates` pass. Run 48635327965 of `0f885c84` passed
+  each of its 7 jobs in attempt 1. Closed at v0.525.
