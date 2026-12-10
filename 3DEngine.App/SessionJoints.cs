@@ -53,7 +53,9 @@ internal sealed class SessionJoints : IDisposable
         (JointConnector)payload["child"]!,
         (JointValue)payload["value"]!,
         (JointLimits?)payload["limits"],
-        (string)payload["state"]!);
+        (string)payload["state"]!,
+        // ADR-0231 item 1 (phase P11c2, TASK-0543): "opposite" or "same".
+        (string)payload["alignment"]!);
 
     // The joints of the Document, as the last call of Apply left them: a new joint at the end, a changed joint at its place.
     public IReadOnlyList<JointRecord> Live => _live;

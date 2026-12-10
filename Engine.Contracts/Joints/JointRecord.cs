@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Engine.Contracts.Sketch;
 
 namespace Engine.Contracts.Joints;
@@ -7,6 +8,8 @@ namespace Engine.Contracts.Joints;
 // identifier of the command AddJoint. Kind is one of Kinds. Parent and Child are the two connectors, each with its frame in
 // the frame of its body. Value is the value of the joint, and Limits is null for a joint with no limits. ADR-0194 item 1 (phase
 // P11b, TASK-0489, the answer Q5 A): State is one of States, "tight" by default, so a log of P11a gives the same record.
+// ADR-0231 item 1 (phase P11c2, TASK-0543): Alignment is one of Alignments, "opposite" by default, so each earlier log gives the
+// same record. Only a planar joint takes "same".
 public sealed record JointRecord(
     Guid Id,
     string Kind,
@@ -16,7 +19,8 @@ public sealed record JointRecord(
     JointConnector Child,
     JointValue Value,
     JointLimits? Limits,
-    string State = "tight")
+    string State = "tight",
+    string Alignment = "opposite")
 {
     // ADR-0194 item 1: a tight joint gives the placement of its child; a loose joint keeps its record, its connectors, its value
     // and its intended pair, and gives no placement.
@@ -31,7 +35,18 @@ public sealed record JointRecord(
     public const string Pivot = "pivot";
     public const string Slider = "slider";
 
-    public static readonly IReadOnlyList<string> Kinds = [Fixed, Pivot, Slider];
+    // ADR-0231 item 1: a planar joint puts a face of the child on the face of the parent. Its value holds a turn about the normal
+    // of the parent connector (Cos and Sin), two distances along that face (U and V), and the offset along the normal (Distance).
+    public const string Planar = "planar";
+
+    public static readonly IReadOnlyList<string> Kinds = [Fixed, Pivot, Slider, Planar];
+
+    // ADR-0231 item 1: the normals of the two connectors point at each other ("opposite", the flip of ADR-0193 item 3) or the
+    // same way ("same", no flip).
+    public const string Opposite = "opposite";
+    public const string Same = "same";
+
+    public static readonly IReadOnlyList<string> Alignments = [Opposite, Same];
 }
 
 // ADR-0193 item 2 (the answer Q1 A): a connector names a face of the body as GetConnectors names it (Face), or a datum in
@@ -43,8 +58,16 @@ public sealed record JointConnector(DatumReference? Face, Guid? DatumId, DatumFr
 // ADR-0193 item 4 (the answer Q3 A): the value of a joint. A pivot holds the cosine and the sine of its turn, as a direction of
 // a length greater than zero, and no angle (CLAUDE.md, determinism rule 2). A slider holds a distance in millimetres along the
 // normal of the parent connector. The other numbers are 1, 0 and 0, so a fixed joint has the value (1, 0, 0).
+// ADR-0231 item 1 (phase P11c2, TASK-0543): U and V are the two distances of a planar joint along the U and the V of the parent
+// connector, 0 for each other kind. A value of 0 is not written, so the value of each earlier joint keeps its bytes.
 public sealed record JointValue(double Cos, double Sin, double Distance)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double U { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double V { get; init; }
+
     public static JointValue None { get; } = new(1, 0, 0);
 }
 

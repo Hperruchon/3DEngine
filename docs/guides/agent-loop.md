@@ -41,6 +41,12 @@ refused, or an answer does not have its shape, the test fails.
   takes `cos` and `sin`, a slider takes `distance`, and the limits are optional. `SetJointValue` moves the joint, and the
   child and each body under it follow; a `PlaceBody` of a child is refused, and a `PlaceBody` of a root moves its tree.
   `GetJoints` gives the joints (ADR-0193).
+- **Put a face on a face.** `AddJoint` with the `kind` `planar` moves the child onto the parent face, square to it, at the
+  offset `distance` (0 by default), and keeps its place along the face and its nearest turn. It takes no `cos`, no `sin` and
+  no limits. `alignment` "same" puts the two normals the same way; "opposite" is the default. `SetJointValue` takes each part
+  that changes: `u` and `v` along the face, `cos` and `sin` for the turn, `distance` for the offset. `GetFreeMotions`
+  gives, for each body, each turn and each move that its joints allow, with the axis in the Document. The URDF export and the
+  checks of a travel refuse a `planar` joint with `E-JOINT-KIND-UNSUPPORTED` (ADR-0231).
 - **Connect a part of an STL file.** A mesh body has no face and no datum, so its connector is numbers in the frame of the
   STL file: `parentMesh` "rim" with three points on the rim of a hole, `parentX1` to `parentZ3`, or "frame" with an origin, a
   normal and a point for U. The order of the rim points gives the normal by the right-hand rule, and U goes from the centre to

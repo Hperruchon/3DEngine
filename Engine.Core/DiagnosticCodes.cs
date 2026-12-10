@@ -256,6 +256,10 @@ public static class DiagnosticCodes
     public const string JointLimit = "E-JOINT-LIMIT";
     public const string JointPlaced = "E-JOINT-PLACED";
 
+    // ADR-0231 item 5 (phase P11c2, TASK-0543): a consumer of the joints that cannot use the kind of a joint, as the URDF export,
+    // CheckTravel, CheckEnvelope and CheckPoses with a planar joint.
+    public const string JointKindUnsupported = "E-JOINT-KIND-UNSUPPORTED";
+
     // ADR-0226 item 8 (phase P13a, TASK-0538): the commands of a requirement.
     public const string RequirementIdInUse = "E-REQUIREMENT-ID-IN-USE";
     public const string RequirementNotFound = "E-REQUIREMENT-NOT-FOUND";

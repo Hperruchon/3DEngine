@@ -68,6 +68,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
             return Failure(DiagnosticCodes.CheckTravelInvalid, $"The tolerance of a travel is a finite length above zero, and the query gives {tolerance} (ADR-0195 item 3).");
         if (document.Joints.FirstOrDefault(joint => joint.Id == travel.JointId) is not { } joint)
             return Failure(DiagnosticCodes.JointNotFound, $"No joint with id '{travel.JointId}' exists in the document.");
+        // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
+        if (joint.Kind == JointRecord.Planar)
+            return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{joint.Id}' is planar, and CheckTravel moves a pivot or a slider only (ADR-0231 item 5).");
         // ADR-0196 item 1 (phase K12b, TASK-0491): a slider with limits has a travel too.
         if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider) || joint.Limits is not { } limits)
             return Failure(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");

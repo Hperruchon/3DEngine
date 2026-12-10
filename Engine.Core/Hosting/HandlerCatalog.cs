@@ -109,6 +109,7 @@ public static class HandlerCatalog
         new GetConnectorsQueryHandler(),
         new GetSheetsQueryHandler(),
         new GetJointsQueryHandler(), // ADR-0193 item 7, TASK-0479
+        new GetFreeMotionsQueryHandler(), // ADR-0231 item 6, TASK-0543
         new GetRequirementsQueryHandler(), // ADR-0226 item 7, TASK-0538
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524

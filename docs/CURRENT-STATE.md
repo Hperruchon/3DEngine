@@ -16963,3 +16963,49 @@ Not verified:
 New tests: 10 in `Engine.Tests`. The test list holds 3792 (2273 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1117 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
 v0.513, 10 product milestones followed it. The failed runs since the entry v0.525: none.
+
+## v0.527 — The planar joint and the free motions of each body (P11c2, TASK-0543)
+
+Row P11c2 builds C1 A of 2026-12-05, G5 A and G6 A of 2026-12-06, and ADR-0213 item 3. ADR-0231 is new and amends ADR-0193. It
+changes the public shape of `Engine.Contracts`: the kind `planar`, the two numbers `U` and `V` of `JointValue`, and the field
+`Alignment` of `JointRecord`. The owner took the recommended option of four questions on 2026-12-10.
+
+**The record.** `JointRecord.Kinds` holds `planar`. `JointValue` gets `U` and `V`, the two distances along the face, which are not
+written when 0, so each earlier value keeps its bytes. `JointRecord` gets `Alignment`, "opposite" by default; only `planar` takes
+"same", which gives no flip. The events `joint.created` and `joint.changed` carry `alignment`.
+
+**The motion and the values.** The motion of `planar` is the move (U, V, Distance) with the turn (Cos, Sin) about the normal.
+`JointTree.Motion` has a branch for each kind and throws for an unknown kind. `AddJoint` of a `planar` joint computes the motion
+that keeps the child where it is, takes its move along the face and the nearest turn about the normal, and sets the offset
+from `distance`, so the child moves onto the face. A face that looks the other way of the alignment, by the test "parallel" of
+K33, is refused with `E-JOINT-CONNECTOR-INVALID`. `planar` takes no limits. `SetJointValue` gets `u` and `v`, and for `planar`
+each part that the command gives replaces its part; another kind refuses `u` and `v`.
+
+**The consumers.** The URDF export, `CheckTravel`, `CheckEnvelope` and `CheckPoses` refuse `planar` with the new code
+`E-JOINT-KIND-UNSUPPORTED`, whose message names the consumer and the kind. The type of the URDF export has no default branch
+now. The window reads the alignment of a joint and offers no `planar` kind yet.
+
+**The free motions.** `GetFreeMotions` gives each live body in the order of the log with the motions of the joints that hold it
+on the path to its root, the nearest joint first: the joint, "turn" or "move", a point and a unit direction in the Document.
+
+**The probe.** The probe of the determinism hash has a step with two `planar` joints, one with the alignment "same", and a
+`Translate` of the side. Step 10 of `docs/android-test-sheet.md` gives the new hash
+`3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d` of the local Windows run.
+
+**Proof.** `PlanarJointTests` holds eleven tests: the board onto the face, the turn kept, the slide by `u` and `v`, the move of
+the side, the alignment "same", a face that looks the other way, the refusals, the shared code of the four consumers, the free
+motions, the bytes, and an open and an Undo. Sixteen injections, each restored from its saved text, made a named test fail: the
+motion without the turn, the alignment ignored, the two distances of the place not kept, the sine of the nearest turn reversed,
+no test of K33 for a reversed face, the parts of a value not kept, the limits of `planar` taken, `u` of a slider taken, a cosine
+of `AddJoint` taken, and the URDF export, `CheckTravel`, `CheckEnvelope` and `CheckPoses` that take `planar`, the far joint
+first in the free motions, `U` written when 0, and the alignment always written. The first run found three faults in the tests,
+which the task records.
+
+Not verified:
+- The hash of the phone: the run of the phone stays with R-0090.
+- The window does not show a `planar` joint by its kind, and its turn handle is for a pivot only; no image test covers it.
+
+New tests: 11 in `Engine.Tests`. The test list holds 3803 (2284 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1117 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: `E-JOINT-KIND-UNSUPPORTED`.
+Since the review of v0.513, 11 product milestones followed it. The failed runs since the entry v0.526: run 48653623537 of
+`0098c526` failed in attempts 1 and 2, because no macOS runner took the job; the owner re-ran it, and attempt 3 passed.

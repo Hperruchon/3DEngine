@@ -84,7 +84,7 @@ internal static class SchemaEventsEndpoint
     // no limits has null limits.
     private static readonly IReadOnlyDictionary<string, FieldSchema> JointFields = new Dictionary<string, FieldSchema>(Fields(
         ("jointId", "guid"), ("kind", "string"), ("parentBodyId", "guid"), ("parent", "object"), ("childBodyId", "guid"),
-        ("child", "object"), ("value", "object"), ("state", "string")), StringComparer.Ordinal) // ADR-0194 item 1, TASK-0489
+        ("child", "object"), ("value", "object"), ("state", "string"), ("alignment", "string")), StringComparer.Ordinal) // ADR-0194 item 1, TASK-0489; ADR-0231 item 1, TASK-0543
     {
         ["limits"] = new FieldSchema("object", Required: false),
     };
