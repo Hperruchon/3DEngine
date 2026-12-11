@@ -23,6 +23,10 @@ internal sealed unsafe partial class DesktopUi
     public const string PivotLabel = "Pivot";
     public const string SliderLabel = "Slider";
 
+    // ADR-0233 item 1 (phase R38c, TASK-0545): the two shortcuts of a joint on the ring of a body that no joint holds.
+    public const string FixHereLabel = "Fix here";
+    public const string FaceOnFaceLabel = "Face on face";
+
     // ADR-0212 item 5: the label of each kind of the choice and the kind of the joint that it sends.
     public static readonly IReadOnlyList<(string Label, string Kind)> JointKinds =
         [(FixedLabel, JointRecord.Fixed), (PivotLabel, JointRecord.Pivot), (SliderLabel, JointRecord.Slider)];

@@ -171,6 +171,9 @@ internal sealed unsafe partial class DesktopUi
                         commands.Add((SnapLabel, () => Use(SnapLabel, body)));
                     // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds.
                     commands.Add((JointLabel, () => Use(JointLabel, body)));
+                    // ADR-0233 item 1 (phase R38c, TASK-0545): the two shortcuts of a joint, as on the ring.
+                    commands.Add((FixHereLabel, () => Use(FixHereLabel, body)));
+                    commands.Add((FaceOnFaceLabel, () => Use(FaceOnFaceLabel, body)));
                 }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));

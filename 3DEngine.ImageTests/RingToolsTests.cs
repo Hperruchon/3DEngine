@@ -71,7 +71,8 @@ public sealed class RingToolsTests
         using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Landscape, Box, [Made[0]]);
         Step(ui, Landscape, Box, [Made[0]]);
-        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+        // ADR-0233 item 1 (TASK-0545): "Fix here" and "Face on face" after "Joint".
+        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.FixHereLabel, DesktopUi.FaceOnFaceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
 
         // Phase R27 (TASK-0503): the portrait ring has no room for "Turn", so it keeps its tools. ADR-0228 item 4: nor for "Joint".
         var portrait = new Vector2(390, 844);

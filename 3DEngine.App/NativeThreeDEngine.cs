@@ -61,6 +61,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0212 item 5 (phase R36, TASK-0520): the arm of "Joint".
     private readonly JointArm _jointArm = new();
 
+    // ADR-0233 item 3 (phase R38c, TASK-0545): the two taps of "Face on face".
+    private readonly FaceOnFaceArm _faceArm = new();
+
     // ADR-0041 item 6 (phase R11b): the last point of the mouse with no button in the mode Sketch.
     private (double X, double Y)? _hover;
     private OverlayRenderer? _overlay;
@@ -454,6 +457,15 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 continue;
             }
 
+            // ADR-0233 item 3 (phase R38c, TASK-0545): an armed tap of "Face on face" is a face; the key Escape ends the arm.
+            if (_faceArm.Take(intent, out var faceTap))
+            {
+                if (faceTap is null || held)
+                    _faceArm.End();
+                _documentMessage = faceTap is null ? null : held ? AcceptHold.Text : FaceTap(faceTap.X, faceTap.Y);
+                continue;
+            }
+
             // A select, a hide and a show all go to the selection and to the session (ADR-0029). ADR-0077 item 3: near an
             // edge of the selected face, a select gives the edge.
             if (_actions is not null && _renderer is not null && _actions.Apply(intent, Pick, _renderer.LiveBodies, EdgeAt))
@@ -611,6 +623,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         if (_actions is null || _renderer is null)
             return null;
         _jointArm.End();
+        _faceArm.End();
         var selected = _actions.Selection == body ? body : (Guid?)null;
         return IsMesh(body)
             ? _snap.ArmMesh(selected, _renderer.PlacementOf(body))
@@ -628,7 +641,51 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         if (_actions?.Selection != body)
             return null;
         _snap.End();
+        _faceArm.End();
         return _jointArm.Arm(body, IsMesh(body));
+    }
+
+    // ADR-0233 item 2 (phase R38c, TASK-0545): "Fix here" arms a fixed joint as placed for the selected body; each arm ends the others.
+    private string? ArmFixHere(Guid body)
+    {
+        if (_actions?.Selection != body)
+            return null;
+        _snap.End();
+        _faceArm.End();
+        return _jointArm.ArmFixHere(body);
+    }
+
+    // ADR-0233 item 3: "Face on face" arms the two taps for the selected body.
+    private string? ArmFaceOnFace(Guid body)
+    {
+        if (_actions?.Selection != body)
+            return null;
+        _snap.End();
+        _jointArm.End();
+        return _faceArm.Arm(body);
+    }
+
+    // ADR-0233 item 3: a tap of the arm of "Face on face": the hit under it, whether its body is a mesh body, its placement now, and
+    // the named face under a hit on a native body. The second tap sends one AddJoint of the kind "planar".
+    private string? FaceTap(double x, double y)
+    {
+        var window = _window.Extent;
+        if (_actions is null || _renderer is null || window.width == 0 || window.height == 0)
+        {
+            _faceArm.End();
+            return null;
+        }
+
+        var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
+        var hit = Picker.Nearest(ray, _renderer.PickBodies);
+        var mesh = hit is { } on && IsMesh(on.Id);
+        var face = hit is { } native && !mesh ? _actions.FaceAt(native) : null;
+        var message = _faceArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity, face);
+        if (!_faceArm.Ready)
+            return message;
+        return _faceArm.Send() is { } joint
+            ? _actions.AddFaceOnFace(joint.Child, joint.ChildFace, joint.ChildMesh, joint.Parent, joint.ParentFace, joint.ParentMesh)
+            : null;
     }
 
     // ADR-0212 items 5 and 6: a tap of the arm of "Joint": the hit under it, whether its body is a mesh body, its placement now, and
@@ -647,8 +704,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         var mesh = hit is { } on && IsMesh(on.Id);
         // ADR-0228 item 4: the face under a first tap on another native body, for a joint as placed.
         var face = hit is { } other && !mesh && other.Id != _jointArm.Child ? _actions?.FaceAt(other) : null;
-        return _jointArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
+        var message = _jointArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
             (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z), face);
+        // ADR-0233 item 2 (phase R38c, TASK-0545): the arm of "Fix here" has its kind, so its parent connector sends the joint.
+        return _jointArm.Ready && _jointArm.Kind is { } kind ? SendJoint(kind) : message;
     }
 
     // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends. ADR-0228 item 4: the kind of a
@@ -956,6 +1015,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                     break;
                 case JointKindAction jointKind:
                     _documentMessage = SendJoint(jointKind.Kind);
+                    break;
+                // ADR-0233 items 2 and 3 (phase R38c, TASK-0545): "Fix here" and "Face on face" arm their taps.
+                case FixHereAction fixHere:
+                    _documentMessage = ArmFixHere(fixHere.Body);
+                    break;
+                case FaceOnFaceAction faceOnFace:
+                    _documentMessage = ArmFaceOnFace(faceOnFace.Body);
                     break;
                 case SetDistanceAction setDistance:
                     var distanceCommand = Guid.NewGuid();

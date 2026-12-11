@@ -17052,3 +17052,41 @@ Not verified:
 New tests: 11 in `3DEngine.ImageTests`. The test list holds 3814 (2284 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1128 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
 v0.513, 12 product milestones followed it. The failed runs since the entry v0.527: none.
+
+## v0.529 — Fix here and Face on face on the ring (R38c, TASK-0545)
+
+Row R38 builds ADR-0213 item 13 and items 1 and 2 of the review of the owner on the PC. On 2026-12-11 the owner split R38 with
+R40 into three tasks (Q1 A) and gave the taps of the two shortcuts (Q4 A). This task is R38c. ADR-0233 is new and amends
+ADR-0212 and ADR-0228. It does not change `Engine.Contracts`.
+
+**The ring.** The ring and the command line of a body that no joint holds get "Fix here" and then "Face on face" after "Joint",
+for a native body and for a mesh body. A ring with no room for each tool loses "Face on face" first, then "Fix here", then
+"Joint". On the portrait ring of the phone of the owner, "Face on face" is only in the command line.
+
+**Fix here.** "Fix here" arms the arm of "Joint" with the kind `fixed` set. One tap on a face of one other body, or three taps
+on the rim of a hole of a mesh body, sends one `AddJoint` of the kind `fixed` with the option `asPlaced` at once. The body
+does not move.
+
+**Face on face.** "Face on face" arms two taps: a face of the selected body, then a face of one other body. A side of a mesh body
+is the connector of its tap, as "Snap" takes it. The second tap sends one `AddJoint` of the kind `planar`: the body moves
+onto the face and keeps its place along it. Each wrong tap and the key Escape end the arm and send nothing. "Snap", "Joint",
+"Fix here" and "Face on face" each end the arm of the others.
+
+**Proof.** `RingShortcutTests` holds ten tests: the labels and the actions of the ring and of the command line, the order in
+which a small ring loses them on three displays, the ring of the phone, "Fix here" on a native and on a mesh parent, its
+refusal of a tap on the body itself, "Face on face" on two native bodies and with a side of a mesh, and the wrong taps. Two
+tests that count the labels of a ring now count the two labels. Fifteen injections, each restored from its saved text, made a
+named test fail: no shortcuts on the ring, the shortcuts on a held body, "Joint" before them in the order of a small ring,
+shortcuts that never leave the ring, "Fix here" that gives the arm of "Joint", no command "Face on face", no kind for "Fix
+here", an end that keeps the kind, a face of the child from any body, the face of the parent on the child, a part with no face
+name taken, a side of a mesh that is not the connector of its tap, the key Escape ignored, a joint of "Face on face" as a fixed
+joint, and the side of a mesh child dropped from the command. The first run did not apply two of them, because the new arm
+file had the wrong line ends; the second run of the two failed their test.
+
+Not verified:
+- The host methods that take a tap of "Face on face" and send "Fix here" after its tap: no test runs the host.
+- The two shortcuts on the phone: no run of the phone.
+
+New tests: 10 in `3DEngine.ImageTests`. The test list holds 3824 (2284 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1138 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
+v0.513, 13 product milestones followed it. The failed runs since the entry v0.528: none.

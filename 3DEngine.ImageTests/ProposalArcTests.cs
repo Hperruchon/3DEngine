@@ -74,7 +74,10 @@ public sealed class ProposalArcTests
 
         // ADR-0101 item 3 (TASK-0315): an extrude has Move, Distance, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
         // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn". ADR-0228 item 4 (TASK-0540): and "Joint".
-        var ring = DesktopUi.Layout(Display, Low, 8);
+        // ADR-0233 item 1 (TASK-0545): and "Fix here"; this ring has no room for "Face on face", which leaves first.
+        var ring = DesktopUi.Layout(Display, Low, 9);
+        Assert.Contains(DesktopUi.FixHereLabel, ui.RingLabels);
+        Assert.DoesNotContain(DesktopUi.FaceOnFaceLabel, ui.RingLabels);
         Assert.Equal(ring, ui.ProposalRing);
         var band = ring.Inner + (DesktopUi.RingBand / 2f);
         foreach (var (item, least, most) in new[] { (DesktopUi.ProposalRejectItem, 235.0, 235.0), (DesktopUi.ProposalAcceptItem, 255.0, 305.0) })

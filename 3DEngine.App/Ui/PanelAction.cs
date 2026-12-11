@@ -158,6 +158,12 @@ internal sealed record JointArmAction(Guid Body) : PanelAction;
 
 internal sealed record JointKindAction(string Kind) : PanelAction;
 
+// ADR-0233 items 2 and 3 (phase R38c, TASK-0545): "Fix here" arms a fixed joint as placed, and "Face on face" arms the two taps of
+// a planar joint.
+internal sealed record FixHereAction(Guid Body) : PanelAction;
+
+internal sealed record FaceOnFaceAction(Guid Body) : PanelAction;
+
 // ADR-0034 item 6: a new sketch on a datum, the edit of a live sketch, and the end of the mode.
 internal sealed record NewSketchAction(Guid Datum) : PanelAction;
 
