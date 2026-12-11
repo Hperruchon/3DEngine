@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -168,3 +168,4 @@ preview need no change.
   nothing moves; item 4, a joint as placed takes no value.
 - 2026-12-10 · TASK-0543 · Amended by ADR-0231: items 1, 3, 4 and 5, the kind `planar` with two distances along the face, the
   alignment and no limits; item 7, the query of the free motions of each body; item 8, the code `E-JOINT-KIND-UNSUPPORTED`.
+- 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 1: the record gets `AsPlaced`, true for a joint as placed.

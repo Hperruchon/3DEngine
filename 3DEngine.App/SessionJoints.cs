@@ -55,16 +55,23 @@ internal sealed class SessionJoints : IDisposable
         (JointLimits?)payload["limits"],
         (string)payload["state"]!,
         // ADR-0231 item 1 (phase P11c2, TASK-0543): "opposite" or "same".
-        (string)payload["alignment"]!);
+        (string)payload["alignment"]!,
+        // ADR-0232 item 1 (phase R38a, TASK-0544): true for a joint as placed.
+        payload["asPlaced"] is true);
 
     // The joints of the Document, as the last call of Apply left them: a new joint at the end, a changed joint at its place.
     public IReadOnlyList<JointRecord> Live => _live;
+
+    // ADR-0232 item 4 (phase R38a, TASK-0544): the count of the calls of Apply that changed the list, so the host reads the marks
+    // again after a joint changes and no body moves, as after an AddJoint as placed.
+    public long Changes { get; private set; }
 
     // On the render loop: a created joint goes at the end, a changed joint keeps its place, and a removed joint goes.
     public void Apply()
     {
         while (_changes.TryDequeue(out var change))
         {
+            Changes++;
             var index = _live.FindIndex(joint => joint.Id == change.Id);
             if (change.Joint is null)
             {

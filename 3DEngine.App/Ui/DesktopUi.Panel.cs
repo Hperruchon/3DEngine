@@ -76,7 +76,8 @@ internal sealed unsafe partial class DesktopUi
     // follows it. Open, the view gives the filter from eight bodies, one row for each body that the filter keeps (its name at
     // the left; "correct", or "failed" and the code of its fault in red, and "hidden" at the right), and "Show all" while a
     // body is hidden. A tap on a body row selects the body. The key of a body row is its row text, so a test finds it by the
-    // same name as before R31a.
+    // same name as before R31a. ADR-0232 item 2 (phase R38a, TASK-0544): the body rows follow the tree of the joints: a body comes
+    // under the body that holds it, one step of indent for each level, and the words of its constraint follow its name.
     private void StructureView(IReadOnlyList<LiveBody> bodies, DocumentLine? document)
     {
         var colours = ImGui.GetStyle().Colors;
@@ -146,7 +147,9 @@ internal sealed unsafe partial class DesktopUi
             ImGui.PushFont(_listFont);
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemSpacing with { Y = 0f });
         var middle = (rowHeight - ImGui.GetTextLineHeight()) / 2f;
-        foreach (var body in bodies)
+        var drawn = new List<(Guid Body, int Depth, string? Tag)>();
+        var lefts = new List<float>();
+        foreach (var (body, depth, tag) in TreeRows(bodies))
         {
             var row = RowText(body);
             if (bodies.Count >= FilterFrom && _filter.Length > 0 && !row.Contains(_filter, StringComparison.OrdinalIgnoreCase))
@@ -164,7 +167,23 @@ internal sealed unsafe partial class DesktopUi
             var state = body.Fault is { } fault ? $"failed {fault.Code}" : "correct";
             var hidden = body.Visible ? string.Empty : " · hidden";
             var stateWidth = ImGui.CalcTextSize(state + hidden).X;
-            list.AddText(new Vector2(min.X, min.Y + middle), body.Visible ? text : quiet, Fit(body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}", Math.Max(max.X - min.X - stateWidth - 12f, 48f)));
+            // ADR-0232 item 2: the indent of the level, and the words of the constraint after the name, in the quiet colour.
+            var indent = depth * ImGui.GetFontSize();
+            var room = Math.Max(max.X - min.X - indent - stateWidth - 12f, 48f);
+            var name = body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}";
+            var words = tag is null ? null : "  " + tag;
+            var nameRoom = words is null ? room : Math.Max(room - Math.Min(ImGui.CalcTextSize(words).X, room / 2f), 48f);
+            var shownName = Fit(name, nameRoom);
+            list.AddText(new Vector2(min.X + indent, min.Y + middle), body.Visible ? text : quiet, shownName);
+            if (words is not null)
+            {
+                var after = ImGui.CalcTextSize(shownName).X;
+                if (room - after > 24f)
+                    list.AddText(new Vector2(min.X + indent + after, min.Y + middle), quiet, Fit(words, room - after));
+            }
+
+            drawn.Add((body.Id, depth, tag));
+            lefts.Add(min.X + indent);
             list.AddText(new Vector2(max.X - stateWidth, min.Y + middle), body.Fault is null ? quiet : FailedColour, state);
             if (hidden.Length > 0)
                 list.AddText(new Vector2(max.X - ImGui.CalcTextSize(hidden).X, min.Y + middle), quiet, hidden);
@@ -174,6 +193,8 @@ internal sealed unsafe partial class DesktopUi
         ImGui.PopStyleVar();
         if (compact)
             ImGui.PopFont();
+        StructureRows = drawn;
+        StructureLefts = lefts;
 
         // ADR-0174 item 3: "Show all" only while a body is hidden, with the gap of two items above it.
         if (bodies.Any(body => !body.Visible))

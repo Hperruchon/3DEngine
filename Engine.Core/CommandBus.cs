@@ -1188,6 +1188,8 @@ public sealed class CommandBus
         ["state"] = joint.State,
         // ADR-0231 item 1 (phase P11c2, TASK-0543): "opposite" or "same".
         ["alignment"] = joint.Alignment,
+        // ADR-0232 item 1 (phase R38a, TASK-0544): true for a joint as placed.
+        ["asPlaced"] = joint.AsPlaced,
     };
 
     // ADR-0226 item 5: the record of a requirement is small, so its event carries it.

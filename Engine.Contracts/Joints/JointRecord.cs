@@ -10,6 +10,9 @@ namespace Engine.Contracts.Joints;
 // P11b, TASK-0489, the answer Q5 A): State is one of States, "tight" by default, so a log of P11a gives the same record.
 // ADR-0231 item 1 (phase P11c2, TASK-0543): Alignment is one of Alignments, "opposite" by default, so each earlier log gives the
 // same record. Only a planar joint takes "same".
+// ADR-0232 item 1 (phase R38a, TASK-0544, the answer Q2 A of 2026-12-11): AsPlaced is true for a joint that AddJoint made with
+// the option asPlaced, so a client can say "as placed": the record alone cannot tell such a child connector from a
+// connector of numbers. It is false by default and not written when false, so each earlier record keeps its bytes.
 public sealed record JointRecord(
     Guid Id,
     string Kind,
@@ -20,7 +23,8 @@ public sealed record JointRecord(
     JointValue Value,
     JointLimits? Limits,
     string State = "tight",
-    string Alignment = "opposite")
+    string Alignment = "opposite",
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AsPlaced = false)
 {
     // ADR-0194 item 1: a tight joint gives the placement of its child; a loose joint keeps its record, its connectors, its value
     // and its intended pair, and gives no placement.

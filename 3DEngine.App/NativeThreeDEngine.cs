@@ -50,6 +50,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private SessionJoints? _joints;
     private TurnActions? _turn;
     private readonly TravelCache _travel = new();
+
+    // ADR-0232 item 4 (phase R38a, TASK-0544): the scene of the marks of the constraints.
+    private readonly ConstraintSceneCache _constraintScene = new();
     private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? _turnShown;
 
     // ADR-0202 items 3 and 4 (phase R27, TASK-0503): the arm of "Snap".
@@ -1433,6 +1436,21 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
         _joints?.Apply();
         _ui.ShowJoint(JointOfSelection(version));
+        // ADR-0232 items 2 and 4 (phase R38a, TASK-0544): the tree of the structure view and the marks of the constraints. The
+        // scene comes off the frame thread one time for each version of the bodies and of the joints.
+        if (_joints is { } sessionJoints)
+        {
+            var joints = sessionJoints.Live;
+            var live = _renderer.LiveBodies;
+            var constraintSession = _host.Session;
+            var marksScene = joints.Count == 0 ? null : _constraintScene.Read($"{Interlocked.Read(ref _lineChanges)}:{sessionJoints.Changes}", () =>
+            {
+                var snapshot = joints.ToList();
+                return Task.Run(() => ConstraintMarks.Read(constraintSession, snapshot));
+            });
+            _ui.ShowConstraints(ConstraintTree.Of(joints, live),
+                joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
+        }
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
