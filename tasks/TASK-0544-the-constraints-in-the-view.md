@@ -1,7 +1,7 @@
 ---
 id: 0544
 title: The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch
-status: Active
+status: Done
 phase: R38a
 opened: 2026-12-11
 depends-on: [0543]
@@ -81,8 +81,8 @@ A person tells a board that rests on another board from a board that a constrain
 - [x] A selected body shows an arrow for each free motion.
 - [x] The switch "Constraints" fits the net of a phone and of a desktop in each orientation, and hides the marks.
 - [x] An injection for each rule makes a named test fail (19 of 19).
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 48753055914).
 
 ## Decisions
 
@@ -103,3 +103,4 @@ row: three layout tests found it, and the switch went to a fifth column there.
 ## Progress
 
 - 2026-12-11: opened. The owner took the recommended option of four questions.
+- 2026-12-11: run 48753055914 of `17a7b016` passed each of its 7 jobs in attempt 1. Done at v0.528.
