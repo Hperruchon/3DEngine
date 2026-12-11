@@ -143,7 +143,7 @@ names. Do not read all of them.
 | [0135](0135-the-arc-of-a-proposal-on-a-portrait-display.md) | On a portrait display the arc of a proposal is at the top, and a sheet of its lines is under it | Amended | Clients, rendering | 0092, 0111, 0131 | 0141 |
 | [0136](0136-the-arc-ends-before-the-tools-and-the-caption-wraps.md) | The arc of a proposal ends before each tool of the ring, and the whole caption under it wraps | Amended | Clients, rendering | 0092, 0133 | 0139, 0218 |
 | [0137](0137-the-flat-views-of-the-camera.md) | The camera has six flat views with no perspective, and the command line gives each one | Amended | Rendering, clients | 0023 | 0138, 0139, 0140, 0141 |
-| [0138](0138-the-controls-of-the-flat-views.md) | A button "Views" opens a net of the six flat views and the 3D view, and the keys 1, 3, 7 and 0 give them | Amended | Clients | 0100, 0127, 0137 | 0166, 0167, 0168, 0222 |
+| [0138](0138-the-controls-of-the-flat-views.md) | A button "Views" opens a net of the six flat views and the 3D view, and the keys 1, 3, 7 and 0 give them | Amended | Clients | 0100, 0127, 0137 | 0166, 0167, 0168, 0222, 0232 |
 | [0139](0139-a-sketch-leaves-a-flat-view-and-no-tool-hides-under-the-arc.md) | A sketch leaves a flat view, and a tool under an end of the arc of a proposal hides while the proposal waits | Amended | Clients, rendering | 0136, 0137 | 0152 |
 | [0140](0140-frame-in-the-free-part-of-the-scene.md) | Frame fits the bodies in the free part of the scene, and the centre of the picture moves there | Amended | Rendering, clients | 0023, 0137 | 0145, 0166 |
 | [0141](0141-the-scale-and-the-depth-of-a-flat-view.md) | A flat view has a scale of its own and a far plane behind the box, and the rows of a portrait proposal stay under the middle | Accepted | Rendering, clients | 0135, 0137 | — |
@@ -179,7 +179,7 @@ names. Do not read all of them.
 | [0171](0171-the-section-action-of-the-sheet-page.md) | On the sheet page a person cuts a view with "Section", a look and two taps, and the page draws the section as the files do | Accepted | Drawing, window | 0155, 0168, 0169 | — |
 | [0172](0172-the-layout-of-small-windows-and-of-each-state.md) | The layout of small windows and of each state, down to 360 by 560 | Amended | Clients, layout | 0097, 0099, 0104, 0113, 0163 | 0174 |
 | [0173](0173-a-lost-runner-gets-one-automatic-re-run.md) | A run of CI whose only failures are faults of the GitHub service gets one automatic re-run, and no time limit decides a test that passes | Accepted | Pipeline | 0154, 0164 | — |
-| [0174](0174-the-tools-of-the-part-on-the-ring-and-a-structure-view.md) | The tools of the part on the ring, a file menu, and a structure view in the place of the panel | Amended | Clients, layout | 0056, 0076, 0081, 0093, 0100, 0102, 0172 | 0175, 0184 |
+| [0174](0174-the-tools-of-the-part-on-the-ring-and-a-structure-view.md) | The tools of the part on the ring, a file menu, and a structure view in the place of the panel | Amended | Clients, layout | 0056, 0076, 0081, 0093, 0100, 0102, 0172 | 0175, 0184, 0232 |
 | [0175](0175-compact-rows-of-the-structure-view.md) | Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch" | Amended | Clients, layout | 0027, 0091, 0174 | 0221 |
 | [0176](0176-put-a-value-on-a-sheet-from-the-window.md) | "Put on sheet" in the pad of a value of a flat view places that value on the view of the sheet with the same frame | Accepted | Drawing, window | — | — |
 | [0177](0177-the-proposal-of-the-agent-on-the-sheet-page.md) | The sheet page shows a proposal of the agent as amber boxes of views and amber values before the accept | Accepted | Drawing, window | 0092, 0168 | — |
@@ -198,7 +198,7 @@ names. Do not read all of them.
 | [0190](0190-the-reversal-of-a-failed-group-is-marked-in-the-log.md) | The reversal of a failed group is an Undo with the group of the proposal, and it puts nothing on the redo list | Accepted | History, agent | 0188 | — |
 | [0191](0191-the-placement-of-a-body.md) | A body has a placement, a turn and an offset, and the command PlaceBody sets it, so a move changes no shape | Amended | Contracts, geometry, assembly | 0037, 0112, 0126, 0157 | 0193 |
 | [0192](0192-the-bodies-of-the-snapshot-and-of-the-check-in-the-order-of-the-log.md) | The snapshot of the events and CheckInterference give the live bodies in the order of the log | Accepted | Contracts, events, assembly | 0012, 0182, 0189 | — |
-| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231 |
+| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232 |
 | [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227 |
 | [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206 |
@@ -232,10 +232,11 @@ names. Do not read all of them.
 | [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Amended | Kernel, queries, assembly | 0182 | 0226 |
 | [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Accepted | Contracts, assembly | 0060, 0225 | — |
 | [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228 |
-| [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Accepted | Contracts, assembly | 0193, 0209, 0212, 0227 | — |
+| [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232 |
 | [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Accepted | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | — |
 | [0230](0230-the-closed-forms-of-several-planar-parents.md) | The closed forms that place a body from several planar parents, proved by tests before the record of planar | Accepted | Geometry, assembly | — | — |
 | [0231](0231-the-planar-joint-and-the-free-motions.md) | The planar joint puts a face of the child on a face of the parent, and a query gives the free motions of each body | Accepted | Contracts, assembly | 0193 | — |
+| [0232](0232-the-constraints-in-the-view.md) | The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch | Accepted | Window, assembly, contracts | 0138, 0174, 0193, 0228 | — |
 
 ## Topics
 

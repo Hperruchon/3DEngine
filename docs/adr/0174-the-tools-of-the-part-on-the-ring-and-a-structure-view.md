@@ -7,7 +7,7 @@ date: 2026-11-19
 supersedes: []
 superseded-by: []
 amends: ['0056', '0076', '0081', '0093', '0100', '0102', '0172']
-amended-by: ['0175', '0184']
+amended-by: ['0175', '0184', '0232']
 affects:
   - 3DEngine.App/NativeThreeDEngine.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
@@ -104,3 +104,5 @@ not show.
   body rows) and item 5 (the cells "Compact" and "For touch" on the row of "Top").
 - 2026-11-21 · TASK-0447 · ADR-0184 item 1 amends item 1: the ring of the part has "Section" after "Bodies" while the part has
   a live body, and while a section lasts it holds the tools of the section.
+- 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 2: the body rows of the structure view follow the tree of the joints, with an
+  indent for each level and the words of each constraint.

@@ -691,6 +691,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         background.ChannelsSplit(2);
         background.ChannelsSetCurrent(1);
         (_dimensionPlates, PlacedLabels) = ([], []);
+        // ADR-0232 item 4 (phase R38a, TASK-0544): the marks of the constraints, under the outline of a selected face.
+        if (!page && _home is null)
+            ConstraintPicture();
         if (face is not null && !page)
             FaceOutline(face);
         // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.

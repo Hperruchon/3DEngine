@@ -17009,3 +17009,46 @@ New tests: 11 in `Engine.Tests`. The test list holds 3803 (2284 in `Engine.Tests
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: `E-JOINT-KIND-UNSUPPORTED`.
 Since the review of v0.513, 11 product milestones followed it. The failed runs since the entry v0.526: run 48653623537 of
 `0098c526` failed in attempts 1 and 2, because no macOS runner took the job; the owner re-ran it, and attempt 3 passed.
+
+## v0.528 — The constraints in the view (R38a, TASK-0544)
+
+Row R38 builds ADR-0213 item 13, items 1 and 2 of the review of the owner on the PC, and G12 item 4 A of 2026-12-06. On
+2026-12-11 the owner split R38 with R40 into three tasks and took the recommended option of four questions. This task is R38a.
+ADR-0232 is new and amends ADR-0138, ADR-0174, ADR-0193 and ADR-0228. It changes the public shape of `Engine.Contracts`: the
+field `AsPlaced` of `JointRecord`.
+
+**The record.** `JointRecord` gets `AsPlaced`, true for a joint that `AddJoint` made with the option `asPlaced`. It is not
+written when false, so each earlier record keeps its bytes. The events `joint.created` and `joint.changed` carry `asPlaced`, and
+the window reads it.
+
+**The tree.** The body rows of the structure view follow the tree of the joints: a body comes under the body that holds it, one
+step of indent for each level. After the name of a held body, in the quiet colour, come its kind, ", as placed" for a joint as
+placed, and its free motions on the path to its root, as "2 moves, 1 turn" or "no free motion".
+
+**The marks.** Each visible held body gets a symbol of its kind at its child connector: a square for `fixed`, a circle for
+`pivot`, a double arrow for `slider` and a flat square for `planar`, hollow for a joint as placed. The parent face gets a thin
+outline, and a frame connector gets three short axes. A selected body gets an arrow for each free motion from `GetFreeMotions`.
+The host reads the outlines and the free motions off the frame thread, one time for each version of the bodies and of the
+joints. The marks are presentation and never enter the Document.
+
+**The switch.** The views net gets the switch "Constraints", in a fifth row of a portrait net and in a fifth column of a
+landscape net. It is on at the start. A tap changes it and closes the net. It hides the marks and the arrows, not the tree.
+
+**Proof.** `ConstraintViewTests` holds eleven tests: the record and its bytes, the tree, the drawn tree with its
+indent, the mark of each kind, the place of a mark, the arrows of a selected body, the axes of a frame connector, the switch in
+three displays, and the read of the scene one time for each key. Nineteen injections, each
+restored from its saved text, made a named test fail: the flag not set by `AddJoint`, the flag written when false, the event
+without the flag, the window that ignores it, no count of the changes, the children not nested, `planar` counted as one move,
+no words "as placed", no indent, the hollow symbol ignored, a hidden body marked, no outline, the axes too long, each motion a
+move, the mark at the parent, the switch that does not change, the marks drawn while the switch is off, a read of the scene in
+each frame, and the switch in a fifth row of a landscape net. The first run of the switch injection did not build, and its
+second form failed its test. The probe of the determinism hash keeps the hash
+`3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d` of the local Windows run.
+
+Not verified:
+- No image test looks at the marks in a picture of the window: the tests check the layout in pixels and the flag of the drawing.
+- The marks on the phone: no run of the phone.
+
+New tests: 11 in `3DEngine.ImageTests`. The test list holds 3814 (2284 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1128 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
+v0.513, 12 product milestones followed it. The failed runs since the entry v0.527: none.

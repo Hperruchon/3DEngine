@@ -1,13 +1,13 @@
 ---
 id: 0228
 title: A joint at the current place of the child, and a connector from numbers on each body
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0193', '0209', '0212', '0227']
-amended-by: []
+amended-by: ['0232']
 affects:
   - Engine.Core/CommandBus.cs
   - Engine.Core/Commands/AddJointCommand.cs
@@ -130,3 +130,4 @@ segment is narrower. The hash of the probe changes, and the proof on the phone w
 
 - 2026-12-10 · TASK-0540 · Accepted: the answers Q1 A, Q2 A, Q3 A and Q4 A of the owner of 2026-12-10. Amends ADR-0193 items 3,
   4 and 6, ADR-0209 item 2, ADR-0212 items 1 and 5, and ADR-0227 item 2. Shipped at v0.524.
+- 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 1: the record of a joint as placed has `AsPlaced` true.

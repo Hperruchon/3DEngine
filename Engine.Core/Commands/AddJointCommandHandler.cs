@@ -234,7 +234,8 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
     // ADR-0228 items 1 and 2 (the answers Q1 A and Q2 A of 2026-12-10): a joint at the current place of the child. The child side
     // names nothing and the command gives no value: the value is the zero of the kind, and the limits hold it. The child
     // connector is the frame child⁻¹ · parent · frame(parent connector) · motion · flip, with no face and no datum, so the
-    // placement that the joint gives is the placement of the child now, and the step moves no body.
+    // placement that the joint gives is the placement of the child now, and the step moves no body. ADR-0232 item 1 (phase R38a,
+    // TASK-0544): the record says that it is a joint as placed.
     private static Task<CommandHandlerResult> AsPlaced(Document document, AddJointCommand add, BodyRecord parent, BodyRecord child, JointConnector parentConnector)
     {
         if (add.ChildFeatureId is not null || add.ChildElement is not null || add.ChildItemId is not null || add.ChildDatumId is not null || add.ChildMesh is not null
@@ -252,7 +253,7 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
 
         var alignment = add.Alignment ?? JointRecord.Opposite;
         var frame = JointTree.AsPlaced(Placements.Of(parent), parentConnector.Frame, add.Kind, value, Placements.Of(child), alignment);
-        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, new JointConnector(null, null, frame), value, limits, Alignment: alignment);
+        var joint = new JointRecord(add.CommandId, add.Kind, parent.Handle.Id, parentConnector, child.Handle.Id, new JointConnector(null, null, frame), value, limits, Alignment: alignment, AsPlaced: true);
         var outputs = new Outputs(new Dictionary<string, object?> { ["jointId"] = joint.Id });
         return Task.FromResult(CommandHandlerResult.Success(outputs, createdJoints: [joint]));
     }

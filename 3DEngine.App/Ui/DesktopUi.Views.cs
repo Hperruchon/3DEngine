@@ -60,10 +60,14 @@ internal sealed unsafe partial class DesktopUi
     internal const string LinesReading = "Lines…";
 
     // The width of a cell: the widest word and the padding of a button, at most a quarter of the safe width, so the net fits a
-    // phone; its height is that of a target of ADR-0027 item 6.
+    // phone; its height is that of a target of ADR-0027 item 6. ADR-0232 item 5 (phase R38a, TASK-0544): a landscape net has five
+    // columns, so a cell is at most a fifth of the safe width there.
     private float ViewCellWidth(Vector2 displaySize)
-        => Math.Min(ViewNet.Select(cell => cell.Label).Append(LinesLabel).Max(label => ImGui.CalcTextSize(label).X) + (2f * ImGui.GetStyle().FramePadding.X) + 8f,
-            (displaySize.X - 32f - _inset.X - _inset.Z - (3f * ViewGap)) / 4f);
+    {
+        var columns = ConstraintsCellOf(displaySize).Column + 1f;
+        return Math.Min(ViewNet.Select(cell => cell.Label).Append(LinesLabel).Append(ConstraintsLabel).Max(label => ImGui.CalcTextSize(label).X) + (2f * ImGui.GetStyle().FramePadding.X) + 8f,
+            (displaySize.X - 32f - _inset.X - _inset.Z - ((Math.Max(columns, 4f) - 1f) * ViewGap)) / Math.Max(columns, 4f));
+    }
 
     private const float ViewGap = 4f;
 
@@ -142,7 +146,10 @@ internal sealed unsafe partial class DesktopUi
             return;
         var cell = new Vector2(ViewCellWidth(displaySize), LeastControlHeight);
         // ADR-0167 item 2 (phase R30b, TASK-0407): a fourth row holds "Add to sheet" and "Standard views".
-        var size = new Vector2((4f * cell.X) + (3f * ViewGap), (4f * cell.Y) + (3f * ViewGap));
+        // ADR-0232 item 5 (phase R38a, TASK-0544): the switch "Constraints" is in a fifth row of a portrait net and in a fifth column
+        // of a landscape net, whose height is short on a phone.
+        var (columns, rows) = portrait ? (4f, 5f) : (5f, 4f);
+        var size = new Vector2((columns * cell.X) + ((columns - 1f) * ViewGap), (rows * cell.Y) + ((rows - 1f) * ViewGap));
         var at = portrait
             ? new Vector2(displaySize.X - 16f - _inset.Z - size.X, Math.Max(opener.W, _items.TryGetValue(PathItem, out var path) ? path.W : 0f) + 8f)
             : new Vector2(16f + _inset.X, opener.Y - 8f - size.Y);
@@ -194,6 +201,7 @@ internal sealed unsafe partial class DesktopUi
             DensityCells(cell, accent);
             SheetRow(cell);
             HomeViewCell(cell);
+            ConstraintsCell(cell, accent, ConstraintsCellOf(displaySize));
 
             ImGui.PopStyleVar();
 

@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0100', '0127', '0137']
-amended-by: ['0166', '0167', '0168', '0222']
+amended-by: ['0166', '0167', '0168', '0222', '0232']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Views.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
@@ -80,3 +80,5 @@ is closed.
 - 2026-11-18 · TASK-0407 · ADR-0167 item 2 amends item 1: a fourth row of the net holds "Add to sheet" and "Standard views".
 - 2026-11-18 · TASK-0408 · ADR-0168 item 1 amends item 2: a button "Sheet" stands beside "Views" while a live sheet exists.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 2 amends item 1: the cell "3D" gives the home view and says "Home" (phase R48).
+- 2026-12-11 · TASK-0544 · ADR-0232 item 5 amends item 1: the switch "Constraints" is in a fifth row of a portrait net and in a
+  fifth column of a landscape net (phase R38a).
