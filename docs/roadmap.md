@@ -732,6 +732,8 @@ Therefore each approved objective must have a track here.
   v0.528, TASK-0544, ADR-0232.
 - R38c — "Fix here" and "Face on face": two shortcuts of a joint on the ring of a body.
   v0.529, TASK-0545, ADR-0233.
+- R40 — The kind of each dimension: outside size, thickness, opening and spacing.
+  v0.530, TASK-0546, ADR-0234.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1164,7 +1166,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R38b | A drag of a body along its free motions in the window, with `SetJointValue`, and the status of P11d2 on request: each body free, partly fixed or fixed, and each constraint that fails, with its numbers (ADR-0213 item 4). After P11e. | 1–2 |
 | R38c | The two shortcuts of R38 on the ring of a body (the owner, 2026-12-11, Q1 A and Q4 A): "Fix here" adds a fixed joint as placed to the body under it, and "Face on face" puts a face of the body on a face of another body. Each is a short path to an `AddJoint` that the window has today. After R38a. Done at v0.529 (TASK-0545, ADR-0233): the two labels come after "Joint" on the ring and in the command line of a body that no joint holds, and a small ring loses "Face on face" first, then "Fix here". "Fix here" and one tap on a face of the other body send a fixed joint as placed; "Face on face", a face of the body and a face of the other body send a planar joint, and a side of a mesh body is the connector of its tap. | 2 |
 | R39 | The window sends the context message of P23 at each change of the selection, and draws each target of a proposal in the amber of a proposal; a proposal with targets and no command shows "Is this the piece?" with Accept and Reject. The phone has no HTTP surface and sends nothing (ADR-0092 item 8). Acceptance: the person selects a panel and says "remove this" in the chat, and the agent names that panel in a proposal that the window shows before the accept (ADR-0213 item 8). After P23. | 2 |
-| R40 | Each dimension says its kind: outside size, opening, thickness or spacing (the review of the owner on the PC, item 8; ADR-0213). The kind comes from the pair of faces of the dimension at the time of the read, and the Document stores no kind (G12 item 4 A of 2026-12-06). R20c gives "Overall", the name of the selected body and the thickness of a board only. With R38. | 1–2 |
+| R40 | Each dimension says its kind: outside size, opening, thickness or spacing (the review of the owner on the PC, item 8; ADR-0213). The kind comes from the pair of faces of the dimension at the time of the read, and the Document stores no kind (G12 item 4 A of 2026-12-06). R20c gives "Overall", the name of the selected body and the thickness of a board only. With R38. Done at v0.530 (TASK-0546, ADR-0234): each label gives its kind first and no axis letter (the owner, 2026-12-11, Q3 A), and the plates of the whole lose the word "Overall"; the line of the thin axis of a selected board says "Thickness"; the selected body shows the opening to the nearest facing body on each side, and a selected board the spacing to the next equal parallel board (Q1 A, Q2 A), from the boxes of the bodies that are not turned off the axes. | 1–2 |
 | R41 | "Open project..." shows project files only, and "Import..." takes an STL file (the owner, 2026-12-05, Q5 A, ADR-0213 item 9). P0.137 (the order of the owner of 2026-11-09, ADR-0106) made "Open project..." show "Project or STL" first, and the review of the owner on the PC found the open confusing. A failed open says what to do, with no name of a command. Its ADR amends ADR-0106 and also decides the open of a project on the phone, which R34 builds (G12 item 6 A of 2026-12-06). No technical link to P25: it comes now (G3 A). Done at v0.520 (TASK-0536, ADR-0224): "Open project..." has one filter, "3DEngine project (.3de)", and "Import STL..." has "STL file (.stl)"; an STL file chosen as a project is refused with the way to import it; a failed open says in words what happened and what to do, with no name of a command; "Choose another file" opens the dialog of the action that failed. The label stays "Import STL...", and ADR-0224 item 5 decides the open of a project on the phone for R34. | 1 |
 | R43 | The consequence on Accept (the owner, 2026-12-05, Q3 A of R-0094, corrected by the second check; ADR-0214 item 4): from the shown preview, N new faults, M bodies that go and K pairs in the state `limit`; Accept says "· N new faults", "· M bodies go" and "· K not checked" for each count above 0, in that order, and no count while the panel says "updating". In "Both" a body that goes has a dotted grey outline and the word "goes". The header of the panel and the guide hold what the preview never checks (strength, supports, the order of assembly); Accept does not. Its ADR amends ADR-0187 items 4 to 6 and ADR-0092 item 7, and checks the longest label against ADR-0136. Acceptance: a proposal that removes the back panel and makes one overlap shows "Accept · 1 new fault · 1 body goes" and the outline. After P26. Done at v0.510 (TASK-0527, ADR-0218): each count is a line under the word Accept, the arc also ends earlier to keep the label in the display, the header of the panel says what the preview never checks, and in "Both" a body that goes has a dotted grey outline and the word "goes". The engine has no command that removes one body alone, so a test builds the preview of the row and a second test reads the counts of a real `Translate`. The answers G8 A and G12 item 2 A of 2026-12-06 (ADR-0213 item 14) came after the work, so the row did not wait for P13a, and the removal of one body waits for `RemoveBody` of P25. | 1 |
 | R45 | The shelf with the person and the agent (G4 A of 2026-12-06): the loop of the review of the owner on the PC, "understand the target, propose a change, preview it, validate it, accept it, and keep an editable assembly", from start to end in the window. Acceptance: the four acceptance examples of `docs/proposals/2026-12-04-owner-review-pc.md` (items 1 to 4) pass in the window, and the row closes only after the owner runs them. After R41, P25, R39 and P27. | 1–2 |
@@ -1296,13 +1298,11 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. R40 — the kind of each dimension. Objectives 9 and 11. After R38c (the owner, 2026-12-11, Q1 A). It needs its own
-   questions on the opening and the spacing.
-2. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
-3. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
-4. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
+1. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
+2. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
+3. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
    the SIXpack, which are meshes whose triangles cross (R-0098).
-5. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
+4. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
 
 The lane of the agent:
 
@@ -1589,6 +1589,8 @@ The rules and the dated order until 2026-12-06:
    four questions. R38a (TASK-0544, v0.528, ADR-0232) shows the constraints in the view. The next row of the lane of the
    constraints is R38c.
    R38c (TASK-0545, v0.529, ADR-0233) gives "Fix here" and "Face on face" on the ring. The next row is R40.
+   On 2026-12-11 the owner took the recommended option of the three questions of R40. R40 (TASK-0546, v0.530, ADR-0234) gives
+   the kind of each dimension. The lane of the constraints has no open row of R38 with R40 now.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

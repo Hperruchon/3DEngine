@@ -97,8 +97,20 @@ public static class Dimensions
     public static string Format(double value)
         => Math.Round(value, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture);
 
-    // Item 5: the label of a dimension, for example "X 1200 mm".
-    public static string Label(Dimension dimension, string unit) => $"{dimension.Along} {Format(dimension.Value)} {unit}";
+    // ADR-0234 item 1 (phase R40, TASK-0546, the answer Q2 A of 2026-12-11): the kind of a dimension. "Outside" is an extent of a
+    // box, "Thickness" the thin extent of a board, "Opening" the free gap between two facing faces of two bodies, and "Spacing" the
+    // distance from a face of a board to the same face of the next equal parallel board.
+    public enum Kind
+    {
+        Outside,
+        Thickness,
+        Opening,
+        Spacing,
+    }
+
+    // Item 5: the label of a dimension. ADR-0234 item 1 (the answer Q3 A of 2026-12-11): the word of its kind first and no axis
+    // letter, for example "Outside 1200 mm"; the line shows the direction. Until TASK-0546 the label was "X 1200 mm".
+    public static string Label(Kind kind, double value, string unit) => $"{kind} {Format(value)} {unit}";
 
     // Item 6 (Q1 A): the thickness of a body, the absolute value of the distance in effect of a live extrude, else the
     // smallest extent of its box.

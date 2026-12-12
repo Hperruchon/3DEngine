@@ -9,11 +9,13 @@ namespace ThreeDEngine.Desktop;
 // (ADR-0007): it reads the boxes of the meshes that the desktop holds and sends nothing to the engine.
 internal static class DimensionOverlay
 {
-    // Which box a stroke measures: the overall box, or the box of the selected body.
+    // Which box a stroke measures: the overall box, or the box of the selected body. ADR-0234 items 2 and 3 (phase R40,
+    // TASK-0546): or a gap between the selected body and another body, an opening or a spacing.
     public enum Mark
     {
         Overall,
         Selected,
+        Gap,
     }
 
     public sealed record Label(Vector2 At, string Text, Mark Mark);
@@ -28,10 +30,13 @@ internal static class DimensionOverlay
     // The dimensions of each box that is not null, seen from the camera. Until TASK-0352 a dimension line was out from its
     // edge by one twentieth of the largest extent in the space of the Document, and the label was 20 pixels over its middle,
     // so a label lay on the body and on its edges.
+    // ADR-0234 item 1 (phase R40, TASK-0546): each line says its kind. A line of a box is "Outside", and the line of the thin axis of
+    // a selected board is "Thickness" (board: the selected body is a board and is not turned off the axes). Items 2 and 3: each gap
+    // of the selected body is a line between its two faces, "Opening" or "Spacing".
     public static Strokes Of(
         ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? overall,
         ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? selected,
-        Camera camera, double width, double height, string unit)
+        Camera camera, double width, double height, string unit, bool board = false, IReadOnlyList<Gaps.Gap>? gaps = null)
     {
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(unit);
@@ -39,6 +44,15 @@ internal static class DimensionOverlay
         var eye = camera.Eye();
         Add(overall, Mark.Overall);
         Add(selected, Mark.Selected);
+        foreach (var gap in gaps ?? [])
+        {
+            if (SketchOverlay.Segment(camera, width, height, gap.From, gap.To) is not { } seen
+                || Inside(seen.A, seen.B, (float)width, (float)height) is not { } part
+                || Vector2.Distance(part.A, part.B) < 1f)
+                continue;
+            measures.Add(new Measured(Across(part.A, part.B), Dimensions.Label(gap.Kind, gap.Value, unit), Mark.Gap));
+        }
+
         return new Strokes(measures);
 
         void Add(((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? box, Mark mark)
@@ -54,6 +68,7 @@ internal static class DimensionOverlay
             if (outline.Count == 0)
                 return;
             var centre = outline.Aggregate(Vector2.Zero, (sum, point) => sum + point) / outline.Count;
+            var thin = mark == Mark.Selected && board ? Gaps.Thin(new Gaps.Box(Guid.Empty, b.Min, b.Max)) : (Dimensions.Axis?)null;
             // V147 (TASK-0311): the dimensions take the up axis of the camera.
             foreach (var dimension in Dimensions.Of(b.Min, b.Max, eye, camera.ZUp))
             {
@@ -63,9 +78,53 @@ internal static class DimensionOverlay
                 if (SketchOverlay.Segment(camera, width, height, dimension.EdgeFrom, dimension.EdgeTo) is not { } edge
                     || Inside(edge.A, edge.B, (float)width, (float)height) is not { } shown)
                     continue;
-                measures.Add(new Measured(EdgeValues.Outside(shown.A, shown.B, centre, outline), Dimensions.Label(dimension, unit), mark));
+                var kind = dimension.Along == thin ? Dimensions.Kind.Thickness : Dimensions.Kind.Outside;
+                measures.Add(new Measured(EdgeValues.Outside(shown.A, shown.B, centre, outline), Dimensions.Label(kind, dimension.Value, unit), mark));
             }
         }
+    }
+
+    // ADR-0234 items 1 to 3 (phase R40, TASK-0546): whether the selected body is a board for its thickness line, and its gaps. A body
+    // that is turned off the axes has a box that is not its faces, so it has no thickness line and no gap, and no gap goes to it.
+    // The other bodies are the visible live bodies, and the hidden ones too while "Hidden too" is on, as for the overall box.
+    public static (bool Board, IReadOnlyList<Gaps.Gap>? Gaps) GapsOf(
+        Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, IReadOnlyList<LiveBody> live,
+        Func<Guid, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)?> boxOf, Func<Guid, Engine.Contracts.BodyPlacement> placementOf,
+        bool hiddenToo)
+    {
+        ArgumentNullException.ThrowIfNull(live);
+        ArgumentNullException.ThrowIfNull(boxOf);
+        ArgumentNullException.ThrowIfNull(placementOf);
+        if (!Aligned(selected))
+            return (false, null);
+        var (min, max) = box;
+        double[] extents = [max.X - min.X, max.Y - min.Y, max.Z - min.Z];
+        var board = Board(min, max, extents.Min());
+        var others = new List<Gaps.Box>();
+        foreach (var body in live)
+        {
+            if (body.Id == selected || (!body.Visible && !hiddenToo) || !Aligned(body.Id) || boxOf(body.Id) is not { } other)
+                continue;
+            others.Add(new Gaps.Box(body.Id, other.Min, other.Max));
+        }
+
+        return (board, Gaps.Of(new Gaps.Box(selected, min, max), others, board));
+
+        bool Aligned(Guid id)
+        {
+            var placement = placementOf(id);
+            return Gaps.AxisAligned(placement.Qw, placement.Qx, placement.Qy, placement.Qz);
+        }
+    }
+
+    // ADR-0234 item 2: the measure of a gap: its line on the screen, with the plate beside its middle, on the side up the screen.
+    internal static EdgeValues.Measure Across(Vector2 a, Vector2 b)
+    {
+        var along = Vector2.Normalize(b - a);
+        var normal = new Vector2(-along.Y, along.X);
+        if (normal.Y > 0f || (normal.Y == 0f && normal.X > 0f))
+            normal = -normal;
+        return new EdgeValues.Measure(a, b, normal, 0f);
     }
 
     // The eight corners of a box.

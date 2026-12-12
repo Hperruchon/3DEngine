@@ -160,8 +160,12 @@ public class DimensionOverlayTests
         var strokes = DimensionOverlay.Of(overall, board, camera, 1280, 720, "mm");
 
         Assert.Equal(
-            ["X 1200 mm", "Y 1900 mm", "Z 370 mm", "X 1200 mm", "Y 18 mm", "Z 370 mm"],
+            ["Outside 1200 mm", "Outside 1900 mm", "Outside 370 mm", "Outside 1200 mm", "Outside 18 mm", "Outside 370 mm"],
             strokes.Measures.Select(measured => measured.Text));
+        // ADR-0234 item 1 (TASK-0546): for a selected board, the line of its thin axis says "Thickness"; the whole has no thickness.
+        Assert.Equal(
+            ["Outside 1200 mm", "Outside 1900 mm", "Outside 370 mm", "Outside 1200 mm", "Thickness 18 mm", "Outside 370 mm"],
+            DimensionOverlay.Of(overall, board, camera, 1280, 720, "mm", board: true).Measures.Select(measured => measured.Text));
         Assert.Equal(
             [.. Enumerable.Repeat(DimensionOverlay.Mark.Overall, 3), .. Enumerable.Repeat(DimensionOverlay.Mark.Selected, 3)],
             strokes.Measures.Select(measured => measured.Mark));
@@ -245,7 +249,7 @@ public class DimensionOverlayTests
 
         var strokes = DimensionOverlay.Of(((0, 0, 0), (1200, 1900, 650)), null, camera, Display.X, Display.Y, "mm");
 
-        var x = Assert.Single(strokes.Measures, measured => measured.Text == "X 1200 mm");
+        var x = Assert.Single(strokes.Measures, measured => measured.Text == "Outside 1200 mm");
         var middle = (x.Line.A + x.Line.B) / 2f;
         Assert.True(middle.X is >= 0 and <= 1280 && middle.Y is >= 0 and <= 720, $"The middle of the edge of X is at {middle}.");
         Assert.Equal((new Vector2(0, 10), new Vector2(100, 10)), DimensionOverlay.Inside(new Vector2(-100, 10), new Vector2(100, 10), 1280, 720));
