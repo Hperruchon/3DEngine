@@ -17156,7 +17156,7 @@ group in the order of the log.
 **The window.** The structure tree shows each group as a row with its name and its words, as "group, rigid · 2 members", and its
 members under it (Q3 A). A tap on the row of a group selects nothing. The ring has no action for a group.
 
-**Proof.** `GroupTests` holds six tests: a rigid group and the open of its file, a group that is not rigid, each refusal,
+**Proof.** Run 49029477903 of `129cb238` passed each of its 7 jobs in attempt 1. `GroupTests` holds six tests: a rigid group and the open of its file, a group that is not rigid, each refusal,
 a group of groups, `RemoveGroup` with Undo and Redo, and a member after a `Translate` of its body. `GroupRowTests` holds three:
 the groups in the window and their events, the rows of the tree, and the drawing and the tap. `EventPayloadSchemaTests` emits
 the two group events, and `DocumentFileTests` reads back the two commands. Twenty-four injections, each restored from its saved

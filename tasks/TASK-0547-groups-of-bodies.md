@@ -1,7 +1,7 @@
 ---
 id: 0547
 title: Groups of bodies, rigid by default
-status: Active
+status: Done
 phase: P18
 opened: 2026-12-12
 depends-on: [0546]
@@ -101,8 +101,8 @@ and the structure view shows each group with its members under it.
 - [x] A group of groups joins the first bodies, and `RemoveGroup` removes the group and its joints; Undo and Redo move both.
 - [x] The structure tree shows each group as a row with its members under it, and a tap on the row selects nothing.
 - [x] An injection for each rule makes a named test fail (24 of 24).
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49029477903).
 
 ## Decisions
 
@@ -125,3 +125,4 @@ Self-review: I read the whole diff before the commit. The bus gives the groups t
 ## Progress
 
 - 2026-12-12: opened. The owner took Q1 A to Q4 A on 2026-12-12.
+- 2026-12-12: run 49029477903 of `129cb238` passed each of its 7 jobs in attempt 1. Done at v0.531.
