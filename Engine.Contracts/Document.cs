@@ -82,6 +82,10 @@ public sealed class Document
     private readonly Dictionary<Guid, Requirements.RequirementRecord> _requirements = new();
     public IReadOnlyCollection<Requirements.RequirementRecord> Requirements => _requirements.Values;
 
+    // ADR-0235 item 1 (phase P18, TASK-0547): one record for each group of bodies, as for a requirement.
+    private readonly Dictionary<Guid, Groups.GroupRecord> _groups = new();
+    public IReadOnlyCollection<Groups.GroupRecord> Groups => _groups.Values;
+
     public Document(Guid? projectId = null, int schemaVersion = 1, string lengthUnit = Millimetre, string kind = Part)
     {
         if (lengthUnit != Millimetre)
@@ -173,6 +177,11 @@ public sealed class Document
             throw new InvalidOperationException($"No requirement {requirement.Id} to replace.");
         _requirements[requirement.Id] = requirement;
     }
+
+    // ADR-0235 item 1: a group is added or removed. A record of a group never changes.
+    internal void AddGroup(Groups.GroupRecord group) => _groups[group.Id] = group;
+
+    internal void RemoveGroup(Guid id) => _groups.Remove(id);
 
     // ADR-0045 item 1: an edit gives a new record with the same identifier.
     internal void ReplaceImage(Images.ImageRecord image)

@@ -128,6 +128,12 @@ public sealed record CommandHandlerResult(
 
     public IReadOnlyList<Guid> RemovedRequirements { get; init; } = Array.Empty<Guid>();
 
+    // ADR-0235 item 5 (phase P18, TASK-0547): the groups of bodies, with the rule of the requirements and no change. The commit
+    // emits group.created and group.removed after the requirement events. Empty by default.
+    public IReadOnlyList<Groups.GroupRecord> CreatedGroups { get; init; } = Array.Empty<Groups.GroupRecord>();
+
+    public IReadOnlyList<Guid> RemovedGroups { get; init; } = Array.Empty<Guid>();
+
     public static CommandHandlerResult Success(
         Outputs outputs,
         IReadOnlyList<Diagnostic>? diagnostics = null,
@@ -149,7 +155,9 @@ public sealed record CommandHandlerResult(
         IReadOnlyList<Guid>? removedJoints = null,
         IReadOnlyList<Requirements.RequirementRecord>? createdRequirements = null,
         IReadOnlyList<Requirements.RequirementRecord>? changedRequirements = null,
-        IReadOnlyList<Guid>? removedRequirements = null)
+        IReadOnlyList<Guid>? removedRequirements = null,
+        IReadOnlyList<Groups.GroupRecord>? createdGroups = null,
+        IReadOnlyList<Guid>? removedGroups = null)
         => new(
             outputs,
             diagnostics ?? Array.Empty<Diagnostic>(),
@@ -174,6 +182,8 @@ public sealed record CommandHandlerResult(
             CreatedRequirements = createdRequirements ?? Array.Empty<Requirements.RequirementRecord>(),
             ChangedRequirements = changedRequirements ?? Array.Empty<Requirements.RequirementRecord>(),
             RemovedRequirements = removedRequirements ?? Array.Empty<Guid>(),
+            CreatedGroups = createdGroups ?? Array.Empty<Groups.GroupRecord>(),
+            RemovedGroups = removedGroups ?? Array.Empty<Guid>(),
         };
 
     public static CommandHandlerResult Failure(

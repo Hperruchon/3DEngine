@@ -1,10 +1,12 @@
+using Engine.Contracts.Groups;
 using Engine.Contracts.Joints;
 
 namespace ThreeDEngine.Desktop;
 
 // ADR-0232 item 2 (phase R38a, TASK-0544): one row of the structure view: the body, its depth in the tree of the joints (0 for a
 // body that no joint holds), and the words of its constraint, or null for a body that no joint holds.
-internal sealed record ConstraintRow(Guid Body, int Depth, string? Tag);
+// ADR-0235 item 9 (phase P18, TASK-0547): a row of a group has the identifier of the group in Body and its name in Group.
+internal sealed record ConstraintRow(Guid Body, int Depth, string? Tag, string? Group = null);
 
 // ADR-0232 items 2 and 3: the tree of the structure view. Each body comes under the body that holds it, in the order of the log
 // of the joints, and the roots keep the order of the bodies. A joint holds its child when it is tight and its parent is live
@@ -14,12 +16,28 @@ internal static class ConstraintTree
 {
     public const string AsPlacedWords = "as placed";
     public const string NoMotionWords = "no free motion";
+    public const string GroupWords = "group";
+    public const string RigidWords = "rigid";
 
-    public static IReadOnlyList<ConstraintRow> Of(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies)
+    // ADR-0235 item 9 (phase P18, TASK-0547, the answer Q3 A of 2026-12-12): a group is a row with its members under it, a member
+    // group as a row too. A body names its group by its first body (LiveBody.ShownId, as GroupRecord.Members). A joint of a group
+    // does not put its child under its parent: the group shows them. A group comes at the place of its first body in the order
+    // of the bodies.
+    public static IReadOnlyList<ConstraintRow> Of(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, IReadOnlyList<GroupRecord>? groups = null)
     {
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(bodies);
+        groups ??= [];
         var holders = bodies.ToDictionary(body => body.Id, body => TurnHandle.HolderOf(joints, bodies, body.Id));
+        var ofGroups = groups.SelectMany(group => group.Joints).ToHashSet();
+        var byId = groups.ToDictionary(group => group.Id);
+        var owners = new Dictionary<Guid, GroupRecord>();
+        foreach (var group in groups)
+        {
+            foreach (var member in group.Members)
+                owners.TryAdd(member, group);
+        }
+
         var rows = new List<ConstraintRow>();
         var seen = new HashSet<Guid>();
 
@@ -28,16 +46,50 @@ internal static class ConstraintTree
             if (!seen.Add(body))
                 return;
             rows.Add(new ConstraintRow(body, depth, holders[body] is { } joint ? Tag(joint, Free(joints, bodies, body)) : null));
-            foreach (var child in joints.Where(joint => joint.ParentBodyId == body && holders.TryGetValue(joint.ChildBodyId, out var holder) && holder?.Id == joint.Id))
+            foreach (var child in joints.Where(joint => joint.ParentBodyId == body && !ofGroups.Contains(joint.Id) && holders.TryGetValue(joint.ChildBodyId, out var holder) && holder?.Id == joint.Id))
                 Walk(child.ChildBodyId, depth + 1);
         }
 
-        foreach (var body in bodies.Where(body => holders[body.Id] is null))
-            Walk(body.Id, 0);
+        void WalkGroup(GroupRecord group, int depth)
+        {
+            if (!seen.Add(group.Id))
+                return;
+            rows.Add(new ConstraintRow(group.Id, depth, GroupTag(group), group.Name));
+            foreach (var member in group.Members)
+            {
+                if (byId.TryGetValue(member, out var inner))
+                    WalkGroup(inner, depth + 1);
+                else if (bodies.FirstOrDefault(body => body.ShownId == member) is { } body)
+                    Walk(body.Id, depth + 1);
+            }
+        }
+
+        GroupRecord Outer(GroupRecord group)
+        {
+            var visited = new HashSet<Guid> { group.Id };
+            while (owners.TryGetValue(group.Id, out var outer) && visited.Add(outer.Id))
+                group = outer;
+            return group;
+        }
+
+        foreach (var body in bodies)
+        {
+            if (owners.TryGetValue(body.ShownId, out var group))
+                WalkGroup(Outer(group), 0);
+            else if (holders[body.Id] is null)
+                Walk(body.Id, 0);
+        }
         // A tree with a loop, which the engine refuses, still shows each body once.
         foreach (var body in bodies.Where(body => !seen.Contains(body.Id)))
             Walk(body.Id, 0);
         return rows;
+    }
+
+    // ADR-0235 item 9: "group", "rigid" for a rigid group, and the count of the members, as "group, rigid · 3 members".
+    public static string GroupTag(GroupRecord group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return $"{GroupWords}{(group.Rigid ? ", " + RigidWords : string.Empty)} · {group.Members.Count} members";
     }
 
     // Item 3: the kind, "as placed" for a joint that AddJoint made with the option asPlaced, and the free motions of the body.

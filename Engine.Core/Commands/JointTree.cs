@@ -14,6 +14,30 @@ internal static class JointTree
     // the normal of the parent connector, as two faces that meet (the answer Q2 A).
     internal static readonly BodyPlacement Flip = new(0, 1, 0, 0, 0, 0, 0);
 
+    // ADR-0235 item 4 (phase P18, TASK-0547): the place of each joint in the order of the log. A joint of AddJoint has the place of
+    // its command (ADR-0193 item 1). A joint of AddGroup has the place of the command of its group, then its place in the joints
+    // of the group, because one command makes each joint of a group. A joint with no place goes last (Last).
+    public static Dictionary<Guid, (int Entry, int Index)> LogOrder(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var groups = document.Groups.ToDictionary(group => group.Id);
+        var order = new Dictionary<Guid, (int Entry, int Index)>();
+        for (var i = 0; i < document.Log.Count; i++)
+        {
+            var id = document.Log[i].Command.CommandId;
+            order.TryAdd(id, (i, 0));
+            if (groups.TryGetValue(id, out var group))
+            {
+                for (var k = 0; k < group.Joints.Count; k++)
+                    order.TryAdd(group.Joints[k], (i, k + 1));
+            }
+        }
+
+        return order;
+    }
+
+    public static readonly (int Entry, int Index) Last = (int.MaxValue, 0);
+
     // Item 6: the joint whose child is the body, or null. A body has at most one parent joint.
     public static JointRecord? ParentOf(IEnumerable<JointRecord> joints, Guid body)
         => joints.FirstOrDefault(joint => joint.ChildBodyId == body);
@@ -298,9 +322,7 @@ internal static class JointTree
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(joints);
-        var order = new Dictionary<Guid, int>();
-        for (var i = 0; i < document.Log.Count; i++)
-            order.TryAdd(document.Log[i].Command.CommandId, i);
+        var order = LogOrder(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
         var below = new List<(BodyRecord Body, BodyPlacement Placement)>();
         var seen = new HashSet<Guid> { root };
@@ -310,7 +332,7 @@ internal static class JointTree
         {
             var (parent, placement) = queue.Dequeue();
             // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint gives no placement, so its child and the bodies under it stay.
-            foreach (var joint in joints.Where(joint => joint.ParentBodyId == parent && joint.State == JointRecord.Tight).OrderBy(joint => order.GetValueOrDefault(joint.Id, int.MaxValue)))
+            foreach (var joint in joints.Where(joint => joint.ParentBodyId == parent && joint.State == JointRecord.Tight).OrderBy(joint => order.GetValueOrDefault(joint.Id, Last)))
             {
                 if (!live.TryGetValue(joint.ChildBodyId, out var child) || !seen.Add(child.Handle.Id))
                     continue;

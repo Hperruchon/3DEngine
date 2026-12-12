@@ -35,13 +35,12 @@ internal static class JointFollow
 
         var graph = FeatureGraph.Of(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
-        var order = new Dictionary<Guid, int>();
-        for (var i = 0; i < document.Log.Count; i++)
-            order.TryAdd(document.Log[i].Command.CommandId, i);
+        // ADR-0235 item 4 (phase P18, TASK-0547): a joint of a group has the place of the command of its group.
+        var order = JointTree.LogOrder(document);
 
         var all = new List<JointRecord>();
         var changed = new List<JointRecord>();
-        foreach (var joint in document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, int.MaxValue)))
+        foreach (var joint in document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, JointTree.Last)))
         {
             var parent = End(graph, live, joint.ParentBodyId);
             var child = End(graph, live, joint.ChildBodyId);

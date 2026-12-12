@@ -25,7 +25,9 @@ public sealed class GetJointsQueryHandler : IQueryHandler
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
-        var joints = GetSheetsQueryHandler.InLogOrder(document, document.Joints.ToDictionary(joint => joint.Id)).ToList();
+        // ADR-0235 item 4 (phase P18, TASK-0547): the order of the log, in which a joint of a group has the place of its group.
+        var order = Commands.JointTree.LogOrder(document);
+        var joints = document.Joints.Where(joint => order.ContainsKey(joint.Id)).OrderBy(joint => order[joint.Id]).ToList();
         return Task.FromResult(QueryHandlerResult.Success(new JointsInfo(joints)));
     }
 }

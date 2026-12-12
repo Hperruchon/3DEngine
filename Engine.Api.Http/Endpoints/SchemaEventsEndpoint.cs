@@ -145,6 +145,8 @@ internal static class SchemaEventsEndpoint
         new("joint.removed", Fields(("jointId", "guid"))), // ADR-0193 item 6, TASK-0479
         new("requirement.created", RequirementFields), // ADR-0226 item 5, TASK-0538
         new("requirement.changed", RequirementFields), // ADR-0226 item 5, TASK-0538
+        new("group.created", Fields(("groupId", "guid"), ("name", "string"), ("members", "array"), ("rigid", "boolean"), ("joints", "array"))), // ADR-0235 item 5, TASK-0547
+        new("group.removed", Fields(("groupId", "guid"))), // ADR-0235 item 5, TASK-0547
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

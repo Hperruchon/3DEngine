@@ -149,13 +149,16 @@ internal sealed unsafe partial class DesktopUi
         var middle = (rowHeight - ImGui.GetTextLineHeight()) / 2f;
         var drawn = new List<(Guid Body, int Depth, string? Tag)>();
         var lefts = new List<float>();
-        foreach (var (body, depth, tag) in TreeRows(bodies))
+        foreach (var (body, id, group, depth, tag) in TreeRows(bodies))
         {
-            var row = RowText(body);
+            var row = body is null ? GroupRowText(group!) : RowText(body);
             if (bodies.Count >= FilterFrom && _filter.Length > 0 && !row.Contains(_filter, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (ImGui.Selectable($"##document{body.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, rowHeight)))
+            // ADR-0235 item 9 (phase P18, TASK-0547): the row of a group selects nothing, and has no state.
+            if (body is null)
+                ImGui.Selectable($"##group{id}", false, ImGuiSelectableFlags.Disabled, new Vector2(0f, rowHeight));
+            else if (ImGui.Selectable($"##document{body.Id}", false, ImGuiSelectableFlags.None, new Vector2(0f, rowHeight)))
                 _actions.Add(new SelectBodyAction(body.Id));
             Item(row);
             _shown.Add(row);
@@ -164,17 +167,17 @@ internal sealed unsafe partial class DesktopUi
             // in the column, under the first row.
             var inside = ImGui.GetStyle().ItemSpacing.X / 2f;
             (min, max) = (ImGui.GetItemRectMin() + new Vector2(inside, 0f), ImGui.GetItemRectMax() - new Vector2(inside, 0f));
-            var state = body.Fault is { } fault ? $"failed {fault.Code}" : "correct";
-            var hidden = body.Visible ? string.Empty : " · hidden";
+            var state = body is null ? string.Empty : body.Fault is { } fault ? $"failed {fault.Code}" : "correct";
+            var hidden = body is null || body.Visible ? string.Empty : " · hidden";
             var stateWidth = ImGui.CalcTextSize(state + hidden).X;
             // ADR-0232 item 2: the indent of the level, and the words of the constraint after the name, in the quiet colour.
             var indent = depth * ImGui.GetFontSize();
             var room = Math.Max(max.X - min.X - indent - stateWidth - 12f, 48f);
-            var name = body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}";
+            var name = body is null ? group! : body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}";
             var words = tag is null ? null : "  " + tag;
             var nameRoom = words is null ? room : Math.Max(room - Math.Min(ImGui.CalcTextSize(words).X, room / 2f), 48f);
             var shownName = Fit(name, nameRoom);
-            list.AddText(new Vector2(min.X + indent, min.Y + middle), body.Visible ? text : quiet, shownName);
+            list.AddText(new Vector2(min.X + indent, min.Y + middle), body is null || body.Visible ? text : quiet, shownName);
             if (words is not null)
             {
                 var after = ImGui.CalcTextSize(shownName).X;
@@ -182,9 +185,10 @@ internal sealed unsafe partial class DesktopUi
                     list.AddText(new Vector2(min.X + indent + after, min.Y + middle), quiet, Fit(words, room - after));
             }
 
-            drawn.Add((body.Id, depth, tag));
+            drawn.Add((id, depth, tag));
             lefts.Add(min.X + indent);
-            list.AddText(new Vector2(max.X - stateWidth, min.Y + middle), body.Fault is null ? quiet : FailedColour, state);
+            if (body is not null)
+                list.AddText(new Vector2(max.X - stateWidth, min.Y + middle), body.Fault is null ? quiet : FailedColour, state);
             if (hidden.Length > 0)
                 list.AddText(new Vector2(max.X - ImGui.CalcTextSize(hidden).X, min.Y + middle), quiet, hidden);
             list.AddLine(new Vector2(min.X, max.Y), max, line, 1f);

@@ -110,9 +110,18 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         })
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
+        // A group of two boxes with no joints, its removal, then an undo and a redo, so that each group event comes (ADR-0235
+        // item 5, TASK-0547). A rigid group gives joint events too, and GroupTests reads them.
+        var other = await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
+        Assert.True(other.Outputs.TryGet<Guid>("bodyId", out var pair));
+        var grouped = await host.Session.Apply(new AddGroupCommand { GroupName = "G", MemberIds = $"{cube},{pair}", Rigid = false });
+        Assert.True(grouped.Outputs.TryGet<Guid>("groupId", out var group));
+        foreach (var step in new Command[] { new RemoveGroupCommand { BodyGroupId = group }, new UndoCommand(), new RedoCommand() })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
-                "datum.changed", "datum.created", "datum.removed", "requirement.changed", "requirement.created", "requirement.removed",
+                "datum.changed", "datum.created", "datum.removed", "group.created", "group.removed", "requirement.changed", "requirement.created", "requirement.removed",
                 "sketch.changed", "sketch.created", "sketch.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();

@@ -266,6 +266,12 @@ public static class DiagnosticCodes
     public const string RequirementInvalid = "E-REQUIREMENT-INVALID";
     public const string RequirementReferenceInvalid = "E-REQUIREMENT-REFERENCE-INVALID";
 
+    // ADR-0235 item 7 (phase P18, TASK-0547): the commands of a group of bodies.
+    public const string GroupIdInUse = "E-GROUP-ID-IN-USE";
+    public const string GroupNotFound = "E-GROUP-NOT-FOUND";
+    public const string GroupInvalid = "E-GROUP-INVALID";
+    public const string GroupMemberHeld = "E-GROUP-MEMBER-HELD";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";

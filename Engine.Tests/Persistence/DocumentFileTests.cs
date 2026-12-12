@@ -89,6 +89,9 @@ public sealed class DocumentFileTests : IDisposable
         ["AddRequirement"] = new AddRequirementCommand { Text = "a \"gap\" é 𝄞", Value = -0.0, Unit = "mm", References = $"body:{Guid.NewGuid()},face:{Guid.NewGuid()}:+x:{Guid.NewGuid()}", Status = "verified", Date = "2026-12-09", Result = "pass", Note = "" },
         ["SetRequirementStatus"] = new SetRequirementStatusCommand { RequirementId = Guid.NewGuid(), Status = "verified", Date = "2026-02-28", Result = "fail", Note = "line\none" },
         ["RemoveRequirement"] = new RemoveRequirementCommand { RequirementId = Guid.NewGuid() },
+        // ADR-0235 (phase P18, TASK-0547): the commands of a group of bodies.
+        ["AddGroup"] = new AddGroupCommand { GroupName = "a \"case\" é 𝄞", MemberIds = $"{Guid.NewGuid()}, {Guid.NewGuid()}", Rigid = false },
+        ["RemoveGroup"] = new RemoveGroupCommand { BodyGroupId = Guid.NewGuid() },
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand
