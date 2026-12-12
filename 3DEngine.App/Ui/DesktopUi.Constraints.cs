@@ -43,16 +43,21 @@ internal sealed partial class DesktopUi
     }
 
     // Item 2: the rows of the structure view in the order of the tree, each with its depth and its words.
-    private IReadOnlyList<(LiveBody Body, int Depth, string? Tag)> TreeRows(IReadOnlyList<LiveBody> bodies)
+    // ADR-0235 item 9 (phase P18, TASK-0547): a row of a group has no body, and its name in Group.
+    private IReadOnlyList<(LiveBody? Body, Guid Id, string? Group, int Depth, string? Tag)> TreeRows(IReadOnlyList<LiveBody> bodies)
     {
         if (_constraintRows is not { } rows)
-            return [.. bodies.Select(body => (body, 0, (string?)null))];
+            return [.. bodies.Select(body => ((LiveBody?)body, body.Id, (string?)null, 0, (string?)null))];
         var byId = bodies.ToDictionary(body => body.Id);
-        var tree = rows.Where(row => byId.ContainsKey(row.Body)).Select(row => (byId[row.Body], row.Depth, row.Tag)).ToList();
+        var tree = rows.Where(row => row.Group is not null || byId.ContainsKey(row.Body))
+            .Select(row => (row.Group is null ? byId[row.Body] : null, row.Body, row.Group, row.Depth, row.Tag)).ToList();
         // A body of a later frame than the rows goes at the end, as a root.
-        tree.AddRange(bodies.Where(body => rows.All(row => row.Body != body.Id)).Select(body => (body, 0, (string?)null)));
+        tree.AddRange(bodies.Where(body => rows.All(row => row.Body != body.Id)).Select(body => ((LiveBody?)body, body.Id, (string?)null, 0, (string?)null)));
         return tree;
     }
+
+    // ADR-0235 item 9: the text of the row of a group, for the filter and for the tests.
+    public static string GroupRowText(string name) => $"{name}  ({ConstraintTree.GroupWords})";
 
     // Item 5: the switch "Constraints" has the colour of a tool in use while it is on. A tap changes it and closes the net, as a
     // tap on "Lines" does.

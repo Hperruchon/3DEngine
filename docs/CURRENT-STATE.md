@@ -17131,3 +17131,49 @@ Not verified:
 New tests: 5 in `3DEngine.Tests` and 4 in `3DEngine.ImageTests`. The test list holds 3833 (2284 in `Engine.Tests`, 404 in
 `3DEngine.Tests`, 1142 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
 none. Since the review of v0.513, 14 product milestones followed it. The failed runs since the entry v0.529: none.
+
+## v0.531 — Groups of bodies, rigid by default (P18, TASK-0547)
+
+Row P18 builds the first stage of the assembly track of ADR-0157 item 1: the bodies of one part with groups. On 2026-12-12 the
+owner said "Start P18" and took the recommended option of its four questions. ADR-0235 is new and amends ADR-0193 items 1 and
+7 and ADR-0232 item 2. `Engine.Contracts` gets the record `GroupRecord`, the list `Document.Groups` and two lists of a handler
+result; ADR-0235 gives the reason in the same commit.
+
+**The record.** A group has the identifier of its command `AddGroup`, a name, its members, `Rigid` and the identifiers of its
+joints. A member is a body, by the first body of its chain of consumers, or a group. So a member stays when a later command
+consumes its body. A body or a group is a member of one group at most.
+
+**The rigidity.** A rigid group, the default, gets a fixed joint as placed from its first body to the first body of each other
+member (G9 A of 2026-12-06, Q1 A). Nothing moves, and a move of the first body carries the members. A member that a joint
+holds, or that is above the first body in the tree of the joints, is refused with `E-GROUP-MEMBER-HELD` (Q2 A). A group of
+groups joins the first body of each inner group (Q3 A). A joint of a group has a name-based identifier and the place of its
+group in the order of the log.
+
+**The commands.** `AddGroup`, `RemoveGroup`, which removes the group and its joints (Q4 A), and `GetGroups`. The events
+`group.created` and `group.removed` come after the requirement events, and Undo and Redo move a group. Four new codes:
+`E-GROUP-ID-IN-USE`, `E-GROUP-NOT-FOUND`, `E-GROUP-INVALID` and `E-GROUP-MEMBER-HELD`.
+
+**The window.** The structure tree shows each group as a row with its name and its words, as "group, rigid · 2 members", and its
+members under it (Q3 A). A tap on the row of a group selects nothing. The ring has no action for a group.
+
+**Proof.** Run 49029477903 of `129cb238` passed each of its 7 jobs in attempt 1. `GroupTests` holds six tests: a rigid group and the open of its file, a group that is not rigid, each refusal,
+a group of groups, `RemoveGroup` with Undo and Redo, and a member after a `Translate` of its body. `GroupRowTests` holds three:
+the groups in the window and their events, the rows of the tree, and the drawing and the tap. `EventPayloadSchemaTests` emits
+the two group events, and `DocumentFileTests` reads back the two commands. Twenty-four injections, each restored from its saved
+text, made a named test fail: the option rigid ignored, a held member taken, a loop taken, a member in two groups, one member
+taken, a member twice, a member by its body and not by its first body, a name not checked, the wrong code for a held member,
+the first body of a group not walked, `RemoveGroup` that keeps the joints, the removal of an inner group, the joints of a group
+out of the order of the log, the wrong bodies of `GetGroups`, an Undo that keeps a group, a wrong field and a wrong schema of
+`group.created`, a window that misses a removal or the start, the joints of a group that nest bodies, members with no indent,
+an inner group at the root, no word "rigid", and a row of a group that selects. In the first run three were not caught or did
+not build: the test of a member twice now repeats a member that is not first, the tree test now puts a board of the inner
+group first, and two injections got a form that builds.
+
+Not verified:
+- No test runs the window host, so the call that gives the groups to the tree has no test.
+- The groups on the phone: no run of the phone.
+
+New tests: 6 in `Engine.Tests` and 3 in `3DEngine.ImageTests`. The test list holds 3842 (2290 in `Engine.Tests`, 404 in
+`3DEngine.Tests`, 1145 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
+four. Since the review of v0.513, 15 product milestones followed it, so a codebase review comes before the next product
+milestone. The failed runs since the entry v0.530: none.

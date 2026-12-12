@@ -1,13 +1,13 @@
 ---
 id: 0232
 title: The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch
-status: Accepted
+status: Amended
 topic: Window, assembly, contracts
 date: 2026-12-11
 supersedes: []
 superseded-by: []
 amends: ['0138', '0174', '0193', '0228']
-amended-by: []
+amended-by: ['0235']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Core/CommandBus.cs
@@ -97,3 +97,4 @@ marks of many joints can cover small bodies until the person turns them off.
 
 - 2026-12-11 · TASK-0544 · Accepted: the answers Q1 A to Q4 A of the owner of 2026-12-11. Amends ADR-0138, ADR-0174 item 3,
   ADR-0193 item 1 and ADR-0228 item 1.
+- 2026-12-12 · TASK-0547 · Amended by ADR-0235 item 9: a group of bodies is a row of the tree with its members under it.

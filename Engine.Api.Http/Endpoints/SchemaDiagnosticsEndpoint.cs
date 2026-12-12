@@ -134,6 +134,10 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.RequirementNotFound,   "Error",   "REQUIREMENT"), // ADR-0226 item 8, TASK-0538
         new(DiagnosticCodes.RequirementInvalid,    "Error",   "REQUIREMENT"), // ADR-0226 item 8, TASK-0538
         new(DiagnosticCodes.RequirementReferenceInvalid, "Error", "REQUIREMENT"), // ADR-0226 item 8, TASK-0538
+        new(DiagnosticCodes.GroupIdInUse, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
+        new(DiagnosticCodes.GroupNotFound, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
+        new(DiagnosticCodes.GroupInvalid, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
+        new(DiagnosticCodes.GroupMemberHeld, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.HoleFaceNotFound,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HoleFaceCurved,        "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HolePointOffFace,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496

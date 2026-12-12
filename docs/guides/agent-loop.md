@@ -80,6 +80,10 @@ refused, or an answer does not have its shape, the test fails.
   yyyy-mm-dd, its `result` `pass` or `fail`, and an optional `note`. `SetRequirementStatus` changes the status,
   `RemoveRequirement` removes a requirement, and `GetRequirements` gives them. A reference stays when its body goes away
   (ADR-0226).
+- **Group bodies.** `AddGroup` takes a `name` and `memberIds`: two or more live bodies or groups, between commas. A group is
+  rigid by default: it fixes the first body of each other member to its first body as placed, so nothing moves. A member that
+  a joint holds is refused (`E-GROUP-MEMBER-HELD`). `rigid` false makes no joint. `RemoveGroup` removes a group and its
+  joints, and `GetGroups` gives the groups with the live body of each member (ADR-0235).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

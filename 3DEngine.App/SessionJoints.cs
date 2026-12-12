@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Engine.Contracts;
+using Engine.Contracts.Groups;
 using Engine.Contracts.Joints;
 
 namespace ThreeDEngine.Desktop;
@@ -14,6 +15,10 @@ internal sealed class SessionJoints : IDisposable
     private readonly IDisposable _subscription;
     private readonly List<JointRecord> _live = [];
 
+    // ADR-0235 item 9 (phase P18, TASK-0547): the groups of bodies, which the tree of the structure view shows with the joints.
+    private readonly ConcurrentQueue<(Guid Id, GroupRecord? Group)> _groupChanges = new();
+    private readonly List<GroupRecord> _groups = [];
+
     public SessionJoints(ISessionHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -21,6 +26,8 @@ internal sealed class SessionJoints : IDisposable
         {
             foreach (var joint in document.Joints)
                 _changes.Enqueue((joint.Id, joint));
+            foreach (var group in document.Groups)
+                _groupChanges.Enqueue((group.Id, group));
             return host.Subscribe(OnEvent);
         }).GetAwaiter().GetResult();
         Apply();
@@ -29,7 +36,19 @@ internal sealed class SessionJoints : IDisposable
     // Inside the commit: no call of the session, and no wait.
     private void OnEvent(EventRecord record)
     {
-        if (record.Payload is not IReadOnlyDictionary<string, object?> payload || payload.GetValueOrDefault("jointId") is not Guid id)
+        if (record.Payload is not IReadOnlyDictionary<string, object?> payload)
+            return;
+        // ADR-0235 item 9: group.created carries the whole record (CommandBus.GroupFields), and a record never changes.
+        if (payload.GetValueOrDefault("groupId") is Guid group)
+        {
+            if (record.Kind == "group.created")
+                _groupChanges.Enqueue((group, new GroupRecord(group, (string)payload["name"]!, (IReadOnlyList<Guid>)payload["members"]!, (bool)payload["rigid"]!, (IReadOnlyList<Guid>)payload["joints"]!)));
+            else if (record.Kind == "group.removed")
+                _groupChanges.Enqueue((group, null));
+            return;
+        }
+
+        if (payload.GetValueOrDefault("jointId") is not Guid id)
             return;
         switch (record.Kind)
         {
@@ -66,9 +85,20 @@ internal sealed class SessionJoints : IDisposable
     // again after a joint changes and no body moves, as after an AddJoint as placed.
     public long Changes { get; private set; }
 
+    // ADR-0235 item 9: the groups of the Document, as the last call of Apply left them, a new group at the end.
+    public IReadOnlyList<GroupRecord> Groups => _groups;
+
     // On the render loop: a created joint goes at the end, a changed joint keeps its place, and a removed joint goes.
     public void Apply()
     {
+        while (_groupChanges.TryDequeue(out var change))
+        {
+            Changes++;
+            _groups.RemoveAll(group => group.Id == change.Id);
+            if (change.Group is { } group)
+                _groups.Add(group);
+        }
+
         while (_changes.TryDequeue(out var change))
         {
             Changes++;

@@ -734,6 +734,8 @@ Therefore each approved objective must have a track here.
   v0.529, TASK-0545, ADR-0233.
 - R40 — The kind of each dimension: outside size, thickness, opening and spacing.
   v0.530, TASK-0546, ADR-0234.
+- P18 — Groups of bodies, rigid by default: a group fixes each member to its first body as placed.
+  v0.531, TASK-0547, ADR-0235.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1022,7 +1024,7 @@ This track removes each condition that blocks other work.
 | P16 | The accept after a preview: the accept runs the dry run again; it applies when the result equals the result that the person saw, shows the new preview when it differs, and applies each command or none; one proposal is one step of undo. Its ADR amends ADR-0092 items 4 and 6, ADR-0130 item 4 and ADR-0031 (ADR-0157 items 9 and 10). After P15 and R25. The owner answered the codebase review of 2026-11-23 on 2026-11-23 ("all A"): Q2 A, a new optional field of a command, the identifier of its group, which the accept sets; the history joins the steps of one group, and an ADR comes in the same commit. Q3 A, each command commits as a step of the group, and a failure gives an `Undo` of the group, which the log holds; the proposal is failed. Q4 A, an accept at the version of the last preview runs no new fork, because the replay rule makes that preview the result; a new fork runs only for a new version. Q6 A, a bound of the sum of the work of the checks of one preview: the check gives the work of a pair before it splits, the fork adds the work of its pairs, and each pair after the bound has the state `limit`; in P16 or in a task before it (ADR-0185, History). On 2026-11-24 the owner ordered "Start P16". TASK-0463, ADR-0188. | 2–3 |
 | P17 | The guide for an agent in `docs/`: the loop read, measure, propose and check, with the SVG of a view (P10a) as its picture (ADR-0157 item 13). After K11 and P10a. TASK-0439. | 1 |
 | P17b | The route of an agent to its fork (G2 A of 2026-12-06, which amends the one door of ADR-0214 item 1; ADR-0213 item 14). On the desktop, `POST /commands` from the surface goes to the fork of the agent of P27, and never to the Document of the person; the ADR decides where `POST /document/open`, `POST /document/save` and a query of the agent go; only the Accept of the person applies the log of the fork. Each consumer keeps the same commands, queries and events, so the charter line "No consumer has a privilege" stays true and needs no new text. `engine-api-http` keeps its direct commands. The guide for an agent (`docs/guides/agent-loop.md`) already tells an agent to propose a change (P17); it gets the route and the rule that an edit of the person while the agent works is intent (ADR-0214 item 2). Its ADR amends ADR-0019 item 2 and ADR-0092 item 2. Acceptance: an agent sends `POST /commands` to the desktop, the Document of the person does not change, and the change shows as the proposal of the fork. After P27 and P0.217. Done at v0.517 (TASK-0533, ADR-0223): the write policy `EngineHost.CommandsToFork` of the desktop sends `POST /commands` to the fork and opens it at the first command, `POST /queries` reads the fork while one is open, `POST /document/open` and `POST /document/save` give the new code `E-API-PERSON-ONLY`, and the setting `Desktop:AgentDirect` gives a direct run with "AGENT CHANGES DIRECTLY" in the top bar (ADR-0214 item 1). | 1 |
-| P18 | Groups of bodies in the Document: a named set of parts by identity, which can hold groups (ADR-0157 item 1). A group is rigid by default: its rigidity is a "Fix here" joint of P11c1 from each member to its first member (G9 A of 2026-12-06), so the graph of P11d2 sees a group as joints. Its ADR gives the record. After P11c1, before P11d2. | 1–2 |
+| P18 | Groups of bodies in the Document: a named set of parts by identity, which can hold groups (ADR-0157 item 1). A group is rigid by default: its rigidity is a "Fix here" joint of P11c1 from each member to its first member (G9 A of 2026-12-06), so the graph of P11d2 sees a group as joints. Its ADR gives the record. After P11c1, before P11d2. Done at v0.531 (TASK-0547, ADR-0235): `AddGroup` writes a `GroupRecord` and, for a rigid group, a fixed joint as placed from the first body to the first body of each other member (Q1 A of 2026-12-12); a member that a joint holds is refused with `E-GROUP-MEMBER-HELD` (Q2 A); a group of groups joins the first bodies, and the structure tree shows each group as a row with its members under it (Q3 A); `RemoveGroup` removes the group and its joints (Q4 A). | 1–2 |
 | P19 | A screw as data in the Document: a standard, a size, a pitch, a length and a head, on an axis (ADR-0157). Its ADR gives the record and the tables. After P13a. | 2 |
 | P20 | Instances of a body inside one Document: a source and its instances, each with a place and no geometry of its own, and a copy as a new source (ADR-0157 item 1, the second stage). Its ADR decides the model with the result of P11.0. After R24. | to estimate |
 | P21 | Two queries for an agent: the sheets of the Document, and the live bodies with their names (R-0075, Q5 A of 2026-11-25). Each is a new shape of `Engine.Contracts`, so an ADR comes in the same commit, with tested examples in `docs/guides/agent-loop.md` section 12. After P0.188. The results are records of `Engine.Core/Queries`, as for `GetConnectors`, so no file of `Engine.Contracts` changes; the new shape is that of the public surface. TASK-0471, ADR-0189. | 1 |
@@ -1298,11 +1300,10 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. P18 — groups of bodies, rigid by default. Objective 11. Before P11d2 (G9 A).
-2. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
-3. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
+1. P11d2 — a board that its neighbours place. Objective 11. After P11c2 and P18.
+2. P11e — an overlap of a joint pair is a fault again. Objective 11. After P11d2 and P13a. It decides the joined pairs of
    the SIXpack, which are meshes whose triangles cross (R-0098).
-4. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
+3. R38b — a drag along the free motions, and the status on request. Objectives 9 and 11. After P11e.
 
 The lane of the agent:
 
@@ -1591,6 +1592,8 @@ The rules and the dated order until 2026-12-06:
    R38c (TASK-0545, v0.529, ADR-0233) gives "Fix here" and "Face on face" on the ring. The next row is R40.
    On 2026-12-11 the owner took the recommended option of the three questions of R40. R40 (TASK-0546, v0.530, ADR-0234) gives
    the kind of each dimension. The lane of the constraints has no open row of R38 with R40 now.
+   On 2026-12-12 the owner said "Start P18" and took the recommended option of its four questions. P18 (TASK-0547, v0.531,
+   ADR-0235) gives the groups of bodies. The next row of the lane of the constraints is P11d2, after a codebase review.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
