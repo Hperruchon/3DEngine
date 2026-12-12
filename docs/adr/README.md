@@ -216,7 +216,7 @@ names. Do not read all of them.
 | [0209](0209-the-connector-of-a-mesh-body.md) | The connector of a mesh body is a frame from a mode and nine numbers in the frame of the body | Amended | Contracts, assembly | 0083, 0157, 0193 | 0228 |
 | [0210](0210-the-class-of-a-mesh-pair-from-crossings.md) | The class of a pair with a mesh body comes from the crossings of the boundaries and one test of a point inside, before the exact intersection | Accepted | Kernel, queries, assembly | 0182 | — |
 | [0211](0211-the-urdf-export-of-the-joints-of-a-part.md) | The URDF export of the joints of a part, with a base link, lengths in metres and the print mesh of each link | Accepted | Assembly, simulation, export | — | — |
-| [0212](0212-the-mesh-tools-of-the-window.md) | The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim | Amended | Window, assembly | 0202 | 0228 |
+| [0212](0212-the-mesh-tools-of-the-window.md) | The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim | Amended | Window, assembly | 0202 | 0228, 0233 |
 | [0213](0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md) | The constraints of an assembly are a joint at the current place and a face-on-face constraint, with several parents later, and the person sends the context of the selection as a message of the session | Accepted | Assembly, agent | 0214 | — |
 | [0214](0214-the-interaction-of-the-person-and-the-agent.md) | The interaction of the person and the agent in the window - one door, a reason with a reject, the consequence on Accept, and a draft for a long task | Amended | Agent, window | — | 0213, 0215, 0223 |
 | [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Accepted | Assembly, agent, checks | 0214 | — |
@@ -232,11 +232,12 @@ names. Do not read all of them.
 | [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Amended | Kernel, queries, assembly | 0182 | 0226 |
 | [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Accepted | Contracts, assembly | 0060, 0225 | — |
 | [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228 |
-| [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232 |
+| [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232, 0233 |
 | [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Accepted | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | — |
 | [0230](0230-the-closed-forms-of-several-planar-parents.md) | The closed forms that place a body from several planar parents, proved by tests before the record of planar | Accepted | Geometry, assembly | — | — |
 | [0231](0231-the-planar-joint-and-the-free-motions.md) | The planar joint puts a face of the child on a face of the parent, and a query gives the free motions of each body | Accepted | Contracts, assembly | 0193 | — |
 | [0232](0232-the-constraints-in-the-view.md) | The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch | Accepted | Window, assembly, contracts | 0138, 0174, 0193, 0228 | — |
+| [0233](0233-fix-here-and-face-on-face.md) | Fix here and Face on face - two shortcuts of a joint on the ring of a body | Accepted | Window, assembly | 0212, 0228 | — |
 
 ## Topics
 

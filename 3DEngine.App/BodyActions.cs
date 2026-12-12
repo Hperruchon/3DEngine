@@ -390,6 +390,31 @@ internal sealed class BodyActions(DocumentSession session)
             AsPlaced = true,
         }).GetAwaiter().GetResult());
 
+    // ADR-0233 item 3 (phase R38c, TASK-0545): the joint of "Face on face": one AddJoint of the kind "planar" with a face of the
+    // child and a face of the parent, each a named face of a native body or the connector of a tap on a mesh body. The child moves
+    // onto the face and keeps its place along it, as AddJoint gives a planar joint.
+    public string? AddFaceOnFace(Guid child, DatumReference? childFace, MeshConnector? childMesh, Guid parent, DatumReference? parentFace, MeshConnector? parentMesh)
+        => Rejection(session.Apply(new AddJointCommand
+        {
+            Kind = Engine.Contracts.Joints.JointRecord.Planar,
+            ParentBodyId = parent,
+            ParentFeatureId = parentFace?.FeatureId,
+            ParentElement = parentFace?.Element,
+            ParentItemId = parentFace?.ItemId,
+            ParentMesh = parentMesh?.Mode,
+            ParentX1 = parentMesh?.P1.X, ParentY1 = parentMesh?.P1.Y, ParentZ1 = parentMesh?.P1.Z,
+            ParentX2 = parentMesh?.P2.X, ParentY2 = parentMesh?.P2.Y, ParentZ2 = parentMesh?.P2.Z,
+            ParentX3 = parentMesh?.P3.X, ParentY3 = parentMesh?.P3.Y, ParentZ3 = parentMesh?.P3.Z,
+            ChildBodyId = child,
+            ChildFeatureId = childFace?.FeatureId,
+            ChildElement = childFace?.Element,
+            ChildItemId = childFace?.ItemId,
+            ChildMesh = childMesh?.Mode,
+            ChildX1 = childMesh?.P1.X, ChildY1 = childMesh?.P1.Y, ChildZ1 = childMesh?.P1.Z,
+            ChildX2 = childMesh?.P2.X, ChildY2 = childMesh?.P2.Y, ChildZ2 = childMesh?.P2.Z,
+            ChildX3 = childMesh?.P3.X, ChildY3 = childMesh?.P3.Y, ChildZ3 = childMesh?.P3.Z,
+        }).GetAwaiter().GetResult());
+
     // ADR-0101 item 8 (phase R17b, TASK-0315): the new body of a move or a cut becomes the selection, and the focus goes to it
     // when the source was the body of the focus.
     private void Follow(Guid source, Guid made)

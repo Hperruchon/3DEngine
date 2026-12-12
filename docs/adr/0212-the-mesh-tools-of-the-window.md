@@ -7,7 +7,7 @@ date: 2026-12-05
 supersedes: []
 superseded-by: []
 amends: ['0202']
-amended-by: ['0228']
+amended-by: ['0228', '0233']
 affects:
   - 3DEngine.Core/Picking/Picker.cs
   - 3DEngine.App/MeshTap.cs
@@ -128,3 +128,4 @@ with six taps and one choice. The log gets one `PlaceBody`, one `PlaceByConnecto
   a hole; item 6 now takes the directions to the eye.
 - 2026-12-10 · TASK-0540 · Amended by ADR-0228: items 1 and 5, each body that no joint holds gets "Joint", and a first tap on one
   other body makes a joint as placed.
+- 2026-12-11 · TASK-0545 · Amended by ADR-0233 item 1: "Face on face" and then "Fix here" leave a small ring before "Joint".

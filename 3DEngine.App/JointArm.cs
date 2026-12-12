@@ -14,6 +14,8 @@ namespace ThreeDEngine.Desktop;
 // makes a joint as placed: a face of a native parent, or three taps on the rim of a hole of a mesh parent, gives the parent
 // connector, and the choice of the kind sends one AddJoint with the option asPlaced; nothing moves. A first tap on the selected mesh
 // body keeps the six taps of R36.
+// ADR-0233 item 2 (phase R38c, TASK-0545): "Fix here" arms a joint as placed whose kind is "fixed" already: the parent connector
+// sends the joint at once, with no choice of the kind.
 internal sealed class JointArm
 {
     public const int Taps = 3;
@@ -27,6 +29,12 @@ internal sealed class JointArm
     public const string MeshFirstMessage = "Tap point 1 of 3 on the rim of a hole of this body, or tap the other body to keep this body where it is.";
     public const string ChooseAsPlacedMessage = "Choose the kind of the joint: Fixed, Pivot or Slider. This body stays where it is.";
     public const string NotFaceMessage = "The joint stopped: tap a face of one other body.";
+
+    // ADR-0233 item 2: the message of "Fix here".
+    public const string FixHereMessage = "Tap a face of the other body. This body stays where it is, fixed to it.";
+
+    // ADR-0233 item 2: the kind that "Fix here" set, or null when the choice of the kind comes after the parent connector.
+    public string? Kind { get; private set; }
 
     private readonly List<MeshTapPoint> _child = [];
     private readonly List<MeshTapPoint> _parent = [];
@@ -63,9 +71,20 @@ internal sealed class JointArm
         return mesh ? MeshFirstMessage : AsPlacedMessage;
     }
 
+    // ADR-0233 item 2: "Fix here" arms a joint as placed of the kind "fixed" for each body, native or mesh. The first tap must be
+    // on one other body.
+    public string ArmFixHere(Guid body)
+    {
+        End();
+        Child = body;
+        Kind = Engine.Contracts.Joints.JointRecord.Fixed;
+        return FixHereMessage;
+    }
+
     public void End()
     {
         Child = null;
+        Kind = null;
         Parent = null;
         AsPlaced = false;
         ParentFace = null;

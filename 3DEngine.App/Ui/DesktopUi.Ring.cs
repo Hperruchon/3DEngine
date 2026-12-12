@@ -525,6 +525,9 @@ internal sealed unsafe partial class DesktopUi
             // ADR-0228 item 4 (phase P11c1, TASK-0540): "Joint" on each body that no joint holds, native or mesh.
             if (Places(body))
                 labels.Add(JointLabel);
+            // ADR-0233 item 1 (phase R38c, TASK-0545): "Fix here" and "Face on face" after "Joint".
+            if (Places(body))
+                labels.AddRange([FixHereLabel, FaceOnFaceLabel]);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
             labels.Add(body.Visible ? HideLabel : ShowLabel);
@@ -554,9 +557,10 @@ internal sealed unsafe partial class DesktopUi
         // without them, and its segments must stay in RingSpan. So a small ring keeps the layout that it had before R27, and the
         // command line keeps the two tools.
         // ADR-0212 item 1 (phase R36, TASK-0520): "Joint" leaves first, before "Snap" and "Turn".
+        // ADR-0233 item 1 (phase R38c, TASK-0545): "Face on face" and then "Fix here" leave before "Joint".
         if (!_sketchActive && body is not null && Places(body) && !ChoosesJoint(body))
         {
-            var spares = new[] { JointLabel, SnapLabel, TurnLabel };
+            var spares = new[] { FaceOnFaceLabel, FixHereLabel, JointLabel, SnapLabel, TurnLabel };
             var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop, TargetSize);
             foreach (var spare in spares)
             {
@@ -773,6 +777,11 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends the joint.
         else if (label == JointLabel && Places(body))
             _actions.Add(new JointArmAction(body.Id));
+        // ADR-0233 items 2 and 3 (phase R38c, TASK-0545): "Fix here" and "Face on face" arm their taps.
+        else if (label == FixHereLabel && Places(body))
+            _actions.Add(new FixHereAction(body.Id));
+        else if (label == FaceOnFaceLabel && Places(body))
+            _actions.Add(new FaceOnFaceAction(body.Id));
         else if (ChoosesJoint(body) && JointKinds.FirstOrDefault(kind => kind.Label == label) is { Kind: { } jointKind })
             _actions.Add(new JointKindAction(jointKind));
         else if (label == MoveLabel)
