@@ -1,7 +1,7 @@
 ---
 id: 0545
 title: Fix here and Face on face - two shortcuts of a joint on the ring of a body
-status: Active
+status: Done
 phase: R38c
 opened: 2026-12-11
 depends-on: [0544]
@@ -73,8 +73,8 @@ A person fixes a board where it is with two taps, and puts a face of a board on 
 - [x] A side of a mesh body is the connector of its tap.
 - [x] Each wrong tap and the key Escape end the arm and send nothing.
 - [x] An injection for each rule makes a named test fail (15 of 15).
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 48759746129).
 
 ## Decisions
 
@@ -97,3 +97,4 @@ Self-review: I read the whole diff before the commit. "Fix here" reuses the arm 
 ## Progress
 
 - 2026-12-11: opened. The owner took Q1 A and Q4 A.
+- 2026-12-12: run 48759746129 of `09bc7ff2` passed each of its 7 jobs in attempt 1. Done at v0.529.

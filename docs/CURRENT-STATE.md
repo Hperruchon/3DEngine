@@ -17072,7 +17072,7 @@ is the connector of its tap, as "Snap" takes it. The second tap sends one `AddJo
 onto the face and keeps its place along it. Each wrong tap and the key Escape end the arm and send nothing. "Snap", "Joint",
 "Fix here" and "Face on face" each end the arm of the others.
 
-**Proof.** `RingShortcutTests` holds ten tests: the labels and the actions of the ring and of the command line, the order in
+**Proof.** Run 48759746129 of `09bc7ff2` passed each of its 7 jobs in attempt 1. `RingShortcutTests` holds ten tests: the labels and the actions of the ring and of the command line, the order in
 which a small ring loses them on three displays, the ring of the phone, "Fix here" on a native and on a mesh parent, its
 refusal of a tap on the body itself, "Face on face" on two native bodies and with a side of a mesh, and the wrong taps. Two
 tests that count the labels of a ring now count the two labels. Fifteen injections, each restored from its saved text, made a
