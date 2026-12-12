@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0056']
-amended-by: ['0129', '0187']
+amended-by: ['0129', '0187', '0234']
 affects:
   - 3DEngine.App/DimensionOverlay.cs
   - 3DEngine.App/Ui/DesktopUi.Overlay.cs
@@ -111,3 +111,5 @@ session, not a rule of the trade. No person used the change in the window.
   the pending text with no ground.
 - 2026-11-26 · TASK-0470 · ADR-0187 item 9 amends item 1: while a preview shows, the dimensions of the selected body have the
   accent, the colour of its edges then.
+- 2026-12-12 · TASK-0546 · ADR-0234 item 1 amends item 2: a plate of the whole has no word "Overall"; the kind word and its
+  grey colour mark it.

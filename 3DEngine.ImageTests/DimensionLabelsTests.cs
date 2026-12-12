@@ -47,7 +47,8 @@ public sealed class DimensionLabelsTests
     {
         var size = display ?? Display;
         var camera = Camera();
-        var strokes = DimensionOverlay.Of(Whole, Board, camera, size.X, size.Y, "mm");
+        // ADR-0234 item 1 (TASK-0546): the side is a board, so the line of its thin axis says "Thickness".
+        var strokes = DimensionOverlay.Of(Whole, Board, camera, size.X, size.Y, "mm", board: true);
         var ui = new DesktopUi("http://127.0.0.1:5180", Engine.Contracts.Document.Millimetre);
         LiveBody[] bodies = [selected, new(Guid.Parse("72000000-0000-0000-0000-000000000009"), "Extrude", "Fond", true)];
         for (var frame = 0; frame < 3; frame++)
@@ -65,19 +66,20 @@ public sealed class DimensionLabelsTests
 
     private static bool Overlap(Vector4 a, Vector4 b) => a.X < b.Z && a.Z > b.X && a.Y < b.W && a.W > b.Y;
 
-    // Items 1 and 2: a plate of the whole says "Overall" and a plate of the selected body gives its name, or its kind and a
-    // short identifier as its row; each has the colour of its box.
+    // Items 1 and 2: a plate of the selected body gives its name, or its kind and a short identifier as its row; each has the
+    // colour of its box. ADR-0234 item 1 (TASK-0546): each value says its kind first, and a plate of the whole has no word
+    // "Overall"; the line of the thin axis of a board says "Thickness".
     [Fact]
     public void Each_Plate_Names_What_It_Measures()
     {
         using var named = Shown(Panel).Ui;
         Assert.Equal(
-            ["Overall · X 3400 mm", "Overall · Y 400 mm", "Overall · Z 2350 mm", "Cote gauche · X 18 mm", "Cote gauche · Y 400 mm", "Cote gauche · Z 800 mm"],
+            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "Cote gauche · Thickness 18 mm", "Cote gauche · Outside 400 mm", "Cote gauche · Outside 800 mm"],
             named.DimensionPlates.Select(plate => plate.Text));
 
         using var unnamed = Shown(Unnamed).Ui;
         Assert.Equal(
-            ["Overall · X 3400 mm", "Overall · Y 400 mm", "Overall · Z 2350 mm", "Box 72000000 · X 18 mm", "Box 72000000 · Y 400 mm", "Box 72000000 · Z 800 mm"],
+            ["Outside 3400 mm", "Outside 400 mm", "Outside 2350 mm", "Box 72000000 · Thickness 18 mm", "Box 72000000 · Outside 400 mm", "Box 72000000 · Outside 800 mm"],
             unnamed.DimensionPlates.Select(plate => plate.Text));
     }
 

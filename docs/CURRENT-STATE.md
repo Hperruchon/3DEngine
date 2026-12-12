@@ -17090,3 +17090,44 @@ Not verified:
 New tests: 10 in `3DEngine.ImageTests`. The test list holds 3824 (2284 in `Engine.Tests`, 399 in `3DEngine.Tests`, 1138 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Since the review of
 v0.513, 13 product milestones followed it. The failed runs since the entry v0.528: none.
+
+## v0.530 — The kind of each dimension (R40, TASK-0546)
+
+Row R40 builds item 8 of the review of the owner on the PC and ADR-0213. It is the third task of R38 with R40 (Q1 A of
+2026-12-11). The owner took the recommended option of its three questions on 2026-12-11. ADR-0234 is new and amends ADR-0056
+and ADR-0125. It does not change `Engine.Contracts`, and the Document stores no kind (G12 item 4 A).
+
+**The labels.** Each label gives the word of its kind first and no axis letter: "Outside 1200 mm", "Thickness 18 mm",
+"Opening 282 mm" and "Spacing 300 mm". The line of the thin axis of a selected board says "Thickness". A plate of the whole loses
+the word "Overall": its kind word and its grey colour mark it, and the longer plate went under the window of the live sketches.
+
+**The openings.** On each side of the selected body along each axis, the window takes the nearest other body whose box overlaps
+it in the two other axes, with a gap of more than zero, and draws the opening between the two faces. A body that touches gives
+none, so a side of a bookcase shows its inside width past the shelves.
+
+**The spacings.** A selected board gets, along its thin axis, the spacing to the nearest equal parallel board on each side: from
+its near face to the same face of the other board.
+
+**The boxes.** The gaps use the boxes of the bodies in the space of the Document. A body turned off the axes has a box that is
+not its faces, so a turned selected body has no thickness line and no gap, and no gap goes to a turned body. The hidden bodies
+count only while "Hidden too" is on. The gaps are presentation.
+
+**Proof.** `GapsTests` holds five tests on a bookcase of two sides and three shelves: the two openings and the two spacings of a
+shelf, the inside width of a side, the boxes that give no gap, the nearest box, and the turns that are aligned.
+`DimensionKindTests` holds four: the bodies that the window takes, a turned body, the kind of each line and the line of a gap,
+and the texts of the plates. Three test files had the labels of before R40, and the task corrected them. Eighteen injections, each restored from its
+saved text, made a named test fail: the axis letter kept, a touching gap taken, no test of the overlap, the farthest box first,
+a spacing from face to opposite face, a spacing to a box that is not equal, a spacing for each body, each turn aligned, the
+wrong thin axis, no thickness line, a thickness line on the whole, no lines of the gaps, the hidden bodies taken, the turned
+bodies taken, a turned selection taken, the plate of a gap below its line, a plate of a gap with the name of the body, and the
+word "Overall" kept. In the first run three injections did not build, and the test did not catch the plate below the line. The
+three became conditions that are never true, and a new assertion tests the side of the plate on a horizontal line and on a
+vertical line. Then each made a named test fail.
+
+Not verified:
+- No image test looks at the lines of the gaps in a picture of the window.
+- The gaps on the phone: no run of the phone.
+
+New tests: 5 in `3DEngine.Tests` and 4 in `3DEngine.ImageTests`. The test list holds 3833 (2284 in `Engine.Tests`, 404 in
+`3DEngine.Tests`, 1142 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
+none. Since the review of v0.513, 14 product milestones followed it. The failed runs since the entry v0.529: none.

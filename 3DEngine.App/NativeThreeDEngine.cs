@@ -616,6 +616,11 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         return _actions.Snap(armed.Body, armed.Face, hit.Value, childMesh, parentMesh);
     }
 
+    // ADR-0234 (phase R40, TASK-0546): the board flag and the gaps of the selected body, from the boxes of the scene.
+    private (bool Board, IReadOnlyList<ThreeDEngine.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(
+        Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, bool hiddenToo)
+        => _renderer is not { } renderer ? (false, null) : DimensionOverlay.GapsOf(selected, box, renderer.LiveBodies, renderer.BoxOf, renderer.PlacementOf, hiddenToo);
+
     // ADR-0202 item 3: "Snap" arms the next tap with the selected body, its selected face and its placement now. ADR-0212 item 4: a
     // mesh body arms with no face, and the first tap is on the body; each arm ends the arm of "Joint".
     private string? ArmSnap(Guid body)
@@ -1333,7 +1338,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             var sizeUnit = Selection is { } meshBody && _renderer.LiveBodies.FirstOrDefault(live => live.Id == meshBody)?.Kind == Engine.Core.Commands.ImportStlCommandHandler.MeshKind
                 ? $"{unit} (assumed)"
                 : unit;
-            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.HiddenToo), selectedBox, Camera, window.width, window.height, unit);
+            // ADR-0234 (phase R40, TASK-0546): the kind of each line, and the openings and the spacings of the selected body.
+            var (board, gaps) = Selection is { } measured && selectedBox is { } measuredBox ? GapsOf(measured, measuredBox, _ui.HiddenToo) : (false, null);
+            dimensions = DimensionOverlay.Of(_renderer.Union(_ui.HiddenToo), selectedBox, Camera, window.width, window.height, unit, board, gaps);
             if (Selection is { } chosen && selectedBox is { } box && _renderer.RestBoxOf(chosen) is { } rest && _actions is { } actions)
             {
                 _sizeOf = SizeOf(_sizeOf, chosen, rest, actions.Distance);

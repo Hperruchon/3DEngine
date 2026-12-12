@@ -151,8 +151,8 @@ internal sealed unsafe partial class DesktopUi
     internal const uint PreviewSelectionDimensionColour = Theme.Accent;
     internal uint SelectionInk => _preview is null ? SelectionDimensionColour : PreviewSelectionDimensionColour;
 
-    // ADR-0125 item 2: the word before each overall value, and the widest name of the selected body on a plate, in pixels.
-    internal const string OverallWord = "Overall";
+    // ADR-0125 item 2: the widest name of the selected body on a plate, in pixels. ADR-0234 item 1 (phase R40, TASK-0546): the
+    // word "Overall" left the plates of the whole; their kind word "Outside" and their grey colour mark them.
     internal const float DimensionNameWidth = 180f;
 
     // V79 (TASK-0181): the labels of the last frame where the placement put them, and the size of a text in the font of
@@ -178,12 +178,16 @@ internal sealed unsafe partial class DesktopUi
         return _monoFont.CalcTextSizeA(FontSize, float.MaxValue, 0f, text) + (PillPadding * 2f);
     }
 
-    // ADR-0125 item 2: the text of a plate: "Overall · X 1200 mm" for the overall box, and the name of the selected body, or
-    // its kind and a short identifier as its row, before the value of its box.
+    // ADR-0125 item 2: the text of a plate: the name of the selected body, or its kind and a short identifier as its row, before
+    // the value of its box. ADR-0234 item 1 (phase R40, TASK-0546): a plate of the whole is its value only, as "Outside 1200 mm";
+    // until TASK-0546 it was "Overall · X 1200 mm".
     private string PlateText(DimensionOverlay.Measured measured, LiveBody? selected)
     {
+        // ADR-0234 items 2 and 3 (phase R40, TASK-0546): a gap says its kind and its value only, as "Opening 562 mm".
+        if (measured.Mark == DimensionOverlay.Mark.Gap)
+            return measured.Text;
         if (measured.Mark == DimensionOverlay.Mark.Overall || selected is null)
-            return $"{OverallWord} · {measured.Text}";
+            return measured.Text;
         var name = selected.Name ?? $"{selected.ShownKind} {selected.ShownId.ToString()[..8]}";
         return $"{FitWith(_monoFont, FontSize, name, DimensionNameWidth)} · {measured.Text}";
     }
@@ -236,7 +240,7 @@ internal sealed unsafe partial class DesktopUi
         // Finding V79 of the codebase review of 2026-11-05: the labels go apart, with the size of their plates.
         // ADR-0125 item 4: the plates of the selected body are placed first, so they stay nearest to their body, and the
         // plates of the whole move when they meet them. PlacedLabels keeps the order of the measures.
-        var order = Enumerable.Range(0, measures.Count).OrderBy(i => measures[i].Mark == DimensionOverlay.Mark.Selected ? 0 : 1).ToList();
+        var order = Enumerable.Range(0, measures.Count).OrderBy(i => measures[i].Mark != DimensionOverlay.Mark.Overall ? 0 : 1).ToList();
         var placed = DimensionOverlay.Place([.. order.Select(i => labels[i])], PlateSize, displaySize, DimensionCovers());
         var inOrder = new DimensionOverlay.Label[measures.Count];
         for (var k = 0; k < order.Count; k++)
@@ -282,7 +286,7 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0125 item 3: the plate is the pill of a value on an edge, with the ground of the scene and an outline of the colour
         // of its box; it takes no tap. The plates come after each line, so no line crosses a plate, and the plates of the
         // selected body come last, over those of the whole.
-        foreach (var (text, mark, _, _, plate) in _dimensionPlates.OrderBy(entry => entry.Mark == DimensionOverlay.Mark.Selected ? 1 : 0))
+        foreach (var (text, mark, _, _, plate) in _dimensionPlates.OrderBy(entry => entry.Mark != DimensionOverlay.Mark.Overall ? 1 : 0))
         {
             var (min, max) = (new Vector2(plate.X, plate.Y), new Vector2(plate.Z, plate.W));
             var round = (max.Y - min.Y) / 2f;
@@ -291,7 +295,8 @@ internal sealed unsafe partial class DesktopUi
             list.AddText(_monoFont, FontSize, min + PillPadding, Ink(mark), text);
         }
 
-        uint Ink(DimensionOverlay.Mark mark) => mark == DimensionOverlay.Mark.Selected ? SelectionInk : OverallDimensionColour;
+        // ADR-0234 items 2 and 3: a gap has the colour of the selection.
+        uint Ink(DimensionOverlay.Mark mark) => mark != DimensionOverlay.Mark.Overall ? SelectionInk : OverallDimensionColour;
     }
 
     private static uint Colour(SketchOverlay.Mark mark) => mark switch

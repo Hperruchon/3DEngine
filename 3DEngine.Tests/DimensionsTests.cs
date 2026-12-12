@@ -80,8 +80,13 @@ public class DimensionsTests
         => Assert.Equal(text, Dimensions.Format(value));
 
     [Fact]
-    public void A_Label_Gives_The_Axis_The_Value_And_The_Unit()
-        => Assert.Equal(["X 1200 mm", "Y 1900 mm", "Z 370 mm"], Dimensions.Of(Min, Max, (3000, 1000, 2000)).Select(d => Dimensions.Label(d, "mm")));
+    // ADR-0234 item 1 (phase R40, TASK-0546): the word of the kind first, and no axis letter. Until TASK-0546 the label was "X 1200 mm".
+    public void A_Label_Gives_The_Kind_The_Value_And_The_Unit()
+    {
+        Assert.Equal(["Outside 1200 mm", "Outside 1900 mm", "Outside 370 mm"], Dimensions.Of(Min, Max, (3000, 1000, 2000)).Select(d => Dimensions.Label(Dimensions.Kind.Outside, d.Value, "mm")));
+        Assert.Equal(["Thickness 18 mm", "Opening 562.5 mm", "Spacing 318 mm"],
+            new[] { (Dimensions.Kind.Thickness, 18.0), (Dimensions.Kind.Opening, 562.5), (Dimensions.Kind.Spacing, 318.0) }.Select(k => Dimensions.Label(k.Item1, k.Item2, "mm")));
+    }
 
     // Item 6 (Q1 A): the distance in effect of a live extrude, as an absolute value, else the smallest extent of the box.
     [Fact]

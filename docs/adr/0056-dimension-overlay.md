@@ -7,7 +7,7 @@ date: 2026-11-04
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0125', '0174']
+amended-by: ['0125', '0174', '0234']
 affects:
   - 3DEngine.Core/Measuring/**
   - 3DEngine.App/DimensionOverlay.cs
@@ -97,3 +97,5 @@ On 2026-11-04 the owner answered four questions:
   only.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 5 amends item 2: "Dimensions" and "Hidden too" are switches in the net of the
   views.
+- 2026-12-12 · TASK-0546 · ADR-0234 item 1 amends item 5: a label gives the word of its kind first and no axis letter, as
+  "Outside 1200 mm".
