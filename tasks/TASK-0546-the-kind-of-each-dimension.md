@@ -1,7 +1,7 @@
 ---
 id: 0546
 title: The kind of each dimension - outside size, thickness, opening and spacing
-status: Active
+status: Done
 phase: R40
 opened: 2026-12-12
 depends-on: [0545]
@@ -72,8 +72,8 @@ Each dimension of the window says what it measures, and the selected body shows 
       width.
 - [x] A touching body, a body with no overlap, a hidden body and a turned body give no gap.
 - [x] An injection for each rule makes a named test fail (18 of 18).
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 48966962832).
 
 ## Decisions
 
@@ -95,3 +95,4 @@ Self-review: I read the whole diff before the commit. The gaps read only the box
 ## Progress
 
 - 2026-12-12: opened. The owner took Q1 A, Q2 A and Q3 A on 2026-12-11.
+- 2026-12-12: run 48966962832 of `5d301bb2` passed each of its 7 jobs in attempt 1. Done at v0.530.

@@ -17112,7 +17112,7 @@ its near face to the same face of the other board.
 not its faces, so a turned selected body has no thickness line and no gap, and no gap goes to a turned body. The hidden bodies
 count only while "Hidden too" is on. The gaps are presentation.
 
-**Proof.** `GapsTests` holds five tests on a bookcase of two sides and three shelves: the two openings and the two spacings of a
+**Proof.** Run 48966962832 of `5d301bb2` passed each of its 7 jobs in attempt 1. `GapsTests` holds five tests on a bookcase of two sides and three shelves: the two openings and the two spacings of a
 shelf, the inside width of a side, the boxes that give no gap, the nearest box, and the turns that are aligned.
 `DimensionKindTests` holds four: the bodies that the window takes, a turned body, the kind of each line and the line of a gap,
 and the texts of the plates. Three test files had the labels of before R40, and the task corrected them. Eighteen injections, each restored from its
