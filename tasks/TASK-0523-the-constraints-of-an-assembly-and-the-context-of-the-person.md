@@ -1,7 +1,7 @@
 ---
 id: 0523
 title: The record of the answers of 2026-12-05 on the constraints of an assembly and the context of the person, in an ADR and the roadmap
-status: Active
+status: Done
 phase: P0.217
 opened: 2026-12-05
 depends-on: [0522]

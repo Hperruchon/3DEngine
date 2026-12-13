@@ -736,6 +736,7 @@ Therefore each approved objective must have a track here.
   v0.530, TASK-0546, ADR-0234.
 - P18 — Groups of bodies, rigid by default: a group fixes each member to its first body as placed.
   v0.531, TASK-0547, ADR-0235.
+- Review — The codebase review of 2026-12-13. v0.532, TASK-0548.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1594,6 +1595,9 @@ The rules and the dated order until 2026-12-06:
    the kind of each dimension. The lane of the constraints has no open row of R38 with R40 now.
    On 2026-12-12 the owner said "Start P18" and took the recommended option of its four questions. P18 (TASK-0547, v0.531,
    ADR-0235) gives the groups of bodies. The next row of the lane of the constraints is P11d2, after a codebase review.
+   On 2026-12-13 the owner said "Start the review". The codebase review of 2026-12-13 (TASK-0548, v0.532) finds one high
+   finding, E271: the follow of a boolean gives a body two parent joints or closes a loop. Its question Q1 waits for the owner,
+   and a task of track 0 corrects E271 before P11d2.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
