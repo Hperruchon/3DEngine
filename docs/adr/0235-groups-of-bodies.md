@@ -1,13 +1,13 @@
 ---
 id: 0235
 title: Groups of bodies, rigid by default
-status: Accepted
+status: Amended
 topic: Assembly, joints
 date: 2026-12-12
 supersedes: []
 superseded-by: []
 amends: ['0193', '0232']
-amended-by: []
+amended-by: ['0237']
 affects:
   - Engine.Contracts/Groups/GroupRecord.cs
   - Engine.Contracts/Document.cs
@@ -128,3 +128,5 @@ for a group.
 
 - 2026-12-12 · TASK-0547 · Accepted: the answers Q1 A to Q4 A of the owner of 2026-12-12. Amends ADR-0193 items 1 and 7 and
   ADR-0232 item 2.
+- 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a held member is refused because a joint of a group is fixed, and a
+  later parent joint of a body must be planar.

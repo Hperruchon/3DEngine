@@ -162,7 +162,7 @@ names. Do not read all of them.
 | [0154](0154-the-fixed-lengths-from-one-elimination.md) | The status and the fixed lengths of a sketch come from one elimination, and the product J·Jᵀ takes the columns with a value | Amended | Kernel | 0149 | 0156, 0164, 0173 |
 | [0155](0155-the-views-of-a-sheet.md) | A view of a sheet has an exact frame, a scale and a place on the paper, and GetSheet gives its lines on the paper | Amended | Drawing | 0153 | 0164, 0165, 0167, 0168, 0169, 0171, 0179 |
 | [0156](0156-the-rank-of-a-sketch-at-each-size.md) | The rank of a sketch comes from the rows of its Jacobian at unit length, so the freedom and the fixed lengths do not depend on its size | Amended | Sketch | 0035, 0154 | 0164 |
-| [0157](0157-the-foundations-and-the-order-of-the-assembly-track.md) | The assembly track has shared foundations, the checks and the preview of a proposal come before the joints, and the model of a move waits for a measure | Amended | Assembly, agent | 0126 | 0162, 0191, 0193, 0207, 0209 |
+| [0157](0157-the-foundations-and-the-order-of-the-assembly-track.md) | The assembly track has shared foundations, the checks and the preview of a proposal come before the joints, and the model of a move waits for a measure | Amended | Assembly, agent | 0126 | 0162, 0191, 0193, 0207, 0209, 0237 |
 | [0158](0158-the-dimensions-of-a-sheet.md) | A dimension of a sheet shows a length or a radius of a sketch or the distance of an extrude, and a read gives its value from the design or "lost" | Amended | Drawing | 0153 | 0165 |
 | [0159](0159-the-svg-export-of-a-sheet.md) | A sheet exports as one SVG file in millimetres of the paper, from the read GetSheet, with exact arcs and the value of each dimension | Amended | Drawing, export | — | 0164, 0165, 0169, 0179, 0203 |
 | [0160](0160-the-dxf-export-of-a-sheet.md) | A sheet exports as one DXF file of release 12, from the read GetSheet, with arcs as bulges and ellipses as arcs within 0.001 mm | Amended | Drawing, export | — | 0164, 0165, 0169, 0179 |
@@ -198,7 +198,7 @@ names. Do not read all of them.
 | [0190](0190-the-reversal-of-a-failed-group-is-marked-in-the-log.md) | The reversal of a failed group is an Undo with the group of the proposal, and it puts nothing on the redo list | Accepted | History, agent | 0188 | — |
 | [0191](0191-the-placement-of-a-body.md) | A body has a placement, a turn and an offset, and the command PlaceBody sets it, so a move changes no shape | Amended | Contracts, geometry, assembly | 0037, 0112, 0126, 0157 | 0193 |
 | [0192](0192-the-bodies-of-the-snapshot-and-of-the-check-in-the-order-of-the-log.md) | The snapshot of the events and CheckInterference give the live bodies in the order of the log | Accepted | Contracts, events, assembly | 0012, 0182, 0189 | — |
-| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232, 0235 |
+| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232, 0235, 0237 |
 | [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227 |
 | [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206 |
@@ -239,8 +239,9 @@ names. Do not read all of them.
 | [0232](0232-the-constraints-in-the-view.md) | The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch | Amended | Window, assembly, contracts | 0138, 0174, 0193, 0228 | 0235 |
 | [0233](0233-fix-here-and-face-on-face.md) | Fix here and Face on face - two shortcuts of a joint on the ring of a body | Accepted | Window, assembly | 0212, 0228 | — |
 | [0234](0234-the-kind-of-each-dimension.md) | The kind of each dimension - outside size, thickness, opening and spacing | Accepted | Window, measuring | 0056, 0125 | — |
-| [0235](0235-groups-of-bodies.md) | Groups of bodies, rigid by default | Accepted | Assembly, joints | 0193, 0232 | — |
-| [0236](0236-a-boolean-that-breaks-the-tree-of-the-joints-is-refused.md) | A boolean that would break the tree of the joints is refused | Accepted | Assembly, joints | 0227 | — |
+| [0235](0235-groups-of-bodies.md) | Groups of bodies, rigid by default | Amended | Assembly, joints | 0193, 0232 | 0237 |
+| [0236](0236-a-boolean-that-breaks-the-tree-of-the-joints-is-refused.md) | A boolean that would break the tree of the joints is refused | Amended | Assembly, joints | 0227 | 0237 |
+| [0237](0237-several-parent-joints-of-a-body.md) | Several parent joints of a body | Accepted | Assembly, joints | 0157, 0193, 0235, 0236 | — |
 
 ## Topics
 

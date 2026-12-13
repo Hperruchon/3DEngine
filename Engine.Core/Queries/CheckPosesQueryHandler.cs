@@ -249,6 +249,9 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
                 // ADR-0231 item 5 (phase P11c2, TASK-0543): a pose gives a turn or a distance, and a planar joint has five parts.
                 if (joint.Kind == JointRecord.Planar)
                     return (null, new ErrorDetail(DiagnosticCodes.JointKindUnsupported, $"Pose {index}: the joint '{joint.Id}' is planar, and CheckPoses takes a pivot or a slider only (ADR-0231 item 5)."));
+                // ADR-0237 item 6 (phase P11d2, TASK-0550): a pose moves the tree under the joint, so a body with several parents is refused.
+                if (JointTree.SeveralParentsBelow(document, joint.ChildBodyId) is { } several)
+                    return (null, new ErrorDetail(DiagnosticCodes.JointParentsUnsupported, $"Pose {index}: the joint '{joint.Id}' moves the body '{several}' has several parent joints, and CheckPoses moves a body with one parent joint only (ADR-0237 item 6)."));
                 if (joint.Kind == JointRecord.Fixed)
                     return (null, new ErrorDetail(DiagnosticCodes.JointInvalid, $"Pose {index}: the joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0215 item 1)."));
                 var (value, refusal) = JointResults.Value(joint.Kind, "value", cos, sin, distance);

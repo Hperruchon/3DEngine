@@ -4,6 +4,7 @@ using Engine.Contracts.Handlers;
 using Engine.Contracts.Joints;
 using Engine.Contracts.Schema;
 using Engine.Core.Commands;
+using Engine.Core.Exact;
 using Engine.Core.Features;
 using Engine.Kernel;
 
@@ -18,8 +19,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
     public string QueryName => "CheckTravel";
     public int SchemaVersion => 1;
 
-    // Item 3: the gap of a contact by default, in millimetres.
-    public const double DefaultTolerance = 0.01;
+    // Item 3: the gap of a contact by default, in millimetres. Finding E273 of the codebase review of 2026-12-13: the value is the
+    // global length value, so a change of it reaches this query.
+    public const double DefaultTolerance = LengthTolerance.Length;
 
     // Item 5: the most samples of one travel. A travel that needs more is refused, so it cannot hold the session.
     internal const int SampleLimit = 4096;
@@ -71,6 +73,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
         if (joint.Kind == JointRecord.Planar)
             return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{joint.Id}' is planar, and CheckTravel moves a pivot or a slider only (ADR-0231 item 5).");
+        // ADR-0237 item 6 (phase P11d2, TASK-0550): the travel moves the tree under the joint, so a body with several parents is refused.
+        if (JointTree.SeveralParentsBelow(document, joint.ChildBodyId) is { } several)
+            return Failure(DiagnosticCodes.JointParentsUnsupported, $"The joint '{joint.Id}' moves the body '{several}' has several parent joints, and CheckTravel moves a body with one parent joint only (ADR-0237 item 6).");
         // ADR-0196 item 1 (phase K12b, TASK-0491): a slider with limits has a travel too.
         if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider) || joint.Limits is not { } limits)
             return Failure(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");

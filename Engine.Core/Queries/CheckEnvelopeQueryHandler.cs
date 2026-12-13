@@ -83,6 +83,9 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
             if (found.Kind == JointRecord.Planar)
                 return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{jointId}' is planar, and CheckEnvelope moves a pivot or a slider only (ADR-0231 item 5).");
+            // ADR-0237 item 6 (phase P11d2, TASK-0550): the envelope moves the tree under the joint, so a body with several parents is refused.
+            if (JointTree.SeveralParentsBelow(document, found.ChildBodyId) is { } several)
+                return Failure(DiagnosticCodes.JointParentsUnsupported, $"The joint '{jointId}' moves the body '{several}' has several parent joints, and CheckEnvelope moves a body with one parent joint only (ADR-0237 item 6).");
             if (found.Kind is not (JointRecord.Pivot or JointRecord.Slider) || found.Limits is null)
                 return Failure(DiagnosticCodes.CheckEnvelopeInvalid, $"The joint '{jointId}' is not a pivot or a slider with limits, and an envelope over a travel moves a joint from its lower to its upper limit (ADR-0201 item 2).");
             var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == found.ParentBodyId);

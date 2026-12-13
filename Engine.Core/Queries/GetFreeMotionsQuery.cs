@@ -21,7 +21,26 @@ public sealed record FreeMotion(Guid JointId, string Motion, DatumPoint Point, D
 
 // The free motions of one body: the motions of each joint on its path to its root, the nearest joint first. A body that no tight
 // joint holds has none.
-public sealed record BodyMotions(Guid BodyId, IReadOnlyList<FreeMotion> Motions);
+// ADR-0237 item 4 (phase P11d2, TASK-0550, the answer Q3 B of 2026-12-13): the state of the body, "free" with no parent joint,
+// "partly fixed" with a free motion and "fixed" with none, and the state of each of its parent joints in the order of the log.
+public sealed record BodyMotions(Guid BodyId, IReadOnlyList<FreeMotion> Motions, string State, IReadOnlyList<ConstraintState> Constraints)
+{
+    public const string Free = "free";
+    public const string PartlyFixed = "partly fixed";
+    public const string Fixed = "fixed";
+}
+
+// ADR-0237 item 4: one parent joint of a body and its state: "places", "holds" or "fails" (ParentPass). A loose joint and a joint
+// whose parent is not live place nothing, so they have no state.
+public sealed record ConstraintState(Guid JointId, string State);
+
+// ADR-0237 item 4: the words of the state of a parent joint.
+public static class ConstraintStates
+{
+    public const string Places = "places";
+    public const string Holds = "holds";
+    public const string Fails = "fails";
+}
 
 // The result of GetFreeMotions: each live body in the order of the log.
 public sealed record FreeMotionsInfo(IReadOnlyList<BodyMotions> Bodies);

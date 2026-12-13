@@ -198,8 +198,10 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
 
         // Item 6: one parent joint for each body, and no loop. Each joint of the Document counts, also a joint of a body that a
         // later command consumed, because an Undo can make that body live again.
-        if (JointTree.ParentOf(document.Joints, child.Handle.Id) is { } held)
-            return JointResults.Refused(DiagnosticCodes.JointParentInUse, $"The body '{child.Handle.Id}' is the child of the joint '{held.Id}', and a body has one parent joint (ADR-0193 item 6).");
+        // ADR-0237 item 1 (phase P11d2, TASK-0550, the answer Q1 B of 2026-12-13): a body takes several parent joints. The first, in the
+        // order of the log, has any kind, and each later one is planar.
+        if (JointTree.ParentOf(document.Joints, child.Handle.Id) is { } held && add.Kind != JointRecord.Planar)
+            return JointResults.Refused(DiagnosticCodes.JointParentInUse, $"The body '{child.Handle.Id}' is the child of the joint '{held.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1).");
         if (JointTree.IsAncestor(document.Joints, child.Handle.Id, parent.Handle.Id))
             return JointResults.Refused(DiagnosticCodes.JointLoop, $"The body '{child.Handle.Id}' is above the body '{parent.Handle.Id}' in the tree of the joints, so the joint closes a loop (ADR-0193 item 6).");
 

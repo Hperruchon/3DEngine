@@ -129,6 +129,27 @@ public sealed class ConstraintViewTests
         Assert.Equal("2 turns", ConstraintTree.Motions(0, 2));
     }
 
+    // ADR-0237 item 4 (phase P11d2, TASK-0550, the answer Q3 B of 2026-12-13): a body with several parent joints shows their count,
+    // and, with the free motions of the query, the count of the joints that fail. A face of a box at x = 89 cannot hold the face
+    // "+z" of the board, which is parallel to the face of the side at x = 26.
+    [Fact]
+    public async Task The_Tree_Shows_The_Constraints_That_Fail()
+    {
+        using var scene = await Built();
+        var right = await Box(scene.Host.Session, 2, 2, 2, 90, 0, 0);
+        var check = Output(await Applied(scene.Host.Session, new AddJointCommand
+        {
+            Kind = JointRecord.Planar, ParentBodyId = right, ParentFeatureId = right, ParentElement = "-x", ChildBodyId = scene.Board, ChildFeatureId = scene.Board, ChildElement = "+z",
+        }), "jointId");
+        var joints = await Joints(scene.Host.Session);
+        var motions = (await scene.Host.Session.Query<FreeMotionsInfo>(new GetFreeMotionsQuery())).Result!;
+        Assert.Equal(new ConstraintState(check, ConstraintStates.Fails), motions.Bodies.Single(body => body.BodyId == scene.Board).Constraints[^1]);
+        var live = Live(scene).Append(new LiveBody(right, "box", null, true)).ToList();
+
+        Assert.Equal("planar, 2 constraints · 2 moves, 1 turn", ConstraintTree.Of(joints, live).Single(row => row.Body == scene.Board).Tag);
+        Assert.Equal("planar, 2 constraints, 1 fails · 2 moves, 1 turn", ConstraintTree.Of(joints, live, null, motions).Single(row => row.Body == scene.Board).Tag);
+    }
+
     // Item 2: the structure view draws the rows of the tree, with the indent and the words.
     [Fact]
     public async Task The_Structure_View_Draws_The_Tree()

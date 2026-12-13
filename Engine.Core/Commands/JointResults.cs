@@ -194,14 +194,20 @@ internal static class JointResults
 
     // Items 3 and 6: the new records of the child of the joint and of each body under it, when the parent and the child are
     // live. The joints are the joints of the Document with the change of the command.
+    // ADR-0237 item 2 (phase P11d2, TASK-0550): the child takes its place from each of its parent joints (ParentPass), so a change
+    // of one parent joint of a body with several parents places the body from all of them. PlaceByConnectors gives a joint that
+    // the list does not hold, so the joint goes into the list.
     public static List<BodyRecord> Moved(Document document, IReadOnlyCollection<JointRecord> joints, JointRecord joint)
     {
-        var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ParentBodyId);
-        var child = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ChildBodyId);
-        // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint places nothing.
-        if (parent is null || child is null || joint.State != JointRecord.Tight)
+        if (!joints.Any(other => other.Id == joint.Id))
+            joints = [.. joints, joint];
+        var live = document.Bodies.ToDictionary(body => body.Handle.Id);
+        // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint places nothing, so its child stays where it is, also when other
+        // parent joints hold it. The next move of a parent places it from those joints.
+        if (joint.State != JointRecord.Tight || !live.ContainsKey(joint.ParentBodyId) || !live.TryGetValue(joint.ChildBodyId, out var child)
+            || ParentPass.Place(ParentPass.Parents(joints, JointTree.LogOrder(document), live, child.Handle.Id), body => Placements.Of(live[body])) is not { } pass)
             return [];
-        var at = JointTree.Child(Placements.Of(parent), joint);
+        var at = pass.Placement;
         var placed = child with { Placement = Placements.Stored(at) };
         var changed = placed == child ? new List<BodyRecord>() : [placed];
         changed.AddRange(JointTree.Below(document, joints, child.Handle.Id, at));

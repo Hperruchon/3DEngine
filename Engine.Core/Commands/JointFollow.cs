@@ -93,8 +93,9 @@ internal static class JointFollow
 
     // ADR-0236 item 1 (phase P0.220, TASK-0549, finding E271 of the codebase review of 2026-12-13): a step that makes one body of
     // first and second, as a Union, an Intersect or a Subtract does, would give the joints of both to the one result. The check
-    // maps second to first, as the follow maps both to the result, and gives the joint that would break the rule of one parent: a
-    // second parent joint of the result (Other is the first one), or a parent joint that closes a loop (Other is null). A joint
+    // maps second to first, as the follow maps both to the result, and gives the joint that would break the rule of the parents: a
+    // later parent joint of the result that is not planar (Other is the first one, ADR-0237 item 1), or a parent joint that closes
+    // a loop (Other is null). A joint
     // whose two bodies end at one body keeps its record and places nothing (ADR-0227 item 1), so it counts for neither.
     public sealed record Break(JointRecord Joint, JointRecord? Other);
 
@@ -117,11 +118,12 @@ internal static class JointFollow
                 after.Add((joint, joint with { ParentBodyId = parent, ChildBodyId = child }));
         }
 
+        // ADR-0237 item 1 (phase P11d2, TASK-0550): the result takes several parent joints when each later one is planar.
         var parents = after.Where(pair => pair.Merged.ChildBodyId == first).ToList();
-        if (parents.Count > 1)
-            return new Break(parents[1].Joint, parents[0].Joint);
+        if (parents.Skip(1).FirstOrDefault(pair => pair.Joint.Kind != JointRecord.Planar) is { Joint: not null } later)
+            return new Break(later.Joint, parents[0].Joint);
         var merged = after.Select(pair => pair.Merged).ToList();
-        return parents.Count == 1 && JointTree.IsAncestor(merged, first, parents[0].Merged.ParentBodyId) ? new Break(parents[0].Joint, null) : null;
+        return parents.FirstOrDefault(pair => JointTree.IsAncestor(merged, first, pair.Merged.ParentBodyId)) is { Joint: not null } loop ? new Break(loop.Joint, null) : null;
     }
 
     // ADR-0236 item 2: the refusal of the step, which names the joint to remove first and its group, if it has one.
@@ -133,7 +135,7 @@ internal static class JointFollow
             ? $"'{joint.Id}' (a joint of the group '{group.Name}')"
             : $"'{joint.Id}'";
         return conflict.Other is { } other
-            ? $"To {verb} the bodies '{first}' and '{second}' would make the result the child of the joints {Name(other)} and {Name(conflict.Joint)}, and a body has one parent joint. Remove the joint {Name(conflict.Joint)} first (ADR-0236 item 1)."
+            ? $"To {verb} the bodies '{first}' and '{second}' would make the result the child of the joints {Name(other)} and {Name(conflict.Joint)}, and a later parent joint of a body must be planar. Remove the joint {Name(conflict.Joint)} first (ADR-0236 item 1)."
             : $"To {verb} the bodies '{first}' and '{second}' would make the joint {Name(conflict.Joint)} close a loop of joints. Remove the joint {Name(conflict.Joint)} first (ADR-0236 item 1).";
     }
 

@@ -17233,3 +17233,52 @@ New tests: 5 in `Engine.Tests`. The test list holds 3847 (2295 in `Engine.Tests`
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: one,
 `E-JOINT-FOLLOW-CONFLICT`. Open findings: 0 critical, 1 high, 13 medium and 29 low (E271 and E272 are fixed). Product
 milestones since the review of v0.531: 0. The failed runs since the entry v0.532: none.
+
+## v0.534 — Several parent joints of a body (P11d2, TASK-0550)
+
+Row P11d2: a shelf board sits on a side, on the back and at a distance from the floor. ADR-0193 item 6 gave each body one
+parent joint. On 2026-12-13 the owner said "Start P11d2" and answered its four questions: Q1 B, the first parent joint of
+any kind and each later one planar; Q2 A, the first joint takes the values; Q3 B, the query and the structure tree give the
+states now; Q4 A, one rule for `AddJoint`, `AddGroup` and a boolean. Q1 and Q3 are not the recommended options. ADR-0237
+records them and amends ADR-0157 item 3, ADR-0193 item 6, ADR-0235 item 3 and ADR-0236 item 1.
+
+**What changed.** The new class `ParentPass` places a body from each of its tight parent joints with a live parent, in the
+order of the log. With a planar first joint, the closed forms of ADR-0230 (`PlanarForms`) place it, and each joint places,
+holds or fails. With a first joint of another kind, the first joint places it, and each later face is a check
+(`PlanarForms.Holds`). `JointTree.Subtree` is now one pass over the graph of the joints: a body takes its turn after each of
+its parents under the moved body. `JointResults.Moved` places a child from all its parents, and a joint that goes loose
+leaves its child where it is. `AddJoint`, a rigid `AddGroup` and the check of a boolean take a later parent joint only when it
+is planar; the loop test walks each parent joint. `SetJointValue` of a later parent joint is refused with the new code
+`E-JOINT-LATER-PARENT`. `CheckTravel`, `CheckEnvelope`, `CheckPoses` and the URDF export refuse a body with several parent
+joints with the new code `E-JOINT-PARENTS-UNSUPPORTED`. `GetFreeMotions` gives the state of each body ("free", "partly
+fixed", "fixed") and of each parent joint ("places", "holds", "fails"), and the walk of the motions stops at a body with
+several parents. The structure tree adds the count of the parent joints and of the joints that fail, as "planar, 3
+constraints, 1 fails · no free motion". Finding E273: `CheckTravel` takes its default gap from `LengthTolerance.Length`.
+
+The owner chose a task of its own for finding V246 (answer of 2026-12-13, "Own task"): this task changes one line of
+`NativeThreeDEngine.cs`, which gives the free motions of the marks to the tree, and no test runs that line. The new row
+P0.221 moves the dispatch of the actions of the window into a class that a test drives, before the next product row. This
+task does not correct V247 (the turn of a body) or V248 (the hidden bodies of the gaps), which other rows of the same file
+hold. It does not change `TurnHandle.cs`, whose finding V242 is open: the window takes the first parent joint as the holder
+when that joint is tight, and ADR-0237 says the difference.
+
+**Proof.** Run 49138543344 of `a354260d` passed each of its 7 jobs in attempt 1. `SeveralParentsTests` holds ten tests, one with the native backend: the shelf board on three faces is fixed and
+follows the back, the side and the floor; a move of the floor places the board after each parent; two faces leave one move
+along z; the walk of the motions stops at the board; a face that cannot hold fails and refuses no edit; a later face on a
+slider holds, then fails; the refusals of a later kind, a later value, a `PlaceBody`, a loop and the four consumers; a loose
+joint leaves the board; a rigid group and a union take the one rule; an open of the file gives the same places, bit for bit.
+`ConstraintViewTests` holds a test of the words of the tree. Twenty-five injections, each restored from its saved text, made
+a named test fail: a later parent of any kind, a later planar refused, the first parent only, no wait for each parent, a
+loose joint that places again, a later parent with a value, each of the four consumers, the count of one parent, a loop
+through the first parent only, a check that always holds and one that never holds, a wrong body state, no joint states, a
+move along the normal, a walk past a body with several parents, a boolean with any later kind and one that refuses a later
+planar joint, the old message of a group, the two counts of the tree, and each code missing from `/schema/diagnostics`.
+
+Not verified:
+- The window shows the counts on the device; no test of the window runs the host line (V246, row P0.221).
+- No model of the owner uses several parent joints yet.
+
+New tests: 10 in `Engine.Tests` and 1 in `3DEngine.ImageTests`. The test list holds 3858 (2305 in `Engine.Tests`, 404 in
+`3DEngine.Tests`, 1146 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
+two, `E-JOINT-LATER-PARENT` and `E-JOINT-PARENTS-UNSUPPORTED`. Open findings: 0 critical, 1 high, 13 medium and 28 low (E273
+is fixed). Product milestones since the review of v0.531: 1. The failed runs since the entry v0.533: none.

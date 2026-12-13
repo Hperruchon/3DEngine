@@ -32,9 +32,25 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
 
     // Item 6: the walk goes from the body up through the joints that hold it (JointTree.HolderOf), so a loose joint and a joint
     // whose parent is not live end the path, as they place nothing. The walk stops at a body that it has seen.
+    // ADR-0237 item 4 (phase P11d2, TASK-0550): at a body with several parent joints, the walk adds the motions that its parent
+    // joints leave together (Several) and stops, because a motion above such a body does not move it as one rigid part.
     public static FreeMotionsInfo Of(Document document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        var live = document.Bodies.ToDictionary(body => body.Handle.Id);
+        var order = JointTree.LogOrder(document);
+        var passes = new Dictionary<Guid, (List<JointRecord> Parents, ParentPass.Placed? Pass)>();
+        (List<JointRecord> Parents, ParentPass.Placed? Pass) PassOf(Guid body)
+        {
+            if (!passes.TryGetValue(body, out var pass))
+            {
+                var parents = ParentPass.Parents(document.Joints, order, live, body);
+                passes[body] = pass = (parents, ParentPass.Place(parents, id => Placements.Of(live[id])));
+            }
+
+            return pass;
+        }
+
         var bodies = new List<BodyMotions>();
         foreach (var body in LogOrder.Bodies(document))
         {
@@ -42,15 +58,80 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
             var seen = new HashSet<Guid>();
             for (var at = body.Handle.Id; seen.Add(at) && JointTree.HolderOf(document, at) is { } joint; at = joint.ParentBodyId)
             {
-                var parent = document.Bodies.First(live => live.Handle.Id == joint.ParentBodyId);
+                var (parents, pass) = PassOf(at);
+                if (parents.Count > 1)
+                {
+                    motions.AddRange(Several(live, live[at], parents, pass!));
+                    break;
+                }
+
+                var parent = live[joint.ParentBodyId];
                 motions.AddRange(Motions(joint, Placements.Compose(Placements.Of(parent), JointTree.Placement(joint.Parent.Frame))));
             }
 
-            bodies.Add(new BodyMotions(body.Handle.Id, motions));
+            var own = PassOf(body.Handle.Id);
+            var state = own.Parents.Count == 0 ? BodyMotions.Free : motions.Count > 0 ? BodyMotions.PartlyFixed : BodyMotions.Fixed;
+            bodies.Add(new BodyMotions(body.Handle.Id, motions, state, [.. (own.Pass?.Roles ?? []).Select(role => new ConstraintState(role.Joint.Id, role.Role))]));
         }
 
         return new FreeMotionsInfo(bodies);
     }
+
+    // ADR-0237 item 4: the motions of a body with several parent joints. With a first parent that is not planar, the later parents
+    // are checks, and the body has the motions of its first parent. With a planar first parent, the closed forms give the count of
+    // the free turns and of the free moves (PlanarForms.Result). A move goes along the parent face of the first joint with two free
+    // moves, and across the normals of two placing faces with one. A turn goes about the normal of the first parent face. Each
+    // motion goes through the point of the first child face.
+    private static IEnumerable<FreeMotion> Several(IReadOnlyDictionary<Guid, BodyRecord> live, BodyRecord body, List<JointRecord> parents, ParentPass.Placed pass)
+    {
+        var first = parents[0];
+        if (!pass.Forms)
+            return Motions(first, Placements.Compose(Placements.Of(live[first.ParentBodyId]), JointTree.Placement(first.Parent.Frame)));
+        var frame = first.Child.Frame;
+        var (px, py, pz) = Placements.Apply(Placements.Of(body), frame.Origin.X, frame.Origin.Y, frame.Origin.Z);
+        var point = new DatumPoint(px, py, pz);
+        var normals = pass.Roles
+            .Where(role => role.Role != ParentPass.Fails)
+            .Select(role => Unit(Placements.Direction(Placements.Of(body), role.Joint.Child.Frame.Normal.X, role.Joint.Child.Frame.Normal.Y, role.Joint.Child.Frame.Normal.Z)))
+            .ToList();
+        var n0 = normals[0];
+        var motions = new List<FreeMotion>();
+        if (pass.FreeMoves == 2)
+        {
+            var u = Unit(Across(n0, Placements.Direction(Placements.Of(body), frame.U.X, frame.U.Y, frame.U.Z)));
+            var v = Cross(n0, u);
+            motions.Add(new FreeMotion(first.Id, FreeMotion.Move, point, new DatumAxis(u.X, u.Y, u.Z)));
+            motions.Add(new FreeMotion(first.Id, FreeMotion.Move, point, new DatumAxis(v.X, v.Y, v.Z)));
+        }
+        // The normal of the second placing face is the one least parallel to the first, so the cross product has its largest length.
+        else if (pass.FreeMoves == 1 && normals.Skip(1).Select(n => Cross(n0, n)).MaxBy(c => Dot(c, c)) is var w && Dot(w, w) > 0)
+        {
+            var axis = Unit(w);
+            motions.Add(new FreeMotion(first.Id, FreeMotion.Move, point, new DatumAxis(axis.X, axis.Y, axis.Z)));
+        }
+
+        if (pass.FreeTurns == 1)
+            motions.Add(new FreeMotion(first.Id, FreeMotion.Turn, point, new DatumAxis(n0.X, n0.Y, n0.Z)));
+        return motions;
+    }
+
+    private static (double X, double Y, double Z) Unit((double X, double Y, double Z) v)
+    {
+        var length = Math.Sqrt(Dot(v, v));
+        return (v.X / length, v.Y / length, v.Z / length);
+    }
+
+    // The part of b across the unit vector a.
+    private static (double X, double Y, double Z) Across((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+    {
+        var d = Dot(a, b);
+        return (b.X - (a.X * d), b.Y - (a.Y * d), b.Z - (a.Z * d));
+    }
+
+    private static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
+
+    private static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b)
+        => ((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
 
     // Item 6: the motions of one joint whose parent connector has the placement frame in the Document. A pivot turns about the
     // normal through the origin of the connector; a slider moves along the normal; a planar joint moves along U and along V and

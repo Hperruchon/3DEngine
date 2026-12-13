@@ -1521,7 +1521,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 var snapshot = joints.ToList();
                 return Task.Run(() => ConstraintMarks.Read(constraintSession, snapshot));
             });
-            _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups),
+            _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
                 joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.

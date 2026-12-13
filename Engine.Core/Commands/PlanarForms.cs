@@ -5,7 +5,8 @@ using Engine.Core.Exact;
 namespace Engine.Core.Commands;
 
 // ADR-0230 (phase P11d1, TASK-0542): the closed forms that place a body from several `planar` constraints, a
-// face of the body on a face of each parent. No command calls this class yet: row P11d2 calls it, and the tests prove it first.
+// face of the body on a face of each parent. ADR-0237 (phase P11d2, TASK-0550): ParentPass calls it for a body with several
+// parent joints.
 // Each step uses + - * / and Math.Sqrt only, in a fixed order (CLAUDE.md, determinism rules 1 to 4).
 internal static class PlanarForms
 {
@@ -95,6 +96,19 @@ internal static class PlanarForms
         }
 
         return new Result(Placement(turn, offset), roles, freeTurns, 3 - moves.Count);
+    }
+
+    // ADR-0237 item 3 (phase P11d2, TASK-0550): the test of item 4 for one constraint that places nothing: true when the face of
+    // the child, with the child at the placement, is at its offset from the face of the parent, and its normal is on its target.
+    public static bool Holds(BodyPlacement placement, Face face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        var target = Unit(face.Same ? face.ParentNormal : Neg(face.ParentNormal));
+        var normal = Unit(face.ParentNormal);
+        var turn = Matrix(placement);
+        var point = Apply(turn, face.ChildPoint, Offset(placement));
+        return LengthTolerance.Parallel(Times(turn, Unit(face.ChildNormal)), target) == LengthTolerance.Direction.Same
+            && LengthTolerance.SameLength(Dot(normal, point), face.Offset + Dot(normal, face.ParentPoint));
     }
 
     // Item 3: true when the normal is not in the span of the normals of the moves before it. With no normal each normal counts;
