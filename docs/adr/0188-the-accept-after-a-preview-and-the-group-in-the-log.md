@@ -27,6 +27,7 @@ affects:
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/ProposalPreview.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine.App/Ui/DesktopUi.Preview.cs
   - Engine.Tests/History/GroupHistoryTests.cs
@@ -210,3 +211,5 @@ bytes, so each older file opens and replays as before.
   the count stops has spent the work that it got.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends item 8: a host in the same process gives a smaller limit to the check of
   its status line; a client of the surface still cannot give it (phase R49).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

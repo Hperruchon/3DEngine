@@ -11,6 +11,7 @@ amended-by: ['0129', '0138', '0222', '0229']
 affects:
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/ISessionHost.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Command.cs
@@ -125,3 +126,5 @@ change in the window.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 1 amends item 4: Home says "Start" (phase R48).
 - 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends items 1 and 3: the state after the count of the log holds the count of
   the overlaps, from a check that the host runs after each change of the bodies (phase R49).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

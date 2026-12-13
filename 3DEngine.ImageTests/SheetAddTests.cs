@@ -430,14 +430,17 @@ public sealed class SheetAddTests
 
     // Findings V196 and V197 of the codebase review of 2026-11-18 (TASK-0410): the frame sends each method of SheetActions through
     // the queue of the sheet, so no command of a sheet waits on the frame thread, and each box of a new view is the box of the
-    // bodies that the sheet draws. The test reads the file of the frame, because the frame needs a window.
+    // bodies that the sheet draws. The test reads the file of the frame, because the frame needs a window. ADR-0238 (TASK-0551): the
+    // actions of the panel are in WindowDispatch.cs, so the test reads that file after the file of the frame.
     [Fact]
     public void The_Frame_Sends_The_Commands_Of_A_Sheet_To_The_Queue_With_The_Box_Of_The_Drawn_Bodies()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "3DEngine.sln")))
             directory = directory.Parent;
-        var frame = File.ReadAllLines(Path.Combine(directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln."), "3DEngine.App", "NativeThreeDEngine.cs"));
+        var root = directory?.FullName ?? throw new InvalidOperationException("No 3DEngine.sln.");
+        var frame = File.ReadAllLines(Path.Combine(root, "3DEngine.App", "NativeThreeDEngine.cs"))
+            .Concat(File.ReadAllLines(Path.Combine(root, "3DEngine.App", "WindowDispatch.cs"))).ToArray();
         var names = new HashSet<string>(StringComparer.Ordinal) { "_sheetActions" };
         foreach (var line in frame)
         {
@@ -457,12 +460,12 @@ public sealed class SheetAddTests
                     continue;
                 calls++;
                 Assert.True(frame[i].Contains("_sheetQueue.Send(() =>", StringComparison.Ordinal) || (i > 0 && frame[i - 1].TrimEnd().EndsWith("_sheetQueue.Send(() =>", StringComparison.Ordinal)),
-                    $"Line {i + 1} of NativeThreeDEngine.cs calls SheetActions.{match.Groups[2].Value} on the frame thread: {frame[i].Trim()}");
+                    $"Line {i + 1} of NativeThreeDEngine.cs and WindowDispatch.cs, in that order, calls SheetActions.{match.Groups[2].Value} on the frame thread: {frame[i].Trim()}");
             }
         }
 
         Assert.True(calls >= 9, $"The test found {calls} calls of SheetActions, fewer than the nine commands of a sheet.");
         Assert.DoesNotContain(frame, line => line.Contains("SheetPlacement.Box(", StringComparison.Ordinal) && line.Contains("Bounds", StringComparison.Ordinal));
-        Assert.Contains(frame, line => line.Contains("_renderer?.SheetBox", StringComparison.Ordinal));
+        Assert.Contains(frame, line => line.Contains("_scene.SheetBox", StringComparison.Ordinal));
     }
 }

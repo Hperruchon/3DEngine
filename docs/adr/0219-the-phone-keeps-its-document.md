@@ -11,6 +11,7 @@ amended-by: []
 affects:
   - 3DEngine.Android/**
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/PhoneLifecycle.cs
   - eng/android/smoke-emulator.sh
 enforced-by: 3DEngine.ImageTests/PhoneLifecycleTests.cs
@@ -134,3 +135,5 @@ hang after "Save as..." is checked again.
 - 2026-12-06 · TASK-0528 · Item 3: each callback of a stale activity and of its surface leaves SDL, and the engine of a
   stale session ends at its next frame; the create resumes a paused earlier session; the test adds a destroy in the
   background (runs 47712817236 and 47712828799).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

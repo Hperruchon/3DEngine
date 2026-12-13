@@ -242,6 +242,7 @@ names. Do not read all of them.
 | [0235](0235-groups-of-bodies.md) | Groups of bodies, rigid by default | Amended | Assembly, joints | 0193, 0232 | 0237 |
 | [0236](0236-a-boolean-that-breaks-the-tree-of-the-joints-is-refused.md) | A boolean that would break the tree of the joints is refused | Amended | Assembly, joints | 0227 | 0237 |
 | [0237](0237-several-parent-joints-of-a-body.md) | Several parent joints of a body | Accepted | Assembly, joints | 0157, 0193, 0235, 0236 | — |
+| [0238](0238-the-dispatch-of-the-window-in-a-class-that-a-test-drives.md) | The dispatch of the window is in a class that a test drives | Accepted | Desktop, tests | — | — |
 
 ## Topics
 

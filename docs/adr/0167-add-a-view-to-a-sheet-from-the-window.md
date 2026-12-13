@@ -16,6 +16,7 @@ affects:
   - 3DEngine.App/SheetActions.cs
   - 3DEngine.App/SessionSheets.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.Sheet.cs
   - 3DEngine.App/Ui/DesktopUi.Views.cs
   - 3DEngine.App/Ui/DesktopUi.Command.cs
@@ -113,3 +114,5 @@ the places, so larger views can meet; the sheet page of R30c moves them. The vie
 - 2026-11-18 · TASK-0410 · Item 2: the commands go on the queue (V196). Item 3: the box of the drawn bodies (V197), the place
   next to each view with a shared axis in their order (the answer Q2 A, V200), and a view of a new sheet that does not fit
   (V194).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

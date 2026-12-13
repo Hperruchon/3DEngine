@@ -17282,3 +17282,48 @@ New tests: 10 in `Engine.Tests` and 1 in `3DEngine.ImageTests`. The test list ho
 `3DEngine.Tests`, 1146 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
 two, `E-JOINT-LATER-PARENT` and `E-JOINT-PARENTS-UNSUPPORTED`. Open findings: 0 critical, 1 high, 13 medium and 28 low (E273
 is fixed). Product milestones since the review of v0.531: 1. The failed runs since the entry v0.533: none.
+
+## v0.535 — The dispatch of the window in a class that a test drives (P0.221, TASK-0551)
+
+Row P0.221, track 0: finding V246 (medium) of the codebase review of 2026-12-13. No test constructs `NativeThreeDEngine`,
+because it needs a window and a swapchain, and a probe of the review removed eleven host paths with no failed test. On
+2026-12-13 the owner said "Start P0.221" and took the two recommended options: the scope "Actions and taps" and the seam
+"Real state, small port". ADR-0238 records them.
+
+**What changed.** The new class `WindowDispatch` (`3DEngine.App/WindowDispatch.cs`) holds the switch of the actions of the
+panel, the actions of the window of the sketch, and the armed taps of a sketch on a face, "Snap", "Joint" and "Face on face",
+with their helpers. The arms, the accept that runs, the cards, the shown preview, the waiting export of a sheet and the lifted
+sketch are its properties, and the frame reads them there. It uses the real `BodyActions`, the real arms and three small
+types: `IWindowScene` (which `SceneRenderer` and `SessionBodies` implement), `IWindowPort` (the size of the window, the
+camera and the dialogs) and `MessageLine` (the line of the document). `NativeThreeDEngine` makes one dispatch in `Initialize`
+and forwards each action and each intent to it. The moved code does the same as before. The 24 ADRs whose citations moved
+name `WindowDispatch.cs` in their affects field, with a history line.
+
+**Proof.** `WindowDispatchTests` holds six tests on a real session, the real panel and a fake port: "Fix here" and a tap send
+a fixed `AddJoint` as placed on the face "+z" of the base, and the key Escape ends a second arm; "Face on face" and two taps
+send a planar `AddJoint` with the faces "-z" and "+z"; a joint as placed takes its kind from the choice; "Turn" sends a
+`PlaceBody` of a quarter turn about z, and "Snap" with a selected face sends a `PlaceByConnectors`; a tap while an accept runs
+sends nothing and ends the arm; and a create action, "Home", "Back to the document", "Home view" and "Import STL..." reach
+the log, the document files, the panel, the camera and the port. Five of the six tests use `[VulkanImageFact]`, because
+`SessionBodies` needs a device with no window. Seventeen injections, each restored from its saved text, made a named test fail:
+the parent and the child of "Face on face" swapped, no face in a tap of "Joint", another kind for a joint as placed, "Fix here"
+that sends no joint, a held tap of "Joint" that sends or keeps its arm, the arms of "Joint", "Face on face" and "Snap" that
+take no tap, a turn about another axis, a snap with no face, "Fix here" that arms nothing, "Home" that keeps the flag of the
+document, "Back to the document" that keeps the home screen, "Home view" that keeps the camera, "Import STL..." with another
+dialog, and the sizes of a box in the wrong order. `SheetAddTests` reads the text of the frame for the queue of the sheet (finding
+V196); it now reads `WindowDispatch.cs` after `NativeThreeDEngine.cs` and finds `_scene.SheetBox`, and a command of a sheet
+off the queue in the new file made it fail.
+
+Not corrected, and V246 stays open in part: the structure tree and the count of the overlaps are reads of the frame and stay
+in the host with no test, as the owner chose. The forward from the host to the dispatch (one call in `ApplyPanel` and one in
+the loop of the intents) has no test. V247 (`TurnBody` sends an absolute `PlaceBody`) is now in `WindowDispatch.cs`, and
+V248 (the box function of the gaps) is in `DimensionOverlay.cs`; this task does not change either behaviour.
+
+Not verified:
+- The window and the phone with the new class; no test constructs the host.
+- The tests of the taps on Windows and macOS in continuous integration, which have no Vulkan device.
+
+New tests: 6 in `3DEngine.ImageTests` (1 on each platform, 5 more on Linux). The test list holds 3864 (2305 in
+`Engine.Tests`, 404 in `3DEngine.Tests`, 1152 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of
+15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 13 medium and 28 low (V246 is fixed in part and counts as
+open). Product milestones since the review of v0.531: 1 (P0.221 is track 0). The failed runs since the entry v0.534: none.

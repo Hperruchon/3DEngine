@@ -32,7 +32,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0030 item 3: the document folder and the open of the desktop, and the result
     // of the last save or open, which the panel shows.
     private readonly IDocumentFiles? _document;
-    private string? _documentMessage;
+    private readonly MessageLine _line = new();
+
+    // ADR-0238 (phase P0.221, TASK-0551): the dispatch of the actions and of the armed taps, on the parts of Initialize.
+    private WindowDispatch? _dispatch;
 
     // ADR-0102 (phase P9g, TASK-0316): the project path of the window, for a host with files.
     private readonly ProjectFiles? _projects;
@@ -55,14 +58,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private readonly ConstraintSceneCache _constraintScene = new();
     private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? _turnShown;
 
-    // ADR-0202 items 3 and 4 (phase R27, TASK-0503): the arm of "Snap".
-    private readonly SnapArm _snap = new();
 
-    // ADR-0212 item 5 (phase R36, TASK-0520): the arm of "Joint".
-    private readonly JointArm _jointArm = new();
 
-    // ADR-0233 item 3 (phase R38c, TASK-0545): the two taps of "Face on face".
-    private readonly FaceOnFaceArm _faceArm = new();
 
     // ADR-0041 item 6 (phase R11b): the last point of the mouse with no button in the mode Sketch.
     private (double X, double Y)? _hover;
@@ -82,8 +79,6 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0177 item 2 (phase R30f, TASK-0422): the read of the sheet items of the waiting proposal, off the frame thread.
     private readonly SheetProposalCache _sheetProposal = new();
 
-    // ADR-0170 item 2 (phase R30d, TASK-0412): the sheet and the format of the save dialog that is open, or null.
-    private (Guid Sheet, SheetFormat Format)? _exportWaiting;
 
     // ADR-0034: the active sketch, its tool, and the commands of the sketch mode.
     private SketchActions? _sketchActions;
@@ -159,21 +154,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // the named proposals of the last frame, for the text of an accept.
     private readonly StepTexts _steps = new();
     private IDisposable? _stepsSubscription;
-    private IReadOnlyList<ProposalCard>? _cards;
 
     // ADR-0092 items 6 and 7 (TASK-0326): the queue of the proposals of an agent, and the accept that applies now. The accept
     // runs on the thread pool, so the frame does not wait for the session; the frame reads its outcome when it is complete.
     private readonly IProposalDesk? _proposalDesk;
-    private Task<ProposalOutcome>? _proposalAccept;
 
-    // ADR-0188 item 6 (phase P16, TASK-0463): the preview that the panel showed in the last frame, for the next accept.
-    private PreviewCard? _shownPreview;
 
-    // ADR-0130 item 4 (phase R18i, TASK-0358): the name of the body that was selected at the accept, for "Applied · Bracket rebuilt".
-    private string? _acceptedBody;
 
-    // Finding V182 (TASK-0367): the identifiers of the commands of the running accept, or null.
-    private IReadOnlyList<Guid>? _acceptedCommands;
 
     // ADR-0056 item 6 (phase R13): the distance in effect of the selected body, for its box, so that GetBodyInfo runs one
     // time for each change of the selection or of its solid and not in each frame.
@@ -227,6 +214,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _sketchActions = new SketchActions(_host.Session);
         _images = new SessionImages(_host, _assets);
         _imageActions = new ImageActions(_host.Session, _assets);
+        _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
+            _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document));
 
         // ADR-0083 D1 and D6 (TASK-0259): a new part with an import applies it first; else the first session of the
         // program shows the home screen.
@@ -242,7 +231,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // The count of the recent projects of the home screen: each one that the list keeps (ADR-0102 item 6, Q2 A). Until
     // TASK-0316 the home screen showed five files of the document folder.
     // The host keeps eight paths (RecentProjects.Capacity).
-    private const int RecentCount = 8;
+    internal const int RecentCount = 8;
 
     // ADR-0083 D1: the import of the new part document. The engine reads the bytes of the store again, so its refusal is
     // the message of the open.
@@ -253,7 +242,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         {
             _actions?.Select(imported);
             _ui?.ShowDimensionsOn();
-            _documentMessage = $"Opened {import.Name}";
+            _line.Text = $"Opened {import.Name}";
         }
         else
             _ui?.ShowMessage((error?.Code ?? string.Empty, $"{import.Name}: {error?.Message}"));
@@ -265,7 +254,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private void TakeOpenedFile()
     {
         var (done, path, failure, given) = Window.TakeOpenedFile();
-        if (!done || _ui is null)
+        if (!done || _ui is null || _dispatch is null)
             return;
         // ADR-0224 item 1 (phase R41, TASK-0536): each dialog keeps its purpose. From TASK-0328 (ADR-0106) to TASK-0536 an STL
         // file from the dialog of "Open project..." went to the import below.
@@ -274,12 +263,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // frame thread, in the queue of the commands of the sheet page.
         if (SheetExports.FormatOf(purpose) is { } format)
         {
-            var waiting = _exportWaiting;
-            _exportWaiting = null;
+            var waiting = _dispatch.ExportWaiting;
+            _dispatch.ExportWaiting = null;
             if (path is null)
             {
                 if (failure is not null)
-                    _documentMessage = $"The file dialog did not open: {failure}";
+                    _line.Text = $"The file dialog did not open: {failure}";
                 return;
             }
 
@@ -348,15 +337,6 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         return document.RequestNew(import) is { } refused ? (refused.Code, $"{name}: {refused.Message}") : null;
     }
 
-    // The frame of the camera on the live bodies, as the first body gives it (ADR-0029 item 8). ADR-0140 item 2 (phase R21c,
-    // TASK-0372): in the free part of the scene of the last frame of the window.
-    private void FrameBodies()
-    {
-        var window = _window.Extent;
-        if (_renderer?.Bounds is { } box && window.height > 0)
-            Camera.Frame(box.Min, box.Max, (float)window.width / window.height, _ui?.FreePart() ?? (-1.0, -1.0, 1.0, 1.0));
-    }
-
     public void Update(TimeSpan deltaTime)
     {
         _delta = deltaTime;
@@ -394,7 +374,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             _intents.HitTest = (x, y) => TurnHandle.Hit(turnPicture, x, y) ? GizmoHandle.XY : null;
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
-        var held = _proposalAccept is not null;
+        var held = _dispatch?.ProposalAccept is not null;
         var intents = _intents.Step(_ui is null ? frame : _ui.Route(frame));
         // ADR-0116 item 2 (phase R20a, TASK-0341): the ring and the history arc fade while an orbit, a pan or a zoom runs.
         _gesture.Step(intents, _delta.TotalSeconds);
@@ -402,9 +382,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             _ui.CameraGesture = _gesture.Running;
         foreach (var taken in intents)
         {
-            var (passed, hold) = AcceptHold.Pass(taken, _proposalAccept);
+            var (passed, hold) = AcceptHold.Pass(taken, _dispatch?.ProposalAccept);
             if (hold)
-                _documentMessage = AcceptHold.Text;
+                _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
                 continue;
 
@@ -412,7 +392,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             if (_turn is not null && _renderer is not null
                 && _turn.Apply(intent, Camera, window.width, window.height, _turnShown, PreviewTurn, _turn.Send, out var turnRejection))
             {
-                _documentMessage = turnRejection ?? _documentMessage;
+                _line.Text = turnRejection ?? _line.Text;
                 continue;
             }
 
@@ -420,7 +400,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             if (_actions is not null && _renderer is not null
                 && _gizmo.Apply(intent, Camera, window.width, window.height, Selection, _renderer.Pivot, _renderer.Preview, _actions.Move, out var rejection))
             {
-                _documentMessage = rejection ?? _documentMessage;
+                _line.Text = rejection ?? _line.Text;
                 continue;
             }
 
@@ -429,42 +409,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 && _imageActions.Tap(intent, Camera, window.width, window.height, _images.Live))
                 continue;
 
-            // ADR-0053 item 6: an armed tap of the mode Scene starts a sketch on the face under it.
-            if (_ui is not null && _ui.FaceArm.Take(intent, out var face))
-            {
-                _documentMessage = held ? AcceptHold.Text : SketchOnFace(face.X, face.Y);
+            // ADR-0238 item 3 (phase P0.221, TASK-0551): the armed taps go to the dispatch of the window.
+            if (_dispatch is not null && _dispatch.TakeTap(intent, held))
                 continue;
-            }
-
-            // ADR-0202 items 3 and 4 (phase R27, TASK-0503): an armed tap of the mode Scene snaps the selected body to the face
-            // under it; the key Escape ends the arm.
-            // ADR-0212 item 4 (phase R36, TASK-0520): the snap of a mesh body takes a first tap on the body and keeps the arm, so the
-            // method Snap ends the arm after a tap.
-            if (_snap.Armed is { } armed && _snap.Take(intent, out var snapTap))
-            {
-                if (snapTap is null || held)
-                    _snap.End();
-                _documentMessage = snapTap is null ? null : held ? AcceptHold.Text : Snap(armed, snapTap.X, snapTap.Y);
-                continue;
-            }
-
-            // ADR-0212 item 5 (phase R36, TASK-0520): an armed tap of "Joint" is a point of a rim; the key Escape ends the arm.
-            if (_jointArm.Take(intent, out var jointTap))
-            {
-                if (jointTap is null || held)
-                    _jointArm.End();
-                _documentMessage = jointTap is null ? null : held ? AcceptHold.Text : JointTap(jointTap.X, jointTap.Y);
-                continue;
-            }
-
-            // ADR-0233 item 3 (phase R38c, TASK-0545): an armed tap of "Face on face" is a face; the key Escape ends the arm.
-            if (_faceArm.Take(intent, out var faceTap))
-            {
-                if (faceTap is null || held)
-                    _faceArm.End();
-                _documentMessage = faceTap is null ? null : held ? AcceptHold.Text : FaceTap(faceTap.X, faceTap.Y);
-                continue;
-            }
 
             // A select, a hide and a show all go to the selection and to the session (ADR-0029). ADR-0077 item 3: near an
             // edge of the selected face, a select gives the edge.
@@ -485,10 +432,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
                 // ADR-0032 item 9: the keys and the taps of undo and redo act as the buttons.
                 case UndoIntent when _actions is not null:
-                    _documentMessage = _actions.Undo();
+                    _line.Text = _actions.Undo();
                     break;
                 case RedoIntent when _actions is not null:
-                    _documentMessage = _actions.Redo();
+                    _line.Text = _actions.Redo();
                     break;
                 // ADR-0034 items 2 to 4: a tap or a click of the mode Sketch goes to the active tool.
                 case SketchPointIntent point when _sketchActions is not null:
@@ -578,189 +525,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         return new JointShown(body, joint.Id, joint.Kind, value, picture, state, TurnHandle.Note(state, travel, refusal, _renderer.LiveBodies), dragging);
     }
 
-    // ADR-0053 item 6: the pick under the tap, then the face, the datum and the sketch. It gives the message of a tap
-    // that hits no body or of a refusal, or null.
-    // ADR-0202 item 4: the snap of a tap. A change of the armed body since the arm, a tap on no body and a tap on the armed body
-    // send nothing (SnapArm.Refusal).
-    // ADR-0212 item 4 (phase R36, TASK-0520): the first tap of the snap of a mesh body gives the connector of the child, and the arm
-    // waits for the next tap; a side on a mesh body gives the connector of its tap (MeshTap.Frame) in place of a face.
-    private string? Snap((Guid Body, Engine.Contracts.Sketch.DatumReference? Face, Engine.Contracts.BodyPlacement Placement) armed, double x, double y)
-    {
-        var child = _snap.WaitsForChild;
-        var childMesh = _snap.ChildMesh;
-        if (!child)
-            _snap.End();
-        if (_actions is null || _renderer is null)
-        {
-            _snap.End();
-            return null;
-        }
-
-        var live = _renderer.LiveBodies.Any(body => body.Id == armed.Body);
-        var placement = live ? _renderer.PlacementOf(armed.Body) : (Engine.Contracts.BodyPlacement?)null;
-        var hit = Pick(x, y);
-        if (child)
-        {
-            if (SnapArm.ChildRefusal(armed, _actions.Selection, placement, hit?.Id) is { } stopped)
-            {
-                _snap.End();
-                return stopped;
-            }
-
-            return _snap.TakeChild(MeshTap.Frame(hit!.Value, placement!.Value));
-        }
-
-        if (SnapArm.Refusal(armed, _actions.Selection, _actions.Face, placement, hit?.Id) is { } refusal)
-            return refusal;
-        var parentMesh = IsMesh(hit!.Value.Id) ? MeshTap.Frame(hit.Value, _renderer.PlacementOf(hit.Value.Id)) : null;
-        return _actions.Snap(armed.Body, armed.Face, hit.Value, childMesh, parentMesh);
-    }
-
     // ADR-0234 (phase R40, TASK-0546): the board flag and the gaps of the selected body, from the boxes of the scene.
     private (bool Board, IReadOnlyList<ThreeDEngine.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(
         Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, bool hiddenToo)
         => _renderer is not { } renderer ? (false, null) : DimensionOverlay.GapsOf(selected, box, renderer.LiveBodies, renderer.BoxOf, renderer.PlacementOf, hiddenToo);
-
-    // ADR-0202 item 3: "Snap" arms the next tap with the selected body, its selected face and its placement now. ADR-0212 item 4: a
-    // mesh body arms with no face, and the first tap is on the body; each arm ends the arm of "Joint".
-    private string? ArmSnap(Guid body)
-    {
-        if (_actions is null || _renderer is null)
-            return null;
-        _jointArm.End();
-        _faceArm.End();
-        var selected = _actions.Selection == body ? body : (Guid?)null;
-        return IsMesh(body)
-            ? _snap.ArmMesh(selected, _renderer.PlacementOf(body))
-            : _snap.Arm(selected, _actions.Face, _renderer.PlacementOf(body));
-    }
-
-    // ADR-0212 item 1: true for a live mesh body.
-    private bool IsMesh(Guid body)
-        => _renderer?.LiveBodies.FirstOrDefault(live => live.Id == body)?.Kind == Engine.Core.Commands.ImportStlCommandHandler.MeshKind;
-
-    // ADR-0212 item 5: "Joint" arms the six taps for the selected mesh body, and ends the arm of "Snap". ADR-0228 item 4 (phase
-    // P11c1, TASK-0540): and a joint as placed for each selected body.
-    private string? ArmJoint(Guid body)
-    {
-        if (_actions?.Selection != body)
-            return null;
-        _snap.End();
-        _faceArm.End();
-        return _jointArm.Arm(body, IsMesh(body));
-    }
-
-    // ADR-0233 item 2 (phase R38c, TASK-0545): "Fix here" arms a fixed joint as placed for the selected body; each arm ends the others.
-    private string? ArmFixHere(Guid body)
-    {
-        if (_actions?.Selection != body)
-            return null;
-        _snap.End();
-        _faceArm.End();
-        return _jointArm.ArmFixHere(body);
-    }
-
-    // ADR-0233 item 3: "Face on face" arms the two taps for the selected body.
-    private string? ArmFaceOnFace(Guid body)
-    {
-        if (_actions?.Selection != body)
-            return null;
-        _snap.End();
-        _jointArm.End();
-        return _faceArm.Arm(body);
-    }
-
-    // ADR-0233 item 3: a tap of the arm of "Face on face": the hit under it, whether its body is a mesh body, its placement now, and
-    // the named face under a hit on a native body. The second tap sends one AddJoint of the kind "planar".
-    private string? FaceTap(double x, double y)
-    {
-        var window = _window.Extent;
-        if (_actions is null || _renderer is null || window.width == 0 || window.height == 0)
-        {
-            _faceArm.End();
-            return null;
-        }
-
-        var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
-        var hit = Picker.Nearest(ray, _renderer.PickBodies);
-        var mesh = hit is { } on && IsMesh(on.Id);
-        var face = hit is { } native && !mesh ? _actions.FaceAt(native) : null;
-        var message = _faceArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity, face);
-        if (!_faceArm.Ready)
-            return message;
-        return _faceArm.Send() is { } joint
-            ? _actions.AddFaceOnFace(joint.Child, joint.ChildFace, joint.ChildMesh, joint.Parent, joint.ParentFace, joint.ParentMesh)
-            : null;
-    }
-
-    // ADR-0212 items 5 and 6: a tap of the arm of "Joint": the hit under it, whether its body is a mesh body, its placement now, and
-    // the direction to the eye, the ray of the tap reversed.
-    private string? JointTap(double x, double y)
-    {
-        var window = _window.Extent;
-        if (_renderer is null || window.width == 0 || window.height == 0)
-        {
-            _jointArm.End();
-            return null;
-        }
-
-        var ray = Picker.RayThrough(Camera, x, y, window.width, window.height);
-        var hit = Picker.Nearest(ray, _renderer.PickBodies);
-        var mesh = hit is { } on && IsMesh(on.Id);
-        // ADR-0228 item 4: the face under a first tap on another native body, for a joint as placed.
-        var face = hit is { } other && !mesh && other.Id != _jointArm.Child ? _actions?.FaceAt(other) : null;
-        var message = _jointArm.Tap(hit, mesh, hit is { } at ? _renderer.PlacementOf(at.Id) : Engine.Contracts.BodyPlacement.Identity,
-            (-ray.Direction.X, -ray.Direction.Y, -ray.Direction.Z), face);
-        // ADR-0233 item 2 (phase R38c, TASK-0545): the arm of "Fix here" has its kind, so its parent connector sends the joint.
-        return _jointArm.Ready && _jointArm.Kind is { } kind ? SendJoint(kind) : message;
-    }
-
-    // ADR-0212 item 5: the kind after the sixth tap sends one AddJoint of the two rims; the arm ends. ADR-0228 item 4: the kind of a
-    // joint as placed sends one AddJoint with the option asPlaced.
-    private string? SendJoint(string kind)
-    {
-        if (_actions is null)
-            return null;
-        if (_jointArm.AsPlaced)
-            return _jointArm.SendAsPlaced() is { } placed ? _actions.AddJointAsPlaced(kind, placed.Child, placed.Parent, placed.ParentFace, placed.ParentRim) : null;
-        return _jointArm.Send() is { } joint ? _actions.AddJoint(kind, joint.Child, joint.ChildRim, joint.Parent, joint.ParentRim) : null;
-    }
-
-    // ADR-0202 item 2: the turn of the pad. The centre is the centre of the box of the body, the pivot of the gizmo; a hidden body
-    // has none, and a turn of a whole number of turns sends nothing.
-    private string? TurnBody(TurnBodyAction turn)
-    {
-        if (_actions is null || _renderer is null || _renderer.Pivot(turn.Body) is not { } centre)
-            return null;
-        return BodyTurn.Turned(_renderer.PlacementOf(turn.Body), centre, turn.Axis, turn.Degrees) is { } placement
-            ? _actions.Place(turn.Body, placement)
-            : null;
-    }
-
-    private string? SketchOnFace(double x, double y)
-    {
-        var window = _window.Extent;
-        if (_renderer is null || _sketchActions is null || window.width == 0 || window.height == 0)
-            return null;
-        if (Picker.Nearest(Picker.RayThrough(Camera, x, y, window.width, window.height), _renderer.PickBodies) is not { } hit)
-            return "No body is under the tap, so no sketch started.";
-        if (_sketchActions.CreateOnFace(hit.Id, hit.Point, hit.Normal) is not { } created)
-            return _sketchActions.Message;
-        Face(created.Frame);
-        return null;
-    }
-
-    // ADR-0075 item 3: a sketch on the selected face, from the point and the normal of its entry of GetFaces, as the armed
-    // tap of ADR-0053 item 6 makes it. A curved face has no normal and no button.
-    private string? SketchOnSelectedFace()
-    {
-        if (_sketchActions is null || _renderer is null || Selection is not { } body || _actions?.SelectedFace(_renderer.KeyOf(body)) is not { Normal: { } normal } face)
-            return null;
-        if (_sketchActions.CreateOnFace(body, (face.Point.X, face.Point.Y, face.Point.Z), (normal.X, normal.Y, normal.Z)) is not { } created)
-            return _sketchActions.Message;
-        Face(created.Frame);
-        return null;
-    }
 
     // ADR-0077 item 3 (phase R12b, TASK-0245): the edge of the selected face nearest the point, at most 12 pixels away.
     private (DatumReference First, DatumReference Second)? EdgeAt(double x, double y)
@@ -777,432 +545,31 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     private static Vector4 Inset((float Left, float Top, float Right, float Bottom) inset)
         => new(inset.Left, inset.Top, inset.Right, inset.Bottom);
 
-    // The nearest visible body under a point of the window, or null (ADR-0029 item 1), with the point and the normal of
-    // the hit, so that a second tap names the face (ADR-0075 item 2).
-    private PickHit? Pick(double x, double y)
-    {
-        var window = _window.Extent;
-        if (_renderer is null || window.width == 0 || window.height == 0)
-            return null;
-
-        return Picker.Nearest(Picker.RayThrough(Camera, x, y, window.width, window.height), _renderer.PickBodies);
-    }
+    // The nearest visible body under a point of the window, or null (ADR-0029 item 1): WindowDispatch.Pick (ADR-0238).
+    private PickHit? Pick(double x, double y) => _dispatch?.Pick(x, y);
 
     // The actions of the controls of the panel, as commands or as a change of the selection.
     private void ApplyPanel(IReadOnlyList<LiveBody> live)
     {
-        if (_ui is null || _actions is null)
+        if (_ui is null || _dispatch is null)
             return;
 
         // ADR-0053 item 6 and findings V77 and V84: the panel applies each action to the arm of the button Face.
         // ADR-0111 item 3 (TASK-0331): while an accept runs, a file that a dialog gave waits, and each action that changes the
         // Document is held; a pad stays open with the reason (finding V163).
-        if (_proposalAccept is null)
+        if (_dispatch.ProposalAccept is null)
             TakeOpenedFile();
         var actions = _ui.TakeActions();
-        _documentMessage = _ui.ArmMessage ?? _documentMessage;
-        foreach (var action in actions)
-        {
-            if (AcceptHold.Held(action, _proposalAccept))
-            {
-                _documentMessage = AcceptHold.Text;
-                _ui.EndPad(AcceptHold.Text);
-                continue;
-            }
-
-            switch (action)
-            {
-                case SelectBodyAction select:
-                    _actions.Select(select.Body);
-                    break;
-                // ADR-0100 item 2 (phase R17a, TASK-0314): a tap on a segment of the path line selects that level.
-                case PathAction path:
-                    _actions.Up(path.Level);
-                    break;
-                // ADR-0101 items 3 and 5 (phase R17b, TASK-0315): a focus is a state of the client, so it gives no command.
-                case FocusAction:
-                    _actions.ToggleFocus();
-                    break;
-                case EndFocusAction:
-                    _actions.EndFocus();
-                    break;
-                case RenameBodyAction rename:
-                    _actions.Rename(rename.Body, rename.Name);
-                    break;
-                case SetVisibleAction visible:
-                    _actions.SetVisible(visible.Body, visible.Visible, live);
-                    break;
-                case ShowAllAction:
-                    _actions.ShowAll(live);
-                    break;
-                // ADR-0102 (phase P9g, TASK-0316): the project path. A change of project asks first while the document has no
-                // file (item 5, Q3 A). Finding V127 of the codebase review of 2026-11-07 (b) (TASK-0271): the home screen hides
-                // the line of the document, so a refusal shows in its message there (Report).
-                case OpenProjectAction when _projects is not null:
-                    Report(_projects.Change(_projects.OpenProject));
-                    break;
-                case OpenRecentAction recent when _projects is not null:
-                    Report(_projects.Change(() => _projects.OpenPath(recent.Path)));
-                    break;
-                case SaveAsAction when _projects is not null:
-                    Report(_projects.SaveAs());
-                    break;
-                case ExportStlAction when _projects is not null:
-                    Report(_projects.Export());
-                    break;
-                case AnswerAction answer when _projects is not null:
-                    Report(_projects.Answer(answer.Answer));
-                    break;
-                // ADR-0083 D1 and D6 (TASK-0259): the dialog of the system, a new part, the home screen and the frame.
-                case ImportStlAction:
-                    Report(_projects is not null ? _projects.Change(_projects.ImportStl) : ImportStl());
-                    break;
-                case NewPartAction when _document is not null:
-                    Report(_projects is not null ? _projects.Change(NewPart) : NewPart());
-                    break;
-                case HomeAction when _document is not null:
-                    _document.Home = true;
-                    // ADR-0222 item 3 (phase R48, TASK-0532): the home screen over a document goes back to it.
-                    _ui.ShowHome(_document.Recent(RecentCount), _document.HasFolder, back: true);
-                    break;
-                case CloseHomeAction when _document is not null:
-                    _document.Home = false;
-                    _ui.ShowHome(null);
-                    break;
-                // ADR-0222 item 2: the camera of a new document (SessionScene), framed on the bodies.
-                case HomeViewAction:
-                    SessionScene.ShowHomeView(Camera);
-                    FrameBodies();
-                    break;
-                // ADR-0167 items 2 and 5 (phase R30b, TASK-0407): a view to the first live sheet, or the pad of a new sheet; the
-                // pad gives the new sheet or the scale of each view. Finding V196 of the codebase review of 2026-11-18
-                // (TASK-0410): "Add to sheet" and the new sheet of the pad go to the queue too. Finding V197 (TASK-0410): the box
-                // is that of the bodies that the sheet draws.
-                case AddToSheetAction add when _sheetActions is { } addToSheet:
-                    _sheets?.Apply();
-                    if (_renderer?.SheetBox is not { } bounds)
-                        _documentMessage = "A view of a sheet needs a body that is not a mesh.";
-                    else if (_sheets?.Live.FirstOrDefault() is { } first)
-                        _sheetQueue.Send(() => addToSheet.Add(first, add.Views, bounds));
-                    else
-                        _ui.OpenSheetPad(add.Views, bounds);
-                    break;
-                case CreateSheetAction create when _sheetActions is { } createSheet && _renderer?.SheetBox is { } box:
-                    var sheetName = $"Sheet {(_sheets?.Live.Count ?? 0) + 1}";
-                    _sheetQueue.Send(() => createSheet.Create(sheetName, create.Paper, create.Landscape,
-                        (create.ScaleNumerator, create.ScaleDenominator), create.Views, box));
-                    break;
-                // ADR-0168 items 2 to 5 (phase R30c, TASK-0408): the commands of the sheet page and of the pad of the scale go to
-                // the queue, which sends them on the thread pool (finding V196 of the codebase review of 2026-11-18).
-                case ScaleSheetAction { Sheet: { } sheetOfView, View: { } scaledView } scale when _sheetActions is { } viewActions:
-                    _sheetQueue.Send(() => viewActions.ScaleView(sheetOfView, scaledView, (scale.ScaleNumerator, scale.ScaleDenominator)));
-                    break;
-                case ScaleSheetAction scale when _sheetActions is { } scaleActions && _sheets?.Live.FirstOrDefault() is { } scaled:
-                    _sheetQueue.Send(() => scaleActions.Scale(scaled, (scale.ScaleNumerator, scale.ScaleDenominator)));
-                    break;
-                case SheetMoveAction move when _sheetActions is { } moveActions:
-                    _sheetQueue.Send(() => moveActions.Move(move.Sheet, move.View, move.X, move.Y, move.Aligned));
-                    break;
-                case SheetRemoveAction remove when _sheetActions is { } removeActions:
-                    _sheetQueue.Send(() => removeActions.Remove(remove.Sheet, remove.View));
-                    break;
-                case SheetLinesAction lines when _sheetActions is { } lineActions:
-                    _sheetQueue.Send(() => lineActions.Lines(lines.Sheet, lines.View, lines.HiddenLines, lines.CentreLines));
-                    break;
-                // ADR-0171 item 4 (TASK-0413): "Section" of the sheet page, off the frame thread.
-                case SheetSectionAction section when _sheetActions is { } sectionActions:
-                    _sheetQueue.Send(() => sectionActions.Section(section.Sheet, section.View, section.Look, (section.PointX, section.PointY, section.PointZ), section.X, section.Y));
-                    break;
-                // ADR-0170 item 2 (phase R30d, TASK-0412): the save dialog of the system for the file of the sheet, also on the phone,
-                // where it is the document picker of Android.
-                case SheetExportAction export:
-                    var exportName = _sheets?.Live.FirstOrDefault(live => live.Id == export.Sheet)?.Name ?? "Sheet";
-                    var (exportFilter, exportPattern) = SheetExports.Filter(export.Format);
-                    var exportProject = _host.FileName is not null ? _host.Session.FilePath : null;
-                    if (_window.SaveFile(exportFilter, exportPattern, (int)SheetExports.Purpose(export.Format), SheetExports.Location(exportProject, exportName, export.Format)))
-                        _exportWaiting = (export.Sheet, export.Format);
-                    else
-                        _documentMessage = ProjectFiles.Busy;
-                    break;
-                case SheetAddAtAction addAt when _sheetActions is { } addActions:
-                    var addBox = _renderer?.SheetBox;
-                    _sheetQueue.Send(() => addActions.AddAt(addAt.Sheet, addAt.View, addAt.X, addAt.Y, addBox));
-                    break;
-                // ADR-0176 item 5 (phase R30e, TASK-0421): "Put on sheet" goes to the queue of the sheet, off the frame thread.
-                case PutOnSheetAction put when _sheetActions is { } valueActions:
-                    _sheetQueue.Send(() => valueActions.PutOnSheet(put.View, put.Value));
-                    break;
-                case FrameAction:
-                    FrameBodies();
-                    break;
-                // ADR-0137 item 4 (phase R21a, TASK-0369): a flat view, or the return to the view with perspective.
-                case FlatViewAction { View: { } view }:
-                    Camera.ShowFlat(view);
-                    break;
-                case FlatViewAction:
-                    Camera.ShowPerspective();
-                    break;
-                // ADR-0092 item 6 (TASK-0326): the person accepts or rejects the waiting proposal; one accept at a time.
-                case AcceptProposalAction accept when _proposalDesk is { } desk && _proposalAccept is null:
-                    // ADR-0127 item 2: each named value of the card gives the text of its step.
-                    if (_cards?.FirstOrDefault(card => card.Id == accept.Proposal) is { } card)
-                    {
-                        foreach (var (command, text) in StepTexts.ProposalTexts(card))
-                            _steps.Expect(command, text);
-                        // ADR-0188 item 3 (phase P16, TASK-0463): the commands of the proposal are one step of undo, with the
-                        // identifier of the proposal as their group; a step of several commands has the summary as its text.
-                        if (card.CommandIds is { } ids)
-                            _steps.ExpectGroup(ids, card.Id, ids.Count > 1 ? card.Summary : null);
-                    }
-
-                    _acceptedBody = _renderer?.LiveBodies.FirstOrDefault(live => live.Id == Selection) is { } chosen ? chosen.Name ?? chosen.Kind : null;
-                    _acceptedCommands = _cards?.FirstOrDefault(card => card.Id == accept.Proposal)?.CommandIds;
-                    // ADR-0188 items 6 and 9: the version of the preview that the last frame showed, so the accept compares with the
-                    // result that the person saw; null when the frame showed no preview of this proposal. The frame draws the shapes
-                    // of "Both" also when no panel shows (a portrait display, under 1024 by 600, the sheet page), and the shapes count
-                    // (finding V237 of the codebase review of 2026-11-25, TASK-0473).
-                    var seen = _shownPreview is { } shown && shown.Proposal == accept.Proposal ? shown.Version : (long?)null;
-                    _proposalAccept = Task.Run(() => desk.Accept(accept.Proposal, seen));
-                    break;
-                case RejectProposalAction reject when _proposalDesk is { } desk && _proposalAccept is null:
-                    _ui.ShowProposalOutcome(desk.Reject(reject.Proposal, reject.Reason, reject.Text).Text);
-                    break;
-                case UndoAction:
-                    _documentMessage = _actions.Undo();
-                    break;
-                case RedoAction:
-                    _documentMessage = _actions.Redo();
-                    break;
-                case CreateBoxAction box:
-                    _ui.EndPad(_actions.CreateBox(box.X, box.Y, box.Z));
-                    break;
-                case CreateCylinderAction cylinder:
-                    _ui.EndPad(_actions.CreateCylinder(cylinder.Radius, cylinder.Height));
-                    break;
-                case CreateConeAction cone:
-                    _ui.EndPad(_actions.CreateCone(cone.Radius, cone.Height));
-                    break;
-                case CreateSphereAction sphere:
-                    _ui.EndPad(_actions.CreateSphere(sphere.Radius));
-                    break;
-                case CreateTorusAction torus:
-                    _ui.EndPad(_actions.CreateTorus(torus.Radius, torus.TubeRadius));
-                    break;
-                case MoveBodyAction move:
-                    _ui.EndPad(_actions.Move(move.Body, move.Dx, move.Dy, move.Dz));
-                    break;
-                case CutBodyAction cut:
-                    _documentMessage = _actions.Cut(cut.Body, cut.Tool);
-                    break;
-                case SketchOnSelectedFaceAction:
-                    _documentMessage = SketchOnSelectedFace();
-                    break;
-                case EditDistanceAction editDistance when _actions.Distance(editDistance.Body) is { } distance:
-                    _ui.OpenDistancePad(editDistance.Body, distance);
-                    break;
-                // ADR-0127 item 2: a value of the window gives the text of its step, as "C3 = 75". ADR-0129 item 3 (V177): for the
-                // identifier of its command.
-                // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
-                case SetJointValueAction setJoint when _turn is not null:
-                    _ui.EndPad(_turn.Send(setJoint.Joint, new Engine.Contracts.Joints.JointValue(setJoint.Cos, setJoint.Sin, 0)));
-                    break;
-                // ADR-0202 items 2 and 3 (phase R27, TASK-0503): the pad "Turn" of a body sends one PlaceBody, and "Snap" arms the
-                // next tap.
-                case TurnBodyAction turnBody:
-                    _ui.EndPad(TurnBody(turnBody));
-                    break;
-                case SnapBodyAction snapBody:
-                    _documentMessage = ArmSnap(snapBody.Body);
-                    break;
-                // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps, and a kind after them sends one AddJoint.
-                case JointArmAction jointArm:
-                    _documentMessage = ArmJoint(jointArm.Body);
-                    break;
-                case JointKindAction jointKind:
-                    _documentMessage = SendJoint(jointKind.Kind);
-                    break;
-                // ADR-0233 items 2 and 3 (phase R38c, TASK-0545): "Fix here" and "Face on face" arm their taps.
-                case FixHereAction fixHere:
-                    _documentMessage = ArmFixHere(fixHere.Body);
-                    break;
-                case FaceOnFaceAction faceOnFace:
-                    _documentMessage = ArmFaceOnFace(faceOnFace.Body);
-                    break;
-                case SetDistanceAction setDistance:
-                    var distanceCommand = Guid.NewGuid();
-                    _steps.Expect(distanceCommand, StepTexts.DistanceText(setDistance.Distance));
-                    _ui.EndPad(_actions.SetDistance(setDistance.Body, setDistance.Distance, distanceCommand));
-                    _steps.Forget();
-                    break;
-                case SetBodyValueAction bodyValue when _sketchActions is not null:
-                    var bodyCommand = Guid.NewGuid();
-                    if (StepTexts.ValueText(_sketches?.Live ?? [], bodyValue.Constraint, [bodyValue.Value]) is { } bodyText)
-                        _steps.Expect(bodyCommand, bodyText);
-                    _ui.EndPad(_sketchActions.SetValueOf(bodyValue.Sketch, bodyValue.Constraint, bodyValue.Value, bodyCommand));
-                    _steps.Forget();
-                    break;
-                case PlaceImageAction place:
-                    _imageActions?.Place(place.Path, place.Datum);
-                    break;
-                case StartCalibrationAction start:
-                    _imageActions?.StartCalibration(start.Image);
-                    break;
-                case CalibrateImageAction calibrate:
-                    _imageActions?.Calibrate(calibrate.Distance);
-                    break;
-                case CancelCalibrationAction:
-                    _imageActions?.Cancel();
-                    break;
-                case ProposeContourAction propose when _images is not null:
-                    _imageActions?.Propose(propose.Image, _images.Live);
-                    break;
-                // ADR-0047 item 4: an accept makes the new sketch the active sketch, so the person edits it.
-                case AcceptContourAction when _images is not null:
-                    if (_imageActions?.Accept(_images.Live) is { } accepted && _sketchActions is { } editing)
-                    {
-                        editing.Edit(accepted.Sketch);
-                        Face(accepted.Datum);
-                    }
-                    break;
-                case RejectContourAction:
-                    _imageActions?.Reject();
-                    break;
-                default:
-                    ApplySketch(action);
-                    break;
-            }
-        }
+        _line.Text = _ui.ArmMessage ?? _line.Text;
+        // ADR-0238 item 1 (phase P0.221, TASK-0551): the dispatch applies each action.
+        _dispatch.Apply(actions, live);
     }
 
-    // ADR-0034 items 4 to 8: the actions of the window of the sketch and of its pads.
-    private void ApplySketch(PanelAction action)
-    {
-        if (_ui is null || _sketchActions is not { } sketch)
-            return;
+    // ADR-0102 (TASK-0316): the line of the document, and a refusal in the message of the home screen (WindowDispatch.Report).
+    private void Report(FileOutcome outcome) => _dispatch?.Report(outcome);
 
-        switch (action)
-        {
-            case SketchOnFaceAction:
-                // The panel applied the action to the arm (DesktopUi.TakeActions).
-                break;
-            case NewSketchAction create:
-                if (sketch.Create(create.Datum) is not null)
-                    Face(create.Datum);
-                break;
-            case EditSketchAction edit:
-                sketch.Edit(edit.Sketch);
-                // ADR-0085 items 1 and 2 (TASK-0273): a sketch that makes a live extrude moves under its body, and the camera
-                // does not move; another sketch turns the camera to its plane, as before (ADR-0053 item 6).
-                _lifted = BodyOf(edit.Sketch) is { } made ? (edit.Sketch, made) : null;
-                if (_lifted is null && _sketches?.Live.FirstOrDefault(live => live.SketchId == edit.Sketch) is { } info && SketchOverlay.PlaneOf(info) is { } plane)
-                    Face(plane);
-                break;
-            case FinishSketchAction:
-                sketch.Finish();
-                _lifted = null;
-                break;
-            case SketchToolAction tool:
-                sketch.Tool.Kind = tool.Kind;
-                break;
-            case EndChainAction:
-                sketch.Tool.End();
-                break;
-            case CloseChainAction:
-                sketch.Close();
-                break;
-            case NextPointAction next:
-                // The pad stays open for the next point of the chain.
-                var rejection = sketch.Next(next.A, next.B);
-                _ui.EndPad(rejection);
-                if (rejection is null && sketch.Tool.Last is not null)
-                    _ui.OpenNextPointPad(chainOpen: true);
-                break;
-            case ToggleSketchItemAction toggle:
-                sketch.Tool.Toggle(toggle.Item);
-                break;
-            case AddConstraintAction constraint:
-                var refused = sketch.AddConstraint(constraint.Kind, constraint.Items, constraint.Values);
-                if (constraint.Values.Count > 0)
-                    _ui.EndPad(refused);
-                break;
-            case SetConstraintValueAction value:
-                var valueCommand = Guid.NewGuid();
-                if (StepTexts.ValueText(_sketches?.Live ?? [], value.Constraint, value.Values) is { } valueText)
-                    _steps.Expect(valueCommand, valueText);
-                _ui.EndPad(sketch.SetValue(value.Constraint, value.Values, valueCommand));
-                _steps.Forget();
-                break;
-            case MoveSketchPointAction move:
-                _ui.EndPad(sketch.MovePoint(move.Point, move.X, move.Y));
-                break;
-            case DeleteSketchItemsAction delete:
-                sketch.Delete(delete.Items);
-                break;
-            case ExtrudeAction extrude:
-                // ADR-0036 item 9: a success ends the mode, and the new body becomes the selection.
-                var (extrudeRejection, body) = sketch.Extrude(extrude.Distance);
-                _ui.EndPad(extrudeRejection);
-                if (body is { } extruded)
-                    _actions?.Select(extruded);
-                break;
-        }
-    }
-
-    // ADR-0034 item 6 (Q4 A): the camera looks along the normal of the datum of a new active sketch. An origin plane
-    // goes through the origin.
-    private void Face(Guid datum)
-    {
-        if (Datums.Find(datum) is { } plane)
-            SketchCamera.Face(Camera, (plane.Normal.X, plane.Normal.Y, plane.Normal.Z), (0, 0, 0));
-    }
-
-    // ADR-0085 item 1 (TASK-0273): the sketch and the body of the edit of a sketch that makes a live extrude, or null.
-    private (Guid Sketch, Guid Body)? _lifted;
-
-    // ADR-0085 item 1: the live extrude that the sketch makes, or null: the feature of the kind Extrude that reads the
-    // sketch, in effect, not consumed, and with a body that the renderer holds.
-    private Guid? BodyOf(Guid sketch)
-    {
-        var features = _host.Session.Query<Engine.Core.Queries.FeaturesInfo>(new Engine.Core.Queries.GetFeaturesQuery()).GetAwaiter().GetResult().Result;
-        var extrude = features?.Features.FirstOrDefault(feature => feature.Kind == "Extrude" && feature.Inputs.Contains(sketch)
-            && feature.ConsumedBy is null && feature.State == "correct");
-        return extrude is not null && _renderer?.BoxOf(extrude.FeatureId) is not null ? extrude.FeatureId : null;
-    }
-
-    // ADR-0053 item 6: the camera looks along the normal of a frame of the Document too, from the side of its plane
-    // where the eye is (finding V76).
-    private void Face(DatumFrame frame)
-        => SketchCamera.Face(Camera, (frame.Normal.X, frame.Normal.Y, frame.Normal.Z), (frame.Origin.X, frame.Origin.Y, frame.Origin.Z));
-
-    // ADR-0102 (TASK-0316): the line of the document, and a refusal in the message of the home screen while it shows.
-    private void Report(FileOutcome outcome)
-    {
-        if (outcome.Line is { } line)
-            _documentMessage = line;
-        if (outcome.Refusal is { } refusal && _ui?.HomeShown == true)
-            _ui.ShowMessage(refusal, outcome.Project);
-    }
-
-    // ADR-0083 D1: the dialog of an STL file, for a host with no project path (the phone).
     // ADR-0219 item 4 (phase R46, TASK-0528): the test of the emulator opens the picker of "Import STL..." as a tap does.
-    internal void OpenStlPicker() => Report(_projects is not null ? _projects.Change(_projects.ImportStl) : ImportStl());
-
-    private FileOutcome ImportStl()
-        => _window.OpenFile(ProjectFiles.StlFilter, ProjectFiles.StlPattern, (int)DialogPurpose.ImportStl)
-            ? default
-            : new FileOutcome(ProjectFiles.Busy, (string.Empty, ProjectFiles.Busy));
-
-    // ADR-0083 D1: a new part document for the next session; a refusal shows in the message, as before TASK-0316.
-    private FileOutcome NewPart()
-    {
-        if (_document is null)
-            return default;
-        if (_document.RequestNew(null) is { } refused)
-            _ui?.ShowMessage((refused.Code, refused.Message));
-        else
-            _document.Home = false;
-        return default;
-    }
+    internal void OpenStlPicker() => _dispatch?.OpenStlPicker();
 
     // ADR-0105 item 1 (TASK-0327): the values of the active sketch, as the person sees it: with the move under its body of
     // ADR-0085 item 2, as the overlay draws it. The record comes from the live sketches of the frame, so the frame reads no
@@ -1289,10 +656,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             var focus = sketchActions.Active is { } active ? new SketchOverlay.Focus(active, [.. tool.Selection], tool.First) : null;
             // ADR-0085 items 2 to 4 (TASK-0273): the move of the active sketch from the box of its body now, the sketches
             // with the moved plane, and a line from each moved point to its place on the plane of the record.
-            var record = _lifted is { } lifted && sketchActions.Active == lifted.Sketch
+            var record = _dispatch!.Lifted is { } lifted && sketchActions.Active == lifted.Sketch
                 ? _sketches.Live.FirstOrDefault(live => live.SketchId == lifted.Sketch)
                 : null;
-            sketchActions.Lift = record is not null && SketchOverlay.PlaneOf(record) is { } recordPlane && _renderer.BoxOf(_lifted!.Value.Body) is { } liftBox
+            sketchActions.Lift = record is not null && SketchOverlay.PlaneOf(record) is { } recordPlane && _renderer.BoxOf(_dispatch!.Lifted!.Value.Body) is { } liftBox
                 ? SketchLift.Under(record.SketchId, recordPlane, liftBox.Min, liftBox.Max)
                 : null;
             var lift = sketchActions.Lift;
@@ -1417,16 +784,16 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
         // ADR-0092 items 6 and 7 (TASK-0326): the outcome of a complete accept, and the waiting proposals, which the queue gives
         // with no read of the session.
-        if (_proposalAccept is { IsCompleted: true } accepted)
+        if (_dispatch?.ProposalAccept is { IsCompleted: true } accepted)
         {
             // ADR-0130 item 4: an applied proposal gives "Applied · Bracket rebuilt" and the button Undo. Finding V178 (TASK-0362):
             // the button holds the count of the log at the end of the accept. Finding V182 (TASK-0367): that count is the count
             // right after the last command of the proposal, from its events, not the count of this frame.
             if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted" } done)
-                _ui.ShowProposalOutcome(done.AppliedText(_acceptedBody), undoAt: _acceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
+                _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
                 _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : $"The accept failed: {accepted.Exception?.GetBaseException().Message}");
-            _proposalAccept = null;
+            _dispatch!.ProposalAccept = null;
             _steps.Forget();
         }
 
@@ -1458,7 +825,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _ui.ShowWorking(_proposalDesk?.Working());
         // ADR-0223 item 4 (phase P17b, TASK-0533): a run in which the commands of an agent change the Document directly.
         _ui.ShowDirect(_proposalDesk?.AgentDirect == true);
-        _shownPreview = preview;
+        _dispatch!.ShownPreview = preview;
         // ADR-0218 item 3 (phase R43, TASK-0527): for each body that the proposal removes, the middle of the top edge of its box on
         // the screen, from the corners in front of the eye, for the word "goes" of the mode Both. A body with no corner in front
         // of the eye has no place.
@@ -1483,7 +850,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _ui.ShowSheets(_sheets?.Live ?? []);
         // ADR-0168 items 1 and 4 (TASK-0408): the texts of the ended commands of the page, and the read of the sheet of the page.
         foreach (var text in _sheetQueue.Poll())
-            _documentMessage = text;
+            _line.Text = text;
         var pageShown = _ui.PageOpen;
         // ADR-0177 item 4 (TASK-0422): the new sheet of a proposal is not in the Document, so the page reads no GetSheet for it.
         if (pageShown && _ui.PageSheetId is { } pageSheet && !_ui.PageProposedNew)
@@ -1527,18 +894,18 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
-        _ui.ShowJointChoice(_jointArm.Ready ? _jointArm.Child : null);
+        _ui.ShowJointChoice(_dispatch!.JointArm.Ready ? _dispatch!.JointArm.Child : null);
         // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps after each change of the bodies, with the version of
         // the lines (ViewLines.ChangesLines), so a command of a sheet starts no check.
         var session = _host.Session;
         var overlaps = _overlaps.Overlaps(session, Interlocked.Read(ref _lineChanges), () => Task.Run(async () =>
             OverlapCheck.Count(await session.Query<Engine.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps));
-        _cards = proposals;
+        _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
         var panel = pageShown
-            ? _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, null, LineOf(_document, _host.FileName, _documentMessage, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), null, null, null, null, null, null, null, 0f, Inset(_window.SafeInsets), null, null, proposals, null)
-            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _documentMessage, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, ringCentre, ringSize, Inset(_window.SafeInsets), values, history, proposals, sketchValues);
+            ? _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, null, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), null, null, null, null, null, null, null, 0f, Inset(_window.SafeInsets), null, null, proposals, null)
+            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, ringCentre, ringSize, Inset(_window.SafeInsets), values, history, proposals, sketchValues);
         ApplyPanel(_renderer.LiveBodies);
         // ADR-0101 item 2: a focus that an action of this frame started or ended shows in this frame.
         _renderer.Focus = _actions?.Focus;
@@ -1596,6 +963,18 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _ui = null;
         _graphicsDevice?.Dispose();
         _graphicsDevice = null;
+    }
+
+    // ADR-0238 item 2: the port of the dispatch on the window: its size, the camera of the host now and the dialogs of SDL.
+    private sealed class WindowPort(NativeThreeDEngine engine) : IWindowPort
+    {
+        private readonly WindowDialogs _dialogs = new(engine._window);
+
+        public Vortice.Vulkan.VkExtent2D Extent => engine._window.Extent;
+
+        public Camera Camera => engine.Camera;
+
+        public IFileDialogs Dialogs => _dialogs;
     }
 }
 

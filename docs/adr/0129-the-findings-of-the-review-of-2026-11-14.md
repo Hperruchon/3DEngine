@@ -16,6 +16,7 @@ affects:
   - 3DEngine.App/DimensionOverlay.cs
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/SketchActions.cs
   - 3DEngine/HostedSession.cs
@@ -90,3 +91,5 @@ less than 1e-9 of its length draws no line.
 
 - 2026-11-14 · TASK-0356 · The record, from the findings V173 to V177 of the codebase review of 2026-11-14.
 - 2026-11-14 · TASK-0356 · Shipped at v0.342.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

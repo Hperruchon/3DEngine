@@ -16,6 +16,7 @@ affects:
   - 3DEngine.App/Ui/PanelAction.cs
   - 3DEngine.App/Ui/DesktopUi.Command.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.Tests/FlatViewTests.cs
   - 3DEngine.ImageTests/FlatViewWindowTests.cs
   - 3DEngine.ImageTests/MixImageTests.cs
@@ -87,3 +88,5 @@ R21b.
   shift of the centre of the picture too.
 - 2026-11-14 · TASK-0374 · ADR-0141 items 1 and 2 amend item 3: a flat view has a scale of its own, which a zoom changes,
   and a far plane behind the box.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

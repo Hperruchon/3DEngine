@@ -12,6 +12,7 @@ affects:
   - 3DEngine.App/SheetExports.cs
   - 3DEngine.App/ProjectFiles.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
   - 3DEngine.App/Ui/DesktopUi.Command.cs
   - 3DEngine.App/Ui/PanelAction.cs
@@ -81,3 +82,5 @@ owner.
 - 2026-11-18 · TASK-0412 · The controls, the dialog and the file (phase R30d).
 - 2026-11-18 · TASK-0412 · Shipped at v0.395, after R30h took v0.394.
 - 2026-11-20 · TASK-0416 · Item 1: one open row (V204, V205); item 3: the name of a content URI (V209) (P0.167).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

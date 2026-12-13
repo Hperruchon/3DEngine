@@ -13,6 +13,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Rows.cs
   - 3DEngine.App/Ui/DesktopUi.History.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.ImageTests/ProposalWindowTests.cs
 enforced-by: 3DEngine.ImageTests/ProposalWindowTests.cs
 ---
@@ -76,3 +77,5 @@ proposal waits. No person used the change in the window.
   under the order of the owner of 2026-11-14.
 - 2026-11-14 · TASK-0358 · Shipped at v0.343.
 - 2026-11-24 · TASK-0463 · ADR-0188 amends item 4: the button Undo after an accept undoes the whole proposal, one step of undo.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

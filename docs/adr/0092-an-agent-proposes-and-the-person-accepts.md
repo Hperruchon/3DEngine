@@ -17,6 +17,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.ImageTests/ProposalArcTests.cs
 enforced-by: Engine.Tests/Http/ProposalsEndpointTests.cs
@@ -182,3 +183,5 @@ first one.
 - 2026-12-07 · TASK-0533 · ADR-0223 items 1 to 3 amend item 2: on the desktop `POST /commands` applies a command of an agent to
   its fork, `POST /queries` reads the fork while one is open, and `POST /document/open` and `POST /document/save` give
   `E-API-PERSON-ONLY`.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

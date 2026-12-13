@@ -39,7 +39,7 @@ internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible
 // A hidden body keeps its mesh and its triangles, but its entity leaves the scene, so the
 // desktop does not draw it, cannot pick it, and leaves it out of the box that the camera
 // frames (ADR-0029 item 3).
-internal sealed class SessionBodies : IDisposable
+internal sealed class SessionBodies : IDisposable, IWindowScene
 {
     private enum Change
     {
@@ -161,6 +161,9 @@ internal sealed class SessionBodies : IDisposable
 
     // Each live body, as the last call of Apply left them.
     public IReadOnlyList<LiveBody> Live => _live;
+
+    // ADR-0238 item 1 (phase P0.221, TASK-0551): the live bodies for the dispatch of the window, with no GPU in a test.
+    IReadOnlyList<LiveBody> IWindowScene.LiveBodies => _live;
 
     // The count of live bodies that are visible and have a mesh.
     public int VisibleCount => _visibility.VisibleCount;

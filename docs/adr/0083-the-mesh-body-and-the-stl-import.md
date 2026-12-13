@@ -29,6 +29,7 @@ affects:
   - 3DEngine.App/ISessionHost.cs
   - 3DEngine.App/LocalSessionHost.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/PhoneFiles.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
@@ -224,3 +225,5 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
   `PlaceByConnectors`, a frame from a mode and nine numbers; a face connector and a datum on a mesh body stay refused.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 1: the control "Home" of the desktop part of TASK-0259 says "Start", and the home
   screen that it opens has "Back to the document" (phase R48).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

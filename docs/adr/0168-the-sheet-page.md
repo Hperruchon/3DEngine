@@ -15,6 +15,7 @@ affects:
   - 3DEngine.App/SheetPage.cs
   - 3DEngine.App/SheetActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
   - 3DEngine.App/Ui/DesktopUi.Sheet.cs
   - 3DEngine.App/Ui/DesktopUi.Home.cs
@@ -127,3 +128,5 @@ offers each other sheet by name only. The texts of the title block need a paper 
   the page sent (V206), and the keys of a pad (V203) (P0.167).
 - 2026-11-20 · TASK-0422 · ADR-0177 items 3 and 4 amend item 1: the button "Sheet" and the page show the sheet of a
   proposal of the agent, with its amber boxes and values, and a new sheet of a proposal takes no tap (R30f).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
