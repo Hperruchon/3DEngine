@@ -1,7 +1,7 @@
 ---
 id: 0551
 title: The dispatch of the window in a class that a test drives
-status: Active
+status: Done
 phase: P0.221
 opened: 2026-12-13
 depends-on: [0550]
@@ -92,8 +92,8 @@ A removed or wrong path of an action of the panel or of an armed tap of the wind
 - [x] A create action reaches its command; "Home", "Back to the document", "Home view" and "Import STL..." act on the
       document files, the panel, the camera and the port.
 - [x] An injection in each moved path makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49168188424).
 
 ## Decisions
 
@@ -116,3 +116,4 @@ Self-review: I read the whole diff before the commit. The moved code is the text
 ## Progress
 
 - 2026-12-13: opened. The owner took the scope "Actions and taps" and the seam "Real state, small port".
+- 2026-12-13: run 49168188424 of `baa09479` passed each of its 7 jobs in attempt 1. Done at v0.535.

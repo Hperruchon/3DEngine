@@ -17299,7 +17299,7 @@ camera and the dialogs) and `MessageLine` (the line of the document). `NativeThr
 and forwards each action and each intent to it. The moved code does the same as before. The 24 ADRs whose citations moved
 name `WindowDispatch.cs` in their affects field, with a history line.
 
-**Proof.** `WindowDispatchTests` holds six tests on a real session, the real panel and a fake port: "Fix here" and a tap send
+**Proof.** Run 49168188424 of `baa09479` passed each of its 7 jobs in attempt 1. `WindowDispatchTests` holds six tests on a real session, the real panel and a fake port: "Fix here" and a tap send
 a fixed `AddJoint` as placed on the face "+z" of the base, and the key Escape ends a second arm; "Face on face" and two taps
 send a planar `AddJoint` with the faces "-z" and "+z"; a joint as placed takes its kind from the choice; "Turn" sends a
 `PlaceBody` of a quarter turn about z, and "Snap" with a selected face sends a `PlaceByConnectors`; a tap while an accept runs
