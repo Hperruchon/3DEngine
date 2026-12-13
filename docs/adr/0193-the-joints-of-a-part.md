@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -171,3 +171,5 @@ preview need no change.
 - 2026-12-11 · TASK-0544 · Amended by ADR-0232 item 1: the record gets `AsPlaced`, true for a joint as placed.
 - 2026-12-12 · TASK-0547 · Amended by ADR-0235: item 1, a joint of a group has a name-based identifier of the command
   `AddGroup` and of its child; item 7, a joint of a group has the place of its group in the order of the log.
+- 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a body can have several parent joints, the first of any kind and each
+  later one planar, and one pass places each body after each of its parents.

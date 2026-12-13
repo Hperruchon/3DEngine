@@ -1,5 +1,6 @@
 using Engine.Contracts.Groups;
 using Engine.Contracts.Joints;
+using Engine.Core.Queries;
 
 namespace ThreeDEngine.Desktop;
 
@@ -18,12 +19,16 @@ internal static class ConstraintTree
     public const string NoMotionWords = "no free motion";
     public const string GroupWords = "group";
     public const string RigidWords = "rigid";
+    public const string ConstraintsWords = "constraints";
+    public const string FailsWords = "fails";
 
     // ADR-0235 item 9 (phase P18, TASK-0547, the answer Q3 A of 2026-12-12): a group is a row with its members under it, a member
     // group as a row too. A body names its group by its first body (LiveBody.ShownId, as GroupRecord.Members). A joint of a group
     // does not put its child under its parent: the group shows them. A group comes at the place of its first body in the order
     // of the bodies.
-    public static IReadOnlyList<ConstraintRow> Of(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, IReadOnlyList<GroupRecord>? groups = null)
+    // ADR-0237 item 4 (phase P11d2, TASK-0550, the answer Q3 B of 2026-12-13): the free motions of the query GetFreeMotions, when
+    // the window has them, give the count of the free motions and the state of each parent joint of a body.
+    public static IReadOnlyList<ConstraintRow> Of(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, IReadOnlyList<GroupRecord>? groups = null, FreeMotionsInfo? motions = null)
     {
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(bodies);
@@ -45,7 +50,7 @@ internal static class ConstraintTree
         {
             if (!seen.Add(body))
                 return;
-            rows.Add(new ConstraintRow(body, depth, holders[body] is { } joint ? Tag(joint, Free(joints, bodies, body)) : null));
+            rows.Add(new ConstraintRow(body, depth, holders[body] is { } joint ? Tag(joint, Free(joints, bodies, body, motions), Parents(joints, bodies, body, motions)) : null));
             foreach (var child in joints.Where(joint => joint.ParentBodyId == body && !ofGroups.Contains(joint.Id) && holders.TryGetValue(joint.ChildBodyId, out var holder) && holder?.Id == joint.Id))
                 Walk(child.ChildBodyId, depth + 1);
         }
@@ -93,16 +98,34 @@ internal static class ConstraintTree
     }
 
     // Item 3: the kind, "as placed" for a joint that AddJoint made with the option asPlaced, and the free motions of the body.
-    public static string Tag(JointRecord joint, (int Moves, int Turns) free)
+    // ADR-0237 item 4: a body with several parent joints adds their count, and the count of the joints that fail, as
+    // "planar, 3 constraints, 1 fails · no free motion".
+    public static string Tag(JointRecord joint, (int Moves, int Turns) free, (int Count, int Fails) parents = default)
     {
         ArgumentNullException.ThrowIfNull(joint);
-        return $"{joint.Kind}{(joint.AsPlaced ? ", " + AsPlacedWords : string.Empty)} · {Motions(free.Moves, free.Turns)}";
+        var several = parents.Count > 1 ? $", {parents.Count} {ConstraintsWords}{(parents.Fails > 0 ? $", {parents.Fails} {FailsWords}" : string.Empty)}" : string.Empty;
+        return $"{joint.Kind}{(joint.AsPlaced ? ", " + AsPlacedWords : string.Empty)}{several} · {Motions(free.Moves, free.Turns)}";
+    }
+
+    // ADR-0237 item 4: the count of the parent joints of the body that place it (tight, with a live parent), and the count of those
+    // that the query gives as "fails".
+    public static (int Count, int Fails) Parents(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, Guid body, FreeMotionsInfo? motions = null)
+    {
+        ArgumentNullException.ThrowIfNull(joints);
+        ArgumentNullException.ThrowIfNull(bodies);
+        var count = joints.Count(joint => joint.ChildBodyId == body && joint.State == JointRecord.Tight && bodies.Any(other => other.Id == joint.ParentBodyId));
+        var fails = motions?.Bodies.FirstOrDefault(item => item.BodyId == body)?.Constraints.Count(state => state.State == ConstraintStates.Fails) ?? 0;
+        return (count, fails);
     }
 
     // Item 3: the free motions of the body from the joints on its path to its root, as the query GetFreeMotions gives them:
     // a pivot gives a turn, a slider a move, a planar joint two moves and a turn, and a fixed joint none.
-    public static (int Moves, int Turns) Free(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, Guid body)
+    // ADR-0237 item 4: with the query, the counts come from its motions, so a body with several parent joints has the motions
+    // that its joints leave together.
+    public static (int Moves, int Turns) Free(IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, Guid body, FreeMotionsInfo? motions = null)
     {
+        if (motions?.Bodies.FirstOrDefault(item => item.BodyId == body) is { } known)
+            return (known.Motions.Count(motion => motion.Motion == FreeMotion.Move), known.Motions.Count(motion => motion.Motion == FreeMotion.Turn));
         var (moves, turns) = (0, 0);
         var seen = new HashSet<Guid>();
         for (var at = body; seen.Add(at) && TurnHandle.HolderOf(joints, bodies, at) is { } joint; at = joint.ParentBodyId)

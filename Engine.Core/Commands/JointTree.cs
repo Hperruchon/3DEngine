@@ -50,21 +50,51 @@ internal static class JointTree
     // Finding E254 of the second codebase review of 2026-11-28 (TASK-0488, the answer Q1 A): the tight joint that holds the body: a
     // tight parent joint whose parent is live. A joint whose parent a command consumed places nothing, so it does not hold its
     // child, and a PlaceBody of the child applies; the joint still counts for the one parent and for a loop.
+    // ADR-0237 item 2 (phase P11d2, TASK-0550): a body with several parent joints is held by the first tight joint, in the order of
+    // the log, whose parent is live.
     public static JointRecord? HolderOf(Document document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return TightParentOf(document.Joints, body) is { } joint && document.Bodies.Any(live => live.Handle.Id == joint.ParentBodyId) ? joint : null;
+        var parents = document.Joints.Where(joint => joint.ChildBodyId == body && joint.State == JointRecord.Tight && document.Bodies.Any(live => live.Handle.Id == joint.ParentBodyId)).ToList();
+        if (parents.Count < 2)
+            return parents.FirstOrDefault();
+        var order = LogOrder(document);
+        return parents.OrderBy(joint => order.GetValueOrDefault(joint.Id, Last)).First();
     }
 
-    // Item 6: true when the body ancestor is on the chain of parents of the body, or is the body. The walk stops at a body that
-    // it has seen, so a tree with a fault of the engine does not stop the session.
+    // ADR-0237 item 6 (phase P11d2, TASK-0550): the first body of the list that several parent joints place (tight, with a live
+    // parent), or null. A consumer that takes one parent joint for each body refuses such a body.
+    public static Guid? SeveralParents(Document document, IEnumerable<Guid> bodies)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(bodies);
+        var live = document.Bodies.Select(body => body.Handle.Id).ToHashSet();
+        return bodies.Cast<Guid?>().FirstOrDefault(body => document.Joints.Count(joint => joint.ChildBodyId == body && joint.State == JointRecord.Tight && live.Contains(joint.ParentBodyId)) > 1);
+    }
+
+    // ADR-0237 item 6: the same test for the child of a joint and each body that the joint moves with it.
+    public static Guid? SeveralParentsBelow(Document document, Guid child)
+        => SeveralParents(document, [child, .. Subtree(document, document.Joints, child, BodyPlacement.Identity).Select(item => item.Body.Handle.Id)]);
+
+    // Item 6: true when the body ancestor is above the body through the parent joints, or is the body. ADR-0237 item 2 (phase
+    // P11d2, TASK-0550): the walk takes each parent joint of a body, so a loop through a later parent is found too. The walk
+    // stops at a body that it has seen, so a tree with a fault of the engine does not stop the session.
     public static bool IsAncestor(IReadOnlyCollection<JointRecord> joints, Guid ancestor, Guid body)
     {
-        var seen = new HashSet<Guid>();
-        for (Guid? at = body; at is { } current && seen.Add(current); at = ParentOf(joints, current)?.ParentBodyId)
+        ArgumentNullException.ThrowIfNull(joints);
+        var seen = new HashSet<Guid> { body };
+        var queue = new Queue<Guid>();
+        queue.Enqueue(body);
+        while (queue.Count > 0)
         {
+            var current = queue.Dequeue();
             if (current == ancestor)
                 return true;
+            foreach (var joint in joints.Where(joint => joint.ChildBodyId == current))
+            {
+                if (seen.Add(joint.ParentBodyId))
+                    queue.Enqueue(joint.ParentBodyId);
+            }
         }
 
         return false;
@@ -318,27 +348,59 @@ internal static class JointTree
 
     // ADR-0195 item 2 (phase K12a, TASK-0490): each live body under the body root through tight joints, with the placement that
     // the tree gives it when root has the placement at, in the order of the walk of Below.
+    // ADR-0237 item 2 (phase P11d2, TASK-0550): the joints make a directed graph with no loop. One pass places each body under the
+    // root after each of its live parents under the root, from the place of each parent (ParentPass.Place); a parent that is not
+    // under the root keeps its placement. A body takes its turn when its last parent under the root has its place, and the
+    // children of a body come in the order of the log of their joints, so a tree keeps the order of the walk before P11d2.
     public static List<(BodyRecord Body, BodyPlacement Placement)> Subtree(Document document, IReadOnlyCollection<JointRecord> joints, Guid root, BodyPlacement at)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(joints);
         var order = LogOrder(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
+        // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint gives no placement, so its child and the bodies under it stay.
+        var tight = joints
+            .Where(joint => joint.State == JointRecord.Tight && (joint.ParentBodyId == root || live.ContainsKey(joint.ParentBodyId)) && live.ContainsKey(joint.ChildBodyId))
+            .OrderBy(joint => order.GetValueOrDefault(joint.Id, Last))
+            .ToList();
+
+        var under = new HashSet<Guid>();
+        var walk = new Queue<Guid>();
+        walk.Enqueue(root);
+        while (walk.Count > 0)
+        {
+            var parent = walk.Dequeue();
+            foreach (var joint in tight.Where(joint => joint.ParentBodyId == parent))
+            {
+                if (joint.ChildBodyId != root && under.Add(joint.ChildBodyId))
+                    walk.Enqueue(joint.ChildBodyId);
+            }
+        }
+
+        var waiting = under.ToDictionary(body => body, body => tight.Count(joint => joint.ChildBodyId == body && (joint.ParentBodyId == root || under.Contains(joint.ParentBodyId))));
+        var placed = new Dictionary<Guid, BodyPlacement> { [root] = at };
+        BodyPlacement PlacementOf(Guid body) => placed.TryGetValue(body, out var placement) ? placement : Placements.Of(live[body]);
+
         var below = new List<(BodyRecord Body, BodyPlacement Placement)>();
-        var seen = new HashSet<Guid> { root };
-        var queue = new Queue<(Guid Body, BodyPlacement Placement)>();
-        queue.Enqueue((root, at));
+        var queue = new Queue<Guid>();
+        queue.Enqueue(root);
         while (queue.Count > 0)
         {
-            var (parent, placement) = queue.Dequeue();
-            // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint gives no placement, so its child and the bodies under it stay.
-            foreach (var joint in joints.Where(joint => joint.ParentBodyId == parent && joint.State == JointRecord.Tight).OrderBy(joint => order.GetValueOrDefault(joint.Id, Last)))
+            var parent = queue.Dequeue();
+            foreach (var joint in tight.Where(joint => joint.ParentBodyId == parent))
             {
-                if (!live.TryGetValue(joint.ChildBodyId, out var child) || !seen.Add(child.Handle.Id))
+                var child = joint.ChildBodyId;
+                if (!waiting.TryGetValue(child, out var count) || placed.ContainsKey(child))
                     continue;
-                var next = Child(placement, joint);
-                below.Add((child, next));
-                queue.Enqueue((child.Handle.Id, next));
+                waiting[child] = --count;
+                if (count > 0)
+                    continue;
+                // The parents of the child are its tight joints in the list, in the order of the log; the root counts as a parent
+                // also when it is not live, as before P11d2.
+                var next = ParentPass.Place([.. tight.Where(other => other.ChildBodyId == child)], PlacementOf)!.Placement;
+                placed[child] = next;
+                below.Add((live[child], next));
+                queue.Enqueue(child);
             }
         }
 

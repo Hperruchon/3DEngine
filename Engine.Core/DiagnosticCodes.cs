@@ -260,6 +260,11 @@ public static class DiagnosticCodes
     // joints would give the result two parent joints or close a loop.
     public const string JointFollowConflict = "E-JOINT-FOLLOW-CONFLICT";
 
+    // ADR-0237 items 5 and 6 (phase P11d2, TASK-0550): a value of a later parent joint, which places nothing, and a consumer that
+    // takes one parent joint for each body, as the travel checks, CheckPoses and the URDF export.
+    public const string JointLaterParent = "E-JOINT-LATER-PARENT";
+    public const string JointParentsUnsupported = "E-JOINT-PARENTS-UNSUPPORTED";
+
     // ADR-0231 item 5 (phase P11c2, TASK-0543): a consumer of the joints that cannot use the kind of a joint, as the URDF export,
     // CheckTravel, CheckEnvelope and CheckPoses with a planar joint.
     public const string JointKindUnsupported = "E-JOINT-KIND-UNSUPPORTED";

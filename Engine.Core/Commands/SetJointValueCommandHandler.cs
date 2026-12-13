@@ -62,6 +62,12 @@ public sealed class SetJointValueCommandHandler : ICommandHandler, ICommandEncod
         var set = (SetJointValueCommand)command;
         if (JointResults.Find(document, set.JointId) is not { } joint)
             return Task.FromResult(JointResults.NotFound(set.JointId));
+        // ADR-0237 item 5 (phase P11d2, TASK-0550, the answer Q2 A of 2026-12-13): the closed forms read the values of the first parent
+        // joint of a body only, so a later parent joint takes no value. The parent joints are the joints that the pass takes: tight,
+        // with a live parent (ParentPass.Parents).
+        var parents = ParentPass.Parents(document.Joints, JointTree.LogOrder(document), document.Bodies.ToDictionary(body => body.Handle.Id), joint.ChildBodyId);
+        if (parents.Count > 1 && parents.Skip(1).Any(other => other.Id == joint.Id) && parents[0] is var first)
+            return Task.FromResult(JointResults.Refused(DiagnosticCodes.JointLaterParent, $"The joint '{joint.Id}' is a later parent joint of the body '{joint.ChildBodyId}', whose first parent joint is '{first.Id}'. Only the first parent joint takes a value (ADR-0237 item 5).").Result);
         if (joint.Kind == Contracts.Joints.JointRecord.Fixed)
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is fixed, and a fixed joint has no value (ADR-0193 item 4)."));
 

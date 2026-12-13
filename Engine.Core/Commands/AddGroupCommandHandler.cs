@@ -104,7 +104,7 @@ public sealed class AddGroupCommandHandler : ICommandHandler, ICommandEncoder
                     return GroupResults.Invalid($"The member '{member}' has no live first body of its own (ADR-0235 item 3).");
                 // The answer Q2 A of 2026-12-12: a body has one parent joint until P11d2.
                 if (JointTree.ParentOf(all, child.Handle.Id) is { } held)
-                    return GroupResults.Refused(DiagnosticCodes.GroupMemberHeld, $"The body '{child.Handle.Id}' of the member '{member}' is the child of the joint '{held.Id}', and a body has one parent joint (ADR-0235 item 3).");
+                    return GroupResults.Refused(DiagnosticCodes.GroupMemberHeld, $"The body '{child.Handle.Id}' of the member '{member}' is the child of the joint '{held.Id}', and a joint of a group is fixed, but a later parent joint of a body must be planar (ADR-0237 item 1).");
                 if (JointTree.IsAncestor(all, child.Handle.Id, first.Handle.Id))
                     return GroupResults.Refused(DiagnosticCodes.GroupMemberHeld, $"The body '{child.Handle.Id}' of the member '{member}' is above the first body '{first.Handle.Id}' in the tree of the joints, so its joint closes a loop (ADR-0235 item 3).");
 

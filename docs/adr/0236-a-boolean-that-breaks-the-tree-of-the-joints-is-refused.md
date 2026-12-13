@@ -1,13 +1,13 @@
 ---
 id: 0236
 title: A boolean that would break the tree of the joints is refused
-status: Accepted
+status: Amended
 topic: Assembly, joints
 date: 2026-12-13
 supersedes: []
 superseded-by: []
 amends: ['0227']
-amended-by: []
+amended-by: ['0237']
 affects:
   - Engine.Core/DiagnosticCodes.cs
   - Engine.Core/Commands/JointFollow.cs
@@ -89,3 +89,5 @@ check of a loop stays.
 
 - 2026-12-13 · TASK-0549 · Accepted: the answer Q1 A of the owner of 2026-12-13 to the codebase review of 2026-12-13. Amends
   ADR-0227 item 1. Corrects findings E271 and E272.
+- 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a result whose later parent joint is planar is taken. A later parent
+  joint of another kind and a loop stay refused.

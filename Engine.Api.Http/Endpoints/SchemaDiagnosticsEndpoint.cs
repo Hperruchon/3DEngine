@@ -139,6 +139,8 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.GroupInvalid, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.GroupMemberHeld, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.JointFollowConflict, "Error", "JOINT"), // ADR-0236 item 2, TASK-0549
+        new(DiagnosticCodes.JointLaterParent, "Error", "JOINT"), // ADR-0237 item 5, TASK-0550
+        new(DiagnosticCodes.JointParentsUnsupported, "Error", "JOINT"), // ADR-0237 item 6, TASK-0550
         new(DiagnosticCodes.HoleFaceNotFound,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HoleFaceCurved,        "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HolePointOffFace,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496

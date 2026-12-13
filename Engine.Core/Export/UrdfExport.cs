@@ -43,6 +43,9 @@ public static class UrdfExport
         // not write it as another type.
         if (held.Select(body => JointTree.HolderOf(document, body.Handle.Id)!).FirstOrDefault(joint => joint.Kind is not (JointRecord.Fixed or JointRecord.Pivot or JointRecord.Slider)) is { } other)
             return (null, new ErrorDetail(DiagnosticCodes.JointKindUnsupported, $"The joint '{other.Id}' is {other.Kind}, and the URDF export writes fixed, pivot and slider joints only (ADR-0231 item 5)."));
+        // ADR-0237 item 6 (phase P11d2, TASK-0550): a link of URDF has one parent joint, so a body with several parents is refused.
+        if (JointTree.SeveralParents(document, held.Select(body => body.Handle.Id)) is { } several)
+            return (null, new ErrorDetail(DiagnosticCodes.JointParentsUnsupported, $"The body '{several}' has several parent joints, and a link of the URDF export has one parent joint (ADR-0237 item 6)."));
         var roots = new HashSet<Guid>();
         foreach (var body in held)
         {
