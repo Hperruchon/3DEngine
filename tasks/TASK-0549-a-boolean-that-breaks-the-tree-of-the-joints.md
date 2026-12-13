@@ -1,7 +1,7 @@
 ---
 id: 0549
 title: A boolean that would break the tree of the joints is refused
-status: Active
+status: Done
 phase: P0.220
 opened: 2026-12-13
 depends-on: [0548]
@@ -68,8 +68,8 @@ A boolean cannot give the Document a tree of joints that `AddJoint` would refuse
 - [x] A boolean that keeps one parent and no loop applies as before.
 - [x] `AddJoint` with the identifier of a joint of a group is refused with `E-JOINT-ID-IN-USE`.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49118366478).
 
 ## Decisions
 
@@ -91,3 +91,4 @@ Self-review: I read the whole diff before the commit. The check maps the ends as
 ## Progress
 
 - 2026-12-13: opened. The owner took Q1 A of the codebase review of 2026-12-13.
+- 2026-12-13: run 49118366478 of `cc86fb9a` passed each of its 7 jobs in attempt 1. Done at v0.533.

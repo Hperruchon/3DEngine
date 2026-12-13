@@ -17218,7 +17218,7 @@ the order of the log, and the group of a joint of a group. A `Hole`, a `Translat
 one body, so they need no check. Finding E272: `AddJoint` refuses with `E-JOINT-ID-IN-USE` an identifier that a joint of the
 Document has, as a joint of a group; until now the bus threw.
 
-**Proof.** `BooleanJointTests` holds five tests, four with the native backend: the three probes of the review are refused
+**Proof.** Run 49118366478 of `cc86fb9a` passed each of its 7 jobs in attempt 1. `BooleanJointTests` holds five tests, four with the native backend: the three probes of the review are refused
 with the code and the named joint, and each applies after the removal of that joint, with one parent and a root that stays in
 place; a union of a child with a free body and a union of a parent with its child apply as before; and `AddJoint` with the
 identifier of a joint of a group is refused. Ten injections, each restored from its saved text, made a named test fail: no
