@@ -13,7 +13,7 @@ namespace ThreeDEngine.Desktop;
 // into a draw list relative to the eye, and the Vulkan layer executes the list
 // (ADR-0023). The window and the image test use this one renderer, so the test draws
 // what the person sees (TASK-0076).
-internal sealed unsafe class SceneRenderer : IDisposable
+internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 {
     // The colour of the clear: red, green and blue from 0 to 1. ADR-0078 item 1 (TASK-0246): the viewport-clear of the
     // theme of the redesign, in place of the green key of the first image tests, which read this field.

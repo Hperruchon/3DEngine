@@ -11,6 +11,7 @@ amended-by: ['0101', '0138', '0174', '0229']
 affects:
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
   - 3DEngine.App/Ui/DesktopUi.Panel.cs
@@ -118,3 +119,5 @@ line in this window yet.
   on each display, folded to the first row; with no selection the file name opens the file menu.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 2 amends item 4: the first row gives the state of the status line, with the
   count of the overlaps (phase R49).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

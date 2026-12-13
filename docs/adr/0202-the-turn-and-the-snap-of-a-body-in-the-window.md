@@ -13,6 +13,7 @@ affects:
   - 3DEngine.App/SnapArm.cs
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.Place.cs
   - 3DEngine.App/Ui/DesktopUi.Command.cs
   - 3DEngine.App/Ui/DesktopUi.Orbit.cs
@@ -119,3 +120,5 @@ body with two taps and no number. The log gets one `PlaceBody` or one `PlaceByCo
   owner answered "Ring if room" for the place of the two tools on the ring (item 1).
 - 2026-12-05 · TASK-0520 · Amended by ADR-0212: a mesh body that no joint holds gets "Turn", "Snap" with no selected face and
   "Joint" (items 1 and 5).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

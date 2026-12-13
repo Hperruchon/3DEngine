@@ -12,6 +12,7 @@ affects:
   - 3DEngine.App/ProjectFiles.cs
   - 3DEngine.App/ISessionHost.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/PhoneFiles.cs
   - 3DEngine.App/Ui/PanelAction.cs
   - 3DEngine.App/Ui/DesktopUi.cs
@@ -111,3 +112,5 @@ the dialogs of the system need a person: the tests give their results as samples
 - 2026-11-09 · TASK-0328 · ADR-0106 amends item 1: the dialog of "Open project..." shows "Project or STL" first, and an STL
   file chosen there goes to the import.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 4 amends item 1: the four file controls are in the file menu on the file name.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

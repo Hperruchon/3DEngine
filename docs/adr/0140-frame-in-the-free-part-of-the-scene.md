@@ -16,6 +16,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Views.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.Tests/FrameFreePartTests.cs
   - 3DEngine.ImageTests/FrameFreePartWindowTests.cs
 enforced-by: 3DEngine.Tests/FrameFreePartTests.cs
@@ -74,3 +75,5 @@ it.
   at the left does.
 - 2026-11-18 · TASK-0406 · ADR-0166 item 4 amends item 2: in a flat view the box, as the view shows it, fills 0.9 of the
   part on its tighter side.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -15,6 +15,7 @@ affects:
   - 3DEngine.App/SheetPage.cs
   - 3DEngine.App/SheetActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
   - 3DEngine.App/Ui/PanelAction.cs
   - 3DEngine.ImageTests/SheetSectionPageTests.cs
@@ -83,3 +84,5 @@ no place of the projection is proposed.
 - 2026-11-18 · TASK-0413 · The record, for the action of the page of row R30h (ADR-0169 item 8).
 - 2026-11-18 · TASK-0413 · Shipped at v0.396.
 - 2026-11-20 · TASK-0416 · Item 2: "Section" for a flat frame (V208), and the end of a section (V204, V205) (P0.167).
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -741,6 +741,8 @@ Therefore each approved objective must have a track here.
   names the joint to remove first. v0.533, TASK-0549, ADR-0236.
 - P11d2 — A body can have several parent joints, the first of any kind and each later one planar: a shelf board on a side,
   the back and the floor is fixed and follows each of them. v0.534, TASK-0550, ADR-0237.
+- P0.221 — The actions of the panel and the armed taps of the window run in a class that a test drives, so a removed path
+  makes a test fail. v0.535, TASK-0551, ADR-0238.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -976,7 +978,7 @@ This track removes each condition that blocks other work.
 | P0.218 | A gate fails when a row is done and the section "Shipped" has no line for it (G10 A of 2026-12-06). The task first injects a row with no line and watches the gate fail. Done at v0.519 (TASK-0535): `ShippedGateTests` fails when a row says "Done at", or a Done task names it as its phase, and no line of "Shipped" names it, and when a line of "Shipped" has no label. | 1 |
 | P0.219 | The charter gets an objective for the work of the person with an agent, and each pending row cites its objectives (G12 item 9 A of 2026-12-06). The owner chose the words on 2026-12-06 (the answer A): the twenty-first objective, "A person and an agent design together. The agent proposes a change, and the person sees the result and its checks before a decision. In a host that draws, only the Accept of the person changes the Document of the person. The agent uses the same commands and queries as each other consumer." The words "in a host that draws" keep anti-objective 7 true: with no person, automation drives each capability. The charter gets a section "The work with an agent" after objective 20; the heading, `docs/glossary.md`, `docs/INDEX.md` and `ObjectiveReferenceGateTests` (its count of 20) change to 21, and an injection proves the gate. Each "No objective yet" of the section "Order" becomes a citation of the new objective. `ObjectiveReferenceGateTests` checks each citation. Done at v0.518 (TASK-0534): the charter has "The twenty-one objectives" and the section "The work with an agent" with objective 21 in the words of the owner; the gate reads a citation in the plural ("Objectives 9 and 11") and fails when a line of the list "Next" cites no objective and does not say "Track 0"; P23 and R39 cite objective 21. | 1 |
 | P0.220 | Finding E271 (high) of the codebase review of 2026-12-13: a `Union`, an `Intersect` or a `Subtract` whose follow of the joints (ADR-0227 item 1) would give the result two parent joints or close a loop is refused with a code, and the message names the joint to remove first (the answer Q1 A of the owner of 2026-12-13). Finding E272: `AddJoint` refuses the identifier of a joint of a group. Before P11d2, which changes the same rule of ADR-0193 item 6. Done at v0.533 (TASK-0549, ADR-0236): the new code `E-JOINT-FOLLOW-CONFLICT`, a check before the backend, and the name of the group of a joint in the message. |
-| P0.221 | Finding V246 (medium) of the codebase review of 2026-12-13: the dispatch of the actions of the window moves out of `NativeThreeDEngine.cs` into a class that a test drives, so that a removed host path makes a test fail. On 2026-12-13 the owner chose a task of its own (P11d2 changed one line of the file and named V246). Before the next product row. Track 0. |
+| P0.221 | Finding V246 (medium) of the codebase review of 2026-12-13: the dispatch of the actions of the window moves out of `NativeThreeDEngine.cs` into a class that a test drives, so that a removed host path makes a test fail. On 2026-12-13 the owner chose a task of its own (P11d2 changed one line of the file and named V246). Before the next product row. Track 0. Done at v0.535 (TASK-0551, ADR-0238): `WindowDispatch` holds the switch of the actions and the armed taps, and `WindowDispatchTests` drives it on a real session; the reads of the frame stay in the host. |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1303,8 +1305,7 @@ Each line gives the row, what the owner gets, its objectives and the reason for 
 same time (G3 A). A row of track 0 says "Track 0" in place of an objective. `ObjectiveReferenceGateTests` fails when a line
 cites no objective and does not say "Track 0" (P0.219).
 
-Now, in either lane: P0.221 — the dispatch of the actions of the window in a class that a test drives (V246). Track 0.
-Then each lane starts with its first row.
+Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
@@ -1608,6 +1609,8 @@ The rules and the dated order until 2026-12-06:
    boolean that would break the tree of the joints. The next row of the lane of the constraints is P11d2.
    On 2026-12-13 the owner said "Start P11d2" and took Q1 B, Q2 A, Q3 B and Q4 A. P11d2 (TASK-0550, v0.534, ADR-0237) gives
    a body several parent joints. The owner chose a task of its own for finding V246, P0.221, before the next product row.
+   On 2026-12-13 the owner said "Start P0.221" and took the scope "Actions and taps" and the seam "Real state, small port".
+   P0.221 (TASK-0551, v0.535, ADR-0238) moves the dispatch of the window into a class that a test drives.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

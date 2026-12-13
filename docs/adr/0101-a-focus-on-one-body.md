@@ -11,6 +11,7 @@ amended-by: []
 affects:
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/NativeThreeDEngine.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/SceneRenderer.cs
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
@@ -89,3 +90,5 @@ narrower. No person used a focus in this window yet.
 - 2026-11-10 · TASK-0315 · The record, with the answers Q4 A and Q5 A of 2026-11-08 and the judgement of the session on
   items 4, 6, 7 and 8.
 - 2026-11-10 · TASK-0315 · Shipped at v0.323.
+- 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
+  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
