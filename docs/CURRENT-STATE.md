@@ -17262,7 +17262,7 @@ task does not correct V247 (the turn of a body) or V248 (the hidden bodies of th
 hold. It does not change `TurnHandle.cs`, whose finding V242 is open: the window takes the first parent joint as the holder
 when that joint is tight, and ADR-0237 says the difference.
 
-**Proof.** `SeveralParentsTests` holds ten tests, one with the native backend: the shelf board on three faces is fixed and
+**Proof.** Run 49138543344 of `a354260d` passed each of its 7 jobs in attempt 1. `SeveralParentsTests` holds ten tests, one with the native backend: the shelf board on three faces is fixed and
 follows the back, the side and the floor; a move of the floor places the board after each parent; two faces leave one move
 along z; the walk of the motions stops at the board; a face that cannot hold fails and refuses no edit; a later face on a
 slider holds, then fails; the refusals of a later kind, a later value, a `PlaceBody`, a loop and the four consumers; a loose

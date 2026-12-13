@@ -1,7 +1,7 @@
 ---
 id: 0550
 title: Several parent joints of a body
-status: Active
+status: Done
 phase: P11d2
 opened: 2026-12-13
 depends-on: [0549]
@@ -95,8 +95,8 @@ its parents, and the query and the tree give the state of each body and of each 
 - [x] An open of the file gives the same places.
 - [x] The structure tree shows the count of the parent joints and the count of the joints that fail.
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49138543344).
 
 ## Decisions
 
@@ -120,3 +120,4 @@ Self-review: I read the whole diff before the commit. Two faults found and corre
 ## Progress
 
 - 2026-12-13: opened. The owner said "Start P11d2" and took Q1 B, Q2 A, Q3 B and Q4 A, and "Own task" for V246.
+- 2026-12-13: run 49138543344 of `a354260d` passed each of its 7 jobs in attempt 1. Done at v0.534.
