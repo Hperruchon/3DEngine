@@ -89,6 +89,12 @@ public sealed class SubtractCommandHandler : ICommandHandler, ICommandEncoder
                     $"The minuend and the subtrahend are the same body '{subtract.MinuendBodyId}'. Give two different bodies.")));
         }
 
+        // ADR-0236 item 2 (phase P0.220, TASK-0549, the answer Q1 A of 2026-12-13): the follow of the joints must not give the
+        // result two parent joints or close a loop, so such a step is refused before the backend, on each backend.
+        if (JointFollow.Conflict(document, subtract.MinuendBodyId, subtract.SubtrahendBodyId) is { } conflict)
+            return Task.FromResult(CommandHandlerResult.Failure(new ErrorDetail(
+                DiagnosticCodes.JointFollowConflict, JointFollow.Refusal(document, conflict, "subtract", subtract.MinuendBodyId, subtract.SubtrahendBodyId))));
+
         // 2. Backend must support booleans (the managed stub does not).
         var boolean = backend.TryGet<IBooleanOps>();
         if (boolean is null)

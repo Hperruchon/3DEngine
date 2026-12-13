@@ -176,7 +176,9 @@ public sealed class AddJointCommandHandler : ICommandHandler, ICommandEncoder
         var add = (AddJointCommand)command;
 
         // Item 1: a joint takes the identifier of its command, so a command that the log holds is refused, as for a sheet.
-        if (Features.FeatureList.Of(document).Holds(add.CommandId))
+        // ADR-0236 item 3 (phase P0.220, TASK-0549, finding E272 of the codebase review of 2026-12-13): a joint of a group has an
+        // identifier that the log does not hold, so the joints of the Document are checked too.
+        if (Features.FeatureList.Of(document).Holds(add.CommandId) || document.Joints.Any(joint => joint.Id == add.CommandId))
             return JointResults.Refused(DiagnosticCodes.JointIdInUse, $"The log holds a command with the id '{add.CommandId}', and a joint takes the id of its command.");
 
         if (!JointRecord.Kinds.Contains(add.Kind))

@@ -7,7 +7,7 @@ date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0193', '0194']
-amended-by: ['0228']
+amended-by: ['0228', '0236']
 affects:
   - Engine.Contracts/BodyRecord.cs
   - Engine.Core/CommandBus.cs
@@ -113,3 +113,6 @@ a cut removes keeps its old frame, and no check reports it before P25.
 - 2026-12-10 · TASK-0539 · Shipped at v0.523.
 - 2026-12-10 · TASK-0540 · Amended by ADR-0228: item 2, a frame goes through the move of the step that consumed its body, and a
   frame that the bus reads again keeps its direction U.
+- 2026-12-13 · TASK-0549 · Amended by ADR-0236: item 1, a `Union`, an `Intersect` or a `Subtract` whose follow would give the
+  result two parent joints or close a loop is refused with `E-JOINT-FOLLOW-CONFLICT` (finding E271 of the codebase review of
+  2026-12-13).
