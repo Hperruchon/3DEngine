@@ -256,6 +256,10 @@ public static class DiagnosticCodes
     public const string JointLimit = "E-JOINT-LIMIT";
     public const string JointPlaced = "E-JOINT-PLACED";
 
+    // ADR-0236 item 2 (phase P0.220, TASK-0549, finding E271 of the codebase review of 2026-12-13): a boolean whose follow of the
+    // joints would give the result two parent joints or close a loop.
+    public const string JointFollowConflict = "E-JOINT-FOLLOW-CONFLICT";
+
     // ADR-0231 item 5 (phase P11c2, TASK-0543): a consumer of the joints that cannot use the kind of a joint, as the URDF export,
     // CheckTravel, CheckEnvelope and CheckPoses with a planar joint.
     public const string JointKindUnsupported = "E-JOINT-KIND-UNSUPPORTED";

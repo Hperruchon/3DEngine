@@ -91,6 +91,52 @@ internal static class JointFollow
         return new Outcome(changed, bodies);
     }
 
+    // ADR-0236 item 1 (phase P0.220, TASK-0549, finding E271 of the codebase review of 2026-12-13): a step that makes one body of
+    // first and second, as a Union, an Intersect or a Subtract does, would give the joints of both to the one result. The check
+    // maps second to first, as the follow maps both to the result, and gives the joint that would break the rule of one parent: a
+    // second parent joint of the result (Other is the first one), or a parent joint that closes a loop (Other is null). A joint
+    // whose two bodies end at one body keeps its record and places nothing (ADR-0227 item 1), so it counts for neither.
+    public sealed record Break(JointRecord Joint, JointRecord? Other);
+
+    public static Break? Conflict(Document document, Guid first, Guid second)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document.Joints.Count == 0)
+            return null;
+
+        var graph = FeatureGraph.Of(document);
+        var live = document.Bodies.ToDictionary(body => body.Handle.Id);
+        var order = JointTree.LogOrder(document);
+        Guid Merged(Guid body) => End(graph, live, body) is var end && end == second ? first : end;
+
+        var after = new List<(JointRecord Joint, JointRecord Merged)>();
+        foreach (var joint in document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, JointTree.Last)))
+        {
+            var (parent, child) = (Merged(joint.ParentBodyId), Merged(joint.ChildBodyId));
+            if (parent != child)
+                after.Add((joint, joint with { ParentBodyId = parent, ChildBodyId = child }));
+        }
+
+        var parents = after.Where(pair => pair.Merged.ChildBodyId == first).ToList();
+        if (parents.Count > 1)
+            return new Break(parents[1].Joint, parents[0].Joint);
+        var merged = after.Select(pair => pair.Merged).ToList();
+        return parents.Count == 1 && JointTree.IsAncestor(merged, first, parents[0].Merged.ParentBodyId) ? new Break(parents[0].Joint, null) : null;
+    }
+
+    // ADR-0236 item 2: the refusal of the step, which names the joint to remove first and its group, if it has one.
+    public static string Refusal(Document document, Break conflict, string verb, Guid first, Guid second)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(conflict);
+        string Name(JointRecord joint) => document.Groups.FirstOrDefault(group => group.Joints.Contains(joint.Id)) is { } group
+            ? $"'{joint.Id}' (a joint of the group '{group.Name}')"
+            : $"'{joint.Id}'";
+        return conflict.Other is { } other
+            ? $"To {verb} the bodies '{first}' and '{second}' would make the result the child of the joints {Name(other)} and {Name(conflict.Joint)}, and a body has one parent joint. Remove the joint {Name(conflict.Joint)} first (ADR-0236 item 1)."
+            : $"To {verb} the bodies '{first}' and '{second}' would make the joint {Name(conflict.Joint)} close a loop of joints. Remove the joint {Name(conflict.Joint)} first (ADR-0236 item 1).";
+    }
+
     // Item 1: the live body at the end of the chain of consumers of the body, or the body itself when the end is not live (a
     // consumer that is not a move or a cut, or a step that an Undo reversed).
     private static Guid End(FeatureGraph graph, IReadOnlyDictionary<Guid, BodyRecord> live, Guid body)

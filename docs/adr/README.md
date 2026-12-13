@@ -231,7 +231,7 @@ names. Do not read all of them.
 | [0224](0224-open-project-opens-a-project.md) | "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do | Accepted | Persistence, clients | 0106 | — |
 | [0225](0225-one-tolerance-for-the-checks-of-an-assembly.md) | One tolerance for the checks of an assembly, from the global length value of the charter | Amended | Kernel, queries, assembly | 0182 | 0226 |
 | [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Accepted | Contracts, assembly | 0060, 0225 | — |
-| [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228 |
+| [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228, 0236 |
 | [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232, 0233 |
 | [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Accepted | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | — |
 | [0230](0230-the-closed-forms-of-several-planar-parents.md) | The closed forms that place a body from several planar parents, proved by tests before the record of planar | Accepted | Geometry, assembly | — | — |
@@ -240,6 +240,7 @@ names. Do not read all of them.
 | [0233](0233-fix-here-and-face-on-face.md) | Fix here and Face on face - two shortcuts of a joint on the ring of a body | Accepted | Window, assembly | 0212, 0228 | — |
 | [0234](0234-the-kind-of-each-dimension.md) | The kind of each dimension - outside size, thickness, opening and spacing | Accepted | Window, measuring | 0056, 0125 | — |
 | [0235](0235-groups-of-bodies.md) | Groups of bodies, rigid by default | Accepted | Assembly, joints | 0193, 0232 | — |
+| [0236](0236-a-boolean-that-breaks-the-tree-of-the-joints-is-refused.md) | A boolean that would break the tree of the joints is refused | Accepted | Assembly, joints | 0227 | — |
 
 ## Topics
 

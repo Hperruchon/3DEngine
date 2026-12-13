@@ -38,6 +38,11 @@ internal static class BooleanStep
         if (operands.First == operands.Second)
             return Failure(DiagnosticCodes.GeomInvalidParam, $"The first and the second body are the same body '{operands.First}'. Give two different bodies.");
 
+        // ADR-0236 item 2 (phase P0.220, TASK-0549, the answer Q1 A of 2026-12-13): the follow of the joints must not give the
+        // result two parent joints or close a loop, so such a step is refused before the backend, on each backend.
+        if (JointFollow.Conflict(document, operands.First, operands.Second) is { } conflict)
+            return Failure(DiagnosticCodes.JointFollowConflict, JointFollow.Refusal(document, conflict, verb, operands.First, operands.Second));
+
         // 2. The backend must support booleans (the managed backend does not).
         var boolean = backend.TryGet<IBooleanOps>();
         if (boolean is null)

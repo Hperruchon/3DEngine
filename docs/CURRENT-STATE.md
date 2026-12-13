@@ -17203,3 +17203,33 @@ this commit; the probes ran outside the repository; V242 is by reading only, bec
 New tests: 0. The test list holds 3842 (2290 in `Engine.Tests`, 404 in `3DEngine.Tests`, 1145 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 2 high, 13 medium and 30
 low. The failed runs since the entry v0.531: none.
+
+## v0.533 — A boolean that would break the tree of the joints is refused (P0.220, TASK-0549)
+
+Finding E271 (high) of the codebase review of 2026-12-13: the follow of the joints of K32 let a `Union`, an `Intersect` or a
+`Subtract` give its result two parent joints, or close a loop of joints. On 2026-12-13 the owner took Q1 A of the review:
+refuse such a boolean, and name the joint to remove first. ADR-0236 records it and amends ADR-0227 item 1.
+
+**What changed.** `JointFollow.Conflict` computes the joints after the follow before the backend: each end goes to the end of
+its chain of consumers, and the two operands go to one body. A joint whose two ends are then one body is skipped, as before.
+`BooleanStep` (`Union`, `Intersect`) and `SubtractCommandHandler` refuse with the new code `E-JOINT-FOLLOW-CONFLICT` when the
+one body has two parent joints or its parent joint closes a loop. The message names the joint to remove first, the second in
+the order of the log, and the group of a joint of a group. A `Hole`, a `Translate` and a `Rotate` consume one body and make
+one body, so they need no check. Finding E272: `AddJoint` refuses with `E-JOINT-ID-IN-USE` an identifier that a joint of the
+Document has, as a joint of a group; until now the bus threw.
+
+**Proof.** Run 49118366478 of `cc86fb9a` passed each of its 7 jobs in attempt 1. `BooleanJointTests` holds five tests, four with the native backend: the three probes of the review are refused
+with the code and the named joint, and each applies after the removal of that joint, with one parent and a root that stays in
+place; a union of a child with a free body and a union of a parent with its child apply as before; and `AddJoint` with the
+identifier of a joint of a group is refused. Ten injections, each restored from its saved text, made a named test fail: no
+check in the union, no check in the cut, two parents taken, a loop taken, the first parent named, a kept joint counted, the
+second operand not merged, the group not named, the identifier of a joint of a group taken, and the code missing from
+`/schema/diagnostics`.
+
+Not verified:
+- The window shows the message of a refusal as for each other refusal; no test of the window covers this code.
+
+New tests: 5 in `Engine.Tests`. The test list holds 3847 (2295 in `Engine.Tests`, 404 in `3DEngine.Tests`, 1145 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: one,
+`E-JOINT-FOLLOW-CONFLICT`. Open findings: 0 critical, 1 high, 13 medium and 29 low (E271 and E272 are fixed). Product
+milestones since the review of v0.531: 0. The failed runs since the entry v0.532: none.
