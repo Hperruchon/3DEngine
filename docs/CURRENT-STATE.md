@@ -17177,3 +17177,29 @@ New tests: 6 in `Engine.Tests` and 3 in `3DEngine.ImageTests`. The test list hol
 `3DEngine.Tests`, 1145 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
 four. Since the review of v0.513, 15 product milestones followed it, so a codebase review comes before the next product
 milestone. The failed runs since the entry v0.530: none.
+
+## v0.532 — The codebase review of 2026-12-13 (governance, TASK-0548)
+
+Fifteen product milestones follow v0.513, the version that the review of 2026-12-06 examined, so the next product milestone,
+P11d2, needed a review. `docs/reviews/2026-12-13-codebase-review.md` examines `dbf61c82`, the merge of P18. Four agents read
+the range `299e19f8..dbf61c82` and changed no file in the repository; the session read each of their findings in the code, and
+ran the probes of the high finding again.
+
+R47 fixed V245 and T212, and P17b made T211 smaller. One new finding is high: E271, the follow of a boolean (K32) gives a body
+two parent joints or closes a loop of joints, so two joints give two places to one body and a root moves. Its correction waits
+for the answer of the owner to Q1, and a task of track 0 corrects it before P11d2. Two new findings are medium: V248, "Hidden
+too" never adds a hidden body to the openings and the spacings of R40; and T216, the open risk R-0098 was in the section
+"Accepted compromises", where the register gate does not read it. Six are low: E272, E273, E274, T217, T218 and T219. V246,
+E269, T214 and V242 are wider. A medium or low finding gets no task of its own (`docs/templates.md`, section 7).
+
+This task corrects three false statements that the review found: `tasks/TASK-0523-*.md` had the status Active, and its Outcome
+and the entry v0.511 say Done; R-0098 moves to the section "Open"; and R-0090 gets a progress line with the hash of the probe
+of P11c2, `3a9275e9…`.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Run 49031603305 of
+`dbf61c82`, the examined merge, passed each of its 7 jobs in attempt 1. Not verified: continuous integration has not run on
+this commit; the probes ran outside the repository; V242 is by reading only, because nobody timed the window.
+
+New tests: 0. The test list holds 3842 (2290 in `Engine.Tests`, 404 in `3DEngine.Tests`, 1145 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 2 high, 13 medium and 30
+low. The failed runs since the entry v0.531: none.
