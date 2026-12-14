@@ -192,6 +192,30 @@ public class IntentParityTests
         Assert.Equal([new CancelIntent(ByKey: true)], onHandle.Step([new KeySample(InputKey.Escape, true, KeyModifiers.None, 20 * Ms)]));
     }
 
+    // ADR-0241 item 1 (phase R38b2, TASK-0554): a drag that starts on the selected body that a joint holds moves it and does not
+    // orbit, with the mouse and with a finger; a press on it that does not move stays a click or a tap, which selects.
+    [Fact]
+    public void A_Press_On_The_Held_Body_Drags_It_And_A_Tap_Still_Selects()
+    {
+        foreach (var steps in new[]
+        {
+            (Down: Mouse(100, 100, PointerButtons.Left, PointerPhase.Down, 0), Move: Mouse(140, 100, PointerButtons.Left, PointerPhase.Move, 10 * Ms), Up: Mouse(140, 100, PointerButtons.Left, PointerPhase.Up, 20 * Ms)),
+            (Down: Touch(1, 100, 100, PointerPhase.Down, 0), Move: Touch(1, 140, 100, PointerPhase.Move, 10 * Ms), Up: Touch(1, 140, 100, PointerPhase.Up, 20 * Ms)),
+        })
+        {
+            var machine = new IntentMachine { HitTest = (_, _) => GizmoHandle.Body };
+            var intents = machine.Step([steps.Down]).Concat(machine.Step([steps.Move])).Concat(machine.Step([steps.Up])).ToList();
+            Assert.Contains(new GizmoStartIntent(GizmoHandle.Body, 100, 100), intents);
+            Assert.Contains(new GizmoEndIntent(140, 100), intents);
+            Assert.DoesNotContain(intents, intent => intent is OrbitIntent or SelectIntent);
+
+            var tapped = new IntentMachine { HitTest = (_, _) => GizmoHandle.Body };
+            var tap = tapped.Step([steps.Down]).Concat(tapped.Step([steps.Up with { X = 100, TimestampNs = 50 * Ms }])).ToList();
+            Assert.Contains(new SelectIntent(100, 100), tap);
+            Assert.DoesNotContain(tap, intent => intent is GizmoStartIntent);
+        }
+    }
+
     // Decision D4: the action of a gesture is a setting.
     [Fact]
     public void A_Setting_Moves_An_Action_To_Another_Gesture()

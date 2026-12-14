@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0038']
-amended-by: ['0240']
+amended-by: ['0240', '0241']
 affects:
   - 3DEngine.App/SessionJoints.cs
   - 3DEngine.App/TurnHandle.cs
@@ -141,3 +141,4 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
 - 2026-12-14 · TASK-0553 · ADR-0240 amends item 1 (the joint gizmo on a held body), item 3 (the ring of a planar joint, and the
   handle Turn), item 6 (the travel is read again after a change of a shape, a place or a joint, V242) and item 7 (a slider and a
   planar joint get a drag, in millimetres).
+- 2026-12-14 · TASK-0554 · ADR-0241 amends item 3: a press on the selected body of a pivot turns it as the ring does.

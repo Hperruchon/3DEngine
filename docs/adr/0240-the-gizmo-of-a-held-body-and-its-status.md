@@ -1,13 +1,13 @@
 ---
 id: 0240
 title: The gizmo of a held body and its status
-status: Accepted
+status: Amended
 topic: Assembly, window
 date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0038', '0199', '0229', '0232', '0237']
-amended-by: []
+amended-by: ['0241']
 affects:
   - 3DEngine.Core/Gizmo/TranslateGizmo.cs
   - 3DEngine.Core/Input/Intents.cs
@@ -137,3 +137,5 @@ This decision is R38b1.
 ## History
 
 - 2026-12-14 · TASK-0553 · Accepted.
+- 2026-12-14 · TASK-0554 · ADR-0241 amends items 1, 4 and 7: a press on the selected held body moves it along its free moves,
+  through the point under the press.

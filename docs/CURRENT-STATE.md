@@ -17431,3 +17431,42 @@ New tests: 10 in `3DEngine.ImageTests`. The test list holds 3881 (2312 in `Engin
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
 critical, 1 high, 11 medium and 27 low (V242 is corrected in part and stays open). Product milestones since the review of
 v0.531: 3 (P11d2, P11e and R38b1). The failed runs since the entry v0.536: none.
+
+## v0.538 — A drag of a held body along its free motions (R38b2, TASK-0554)
+
+Row R38b, objectives 9 and 11. On 2026-12-14 the owner chose the drag of the body itself and "Selected body only", and split
+R38b into two tasks (ADR-0240, "Context"). R38b1 (v0.537) gives the joint gizmo. On 2026-12-14 the owner said "Start R38b2".
+ADR-0241 records the decision.
+
+**What changed.** A press on the selected body that a joint holds gives the new handle `GizmoHandle.Body`, when the joint has a free
+move or is a pivot. The intent machine needs no change: a press on a handle that moves beyond the slop is a drag, and a press that
+does not move stays a tap or a click, so a tap on the body still selects. A free arrow, a free square and the ring come before
+the body. A drag of the body takes the free square of a planar joint or the free arrow of a slider, and the projection goes through
+the point of the body under the press, so that point follows the pointer. A drag of the body of a pivot turns it as the ring does.
+Each rule of the drag of R38b1 applies: a whole tenth, the limits, the preview, the value beside the gizmo and one
+`SetJointValue` at the end. A press on another body, on empty space, or on a body whose joint has no free move still orbits.
+ADR-0241 amends ADR-0026, 0038, 0199 and 0240. R38b is complete.
+
+The files of this task hold two open findings. V246 (medium), not made worse: the choices of the press are functions of
+`JointGizmo` that a test drives (`Press`, `BodyHandle`, `PointOn`), and the host keeps one call for each. V242 (low): this task
+adds no read that holds the session; its rest stays open (TASK-0553).
+
+**Proof.** Tests: a press on the selected body of a slider, a planar joint and a pivot takes `Body`, a press beside it or on a
+fixed body takes none, a pivot with no ring takes none, and a free arrow comes first; the point under a pixel is on the body, and
+none when another body is in front or no body is there; a drag of the body of a slider moves 8 mm and of a planar joint 10 mm
+when the point under the press moves so far, and the end sends one `SetJointValue`; a press on a fixed body starts no drag; the
+body of a pivot turns a quarter turn, and the turn drag takes no body of a slider (`JointGizmoTests`); a drag on the body with the
+mouse and with a finger gives the drag and no orbit, and a tap on it selects (`IntentParityTests`). Ten injections, each restored
+from its saved text, made a named test fail: a fixed body that takes the press, a pivot with no ring that takes it, a pivot body
+that orbits, the body before the arrows, a body behind another that takes the press, a planar body that moves along one arrow,
+the projection through the origin, the ring that takes the body of a slider, a pivot body that does not turn, and a body press
+that orbits.
+
+Not verified:
+- No person dragged a body in the window or on the phone. The tests drive the functions and the intent machine; the host keeps
+  one call for each with no test of its own (V246).
+
+New tests: 4 in `3DEngine.ImageTests` and 1 in `3DEngine.Tests`. The test list holds 3886 (2312 in `Engine.Tests`, 405 in
+`3DEngine.Tests`, 1166 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none.
+Open findings: 0 critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 4 (P11d2, P11e, R38b1
+and R38b2). The failed runs since the entry v0.537: none.

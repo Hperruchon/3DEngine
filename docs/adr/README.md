@@ -39,7 +39,7 @@ names. Do not read all of them.
 | [0023](0023-camera-depth-and-draw-list.md) | The camera, the depth and the draw list of the renderer | Amended | Rendering | — | 0024, 0026, 0096, 0137, 0140 |
 | [0024](0024-in-process-events-and-body-origin.md) | The events of a session in its host, and the origin of a body in double precision | Accepted | Rendering, clients | 0019, 0023 | — |
 | [0025](0025-observe-a-cut.md) | The first demonstration, a device with no window, and an image test | Amended | Rendering, boundary | 0009, 0017, 0022 | 0029, 0094 |
-| [0026](0026-intent-layer.md) | Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse | Amended | Rendering, clients | 0023 | 0027, 0029, 0032, 0034, 0038, 0041 |
+| [0026](0026-intent-layer.md) | Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse | Amended | Rendering, clients | 0023 | 0027, 0029, 0032, 0034, 0038, 0041, 0241 |
 | [0027](0027-text-and-panels.md) | Text and panels through Dear ImGui, drawn by a first-party renderer | Amended | Rendering, clients | 0026 | 0029, 0061, 0072, 0091, 0175 |
 | [0028](0028-body-name-and-visibility.md) | The name and the visibility of a body | Amended | Contracts, geometry | 0012, 0021 | 0037, 0049 |
 | [0029](0029-selection-and-hide-gestures.md) | The selection, the hide gestures and the frame of the camera in the desktop | Amended | Rendering, clients | 0025, 0026, 0027 | 0034, 0053, 0075, 0109, 0124 |
@@ -51,7 +51,7 @@ names. Do not read all of them.
 | [0035](0035-sketch-solver.md) | The constraint solver of a sketch | Amended | Sketch, determinism | 0033 | 0052, 0156 |
 | [0036](0036-extrude-of-a-sketch-profile.md) | The extrude of a closed profile of a sketch | Amended | Contracts, geometry, sketch | — | 0037, 0040, 0050, 0051, 0052 |
 | [0037](0037-rebuild-of-an-extrude.md) | The rebuild of an extrude after an edit of its sketch | Amended | Contracts, geometry, sketch | 0012, 0021, 0028, 0031, 0036 | 0039, 0049, 0055, 0191 |
-| [0038](0038-translate-gizmo.md) | The translate gizmo of the desktop | Amended | Rendering, clients | 0026 | 0199, 0240 |
+| [0038](0038-translate-gizmo.md) | The translate gizmo of the desktop | Amended | Rendering, clients | 0026 | 0199, 0240, 0241 |
 | [0039](0039-chain-of-a-consumed-extrude.md) | The rebuild of the chain of a consumed extrude | Amended | Geometry, sketch | 0037 | 0049, 0051, 0054, 0055, 0112 |
 | [0040](0040-extrude-of-curves.md) | The extrude of a profile with arcs and circles | Amended | Geometry, sketch | 0036 | 0050 |
 | [0041](0041-snap-of-a-sketch-tap.md) | The snap of a tap of the sketch | Accepted | Clients, sketch | 0026, 0034 | — |
@@ -204,7 +204,7 @@ names. Do not read all of them.
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206, 0239 |
 | [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Accepted | Contracts, export, assembly | 0048 | — |
 | [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
-| [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Amended | Rendering, clients, assembly | 0038 | 0240 |
+| [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Amended | Rendering, clients, assembly | 0038 | 0240, 0241 |
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206 |
 | [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Accepted | Kernel, queries, assembly | — | — |
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212 |
@@ -244,7 +244,8 @@ names. Do not read all of them.
 | [0237](0237-several-parent-joints-of-a-body.md) | Several parent joints of a body | Amended | Assembly, joints | 0157, 0193, 0235, 0236 | 0240 |
 | [0238](0238-the-dispatch-of-the-window-in-a-class-that-a-test-drives.md) | The dispatch of the window is in a class that a test drives | Accepted | Desktop, tests | — | — |
 | [0239](0239-the-overlap-of-a-joint-pair-is-a-fault.md) | The overlap of a joint pair is a fault | Accepted | Assembly, checks | 0157, 0182, 0194, 0195, 0196, 0210, 0215 | — |
-| [0240](0240-the-gizmo-of-a-held-body-and-its-status.md) | The gizmo of a held body and its status | Accepted | Assembly, window | 0038, 0199, 0229, 0232, 0237 | — |
+| [0240](0240-the-gizmo-of-a-held-body-and-its-status.md) | The gizmo of a held body and its status | Amended | Assembly, window | 0038, 0199, 0229, 0232, 0237 | 0241 |
+| [0241](0241-a-drag-of-a-held-body-along-its-free-motions.md) | A drag of a held body along its free motions | Accepted | Assembly, window | 0026, 0038, 0199, 0240 | — |
 
 ## Topics
 

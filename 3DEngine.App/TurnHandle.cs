@@ -369,8 +369,11 @@ internal sealed class TurnActions(DocumentSession session)
         rejection = null;
         switch (intent)
         {
-            // ADR-0240 item 3 (phase R38b1, TASK-0553): a press on the ring only; the joint gizmo takes its other handles.
-            case ThreeDEngine.Core.Input.GizmoStartIntent start when shown is { } handle && start.Handle == ThreeDEngine.Core.Input.GizmoHandle.Turn:
+            // ADR-0240 item 3 (phase R38b1, TASK-0553): a press on the ring only; the joint gizmo takes its other handles. ADR-0241 item 2
+            // (phase R38b2, TASK-0554): and a press on the body of a pivot, which turns it as the ring does.
+            case ThreeDEngine.Core.Input.GizmoStartIntent start when shown is { } handle
+                && (start.Handle == ThreeDEngine.Core.Input.GizmoHandle.Turn
+                    || (start.Handle == ThreeDEngine.Core.Input.GizmoHandle.Body && handle.Joint.Kind == JointRecord.Pivot)):
                 Reset(preview);
                 if (TurnHandle.Direction(camera, width, height, handle.Axis, start.X, start.Y) is { } from)
                     (_joint, _axis, _from, Value) = (handle.Joint, handle.Axis, from, handle.Joint.Value);

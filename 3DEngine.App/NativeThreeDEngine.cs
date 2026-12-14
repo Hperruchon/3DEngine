@@ -389,7 +389,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // a locked handle takes no press.
         _jointShown = JointGizmoShown();
         if (_jointShown is { } jointShown && JointLayout() is { } jointLayout)
-            _intents.HitTest = (x, y) => JointGizmo.Hit(jointLayout, jointShown.Free, turnPicture, x, y);
+            _intents.HitTest = (x, y) => JointGizmo.Press(jointLayout, jointShown, turnPicture, x, y, (px, py) => BodyPoint(px, py) is not null);
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -416,7 +416,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
             // ADR-0240 item 4 (phase R38b1, TASK-0553): a drag of the joint gizmo moves the drawing, and its end sends one SetJointValue.
             if (_jointMove is not null && _renderer is not null
-                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, _jointMove.Send, out var moveRejection))
+                && _jointMove.Apply(intent, Camera, window.width, window.height, _jointShown, PreviewMove, _jointMove.Send, out var moveRejection, BodyPoint))
             {
                 _line.Text = moveRejection ?? _line.Text;
                 continue;
@@ -530,6 +530,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0240 item 1: the joint gizmo of the selected body, where the turn handle would show, for each body that a joint holds.
     private JointGizmo.Shown? JointGizmoShown()
         => HandleBody() is { } body ? JointGizmo.ForBody(body, _joints!.Live, _renderer!.LiveBodies, _renderer.PlacementOf, MotionsOf(body)) : null;
+
+    // ADR-0241 item 1 (phase R38b2, TASK-0554): the point of the body of the joint gizmo under a pixel, or null.
+    private (double X, double Y, double Z)? BodyPoint(double x, double y)
+        => _jointShown is { } shown && _renderer is not null
+            ? JointGizmo.PointOn(Camera, _window.Extent.width, _window.Extent.height, _renderer.PickBodies, shown.Joint.ChildBodyId, x, y)
+            : null;
 
     // ADR-0240 items 1 and 4: the place of the handles of the joint gizmo; during a drag it moves with the drawing.
     private GizmoLayout? JointLayout()

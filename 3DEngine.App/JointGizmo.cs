@@ -6,6 +6,7 @@ using Engine.Core.Queries;
 using ThreeDEngine.Core.Gizmo;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Models;
+using ThreeDEngine.Core.Picking;
 
 namespace ThreeDEngine.Desktop;
 
@@ -96,6 +97,34 @@ internal static class JointGizmo
     public static GizmoHandle? Hit(GizmoLayout layout, IReadOnlySet<GizmoHandle> free, TurnHandle.Picture? ring, double x, double y)
         => TranslateGizmo.Hit(layout, x, y, free) ?? (ring is not null && TurnHandle.Hit(ring, x, y) ? GizmoHandle.Turn : null);
 
+    // ADR-0241 item 2 (phase R38b2, TASK-0554): the handle that a press on the body takes: the free square with two free moves, the
+    // free arrow with one, and null with none.
+    public static GizmoHandle? BodyHandle(Shown shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        return shown.Free.Contains(GizmoHandle.XY) ? GizmoHandle.XY : shown.Free.Contains(GizmoHandle.X) ? GizmoHandle.X : null;
+    }
+
+    // ADR-0241 items 1 and 2: the handle under a press: a free handle of the gizmo, then the ring of a turn, then the body itself
+    // when the press is on it (onBody) and the joint has a free move or is a pivot. Each other press takes no handle, so it orbits.
+    public static GizmoHandle? Press(GizmoLayout layout, Shown shown, TurnHandle.Picture? ring, double x, double y, Func<double, double, bool> onBody)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(onBody);
+        if (Hit(layout, shown.Free, ring, x, y) is { } handle)
+            return handle;
+        return (BodyHandle(shown) is not null || (shown.Joint.Kind == JointRecord.Pivot && ring is not null)) && onBody(x, y) ? GizmoHandle.Body : null;
+    }
+
+    // ADR-0241 item 1: the point of the body under a pixel, or null when the nearest body that the ray hits is another body or none.
+    public static (double X, double Y, double Z)? PointOn(Camera camera, double width, double height, IEnumerable<PickBody> bodies, Guid body, double x, double y)
+    {
+        var ray = Picker.RayThrough(camera, x, y, width, height);
+        if (Picker.Nearest(ray, bodies) is not { } hit || hit.Id != body)
+            return null;
+        return (ray.Origin.X + (hit.Distance * ray.Direction.X), ray.Origin.Y + (hit.Distance * ray.Direction.Y), ray.Origin.Z + (hit.Distance * ray.Direction.Z));
+    }
+
     // Item 3: the frame of the turn of a joint: the parent connector for a pivot; for a planar joint the same axes through the point
     // that its value gives, about which its child turns (JointTree.Child).
     public static TurnHandle.Axis TurnAxis(JointRecord joint, TurnHandle.Axis connector)
@@ -183,6 +212,9 @@ internal sealed class JointMoveActions(DocumentSession session)
     private JointGizmo.Shown? _shown;
     private (double X, double Y) _from;
 
+    // ADR-0241 item 2: the point of the projection: the origin of the gizmo, or the point of the body under a press on the body.
+    private (double X, double Y, double Z) _anchor;
+
     // The handle under the drag, or null.
     public GizmoHandle? Active { get; private set; }
 
@@ -194,10 +226,13 @@ internal sealed class JointMoveActions(DocumentSession session)
 
     // Applies one intent of a drag, and returns true when the intent belongs to the joint gizmo. A press on a handle of the gizmo of a
     // joint that is not the ring of a turn starts a drag; a locked handle takes no press, so its start does nothing. preview gets the
-    // joint and the move of the drawing, or null at the end; send sends the command and gives its rejection or null.
+    // joint and the move of the drawing, or null at the end; send sends the command and gives its rejection or null. ADR-0241 item 2
+    // (phase R38b2, TASK-0554): a press on the body takes the free square or the free arrow, with the point that pointOn gives under
+    // the press, so that point follows the pointer.
     public bool Apply(
         Intent intent, Camera camera, double width, double height, JointGizmo.Shown? shown,
-        Action<JointRecord, Vector3?> preview, Func<JointRecord, JointValue, string?> send, out string? rejection)
+        Action<JointRecord, Vector3?> preview, Func<JointRecord, JointValue, string?> send, out string? rejection,
+        Func<double, double, (double X, double Y, double Z)?>? pointOn = null)
     {
         ArgumentNullException.ThrowIfNull(preview);
         ArgumentNullException.ThrowIfNull(send);
@@ -206,8 +241,10 @@ internal sealed class JointMoveActions(DocumentSession session)
         {
             case GizmoStartIntent start when shown is { } gizmo && start.Handle != GizmoHandle.Turn:
                 Reset(preview);
-                if (gizmo.Free.Contains(start.Handle))
-                    (_shown, _from, Active, Value) = (gizmo, (start.X, start.Y), start.Handle, gizmo.Joint.Value);
+                var handle = start.Handle == GizmoHandle.Body ? JointGizmo.BodyHandle(gizmo) : start.Handle;
+                var anchor = start.Handle == GizmoHandle.Body ? pointOn?.Invoke(start.X, start.Y) ?? gizmo.Origin : gizmo.Origin;
+                if (handle is { } taken && gizmo.Free.Contains(taken))
+                    (_shown, _from, _anchor, Active, Value) = (gizmo, (start.X, start.Y), anchor, taken, gizmo.Joint.Value);
                 return true;
 
             case GizmoMoveIntent motion when _shown is not null:
@@ -237,7 +274,7 @@ internal sealed class JointMoveActions(DocumentSession session)
     {
         if (_shown is not { } shown || Active is not { } handle || Value is null)
             return;
-        if (TranslateGizmo.Offset(camera, width, height, shown.Origin, handle, _from, (x, y), shown.Frame) is { } offset
+        if (TranslateGizmo.Offset(camera, width, height, _anchor, handle, _from, (x, y), shown.Frame) is { } offset
             && double.IsFinite(offset.X) && double.IsFinite(offset.Y) && double.IsFinite(offset.Z))
             Value = JointGizmo.Moved(shown, offset);
         preview(shown.Joint, JointGizmo.Shift(shown, Value));

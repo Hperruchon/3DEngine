@@ -8,6 +8,7 @@ using Engine.Geometry.Manifold;
 using ThreeDEngine.Core.Gizmo;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Models;
+using ThreeDEngine.Core.Picking;
 using ThreeDEngine.Desktop;
 using ThreeDEngine.Desktop.Ui;
 
@@ -253,6 +254,128 @@ public sealed class JointGizmoTests
         var both = Enumerable.Range(1, 99).Select(i => Vector2.Lerp(rest.Origin, rest.Ends[GizmoHandle.X], i / 100f))
             .First(point => TurnHandle.Hit(ring, point.X, point.Y) && TranslateGizmo.Hit(rest, point.X, point.Y, shown.Free) == GizmoHandle.X);
         Assert.Equal(GizmoHandle.X, JointGizmo.Hit(rest, shown.Free, ring, both.X, both.Y));
+    }
+
+    // ADR-0241 item 1 (phase R38b2, TASK-0554): a press on the body takes the handle Body when the joint has a free move or is a pivot
+    // with its ring; a press on a free arrow or on the ring keeps that handle; a press beside the body, and a press on a body whose
+    // joint is fixed, take no handle, so they orbit.
+    [Fact]
+    public async Task A_Press_On_The_Body_Takes_The_Body_When_It_Can_Move()
+    {
+        var camera = Seen();
+        foreach (var kind in new[] { JointRecord.Slider, JointRecord.Planar, JointRecord.Pivot, JointRecord.Fixed })
+        {
+            var held = await Joined(kind);
+            using var hosted = held.Host;
+            var layout = JointGizmo.Layout(camera, 1280, 720, held.Shown, null) ?? throw new InvalidOperationException("No layout.");
+            var ring = kind == JointRecord.Pivot ? TurnHandle.Layout(camera, 1280, 720, held.Shown.Connector, held.Joint.Value, held.Joint.Limits, null) : null;
+            var moves = kind is JointRecord.Slider or JointRecord.Planar || ring is not null;
+            Assert.Equal(moves ? GizmoHandle.Body : null, JointGizmo.Press(layout, held.Shown, ring, 4, 4, (_, _) => true));
+            Assert.Null(JointGizmo.Press(layout, held.Shown, ring, 4, 4, (_, _) => false));
+            if (kind == JointRecord.Pivot)
+                Assert.Null(JointGizmo.Press(layout, held.Shown, null, 4, 4, (_, _) => true));
+            if (kind == JointRecord.Slider)
+            {
+                var onX = Vector2.Lerp(layout.Origin, layout.Ends[GizmoHandle.X], 0.7f);
+                Assert.Equal(GizmoHandle.X, JointGizmo.Press(layout, held.Shown, ring, onX.X, onX.Y, (_, _) => true));
+            }
+        }
+    }
+
+    // ADR-0241 item 1: the point under a pixel on the body, and none when another body is in front or no body is there.
+    [Fact]
+    public void The_Point_Of_The_Body_Is_Under_The_Press_And_Not_Behind_Another_Body()
+    {
+        var camera = Seen();
+        PickBody Square(Guid id, double z, bool visible = true, double half = 10)
+            => new(id, [-half, -half, z, half, -half, z, half, half, z, -half, half, z], [0, 1, 2, 0, 2, 3], visible);
+        var (low, high) = (Guid.NewGuid(), Guid.NewGuid());
+        var at = Pixel(camera, (2, 3, 5));
+
+        // The pixel is in single precision, so the point is within 0.001.
+        var point = JointGizmo.PointOn(camera, 1280, 720, [Square(low, 0), Square(high, 5)], high, at.X, at.Y) ?? throw new InvalidOperationException("No point.");
+        Assert.True(Math.Abs(point.X - 2) < 1e-3 && Math.Abs(point.Y - 3) < 1e-3 && Math.Abs(point.Z - 5) < 1e-9, $"The point is {point}.");
+        Assert.Null(JointGizmo.PointOn(camera, 1280, 720, [Square(low, 0, half: 1000), Square(high, 5)], low, at.X, at.Y));
+        Assert.NotNull(JointGizmo.PointOn(camera, 1280, 720, [Square(low, 0, half: 1000), Square(high, 5, visible: false)], low, at.X, at.Y));
+        var beside = Pixel(camera, (40, 30, 5));
+        Assert.Null(JointGizmo.PointOn(camera, 1280, 720, [Square(low, 0), Square(high, 5)], high, beside.X, beside.Y));
+    }
+
+    // ADR-0241 item 2: a press on the body moves it along its free moves from the point under the press, so that point follows the
+    // pointer: a slider takes its free arrow, and a planar joint the square of its face. The press on the body of a fixed joint
+    // starts no drag.
+    [Fact]
+    public async Task A_Drag_Of_The_Body_Keeps_The_Point_Under_The_Pointer()
+    {
+        var camera = Seen();
+        static (double X, double Y, double Z) Plus((double X, double Y, double Z) p, double k, (double X, double Y, double Z) d) => (p.X + (k * d.X), p.Y + (k * d.Y), p.Z + (k * d.Z));
+        void Nothing(JointRecord _, Vector3? shift) { }
+
+        var slider = await Joined(JointRecord.Slider);
+        using (slider.Host)
+        {
+            var c = slider.Shown.Connector;
+            var point = Plus(Plus(slider.Shown.Origin, 6, c.U), 4, c.V);
+            var (from, to) = (Pixel(camera, point), Pixel(camera, Plus(point, 8, c.Normal)));
+            var move = new JointMoveActions(slider.Host.Session);
+            Assert.True(move.Apply(new GizmoStartIntent(GizmoHandle.Body, from.X, from.Y), camera, 1280, 720, slider.Shown, Nothing, move.Send, out _, (_, _) => point));
+            Assert.Equal(GizmoHandle.X, move.Active);
+            Assert.True(move.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, slider.Shown, Nothing, move.Send, out _));
+            Assert.Equal(8.0, move.Value?.Distance);
+        }
+
+        var planar = await Joined(JointRecord.Planar);
+        using (planar.Host)
+        {
+            var c = planar.Shown.Connector;
+            var point = Plus(planar.Shown.Origin, 6, c.Normal);
+            var (from, to) = (Pixel(camera, point), Pixel(camera, Plus(point, 10, c.U)));
+            var move = new JointMoveActions(planar.Host.Session);
+            Assert.True(move.Apply(new GizmoStartIntent(GizmoHandle.Body, from.X, from.Y), camera, 1280, 720, planar.Shown, Nothing, move.Send, out _, (_, _) => point));
+            Assert.Equal(GizmoHandle.XY, move.Active);
+            Assert.True(move.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, planar.Shown, Nothing, move.Send, out _));
+            Assert.Equal(planar.Joint.Value.U + 10, move.Value?.U ?? double.NaN, 9);
+            Assert.Equal(planar.Joint.Value.V, move.Value?.V ?? double.NaN, 9);
+            var count = await planar.Host.Session.Read((document, _) => document.Log.Count);
+            Assert.True(move.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, planar.Shown, Nothing, move.Send, out var rejection));
+            Assert.Null(rejection);
+            Assert.Equal(count + 1, await planar.Host.Session.Read((document, _) => document.Log.Count));
+        }
+
+        var fixedJoint = await Joined(JointRecord.Fixed);
+        using (fixedJoint.Host)
+        {
+            var move = new JointMoveActions(fixedJoint.Host.Session);
+            Assert.True(move.Apply(new GizmoStartIntent(GizmoHandle.Body, 4, 4), camera, 1280, 720, fixedJoint.Shown, Nothing, move.Send, out _, (_, _) => (0, 0, 0)));
+            Assert.Null(move.Value);
+            Assert.Null(move.Active);
+        }
+    }
+
+    // ADR-0241 item 2: a press on the body of a pivot turns it as its ring does, and the turn drag takes no press on the body of
+    // another kind, so the move drag gets it.
+    [Fact]
+    public async Task A_Drag_Of_The_Body_Of_A_Pivot_Turns_It()
+    {
+        var camera = Seen();
+        var pivot = await Joined(JointRecord.Pivot);
+        using (pivot.Host)
+        {
+            var c = pivot.Shown.Connector;
+            var from = Pixel(camera, (c.Pivot.X + (8 * c.U.X), c.Pivot.Y + (8 * c.U.Y), c.Pivot.Z + (8 * c.U.Z)));
+            var to = Pixel(camera, (c.Pivot.X + (8 * c.V.X), c.Pivot.Y + (8 * c.V.Y), c.Pivot.Z + (8 * c.V.Z)));
+            var turn = new TurnActions(pivot.Host.Session);
+            Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.Body, from.X, from.Y), camera, 1280, 720, (pivot.Joint, c), (_, _, _) => { }, turn.Send, out _));
+            Assert.True(turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, (pivot.Joint, c), (_, _, _) => { }, turn.Send, out _));
+            Assert.True(Math.Abs(turn.Value?.Cos ?? 1) < 1e-6 && Math.Abs(Math.Abs(turn.Value?.Sin ?? 0) - 1) < 1e-6, $"The turn is {turn.Value}.");
+        }
+
+        var slider = await Joined(JointRecord.Slider);
+        using (slider.Host)
+        {
+            var turn = new TurnActions(slider.Host.Session);
+            Assert.False(turn.Apply(new GizmoStartIntent(GizmoHandle.Body, 4, 4), camera, 1280, 720, (slider.Joint, slider.Shown.Connector), (_, _, _) => { }, turn.Send, out _));
+        }
     }
 
     // Item 3: the turn of a planar joint is about the normal through the point that its value gives.
