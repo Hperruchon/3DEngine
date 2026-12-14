@@ -1,7 +1,7 @@
 ---
 id: 0555
 title: The context of the person and the targets of a proposal
-status: Active
+status: Done
 phase: P23
 opened: 2026-12-14
 depends-on: [0554]
@@ -68,18 +68,18 @@ An agent reads what the person looks at, and asks the person "is this the piece?
 
 ## Acceptance criteria
 
-- [ ] `GET /context` gives null, then the last message only; `PUT /context` and `EngineHost.SetContext` replace it; the log
+- [x] `GET /context` gives null, then the last message only; `PUT /context` and `EngineHost.SetContext` replace it; the log
       does not change.
-- [ ] A message with a bad form gives HTTP 400 and keeps the last message.
-- [ ] A subscriber gets the last context after its reset or resume and each new one live, with no `seq`; a resume with no room
+- [x] A message with a bad form gives HTTP 400 and keeps the last message.
+- [x] A subscriber gets the last context after its reset or resume and each new one live, with no `seq`; a resume with no room
       for the context gives a reset.
-- [ ] Each target names a live body, and a face and an edge that the Document has now; a refused target gives HTTP 400 with
+- [x] Each target names a live body, and a face and an edge that the Document has now; a refused target gives HTTP 400 with
       its index.
-- [ ] The accept of a question applies nothing and closes it as accepted.
-- [ ] The example of the guide runs.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] The accept of a question applies nothing and closes it as accepted.
+- [x] The example of the guide runs.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49313354660).
 
 ## Decisions
 
@@ -103,3 +103,4 @@ Self-review: the diff of the code, the tests, ADR-0242 and the guide. The contex
 ## Progress
 
 - 2026-12-14: opened. The owner said "Start P23" and answered four questions.
+- 2026-12-14: run 49313354660 of `290db792` passed each of its 7 jobs in attempt 1. Done at v0.539.

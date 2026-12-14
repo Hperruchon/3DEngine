@@ -17493,7 +17493,7 @@ of a reset inside its lock, which TASK-0034 decided for the order of the handsha
 it needs its own decision. This task adds a constant cost under the lock: one frame at the subscribe and one for each subscriber
 at a new context.
 
-**Proof.** Tests: `GET /context` gives null, then the last context only, and the log does not change; a bad form gives HTTP 400 and
+**Proof.** Run 49313354660 of `290db792` passed each of its 7 jobs in attempt 1. Tests: `GET /context` gives null, then the last context only, and the log does not change; a bad form gives HTTP 400 and
 keeps the last context; the limits of the hidden bodies and of the tool; a subscriber gets the last context after its reset and
 after its resume, and each new one live with no `seq`; a resume with no room for the context gives a reset; the post checks each
 target (a live body, a face, an edge in either order, an unknown member, an empty identifier, 0 and 17 targets) and gives the
