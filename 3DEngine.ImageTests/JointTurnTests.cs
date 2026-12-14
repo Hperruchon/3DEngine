@@ -232,18 +232,18 @@ public sealed class JointTurnTests
         var shown = (record, axis);
         var count = await host.Session.Read((document, _) => document.Log.Count);
 
-        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
+        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.True(turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.Equal(new JointValue(0, 1, 0), turn.Value);
         Assert.True(turn.Apply(new GizmoCancelIntent(), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.Null(turn.Value);
         Assert.Equal([new JointValue(0, 1, 0), null], previews);
 
-        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
+        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.True(turn.Apply(new GizmoEndIntent(from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.Equal(count, await host.Session.Read((document, _) => document.Log.Count));
 
-        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
+        Assert.True(turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
         Assert.True(turn.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, shown, Preview, turn.Send, out var rejection));
         Assert.Null(rejection);
         Assert.Null(previews[^1]);
@@ -254,7 +254,7 @@ public sealed class JointTurnTests
         Assert.Equal(new JointValue(0, 1, 0), (await JointOf(host.Session, joint)).Value);
 
         // With no handle, a start goes to the gizmo, and so do the motions of no drag.
-        Assert.False(turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, null, Preview, turn.Send, out _));
+        Assert.False(turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, null, Preview, turn.Send, out _));
         Assert.False(turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, shown, Preview, turn.Send, out _));
     }
 
@@ -282,19 +282,19 @@ public sealed class JointTurnTests
 
         var turn = new TurnActions(null!);
         var joint = Joint(new JointValue(1, 0, 0));
-        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (joint, axis), Preview, Send, out _);
+        turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, (joint, axis), Preview, Send, out _);
         turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, (joint, axis), Preview, Send, out _);
         var changed = joint with { Value = TurnHandle.FromDegrees(45)! };
         turn.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, (changed, axis), Preview, Send, out _);
         Assert.Empty(sent);
 
         var half = Joint(TurnHandle.FromDegrees(12.5)!);
-        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
         turn.Apply(new GizmoMoveIntent(to.X, to.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
         turn.Apply(new GizmoEndIntent(from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
         Assert.Empty(sent);
 
-        turn.Apply(new GizmoStartIntent(GizmoHandle.XY, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
+        turn.Apply(new GizmoStartIntent(GizmoHandle.Turn, from.X, from.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
         turn.Apply(new GizmoEndIntent(to.X, to.Y), camera, 1280, 720, (half, axis), Preview, Send, out _);
         Assert.Equal([TurnHandle.FromDegrees(103)!], sent);
     }

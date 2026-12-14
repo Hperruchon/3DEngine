@@ -111,6 +111,21 @@ internal static class PlanarForms
             && LengthTolerance.SameLength(Dot(normal, point), face.Offset + Dot(normal, face.ParentPoint));
     }
 
+    // ADR-0240 item 5 (phase R38b1, TASK-0553): how far one planar constraint is from its test (Holds): the distance of the face of
+    // the child from its place, along the normal of the parent face, and the cosine and the sine of the angle between the normal of
+    // the child face and its target. The window shows the angle in degrees; this code uses + - * / and sqrt only.
+    public static (double Gap, double Cos, double Sin) Miss(BodyPlacement placement, Face face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        var target = Unit(face.Same ? face.ParentNormal : Neg(face.ParentNormal));
+        var normal = Unit(face.ParentNormal);
+        var turn = Matrix(placement);
+        var point = Apply(turn, face.ChildPoint, Offset(placement));
+        var child = Unit(Times(turn, Unit(face.ChildNormal)));
+        var across = Cross(child, target);
+        return (Dot(normal, point) - face.Offset - Dot(normal, face.ParentPoint), Dot(child, target), Math.Sqrt(Dot(across, across)));
+    }
+
     // Item 3: true when the normal is not in the span of the normals of the moves before it. With no normal each normal counts;
     // with one, a normal that is not parallel to it; with two, a normal that is not parallel to its own part in their plane.
     private static bool Independent((double X, double Y, double Z) n, List<(double X, double Y, double Z)> span)

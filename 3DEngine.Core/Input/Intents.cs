@@ -54,6 +54,9 @@ public enum GizmoHandle
     XY,
     YZ,
     ZX,
+
+    // ADR-0240 item 3 (phase R38b1, TASK-0553): the ring of a turn, for the turn handle of a pivot and of a planar joint.
+    Turn,
 }
 
 // ADR-0038 item 5: a drag of a handle of the gizmo. The start gives the handle and the point of

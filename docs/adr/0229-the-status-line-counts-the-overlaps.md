@@ -1,13 +1,13 @@
 ---
 id: 0229
 title: The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them
-status: Accepted
+status: Amended
 topic: Window, assembly
 date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0093', '0100', '0108', '0124', '0127', '0188']
-amended-by: []
+amended-by: ['0240']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - 3DEngine.App/OverlapCheck.cs
@@ -90,3 +90,5 @@ check ends.
 
 - 2026-12-10 · TASK-0541 · Accepted: the answers Q1 A, Q2 A and Q3 A of the owner of 2026-12-10. Amends ADR-0093 item 3,
   ADR-0100 item 4, ADR-0108 item 5, ADR-0124 item 2, ADR-0127 items 1 and 3, and ADR-0188 item 8. Shipped at v0.525.
+- 2026-12-14 · TASK-0553 · ADR-0240 amends item 3: the check starts again after a change of a shape, a place or a joint, not
+  after a hide, a rename, a requirement or a group (V242).

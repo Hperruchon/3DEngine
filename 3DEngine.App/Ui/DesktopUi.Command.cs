@@ -162,6 +162,9 @@ internal sealed unsafe partial class DesktopUi
                     commands.Add((TurnLabel, () => Use(TurnLabel, body)));
                 else if (!Held(body) && !Mesh(body))
                     commands.Add((MoveLabel, () => Use(MoveLabel, body)));
+                // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" of a body that a joint holds, as on the ring.
+                if (Held(body))
+                    commands.Add((BodyStatusLabel, () => Use(BodyStatusLabel, body)));
                 // ADR-0202 items 1 and 3 (phase R27, TASK-0503): "Turn" and "Snap" of a body that no joint holds, as on the ring.
                 // ADR-0212 item 1: "Snap" of a mesh body with no selected face, and "Joint".
                 if (Places(body))
