@@ -17451,7 +17451,7 @@ The files of this task hold two open findings. V246 (medium), not made worse: th
 `JointGizmo` that a test drives (`Press`, `BodyHandle`, `PointOn`), and the host keeps one call for each. V242 (low): this task
 adds no read that holds the session; its rest stays open (TASK-0553).
 
-**Proof.** Tests: a press on the selected body of a slider, a planar joint and a pivot takes `Body`, a press beside it or on a
+**Proof.** Run 49307360306 of `179121fe` passed each of its 7 jobs in attempt 1. Tests: a press on the selected body of a slider, a planar joint and a pivot takes `Body`, a press beside it or on a
 fixed body takes none, a pivot with no ring takes none, and a free arrow comes first; the point under a pixel is on the body, and
 none when another body is in front or no body is there; a drag of the body of a slider moves 8 mm and of a planar joint 10 mm
 when the point under the press moves so far, and the end sends one `SetJointValue`; a press on a fixed body starts no drag; the

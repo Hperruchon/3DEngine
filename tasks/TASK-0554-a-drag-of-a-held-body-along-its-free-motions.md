@@ -1,7 +1,7 @@
 ---
 id: 0554
 title: A drag of a held body along its free motions
-status: Active
+status: Done
 phase: R38b2
 opened: 2026-12-14
 depends-on: [0553]
@@ -59,15 +59,15 @@ A person moves the selected body that a joint holds by a drag of the body itself
 
 ## Acceptance criteria
 
-- [ ] A press on the selected body of a slider, of a planar joint and of a pivot takes the handle `Body`; a press beside it, and a
+- [x] A press on the selected body of a slider, of a planar joint and of a pivot takes the handle `Body`; a press beside it, and a
       press on a body whose joint is fixed, take none.
-- [ ] A free arrow, a free square and the ring come before the body.
-- [ ] A drag of the body keeps the point under the press under the pointer: a slider moves along its normal, a planar joint in its
+- [x] A free arrow, a free square and the ring come before the body.
+- [x] A drag of the body keeps the point under the press under the pointer: a slider moves along its normal, a planar joint in its
       face, and a pivot turns.
-- [ ] A press on the body that does not move selects, and a drag on it does not orbit, with the mouse and with a finger.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A press on the body that does not move selects, and a drag on it does not orbit, with the mouse and with a finger.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49307360306).
 
 ## Decisions
 
@@ -87,3 +87,4 @@ Self-review: the diff of the host and of the two drags. The turn drag comes befo
 ## Progress
 
 - 2026-12-14: opened. The owner said "Start R38b2".
+- 2026-12-14: run 49307360306 of `179121fe` passed each of its 7 jobs in attempt 1. Done at v0.538.
