@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0182', '0193']
-amended-by: ['0227']
+amended-by: ['0227', '0239']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Core/CommandBus.cs
@@ -97,3 +97,5 @@ contacts of the joints with no parameter, and a body snaps to another by two fac
 - 2026-12-10 · TASK-0539 · Amended by ADR-0227 item 7: a tight joint whose parent a `Translate`, a `Rotate` or a boolean
   consumed names the new body and holds its child. The consequence of finding E254 stays only for a joint whose two bodies end
   at one body.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 3: a joint, tight or loose, no longer declares its two bodies as an intended
+  pair of `CheckInterference`. Their overlap is a fault, and their contact is not (row P11e).

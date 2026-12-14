@@ -1,13 +1,13 @@
 ---
 id: 0215
 title: The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair
-status: Accepted
+status: Amended
 topic: Assembly, agent, checks
 date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0214']
-amended-by: []
+amended-by: ['0239']
 affects:
   - Engine.Core/Queries/CheckPosesQuery.cs
   - Engine.Core/Queries/CheckPosesQueryHandler.cs
@@ -113,3 +113,5 @@ the Document outside the lock.
 
 - 2026-12-06 · TASK-0524 · Accepted. The owner answered "Finish now"; the session chose items 1 to 5 with the measure of the
   SIXpack.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 3: the query checks the two bodies of a joint as each other pair, and does not
+  check a pair of `intendedPairs` only (row P11e).

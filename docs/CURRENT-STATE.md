@@ -17327,3 +17327,52 @@ New tests: 6 in `3DEngine.ImageTests` (1 on each platform, 5 more on Linux). The
 `Engine.Tests`, 404 in `3DEngine.Tests`, 1152 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of
 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 13 medium and 28 low (V246 is fixed in part and counts as
 open). Product milestones since the review of v0.531: 1 (P0.221 is track 0). The failed runs since the entry v0.534: none.
+
+## v0.536 — The overlap of a joint pair is a fault (P11e, TASK-0552)
+
+Row P11e, objective 11: ADR-0213 item 6 (the owner, 2026-12-05, C4 A) makes an overlap of the two bodies of a joint a fault
+again. On 2026-12-14 the owner said "Start P11e". A trial that removed the exemption and nothing else failed 17 tests: the two
+bodies of the moved joint touch at their connectors, so their contact stopped each travel at its lower limit. The owner took
+the recommended option of three questions: "Overlap at samples", "No fault, marked" and "Keep it". ADR-0239 records them.
+
+**What changed.** A joint, tight or loose, no longer makes its two bodies an intended pair. In `CheckInterference`, the preview
+of a proposal and the status line of the window, an overlap of a joint pair is a fault, and a contact is not; `intended`
+marks the pairs of `intendedPairs` only. `CheckPoses` checks a joint pair as each other pair. `CheckTravel` tests the overlap
+of a joint pair at each sample: an overlap thicker than 0.01 mm stops the travel with the gap 0, and a contact does not. A
+pivot with a joint pair keeps each step at most 1 mm for each point (`JointStep`); a slider tests its joint pairs at samples
+at most 1 mm apart up to the first contact of its sweep. A joint pair whose class comes from the crossings of a mesh keeps
+`Overlapping` and `Crossings` with no fault, which closes R-0098. ADR-0239 amends ADR-0157, 0182, 0194, 0195, 0196, 0210 and
+0215, and the guide for an agent says the new rules.
+
+The files of this task hold three open findings, and the task corrects them. E267 (medium): a pair that the piece limit
+refuses no longer spends the work of a preview, because `PreviewWork.Take` marks the work as spent only when the check stopped
+on its count (`CheckInterferenceQueryHandler.StoppedOnCount`). T216 (medium): the register gate refuses an entry of "Accepted
+compromises" with no line "Accepted" and a date, an entry of "Closed" with no line "Closed" and a date, and an open entry with
+such a line. R-0083 had its exit in a progress line only, so it gets the line "Closed 2026-12-10" that its progress line
+gives. T210 (low): one test for each of its three rules.
+
+**Proof.** Tests: a fixed joint gives a contact with no fault, and a loose joint whose parent moves 5 mm into the child gives
+a fault (`JointStateTests`); the shelf of P11c1 shows one overlap with its joint as placed (`OverlapStatusTests`); a joint pair
+stops a travel at its first overlap, at most 1.1 mm deep, and not at its contact, and a travel with no obstacle takes at least
+19 samples (`CheckTravelTests`); a slider stops at an overlap of 6 mm at its lower limit, is free with a layer of 0.005 mm,
+and is refused for 5,001 samples (`CheckSlideTests`); a joint pair of meshes that cross has no fault, and a mesh inside a mesh
+with a joint has one (`MeshCrossingsTests`); the poses give the answer of the pair check for the joint pairs too
+(`CheckPosesTests`); the probe of E267 (`ProposalPreviewTests`); the three rules of T210; the gate of T216. Fifteen
+injections, each restored from its saved text, made a named test fail: a joint pair intended again (twice, with the window),
+a crossing joint pair as a fault, poses that skip the joint pairs, a travel that sees no joint overlap, a joint contact that
+stops the travel, no step limit, a slide with no joint samples, no limit of the slide samples, a piece refusal that spends the
+preview, the pair of shells over the limit not its own, the piece limit of the poses off, the lower test of a slider with no
+count, and a register with no line "Closed" or "Accepted".
+
+Not verified:
+- The walk of the SIXpack, because the robot files are not on this computer. ADR-0239 item 4 says that each pose now checks
+  the 22 joined pairs, so a pose of R-0095 takes more time.
+- The window and the phone with a shelf whose joint hides an overlap; the test reads the count of the status line only.
+
+Not corrected: E268 (`Engine.Kernel/KernelSolid.cs`, which this task does not change) and T208 (its open part is the command
+line and a write that fails).
+
+New tests: 7 in `Engine.Tests`. The test list holds 3871 (2312 in `Engine.Tests`, 404 in `3DEngine.Tests`, 1152 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 11 medium and 27 low (E267, T216 and T210 are fixed). Product milestones since the review of v0.531: 2
+(P11d2 and P11e). The failed runs since the entry v0.535: none.

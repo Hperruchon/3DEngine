@@ -9,8 +9,8 @@ namespace Engine.Core.Queries;
 //   pivot and "jointId:distance" for a slider. An empty pose is the Document as it is. A joint that a pose does not name keeps
 //   its value in the Document.
 // - BodyIds: the bodies to check, separated by commas, as in CheckInterference. With no value, each live body.
-// - IntendedPairs: the pairs whose contact or overlap is intended, "a:b", separated by commas, as in CheckInterference. Each
-//   joint of the Document adds the pair of its two bodies.
+// - IntendedPairs: the pairs whose contact or overlap is intended, "a:b", separated by commas, as in CheckInterference. ADR-0239
+//   item 4 (phase P11e, TASK-0552): a joint no longer adds the pair of its two bodies, so the pose checks that pair.
 // - Margin: in millimetres, 1 by default. A pair whose boxes are apart by more than the margin on one axis is clear, with no
 //   other test.
 public sealed record CheckPosesQuery : Query

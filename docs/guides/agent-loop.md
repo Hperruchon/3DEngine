@@ -55,12 +55,14 @@ refused, or an answer does not have its shape, the test fails.
   `PlaceByConnectors` (ADR-0209).
 - **Move the child of a joint away, and snap a part to a part.** `SetJointState` with `state` "loose" keeps the joint and lets
   you move its child with `PlaceBody`; "tight" puts it back at the value of the joint. `PlaceByConnectors` takes the fields of
-  the bodies and the connectors of `AddJoint`, places the child on the parent one time, and records no joint. `CheckInterference`
-  takes the two bodies of each joint as an intended pair (ADR-0194).
+  the bodies and the connectors of `AddJoint`, places the child on the parent one time, and records no joint. In
+  `CheckInterference` the contact of the two bodies of a joint is no fault, and their overlap is a fault. A joint pair of mesh
+  bodies whose triangles cross has the basis `Crossings` and no fault (ADR-0239).
 - **Check that a pivot can turn.** `CheckTravel` takes `jointId` and an optional `tolerance` (0.01 mm by default). It turns the
   child and the bodies under it from the lower to the upper limit with no change of the Document, and gives `free`, or the first
   `contact` with the pair and its gap; no contact comes before it (ADR-0195). For a slider it gives the exact distance of the
-  first contact (ADR-0196).
+  first contact (ADR-0196). The contact of the two bodies of a joint does not stop the travel. Their overlap does, at the first
+  sample that finds it, with the gap 0. Between two samples no point moves more than 1 mm (ADR-0239).
 - **Check the envelope.** `CheckEnvelope` takes a plane face (`bodyId`, `featureId`, `element`, optional `itemId`) and an
   optional `jointId` of a pivot or a slider with limits. It gives the largest `extent` of the bodies with the role `print` or
   `context` beyond the plane of the face, along its outward normal, over the travel of the joint, with the body and the
@@ -685,7 +687,8 @@ Content-Type: application/json
 
 The answer holds one item in `poses` for each pose, in the same order: `state` (`checked` or `limit`), `faults`, `near` (each
 pair with a gap of at most `margin`), `closest`, the counts `clear`, `intended` and `checked`, `work`, and `limited`. The
-query does not check the two bodies of a joint or a pair of `intendedPairs`. A pair whose boxes are apart by more than
+query does not check a pair of `intendedPairs`, and it checks the two bodies of a joint as each other pair (ADR-0239). A pair
+whose boxes are apart by more than
 `margin` on one axis is clear. Each pair has the limit of work of one check; a pair above it is in `limited`, has no answer,
 and makes the state `limit`. Give a pair in `limited` its own `CheckInterference`, or give fewer bodies with `bodyIds`.
 

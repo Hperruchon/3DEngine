@@ -116,8 +116,8 @@ public sealed class CheckPosesTests
     }
 
     // Items 2 and 5: each pose gives the answer of the commands. For each pose of a cycle of the hip and the knee, the faults, the
-    // near pairs and the closest pair are those of CheckInterference after SetJointValue of the same values, for each pair that no
-    // joint joins. The margin of 1000 mm checks each pair.
+    // near pairs and the closest pair are those of CheckInterference after SetJointValue of the same values, for each pair. ADR-0239
+    // item 4 (phase P11e, TASK-0552): a joint pair is checked too. The margin of 1000 mm checks each pair.
     [Fact]
     public async Task Each_Pose_Gives_The_Answer_Of_The_Commands()
     {
@@ -126,7 +126,6 @@ public sealed class CheckPosesTests
         var answer = await Poses(scene.Session, string.Join("|", cycle.Select(pose => $"{Turn(scene.Hip, pose.Hip)},{Turn(scene.Knee, pose.Knee)}")), margin: 1000);
         Assert.Equal(cycle.Count, answer.Poses.Count);
 
-        var joined = new[] { (scene.Root, scene.Arm), (scene.Arm, scene.Finger) }.Select(pair => pair.Item1.CompareTo(pair.Item2) < 0 ? pair : (pair.Item2, pair.Item1)).ToHashSet();
         for (var index = 0; index < cycle.Count; index++)
         {
             foreach (var (joint, degrees) in new[] { (scene.Hip, cycle[index].Hip), (scene.Knee, cycle[index].Knee) })
@@ -137,10 +136,10 @@ public sealed class CheckPosesTests
 
             var check = await scene.Session.Query<InterferenceInfo>(new CheckInterferenceQuery());
             Assert.True(check.Error is null, check.Error?.Message);
-            var pairs = check.Result!.Pairs.Where(pair => !joined.Contains(Key(pair))).ToList();
+            var pairs = check.Result!.Pairs.ToList();
             var pose = answer.Poses[index];
             Assert.Equal(0, pose.Clear);
-            Assert.Equal(2, pose.Intended);
+            Assert.Equal(0, pose.Intended);
             Assert.Equal(pairs.Count, pose.Checked);
             Assert.Equal(pairs.Where(pair => pair.Class == PairClass.Overlapping).Select(Key).Order(), pose.Faults.Select(Key).Order());
             Assert.Equal(pairs.Where(pair => pair.Class != PairClass.Overlapping).Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1),
@@ -156,7 +155,7 @@ public sealed class CheckPosesTests
     // Item 2: a mesh body of an STL file follows its joint as a native body does. A cube of 10 mm from an STL file turns on a pivot
     // on the face +x of the root, about the axis x through (20, 0, 0), under a plate whose lower face is at z = 6: at the zero its
     // top is 1 mm under the plate, and at 30 and 45 degrees an edge is at z = 6.83 and 7.07, inside it. Each pose gives the answer of
-    // the commands.
+    // the commands, for the joint pair too (ADR-0239 item 4).
     [NativeManifoldFact]
     public async Task A_Mesh_Body_On_A_Joint_Gives_The_Answer_Of_The_Commands()
     {
@@ -176,14 +175,13 @@ public sealed class CheckPosesTests
         var turns = new[] { 0.0, 30, 45, 90 };
         var answer = await Poses(session, string.Join("|", turns.Select(turn => Turn(pivot, turn))), margin: 1000);
 
-        var joined = Key(new PairCheck(root, cube, PairClass.Apart, 0, null, 0, null, null, false, false, false, CheckBasis.Guaranteed));
         for (var index = 0; index < turns.Length; index++)
         {
             var radians = turns[index] * Math.PI / 180;
             await Applied(session, new SetJointValueCommand { JointId = pivot, Cos = Math.Cos(radians), Sin = Math.Sin(radians) });
             var check = await session.Query<InterferenceInfo>(new CheckInterferenceQuery());
             Assert.True(check.Error is null, check.Error?.Message);
-            var pairs = check.Result!.Pairs.Where(pair => Key(pair) != joined).ToList();
+            var pairs = check.Result!.Pairs.ToList();
             var pose = answer.Poses[index];
             Assert.Equal(pairs.Where(pair => pair.Fault).Select(Key).Order(), pose.Faults.Select(Key).Order());
             Assert.Equal(pairs.Where(pair => !pair.Fault).Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1),
@@ -232,19 +230,19 @@ public sealed class CheckPosesTests
     }
 
     // Item 3: a pair whose boxes are apart by more than the margin on one axis is clear, with no test. With the margin of 1 mm by
-    // default each pair that no joint joins is clear (the nearest is 3 mm apart), and with a margin of 1000 mm each one is checked. An intended pair, from a joint or from intendedPairs, is
-    // not checked.
+    // default each pair that no joint joins is clear (the nearest is 3 mm apart), and with a margin of 1000 mm each one is checked.
+    // A pair of intendedPairs is not checked. ADR-0239 item 4 (phase P11e, TASK-0552): the two joint pairs touch, so they are checked.
     [Fact]
     public async Task The_Margin_Clears_A_Far_Pair_And_An_Intended_Pair_Is_Not_Checked()
     {
         var scene = await Build();
         var near = (await Poses(scene.Session, "")).Poses[0];
         Assert.Equal(CheckPosesQueryHandler.DefaultMargin, (await Poses(scene.Session, "")).Margin);
-        Assert.Equal((2, 8, 0), (near.Intended, near.Clear, near.Checked));
+        Assert.Equal((0, 8, 2), (near.Intended, near.Clear, near.Checked));
         var all = (await Poses(scene.Session, "", margin: 1000)).Poses[0];
-        Assert.Equal((2, 0, 8), (all.Intended, all.Clear, all.Checked));
+        Assert.Equal((0, 0, 10), (all.Intended, all.Clear, all.Checked));
         var intended = (await Poses(scene.Session, "", margin: 1000, intendedPairs: $"{scene.Arm}:{scene.Plate}")).Poses[0];
-        Assert.Equal((3, 7), (intended.Intended, intended.Checked));
+        Assert.Equal((1, 9), (intended.Intended, intended.Checked));
         Assert.DoesNotContain(intended.Near, pair => Key(pair) == (new[] { scene.Arm, scene.Plate }.Min(), new[] { scene.Arm, scene.Plate }.Max()));
     }
 
@@ -265,6 +263,35 @@ public sealed class CheckPosesTests
             Assert.Equal(all.Checked - pose.Checked, pose.Limited.Count);
             Assert.Equal(all.Clear, pose.Clear);
         }
+    }
+
+    // Finding T210 of the codebase review of 2026-12-06 (TASK-0552), ADR-0215 item 4: the shells of a mesh body that pass the limit
+    // of one check make the pair of the body with itself in Limited, and the body gives no other pair. The file holds two cubes of
+    // 10, the second moved by 5, so the test of its shells runs an intersection; a limit of one test stops it. Two far boxes are
+    // clear. A body above the piece limit refuses the query with E-CHECK-WORK-LIMIT: a file of 40,001 triangles, one at each height.
+    [NativeManifoldFact]
+    public async Task A_Body_Whose_Shells_Pass_The_Limit_Is_Its_Own_Pair_And_A_Body_Above_The_Piece_Limit_Is_Refused()
+    {
+        var assets = new AssetBytes();
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend, assets: assets));
+        var cubes = Cube().Concat(Cube().Select(t => t.Select(v => v + 5).ToArray())).ToArray();
+        var mesh = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(cubes)) }), "bodyId");
+        await Box(session, 2, 2, 2, 100, 0, 0);
+        await Box(session, 2, 2, 2, 200, 0, 0);
+
+        var limited = (await Poses(session, "", workLimit: 1)).Poses[0];
+        Assert.Equal(("limit", new PairIds(mesh, mesh)), (limited.State, Assert.Single(limited.Limited)));
+        Assert.Equal((1, 0), (limited.Clear, limited.Checked));
+        Assert.Empty(limited.Faults.Concat(limited.Near));
+
+        var large = Output(await Applied(session, new ImportStlCommand
+        {
+            Asset = assets.Add(Stl([.. Enumerable.Range(0, 40_001).Select(k => (float[])[0, 0, k, 10, 0, k, 0, 10, k])])),
+        }), "bodyId");
+        var refused = await session.Query<PosesInfo>(new CheckPosesQuery { Poses = "", BodyIds = $"{large},{mesh}" });
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
+        Assert.Contains("40001 pieces", refused.Error!.Message, StringComparison.Ordinal);
     }
 
     // Items 1, 3 and 4: the refusals. Each one names its rule, and a value is checked as SetJointValue checks it.

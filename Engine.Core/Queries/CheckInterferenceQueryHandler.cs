@@ -52,13 +52,9 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         if (intended is null)
             return Failure(pairError!);
 
-        // ADR-0194 item 3 (phase P11b, TASK-0489): each joint of the Document declares its two bodies as an intended pair, tight or
-        // loose, when the check holds the two bodies.
-        foreach (var joint in document.Joints)
-        {
-            if (ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId))
-                intended.Add(Key(joint.ParentBodyId, joint.ChildBodyId));
-        }
+        // ADR-0239 item 1 (phase P11e, TASK-0552): a joint declares a contact of its two bodies, not an overlap, so
+        // its pair is not intended, and an overlap of it is a fault. Item 3: a joined pair whose class comes from crossings has none.
+        var joined = Joined(document, ids);
 
         var parts = new List<Part>(ids.Count);
         foreach (var id in ids)
@@ -106,7 +102,8 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             for (var j = i + 1; j < bodies.Count; j++)
             {
                 ct.ThrowIfCancellationRequested();
-                if (Check(bodies[i], bodies[j], intended.Contains(Key(bodies[i].Id, bodies[j].Id)), work, ct) is not { } pair)
+                var key = Key(bodies[i].Id, bodies[j].Id);
+                if (Check(bodies[i], bodies[j], intended.Contains(key), joined.Contains(key), work, ct) is not { } pair)
                     return Failure(Limit(work.Limit));
                 pairs.Add(pair);
             }
@@ -130,6 +127,12 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     private static ErrorDetail Limit(long limit) => new(DiagnosticCodes.CheckWorkLimit,
         $"The check passed the limit of {limit} tests of the pieces of its bodies before its end (ADR-0206 item 3). Give fewer bodies with bodyIds, or bodies with fewer facets.");
+
+    // Finding E267 of the codebase review of 2026-12-06 (TASK-0552): true when a check with the work limit given stopped on its count
+    // of tests. The refusal of the piece limit (ADR-0206 item 4) has the same code and no test, so it is false for it. The two
+    // messages come from this class only.
+    internal static bool StoppedOnCount(ErrorDetail? error, long given)
+        => error is { Code: DiagnosticCodes.CheckWorkLimit } && error.Message == Limit(Math.Max(0L, Math.Min(WorkLimit, given))).Message;
 
     // ADR-0206 item 3: an intersection or a subtract of the kernel under the count of the work. The walk stops at the split that
     // passes the work that the count leaves; then the count is over and the result is not given.
@@ -177,15 +180,16 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // Items 3 and 8: the class of one pair. Boxes that share no volume cannot hold an overlap, so the intersection of the
     // kernel runs only for boxes that share a volume. With no shared volume, the nearest pair of the pieces gives the gap: 0
     // is a contact on a face, an edge or a point, and above 0 the bodies are apart. A body cannot lie inside the other with no
-    // shared volume, so the gap needs no test of inside. ADR-0206 item 3: null when the work passes its limit.
-    internal static PairCheck? Check(Body a, Body b, bool intended, NearestPoints.WorkCount work, CancellationToken ct)
+    // shared volume, so the gap needs no test of inside. ADR-0206 item 3: null when the work passes its limit. ADR-0239 item 3
+    // (phase P11e, TASK-0552): joined is true for the pair of the two bodies of a joint.
+    internal static PairCheck? Check(Body a, Body b, bool intended, bool joined, NearestPoints.WorkCount work, CancellationToken ct)
     {
         var meshOnly = a.MeshOnly || b.MeshOnly;
         var shared = ShareVolume(a.Low, a.High, b.Low, b.High);
         NearestPoints.Pair? known = null;
         if (shared && (a.Mesh || b.Mesh))
         {
-            var (done, result, gap) = MeshPair(a, b, intended, meshOnly, work, ct);
+            var (done, result, gap) = MeshPair(a, b, intended, joined, meshOnly, work, ct);
             if (!done)
                 return null;
             if (result is not null)
@@ -238,14 +242,17 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
     // 3. else the caller runs the exact intersection, with the gap of step 2, as for two solids: for a contact with no crossing,
     //    a native body or a mesh body of more than one shell with no crossing, and a point whose six rays each meet an edge.
     // Done is false when the work passes its limit; Result is null for step 3.
-    private static (bool Done, PairCheck? Result, NearestPoints.Pair? Gap) MeshPair(Body a, Body b, bool intended, bool meshOnly, NearestPoints.WorkCount work, CancellationToken ct)
+    // ADR-0239 item 3 (phase P11e, TASK-0552, the answer of the owner of 2026-12-14): the crossings give no thickness, and the
+    // triangles of two meshes that a joint puts in contact cross from the rounding of their files (R-0098). So a joined pair with
+    // the basis Crossings keeps the class Overlapping and has no fault.
+    private static (bool Done, PairCheck? Result, NearestPoints.Pair? Gap) MeshPair(Body a, Body b, bool intended, bool joined, bool meshOnly, NearestPoints.WorkCount work, CancellationToken ct)
     {
         switch (MeshCrossings.Evidence(a.Tree, b.Tree, work, ct))
         {
             case MeshCrossings.Outcome.Over:
                 return (false, null, null);
             case MeshCrossings.Outcome.Found:
-                return (true, new PairCheck(a.Id, b.Id, PairClass.Overlapping, 0, null, 0, null, null, intended, !intended, meshOnly, CheckBasis.Crossings), null);
+                return (true, new PairCheck(a.Id, b.Id, PairClass.Overlapping, 0, null, 0, null, null, intended, !intended && !joined, meshOnly, CheckBasis.Crossings), null);
         }
 
         if (NearestPoints.Nearest(a.Tree, b.Tree, work, ct) is not { } pair)
@@ -560,6 +567,12 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
         return (ids, null);
     }
+
+    // ADR-0239 items 1 and 3 (phase P11e, TASK-0552): the pair of the two bodies of each joint of the Document, tight or loose,
+    // when the check holds the two bodies.
+    internal static HashSet<(Guid, Guid)> Joined(Document document, List<Guid> ids)
+        => document.Joints.Where(joint => ids.Contains(joint.ParentBodyId) && ids.Contains(joint.ChildBodyId))
+            .Select(joint => Key(joint.ParentBodyId, joint.ChildBodyId)).ToHashSet();
 
     // Items 2 and 5: the intended pairs, each as "a:b", separated by commas. The two bodies of a pair are two bodies of the check,
     // and each pair is given once, in either order.

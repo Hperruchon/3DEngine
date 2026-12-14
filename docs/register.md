@@ -318,23 +318,6 @@ Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. 
 destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
 run on a device; their tests run on the computer.
 
-### R-0098 · The joined pairs of the SIXpack are overlaps from crossings, and P11e makes such an overlap a fault
-- class: risk
-- opened: 2026-12-08
-- due: 2027-01-07
-- extended: no
-- refs: `docs/adr/0225-one-tolerance-for-the-checks-of-an-assembly.md` ("Context", item 3), ADR-0210 item 2, ADR-0213 item 6,
-  TASK-0537, rows K33 and P11e
-At each pose of the walk of the SIXpack, 22 pairs that a joint joins are meshes whose triangles cross, so the check gives
-`Overlapping` with the basis `Crossings`. At pose 0 their exact intersections have a mean thickness from 2.6e-8 mm to 0.0056 mm,
-below the global length value of 0.01 mm, but the crossings give no thickness. The owner kept the rule of K27 on 2026-12-08,
-because the exact intersection of one such pair took up to 37 s. Row P11e makes an overlap of a joint pair a fault, so the
-walk of the SIXpack would then report 22 faults at each pose.
-Exit: P11e decides a joint pair of meshes whose triangles cross before it makes such an overlap a fault, or the owner
-accepts the faults.
-Progress 2026-12-13: TASK-0548 (the codebase review of 2026-12-13, finding T216) moves this entry from the section
-"Accepted compromises", where it had no line "Accepted", to the section "Open".
-
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
@@ -550,6 +533,26 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 
 ## Closed
 
+### R-0098 · The joined pairs of the SIXpack are overlaps from crossings, and P11e makes such an overlap a fault
+- class: risk
+- opened: 2026-12-08
+- due: 2027-01-07
+- extended: no
+- refs: `docs/adr/0225-one-tolerance-for-the-checks-of-an-assembly.md` ("Context", item 3), ADR-0210 item 2, ADR-0213 item 6,
+  TASK-0537, rows K33 and P11e
+At each pose of the walk of the SIXpack, 22 pairs that a joint joins are meshes whose triangles cross, so the check gives
+`Overlapping` with the basis `Crossings`. At pose 0 their exact intersections have a mean thickness from 2.6e-8 mm to 0.0056 mm,
+below the global length value of 0.01 mm, but the crossings give no thickness. The owner kept the rule of K27 on 2026-12-08,
+because the exact intersection of one such pair took up to 37 s. Row P11e makes an overlap of a joint pair a fault, so the
+walk of the SIXpack would then report 22 faults at each pose.
+Exit: P11e decides a joint pair of meshes whose triangles cross before it makes such an overlap a fault, or the owner
+accepts the faults.
+Progress 2026-12-13: TASK-0548 (the codebase review of 2026-12-13, finding T216) moves this entry from the section
+"Accepted compromises", where it had no line "Accepted", to the section "Open".
+Closed 2026-12-14 · resolved · TASK-0552 · ADR-0239. The owner chose "No fault, marked" on 2026-12-14: a joint pair whose
+class comes from the crossings of a mesh keeps `Overlapping` and `Crossings`, with no fault, because the crossings give no
+thickness. Each other overlap of a joint pair is a fault, so the walk of the SIXpack does not report the 22 joined pairs.
+
 ### R-0083 · A joint keeps the connector frames of its AddJoint, and a joint of a consumed body places nothing
 - class: debt
 - opened: 2026-11-28
@@ -564,6 +567,8 @@ Exit: an ADR decides how a joint follows a change of the shape of its bodies and
 implements it with a test, or the owner accepts the two cases.
 Progress 2026-12-10: K32 (TASK-0539, ADR-0227) makes each joint follow the end of the chain of consumers of its two
 bodies and read its connectors again after a change of their shapes, with the shelf of the row as a test. Closed.
+Closed 2026-12-10 · resolved · TASK-0539 · ADR-0227. TASK-0552 adds this line, which the gate of finding T216 needs; the
+entry had its exit in the line above only.
 
 ### R-0093 · The class of a joined contact at a turned pose depends on the rounding
 - class: risk

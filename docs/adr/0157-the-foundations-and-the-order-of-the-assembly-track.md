@@ -7,7 +7,7 @@ date: 2026-11-15
 supersedes: []
 superseded-by: []
 amends: ['0126']
-amended-by: ['0162', '0191', '0193', '0207', '0209', '0237']
+amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239']
 affects:
   - docs/proposals/2026-11-15-assembly-and-agent-design.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
@@ -131,3 +131,5 @@ record and is not in that field. So the code of a later phase cites the ADR of i
 - 2026-12-04 · TASK-0515 · ADR-0209 amends item 4: a connector can also be a frame from a mode and nine numbers on a mesh body.
 - 2026-12-13 · TASK-0550 · ADR-0237 amends item 3: a body can have several parent joints, the first of any kind and each later
   one planar. A loop stays refused.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 5: a joint no longer declares an intended pair of the checks. A contact of its
+  two bodies is no fault, and their overlap is a fault (row P11e).

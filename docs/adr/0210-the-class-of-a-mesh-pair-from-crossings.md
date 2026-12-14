@@ -1,13 +1,13 @@
 ---
 id: 0210
 title: The class of a pair with a mesh body comes from the crossings of the boundaries and one test of a point inside, before the exact intersection
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-12-05
 supersedes: []
 superseded-by: []
 amends: ['0182']
-amended-by: []
+amended-by: ['0239']
 affects:
   - Engine.Core/Queries/MeshCrossings.cs
   - Engine.Core/Queries/CheckInterferenceQuery.cs
@@ -125,3 +125,5 @@ scenario from start to end.
 
 - 2026-12-05 · TASK-0516 · Accepted: the answers K27 Q1 A and Q2 A and R-0091 Q1 A to Q4 A of the owner, the evidence, the test of
   a point inside, and the measure of the 7 SIXpack files.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 2: a joint pair whose class comes from the crossings keeps `Overlapping` and
+  `Crossings`, with no fault (row P11e, R-0098).

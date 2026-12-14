@@ -166,6 +166,62 @@ public class RegisterGateTests
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));
     }
 
+    // Finding T216 of the codebase review of 2026-12-13 (TASK-0552): the gate read the dates and the count only in the section
+    // "Open", so an open risk at the end of "Accepted compromises", with no line "Accepted", aged with no check. Each entry in
+    // "Accepted compromises" must have a line that starts with "Accepted" and a date (register rule 3, "Accept"), and each entry in
+    // "Closed" a line that starts with "Closed" and a date. An entry in "Open" has neither.
+    [Fact]
+    public void Each_Accepted_Entry_And_Each_Closed_Entry_Has_The_Line_Of_Its_Exit()
+    {
+        var problems = new List<string>();
+        var (section, id, accepted, closed, inCodeBlock) = (string.Empty, (string?)null, false, false, false);
+
+        void Flush()
+        {
+            if (id is null)
+                return;
+            if (section.StartsWith("## Accepted", StringComparison.Ordinal) && !accepted)
+                problems.Add($"{id} is in \"{section[3..]}\" with no line \"Accepted YYYY-MM-DD\".");
+            if (section.StartsWith("## Closed", StringComparison.Ordinal) && !closed)
+                problems.Add($"{id} is in \"{section[3..]}\" with no line \"Closed YYYY-MM-DD\".");
+            if (section.StartsWith("## Open", StringComparison.Ordinal) && (accepted || closed))
+                problems.Add($"{id} is in \"Open\" with the line of an exit. Move it to its section.");
+            id = null;
+        }
+
+        foreach (var raw in RepositoryFiles.Read("docs", "register.md").Split('\n'))
+        {
+            var line = raw.TrimEnd('\r');
+            if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            {
+                inCodeBlock = !inCodeBlock;
+                continue;
+            }
+
+            if (inCodeBlock)
+                continue;
+            if (line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                Flush();
+                section = line;
+                continue;
+            }
+
+            if (Regex.Match(line, @"^### (R-\d{4})") is { Success: true } header)
+            {
+                Flush();
+                (id, accepted, closed) = (header.Groups[1].Value, false, false);
+                continue;
+            }
+
+            accepted |= Regex.IsMatch(line, @"^Accepted \d{4}-\d{2}-\d{2}\b");
+            closed |= Regex.IsMatch(line, @"^Closed \d{4}-\d{2}-\d{2}\b");
+        }
+
+        Flush();
+        Assert.True(problems.Count == 0, string.Join("\n  ", problems));
+    }
+
     private static int CountExtensions(string extended)
         => extended.Trim().Equals("no", StringComparison.OrdinalIgnoreCase) ? 0
             : extended.Count(c => c == '(');

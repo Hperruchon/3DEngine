@@ -13,8 +13,8 @@ internal sealed class OverlapCheck
     // Item 3: a tenth of the limit of a check of a client.
     public const long Work = CheckInterferenceQuery.FullWork / 10;
 
-    // Items 1 and 3: the check of each live body. Each joint of the Document makes its two bodies an intended pair of the check,
-    // so a pair with a joint is no fault.
+    // Items 1 and 3: the check of each live body. ADR-0239 item 1 (phase P11e, TASK-0552): an overlap of the two bodies of a joint is
+    // a fault too, and their contact is not.
     public static CheckInterferenceQuery Query { get; } = new() { WorkLimit = Work };
 
     private object? _session;
@@ -25,7 +25,7 @@ internal sealed class OverlapCheck
     // The number of checks that started, for a test.
     public int Computed { get; private set; }
 
-    // Item 1: the count of the pairs that overlap and have no joint, from the answer of a check; null when the check failed.
+    // Item 1: the count of the pairs whose overlap is a fault, from the answer of a check; null when the check failed.
     public static int? Count(QueryResult<InterferenceInfo> result)
     {
         ArgumentNullException.ThrowIfNull(result);

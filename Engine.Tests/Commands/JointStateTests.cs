@@ -155,10 +155,10 @@ public sealed class JointStateTests : IDisposable
         Assert.Equal(DiagnosticCodes.JointNotFound, await Refused(session, State(Guid.NewGuid(), JointRecord.Tight)));
     }
 
-    // Item 3 (ADR-0157 item 5): each joint of the Document, tight or loose, declares its two bodies as an intended pair of
-    // CheckInterference, with no parameter; a pair with no joint stays not intended.
+    // Item 3, amended by ADR-0239 item 1 (phase P11e, TASK-0552): a joint of the Document, tight or loose, no longer makes its two
+    // bodies an intended pair of CheckInterference, so an overlap of them is a fault; a contact is not.
     [NativeManifoldFact]
-    public async Task Each_Joint_Declares_Its_Two_Bodies_As_An_Intended_Pair_Of_The_Check()
+    public async Task The_Pair_Of_A_Joint_Is_Not_Intended_And_Its_Overlap_Is_A_Fault()
     {
         using var backend = new ManifoldGeometryBackend();
         var (session, _) = NewSession(backend);
@@ -174,13 +174,20 @@ public sealed class JointStateTests : IDisposable
         }
 
         bool Of(PairCheck pair, Guid a, Guid b) => (pair.BodyIdA == a && pair.BodyIdB == b) || (pair.BodyIdA == b && pair.BodyIdB == a);
+        // ADR-0239 item 1 (phase P11e, TASK-0552): the joint puts its two bodies in contact, which is no fault, and its pair is not
+        // intended.
         var pairs = await Pairs();
-        Assert.True(Assert.Single(pairs, pair => Of(pair, parent, child)).Intended);
+        var joined = Assert.Single(pairs, pair => Of(pair, parent, child));
+        Assert.Equal((PairClass.Touching, false, false), (joined.Class, joined.Intended, joined.Fault));
         Assert.False(Assert.Single(pairs, pair => Of(pair, parent, third)).Intended);
         Assert.False(Assert.Single(pairs, pair => Of(pair, child, third)).Intended);
 
+        // A loose joint keeps its record and places nothing, so the parent moves 5 mm into the child: the overlap of a joint pair is a
+        // fault, tight or loose.
         await Applied(session, State(joint, JointRecord.Loose));
-        Assert.True(Assert.Single(await Pairs(), pair => Of(pair, parent, child)).Intended);
+        await Applied(session, Move(parent, 5));
+        joined = Assert.Single(await Pairs(), pair => Of(pair, parent, child));
+        Assert.Equal((PairClass.Overlapping, false, true), (joined.Class, joined.Intended, joined.Fault));
     }
 
     // Item 4 (the answer Q6 A): PlaceByConnectors gives the child the placement of a fixed joint and records no joint; a body under

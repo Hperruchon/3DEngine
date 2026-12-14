@@ -24,7 +24,8 @@ public sealed class OverlapStatusTests
 
     private static async Task<int?> Overlaps(EngineHost host) => OverlapCheck.Count(await host.Session.Query<InterferenceInfo>(OverlapCheck.Query));
 
-    // The acceptance of R49: three boxes at the origin give three overlaps, and the shelf of P11c1 gives none.
+    // The acceptance of R49: three boxes at the origin give three overlaps. ADR-0239 item 1 (phase P11e, TASK-0552): the shelf of P11c1
+    // now gives its overlap.
     [Fact]
     public async Task Three_Boxes_At_The_Origin_Give_Three_Overlaps()
     {
@@ -36,10 +37,11 @@ public sealed class OverlapStatusTests
         Assert.Equal(3, await Overlaps(host));
     }
 
-    // The shelf of P11c1: a side, and a board that a PlaceBody turned a little against it, so the two overlap. The joint as placed
-    // makes the pair intended (ADR-0194 item 3), so the shelf gives none.
+    // The shelf of P11c1: a side, and a board that a PlaceBody turned a little against it, so the two overlap. Until P11e the joint as
+    // placed made the pair intended (ADR-0194 item 3), so the shelf gave none. ADR-0239 item 1 (phase P11e, TASK-0552): a joint no
+    // longer hides an overlap of its two bodies, so the shelf keeps its overlap.
     [Fact]
-    public async Task The_Shelf_Of_P11c1_Gives_No_Overlap()
+    public async Task The_Joint_Of_The_Shelf_Of_P11c1_Does_Not_Hide_Its_Overlap()
     {
         using var host = new EngineHost(new InProcessMeshBackend());
         var side = await Applied(host, new CreateBoxCommand { SizeX = 18, SizeY = 300, SizeZ = 400 });
@@ -48,7 +50,7 @@ public sealed class OverlapStatusTests
         Assert.Equal(1, await Overlaps(host));
 
         await Applied(host, new AddJointCommand { Kind = "fixed", ParentBodyId = side, ParentFeatureId = side, ParentElement = "+x", ChildBodyId = board, AsPlaced = true });
-        Assert.Equal(0, await Overlaps(host));
+        Assert.Equal(1, await Overlaps(host));
     }
 
     // Item 3: the check of the window has a tenth of the full limit of work, and a check that does not end gives null.
