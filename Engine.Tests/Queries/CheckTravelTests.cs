@@ -95,6 +95,26 @@ public sealed class CheckTravelTests
         Assert.InRange((10 * fine.Contact!.Sin) + (5 * fine.Contact.Cos), 8 - 1e-4 - 1e-9, 8 + 1e-9);
     }
 
+    // ADR-0239 item 2 (phase P11e, TASK-0552): the plate of the test above is now the child of a loose fixed joint on the child, as
+    // placed, so the pair of the child and the plate is a joint pair. Its contact at 10 s + 5 c = 8 does not stop the travel; the
+    // first sample where the edge of the child is inside the plate by more than the global length value does. No point turns more
+    // than 1 mm between two samples, so the edge is at most about 1 mm inside the plate there.
+    [Fact]
+    public async Task A_Joint_Pair_Stops_The_Travel_At_Its_First_Overlap_And_Not_At_Its_Contact()
+    {
+        var (session, _, child, joint) = await Scene();
+        var plate = await Box(session, 6, 60, 4, 23, 0, 10);
+        var loose = Output(await Applied(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = child, ParentFeatureId = child, ParentElement = "+z", ChildBodyId = plate, AsPlaced = true }), "jointId");
+        await Applied(session, new SetJointStateCommand { JointId = loose, State = JointRecord.Loose });
+
+        var travel = await Travel(session, joint);
+
+        Assert.False(travel.Free);
+        Assert.Equal((child, plate, 0.0), (travel.MovingBodyId!.Value, travel.FixedBodyId!.Value, travel.Gap!.Value));
+        var top = (10 * travel.Contact!.Sin) + (5 * travel.Contact.Cos);
+        Assert.InRange(top, 8 + 1e-9, 8 + 1.1);
+    }
+
     // ADR-0206 item 6 (phase K24, TASK-0493): each sample counts its tests as they run. With a limit of one test, the first sample
     // passes the limit and the travel is refused with E-CHECK-WORK-LIMIT; with the limit of one check, the same travel has its
     // contact.
@@ -110,10 +130,11 @@ public sealed class CheckTravelTests
         Assert.False((await Travel(session, joint)).Free);
     }
 
-    // Item 2: the child touches its parent at each turn, and the pair of a joint is exempt, so a travel with no
-    // other body near is free, from the lower to the upper limit.
+    // Item 2: the child touches its parent at each turn. ADR-0239 item 2 (phase P11e, TASK-0552): the contact of a joint pair does not
+    // stop the travel, so a travel with no other body near is free, from the lower to the upper limit. No point turns more than 1 mm
+    // between two samples: the far corner turns on an arc of a quarter of 2π √125 mm, about 17.6 mm, so the travel has at least 19.
     [Fact]
-    public async Task The_Pair_Of_The_Joint_Is_Exempt_And_A_Travel_With_No_Obstacle_Is_Free()
+    public async Task The_Contact_Of_The_Joint_Pair_Does_Not_Stop_The_Travel_And_A_Travel_With_No_Obstacle_Is_Free()
     {
         var (session, _, _, joint) = await Scene();
         await Box(session, 6, 60, 4, 23, 0, 100);
@@ -122,14 +143,15 @@ public sealed class CheckTravelTests
 
         Assert.True(travel.Free);
         Assert.Null(travel.Contact);
-        Assert.InRange(travel.Samples, 2, 50);
+        Assert.InRange(travel.Samples, 19, 50);
         Assert.Equal(new JointValue(1, 0, 0), travel.Lower);
         Assert.Equal(new JointValue(0, 1, 0), travel.Upper);
     }
 
     // Finding E259 of the third codebase review of 2026-11-28 (TASK-0498): the limits (-1, 3) and (-7, 21) are one direction with two
     // lengths, so the travel is the lower limit only: one sample. Before TASK-0498 the doubles of the rest rounded to a turn just below
-    // a whole turn, and the travel turned near 360 degrees. A travel from (1, 0) to (0, -1) crosses a half turn and is free.
+    // a whole turn, and the travel turned near 360 degrees. A travel from (1, 0) to (0, -1) crosses a half turn and is free; ADR-0239
+    // item 2 gives it a sample at least at each millimetre of the arc of the far corner, three quarters of 2π √125 mm, about 52.7 mm.
     [Fact]
     public async Task Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn()
     {
@@ -152,7 +174,7 @@ public sealed class CheckTravelTests
 
         var three = await Pivot(1, 0, 0, -1);
         Assert.True(three.Free);
-        Assert.InRange(three.Samples, 3, 50);
+        Assert.InRange(three.Samples, 54, 200);
     }
 
     // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the upper limit (1.9999999999999998, -5) is a very small turn

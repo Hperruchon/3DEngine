@@ -68,8 +68,8 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
         var (intended, pairError) = CheckInterferenceQueryHandler.Intended(check.IntendedPairs, ids);
         if (intended is null)
             return Failure(pairError!);
-        foreach (var joint in document.Joints)
-            intended.Add(CheckInterferenceQueryHandler.Key(joint.ParentBodyId, joint.ChildBodyId));
+        // ADR-0239 item 4 (phase P11e, TASK-0552): a joint pair is checked as each other pair; only the pairs of IntendedPairs are not.
+        var joined = CheckInterferenceQueryHandler.Joined(document, ids);
 
         var records = document.Bodies.ToDictionary(body => body.Handle.Id);
         var gap = Rational.FromDouble(margin);
@@ -118,7 +118,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
                 bodies.Add(body);
             }
 
-            answers.Add(Pose(index, bodies, intended, gap, margin, limit, used, limited, ct));
+            answers.Add(Pose(index, bodies, intended, joined, gap, margin, limit, used, limited, ct));
         }
 
         return Task.FromResult(QueryHandlerResult.Success(new PosesInfo(answers, margin)));
@@ -128,7 +128,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
     // boxes are apart by more than the margin on one axis is clear, because its gap is at least that distance. Item 4: each pair
     // has the limit of one check; a pair above it has no answer, and the pose goes on with the next pair. A body whose shells
     // passed the limit (null) gives no pair.
-    private static PoseCheck Pose(int index, List<CheckInterferenceQueryHandler.Body?> bodies, HashSet<(Guid, Guid)> intended, Rational gap, double margin, long limit, long used, List<PairIds> limited, CancellationToken ct)
+    private static PoseCheck Pose(int index, List<CheckInterferenceQueryHandler.Body?> bodies, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, Rational gap, double margin, long limit, long used, List<PairIds> limited, CancellationToken ct)
     {
         var (faults, near) = (new List<PairCheck>(), new List<PairCheck>());
         PairCheck? closest = null;
@@ -153,7 +153,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
                 }
 
                 var work = new NearestPoints.WorkCount(limit);
-                var pair = CheckInterferenceQueryHandler.Check(a, b, intended: false, work, ct);
+                var pair = CheckInterferenceQueryHandler.Check(a, b, intended: false, joined.Contains(CheckInterferenceQueryHandler.Key(a.Id, b.Id)), work, ct);
                 used += work.Used;
                 if (pair is null)
                 {

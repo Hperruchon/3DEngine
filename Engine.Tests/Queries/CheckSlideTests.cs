@@ -54,7 +54,8 @@ public sealed class CheckSlideTests
         return result.Result!;
     }
 
-    // Item 2: a plate smaller than the face of the child: its vertices meet the face of the child at d = 9, exactly.
+    // Item 2: a plate smaller than the face of the child: its vertices meet the face of the child at d = 9, exactly. ADR-0239 item 2
+    // (phase P11e, TASK-0552): the joint pair has a sample at each millimetre before the contact, at d = 0 to 8.
     [Fact]
     public async Task The_Vertices_Of_A_Small_Plate_Meet_The_Face_Of_The_Child()
     {
@@ -68,7 +69,45 @@ public sealed class CheckSlideTests
         Assert.Equal(child, travel.MovingBodyId);
         Assert.Equal(plate, travel.FixedBodyId);
         Assert.Equal(0, travel.Gap);
-        Assert.Equal(1, travel.Samples);
+        Assert.Equal(9, travel.Samples);
+    }
+
+    // ADR-0239 item 2 (phase P11e, TASK-0552): the joint pair is no longer exempt. From the lower limit -8 the child is 6 mm inside the
+    // parent, an overlap that stops the travel there. From -0.005 the layer of 0.005 mm is a contact (ADR-0225 item 3), so the travel
+    // is free, with a sample at each millimetre to the upper limit 10: twelve samples. A slide of 5,000 mm needs 5,001 samples, above
+    // the limit of 4,096, so it is refused.
+    [Fact]
+    public async Task An_Overlap_Of_The_Joint_Pair_Stops_The_Slide_And_Its_Contact_Does_Not()
+    {
+        var (session, child, joint) = await Scene(lower: -8, upper: 10);
+        var parent = await session.Read((document, _) => document.Joints.Single().ParentBodyId);
+        var inside = await Travel(session, joint);
+        Assert.False(inside.Free);
+        Assert.Equal((new JointValue(1, 0, -8), child, parent, 0.0, 1), (inside.Contact, inside.MovingBodyId!.Value, inside.FixedBodyId!.Value, inside.Gap!.Value, inside.Samples));
+
+        var (layer, _, thin) = await Scene(lower: -0.005, upper: 10);
+        var touching = await Travel(layer, thin);
+        Assert.True(touching.Free);
+        Assert.Equal(12, touching.Samples);
+
+        var (far, _, long5000) = await Scene(lower: 0, upper: 5000);
+        var refused = await far.Query<TravelInfo>(new CheckTravelQuery { JointId = long5000 });
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
+    }
+
+    // Finding T210 of the codebase review of 2026-12-06 (TASK-0552), ADR-0206 item 6: the test of a contact at the lower limit of a
+    // slider runs under one count of tests. With a limit of one test the travel is refused with E-CHECK-WORK-LIMIT; with the limit
+    // of one check the same travel has its contact.
+    [Fact]
+    public async Task The_Test_Of_A_Contact_At_The_Lower_Limit_Of_A_Slider_Counts_Its_Tests()
+    {
+        var (session, _, joint) = await Scene();
+        await Box(session, 5, 10, 6, 37.5, 0, 0);
+
+        var refused = await session.Query<TravelInfo>(new CheckTravelQuery { JointId = joint, WorkLimit = 1 });
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
+        Assert.Contains("lower limit of the slider", refused.Error!.Message, StringComparison.Ordinal);
+        Assert.Equal(9, (await Travel(session, joint)).Contact!.Distance);
     }
 
     // Item 2: a wall larger than the face of the child: the vertices of the child meet the face of the wall at d = 9, also from a

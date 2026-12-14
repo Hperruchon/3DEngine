@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Text;
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
+using Engine.Contracts.Joints;
 using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Assets;
@@ -39,6 +40,34 @@ public sealed class MeshCrossingsTests(ITestOutputHelper output)
             (pair.Class, pair.Volume, pair.Box, pair.Gap, pair.PointA, pair.PointB, pair.Fault, pair.MeshOnly, pair.Basis));
         Assert.False((await Pair(session, cube, block, $"{cube}:{block}")).Fault);
         Assert.Equal(PairClass.Overlapping, Exact(Cube(0, 0, 0, 10), turned).Class);
+    }
+
+    // ADR-0239 item 3 (phase P11e, TASK-0552, the answer of the owner of 2026-12-14): the crossings give no thickness, so the pair of
+    // a joint whose class comes from crossings keeps Overlapping and Crossings and has no fault, and it is not intended. A joined
+    // pair whose overlap the geometry measures, as a mesh inside a mesh, is a fault.
+    [NativeManifoldFact]
+    public async Task A_Joint_Pair_Of_Meshes_That_Cross_Has_No_Fault_And_A_Measured_Overlap_Has_One()
+    {
+        var turned = Block(5, 5, 5, [4, 2, -4], [2, 4, 4], [4, -4, 2]);
+        using var backend = new ManifoldGeometryBackend();
+        var (session, assets) = Session(backend);
+        var (cube, block) = (await Mesh(session, assets, Cube(0, 0, 0, 10)), await Mesh(session, assets, turned));
+        var (outer, inner) = (await Mesh(session, assets, Cube(30, 0, 0, 10)), await Mesh(session, assets, Cube(33, 3, 3, 4)));
+        foreach (var (parent, child) in new[] { (cube, block), (outer, inner) })
+        {
+            var x = parent == cube ? 0 : 30;
+            await Applied(session, new AddJointCommand
+            {
+                Kind = JointRecord.Fixed, ParentBodyId = parent, ParentMesh = "frame",
+                ParentX1 = x + 5, ParentY1 = 5, ParentZ1 = 0, ParentX2 = x, ParentY2 = 0, ParentZ2 = -1, ParentX3 = x + 6, ParentY3 = 5, ParentZ3 = 0,
+                ChildBodyId = child, AsPlaced = true,
+            });
+        }
+
+        var crossing = await Pair(session, cube, block);
+        Assert.Equal((PairClass.Overlapping, CheckBasis.Crossings, false, false), (crossing.Class, crossing.Basis, crossing.Intended, crossing.Fault));
+        var measured = await Pair(session, outer, inner);
+        Assert.Equal((PairClass.Overlapping, CheckBasis.Guaranteed, false, true), (measured.Class, measured.Basis, measured.Intended, measured.Fault));
     }
 
     // ADR-0210 item 2: a bar of 2 by 2 by 20 goes through the cube of 10 from z = -5 to z = 15. Each long edge of the bar goes

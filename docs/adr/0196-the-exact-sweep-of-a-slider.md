@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0195']
-amended-by: ['0206']
+amended-by: ['0206', '0239']
 affects:
   - Engine.Core/Queries/CheckTravelQueryHandler.cs
   - Engine.Core/Queries/ExactSweep.cs
@@ -68,3 +68,5 @@ straight line, and the first contact is an exact value.
   so the order of assembly of ADR-0200 reads the same sweep. The rule of E257 stays in the travel.
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 3: the sweep has its own limit, `ExactSweep.SweepLimit`, with the value 100,000, and reads the joined
   tiles; the test of a contact at the lower limit counts its tests as the pair check does.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends items 1 and 3: a joint pair is no longer exempt. It is tested for an overlap at
+  samples at most 1 mm apart up to the first contact of the sweep, and `samples` gives their count (row P11e).

@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0196', '0206']
+amended-by: ['0196', '0206', '0239']
 affects:
   - Engine.Core/Queries/CheckTravelQuery.cs
   - Engine.Core/Queries/CheckTravelQueryHandler.cs
@@ -94,3 +94,5 @@ no contact comes before it.
   just above zero, the travel is a turn just below a whole turn, and its first step is a half turn.
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 5: each sample counts its tests as they run, with the limit of one check, on the joined tiles of each
   body.
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 2: a pair of the two bodies of a joint is no longer exempt. Its overlap at a
+  sample stops the travel and its contact does not, and no point turns more than 1 mm between two samples (row P11e).

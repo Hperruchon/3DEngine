@@ -319,6 +319,50 @@ public sealed class ProposalPreviewTests
         Assert.True(measure.After.Mass!.Volume > 0);
     }
 
+    // Finding E267 of the codebase review of 2026-12-06 (TASK-0552), the probe of reviewer A: a mesh of 40,000 triangles and a box A
+    // in the Document, and a proposal that adds a box X at the place of A. The piece limit refuses the pair (mesh, X) before any
+    // test (ADR-0206 item 4), so it spends no work of the preview: the pair (A, X) is checked and overlaps. Before TASK-0552 it had
+    // the state limit with "reached the bound", and no check.
+    [NativeManifoldFact]
+    public async Task A_Pair_That_The_Piece_Limit_Refuses_Spends_No_Work_Of_The_Preview()
+    {
+        var assets = new Engine.Core.Assets.AssetBytes();
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(Engine.Core.Hosting.EngineHosting.CreateDefault(backend, assets: assets));
+        Guid mesh, box;
+        ForkSource source;
+        try
+        {
+            var layers = new byte[84 + (50 * 40_000)];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(layers.AsSpan(80), 40_000);
+            for (var k = 0; k < 40_000; k++)
+            {
+                float[] triangle = [0, 0, k, 10, 0, k, 0, 10, k];
+                for (var i = 0; i < 9; i++)
+                    System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(layers.AsSpan(84 + (50 * k) + 12 + (i * 4)), triangle[i]);
+            }
+
+            mesh = BookcaseCase.Output(await BookcaseCase.Applied(session, new ImportStlCommand { Asset = assets.Add(layers) }));
+            box = BookcaseCase.Output(await BookcaseCase.Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
+            source = await session.Read((document, _) => ForkSource.Of(document));
+        }
+        finally
+        {
+            session.Close();
+        }
+
+        var added = new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 };
+        var preview = await DocumentFork.Run(source, [added], Native, assets, default, 0, PreviewWork.Most);
+
+        Assert.Null(preview.FailedIndex);
+        bool Of(PairChange pair, Guid other) => new[] { pair.BodyIdA, pair.BodyIdB }.Order().SequenceEqual(new[] { other, added.CommandId }.Order());
+        var refused = Assert.Single(preview.Checks!, pair => Of(pair, mesh));
+        Assert.Equal((PairStates.Limit, DiagnosticCodes.CheckWorkLimit), (refused.After!.State, refused.After.Error?.Code));
+        Assert.Contains("pieces", refused.After.Error!.Message, StringComparison.Ordinal);
+        var checkedPair = Assert.Single(preview.Checks!, pair => Of(pair, box));
+        Assert.Equal((PairStates.Overlapping, PairClass.Overlapping), (checkedPair.After!.State, checkedPair.After.Check!.Class));
+    }
+
     // P15b item 8: the state of the solver of each sketch that the proposal changes, before and after its commands. A second
     // distance on the same line conflicts, so the sketch goes from under to over, with the residual of the conflict. Four fixed
     // points at their places give no free degree, so the sketch goes from under to solved.

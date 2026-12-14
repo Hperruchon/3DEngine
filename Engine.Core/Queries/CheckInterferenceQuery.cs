@@ -53,7 +53,9 @@ public enum CheckBasis
 // Items 3 to 6: the answer for one pair, A before B in the order of the bodies of the check. Volume is the volume of the
 // overlap in mm³, and Box its box, or null when the class is not Overlapping. Gap is the minimum distance in mm, 0 when the
 // bodies touch or overlap, with a point of A and a point of B at that distance; the points are null when the class is
-// Overlapping. Intended is true for a pair of IntendedPairs. Fault is true for a pair that overlaps and is not intended.
+// Overlapping. Intended is true for a pair of IntendedPairs. Fault is true for a pair that overlaps and is not intended. ADR-0239
+// (phase P11e, TASK-0552): the pair of a joint is not intended (item 1), and a joint pair with the basis Crossings has no fault
+// (item 3).
 // MeshOnly is true when a body is a mesh body of an STL file or has a curved face: each value is then exact for its
 // triangles or its facets only.
 public sealed record PairCheck(

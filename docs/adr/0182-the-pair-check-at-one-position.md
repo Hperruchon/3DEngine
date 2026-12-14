@@ -7,7 +7,7 @@ date: 2026-11-21
 supersedes: []
 superseded-by: []
 amends: ['0083']
-amended-by: ['0188', '0192', '0194', '0206', '0210', '0225']
+amended-by: ['0188', '0192', '0194', '0206', '0210', '0225', '0239']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -195,3 +195,5 @@ check. The two lists are text, which a client must build; a typo gives a refusal
   boundaries give `Overlapping` with the basis `Crossings` and no volume, and one test of a point inside finds a nested body (row K27).
 - 2026-12-08 · TASK-0537 · ADR-0225 amends item 3: a gap of at most the global length value of 0.01 mm is `Touching`, and an
   overlap whose mean thickness is at most that value is a contact (row K33).
+- 2026-12-14 · TASK-0552 · ADR-0239 amends item 5: a joint pair is not intended, so its overlap is a fault; a joint pair with
+  the basis `Crossings` has no fault (row P11e).

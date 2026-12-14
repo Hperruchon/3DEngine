@@ -232,9 +232,10 @@ internal sealed class PreviewValues
                 continue;
             }
 
-            var check = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}", WorkLimit = work.Left }, ct).ConfigureAwait(false);
+            var given = work.Left;
+            var check = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}", WorkLimit = given }, ct).ConfigureAwait(false);
             values.Pairs[(a, b)] = PairState.Of(check);
-            work.Take(check);
+            work.Take(check, given);
         }
 
         return values;
@@ -287,11 +288,13 @@ internal sealed class PreviewWork
 
     public bool Spent { get; private set; }
 
-    // The work of one check: its count when the check ran, or the end of the bound when the check refused the pair for its work.
-    public void Take(QueryResult<InterferenceInfo> check)
+    // The work of one check: its count when the check ran, or the end of the bound when the check stopped on its count of tests.
+    // Finding E267 of the codebase review of 2026-12-06 (TASK-0552): the refusal of the piece limit does no test, so it spends no
+    // work, and the next pair is checked.
+    public void Take(QueryResult<InterferenceInfo> check, long given)
     {
         ArgumentNullException.ThrowIfNull(check);
-        if (check.Error?.Code == DiagnosticCodes.CheckWorkLimit)
+        if (CheckInterferenceQueryHandler.StoppedOnCount(check.Error, given))
             Spent = true;
         else if (check.Result is { } info)
             Left -= info.Work;
