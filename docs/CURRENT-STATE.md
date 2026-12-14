@@ -17470,3 +17470,46 @@ New tests: 4 in `3DEngine.ImageTests` and 1 in `3DEngine.Tests`. The test list h
 `3DEngine.Tests`, 1166 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none.
 Open findings: 0 critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 4 (P11d2, P11e, R38b1
 and R38b2). The failed runs since the entry v0.537: none.
+
+## v0.539 — The context of the person and the targets of a proposal (P23, TASK-0555)
+
+Row P23, objective 21. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A) gives an agent the context of the person and the targets of a
+proposal. On 2026-12-14 the owner said "Start P23" and took "Last one at subscribe", "Also PUT /context", "Check at the post" and
+"Close as accepted". ADR-0242 records the decision.
+
+**What changed.** The host keeps the last context of the person: the path of the selection (a body, a face and an edge), the body
+of the focus, the hidden bodies, the direction of the view, the active tool and the proposal that the client shows.
+`EngineHost.SetContext` and `PUT /context` replace it, and `GET /context` gives it. The host checks the form only. The event stream
+gives each new context as a frame of the kind `context` with no `seq`, and a new subscriber gets the last one after its reset or
+its resume. A resume keeps one slot of the queue for it. The context never enters the Document, a command or the log.
+`POST /proposals` takes up to 16 `targets` with the form of a selection path, and checks each against the Document at the post: a
+live body, and a face and an edge that `GetFaces` gives now. A proposal with targets has from 0 to 16 commands. A proposal with
+targets and no command is a question: its accept applies nothing and closes it as accepted. The guide for an agent shows how to
+read the context and how to ask. ADR-0242 amends ADR-0005, 0007 and 0092. The next row of the shelf is R39, the window that sends
+the context and draws the targets.
+
+The files of this task hold one open finding. P1 (low), not corrected and not made worse: the broadcaster still makes the snapshot
+of a reset inside its lock, which TASK-0034 decided for the order of the handshake (R-0027). A correction changes that order, so
+it needs its own decision. This task adds a constant cost under the lock: one frame at the subscribe and one for each subscriber
+at a new context.
+
+**Proof.** Tests: `GET /context` gives null, then the last context only, and the log does not change; a bad form gives HTTP 400 and
+keeps the last context; the limits of the hidden bodies and of the tool; a subscriber gets the last context after its reset and
+after its resume, and each new one live with no `seq`; a resume with no room for the context gives a reset; the post checks each
+target (a live body, a face, an edge in either order, an unknown member, an empty identifier, 0 and 17 targets) and gives the
+index of a refused target; the accept of a question applies nothing and closes it as accepted, and a reject keeps the answer
+(`PersonContextTests`); the example of the guide runs (`AgentGuideExamplesTests`). Sixteen injections, each restored from its saved
+text, made a named test fail: no context after a reset, no context after a resume, no slot for the context, no live context, no
+check of the form, a view of any length, one hidden body too many, an unknown member of a context, no check against the Document,
+an edge in one order only, a question refused, a question that needs a preview, no targets in the answer, seventeen targets, a
+body that is not live, and the guide example that says open.
+
+Not verified:
+- No window sends a context yet (R39), so the tests send it with `PUT /context` and `EngineHost.SetContext` only.
+- The window shows a question as a proposal with "0 commands" until R39. A read of the code found no division by the count.
+- The post checks the targets before it adds the proposal, so a commit between the two can remove a target body.
+
+New tests: 14 in `Engine.Tests`. The test list holds 3900 (2326 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1166 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 5 (P11d2, P11e, R38b1, R38b2 and P23). The
+failed runs since the entry v0.538: none.

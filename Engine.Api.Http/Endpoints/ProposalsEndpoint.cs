@@ -12,7 +12,7 @@ namespace Engine.Api.Http.Endpoints;
 
 // ADR-0092 item 2 (TASK-0326): the routes of the proposals of an agent.
 //
-//   POST   /proposals       { "summary": string, "commands": [envelope, ...] }  201 with the proposal
+//   POST   /proposals       { "summary": string, "commands": [envelope, ...], "targets": [path, ...] }  201 with the proposal
 //   GET    /proposals       the open proposals, the oldest first
 //   GET    /proposals/{id}  one open or kept proposal
 //   DELETE /proposals/{id}  withdraws an open proposal
@@ -61,10 +61,27 @@ internal static class ProposalsEndpoint
         if (body.Summary.Any(char.IsControl))
             return ApiErrorEnvelope.BadRequest("The summary holds a control character; the window shows it on one line.");
 
+        // ADR-0242 item 3 (phase P23, TASK-0555): the targets, each with the form of the path of a selection. A proposal with
+        // targets can have no command: it is a question.
+        var targets = new List<SelectionPath>();
+        if (body.Targets is { } paths)
+        {
+            if (paths.Count is 0 or > Proposals.MostTargets)
+                return ApiErrorEnvelope.BadRequest($"The proposal has {paths.Count} targets; a proposal with targets has from 1 to {Proposals.MostTargets}.");
+            for (var i = 0; i < paths.Count; i++)
+            {
+                var (path, refusal) = Target(paths[i]);
+                if (refusal is not null)
+                    return Refused("targets", i, refusal);
+                targets.Add(path!);
+            }
+        }
+
         if (body.Commands is not { } envelopes)
-            return ApiErrorEnvelope.BadRequest("Required field missing: commands, a JSON array of 1 to 16 envelopes.");
-        if (envelopes.Count is 0 or > Proposals.MostCommands)
-            return ApiErrorEnvelope.BadRequest($"The proposal has {envelopes.Count} envelopes; a proposal has from 1 to {Proposals.MostCommands}.");
+            return ApiErrorEnvelope.BadRequest("Required field missing: commands, a JSON array of 1 to 16 envelopes, or of 0 to 16 with targets.");
+        var least = targets.Count > 0 ? 0 : 1;
+        if (envelopes.Count < least || envelopes.Count > Proposals.MostCommands)
+            return ApiErrorEnvelope.BadRequest($"The proposal has {envelopes.Count} envelopes; a proposal has from {least} to {Proposals.MostCommands}{(least == 1 ? ", or from 0 with targets" : "")}.");
 
         // Finding E198 of the codebase review of 2026-11-09 (b) (TASK-0331): a command identifier that an earlier envelope of
         // the proposal holds is refused. Until TASK-0331 the bus gave the cached result of the first one for the second one,
@@ -75,11 +92,18 @@ internal static class ProposalsEndpoint
         {
             var (built, refusal) = Build(host, envelopes[i]);
             if (refusal is not null)
-                return Refused(i, refusal);
+                return Refused("commands", i, refusal);
             var commandId = built!.Value.Item1.CommandId;
             if (!first.TryAdd(commandId, i))
-                return Refused(i, $"The commandId {commandId} is the commandId of commands[{first[commandId]}]; each command of a proposal has its own identifier.");
+                return Refused("commands", i, $"The commandId {commandId} is the commandId of commands[{first[commandId]}]; each command of a proposal has its own identifier.");
             commands.Add(built.Value);
+        }
+
+        // ADR-0242 item 3: each target names a live body, and a face and an edge that GetFaces of the body gives now.
+        for (var i = 0; i < targets.Count; i++)
+        {
+            if (await Missing(host, targets[i], context.RequestAborted).ConfigureAwait(false) is { } missing)
+                return Refused("targets", i, missing);
         }
 
         // Item 4: the proposal keeps the version of the Document at the post. It enters the queue inside the read, so each
@@ -87,7 +111,7 @@ internal static class ProposalsEndpoint
         // item 3: the queue copies the log there for the first preview.
         var summary = body.Summary;
         var added = await host.Session
-            .Read((document, _) => host.Proposals.Add(summary, commands, document), context.RequestAborted)
+            .Read((document, _) => host.Proposals.Add(summary, commands, document, targets), context.RequestAborted)
             .ConfigureAwait(false);
         if (added is null)
             return Failure(
@@ -195,10 +219,54 @@ internal static class ProposalsEndpoint
         return ((new ProposedCommand(handler.CommandName, handler.SchemaVersion, parameters, commandId, envelope.ExpectedDocumentVersion), command), null);
     }
 
-    // Item 2: a refused envelope gives HTTP 400 with E-API-BAD-REQUEST and the index of the envelope.
-    private static IResult Refused(int index, string message)
+    // ADR-0242 item 3: one target, with the checks of its form; a member that the path does not name is refused.
+    internal static (SelectionPath? Path, string? Refusal) Target(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+            return (null, "The target is not a JSON object.");
+        SelectionPath? path;
+        try
+        {
+            path = element.Deserialize<SelectionPath>(ApiJson.Strict);
+        }
+        catch (JsonException ex)
+        {
+            return (null, JsonRequest.Malformed("Malformed target", ex));
+        }
+        catch (InvalidOperationException)
+        {
+            return (null, "The target holds text that is not well-formed UTF-16.");
+        }
+
+        return path is null ? (null, "The target is null.") : PersonContext.PathRefusal(path) is { } refusal ? (null, refusal) : (path, null);
+    }
+
+    // ADR-0242 item 3: the refusal of a target whose body is not live, or whose face or edge GetFaces of the body does not give
+    // now, or null. A target with no face and no edge needs only a live body, so a mesh body can be a target.
+    private static async Task<string?> Missing(EngineHost host, SelectionPath target, CancellationToken ct)
+    {
+        if (target.Face is null && target.Edge is null)
+        {
+            var live = await host.Session.Read((document, _) => document.Bodies.Any(body => body.Handle.Id == target.BodyId), ct).ConfigureAwait(false);
+            return live ? null : $"No live body with id '{target.BodyId}' exists in the Document.";
+        }
+
+        var result = await host.Session.Query<Engine.Core.Queries.FacesInfo>(new Engine.Core.Queries.GetFacesQuery { QueryId = Guid.NewGuid(), BodyId = target.BodyId }, ct).ConfigureAwait(false);
+        if (result.Error is { } error)
+            return $"{error.Code}: {error.Message}";
+        var faces = result.Result!;
+        if (target.Face is { } face && !faces.Faces.Any(entry => entry.Reference == face))
+            return $"The body '{target.BodyId}' has no face ({face.FeatureId}, {face.Element}{(face.ItemId is { } item ? $", {item}" : "")}) now.";
+        if (target.Edge is { } edge && !faces.Edges.Any(entry => (entry.First == edge.First && entry.Second == edge.Second) || (entry.First == edge.Second && entry.Second == edge.First)))
+            return $"The body '{target.BodyId}' has no edge between the two faces now.";
+        return null;
+    }
+
+    // Item 2: a refused envelope gives HTTP 400 with E-API-BAD-REQUEST and the index of the envelope. ADR-0242 item 3: a refused
+    // target too, with the index of the target.
+    private static IResult Refused(string list, int index, string message)
         => Results.Json(
-            new ProposalErrorEnvelope(new ProposalErrorBody(DiagnosticCodes.ApiBadRequest, $"commands[{index}]: {message}", index)),
+            new ProposalErrorEnvelope(new ProposalErrorBody(DiagnosticCodes.ApiBadRequest, $"{list}[{index}]: {message}", index)),
             ApiJson.Options,
             statusCode: StatusCodes.Status400BadRequest);
 
@@ -210,7 +278,7 @@ internal static class ProposalsEndpoint
 
     // A member that the body does not name is refused, as CommandRequest refuses one (finding E16).
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed record ProposalRequest(string? Summary, List<JsonElement>? Commands);
+    internal sealed record ProposalRequest(string? Summary, List<JsonElement>? Commands, List<JsonElement>? Targets = null);
 
     // The error of a refused envelope: the envelope of ApiErrorEnvelope with the index of the envelope.
     internal sealed record ProposalErrorEnvelope(ProposalErrorBody Error);

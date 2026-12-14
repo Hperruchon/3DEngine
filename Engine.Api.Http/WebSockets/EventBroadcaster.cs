@@ -28,6 +28,16 @@ internal sealed class EventBroadcaster
     private readonly List<Subscriber> _subscribers = new();
     private readonly List<Listener> _listeners = new();
 
+    // ADR-0242 item 2 (phase P23, TASK-0555): the last context of the person, or null. The lock of the broadcaster guards it, so a
+    // new subscriber gets either this context in its handshake or the next one live, and never neither.
+    private ContextFrame? _context;
+
+    // The last context of the person, or null.
+    public ContextMessage? Context
+    {
+        get { lock (_lock) return _context?.Context; }
+    }
+
     public int SubscriberCount
     {
         get { lock (_lock) return _subscribers.Count; }
@@ -64,8 +74,8 @@ internal sealed class EventBroadcaster
                 var fromSeq = request.LastSeenSeq!.Value + 1;
                 var replaySize = latestSeq - request.LastSeenSeq.Value;
 
-                // Leave one slot for the resume message itself.
-                if (replaySize <= subscriber.ChannelCapacity - 1)
+                // Leave one slot for the resume message itself, and one for the context of the person (ADR-0242 item 2).
+                if (replaySize <= subscriber.ChannelCapacity - 1 - (_context is null ? 0 : 1))
                 {
                     subscriber.EnqueueDuringHandshake(SubscriptionResumeMessage.Create(fromSeq));
                     foreach (var record in ring)
@@ -73,6 +83,7 @@ internal sealed class EventBroadcaster
                         if (record.Seq >= fromSeq)
                             subscriber.EnqueueDuringHandshake(record);
                     }
+                    PrimeContext(subscriber);
                     _subscribers.Add(subscriber);
                     return;
                 }
@@ -83,7 +94,28 @@ internal sealed class EventBroadcaster
             var snapshot = SnapshotProjector.Project(document, latestSeq);
             subscriber.EnqueueDuringHandshake(
                 SubscriptionResetMessage.Create(currentDocId, snapshot));
+            PrimeContext(subscriber);
             _subscribers.Add(subscriber);
+        }
+    }
+
+    // ADR-0242 item 2: a new subscriber gets the last context after its resume or reset and the replay, and no older one.
+    private void PrimeContext(Subscriber subscriber)
+    {
+        if (_context is { } context)
+            subscriber.EnqueueDuringHandshake(context);
+    }
+
+    // ADR-0242 item 2: keeps the new context of the person and sends it to each subscriber, as a committed event goes. A subscriber
+    // whose queue is full is lagged and closes (ADR-0005 item 6).
+    public void PublishContext(ContextMessage context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        lock (_lock)
+        {
+            _context = ContextFrame.Of(context);
+            foreach (var subscriber in _subscribers)
+                subscriber.TryEnqueue(_context);
         }
     }
 

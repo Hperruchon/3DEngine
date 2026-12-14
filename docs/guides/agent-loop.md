@@ -283,7 +283,7 @@ Content-Type: application/json
 ## 7 Propose
 
 A proposal has a summary of at most 120 characters, and from 1 to 16 envelopes (the review of a fork holds more, see section
-13). An envelope is the body of
+13), or from 0 to 16 with targets (see "Ask the person which piece"). An envelope is the body of
 `POST /commands`. `CreateBox` makes a box with its centre at the origin, `Translate` moves it, and `RenameBody` gives it its
 name. `Translate` makes a new body with the identifier of the `Translate` command, so `<Milieu>` is the identifier of the
 new shelf. The first envelope has the guard `expectedDocumentVersion`.
@@ -617,6 +617,56 @@ GET /proposals/<third proposal>
   "state": "rejected",
   "answer": { "reason": "wrong-value", "text": "keep Middle shelf" }
 }
+```
+
+### Ask the person which piece
+
+Read what the person looks at before you propose. `GET /context` gives the last context of the person: the path of the
+selection (a body, and a face and an edge of it), the body of the focus, the hidden bodies, the direction of the view, the
+active tool and the proposal that the window shows (ADR-0242). The host keeps the last context only. The event stream gives
+each new one as a frame of the kind `context`, with no `seq`, and a new subscriber gets the last one after its first
+frame. The context never enters the log. The window sends it at each change of the selection; in this example nothing has
+sent one yet, so the answer is null.
+
+```http agent-request
+GET /context
+```
+
+```json agent-result
+{ "context": null }
+```
+
+When the person says "this panel", read `selection` in the context. When you are not sure which piece the person means,
+ask: a proposal can name up to 16 `targets`, each with the form of the path of a selection, and the window draws them in
+amber. A target needs a live body; a face and an edge must be faces and edges that `GetFaces` of the body gives now. A
+proposal with targets and no command is a question. Its accept means "yes, this one": it applies nothing, and the state is
+`accepted` with no result. A reject gives the answer of the person, as above.
+
+```http agent-request
+POST /proposals
+Content-Type: application/json
+
+{
+  "summary": "Is this the back panel?",
+  "commands": [],
+  "targets": [ { "bodyId": "<Fond>", "face": null, "edge": null } ]
+}
+```
+
+```json agent-result
+{ "id": "<question>", "state": "open", "commands": [], "targets": [ { "bodyId": "<Fond>" } ] }
+```
+
+```text agent-person
+accept <question>
+```
+
+```http agent-request
+GET /proposals/<question>
+```
+
+```json agent-result
+{ "id": "<question>", "state": "accepted", "results": [] }
 ```
 
 ## 9 Check
