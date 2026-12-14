@@ -7,7 +7,7 @@ date: 2026-10-27
 supersedes: []
 superseded-by: []
 amends: ['0023']
-amended-by: ['0027', '0029', '0032', '0034', '0038', '0041']
+amended-by: ['0027', '0029', '0032', '0034', '0038', '0041', '0241']
 affects:
   - 3DEngine.Core/Input/**
 enforced-by: 3DEngine.Tests/IntentParityTests.cs (TASK-0082 creates it)
@@ -90,3 +90,5 @@ command, and the comparison of logs of anti-objective 7 starts with R8.
   of the sketch.
 - 2026-10-30 · TASK-0113 · ADR-0038 amends item 2: four intents of the gizmo, and the hit test that the host gives to
   `IntentMachine`.
+- 2026-12-14 · TASK-0554 · ADR-0241 amends item 3: a drag of one finger or of the left button that starts on the selected body
+  that a joint holds moves the body and does not orbit.

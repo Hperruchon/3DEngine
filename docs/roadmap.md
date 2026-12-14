@@ -747,6 +747,8 @@ Therefore each approved objective must have a track here.
   travel and the status line no longer exempt a joint pair. v0.536, TASK-0552, ADR-0239.
 - R38b1 — A body that a joint holds gets a gizmo with its locked axes in grey, a drag of a slider and of a planar joint, and
   a card "Status" that gives how far a face that fails is. v0.537, TASK-0553, ADR-0240.
+- R38b2 — A drag of the selected body that a joint holds moves it along its free motions, and the point under the press
+  follows the pointer. v0.538, TASK-0554, ADR-0241.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1180,7 +1182,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R38a | The constraints in the view, the first task of R38 (the owner, 2026-12-11, Q1 A). The record of a joint says "as placed"; the structure view is a tree of the joints with the kind, "as placed" and the free motions of each body; the view draws a mark of the kind of each constraint at the connector of its child and an outline of its parent connector; a selected body shows its free motions as arrows; a switch "Constraints" of the views net hides the marks. After P11c2. Done at v0.528 (TASK-0544, ADR-0232): the record of a joint gets `AsPlaced` (Q2 A), the view draws a symbol of each kind, hollow for a joint as placed, and an outline of each parent face (Q3 A), and the switch is in the views net, on at the start. | 2 |
 | R38b | A drag of a body along its free motions in the window, with `SetJointValue`, and the status of P11d2 on request: each body free, partly fixed or fixed, and each constraint that fails, with its numbers (ADR-0213 item 4). After P11e. On 2026-12-14 the owner split the row into two tasks ("Two tasks"): R38b1 and R38b2, which have their own rows. | 1–2 |
 | R38b1 | The first task of R38b (the owner, 2026-12-14): the gizmo of a held body with its locked axes in grey, in the frame of the free moves of its joint; a drag of a slider and of a planar joint that shows the unit of the Document and sends `SetJointValue` in millimetres; the ring of the turn of a planar joint; and the card "Status" from the ring and the command line, with how far a face that fails is. After P11e. Done at v0.537 (TASK-0553, ADR-0240). | 1 |
-| R38b2 | The second task of R38b (the owner, 2026-12-14): a press on the selected body that a joint holds, and a drag, move it along its free motions with the projection of the gizmo of R38b1; a press on any other body or on empty space still orbits. After R38b1. | 1 |
+| R38b2 | The second task of R38b (the owner, 2026-12-14): a press on the selected body that a joint holds, and a drag, move it along its free motions with the projection of the gizmo of R38b1; a press on any other body or on empty space still orbits. After R38b1. Done at v0.538 (TASK-0554, ADR-0241). | 1 |
 | R38c | The two shortcuts of R38 on the ring of a body (the owner, 2026-12-11, Q1 A and Q4 A): "Fix here" adds a fixed joint as placed to the body under it, and "Face on face" puts a face of the body on a face of another body. Each is a short path to an `AddJoint` that the window has today. After R38a. Done at v0.529 (TASK-0545, ADR-0233): the two labels come after "Joint" on the ring and in the command line of a body that no joint holds, and a small ring loses "Face on face" first, then "Fix here". "Fix here" and one tap on a face of the other body send a fixed joint as placed; "Face on face", a face of the body and a face of the other body send a planar joint, and a side of a mesh body is the connector of its tap. | 2 |
 | R39 | The window sends the context message of P23 at each change of the selection, and draws each target of a proposal in the amber of a proposal; a proposal with targets and no command shows "Is this the piece?" with Accept and Reject. The phone has no HTTP surface and sends nothing (ADR-0092 item 8). Acceptance: the person selects a panel and says "remove this" in the chat, and the agent names that panel in a proposal that the window shows before the accept (ADR-0213 item 8). After P23. | 2 |
 | R40 | Each dimension says its kind: outside size, opening, thickness or spacing (the review of the owner on the PC, item 8; ADR-0213). The kind comes from the pair of faces of the dimension at the time of the read, and the Document stores no kind (G12 item 4 A of 2026-12-06). R20c gives "Overall", the name of the selected body and the thickness of a board only. With R38. Done at v0.530 (TASK-0546, ADR-0234): each label gives its kind first and no axis letter (the owner, 2026-12-11, Q3 A), and the plates of the whole lose the word "Overall"; the line of the thin axis of a selected board says "Thickness"; the selected body shows the opening to the nearest facing body on each side, and a selected board the spacing to the next equal parallel board (Q1 A, Q2 A), from the boxes of the bodies that are not turned off the axes. | 1–2 |
@@ -1315,7 +1317,7 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-1. R38b2 — a press on the selected held body and a drag move it along its free motions. Objectives 9 and 11. After R38b1.
+No row: R38b is complete. The rows P23 and R39 of the shelf come after R38b.
 
 The lane of the agent:
 
@@ -1621,6 +1623,8 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-14 the owner said "Start R38b", chose the drag of the body itself and the gizmo with locked axes, the unit rule,
    the card from the ring and the press on a selected body only, and split the row into R38b1 and R38b2. R38b1 (TASK-0553,
    v0.537, ADR-0240) gives the gizmo, the drag of a move and the card. The next row of the lane of the constraints is R38b2.
+   On 2026-12-14 the owner said "Start R38b2". R38b2 (TASK-0554, v0.538, ADR-0241) gives the drag of the selected body itself,
+   and completes R38b.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase
