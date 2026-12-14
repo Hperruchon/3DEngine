@@ -1,13 +1,13 @@
 ---
 id: 0005
 title: Event stream and replay protocol
-status: Accepted
+status: Amended
 topic: Contracts, observability
 date: 2026-04-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0242']
 affects:
   - Engine.Core/InMemoryEventSink.cs
   - Engine.Api.Http/WebSockets/**
@@ -136,3 +136,5 @@ Anything else introducing a new `Kind` requires a contracts PR with an updated s
   malformed frame, so no code is new.
 - 2026-11-28 · TASK-0484 · The time limit of section 5 step 2 is 30 s, the interval of the heartbeat. With 10 s, main run
   46113600404 failed on Windows: a test that sent its frame at once got the close of a missing frame.
+- 2026-12-14 · TASK-0555 · ADR-0242 amends sections 5 and 7: the stream gives the context of the person as a frame of the kind
+  context with no seq, and a new subscriber gets the last one after its first frame.

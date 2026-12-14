@@ -20,8 +20,10 @@ public sealed partial class Proposals : IDisposable
     public const int MostOpen = 8;
     public const int MostKept = 32;
 
-    // Item 2: a proposal holds from 1 to 16 envelopes, and a summary of 1 to 120 characters.
+    // Item 2: a proposal holds from 1 to 16 envelopes, and a summary of 1 to 120 characters. ADR-0242 item 3 (phase P23,
+    // TASK-0555): a proposal with targets holds from 0 to 16 envelopes, and at most 16 targets.
     public const int MostCommands = 16;
+    public const int MostTargets = 16;
     public const int MostSummary = 120;
 
     // The kind of the event of an applied command. Only an applied command adds one to the version (ADR-0020).
@@ -67,11 +69,14 @@ public sealed partial class Proposals : IDisposable
     // Item 3: adds a proposal at the end of the queue, or gives null when 8 proposals are open. The caller calls this inside
     // DocumentSession.Read and gives the Document, so each later commit marks the proposal (item 4). ADR-0185 item 3: the
     // proposal keeps a copy of the log for its first preview, made here under the serial lock.
-    internal Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, Document document)
+    // ADR-0242 item 3: targets holds the bodies, faces and edges that the proposal names, which the window draws in amber.
+    internal Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, Document document, IReadOnlyList<SelectionPath>? targets = null)
     {
         ArgumentNullException.ThrowIfNull(summary);
         ArgumentNullException.ThrowIfNull(commands);
         ArgumentNullException.ThrowIfNull(document);
+        if (commands.Count == 0 && targets is not { Count: > 0 })
+            throw new ArgumentException("A proposal with no command is a question, which names at least one target.", nameof(commands));
         lock (_lock)
         {
             if (_open.Count >= MostOpen)
@@ -79,7 +84,10 @@ public sealed partial class Proposals : IDisposable
             // ADR-0188 item 1 (phase P16, TASK-0463): the identifier of the proposal is the group of each of its commands, so the
             // accept applies them as one step of undo, and the fork of the preview applies the same commands.
             var id = Guid.NewGuid();
-            var entry = new Entry(id, summary, [.. commands.Select(command => command.Text)], [.. commands.Select(command => command.Command with { GroupId = id })], document.Version);
+            var entry = new Entry(id, summary, [.. commands.Select(command => command.Text)], [.. commands.Select(command => command.Command with { GroupId = id })], document.Version)
+            {
+                Targets = targets ?? [],
+            };
             _open.Add(entry);
             AddedLocked(entry, document);
             return View(entry);
@@ -133,6 +141,10 @@ public sealed partial class Proposals : IDisposable
         {
             if (Of(id) is not { State: ProposalStates.Open } open)
                 return null;
+            // ADR-0242 item 4 (phase P23, TASK-0555): the accept of a question means "yes, this one". It needs no preview, applies
+            // nothing, and closes the proposal as accepted.
+            if (open.Commands.Count == 0)
+                return CloseLocked(open, ProposalStates.Accepted);
             open.State = ProposalStates.Applying;
             open.Held = null;
             entry = open;
@@ -304,7 +316,7 @@ public sealed partial class Proposals : IDisposable
     }
 
     private static Proposal View(Entry entry)
-        => new(entry.Id, entry.Summary, entry.State, entry.Version, entry.Stale, entry.Texts, [.. entry.Results], entry.FailedIndex, entry.FailedCode, entry.Held, entry.Answer);
+        => new(entry.Id, entry.Summary, entry.State, entry.Version, entry.Stale, entry.Texts, [.. entry.Results], entry.FailedIndex, entry.FailedCode, entry.Held, entry.Answer, entry.Targets);
 
     private sealed class Entry(Guid id, string summary, IReadOnlyList<ProposedCommand> texts, IReadOnlyList<Command> commands, long version)
     {
@@ -317,6 +329,9 @@ public sealed partial class Proposals : IDisposable
         public IReadOnlyList<Command> Commands { get; } = commands;
 
         public long Version { get; } = version;
+
+        // ADR-0242 item 3: the targets of the proposal, empty for a proposal with none.
+        public IReadOnlyList<SelectionPath> Targets { get; init; } = [];
 
         public string State { get; set; } = ProposalStates.Open;
 
@@ -377,6 +392,8 @@ public static class ProposalStates
 // TASK-0473 (finding E245): the one exception is the code E-API-PROPOSAL-NOT-REVERSED, when that Undo did not apply.
 // Held is the note of the last accept that applied nothing because the result changed (W-API-PROPOSAL-RESULT-CHANGED), or null.
 // ADR-0217 item 1 (phase P26, TASK-0526): Answer is the answer of the person to a rejected proposal, and null in each other state.
+// ADR-0242 item 3 (phase P23, TASK-0555): Targets holds the bodies, faces and edges that the proposal names, empty for none. A
+// proposal with targets and no command is a question.
 public sealed record Proposal(
     Guid Id,
     string Summary,
@@ -388,7 +405,8 @@ public sealed record Proposal(
     int? FailedIndex,
     string? FailedCode,
     ErrorDetail? Held = null,
-    ProposalAnswer? Answer = null);
+    ProposalAnswer? Answer = null,
+    IReadOnlyList<SelectionPath>? Targets = null);
 
 // ADR-0217 item 1 (phase P26, TASK-0526): the answer of the person to a rejected proposal. Reason is a value of ProposalReasons,
 // or null for "No reason"; Text is the text of the person, or null.

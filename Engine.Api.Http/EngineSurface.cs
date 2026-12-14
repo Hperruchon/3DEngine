@@ -143,6 +143,10 @@ public static class EngineSurface
 
         app.MapGet("/events", EventsEndpoint.Handle);
 
+        // ADR-0242 items 1 and 2 (phase P23, TASK-0555): the context of the person.
+        app.MapGet("/context", ContextEndpoint.Get);
+        app.MapPut("/context", ContextEndpoint.Put);
+
         // ADR-0030 item 4.
         app.MapGet("/document", DocumentEndpoint.Get);
         app.MapPost("/document/save", DocumentEndpoint.Save);

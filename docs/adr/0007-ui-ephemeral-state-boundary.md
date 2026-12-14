@@ -1,13 +1,13 @@
 ---
 id: 0007
 title: UI ephemeral state boundary
-status: Accepted
+status: Amended
 topic: Boundary, clients
 date: 2026-04-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0242']
 affects:
   - 3DEngine/**
   - 3DEngine.App/**
@@ -118,3 +118,5 @@ User-settings persistence (theme, last-opened project, recent files, panel layou
 
 - 2026-10-27 · TASK-0040 · `affects` loses `BlazorApp/**`. TASK-0033 removed the Blazor projects, and
   no tracked file is under that path.
+- 2026-12-14 · TASK-0555 · ADR-0242 amends the coordination of several clients: a client of the person sends a copy of its
+  selection as the context of the person, which an agent reads; no client reads the state of another client.

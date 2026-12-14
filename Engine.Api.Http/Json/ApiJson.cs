@@ -31,6 +31,10 @@ internal static class ApiJson
         },
     };
 
+    // ADR-0242 items 1 and 3 (phase P23, TASK-0555): the options of a context and of a target, which refuse a member that the type
+    // does not name, also in a reference of a face, as CommandRequest refuses one (finding E16).
+    public static readonly JsonSerializerOptions Strict = new(Options) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+
     private sealed class OutputsConverter : JsonConverter<Outputs>
     {
         public override Outputs Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

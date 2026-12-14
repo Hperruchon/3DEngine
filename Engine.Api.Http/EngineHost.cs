@@ -135,6 +135,21 @@ public sealed class EngineHost : IDisposable
     // withdraw them; only the window accepts or rejects one.
     public Proposals Proposals { get; }
 
+    // ADR-0242 item 1 (phase P23, TASK-0555): the last context of the person, or null before the first.
+    public ContextMessage? Context => Broadcaster.Context;
+
+    // ADR-0242 items 1 and 2: the window of the host sends the context of the person at each change of its selection; PUT /context
+    // calls the same. The host keeps the last message only and sends it on the event stream. The result is the refusal of the
+    // form of the message, or null when the host keeps it.
+    public string? SetContext(ContextMessage context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (PersonContext.Refusal(context) is { } refusal)
+            return refusal;
+        Broadcaster.PublishContext(context);
+        return null;
+    }
+
     public AgentFork? Fork { get; }
 
     // ADR-0223 item 1 (phase P17b, TASK-0533): the write policy of the desktop. While it is true, POST /commands applies each
