@@ -1,13 +1,13 @@
 ---
 id: 0237
 title: Several parent joints of a body
-status: Accepted
+status: Amended
 topic: Assembly, joints
 date: 2026-12-13
 supersedes: []
 superseded-by: []
 amends: ['0157', '0193', '0235', '0236']
-amended-by: []
+amended-by: ['0240']
 affects:
   - Engine.Core/DiagnosticCodes.cs
   - Engine.Core/Commands/ParentPass.cs
@@ -123,3 +123,5 @@ The owner answered four questions on 2026-12-13:
 
 - 2026-12-13 · TASK-0550 · Accepted: the answers Q1 B, Q2 A, Q3 B and Q4 A of the owner of 2026-12-13. Amends ADR-0157
   item 3, ADR-0193 item 6, ADR-0235 item 3 and ADR-0236 item 1.
+- 2026-12-14 · TASK-0553 · ADR-0240 amends item 4: the state of a planar joint that fails gives Miss, how far its face is, and
+  the window shows it on the card "Status".

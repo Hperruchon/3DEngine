@@ -7,7 +7,7 @@ date: 2026-10-30
 supersedes: []
 superseded-by: []
 amends: ['0026']
-amended-by: ['0199']
+amended-by: ['0199', '0240']
 affects:
   - 3DEngine.Core/Input/**
   - 3DEngine.Core/Gizmo/**
@@ -93,3 +93,5 @@ the same intents, and a test holds it. The pad stays the exact way to move.
 - 2026-10-30 · TASK-0124 · Item 5: other input during a drag gives nothing (V53, Q2 A of the owner). Item 8: a ray whose
   nearest point to the axis is nearer than the near plane keeps the last offset (V51).
 - 2026-11-28 · TASK-0497 · Amended by ADR-0199: item 7, no gizmo on a body that a joint holds.
+- 2026-12-14 · TASK-0553 · ADR-0240 amends item 7: a body that a joint holds gets the joint gizmo, with the arrows of the free
+  moves of its joint.

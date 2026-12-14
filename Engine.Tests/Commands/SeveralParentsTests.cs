@@ -189,7 +189,8 @@ public sealed class SeveralParentsTests : IDisposable
     }
 
     // Item 3: a face that is parallel to a placing face and not at its offset fails. A failed check refuses no edit, and the
-    // board keeps the place that the other faces give it.
+    // board keeps the place that the other faces give it. ADR-0240 item 5 (phase R38b1, TASK-0553): the state gives how far the face
+    // is: the face of the board at x 15 is 2 in front of the face of the right side at x 17, and the two faces are parallel.
     [Fact]
     public async Task A_Face_That_Cannot_Hold_Fails_And_Refuses_No_Edit()
     {
@@ -200,7 +201,10 @@ public sealed class SeveralParentsTests : IDisposable
         await Centre(session, shelf.Board, (0, 0, 20));
 
         var states = (await MotionsOf(session, shelf.Board)).Constraints;
-        Assert.Equal(new ConstraintState(onRight, ConstraintStates.Fails), states[^1]);
+        Assert.Equal((onRight, ConstraintStates.Fails), (states[^1].JointId, states[^1].State));
+        var miss = states[^1].Miss!;
+        Assert.Equal((2.0, 1.0, 0.0), (Math.Round(miss.Gap, 9), Math.Round(miss.Cos, 9), Math.Round(miss.Sin, 9)));
+        Assert.Null(states[0].Miss);
         // With the right side 2 to the left, its face is on the face of the board, and the joint holds.
         await Place(session, right, 16, 0, 31);
         Assert.Equal(ConstraintStates.Holds, (await MotionsOf(session, shelf.Board)).Constraints[^1].State);
@@ -236,6 +240,8 @@ public sealed class SeveralParentsTests : IDisposable
         await Applied(session, new SetJointValueCommand { JointId = slider, Distance = 3 });
         Assert.NotEqual(before, await PlacementOf(session, board));
         Assert.Equal(ConstraintStates.Fails, (await MotionsOf(session, board)).Constraints[1].State);
+        // ADR-0240 item 5: the board went 3 into the right side, so the gap is -3.
+        Assert.Equal(-3.0, Math.Round((await MotionsOf(session, board)).Constraints[1].Miss!.Gap, 9));
 
         // Items 5 and 6: a later parent takes no value, and a check that moves the tree refuses a body with several parents.
         Assert.Equal(DiagnosticCodes.JointLaterParent, (await Refused(session, new SetJointValueCommand { JointId = check, Distance = 1 })).Code);

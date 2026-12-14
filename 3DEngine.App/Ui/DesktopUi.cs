@@ -699,6 +699,7 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
         if (!page && _home is null)
             TurnPicture();
+            MovePicture();
         // ADR-0083 D6 (TASK-0259): the home screen takes the place of the panel and of the controls of a document.
         if (_home is { } recent)
         {
@@ -784,6 +785,8 @@ internal sealed unsafe partial class DesktopUi : IDisposable
                 _imagesBox = null;
             // ADR-0124 item 3 (phase R20b2, TASK-0351): the list of the hidden bodies, over the ring, the rows and the windows.
             HiddenList(displaySize, bodies);
+            // ADR-0240 item 5 (phase R38b1, TASK-0553): the card "Status" of a held body, above the status line.
+            StatusCard(displaySize, selection, bodies);
         }
 
         if (_message is { } message)

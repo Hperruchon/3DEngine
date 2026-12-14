@@ -12,6 +12,31 @@ public sealed record GizmoLayout(
     IReadOnlyDictionary<GizmoHandle, Vector2> Ends,
     IReadOnlyDictionary<GizmoHandle, Vector2[]> Squares);
 
+// ADR-0240 item 2 (phase R38b1, TASK-0553): the three axes of a gizmo, unit and at right angles, in the order X, Y and Z of its
+// handles. The translate gizmo uses the axes of the Document; the gizmo of a joint uses the axes of its free motions.
+public sealed record GizmoFrame((double X, double Y, double Z) X, (double X, double Y, double Z) Y, (double X, double Y, double Z) Z)
+{
+    public static GizmoFrame Document { get; } = new((1, 0, 0), (0, 1, 0), (0, 0, 1));
+
+    // The direction of an arrow.
+    public (double X, double Y, double Z) Axis(GizmoHandle handle) => handle switch
+    {
+        GizmoHandle.X => X,
+        GizmoHandle.Y => Y,
+        GizmoHandle.Z => Z,
+        _ => throw new ArgumentOutOfRangeException(nameof(handle), handle, "A square has two directions."),
+    };
+
+    // The two directions of a square.
+    public ((double X, double Y, double Z) U, (double X, double Y, double Z) V) Plane(GizmoHandle handle) => handle switch
+    {
+        GizmoHandle.XY => (X, Y),
+        GizmoHandle.YZ => (Y, Z),
+        GizmoHandle.ZX => (Z, X),
+        _ => throw new ArgumentOutOfRangeException(nameof(handle), handle, "An arrow has one direction."),
+    };
+}
+
 // A triangle list of one colour, in window points, for the overlay pipeline (ADR-0038 item 9).
 public sealed record GizmoShape(GizmoHandle Handle, Vector2[] Triangles, Vector4 Colour);
 
@@ -68,9 +93,10 @@ public static class TranslateGizmo
     }
 
     // The place of each handle, or null when the pivot is not in front of the camera or a point
-    // is not finite.
-    public static GizmoLayout? Layout(Camera camera, double width, double height, (double X, double Y, double Z) pivot)
+    // is not finite. ADR-0240 item 2 (phase R38b1, TASK-0553): the axes of the frame, the axes of the Document when it is null.
+    public static GizmoLayout? Layout(Camera camera, double width, double height, (double X, double Y, double Z) pivot, GizmoFrame? frame = null)
     {
+        frame ??= GizmoFrame.Document;
         if (!(width > 0 && height > 0) || WorldLength(camera, width, height, pivot) is not { } length)
             return null;
 
@@ -81,7 +107,7 @@ public static class TranslateGizmo
         var ends = new Dictionary<GizmoHandle, Vector2>();
         foreach (var arrow in Arrows)
         {
-            if (view.Pixel(Along(pivot, Axis(arrow), length)) is not { } end)
+            if (view.Pixel(Along(pivot, frame.Axis(arrow), length)) is not { } end)
                 return null;
             ends[arrow] = end;
         }
@@ -89,7 +115,7 @@ public static class TranslateGizmo
         var squares = new Dictionary<GizmoHandle, Vector2[]>();
         foreach (var plane in Planes)
         {
-            var (u, v) = Plane(plane);
+            var (u, v) = frame.Plane(plane);
             var corners = new Vector2[4];
             (double A, double B)[] steps = [(SquareFrom, SquareFrom), (SquareTo, SquareFrom), (SquareTo, SquareTo), (SquareFrom, SquareTo)];
             for (var i = 0; i < 4; i++)
@@ -106,19 +132,20 @@ public static class TranslateGizmo
     }
 
     // ADR-0038 item 4: the handle under a point of the window, or null. A square wins over an
-    // arrow, and the nearest arrow within the tolerance wins.
-    public static GizmoHandle? Hit(GizmoLayout layout, double x, double y)
+    // arrow, and the nearest arrow within the tolerance wins. ADR-0240 item 2 (phase R38b1, TASK-0553): a handle that is not in
+    // free is locked and takes no press; null frees each handle.
+    public static GizmoHandle? Hit(GizmoLayout layout, double x, double y, IReadOnlySet<GizmoHandle>? free = null)
     {
         var point = new Vector2((float)x, (float)y);
         foreach (var plane in Planes)
         {
-            if (Inside(layout.Squares[plane], point))
+            if ((free is null || free.Contains(plane)) && Inside(layout.Squares[plane], point))
                 return plane;
         }
 
         GizmoHandle? best = null;
         var bestDistance = ArrowTolerancePoints;
-        foreach (var arrow in Arrows)
+        foreach (var arrow in Arrows.Where(arrow => free is null || free.Contains(arrow)))
         {
             var distance = ToSegment(point, layout.Origin, layout.Ends[arrow]);
             if (distance <= bestDistance)
@@ -134,38 +161,43 @@ public static class TranslateGizmo
     // the body behind the eye (finding V51 of the codebase review of 2026-10-30 (b)).
     public static (double X, double Y, double Z)? Offset(
         Camera camera, double width, double height, (double X, double Y, double Z) pivot, GizmoHandle handle,
-        (double X, double Y) from, (double X, double Y) to)
+        (double X, double Y) from, (double X, double Y) to, GizmoFrame? frame = null)
     {
+        frame ??= GizmoFrame.Document;
         var start = Picker.RayThrough(camera, from.X, from.Y, width, height);
         var end = Picker.RayThrough(camera, to.X, to.Y, width, height);
         if (Arrows.Contains(handle))
         {
-            var axis = Axis(handle);
+            var axis = frame.Axis(handle);
             if (Nearest(start, pivot, axis, camera.NearPlane) is not { } a || Nearest(end, pivot, axis, camera.NearPlane) is not { } b)
                 return null;
             return Along((0, 0, 0), axis, b - a);
         }
 
-        var (u, v) = Plane(handle);
+        var (u, v) = frame.Plane(handle);
         if (Picker.OnPlane(start, pivot, u, v) is not { } p || Picker.OnPlane(end, pivot, u, v) is not { } q)
             return null;
         return Along(Along((0, 0, 0), u, q.X - p.X), v, q.Y - p.Y);
     }
 
-    // The triangles of each handle in its colour; the active handle is yellow (ADR-0038 item 4).
-    public static IReadOnlyList<GizmoShape> Shapes(GizmoLayout layout, GizmoHandle? active)
+    // The triangles of each handle in its colour; the active handle is yellow (ADR-0038 item 4). ADR-0240 item 2 (phase R38b1,
+    // TASK-0553): with a set of free handles, a locked arrow is grey and a locked square does not show.
+    public static IReadOnlyList<GizmoShape> Shapes(GizmoLayout layout, GizmoHandle? active, IReadOnlySet<GizmoHandle>? free = null)
     {
         var shapes = new List<GizmoShape>();
-        foreach (var plane in Planes)
+        foreach (var plane in Planes.Where(plane => free is null || free.Contains(plane)))
         {
             var c = layout.Squares[plane];
             shapes.Add(new GizmoShape(plane, [c[0], c[1], c[2], c[0], c[2], c[3]], Colour(plane, active)));
         }
 
         foreach (var arrow in Arrows)
-            shapes.Add(new GizmoShape(arrow, ArrowTriangles(layout.Origin, layout.Ends[arrow]), Colour(arrow, active)));
+            shapes.Add(new GizmoShape(arrow, ArrowTriangles(layout.Origin, layout.Ends[arrow]), free is null || free.Contains(arrow) ? Colour(arrow, active) : Locked));
         return shapes;
     }
+
+    // ADR-0240 item 2: the grey of a locked arrow.
+    public static Vector4 Locked { get; } = new(0.55f, 0.55f, 0.55f, 0.6f);
 
     public static Vector4 Colour(GizmoHandle handle, GizmoHandle? active)
     {

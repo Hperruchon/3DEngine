@@ -17376,3 +17376,58 @@ New tests: 7 in `Engine.Tests`. The test list holds 3871 (2312 in `Engine.Tests`
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
 critical, 1 high, 11 medium and 27 low (E267, T216 and T210 are fixed). Product milestones since the review of v0.531: 2
 (P11d2 and P11e). The failed runs since the entry v0.535: none.
+
+## v0.537 — The gizmo of a held body and its status (R38b1, TASK-0553)
+
+Row R38b, objectives 9 and 11: a drag of a body along its free motions with `SetJointValue`, and the status of P11d2 on request
+(ADR-0213 item 4). On 2026-12-14 the owner said "Start R38b". The owner refused a drag of the arrows of R38a, one handle for
+each kind and pads only, and chose two other options: "Drag the body itself" and "Gizmo with locked axes". The owner also took
+"Show unit, send mm", "Card from the ring", "Selected body only" and "Two tasks". This task is R38b1; R38b2 is the drag of the
+body itself. ADR-0240 records the answers.
+
+**What changed.** The selected body that a joint holds gets a joint gizmo where the turn handle shows. Its three arrows go along
+the free moves of the joint that holds the body, from `GetFreeMotions`: one arrow along the normal of a slider, two arrows and
+their square in the face of a planar joint. Each other arrow is grey and takes no press, and a locked square does not show. A
+drag gives a whole tenth of a millimetre, stops at the limit of a slider, moves the child and its subtree, and shows its value
+beside the gizmo, as "12.5 mm". Its end sends one `SetJointValue`: `Distance` for a slider, `U` and `V` for a planar joint. The
+Document has one unit, the millimetre (ADR-0015 item 7), so the window converts nothing. A planar joint whose turn is free gets
+the ring of a pivot, about the point of its value; the press on the ring has its own handle, `GizmoHandle.Turn`. "Status" on the
+ring and in the command line of a held body opens a card with the state of the body and one line for each parent joint. A
+planar joint that fails gives how far its face is and the angle, as "planar on Right: fails, -3 mm from its face, 0° off".
+`ConstraintState` gets `Miss` (`PlanarForms.Miss`), so an agent reads the same numbers. On a phone the card is under the path
+line, because the ring is at the bottom. ADR-0240 amends ADR-0038, 0199, 0229, 0232 and 0237, and the guide for an agent says
+the new field. The row R38b is split into R38b1 and R38b2.
+
+The files of this task hold two open findings. V242 (low), corrected in part: the read of the travel, the read of the marks and
+the check of the overlaps start again only after an event that can change a shape, a place or a joint (`ShapeChanges`). A hide,
+a rename, a sheet, a requirement and a group no longer start them, so a command of the window waits less often. A read can
+still hold the session while it runs; the token that a new command cancels needs a change of `DocumentSession`. V246 (medium),
+not made worse: the choices of the host for the new gizmo, its ring, its layout and its hit test are functions of `JointGizmo`
+that a test drives, and the host keeps one call for each.
+
+**Proof.** Tests (`JointGizmoTests`): a slider frees one arrow along its normal, a planar joint two arrows and their
+square, a fixed joint none; a locked arrow takes no press and is grey; a drag gives a whole tenth and stops at the limit; the end
+sends one `SetJointValue`, and a cancel, a drag back to its start and a press on a locked arrow send none; the ring and the
+arrows do not take each other's press; the planar ring turns about the point of its value; the card gives the state and the
+miss; "Status" opens the card of a held body only, inside a display of 1280 x 720 and of 390 x 844, and the card does not cover
+"Status"; only a change of a shape, a place or a joint counts (V242); the choices of the host (V246). `SeveralParentsTests`
+gives the miss of a planar joint that fails: 2 mm and 0°, and -3 mm into the parent.
+Twenty-two injections, each restored from its saved text, made a named test fail: a locked arrow that takes a press, a locked
+arrow that is not grey, the frame of a move along the normal, the square of two moves locked, no whole tenth, no lower limit, a
+slider that sends another distance, a drag back to its start that sends, the joint gizmo that takes the ring, the ring that
+takes an arrow, the ring that wins over an arrow, a planar ring with no free turn, a gizmo that stays during a drag, the planar
+ring about the connector, the card of a phone at the right, "Status" on a free body, "Status" not in the command line, a card
+with no miss, a hide that counts, a group that counts, a miss with the wrong sign, and no miss.
+
+Not verified:
+- No person dragged the gizmo in the window or on the phone. The tests drive the functions and the panel; the host keeps one
+  call for each with no test of its own (V246).
+- The look of the grey arrows and of the card on the screen.
+
+Not corrected: the rest of V242 (a token that a new command cancels) and V247 (`WindowDispatch.cs`, which this task does not
+change).
+
+New tests: 10 in `3DEngine.ImageTests`. The test list holds 3881 (2312 in `Engine.Tests`, 404 in `3DEngine.Tests`, 1162 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 11 medium and 27 low (V242 is corrected in part and stays open). Product milestones since the review of
+v0.531: 3 (P11d2, P11e and R38b1). The failed runs since the entry v0.536: none.

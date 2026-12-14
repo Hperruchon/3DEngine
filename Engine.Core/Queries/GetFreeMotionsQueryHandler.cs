@@ -71,10 +71,20 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
 
             var own = PassOf(body.Handle.Id);
             var state = own.Parents.Count == 0 ? BodyMotions.Free : motions.Count > 0 ? BodyMotions.PartlyFixed : BodyMotions.Fixed;
-            bodies.Add(new BodyMotions(body.Handle.Id, motions, state, [.. (own.Pass?.Roles ?? []).Select(role => new ConstraintState(role.Joint.Id, role.Role))]));
+            bodies.Add(new BodyMotions(body.Handle.Id, motions, state, [.. (own.Pass?.Roles ?? []).Select(role => State(live, own.Pass!, role))]));
         }
 
         return new FreeMotionsInfo(bodies);
+    }
+
+    // ADR-0240 item 5 (phase R38b1, TASK-0553): the state of one parent joint. A planar joint that fails gives how far its face is
+    // from its test, with the body at the place of the pass.
+    private static ConstraintState State(IReadOnlyDictionary<Guid, BodyRecord> live, ParentPass.Placed pass, (JointRecord Joint, string Role) role)
+    {
+        if (role.Role != ParentPass.Fails || role.Joint.Kind != JointRecord.Planar)
+            return new ConstraintState(role.Joint.Id, role.Role);
+        var (gap, cos, sin) = PlanarForms.Miss(pass.Placement, ParentPass.Face(role.Joint, Placements.Of(live[role.Joint.ParentBodyId])));
+        return new ConstraintState(role.Joint.Id, role.Role) { Miss = new ConstraintMiss(gap, cos, sin) };
     }
 
     // ADR-0237 item 4: the motions of a body with several parent joints. With a first parent that is not planar, the later parents

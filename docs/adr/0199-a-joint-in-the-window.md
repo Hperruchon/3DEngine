@@ -1,13 +1,13 @@
 ---
 id: 0199
 title: A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits
-status: Accepted
+status: Amended
 topic: Rendering, clients, assembly
 date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0038']
-amended-by: []
+amended-by: ['0240']
 affects:
   - 3DEngine.App/SessionJoints.cs
   - 3DEngine.App/TurnHandle.cs
@@ -138,3 +138,6 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
   the arc.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-14 · TASK-0553 · ADR-0240 amends item 1 (the joint gizmo on a held body), item 3 (the ring of a planar joint, and the
+  handle Turn), item 6 (the travel is read again after a change of a shape, a place or a joint, V242) and item 7 (a slider and a
+  planar joint get a drag, in millimetres).

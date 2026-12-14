@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Engine.Contracts;
 using Engine.Contracts.Sketch;
 
@@ -32,7 +33,18 @@ public sealed record BodyMotions(Guid BodyId, IReadOnlyList<FreeMotion> Motions,
 
 // ADR-0237 item 4: one parent joint of a body and its state: "places", "holds" or "fails" (ParentPass). A loose joint and a joint
 // whose parent is not live place nothing, so they have no state.
-public sealed record ConstraintState(Guid JointId, string State);
+public sealed record ConstraintState(Guid JointId, string State)
+{
+    // ADR-0240 item 5 (phase R38b1, TASK-0553, the answer of the owner of 2026-12-14): for a planar constraint that fails, how far
+    // its face is from its test; null for each other constraint.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ConstraintMiss? Miss { get; init; }
+}
+
+// ADR-0240 item 5: the distance in millimetres of the face of the child from its place along the normal of the parent face, and the
+// cosine and the sine of the angle between the normal of the child face and its target. The engine gives no angle (CLAUDE.md,
+// determinism rule 2); the window shows it in degrees.
+public sealed record ConstraintMiss(double Gap, double Cos, double Sin);
 
 // ADR-0237 item 4: the words of the state of a parent joint.
 public static class ConstraintStates

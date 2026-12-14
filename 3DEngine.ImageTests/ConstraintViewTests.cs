@@ -143,7 +143,10 @@ public sealed class ConstraintViewTests
         }), "jointId");
         var joints = await Joints(scene.Host.Session);
         var motions = (await scene.Host.Session.Query<FreeMotionsInfo>(new GetFreeMotionsQuery())).Result!;
-        Assert.Equal(new ConstraintState(check, ConstraintStates.Fails), motions.Bodies.Single(body => body.BodyId == scene.Board).Constraints[^1]);
+        // ADR-0240 item 5 (phase R38b1, TASK-0553): a planar constraint that fails also gives how far its face is.
+        var failed = motions.Bodies.Single(body => body.BodyId == scene.Board).Constraints[^1];
+        Assert.Equal((check, ConstraintStates.Fails), (failed.JointId, failed.State));
+        Assert.NotNull(failed.Miss);
         var live = Live(scene).Append(new LiveBody(right, "box", null, true)).ToList();
 
         Assert.Equal("planar, 2 constraints · 2 moves, 1 turn", ConstraintTree.Of(joints, live).Single(row => row.Body == scene.Board).Tag);

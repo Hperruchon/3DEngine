@@ -45,7 +45,9 @@ refused, or an answer does not have its shape, the test fails.
   offset `distance` (0 by default), and keeps its place along the face and its nearest turn. It takes no `cos`, no `sin` and
   no limits. `alignment` "same" puts the two normals the same way; "opposite" is the default. `SetJointValue` takes each part
   that changes: `u` and `v` along the face, `cos` and `sin` for the turn, `distance` for the offset. `GetFreeMotions`
-  gives, for each body, each turn and each move that its joints allow, with the axis in the Document. The URDF export and the
+  gives, for each body, each turn and each move that its joints allow, with the axis in the Document. A planar joint that
+  fails also gives `miss`: how far its face is from its place in millimetres, negative into the parent, and the cosine and
+  the sine of the angle between the faces (ADR-0240). The URDF export and the
   checks of a travel refuse a `planar` joint with `E-JOINT-KIND-UNSUPPORTED` (ADR-0231). A joint that `AddJoint` made with
   `asPlaced` has `AsPlaced` true in `GetJoints` and in its events (ADR-0232).
 - **Connect a part of an STL file.** A mesh body has no face and no datum, so its connector is numbers in the frame of the

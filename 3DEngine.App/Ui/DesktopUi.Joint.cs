@@ -20,6 +20,9 @@ internal sealed unsafe partial class DesktopUi
     public const string TurnContactItem = "Turn:contact";
     public const string TurnNoteItem = "Turn:note";
 
+    // ADR-0240 item 4 (phase R38b1, TASK-0553): the label of the value of a move drag of the joint gizmo, for a test.
+    public const string MoveValueItem = "Move:value";
+
     // Item 6: the colour of the part of the travel after the first contact, and of the knob after it (#ff6b6b), as ImGui packs a
     // colour. The free part has the colour of the state "correct" (Theme.Correct).
     internal const uint ContactColour = 0xFF6B6BFF;
@@ -104,6 +107,20 @@ internal sealed unsafe partial class DesktopUi
         }
     }
 
+    // ADR-0240 item 4 (phase R38b1, TASK-0553): during a move drag of the joint gizmo, the value of the joint in the unit of the
+    // Document shows beside the origin of the gizmo, as the angle shows beside the knob.
+    private void MovePicture()
+    {
+        if (_joint is not { MoveText: { } text, MoveAt: { } origin })
+            return;
+        var list = ImGui.GetBackgroundDrawList();
+        var at = origin + new Vector2(12f, 12f);
+        var size = ImGui.CalcTextSize(text);
+        list.AddRectFilled(at - new Vector2(4f, 2f), at + size + new Vector2(4f, 2f), ImGui.GetColorU32(Theme.Plate(0.85f)), 4f);
+        list.AddText(at, ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.Text]), text);
+        _items[MoveValueItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+    }
+
     // Item 2: true when the font of the interface has its own glyph for the character, for the test of the sign of degrees.
     internal bool HasGlyph(char character)
     {
@@ -133,7 +150,8 @@ internal sealed unsafe partial class DesktopUi
 
 // ADR-0199 items 1 to 6 (phase R23, TASK-0497): the joint that holds the selected body, as the host gives it to the window: the body,
 // the joint, its kind, its value now (the value of the drag during a drag), the picture of the turn handle or null, the state and the
-// note of the travel, and true during a drag of the handle.
+// note of the travel, and true during a drag of the handle. ADR-0240 item 4 (phase R38b1, TASK-0553): during a move drag of the joint
+// gizmo, the text of the value and the pixel of the origin of the gizmo.
 internal sealed record JointShown(
     Guid Body,
     Guid JointId,
@@ -142,4 +160,6 @@ internal sealed record JointShown(
     TurnHandle.Picture? Picture = null,
     TurnHandle.Travel Travel = TurnHandle.Travel.None,
     string? Note = null,
-    bool Dragging = false);
+    bool Dragging = false,
+    string? MoveText = null,
+    Vector2? MoveAt = null);
