@@ -17531,7 +17531,7 @@ The files of this task hold two open findings. V246 (medium), not made worse: th
 faces of a target and the lines of the targets are functions and a class that tests drive (`PersonContextSender`,
 `TargetFaces`, `TargetOverlay`); the frame keeps one call for each. V247 (low): this task does not change `TurnBody`.
 
-**Proof.** Tests: the first frame sends, a frame with no change sends nothing, and a change of the body, the face, the tool or the
+**Proof.** Run 49422840936 of `1b997ec5` passed each of its 7 jobs in attempt 1. Tests: the first frame sends, a frame with no change sends nothing, and a change of the body, the face, the tool or the
 hidden bodies sends; an orbit sends its view once at its end; the view is the forward direction of length 1, and the tool is the
 first armed tool; the context of a frame comes from `BodyActions`, the live bodies and the first card; a body, a face and an edge
 target give their amber lines in either order of the faces of an edge, a mesh body gives its box, and a missing face gives

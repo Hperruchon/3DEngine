@@ -1,7 +1,7 @@
 ---
 id: 0556
 title: The window sends the context of the person and draws the targets of a proposal
-status: Active
+status: Done
 phase: R39
 opened: 2026-12-15
 depends-on: [0555]
@@ -66,18 +66,18 @@ The person selects a piece, an agent knows it, and the window shows the piece th
 
 ## Acceptance criteria
 
-- [ ] The window sends the first context, a context at each change of a member other than the view, and one context at the end
+- [x] The window sends the first context, a context at each change of a member other than the view, and one context at the end
       of an orbit; nothing for a frame with no change.
-- [ ] The view is the forward direction of the camera, of length 1; the tool is the first armed tool.
-- [ ] A body, a face and an edge target give their amber lines, a flat face of one loop in the window its fill, and a mesh body
+- [x] The view is the forward direction of the camera, of length 1; the tool is the first armed tool.
+- [x] A body, a face and an edge target give their amber lines, a flat face of one loop in the window its fill, and a mesh body
       the edges of its box; a face that the body does not have gives nothing.
-- [ ] The window draws the targets only while a card shows; a question shows "Is this the piece?" and "Yes, this one".
-- [ ] The accept of a question says "Answered · Yes, this one" and applies nothing.
-- [ ] A scripted agent reads the selected panel at `GET /context`, names it in a proposal, and the window shows it in amber before
+- [x] The window draws the targets only while a card shows; a question shows "Is this the piece?" and "Yes, this one".
+- [x] The accept of a question says "Answered · Yes, this one" and applies nothing.
+- [x] A scripted agent reads the selected panel at `GET /context`, names it in a proposal, and the window shows it in amber before
       the accept.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49422840936).
 
 ## Decisions
 
@@ -99,3 +99,4 @@ Self-review: the diff of the code, the tests, ADR-0243 and the roadmap. A guard 
 ## Progress
 
 - 2026-12-15: opened. The owner said "Start R39" and answered four questions.
+- 2026-12-15: run 49422840936 of `1b997ec5` passed each of its 7 jobs in attempt 1. Done at v0.540.
