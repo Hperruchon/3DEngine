@@ -1,7 +1,7 @@
 ---
 id: 0552
 title: The overlap of a joint pair is a fault
-status: Active
+status: Done
 phase: P11e
 opened: 2026-12-14
 depends-on: [0550, 0538]
@@ -91,8 +91,8 @@ proposal and the status line of the window. A contact stays no fault.
 - [x] A pair that the piece limit refuses spends no work of a preview (E267). The three rules of T210 have a test. The
       register gate refuses an accepted or a closed entry with no line of its exit (T216).
 - [x] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49289127739).
 
 ## Decisions
 
@@ -117,3 +117,4 @@ Self-review: I read the whole diff before the commit. One fault found and correc
 ## Progress
 
 - 2026-12-14: opened. The owner said "Start P11e" and took the three recommended options.
+- 2026-12-14: run 49289127739 of `20cdb23e` passed each of its 7 jobs in attempt 1. Done at v0.536.

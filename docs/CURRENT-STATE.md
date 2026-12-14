@@ -17351,7 +17351,7 @@ compromises" with no line "Accepted" and a date, an entry of "Closed" with no li
 such a line. R-0083 had its exit in a progress line only, so it gets the line "Closed 2026-12-10" that its progress line
 gives. T210 (low): one test for each of its three rules.
 
-**Proof.** Tests: a fixed joint gives a contact with no fault, and a loose joint whose parent moves 5 mm into the child gives
+**Proof.** Run 49289127739 of `20cdb23e` passed each of its 7 jobs in attempt 1. Tests: a fixed joint gives a contact with no fault, and a loose joint whose parent moves 5 mm into the child gives
 a fault (`JointStateTests`); the shelf of P11c1 shows one overlap with its joint as placed (`OverlapStatusTests`); a joint pair
 stops a travel at its first overlap, at most 1.1 mm deep, and not at its contact, and a travel with no obstacle takes at least
 19 samples (`CheckTravelTests`); a slider stops at an overlap of 6 mm at its lower limit, is free with a layer of 0.005 mm,
