@@ -622,10 +622,11 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.
     internal bool SketchesShown { get; private set; }
 
-    public UiDrawData Frame(float deltaSeconds, Vector2 displaySize, Vector2 framebufferScale, IReadOnlyList<LiveBody> bodies, Guid? selection = null, DocumentLine? document = null, SketchOverlay.Strokes? sketches = null, SketchPanel? sketchPanel = null, ImagePanel? imagePanel = null, DimensionOverlay.Strokes? dimensions = null, string? size = null, FaceLine? face = null, Vector2? ringCentre = null, float ringBody = 0f, Vector4 safeInsets = default, IReadOnlyList<EdgeValues.Value>? values = null, IReadOnlyList<HistoryStep>? history = null, IReadOnlyList<ProposalCard>? proposals = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null)
+    public UiDrawData Frame(float deltaSeconds, Vector2 displaySize, Vector2 framebufferScale, IReadOnlyList<LiveBody> bodies, Guid? selection = null, DocumentLine? document = null, SketchOverlay.Strokes? sketches = null, SketchPanel? sketchPanel = null, ImagePanel? imagePanel = null, DimensionOverlay.Strokes? dimensions = null, string? size = null, FaceLine? face = null, Vector2? ringCentre = null, float ringBody = 0f, Vector4 safeInsets = default, IReadOnlyList<EdgeValues.Value>? values = null, IReadOnlyList<HistoryStep>? history = null, IReadOnlyList<ProposalCard>? proposals = null, IReadOnlyList<EdgeValues.Value>? sketchValues = null, TargetLines? targets = null)
     {
         ArgumentNullException.ThrowIfNull(bodies);
         _size = size;
+        _targets = targets ?? TargetLines.None;
         _inset = safeInsets;
         _portrait = Portrait(displaySize);
         _face = face;
@@ -696,6 +697,10 @@ internal sealed unsafe partial class DesktopUi : IDisposable
             ConstraintPicture();
         if (face is not null && !page)
             FaceOutline(face);
+        // ADR-0243 item 2 (phase R39, TASK-0556): the targets of the shown proposal, over the outline of the selected face.
+        TargetStrokes = 0;
+        if (!page && _home is null && _proposals.Count > 0)
+            TargetPicture();
         // ADR-0199 items 3 and 6 (phase R23, TASK-0497): the turn handle of the selected child of a pivot, with its travel.
         if (!page && _home is null)
             TurnPicture();

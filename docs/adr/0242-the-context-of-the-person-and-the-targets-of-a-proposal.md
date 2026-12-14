@@ -1,13 +1,13 @@
 ---
 id: 0242
 title: The context of the person and the targets of a proposal
-status: Accepted
+status: Amended
 topic: Agent, surface
 date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0005', '0007', '0092']
-amended-by: []
+amended-by: ['0243']
 affects:
   - Engine.Api.Http/PersonContext.cs
   - Engine.Api.Http/EngineHost.cs
@@ -102,3 +102,5 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
 ## History
 
 - 2026-12-14 · TASK-0555 · Accepted.
+- 2026-12-15 · TASK-0556 · ADR-0243 amends item 1: the desktop window sends the context through its host on each change and at
+  the end of an orbit, never once for each frame.

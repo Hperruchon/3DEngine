@@ -85,6 +85,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0177 item 2 (phase R30f, TASK-0422): the read of the sheet items of the waiting proposal, off the frame thread.
     private readonly SheetProposalCache _sheetProposal = new();
 
+    // ADR-0243 item 1 (phase R39, TASK-0556): the rule of the send of the context of the person.
+    private readonly PersonContextSender _contextSender = new();
+
+    // ADR-0243 item 2: the faces of each target body, kept with the geometry key of the body.
+    private TargetFaces? _targetFaces;
+
 
     // ADR-0034: the active sketch, its tool, and the commands of the sketch mode.
     private SketchActions? _sketchActions;
@@ -858,7 +864,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             // ADR-0130 item 4: an applied proposal gives "Applied · Bracket rebuilt" and the button Undo. Finding V178 (TASK-0362):
             // the button holds the count of the log at the end of the accept. Finding V182 (TASK-0367): that count is the count
             // right after the last command of the proposal, from its events, not the count of this frame.
-            if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted" } done)
+            // ADR-0243 item 3 (phase R39, TASK-0556): the accept of a question applied nothing, so its line has no button Undo.
+            if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted", Count: > 0 } done)
                 _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
                 _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : $"The accept failed: {accepted.Exception?.GetBaseException().Message}");
@@ -869,6 +876,23 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0110 item 3 (TASK-0334): the name, the label and the value now of each proposed value, from the sketches, the
         // bodies and the values of the frame.
         var proposals = ProposedValues.Named(_proposalDesk?.Waiting(), _sketches?.Live ?? [], _renderer.LiveBodies, values);
+
+        // ADR-0243 item 2 (phase R39, TASK-0556): the targets of the shown proposal in amber.
+        _targetFaces ??= new TargetFaces(_renderer.KeyOf, body => _host.Session.Query<Engine.Core.Queries.FacesInfo>(new Engine.Core.Queries.GetFacesQuery { BodyId = body }).GetAwaiter().GetResult().Result);
+        var targets = proposals is [{ Targets: { Count: > 0 } shownTargets }, ..]
+            ? TargetOverlay.Of(shownTargets, _targetFaces.Of, _renderer.BoxOf, Camera, window.width, window.height)
+            : null;
+
+        // ADR-0243 item 1: the context of the person, sent on each change and at the end of an orbit, never once for each frame.
+        if (_proposalDesk is { } contextDesk && _actions is { } contextActions)
+        {
+            var context = PersonContextSender.CardOf(contextActions, _renderer.LiveBodies, Camera,
+                PersonContextSender.ToolOf(_dispatch?.SnapArm.Armed is not null, _dispatch?.JointArm.Child is not null, _dispatch?.JointArm.Kind is not null,
+                    _dispatch?.FaceArm.Child is not null, _ui.FaceArm.Armed, _sketchActions?.Active is not null),
+                proposals);
+            if (_contextSender.Next(context) is { } send)
+                contextDesk.SendContext(send);
+        }
         // ADR-0177 item 2 (phase R30f, TASK-0422): the boxes and the values of the sheet items of the proposal that the arc shows, from
         // GetViewLines, GetBodyInfo and the sketches of this frame, read on the thread pool; the frame does not wait. R-0071
         // (TASK-0453): a value that the same proposal changes shows its proposed number.
@@ -978,7 +1002,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
         var panel = pageShown
             ? _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, null, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), null, null, null, null, null, null, null, 0f, Inset(_window.SafeInsets), null, null, proposals, null)
-            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, ringCentre, ringSize, Inset(_window.SafeInsets), values, history, proposals, sketchValues);
+            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, ringCentre, ringSize, Inset(_window.SafeInsets), values, history, proposals, sketchValues, targets);
         ApplyPanel(_renderer.LiveBodies);
         // ADR-0101 item 2: a focus that an action of this frame started or ended shows in this frame.
         _renderer.Focus = _actions?.Focus;
@@ -1081,4 +1105,8 @@ internal interface IProposalDesk
     // ADR-0187 item 3 (phase R25, TASK-0462): the last preview of the proposal on a fork of the Document, with the shapes after
     // its commands, or null before its first preview. No read of the session and no wait, so the frame calls it.
     PreviewCard? Preview(Guid id);
+
+    // ADR-0243 item 1 (phase R39, TASK-0556): sends the context of the person to the host, which keeps the last one and puts it on
+    // the event stream. No read of the session and no wait, so the frame calls it.
+    void SendContext(PersonContextCard context);
 }

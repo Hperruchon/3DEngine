@@ -751,6 +751,8 @@ Therefore each approved objective must have a track here.
   follows the pointer. v0.538, TASK-0554, ADR-0241.
 - P23 — An agent reads the context of the person at GET /context and on the event stream, and a proposal names targets; a
   proposal with targets and no command asks the person "is this the piece?". v0.539, TASK-0555, ADR-0242.
+- R39 — The desktop window sends the context of the person on each change, draws the targets of the shown proposal in amber,
+  and shows a question as "Is this the piece?" with "Yes, this one". v0.540, TASK-0556, ADR-0243.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1186,7 +1188,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R38b1 | The first task of R38b (the owner, 2026-12-14): the gizmo of a held body with its locked axes in grey, in the frame of the free moves of its joint; a drag of a slider and of a planar joint that shows the unit of the Document and sends `SetJointValue` in millimetres; the ring of the turn of a planar joint; and the card "Status" from the ring and the command line, with how far a face that fails is. After P11e. Done at v0.537 (TASK-0553, ADR-0240). | 1 |
 | R38b2 | The second task of R38b (the owner, 2026-12-14): a press on the selected body that a joint holds, and a drag, move it along its free motions with the projection of the gizmo of R38b1; a press on any other body or on empty space still orbits. After R38b1. Done at v0.538 (TASK-0554, ADR-0241). | 1 |
 | R38c | The two shortcuts of R38 on the ring of a body (the owner, 2026-12-11, Q1 A and Q4 A): "Fix here" adds a fixed joint as placed to the body under it, and "Face on face" puts a face of the body on a face of another body. Each is a short path to an `AddJoint` that the window has today. After R38a. Done at v0.529 (TASK-0545, ADR-0233): the two labels come after "Joint" on the ring and in the command line of a body that no joint holds, and a small ring loses "Face on face" first, then "Fix here". "Fix here" and one tap on a face of the other body send a fixed joint as placed; "Face on face", a face of the body and a face of the other body send a planar joint, and a side of a mesh body is the connector of its tap. | 2 |
-| R39 | The window sends the context message of P23 at each change of the selection, and draws each target of a proposal in the amber of a proposal; a proposal with targets and no command shows "Is this the piece?" with Accept and Reject. The phone has no HTTP surface and sends nothing (ADR-0092 item 8). Acceptance: the person selects a panel and says "remove this" in the chat, and the agent names that panel in a proposal that the window shows before the accept (ADR-0213 item 8). After P23. | 2 |
+| R39 | The window sends the context message of P23 at each change of the selection, and draws each target of a proposal in the amber of a proposal; a proposal with targets and no command shows "Is this the piece?" with Accept and Reject. The phone has no HTTP surface and sends nothing (ADR-0092 item 8). Acceptance: the person selects a panel and says "remove this" in the chat, and the agent names that panel in a proposal that the window shows before the accept (ADR-0213 item 8). After P23. Done at v0.540 (TASK-0556, ADR-0243). | 2 |
 | R40 | Each dimension says its kind: outside size, opening, thickness or spacing (the review of the owner on the PC, item 8; ADR-0213). The kind comes from the pair of faces of the dimension at the time of the read, and the Document stores no kind (G12 item 4 A of 2026-12-06). R20c gives "Overall", the name of the selected body and the thickness of a board only. With R38. Done at v0.530 (TASK-0546, ADR-0234): each label gives its kind first and no axis letter (the owner, 2026-12-11, Q3 A), and the plates of the whole lose the word "Overall"; the line of the thin axis of a selected board says "Thickness"; the selected body shows the opening to the nearest facing body on each side, and a selected board the spacing to the next equal parallel board (Q1 A, Q2 A), from the boxes of the bodies that are not turned off the axes. | 1–2 |
 | R41 | "Open project..." shows project files only, and "Import..." takes an STL file (the owner, 2026-12-05, Q5 A, ADR-0213 item 9). P0.137 (the order of the owner of 2026-11-09, ADR-0106) made "Open project..." show "Project or STL" first, and the review of the owner on the PC found the open confusing. A failed open says what to do, with no name of a command. Its ADR amends ADR-0106 and also decides the open of a project on the phone, which R34 builds (G12 item 6 A of 2026-12-06). No technical link to P25: it comes now (G3 A). Done at v0.520 (TASK-0536, ADR-0224): "Open project..." has one filter, "3DEngine project (.3de)", and "Import STL..." has "STL file (.stl)"; an STL file chosen as a project is refused with the way to import it; a failed open says in words what happened and what to do, with no name of a command; "Choose another file" opens the dialog of the action that failed. The label stays "Import STL...", and ADR-0224 item 5 decides the open of a project on the phone for R34. | 1 |
 | R43 | The consequence on Accept (the owner, 2026-12-05, Q3 A of R-0094, corrected by the second check; ADR-0214 item 4): from the shown preview, N new faults, M bodies that go and K pairs in the state `limit`; Accept says "· N new faults", "· M bodies go" and "· K not checked" for each count above 0, in that order, and no count while the panel says "updating". In "Both" a body that goes has a dotted grey outline and the word "goes". The header of the panel and the guide hold what the preview never checks (strength, supports, the order of assembly); Accept does not. Its ADR amends ADR-0187 items 4 to 6 and ADR-0092 item 7, and checks the longest label against ADR-0136. Acceptance: a proposal that removes the back panel and makes one overlap shows "Accept · 1 new fault · 1 body goes" and the outline. After P26. Done at v0.510 (TASK-0527, ADR-0218): each count is a line under the word Accept, the arc also ends earlier to keep the label in the display, the header of the panel says what the preview never checks, and in "Both" a body that goes has a dotted grey outline and the word "goes". The engine has no command that removes one body alone, so a test builds the preview of the row and a second test reads the counts of a real `Translate`. The answers G8 A and G12 item 2 A of 2026-12-06 (ADR-0213 item 14) came after the work, so the row did not wait for P13a, and the removal of one body waits for `RemoveBody` of P25. | 1 |
@@ -1319,7 +1321,7 @@ Now, in either lane: no row. Each lane starts with its first row.
 
 The lane of the constraints:
 
-No row: R38b is complete. The rows P23 and R39 of the shelf come after R38b.
+No row: R38b is complete. The rows P23 and R39 of the shelf came after R38b, and both are complete.
 
 The lane of the agent:
 
@@ -1329,10 +1331,9 @@ The lane of the agent:
 
 Then the shelf, before the Spiderbot V6 (G3 A, G4 A):
 
-1. R39 — the window sends the context of P23, and the targets of a proposal show in amber. Objective 21. After P23.
-2. P28 — one harness for the scenarios. Objective 11. Before R45 (G12 item 5 A).
-3. P12 — the checks run again after a rebuild. Objective 11. With the rows of the shelf (G12 item 1 A).
-4. R45 — the shelf with the person and the agent, which the owner closes in the window. Objective 11. The end of the loop of
+1. P28 — one harness for the scenarios. Objective 11. Before R45 (G12 item 5 A).
+2. P12 — the checks run again after a rebuild. Objective 11. With the rows of the shelf (G12 item 1 A).
+3. R45 — the shelf with the person and the agent, which the owner closes in the window. Objective 11. The end of the loop of
    the review of the owner (G4 A).
 
 Then:
@@ -1629,6 +1630,9 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-14 the owner said "Start P23" and took "Last one at subscribe", "Also PUT /context", "Check at the post" and
    "Close as accepted". P23 (TASK-0555, v0.539, ADR-0242) gives the context of the person and the targets of a proposal on the
    surface. The next row of the shelf is R39.
+   On 2026-12-15 the owner said "Start R39" and took "On each change", "Amber outlines", "Summary + Yes" and "Scripted agent
+   test". R39 (TASK-0556, v0.540, ADR-0243) gives the window part: the send of the context, the targets in amber and the card
+   of a question. The next row of the shelf is P28.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

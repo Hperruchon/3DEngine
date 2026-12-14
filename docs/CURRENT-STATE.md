@@ -17513,3 +17513,45 @@ New tests: 14 in `Engine.Tests`. The test list holds 3900 (2326 in `Engine.Tests
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
 critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 5 (P11d2, P11e, R38b1, R38b2 and P23). The
 failed runs since the entry v0.538: none.
+
+## v0.540 — The window sends the context of the person and draws the targets of a proposal (R39, TASK-0556)
+
+Row R39, objective 21. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A); P23 (v0.539) gave the surface. On 2026-12-15 the owner said
+"Start R39" and took "On each change", "Amber outlines", "Summary + Yes" and "Scripted agent test". ADR-0243 records the decision.
+
+**What changed.** The desktop window sends the context of the person to its host: the selected body, face and edge, the focus,
+the bodies that it does not draw, the forward direction of the camera, the armed tool and the shown proposal. It sends when one
+of these changes, with the view of that frame, and once at the end of an orbit, never for each frame. While a card shows, the
+window draws each target of its proposal in amber: the edges of a body (the edges of its box for a mesh body), the outline and a
+light fill of a flat face, and the segments of an edge. The card of a proposal with targets and no command shows "Is this the
+piece?" and the word "Yes, this one"; its accept says "Answered · Yes, this one" and applies nothing. The phone has no desk and
+sends nothing. ADR-0243 amends ADR-0092, 0218 and 0242. The next row of the shelf is P28.
+
+The files of this task hold two open findings. V246 (medium), not made worse: the rule of the send, the context of a frame, the
+faces of a target and the lines of the targets are functions and a class that tests drive (`PersonContextSender`,
+`TargetFaces`, `TargetOverlay`); the frame keeps one call for each. V247 (low): this task does not change `TurnBody`.
+
+**Proof.** Tests: the first frame sends, a frame with no change sends nothing, and a change of the body, the face, the tool or the
+hidden bodies sends; an orbit sends its view once at its end; the view is the forward direction of length 1, and the tool is the
+first armed tool; the context of a frame comes from `BodyActions`, the live bodies and the first card; a body, a face and an edge
+target give their amber lines in either order of the faces of an edge, a mesh body gives its box, and a missing face gives
+nothing; a fill needs a flat face of one loop in the window; the faces of a target come from one query for each geometry key; the
+window draws the targets only while a card shows, and a question shows its line and "Yes, this one"; the accept of a question
+says that it is answered; each context of the window is a valid message of the surface; a scripted agent reads the selected
+panel at `GET /context`, names it in a proposal, the window draws it in amber, nothing changes before the accept, and the accept of
+a question applies nothing (`PersonContextWindowTests`). Twenty injections, each restored from its saved text, made a named test
+fail: no send on a change, a send for each frame of an orbit, hidden bodies by reference, the view from the target to the eye, the
+tools in another order, a body target as its box, an edge in one order only, a fill of a face with a hole, a fill out of the
+window, an open loop, targets with no card, no question line, Accept on a question, no answered text, a question with no target,
+no targets on the card, no send to the host, no edge in the message, a query for each frame, and the shown bodies as hidden.
+
+Not verified:
+- No person ran the window with a real agent; the owner chose the scripted agent, and a live check waits for the owner.
+- The scripted agent hides the panel for "remove this", because `RemoveBody` is row P25.
+- No test drives the frame of `NativeThreeDEngine`; it keeps one call for each tested function (V246).
+
+New tests: 11 in `3DEngine.ImageTests`. The test list holds 3911 (2326 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1177 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 6 (P11d2, P11e, R38b1, R38b2, P23 and R39).
+The failed runs since the entry v0.539: attempts 1 and 2 of main run 49318782018 (the merge of P23), whose macOS job got no
+runner; the owner started attempt 3, which passed each of its 7 jobs.

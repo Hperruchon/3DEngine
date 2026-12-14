@@ -51,6 +51,38 @@ internal sealed unsafe partial class DesktopUi
 
     private const float SelectedEdgeWidth = 8f;
 
+    // ADR-0243 item 2 (phase R39, TASK-0556): the targets of the shown proposal in this frame, which the host gives.
+    private TargetLines _targets = TargetLines.None;
+
+    // ADR-0243 item 2: the count of the amber lines and fills of the targets in the last frame, for a test.
+    internal int TargetStrokes { get; private set; }
+
+    // ADR-0243 item 2: the light amber of the fill of a face target: the amber of a proposal (DimensionColour) at an alpha of 0x40.
+    internal const uint TargetFillColour = (DimensionColour & 0x00FFFFFFu) | 0x40000000u;
+
+    // ADR-0243 item 2 (the owner, 2026-12-15, "Amber outlines"): each target as a selection is drawn, in the amber of a proposal: the
+    // edges of a body target in the width of a selected line, the fill and the outline of a face target, and an edge target wider,
+    // as a selected edge. Each line has the dark casing of a mark of the viewport.
+    private void TargetPicture()
+    {
+        var list = ImGui.GetBackgroundDrawList();
+        foreach (var corners in _targets.Fills)
+        {
+            var points = corners.ToArray();
+            list.AddConcavePolyFilled(ref points[0], points.Length, TargetFillColour);
+            TargetStrokes++;
+        }
+
+        foreach (var (lines, width) in new[] { (_targets.Body, SelectedLineWidth), (_targets.Face, SelectedLineWidth), (_targets.Edge, SelectedEdgeWidth) })
+        {
+            foreach (var (a, b) in lines)
+            {
+                Cased(list, a, b, DimensionColour, width);
+                TargetStrokes++;
+            }
+        }
+    }
+
     // ADR-0033 item 13: the sketches, read only, on the background list of ImGui, so they
     // come over the scene and under each window of the panel.
     // ADR-0120 item 3 (phase R18f, TASK-0347): the item of the label of the plate and of its caption, for a test.

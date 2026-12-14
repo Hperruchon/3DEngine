@@ -79,6 +79,11 @@ internal sealed unsafe partial class DesktopUi
     public const string ProposalWholeCaptionItem = "Proposal:caption:whole";
     public const string ProposalMoreItem = "Proposal:more";
     public const string ProposalCountItem = "Proposal:count";
+
+    // ADR-0243 item 3 (phase R39, TASK-0556): the line of a question, its text, and the word of Accept on its card.
+    public const string ProposalQuestionItem = "Proposal:question";
+    public const string QuestionText = "Is this the piece?";
+    public const string QuestionAcceptLabel = "Yes, this one";
     public const string ProposalPlaceItem = "Proposal:place";
     public const string ProposalStaleItem = "Proposal:stale";
     public const string ProposalWaitingItem = "Proposal:waiting";
@@ -118,6 +123,10 @@ internal sealed unsafe partial class DesktopUi
 
     // ADR-0218 item 1: the lines of the label of Accept in this frame: the word, then one line for each count above 0.
     private IReadOnlyList<string> _acceptLines = [AcceptLabel];
+
+    // ADR-0243 item 3 (phase R39, TASK-0556): the word of Accept in this frame: "Yes, this one" on the card of a question, else
+    // "Accept". The arc places and draws this word.
+    private string _acceptWord = AcceptLabel;
 
     // ADR-0218 item 1: the consequence of an accept from the shown preview. Faults: the pairs that the commands make a fault, as
     // the fault of the check (an overlap that is not intended), from no fault before. Going: the bodies that the commands remove.
@@ -164,7 +173,7 @@ internal sealed unsafe partial class DesktopUi
             first = new Vector2(Math.Max(Math.Min(end.X - half, right - counts), 16f + _inset.X), Math.Max(first.Y, end.Y + half + 2f));
         for (var line = 1; line < _acceptLines.Count; line++)
             at.Add(first + new Vector2(0f, (line - 1) * lineHeight));
-        var wordBox = new Vector4(word.X, word.Y, word.X + ImGui.CalcTextSize(AcceptLabel).X, word.Y + lineHeight);
+        var wordBox = new Vector4(word.X, word.Y, word.X + ImGui.CalcTextSize(_acceptWord).X, word.Y + lineHeight);
         Vector4[] parts = at.Count == 1
             ? [wordBox]
             : [wordBox, new Vector4(first.X, first.Y, first.X + counts, at[^1].Y + lineHeight)];
@@ -267,6 +276,10 @@ internal sealed unsafe partial class DesktopUi
             _waitingLine = 0f;
         // ADR-0218 item 1 (TASK-0527): the counts come from the preview of the shown proposal only.
         _acceptLines = AcceptLines(_proposals.Count > 0 && _preview is { } preview && preview.Proposal == _proposals[0].Id ? preview : null);
+        // ADR-0243 item 3: a question applies nothing, so its word has no count.
+        _acceptWord = _proposals is [{ IsQuestion: true }, ..] ? QuestionAcceptLabel : AcceptLabel;
+        if (_acceptWord != AcceptLabel)
+            _acceptLines = [_acceptWord];
         _proposalTexts.Clear();
         _lastProposalTargets = _proposalTargets;
         _proposalTargets = [];
@@ -339,8 +352,13 @@ internal sealed unsafe partial class DesktopUi
         if (shown.Count > ProposalLines)
             lines.Add((ProposalMoreItem, $"and {shown.Count - ProposalLines} more", false));
         var count = Counted(card.Commands.Count, "command");
+        // ADR-0243 item 3 (phase R39, TASK-0556): a question has no command and no step of undo; it asks "Is this the piece?" in
+        // amber, under the summary of the caption.
+        if (card.IsQuestion)
+            lines.Add((ProposalQuestionItem, QuestionText, true));
         // ADR-0188 item 3 (phase P16, TASK-0463): one proposal is one step of undo.
-        lines.Add((ProposalCountItem, card.Applying ? $"Applying {count}" : $"{count} · 1 step of undo", false));
+        else
+            lines.Add((ProposalCountItem, card.Applying ? $"Applying {count}" : $"{count} · 1 step of undo", false));
         if (_proposals.Count > 1)
             lines.Add((ProposalPlaceItem, $"1 of {_proposals.Count}", false));
         if (card.Stale)
@@ -370,7 +388,7 @@ internal sealed unsafe partial class DesktopUi
         // The layout gives the height and the radius of a ring of a body. The arc draws only the top of the ring, so its centre
         // stays at the middle of the room, where the layout would move it to keep the whole ring in the display.
         var ring = Layout(displaySize, new Vector2((left + right) / 2f, displaySize.Y / 2f), 1, 0f, _inset, _anchorsTop, TargetSize);
-        var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(AcceptLabel).X);
+        var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(_acceptWord).X);
         var room = ((right - left) / 2f) - (ProposalButton / 2f) - 8f - word;
         var fit = (room / MathF.Cos(ProposalTo)) - (RingBand / 2f);
         return ring with { Centre = new Vector2((left + right) / 2f, ring.Centre.Y), Inner = Math.Clamp(fit, ProposalInnerMinimum, ring.Inner) };
@@ -382,7 +400,7 @@ internal sealed unsafe partial class DesktopUi
     private RingLayout PortraitRing(Vector2 displaySize)
     {
         var (left, right) = (16f + _inset.X, displaySize.X - 16f - _inset.Z);
-        var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(AcceptLabel).X);
+        var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(_acceptWord).X);
         var room = ((right - left) / 2f) - (ProposalButton / 2f) - 8f - word;
         var inner = Math.Clamp((room / MathF.Cos(ProposalTo)) - (RingBand / 2f), ProposalInnerMinimum, 160f);
         var top = 16f + _inset.Y;
@@ -472,7 +490,7 @@ internal sealed unsafe partial class DesktopUi
     {
         if (_rowsArea is not { } rows)
             return ring;
-        var (half, rejectWidth, acceptWidth) = (ProposalButton / 2f, ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(AcceptLabel).X);
+        var (half, rejectWidth, acceptWidth) = (ProposalButton / 2f, ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(_acceptWord).X);
         var reach = MathF.Cos(ProposalTo);
         float Left(RingLayout layout) => layout.Centre.X - (reach * (layout.Inner + (RingBand / 2f))) - half - 8f - rejectWidth;
         float Right(RingLayout layout) => layout.Centre.X + (reach * (layout.Inner + (RingBand / 2f))) + half + 8f + acceptWidth;
@@ -1155,9 +1173,15 @@ internal sealed unsafe partial class DesktopUi
 // the text of the step of an accepted value goes to its own command.
 // ADR-0177 item 1 (phase R30f, TASK-0422): Sheet holds the sheet item of each command, in the order of Commands, or null for a
 // command that the sheet page does not show.
+// ADR-0243 item 2 (phase R39, TASK-0556): Targets holds the bodies, faces and edges that the proposal names, which the window draws
+// in amber while the card shows; empty for none. A card with targets and no command is a question (item 3).
 internal sealed record ProposalCard(Guid Id, string Summary, IReadOnlyList<string> Commands, bool Stale = false, bool Applying = false,
-    IReadOnlyList<ProposedValue?>? Values = null, IReadOnlyList<Guid>? CommandIds = null, IReadOnlyList<ProposedSheetItem?>? Sheet = null)
+    IReadOnlyList<ProposedValue?>? Values = null, IReadOnlyList<Guid>? CommandIds = null, IReadOnlyList<ProposedSheetItem?>? Sheet = null,
+    IReadOnlyList<ProposalTarget>? Targets = null)
 {
+    // ADR-0243 item 3: a proposal with targets and no command asks the person "Is this the piece?".
+    public bool IsQuestion => Commands.Count == 0 && Targets is { Count: > 0 };
+
     // Item 5: the text of a command: its name and the value of each parameter, in the order of the envelope. An identifier
     // shows its first 8 characters, as a row of a body does; another value shows its JSON text.
     public static string Line(string name, IEnumerable<KeyValuePair<string, JsonElement>> parameters)
@@ -1195,8 +1219,12 @@ internal sealed record ProposalOutcome(string? State, int Applied, int Count, in
     // ADR-0188 item 6: the text of an accept that applied nothing because the result changed.
     public const string ChangedText = "Not applied: the result changed. Check the new preview, then accept again";
 
+    // ADR-0243 item 3 (phase R39, TASK-0556): the status line after the accept of a question, which applies nothing.
+    public const string AnsweredText = "Answered · Yes, this one";
+
     public string Text => State switch
     {
+        "accepted" when Count == 0 => AnsweredText,
         "accepted" => $"Proposal accepted: {DesktopUi.Counted(Applied, "command")} applied, 1 step of undo",
         "rejected" => "Proposal rejected: no command applied",
         "failed" => $"Proposal failed{(FailedIndex is { } index ? $" at command {index + 1} of {Count}" : string.Empty)}{(FailedCode is { } code ? $" ({code})" : string.Empty)}: no command applied",
@@ -1206,7 +1234,8 @@ internal sealed record ProposalOutcome(string? State, int Applied, int Count, in
 
     // ADR-0130 item 4 (phase R18i, TASK-0358): the line after an accept, as the render: "Applied · Bracket rebuilt" with the
     // name of the body that was selected at the accept, or "Applied · 2 commands" with no body.
-    public string AppliedText(string? body) => body is not null ? $"Applied · {body} rebuilt" : $"Applied · {DesktopUi.Counted(Applied, "command")}";
+    // ADR-0243 item 3: a question gives AnsweredText.
+    public string AppliedText(string? body) => Count == 0 ? AnsweredText : body is not null ? $"Applied · {body} rebuilt" : $"Applied · {DesktopUi.Counted(Applied, "command")}";
 }
 
 // ADR-0092 item 6: Reject and Accept of the waiting proposal. The host applies them; no route of the surface does.
