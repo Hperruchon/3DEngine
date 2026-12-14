@@ -1,7 +1,7 @@
 ---
 id: 0553
 title: The gizmo of a held body and its status
-status: Active
+status: Done
 phase: R38b1
 opened: 2026-12-14
 depends-on: [0552, 0550]
@@ -86,19 +86,19 @@ body and how far a face that fails is.
 
 ## Acceptance criteria
 
-- [ ] A slider frees one arrow along its normal; a planar joint frees two arrows and their square; a fixed joint and a pivot free
+- [x] A slider frees one arrow along its normal; a planar joint frees two arrows and their square; a fixed joint and a pivot free
       none. A locked arrow takes no press and is grey.
-- [ ] A drag gives a whole tenth of the unit, stops at the limit of a slider, and its end sends one `SetJointValue`; a cancel and
+- [x] A drag gives a whole tenth of the unit, stops at the limit of a slider, and its end sends one `SetJointValue`; a cancel and
       a press on a locked arrow send nothing.
-- [ ] A planar joint whose turn is free has a ring about the point of its value.
-- [ ] "Status" is on the ring and in the command line of a held body only; its card gives the state and each parent constraint,
+- [x] A planar joint whose turn is free has a ring about the point of its value.
+- [x] "Status" is on the ring and in the command line of a held body only; its card gives the state and each parent constraint,
       and a planar constraint that fails gives its distance and its angle. On a phone the card does not cover the ring.
-- [ ] A hide, a rename, a sheet, a requirement and a group do not start the reads of the travel, of the marks and of the
+- [x] A hide, a rename, a sheet, a requirement and a group do not start the reads of the travel, of the marks and of the
       overlaps again (V242).
-- [ ] The choices of the host are functions that a test drives (V246).
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] The choices of the host are functions that a test drives (V246).
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49303140885).
 
 ## Decisions
 
@@ -121,3 +121,4 @@ Self-review: the diff of the host, the shape counter and the card. The reads of 
 ## Progress
 
 - 2026-12-14: opened. The owner said "Start R38b" and answered six questions.
+- 2026-12-14: run 49303140885 of `3e35c56d` passed each of its 7 jobs in attempt 1. Done at v0.537.

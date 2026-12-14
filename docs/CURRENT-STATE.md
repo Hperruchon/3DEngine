@@ -17405,7 +17405,7 @@ still hold the session while it runs; the token that a new command cancels needs
 not made worse: the choices of the host for the new gizmo, its ring, its layout and its hit test are functions of `JointGizmo`
 that a test drives, and the host keeps one call for each.
 
-**Proof.** Tests (`JointGizmoTests`): a slider frees one arrow along its normal, a planar joint two arrows and their
+**Proof.** Run 49303140885 of `3e35c56d` passed each of its 7 jobs in attempt 1. Tests (`JointGizmoTests`): a slider frees one arrow along its normal, a planar joint two arrows and their
 square, a fixed joint none; a locked arrow takes no press and is grey; a drag gives a whole tenth and stops at the limit; the end
 sends one `SetJointValue`, and a cancel, a drag back to its start and a press on a locked arrow send none; the ring and the
 arrows do not take each other's press; the planar ring turns about the point of its value; the card gives the state and the
