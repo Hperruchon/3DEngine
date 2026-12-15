@@ -97,7 +97,7 @@ names. Do not read all of them.
 | [0089](0089-the-cone-the-sphere-and-the-torus-are-closed-meshes.md) | The cone, the sphere and the torus are closed meshes that the engine makes | Accepted | Geometry, kernel | — | — |
 | [0090](0090-the-answer-of-a-save-lists-its-warnings.md) | The HTTP answer of a save lists its warnings | Accepted | Surface, persistence | 0030 | — |
 | [0091](0091-the-fonts-of-the-redesign.md) | The interface draws with Instrument Sans, and a value on an edge with JetBrains Mono | Amended | Clients, rendering | 0027, 0078 | 0117, 0175 |
-| [0092](0092-an-agent-proposes-and-the-person-accepts.md) | An agent proposes commands, and the person accepts or rejects them | Amended | Surface, clients | — | 0107, 0108, 0110, 0111, 0113, 0130, 0133, 0134, 0135, 0136, 0177, 0185, 0187, 0188, 0217, 0218, 0220, 0223, 0242 |
+| [0092](0092-an-agent-proposes-and-the-person-accepts.md) | An agent proposes commands, and the person accepts or rejects them | Amended | Surface, clients | — | 0107, 0108, 0110, 0111, 0113, 0130, 0133, 0134, 0135, 0136, 0177, 0185, 0187, 0188, 0217, 0218, 0220, 0223, 0242, 0243 |
 | [0093](0093-the-layout-of-the-mix-has-no-panel-chrome.md) | The layout of the mix has a top bar, a panel with no chrome and a status line at the lower right | Amended | Clients, rendering | 0080 | 0099, 0100, 0113, 0124, 0127, 0174, 0229 |
 | [0094](0094-a-framed-part-fills-45-percent-of-the-picture.md) | A framed part fills 45 % of the half picture, as in the render of the mix | Accepted | Clients, rendering | 0025 | — |
 | [0095](0095-the-look-of-the-orbit-ring.md) | The ring has the look of the orbit of the render, with a guide, icons and a caption | Amended | Clients, rendering | 0081, 0086 | 0108 |
@@ -222,7 +222,7 @@ names. Do not read all of them.
 | [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Amended | Assembly, agent, checks | 0214 | 0239 |
 | [0216](0216-the-sixpack-from-start-to-end.md) | The SIXpack from start to end - the arrangement from the STEP files, the walk of the firmware, the limits of the walk and the URDF file | Accepted | Assembly, agent, simulation | — | — |
 | [0217](0217-a-reason-with-a-reject.md) | A reason with a reject - six reasons after Reject, a text from the command line, and the answer of a closed proposal | Accepted | Agent, window | 0092 | — |
-| [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Accepted | Agent, window | 0092, 0136, 0187 | — |
+| [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Amended | Agent, window | 0092, 0136, 0187 | 0243 |
 | [0219](0219-the-phone-keeps-its-document.md) | The phone keeps its document through the background, the picker and the Back key | Accepted | Clients, platform | 0073, 0079 | — |
 | [0220](0220-the-fork-of-the-agent.md) | The fork of the agent - a second session that stays open, its commands as the proposal, and the replay at each commit of the person | Amended | Surface, agent, window | 0092, 0185 | 0223 |
 | [0221](0221-the-scale-and-the-targets-of-the-phone.md) | The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp | Accepted | Clients, layout | 0113, 0175 | — |
@@ -246,7 +246,8 @@ names. Do not read all of them.
 | [0239](0239-the-overlap-of-a-joint-pair-is-a-fault.md) | The overlap of a joint pair is a fault | Accepted | Assembly, checks | 0157, 0182, 0194, 0195, 0196, 0210, 0215 | — |
 | [0240](0240-the-gizmo-of-a-held-body-and-its-status.md) | The gizmo of a held body and its status | Amended | Assembly, window | 0038, 0199, 0229, 0232, 0237 | 0241 |
 | [0241](0241-a-drag-of-a-held-body-along-its-free-motions.md) | A drag of a held body along its free motions | Accepted | Assembly, window | 0026, 0038, 0199, 0240 | — |
-| [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Accepted | Agent, surface | 0005, 0007, 0092 | — |
+| [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243 |
+| [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
 
 ## Topics
 

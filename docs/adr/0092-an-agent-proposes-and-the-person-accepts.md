@@ -7,7 +7,7 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242']
+amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242', '0243']
 affects:
   - Engine.Api.Http/Proposals.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
@@ -187,3 +187,5 @@ first one.
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-14 · TASK-0555 · ADR-0242 amends items 2, 4 and 6: a proposal can name up to 16 targets, which the post checks; a
   proposal with targets has from 0 to 16 envelopes, and the accept of a proposal with no command applies nothing.
+- 2026-12-15 · TASK-0556 · ADR-0243 amends items 5 and 7: the desktop window draws the targets of the shown proposal in amber,
+  and shows a proposal with targets and no command as the question "Is this the piece?".

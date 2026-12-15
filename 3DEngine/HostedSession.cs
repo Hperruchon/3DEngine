@@ -37,7 +37,9 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
         => [.. Host.Proposals.Waiting().Select(proposal => new ProposalCard(proposal.Id, proposal.Summary,
             [.. proposal.Commands.Select(command => ProposalCard.Line(command.Name, command.Parameters))], proposal.Stale, proposal.State == ProposalStates.Applying,
             [.. proposal.Commands.Select(command => ProposedValues.Of(command.Name, command.Parameters))], [.. proposal.Commands.Select(command => command.CommandId)],
-            [.. proposal.Commands.Select(command => ProposedSheet.ItemOf(command.Name, command.Parameters, command.CommandId))]))];
+            [.. proposal.Commands.Select(command => ProposedSheet.ItemOf(command.Name, command.Parameters, command.CommandId))],
+            // ADR-0243 item 2 (phase R39, TASK-0556): the targets that the window draws in amber.
+            [.. (proposal.Targets ?? []).Select(target => new ProposalTarget(target.BodyId, target.Face, target.Edge is { } edge ? (edge.First, edge.Second) : null))]))];
 
     // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
     public int? Working() => Host.Fork?.Count();
@@ -58,6 +60,23 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
             ? null
             : new PreviewCard(preview.ProposalId, preview.DocumentVersion, kept.Current, preview.Error?.Code, preview.FailedIndex, preview.FailedCode,
                 preview.Bodies, preview.Sketches ?? [], preview.Measures ?? [], preview.Checks ?? [], kept.Shapes, kept.ShapesLeftOut, kept.Held);
+
+    // ADR-0243 item 1 (phase R39, TASK-0556): the context of the window as the message of the surface. The host checks its form; a
+    // refused message keeps the last one, and the window has no line for it, because the person did nothing wrong.
+    public void SendContext(PersonContextCard context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _ = Host.SetContext(MessageOf(context));
+    }
+
+    internal static ContextMessage MessageOf(PersonContextCard context)
+        => new(
+            context.Body is { } body ? new SelectionPath(body, context.Face, context.Edge is { } edge ? new EdgeFaces(edge.First, edge.Second) : null) : null,
+            context.Focus,
+            context.Hidden,
+            context.View is { } view ? new ContextVector(view.X, view.Y, view.Z) : null,
+            context.Tool,
+            context.Proposal);
 
     private static ProposalOutcome Outcome(Proposal? proposal)
         => proposal is null ? ProposalOutcome.Gone
