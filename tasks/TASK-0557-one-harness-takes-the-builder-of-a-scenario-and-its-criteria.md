@@ -1,7 +1,7 @@
 ---
 id: 0557
 title: One harness takes the builder of a scenario and its criteria as data
-status: Active
+status: Done
 phase: P28
 opened: 2026-12-15
 depends-on: [0556]
@@ -79,14 +79,14 @@ of the owner.
 
 ## Acceptance criteria
 
-- [ ] The bookcase and the lamp meet each criterion of their tables, the save and the open included.
-- [ ] Each kind of criterion passes on true data and fails on wrong data with a detail; an overlap is a fault unless it is
+- [x] The bookcase and the lamp meet each criterion of their tables, the save and the open included.
+- [x] Each kind of criterion passes on true data and fails on wrong data with a detail; an overlap is a fault unless it is
       intended; a builder that fails gives one failed outcome.
-- [ ] The report gives one line for each criterion and the exit codes 0, 1 and 2; the program compiles the harness of the tests.
-- [ ] The program is a headless client for the dependency gate, the dispatch surface and the sink of events.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] The report gives one line for each criterion and the exit codes 0, 1 and 2; the program compiles the harness of the tests.
+- [x] The program is a headless client for the dependency gate, the dispatch surface and the sink of events.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49530690402).
 
 ## Decisions
 
@@ -109,3 +109,4 @@ Self-review: the diff of the harness, the fixtures, the report, the program, the
 ## Progress
 
 - 2026-12-15: opened. The owner said "start" and answered four questions.
+- 2026-12-15: run 49530690402 of `5d3b3bcf` passed each of its 7 jobs in attempt 1. Done at v0.541.

@@ -17573,7 +17573,7 @@ fixture on the native backend and prints "pass" or "FAIL" for each criterion; th
 program compiles the harness of the tests, so the two use one harness, and the gates treat it as a headless client. ADR-0206 and
 ADR-0216 name the files that now hold their tables and builder. The next row of the shelf is P12.
 
-**Proof.** Tests (`ScenarioHarnessTests`): the bookcase meets its 21 criteria and the lamp its 33 on the native backend; each
+**Proof.** Run 49530690402 of `5d3b3bcf` passed each of its 7 jobs in attempt 1. Tests (`ScenarioHarnessTests`): the bookcase meets its 21 criteria and the lamp its 33 on the native backend; each
 kind of criterion passes on true data and fails on wrong data with a detail, and one failure does not stop the next criterion;
 an overlap is a fault unless the criterion names it as intended; the bodies of the Document and their names must agree with the
 builder; the count of the joints is exact; a kind that the harness does not know fails; a builder that fails gives one failed outcome; a save and an open differ
