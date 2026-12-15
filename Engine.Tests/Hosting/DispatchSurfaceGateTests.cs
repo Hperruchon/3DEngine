@@ -89,7 +89,7 @@ public class DispatchSurfaceGateTests
     public void The_Gate_Reads_Each_Host_Of_The_Dependency_Gate()
     {
         Assert.Equal(
-            ["3DEngine", "3DEngine.Android", "BookcaseCompare", "Engine.Api.Http", "Engine.Api.Http.Server", "Engine.Cli"],
+            ["3DEngine", "3DEngine.Android", "BookcaseCompare", "Engine.Api.Http", "Engine.Api.Http.Server", "Engine.Cli", "ScenarioRun"],
             HostProjects.Order(StringComparer.Ordinal));
     }
 

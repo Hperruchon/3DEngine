@@ -248,6 +248,7 @@ names. Do not read all of them.
 | [0241](0241-a-drag-of-a-held-body-along-its-free-motions.md) | A drag of a held body along its free motions | Accepted | Assembly, window | 0026, 0038, 0199, 0240 | — |
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243 |
 | [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
+| [0244](0244-one-harness-takes-the-builder-of-a-scenario-and-its-criteria.md) | One harness takes the builder of a scenario and its criteria as data | Accepted | Tests, scenarios | — | — |
 
 ## Topics
 

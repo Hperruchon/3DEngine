@@ -17555,3 +17555,41 @@ New tests: 11 in `3DEngine.ImageTests`. The test list holds 3911 (2326 in `Engin
 critical, 1 high, 11 medium and 27 low. Product milestones since the review of v0.531: 6 (P11d2, P11e, R38b1, R38b2, P23 and R39).
 The failed runs since the entry v0.539: attempts 1 and 2 of main run 49318782018 (the merge of P23), whose macOS job got no
 runner; the owner started attempt 3, which passed each of its 7 jobs.
+
+## v0.541 — One harness takes the builder of a scenario and its criteria as data (P28, TASK-0557)
+
+Row P28, objective 11. G12 item 5 A of 2026-12-06 (ADR-0213 item 14). On 2026-12-15 the owner said "start" and took "Records
+of data", "Move into the harness" and "Fixture that needs files", and "Tests and a program" in place of the recommended "Tests
+only". ADR-0244 records the decision.
+
+**What changed.** A scenario is a builder of a Document and a list of typed criteria: the bodies and their names, the box of a
+body (exact or to a tolerance), an envelope, the class of a pair, the count of the joints, no fault in the Document as it is,
+and a save and an open. One harness (`Engine.Tests/Scenarios/ScenarioHarness.cs`) builds the Document and gives one outcome
+for each criterion, with a detail; it does not assert. The bookcase of K10a (the shelf), the support of the lamp of K10b and the
+SIXpack of R37 are its fixtures. The tables of the bookcase and of the lamp moved out of their test classes into the fixtures;
+the builder of the SIXpack moved out of its test class into `SixpackCase.cs`. The special tests stay: the 150 turns, the
+intersections of the refused pairs, and the walk and the URDF file of the SIXpack. The new program `eng/scenario-run` builds one
+fixture on the native backend and prints "pass" or "FAIL" for each criterion; the exit code is 0, 1, or 2 for a wrong use. The
+program compiles the harness of the tests, so the two use one harness, and the gates treat it as a headless client. ADR-0206 and
+ADR-0216 name the files that now hold their tables and builder. The next row of the shelf is P12.
+
+**Proof.** Tests (`ScenarioHarnessTests`): the bookcase meets its 21 criteria and the lamp its 33 on the native backend; each
+kind of criterion passes on true data and fails on wrong data with a detail, and one failure does not stop the next criterion;
+an overlap is a fault unless the criterion names it as intended; the bodies of the Document and their names must agree with the
+builder; the count of the joints is exact; a kind that the harness does not know fails; a builder that fails gives one failed outcome; a save and an open differ
+in each part of the snapshot; a length reads the same in each culture; the table of the lamp names each of its 21 pairs once;
+the report gives one line for each criterion and the exit codes 0, 1 and 2; the program compiles the harness of the tests. The
+sink gate reads the program. A local run of the program gave "lamp (K10b): 33 criteria, 0 failed" and "bookcase (K10a): 21
+criteria, 0 failed", and the exit code 2 with no name and for the SIXpack with no folder. Twenty-six injections, each restored from its saved text, made a named test fail: BodiesAre that counts the names only, takes a Document with more bodies or does not compare the Document names; BoxIs that ignores the tolerance or reads the minimum only; LowestAt that refuses the height itself; PairIs that ignores the class or a fault; JointCountIs that takes more joints; NoFault that ignores the faults or drops the intended pairs; SaveAndOpen that counts the boxes only, takes a later version or one warning; a failed build with no outcome; an unknown kind that passes; a failed criterion that stops the next ones; lengths in the culture of the computer; the exit code 0 for a failure; any option for the robot files; a folder that does not exist; the bookcase with no save and open; an intended contact in one order only; a wrong box in the lamp table; the sink gate that does not read the program; and the program as no headless client.
+
+Not verified:
+- The SIXpack fixture did not run: the robot files of the owner are not on this computer any more, and continuous integration
+  skips it. Its criteria come from the walk of R37, whose pose 0 is the Document as built.
+- The owner did not run the program.
+
+New tests: 13 in `ScenarioHarnessTests` (one skips with no robot files) and one more row of the sink gate of the programs; the
+five tests of the bookcase and of the lamp that the fixtures replace are gone. The test list holds 3919 (2334 in
+`Engine.Tests`, 405 in `3DEngine.Tests`, 1177 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15.
+New diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 27 low; this task changes no file of an open
+finding. Product milestones since the review of v0.531: 7 (P11d2, P11e, R38b1, R38b2, P23, R39 and P28). The failed runs since
+the entry v0.540: none.

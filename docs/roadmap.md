@@ -753,6 +753,8 @@ Therefore each approved objective must have a track here.
   proposal with targets and no command asks the person "is this the piece?". v0.539, TASK-0555, ADR-0242.
 - R39 — The desktop window sends the context of the person on each change, draws the targets of the shown proposal in amber,
   and shows a question as "Is this the piece?" with "Yes, this one". v0.540, TASK-0556, ADR-0243.
+- P28 — One harness takes the builder of a scenario and its criteria as data: the bookcase, the lamp and the SIXpack are
+  its fixtures, and the program eng/scenario-run prints each criterion. v0.541, TASK-0557, ADR-0244.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1054,7 +1056,7 @@ This track removes each condition that blocks other work.
 | P25 | A command `RemoveBody` and a query of the dependants of a body: each joint, datum, sketch and later command that uses it (the review of the owner on the PC, item 2; G8 A of 2026-12-06; ADR-0213). A removal turns each dependant into an unresolved reference, which the charter names as a normal state of a rebuild, and a joint whose parent is not live places nothing (ADR-0193). The preview of a proposal and the label of R43 show each dependant before the Accept. Hide (`SetBodyVisibility`) stays apart. Its ADR changes the contract. Acceptance: a proposal removes the back panel of the shelf, and the preview names the joints and the dimensions that become unresolved. No technical link to P23 (G3 A). | 2 |
 | P26 | A reason with a reject (the owner, 2026-12-05, Q2 A of R-0094; ADR-0214 item 3): Reject opens the reasons "Wrong piece", "Wrong value", "Wrong approach", "Split it", "Not now" and "No reason", and takes a text of at most 280 characters from the command line; a reject costs two taps. The closed proposal gives `answer`: `reason` (`wrong-target`, `wrong-value`, `wrong-approach`, `split`, `later` or null) and `text` (or null), and `IProposalDesk.Reject` takes both. The guide gives the meaning of each reason and says that an agent ignores a value it does not know. Its ADR amends ADR-0092 items 4 and 6. Acceptance: a reject with "Wrong value" and the text "keep 70" gives both on `GET /proposals/{id}`. From `main`, before R43. Done at v0.509 (TASK-0526, ADR-0217): a tap on Reject opens the six reasons under its circle, a tap on a reason rejects with its value and the text of the command line, and the guide gives the meaning of each reason with a runnable example. | 1 |
 | P27 | The fork of the agent (G2 A of 2026-12-06, which replaces the draft of ADR-0214 item 5; ADR-0213 item 14). The desktop gives an agent a fork of the Document that stays open: a second `DocumentSession` with its own backend (ADR-0185). The agent sends normal commands and queries to its fork and reads its own checks, and the person sees no Accept for them. The log of the fork since its base is the proposal. While the agent works, the window shows "AGENT IS WORKING · n commands" and does not dim the tools. When the agent asks for a review, the arc, the preview and the label of R43 appear, and the Accept is one `ApplyGroup` and one step of undo with the key of the version (ADR-0188 item 6). A commit of the person moves the base of the fork, and the fork applies its log again; a command that no longer applies shows to the agent as `failedIndex`. The task measures the time of that replay at each commit of the person, on the shelf and on the SIXpack, and states a limit; a fork from a checkpoint is built only if the measure passes the limit (G12 item 7 A). The fork is lost when the desktop closes. Its ADR amends ADR-0185 items 2, 3 and 5 and ADR-0092 items 2, 3 and 7. Acceptance: an agent builds a change of 40 commands on its fork, checks it with queries, and the person accepts it in one step. After R43. Done at v0.513 (TASK-0529, ADR-0220): the routes `/fork`, `/fork/commands`, `/fork/queries` and `/fork/review`, at most 256 commands and no `Undo`, four new codes `E-API-FORK-*`, a replay by a worker at each commit of the person, and the word in the colour of a quiet text. The measure gave 2 ms on the shelf and 10 ms on the SIXpack for one replay with 40 commands; the limit is 2 seconds, so the fork from a checkpoint is not built. | 2 |
-| P28 | A scenario harness (G12 item 5 A of 2026-12-06): a test takes the builder of a Document and its criteria as data, so the shelf, the lamp of K10b and the SIXpack of R37 are fixtures of one harness. The section "Order" puts it before R45. | 1 |
+| P28 | A scenario harness (G12 item 5 A of 2026-12-06): a test takes the builder of a Document and its criteria as data, so the shelf, the lamp of K10b and the SIXpack of R37 are fixtures of one harness. The section "Order" puts it before R45. Done at v0.541 (TASK-0557, ADR-0244): a scenario is a builder and a list of typed criteria (the bodies, a box, an envelope, the class of a pair, the count of the joints, no fault, a save and an open); the tables of the bookcase and of the lamp moved into the fixtures, and the SIXpack is a fixture that needs the robot files of the owner. The owner chose a program too: `eng/scenario-run` builds one fixture and prints each criterion. | 1 |
 | P29 | The proposal queue in the session layer of the host (G12 item 6 A of 2026-12-06). Today the queue is in the surface library (`Engine.Api.Http/Proposals.cs`), so the phone, which has no HTTP surface (ADR-0092 item 8), cannot show a proposal. The queue moves to the session of the host, and the surface reads it there. Its ADR amends ADR-0092. Acceptance: a test shows a proposal in the session of the phone host with no HTTP. After P27. | 1–2 |
 
 ## Track R — The renderer
@@ -1331,9 +1333,8 @@ The lane of the agent:
 
 Then the shelf, before the Spiderbot V6 (G3 A, G4 A):
 
-1. P28 — one harness for the scenarios. Objective 11. Before R45 (G12 item 5 A).
-2. P12 — the checks run again after a rebuild. Objective 11. With the rows of the shelf (G12 item 1 A).
-3. R45 — the shelf with the person and the agent, which the owner closes in the window. Objective 11. The end of the loop of
+1. P12 — the checks run again after a rebuild. Objective 11. With the rows of the shelf (G12 item 1 A).
+2. R45 — the shelf with the person and the agent, which the owner closes in the window. Objective 11. The end of the loop of
    the review of the owner (G4 A).
 
 Then:
@@ -1633,6 +1634,9 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-15 the owner said "Start R39" and took "On each change", "Amber outlines", "Summary + Yes" and "Scripted agent
    test". R39 (TASK-0556, v0.540, ADR-0243) gives the window part: the send of the context, the targets in amber and the card
    of a question. The next row of the shelf is P28.
+   On 2026-12-15 the owner said "start" and took "Records of data", "Move into the harness", "Fixture that needs files" and
+   "Tests and a program". P28 (TASK-0557, v0.541, ADR-0244) gives one harness for the scenarios and the program
+   eng/scenario-run. The next row of the shelf is P12.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

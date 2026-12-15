@@ -25,6 +25,7 @@ affects:
   - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
   - Engine.Tests/Queries/CheckTravelTests.cs
   - Engine.Tests/Assembly/LampSupportCaseTests.cs
+  - Engine.Tests/Scenarios/ScenarioFixtures.cs
   - Engine.Tests/Http/ProposalAcceptTests.cs
 enforced-by: Engine.Tests/Queries/PairCheckWorkTests.cs
 notes: Phase K24, TASK-0493. The owner answered "Join tiles + box tree (Recommended)" on 2026-11-30 (P0.205). The values of the limits and the way of the count are choices of the session under the standing order of 2026-12-04. No change of Engine.Contracts, of a command or of an event kind.
@@ -131,3 +132,5 @@ the box and the square of the gap are the same. A check stops at a count, so eac
 ## History
 
 - 2026-12-04 · TASK-0493 · Created (phase K24).
+- 2026-12-15 · TASK-0557 · The class of each pair of the lamp moved into the fixture of the scenario harness (ADR-0244 item
+  4), so the affects field names `Engine.Tests/Scenarios/ScenarioFixtures.cs`. No change of the decision.

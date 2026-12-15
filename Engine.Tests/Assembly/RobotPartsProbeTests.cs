@@ -19,7 +19,7 @@ namespace Engine.Tests.Assembly;
 // computer without the folder. A skip is not evidence: the numbers of a run go into docs/proposals/.
 public sealed class RobotFilesFactAttribute : FactAttribute
 {
-    public const string Setting = "ENGINE_ROBOT_FILES";
+    public const string Setting = Scenarios.ScenarioHarness.RobotFilesSetting;
 
     public RobotFilesFactAttribute()
     {
