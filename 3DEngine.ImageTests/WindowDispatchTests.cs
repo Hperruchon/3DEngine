@@ -5,6 +5,7 @@ using Engine.Core.Commands;
 using Engine.Geometry.Manifold;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Models;
+using ThreeDEngine.Core.Numeric;
 using ThreeDEngine.Desktop;
 using ThreeDEngine.Desktop.Ui;
 using ThreeDEngine.Vulkan;
@@ -292,6 +293,21 @@ public sealed class WindowDispatchTests
         Assert.Equal((window.Cube, window.Base, "+z", "+z"), (snap.ChildBodyId, snap.ParentBodyId, snap.ChildElement, snap.ParentElement));
     });
 
+    // Finding V247 of the codebase review of 2026-12-06 (TASK-0558): a PlaceBody of an agent that commits after the scene took the
+    // last event is not written over: the turn starts from the placement in the session. Until TASK-0558 the turn started from the
+    // placement of the scene and sent the cube back to z = 30.
+    [VulkanImageFact]
+    public Task A_Turn_Starts_From_The_Placement_In_The_Session() => OnDevice(async window =>
+    {
+        await Applied(window.Host.Session, new PlaceBodyCommand { BodyId = window.Cube, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 20, Dy = 20, Dz = 50 });
+
+        window.Dispatch.Apply([new TurnBodyAction(window.Cube, 2, 90)], window.Bodies.Live);
+
+        var turn = Assert.IsType<PlaceBodyCommand>((await window.Log())[^1]);
+        Assert.Equal(50, turn.Dz, 9);
+        Assert.Equal((Math.Sqrt(0.5), Math.Sqrt(0.5)), (turn.Qw, Math.Abs(turn.Qz)));
+    });
+
     // ADR-0238 item 3, ADR-0111 item 3: while an accept runs, a tap of an armed tool sends nothing and ends the arm.
     [VulkanImageFact]
     public Task A_Held_Tap_Sends_Nothing() => OnDevice(async window =>
@@ -331,5 +347,40 @@ public sealed class WindowDispatchTests
 
         window.Dispatch.Apply([new ImportStlAction()], window.Bodies.Live);
         Assert.Equal(DialogPurpose.ImportStl, Assert.Single(window.Port.Opened));
+    }
+
+    // ADR-0245 items 7 and 8 (phase P12, TASK-0558): "Set size" of a face of a cylinder opens the pad of its size in effect, with the
+    // diameter; a size of zero is refused and stays on the pad; a new size reaches the log, closes the pad and starts the note of the
+    // status line, which the first check after the edit fills.
+    [Fact]
+    public async Task The_Pad_Of_A_Size_Reaches_The_Log_And_Starts_The_Note()
+    {
+        using var window = new Window();
+        var check = new OverlapCheck();
+        var note = new SizeNote(check);
+        window.Dispatch.SizeNote = note;
+        var cylinder = Output(await Applied(window.Host.Session, new CreateCylinderCommand { Radius = 6, Height = 5 }), "bodyId");
+
+        window.Dispatch.Apply([new EditSizeAction(cylinder)], window.Bodies.Live);
+        Assert.Equal([new PadField("diameter", "12"), new PadField("height", "5")], window.Ui.Pad!.Fields);
+
+        window.Dispatch.Apply([new SetCylinderSizeAction(cylinder, 0, 5)], window.Bodies.Live);
+        Assert.NotNull(window.Ui.Pad);
+        Assert.DoesNotContain(await window.Log(), command => command is SetCylinderSizeCommand);
+        // A refused edit starts no note: a check that ends gives no text.
+        var session = new object();
+        check.Check(session, 1, () => Task.FromResult<IReadOnlyList<OverlapPair>?>([]));
+        check.Check(session, 1, () => throw new InvalidOperationException("the same version"));
+        Assert.Null(note.Text(_ => "Cylinder"));
+
+        window.Dispatch.Apply([new SetCylinderSizeAction(cylinder, 10, 5)], window.Bodies.Live);
+        var set = Assert.IsType<SetCylinderSizeCommand>((await window.Log())[^1]);
+        Assert.Equal((cylinder, 10.0, 5.0), (set.CylinderId, set.Radius, set.Height));
+        Assert.Null(window.Ui.Pad);
+
+        Assert.Null(note.Text(_ => "Cylinder"));
+        check.Check(session, 2, () => Task.FromResult<IReadOnlyList<OverlapPair>?>([]));
+        check.Check(session, 2, () => throw new InvalidOperationException("the same version"));
+        Assert.Equal("Size set · no new overlap", note.Text(_ => "Cylinder"));
     }
 }

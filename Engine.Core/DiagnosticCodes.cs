@@ -144,6 +144,11 @@ public static class DiagnosticCodes
     public const string FeatureNotFound = "E-FEATURE-NOT-FOUND";
     public const string FeatureRebuildFailed = "W-FEATURE-REBUILD-FAILED";
 
+    // ADR-0245 (phase P12, TASK-0558): an edit of the size of a box or a cylinder.
+    public const string FeatureSizeIdInUse = "E-FEATURE-SIZE-ID-IN-USE";
+    public const string FeatureSizeNotFound = "E-FEATURE-SIZE-NOT-FOUND";
+    public const string FeatureSizeRebuildFailed = "W-FEATURE-SIZE-REBUILD-FAILED";
+
     // ADR-0051 (phase K0g, TASK-0166): a datum on a face of a feature.
     public const string DatumIdInUse = "E-DATUM-ID-IN-USE";
     public const string DatumReferenceInvalid = "E-DATUM-REFERENCE-INVALID";

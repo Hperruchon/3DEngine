@@ -76,9 +76,18 @@ public sealed class GetFeaturesQueryHandler : IQueryHandler
                 : fault is null ? Correct
                 : FeatureList.Creates(command) ? Failed
                 : Unresolved;
-            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault);
+            return new FeatureInfo(id, command.Name, inputs, consumedBy, state, fault) { Values = Values(list.Creator(id)) };
         }
     }
+
+    // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box or a cylinder, with the names of the parameters of
+    // SetBoxSize and SetCylinderSize, in their order; null for each other feature.
+    internal static IReadOnlyDictionary<string, double>? Values(Command? creator) => creator switch
+    {
+        CreateBoxCommand box => new Dictionary<string, double>(StringComparer.Ordinal) { ["sizeX"] = box.SizeX, ["sizeY"] = box.SizeY, ["sizeZ"] = box.SizeZ },
+        CreateCylinderCommand cylinder => new Dictionary<string, double>(StringComparer.Ordinal) { ["radius"] = cylinder.Radius, ["height"] = cylinder.Height },
+        _ => null,
+    };
 
     public const string Correct = "correct";
     public const string Failed = "failed";

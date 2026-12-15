@@ -51,6 +51,11 @@ public sealed class CreateCylinderCommandHandler : ICommandHandler, ICommandEnco
     // projection uses the same loop.
     internal static List<(double X, double Y)> Circle(double radius) => SketchProfile.Turn((0, 0), (radius, 0), null);
 
+    // The extrude of the circle with its centre at the origin. ADR-0245 item 3 (TASK-0558): the rebuild of a new size makes
+    // the same solid.
+    internal static ExtrudeParameters Extrusion(double radius, double height)
+        => new(Circle(radius), height, (0, 0, -height / 2), (1, 0, 0), (0, 1, 0), (0, 0, 1));
+
     public Task<CommandHandlerResult> Handle(
         Command command,
         Document document,
@@ -76,13 +81,12 @@ public sealed class CreateCylinderCommandHandler : ICommandHandler, ICommandEnco
                     "Active backend does not implement IExtrudeOps; cannot create a cylinder.")));
         }
 
-        // ADR-0012 item 4: the handle is the identifier of the command, and no edit changes a cylinder, so the solid goes
-        // under the handle, as for a box.
+        // ADR-0012 item 4: the handle is the identifier of the command. An edit of the size makes a new solid under a key of its
+        // own (ADR-0245 item 3), so the solid of the create goes under the handle, as for a box.
         var handle = new BodyHandle(create.CommandId);
-        var half = create.Height / 2;
         try
         {
-            ops.Extrude(handle, new ExtrudeParameters(Circle(create.Radius), create.Height, (0, 0, -half), (1, 0, 0), (0, 1, 0), (0, 0, 1)));
+            ops.Extrude(handle, Extrusion(create.Radius, create.Height));
         }
         catch (Exception ex)
         {

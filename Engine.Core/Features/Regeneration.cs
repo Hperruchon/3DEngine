@@ -42,6 +42,10 @@ internal static class Regeneration
         // Finding E126 (Q3 A of the codebase review of 2026-11-03): the datum whose frame moved, for an extrude that
         // the edit targets only because its sketch lies on that datum, or null.
         public Func<ExtrudeCommand, Guid?> Through { get; init; } = _ => null;
+
+        // ADR-0245 item 3 (phase P12, TASK-0558): the CreateBox or the CreateCylinder with the size after an edit of its
+        // size, or null. The edit then targets no extrude.
+        public Command? Primitive { get; init; }
     }
 
     // The new record of each body, datum and sketch that the regeneration changes, and its warnings.
@@ -52,7 +56,8 @@ internal static class Regeneration
     public static Outcome Run(Document document, IGeometryBackend backend, Edit first)
     {
         var list = FeatureList.Of(document);
-        var graph = FeatureGraph.Of(document);
+        // ADR-0245 item 3: the planes and the names read the size after the edit.
+        var graph = first.Primitive is { } sized ? FeatureGraph.Of(document).With(sized) : FeatureGraph.Of(document);
 
         // ADR-0051 item 6 and ADR-0052 item 8: the datums and the references after the edit. An extrude of a sketch on a
         // datum whose frame moves, or of a sketch whose reference moves, is a target of the edit, with the frame and the
@@ -142,6 +147,12 @@ internal static class Regeneration
                     ends.Add(end);
             }
 
+            // ADR-0245 item 3: the end of the chain of the box or the cylinder whose size the edit changes.
+            if (edit.Primitive is { } primitive
+                && End(primitive.CommandId, $"The {primitive.Name} '{primitive.CommandId}' was consumed by a command that the feature graph does not know, so its solid does not follow the edit.") is { } last
+                && !ends.Any(known => known.Handle.Id == last.Handle.Id))
+                ends.Add(last);
+
             // ADR-0055 item 2: the ends in the log order of the command that creates each one.
             foreach (var end in ends.OrderBy(body => list.Order(body.Handle.Id)))
             {
@@ -162,8 +173,12 @@ internal static class Regeneration
         // does not know gives W-SKETCH-EXTRUDE-CONSUMED (ADR-0039 item 7), or W-FEATURE-REBUILD-FAILED for an edit of a
         // distance (ADR-0049 item 5).
         private BodyRecord? End(ExtrudeCommand seed)
+            => End(seed.CommandId, $"The extrude '{seed.CommandId}' of the sketch '{seed.SketchId}' was consumed by a command that the feature graph does not know, so its solid does not follow the edit.");
+
+        // The live body at the end of the walk from a handle through each consumer, or null with the message.
+        private BodyRecord? End(Guid seed, string unknown)
         {
-            var handle = seed.CommandId;
+            var handle = seed;
             while (true)
             {
                 if (document.Bodies.FirstOrDefault(body => body.Handle.Id == handle) is { } live)
@@ -173,8 +188,8 @@ internal static class Regeneration
                     Diagnostics.Add(new Diagnostic(
                         Severity.Warning,
                         edit.ConsumedCode,
-                        $"The extrude '{seed.CommandId}' of the sketch '{seed.SketchId}' was consumed by a command that the feature graph does not know, so its solid does not follow the edit.",
-                        Data: new Dictionary<string, object?> { ["bodyId"] = seed.CommandId }));
+                        unknown,
+                        Data: new Dictionary<string, object?> { ["bodyId"] = seed }));
                     return null;
                 }
                 handle = consumer.CommandId;
@@ -183,9 +198,12 @@ internal static class Regeneration
 
         // ADR-0055 item 2: true when the inputs of the step that creates the handle change with this edit. An extrude
         // that the edit targets changes when its parameters change; a Translate and a Subtract change when an operand
-        // changes; no edit changes a box or a cylinder (ADR-0076).
+        // changes; a box or a cylinder changes only by an edit of its size (ADR-0245 item 3), which the check above takes.
         private bool Changes(Guid handle)
         {
+            // ADR-0245 item 3: the box or the cylinder whose size the edit changes.
+            if (edit.Primitive?.CommandId == handle)
+                return true;
             switch (list.Creator(handle))
             {
                 case ExtrudeCommand extrude when edit.Targets(extrude):
@@ -218,9 +236,12 @@ internal static class Regeneration
         private (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle)
         {
             var key = GeometryKeys.Derive(edit.Id, handle);
+            if (edit.Primitive is { } sized && sized.CommandId == handle)
+                return Primitive(handle, key, sized);
             switch (list.Creator(handle))
             {
-                // ADR-0083 item 1 (TASK-0258): no edit changes a mesh body, as no edit changes a box.
+                // ADR-0083 item 1 (TASK-0258): no edit changes a mesh body. A box or a cylinder that an edit of its size does not
+                // target keeps its solid (ADR-0245 item 3).
                 case CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand:
                     return (handle, false, null);
 
@@ -296,6 +317,21 @@ internal static class Regeneration
                     return (handle, false, $"the command '{other.Name}' that creates the body '{handle}' is not a step that the feature graph knows");
                 default:
                     return (handle, false, $"no command in effect creates the body '{handle}'");
+            }
+        }
+
+        // ADR-0245 item 3: the solid of the box or the cylinder with the size after the edit, under the key of the step, as
+        // its handler makes it under the handle.
+        private (Guid Key, bool Changed, string? Failure) Primitive(Guid handle, Guid key, Command sized)
+        {
+            switch (sized)
+            {
+                case CreateBoxCommand box when backend.TryGet<IMeshOps>() is { } mesh:
+                    return Call(handle, key, () => mesh.CreateBox(new BodyHandle(key), new BoxParameters(box.SizeX, box.SizeY, box.SizeZ)));
+                case CreateCylinderCommand cylinder when backend.TryGet<IExtrudeOps>() is { } ops:
+                    return Call(handle, key, () => ops.Extrude(new BodyHandle(key), CreateCylinderCommandHandler.Extrusion(cylinder.Radius, cylinder.Height)));
+                default:
+                    return (handle, false, $"the active backend cannot make the {sized.Name} '{handle}' again");
             }
         }
 

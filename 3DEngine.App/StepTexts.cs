@@ -187,6 +187,14 @@ internal sealed class StepTexts
     // The text of a new distance of an extrude: "distance = 30", with the word of the lines of a proposal.
     internal static string DistanceText(double distance) => $"{ProposedValues.DistanceLabel} = {SketchText.Short(distance)}";
 
+    // ADR-0245 item 7 (phase P12, TASK-0558): the text of the step of a new size, as "Size = 12 x 22 x 32" and "Diameter = 20,
+    // height = 5".
+    internal static string BoxSizeText(double sizeX, double sizeY, double sizeZ)
+        => $"Size = {SketchText.Short(sizeX)} x {SketchText.Short(sizeY)} x {SketchText.Short(sizeZ)}";
+
+    internal static string CylinderSizeText(double radius, double height)
+        => $"Diameter = {SketchText.Short(2 * radius)}, height = {SketchText.Short(height)}";
+
     // The identifier and the text of each command of a proposal whose value the frame names (ProposedValues.Named).
     internal static IEnumerable<(Guid Command, string Text)> ProposalTexts(ProposalCard card)
     {

@@ -57,6 +57,9 @@ public static class HandlerCatalog
         new PlaceImageCommandHandler(),
         new CalibrateImageCommandHandler(),
         new SetExtrudeDistanceCommandHandler(),
+        // ADR-0245 item 1 (phase P12, TASK-0558): the size of a box or a cylinder in effect.
+        new SetBoxSizeCommandHandler(),
+        new SetCylinderSizeCommandHandler(),
         new CreateDatumCommandHandler(),
         new AddSketchReferenceCommandHandler(),
         new AddPartReferenceCommandHandler(),

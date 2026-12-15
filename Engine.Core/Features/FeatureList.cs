@@ -24,6 +24,9 @@ public sealed class FeatureList
     private readonly Dictionary<Guid, Command> _creators = [];
     private readonly Dictionary<Guid, Command> _consumers = [];
     private readonly Dictionary<Guid, List<double>> _distances = [];
+    // ADR-0245 item 3 (phase P12, TASK-0558): the SetBoxSize and SetCylinderSize steps in effect of each box and cylinder, in
+    // the order of the log.
+    private readonly Dictionary<Guid, List<Command>> _sizes = [];
     // ADR-0191 item 3 (phase P11.0, TASK-0474): the PlaceBody steps in effect of each body, in the order of the log.
     // ADR-0193 item 9 (phase P11a, TASK-0479): each step in effect that places the body, with the placement that it gives: a
     // PlaceBody, and each step of a joint that moves the body. Finding E251 (TASK-0488): each entry holds the place of its step in
@@ -89,8 +92,9 @@ public sealed class FeatureList
     // True when the log holds a command with the identifier, in effect or not.
     public bool Holds(Guid commandId) => _logged.Contains(commandId);
 
-    // The command in effect that creates the handle, or null.
-    public Command? Creator(Guid handle) => _creators.GetValueOrDefault(handle);
+    // The command in effect that creates the handle, or null. ADR-0245 item 3: a box or a cylinder comes with the size of
+    // the last SetBoxSize or SetCylinderSize in effect, so each reader of a creator reads the size in effect.
+    public Command? Creator(Guid handle) => Sized(_creators.GetValueOrDefault(handle));
 
     // The command in effect that consumes the handle, or null.
     public Command? Consumer(Guid handle) => _consumers.GetValueOrDefault(handle);
@@ -241,12 +245,41 @@ public sealed class FeatureList
             stack.Add(set.Distance);
         }
 
+        if (Resized(command) is { } target)
+        {
+            if (!_sizes.TryGetValue(target, out var stack))
+                _sizes[target] = stack = [];
+            stack.Add(command);
+        }
+
         foreach (var (body, placement) in placed ?? [])
         {
             if (!_placements.TryGetValue(body, out var placements))
                 _placements[body] = placements = [];
             placements.Add((order, placement));
         }
+    }
+
+    // ADR-0245 item 3: the box or the cylinder whose size the command changes, or null.
+    private static Guid? Resized(Command command) => command switch
+    {
+        SetBoxSizeCommand box => box.BoxId,
+        SetCylinderSizeCommand cylinder => cylinder.CylinderId,
+        _ => null,
+    };
+
+    // ADR-0245 item 3: the creator with the size of the last SetBoxSize or SetCylinderSize in effect, or the creator as the
+    // log holds it. The handler refuses a size of the other kind, so a box has only SetBoxSize steps.
+    private Command? Sized(Command? creator)
+    {
+        if (creator is null || !_sizes.TryGetValue(creator.CommandId, out var stack) || stack.Count == 0)
+            return creator;
+        return (creator, stack[^1]) switch
+        {
+            (CreateBoxCommand box, SetBoxSizeCommand size) => box with { SizeX = size.SizeX, SizeY = size.SizeY, SizeZ = size.SizeZ },
+            (CreateCylinderCommand cylinder, SetCylinderSizeCommand size) => cylinder with { Radius = size.Radius, Height = size.Height },
+            _ => creator,
+        };
     }
 
     // The reverse of Add for the last step in effect. One handle has at most one consumer in effect (ADR-0021 item 1),
@@ -263,6 +296,8 @@ public sealed class FeatureList
             _consumers.Remove(operand);
         if (command is SetExtrudeDistanceCommand set)
             _distances[set.ExtrudeId].RemoveAt(_distances[set.ExtrudeId].Count - 1);
+        if (Resized(command) is { } target)
+            _sizes[target].RemoveAt(_sizes[target].Count - 1);
         foreach (var (body, _) in placed ?? [])
             _placements[body].RemoveAt(_placements[body].Count - 1);
     }

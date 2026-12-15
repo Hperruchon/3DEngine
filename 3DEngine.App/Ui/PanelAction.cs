@@ -207,9 +207,22 @@ internal sealed record SketchOnSelectedFaceAction : PanelAction;
 // ADR-0077 item 4 (phase R12b, TASK-0245): the text and the segments of the selected edge, or null.
 // ADR-0100 item 1 (phase R17a, TASK-0314): the short names of the face and of the edge for the path line, as "Face +z" and
 // "Edge +x | +z", or null.
+// ADR-0245 item 7 (phase P12, TASK-0558): the box or the cylinder that made the face, live or consumed, or null.
 internal sealed record FaceLine(string Text, bool CanSketch, IReadOnlyList<(System.Numerics.Vector2 A, System.Numerics.Vector2 B)> Outline,
     string? EdgeText = null, IReadOnlyList<(System.Numerics.Vector2 A, System.Numerics.Vector2 B)>? Edge = null,
-    string? Name = null, string? EdgeName = null);
+    string? Name = null, string? EdgeName = null, FacePrimitive? Primitive = null);
+
+// ADR-0245 item 7: the CreateBox or the CreateCylinder that made a face: the identifier of the command and its name.
+internal sealed record FacePrimitive(Guid Feature, string Kind);
+
+// ADR-0245 item 7: "Set size" opens the pad of the size in effect of the box or the cylinder.
+internal sealed record EditSizeAction(Guid Feature) : PanelAction;
+
+// ADR-0245 item 7: the new size of a box from its pad.
+internal sealed record SetBoxSizeAction(Guid Box, double SizeX, double SizeY, double SizeZ) : PanelAction;
+
+// ADR-0245 item 7: the new radius and height of a cylinder from its pad, which shows the diameter.
+internal sealed record SetCylinderSizeAction(Guid Cylinder, double Radius, double Height) : PanelAction;
 
 // The line of the document file in the panel: the name of the file, or null for an
 // unsaved document, and the result of the last save or open. Finding V99 of the codebase review of 2026-11-06 (c)

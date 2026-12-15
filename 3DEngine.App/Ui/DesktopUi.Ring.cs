@@ -533,6 +533,10 @@ internal sealed unsafe partial class DesktopUi
                 labels.AddRange([FixHereLabel, FaceOnFaceLabel]);
             if (body.Kind == "Extrude")
                 labels.Add(SetDistanceLabel);
+            // ADR-0245 item 7 (phase P12, TASK-0558): "Set size" when the selected face comes from a box or a cylinder, live or
+            // consumed, so the collar of a knob is in reach after its Union.
+            if (_face?.Primitive is not null)
+                labels.Add(SetSizeLabel);
             labels.Add(body.Visible ? HideLabel : ShowLabel);
             // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" after Hide.
             labels.Add(FocusLabel);
@@ -794,6 +798,8 @@ internal sealed unsafe partial class DesktopUi
             OpenPad(new NumericPad(MoveLabel, _unit, new("dx", "0"), new("dy", "0"), new("dz", "0")), values => new MoveBodyAction(body.Id, values[0], values[1], values[2]), scope: PadScope.Body);
         else if (label == SetDistanceLabel)
             _actions.Add(new EditDistanceAction(body.Id));
+        else if (label == SetSizeLabel && _face?.Primitive is { } primitive)
+            _actions.Add(new EditSizeAction(primitive.Feature));
         else if (label == HideLabel || label == ShowLabel)
             _actions.Add(new SetVisibleAction(body.Id, !body.Visible));
         else if (label == SketchOnFaceButtonLabel)
