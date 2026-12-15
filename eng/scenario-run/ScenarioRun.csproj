@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ADR-0244 item 3 (phase P28, TASK-0557): the program that builds one scenario of the harness and prints the outcome of each
+       criterion, which the owner runs. The pipeline builds it with the solution and does not run it. The program compiles the
+       harness, the report, the fixtures and the builders of Engine.Tests, so the program and the tests use one harness. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>scenario-run</AssemblyName>
+    <RootNamespace>ScenarioRun</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioHarness.cs" Link="ScenarioHarness.cs" />
+    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioReport.cs" Link="ScenarioReport.cs" />
+    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioFixtures.cs" Link="ScenarioFixtures.cs" />
+    <Compile Include="..\..\Engine.Tests\Assembly\BookcaseCase.cs" Link="BookcaseCase.cs" />
+    <Compile Include="..\..\Engine.Tests\Assembly\LampSupportCase.cs" Link="LampSupportCase.cs" />
+    <Compile Include="..\..\Engine.Tests\Assembly\SixpackCase.cs" Link="SixpackCase.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The builders check each command with Assert of xUnit, with no test platform. -->
+    <PackageReference Include="xunit.assert" Version="2.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine.Contracts\Engine.Contracts.csproj" />
+    <ProjectReference Include="..\..\Engine.Core\Engine.Core.csproj" />
+    <!-- The composition root of a program: the native backend, as the tests of the fixtures use it (ADR-0014 section 4). -->
+    <ProjectReference Include="..\..\Engine.Geometry.Manifold\Engine.Geometry.Manifold.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -40,15 +40,20 @@ public sealed class EventSinkContractTests
         // Finding T186 of the codebase review of 2026-11-21 (TASK-0431): the program of the owner that compares the bookcase. This
         // project does not reference it, so this file reads its source.
         ["bookcase-compare"] = "Engine.Tests/EventSinkContractTests.cs",
+        // ADR-0244 item 3 (phase P28, TASK-0557): the program that runs a scenario of the harness. This project does not
+        // reference it, so this file reads its source.
+        ["scenario-run"] = "Engine.Tests/EventSinkContractTests.cs",
     };
 
     // Finding T186 (TASK-0431): eng/bookcase-compare runs a session with the sink of the engine, and no file of it names
-    // IEventSink.
-    [Fact]
-    public void The_Program_That_Compares_The_Bookcase_Holds_No_Sink()
+    // IEventSink. ADR-0244 item 3 (TASK-0557): eng/scenario-run too.
+    [Theory]
+    [InlineData("bookcase-compare")]
+    [InlineData("scenario-run")]
+    public void The_Program_That_Compares_The_Bookcase_Holds_No_Sink(string program)
     {
-        var folder = Engine.Tests.Governance.RepositoryFiles.Path("eng", "bookcase-compare");
-        Assert.True(Directory.Exists(folder), "eng/bookcase-compare does not exist.");
+        var folder = Engine.Tests.Governance.RepositoryFiles.Path("eng", program);
+        Assert.True(Directory.Exists(folder), $"eng/{program} does not exist.");
         var offences = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !file.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
@@ -56,7 +61,7 @@ public sealed class EventSinkContractTests
             .Select(Engine.Tests.Governance.RepositoryFiles.Relative)
             .ToArray();
 
-        Assert.True(offences.Length == 0, "A file of eng/bookcase-compare names IEventSink, and no test reads it:\n  " + string.Join("\n  ", offences));
+        Assert.True(offences.Length == 0, $"A file of eng/{program} names IEventSink, and no test reads it:\n  " + string.Join("\n  ", offences));
     }
 
     // Phase R14e2 (TASK-0226): the pipeline does not build the Android program, so no test reads its assembly. Its sink

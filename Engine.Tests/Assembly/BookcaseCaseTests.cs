@@ -19,8 +19,8 @@ namespace Engine.Tests.Assembly;
 
 // Row K10a (TASK-0429): the bookcase of the owner as the first case of K10, and the measure of 150 turns for register
 // entry R-0070. The builder is BookcaseCase. docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
-// bodies; this file holds the same table as the expected boxes, apart from the builder, so a wrong size or place in the
-// builder fails a test.
+// bodies; the fixture ScenarioFixtures.Bookcase holds the same table as criteria, apart from the builder, so a wrong size or
+// place in the builder fails a criterion (ADR-0244).
 //
 // The tests use the native backend, as the file of the owner does ("manifold"), because only that backend turns a body
 // (ADR-0112 item 4). In continuous integration they cannot skip (NativeManifoldFact).
@@ -29,30 +29,6 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("3de-bookcase-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
-
-    // The box of each body, (minimum x, y, z) and (maximum x, y, z) in mm, from the table of the proposal.
-    private static readonly IReadOnlyDictionary<string, Aabb> Expected = new Dictionary<string, Aabb>(StringComparer.Ordinal)
-    {
-        ["Module 1 - volume indicatif"] = new(-1700, -200, 0, -900, 200, 1000),
-        ["Module 2 - volume indicatif"] = new(900, -200, 0, 1700, 200, 1000),
-        ["Module 3 - volume indicatif"] = new(-100, -200, 1400, 300, 200, 2350),
-        ["Module 5 - volume indicatif"] = new(1100, -200, 1800, 1500, 200, 2350),
-        ["Module 6 - volume indicatif"] = new(-100, -200, 0, 500, 200, 600),
-        ["Module 7 - volume indicatif"] = new(-1700, -200, 1000, -900, 200, 1400),
-        ["Module 8 - volume indicatif"] = new(-900, -200, 600, -300, 200, 1000),
-        ["Module 9 - volume indicatif"] = new(-900, -200, 0, -100, 200, 600),
-        ["Module 10 - volume indicatif"] = new(500, -200, 0, 900, 200, 600),
-        ["Module 11 - volume indicatif"] = new(1100, -200, 1400, 1500, 200, 1800),
-        ["Module 12 - volume indicatif"] = new(-900, -200, 1000, -300, 200, 1400),
-        ["Module 14 - volume indicatif"] = new(300, -200, 1400, 1100, 200, 2200),
-        ["Module 15 - volume indicatif"] = new(-1700, -200, 1400, -900, 200, 2350),
-        ["Module 16 - volume indicatif"] = new(-900, -200, 1400, -100, 200, 2350),
-        ["Cote gauche"] = new(-300, -200, 600, -282, 200, 1400),
-        ["Cote droit"] = new(882, -200, 600, 900, 200, 1400),
-        ["Bas"] = new(-282, -200, 600, 882, 194, 618),
-        ["Haut"] = new(-282, -200, 1382, 882, 194, 1400),
-        ["Fond"] = new(-282, 194, 600, 882, 200, 1400),
-    };
 
     private static DocumentSession NewSession(IGeometryBackend backend) => new(EngineHosting.CreateDefault(backend));
 
@@ -73,56 +49,8 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
         return boxes;
     }
 
-    // Each of the 19 bodies exists with its name, and its box is the box of the table, exactly. No other body exists.
-    [NativeManifoldFact]
-    public async Task Each_Body_Of_The_Bookcase_Has_Its_Name_And_The_Box_Of_The_Table()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var built = await BookcaseCase.Build(session);
-
-        var boxes = await Boxes(session);
-        session.Close();
-
-        Assert.Equal(19, built.Count);
-        Assert.Equal(Expected.Keys.Order(StringComparer.Ordinal), boxes.Keys);
-        foreach (var (name, box) in Expected)
-            Assert.True(box == boxes[name], $"{name}: the box is {boxes[name]}, and the table gives {box}.");
-    }
-
-    // A save and an open give the same bodies: the same records (handle, kind, name, visibility) and the same boxes.
-    [NativeManifoldFact]
-    public async Task A_Save_And_An_Open_Give_The_Same_Bodies()
-    {
-        var path = Path.Combine(_folder, "bookcase" + DocumentFile.Extension);
-        List<BodyRecord> records;
-        SortedDictionary<string, Aabb> boxes;
-        using (var backend = new ManifoldGeometryBackend())
-        {
-            var live = NewSession(backend);
-            DocumentFile.Create(live, path);
-            await BookcaseCase.Build(live);
-            records = await live.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
-            boxes = await Boxes(live);
-            live.Close();
-        }
-
-        using (var backend = new ManifoldGeometryBackend())
-        {
-            var opened = NewSession(backend);
-            var warnings = await DocumentFile.Open(opened, path);
-            var reopened = await opened.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
-            var reboxes = await Boxes(opened);
-            var version = await opened.Read((document, _) => document.Version);
-            opened.Close();
-
-            Assert.Empty(warnings);
-            Assert.Equal(BookcaseCase.CommandCount, version);
-            Assert.Equal(19, reopened.Count);
-            Assert.Equal(records, reopened);
-            Assert.Equal(boxes, reboxes);
-        }
-    }
+    // ADR-0244 item 4 (phase P28, TASK-0557): the names, the boxes of the table and the save and open of the bookcase are criteria of
+    // the fixture ScenarioFixtures.Bookcase, which ScenarioHarnessTests runs.
 
     // Finding T186 of the codebase review of 2026-11-21 (TASK-0431, Q7 A of the owner): the comparison of the builder with the
     // file of the owner is the program eng/bookcase-compare, which the owner runs where the file is (answer Q2 A of the plan
