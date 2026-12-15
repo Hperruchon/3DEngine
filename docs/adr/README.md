@@ -67,7 +67,7 @@ names. Do not read all of them.
 | [0051](0051-references-and-datum-on-a-face.md) | The references to the elements of a feature, and a datum on a face | Amended | Contracts, feature graph, sketch | 0012, 0031, 0033, 0036, 0039 | 0052, 0053, 0059, 0112 |
 | [0052](0052-edge-and-vertex-references-in-a-sketch.md) | The edges and the vertices of a feature as references in a sketch | Accepted | Contracts, feature graph, sketch | 0033, 0035, 0036, 0051 | — |
 | [0053](0053-desktop-sketch-on-a-face.md) | The desktop starts a sketch on a face, and draws a sketch on a datum of the Document | Amended | Desktop, sketch, feature graph | 0029, 0034, 0051 | 0059 |
-| [0054](0054-ordered-feature-list.md) | The ordered feature list, a fold of the log | Amended | Feature graph, runtime | 0039 | 0055 |
+| [0054](0054-ordered-feature-list.md) | The ordered feature list, a fold of the log | Amended | Feature graph, runtime | 0039 | 0055, 0245 |
 | [0055](0055-regeneration.md) | The regeneration of the features after an edit | Amended | Feature graph, geometry, runtime | 0037, 0039, 0054 | 0059 |
 | [0056](0056-dimension-overlay.md) | The dimension overlay of the desktop | Amended | Desktop, renderer | — | 0125, 0174, 0234 |
 | [0057](0057-planar-subtract-in-the-owned-kernel.md) | The exact planar subtract of the owned kernel, with the provenance of each face | Amended | Kernel, geometry, determinism | — | 0058, 0181 |
@@ -233,7 +233,7 @@ names. Do not read all of them.
 | [0226](0226-a-requirement-in-the-document.md) | A requirement in the Document, with a text, a value, a unit, references and a status | Accepted | Contracts, assembly | 0060, 0225 | — |
 | [0227](0227-a-joint-follows-an-edit.md) | A joint follows an edit, and a body keeps its shown name and its place through its origin | Amended | Contracts, assembly | 0193, 0194 | 0228, 0236 |
 | [0228](0228-a-joint-as-placed.md) | A joint at the current place of the child, and a connector from numbers on each body | Amended | Contracts, assembly | 0193, 0209, 0212, 0227 | 0232, 0233 |
-| [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Amended | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | 0240 |
+| [0229](0229-the-status-line-counts-the-overlaps.md) | The status line and the first row of the panel count the pairs of bodies that overlap with no joint between them | Amended | Window, assembly | 0093, 0100, 0108, 0124, 0127, 0188 | 0240, 0245 |
 | [0230](0230-the-closed-forms-of-several-planar-parents.md) | The closed forms that place a body from several planar parents, proved by tests before the record of planar | Accepted | Geometry, assembly | — | — |
 | [0231](0231-the-planar-joint-and-the-free-motions.md) | The planar joint puts a face of the child on a face of the parent, and a query gives the free motions of each body | Accepted | Contracts, assembly | 0193 | — |
 | [0232](0232-the-constraints-in-the-view.md) | The constraints in the view - a tree of the joints, a mark of each kind, the free motions of a selected body, and a switch | Amended | Window, assembly, contracts | 0138, 0174, 0193, 0228 | 0235, 0240 |
@@ -249,6 +249,7 @@ names. Do not read all of them.
 | [0242](0242-the-context-of-the-person-and-the-targets-of-a-proposal.md) | The context of the person and the targets of a proposal | Amended | Agent, surface | 0005, 0007, 0092 | 0243 |
 | [0243](0243-the-window-sends-the-context-and-draws-the-targets.md) | The window sends the context of the person and draws the targets of a proposal | Accepted | Agent, window | 0092, 0218, 0242 | — |
 | [0244](0244-one-harness-takes-the-builder-of-a-scenario-and-its-criteria.md) | One harness takes the builder of a scenario and its criteria as data | Accepted | Tests, scenarios | — | — |
+| [0245](0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md) | The size of a box or a cylinder, and the checks after its rebuild | Accepted | Feature graph, window, assembly | 0054, 0229 | — |
 
 ## Topics
 

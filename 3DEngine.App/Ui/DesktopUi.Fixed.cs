@@ -310,6 +310,9 @@ internal sealed unsafe partial class DesktopUi
         if (_status.Log is { } log)
             parts.Add($"log {log}");
         parts.Add(string.Join(StatusSeparator, StateParts(bodies)));
+        // ADR-0245 item 8 (phase P12, TASK-0558): what the last edit of a size changed, after the state.
+        if (_status.Change is { } change)
+            parts.Add(change);
         if (agent && _status.Agent)
             parts.Add(AgentText);
         if (address && _address.Length > 0)
@@ -746,7 +749,10 @@ internal sealed unsafe partial class DesktopUi
 // while it is in the folder of the unsaved documents, null for a host with no folder of documents.
 // ADR-0229 item 3 (phase R49, TASK-0541): Overlaps is the count of the pairs of live bodies that overlap with no joint between
 // them, from the last check that ended; null when that check did not end (its limit of work, a body it cannot read).
+// ADR-0245 item 8 (phase P12, TASK-0558): Change is the note of the last edit of a size (SizeNote), or null.
 internal sealed record SessionStatus(int? Log, bool Agent, string? Undo, bool? Saved, int? Overlaps = 0)
 {
+    public string? Change { get; init; }
+
     public static SessionStatus None { get; } = new(null, false, null, null);
 }

@@ -17,6 +17,11 @@ public sealed record FeaturesInfo(IReadOnlyList<FeatureInfo> Features);
 // a body, a sketch, a datum (an origin plane too), or the feature of a datum or of a reference of a sketch. ConsumedBy is
 // the feature in effect that consumes the body, or null. State is correct, failed, consumed or unresolved, and Fault is
 // the reason of a failed or an unresolved feature, or null.
-public sealed record FeatureInfo(Guid FeatureId, string Kind, IReadOnlyList<Guid> Inputs, Guid? ConsumedBy, string State, FeatureFault? Fault);
+public sealed record FeatureInfo(Guid FeatureId, string Kind, IReadOnlyList<Guid> Inputs, Guid? ConsumedBy, string State, FeatureFault? Fault)
+{
+    // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box (sizeX, sizeY, sizeZ) or a cylinder (radius,
+    // height), or null.
+    public IReadOnlyDictionary<string, double>? Values { get; init; }
+}
 
 public sealed record FeatureFault(string Code, string Message);

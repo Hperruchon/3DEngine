@@ -8,6 +8,12 @@ namespace ThreeDEngine.Desktop;
 // line keeps the count of the last check that ended; before the first, the count is 0. The check holds the serial lock of the
 // session, so it has a tenth of the full limit of work (about 1 s on the computer of the owner); a check that does not end gives
 // null, and the status line says so. The count is presentation (ADR-0007): the window reads it, and sends nothing.
+// ADR-0245 item 8 (phase P12, TASK-0558): a pair of bodies whose overlap is a fault, with the lower identifier first.
+internal readonly record struct OverlapPair(Guid A, Guid B)
+{
+    public static OverlapPair Of(Guid a, Guid b) => a.CompareTo(b) <= 0 ? new(a, b) : new(b, a);
+}
+
 internal sealed class OverlapCheck
 {
     // Item 3: a tenth of the limit of a check of a client.
@@ -19,11 +25,30 @@ internal sealed class OverlapCheck
 
     private object? _session;
     private long _version = -1;
-    private Task<int?>? _reading;
+    private Task? _reading;
+    private Func<(int? Count, IReadOnlyList<OverlapPair>? Pairs)>? _answer;
+    private int _readingOrdinal;
     private int? _last = 0;
 
-    // The number of checks that started, for a test.
+    // The number of checks that started, for a test. ADR-0245 item 8 (phase P12, TASK-0558): the ordinal of the last check that
+    // started, which SizeNote reads.
     public int Computed { get; private set; }
+
+    // ADR-0245 item 8: the ordinal of the last check that ended, and its pairs whose overlap is a fault; null when that check
+    // failed. Before the first check, no pair.
+    public int Ended { get; private set; }
+
+    public IReadOnlyList<OverlapPair>? Pairs { get; private set; } = [];
+
+    // ADR-0245 item 8: the pairs whose overlap is a fault, from the answer of a check, each with the lower identifier first; null
+    // when the check failed.
+    public static IReadOnlyList<OverlapPair>? FaultPairs(QueryResult<InterferenceInfo> result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return result.Error is null && result.Result is { } info
+            ? [.. info.Pairs.Where(pair => pair.Fault).Select(pair => OverlapPair.Of(pair.BodyIdA, pair.BodyIdB))]
+            : null;
+    }
 
     // Item 1: the count of the pairs whose overlap is a fault, from the answer of a check; null when the check failed.
     public static int? Count(QueryResult<InterferenceInfo> result)
@@ -36,21 +61,44 @@ internal sealed class OverlapCheck
     // runs. A check that throws, for example of a session that closes, keeps the last count.
     public int? Overlaps(object session, long version, Func<Task<int?>> check)
     {
-        ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(check);
+        return Read(session, version, () =>
+        {
+            var count = check();
+            return (count, () => (count.Result, null));
+        });
+    }
+
+    // ADR-0245 item 8: the same count, from a check that gives its pairs, so a note of an edit can name the new pairs.
+    public int? Check(object session, long version, Func<Task<IReadOnlyList<OverlapPair>?>> check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        return Read(session, version, () =>
+        {
+            var pairs = check();
+            return (pairs, () => (pairs.Result?.Count, pairs.Result));
+        });
+    }
+
+    // The task of a check and the reader of its answer, which runs only on a task that ended with no fault.
+    private int? Read(object session, long version, Func<(Task Task, Func<(int? Count, IReadOnlyList<OverlapPair>? Pairs)> Answer)> check)
+    {
+        ArgumentNullException.ThrowIfNull(session);
         if (_reading is { IsCompleted: true } done)
         {
             if (done.IsCompletedSuccessfully)
-                _last = done.Result;
+                (_last, Pairs) = _answer!();
             _ = done.Exception;
-            _reading = null;
+            (_reading, _answer) = (null, null);
+            Ended = _readingOrdinal;
         }
 
         if ((!ReferenceEquals(_session, session) || _version != version) && _reading is null)
         {
             (_session, _version) = (session, version);
-            _reading = check();
+            (_reading, _answer) = check();
             Computed++;
+            _readingOrdinal = Computed;
         }
 
         return _last;

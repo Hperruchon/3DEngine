@@ -22,6 +22,7 @@ internal sealed unsafe partial class DesktopUi
     internal static string RingText(string label) => label switch
     {
         SetDistanceLabel => "Distance",
+        SetSizeLabel => "Size",
         SketchOnFaceButtonLabel => "Sketch",
         // ADR-0174 item 2 (phase R31a, TASK-0419): the second level of the ring of the part gives the kind or the plane only.
         NewBoxLabel => "Box",
@@ -61,7 +62,7 @@ internal sealed unsafe partial class DesktopUi
 
     // The labels that RingIcon draws an icon for. A kind of a constraint has none, so it keeps the plate of a wide label.
     private static readonly HashSet<string> RingIconLabels =
-        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, HideLabel, ShowLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel, NewLabel, PartSketchLabel, BodiesLabel, PartImagesLabel, ShowHiddenLabel,
+        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, SetSizeLabel, HideLabel, ShowLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel, NewLabel, PartSketchLabel, BodiesLabel, PartImagesLabel, ShowHiddenLabel,
          // ADR-0184 item 1 (phase R26, TASK-0447): the tools of the section.
          SectionLabel, SectionPlaneLabel, SectionOffsetLabel, SectionFlipLabel,
          // ADR-0199 item 2 (phase R23, TASK-0497): the tool of a pivot.
@@ -95,6 +96,11 @@ internal sealed unsafe partial class DesktopUi
                 list.AddLine(c - new Vector2(0f, h), c + new Vector2(0f, h), ink, w);
                 list.AddLine(c + new Vector2(-h * 0.6f, -h), c + new Vector2(h * 0.6f, -h), ink, w);
                 list.AddLine(c + new Vector2(-h * 0.6f, h), c + new Vector2(h * 0.6f, h), ink, w);
+                return true;
+            // ADR-0245 item 7 (phase P12, TASK-0558): a square with a line from its centre to a corner, the size of a body.
+            case SetSizeLabel:
+                list.AddRect(c - new Vector2(h * 0.8f, h * 0.8f), c + new Vector2(h * 0.8f, h * 0.8f), ink, 0f, ImDrawFlags.None, w);
+                list.AddLine(c, c + new Vector2(h, -h), ink, w);
                 return true;
             case HideLabel:
             case ShowLabel:

@@ -66,6 +66,20 @@ internal sealed unsafe partial class DesktopUi
         _pendingValue = EdgeValues.DistanceKey(body);
     }
 
+    // ADR-0245 item 7 (phase P12, TASK-0558): the pad of the size of the box or the cylinder that made the selected face, which
+    // starts with the size in effect. A cylinder shows its diameter, and the action sends half of it as the radius. A change of
+    // the selection closes it, as for the distance.
+    public void OpenSizePad(Guid feature, string kind, IReadOnlyDictionary<string, double> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (kind == BoxKind)
+            OpenPad(new NumericPad(SetSizeLabel, _unit, new PadField("x", SketchText.Number(values["sizeX"])), new PadField("y", SketchText.Number(values["sizeY"])),
+                new PadField("z", SketchText.Number(values["sizeZ"]))), entered => new SetBoxSizeAction(feature, entered[0], entered[1], entered[2]), scope: PadScope.Body);
+        else if (kind == CylinderKind)
+            OpenPad(new NumericPad(SetSizeLabel, _unit, new PadField("diameter", SketchText.Number(2 * values["radius"])), new PadField("height", SketchText.Number(values["height"]))),
+                entered => new SetCylinderSizeAction(feature, entered[0] / 2, entered[1]), scope: PadScope.Body);
+    }
+
     // ADR-0032 item 5: the window of the pad. A row selects its field; the line under the fields
     // gives the value of the active field, or its error, and the message of the last apply.
     // ADR-0172 item 2 (TASK-0418): the pad is a fixed part of the layout, as the panel. It has no title bar, the person does

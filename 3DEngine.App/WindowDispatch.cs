@@ -115,6 +115,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // The cards of the waiting proposals and the preview that the last frame showed; the frame sets them.
     public IReadOnlyList<ProposalCard>? Cards { get; set; }
 
+    // ADR-0245 item 8 (phase P12, TASK-0558): the note of an edit of a size, which the host gives; null gives no note.
+    public SizeNote? SizeNote { get; set; }
+
     public PreviewCard? ShownPreview { get; set; }
 
     // ADR-0170 item 2 (phase R30d, TASK-0412): the export of a sheet that waits for the save dialog.
@@ -374,6 +377,18 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case EditDistanceAction editDistance when _actions.Distance(editDistance.Body) is { } distance:
                     _ui.OpenDistancePad(editDistance.Body, distance);
                     break;
+                // ADR-0245 item 7 (phase P12, TASK-0558): the pad of the size in effect, and the new size from it.
+                case EditSizeAction editSize when _actions.Size(editSize.Feature) is { } size:
+                    _ui.OpenSizePad(editSize.Feature, size.Kind, size.Values);
+                    break;
+                case SetBoxSizeAction setBox:
+                    SendSize(StepTexts.BoxSizeText(setBox.SizeX, setBox.SizeY, setBox.SizeZ),
+                        command => _actions.SetBoxSize(setBox.Box, setBox.SizeX, setBox.SizeY, setBox.SizeZ, command));
+                    break;
+                case SetCylinderSizeAction setCylinder:
+                    SendSize(StepTexts.CylinderSizeText(setCylinder.Radius, setCylinder.Height),
+                        command => _actions.SetCylinderSize(setCylinder.Cylinder, setCylinder.Radius, setCylinder.Height, command));
+                    break;
                 // ADR-0127 item 2: a value of the window gives the text of its step, as "C3 = 75". ADR-0129 item 3 (V177): for the
                 // identifier of its command.
                 // ADR-0199 item 2 (phase R23, TASK-0497): the pad of the angle of a pivot sends one SetJointValue.
@@ -466,6 +481,19 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return null;
 
         return Picker.Nearest(Picker.RayThrough(Camera, x, y, window.width, window.height), _scene.PickBodies);
+    }
+
+    // ADR-0245 items 7 and 8 (phase P12, TASK-0558): a new size from the pad, with the text of its step. An applied edit starts
+    // the note of what it changed; a rejection stays on the pad.
+    private void SendSize(string text, Func<Guid, string?> send)
+    {
+        var command = Guid.NewGuid();
+        _steps.Expect(command, text);
+        var rejection = send(command);
+        if (rejection is null)
+            SizeNote?.Start();
+        _ui.EndPad(rejection);
+        _steps.Forget();
     }
 
     // ADR-0053 item 6: the pick under the tap, then the face, the datum and the sketch. It gives the message of a tap
@@ -602,12 +630,14 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     }
 
     // ADR-0202 item 2: the turn of the pad. The centre is the centre of the box of the body, the pivot of the gizmo; a hidden body
-    // has none, and a turn of a whole number of turns sends nothing.
+    // has none, and a turn of a whole number of turns sends nothing. Finding V247 of the codebase review of 2026-12-06 (TASK-0558):
+    // the turn starts from the placement of the body in the session at the apply, not from the placement that the scene took from
+    // the last event, so a PlaceBody of an agent that committed after the update of the scene is not written over.
     private string? TurnBody(TurnBodyAction turn)
     {
-        if (_scene.Pivot(turn.Body) is not { } centre)
+        if (_scene.Pivot(turn.Body) is not { } centre || _actions.PlacementOf(turn.Body) is not { } now)
             return null;
-        return BodyTurn.Turned(_scene.PlacementOf(turn.Body), centre, turn.Axis, turn.Degrees) is { } placement
+        return BodyTurn.Turned(now, centre, turn.Axis, turn.Degrees) is { } placement
             ? _actions.Place(turn.Body, placement)
             : null;
     }

@@ -7,7 +7,7 @@ date: 2026-11-03
 supersedes: []
 superseded-by: []
 amends: ['0039']
-amended-by: ['0055']
+amended-by: ['0055', '0245']
 affects:
   - Engine.Core/Features/**
   - Engine.Core/Queries/GetFeaturesQuery.cs
@@ -85,3 +85,4 @@ same day, each with the recommended answer:
 - 2026-11-03 · TASK-0173 · Accepted with the four answers of the owner of 2026-11-03.
 - 2026-11-03 · TASK-0174 · ADR-0055 item 1 amends item 4: the regeneration replaces the visit of the steps in effect, with
   a walk of the planes and then a walk of the solids.
+- 2026-12-15 · TASK-0558 · ADR-0245 item 6 amends item 5: each row gains `values`, the size in effect of a box or a cylinder.

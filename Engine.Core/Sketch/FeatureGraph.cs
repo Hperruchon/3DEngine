@@ -14,14 +14,21 @@ public sealed class FeatureGraph
 {
     private readonly FeatureList _list;
 
-    private FeatureGraph(FeatureList list) => _list = list;
+    // ADR-0245 item 3 (phase P12, TASK-0558): a creator in the state after an edit that is not yet in the log, or null.
+    private readonly Command? _after;
+
+    private FeatureGraph(FeatureList list, Command? after = null) => (_list, _after) = (list, after);
 
     public static FeatureGraph Of(Document document) => new(FeatureList.Of(document));
 
     public static FeatureGraph Of(IReadOnlyList<LogEntry> log) => new(FeatureList.Build(log));
 
     // The command in effect that creates the handle, or null.
-    public Command? Creator(Guid handle) => _list.Creator(handle);
+    public Command? Creator(Guid handle) => _after is { } after && after.CommandId == handle ? after : _list.Creator(handle);
+
+    // ADR-0245 item 3: the graph in the state after an edit of the size of a box or a cylinder. The creator has the
+    // identifier of the command in the log and the new size, so a datum on a face of the box reads the new size.
+    public FeatureGraph With(Command creator) => new(_list, creator);
 
     // The command in effect that consumes the handle, or null.
     public Command? Consumer(Guid handle) => _list.Consumer(handle);

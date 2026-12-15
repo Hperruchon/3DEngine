@@ -146,6 +146,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
     // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps of the status line, checked off the thread of the frame.
     private readonly OverlapCheck _overlaps = new();
+    // ADR-0245 item 8 (phase P12, TASK-0558): the note of the last edit of a size, from the same checks.
+    private SizeNote? _sizeNote;
 
     // ADR-0120 item 2 (phase R18f, TASK-0347): the bodies that the active sketch makes, read off the frame thread as the history.
     private readonly HistoryCache _makes = new();
@@ -234,6 +236,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _imageActions = new ImageActions(_host.Session, _assets);
         _dispatch = new WindowDispatch(new WindowParts(_host, _renderer, new WindowPort(this), _ui, _actions, _line, _steps, _turn, _sketches,
             _sketchActions, _sheets, _sheetActions, _sheetQueue, _images, _imageActions, _proposalDesk, _projects, _document));
+        _sizeNote = new SizeNote(_overlaps);
+        _dispatch.SizeNote = _sizeNote;
 
         // ADR-0083 D1 and D6 (TASK-0259): a new part with an import applies it first; else the first session of the
         // program shows the home screen.
@@ -803,7 +807,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 selectedEdge is null ? null : FaceOverlay.Of(selectedEdge.Segments, Camera, window.width, window.height, drag),
                 // ADR-0100 item 1 (phase R17a, TASK-0314): the short names of the path line.
                 $"Face {selectedFace.Reference.Element}",
-                selectedEdge is null ? null : $"Edge {selectedEdge.First.Element} | {selectedEdge.Second.Element}");
+                selectedEdge is null ? null : $"Edge {selectedEdge.First.Element} | {selectedEdge.Second.Element}",
+                // ADR-0245 item 7 (phase P12, TASK-0558): the box or the cylinder that made the face, for "Set size".
+                _actions.PrimitiveKind(selectedFace.Reference.FeatureId) is { } primitiveKind ? new FacePrimitive(selectedFace.Reference.FeatureId, primitiveKind) : null);
         }
 
         // ADR-0081 (TASK-0253): the centre of the box of the selected body on the screen, for the tool ring. ADR-0086 item 1
@@ -995,9 +1001,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps after each change of the bodies.
         var session = _host.Session;
         // Finding V242 (TASK-0553): a hide, a rename, a sheet, a requirement and a group start no new check.
-        var overlaps = _overlaps.Overlaps(session, _shapes.Count, () => Task.Run(async () =>
-            OverlapCheck.Count(await session.Query<Engine.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
-        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps));
+        // ADR-0245 item 8 (phase P12, TASK-0558): the check keeps the pairs, so the note of an edit of a size names the new pairs.
+        var overlaps = _overlaps.Check(session, _shapes.Count, () => Task.Run(async () =>
+            OverlapCheck.FaultPairs(await session.Query<Engine.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
+        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps)
+        {
+            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : "a body"),
+        });
         _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
         var panel = pageShown

@@ -180,6 +180,9 @@ internal sealed unsafe partial class DesktopUi
                 }
                 if (body.Kind == "Extrude")
                     commands.Add((SetDistanceLabel, () => Use(SetDistanceLabel, body)));
+                // ADR-0245 item 7 (phase P12, TASK-0558): "Set size" of the box or the cylinder of the selected face, as on the ring.
+                if (_face?.Primitive is not null)
+                    commands.Add((SetSizeLabel, () => Use(SetSizeLabel, body)));
                 var visible = body.Visible ? HideLabel : ShowLabel;
                 commands.Add((visible, () => Use(visible, body)));
                 // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" starts a focus on the body, and ends it again.

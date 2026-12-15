@@ -307,6 +307,11 @@ internal sealed class BodyActions(DocumentSession session)
 
     // ADR-0202 item 2 (phase R27, TASK-0503): the new placement of a turn. PlaceBody keeps the handle of the body, so the selection
     // and the selected face stay.
+    // Finding V247 (TASK-0558): the placement of the body in the session, the identity for a body that was never placed, or null
+    // for a body that is not live.
+    public BodyPlacement? PlacementOf(Guid body)
+        => session.Query<BodyInfo>(new GetBodyInfoQuery { BodyId = body }).GetAwaiter().GetResult().Result is { } info ? info.Placement ?? BodyPlacement.Identity : null;
+
     public string? Place(Guid body, BodyPlacement placement)
         => Rejection(session.Apply(new PlaceBodyCommand
         {
@@ -447,6 +452,30 @@ internal sealed class BodyActions(DocumentSession session)
     // ADR-0129 item 3 (finding V177, TASK-0356): the caller can give the identifier of the command, for the text of its step.
     public string? SetDistance(Guid body, double distance, Guid? command = null)
         => Rejection(session.Apply(new SetExtrudeDistanceCommand { CommandId = command ?? Guid.NewGuid(), ExtrudeId = body, Distance = distance }).GetAwaiter().GetResult());
+
+    // ADR-0245 item 7 (phase P12, TASK-0558): the name and the size in effect of the box or the cylinder of the feature, from
+    // GetFeatures, or null for another feature.
+    public (string Kind, IReadOnlyDictionary<string, double> Values)? Size(Guid feature)
+        => session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features
+            .FirstOrDefault(row => row.FeatureId == feature) is { Values: { } values } found ? (found.Kind, values) : null;
+
+    // ADR-0245 item 7: the name of the box or the cylinder that made a face, or null. The kind of a feature never changes, so
+    // the frame asks GetFeatures one time for each feature.
+    public string? PrimitiveKind(Guid feature)
+    {
+        if (!_primitiveKinds.TryGetValue(feature, out var kind))
+            _primitiveKinds[feature] = kind = Size(feature)?.Kind;
+        return kind;
+    }
+
+    private readonly Dictionary<Guid, string?> _primitiveKinds = [];
+
+    // ADR-0245 item 7: a new size from the pad, with the identifier of the command for the text of its step.
+    public string? SetBoxSize(Guid box, double sizeX, double sizeY, double sizeZ, Guid? command = null)
+        => Rejection(session.Apply(new SetBoxSizeCommand { CommandId = command ?? Guid.NewGuid(), BoxId = box, SizeX = sizeX, SizeY = sizeY, SizeZ = sizeZ }).GetAwaiter().GetResult());
+
+    public string? SetCylinderSize(Guid cylinder, double radius, double height, Guid? command = null)
+        => Rejection(session.Apply(new SetCylinderSizeCommand { CommandId = command ?? Guid.NewGuid(), CylinderId = cylinder, Radius = radius, Height = height }).GetAwaiter().GetResult());
 
     private static string? Rejection(CommandResult result)
     {

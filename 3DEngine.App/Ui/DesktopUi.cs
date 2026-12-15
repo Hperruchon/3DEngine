@@ -101,6 +101,10 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     // The item of one tool in the list of a cut.
     public static string CutItem(Guid tool) => $"{CutLabel}:{tool}";
     public const string SetDistanceLabel = "Set distance";
+    // ADR-0245 item 7 (phase P12, TASK-0558): the size of the box or the cylinder that made the selected face.
+    public const string SetSizeLabel = "Set size";
+    public const string BoxKind = "CreateBox";
+    public const string CylinderKind = "CreateCylinder";
 
     // ADR-0056 item 2 (phase R13, TASK-0178): the toggles of the dimension overlay, and the line of the size of the
     // selected body.

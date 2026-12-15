@@ -17593,3 +17593,47 @@ five tests of the bookcase and of the lamp that the fixtures replace are gone. T
 New diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 27 low; this task changes no file of an open
 finding. Product milestones since the review of v0.531: 7 (P11d2, P11e, R38b1, R38b2, P23, R39 and P28). The failed runs since
 the entry v0.540: none.
+
+## v0.542 — The size of a box or a cylinder, and the checks after its rebuild (P12, TASK-0558)
+
+Row P12, objective 11, capability 3 of `docs/proposals/2026-11-12-assembly-with-ai.md`. On 2026-12-15 the owner said "Start P12"
+and took "SetBoxSize + SetCylinderSize", "From a selected face", "Show what the edit changed" and "Diameter", each the
+recommended option. ADR-0245 records the decision and amends ADR-0054 item 5 and ADR-0229 item 1.
+
+**What changed.** Two new commands, `SetBoxSize` and `SetCylinderSize`, change the size in effect of a box or a cylinder, live
+or consumed. `FeatureList.Creator` gives the create with the last size in effect, so each reader of a creator reads it. The
+command runs the regeneration of ADR-0055 with the create after the edit: the box or the cylinder makes its solid again under
+the key of the step, and each `Translate`, `Rotate`, `Subtract`, `Union`, `Intersect` and `Hole` after it runs again; a datum on
+a face follows the new size (`FeatureGraph.With`). A rebuild that fails gives the body the fault `W-FEATURE-SIZE-REBUILD-FAILED`
+and is not a refusal. `GetFeatures` gives `values`, the size in effect. In the window, a selected face of a box or a cylinder
+gives "Set size" (short text "Size") on the ring and in the command line; the pad starts with the size in effect and shows the
+diameter of a cylinder. After the edit, the status line gives what the edit changed in the overlaps, as "Size set · 1 new
+overlap: Knob and Bracket", when the first check after the edit ends. The check of the overlaps keeps its pairs for that note.
+Finding V247 is corrected: the turn of the pad "Turn" starts from the placement in the session, not from the scene. The next row
+of the shelf is R45.
+
+**Proof.** Run 49569822773 of `b5c73b0e` passed each of its 7 jobs in attempt 2. Tests (`PrimitiveSizeTests`): the acceptance of the row: a collar of 50 mm on the knob of the lamp rebuilds the
+knob from z -45 to 5 mm, and `CheckInterference` gives an overlap of the knob and the bracket with a fault; a collar of 12 mm
+gives the old box and the old class again. A live box takes a new size, an undo gives the old box and a redo the new one; the
+last size in effect wins; a cylinder gives its radius and height in `GetFeatures` and in its box; a cylinder that a Union
+consumed rebuilds the body at the end of its chain; a datum on the top of a box follows a new height; a saved file opens with the
+size in effect; each refusal gives its code; a rebuild that fails gives a fault, keeps the solid, and a later edit clears it.
+Tests (`PrimitiveSizeUiTests`, `WindowDispatchTests`): "Set size" shows only for a face of a box or a cylinder, on the ring and in
+the command line; the pad of a box has x, y and z, and the pad of a cylinder has the diameter and sends half of it; the text of
+each step; the note names the new pairs, counts the gone pairs, waits for the first check after the edit, and leaves at the next;
+the status line gives the note after the state; the dispatch opens the pad with the size in effect, a refused size starts no
+note, and a new size reaches the log; a turn keeps a `PlaceBody` that committed after the scene took its last event (V247).
+Twenty-five injections, each restored from its saved text, made a named test fail: a creator with no size in effect; an undo that keeps the size; a cylinder that keeps its height; planes that read the size before the edit; the end of the chain of the primitive not walked; the primitive not counted as changed; the primitive that keeps its old solid; a size of zero taken; a box size on a cylinder taken; an identifier of the log taken; a failed rebuild with the code of a distance; no values of a cylinder in `GetFeatures`; "Set size" on each face, on the ring and in the command line; the pad that sends the diameter as the radius or shows the radius as the diameter; the step text with the radius; a note that misses a new pair or gives no gone overlap; a note that takes a check that started before the edit or stays after the next check; a wrong ordinal of the end of a check; a status line that drops the note; a refused edit that starts the note; and a turn from the placement of the scene (V247). A clean build gave 0 warnings, and `dotnet build 3DEngine.Android` passed.
+
+Not verified:
+- No person tapped "Set size" in the window or on the phone. The host gives the feature of the selected face with no test of its
+  own (V246). It asks `GetFeatures` one time for each new feature of a selected face.
+- The look of the icon of "Set size" on the ring.
+
+New tests: 8 in `PrimitiveSizeTests` (4 need the native backend), 5 in `PrimitiveSizeUiTests` and 2 in `WindowDispatchTests` (one needs Vulkan). The test list holds 3934 (2342 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1184 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: `E-FEATURE-SIZE-ID-IN-USE`,
+`E-FEATURE-SIZE-NOT-FOUND` and `W-FEATURE-SIZE-REBUILD-FAILED`. Open findings: 0 critical, 1 high, 11 medium and 26 low; V247 is
+corrected. The files of this task hold two other open findings, V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the
+host keeps one call for each tested function; the note reads the same check, and the host asks `GetFeatures` one time for each
+feature of a selected face. Product
+milestones since the review of v0.531: 8 (P11d2, P11e, R38b1, R38b2, P23, R39, P28 and P12). The failed runs since the entry
+v0.541: attempt 1 of run 49569822773, whose job "Gate on macos-latest" was cancelled with no runner.
