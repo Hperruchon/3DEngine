@@ -1,7 +1,7 @@
 ---
 id: 0558
 title: The size of a box or a cylinder, and the checks after its rebuild
-status: Active
+status: Done
 phase: P12
 opened: 2026-12-15
 depends-on: [0557]
@@ -96,16 +96,16 @@ the edit changed in the overlaps.
 
 ## Acceptance criteria
 
-- [ ] A new diameter of the collar of the knob of the lamp rebuilds the knob, and the check of the assembly reads the new knob.
-- [ ] A live box, a consumed cylinder and a datum on a face follow a new size; an undo, a redo, a replay and an open give the
+- [x] A new diameter of the collar of the knob of the lamp rebuilds the knob, and the check of the assembly reads the new knob.
+- [x] A live box, a consumed cylinder and a datum on a face follow a new size; an undo, a redo, a replay and an open give the
       size in effect; each refusal gives its code; a rebuild that fails gives a fault and not a refusal.
-- [ ] "Set size" shows only for a face of a box or a cylinder; the pad starts with the size in effect and shows the diameter of
+- [x] "Set size" shows only for a face of a box or a cylinder; the pad starts with the size in effect and shows the diameter of
       a cylinder; its apply reaches the log.
-- [ ] The status line says what the edit changed in the overlaps, after the first check that ended after the edit.
-- [ ] The turn of the pad "Turn" starts from the placement in the session (V247).
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] The status line says what the edit changed in the overlaps, after the first check that ended after the edit.
+- [x] The turn of the pad "Turn" starts from the placement in the session (V247).
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49569822773).
 
 ## Decisions
 
@@ -130,3 +130,5 @@ Self-review: I read the full diff before the commit. The refusals, the size in e
 ## Progress
 
 - 2026-12-15: opened. The owner said "Start P12" and answered four questions.
+- 2026-12-15: run 49569822773 of `b5c73b0e` passed each of its 7 jobs in attempt 2. Attempt 1 lost the macOS runner: the job
+  "Gate on macos-latest" was cancelled with no runner, so the comparison of the hashes was skipped. Done at v0.542.

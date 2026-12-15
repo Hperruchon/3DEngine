@@ -17612,7 +17612,7 @@ overlap: Knob and Bracket", when the first check after the edit ends. The check 
 Finding V247 is corrected: the turn of the pad "Turn" starts from the placement in the session, not from the scene. The next row
 of the shelf is R45.
 
-**Proof.** RUNLINE Tests (`PrimitiveSizeTests`): the acceptance of the row: a collar of 50 mm on the knob of the lamp rebuilds the
+**Proof.** Run 49569822773 of `b5c73b0e` passed each of its 7 jobs in attempt 2. Tests (`PrimitiveSizeTests`): the acceptance of the row: a collar of 50 mm on the knob of the lamp rebuilds the
 knob from z -45 to 5 mm, and `CheckInterference` gives an overlap of the knob and the bracket with a fault; a collar of 12 mm
 gives the old box and the old class again. A live box takes a new size, an undo gives the old box and a redo the new one; the
 last size in effect wins; a cylinder gives its radius and height in `GetFeatures` and in its box; a cylinder that a Union
@@ -17636,4 +17636,4 @@ corrected. The files of this task hold two other open findings, V242 and V246 (`
 host keeps one call for each tested function; the note reads the same check, and the host asks `GetFeatures` one time for each
 feature of a selected face. Product
 milestones since the review of v0.531: 8 (P11d2, P11e, R38b1, R38b2, P23, R39, P28 and P12). The failed runs since the entry
-v0.541: none.
+v0.541: attempt 1 of run 49569822773, whose job "Gate on macos-latest" was cancelled with no runner.
