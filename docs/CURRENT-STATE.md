@@ -17663,7 +17663,7 @@ its count and its layout; on a phone the ring of a box is "Move", "Hide", "Remov
 command line keep the toggle of the dimensions. A comment of `AcceptConsequenceTests` that said no command removes one body is
 corrected. The next row of the shelf is R45.
 
-**Proof.** Tests (`RemoveBodyTests`): the acceptance of the row: a proposal removes the back panel of the shelf, and the preview
+**Proof.** Run 49692731363 of `d6c9036e` passed each of its 7 jobs in attempt 1. Tests (`RemoveBodyTests`): the acceptance of the row: a proposal removes the back panel of the shelf, and the preview
 names its two joints and the dimension of its sketch, and not the joint of the top and the bottom; with the two joints removed
 first it names no joint. A removal consumes the body and an undo gives it back; a body that is not live is refused; each kind of
 dependant is named, in the order of the kinds, and becomes unresolved, with the warnings and the faults; a new datum on a removed

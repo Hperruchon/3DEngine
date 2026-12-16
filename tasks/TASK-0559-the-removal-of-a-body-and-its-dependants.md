@@ -1,7 +1,7 @@
 ---
 id: 0559
 title: The removal of a body, and its dependants as unresolved references
-status: Active
+status: Done
 phase: P25
 opened: 2026-12-15
 depends-on: [0558]
@@ -109,17 +109,17 @@ A person or an agent removes a body, sees before the removal what becomes unreso
 
 ## Acceptance criteria
 
-- [ ] A proposal removes the back panel of the shelf, and the preview names its two joints and the dimension of a sheet that
+- [x] A proposal removes the back panel of the shelf, and the preview names its two joints and the dimension of a sheet that
       become unresolved, and not a joint of two other bodies; with the joints removed first, it names no joint.
-- [ ] A removal consumes the body and an undo gives it back; a body that is not live is refused; each kind of dependant is
+- [x] A removal consumes the body and an undo gives it back; a body that is not live is refused; each kind of dependant is
       named and becomes unresolved; an edit of a removed box rebuilds nothing; a saved file opens with the body removed.
-- [ ] "Remove" follows "Hide" on the ring and is in the command line; a body with no dependant goes at once; the card names
+- [x] "Remove" follows "Hide" on the ring and is in the command line; a body with no dependant goes at once; the card names
       the dependants, and "Remove with its joints" removes the joints and the body in one step of undo.
-- [ ] The structure view lists the unresolved dependants, with "Remove" where a command removes one.
-- [ ] On a ring with no room for one more segment, "Remove" takes the place of "Dimensions", and each ring keeps its layout.
-- [ ] An injection for each rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] The structure view lists the unresolved dependants, with "Remove" where a command removes one.
+- [x] On a ring with no room for one more segment, "Remove" takes the place of "Dimensions", and each ring keeps its layout.
+- [x] An injection for each rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49692731363).
 
 ## Decisions
 
@@ -147,3 +147,4 @@ Self-review: I read the full diff before the commit. The removal, the faults, th
 
 - 2026-12-15: opened. The owner said "Start R45", chose "P25 first, then R45", and answered four questions.
 - 2026-12-16: the owner chose that "Dimensions" makes room for "Remove" on a small ring, and asked for row R50.
+- 2026-12-16: run 49692731363 of `d6c9036e` passed each of its 7 jobs in attempt 1. Done at v0.543.
