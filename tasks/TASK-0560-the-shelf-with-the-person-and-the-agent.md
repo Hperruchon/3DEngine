@@ -71,17 +71,17 @@ agent.
 
 ## Acceptance criteria
 
-- [ ] Example 1: the person moves the five panels to their places and fixes them with "Fix here"; each panel keeps its box;
+- [x] Example 1: the person moves the five panels to their places and fixes them with "Fix here"; each panel keeps its box;
       the back panel is free and each other panel is fixed; a move of the back panel moves each panel by the same distance.
-- [ ] Example 2: "Remove" on the back panel opens a card that names the joint with each shelf; "Remove with its joints"
+- [x] Example 2: "Remove" on the back panel opens a card that names the joint with each shelf; "Remove with its joints"
       removes them in one step; the person fixes the top shelf again; two undos give the back panel back.
-- [ ] Example 3: the preview of a shelf of the agent that is too wide shows its size and two overlaps, and Accept counts two
+- [x] Example 3: the preview of a shelf of the agent that is too wide shows its size and two overlaps, and Accept counts two
       new faults; the agent reads the reject; the preview of the right shelf shows no fault; the accept adds it.
-- [ ] Example 4: the agent names the selected panel from `GET /context`; the preview names the joint with each shelf that
+- [x] Example 4: the agent names the selected panel from `GET /context`; the preview names the joint with each shelf that
       becomes unresolved; the accept removes the panel, and the structure view lists the two joints.
-- [ ] An injection for each new rule makes a named test fail.
-- [ ] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
-      continuous integration passes.
+- [x] An injection for each new rule makes a named test fail.
+- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+      continuous integration passes (run 49773006690).
 - [ ] The owner runs `docs/guides/r45-the-shelf-with-the-agent.md`, and each example passes. A later task records this.
 
 ## Decisions
@@ -105,3 +105,5 @@ Self-review: I read the full diff before the commit. Each new rule has an inject
 ## Progress
 
 - 2026-12-16: opened. The owner said "Start R45" on 2026-12-15, and answered three questions and the size on 2026-12-16.
+- 2026-12-16: run 49773006690 of `0f506a08` passed each of its 7 jobs in attempt 1. Merged at v0.544 as Active: the row waits
+  for the run of the owner (ADR-0247 item 4).

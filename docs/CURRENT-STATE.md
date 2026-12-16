@@ -17712,7 +17712,7 @@ found two gaps, and the task closed both:
 The guide for an agent says both (`docs/guides/agent-loop.md`, section 7), and its example of the middle shelf gives the box.
 The run sheet gives the steps, the words to type to a real agent, the conditions to pass and a table of results.
 
-**Proof.** Tests (`ShelfLoopWindowTests`, on a device with no window): example 1: the five panels go to their places with
+**Proof.** Run 49773006690 of `0f506a08` passed each of its 7 jobs in attempt 1. Tests (`ShelfLoopWindowTests`, on a device with no window): example 1: the five panels go to their places with
 "Move" and keep their boxes after four "Fix here" taps; the back panel is free and each other panel is fixed; a move of the back
 panel by 100 mm moves each panel by 100 mm, and no joint fails. Example 2: "Remove" on the back panel sends nothing and opens a
 card with "Joint fixed with Bas" and "Joint fixed with Haut"; "Remove with its joints" removes the panel and its two joints, and
