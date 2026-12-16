@@ -7,7 +7,7 @@ date: 2026-11-22
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: ['0187', '0188', '0220']
+amended-by: ['0187', '0188', '0220', '0247']
 affects:
   - Engine.Core/Preview/**
   - Engine.Core/Features/KernelProjection.cs
@@ -265,3 +265,5 @@ serves P16, R25, K12 and P15b.
   10 (the backends, one fork for a burst, the stop and the cancel of a wait, a measure and a pair with a refusal).
 - 2026-12-06 · TASK-0529 · ADR-0220 items 2 and 3 amend items 2, 3 and 5: the fork of an agent stays open with its backend,
   and it replays the log and the commands of the agent at each commit of the person.
+- 2026-12-16 · TASK-0560 · ADR-0247 item 3 amends item 9: each measure also gives `box`, the box of the body from the query
+  `GetBoundingBox` on the fork.

@@ -361,7 +361,11 @@ The answer also gives three more differences (ADR-0185 items 8 to 10):
   `solved` (no free degree), `under` (a free degree) or `over` (an equation is not within its tolerance), with `freedom` and
   `residual`, the largest absolute residual of its constraints. Here no sketch changes.
 - `measures`: each body that the commands add or change, with the values of `GetMassProperties` after them and, for a changed
-  body, before them. `before` is null for an added body. Here the shelf has 1164 × 394 × 18 = 8,255,088 mm³.
+  body, before them. `before` is null for an added body. Here the shelf has 1164 × 394 × 18 = 8,255,088 mm³. Each measure
+  also gives `box`, the box of `GetBoundingBox` in the axes of the Document, so the size of the body is the length of each
+  side of its box (ADR-0247 item 3). The window shows it as "Size 1164 x 394 x 18".
+- `dependants`: for a `RemoveBody`, each object that uses the removed body and becomes unresolved (ADR-0246 item 6). A joint
+  also names the live body at its other end, in `otherBodyId` and `otherName` (ADR-0247 item 2).
 - `checks`: each pair with a body that the commands add, change or remove whose state changes, with the answer of
   `CheckInterference` before and after. The state is `apart`, `touching`, `overlapping`, `limit` (the pair is above the bound
   of work of the check, `E-CHECK-WORK-LIMIT`) or `refused`. A body that does not exist counts as apart, so `before` is null
@@ -389,7 +393,11 @@ The answer also gives three more differences (ADR-0185 items 8 to 10):
     {
       "bodyId": "<Milieu>",
       "before": null,
-      "after": { "mass": { "volume": 8255088, "centre": { "x": 300, "y": -3, "z": 1000 }, "facets": false }, "error": null }
+      "after": {
+        "mass": { "volume": 8255088, "centre": { "x": 300, "y": -3, "z": 1000 }, "facets": false },
+        "error": null,
+        "box": { "minX": -282, "minY": -200, "minZ": 991, "maxX": 882, "maxY": 194, "maxZ": 1009 }
+      }
     }
   ],
   "checks": [

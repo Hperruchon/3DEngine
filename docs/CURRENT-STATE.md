@@ -17689,3 +17689,51 @@ V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the host adds one call 
 unresolved list holds the serial section for one walk of the log only when the log changed, off the frame thread. Product
 milestones since the review of v0.531: 9 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12 and P25). The failed runs since the
 entry v0.542: none.
+
+## v0.544 — The shelf with the person and the agent: the four examples in the window, and the two gaps they found (R45, TASK-0560)
+
+Row R45, objective 11, G4 A of 2026-12-06: the four acceptance examples of items 1 to 4 of the review of the owner on the PC.
+On 2026-12-16 the owner took "Tests + run sheet", "Claude Code, real" and "Small in R45, else row", and then "Size row under
+volume" for a gap that the tests found. ADR-0247 records the decision and amends ADR-0185 item 9, ADR-0187 item 6 and
+ADR-0246 item 3. The task merges as Active: the row closes only after the owner does the run of
+`docs/guides/r45-the-shelf-with-the-agent.md`.
+
+**What changed.** `ShelfLoopWindowTests` runs each example in the window of the desktop host: `WindowDispatch` on the
+`HostedSession` of a real `DesktopSurface`, the scene of a device with no window, "Move", "Fix here" and its tap, "Remove" and
+its card, Reject and Accept, and a scripted agent that talks HTTP to the same surface (`GET /context`, `POST /proposals`, and
+the fork). The shelf is the five panels of the open case of the bookcase of K10a. Example 1 passed with no change. The tests
+found two gaps, and the task closed both:
+- A dependant of the kind `joint` named only its kind, so the card of the removal of the back panel said "Joint fixed" two
+  times. A joint entry now also gives `otherBodyId` and `otherName`, the live body at its other end, and the window writes
+  "Joint fixed with Bas" in the card, the unresolved rows and the panel of a preview.
+- The panel of a preview gave the volume of each body only. Each measure of a preview now also gives `box`, from the query
+  `GetBoundingBox` on the fork, and the comparison of two previews reads it. The panel shows "Size 1164 x 394 x 18" on a line
+  under the row of each body, with the size before and an arrow when the size changes, in amber.
+The guide for an agent says both (`docs/guides/agent-loop.md`, section 7), and its example of the middle shelf gives the box.
+The run sheet gives the steps, the words to type to a real agent, the conditions to pass and a table of results.
+
+**Proof.** Run 49773006690 of `0f506a08` passed each of its 7 jobs in attempt 1. Tests (`ShelfLoopWindowTests`, on a device with no window): example 1: the five panels go to their places with
+"Move" and keep their boxes after four "Fix here" taps; the back panel is free and each other panel is fixed; a move of the back
+panel by 100 mm moves each panel by 100 mm, and no joint fails. Example 2: "Remove" on the back panel sends nothing and opens a
+card with "Joint fixed with Bas" and "Joint fixed with Haut"; "Remove with its joints" removes the panel and its two joints, and
+no panel moves; the person fixes the top shelf to the left side; two undos give the back panel and its joints back. Example 3:
+a middle shelf of 1180 mm from the fork of the agent gives "Size 1180 x 394 x 18", two pairs with the sides that overlap, and
+"Accept · 2 new faults", and the Document does not change; the reject with "wrong-value" and a text reaches the agent; the shelf
+of 1164 mm gives no fault, and the accept puts it between the sides. Example 4: the agent reads the selected back panel from
+`GET /context`; the preview names it as the target, says "1 body goes", and lists the joint with each shelf; Accept says
+"· 1 body goes" and "· 2 become unresolved"; the accept removes the panel, and the structure view lists the two joints.
+`RemoveBodyTests` checks the other body of each joint of the back panel, and the new parent with its name after a move of the parent, `ProposalPreviewTests` the box before and after
+through the JSON of the surface, `ProposalAcceptTests` that another box or another body makes two previews differ, and
+`AgentGuideExamplesTests` the box of the guide. Thirteen injections, each restored from its saved text, made a named test fail: a joint that names its removed end, a live body that is not at its end, or no name; a measure with no box; a comparison of two previews that ignores the box; a wrong box in the guide; a window that writes no other body; a panel with no size, with no size before a change, with groups of digits in a size, or with a line of the unit that does not name the size; and, to show that the window tests read the window, "Fix here" with a joint that is not as placed, and "Move" that drops dz. One injection was not caught at first: the other body of a joint was also found through the chain of each live body, and no test needed it, because a joint follows its bodies through a move (ADR-0227). The task removed that clause, and a new test checks the other body after a move of the parent. A clean build gave 0 warnings, and `dotnet build 3DEngine.Android`
+passed.
+
+Not verified:
+- No person ran the four examples. That run is the proof of the row (ADR-0247 item 4).
+- The window tests run with no screen: they do not show that the card, the size line and the amber target are legible.
+- A real agent did not run the words of the run sheet.
+
+New tests: 4 in `ShelfLoopWindowTests` (each needs Vulkan, so the pipeline runs them on Ubuntu only) and 1 in `RemoveBodyTests`
+(it needs the native backend). The test list holds 3951 (2349 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1194 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries:
+10 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold no
+open finding. Product milestones since the review of v0.531: 10 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25 and R45).
+The failed runs since the entry v0.543: none.

@@ -51,6 +51,26 @@ public sealed class RemoveBodyTests
         return (feature, await Made(session, new TranslateCommand { BodyId = feature, Dx = x, Dy = y, Dz = z }, "bodyId"));
     }
 
+    // ADR-0247 item 2 (phase R45, TASK-0560): a joint follows its parent through a move (ADR-0227), so after the move the other body
+    // of the joint is the new parent, with the name that the move kept.
+    [NativeManifoldFact]
+    public async Task A_Joint_Names_The_Live_Body_At_Its_Other_End_After_A_Move_Of_It()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var back = await Made(session, new CreateBoxCommand { SizeX = 300, SizeY = 10, SizeZ = 400 }, "bodyId");
+        var side = await Made(session, new CreateBoxCommand { SizeX = 10, SizeY = 200, SizeZ = 400 }, "bodyId");
+        await Applied(session, new RenameBodyCommand { BodyId = back, NewName = "Fond" });
+        var joint = await Made(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = back, ParentFeatureId = back, ParentElement = "-x", ChildBodyId = side, AsPlaced = true }, "jointId");
+        var moved = await Made(session, new TranslateCommand { BodyId = back, Dx = 100, Dy = 0, Dz = 0 }, "bodyId");
+        var live = await session.Read((document, _) => document.Bodies.Select(body => body.Handle.Id).ToList());
+        Assert.Contains(moved, live);
+        Assert.DoesNotContain(back, live);
+
+        var entry = Assert.Single(await DependantsOf(session, (await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id != moved).Handle.Id))));
+        Assert.Equal((joint, (Guid?)moved, "Fond"), (entry.Id, entry.OtherBodyId, entry.OtherName));
+    }
+
     // Items 1 and 5: the body goes, the row of its feature names the removal as its consumer, and an Undo and a Redo swap it.
     [Fact]
     public async Task A_Removal_Consumes_The_Body_And_An_Undo_Gives_It_Back()
@@ -260,6 +280,10 @@ public sealed class RemoveBodyTests
         Assert.Equal(back, Assert.Single(removal.Bodies.Removed).Handle.Id);
         var named = removal.Dependants.Select(entry => (entry.Kind, entry.Id)).ToList();
         Assert.Equal([(Dependants.Joint, toLeft), (Dependants.Joint, toRight)], named.Where(entry => entry.Kind == Dependants.Joint));
+        // ADR-0247 item 2 (phase R45, TASK-0560): a joint names the live body at its other end.
+        Assert.Equal([((Guid?)left, "Cote gauche"), (right, "Cote droit")],
+            removal.Dependants.Where(entry => entry.Kind == Dependants.Joint).Select(entry => (entry.OtherBodyId, entry.OtherName)));
+        Assert.All(removal.Dependants.Where(entry => entry.Kind != Dependants.Joint), entry => Assert.Null(entry.OtherBodyId));
         Assert.Contains((Dependants.SheetDimension, dimension), named);
         Assert.DoesNotContain(named, entry => entry.Id == shelf);
 

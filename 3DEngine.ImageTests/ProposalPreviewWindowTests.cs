@@ -145,7 +145,7 @@ public sealed class ProposalPreviewWindowTests
             var proposal = Assert.Single(desk.Waiting());
             var lines = DesktopUi.PreviewLinesOf(named, proposal, [new LiveBody(bracket.Body, "Extrude", "Bracket", true), new LiveBody(bracket.Post, "Box", "Post", true)], "mm");
             Assert.Equal(
-                ["Measure", "Bracket", "Measure: volume in cubic mm", "Solver after", $"Plate: under, {sketch.After.Freedom} free", "Checks that change", $"{Named(pair.BodyIdA)} · {Named(pair.BodyIdB)}: apart → overlapping"],
+                ["Measure", "Bracket", "Size 60 x 40 x 10 → 75 x 40 x 25", "Measure: volume in cubic mm, size in mm", "Solver after", $"Plate: under, {sketch.After.Freedom} free", "Checks that change", $"{Named(pair.BodyIdA)} · {Named(pair.BodyIdB)}: apart → overlapping"],
                 lines.Select(line => line.Text));
             var shownVolume = Math.Round(volume, MidpointRounding.AwayFromZero).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
             Assert.Equal(("24 000", shownVolume), (lines[1].Before, lines[1].After));

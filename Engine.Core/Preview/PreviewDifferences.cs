@@ -1,4 +1,5 @@
 using Engine.Contracts;
+using Engine.Contracts.Geometry;
 using Engine.Contracts.Sketch;
 using Engine.Core.Queries;
 
@@ -53,7 +54,12 @@ public sealed record SketchChange(Guid SketchId, SketchState? Before, SketchStat
 
 // Item 9: the measures of one body, as the query GetMassProperties gives them, or the refusal of the query, for
 // example E-MESH-UNSUPPORTED for a mesh body.
-public sealed record BodyMeasure(MassProperties? Mass, ErrorDetail? Error);
+public sealed record BodyMeasure(MassProperties? Mass, ErrorDetail? Error)
+{
+    // ADR-0247 item 3 (phase R45, TASK-0560, the answer of the owner of 2026-12-16): the box of the body in the axes of the
+    // Document, as the query GetBoundingBox gives it, so the person and the agent read the size; null when the query refuses.
+    public Aabb? Box { get; init; }
+}
 
 // Item 9: one body that the proposal adds or changes, with its measures after the commands and, for a changed body, before
 // them. Before is null for a body that the proposal adds.
@@ -216,7 +222,8 @@ internal sealed class PreviewValues
         foreach (var id in after ? plan.Measured : plan.Measured.Where(plan.MeasuredBefore.Contains))
         {
             var mass = await session.Query<MassProperties>(new GetMassPropertiesQuery { BodyId = id }, ct).ConfigureAwait(false);
-            values.Measures[id] = new BodyMeasure(mass.Error is null ? mass.Result : null, mass.Error);
+            var box = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = id }, ct).ConfigureAwait(false);
+            values.Measures[id] = new BodyMeasure(mass.Error is null ? mass.Result : null, mass.Error) { Box = box.Error is null ? box.Result : null };
         }
 
         // Item 10 (Q4 A): one query for each pair, so the bound of work of the check applies to each pair. ADR-0188 item 8 (Q6 A):

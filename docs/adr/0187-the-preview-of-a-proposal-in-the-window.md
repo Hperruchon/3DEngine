@@ -7,7 +7,7 @@ date: 2026-11-23
 supersedes: []
 superseded-by: []
 amends: ['0092', '0109', '0125', '0185']
-amended-by: ['0188', '0218', '0246']
+amended-by: ['0188', '0218', '0246', '0247']
 affects:
   - Engine.Core/Preview/PreviewShape.cs
   - Engine.Core/Preview/DocumentFork.cs
@@ -183,3 +183,4 @@ authority diagram stays: the host projects a result of the engine into the rende
   checks, and in "Both" each body that goes has a dotted grey outline and the word "goes".
 - 2026-12-16 · TASK-0559 · ADR-0246 item 6 amends item 6: the panel lists the dependants of a removal under "These become
   unresolved:", in amber.
+- 2026-12-16 · TASK-0560 · ADR-0247 item 3 amends item 6: under the row of each body a line gives its size, "Size 1164 x 394 x 18".
