@@ -12,13 +12,14 @@ internal static class DependantTexts
 
     public const string DimensionText = "Dimension on a sheet";
 
-    // The words of one dependant: its kind and its name.
+    // The words of one dependant: its kind and its name. ADR-0247 item 2 (phase R45, TASK-0560): a joint also names the body at its
+    // other end, as "Joint fixed with Bas".
     public static string Of(DependantEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
         return entry.Kind switch
         {
-            Dependants.Joint => $"Joint {entry.Name}",
+            Dependants.Joint => entry.OtherName is { } other ? $"Joint {entry.Name} with {other}" : $"Joint {entry.Name}",
             Dependants.Group => $"Group {entry.Name}",
             Dependants.Requirement => $"Requirement {Short(entry.Name ?? string.Empty)}",
             Dependants.Datum => entry.Name is { } datum ? $"Datum {datum}" : "Datum on a face",

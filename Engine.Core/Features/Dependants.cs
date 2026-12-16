@@ -8,7 +8,14 @@ namespace Engine.Core.Features;
 // ADR-0246 item 3 (phase P25, TASK-0559): one dependant of a body. Kind is one of the kinds below. Name is the name of the object,
 // the kind of a joint, the text of a requirement, or null. BodyId is the body that it depends on. SheetId is the sheet of a
 // dimension, else null.
-public sealed record DependantEntry(string Kind, Guid Id, string? Name, Guid BodyId, Guid? SheetId = null);
+public sealed record DependantEntry(string Kind, Guid Id, string? Name, Guid BodyId, Guid? SheetId = null)
+{
+    // ADR-0247 item 2 (phase R45, TASK-0560): for a joint, the live body at its other end and the name of that body, so a person
+    // sees which body the joint holds or is held by; null for each other kind, and when no live body is at the other end.
+    public Guid? OtherBodyId { get; init; }
+
+    public string? OtherName { get; init; }
+}
 
 // ADR-0246 items 3 and 4: what uses a body. The chain of a body is the body and, for each step that made it, the bodies that the
 // step consumed: a Translate, a Rotate, a boolean and a Hole keep the faces of their operands, so a reference to one of them is a
@@ -82,7 +89,14 @@ public static class Dependants
 
         var joints = document.Joints.Where(joint => chain.Contains(joint.ParentBodyId) || chain.Contains(joint.ChildBodyId)).OrderBy(joint => Place(joint.Id)).ToList();
         var jointIds = joints.Select(joint => joint.Id).ToHashSet();
-        result.AddRange(joints.Select(joint => new DependantEntry(Joint, joint.Id, joint.Kind, body)));
+        // ADR-0247 item 2: the other end of a joint is the end outside the chain. A joint follows its bodies through a Translate, a
+        // Rotate or a boolean (row K32), so that end is a live body, or no body.
+        result.AddRange(joints.Select(joint =>
+        {
+            var end = chain.Contains(joint.ParentBodyId) ? joint.ChildBodyId : joint.ParentBodyId;
+            var other = document.Bodies.FirstOrDefault(live => live.Handle.Id == end);
+            return new DependantEntry(Joint, joint.Id, joint.Kind, body) { OtherBodyId = other?.Handle.Id, OtherName = other?.Name };
+        }));
 
         result.AddRange(document.Groups
             .Where(group => group.Members.Any(chain.Contains))

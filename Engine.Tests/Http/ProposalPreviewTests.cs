@@ -270,6 +270,8 @@ public sealed class ProposalPreviewTests
         Assert.Equal(extrude, measure.BodyId);
         Assert.Equal(new MassProperties(300, new DatumPoint(5, 3, 2.5), false), measure.Before!.Mass);
         Assert.Equal(new MassProperties(480, new DatumPoint(5, 3, 4), false), measure.After.Mass);
+        // ADR-0247 item 3 (phase R45, TASK-0560): the box of the body before and after, through the JSON of the surface.
+        Assert.Equal((new Aabb(0, 0, 0, 10, 6, 5), new Aabb(0, 0, 0, 10, 6, 8)), (measure.Before.Box, measure.After.Box));
 
         var pair = Assert.Single(preview.Checks!);
         Assert.Equal(new[] { extrude, above }.Order(), new[] { pair.BodyIdA, pair.BodyIdB });

@@ -113,12 +113,20 @@ internal sealed unsafe partial class DesktopUi
                 var before = measure.Before is null ? "new" : Volume(measure.Before);
                 var after = Volume(measure.After);
                 lines.Add(new($"Preview:measure:{index}", Name(measure.BodyId), before, after, Amber: before != after));
+                // ADR-0247 item 3 (phase R45, TASK-0560): the size of the body on its own line under its row, because three numbers
+                // do not fit a column; a size that changes gives the size before it and an arrow.
+                if (measure.After.Box is { } box)
+                {
+                    var (sizeBefore, sizeAfter) = (measure.Before?.Box is { } old ? Size(old) : null, Size(box));
+                    lines.Add(new($"Preview:size:{index}", sizeBefore is null || sizeBefore == sizeAfter ? $"Size {sizeAfter}" : $"Size {sizeBefore} {Arrow} {sizeAfter}",
+                        Amber: sizeBefore is not null && sizeBefore != sizeAfter));
+                }
             }
 
             if (card.Measures.Count > PreviewRows)
                 lines.Add(new("Preview:measure:more", $"and {card.Measures.Count - PreviewRows} more", Quiet: true));
             // The atlas of the fonts has no glyph for a cube sign, so the unit is in words.
-            lines.Add(new("Preview:unit", $"Measure: volume in cubic {unit}", Quiet: true));
+            lines.Add(new("Preview:unit", $"Measure: volume in cubic {unit}, size in {unit}", Quiet: true));
         }
 
         if (card.Bodies is { Removed.Count: > 0 } removed)
@@ -173,6 +181,14 @@ internal sealed unsafe partial class DesktopUi
 
     // A volume with groups of three digits, "320 000 000", or "no value" when the query refused the body.
     private static string Volume(BodyMeasure measure) => measure.Mass is { } mass ? Number(mass.Volume) : "no value";
+
+    // ADR-0247 item 3: the size of a box along x, y and z, each to at most two decimals with no group of digits, so "1164 x 394 x 18"
+    // is not read as more numbers. The atlas of the fonts has no multiplication sign, so the sign is the letter x.
+    internal static string Size(Engine.Contracts.Geometry.Aabb box)
+    {
+        static string Plain(double value) => Math.Round(value, 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture);
+        return $"{Plain(box.MaxX - box.MinX)} x {Plain(box.MaxY - box.MinY)} x {Plain(box.MaxZ - box.MinZ)}";
+    }
 
     // A number with groups of three digits: with no decimal from 100, so the column of a table stays narrow, and with at most two
     // decimals below 100. Presentation (ADR-0007): the preview keeps the value to the double.

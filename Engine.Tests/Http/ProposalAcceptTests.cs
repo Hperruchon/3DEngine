@@ -386,6 +386,10 @@ public sealed class ProposalAcceptTests
         Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [] }, Of(3, "n") with { Dependants = [joint] }));
         Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { Kind = Engine.Core.Features.Dependants.Group }] }));
         Assert.True(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { }] }));
+        // ADR-0247 items 2 and 3 (phase R45, TASK-0560): another body at the other end of a joint, or another box, changes the result.
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { OtherBodyId = body, OtherName = "Bas" }] }));
+        var measure = new MeasureChange(body, null, new BodyMeasure(null, null) { Box = new Aabb(0, 0, 0, 1, 1, 1) });
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Measures = [measure] }, Of(3, "n") with { Measures = [measure with { After = measure.After with { Box = new Aabb(0, 0, 0, 1, 1, 2) } }] }));
     }
 
     // Item 6: the comparison names each member of the records of a preview. A new member fails this test, so the comparison
@@ -396,7 +400,7 @@ public sealed class ProposalAcceptTests
         var named = new Dictionary<Type, string[]>
         {
             [typeof(ProposalPreview)] = ["ProposalId", "State", "DocumentVersion", "Results", "FailedIndex", "FailedCode", "Bodies", "Sketches", "Measures", "Checks", "Error", "Dependants"],
-            [typeof(Engine.Core.Features.DependantEntry)] = ["Kind", "Id", "Name", "BodyId", "SheetId"],
+            [typeof(Engine.Core.Features.DependantEntry)] = ["Kind", "Id", "Name", "BodyId", "SheetId", "OtherBodyId", "OtherName"],
             [typeof(CommandResult)] = ["CommandId", "CommandName", "Status", "AppliedAtSeq", "DocumentVersion", "Outputs", "Diagnostics", "Error", "DurationMs"],
             [typeof(Diagnostic)] = ["Severity", "Code", "Message", "Path", "Data"],
             [typeof(ErrorDetail)] = ["Code", "Message", "Cause", "Retriable"],
@@ -405,7 +409,7 @@ public sealed class ProposalAcceptTests
             [typeof(SketchChange)] = ["SketchId", "Before", "After"],
             [typeof(SketchState)] = ["State", "Freedom", "Residual"],
             [typeof(MeasureChange)] = ["BodyId", "Before", "After"],
-            [typeof(BodyMeasure)] = ["Mass", "Error"],
+            [typeof(BodyMeasure)] = ["Mass", "Error", "Box"],
             [typeof(MassProperties)] = ["Volume", "Centre", "Facets"],
             [typeof(DatumPoint)] = ["X", "Y", "Z"],
             [typeof(PairChange)] = ["BodyIdA", "BodyIdB", "Before", "After"],

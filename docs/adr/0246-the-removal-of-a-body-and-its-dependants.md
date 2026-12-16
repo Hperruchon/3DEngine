@@ -1,13 +1,13 @@
 ---
 id: 0246
 title: The removal of a body, and its dependants as unresolved references
-status: Accepted
+status: Amended
 topic: Feature graph, window, agent
 date: 2026-12-16
 supersedes: []
 superseded-by: []
 amends: ['0054', '0122', '0131', '0187', '0218']
-amended-by: []
+amended-by: ['0247']
 affects:
   - Engine.Core/Commands/RemoveBodyCommand.cs
   - Engine.Core/Commands/RemoveBodyCommandHandler.cs
@@ -169,3 +169,5 @@ and the new row R50 makes a ring that turns.
 
 - 2026-12-16 · TASK-0559 · Accepted with the four answers of the owner of 2026-12-15 and the answer of 2026-12-16 on a small
   ring. Amends ADR-0054 item 3, ADR-0122 item 1, ADR-0131 item 1, ADR-0187 item 6 and ADR-0218 item 1.
+- 2026-12-16 · TASK-0560 · ADR-0247 item 2 amends item 3: a joint entry also names the live body at its other end, so the window
+  writes "Joint fixed with Bas".

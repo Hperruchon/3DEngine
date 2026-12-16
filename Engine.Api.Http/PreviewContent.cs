@@ -51,7 +51,7 @@ internal static class PreviewContent
 
     // The mass properties hold no list, so the equality of the record compares content.
     private static bool SameMeasure(BodyMeasure? a, BodyMeasure? b)
-        => a is null || b is null ? a is null && b is null : a.Mass == b.Mass && a.Error?.Code == b.Error?.Code;
+        => a is null || b is null ? a is null && b is null : a.Mass == b.Mass && a.Error?.Code == b.Error?.Code && a.Box == b.Box;
 
     // The answer of the check of one pair holds no list, so the equality of the record compares content.
     private static bool SamePair(PairState? a, PairState? b)
