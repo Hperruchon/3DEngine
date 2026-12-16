@@ -49,7 +49,7 @@ public class RingImageTests
             // ADR-0101 item 3 (TASK-0315): a box has Move, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
             // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn", where the ring has room for it.
             // ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint".
-            Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+            Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel, DesktopUi.RenameLabel], ui.RingLabels);
             ring = DesktopUi.Layout(new Vector2(Width, Height), centre, 7, size);
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>

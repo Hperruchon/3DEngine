@@ -128,6 +128,7 @@ public sealed class DocumentFileTests : IDisposable
         ["SetExtrudeDistance"] = new SetExtrudeDistanceCommand { ExtrudeId = Guid.NewGuid(), Distance = -7.25 },
         ["SetBoxSize"] = new SetBoxSizeCommand { BoxId = Guid.NewGuid(), SizeX = 1.5, SizeY = 2.25, SizeZ = 3.125 },
         ["SetCylinderSize"] = new SetCylinderSizeCommand { CylinderId = Guid.NewGuid(), Radius = 4.5, Height = 6.75 },
+        ["RemoveBody"] = new RemoveBodyCommand { BodyId = Guid.NewGuid() },
         ["CreateDatum"] = new CreateDatumCommand { FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), DatumName = "Wall" },
         ["AddSketchReference"] = new AddSketchReferenceCommand { SketchId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "sideEdge", ItemId = Guid.NewGuid() },
         ["AddPartReference"] = new AddPartReferenceCommand { Part = new string('b', 64), Version = 7, X = -2.5, Y = 0.125, Z = 1e-3 },

@@ -124,6 +124,16 @@ internal sealed unsafe partial class DesktopUi
         if (card.Bodies is { Removed.Count: > 0 } removed)
             lines.Add(new("Preview:removed", removed.Removed.Count == 1 ? "1 body goes" : $"{removed.Removed.Count} bodies go", Quiet: true));
 
+        // ADR-0246 item 6 (phase P25, TASK-0559): each dependant of a removal, in amber, as it becomes unresolved.
+        if (card.Dependants.Count > 0)
+        {
+            lines.Add(new("Preview:unresolved", BecomeUnresolvedText, Quiet: true));
+            foreach (var (dependant, index) in card.Dependants.Take(PreviewRows).Select((dependant, index) => (dependant, index)))
+                lines.Add(new($"Preview:unresolved:{index}", DependantTexts.Of(dependant), Amber: true));
+            if (card.Dependants.Count > PreviewRows)
+                lines.Add(new("Preview:unresolved:more", $"and {card.Dependants.Count - PreviewRows} more", Quiet: true));
+        }
+
         // The state of the solver after the commands (ADR-0187 item 6), as the gap G12 of the render: "solved, 2 free".
         if (card.Sketches.Count > 0)
         {

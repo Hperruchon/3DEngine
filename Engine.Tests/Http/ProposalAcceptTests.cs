@@ -381,6 +381,11 @@ public sealed class ProposalAcceptTests
         Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { FailedIndex = 0 }));
         Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { Checks = [] }));
         Assert.False(PreviewContent.Same(Of(3, "n"), Of(3, "n") with { Sketches = [new SketchChange(body, null, new SketchState(SketchStates.Solved, 0, 0))] }));
+        // ADR-0246 item 6: a dependant that is new, or another one, changes the result.
+        var joint = new Engine.Core.Features.DependantEntry(Engine.Core.Features.Dependants.Joint, body, "fixed", body);
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [] }, Of(3, "n") with { Dependants = [joint] }));
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { Kind = Engine.Core.Features.Dependants.Group }] }));
+        Assert.True(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { }] }));
     }
 
     // Item 6: the comparison names each member of the records of a preview. A new member fails this test, so the comparison
@@ -390,7 +395,8 @@ public sealed class ProposalAcceptTests
     {
         var named = new Dictionary<Type, string[]>
         {
-            [typeof(ProposalPreview)] = ["ProposalId", "State", "DocumentVersion", "Results", "FailedIndex", "FailedCode", "Bodies", "Sketches", "Measures", "Checks", "Error"],
+            [typeof(ProposalPreview)] = ["ProposalId", "State", "DocumentVersion", "Results", "FailedIndex", "FailedCode", "Bodies", "Sketches", "Measures", "Checks", "Error", "Dependants"],
+            [typeof(Engine.Core.Features.DependantEntry)] = ["Kind", "Id", "Name", "BodyId", "SheetId"],
             [typeof(CommandResult)] = ["CommandId", "CommandName", "Status", "AppliedAtSeq", "DocumentVersion", "Outputs", "Diagnostics", "Error", "DurationMs"],
             [typeof(Diagnostic)] = ["Severity", "Code", "Message", "Path", "Data"],
             [typeof(ErrorDetail)] = ["Code", "Message", "Cause", "Retriable"],

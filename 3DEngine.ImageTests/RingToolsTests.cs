@@ -52,9 +52,10 @@ public sealed class RingToolsTests
         using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
         Step(ui, Landscape, Extrude, Made);
         Step(ui, Landscape, Extrude, Made);
-        // ADR-0122 item 1 (phase R20b, TASK-0348): "Dimensions" is before "Rename". Phase R27 (TASK-0503): "Turn" after "Move", where the
+        // ADR-0122 item 1 (phase R20b, TASK-0348): "Dimensions" is before "Rename". ADR-0246 item 8 (phase P25, TASK-0559): on these
+        // rings "Remove" takes the place of "Dimensions", after "Hide". Phase R27 (TASK-0503): "Turn" after "Move", where the
         // ring has room for it. ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint" after "Turn".
-        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel, DesktopUi.RenameLabel], ui.RingLabels);
 
         Assert.Equal([new EditSketchAction(SketchStep)], Tap(ui, Landscape, Extrude, Made, DesktopUi.RingItem(DesktopUi.EditSketchLabel)));
         Assert.Null(ui.ItemRectangle(DesktopUi.RenameItem));
@@ -72,13 +73,13 @@ public sealed class RingToolsTests
         Step(ui, Landscape, Box, [Made[0]]);
         Step(ui, Landscape, Box, [Made[0]]);
         // ADR-0233 item 1 (TASK-0545): "Fix here" and "Face on face" after "Joint".
-        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.FixHereLabel, DesktopUi.FaceOnFaceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel, DesktopUi.RenameLabel], ui.RingLabels);
+        Assert.Equal([DesktopUi.MoveLabel, DesktopUi.TurnLabel, DesktopUi.JointLabel, DesktopUi.FixHereLabel, DesktopUi.FaceOnFaceLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel, DesktopUi.RenameLabel], ui.RingLabels);
 
         // Phase R27 (TASK-0503): the portrait ring has no room for "Turn", so it keeps its tools. ADR-0228 item 4: nor for "Joint".
         var portrait = new Vector2(390, 844);
         Step(ui, portrait, Extrude, Made);
         Step(ui, portrait, Extrude, Made);
-        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel], ui.RingLabels);
+        Assert.Equal([DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel], ui.RingLabels);
     }
 
     // Item 2: the segments of a landscape ring span at most four segments, so the top one ends before Accept of a proposal at

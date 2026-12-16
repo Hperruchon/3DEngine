@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0084', '0099']
-amended-by: ['0135']
+amended-by: ['0135', '0246']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Rows.cs
   - 3DEngine.App/Ui/DesktopUi.Panel.cs
@@ -99,3 +99,5 @@ No person used the change on a tablet or on the S23.
 - 2026-12-04 · TASK-0510 · Item 1 (phase P0.207, register entry R-0079): while a proposal waits, the first rows also show
   only where they have room above the ring. Until TASK-0510 they covered Hide, Focus and Dimensions at 360 by 560 to 512 by
   560 and at 360 by 640.
+- 2026-12-16 · TASK-0559 · ADR-0246 item 8 amends item 1: on a portrait display "Remove" takes the place of "Dimensions" on
+  the ring of a selected body, so the net of the views turns the dimensions on.

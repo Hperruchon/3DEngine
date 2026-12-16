@@ -59,7 +59,11 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
         => Host.Proposals.Kept(id) is not { Preview: var preview } kept
             ? null
             : new PreviewCard(preview.ProposalId, preview.DocumentVersion, kept.Current, preview.Error?.Code, preview.FailedIndex, preview.FailedCode,
-                preview.Bodies, preview.Sketches ?? [], preview.Measures ?? [], preview.Checks ?? [], kept.Shapes, kept.ShapesLeftOut, kept.Held);
+                preview.Bodies, preview.Sketches ?? [], preview.Measures ?? [], preview.Checks ?? [], kept.Shapes, kept.ShapesLeftOut, kept.Held)
+            {
+                // ADR-0246 item 6 (phase P25, TASK-0559).
+                Dependants = preview.Dependants ?? [],
+            };
 
     // ADR-0243 item 1 (phase R39, TASK-0556): the context of the window as the message of the surface. The host checks its form; a
     // refused message keeps the last one, and the window has no line for it, because the person did nothing wrong.

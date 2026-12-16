@@ -247,9 +247,9 @@ public sealed class AcceptConsequenceTests
 
     // The counts from the fork of a real proposal, and the pictures. A shelf of 60 by 40 by 10 and a post of 10 by 10 by 10 at
     // z 15 to 25 above it. The proposal moves the post down by 15 with Translate, which consumes the post and makes a new body, so
-    // the post goes and the new post overlaps the shelf: "Accept · 1 new fault · 1 body goes". The engine has no command that
-    // removes one body alone; a boolean consumes two. In "Both" about half of the points along the edges of the post that goes
-    // are grey; in "Before" none is. The validation layer gives no message.
+    // the post goes and the new post overlaps the shelf: "Accept · 1 new fault · 1 body goes". Until TASK-0559 (ADR-0246) the
+    // engine had no command that removes one body alone. In "Both" about half of the points along the edges of the post that
+    // goes are grey; in "Before" none is. The validation layer gives no message.
     [VulkanImageFact]
     public async Task The_Fork_Gives_The_Counts_And_The_Body_That_Goes_Has_A_Dotted_Grey_Outline()
     {
@@ -376,6 +376,27 @@ public sealed class AcceptConsequenceTests
 
     // The desktop host of a test, with a document file in a new folder, as ProposalPreviewWindowTests starts it.
     // ADR-0220 (TASK-0529): AgentForkWindowTests starts its host here too.
+    // ADR-0246 item 6 (phase P25, TASK-0559): the host gives the dependants of a removal of a proposal to the card of the preview,
+    // and Accept counts them under the bodies that go.
+    [Fact]
+    public async Task The_Host_Gives_The_Dependants_Of_A_Removal_To_The_Preview()
+    {
+        await Hosted(async surface =>
+        {
+            var session = surface.Host.Session;
+            var back = Out(await session.Apply(new CreateBoxCommand { SizeX = 60, SizeY = 4, SizeZ = 40 }), "bodyId");
+            var side = Out(await session.Apply(new CreateBoxCommand { SizeX = 4, SizeY = 40, SizeZ = 40 }), "bodyId");
+            var joint = Out(await session.Apply(new AddJointCommand
+            {
+                Kind = Engine.Contracts.Joints.JointRecord.Fixed, ParentBodyId = back, ParentFeatureId = back, ParentElement = "-x", ChildBodyId = side, AsPlaced = true,
+            }), "jointId");
+            var id = await PostProposal(surface, $"{{\"summary\":\"Remove the back\",\"commands\":[{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}]}}");
+            var preview = new HostedSession(surface.Host).Preview(id) ?? throw new InvalidOperationException("No preview.");
+            Assert.Equal(joint, Assert.Single(preview.Dependants).Id);
+            Assert.Equal(["Accept", "· 1 body goes", "· 1 becomes unresolved"], DesktopUi.AcceptLines(preview));
+        });
+    }
+
     internal static async Task Hosted(Func<DesktopSurface, Task> test)
     {
         var folder = Path.Combine(Path.GetTempPath(), "3de-accept-consequence-" + Guid.NewGuid().ToString("N"));

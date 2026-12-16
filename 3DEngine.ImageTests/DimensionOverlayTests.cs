@@ -52,6 +52,18 @@ public class DimensionOverlayTests
         => new(kind, 1, kind == DeviceKind.Mouse ? 0UL : 3UL, at.X, at.Y, 1,
             kind == DeviceKind.Mouse ? PointerButtons.Left : PointerButtons.None, KeyModifiers.None, phase, 0);
 
+    // ADR-0246 item 8 (phase P25, TASK-0559): on this portrait display "Remove" takes the place of "Dimensions" on the ring, so the
+    // net of the views turns the dimensions on and off with a selected body. Until TASK-0559 the segment of the ring did.
+    private static void ToggleDimensions(DesktopUi ui, DeviceKind kind)
+    {
+        ui.OpenViews();
+        Step(ui);
+        Step(ui);
+        Tap(ui, kind, DesktopUi.DimensionsLabel);
+        Tap(ui, kind, DesktopUi.ViewsLabel);
+        Step(ui);
+    }
+
     private static void Tap(DesktopUi ui, DeviceKind kind, string label, Guid? selection = null)
     {
         var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The window has no control {label}.");
@@ -95,11 +107,12 @@ public class DimensionOverlayTests
         Step(ui);
         Step(ui);
         Assert.Null(ui.ItemRectangle(DesktopUi.HiddenTooItem));
-        Tap(ui, kind, DesktopUi.RingItem(DesktopUi.DimensionsLabel));
+        Assert.DoesNotContain(DesktopUi.DimensionsLabel, ui.RingLabels);
+        ToggleDimensions(ui, kind);
         Assert.True(ui.ShowDimensions);
         Tap(ui, kind, DesktopUi.HiddenTooItem);
         Assert.True(ui.HiddenToo);
-        Tap(ui, kind, DesktopUi.RingItem(DesktopUi.DimensionsLabel));
+        ToggleDimensions(ui, kind);
         Assert.False(ui.ShowDimensions);
         Assert.Null(ui.ItemRectangle(DesktopUi.HiddenTooItem));
     }
@@ -142,7 +155,7 @@ public class DimensionOverlayTests
         using var ui = Opened();
         Assert.Null(ui.ItemRectangle(DesktopUi.SizeLabel));
 
-        Tap(ui, DeviceKind.Mouse, DesktopUi.RingItem(DesktopUi.DimensionsLabel));
+        ToggleDimensions(ui, DeviceKind.Mouse);
 
         Assert.NotNull(ui.ItemRectangle(DesktopUi.SizeLabel));
     }

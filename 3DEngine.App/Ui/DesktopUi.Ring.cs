@@ -465,6 +465,7 @@ internal sealed unsafe partial class DesktopUi
             return;
 
         var labels = new List<string>();
+        var removes = false;
         if (_sketchActive)
         {
             // ADR-0086 items 1 and 2: while a sketch is active, the ring holds its tools in the place of the tools of a body.
@@ -538,6 +539,8 @@ internal sealed unsafe partial class DesktopUi
             if (_face?.Primitive is not null)
                 labels.Add(SetSizeLabel);
             labels.Add(body.Visible ? HideLabel : ShowLabel);
+            // ADR-0246 item 8 (phase P25, TASK-0559): "Remove" comes after Hide when the ring is complete, below.
+            removes = true;
             // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" after Hide.
             labels.Add(FocusLabel);
             // ADR-0122 item 1 (phase R20b, TASK-0348): "Dimensions" after Focus, so a person turns the dimensions on and off with
@@ -588,6 +591,23 @@ internal sealed unsafe partial class DesktopUi
                 labels.Remove(spare);
             }
         }
+
+        // ADR-0246 item 8 (phase P25, TASK-0559, the answer of the owner of 2026-12-16): "Remove" goes after Hide on the ring that the
+        // rules above made, when that ring with it keeps its inner radius and its segments stay in RingSpan. Else "Remove" takes the
+        // place of "Dimensions", whose toggle the command line and the panel keep. With no "Dimensions" on the ring, the command
+        // line keeps "Remove". So each ring keeps the count and the layout that it had before P25, or gets one segment more where
+        // that segment has room. The roadmap row R50 makes a ring that turns, which gives room to each tool.
+        if (removes && !_sketchActive)
+        {
+            var after = labels.FindIndex(label => label == HideLabel || label == ShowLabel) + 1;
+            var now = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
+            var trial = Layout(displaySize, at, labels.Count + 1, size, _inset, _anchorsTop, TargetSize);
+            if (trial.Inner == now.Inner && ((labels.Count + 1) * trial.Segment) + (labels.Count * RingGap) <= RingSpan + 0.001f)
+                labels.Insert(after, RemoveBodyLabel);
+            else if (labels.Remove(DimensionsLabel))
+                labels.Insert(after, RemoveBodyLabel);
+        }
+
         var ring = sketchRing
             ? SketchLayout(displaySize, at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + LeastControlHeight + 8f, TargetSize)
             : Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
@@ -802,6 +822,9 @@ internal sealed unsafe partial class DesktopUi
             _actions.Add(new EditSizeAction(primitive.Feature));
         else if (label == HideLabel || label == ShowLabel)
             _actions.Add(new SetVisibleAction(body.Id, !body.Visible));
+        // ADR-0246 item 8: the host reads the dependants, and removes the body or opens the card.
+        else if (label == RemoveBodyLabel)
+            _actions.Add(new RemoveBodyAction(body.Id));
         else if (label == SketchOnFaceButtonLabel)
             _actions.Add(new SketchOnSelectedFaceAction());
         // ADR-0101 items 3 and 5: "Focus" starts a focus on the body, or ends it.

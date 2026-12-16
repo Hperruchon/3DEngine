@@ -783,7 +783,7 @@ public sealed class ProposalPreviewTests
             using var response = await served.Http.GetAsync($"/proposals/{id}/preview");
             var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
             Assert.Equal(
-                ["proposalId", "state", "documentVersion", "results", "failedIndex", "failedCode", "bodies", "sketches", "measures", "checks", "error"],
+                ["proposalId", "state", "documentVersion", "results", "failedIndex", "failedCode", "bodies", "sketches", "measures", "checks", "error", "dependants"],
                 body.EnumerateObject().Select(member => member.Name));
         }
     }

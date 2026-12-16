@@ -377,7 +377,10 @@ public sealed partial class Proposals
                 fork.Sketches,
                 fork.Measures,
                 fork.Checks,
-                null), fork.Shapes, fork.ShapesLeftOut);
+                null)
+            {
+                Dependants = fork.Dependants,
+            }, fork.Shapes, fork.ShapesLeftOut);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -425,7 +428,12 @@ public sealed record ProposalPreview(
     IReadOnlyList<SketchChange>? Sketches,
     IReadOnlyList<MeasureChange>? Measures,
     IReadOnlyList<PairChange>? Checks,
-    ErrorDetail? Error);
+    ErrorDetail? Error)
+{
+    // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed, which become
+    // unresolved; null for a failed preview.
+    public IReadOnlyList<Engine.Core.Features.DependantEntry>? Dependants { get; init; }
+}
 
 // ADR-0187 item 3 (phase R25, TASK-0462): the last preview of a proposal as the window reads it: the preview of the route, the
 // shapes after the commands (empty with no KeepShapes or for a failed preview), the count of the bodies whose shape is above

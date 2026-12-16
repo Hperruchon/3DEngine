@@ -183,6 +183,9 @@ internal static class Regeneration
             {
                 if (document.Bodies.FirstOrDefault(body => body.Handle.Id == handle) is { } live)
                     return live;
+                // ADR-0246 item 5 (phase P25, TASK-0559): a removed body has no solid to rebuild, and its removal is no fault.
+                if (list.Consumer(handle) is RemoveBodyCommand)
+                    return null;
                 if (list.Consumer(handle) is not { } consumer || !FeatureList.Creates(consumer))
                 {
                     Diagnostics.Add(new Diagnostic(

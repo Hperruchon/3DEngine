@@ -199,6 +199,8 @@ internal sealed unsafe partial class DesktopUi
             ImGui.PopFont();
         StructureRows = drawn;
         StructureLefts = lefts;
+        // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants under the bodies.
+        UnresolvedRows();
 
         // ADR-0174 item 3: "Show all" only while a body is hidden, with the gap of two items above it.
         if (bodies.Any(body => !body.Visible))

@@ -17637,3 +17637,55 @@ host keeps one call for each tested function; the note reads the same check, and
 feature of a selected face. Product
 milestones since the review of v0.531: 8 (P11d2, P11e, R38b1, R38b2, P23, R39, P28 and P12). The failed runs since the entry
 v0.541: attempt 1 of run 49569822773, whose job "Gate on macos-latest" was cancelled with no runner.
+
+## v0.543 — The removal of a body, and its dependants as unresolved references (P25, TASK-0559)
+
+Row P25, objective 11, item 2 of the review of the owner on the PC and G8 A of 2026-12-06. On 2026-12-15 the owner said "Start
+R45", chose "P25 first, then R45", and took "A consumer with no output", "All, datums frozen", "Card if dependants" and "Card +
+tree", each the recommended option. On 2026-12-16 the owner chose that "Dimensions" makes room for "Remove" on a small ring, and
+asked for a ring that turns: the new row R50. ADR-0246 records the decision and amends ADR-0054 item 3, ADR-0122 item 1,
+ADR-0131 item 1, ADR-0187 item 6 and ADR-0218 item 1.
+
+**What changed.** A new command, `RemoveBody`, consumes a live body and makes none, as a consumer of the feature list, so the bus,
+the undo and the redo need no new rule, and an undo gives the body back. A body that is not live is refused with
+`E-GEOM-BODY-NOT-FOUND`. `Dependants.Of` names what uses a body and the bodies of its chain: the joints, the groups, the
+requirements, the datums on its faces, the sketches on those datums or with a reference to it, and the dimensions of a sheet of
+its values. The new query `GetBodyDependants` gives them for one body, or, with no body, for each body that a removal removed. A
+datum on a removed face keeps its last plane with `W-DATUM-REFERENCE-FAILED`, and a reference of a sketch keeps its last points
+with `W-SKETCH-REFERENCE-FAILED`; `DatumResolver` gives the same reason at each later rebuild, and the regeneration stops at a
+removed body with no warning. The preview of a proposal gains `dependants`, which the comparison at an accept reads. In the
+window, "Remove" follows "Hide" on the ring, with the icon of a bin, and is in the command line. A body with no dependant goes at
+once; a body with dependants opens a card with the list, "Remove", "Remove with its joints" (the joints and the body in one group
+of commands, one step of undo) and "Cancel". The structure view lists the unresolved dependants under the bodies, with "Remove"
+for a joint, a group, a requirement and a dimension. The panel of a preview lists the dependants in amber, and Accept says
+"· N become unresolved". On a ring with no room for one more segment "Remove" takes the place of "Dimensions", so each ring keeps
+its count and its layout; on a phone the ring of a box is "Move", "Hide", "Remove" and "Focus". The net of the views and the
+command line keep the toggle of the dimensions. A comment of `AcceptConsequenceTests` that said no command removes one body is
+corrected. The next row of the shelf is R45.
+
+**Proof.** Run 49692731363 of `d6c9036e` passed each of its 7 jobs in attempt 1. Tests (`RemoveBodyTests`): the acceptance of the row: a proposal removes the back panel of the shelf, and the preview
+names its two joints and the dimension of its sketch, and not the joint of the top and the bottom; with the two joints removed
+first it names no joint. A removal consumes the body and an undo gives it back; a body that is not live is refused; each kind of
+dependant is named, in the order of the kinds, and becomes unresolved, with the warnings and the faults; a new datum on a removed
+face is refused; an undo clears each fault; an edit of a removed box rebuilds nothing; a saved file opens with the body removed.
+Tests (`RemoveBodyUiTests`, `WindowDispatchTests`, `AcceptConsequenceTests`): "Remove" follows "Hide" on the ring with its icon and
+is in the command line; the card names the dependants, each button gives its action and closes it, and a change of the selection
+closes it; the structure view lists the unresolved dependants with "Remove" where a command removes one; the panel of a preview
+and Accept name them; the host gives them to the card of the preview; a body with no dependant goes at once, "Remove with its
+joints" sends one group that one undo reverses, and "Remove" on an unresolved joint sends `RemoveJoint`. The tests of the rings
+of `RingDimensionsTests`, `RingToolsTests`, `RingImageTests`, `CornerRingLabelsTests` and `DimensionOverlayTests` now expect
+"Remove" in the place of "Dimensions" on a small ring, and each other ring test passes with no change. Forty-one injections, each restored from its saved text, made a named test fail: a removal that consumes no body; a removal that is no consumer of the feature list; another code for a body that is not live; no fault for a datum or for a reference of a sketch; other texts of the removal and of the resolver; a resolver that resolves a face or an edge of a removed body; a rebuild of a removed chain that warns; a joint whose child goes, a group of the removed body only, a requirement on a dependant joint, a datum on the box of the chain, a sketch on a dependant datum or with a reference to the chain, and a dimension of a constraint or of a dependant sketch, each not named; the joints out of the order of the log; a query with no body that gives nothing, or that refuses a removed body; a fork, a surface or a host that drops the dependants; a comparison of two previews that ignores them; "Remove" that never adds a segment, that takes the place of "Focus", that is not right after "Hide", that hides the body, that has no icon, or that the command line sends as a hide; a card with "Remove with its joints" and no joint, that stays after a change of the selection, or that keeps the joints; "Remove" on each unresolved row or on a joint of a group; a removal outside the group of its joints; "Remove" on an unresolved joint that sends nothing; an unresolved list that is never read; a body with no dependant that opens the card; Accept with no count of the dependants; and dependants that are not amber in the panel. Three injections were not caught at first: the two of the texts and of the edge now meet a later rebuild in the test of each kind, and the one of the surface runs on the test of the host. A clean build gave
+0 warnings, and `dotnet build 3DEngine.Android` passed.
+
+Not verified:
+- No person removed a body in the window or on the phone. The look of the icon of a bin and of the card.
+- The host reads the unresolved list off the frame thread when the count of the log changes; nobody timed the read.
+
+New tests: 6 in `RemoveBodyTests` (2 need the native backend), 4 in `RemoveBodyUiTests`, 1 in `WindowDispatchTests` and 1 in
+`AcceptConsequenceTests`. The test list holds 3946 (2348 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1190 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none; three codes get a line
+"Since TASK-0559 also". Open findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold two open findings,
+V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the host adds one call to a tested function, and the read of the
+unresolved list holds the serial section for one walk of the log only when the log changed, off the frame thread. Product
+milestones since the review of v0.531: 9 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12 and P25). The failed runs since the
+entry v0.542: none.

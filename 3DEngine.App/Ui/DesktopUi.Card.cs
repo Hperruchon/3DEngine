@@ -26,7 +26,12 @@ internal sealed unsafe partial class DesktopUi
     internal void ShowStatusCard(IReadOnlyList<ConstraintCard.Line>? lines) => _statusLines = lines;
 
     // Item 5: a tap on "Status" opens the card of the body, and a second tap closes it.
-    private void ToggleStatus(LiveBody body) => _statusBody = _statusBody == body.Id ? null : body.Id;
+    // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal is in the same place, so it closes.
+    private void ToggleStatus(LiveBody body)
+    {
+        _statusBody = _statusBody == body.Id ? null : body.Id;
+        _removeCard = null;
+    }
 
     // Item 5: the card, with the name of the body first. A line of a constraint that fails has the colour of a contact. A long line
     // wraps inside the display.

@@ -1004,6 +1004,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         // ADR-0245 item 8 (phase P12, TASK-0558): the check keeps the pairs, so the note of an edit of a size names the new pairs.
         var overlaps = _overlaps.Check(session, _shapes.Count, () => Task.Run(async () =>
             OverlapCheck.FaultPairs(await session.Query<Engine.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
+        // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants of the removed bodies, for the structure view.
+        _ui.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps)
         {
             Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : "a body"),

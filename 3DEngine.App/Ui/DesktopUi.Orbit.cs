@@ -62,7 +62,7 @@ internal sealed unsafe partial class DesktopUi
 
     // The labels that RingIcon draws an icon for. A kind of a constraint has none, so it keeps the plate of a wide label.
     private static readonly HashSet<string> RingIconLabels =
-        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, SetSizeLabel, HideLabel, ShowLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel, NewLabel, PartSketchLabel, BodiesLabel, PartImagesLabel, ShowHiddenLabel,
+        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, SetSizeLabel, HideLabel, ShowLabel, RemoveBodyLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel, NewLabel, PartSketchLabel, BodiesLabel, PartImagesLabel, ShowHiddenLabel,
          // ADR-0184 item 1 (phase R26, TASK-0447): the tools of the section.
          SectionLabel, SectionPlaneLabel, SectionOffsetLabel, SectionFlipLabel,
          // ADR-0199 item 2 (phase R23, TASK-0497): the tool of a pivot.
@@ -101,6 +101,12 @@ internal sealed unsafe partial class DesktopUi
             case SetSizeLabel:
                 list.AddRect(c - new Vector2(h * 0.8f, h * 0.8f), c + new Vector2(h * 0.8f, h * 0.8f), ink, 0f, ImDrawFlags.None, w);
                 list.AddLine(c, c + new Vector2(h, -h), ink, w);
+                return true;
+            // ADR-0246 item 8 (phase P25, TASK-0559): a bin with a lid for "Remove".
+            case RemoveBodyLabel:
+                list.AddLine(c + new Vector2(-h, -h * 0.6f), c + new Vector2(h, -h * 0.6f), ink, w);
+                list.AddLine(c + new Vector2(-h * 0.3f, -h), c + new Vector2(h * 0.3f, -h), ink, w);
+                list.AddQuad(c + new Vector2(-h * 0.7f, -h * 0.6f), c + new Vector2(h * 0.7f, -h * 0.6f), c + new Vector2(h * 0.55f, h), c + new Vector2(-h * 0.55f, h), ink, w);
                 return true;
             case HideLabel:
             case ShowLabel:

@@ -11,7 +11,8 @@ namespace ThreeDEngine.ImageTests;
 [Collection(DearImGui.Collection)]
 public sealed class RingDimensionsTests
 {
-    private static readonly Vector2 Landscape = new(1440, 900);
+    // ADR-0246 item 8 (phase P25, TASK-0559): a ring of a box on this display has room for "Remove" and "Dimensions" both.
+    private static readonly Vector2 Landscape = new(1600, 1000);
     private static readonly Guid Body = Guid.Parse("65000000-0000-0000-0000-000000000000");
     private static readonly Guid SketchStep = Guid.Parse("65000000-0000-0000-0000-000000000001");
     private static readonly LiveBody Extrude = new(Body, "Extrude", "Bracket", true);
@@ -49,19 +50,19 @@ public sealed class RingDimensionsTests
     public void A_Tap_On_Dimensions_Turns_The_Dimensions_On_And_Off()
     {
         using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
-        Step(ui, Landscape, Extrude);
-        Step(ui, Landscape, Extrude);
+        Step(ui, Landscape, Box);
+        Step(ui, Landscape, Box);
         Assert.Contains(DesktopUi.DimensionsLabel, ui.RingLabels);
         Assert.NotNull(ui.ItemRectangle(DesktopUi.RingIconItem(DesktopUi.DimensionsLabel)));
         Assert.False(ui.ShowDimensions);
         Assert.False(ui.RingInUse(DesktopUi.DimensionsLabel));
 
-        Assert.Empty(Tap(ui, Landscape, Extrude, DesktopUi.RingItem(DesktopUi.DimensionsLabel)));
+        Assert.Empty(Tap(ui, Landscape, Box, DesktopUi.RingItem(DesktopUi.DimensionsLabel)));
         Assert.True(ui.ShowDimensions);
         Assert.True(ui.RingInUse(DesktopUi.DimensionsLabel));
         Assert.False(ui.RingInUse(DesktopUi.FocusLabel));
 
-        Assert.Empty(Tap(ui, Landscape, Extrude, DesktopUi.RingItem(DesktopUi.DimensionsLabel)));
+        Assert.Empty(Tap(ui, Landscape, Box, DesktopUi.RingItem(DesktopUi.DimensionsLabel)));
         Assert.False(ui.ShowDimensions);
         Assert.False(ui.RingInUse(DesktopUi.DimensionsLabel));
     }
@@ -77,13 +78,14 @@ public sealed class RingDimensionsTests
         Assert.True(ui.RingInUse(DesktopUi.DimensionsLabel));
     }
 
-    // Item 1: on a small landscape ring "Rename" leaves first, then "Edit sketch", then "Dimensions"; a box at the size of a
-    // phone keeps "Dimensions", and a portrait ring keeps it.
+    // Item 1: on a small landscape ring "Rename" leaves first, then "Edit sketch", then "Dimensions". ADR-0246 item 8 (phase P25,
+    // TASK-0559): on a ring with no room for one more segment, "Remove" takes the place of "Dimensions" after "Hide"; a ring that
+    // has no "Dimensions" gets no "Remove".
     [Theory]
     [InlineData(640, 360, "Extrude", new[] { DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel })]
-    [InlineData(915, 412, "Box", new[] { DesktopUi.MoveLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel })]
-    [InlineData(390, 844, "Box", new[] { DesktopUi.MoveLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel })]
-    [InlineData(390, 844, "Extrude", new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel })]
+    [InlineData(915, 412, "Box", new[] { DesktopUi.MoveLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel })]
+    [InlineData(390, 844, "Box", new[] { DesktopUi.MoveLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel })]
+    [InlineData(390, 844, "Extrude", new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel })]
     public void Dimensions_Leaves_A_Small_Ring_After_Rename_And_Edit_Sketch(int width, int height, string kind, string[] labels)
     {
         var display = new Vector2(width, height);

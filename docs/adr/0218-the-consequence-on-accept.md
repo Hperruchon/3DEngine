@@ -7,7 +7,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0092', '0136', '0187']
-amended-by: ['0243']
+amended-by: ['0243', '0246']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine.App/Ui/DesktopUi.Preview.cs
@@ -112,3 +112,5 @@ goes and a new shape, which is what the Document records.
   v0.510.
 - 2026-12-15 · TASK-0556 · ADR-0243 amends item 1: the word of Accept on the card of a question is "Yes, this one", with no
   count of the preview, because a question applies nothing.
+- 2026-12-16 · TASK-0559 · ADR-0246 item 6 amends item 1: the label of Accept adds "· N become unresolved" after the count of
+  the bodies that go.

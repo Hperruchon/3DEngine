@@ -212,6 +212,17 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case ShowAllAction:
                     _actions.ShowAll(live);
                     break;
+                // ADR-0246 item 8 (phase P25, TASK-0559): a body with no dependant goes at once; else the card names them.
+                case RemoveBodyAction remove:
+                    RemoveBody(remove.Body);
+                    break;
+                case ConfirmRemoveAction confirm:
+                    _line.Text = _actions.RemoveBody(confirm.Body, confirm.WithJoints);
+                    break;
+                // ADR-0246 item 9: "Remove" on a row of an unresolved dependant.
+                case RemoveDependantAction dependant:
+                    _line.Text = _actions.RemoveDependant(dependant.Dependant);
+                    break;
                 // ADR-0102 (phase P9g, TASK-0316): the project path. A change of project asks first while the document has no
                 // file (item 5, Q3 A). Finding V127 of the codebase review of 2026-11-07 (b) (TASK-0271): the home screen hides
                 // the line of the document, so a refusal shows in its message there (Report).
@@ -485,6 +496,20 @@ internal sealed partial class WindowDispatch(WindowParts parts)
 
     // ADR-0245 items 7 and 8 (phase P12, TASK-0558): a new size from the pad, with the text of its step. An applied edit starts
     // the note of what it changed; a rejection stays on the pad.
+    // ADR-0246 item 8: the dependants of the body, read when the person taps "Remove".
+    private void RemoveBody(Guid body)
+    {
+        var dependants = _actions.DependantsOf(body);
+        if (dependants.Count == 0)
+        {
+            _line.Text = _actions.RemoveBody(body, false);
+            return;
+        }
+
+        var joints = BodyActions.JointsOf(dependants, _actions.GroupJoints()).Count > 0;
+        _ui.ShowRemoveCard(body, [.. dependants.Select(DependantTexts.Of)], joints);
+    }
+
     private void SendSize(string text, Func<Guid, string?> send)
     {
         var command = Guid.NewGuid();

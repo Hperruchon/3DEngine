@@ -224,6 +224,19 @@ internal sealed record SetBoxSizeAction(Guid Box, double SizeX, double SizeY, do
 // ADR-0245 item 7: the new radius and height of a cylinder from its pad, which shows the diameter.
 internal sealed record SetCylinderSizeAction(Guid Cylinder, double Radius, double Height) : PanelAction;
 
+// ADR-0246 item 8 (phase P25, TASK-0559): "Remove" on the ring or in the command line. The host reads the dependants of the body:
+// with none it removes the body, else it opens the card of the removal.
+internal sealed record RemoveBodyAction(Guid Body) : PanelAction;
+
+// ADR-0246 item 8: "Remove" or "Remove with its joints" on the card of the removal.
+internal sealed record ConfirmRemoveAction(Guid Body, bool WithJoints) : PanelAction;
+
+// ADR-0246 item 9: "Remove" on a row of an unresolved dependant in the structure view.
+internal sealed record RemoveDependantAction(Engine.Core.Features.DependantEntry Dependant) : PanelAction;
+
+// ADR-0246 item 9: one row of an unresolved dependant: the entry, its text, and true when a command removes it.
+internal sealed record UnresolvedRow(Engine.Core.Features.DependantEntry Entry, string Text, bool Removable);
+
 // The line of the document file in the panel: the name of the file, or null for an
 // unsaved document, and the result of the last save or open. Finding V99 of the codebase review of 2026-11-06 (c)
 // (TASK-0232): a host with no files, as the phone, has a line too, with the message only, so that a rejection shows.

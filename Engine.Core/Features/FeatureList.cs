@@ -80,6 +80,7 @@ public sealed class FeatureList
         UnionCommand union => [union.FirstBodyId, union.SecondBodyId],
         IntersectCommand intersect => [intersect.FirstBodyId, intersect.SecondBodyId],
         HoleCommand hole => [hole.BodyId], // ADR-0198 item 5
+        RemoveBodyCommand remove => [remove.BodyId], // ADR-0246 item 1
         _ => [],
     };
 
