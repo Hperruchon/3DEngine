@@ -383,4 +383,59 @@ public sealed class WindowDispatchTests
         check.Check(session, 2, () => throw new InvalidOperationException("the same version"));
         Assert.Equal("Size set · no new overlap", note.Text(_ => "Cylinder"));
     }
+
+    // ADR-0246 items 8 and 9 (phase P25, TASK-0559): a body with no dependant goes at once; a body with a joint opens the card, and
+    // "Remove with its joints" removes the joint and the body as one group, which one Undo reverses. A removal with its joint kept
+    // gives the joint as an unresolved row, and "Remove" on that row removes it.
+    [Fact]
+    public async Task A_Removal_Asks_Only_For_A_Body_With_Dependants()
+    {
+        using var window = new Window();
+        var session = window.Host.Session;
+        var alone = Output(await Applied(session, new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 5 }), "bodyId");
+        var back = Output(await Applied(session, new CreateBoxCommand { SizeX = 300, SizeY = 10, SizeZ = 400 }), "bodyId");
+        var side = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 200, SizeZ = 400 }), "bodyId");
+        var joint = Output(await Applied(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = back, ParentFeatureId = back, ParentElement = "-x", ChildBodyId = side, AsPlaced = true }), "jointId");
+
+        window.Dispatch.Apply([new RemoveBodyAction(alone)], window.Bodies.Live);
+        Assert.Equal(alone, Assert.IsType<RemoveBodyCommand>((await window.Log())[^1]).BodyId);
+        Assert.Null(window.Ui.RemoveCard);
+
+        var count = (await window.Log()).Count;
+        window.Dispatch.Apply([new RemoveBodyAction(back)], window.Bodies.Live);
+        Assert.Equal(count, (await window.Log()).Count);
+        var card = window.Ui.RemoveCard!.Value;
+        Assert.Equal((back, true), (card.Body, card.Joints));
+        Assert.Equal(["Joint " + Assert.Single(window.Actions.DependantsOf(back)).Name], card.Lines);
+
+        window.Dispatch.Apply([new ConfirmRemoveAction(back, true)], window.Bodies.Live);
+        Assert.Null(window.Line.Text);
+        var log = await window.Log();
+        var removeJoint = Assert.IsType<RemoveJointCommand>(log[^2]);
+        var removeBody = Assert.IsType<RemoveBodyCommand>(log[^1]);
+        Assert.Equal((joint, back), (removeJoint.JointId, removeBody.BodyId));
+        Assert.NotNull(removeBody.GroupId);
+        Assert.Equal(removeJoint.GroupId, removeBody.GroupId);
+        Assert.Empty(await session.Read((document, _) => document.Joints.ToList()));
+
+        // One Undo gives the joint and the body back.
+        window.Dispatch.Apply([new UndoAction()], window.Bodies.Live);
+        Assert.Single(await session.Read((document, _) => document.Joints.ToList()));
+        Assert.Single(window.Actions.DependantsOf(back));
+
+        window.Dispatch.Apply([new ConfirmRemoveAction(back, false)], window.Bodies.Live);
+        Assert.IsType<RemoveBodyCommand>((await window.Log())[^1]);
+        IReadOnlyList<UnresolvedRow> rows = [];
+        for (var attempt = 0; attempt < 200 && rows.Count == 0; attempt++)
+        {
+            rows = window.Actions.Unresolved((await window.Log()).Count);
+            if (rows.Count == 0)
+                await Task.Delay(10);
+        }
+
+        var row = Assert.Single(rows);
+        Assert.Equal((Engine.Core.Features.Dependants.Joint, joint, true), (row.Entry.Kind, row.Entry.Id, row.Removable));
+        window.Dispatch.Apply([new RemoveDependantAction(row.Entry)], window.Bodies.Live);
+        Assert.Equal(joint, Assert.IsType<RemoveJointCommand>((await window.Log())[^1]).JointId);
+    }
 }

@@ -135,6 +135,9 @@ public static class DatumResolver
         var feature = graph.Creator(reference.FeatureId);
         if (feature is null || graph.Order(feature.CommandId) >= place)
             return (null, null, $"No CreateBox, CreateCylinder, CreateCone, CreateSphere, CreateTorus or Extrude in effect before the datum has the id '{reference.FeatureId}'.");
+        // ADR-0246 item 4 (phase P25, TASK-0559): a face of a body that a RemoveBody in effect removed does not resolve, at any place.
+        if (Features.Dependants.Removed(graph.Consumer, reference.FeatureId) is { } removed)
+            return (null, null, Features.Dependants.RemovedReason(removed, reference.FeatureId));
         if (Form(reference, feature) is { } wrong)
             return (null, null, wrong);
 
@@ -324,6 +327,9 @@ public static class DatumResolver
         var feature = graph.Creator(reference.FeatureId);
         if (feature is null || graph.Order(feature.CommandId) >= place)
             return (null, $"No CreateBox, CreateCylinder, CreateCone, CreateSphere, CreateTorus or Extrude in effect before the reference has the id '{reference.FeatureId}'.");
+        // ADR-0246 item 4: an edge or a vertex of a body that a RemoveBody in effect removed does not resolve.
+        if (Features.Dependants.Removed(graph.Consumer, reference.FeatureId) is { } removed)
+            return (null, Features.Dependants.RemovedReason(removed, reference.FeatureId));
         if (PointForm(reference, feature) is { } wrong)
             return (null, wrong);
         if (frameOf(sketch.DatumId) is not { } plane)

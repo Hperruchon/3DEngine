@@ -1,13 +1,13 @@
 ---
 id: 0122
 title: Dimensions is a segment of the ring of a body
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-11-11
 supersedes: []
 superseded-by: []
 amends: ['0119']
-amended-by: []
+amended-by: ['0246']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Ring.cs
   - 3DEngine.App/Ui/DesktopUi.Orbit.cs
@@ -64,3 +64,6 @@ order puts "Focus" before "Dimensions", so a small ring keeps "Focus", which has
 
 - 2026-11-11 · TASK-0348 · The record, from improvement B of the UX test and the request of the owner of 2026-11-11.
 - 2026-11-12 · TASK-0348 · Shipped at v0.334.
+- 2026-12-16 · TASK-0559 · ADR-0246 item 8 amends item 1: when a ring has no room for one more segment, "Remove" takes the
+  place of "Dimensions" after "Hide"; the command line and the net of the views keep the toggle. Row R50 makes a ring that
+  turns.

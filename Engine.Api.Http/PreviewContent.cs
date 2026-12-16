@@ -29,6 +29,8 @@ internal static class PreviewContent
             // A sketch change holds two sketch states, which hold no list, so the equality of the record compares content.
             && Same(a.Sketches, b.Sketches, (x, y) => x == y)
             && Same(a.Measures, b.Measures, (x, y) => x.BodyId == y.BodyId && SameMeasure(x.Before, y.Before) && SameMeasure(x.After, y.After))
+            // ADR-0246 item 6: a dependant holds no list, so the equality of the record compares content.
+            && Same(a.Dependants, b.Dependants, (x, y) => x == y)
             && Same(a.Checks, b.Checks, (x, y) => x.BodyIdA == y.BodyIdA && x.BodyIdB == y.BodyIdB && SamePair(x.Before, y.Before) && SamePair(x.After, y.After));
     }
 

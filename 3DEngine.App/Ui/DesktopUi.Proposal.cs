@@ -141,8 +141,12 @@ internal sealed unsafe partial class DesktopUi
     }
 
     // ADR-0218 item 1: "Accept", then "· 1 new fault", "· 2 bodies go" and "· 3 not checked" for each count above 0, in that
-    // order, each on a line of its own under the word. No count while the preview is not current ("updating"), for a failed
+    // order, each on a line of its own under the word. ADR-0246 item 6 (phase P25, TASK-0559): "· 2 become unresolved" after the
+    // bodies that go, for the dependants of a removal. No count while the preview is not current ("updating"), for a failed
     // preview, and for a preview that stops at a command, because the accept then applies nothing.
+    // ADR-0246 item 6: the line of the count of the dependants.
+    internal static string UnresolvedCount(int count) => $"· {(count == 1 ? "1 becomes unresolved" : $"{count} become unresolved")}";
+
     internal static IReadOnlyList<string> AcceptLines(PreviewCard? card)
     {
         if (card is not { Current: true, Error: null, FailedIndex: null })
@@ -153,6 +157,8 @@ internal sealed unsafe partial class DesktopUi
             lines.Add($"· {(faults == 1 ? "1 new fault" : $"{faults} new faults")}");
         if (going > 0)
             lines.Add($"· {(going == 1 ? "1 body goes" : $"{going} bodies go")}");
+        if (card.Dependants.Count > 0)
+            lines.Add(UnresolvedCount(card.Dependants.Count));
         if (notChecked > 0)
             lines.Add($"· {notChecked} not checked");
         return lines;

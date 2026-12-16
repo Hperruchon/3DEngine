@@ -57,6 +57,7 @@ public static class DocumentFork
         PreviewPlan plan;
         PreviewValues after;
         (IReadOnlyList<PreviewShape> Shapes, int LeftOut)? drawn = null;
+        IReadOnlyList<Features.DependantEntry> dependants = [];
         // ADR-0188 item 8 (phase P16, TASK-0463): one bound of the work of the checks for the two sides of the preview.
         var work = new PreviewWork(checkWork);
 
@@ -94,6 +95,10 @@ public static class DocumentFork
                 var (bodiesAfter, sketchesAfter) = await session.Read(Records, ct).ConfigureAwait(false);
                 bodies = BodyDifferences.Of(bodiesBefore, bodiesAfter);
                 plan = PreviewPlan.Of(bodiesBefore, bodiesAfter, sketchesBefore, sketchesAfter);
+                // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed, after
+                // the commands, so a joint that the same commands remove is not one.
+                var gone = bodies.Removed.Select(body => body.Handle.Id).ToList();
+                dependants = await session.Read((document, _) => Dependants(document, gone), ct).ConfigureAwait(false);
                 after = await PreviewValues.Read(session, plan, after: true, work, ct).ConfigureAwait(false);
                 if (shapes > 0)
                     drawn = await PreviewShape.Read(session, plan, bodiesAfter, shapes, ct).ConfigureAwait(false);
@@ -133,7 +138,17 @@ public static class DocumentFork
         }
 
         var (sketches, measures, checks) = PreviewValues.Differences(plan, after, before);
-        return new ForkResult(source.Version, results, failedIndex, failedCode, bodies, sketches, measures, checks, drawn?.Shapes, drawn?.LeftOut ?? 0);
+        return new ForkResult(source.Version, results, failedIndex, failedCode, bodies, sketches, measures, checks, drawn?.Shapes, drawn?.LeftOut ?? 0)
+        {
+            Dependants = dependants,
+        };
+    }
+
+    // ADR-0246 item 6: the dependants of each removed body whose consumer is a RemoveBody, as an array.
+    private static Features.DependantEntry[] Dependants(Document document, IReadOnlyList<Guid> removed)
+    {
+        var list = Features.FeatureList.Of(document);
+        return [.. removed.Where(body => list.Consumer(body) is Commands.RemoveBodyCommand).SelectMany(body => Features.Dependants.Of(document, body))];
     }
 
     // The bodies and the sketches of the Document, as arrays: the function of a read must not keep a reference to the Document.
@@ -244,7 +259,11 @@ public sealed record ForkResult(
     IReadOnlyList<MeasureChange> Measures,
     IReadOnlyList<PairChange> Checks,
     IReadOnlyList<PreviewShape>? Shapes = null,
-    int ShapesLeftOut = 0);
+    int ShapesLeftOut = 0)
+{
+    // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed.
+    public IReadOnlyList<Features.DependantEntry> Dependants { get; init; } = [];
+}
 
 // Item 4 (Q5 A): the bodies that the commands add, remove and change, each list in the order of the body identifiers. A body
 // changes when its record after the commands is not equal to its record before them. A body record has no list, so the

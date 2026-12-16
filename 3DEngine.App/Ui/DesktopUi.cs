@@ -796,6 +796,8 @@ internal sealed unsafe partial class DesktopUi : IDisposable
             HiddenList(displaySize, bodies);
             // ADR-0240 item 5 (phase R38b1, TASK-0553): the card "Status" of a held body, above the status line.
             StatusCard(displaySize, selection, bodies);
+            // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal, in the same place; only one of the two opens at a time.
+            RemoveCardWindow(displaySize, selection, bodies);
         }
 
         if (_message is { } message)

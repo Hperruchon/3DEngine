@@ -2,6 +2,7 @@ using Engine.Contracts;
 using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Commands;
+using Engine.Core.Features;
 using Engine.Core.Queries;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Picking;
@@ -476,6 +477,84 @@ internal sealed class BodyActions(DocumentSession session)
 
     public string? SetCylinderSize(Guid cylinder, double radius, double height, Guid? command = null)
         => Rejection(session.Apply(new SetCylinderSizeCommand { CommandId = command ?? Guid.NewGuid(), CylinderId = cylinder, Radius = radius, Height = height }).GetAwaiter().GetResult());
+
+    // ADR-0246 item 8 (phase P25, TASK-0559): the dependants of a live body, from GetBodyDependants, in the order of the query.
+    public IReadOnlyList<DependantEntry> DependantsOf(Guid body)
+        => session.Query<BodyDependantsInfo>(new GetBodyDependantsQuery { BodyId = body }).GetAwaiter().GetResult().Result?.Dependants ?? [];
+
+    // ADR-0246 item 9: the joints that a group made; such a joint goes with its group (RemoveGroup).
+    public IReadOnlySet<Guid> GroupJoints()
+        => session.Read((document, _) => (IReadOnlySet<Guid>)document.Groups.SelectMany(group => group.Joints).ToHashSet()).GetAwaiter().GetResult();
+
+    // ADR-0246 item 8: the joints that "Remove with its joints" removes: each joint of the dependants that no group made.
+    public static IReadOnlyList<Guid> JointsOf(IReadOnlyList<DependantEntry> dependants, IReadOnlySet<Guid> groupJoints)
+        => [.. dependants.Where(entry => entry.Kind == Dependants.Joint && !groupJoints.Contains(entry.Id)).Select(entry => entry.Id)];
+
+    // ADR-0246 item 8: the removal of the body, or of its joints and the body as one group of commands, which is one step of undo
+    // (DocumentSession.ApplyGroup). It returns null when the removal applied, or the rejection.
+    public string? RemoveBody(Guid body, bool withJoints)
+    {
+        var joints = withJoints ? JointsOf(DependantsOf(body), GroupJoints()) : [];
+        if (joints.Count == 0)
+            return Rejection(session.Apply(new RemoveBodyCommand { BodyId = body }).GetAwaiter().GetResult());
+        var group = Guid.NewGuid();
+        var commands = joints.Select(joint => (Command)new RemoveJointCommand { JointId = joint, GroupId = group })
+            .Append(new RemoveBodyCommand { BodyId = body, GroupId = group })
+            .ToList();
+        var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
+        if (outcome.FailedIndex is null)
+            return null;
+        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : $"The removal of the body '{body}' applied nothing.";
+    }
+
+    // ADR-0246 item 9: the removal of one unresolved dependant by the command of its kind. A datum and a sketch have none.
+    public string? RemoveDependant(DependantEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        Command? command = entry.Kind switch
+        {
+            Dependants.Joint => new RemoveJointCommand { JointId = entry.Id },
+            Dependants.Group => new RemoveGroupCommand { BodyGroupId = entry.Id },
+            Dependants.Requirement => new RemoveRequirementCommand { RequirementId = entry.Id },
+            Dependants.SheetDimension when entry.SheetId is { } sheet => new RemoveSheetDimensionCommand { SheetId = sheet, DimensionId = entry.Id },
+            _ => null,
+        };
+        return command is null
+            ? $"No command removes the {entry.Kind} '{entry.Id}'."
+            : Rejection(session.Apply(command).GetAwaiter().GetResult());
+    }
+
+    // ADR-0246 item 9: the rows of the unresolved dependants of the last read. A new read starts off the frame when the count of
+    // the log changes, as the read of the marks of the constraints (ConstraintSceneCache); until it ends, the last rows stay.
+    public IReadOnlyList<UnresolvedRow> Unresolved(int? logCount)
+    {
+        if (_unresolvedRead is { IsCompleted: true } done)
+        {
+            if (done.IsCompletedSuccessfully)
+                _unresolved = done.Result;
+            _ = done.Exception;
+            _unresolvedRead = null;
+        }
+
+        if (logCount is { } count && count != _unresolvedAsked && _unresolvedRead is null)
+        {
+            _unresolvedAsked = count;
+            _unresolvedRead = Task.Run(async () =>
+            {
+                var entries = (await session.Query<BodyDependantsInfo>(new GetBodyDependantsQuery()).ConfigureAwait(false)).Result?.Dependants ?? [];
+                if (entries.Count == 0)
+                    return (IReadOnlyList<UnresolvedRow>)[];
+                var groupJoints = await session.Read((document, _) => (IReadOnlySet<Guid>)document.Groups.SelectMany(group => group.Joints).ToHashSet()).ConfigureAwait(false);
+                return DependantTexts.Rows(entries, groupJoints);
+            });
+        }
+
+        return _unresolved;
+    }
+
+    private int? _unresolvedAsked;
+    private Task<IReadOnlyList<UnresolvedRow>>? _unresolvedRead;
+    private IReadOnlyList<UnresolvedRow> _unresolved = [];
 
     private static string? Rejection(CommandResult result)
     {

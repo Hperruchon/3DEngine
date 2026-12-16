@@ -185,6 +185,8 @@ internal sealed unsafe partial class DesktopUi
                     commands.Add((SetSizeLabel, () => Use(SetSizeLabel, body)));
                 var visible = body.Visible ? HideLabel : ShowLabel;
                 commands.Add((visible, () => Use(visible, body)));
+                // ADR-0246 item 8 (phase P25, TASK-0559): "Remove", as on the ring.
+                commands.Add((RemoveBodyLabel, () => Use(RemoveBodyLabel, body)));
                 // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" starts a focus on the body, and ends it again.
                 commands.Add((FocusLabel, () => Use(FocusLabel, body)));
             }

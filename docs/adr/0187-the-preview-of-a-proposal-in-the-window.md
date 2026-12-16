@@ -7,7 +7,7 @@ date: 2026-11-23
 supersedes: []
 superseded-by: []
 amends: ['0092', '0109', '0125', '0185']
-amended-by: ['0188', '0218']
+amended-by: ['0188', '0218', '0246']
 affects:
   - Engine.Core/Preview/PreviewShape.cs
   - Engine.Core/Preview/DocumentFork.cs
@@ -181,3 +181,5 @@ authority diagram stays: the host projects a result of the engine into the rende
   amber fill to a shape in "After"; item 5 and "Bad" follow, and ADR-0109 item 3 and ADR-0125 item 1 get the change.
 - 2026-12-06 · TASK-0527 · ADR-0218 items 2 and 3 amend items 4 to 6: the header of the panel says what the preview never
   checks, and in "Both" each body that goes has a dotted grey outline and the word "goes".
+- 2026-12-16 · TASK-0559 · ADR-0246 item 6 amends item 6: the panel lists the dependants of a removal under "These become
+  unresolved:", in amber.

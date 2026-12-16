@@ -40,10 +40,11 @@ public sealed class CornerRingLabelsTests
             ui.Frame(1f / 60f, display, Vector2.One, [Body], Plate, null, ringCentre: display / 2f, ringBody: 80f, history: Steps);
         }
 
-        var labels = new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.FocusLabel, DesktopUi.DimensionsLabel };
+        var labels = new[] { DesktopUi.EditSketchLabel, DesktopUi.MoveLabel, DesktopUi.SetDistanceLabel, DesktopUi.HideLabel, DesktopUi.RemoveBodyLabel, DesktopUi.FocusLabel };
         var texts = labels.Select(label => (Label: label, Text: ui.ItemRectangle(DesktopUi.RingTextItem(label)))).Where(entry => entry.Text is not null)
             .Select(entry => (entry.Label, Text: entry.Text!.Value)).ToList();
-        Assert.Contains(texts, entry => entry.Label == DesktopUi.DimensionsLabel);
+        // ADR-0246 item 8 (phase P25, TASK-0559): "Remove" takes the place of "Dimensions" on the ring of a phone.
+        Assert.Contains(texts, entry => entry.Label == DesktopUi.RemoveBodyLabel);
         foreach (var (label, text) in texts)
             Assert.True(text.X >= 0f && text.Z <= width && text.Y >= 0f && text.W <= height, $"{label} at {text} is out of the display {display}.");
         for (var i = 0; i < texts.Count; i++)

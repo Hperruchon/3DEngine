@@ -91,6 +91,7 @@ public static class HandlerCatalog
         new RemoveRequirementCommandHandler(), // ADR-0226 item 6, TASK-0538
         new AddGroupCommandHandler(), // ADR-0235 item 6, TASK-0547
         new RemoveGroupCommandHandler(), // ADR-0235 item 6, TASK-0547
+        new RemoveBodyCommandHandler(), // ADR-0246 item 1, TASK-0559
         new PlaceByConnectorsCommandHandler(),
     ];
 
@@ -117,6 +118,7 @@ public static class HandlerCatalog
         new GetFreeMotionsQueryHandler(), // ADR-0231 item 6, TASK-0543
         new GetRequirementsQueryHandler(), // ADR-0226 item 7, TASK-0538
         new GetGroupsQueryHandler(), // ADR-0235 item 8, TASK-0547
+        new GetBodyDependantsQueryHandler(), // ADR-0246 item 3, TASK-0559
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524
         new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500
