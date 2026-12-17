@@ -433,8 +433,9 @@ public sealed class ShelfLoopWindowTests
     }
 
     // Example 4: "selecting a panel and saying 'remove this' identifies that panel reliably and previews the consequences." The
-    // person selects the back panel and the window sends the context. The scripted agent reads GET /context and proposes RemoveBody
-    // of that panel with the panel as its target. The window shows the panel as the target, the preview says that the panel goes
+    // person selects the back panel and the window sends the context. The scripted agent reads GET /context, sends RemoveBody of
+    // that panel to its fork, and asks for the review with the panel as its target (TASK-0562), as the guide
+    // tells a real agent. The window shows the panel as the target, the preview says that the panel goes
     // and names the joint of each shelf that becomes unresolved, and Accept counts them. The accept removes the back panel, and the
     // structure view lists its two joints as unresolved.
     [VulkanImageFact]
@@ -451,7 +452,9 @@ public sealed class ShelfLoopWindowTests
         using var context = JsonDocument.Parse(await agent.Get("/context"));
         var target = context.RootElement.GetProperty("context").GetProperty("selection").GetProperty("bodyId").GetGuid();
         Assert.Equal(named["Fond"], target);
-        var id = (await agent.Post("/proposals", $"{{\"summary\":\"Remove this panel\",\"commands\":[{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{target}\"}}}}],\"targets\":[{{\"bodyId\":\"{target}\",\"face\":null,\"edge\":null}}]}}"))
+        await agent.Post("/fork", "{}");
+        await agent.Command("RemoveBody", $"{{\"bodyId\":\"{target}\"}}");
+        var id = (await agent.Post("/fork/review", $"{{\"summary\":\"Remove this panel\",\"targets\":[{{\"bodyId\":\"{target}\",\"face\":null,\"edge\":null}}]}}"))
             .GetProperty("id").GetGuid();
 
         var card = Assert.Single(window.Desk.Waiting());

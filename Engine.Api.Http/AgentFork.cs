@@ -221,7 +221,8 @@ public sealed class AgentFork : IDisposable
     // Item 5: the agent asks for a review. The commands of the fork become one proposal at the end of the queue, and the fork
     // takes no command until the person decides. The proposal is null when the queue is full; the refusal is the code of a fork
     // that cannot ask, else null.
-    internal async Task<(Proposal? Proposal, string? Refusal)> AskReview(string summary, CancellationToken ct)
+    // ADR-0248 item 1 (TASK-0562): the targets of the review, checked by the route, empty for none.
+    internal async Task<(Proposal? Proposal, string? Refusal)> AskReview(string summary, IReadOnlyList<SelectionPath> targets, CancellationToken ct)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stop.Token);
         await _gate.WaitAsync(linked.Token).ConfigureAwait(false);
@@ -236,7 +237,7 @@ public sealed class AgentFork : IDisposable
                 return (null, DiagnosticCodes.ApiBadRequest);
 
             var commands = _commands.ToList();
-            var added = await _person.Read((document, _) => _proposals.Add(summary, commands, document), linked.Token).ConfigureAwait(false);
+            var added = await _person.Read((document, _) => _proposals.Add(summary, commands, document, targets), linked.Token).ConfigureAwait(false);
             if (added is not null)
                 _review = added.Id;
             PublishLocked();

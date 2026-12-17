@@ -212,6 +212,47 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         Assert.Equal(version, await Version(served.Host));
     }
 
+    // ADR-0248 item 1 (TASK-0562, the answer of the owner of 2026-12-17 to R-0099): the review of a fork takes the targets of a
+    // proposal, with the same checks against the Document of the person. A body that only the fork holds is not a target, and a
+    // refused target leaves the fork working. A review with no target gives an empty list, as before.
+    [Fact]
+    public async Task A_Review_Names_Its_Targets_From_The_Document_Of_The_Person()
+    {
+        await using var served = await Served.Start(Managed);
+        var applied = await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 20, SizeY = 2, SizeZ = 20 });
+        Assert.Equal(CommandStatus.Applied, applied.Status);
+        var back = (Guid)applied.Outputs!.Values["bodyId"]!;
+        await Ok(served, HttpMethod.Post, "/fork", "{}");
+        var agentBox = await Applied(served, Box(Guid.NewGuid()));
+        await Applied(served, $"{{\"name\":\"RemoveBody\",\"schemaVersion\":1,\"parameters\":{{\"bodyId\":\"{back}\"}}}}");
+
+        static string Review(string targets) => $"{{\"summary\":\"Remove this\",\"targets\":{targets}}}";
+        static string Path(Guid body) => $"{{\"bodyId\":\"{body}\",\"face\":null,\"edge\":null}}";
+        foreach (var (targets, text) in new[]
+        {
+            ("[]", "has 0 targets"),
+            ($"[{string.Join(",", Enumerable.Repeat(Path(back), Proposals.MostTargets + 1))}]", $"has {Proposals.MostTargets + 1} targets"),
+            ($"[{Path(agentBox)}]", "targets[0]: No live body"),
+            ($"[{Path(back)},{{\"bodyId\":\"{back}\",\"part\":1}}]", "targets[1]: Malformed target"),
+        })
+        {
+            var (status, error) = await Send(served, HttpMethod.Post, "/fork/review", Review(targets));
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Equal(DiagnosticCodes.ApiBadRequest, Code(error));
+            Assert.Contains(text, error.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(AgentFork.Working, (await Ok(served, HttpMethod.Get, "/fork")).GetProperty("state").GetString());
+        var proposal = await Ok(served, HttpMethod.Post, "/fork/review", Review($"[{Path(back)}]"));
+        Assert.Equal(back, Assert.Single(proposal.GetProperty("targets").EnumerateArray()).GetProperty("bodyId").GetGuid());
+        var id = proposal.GetProperty("id").GetGuid();
+        Assert.Equal(back, Assert.Single(served.Host.Proposals.Find(id)!.Targets!).BodyId);
+
+        Assert.Equal(ProposalStates.Rejected, served.Host.Proposals.Reject(id)!.State);
+        var plain = await Ok(served, HttpMethod.Post, "/fork/review", "{\"summary\":\"No target\"}");
+        Assert.Equal(0, plain.GetProperty("targets").GetArrayLength());
+    }
+
     // ADR-0220 items 3 and 5, and the acceptance of row P27 on the shelf: an agent builds a change of 40 commands on its fork,
     // checks it with queries, and the person accepts it in one step; one Undo takes the whole change back. A commit of the person
     // during the work moves the base, and the fork applies the commands again; the time of that replay is under the limit.

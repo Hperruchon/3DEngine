@@ -17787,3 +17787,38 @@ findings, V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the host give
 since the review of v0.531: 11 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45 and this entry of R45). The task
 merges as Active, as TASK-0560: a Done task of R45 would mark the row done. The failed
 runs since the entry v0.544: none.
+
+## v0.546 — The targets of the review of a fork (R45, TASK-0562)
+
+Row R45, R-0099. The run of R45 of 2026-12-17 (v0.545) failed at step 3 of example 4: the agent removed "Fond" on its fork,
+and the review of the fork could not name it, so the window drew no amber target. On 2026-12-17 the owner chose "Fork review
+targets". ADR-0248 records it and amends ADR-0220 item 5 and ADR-0242 item 3. R-0099 closes.
+
+**What changed.** `POST /fork/review` also takes `targets`, with the form and the checks of the targets of `POST /proposals`:
+1 to 16 paths, each with a live body of the Document of the person, and a face and an edge that `GetFaces` gives now. The
+check reads the Document of the person, not the fork, so a body that only the fork holds is not a target. A refused target
+gives HTTP 400 with `targets[i]`, and the fork stays `working`. The route uses the functions of `POST /proposals`, so both
+routes keep one rule. Section 13 of the guide for an agent gives the targets of a review and the case "remove this". Example 4
+of `ShelfLoopWindowTests` now removes the selected panel on the fork of the scripted agent and names it in the review, as the
+guide tells a real agent.
+
+**Proof.** Run 50040310213 of `4946e81f` passed each of its 7 jobs in attempt 1.
+`AgentForkTests.A_Review_Names_Its_Targets_From_The_Document_Of_The_Person`: a review that names a box of the
+Document gives a proposal with that target; 0 targets, 17 targets, a body that only the fork holds, and a path with a member
+that it does not name each give HTTP 400 and leave the fork `working`; a review with no target gives an empty list.
+`ShelfLoopWindowTests` example 4 reads the target on the card of the review. Two injections, each restored from its saved
+text, made a named test fail: a review that drops its targets (both tests), and a route that does not check the live body.
+A clean build gave 0 warnings.
+
+Not verified:
+- No person or agent used the targets of a review in the window. Example 4 of the run sheet needs a new run on a desktop
+  built from this change, and R45 waits for it.
+
+New tests: 1 in `AgentForkTests`. The test list holds 3952 (2350 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1194 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 12 of 15 (R-0099 closes). New diagnostic codes: none. Open
+findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold three open findings, not made worse: E269
+and E270 (`AgentFork.cs`), because the review only passes its targets on and the replay does not change, and T211
+(`AgentForkTests.cs`), because the new test runs no commit of the person during a replay. Product milestones since the
+review of v0.531: 12 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45, and the entries v0.545 and v0.546 of R45). The
+task merges as Active, as TASK-0560 and TASK-0561. The failed runs since the entry v0.545: attempt 1 of run 50033640006 on
+`main` (`b502a3e8`) lost its runner on macOS and was cancelled after 15 minutes; attempt 2 passed each job.
