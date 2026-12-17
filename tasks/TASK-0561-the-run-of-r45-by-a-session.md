@@ -70,11 +70,15 @@ correct line after an accept that removes the selected body.
 - [x] An accept whose preview removes the selected body gives "Applied · Fond removed" (`ProposalWindowTests`,
       `ShelfLoopWindowTests` example 4).
 - [x] An injection for each change makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes
+      (run 50025432240).
 
 ## Progress
 
 - 2026-12-17: opened after the run of the session. The owner said "Yes, new task".
+- 2026-12-17: run 50025432240 of `bbd89988` passed each of its 7 jobs; macOS passed in attempt 2 after a lost runner in attempt 1.
+  The task merges at v0.545 as Active, as TASK-0560: a Done task of the phase R45 marks the row done (`ShippedGateTests`).
+  The task that closes R45 closes it too.
 
 ## Method
 

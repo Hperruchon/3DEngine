@@ -17767,7 +17767,8 @@ closes its empty fork.
 - When the preview that the person saw removes the selected body, the line after the accept says "Applied · Fond removed"
   (ADR-0130 item 4).
 
-**Proof.** `WindowDispatchTests.A_Removal_Asks_Only_For_A_Body_With_Dependants` now runs the texts of the steps on the events
+**Proof.** Run 50025432240 of `bbd89988` passed each of its 7 jobs. In attempt 1 the job on macOS lost its runner and was cancelled
+after 15 minutes; attempt 2 passed it. `WindowDispatchTests.A_Removal_Asks_Only_For_A_Body_With_Dependants` now runs the texts of the steps on the events
 of the session, as the host does: after the removal the label ends with " with its joints", and after one Undo it names the
 step before the group. `ProposalWindowTests` checks "Applied · Bracket removed", and `ShelfLoopWindowTests` example 4 checks
 that the preview of the accept removes the selected panel and that the line says "Applied · Fond removed". Three injections,
@@ -17783,5 +17784,6 @@ New tests: none; three tests check more. The test list holds 3951 (2349 in `Engi
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0099, R-0100 and R-0101 are new). New
 diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold two open
 findings, V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the host gives one more value to a call. Product milestones
-since the review of v0.531: 11 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45 and this entry of R45). The failed
+since the review of v0.531: 11 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45 and this entry of R45). The task
+merges as Active, as TASK-0560: a Done task of R45 would mark the row done. The failed
 runs since the entry v0.544: none.
