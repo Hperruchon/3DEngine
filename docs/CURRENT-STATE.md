@@ -17822,3 +17822,38 @@ and E270 (`AgentFork.cs`), because the review only passes its targets on and the
 review of v0.531: 12 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45, and the entries v0.545 and v0.546 of R45). The
 task merges as Active, as TASK-0560 and TASK-0561. The failed runs since the entry v0.545: attempt 1 of run 50033640006 on
 `main` (`b502a3e8`) lost its runner on macOS and was cancelled after 15 minutes; attempt 2 passed each job.
+
+## v0.547 — The close of R45, the shelf with the person and the agent (R45, TASK-0563)
+
+Row R45, ADR-0247 item 4. On 2026-12-17 the owner said "Build and rerun" after TASK-0562 (v0.546). A session built the desktop
+from `main` at `432ff983` and ran example 4 of `docs/guides/r45-the-shelf-with-the-agent.md` again. The owner said "Accept,
+close R45". R45, TASK-0560, TASK-0561, TASK-0562 and TASK-0563 are Done.
+
+**The new run of example 4.** The shelf of example 1 came from a document file that the session made with `engine apply`
+(five `CreateBox`, `RenameBody` and `Translate`, and four `AddJoint` of the kind `fixed` with `asPlaced`), not from the window;
+examples 1 to 3 had made the same shelf in the window on v0.544. The desktop opened the file with `--file`. The session
+selected "Fond" in the structure view with computer use. As the agent, over HTTP only, it read `selection` from
+`GET /context`, opened a fork, sent `RemoveBody` to the fork, and sent `POST /fork/review` with that selection as its target
+(HTTP 201). The agent applied no command to the Document of the person. The window drew "Fond" in amber with the word "goes",
+the panel of the preview said "1 body goes" and listed "Joint fixed with Bas" and "Joint fixed with Haut" under "These become
+unresolved:", and Accept said "1 body goes · 2 become unresolved". After the tap on Accept, the line said "Applied · Fond
+removed", and the structure view listed the two joints under "Unresolved", each with "Remove".
+
+**The table of section 7.**
+
+| Example | Pass or fail | What the session saw that was not expected |
+|---|---|---|
+| 1 Fix and move | Pass (v0.544) | The ledger entry v0.545 names the small points. |
+| 2 Remove the back panel | Pass (v0.544) | The label of Undo after "Remove with its joints", corrected at v0.545. |
+| 3 Inspect the proposal | Pass (v0.544) | Computer use could not open the reasons of Reject (R-0100); the owner did that tap. |
+| 4 "Remove this" | Pass (v0.546) | The word "goes" over "Fond" covered a part of the first line of the summary of the agent (R-0102). |
+
+Not verified:
+- The owner did not run the examples with the mouse; a session did, on the order of the owner, and the owner accepted the table.
+- No person typed the words of example 4 to a real agent; the session was the agent and did the steps of the guide.
+
+New tests: none. The test list holds 3952 (2350 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1194 in `3DEngine.ImageTests`, 3
+in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0102 opens). New diagnostic codes: none. Open findings: 0 critical, 1
+high, 11 medium and 26 low; this task changes no code. Product milestones since the review of v0.531: 13 (the twelve of the
+entry v0.546 and this entry). The failed runs since the entry v0.546: none; run 50052453652 on `main` (`432ff983`) passed each
+job in attempt 1.

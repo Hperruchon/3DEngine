@@ -98,3 +98,5 @@ The first run of the four tests found two gaps:
 
 - 2026-12-16 · TASK-0560 · Accepted with the three answers of the owner of 2026-12-16 and the answer on the size. Amends
   ADR-0185 item 9, ADR-0187 item 6 and ADR-0246 item 3.
+- 2026-12-17 · TASK-0563 · Item 4 done: a session did the run on the order of the owner (v0.544 for examples 1 to 3, v0.546
+  for example 4), each example passes, and the owner accepted the table. R45 is Done at v0.547.
