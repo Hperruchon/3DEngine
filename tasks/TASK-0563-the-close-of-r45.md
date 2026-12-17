@@ -1,7 +1,7 @@
 ---
 id: 0563
 title: The close of R45, the shelf with the person and the agent
-status: Active
+status: Done
 phase: R45
 opened: 2026-12-17
 depends-on: [0562]
