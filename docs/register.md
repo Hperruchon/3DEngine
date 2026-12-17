@@ -340,6 +340,16 @@ After the accept of RemoveBody of "Fond" in the run of R45 of 2026-12-17, `GetJo
 agent that reads only `GetJoints` sees two tight joints.
 Exit: a task decides the state of such a joint in `GetJoints` with an ADR, or the owner accepts it.
 
+### R-0102 · The word "goes" on a removed body covers the summary of the proposal
+- class: question
+- opened: 2026-12-17
+- due: 2027-03-17
+- extended: no
+- refs: ADR-0243, ADR-0246, TASK-0563
+In the run of example 4 of R45 on v0.546 (1280 x 720 window), the word "goes" over the amber target "Fond" covered a part of
+the first line of the summary of the agent ("Remove F… the selected panel"). The result of the run does not change.
+Exit: a task moves the word or the summary so that neither covers the other, or the owner accepts it.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

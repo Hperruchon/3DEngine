@@ -1,7 +1,7 @@
 ---
 id: 0562
 title: The targets of the review of a fork
-status: Active
+status: Done
 phase: R45
 opened: 2026-12-17
 depends-on: [0561]
@@ -75,6 +75,8 @@ review targets" (ADR-0248, "Context"). Under the answer "Small in R45, else row"
 - 2026-12-17: opened. The owner chose "Fork review targets" for R-0099.
 - 2026-12-17: run 50040310213 of `4946e81f` passed each of its 7 jobs in attempt 1. The owner said "Merge after green". The task
   merges at v0.546 as Active, as TASK-0560 and TASK-0561: a Done task of the phase R45 marks the row done.
+- 2026-12-17: Done at v0.547. The owner accepted the run of the four examples ("Accept, close R45"), and TASK-0563
+  closes the row.
 
 ## Method
 

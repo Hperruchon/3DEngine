@@ -1,7 +1,7 @@
 ---
 id: 0561
 title: The run of R45 by a session, one step of Undo for a removal with its joints, and "removed" after an accept
-status: Active
+status: Done
 phase: R45
 opened: 2026-12-17
 depends-on: [0560]
@@ -79,6 +79,8 @@ correct line after an accept that removes the selected body.
 - 2026-12-17: run 50025432240 of `bbd89988` passed each of its 7 jobs; macOS passed in attempt 2 after a lost runner in attempt 1.
   The task merges at v0.545 as Active, as TASK-0560: a Done task of the phase R45 marks the row done (`ShippedGateTests`).
   The task that closes R45 closes it too.
+- 2026-12-17: Done at v0.547. The owner accepted the run of the four examples ("Accept, close R45"), and TASK-0563
+  closes the row.
 
 ## Method
 

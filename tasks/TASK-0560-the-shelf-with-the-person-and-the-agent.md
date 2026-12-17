@@ -1,7 +1,7 @@
 ---
 id: 0560
 title: The shelf with the person and the agent
-status: Active
+status: Done
 phase: R45
 opened: 2026-12-16
 depends-on: [0559]
@@ -82,13 +82,16 @@ agent.
 - [x] An injection for each new rule makes a named test fail.
 - [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes (run 49773006690).
-- [ ] The owner runs `docs/guides/r45-the-shelf-with-the-agent.md`, and each example passes. A later task records this.
+- [x] The owner runs `docs/guides/r45-the-shelf-with-the-agent.md`, and each example passes. A later task records this.
+      On 2026-12-17 a session did the run on the order of the owner (TASK-0561, TASK-0563), and the owner accepted it.
 
 ## Decisions
 
 The owner took the answers of ADR-0247, "Context". The session chose: the five panels of the open case and the tree of the
 joints with the back panel as the root; the words of the run sheet; the text "Joint fixed with Bas"; the size as a line and not
 a column; the engine as the place of the other body of a joint. The owner can change these choices.
+- 2026-12-17: Done at v0.547. The owner accepted the run of the four examples ("Accept, close R45"), and TASK-0563
+  closes the row.
 
 ## Method
 
