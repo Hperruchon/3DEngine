@@ -1,7 +1,7 @@
 ---
 id: 0564
 title: A change of the limits of a joint that keeps the joint, its identifier and its value
-status: Active
+status: Done
 phase: K31
 opened: 2026-12-17
 depends-on: [0525]
