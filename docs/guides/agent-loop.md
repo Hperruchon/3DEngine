@@ -1036,7 +1036,12 @@ the steps as many proposals: the person then decides each one with no view of th
    `POST /commands` and `POST /queries` works on its fork, and it asks for a review with `POST /fork/review`. The versions in
    the answers are the versions of the fork; `GET /document` gives the version of the Document of the person.
 3. `POST /fork/review` with `{ "summary": string }` adds the list as one proposal, with the arc, the preview and the label of
-   Accept in the window. While it waits, the fork takes queries and no command.
+   Accept in the window. While it waits, the fork takes queries and no command. The review also takes `targets`, as a
+   proposal does (section 8, "Ask the person which piece"): 1 to 16 paths, each with a live body of the Document of the
+   person, and a face and an edge that `GetFaces` gives now. A body that only your fork holds is not a target. The window
+   draws each target in amber. When the person selects a piece and says "remove this", read `selection` in the context,
+   remove the body on your fork, and name the body as the target of the review:
+   `{ "summary": "Remove this panel", "targets": [ { "bodyId": "<Fond>", "face": null, "edge": null } ] }`.
 4. When the person accepts, the list is empty and the fork starts again on the new Document. When the person rejects, read
    the answer (section 8): the list is yours again, so change it and ask again. `DELETE /fork` closes the fork.
 

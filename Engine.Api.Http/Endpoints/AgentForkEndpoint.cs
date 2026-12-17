@@ -116,7 +116,8 @@ internal static class AgentForkEndpoint
         return code is null ? Results.Json(result, ApiJson.Options) : Refused(code);
     }
 
-    // Item 5: the agent asks the person for a review, with a summary as for a proposal.
+    // Item 5: the agent asks the person for a review, with a summary as for a proposal. ADR-0248 item 1 (TASK-0562): and with
+    // the targets of a proposal, with the same checks against the Document of the person.
     public static async Task<IResult> Review(HttpContext context, EngineHost host, DocumentFolder folder)
     {
         if (host.Fork is not { } fork)
@@ -147,7 +148,27 @@ internal static class AgentForkEndpoint
         if (body.Summary.Any(char.IsControl))
             return ApiErrorEnvelope.BadRequest("The summary holds a control character; the window shows it on one line.");
 
-        var (proposal, code) = await fork.AskReview(body.Summary, context.RequestAborted).ConfigureAwait(false);
+        var targets = new List<SelectionPath>();
+        if (body.Targets is { } paths)
+        {
+            if (paths.Count is 0 or > Proposals.MostTargets)
+                return ApiErrorEnvelope.BadRequest($"The review has {paths.Count} targets; a review with targets has from 1 to {Proposals.MostTargets}.");
+            for (var i = 0; i < paths.Count; i++)
+            {
+                var (path, refusal) = ProposalsEndpoint.Target(paths[i]);
+                if (refusal is not null)
+                    return ProposalsEndpoint.Refused("targets", i, refusal);
+                targets.Add(path!);
+            }
+
+            for (var i = 0; i < targets.Count; i++)
+            {
+                if (await ProposalsEndpoint.Missing(host, targets[i], context.RequestAborted).ConfigureAwait(false) is { } missing)
+                    return ProposalsEndpoint.Refused("targets", i, missing);
+            }
+        }
+
+        var (proposal, code) = await fork.AskReview(body.Summary, targets, context.RequestAborted).ConfigureAwait(false);
         if (code == DiagnosticCodes.ApiBadRequest)
             return ApiErrorEnvelope.BadRequest("The fork holds no command, so it has nothing to review.");
         if (code is not null)
@@ -184,5 +205,5 @@ internal static class AgentForkEndpoint
         => Results.Json(new ApiErrorEnvelope(new ApiErrorBody(code, message)), ApiJson.Options, statusCode: status);
 
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed record ReviewRequest(string? Summary);
+    internal sealed record ReviewRequest(string? Summary, List<JsonElement>? Targets = null);
 }

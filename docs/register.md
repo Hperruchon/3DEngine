@@ -318,19 +318,6 @@ Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. 
 destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
 run on a device; their tests run on the computer.
 
-### R-0099 · The review of a fork names no target, so "Remove this" on the fork shows no amber target
-- class: question
-- opened: 2026-12-17
-- due: 2027-03-17
-- extended: no
-- refs: `docs/guides/agent-loop.md` section 13, `docs/guides/r45-the-shelf-with-the-agent.md` example 4, ADR-0243, ADR-0247, TASK-0561
-The guide tells an agent to work on its fork and to ask for a review with `POST /fork/review`, whose body has a summary only.
-In the run of R45 of 2026-12-17 the agent proposed RemoveBody of the selected "Fond" from its fork; the request with `targets`
-gave E-API-BAD-REQUEST, so the window drew no amber target. Step 3 of example 4 asks for that target. The window test of
-example 4 uses `POST /proposals` with targets, not the fork, so it passes.
-Exit: the owner chooses: the review of a fork takes `targets` (a change of the surface with an ADR), or the guide tells an
-agent to send a question with targets before the review, or the run sheet drops the amber target. R45 waits for the answer.
-
 ### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
 - class: question
 - opened: 2026-12-17
@@ -567,6 +554,21 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0099 · The review of a fork names no target, so "Remove this" on the fork shows no amber target
+- class: question
+- opened: 2026-12-17
+- due: 2027-03-17
+- extended: no
+- refs: `docs/guides/agent-loop.md` section 13, `docs/guides/r45-the-shelf-with-the-agent.md` example 4, ADR-0243, ADR-0247, TASK-0561
+The guide tells an agent to work on its fork and to ask for a review with `POST /fork/review`, whose body has a summary only.
+In the run of R45 of 2026-12-17 the agent proposed RemoveBody of the selected "Fond" from its fork; the request with `targets`
+gave E-API-BAD-REQUEST, so the window drew no amber target. Step 3 of example 4 asks for that target. The window test of
+example 4 uses `POST /proposals` with targets, not the fork, so it passes.
+Exit: the owner chooses: the review of a fork takes `targets` (a change of the surface with an ADR), or the guide tells an
+agent to send a question with targets before the review, or the run sheet drops the amber target. R45 waits for the answer.
+Closed 2026-12-17 · decided · TASK-0562 · ADR-0248. The owner chose "Fork review targets" on 2026-12-17: `POST /fork/review`
+takes `targets` with the form and the checks of the targets of a proposal, and the guide gives the case "remove this".
 
 ### R-0098 · The joined pairs of the SIXpack are overlaps from crossings, and P11e makes such an overlap a fault
 - class: risk

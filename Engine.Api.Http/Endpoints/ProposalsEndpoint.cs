@@ -243,7 +243,8 @@ internal static class ProposalsEndpoint
 
     // ADR-0242 item 3: the refusal of a target whose body is not live, or whose face or edge GetFaces of the body does not give
     // now, or null. A target with no face and no edge needs only a live body, so a mesh body can be a target.
-    private static async Task<string?> Missing(EngineHost host, SelectionPath target, CancellationToken ct)
+    // ADR-0248 item 1 (TASK-0562): the review of a fork checks its targets with the same rule.
+    internal static async Task<string?> Missing(EngineHost host, SelectionPath target, CancellationToken ct)
     {
         if (target.Face is null && target.Edge is null)
         {
@@ -264,7 +265,7 @@ internal static class ProposalsEndpoint
 
     // Item 2: a refused envelope gives HTTP 400 with E-API-BAD-REQUEST and the index of the envelope. ADR-0242 item 3: a refused
     // target too, with the index of the target.
-    private static IResult Refused(string list, int index, string message)
+    internal static IResult Refused(string list, int index, string message)
         => Results.Json(
             new ProposalErrorEnvelope(new ProposalErrorBody(DiagnosticCodes.ApiBadRequest, $"{list}[{index}]: {message}", index)),
             ApiJson.Options,

@@ -7,7 +7,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0092', '0185']
-amended-by: ['0223']
+amended-by: ['0223', '0248']
 affects:
   - Engine.Core/Preview/DocumentFork.cs
   - Engine.Core/DiagnosticCodes.cs
@@ -89,7 +89,8 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
    its accept are those of each proposal: the accept is one `ApplyGroup` and one step of undo with the key of the version
    (ADR-0188 item 6). While the proposal waits or applies, the fork takes queries and no command, and it does not replay. When
    the person accepts, the list is empty and the fork replays on the new base. When the person rejects, when the agent withdraws
-   or when the accept fails, the agent gets its list back.
+   or when the accept fails, the agent gets its list back. ADR-0248 item 1: the review also takes `targets`, with the form and
+   the checks of the targets of a proposal against the Document of the person.
 
    While the fork is open and not in review, and no proposal waits, the top bar says "AGENT IS WORKING · n commands" in the
    place of "AGENT IS WAITING", in the colour of a quiet text, with the same dot. The tools do not dim, and no arc shows. When
@@ -126,3 +127,4 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
   v0.513.
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 1: on the desktop `POST /commands` is the route of the fork and opens it
   at the first command, and `POST /queries` reads the fork while one is open.
+- 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 5: the review of a fork also takes `targets`.

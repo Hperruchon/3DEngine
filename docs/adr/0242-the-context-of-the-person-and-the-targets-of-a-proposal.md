@@ -7,7 +7,7 @@ date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0005', '0007', '0092']
-amended-by: ['0243']
+amended-by: ['0243', '0248']
 affects:
   - Engine.Api.Http/PersonContext.cs
   - Engine.Api.Http/EngineHost.cs
@@ -75,7 +75,7 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
    now (an edge in either order of its faces). A target with no face and no edge needs only a live body, so a mesh body can be a
    target. A refused target gives HTTP 400 with `E-API-BAD-REQUEST`, the text `targets[i]: …` and the index `i`. A proposal gives
    its targets in `targets`, empty for none. A proposal with targets has from 0 to 16 envelopes; a proposal with no target keeps
-   from 1 to 16.
+   from 1 to 16. ADR-0248 item 1: `POST /fork/review` takes the same targets, with the same checks.
 4. **The question (amends ADR-0092 item 6).** A proposal with targets and no command is a question. Its accept needs no preview,
    applies nothing, and closes the proposal as `accepted` with no result, so an agent reads "yes, this one" at
    `GET /proposals/{id}`. A reject keeps the answer of the person (ADR-0217). The window shows a question from R39; until then it
@@ -104,3 +104,4 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
 - 2026-12-14 · TASK-0555 · Accepted.
 - 2026-12-15 · TASK-0556 · ADR-0243 amends item 1: the desktop window sends the context through its host on each change and at
   the end of an orbit, never once for each frame.
+- 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 3: the review of a fork takes the same targets.
