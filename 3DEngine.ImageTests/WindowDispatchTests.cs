@@ -91,8 +91,15 @@ public sealed class WindowDispatchTests
             Port = new Port(Camera);
             Actions = new BodyActions(Host.Session);
             Line = new MessageLine();
+            // The texts of the steps follow the events of the session, as the host subscribes them (TASK-0561).
+            Steps = new StepTexts();
+            _owned.Add(Host.Session.Read((document, _) =>
+            {
+                Steps.Seed([.. document.Log.Select(entry => entry.Command.Name)]);
+                return Host.Subscribe(Steps.Take);
+            }).GetAwaiter().GetResult());
             var assets = (Engine.Core.Assets.AssetStore?)null;
-            Dispatch = new WindowDispatch(new WindowParts(Host, Bodies, Port, Ui, Actions, Line, new StepTexts(), new TurnActions(Host.Session),
+            Dispatch = new WindowDispatch(new WindowParts(Host, Bodies, Port, Ui, Actions, Line, Steps, new TurnActions(Host.Session),
                 Own(new SessionSketches(Host)), new SketchActions(Host.Session), Own(new SessionSheets(Host)), new SheetActions(Host.Session),
                 new SheetCommandQueue(), Own(new SessionImages(Host, assets)), new ImageActions(Host.Session, assets), Document: files));
         }
@@ -110,6 +117,8 @@ public sealed class WindowDispatchTests
         public BodyActions Actions { get; }
 
         public MessageLine Line { get; }
+
+        public StepTexts Steps { get; }
 
         public WindowDispatch Dispatch { get; }
 
@@ -417,11 +426,14 @@ public sealed class WindowDispatchTests
         Assert.NotNull(removeBody.GroupId);
         Assert.Equal(removeJoint.GroupId, removeBody.GroupId);
         Assert.Empty(await session.Read((document, _) => document.Joints.ToList()));
+        // The run of R45 of 2026-12-17 (TASK-0561): the window counts the group as one step, with the text of the button.
+        Assert.EndsWith(" with its joints", window.Steps.Undo, StringComparison.Ordinal);
 
-        // One Undo gives the joint and the body back.
+        // One Undo gives the joint and the body back, and the next step of Undo is the removal before the group.
         window.Dispatch.Apply([new UndoAction()], window.Bodies.Live);
         Assert.Single(await session.Read((document, _) => document.Joints.ToList()));
         Assert.Single(window.Actions.DependantsOf(back));
+        Assert.Equal("Remove body", window.Steps.Undo);
 
         window.Dispatch.Apply([new ConfirmRemoveAction(back, false)], window.Bodies.Live);
         Assert.IsType<RemoveBodyCommand>((await window.Log())[^1]);

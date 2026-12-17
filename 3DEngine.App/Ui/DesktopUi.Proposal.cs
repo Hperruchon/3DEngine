@@ -1241,7 +1241,9 @@ internal sealed record ProposalOutcome(string? State, int Applied, int Count, in
     // ADR-0130 item 4 (phase R18i, TASK-0358): the line after an accept, as the render: "Applied · Bracket rebuilt" with the
     // name of the body that was selected at the accept, or "Applied · 2 commands" with no body.
     // ADR-0243 item 3: a question gives AnsweredText.
-    public string AppliedText(string? body) => Count == 0 ? AnsweredText : body is not null ? $"Applied · {body} rebuilt" : $"Applied · {DesktopUi.Counted(Applied, "command")}";
+    // R45 run of 2026-12-17 (TASK-0561): a proposal that removes the selected body gives "Applied · Fond removed".
+    public string AppliedText(string? body, bool removed = false) => Count == 0 ? AnsweredText
+        : body is not null ? $"Applied · {body} {(removed ? "removed" : "rebuilt")}" : $"Applied · {DesktopUi.Counted(Applied, "command")}";
 }
 
 // ADR-0092 item 6: Reject and Accept of the waiting proposal. The host applies them; no route of the surface does.

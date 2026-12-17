@@ -171,3 +171,5 @@ and the new row R50 makes a ring that turns.
   ring. Amends ADR-0054 item 3, ADR-0122 item 1, ADR-0131 item 1, ADR-0187 item 6 and ADR-0218 item 1.
 - 2026-12-16 · TASK-0560 · ADR-0247 item 2 amends item 3: a joint entry also names the live body at its other end, so the window
   writes "Joint fixed with Bas".
+- 2026-12-17 · TASK-0561 · No decision changes. The window now gives the group of "Remove with its joints" to the texts of
+  its steps, so its label of Undo counts the group as one step, as item 8 says. The run of R45 of 2026-12-17 found the error.

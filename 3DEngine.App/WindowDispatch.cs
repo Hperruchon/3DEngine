@@ -110,6 +110,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // ADR-0130 item 4: the name of the selected body and the commands of the proposal of the last accept, for its outcome.
     public string? AcceptedBody { get; private set; }
 
+    // R45 run of 2026-12-17 (TASK-0561): true when the preview of the last accept removes the selected body.
+    public bool AcceptedBodyRemoved { get; private set; }
+
     public IReadOnlyList<Guid>? AcceptedCommands { get; private set; }
 
     // The cards of the waiting proposals and the preview that the last frame showed; the frame sets them.
@@ -217,8 +220,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     RemoveBody(remove.Body);
                     break;
                 case ConfirmRemoveAction confirm:
-                    _line.Text = _actions.RemoveBody(confirm.Body, confirm.WithJoints);
+                {
+                    // R45 run of 2026-12-17 (TASK-0561): the joints and the body are one step of Undo, with the name of the body.
+                    var name = live.FirstOrDefault(body => body.Id == confirm.Body) is { } gone ? gone.Name ?? gone.Kind : null;
+                    _line.Text = _actions.RemoveBody(confirm.Body, confirm.WithJoints,
+                        (commands, group) => _steps.ExpectGroup(commands, group, StepTexts.RemoveWithJointsText(name)));
                     break;
+                }
                 // ADR-0246 item 9: "Remove" on a row of an unresolved dependant.
                 case RemoveDependantAction dependant:
                     _line.Text = _actions.RemoveDependant(dependant.Dependant);
@@ -344,6 +352,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     }
 
                     AcceptedBody = _scene.LiveBodies.FirstOrDefault(live => live.Id == Selection) is { } chosen ? chosen.Name ?? chosen.Kind : null;
+                    // R45 run of 2026-12-17 (TASK-0561): the preview that the person saw removes the selected body.
+                    AcceptedBodyRemoved = Selection is { } picked && ShownPreview is { Bodies: { } previewed } previewCard
+                        && previewCard.Proposal == accept.Proposal && previewed.Removed.Any(body => body.Handle.Id == picked);
                     AcceptedCommands = Cards?.FirstOrDefault(card => card.Id == accept.Proposal)?.CommandIds;
                     // ADR-0188 items 6 and 9: the version of the preview that the last frame showed, so the accept compares with the
                     // result that the person saw; null when the frame showed no preview of this proposal. The frame draws the shapes

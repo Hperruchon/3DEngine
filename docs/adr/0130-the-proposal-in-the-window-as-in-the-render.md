@@ -50,7 +50,8 @@ work alone until Sunday, with the recommended option for each question.
 4. **After an accept (amends ADR-0092 item 6).** The line over the status line says "Applied · Bracket rebuilt" with the name
    of the body that was selected at the accept, or "Applied · 2 commands" with no selected body, and then the button "Undo"
    in the accent, as high as a target of 44 pixels. A tap on it gives the Undo of the anchors, one step, and the line goes.
-   ADR-0188 item 3: that one step is the whole proposal, because its commands are one group.
+   ADR-0188 item 3: that one step is the whole proposal, because its commands are one group. When the preview that the person
+   saw removes the selected body, the line says "Applied · Fond removed" and not "rebuilt" (TASK-0561).
    A reject and a failed accept keep their texts of ADR-0092 item 6, with no button.
 5. **No contract change, no engine change.** Each part is presentation (ADR-0007) from the card of the proposal that the
    host reads from the queue, with no read of the session.
@@ -61,7 +62,8 @@ work alone until Sunday, with the recommended option for each question.
 tap on Accept; after it, one tap undoes the change.
 
 **Bad:** "Undo" undoes one step; a proposal of several commands needed one tap for each until ADR-0188 made it one step.
-"rebuilt" names the selected body, also when the proposal changed another body. The glow is drawn in each frame while a
+"rebuilt" names the selected body, also when the proposal changed another body. "removed" needs the preview: an accept with
+no preview of the proposal in the last frame says "rebuilt" also for a removed body. The glow is drawn in each frame while a
 proposal waits. No person used the change in the window.
 
 ## Alternatives considered
@@ -79,3 +81,5 @@ proposal waits. No person used the change in the window.
 - 2026-11-24 · TASK-0463 · ADR-0188 amends item 4: the button Undo after an accept undoes the whole proposal, one step of undo.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-17 · TASK-0561 · Item 4: a proposal whose preview removes the selected body gives "Applied · Fond removed". The run
+  of R45 of 2026-12-17 showed "Applied · Fond rebuilt" after the removal of "Fond". The owner accepted the change.

@@ -104,6 +104,9 @@ public sealed class ProposalWindowTests
         var outcome = new ProposalOutcome("accepted", 2, 2);
         Assert.Equal("Applied · Bracket rebuilt", outcome.AppliedText("Bracket"));
         Assert.Equal("Applied · 2 commands", outcome.AppliedText(null));
+        // The run of R45 of 2026-12-17 (TASK-0561): a proposal that removes the selected body does not rebuild it.
+        Assert.Equal("Applied · Bracket removed", outcome.AppliedText("Bracket", removed: true));
+        Assert.Equal("Applied · 2 commands", outcome.AppliedText(null, removed: true));
 
         using var ui = new DesktopUi("http://127.0.0.1:5180", Engine.Contracts.Document.Millimetre);
         ui.ShowStatus(new SessionStatus(7, false, "C1 = 75", true));

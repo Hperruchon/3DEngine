@@ -492,7 +492,9 @@ internal sealed class BodyActions(DocumentSession session)
 
     // ADR-0246 item 8: the removal of the body, or of its joints and the body as one group of commands, which is one step of undo
     // (DocumentSession.ApplyGroup). It returns null when the removal applied, or the rejection.
-    public string? RemoveBody(Guid body, bool withJoints)
+    // R45 run of 2026-12-17 (TASK-0561): the window gives the commands of the group and the group to the texts of the steps
+    // before they apply (expectGroup, StepTexts.ExpectGroup), so the group is one step of Undo in the window too.
+    public string? RemoveBody(Guid body, bool withJoints, Action<IReadOnlyList<Guid>, Guid>? expectGroup = null)
     {
         var joints = withJoints ? JointsOf(DependantsOf(body), GroupJoints()) : [];
         if (joints.Count == 0)
@@ -501,6 +503,7 @@ internal sealed class BodyActions(DocumentSession session)
         var commands = joints.Select(joint => (Command)new RemoveJointCommand { JointId = joint, GroupId = group })
             .Append(new RemoveBodyCommand { BodyId = body, GroupId = group })
             .ToList();
+        expectGroup?.Invoke([.. commands.Select(command => command.CommandId)], group);
         var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
         if (outcome.FailedIndex is null)
             return null;

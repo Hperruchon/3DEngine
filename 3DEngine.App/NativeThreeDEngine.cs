@@ -872,7 +872,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             // right after the last command of the proposal, from its events, not the count of this frame.
             // ADR-0243 item 3 (phase R39, TASK-0556): the accept of a question applied nothing, so its line has no button Undo.
             if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted", Count: > 0 } done)
-                _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
+                _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
                 _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : $"The accept failed: {accepted.Exception?.GetBaseException().Message}");
             _dispatch!.ProposalAccept = null;
