@@ -17876,7 +17876,8 @@ gives `limits`, each joint whose limits the commands change, and an accept compa
 gives one amber line for each such joint, "Joint Hip 1: -40° to 40°", and a quiet line with the limits before, "was none". The
 guide for an agent, section 2, tells an agent to use `SetJointLimits` and not to remove and add a joint.
 
-**Proof.** A local run on Windows passed each test. The run of continuous integration of the branch follows in the next commit.
+**Proof.** Run 50149135027 of `442399c9` passed each of its 7 jobs in attempt 2. Attempt 1 failed: the job on macOS got no
+runner and was stopped after 15 minutes, and the workflow "Re-run a lost runner" started attempt 2.
 `JointLimitsTests` (4 tests): the joint keeps its identifier and its value through a set, a change and a removal of the limits of
 a pivot and of a slider, with `Undo`, `Redo` and an open of the file; each refusal with its code; a value outside the new limits
 for a tight, a loose and an as-placed joint; and a fork of twelve `SetJointLimits` in one proposal, with twelve changes of

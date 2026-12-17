@@ -1,7 +1,7 @@
 ---
 id: 0564
 title: A change of the limits of a joint that keeps the joint, its identifier and its value
-status: Done
+status: Active
 phase: K31
 opened: 2026-12-17
 depends-on: [0525]
@@ -84,13 +84,15 @@ A command `SetJointLimits` changes the limits of a pivot or of a slider and keep
 - [x] The panel of the window gives each joint whose limits change
       (`ProposalPreviewWindowTests.The_Panel_Gives_Each_Joint_Whose_Limits_Change`).
 - [x] An injection for each new rule makes a named test fail (nine injections, ledger entry v0.548).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes
+      (run 50149135027, attempt 2).
 
 ## Progress
 
 - 2026-12-17: opened. The owner answered Q1 to Q4 with the recommended option.
 - 2026-12-17: the review of the diff by a second agent found that `docs/diagnostics.md` did not name the new handler for the
   three codes; the task added the three sentences.
+- 2026-12-17: run 50149135027 of `442399c9` passed each of its 7 jobs in attempt 2; attempt 1 lost its runner on macOS.
 
 ## Outcome
 
