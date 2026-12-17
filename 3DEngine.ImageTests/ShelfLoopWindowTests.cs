@@ -468,6 +468,9 @@ public sealed class ShelfLoopWindowTests
         window.Dispatch.Apply([new AcceptProposalAction(id)], window.Bodies.Live);
         var outcome = await window.Dispatch.ProposalAccept!;
         Assert.True(outcome.State == "accepted", outcome.Text);
+        // The run of R45 of 2026-12-17 (TASK-0561): the line after the accept says that the selected panel went.
+        Assert.True(window.Dispatch.AcceptedBodyRemoved);
+        Assert.Equal("Applied · Fond removed", outcome.AppliedText("Fond", window.Dispatch.AcceptedBodyRemoved));
         Assert.False((await window.Named()).ContainsKey("Fond"));
         var rows = await Unresolved(window, 2);
         Assert.Equal(["Joint fixed with Bas", "Joint fixed with Haut"], rows.Select(row => row.Text));

@@ -195,6 +195,11 @@ internal sealed class StepTexts
     internal static string CylinderSizeText(double radius, double height)
         => $"Diameter = {SketchText.Short(2 * radius)}, height = {SketchText.Short(height)}";
 
+    // R45 run of 2026-12-17 (TASK-0561): the text of the one step of the button "Remove with its joints", as "Remove Fond
+    // with its joints", or "Remove with its joints" when the window has no name of the body.
+    internal static string RemoveWithJointsText(string? body)
+        => body is null ? DesktopUi.RemoveWithJointsLabel : $"Remove {body} with its joints";
+
     // The identifier and the text of each command of a proposal whose value the frame names (ProposedValues.Named).
     internal static IEnumerable<(Guid Command, string Text)> ProposalTexts(ProposalCard card)
     {

@@ -17737,3 +17737,51 @@ New tests: 4 in `ShelfLoopWindowTests` (each needs Vulkan, so the pipeline runs 
 10 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold no
 open finding. Product milestones since the review of v0.531: 10 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25 and R45).
 The failed runs since the entry v0.543: none.
+
+## v0.545 — The run of R45 by a session, one step of Undo for a removal with its joints, and "removed" after an accept (R45, TASK-0561)
+
+Row R45, ADR-0247 item 4. On 2026-12-17 the owner told a session "do the test yourself". The session did the steps of the
+person in the window of the desktop at v0.544 with computer use, and the steps of the agent with HTTP on its fork, from
+`docs/guides/r45-the-shelf-with-the-agent.md`. The owner did one tap: Reject (R-0100). This is not the run of the owner that
+ADR-0247 item 4 names; the owner decides if it counts. The owner said "Yes, new task" to this record and to two corrections.
+
+**The table of the run (section 7 of the run sheet).**
+
+| Example | Pass or fail | What the session saw that was not expected |
+|---|---|---|
+| 1 Fix and move | Pass | "Fix here" is not on the ring of a window that is taller than wide, and that window has no command line. In the pad of "Move", typed digits go after the "0" of the field ("0891"); the values are correct. The list of the bodies needs two taps after a tap on empty space. The text of "Fix here" and the rows of the structure view are cut ("fixed, as place…"). |
+| 2 Remove the back panel | Pass | After "Remove with its joints", the label of Undo said "Remove joint", and the next Undo reversed "Add joint" (corrected here). The card of the removal covers a part of the status line. |
+| 3 Inspect the proposal | Pass | Computer use could not open the reasons of Reject (R-0100); the owner did that tap. The answer reached the agent as `wrong-value` with the text. The agent closed its fork and proposed 1164 mm on a new fork. |
+| 4 "Remove this" | Fail at step 3 | The agent read "Fond" from `selection` in `GET /context`. The window showed "1 body goes", the joints with "Bas" and "Haut", and "· 2 become unresolved", and after the accept the two joints under "Unresolved". No amber target: `POST /fork/review` refuses `targets` (R-0099). The line after the accept said "Applied · Fond rebuilt" (corrected here). `GetJoints` gives the two joints of the removed body as "tight" (R-0101). |
+
+Each pass condition was also read with HTTP: the four fixed joints as placed and the boxes kept; "Fond" free and each other
+panel fixed; the move of "Fond" by 100 mm moved each panel by 100 mm; the removal with its joints moved no panel; the shelf of
+1164 mm at (300, -3, 1000) with no fault. After each accept the window shows "AGENT IS WORKING · 0 commands" until the agent
+closes its empty fork.
+
+**What changed.**
+- "Remove with its joints" gives its commands and their group to the texts of the steps before they apply
+  (`BodyActions.RemoveBody`, `StepTexts.ExpectGroup`), so the window counts the group as one step with the text "Remove Fond
+  with its joints", as ADR-0246 item 8 says. Before, the window counted each command as a step, while one Undo of the bus
+  reversed the whole group.
+- When the preview that the person saw removes the selected body, the line after the accept says "Applied · Fond removed"
+  (ADR-0130 item 4).
+
+**Proof.** `WindowDispatchTests.A_Removal_Asks_Only_For_A_Body_With_Dependants` now runs the texts of the steps on the events
+of the session, as the host does: after the removal the label ends with " with its joints", and after one Undo it names the
+step before the group. `ProposalWindowTests` checks "Applied · Bracket removed", and `ShelfLoopWindowTests` example 4 checks
+that the preview of the accept removes the selected panel and that the line says "Applied · Fond removed". Three injections,
+each restored from its saved text, made a named test fail: no group given to the texts (the label "Remove body" in place of
+" with its joints"), "rebuilt" for a removed body, and no removed body read from the preview. A clean build gave 0 warnings.
+
+Not verified:
+- No person saw the new texts in the window.
+- An accept with no preview of the proposal in the last frame still says "rebuilt" for a removed body (ADR-0130,
+  "Consequences").
+
+New tests: none; three tests check more. The test list holds 3951 (2349 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1194 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0099, R-0100 and R-0101 are new). New
+diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 26 low. The files of this task hold two open
+findings, V242 and V246 (`NativeThreeDEngine.cs`), not made worse: the host gives one more value to a call. Product milestones
+since the review of v0.531: 11 (P11d2, P11e, R38b1, R38b2, P23, R39, P28, P12, P25, R45 and this entry of R45). The failed
+runs since the entry v0.544: none.
