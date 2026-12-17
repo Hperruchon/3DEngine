@@ -41,6 +41,10 @@ refused, or an answer does not have its shape, the test fails.
   takes `cos` and `sin`, a slider takes `distance`, and the limits are optional. `SetJointValue` moves the joint, and the
   child and each body under it follow; a `PlaceBody` of a child is refused, and a `PlaceBody` of a root moves its tree.
   `GetJoints` gives the joints (ADR-0193).
+- **Change the limits of a joint.** `SetJointLimits` takes the `jointId` of a pivot or a slider and its new limits, as `AddJoint`
+  takes them: `lowerCos`, `lowerSin`, `upperCos` and `upperSin`, or `lowerDistance` and `upperDistance`. `none: true` removes
+  the limits. The joint keeps its identifier and its value, and no body moves. A value outside the new limits is refused with
+  `E-JOINT-LIMIT`: send `SetJointValue` first. Do not remove a joint and add it again to change its limits (ADR-0249).
 - **Put a face on a face.** `AddJoint` with the `kind` `planar` moves the child onto the parent face, square to it, at the
   offset `distance` (0 by default), and keeps its place along the face and its nearest turn. It takes no `cos`, no `sin` and
   no limits. `alignment` "same" puts the two normals the same way; "opposite" is the default. `SetJointValue` takes each part

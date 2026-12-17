@@ -58,6 +58,7 @@ public static class DocumentFork
         PreviewValues after;
         (IReadOnlyList<PreviewShape> Shapes, int LeftOut)? drawn = null;
         IReadOnlyList<Features.DependantEntry> dependants = [];
+        IReadOnlyList<LimitChange> limits = [];
         // ADR-0188 item 8 (phase P16, TASK-0463): one bound of the work of the checks for the two sides of the preview.
         var work = new PreviewWork(checkWork);
 
@@ -67,7 +68,7 @@ public static class DocumentFork
             var session = await Replay(source, backend, assets, ct).ConfigureAwait(false);
             try
             {
-                var (bodiesBefore, sketchesBefore) = await session.Read(Records, ct).ConfigureAwait(false);
+                var (bodiesBefore, sketchesBefore, jointsBefore) = await session.Read(Records, ct).ConfigureAwait(false);
 
                 for (var i = 0; i < commands.Count; i++)
                 {
@@ -92,7 +93,9 @@ public static class DocumentFork
                     }
                 }
 
-                var (bodiesAfter, sketchesAfter) = await session.Read(Records, ct).ConfigureAwait(false);
+                var (bodiesAfter, sketchesAfter, jointsAfter) = await session.Read(Records, ct).ConfigureAwait(false);
+                // ADR-0249 item 4 (phase K31, TASK-0564): the joints whose limits the commands change.
+                limits = LimitChange.Of(jointsBefore, jointsAfter);
                 bodies = BodyDifferences.Of(bodiesBefore, bodiesAfter);
                 plan = PreviewPlan.Of(bodiesBefore, bodiesAfter, sketchesBefore, sketchesAfter);
                 // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed, after
@@ -141,6 +144,7 @@ public static class DocumentFork
         return new ForkResult(source.Version, results, failedIndex, failedCode, bodies, sketches, measures, checks, drawn?.Shapes, drawn?.LeftOut ?? 0)
         {
             Dependants = dependants,
+            Limits = limits,
         };
     }
 
@@ -151,7 +155,8 @@ public static class DocumentFork
         return [.. removed.Where(body => list.Consumer(body) is Commands.RemoveBodyCommand).SelectMany(body => Features.Dependants.Of(document, body))];
     }
 
-    // The bodies and the sketches of the Document, as arrays: the function of a read must not keep a reference to the Document.
+    // The bodies, the sketches and the joints of the Document, as arrays: the function of a read must not keep a reference to
+    // the Document.
     // ADR-0220 item 2 (phase P27, TASK-0529): the fork of an agent stays open. Open replays the copy of the log on the backend,
     // as Run does, and gives the session of the fork; the caller applies its commands and queries to it, and calls Close at the
     // end. The caller owns the backend and frees it after Close. A copy that does not replay throws, as in Run, and closes its
@@ -170,8 +175,8 @@ public static class DocumentFork
         CloseSession(session);
     }
 
-    private static (BodyRecord[] Bodies, Engine.Contracts.Sketch.SketchRecord[] Sketches) Records(Document document, IEventSink events)
-        => ([.. document.Bodies], [.. document.Sketches]);
+    private static (BodyRecord[] Bodies, Engine.Contracts.Sketch.SketchRecord[] Sketches, Engine.Contracts.Joints.JointRecord[] Joints) Records(Document document, IEventSink events)
+        => ([.. document.Bodies], [.. document.Sketches], [.. document.Joints]);
 
     // The replay of the copy in a new session on the backend. It applies each entry one time, with no look-up in the
     // idempotency cache, as an open of a document file does (ADR-0015 item 8). Each result still goes into the cache, as in the
@@ -263,6 +268,9 @@ public sealed record ForkResult(
 {
     // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed.
     public IReadOnlyList<Features.DependantEntry> Dependants { get; init; } = [];
+
+    // ADR-0249 item 4 (phase K31, TASK-0564): each joint whose limits the commands change.
+    public IReadOnlyList<LimitChange> Limits { get; init; } = [];
 }
 
 // Item 4 (Q5 A): the bodies that the commands add, remove and change, each list in the order of the body identifiers. A body

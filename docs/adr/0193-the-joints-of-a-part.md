@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -173,3 +173,5 @@ preview need no change.
   `AddGroup` and of its child; item 7, a joint of a group has the place of its group in the order of the log.
 - 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a body can have several parent joints, the first of any kind and each
   later one planar, and one pass places each body after each of its parents.
+- 2026-12-17 · TASK-0564 · Amended by ADR-0249: item 6, the command `SetJointLimits` sets or removes the limits of a pivot or of
+  a slider and keeps the joint, its identifier and its value.

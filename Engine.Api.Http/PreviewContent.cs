@@ -31,6 +31,8 @@ internal static class PreviewContent
             && Same(a.Measures, b.Measures, (x, y) => x.BodyId == y.BodyId && SameMeasure(x.Before, y.Before) && SameMeasure(x.After, y.After))
             // ADR-0246 item 6: a dependant holds no list, so the equality of the record compares content.
             && Same(a.Dependants, b.Dependants, (x, y) => x == y)
+            // ADR-0249 item 4: the limits hold two values each and no list, so the equality of the record compares content.
+            && Same(a.Limits, b.Limits, (x, y) => x == y)
             && Same(a.Checks, b.Checks, (x, y) => x.BodyIdA == y.BodyIdA && x.BodyIdB == y.BodyIdB && SamePair(x.Before, y.Before) && SamePair(x.After, y.After));
     }
 

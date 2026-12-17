@@ -86,6 +86,7 @@ public static class HandlerCatalog
         new RemoveJointCommandHandler(),
         // ADR-0194 items 2 and 4 (phase P11b, TASK-0489).
         new SetJointStateCommandHandler(),
+        new SetJointLimitsCommandHandler(), // ADR-0249 item 1, TASK-0564
         new AddRequirementCommandHandler(), // ADR-0226 item 6, TASK-0538
         new SetRequirementStatusCommandHandler(), // ADR-0226 item 6, TASK-0538
         new RemoveRequirementCommandHandler(), // ADR-0226 item 6, TASK-0538

@@ -17859,3 +17859,44 @@ in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0102 opens). New diagnosti
 high, 11 medium and 26 low; this task changes no code. Product milestones since the review of v0.531: 13 (the twelve of the
 entry v0.546 and this entry). The failed runs since the entry v0.546: none; run 50052453652 on `main` (`432ff983`) passed each
 job in attempt 1.
+
+## v0.548 — A change of the limits of a joint that keeps the joint (K31, TASK-0564)
+
+Row K31. R37 found the gap: to give the twelve joints of the SIXpack the limits of the walk, the agent removed each joint and
+added it again, so each joint got a new identifier and the change took 24 commands in two proposals (ADR-0216 item 5). On
+2026-12-17 the owner answered four questions and took the recommended option for each. ADR-0249 records them and amends
+ADR-0193 item 6, ADR-0185 item 4 and ADR-0187 item 6.
+
+**What changed.** The command `SetJointLimits` takes `jointId` and the limits with the fields and the checks of `AddJoint`, or
+`none: true` to remove them. It takes a pivot or a slider, tight or loose, also a joint as placed. A command with neither limits
+nor `none`, with both, a fixed or a planar joint, and limits equal to the limits of the joint are refused with
+`E-JOINT-INVALID`. A value of the joint outside the new limits is refused with `E-JOINT-LIMIT`. The joint keeps its identifier,
+its connectors, its state and its value, no body moves, and the step emits `joint.changed` only. The preview of a proposal
+gives `limits`, each joint whose limits the commands change, and an accept compares it. The panel of the preview in the window
+gives one amber line for each such joint, "Joint Hip 1: -40° to 40°", and a quiet line with the limits before, "was none". The
+guide for an agent, section 2, tells an agent to use `SetJointLimits` and not to remove and add a joint.
+
+**Proof.** A local run on Windows passed each test. The run of continuous integration of the branch follows in the next commit.
+`JointLimitsTests` (4 tests): the joint keeps its identifier and its value through a set, a change and a removal of the limits of
+a pivot and of a slider, with `Undo`, `Redo` and an open of the file; each refusal with its code; a value outside the new limits
+for a tight, a loose and an as-placed joint; and a fork of twelve `SetJointLimits` in one proposal, with twelve changes of
+limits and no body change. `ProposalPreviewWindowTests` has two new tests: the host gives the window the change of limits, and
+the panel gives the lines, four joints and "and 1 more". Nine injections, each restored from its saved text, made a named test
+fail: a command with no fields that applies, a command with none and fields that applies, limits equal to the old ones that
+apply, no check of the value, a change of the value, a preview with no change of limits, an accept that does not compare the
+limits, a panel with no lines of limits, and a host that drops the limits. A clean build gave 0 warnings, and the Android
+project builds.
+
+Not verified:
+- No person or agent sent `SetJointLimits` in the window. The window has no editor of the limits (Q4 A).
+- The SIXpack scenario (`SixpackScenarioTests`) still removes and adds each joint. It runs only with the files of the owner, and
+  this task did not change it or run it.
+- The check of the kind of the joint gives its own message only: `JointResults.Limits` refuses a fixed and a planar joint too,
+  so no injection of that check makes a test fail.
+
+New tests: 4 in `JointLimitsTests`, 2 in `ProposalPreviewWindowTests`. The test list holds 3958 (2354 in `Engine.Tests`, 405 in
+`3DEngine.Tests`, 1196 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 11 medium and 26 low. The files of this task hold one open finding, not made worse: E267
+(`PreviewDifferences.cs`), because the change adds a record and does not change the work of the checks. Product milestones
+since the review of v0.531: 14 (the thirteen of the entry v0.547 and K31). The failed runs since the entry v0.547: none; run 50134684746 on `main` (`6fc82b33`) passed each job
+in attempt 1.

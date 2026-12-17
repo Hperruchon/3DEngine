@@ -763,6 +763,8 @@ Therefore each approved objective must have a track here.
 - R45 — The shelf with the person and the agent: the four examples of the review of the owner pass in the window, with a
   real agent on its fork, and the review of a fork names its targets. v0.544 to v0.547, TASK-0560 to TASK-0563, ADR-0247,
   ADR-0248.
+- K31 — `SetJointLimits` sets or removes the limits of a pivot or of a slider and keeps the joint, its identifier and its
+  value, and the preview names each joint whose limits change. v0.548, TASK-0564, ADR-0249.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1287,7 +1289,7 @@ boundary and each refused rung.
 | K29 | `CheckTravel` and `CheckEnvelope` take a closed mesh body, with the pair check of K24 and K27. Build it only if R37 shows that the travel of one joint is necessary beside K28 (ADR-0207). Its ADR amends ADR-0195 and ADR-0201. After R37. | 1–2 |
 | K30a | The print measures of the geometry: the thinnest wall of a body and the smallest gap between two bodies, each with the class "guaranteed from the nominal geometry" (the owner, 2026-12-05, Q6 A, ADR-0213 item 10; G12 item 2 A of 2026-12-06). The result names the bodies that each measure covers. The print orientation and the supports depend on the printer and stay outside the roadmap. After K33. | 2 |
 | K30b | The pass or the fail of each measure of K30a against a limit of a requirement of P13a, with the class "depends on data" (ADR-0157 item 7; G12 item 2 A of 2026-12-06). After K30a and P13a. | 1 |
-| K31 | A command that changes the limits of a joint and keeps the joint, its identity and its value. R37 found the gap: to give the twelve joints of the SIXpack the limits of the walk, the agent removed each joint and added it again, so each joint got a new identity and the change took 24 commands in two proposals (ADR-0216 item 5). Its ADR amends ADR-0193. After R37. | 1 |
+| K31 | A command that changes the limits of a joint and keeps the joint, its identity and its value. R37 found the gap: to give the twelve joints of the SIXpack the limits of the walk, the agent removed each joint and added it again, so each joint got a new identity and the change took 24 commands in two proposals (ADR-0216 item 5). Its ADR amends ADR-0193. After R37. Done at v0.548 (TASK-0564, ADR-0249): the command `SetJointLimits` sets or removes the limits of a pivot or of a slider and keeps the joint, its identifier and its value; a value outside the new limits is refused, and the preview of a proposal names each joint whose limits change (the owner took the recommended option for Q1 to Q4 on 2026-12-17). | 1 |
 | K32 | A joint follows an edit (G1 A of 2026-12-06; R-0083). A joint names its two bodies through the chain of consumers, as a datum names its part (ADR-0157 item 1): a `Translate`, a `Rotate` or a boolean that consumes a body gives the joint to the new body. Each rebuild reads the connector frames again, as a step of the regeneration of P8d2, so a new distance of an extrude moves the child. The replay of an earlier log gives the same placements, or the ADR names each change. Its ADR amends ADR-0193 items 2 and 6. A body also keeps its name and its place in the list of the bodies after a `Translate`, a `Rotate` or a boolean that consumes it (Q4 A of the review of the phone, B6), and the ADR decides where the name lives. Acceptance: a shelf keeps its joint, and the names and the places in the list of its bodies, after a `Translate` of the side and after a new thickness of the side, and the board follows. It closes R-0083. Before P11c1. Done at v0.523 (TASK-0539, ADR-0227): a step of the bus after each command gives each joint the live end of the chain of consumers of its two bodies, reads its connectors again when a body is new or changed its shape, and places the tree again, in the step of the command (the owner, 2026-12-10, Q1 A). A `Translate` or a `Rotate` of a tight child is refused (Q2 A). `BodyRecord` and `body.created` get an optional origin, and the window and the phone show and order an unnamed body by it (Q3 A). | 2 |
 | K33 | One tolerance for the checks of an assembly (G7 A of 2026-12-06; ADR-0213 items 5 and 6). One function computes, from the global length value of the charter, the class of a contact (`Touching`, `Apart` or `Overlapping`), "parallel" and "redundant", and the meaning of an intended contact. A joined contact at a turned pose then gets `Touching`, and the rounding of the placements does not decide the class (R-0093). P11c2, P11d1, P11d2, P11e, P13a and K30a use it. The charter keeps one global length value and no tolerance on an entity (anti-objective 13). Its ADR amends ADR-0182. Acceptance: the joined contacts of the pose sequence of the SIXpack give `Touching`, and an overlap above the tolerance stays `Overlapping`. It closes R-0093, which is due on 2027-01-04. Done at v0.521 (TASK-0537, ADR-0225): `LengthTolerance` gives the global length value, 0.01 mm (the owner, 2026-12-08); a gap of at most 0.01 mm and an overlap whose mean thickness is at most 0.01 mm are `Touching`, so the joined contacts of the pose sequence of `PoseSequenceTests` keep their state at each pose; "parallel" has a sine of at most 1e-6, "redundant" compares two places within 0.01 mm, and an intended contact holds when its pair touches. The joined pairs of the SIXpack are meshes whose triangles cross, with a mean thickness of up to 0.0056 mm; the owner kept the rule of K27, so they stay `Overlapping` from crossings, and R-0098 holds them for P11e. | 1–2 |
 
@@ -1344,13 +1346,14 @@ No row: R45 is complete (v0.547).
 
 Then:
 
-1. K31 — a change of the limits of a joint that keeps the joint. Objective 11. A gap that R37 found.
-2. K30a, then K30b — the print measures, then their limits. Objective 11. After K33 and P13a (G12 item 2 A).
-3. P13b, P19, then K18 — the rest of the requirements, a screw as data, and the check of a screw. Objective 11. K18 after
+No row: K31 is complete (v0.548).
+
+1. K30a, then K30b — the print measures, then their limits. Objective 11. After K33 and P13a (G12 item 2 A).
+2. P13b, P19, then K18 — the rest of the requirements, a screw as data, and the check of a screw. Objective 11. K18 after
    P19 (G9 A).
-4. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
+3. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
-5. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
+4. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
 
 ### Parked
 
