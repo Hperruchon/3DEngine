@@ -1,7 +1,7 @@
 ---
 id: 0563
 title: The close of R45, the shelf with the person and the agent
-status: Done
+status: Active
 phase: R45
 opened: 2026-12-17
 depends-on: [0562]
@@ -55,11 +55,14 @@ The ledger holds the final table of the run, and R45, TASK-0560, TASK-0561 and T
 
 - [x] The ledger holds the table of the four examples, and the owner accepted it ("Accept, close R45", 2026-12-17).
 - [x] R45 says "Done at v0.547", "Shipped" names it, and TASK-0560, TASK-0561, TASK-0562 and this task are Done.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes
+      (run 50127975014).
 
 ## Progress
 
 - 2026-12-17: opened and closed at v0.547. The owner said "Accept, close R45".
+- 2026-12-17: run 50127975014 of `952df43c` passed each of its 7 jobs in attempt 1. The owner said "Accept, close R45", so the
+  task merges after green.
 
 ## Method
 

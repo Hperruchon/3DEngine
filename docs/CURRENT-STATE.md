@@ -17852,6 +17852,8 @@ Not verified:
 - The owner did not run the examples with the mouse; a session did, on the order of the owner, and the owner accepted the table.
 - No person typed the words of example 4 to a real agent; the session was the agent and did the steps of the guide.
 
+Proof: run 50127975014 of `952df43c` passed each of its 7 jobs in attempt 1.
+
 New tests: none. The test list holds 3952 (2350 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1194 in `3DEngine.ImageTests`, 3
 in `3DEngine.VisionTests`). Open entries: 13 of 15 (R-0102 opens). New diagnostic codes: none. Open findings: 0 critical, 1
 high, 11 medium and 26 low; this task changes no code. Product milestones since the review of v0.531: 13 (the twelve of the
