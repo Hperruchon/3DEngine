@@ -67,11 +67,14 @@ review targets" (ADR-0248, "Context"). Under the answer "Small in R45, else row"
       400 with `targets[i]`, and the fork stays `working` (same test).
 - [x] Example 4 of `ShelfLoopWindowTests` removes the selected panel on the fork, and the card of the review names it as the target.
 - [x] An injection for each new rule makes a named test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes
+      (run 50040310213).
 
 ## Progress
 
 - 2026-12-17: opened. The owner chose "Fork review targets" for R-0099.
+- 2026-12-17: run 50040310213 of `4946e81f` passed each of its 7 jobs in attempt 1. The owner said "Merge after green". The task
+  merges at v0.546 as Active, as TASK-0560 and TASK-0561: a Done task of the phase R45 marks the row done.
 
 ## Method
 

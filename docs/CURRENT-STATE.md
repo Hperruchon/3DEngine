@@ -17802,7 +17802,8 @@ routes keep one rule. Section 13 of the guide for an agent gives the targets of 
 of `ShelfLoopWindowTests` now removes the selected panel on the fork of the scripted agent and names it in the review, as the
 guide tells a real agent.
 
-**Proof.** `AgentForkTests.A_Review_Names_Its_Targets_From_The_Document_Of_The_Person`: a review that names a box of the
+**Proof.** Run 50040310213 of `4946e81f` passed each of its 7 jobs in attempt 1.
+`AgentForkTests.A_Review_Names_Its_Targets_From_The_Document_Of_The_Person`: a review that names a box of the
 Document gives a proposal with that target; 0 targets, 17 targets, a body that only the fork holds, and a path with a member
 that it does not name each give HTTP 400 and leave the fork `working`; a review with no target gives an empty list.
 `ShelfLoopWindowTests` example 4 reads the target on the card of the review. Two injections, each restored from its saved
