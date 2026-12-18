@@ -1,13 +1,13 @@
 ---
 id: 0203
 title: The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent
-status: Accepted
+status: Amended
 topic: Drawing, queries, agent
 date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: ['0159']
-amended-by: []
+amended-by: ['0258']
 affects:
   - Engine.Core/Drawing/DimensionLines.cs
   - Engine.Core/Queries/GetSheetQuery.cs
@@ -89,7 +89,8 @@ of a body and tests its true length (`EdgeValues`, ADR-0146 item 1), but the eng
    The text of such a dimension stays horizontal (the unidirectional method of ISO 129-1): 1 mm above a dimension line that is
    nearer to horizontal, or 1 mm left of one nearer to vertical, with its middle at the height of the place. A dimension with no
    line, or whose length is not true, keeps its text only, centred at its place, as before.
-7. **Out of scope.** The PDF and the DXF file keep the text only (register entry R-0087). The window draws no dimension line on
+7. **Out of scope.** The PDF and the DXF file keep the text only (register entry R-0087). ADR-0258 item 1 amends this: since
+   TASK-0574 they draw the lines and put the text beside them, as the SVG file. The window draws no dimension line on
    the sheet page. A dimension of an angle, a chain of dimensions (R22b) and a place that avoids the lines of the view are not in
    R22d.
 
@@ -123,3 +124,4 @@ knows where each dimension measures and if its length is true there.
 
 - 2026-11-29 · TASK-0504 · Accepted. The owner told the window lane to start R22d; each choice takes the recommended option.
   Amends ADR-0159 item 5.
+- 2026-12-18 · TASK-0574 · Amended by ADR-0258 item 1: the PDF and the DXF file draw the dimension lines.

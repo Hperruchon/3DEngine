@@ -126,9 +126,24 @@ public static class DxfExport
                 w.Comment($"The body {skipped.Body} gives no lines: {skipped.Reason}");
         }
 
-        // Item 6: the value of each dimension, centred at its place, or "lost", as in the SVG file.
+        // ADR-0258 item 1 (TASK-0574): the extension lines, the dimension line and the arrows of each dimension whose length is
+        // true, on the layer of the texts, as the arrows of a section.
+        foreach (var line in sheet.Dimensions.SelectMany(DimensionLines.Strokes))
+        {
+            Entity(w, line, TextLayer);
+            if (SvgExport.Stroke(line) != SvgExport.LineStroke.Arrow)
+                continue;
+            var head = SvgExport.Head(line);
+            w.Pair(0, "SOLID").Pair(8, TextLayer).Point(head[0].X, head[0].Y).Point(head[1].X, head[1].Y, 11).Point(head[2].X, head[2].Y, 12).Point(head[2].X, head[2].Y, 13);
+        }
+
+        // Item 6: the value of each dimension, or "lost", as in the SVG file. ADR-0258 item 2: at the place of its text beside
+        // its line (DimensionLines.TextPlace), or centred at its place when it has no line.
         foreach (var dimension in sheet.Dimensions)
-            Label(w, SvgExport.Value(dimension, "%%c"), dimension.X, dimension.Y, 3.5, centred: true);
+        {
+            var (x, y, anchor) = DimensionLines.TextPlace(dimension, 3.5);
+            Label(w, SvgExport.Value(dimension, "%%c"), x, y, 3.5, anchor);
+        }
 
         w.Pair(0, "ENDSEC");
         w.Pair(0, "EOF");
@@ -316,10 +331,15 @@ public static class DxfExport
 
     // ADR-0160 item 6: a TEXT on the layer TEXT. A centred text has its middle at the place on its base line, as in the SVG file.
     private static void Label(Writer w, string text, double x, double y, double height, bool centred)
+        => Label(w, text, x, y, height, centred ? "middle" : "start");
+
+    // The anchor is the one of SVG: "start", "middle" or "end" of the text at x. The group 72 is 1 for the centre and 2 for the
+    // right end, with the point of the alignment in group 11.
+    private static void Label(Writer w, string text, double x, double y, double height, string anchor)
     {
         w.Pair(0, "TEXT").Pair(8, TextLayer).Point(x, y).Pair(40, height).Pair(1, Escape(text)).Pair(7, "STANDARD");
-        if (centred)
-            w.Pair(72, "1").Point(x, y, 11);
+        if (anchor is "middle" or "end")
+            w.Pair(72, anchor == "middle" ? "1" : "2").Point(x, y, 11);
     }
 
     // ADR-0160 item 7: the file is ASCII. A character outside printable ASCII is \U+XXXX, as AutoCAD reads it; a character of

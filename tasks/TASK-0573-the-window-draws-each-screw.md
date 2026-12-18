@@ -57,7 +57,7 @@ The person sees each screw of the Document in the view.
       (`ScrewMarksTests.A_Screw_Is_Two_Cylinders_Of_Lines`).
 - [x] The window draws the lines, the switch hides them, and the read runs one time for each key
       (`ScrewMarksTests.The_Window_Draws_The_Lines_Of_The_Screws`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -77,3 +77,4 @@ Self-review: I read the whole diff before the commit.
   drawn, a read in each frame, the lines drawn with the switch off (after the test got the tap on the switch), and no count of
   the drawn lines. The list "Next" now holds only rows that wait for the owner or a measure. Records the green run of
   TASK-0572. Closed at v0.557.
+- 2026-12-18: run 50336144301 of the branch (`9a7b97da`) passed on each job. TASK-0574 records it.

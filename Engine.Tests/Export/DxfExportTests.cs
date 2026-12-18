@@ -529,4 +529,35 @@ public sealed class DxfExportTests : IDisposable
         Assert.Equal("CENTER", Assert.Single(sections["TABLES"], entity => entity.Type == "LAYER" && entity.Text(2) == DxfExport.CentreLayer).Text(6));
         Assert.Contains(sections["ENTITIES"], entity => entity.Type == "TEXT" && entity.Text(1) == "%%c16");
     }
+
+    // ADR-0258 items 1 and 2 (TASK-0574): a dimension whose length is true gets its extension lines, its dimension line and its
+    // arrows on the layer of the texts, as in the SVG file; its text goes above a horizontal line, and ends left of a vertical
+    // line with the justification 2. A dimension whose length is not true keeps its text only, centred at its place.
+    [Fact]
+    public void A_True_Dimension_Has_Its_Lines_And_Its_Text_Beside_Them()
+    {
+        var horizontal = new SheetDimensionInfo(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "constraint", 90, 40, false, "length", 20)
+        {
+            Line = new SheetDimensionLine(80, 30, 100, 30, true),
+        };
+        var vertical = new SheetDimensionInfo(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "constraint", 190, 40, false, "length", 40)
+        {
+            Line = new SheetDimensionLine(200, 20, 200, 60, true),
+        };
+        var oblique = vertical with { DimensionId = Guid.NewGuid(), Line = vertical.Line with { TrueLength = false } };
+
+        var entities = Entities(Sheet([], [horizontal, vertical]));
+        Assert.Equal(8, entities.Count(entity => entity.Type == "LINE" && entity.Text(8) == DxfExport.TextLayer));
+        Assert.Equal(4, entities.Count(entity => entity.Type == "SOLID" && entity.Text(8) == DxfExport.TextLayer));
+        Assert.Contains(entities, entity => entity.Type == "LINE" && entity.Number(10) == 80 && entity.Number(20) == 31 && entity.Number(11) == 80 && entity.Number(21) == 42);
+        var above = Assert.Single(entities, entity => entity.Type == "TEXT" && entity.Text(1) == "20");
+        Assert.Equal(("1", 90.0, 41.0), (above.Text(72), above.Number(11), above.Number(21)));
+        var left = Assert.Single(entities, entity => entity.Type == "TEXT" && entity.Text(1) == "40");
+        Assert.Equal(("2", 189.0, 38.25), (left.Text(72), left.Number(11), left.Number(21)));
+
+        var alone = Entities(Sheet([], [oblique]));
+        Assert.DoesNotContain(alone, entity => entity.Type is "LINE" or "SOLID" && entity.Text(8) == DxfExport.TextLayer);
+        var centred = Assert.Single(alone, entity => entity.Type == "TEXT" && entity.Text(1) == "40");
+        Assert.Equal(("1", 190.0, 40.0), (centred.Text(72), centred.Number(11), centred.Number(21)));
+    }
 }
