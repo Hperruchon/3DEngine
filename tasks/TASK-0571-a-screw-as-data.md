@@ -74,7 +74,7 @@ The Document holds each screw as data, and a query gives its table values and it
 - [x] Each wrong screw is refused (`ScrewTests.Each_Wrong_Screw_Is_Refused`).
 - [x] The seat is at a right angle to the axis (`ScrewTests.The_Seat_Is_At_A_Right_Angle_To_The_Axis`).
 - [x] Each new command reads back its own entry (`DocumentFileTests.Each_Handler_Of_The_Catalog_Reads_Back_Its_Own_Command`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -95,3 +95,4 @@ Self-review: I read the whole diff before the commit.
   outward normal, the origin at the base of the axis, no check of the head for the size, no check of the length of a
   countersunk screw, the body handle in place of the identity, and a wrong pitch of M5. Records the green run of TASK-0570.
   Closed at v0.555.
+- 2026-12-18: run 50328342341 of the branch (v0.555) passed on each job. TASK-0572 records it in ledger entry v0.556.

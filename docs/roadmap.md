@@ -778,6 +778,8 @@ Therefore each approved objective must have a track here.
   of the Document, which the pair check reads. v0.554, TASK-0570, ADR-0254.
 - P19 — A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and
   heads. v0.555, TASK-0571, ADR-0255.
+- K18 — The check of a screw: the class of each body on its axis, the engagement, the seat of the head and a blocked tip.
+  v0.556, TASK-0572, ADR-0256.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1289,7 +1291,7 @@ boundary and each refused rung.
 | K15d | The curved cases that K15c refuses (ADR-0180 item 18): the distance from a slanted piece near the side of a cone or past an end of a cylinder, from the side of a hole of a Subtract, between the sides of a cylinder and a cone, of two cones, of two cylinders whose axes are not parallel, and of an arc and a curved face; the volume of the curve of a hole at an angle, of a notch, of two holes that meet and of a tube; a vertex as a side of `GetDistance` when a query gives a name of a vertex. After K15c. K15d gives the side of a hole and of a tube, holes that meet on one axis, a tube, two sides on one axis, two cylinders whose common perpendicular reaches both spans while they are apart, and the side of an arc with a curved face (ADR-0180 items 20 to 22). Still refused (item 23), because each needs the distance from a circle, a root of a polynomial of degree four with no proved bound of the work of its search: a slanted piece near a cone or near a rim, a cone and another side on another axis, two cylinders whose common perpendicular is past an end or whose sides cross, a torus, a body with a curved face as a side, and an edge of a curved face; the volume of a notch, of a hole at an angle and of two holes that meet on two axes keeps its facets; a vertex waits for a name of a vertex. TASK-0450. | 2–3 |
 | K16 | `Union` and `Intersect`, in the form of `Subtract`: each consumes two bodies and makes one. The union gives the knob with a collar of K10; the intersection gives the overlap volume of K11 (kernel boundary: boolean). After K10. TASK-0433, ADR-0181. | 2 |
 | K17 | The connectors of a body: a query gives each named datum of the body, and the implicit frames of its faces: the centre and the normal of a plane face, and the axis of a cylinder face (ADR-0157 item 4). After K10. TASK-0443, ADR-0183. | 1 |
-| K18 | The check of a screw: for a screw of P19 a query gives each body that its axis crosses, the class of each hole from a table (clearance, tapped or overlap), the length of engagement, the seat of the head, and a tip that reaches the end of a blind hole. After P19 and K11; the section "Order" puts it after P19 (G9 A of 2026-12-06). | 2 |
+| K18 | The check of a screw: for a screw of P19 a query gives each body that its axis crosses, the class of each hole from a table (clearance, tapped or overlap), the length of engagement, the seat of the head, and a tip that reaches the end of a blind hole. After P19 and K11; the section "Order" puts it after P19 (G9 A of 2026-12-06). Done at v0.556 (TASK-0572, ADR-0256): `CheckScrews` reads the line of the axis through each body and gives the class of each crossing, the engagement, the seat of the head and a blocked tip. | 2 |
 | K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. The query `CheckAssemblyOrder` takes the six axis directions and the groups; a touch stops a move only when an exact intersection between two events of the sweep shares a volume; the screw axes wait for P19 (ADR-0200, the standing order of 2026-11-28). TASK-0499, ADR-0200. | 1–2 |
 | K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. | to estimate |
 | K21 | A linear and a grid pattern of a body; a radial pattern records a quaternion for each copy, as `Rotate` does. With P20 each copy is an instance. After P20. | 2 |
@@ -1366,11 +1368,10 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-1. K18 — the check of a screw. P19 is complete (v0.555). Objective 11. K18 after P19 (G9 A).
-2. R51 — the window draws each screw (ADR-0255 item 6). Objective 11.
-3. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
+1. R51 — the window draws each screw (ADR-0255 item 6). P19 and K18 are complete (v0.556). Objective 11.
+2. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
-4. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
+3. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
 
 ### Parked
 
