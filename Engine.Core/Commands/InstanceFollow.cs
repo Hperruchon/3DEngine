@@ -40,7 +40,8 @@ internal static class InstanceFollow
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(consumed);
-        if (command is RemoveBodyCommand)
+        // ADR-0265 item 1 (phase P20b, TASK-0581): MakeIndependent consumes an instance to give it a shape of its own.
+        if (command is RemoveBodyCommand or MakeIndependentCommand)
             return null;
         var instances = consumed.Select(handle => document.Bodies.FirstOrDefault(body => body.Handle == handle)).Where(body => body?.Source is not null).ToList();
         return instances.Count == 0

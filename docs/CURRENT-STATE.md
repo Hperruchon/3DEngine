@@ -18368,3 +18368,35 @@ critical, 1 high, 12 medium and 26 low; the files of this task hold no open find
 v0.549: 11 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20). The failed runs since the entry v0.563: attempt 1 of run 50373617489 on
 `main` (the merge of K21, `d8e66ed5`) lost its macOS runner, and attempt 2 passed on each job. Run 50372026450 of the branch of K21 (`b13ae840`, v0.563) passed on each job; this entry records it, and TASK-0579 gets its
 last box and a line.
+
+## v0.565 — An instance becomes independent (P20b, TASK-0581)
+
+Row P20b comes after P20a. The owner chose `MakeIndependent` on 2026-12-18 (Q2 A). ADR-0265 records the options. No field of
+`Engine.Contracts` changes.
+
+**What changed.** The command `MakeIndependent` consumes an instance and creates a body at its placement with the shape of its
+source at the step. The new body is not an instance, so a later edit of the source does not change it, and each command takes
+it. The new body takes the geometry key of the instance, so the backend makes no new solid. The owned kernel builds its shape
+in `FeatureGraph.Before(place)`, a graph that sees only the steps in effect before the step: a creator, a consumer, a datum,
+a size, a distance of an extrude and a placement. The new code `E-INSTANCE-EXPECTED` refuses a body that is not an
+instance; `docs/diagnostics.md` and the schema endpoint have it. `docs/guides/agent-loop.md` names the command. Register
+entry R-0103 holds the gap: the kernel reads the points of a sketch and the frames of the datums as they are now.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `MakeIndependentTests` (3 tests) checks the size and the placement of the
+new body after a later `SetBoxSize`, a Translate of it, Undo, a later distance and Translate of an extruded source, a copy of a
+pattern, an open of the file and the refusals; each check compares the box of the backend and the solid of the kernel. Eleven
+injections, each restored from its saved text, made a named test fail: the graph of now for the frozen solid, no frozen
+distance, a size, a distance or a consumer after the place, no placement of the instance, the refusal of the consume, and no
+check of the instance or of its fault (TASK-0581).
+
+Not verified:
+- The window did not run with the command.
+
+New tests: 3 in `MakeIndependentTests`. The test list holds 4020 (2406 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1206 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15 (R-0103 is new). New diagnostic codes:
+`E-INSTANCE-EXPECTED`. Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding.
+Product milestones since the review of v0.549: 12 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P20b). The
+failed runs since the entry v0.564: attempt 1 of run 50378385362 of the branch of K20 (`97166779`, v0.564) failed in the job
+that builds the APK of the phone: the checkout could not reach github.com. Attempt 2 passed on each job; this entry records the
+run, and TASK-0580 gets its last box and a line.

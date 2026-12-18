@@ -317,6 +317,17 @@ window. The clicks on Accept, on the buttons of the panel and on the rows worked
 list. The cause is not known. A session that tests the window with computer use cannot reject a proposal.
 Exit: a task finds the cause and makes the tap work for both, or the owner accepts it.
 
+### R-0103 · A move of a sketch point changes a body that MakeIndependent froze
+- class: debt
+- opened: 2026-12-18
+- due: 2027-03-18
+- extended: no
+- refs: `Engine.Core/Features/KernelProjection.cs` (FrozenSolid), TASK-0581, ADR-0265
+The owned kernel builds a body that `MakeIndependent` made from the steps before the step, but it reads the points of a sketch
+and the frames of the datums as they are now. A `MoveSketchPoint` on the sketch of an extruded source after the step changes
+the solid of the kernel of the frozen body, and the backend keeps the old shape under its geometry key.
+Exit: the kernel reads the sketch and the datums of the state before the step, or the command refuses such an edit.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.

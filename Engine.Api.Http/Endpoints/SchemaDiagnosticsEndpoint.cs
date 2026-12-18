@@ -134,6 +134,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.JointPlaced,           "Error",   "JOINT"), // ADR-0193 item 8, TASK-0479
         new(DiagnosticCodes.InstanceConsumed,      "Error",   "INSTANCE"), // TASK-0578
         new(DiagnosticCodes.InstanceSourceGone,    "Warning", "INSTANCE"), // TASK-0578
+        new(DiagnosticCodes.InstanceExpected,      "Error",   "INSTANCE"), // TASK-0581
         new(DiagnosticCodes.JointKindUnsupported,  "Error",   "JOINT"), // ADR-0231 item 5, TASK-0543
         new(DiagnosticCodes.RequirementIdInUse,    "Error",   "REQUIREMENT"), // ADR-0226 item 8, TASK-0538
         new(DiagnosticCodes.RequirementNotFound,   "Error",   "REQUIREMENT"), // ADR-0226 item 8, TASK-0538

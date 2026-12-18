@@ -23,7 +23,8 @@ public sealed class FeatureList
     private readonly Dictionary<Guid, int> _order = [];
     private readonly Dictionary<Guid, Command> _creators = [];
     private readonly Dictionary<Guid, Command> _consumers = [];
-    private readonly Dictionary<Guid, List<double>> _distances = [];
+    // ADR-0265 item 2 (phase P20b, TASK-0581): each distance with the place of its step, for a state before a place.
+    private readonly Dictionary<Guid, List<(int Order, double Distance)>> _distances = [];
     // ADR-0245 item 3 (phase P12, TASK-0558): the SetBoxSize and SetCylinderSize steps in effect of each box and cylinder, in
     // the order of the log.
     private readonly Dictionary<Guid, List<Command>> _sizes = [];
@@ -69,9 +70,10 @@ public sealed class FeatureList
     // ADR-0198 item 5 (phase K23, TASK-0496): a Hole creates a body, as Subtract does.
     // ADR-0262 item 2 (phase P20a, TASK-0578): AddInstance creates a body and consumes none.
     // ADR-0263 item 3 (phase K21, TASK-0579): AddPattern creates a body for each copy, under the identifier of each copy.
+    // ADR-0265 item 1 (phase P20b, TASK-0581): MakeIndependent creates a body and consumes the instance.
     public static bool Creates(Command command)
         => command is CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand or ExtrudeCommand or TranslateCommand or RotateCommand or SubtractCommand
-            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand or AddPatternCommand;
+            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand or AddPatternCommand or MakeIndependentCommand;
 
     // ADR-0021 item 3: the bodies that a command consumes, in the order of its fields.
     public static IReadOnlyList<Guid> Operands(Command command) => command switch
@@ -83,6 +85,7 @@ public sealed class FeatureList
         IntersectCommand intersect => [intersect.FirstBodyId, intersect.SecondBodyId],
         HoleCommand hole => [hole.BodyId], // ADR-0198 item 5
         RemoveBodyCommand remove => [remove.BodyId], // ADR-0246 item 1
+        MakeIndependentCommand make => [make.BodyId], // ADR-0265 item 1
         _ => [],
     };
 
@@ -97,10 +100,18 @@ public sealed class FeatureList
 
     // The command in effect that creates the handle, or null. ADR-0245 item 3: a box or a cylinder comes with the size of
     // the last SetBoxSize or SetCylinderSize in effect, so each reader of a creator reads the size in effect.
-    public Command? Creator(Guid handle) => Sized(_creators.GetValueOrDefault(handle));
+    public Command? Creator(Guid handle) => CreatorBefore(handle, int.MaxValue);
+
+    // ADR-0265 item 2 (phase P20b, TASK-0581): the creator in effect before the place, with the size in effect before the place.
+    public Command? CreatorBefore(Guid handle, int place)
+        => _creators.GetValueOrDefault(handle) is { } creator && Order(creator.CommandId) < place ? Sized(creator, place) : null;
 
     // The command in effect that consumes the handle, or null.
-    public Command? Consumer(Guid handle) => _consumers.GetValueOrDefault(handle);
+    public Command? Consumer(Guid handle) => ConsumerBefore(handle, int.MaxValue);
+
+    // ADR-0265 item 2: the consumer in effect before the place, or null.
+    public Command? ConsumerBefore(Guid handle, int place)
+        => _consumers.GetValueOrDefault(handle) is { } consumer && Order(consumer.CommandId) < place ? consumer : null;
 
     // The place of a command among the steps in effect, for an order that a hash set does not give.
     public int Order(Guid commandId) => _order.GetValueOrDefault(commandId, int.MaxValue);
@@ -110,7 +121,23 @@ public sealed class FeatureList
 
     // ADR-0049 item 3: the distance of the last SetExtrudeDistance in effect for the extrude, or else its own distance.
     public double Distance(ExtrudeCommand extrude)
-        => _distances.TryGetValue(extrude.CommandId, out var stack) && stack.Count > 0 ? stack[^1] : extrude.Distance;
+        => DistanceBefore(extrude, int.MaxValue);
+
+    // ADR-0265 item 2: the distance of the last SetExtrudeDistance in effect before the place, or else its own distance.
+    public double DistanceBefore(ExtrudeCommand extrude, int place)
+    {
+        ArgumentNullException.ThrowIfNull(extrude);
+        if (_distances.TryGetValue(extrude.CommandId, out var stack))
+        {
+            for (var i = stack.Count - 1; i >= 0; i--)
+            {
+                if (stack[i].Order < place)
+                    return stack[i].Distance;
+            }
+        }
+
+        return extrude.Distance;
+    }
 
     // ADR-0049 items 3 and 7: the distance in effect of the Extrude in effect with the identifier, or null.
     public double? DistanceInEffect(Guid extrudeId) => Extrude(extrudeId) is { } extrude ? Distance(extrude) : null;
@@ -139,6 +166,7 @@ public sealed class FeatureList
                 UnionCommand union => union.FirstBodyId,
                 IntersectCommand intersect => intersect.FirstBodyId,
                 HoleCommand hole => hole.BodyId, // ADR-0198 item 5: the hole keeps the placement of its body.
+                MakeIndependentCommand make => make.BodyId, // ADR-0265 item 2: the new body keeps the placement of the instance.
                 _ => null,
             };
             if (creator is null || first is not { } next)
@@ -253,7 +281,7 @@ public sealed class FeatureList
         {
             if (!_distances.TryGetValue(set.ExtrudeId, out var stack))
                 _distances[set.ExtrudeId] = stack = [];
-            stack.Add(set.Distance);
+            stack.Add((order, set.Distance));
         }
 
         if (Resized(command) is { } target)
@@ -287,11 +315,12 @@ public sealed class FeatureList
 
     // ADR-0245 item 3: the creator with the size of the last SetBoxSize or SetCylinderSize in effect, or the creator as the
     // log holds it. The handler refuses a size of the other kind, so a box has only SetBoxSize steps.
-    private Command? Sized(Command? creator)
+    // ADR-0265 item 2: the last such step before the place.
+    private Command? Sized(Command creator, int place)
     {
-        if (creator is null || !_sizes.TryGetValue(creator.CommandId, out var stack) || stack.Count == 0)
+        if (!_sizes.TryGetValue(creator.CommandId, out var stack) || stack.LastOrDefault(step => Order(step.CommandId) < place) is not { } last)
             return creator;
-        return (creator, stack[^1]) switch
+        return (creator, last) switch
         {
             (CreateBoxCommand box, SetBoxSizeCommand size) => box with { SizeX = size.SizeX, SizeY = size.SizeY, SizeZ = size.SizeZ },
             (CreateCylinderCommand cylinder, SetCylinderSizeCommand size) => cylinder with { Radius = size.Radius, Height = size.Height },

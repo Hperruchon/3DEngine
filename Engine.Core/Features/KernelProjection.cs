@@ -437,6 +437,9 @@ internal static class KernelProjection
             // ADR-0262 item 1: an instance has the curves of its source.
             case AddInstanceCommand or AddPatternCommand:
                 return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? CurvesOf(document, graph, source, state, frameOf) : [];
+            // ADR-0265 item 2: the curves of the instance before the step.
+            case MakeIndependentCommand make:
+                return FrozenCurves(document, graph, make, state, frameOf);
             case CreateCylinderCommand cylinder:
             {
                 var height = Rational.FromDouble(cylinder.Height);
@@ -553,6 +556,9 @@ internal static class KernelProjection
             // ADR-0262 item 1: an instance has the map of its source.
             case AddInstanceCommand or AddPatternCommand:
                 return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? PlacedOf(graph, source) : null;
+            // ADR-0265 item 2: the map of the instance before the step.
+            case MakeIndependentCommand make:
+                return PlacedOf(graph.Before(graph.Order(make.CommandId)), make.BodyId);
             case TranslateCommand translate:
                 return Compose(PlacedOf(graph, translate.BodyId), AtStep(graph, translate.BodyId, translate)) is { } moved
                     ? moved with { Offset = moved.Offset + Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz) }
@@ -655,12 +661,30 @@ internal static class KernelProjection
             // variable, so the frame of this recursive method does not grow.
             case AddInstanceCommand or AddPatternCommand:
                 return InstanceSolid(document, graph, handle, state, frameOf);
+            // ADR-0265 item 2 (phase P20b, TASK-0581): a body that MakeIndependent made has the shape of its instance in the state
+            // before the step. A method of its own for the size of the frame.
+            case MakeIndependentCommand:
+                return FrozenSolid(document, graph, handle, state, frameOf);
             case null:
                 return (null, $"No command in effect creates the body '{handle}'.");
             case var other:
                 return (null, $"The owned kernel does not build the command '{other.Name}'.");
         }
     }
+
+    // ADR-0265 item 2: the solid of the instance that MakeIndependent consumed, in the graph before its step. The distance of an
+    // extrude is the distance before the step too.
+    private static (KernelSolid? Solid, string? Reason) FrozenSolid(
+        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var make = (MakeIndependentCommand)graph.Creator(handle)!;
+        var before = graph.Before(graph.Order(make.CommandId));
+        return Solid(document, before, make.BodyId, Frozen(before, state), frameOf);
+    }
+
+    // ADR-0265 item 2: the state of an extrude with the distance of the graph.
+    private static Func<ExtrudeCommand, DatumResolver.ExtrudeState> Frozen(FeatureGraph before, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state)
+        => extrude => state(extrude) with { Distance = before.Distance(extrude) };
 
     // ADR-0262 item 1: the solid of the source of an instance, or the reason that it has none.
     private static (KernelSolid? Solid, string? Reason) InstanceSolid(
@@ -670,6 +694,14 @@ internal static class KernelProjection
         return Source(graph, sourceId) is { } source
             ? Solid(document, graph, source, state, frameOf)
             : (null, $"The source '{sourceId}' of the instance '{handle}' is gone (ADR-0262 item 4).");
+    }
+
+    // ADR-0265 item 2: the curves of the instance that MakeIndependent consumed, in the graph before its step.
+    private static Dictionary<FaceTag, Drawing.SideCurve> FrozenCurves(
+        Guid document, FeatureGraph graph, MakeIndependentCommand make, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var before = graph.Before(graph.Order(make.CommandId));
+        return CurvesOf(document, before, make.BodyId, Frozen(before, state), frameOf);
     }
 
     // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
