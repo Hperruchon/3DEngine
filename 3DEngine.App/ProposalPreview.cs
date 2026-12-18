@@ -39,6 +39,9 @@ internal sealed record PreviewCard(
     // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the proposal removes.
     public IReadOnlyList<Engine.Core.Features.DependantEntry> Dependants { get; init; } = [];
 
+    // ADR-0249 item 4 (phase K31, TASK-0564): each joint whose limits the proposal changes.
+    public IReadOnlyList<LimitChange> Limits { get; init; } = [];
+
     // Item 4: the bodies of the Document that "After" does not draw: each removed body, each changed body with a new solid
     // (the rule of the same solid of the fork), and each changed body that the commands hide. Not kept in a field, because a copy "with" of the record
     // would keep the set of the first card.

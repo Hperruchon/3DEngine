@@ -433,6 +433,79 @@ public sealed class ProposalPreviewWindowTests
         Assert.Null(ui.PreviewRectangle);
     }
 
+    // ADR-0249 item 4 (phase K31, TASK-0564): the host gives the window the change of limits of the preview, with the child of the
+    // joint, and no body change.
+    [Fact]
+    public async Task The_Host_Gives_The_Window_Each_Joint_Whose_Limits_Change()
+    {
+        await Hosted(async surface =>
+        {
+            var session = surface.Host.Session;
+            var parent = Out(await session.Apply(new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }), "bodyId");
+            var child = Out(await session.Apply(new CreateBoxCommand { SizeX = 20, SizeY = 10, SizeZ = 6 }), "bodyId");
+            var joint = Out(await session.Apply(new AddJointCommand
+            {
+                Kind = "pivot", ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+x",
+                ChildBodyId = child, ChildFeatureId = child, ChildElement = "-z", Cos = 1, Sin = 0,
+            }), "jointId");
+            var id = await Post(surface, $"{{\"summary\":\"Limit the hip\",\"commands\":[{{\"name\":\"SetJointLimits\",\"schemaVersion\":1,\"parameters\":{{\"jointId\":\"{joint}\",\"lowerCos\":0,\"lowerSin\":-1,\"upperCos\":0,\"upperSin\":1}}}}]}}");
+            IProposalDesk desk = new HostedSession(surface.Host);
+            var card = desk.Preview(id) ?? throw new InvalidOperationException("No preview.");
+
+            Assert.Null(card.Error);
+            Assert.Empty(card.Measures);
+            var change = Assert.Single(card.Limits);
+            Assert.Equal((joint, child, "pivot"), (change.JointId, change.ChildBodyId, change.Kind));
+            Assert.Null(change.Before);
+            Assert.Equal(new Engine.Contracts.Joints.JointLimits(new(0, -1, 0), new(0, 1, 0)), change.After);
+        });
+    }
+
+    // ADR-0249 item 4 (phase K31, TASK-0564, the answer Q4 A of 2026-12-17): a proposal that changes the limits of joints and moves
+    // no body shows "No body changes" and one amber line for each joint, with the name of its child and the limits in degrees or
+    // in the unit, and a quiet line with the limits before; four joints and "and 1 more" for five joints.
+    [Fact]
+    public void The_Panel_Gives_Each_Joint_Whose_Limits_Change()
+    {
+        static Engine.Contracts.Joints.JointLimits Turns(double lowerCos, double lowerSin, double upperCos, double upperSin)
+            => new(new(lowerCos, lowerSin, 0), new(upperCos, upperSin, 0));
+        var quarter = Turns(0, -1, 0, 1);
+        var proposal = Guid.NewGuid();
+        var card = new PreviewCard(proposal, 12, true, null, null, null, new BodyDifferences([], [], []), [], [], [], [], 0)
+        {
+            Limits =
+            [
+                new LimitChange(Guid.NewGuid(), "pivot", Plate, null, quarter),
+                new LimitChange(Guid.NewGuid(), "pivot", Plate, quarter, Turns(1, 0, 0.5, 0.5)),
+                new LimitChange(Guid.NewGuid(), "slider", Plate, new(new(1, 0, -2.5), new(1, 0, 40)), null),
+                new LimitChange(Guid.NewGuid(), "slider", Plate, null, new(new(1, 0, 0), new(1, 0, 1250))),
+                new LimitChange(Guid.NewGuid(), "pivot", Plate, null, quarter),
+            ],
+        };
+
+        var lines = DesktopUi.PreviewLinesOf(card, Waiting(proposal), [new LiveBody(Plate, "Extrude", "Plate", true)], "mm");
+        Assert.Equal("No body changes", Assert.Single(lines, line => line.Item == "Preview:measure:none").Text);
+        Assert.Equal("Limits that change", Assert.Single(lines, line => line.Item == "Preview:limits").Text);
+        var changes = lines.Where(line => line.Item.StartsWith("Preview:limits:", StringComparison.Ordinal) && line.Item != "Preview:limits:more").ToList();
+        Assert.Equal(
+            [
+                "Joint Plate: -90° to 90°", "was none",
+                "Joint Plate: 0° to 45°", "was -90° to 90°",
+                "Joint Plate: no limits", "was -2.5 to 40 mm",
+                "Joint Plate: 0 to 1 250 mm", "was none",
+            ],
+            changes.Select(line => line.Text));
+        Assert.All(changes, line => Assert.True(line.Item.EndsWith(":was", StringComparison.Ordinal) ? line.Quiet : line.Amber));
+        Assert.Equal("and 1 more", Assert.Single(lines, line => line.Item == "Preview:limits:more").Text);
+
+        using var ui = new DesktopUi("http://127.0.0.1:5180", Engine.Contracts.Document.Millimetre);
+        for (var i = 0; i < 3; i++)
+            Step(ui, new Vector2(1280, 720), proposal, card);
+        Assert.Equal(("Joint Plate: -90° to 90°", "was none"), (ui.PreviewTexts["Preview:limits:0"], ui.PreviewTexts["Preview:limits:0:was"]));
+        Assert.Equal("Joint Plate: 0 to 1 250 mm", ui.PreviewTexts["Preview:limits:3"]);
+        Assert.Equal("and 1 more", ui.PreviewTexts["Preview:limits:more"]);
+    }
+
     // Item 6: a number of the table has groups of three digits, no decimal from 100 and at most two below it.
     [Theory]
     [InlineData(320000000d, "320 000 000")]

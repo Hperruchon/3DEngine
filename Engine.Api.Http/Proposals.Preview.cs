@@ -380,6 +380,7 @@ public sealed partial class Proposals
                 null)
             {
                 Dependants = fork.Dependants,
+                Limits = fork.Limits,
             }, fork.Shapes, fork.ShapesLeftOut);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
@@ -433,6 +434,9 @@ public sealed record ProposalPreview(
     // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed, which become
     // unresolved; null for a failed preview.
     public IReadOnlyList<Engine.Core.Features.DependantEntry>? Dependants { get; init; }
+
+    // ADR-0249 item 4 (phase K31, TASK-0564): each joint whose limits the commands change; null for a failed preview.
+    public IReadOnlyList<LimitChange>? Limits { get; init; }
 }
 
 // ADR-0187 item 3 (phase R25, TASK-0462): the last preview of a proposal as the window reads it: the preview of the route, the

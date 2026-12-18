@@ -7,7 +7,7 @@ date: 2026-11-22
 supersedes: []
 superseded-by: []
 amends: ['0092']
-amended-by: ['0187', '0188', '0220', '0247']
+amended-by: ['0187', '0188', '0220', '0247', '0249']
 affects:
   - Engine.Core/Preview/**
   - Engine.Core/Features/KernelProjection.cs
@@ -267,3 +267,5 @@ serves P16, R25, K12 and P15b.
   and it replays the log and the commands of the agent at each commit of the person.
 - 2026-12-16 · TASK-0560 · ADR-0247 item 3 amends item 9: each measure also gives `box`, the box of the body from the query
   `GetBoundingBox` on the fork.
+- 2026-12-17 · TASK-0564 · ADR-0249 item 4 amends item 4: the preview also gives `limits`, each joint whose limits the commands
+  change, with the limits before and after.

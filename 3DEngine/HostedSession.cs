@@ -63,6 +63,8 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
             {
                 // ADR-0246 item 6 (phase P25, TASK-0559).
                 Dependants = preview.Dependants ?? [],
+                // ADR-0249 item 4 (phase K31, TASK-0564).
+                Limits = preview.Limits ?? [],
             };
 
     // ADR-0243 item 1 (phase R39, TASK-0556): the context of the window as the message of the surface. The host checks its form; a

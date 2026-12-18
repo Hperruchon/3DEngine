@@ -390,6 +390,11 @@ public sealed class ProposalAcceptTests
         Assert.False(PreviewContent.Same(Of(3, "n") with { Dependants = [joint] }, Of(3, "n") with { Dependants = [joint with { OtherBodyId = body, OtherName = "Bas" }] }));
         var measure = new MeasureChange(body, null, new BodyMeasure(null, null) { Box = new Aabb(0, 0, 0, 1, 1, 1) });
         Assert.False(PreviewContent.Same(Of(3, "n") with { Measures = [measure] }, Of(3, "n") with { Measures = [measure with { After = measure.After with { Box = new Aabb(0, 0, 0, 1, 1, 2) } }] }));
+        // ADR-0249 item 4 (phase K31, TASK-0564): a change of limits that is new, or other limits, changes the result.
+        var limits = new LimitChange(body, "slider", body, null, new Engine.Contracts.Joints.JointLimits(new(1, 0, 0), new(1, 0, 10)));
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Limits = [] }, Of(3, "n") with { Limits = [limits] }));
+        Assert.False(PreviewContent.Same(Of(3, "n") with { Limits = [limits] }, Of(3, "n") with { Limits = [limits with { After = new(new(1, 0, 0), new(1, 0, 11)) }] }));
+        Assert.True(PreviewContent.Same(Of(3, "n") with { Limits = [limits] }, Of(3, "n") with { Limits = [limits with { }] }));
     }
 
     // Item 6: the comparison names each member of the records of a preview. A new member fails this test, so the comparison
@@ -399,8 +404,13 @@ public sealed class ProposalAcceptTests
     {
         var named = new Dictionary<Type, string[]>
         {
-            [typeof(ProposalPreview)] = ["ProposalId", "State", "DocumentVersion", "Results", "FailedIndex", "FailedCode", "Bodies", "Sketches", "Measures", "Checks", "Error", "Dependants"],
+            [typeof(ProposalPreview)] = ["ProposalId", "State", "DocumentVersion", "Results", "FailedIndex", "FailedCode", "Bodies", "Sketches", "Measures", "Checks", "Error", "Dependants", "Limits"],
             [typeof(Engine.Core.Features.DependantEntry)] = ["Kind", "Id", "Name", "BodyId", "SheetId", "OtherBodyId", "OtherName"],
+            // ADR-0249 item 4 (phase K31, TASK-0564).
+            [typeof(LimitChange)] = ["JointId", "Kind", "ChildBodyId", "Before", "After"],
+            [typeof(Engine.Contracts.Joints.JointLimits)] = ["Lower", "Upper"],
+            // None is the static value (1, 0, 0) and no member of a value.
+            [typeof(Engine.Contracts.Joints.JointValue)] = ["Cos", "Sin", "Distance", "U", "V", "None"],
             [typeof(CommandResult)] = ["CommandId", "CommandName", "Status", "AppliedAtSeq", "DocumentVersion", "Outputs", "Diagnostics", "Error", "DurationMs"],
             [typeof(Diagnostic)] = ["Severity", "Code", "Message", "Path", "Data"],
             [typeof(ErrorDetail)] = ["Code", "Message", "Cause", "Retriable"],
@@ -423,7 +433,7 @@ public sealed class ProposalAcceptTests
                 $"{type.Name} has the members {string.Join(", ", type.GetProperties().Select(property => property.Name))}; PreviewContent names {string.Join(", ", names)} (ADR-0188 item 6).");
 
         // The records that PreviewContent compares with the equality of the record hold no list, so that equality compares content.
-        foreach (var type in new[] { typeof(SketchChange), typeof(SketchState), typeof(MassProperties), typeof(PairCheck), typeof(Aabb), typeof(DatumPoint) })
+        foreach (var type in new[] { typeof(SketchChange), typeof(SketchState), typeof(MassProperties), typeof(PairCheck), typeof(Aabb), typeof(DatumPoint), typeof(LimitChange), typeof(Engine.Contracts.Joints.JointLimits), typeof(Engine.Contracts.Joints.JointValue) })
             foreach (var property in type.GetProperties())
                 Assert.False(
                     property.PropertyType != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyType),

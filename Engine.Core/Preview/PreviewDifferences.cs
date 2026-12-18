@@ -1,5 +1,6 @@
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
+using Engine.Contracts.Joints;
 using Engine.Contracts.Sketch;
 using Engine.Core.Queries;
 
@@ -339,5 +340,22 @@ internal static class SketchContent
         }
 
         return true;
+    }
+}
+
+// ADR-0249 item 4 (phase K31, TASK-0564, the answer Q4 A of 2026-12-17): one joint of the Document before and after the commands
+// whose limits change, so the person reads a change of limits that moves no body. Before and After are null for no limits. A
+// joint that the commands add or remove is not a change of limits. The list is in the order of the joint identifiers.
+public sealed record LimitChange(Guid JointId, string Kind, Guid ChildBodyId, JointLimits? Before, JointLimits? After)
+{
+    public static IReadOnlyList<LimitChange> Of(IReadOnlyCollection<JointRecord> before, IReadOnlyCollection<JointRecord> after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        var was = before.ToDictionary(joint => joint.Id);
+        return [.. after
+            .Where(joint => was.TryGetValue(joint.Id, out var old) && !Equals(old.Limits, joint.Limits))
+            .OrderBy(joint => joint.Id)
+            .Select(joint => new LimitChange(joint.Id, joint.Kind, joint.ChildBodyId, was[joint.Id].Limits, joint.Limits))];
     }
 }

@@ -142,6 +142,24 @@ internal sealed unsafe partial class DesktopUi
                 lines.Add(new("Preview:unresolved:more", $"and {card.Dependants.Count - PreviewRows} more", Quiet: true));
         }
 
+        // ADR-0249 item 4 (phase K31, TASK-0564, the answer Q4 A of 2026-12-17): each joint whose limits change, in amber, as a
+        // change of limits moves no body and the table of the measures does not show it.
+        if (card.Limits.Count > 0)
+        {
+            lines.Add(new("Preview:limits", "Limits that change", Quiet: true));
+            foreach (var (change, index) in card.Limits.Take(PreviewRows).Select((change, index) => (change, index)))
+            {
+                // The limits before go on a quiet line of their own under the row, as the size of a body, so the panel does not
+                // cut them.
+                var (now, was) = LimitText(change, Name(change.ChildBodyId), unit);
+                lines.Add(new($"Preview:limits:{index}", now, Amber: true));
+                lines.Add(new($"Preview:limits:{index}:was", was, Quiet: true));
+            }
+
+            if (card.Limits.Count > PreviewRows)
+                lines.Add(new("Preview:limits:more", $"and {card.Limits.Count - PreviewRows} more", Quiet: true));
+        }
+
         // The state of the solver after the commands (ADR-0187 item 6), as the gap G12 of the render: "solved, 2 free".
         if (card.Sketches.Count > 0)
         {
@@ -194,6 +212,19 @@ internal sealed unsafe partial class DesktopUi
     // decimals below 100. Presentation (ADR-0007): the preview keeps the value to the double.
     internal static string Number(double value)
         => Math.Round(value, Math.Abs(value) >= 100 ? 0 : 2, MidpointRounding.AwayFromZero).ToString("#,0.##", CultureInfo.InvariantCulture).Replace(',', ' ');
+
+    // ADR-0249 item 4: the two lines of one change of limits, with the name of the child of the joint, for example "Joint Hip 1:
+    // -40° to 40°" and "was none". The turns of a pivot are in degrees and the distances of a slider in the unit of the Document.
+    internal static (string Now, string Was) LimitText(LimitChange change, string child, string unit)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        string Range(Engine.Contracts.Joints.JointLimits? limits) => limits is null
+            ? "none"
+            : change.Kind == Engine.Contracts.Joints.JointRecord.Pivot
+                ? $"{TurnHandle.Text(limits.Lower)} to {TurnHandle.Text(limits.Upper)}"
+                : $"{Number(limits.Lower.Distance)} to {Number(limits.Upper.Distance)} {unit}";
+        return ($"Joint {child}: {(change.After is null ? "no limits" : Range(change.After))}", $"was {Range(change.Before)}");
+    }
 
     // Item 6: the least width of the panel.
     internal const float PreviewLeastWidth = 300f;
