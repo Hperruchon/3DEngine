@@ -18204,3 +18204,27 @@ New tests: 2. The test list holds 3996 (2387 in `Engine.Tests`, 405 in `3DEngine
 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 7; a P0 phase
 is not a product milestone. The failed runs since the entry v0.557: none. Run 50336144301 of the branch of R51 (`9a7b97da`, v0.557)
 passed on each job; this entry records it, and TASK-0573 gets its last box and a line.
+
+## v0.559 — GetJoints names each unresolved joint (P0.223, TASK-0575)
+
+Phase P0.223 closes register entry R-0101. ADR-0259 records the options and amends ADR-0193 item 7.
+
+**What changed.** The result of `GetJoints` gets the field `unresolved`: the identifier of each joint whose parent or child is not
+a live body, for example after `RemoveBody`. The record of such a joint keeps its state, because an Undo of the removal makes the
+joint resolved again. `docs/guides/agent-loop.md` names the field.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `RemoveBodyTests.GetJoints_Names_A_Joint_At_A_Removed_Body_As_Unresolved`
+removes a body that is the parent of one joint and the child of another. Three injections, each restored from its saved text,
+made the test fail (TASK-0575).
+
+Not verified:
+- No agent ran with the new field.
+
+New tests: 1. The test list holds 3997 (2388 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1201 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15 (R-0101 closed). New diagnostic codes: none. Open findings: 0 critical, 1 high,
+12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 7. The failed
+runs since the entry v0.558: attempt 1 of run 50338584541 of `main` at the merge of R51, and attempts 1 to 3 of run 50339202747
+of the branch of P0.222; in each one the macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50338584541
+passed. Attempt 4 of run 50339202747 (`6adfec8c`, v0.558) passed on each job; this entry records it, and TASK-0574 gets its last
+box and a line.
