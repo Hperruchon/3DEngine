@@ -767,6 +767,7 @@ Therefore each approved objective must have a track here.
   value, and the preview names each joint whose limits change. v0.548, TASK-0564, ADR-0249.
 - K30a — `CheckPrintMeasures` gives the thinnest wall of each body and the smallest gap between two bodies, exact on
   rationals, with the bodies that each measure covers. v0.549, TASK-0565, ADR-0250.
+- Review — The codebase review of 2026-12-18. v0.550, TASK-0566.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
