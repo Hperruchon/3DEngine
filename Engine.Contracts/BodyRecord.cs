@@ -21,6 +21,10 @@ namespace Engine.Contracts;
 // ADR-0227 item 5 (phase K32, TASK-0539, the answer Q3 A): Origin is the first body of the chain of consumers of the body, or
 // null for a body that no command made from another body. A client shows an unnamed body as the kind and the identifier of its
 // origin, and keeps one place in its list for each origin, so a Translate, a Rotate or a boolean changes no shown name.
+//
+// ADR-0262 item 1 (phase P20a, TASK-0578, the answer Q1 A): Source is the body whose shape an instance has, or null for a body
+// with a shape of its own. An instance has the kind InstanceKind, the geometry key of its source and its own placement; it
+// follows each change of the shape of its source through the chain of consumers of the source.
 public sealed record BodyRecord(
     BodyHandle Handle,
     string Kind,
@@ -30,7 +34,8 @@ public sealed record BodyRecord(
     BodyFault? Fault = null,
     BodyPlacement? Placement = null,
     string? Role = null,
-    BodyOrigin? Origin = null)
+    BodyOrigin? Origin = null,
+    Guid? Source = null)
 {
     // The key of the solid in the backend (ADR-0037 item 2): each read of a solid uses it.
     public Guid GeometryKey => Geometry ?? Handle.Id;
@@ -42,6 +47,9 @@ public sealed record BodyRecord(
     public const string Excluded = "excluded";
 
     public static readonly IReadOnlyList<string> Roles = [Print, Context, Excluded];
+
+    // ADR-0262 item 1: the kind of an instance.
+    public const string InstanceKind = "Instance";
 
     // The role of the body: Print for null.
     [System.Text.Json.Serialization.JsonIgnore]

@@ -264,6 +264,11 @@ public static class DiagnosticCodes
     public const string JointLimit = "E-JOINT-LIMIT";
     public const string JointPlaced = "E-JOINT-PLACED";
 
+    // ADR-0262 items 3 and 4 (phase P20a, TASK-0578): a step that consumes an instance, and the fault of an instance whose source
+    // is gone.
+    public const string InstanceConsumed = "E-INSTANCE-CONSUMED";
+    public const string InstanceSourceGone = "W-INSTANCE-SOURCE-GONE";
+
     // ADR-0236 item 2 (phase P0.220, TASK-0549, finding E271 of the codebase review of 2026-12-13): a boolean whose follow of the
     // joints would give the result two parent joints or close a loop.
     public const string JointFollowConflict = "E-JOINT-FOLLOW-CONFLICT";

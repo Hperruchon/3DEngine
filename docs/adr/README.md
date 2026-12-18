@@ -266,6 +266,7 @@ names. Do not read all of them.
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
 | [0260](0260-the-word-goes-avoids-the-proposal.md) | The word "goes" on a body that a proposal removes moves up past each text and control of the proposal that it meets | Accepted | Agent, window | 0218 | — |
 | [0261](0261-a-ring-that-turns.md) | A ring of a body with no room for each tool turns, so a swipe along it shows the tools that the small ring leaves out | Accepted | Clients, rendering | 0119, 0122, 0202 | — |
+| [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Accepted | Contracts, assembly | — | — |
 
 ## Topics
 

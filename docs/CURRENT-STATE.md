@@ -18276,3 +18276,34 @@ New tests: 3 in `RingTurnTests`. The test list holds 4002 (2388 in `Engine.Tests
 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 8 (P29,
 K30b, P13b step 1, P13b, P19, K18, R51, R50). The failed runs since the entry v0.560: attempt 1 of run 50353976435 of the branch of P0.224;
 its macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50353976435 (`2c512648`, v0.560) passed on each job; this entry records it, and TASK-0576 gets its last box and a line.
+
+## v0.562 — An instance of a body (P20, TASK-0578)
+
+Row P20, first part. The owner took "all a" for Q0 to Q4 on 2026-12-18. ADR-0262 records the options, the change of
+`Engine.Contracts` and the split of the row: P20a here, and P20b keeps `MakeIndependent`.
+
+**What changed.** `BodyRecord` gets the optional field `Source`. The command `AddInstance` takes a live body and the seven
+numbers of a placement, and gives a body of the kind `Instance` with the geometry key of its source and its own placement. An
+instance of an instance names the first source. After the handler of each command, the bus gives each instance the geometry key
+and the fault of the live end of the chain of its source, before the joints follow. The owned kernel builds the solid, the curves
+and the map of an instance from its source. A step that consumes an instance is refused with the new code `E-INSTANCE-CONSUMED`;
+an instance whose source is gone keeps its last shape with the new fault `W-INSTANCE-SOURCE-GONE`. `GetBodyInfo` and
+`GetBodies` give `source`, and `docs/guides/agent-loop.md` names the command. Row P20b is new.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `InstanceTests` (5 tests) compares an instance with a second box at the
+same placement, follows a SetBoxSize and a Translate of the source with Undo and Redo, refuses a Translate and a Subtract of an
+instance, removes the source, and opens the file again. Seven injections, each restored from its saved text, made a named test
+fail: no follow, no fault of a gone source, a consumed instance allowed, no case in the walk of the solid, no placement of the
+creator, and an instance of an instance with its own source as the source (TASK-0578). The first case in the walk of the solid
+overflowed the stack in the 150 turns of the bookcase; the case is now a method of its own.
+
+Not verified:
+- The window did not run with an instance. The host projects a body by its geometry key and its placement, as for each body.
+
+New tests: 5 in `InstanceTests`. The test list holds 4007 (2393 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1206 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: `E-INSTANCE-CONSUMED`,
+`W-INSTANCE-SOURCE-GONE`. Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding.
+Product milestones since the review of v0.549: 9 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a). The failed runs since
+the entry v0.561: none. Run 50359854614 of the branch of R50 (`bea5798b`, v0.561) passed on each job; this entry records it, and
+TASK-0577 gets its last box and a line.

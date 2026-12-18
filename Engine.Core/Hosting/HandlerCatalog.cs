@@ -80,6 +80,7 @@ public static class HandlerCatalog
         new RemoveSheetDimensionCommandHandler(),
         // ADR-0191 item 3 (phase P11.0, TASK-0474): the placement of a body.
         new PlaceBodyCommandHandler(),
+        new AddInstanceCommandHandler(),
         // ADR-0193 item 6 (phase P11a, TASK-0479): the commands of a joint.
         new AddJointCommandHandler(),
         new SetJointValueCommandHandler(),

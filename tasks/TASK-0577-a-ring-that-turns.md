@@ -58,7 +58,7 @@ On a phone the ring of a body reaches each tool of the ring of a large window.
       "Rename"; with no turn the ring is the ring of before R50; a swipe turns it and gives no tool; "Dimensions" comes back and
       takes its tap; each target is at least 48 pixels (`RingTurnTests.A_Small_Ring_Turns_To_Each_Tool`).
 - [x] The count of segments of a swipe is the nearest whole number (`RingTurnTests.The_Steps_Of_A_Swipe_Are_The_Nearest_Whole_Count`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -78,3 +78,4 @@ Self-review: I read the whole diff before the commit.
   `ResponsiveLayoutTests`, and their item "Ring:more" moved a plate of a dimension under the arc of a proposal in
   `DimensionLabelsTests`; they now sit inside the inner radius, with the item "Turn:more". Six injections, each restored, made a named test fail; the ledger entry names them.
   Records the green run of TASK-0576. Closed at v0.561.
+- 2026-12-18: run 50359854614 of the branch (`bea5798b`) passed on each job. TASK-0578 records it.
