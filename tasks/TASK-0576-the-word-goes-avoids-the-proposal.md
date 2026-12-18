@@ -51,7 +51,7 @@ The summary and the controls of a proposal stay readable when a body that goes i
 
 - [x] A word whose first place meets the summary meets no text or control of the proposal, at 1280 x 720 and at 360 x 640, and
       the free place goes up, or down when up passes the top (`AcceptConsequenceTests.The_Word_Goes_Does_Not_Cover_The_Proposal`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -69,3 +69,5 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-18: opened after P0.223. The free place, one window test at two sizes, ADR-0260 (amends ADR-0218 item 3) and ledger
   entry v0.560. Three injections, each restored, made the test fail: no move, no move down, and no obstacle. Closes R-0102.
   Records the green run of TASK-0575. Closed at v0.560.
+- 2026-12-18: attempt 2 of run 50353976435 of the branch (`2c512648`) passed on each job; attempt 1 lost its macOS
+  runner. TASK-0577 records it.

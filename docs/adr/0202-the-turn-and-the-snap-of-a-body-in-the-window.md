@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0212']
+amended-by: ['0212', '0261']
 affects:
   - 3DEngine.App/BodyTurn.cs
   - 3DEngine.App/SnapArm.cs
@@ -122,3 +122,4 @@ body with two taps and no number. The log gets one `PlaceBody` or one `PlaceByCo
   "Joint" (items 1 and 5).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Snap" and "Turn" that leave a small ring come back when the ring turns.
