@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Engine.Contracts;
+using Engine.Core.Drawing;
 using Engine.Core.Features;
 using Engine.Kernel;
 
@@ -19,12 +20,17 @@ public static class StepExport
 
     public const string Description = "3DEngine STEP export, planar faces, millimetres";
 
+    // ADR-0270 item 4 (phase K6e, TASK-0587): the text of FILE_DESCRIPTION of a file with at least one cylindrical face. A file
+    // with none keeps Description, so its bytes do not change.
+    public const string CylindricalDescription = "3DEngine STEP export, planar and cylindrical faces, millimetres";
+
     // Item 2: the file of each live body in the order of its handle, or E-EXPORT-BODY-FAILED for the first body that the
     // owned kernel does not give as closed planar shells.
     public static (byte[]? Content, ErrorDetail? Error) Write(Document document)
     {
         ArgumentNullException.ThrowIfNull(document);
         var solids = new List<(Guid Body, string? Name, Brep Brep)>();
+        var curves = new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>();
         foreach (var record in document.Bodies.OrderBy(body => body.Handle.Id))
         {
             // ADR-0083 item 4 (TASK-0258): a mesh body is exported as STL only.
@@ -44,11 +50,13 @@ public static class StepExport
                 return Refused(record.Handle.Id, ex.Message);
             }
 
-            // ADR-0269 item 1 (phase K6d, TASK-0586): the solid has the name of its body.
+            // ADR-0269 item 1 (phase K6d, TASK-0586): the solid has the name of its body. ADR-0270 item 1 (phase K6e, TASK-0587):
+            // the curves of its design give its rings.
             solids.Add((record.Handle.Id, record.Name, brep));
+            curves[record.Handle.Id] = KernelProjection.Curves(document, record.Handle.Id);
         }
 
-        return Write(solids);
+        return Write(solids, curves);
     }
 
     // Items 1 to 3: the file of B-Reps of the kernel, each one under the identifier of its body.
@@ -61,8 +69,13 @@ public static class StepExport
     // ADR-0269 item 1 (phase K6d, TASK-0586): the file of B-Reps of the kernel, each one under the name of its body, or under the
     // identifier of its body for a body with no name.
     public static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, string? Name, Brep Brep)> solids)
+        => Write(solids, new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>());
+
+    // ADR-0270 item 1: the file with the curves of the design of each body, so a ring of a cylinder is one cylindrical face.
+    internal static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, string? Name, Brep Brep)> solids, IReadOnlyDictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>> curves)
     {
         ArgumentNullException.ThrowIfNull(solids);
+        ArgumentNullException.ThrowIfNull(curves);
         var planned = new List<(Guid Body, string? Name, Brep Brep, IReadOnlyList<Solid> Solids)>();
         foreach (var (body, name, brep) in solids)
         {
@@ -97,7 +110,7 @@ public static class StepExport
 
         var items = new List<int> { placement };
         foreach (var (body, name, brep, plan) in planned)
-            items.AddRange(Body(file, body, name, brep, plan));
+            items.AddRange(Body(file, body, name, brep, plan, curves.TryGetValue(body, out var bodyCurves) ? bodyCurves : new Dictionary<FaceTag, SideCurve>()));
 
         var representation = file.Add($"ADVANCED_BREP_SHAPE_REPRESENTATION('',({string.Join(',', items.Select(Ref))}),{Ref(context)})");
         file.Add($"SHAPE_DEFINITION_REPRESENTATION({Ref(shape)},{Ref(representation)})");
@@ -105,7 +118,7 @@ public static class StepExport
         var text = new StringBuilder()
             .Append("ISO-10303-21;\n")
             .Append("HEADER;\n")
-            .Append("FILE_DESCRIPTION(('").Append(Description).Append("'),'2;1');\n")
+            .Append("FILE_DESCRIPTION(('").Append(file.Data.Contains("CYLINDRICAL_SURFACE(", StringComparison.Ordinal) ? CylindricalDescription : Description).Append("'),'2;1');\n")
             .Append("FILE_NAME('','',(''),(''),'3DEngine','3DEngine','');\n")
             .Append("FILE_SCHEMA(('").Append(Schema).Append("'));\n")
             .Append("ENDSEC;\n")
@@ -366,16 +379,41 @@ public static class StepExport
     }
 
     // Item 2: the entities of one body, from the leaves up, so each reference names an earlier instance. The result is the
-    // list of its solids, one for each outer shell.
-    private static List<int> Body(Writer file, Guid body, string? label, Brep brep, IReadOnlyList<Solid> solids)
+    // list of its solids, one for each outer shell. ADR-0270 (phase K6e, TASK-0587): each ring of StepRings is one face on a
+    // CYLINDRICAL_SURFACE between two CIRCLE edges, and its facets, their edges and the vertices of its boundary are not written;
+    // a body with no ring gives the same entities as before K6e.
+    private static List<int> Body(Writer file, Guid body, string? label, Brep brep, IReadOnlyList<Solid> solids, IReadOnlyDictionary<FaceTag, SideCurve> curves)
     {
-        var points = brep.Vertices.Select(p => file.Add($"CARTESIAN_POINT('',{Triple(p.ToDoubles())})")).ToList();
-        var vertices = points.Select(p => file.Add($"VERTEX_POINT('',{Ref(p)})")).ToList();
+        // Item 2: the faces of a void turn, so that its CLOSED_SHELL points out of the void, and the ORIENTED_CLOSED_SHELL
+        // with .F. turns it back, as ISO 10303-42 gives BREP_WITH_VOIDS.
+        var turned = solids.SelectMany(solid => solid.Voids).SelectMany(v => brep.Shells[v]).ToHashSet();
+        var rings = StepRings.Of(brep, curves, turned);
+        var ringOf = new Dictionary<int, int>();
+        for (var r = 0; r < rings.Count; r++)
+        {
+            foreach (var f in rings[r].Faces)
+                ringOf[f] = r;
+        }
+
+        var gone = rings.SelectMany(ring => ring.Boundaries).SelectMany(loop => loop.Vertices).ToHashSet();
+        var points = new Dictionary<int, int>();
+        var vertices = new Dictionary<int, int>();
+        for (var v = 0; v < brep.Vertices.Count; v++)
+        {
+            if (gone.Contains(v))
+                continue;
+            points[v] = file.Add($"CARTESIAN_POINT('',{Triple(brep.Vertices[v].ToDoubles())})");
+        }
+
+        foreach (var (v, point) in points)
+            vertices[v] = file.Add($"VERTEX_POINT('',{Ref(point)})");
 
         var edges = new List<int>();
         var edgeOf = new Dictionary<(int From, int To), int>();
         foreach (var edge in brep.Edges)
         {
+            if (edge.Faces.Any(ringOf.ContainsKey))
+                continue;
             var direction = file.Add($"DIRECTION('',{Triple(Unit(brep.Vertices[edge.To] - brep.Vertices[edge.From]))})");
             var vector = file.Add($"VECTOR('',{Ref(direction)},1.)");
             var line = file.Add($"LINE('',{Ref(points[edge.From])},{Ref(vector)})");
@@ -383,42 +421,95 @@ public static class StepExport
             edges.Add(file.Add($"EDGE_CURVE('',{Ref(vertices[edge.From])},{Ref(vertices[edge.To])},{Ref(line)},.T.)"));
         }
 
-        // Item 2: the faces of a void turn, so that its CLOSED_SHELL points out of the void, and the ORIENTED_CLOSED_SHELL
-        // with .F. turns it back, as ISO 10303-42 gives BREP_WITH_VOIDS.
-        var turned = solids.SelectMany(solid => solid.Voids).SelectMany(v => brep.Shells[v]).ToHashSet();
-        var faces = new List<int>();
+        // ADR-0270 item 3: the circle of each boundary loop, with its centre on the axis, its first direction to the first vertex
+        // of the loop, and its turn counter-clockwise about the axis. Sense is true when the loop of the other face turns the
+        // same way as the circle, so that face uses the edge as it is and the ring uses it the other way.
+        var circles = new Dictionary<(int Face, int Loop), (int Edge, bool Sense)>();
+        foreach (var ring in rings)
+        {
+            var axisLength = ring.Curve.Axis.Dot(ring.Curve.Axis);
+            var axis = Unit(ring.Curve.Axis);
+            var radius = ring.Curve.Radius.ToDouble();
+            foreach (var loop in ring.Boundaries)
+            {
+                var first = brep.Vertices[loop.Vertices[0]];
+                var centre = StepRings.Centre(ring.Curve, StepRings.Along(ring.Curve, first, axisLength));
+                var reference = Unit(first - centre);
+                var (cx, cy, cz) = centre.ToDoubles();
+                var onCircle = (cx + (radius * reference.X), cy + (radius * reference.Y), cz + (radius * reference.Z));
+                var vertex = file.Add($"VERTEX_POINT('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(onCircle)})"))})");
+                var axisDirection = file.Add($"DIRECTION('',{Triple(axis)})");
+                var referenceDirection = file.Add($"DIRECTION('',{Triple(reference)})");
+                var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple((cx, cy, cz))})"))},{Ref(axisDirection)},{Ref(referenceDirection)})");
+                var circle = file.Add($"CIRCLE('',{Ref(frame)},{Real(radius)})");
+                var edge = file.Add($"EDGE_CURVE('',{Ref(vertex)},{Ref(vertex)},{Ref(circle)},.T.)");
+                var turn = new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero);
+                for (var i = 0; i < loop.Vertices.Count; i++)
+                    turn += (brep.Vertices[loop.Vertices[i]] - centre).Cross(brep.Vertices[loop.Vertices[(i + 1) % loop.Vertices.Count]] - centre);
+                circles[(loop.Face, loop.Loop)] = (edge, turn.Dot(ring.Curve.Axis).Sign > 0);
+            }
+        }
+
+        var faces = new Dictionary<int, int>();
         for (var f = 0; f < brep.Faces.Count; f++)
         {
             var face = brep.Faces[f];
+            if (ringOf.TryGetValue(f, out var r))
+            {
+                if (rings[r].Faces[0] == f)
+                    faces[f] = Cylinder(file, brep, rings[r], circles);
+                continue;
+            }
+
             var turn = turned.Contains(f);
             var bounds = new List<int>();
-            foreach (var kept in face.Loops)
+            for (var l = 0; l < face.Loops.Count; l++)
             {
-                var loop = turn ? (IReadOnlyList<int>)[.. kept.Vertices.Reverse()] : kept.Vertices;
+                var kept = face.Loops[l];
                 var uses = new List<int>();
-                for (var i = 0; i < loop.Count; i++)
+                if (circles.TryGetValue((f, l), out var circle))
                 {
-                    var (a, b) = (loop[i], loop[(i + 1) % loop.Count]);
-                    var edge = edges[edgeOf[a < b ? (a, b) : (b, a)]];
-                    uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(edge)},{(a < b ? ".T." : ".F.")})"));
+                    uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(circle.Edge)},{(circle.Sense ? ".T." : ".F.")})"));
                 }
+                else
+                {
+                    var loop = turn ? (IReadOnlyList<int>)[.. kept.Vertices.Reverse()] : kept.Vertices;
+                    for (var i = 0; i < loop.Count; i++)
+                    {
+                        var (a, b) = (loop[i], loop[(i + 1) % loop.Count]);
+                        var edge = edges[edgeOf[a < b ? (a, b) : (b, a)]];
+                        uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(edge)},{(a < b ? ".T." : ".F.")})"));
+                    }
+                }
+
                 var edgeLoop = file.Add($"EDGE_LOOP('',({string.Join(',', uses.Select(Ref))}))");
                 bounds.Add(file.Add($"{(kept.Outer ? "FACE_OUTER_BOUND" : "FACE_BOUND")}('',{Ref(edgeLoop)},.T.)"));
             }
 
             // The plane: its normal points out of the solid, or out of the void for a face of a void, and its first axis is
-            // the first side of the outer loop, which lies in the plane exactly.
-            var outer = turn ? (IReadOnlyList<int>)[.. face.Loops[0].Vertices.Reverse()] : face.Loops[0].Vertices;
-            var axis = file.Add($"DIRECTION('',{Triple(Unit(turn ? -face.Plane.Normal : face.Plane.Normal))})");
-            var reference = file.Add($"DIRECTION('',{Triple(Unit(brep.Vertices[outer[1]] - brep.Vertices[outer[0]]))})");
-            var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(points[outer[0]])},{Ref(axis)},{Ref(reference)})");
-            var plane = file.Add($"PLANE('',{Ref(frame)})");
-            faces.Add(file.Add($"ADVANCED_FACE('',({string.Join(',', bounds.Select(Ref))}),{Ref(plane)},.T.)"));
+            // the first side of the outer loop, which lies in the plane exactly. ADR-0270: a loop that is a circle has no side,
+            // so the first axis is any direction of the plane at a right angle to the normal.
+            var normal = turn ? -face.Plane.Normal : face.Plane.Normal;
+            var axisOfPlane = file.Add($"DIRECTION('',{Triple(Unit(normal))})");
+            int frameOfPlane;
+            if (circles.ContainsKey((f, 0)))
+            {
+                var (origin, inPlane) = CircleFrame(brep, f, rings);
+                frameOfPlane = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(origin)})"))},{Ref(axisOfPlane)},{Ref(file.Add($"DIRECTION('',{Triple(inPlane)})"))})");
+            }
+            else
+            {
+                var outer = turn ? (IReadOnlyList<int>)[.. face.Loops[0].Vertices.Reverse()] : face.Loops[0].Vertices;
+                var reference = file.Add($"DIRECTION('',{Triple(Unit(brep.Vertices[outer[1]] - brep.Vertices[outer[0]]))})");
+                frameOfPlane = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(points[outer[0]])},{Ref(axisOfPlane)},{Ref(reference)})");
+            }
+
+            var plane = file.Add($"PLANE('',{Ref(frameOfPlane)})");
+            faces[f] = file.Add($"ADVANCED_FACE('',({string.Join(',', bounds.Select(Ref))}),{Ref(plane)},.T.)");
         }
 
-        // ADR-0269 item 1: the name of the body, or its identifier for a body with no name.
         var name = string.IsNullOrEmpty(label) ? body.ToString("D", CultureInfo.InvariantCulture) : Text(label);
-        int Closed(int shell) => file.Add($"CLOSED_SHELL('',({string.Join(',', brep.Shells[shell].Select(f => Ref(faces[f])))}))");
+        int Closed(int shell) => file.Add($"CLOSED_SHELL('',({string.Join(',', brep.Shells[shell].Where(faces.ContainsKey).Select(f => Ref(faces[f])))}))");
         return [.. solids.Select(solid =>
         {
             var closed = Closed(solid.Outer);
@@ -427,6 +518,49 @@ public static class StepExport
             var voids = solid.Voids.Select(v => file.Add($"ORIENTED_CLOSED_SHELL('',*,{Ref(Closed(v))},.F.)")).ToList();
             return file.Add($"BREP_WITH_VOIDS('{name}',{Ref(closed)},({string.Join(',', voids.Select(Ref))}))");
         })];
+    }
+
+    // ADR-0270 item 3: the face of a ring: a CYLINDRICAL_SURFACE on the axis of the curve, with its first direction to the first
+    // vertex of the first boundary, bounded by the two circles. The ring uses each circle the other way from the face that
+    // shares it. Its sense is true when the facets point away from the axis (a shaft), and false when they point to it (a hole).
+    private static int Cylinder(Writer file, Brep brep, StepRings.Ring ring, IReadOnlyDictionary<(int Face, int Loop), (int Edge, bool Sense)> circles)
+    {
+        var axisLength = ring.Curve.Axis.Dot(ring.Curve.Axis);
+        var first = brep.Vertices[ring.Boundaries[0].Vertices[0]];
+        var centre = StepRings.Centre(ring.Curve, StepRings.Along(ring.Curve, first, axisLength));
+        var axis = file.Add($"DIRECTION('',{Triple(Unit(ring.Curve.Axis))})");
+        var reference = file.Add($"DIRECTION('',{Triple(Unit(first - centre))})");
+        var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(ring.Curve.Base.ToDoubles())})"))},{Ref(axis)},{Ref(reference)})");
+        var surface = file.Add($"CYLINDRICAL_SURFACE('',{Ref(frame)},{Real(ring.Curve.Radius.ToDouble())})");
+        var bounds = new List<int>();
+        foreach (var loop in ring.Boundaries)
+        {
+            var (edge, sense) = circles[(loop.Face, loop.Loop)];
+            var use = file.Add($"ORIENTED_EDGE('',*,*,{Ref(edge)},{(sense ? ".F." : ".T.")})");
+            bounds.Add(file.Add($"FACE_BOUND('',{Ref(file.Add($"EDGE_LOOP('',({Ref(use)}))"))},.T.)"));
+        }
+
+        var facet = brep.Faces[ring.Faces[0]];
+        var corner = brep.Vertices[facet.Loops[0].Vertices[0]];
+        var outward = facet.Plane.Normal.Dot(corner - StepRings.Centre(ring.Curve, StepRings.Along(ring.Curve, corner, axisLength))).Sign > 0;
+        return file.Add($"ADVANCED_FACE('',({string.Join(',', bounds.Select(Ref))}),{Ref(surface)},{(outward ? ".T." : ".F.")})");
+    }
+
+    // ADR-0270 item 3: the origin and the first direction of a plane whose outer loop is a circle: the centre of the circle, and the
+    // direction to the first vertex of its loop.
+    private static ((double X, double Y, double Z) Origin, (double X, double Y, double Z) Direction) CircleFrame(Brep brep, int face, IReadOnlyList<StepRings.Ring> rings)
+    {
+        foreach (var ring in rings)
+        {
+            foreach (var loop in ring.Boundaries.Where(loop => loop.Face == face && loop.Loop == 0))
+            {
+                var first = brep.Vertices[loop.Vertices[0]];
+                var centre = StepRings.Centre(ring.Curve, StepRings.Along(ring.Curve, first, ring.Curve.Axis.Dot(ring.Curve.Axis)));
+                return (centre.ToDoubles(), Unit(first - centre));
+            }
+        }
+
+        throw new InvalidOperationException("The outer loop of the face is no circle of a ring.");
     }
 
     // The unit vector of an exact vector that is not zero: the exact vector over its largest component, so each part is

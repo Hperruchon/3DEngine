@@ -793,6 +793,7 @@ Therefore each approved objective must have a track here.
 - K6c — The window exports the live bodies as one STEP file with "Export STEP...". v0.568, TASK-0584, ADR-0268.
 - Review — The codebase review of 2026-12-18 (b). v0.569, TASK-0585.
 - K6d — The solid of a body in the STEP file has the name of the body. v0.570, TASK-0586, ADR-0269.
+- K6e — A whole ring of a cylinder of the design is one cylindrical face in the STEP file. v0.571, TASK-0587, ADR-0270.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1284,6 +1285,7 @@ boundary and each refused rung.
 | K6b | A void inside a body is a `BREP_WITH_VOIDS` of the smallest solid that holds it, by an exact ray (ADR-0070 item 2; the engine lane of the order of 2026-11-05). TASK-0201. | 1 |
 | K6c | "Export STEP..." in the file menu and the command line of the window writes the STEP file of ADR-0070 (ADR-0070, "Next"). Done at v0.568 (TASK-0584, ADR-0268). | 1 |
 | K6d | The solid of a body in the STEP file has the name of the body, in ASCII as ISO 10303-21 gives it; a body with no name keeps its identifier (ADR-0070 item 6; the review of 2026-12-18 (b)). Done at v0.570 (TASK-0586, ADR-0269). | 1 |
+| K6e | A whole ring of plane facets of a cylinder of the design is one face on a `CYLINDRICAL_SURFACE` between two circles in the STEP file; any other set of facets stays planes (ADR-0070, "Next"). Done at v0.571 (TASK-0587, ADR-0270). | 1 |
 | K7 | General extrude and revolve of a simple curve. **Optional.** Year two. | 40–65 |
 | K8 | A command turns a body by a quaternion about the origin of the Document, and each reader of a move reads the turn: the owned kernel, the rebuild, the frame of a datum and the determinism probe (R-0057; Q5 C of the owner, 2026-11-10). ADR-0112, TASK-0335. | 1–2 |
 | K9 | The edges of a view: the visible edges and the hidden edges of the live bodies seen along a direction, from the exact faces of the owned kernel, with the circle or the arc of a curved side and not its facets (ADR-0118 items 2 and 6). It needs an ADR on the feature boundary of the charter. After R21. | 4–6 |
@@ -1384,7 +1386,7 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568). K6d is complete (v0.570).
+No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568). K6d is complete (v0.570). K6e is complete (v0.571).
 
 1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.

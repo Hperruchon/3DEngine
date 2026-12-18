@@ -18545,3 +18545,35 @@ New tests: 9 in `StepExportTests`. The test list holds 4040 (2420 in `Engine.Tes
 critical, 1 high, 12 medium and 27 low; the files of this task hold no open finding. Product milestones since the review of
 v0.568: 1 (K6d). The failed runs since the entry v0.569: none. Run 50403021478 of the branch of the review (`f636a7d5`) passed
 at attempt 1; TASK-0585 gets its last box and a line.
+
+## v0.571 — Exact cylinders in the STEP file (K6e, TASK-0587)
+
+Row K6e. ADR-0070 keeps the surfaces of K5 for a later slice of K6, and the kernel holds a cylinder as 64 plane facets. The
+coordinator named this row on 2026-12-18 under the autonomous order of the owner; the session took the recommended option, and
+ADR-0270 records the options. No field of `Engine.Contracts` changes.
+
+**What changed.** `StepRings.Of` finds each set of facets whose design curve is a cylinder (`KernelProjection.Curves`) and that
+makes one band of the whole turn: two boundary loops, each a whole loop of one other face, each in one plane at a right angle to
+the axis, each vertex at the radius. The writer gives such a ring one `ADVANCED_FACE` on a `CYLINDRICAL_SURFACE` between two
+`CIRCLE` edges, and the faces that held the loops use the circles. Any other set of facets stays planes. A file with a
+cylindrical face has its own description; a file with none keeps its bytes, and the hash of ADR-0070 item 1 does not change.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `StepCylinderTests` (seven tests) checks a cylinder, a hole through a
+plate, a moved cylinder, three cuts that keep planes, and curves that the facets do not follow; in each file each edge is used
+twice, once in each direction, and each circle turns with its plane. Thirteen injections, each restored from its saved text:
+eleven made a named test fail (the sense of the face, the ring and its neighbour in one direction, the turn of a circle, the
+radius of a circle, no curves, the facet edges kept, not two loops, no check of the radius, no check of the plane, and each of
+the two descriptions). Two survived: no check of a partial loop and no check of a vertex of another face. In each tested shape
+another condition refuses the same ring, so they stay as guards (TASK-0587).
+
+Not verified:
+- No program of another vendor read a file with a cylindrical face. The tests read the text and check the topology.
+
+New tests: 7 in `StepCylinderTests`. The test list holds 4047 (2427 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 27 low; the files of this task hold no open finding. Product milestones since the review of
+v0.568: 2 (K6d, K6e). The failed runs since the entry v0.570: none. Run 50405025333 of the branch of K6d (`fd6e3965`) and run
+50407793678 of its merge `1c6cd2e6` on `main` passed at attempt 1; TASK-0586 gets its last box and a line. The probe of the
+window of 2026-12-19 drew the lines of a screw on the axis of its hole, and `CheckScrews` gave its result (finding V249, in
+part).
