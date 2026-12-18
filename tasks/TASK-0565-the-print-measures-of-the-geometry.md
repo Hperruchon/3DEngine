@@ -1,7 +1,7 @@
 ---
 id: 0565
 title: The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies
-status: Active
+status: Done
 phase: K30a
 opened: 2026-12-18
 depends-on: [0537]
@@ -71,7 +71,7 @@ A query gives the thinnest wall of each body and the smallest gap between two bo
 - [x] A list that is not valid is refused (`CheckPrintMeasuresTests.A_List_That_Is_Not_Valid_Is_Refused`).
 - [x] An injection for each new rule makes a named test fail, or the ledger says that no test fails (nine injections, ledger
       entry v0.549).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Progress
 

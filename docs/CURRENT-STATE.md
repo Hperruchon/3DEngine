@@ -17919,7 +17919,8 @@ of 6, and a pair that stays undecided sets `complete` to false. The query gives 
 classes as Apart, with its two bodies, and the count of the pairs that touch or overlap. Each value has the basis `Guaranteed`
 and the mark `meshOnly` of the pair check for a mesh body or a body with a curved face. The search is exact on rationals.
 
-**Proof.** A local run on Windows passed each test. The run of continuous integration of the branch follows in the next commit.
+**Proof.** A local run on Windows passed each test, and run 50286215668 of the branch (`07ff8c19`) passed each of its 7 jobs in
+attempt 1.
 `CheckPrintMeasuresTests` (10 tests): the floor of 2 under a pocket of a plate with its points; the slot of 2 between two teeth of
 a comb is no wall and the answer is 10; a mesh prism with an edge of about 11° gives no wall at the edge and 10 between its ends;
 the gap of 3 names its two bodies and a contact counts once, also when the first pair that is Apart is not the smallest; a wall
@@ -17949,4 +17950,5 @@ New tests: 10 in `CheckPrintMeasuresTests`. The test list holds 3968 (2364 in `E
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
 1 high, 11 medium and 26 low; the files of this task hold none. Product milestones since the review of v0.531: 15 (the fourteen of
 the entry v0.548 and K30a), so a codebase review is due before the next product milestone. The failed runs since the entry
-v0.548: none; run 50254370455 on `main` (`2121a006`) passed each job in attempt 1.
+v0.548: none; run 50283141876 of the first commit of the branch (`1b4c5f30`) was cancelled by the session after the probe, and
+run 50254370455 on `main` (`2121a006`) passed each job in attempt 1.
