@@ -55,7 +55,7 @@ An agent that reads `GetJoints` sees which joints wait for a body.
 - [x] After a removal, `unresolved` names the joint at the removed parent and the joint at the removed child, not the other
       joint; each record keeps "tight"; an Undo empties the list
       (`RemoveBodyTests.GetJoints_Names_A_Joint_At_A_Removed_Body_As_Unresolved`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -73,3 +73,4 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-18: opened after P0.222. The field, one test, ADR-0259 (amends ADR-0193 item 7), the line of the guide and ledger entry
   v0.559. Three injections, each restored, made the test fail: no check of the parent, no check of the child, and no list.
   Closes R-0101. Records the green run of TASK-0574. Closed at v0.559.
+- 2026-12-18: run 50352292011 of the branch (`76f39909`) passed on each job. TASK-0576 records it.

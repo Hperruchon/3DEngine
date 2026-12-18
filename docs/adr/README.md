@@ -222,7 +222,7 @@ names. Do not read all of them.
 | [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Amended | Assembly, agent, checks | 0214 | 0239 |
 | [0216](0216-the-sixpack-from-start-to-end.md) | The SIXpack from start to end - the arrangement from the STEP files, the walk of the firmware, the limits of the walk and the URDF file | Accepted | Assembly, agent, simulation | — | — |
 | [0217](0217-a-reason-with-a-reject.md) | A reason with a reject - six reasons after Reject, a text from the command line, and the answer of a closed proposal | Accepted | Agent, window | 0092 | — |
-| [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Amended | Agent, window | 0092, 0136, 0187 | 0243, 0246 |
+| [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Amended | Agent, window | 0092, 0136, 0187 | 0243, 0246, 0260 |
 | [0219](0219-the-phone-keeps-its-document.md) | The phone keeps its document through the background, the picker and the Back key | Accepted | Clients, platform | 0073, 0079 | — |
 | [0220](0220-the-fork-of-the-agent.md) | The fork of the agent - a second session that stays open, its commands as the proposal, and the replay at each commit of the person | Amended | Surface, agent, window | 0092, 0185 | 0223, 0248 |
 | [0221](0221-the-scale-and-the-targets-of-the-phone.md) | The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp | Accepted | Clients, layout | 0113, 0175 | — |
@@ -264,6 +264,7 @@ names. Do not read all of them.
 | [0257](0257-the-window-draws-each-screw.md) | The window draws each screw as lines of two cylinders over the view, with the marks of the constraints | Accepted | Desktop, assembly | — | — |
 | [0258](0258-the-pdf-and-the-dxf-file-draw-the-dimension-lines.md) | The PDF and the DXF file draw the dimension lines and put the text of a dimension beside its line, as the SVG file | Accepted | Drawing, export | 0203 | — |
 | [0259](0259-getjoints-names-each-unresolved-joint.md) | GetJoints names each joint whose parent or child is not a live body as unresolved, and keeps the state of its record | Accepted | Queries, assembly | 0193 | — |
+| [0260](0260-the-word-goes-avoids-the-proposal.md) | The word "goes" on a body that a proposal removes moves up past each text and control of the proposal that it meets | Accepted | Agent, window | 0218 | — |
 
 ## Topics
 

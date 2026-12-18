@@ -317,16 +317,6 @@ window. The clicks on Accept, on the buttons of the panel and on the rows worked
 list. The cause is not known. A session that tests the window with computer use cannot reject a proposal.
 Exit: a task finds the cause and makes the tap work for both, or the owner accepts it.
 
-### R-0102 · The word "goes" on a removed body covers the summary of the proposal
-- class: question
-- opened: 2026-12-17
-- due: 2027-03-17
-- extended: no
-- refs: ADR-0243, ADR-0246, TASK-0563
-In the run of example 4 of R45 on v0.546 (1280 x 720 window), the word "goes" over the amber target "Fond" covered a part of
-the first line of the summary of the agent ("Remove F… the selected panel"). The result of the run does not change.
-Exit: a task moves the word or the summary so that neither covers the other, or the owner accepts it.
-
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
@@ -541,6 +531,18 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0102 · The word "goes" on a removed body covers the summary of the proposal
+- class: question
+- opened: 2026-12-17
+- due: 2027-03-17
+- extended: no
+- refs: ADR-0243, ADR-0246, TASK-0563
+In the run of example 4 of R45 on v0.546 (1280 x 720 window), the word "goes" over the amber target "Fond" covered a part of
+the first line of the summary of the agent ("Remove F… the selected panel"). The result of the run does not change.
+Exit: a task moves the word or the summary so that neither covers the other, or the owner accepts it.
+Closed 2026-12-18 · fixed · TASK-0576 · ADR-0260. The word moves up past each text and control of the proposal that it meets,
+with a window test at two sizes.
 
 ### R-0101 · `GetJoints` gives "tight" for a joint whose body is removed
 - class: question

@@ -7,7 +7,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: []
 amends: ['0092', '0136', '0187']
-amended-by: ['0243', '0246']
+amended-by: ['0243', '0246', '0260']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine.App/Ui/DesktopUi.Preview.cs
@@ -75,7 +75,8 @@ What exists:
    the colour of the selection. The word "goes", in the colour of a disabled text on a plate of the colour of the windows,
    is 6 pixels above the middle of the top edge of the box of the body on the screen, so it does not hide the outline. The
    host gives that place before each frame, from the corners of the box in front of the eye. "Before", "After" and the
-   sheet page show no outline and no word.
+   sheet page show no outline and no word. ADR-0260 item 1 amends this item: since TASK-0576 a word that meets a text or a
+   control of the proposal moves up past it.
 4. **No change of the contract.** No change of `Engine.Contracts`, of the surface, of the log, of a query or of an event
    kind, and no new diagnostic code. The counts and the outline are presentation (ADR-0007).
 
@@ -114,3 +115,4 @@ goes and a new shape, which is what the Document records.
   count of the preview, because a question applies nothing.
 - 2026-12-16 · TASK-0559 · ADR-0246 item 6 amends item 1: the label of Accept adds "· N become unresolved" after the count of
   the bodies that go.
+- 2026-12-18 · TASK-0576 · ADR-0260 item 1 amends item 3: the word "goes" moves up past each text and control of the proposal.

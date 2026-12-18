@@ -18228,3 +18228,25 @@ runs since the entry v0.558: attempt 1 of run 50338584541 of `main` at the merge
 of the branch of P0.222; in each one the macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50338584541
 passed. Attempt 4 of run 50339202747 (`6adfec8c`, v0.558) passed on each job; this entry records it, and TASK-0574 gets its last
 box and a line.
+
+## v0.560 — The word "goes" avoids the proposal (P0.224, TASK-0576)
+
+Phase P0.224 closes register entry R-0102. ADR-0260 records the options and amends ADR-0218 item 3.
+
+**What changed.** The word "goes" on a body that a proposal removes moves up when its plate meets a text or a control of the
+proposal, to end 6 pixels above it, until it meets none. When that place passes the top of the display, the word goes under the
+obstacles in place of that.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `AcceptConsequenceTests.The_Word_Goes_Does_Not_Cover_The_Proposal` puts a
+body under the summary at 1280 x 720 and at 360 x 640, and tests the free place up and down. Three injections, each restored from
+its saved text, made the test fail (TASK-0576).
+
+Not verified:
+- The session did not look at a running window.
+
+New tests: 2 (one theory with two sizes). The test list holds 3999 (2388 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1203 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15 (R-0102 closed). New diagnostic codes: none. Open
+findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the
+review of v0.549: 7. The failed runs since the entry v0.559: none. Run 50352292011 of the branch of P0.223 (`76f39909`, v0.559) passed on
+each job; this entry records it, and TASK-0575 gets its last box and a line.

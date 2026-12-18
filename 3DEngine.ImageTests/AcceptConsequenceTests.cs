@@ -239,6 +239,32 @@ public sealed class AcceptConsequenceTests
         }
     }
 
+    // ADR-0260 item 1 (phase P0.224, TASK-0576): a word "goes" whose first place meets a text or a control of the proposal goes up
+    // until it meets none of them. Register entry R-0102: in the run of R45 the word covered the summary of the proposal.
+    [Theory]
+    [InlineData(1280, 720)]
+    [InlineData(360, 640)]
+    public void The_Word_Goes_Does_Not_Cover_The_Proposal(int width, int height)
+    {
+        var display = new Vector2(width, height);
+        using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
+        Steps(ui, display, Row());
+        List<Vector4> Texts() => [.. ui.ItemRectangles.Where(entry => entry.Key.StartsWith("Proposal:", StringComparison.Ordinal)).Select(entry => entry.Value)];
+        var caption = Texts().OrderBy(rectangle => rectangle.Y).First();
+        var at = new Vector2((caption.X + caption.Z) / 2f, caption.Y + 8f);
+        ui.ShowGoing([(Back, at)]);
+        Steps(ui, display, Row());
+
+        var word = Item(ui, DesktopUi.PreviewGoesItem(Back));
+        var plate = new Vector4(word.X - 6f, word.Y - 2f, word.Z + 6f, word.W + 2f);
+        Assert.All(Texts(), text => Assert.False(Meets(plate, text), $"The word {word} meets {text}."));
+        Assert.True(word.Y >= 0f && word.W <= display.Y, $"The word {word} is outside the display {display}.");
+
+        Assert.Equal(100f, DesktopUi.FreeHeight(new Vector2(50, 100), new Vector2(30, 14), [new Vector4(0, 0, 200, 40)]));
+        Assert.Equal(40f - 6f - 14f - 2f, DesktopUi.FreeHeight(new Vector2(50, 30), new Vector2(30, 14), [new Vector4(0, 40, 200, 60)]));
+        Assert.Equal(60f + 6f + 2f, DesktopUi.FreeHeight(new Vector2(50, 10), new Vector2(30, 14), [new Vector4(0, 10, 200, 60)]));
+    }
+
     private static Guid Out(CommandResult result, string name)
     {
         Assert.True(result.Outputs.TryGet<Guid>(name, out var value), $"{result.CommandName}: {result.Error?.Code} {result.Error?.Message}");
