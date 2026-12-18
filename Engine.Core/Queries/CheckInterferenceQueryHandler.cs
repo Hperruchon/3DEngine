@@ -55,6 +55,9 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         if (intended is null)
             return Failure(pairError!);
 
+        // ADR-0254 item 4 (row P13b, TASK-0570): each intended contact of the Document is an intended pair too.
+        intended.UnionWith(Commands.ContactResults.Pairs(document, ids));
+
         // ADR-0253 item 1 (row P13b, TASK-0569): the requirement of the rule of a gap, checked before the geometry.
         var (gapRule, ruleError) = CheckPrintMeasuresQueryHandler.LimitOf(document, check.GapRequirementId, "gapRequirementId");
         if (ruleError is not null)

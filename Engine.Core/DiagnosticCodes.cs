@@ -289,6 +289,11 @@ public static class DiagnosticCodes
     public const string GroupInvalid = "E-GROUP-INVALID";
     public const string GroupMemberHeld = "E-GROUP-MEMBER-HELD";
 
+    // ADR-0254 item 2 (row P13b, TASK-0570): the commands of an intended contact.
+    public const string ContactIdInUse = "E-CONTACT-ID-IN-USE";
+    public const string ContactNotFound = "E-CONTACT-NOT-FOUND";
+    public const string ContactInvalid = "E-CONTACT-INVALID";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";

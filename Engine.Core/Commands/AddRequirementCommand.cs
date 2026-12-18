@@ -17,4 +17,7 @@ public sealed record AddRequirementCommand : Command
     public string? Date { get; init; }
     public string? Result { get; init; }
     public string? Note { get; init; }
+
+    // ADR-0254 item 1 (row P13b, TASK-0570): "requirement" or "assumption"; null is a requirement.
+    public string? Kind { get; init; }
 }

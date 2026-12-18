@@ -88,12 +88,14 @@ public sealed class DocumentFileTests : IDisposable
         // ADR-0249 (phase K31, TASK-0564): each optional field once, and none.
         ["SetJointLimits"] = new SetJointLimitsCommand { JointId = Guid.NewGuid(), LowerCos = -0.0, LowerSin = 1e-300, UpperCos = 1.0 / 3, UpperSin = 5e-324, LowerDistance = -123456789.125, UpperDistance = 7, None = true },
         // ADR-0226 (phase P13a, TASK-0538): the commands of a requirement, with each optional field once.
-        ["AddRequirement"] = new AddRequirementCommand { Text = "a \"gap\" é 𝄞", Value = -0.0, Unit = "mm", References = $"body:{Guid.NewGuid()},face:{Guid.NewGuid()}:+x:{Guid.NewGuid()}", Status = "verified", Date = "2026-12-09", Result = "pass", Note = "" },
+        ["AddRequirement"] = new AddRequirementCommand { Text = "a \"gap\" é 𝄞", Value = -0.0, Unit = "mm", References = $"body:{Guid.NewGuid()},face:{Guid.NewGuid()}:+x:{Guid.NewGuid()}", Status = "verified", Date = "2026-12-09", Result = "pass", Note = "", Kind = "assumption" },
         ["SetRequirementStatus"] = new SetRequirementStatusCommand { RequirementId = Guid.NewGuid(), Status = "verified", Date = "2026-02-28", Result = "fail", Note = "line\none" },
         ["RemoveRequirement"] = new RemoveRequirementCommand { RequirementId = Guid.NewGuid() },
         // ADR-0235 (phase P18, TASK-0547): the commands of a group of bodies.
         ["AddGroup"] = new AddGroupCommand { GroupName = "a \"case\" é 𝄞", MemberIds = $"{Guid.NewGuid()}, {Guid.NewGuid()}", Rigid = false },
         ["RemoveGroup"] = new RemoveGroupCommand { BodyGroupId = Guid.NewGuid() },
+        ["AddIntendedContact"] = new AddIntendedContactCommand { BodyIdA = Guid.NewGuid(), BodyIdB = Guid.NewGuid(), Note = "a \"pin\" é 𝄞" }, // ADR-0254 item 2, TASK-0570
+        ["RemoveIntendedContact"] = new RemoveIntendedContactCommand { ContactId = Guid.NewGuid() }, // ADR-0254 item 2, TASK-0570
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand
