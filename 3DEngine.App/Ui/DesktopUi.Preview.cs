@@ -397,15 +397,49 @@ internal sealed unsafe partial class DesktopUi
         var list = ImGui.GetBackgroundDrawList();
         var colours = ImGui.GetStyle().Colors;
         var size = ImGui.CalcTextSize(PreviewGoesText);
+        // ADR-0260 item 1 (phase P0.224, TASK-0576): the texts and the controls of the proposal are obstacles. A word whose plate
+        // meets one goes up, to end 6 pixels above the highest obstacle that it meets, until it meets none. A word that then
+        // passes the top of the display goes 6 pixels under the lowest obstacle in place of that. Register entry R-0102.
+        var obstacles = _items.Where(entry => entry.Key.StartsWith("Proposal:", StringComparison.Ordinal)).Select(entry => entry.Value).ToList();
         foreach (var (body, at) in _going)
         {
             if (!removed.Any(record => record.Handle.Id == body))
                 continue;
             var corner = new Vector2(at.X - (size.X / 2f), at.Y - 6f - size.Y);
+            corner.Y = FreeHeight(corner, size, obstacles);
             list.AddRectFilled(corner - new Vector2(6f, 2f), corner + size + new Vector2(6f, 2f), ImGui.GetColorU32(colours[(int)ImGuiCol.WindowBg] with { W = 0.8f }), 6f);
             list.AddText(corner, ImGui.GetColorU32(colours[(int)ImGuiCol.TextDisabled]), PreviewGoesText);
             _items[PreviewGoesItem(body)] = new Vector4(corner.X, corner.Y, corner.X + size.X, corner.Y + size.Y);
             _previewTexts[PreviewGoesItem(body)] = PreviewGoesText;
         }
+    }
+
+    // ADR-0260 item 1: the top of a word with its plate of 6 by 2 pixels that meets no obstacle, from its first place up, or under
+    // the obstacles when no place above them is in the display.
+    internal static float FreeHeight(Vector2 corner, Vector2 size, IReadOnlyList<Vector4> obstacles)
+    {
+        static bool Meets(Vector4 a, Vector4 b) => a.X < b.Z && b.X < a.Z && a.Y < b.W && b.Y < a.W;
+        Vector4 Plate(float y) => new(corner.X - 6f, y - 2f, corner.X + size.X + 6f, y + size.Y + 2f);
+        var y = corner.Y;
+        for (var i = 0; i <= obstacles.Count; i++)
+        {
+            var met = obstacles.Where(obstacle => Meets(Plate(y), obstacle)).ToList();
+            if (met.Count == 0)
+                return y;
+            y = met.Min(obstacle => obstacle.Y) - 6f - size.Y - 2f;
+            if (y - 2f < 0f)
+                break;
+        }
+
+        y = corner.Y;
+        for (var i = 0; i <= obstacles.Count; i++)
+        {
+            var met = obstacles.Where(obstacle => Meets(Plate(y), obstacle)).ToList();
+            if (met.Count == 0)
+                return y;
+            y = met.Max(obstacle => obstacle.W) + 6f + 2f;
+        }
+
+        return y;
     }
 }
