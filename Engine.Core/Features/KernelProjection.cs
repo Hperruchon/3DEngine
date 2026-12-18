@@ -359,12 +359,20 @@ internal static class KernelProjection
     // item 6 (phase K16, TASK-0433): a Union and an Intersect can remove a face too, so each is on the chain as a Subtract is.
     // ADR-0262 item 1 (phase P20a, TASK-0578): the live end of the chain of the source of an instance, or null when the source is
     // gone: a RemoveBody, or a consumer that is not on a chain.
-    internal static Guid? Source(FeatureGraph graph, AddInstanceCommand add)
+    // ADR-0263 item 3 (phase K21, TASK-0579): a copy of a pattern too.
+    internal static Guid? Source(FeatureGraph graph, Guid sourceId)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        ArgumentNullException.ThrowIfNull(add);
-        return End(graph, add.SourceId).End;
+        return End(graph, sourceId).End;
     }
+
+    // The source that an AddInstance or an AddPattern names.
+    private static Guid SourceOf(Command creator) => creator switch
+    {
+        AddInstanceCommand add => add.SourceId,
+        AddPatternCommand pattern => pattern.SourceId,
+        _ => throw new ArgumentException($"The command '{creator.Name}' makes no instance.", nameof(creator)),
+    };
 
     public static (Guid? End, bool Cut) End(FeatureGraph graph, Guid feature)
     {
@@ -427,8 +435,8 @@ internal static class KernelProjection
         switch (graph.Creator(handle))
         {
             // ADR-0262 item 1: an instance has the curves of its source.
-            case AddInstanceCommand add:
-                return Source(graph, add) is { } source ? CurvesOf(document, graph, source, state, frameOf) : [];
+            case AddInstanceCommand or AddPatternCommand:
+                return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? CurvesOf(document, graph, source, state, frameOf) : [];
             case CreateCylinderCommand cylinder:
             {
                 var height = Rational.FromDouble(cylinder.Height);
@@ -543,8 +551,8 @@ internal static class KernelProjection
         switch (graph.Creator(handle))
         {
             // ADR-0262 item 1: an instance has the map of its source.
-            case AddInstanceCommand add:
-                return Source(graph, add) is { } source ? PlacedOf(graph, source) : null;
+            case AddInstanceCommand or AddPatternCommand:
+                return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? PlacedOf(graph, source) : null;
             case TranslateCommand translate:
                 return Compose(PlacedOf(graph, translate.BodyId), AtStep(graph, translate.BodyId, translate)) is { } moved
                     ? moved with { Offset = moved.Offset + Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz) }
@@ -643,8 +651,10 @@ internal static class KernelProjection
                 return (null, $"The body '{handle}' is a mesh body of an STL file, which the owned kernel does not build (ADR-0083 item 4).");
             // ADR-0262 item 1 (phase P20a, TASK-0578): an instance has the shape of the live end of the chain of its source, in the
             // frame of that body. A method of its own for the size of the frame, as the Hole.
-            case AddInstanceCommand add:
-                return InstanceSolid(document, graph, add, state, frameOf);
+            // ADR-0263 item 3 (phase K21, TASK-0579): a copy of a pattern is an instance of its source. The case declares no
+            // variable, so the frame of this recursive method does not grow.
+            case AddInstanceCommand or AddPatternCommand:
+                return InstanceSolid(document, graph, handle, state, frameOf);
             case null:
                 return (null, $"No command in effect creates the body '{handle}'.");
             case var other:
@@ -654,10 +664,13 @@ internal static class KernelProjection
 
     // ADR-0262 item 1: the solid of the source of an instance, or the reason that it has none.
     private static (KernelSolid? Solid, string? Reason) InstanceSolid(
-        Guid document, FeatureGraph graph, AddInstanceCommand add, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-        => Source(graph, add) is { } source
+        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+    {
+        var sourceId = SourceOf(graph.Creator(handle)!);
+        return Source(graph, sourceId) is { } source
             ? Solid(document, graph, source, state, frameOf)
-            : (null, $"The source '{add.SourceId}' of the instance '{add.CommandId}' is gone (ADR-0262 item 4).");
+            : (null, $"The source '{sourceId}' of the instance '{handle}' is gone (ADR-0262 item 4).");
+    }
 
     // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
     private static Dictionary<FaceTag, Drawing.SideCurve> PairCurves(

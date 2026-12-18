@@ -68,9 +68,10 @@ public sealed class FeatureList
     // ADR-0181 item 1 (phase K16, TASK-0433): Union and Intersect create a body, as Subtract does.
     // ADR-0198 item 5 (phase K23, TASK-0496): a Hole creates a body, as Subtract does.
     // ADR-0262 item 2 (phase P20a, TASK-0578): AddInstance creates a body and consumes none.
+    // ADR-0263 item 3 (phase K21, TASK-0579): AddPattern creates a body for each copy, under the identifier of each copy.
     public static bool Creates(Command command)
         => command is CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand or ExtrudeCommand or TranslateCommand or RotateCommand or SubtractCommand
-            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand;
+            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand or AddPatternCommand;
 
     // ADR-0021 item 3: the bodies that a command consumes, in the order of its fields.
     public static IReadOnlyList<Guid> Operands(Command command) => command switch
@@ -129,6 +130,9 @@ public sealed class FeatureList
             // ADR-0262 item 2 (phase P20a, TASK-0578): an instance starts at the placement of its command.
             if (creator is AddInstanceCommand add)
                 return add.Placement;
+            // ADR-0263 item 3: a copy of a pattern starts at the placement of PatternSteps, from the source at the step.
+            if (creator is AddPatternCommand pattern)
+                return PatternSteps.Copies(pattern, BodyPlacement(pattern.SourceId, Order(pattern.CommandId))).First(copy => copy.Handle == handle).Placement;
             Guid? first = creator switch
             {
                 SubtractCommand subtract => subtract.MinuendBodyId,
@@ -241,6 +245,8 @@ public sealed class FeatureList
         _inEffect.Add(command.CommandId);
         if (Creates(command))
             _creators[command.CommandId] = command;
+        foreach (var copy in Copies(command))
+            _creators[copy] = command;
         foreach (var operand in Operands(command))
             _consumers[operand] = command;
         if (command is SetExtrudeDistanceCommand set)
@@ -264,6 +270,12 @@ public sealed class FeatureList
             placements.Add((order, placement));
         }
     }
+
+    // ADR-0263 item 3: the identifier of each copy of a pattern; a pattern with a refusal never enters the log.
+    private static IEnumerable<Guid> Copies(Command command)
+        => command is AddPatternCommand pattern && PatternSteps.Refusal(pattern) is null
+            ? Enumerable.Range(1, (int)((pattern.Count * (pattern.Kind == AddPatternCommand.Grid ? pattern.Count2!.Value : 1)) - 1)).Select(k => PatternSteps.Handle(pattern.CommandId, k))
+            : [];
 
     // ADR-0245 item 3: the box or the cylinder whose size the command changes, or null.
     private static Guid? Resized(Command command) => command switch
@@ -297,6 +309,8 @@ public sealed class FeatureList
         _order.Remove(command.CommandId);
         _inEffect.Remove(command.CommandId);
         _creators.Remove(command.CommandId);
+        foreach (var copy in Copies(command))
+            _creators.Remove(copy);
         foreach (var operand in Operands(command))
             _consumers.Remove(operand);
         if (command is SetExtrudeDistanceCommand set)

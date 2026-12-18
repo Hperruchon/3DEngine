@@ -40,6 +40,10 @@ refused, or an answer does not have its shape, the test fails.
   instance. `GetBodyInfo` and `GetBodies` give its `source`. Move an instance with `PlaceBody` only: a `Translate`, a
   `Rotate`, a boolean or a `Hole` of an instance is refused with `E-INSTANCE-CONSUMED`. After a `RemoveBody` of the source, the
   instance keeps its last shape with the fault `W-INSTANCE-SOURCE-GONE` (ADR-0262).
+- **Repeat a part with `AddPattern`.** `AddPattern` takes `sourceId`, a `kind` and a `count` of places with the source. A
+  `linear` pattern takes the step `dx`, `dy`, `dz`; a `grid` pattern also takes `count2` and the step `ex`, `ey`, `ez`; a
+  `radial` pattern takes the quaternion `qw`, `qx`, `qy`, `qz` of one step and the centre `cx`, `cy`, `cz`. Each copy is an
+  instance, and `bodyIds` names the copies (ADR-0263).
 - **Connect two parts with a joint.** `AddJoint` takes a `kind` (`fixed`, `pivot` or `slider`), a `parentBodyId` and a
   `childBodyId`, and a connector on each: a face (`parentFeatureId` and `parentElement`, as `GetConnectors` names it) or a
   datum (`parentDatumId`), and the same for the child. The child face meets the parent face with the normals opposite. A pivot

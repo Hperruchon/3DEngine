@@ -18307,3 +18307,35 @@ New tests: 5 in `InstanceTests`. The test list holds 4007 (2393 in `Engine.Tests
 Product milestones since the review of v0.549: 9 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a). The failed runs since
 the entry v0.561: none. Run 50359854614 of the branch of R50 (`bea5798b`, v0.561) passed on each job; this entry records it, and
 TASK-0577 gets its last box and a line.
+
+## v0.563 — A pattern of a body (K21, TASK-0579)
+
+Row K21 comes after P20 in the order of the assembly track. ADR-0263 records the options. No field of `Engine.Contracts`
+changes.
+
+**What changed.** The command `AddPattern` makes a linear, a grid or a radial pattern of a live body in one step. Each copy is
+an instance of the source (ADR-0262), so an edit of the source changes each copy and one Undo removes the pattern. A radial
+pattern takes the quaternion of one step and a centre; copy k gets the product of the step k times and of the turn of the
+source, so each copy records its own quaternion and the log holds no angle. `PatternSteps` gives the identifier and the
+placement of each copy to the handler and to the feature graph, with `+ - * /` and `sqrt` only. `docs/guides/agent-loop.md`
+names the command.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `PatternTests` (5 tests) checks the places of a linear, a grid and a
+radial pattern, the follow of an edit of the source, Undo, the refusals, the most copies and an open of the file. Ten
+injections, each restored from its saved text, made a named test fail: the product in the wrong order, j before i, the source
+as a copy, no power of the turn, no limit of the copies, no placement in the feature graph, a pattern of an instance with the
+instance as the source, and the identity as the placement of the source (TASK-0579). The first run left two injections green,
+so the refusal test got a grid of 1199 copies and a pattern of an instance. A case with a variable for the pattern in the
+walk of the solid overflowed the stack in the 150 turns of the bookcase again; the case of an instance and of a copy now
+declares no variable.
+
+Not verified:
+- The window did not run with a pattern.
+
+New tests: 5 in `PatternTests`. The test list holds 4012 (2398 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1206 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of
+v0.549: 10 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21). The failed runs since the entry v0.562: none. Run
+50366719146 of the branch of P20a (`425606ee`, v0.562) passed on each job; this entry records it, and TASK-0578 gets its last
+box and a line.

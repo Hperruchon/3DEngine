@@ -70,6 +70,8 @@ public sealed class DocumentFileTests : IDisposable
         // ADR-0191 item 3 (phase P11.0, TASK-0474): the seven numbers of a placement, each in its shortest form.
         ["PlaceBody"] = new PlaceBodyCommand { BodyId = Guid.NewGuid(), Qw = -0.0, Qx = 1e-300, Qy = 0.1, Qz = double.Epsilon, Dx = -123456789.125, Dy = 5e-324, Dz = 1.0 / 3 },
         // ADR-0262 item 2 (phase P20a, TASK-0578).
+        // ADR-0263 item 1 (phase K21, TASK-0579), with each optional field once.
+        ["AddPattern"] = new AddPatternCommand { SourceId = Guid.NewGuid(), Kind = "grid", Count = 3, Dx = 1.0 / 3, Dy = -0.0, Dz = 5e-324, Count2 = 2, Ex = 1e-300, Ey = 2, Ez = 3, Qw = 0.5, Qx = 0.5, Qy = 0.5, Qz = 0.5, Cx = 1, Cy = 2, Cz = 3 },
         ["AddInstance"] = new AddInstanceCommand { SourceId = Guid.NewGuid(), Qw = -0.0, Qx = 1e-300, Qy = 0.1, Qz = double.Epsilon, Dx = -123456789.125, Dy = 5e-324, Dz = 1.0 / 3 },
         // ADR-0193 (phase P11a, TASK-0479): the commands of a joint, with each optional field once.
         ["AddJoint"] = new AddJointCommand
