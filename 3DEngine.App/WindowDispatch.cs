@@ -246,6 +246,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case ExportStlAction when _projects is not null:
                     Report(_projects.Export());
                     break;
+                // ADR-0268 item 1 (phase K6c, TASK-0584).
+                case ExportStepAction when _projects is not null:
+                    Report(_projects.ExportStep());
+                    break;
                 case AnswerAction answer when _projects is not null:
                     Report(_projects.Answer(answer.Answer));
                     break;

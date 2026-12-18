@@ -18465,3 +18465,32 @@ since the review of v0.549: 14 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50
 runs since the entry v0.565: attempt 1 of run 50386370913 on `main` (the merge of P20b, `9c626d0d`) lost its macOS runner, and
 attempt 2 passed on each job. Run 50389453799 of the branch of R29 (`9c09129c`, v0.566) passed on each job; this entry records
 it, and TASK-0582 gets its last box and a line.
+
+## v0.568 — "Export STEP..." in the window (K6c, TASK-0584)
+
+After R28 the list "Next" is empty. The session asked the owner on 2026-12-18 and started the recommended row while it waits:
+the button of the desktop that ADR-0070 keeps for a later slice of K6. ADR-0268 records the options. No field of
+`Engine.Contracts` changes, and the writer of ADR-0070 does not change.
+
+**What changed.** "Export STEP..." is in the file menu after "Export STL..." and in the command line. It opens the save dialog
+of a STEP file at the name of the project with ".step" (`DialogPurpose.ExportStep`), writes `StepExport.Write` of the Document,
+and says "Exported N bodies to <name>.step". A body that the export refuses gives `E-EXPORT-BODY-FAILED` with its reason in the
+line, and no file. The file of the project keeps its bytes.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `ProjectPathTests.Export_Step_Writes_The_Step_File_Of_The_Engine_And_A_Refusal_Writes_Nothing`
+checks the dialog, the bytes of the file against `StepExport`, the line, the bytes of the project and the refusal of an instance
+whose source is gone. `DesktopDocumentTests`, `PartRingTests`, `ProjectPathTests` and `SheetExportTests` now name the new
+control. Five injections, each restored from its saved text, made the named test fail: the STL writer for a STEP result, no
+extension, the name of the project with ".stl", a file written on a refusal, and the filter of an STL file (TASK-0584).
+
+Not verified:
+- The window did not run with a person. The tests use the dialogs of a test.
+
+New tests: 1 in `ProjectPathTests`. The test list holds 4031 (2411 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of
+v0.549: 15 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P20b, R29, R28, K6c); the next product
+milestone needs a codebase review first. The failed runs since the entry v0.566: I cancelled run 50393046506 of the branch of
+R28 (`0aca413c`) after a new commit took its place, and attempt 1 of run 50393283612 of the branch of R28 (`a82fd3dc`, v0.567)
+lost its macOS runner. Attempt 2 passed on each job; this entry records the run, and TASK-0583 gets its last box and a line.

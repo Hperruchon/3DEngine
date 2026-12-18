@@ -81,6 +81,9 @@ internal sealed unsafe partial class DesktopUi : IDisposable
     public const string ImportStlLabel = "Import STL...";
     public const string SaveAsLabel = "Save as...";
     public const string ExportStlLabel = "Export STL...";
+
+    // ADR-0268 item 1 (phase K6c, TASK-0584).
+    public const string ExportStepLabel = "Export STEP...";
     public const string DocumentMessageLabel = "Document message";
     public const string UndoLabel = "Undo";
     public const string RedoLabel = "Redo";
