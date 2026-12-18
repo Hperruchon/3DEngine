@@ -478,6 +478,42 @@ internal sealed class BodyActions(DocumentSession session)
     public string? SetCylinderSize(Guid cylinder, double radius, double height, Guid? command = null)
         => Rejection(session.Apply(new SetCylinderSizeCommand { CommandId = command ?? Guid.NewGuid(), CylinderId = cylinder, Radius = radius, Height = height }).GetAwaiter().GetResult());
 
+    // ADR-0266 item 3 (phase R29, TASK-0582): the end of a drag of a face: the change of its value, and for a box or a cylinder a
+    // PlaceBody of the body by half of the shift, as one group, which is one step of Undo. Only a body that is the primitive, or a
+    // chain of Translate and Rotate of it, moves, and not when a tight joint holds it (FaceDrag.Commands). It returns null when the
+    // change applied, or the rejection.
+    public string? ResizeFace(FaceDrag.Target target, double next, Action<IReadOnlyList<Guid>, Guid?>? expect = null)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var (placement, held) = session.Read((document, _) => (
+            document.Bodies.FirstOrDefault(body => body.Handle.Id == target.Body)?.Placement ?? BodyPlacement.Identity,
+            document.Joints.Any(joint => joint.ChildBodyId == target.Body && joint.State == Engine.Contracts.Joints.JointRecord.Tight))).GetAwaiter().GetResult();
+        var group = Guid.NewGuid();
+        var commands = FaceDrag.Commands(target, next, placement, !held && MovesOf(target.Body, target.Feature), group);
+        expect?.Invoke([.. commands.Select(command => command.CommandId)], commands.Count == 1 ? null : group);
+        if (commands.Count == 1)
+            return Rejection(session.Apply(commands[0]).GetAwaiter().GetResult());
+        var outcome = session.ApplyGroup(commands, null).GetAwaiter().GetResult();
+        if (outcome.FailedIndex is null)
+            return null;
+        return outcome.Results.LastOrDefault() is { } failed ? Rejection(failed) : $"The change of the {target.Field} applied nothing.";
+    }
+
+    // ADR-0266 item 3: true when the body is the feature, or a chain of Translate and Rotate of it, from GetFeatures.
+    public bool MovesOf(Guid body, Guid feature)
+    {
+        var rows = session.Query<FeaturesInfo>(new GetFeaturesQuery()).GetAwaiter().GetResult().Result?.Features.ToDictionary(row => row.FeatureId) ?? [];
+        var id = body;
+        for (var step = 0; id != feature; step++)
+        {
+            if (step > rows.Count || !rows.TryGetValue(id, out var row) || row.Kind is not ("Translate" or "Rotate") || row.Inputs.Count == 0)
+                return false;
+            id = row.Inputs[0];
+        }
+
+        return true;
+    }
+
     // ADR-0246 item 8 (phase P25, TASK-0559): the dependants of a live body, from GetBodyDependants, in the order of the query.
     public IReadOnlyList<DependantEntry> DependantsOf(Guid body)
         => session.Query<BodyDependantsInfo>(new GetBodyDependantsQuery { BodyId = body }).GetAwaiter().GetResult().Result?.Dependants ?? [];
