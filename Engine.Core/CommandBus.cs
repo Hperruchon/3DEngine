@@ -6,6 +6,7 @@ using Engine.Contracts.Geometry;
 using Engine.Contracts.Handlers;
 using Engine.Contracts.Assembly;
 using Engine.Contracts.Drawing;
+using Engine.Contracts.Fasteners;
 using Engine.Contracts.Groups;
 using Engine.Contracts.Images;
 using Engine.Contracts.Joints;
@@ -77,6 +78,9 @@ public sealed class CommandBus
 
     // ADR-0254 item 3 (row P13b, TASK-0570): the identifier of each intended contact that this bus created, as for a group.
     private readonly HashSet<Guid> _createdContacts = [];
+
+    // ADR-0255 item 2 (row P19, TASK-0571): the identifier of each screw that this bus created, as for a contact.
+    private readonly HashSet<Guid> _createdScrews = [];
 
     // ADR-0193 item 9: for each applied step that changes the placement of a body, each such body and its new placement. A joint
     // places bodies that its command does not name, so the feature list reads the placements of a step here (PlacedBy), and
@@ -314,6 +318,7 @@ public sealed class CommandBus
         RefuseWrongRequirementLists(command, handlerResult);
         RefuseWrongGroupLists(command, handlerResult);
         RefuseWrongContactLists(command, handlerResult);
+        RefuseWrongScrewLists(command, handlerResult);
 
         if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
             return refused;
@@ -357,7 +362,9 @@ public sealed class CommandBus
             handlerResult.CreatedGroups,
             handlerResult.RemovedGroups.Select(LiveGroup).ToList(),
             handlerResult.CreatedContacts,
-            handlerResult.RemovedContacts.Select(LiveContact).ToList());
+            handlerResult.RemovedContacts.Select(LiveContact).ToList(),
+            handlerResult.CreatedScrews,
+            handlerResult.RemovedScrews.Select(LiveScrew).ToList());
         var committed = Commit(
             command,
             [new Effect(
@@ -370,7 +377,8 @@ public sealed class CommandBus
                 handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
                 handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements,
                 handlerResult.CreatedGroups, handlerResult.RemovedGroups,
-                handlerResult.CreatedContacts, handlerResult.RemovedContacts)],
+                handlerResult.CreatedContacts, handlerResult.RemovedContacts,
+                handlerResult.CreatedScrews, handlerResult.RemovedScrews)],
             handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
         var (followed, events) = Follow(command, step, committed.Item2);
         _history.Record(followed);
@@ -413,7 +421,8 @@ public sealed class CommandBus
             CreatedJoints: [], RemovedJoints: [], ChangedJoints: outcome.Joints,
             CreatedRequirements: [], RemovedRequirements: [], ChangedRequirements: [],
             CreatedGroups: [], RemovedGroups: [],
-            CreatedContacts: [], RemovedContacts: []), all, first - 1);
+            CreatedContacts: [], RemovedContacts: [],
+            CreatedScrews: [], RemovedScrews: []), all, first - 1);
 
         // ADR-0193 item 9: the follow moves bodies, so the entry of the command records their placements too.
         var entry = _document.Log.Count - 1;
@@ -488,6 +497,9 @@ public sealed class CommandBus
     private IntendedContactRecord LiveContact(Guid id)
         => _document.IntendedContacts.First(contact => contact.Id == id);
 
+    private ScrewRecord LiveScrew(Guid id)
+        => _document.Screws.First(screw => screw.Id == id);
+
     // ADR-0031 items 4, 7 and 8: an Undo or a Redo. The bus makes the lists from the
     // step, so RefuseWrongBodyLists does not judge them: a reversal makes a consumed body
     // live again, which ADR-0021 item 1, as amended, permits only here. No call of the
@@ -510,7 +522,8 @@ public sealed class CommandBus
                 + handlerResult.CreatedRequirements.Count + handlerResult.ChangedRequirements.Count
                 + handlerResult.RemovedRequirements.Count
                 + handlerResult.CreatedGroups.Count + handlerResult.RemovedGroups.Count
-                + handlerResult.CreatedContacts.Count + handlerResult.RemovedContacts.Count > 0)
+                + handlerResult.CreatedContacts.Count + handlerResult.RemovedContacts.Count
+                + handlerResult.CreatedScrews.Count + handlerResult.RemovedScrews.Count > 0)
             throw new InvalidOperationException(
                 $"The handler of '{command.Name}'@{command.SchemaVersion} gives the move {handlerResult.History} and a list of "
                 + "bodies, sketches, images, datums or references, or a move that does not exist. ADR-0031 item 7: the bus computes the changes of a move.");
@@ -582,7 +595,8 @@ public sealed class CommandBus
         step.RemovedRequirements, step.CreatedRequirements.Select(requirement => requirement.Id).ToList(),
         step.ChangedRequirements.Select(change => change.Before).ToList(),
         step.RemovedGroups, step.CreatedGroups.Select(group => group.Id).ToList(),
-        step.RemovedContacts, step.CreatedContacts.Select(contact => contact.Id).ToList());
+        step.RemovedContacts, step.CreatedContacts.Select(contact => contact.Id).ToList(),
+        step.RemovedScrews, step.CreatedScrews.Select(screw => screw.Id).ToList());
 
     // ADR-0031 item 4: a Redo of one step gives the changes of its first commit.
     private static Effect Repeat(Step step) => new(
@@ -599,7 +613,8 @@ public sealed class CommandBus
         step.CreatedRequirements, step.RemovedRequirements.Select(requirement => requirement.Id).ToList(),
         step.ChangedRequirements.Select(change => change.After).ToList(),
         step.CreatedGroups, step.RemovedGroups.Select(group => group.Id).ToList(),
-        step.CreatedContacts, step.RemovedContacts.Select(contact => contact.Id).ToList());
+        step.CreatedContacts, step.RemovedContacts.Select(contact => contact.Id).ToList(),
+        step.CreatedScrews, step.RemovedScrews.Select(screw => screw.Id).ToList());
 
     // ADR-0015 item 4: the entry goes into the file before the commit, so each
     // applied command is in the file before its result. A command that the file
@@ -880,6 +895,27 @@ public sealed class CommandBus
         }
     }
 
+    // ADR-0255 item 2 (row P19, TASK-0571): the rule of the contacts, for the screws.
+    private void RefuseWrongScrewLists(Command command, CommandHandlerResult result)
+    {
+        var seen = new HashSet<Guid>();
+        foreach (var screw in result.CreatedScrews)
+        {
+            if (_createdScrews.Contains(screw.Id) || !seen.Add(screw.Id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} creates screw {screw.Id}, which this bus created before "
+                    + "or which is in a list two times. ADR-0255 item 2: an identifier is given one time.");
+        }
+
+        foreach (var id in result.RemovedScrews)
+        {
+            if (!_document.Screws.Any(screw => screw.Id == id) || !seen.Add(id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} removes screw {id}, which is not in the Document or "
+                    + "which is in a list two times. ADR-0255 item 2 permits one removal of a screw.");
+        }
+    }
+
     // The changes of one commit to the live bodies, sketches, images, datums and references. Only an
     // Undo removes a body, a sketch, an image, a datum or a reference.
     private sealed record Effect(
@@ -910,7 +946,9 @@ public sealed class CommandBus
         IReadOnlyList<GroupRecord> CreatedGroups,
         IReadOnlyList<Guid> RemovedGroups,
         IReadOnlyList<IntendedContactRecord> CreatedContacts,
-        IReadOnlyList<Guid> RemovedContacts);
+        IReadOnlyList<Guid> RemovedContacts,
+        IReadOnlyList<ScrewRecord> CreatedScrews,
+        IReadOnlyList<Guid> RemovedScrews);
 
     // 4. Commit: compute each Seq, append the log, register the created bodies,
     // remove the consumed and the removed bodies, then the same for the sketches. The
@@ -944,7 +982,8 @@ public sealed class CommandBus
             + effect.CreatedJoints.Count + effect.RemovedJoints.Count + effect.ChangedJoints.Count
             + effect.CreatedRequirements.Count + effect.RemovedRequirements.Count + effect.ChangedRequirements.Count
             + effect.CreatedGroups.Count + effect.RemovedGroups.Count
-            + effect.CreatedContacts.Count + effect.RemovedContacts.Count);
+            + effect.CreatedContacts.Count + effect.RemovedContacts.Count
+            + effect.CreatedScrews.Count + effect.RemovedScrews.Count);
         var appliedSeq = TakeSeqs(count);
         var events = new List<EventRecord>(count)
         {
@@ -1274,6 +1313,34 @@ public sealed class CommandBus
             events.Add(Event(lastSeq, command, "contact.removed", new Dictionary<string, object?>
             {
                 ["contactId"] = id,
+            }));
+        }
+
+        // ADR-0255 item 2 (row P19, TASK-0571): each screw.created and each screw.removed, after the contact events.
+        foreach (var screw in effect.CreatedScrews)
+        {
+            _document.AddScrew(screw);
+            _createdScrews.Add(screw.Id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "screw.created", new Dictionary<string, object?>
+            {
+                ["screwId"] = screw.Id,
+                ["size"] = screw.Size,
+                ["length"] = screw.Length,
+                ["head"] = screw.Head,
+                ["bodyId"] = screw.BodyId,
+                ["hole"] = screw.Hole,
+                ["seat"] = screw.Seat,
+            }));
+        }
+
+        foreach (var id in effect.RemovedScrews)
+        {
+            _document.RemoveScrew(id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "screw.removed", new Dictionary<string, object?>
+            {
+                ["screwId"] = id,
             }));
         }
 

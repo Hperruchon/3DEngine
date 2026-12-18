@@ -143,6 +143,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.ContactIdInUse, "Error", "CONTACT"), // ADR-0254 item 2, TASK-0570
         new(DiagnosticCodes.ContactNotFound, "Error", "CONTACT"), // ADR-0254 item 2, TASK-0570
         new(DiagnosticCodes.ContactInvalid, "Error", "CONTACT"), // ADR-0254 item 2, TASK-0570
+        new(DiagnosticCodes.ScrewIdInUse, "Error", "SCREW"), // ADR-0255 item 2, TASK-0571
+        new(DiagnosticCodes.ScrewNotFound, "Error", "SCREW"), // ADR-0255 item 2, TASK-0571
+        new(DiagnosticCodes.ScrewInvalid, "Error", "SCREW"), // ADR-0255 item 2, TASK-0571
         new(DiagnosticCodes.GroupMemberHeld, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.JointFollowConflict, "Error", "JOINT"), // ADR-0236 item 2, TASK-0549
         new(DiagnosticCodes.JointLaterParent, "Error", "JOINT"), // ADR-0237 item 5, TASK-0550

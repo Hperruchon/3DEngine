@@ -150,6 +150,8 @@ internal static class SchemaEventsEndpoint
         new("group.removed", Fields(("groupId", "guid"))), // ADR-0235 item 5, TASK-0547
         new("contact.created", Fields(("contactId", "guid"), ("bodyA", "guid"), ("bodyB", "guid"), ("note", "string"))), // ADR-0254 item 3, TASK-0570
         new("contact.removed", Fields(("contactId", "guid"))), // ADR-0254 item 3, TASK-0570
+        new("screw.created", Fields(("screwId", "guid"), ("size", "string"), ("length", "number"), ("head", "string"), ("bodyId", "guid"), ("hole", "object"), ("seat", "object"))), // ADR-0255 item 2, TASK-0571
+        new("screw.removed", Fields(("screwId", "guid"))), // ADR-0255 item 2, TASK-0571
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

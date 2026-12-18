@@ -38,7 +38,10 @@ internal sealed record Step(
     IReadOnlyList<Engine.Contracts.Groups.GroupRecord> RemovedGroups,
     // ADR-0254 item 3 (row P13b, TASK-0570): the intended contacts of the step, as for the groups.
     IReadOnlyList<Engine.Contracts.Requirements.IntendedContactRecord> CreatedContacts,
-    IReadOnlyList<Engine.Contracts.Requirements.IntendedContactRecord> RemovedContacts);
+    IReadOnlyList<Engine.Contracts.Requirements.IntendedContactRecord> RemovedContacts,
+    // ADR-0255 item 2 (row P19, TASK-0571): the screws of the step, as for the contacts.
+    IReadOnlyList<Engine.Contracts.Fasteners.ScrewRecord> CreatedScrews,
+    IReadOnlyList<Engine.Contracts.Fasteners.ScrewRecord> RemovedScrews);
 
 // ADR-0031 item 2: one history for the Document. The command bus owns it and changes
 // it only in its commit, so a rejected Undo or Redo leaves it as it was. The history

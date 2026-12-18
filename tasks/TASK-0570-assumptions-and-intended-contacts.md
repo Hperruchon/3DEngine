@@ -83,7 +83,7 @@ The Document holds the assumptions and the intended contacts that no joint decla
       (`IntendedContactTests.A_Contact_Stays_When_A_Body_Is_Consumed_And_Remove_Ends_It`).
 - [x] Each wrong contact is refused (`IntendedContactTests.Each_Wrong_Contact_Is_Refused`).
 - [x] Each new command reads back its own entry (`DocumentFileTests.Each_Handler_Of_The_Catalog_Reads_Back_Its_Own_Command`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -103,3 +103,4 @@ Self-review: I read the whole diff before the commit.
   v0.554. Five injections, each restored, made a named test of `IntendedContactTests` fail: no contact pairs in the check, no
   check of the kind, the kind always in the log, no refusal of a joint pair, and an Undo that keeps the contacts. Records the
   green run of TASK-0569. Closed at v0.554.
+- 2026-12-18: run 50325831657 of the branch (v0.554) passed on each job. TASK-0571 records it in ledger entry v0.555.

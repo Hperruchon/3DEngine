@@ -18098,3 +18098,33 @@ New tests: 4 in `IntendedContactTests`. The test list holds 3982 (2376 in `Engin
 Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since
 the review of v0.549: 4 (P29, K30b, P13b step 1, P13b). The failed runs since the entry v0.553: none. Run 50296887086 of the
 branch of P13b step 1 (`fa84efc5`, v0.553) passed on each job; this entry records it, and TASK-0569 gets its last box and a line.
+
+## v0.555 — A screw is data of the Document on the axis of a hole and the plane of its seat (P19, TASK-0571)
+
+The owner answered Q3 to Q5 of 2026-12-18 with "All a" (ADR-0254, Context). ADR-0255 records the decision for row P19.
+
+**What changed.** The new record `ScrewRecord` holds a size, a length, the standard of the head, the identity of a body, the face
+of a hole and the face of the seat. It makes no body. The commands `AddScrew` and `RemoveScrew` add and remove a screw, and the
+events `screw.created` and `screw.removed` carry it. `ScrewTable` gives the sizes M2 to M12 with the coarse pitch, and the heads
+ISO 4762, ISO 7380 and ISO 10642 with dk and k. The query `GetScrews` gives each screw with the values of the table and its
+place now: the origin where the axis of the hole meets the plane of the seat, and the normal along the shank. The axis comes
+from the curve of the design of the face, because `GetConnectors` gives no axis for the wall of a hole. Row R51 holds the
+drawing in the window.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `ScrewTests` (3 tests): a screw M5 x 16 in a hole of 6 through a plate
+sits at the top face and points into the plate, follows a `Translate`, goes away with Undo and comes back with Redo, and a file
+that is opened again holds it; each wrong screw is refused, and a countersunk screw on the bottom face points up; a seat turned
+by 1e-4 is taken and a seat turned by 1e-2 is refused. Seven injections, each restored from its saved text, made a named test
+fail: the cases are in TASK-0571.
+
+Not verified:
+- The values of the table come from public data sheets, not from the purchased standards (ADR-0255, Consequences).
+- No client shows a screw until row R51.
+
+New tests: 3 in `ScrewTests`. The test list holds 3985 (2379 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: `E-SCREW-ID-IN-USE`,
+`E-SCREW-NOT-FOUND` and `E-SCREW-INVALID`. Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold
+no open finding. Product milestones since the review of v0.549: 5 (P29, K30b, P13b step 1, P13b, P19). The failed runs since the
+entry v0.554: none. Run 50325831657 of the branch of P13b (`4d2116ca`, v0.554) passed on each job; this entry records it, and
+TASK-0570 gets its last box and a line.
