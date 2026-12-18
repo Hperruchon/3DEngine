@@ -100,7 +100,7 @@ proposal with no HTTP.
       (`PhoneProposalTests.The_Host_Of_The_Phone_Shows_A_Proposal_With_No_Http`).
 - [x] A reject on the phone applies nothing (`PhoneProposalTests.A_Reject_On_The_Phone_Applies_Nothing`).
 - [x] Each test of the queue, the routes and the window passes with no change of an assertion.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, the project of the phone builds, and
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, the project of the phone builds, and
       continuous integration passes.
 
 ## Outcome
@@ -123,3 +123,4 @@ Self-review: I read the whole diff before the commit. I found and corrected: a `
 
 - 2026-12-18: opened after the review of 2026-12-18 (v0.550). The move, the desk of the host with no surface, two tests,
   ADR-0251 and ledger entry v0.551. Closed at v0.551.
+- 2026-12-18: run 50292337492 of `1cfeee1b` passed on each job. TASK-0568 records it, because this task was Done in its commit.

@@ -48,6 +48,10 @@ public enum CheckBasis
     // ADR-0210 item 1 (phase K27, TASK-0516, the answer of the owner of 2026-12-04): the class comes from the geometry alone, from
     // the crossings of the boundaries of a pair with a mesh body; the pair gives no volume (0) and no box (null).
     Crossings,
+
+    // ADR-0252 item 5 (row K30b, TASK-0568): the result depends on data that the Document holds, as the pass or
+    // the fail of a measure against the value of a requirement.
+    DependsOnData,
 }
 
 // Items 3 to 6: the answer for one pair, A before B in the order of the bodies of the check. Volume is the volume of the

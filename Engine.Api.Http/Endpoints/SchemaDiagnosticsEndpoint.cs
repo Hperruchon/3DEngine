@@ -161,6 +161,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.MeasureCurved,         "Error",   "MEASURE"), // phase K15a, TASK-0432
         new(DiagnosticCodes.CheckPairInvalid,      "Error",   "CHECK"), // phase K11, TASK-0436
         new(DiagnosticCodes.CheckWorkLimit,        "Error",   "CHECK"), // phase P0.174, TASK-0438
+        new(DiagnosticCodes.CheckLimitInvalid,     "Error",   "CHECK"), // ADR-0252 item 2, phase K30b, TASK-0568
     };
 
     public static IResult Handle() => Results.Json(Codes, ApiJson.Options);

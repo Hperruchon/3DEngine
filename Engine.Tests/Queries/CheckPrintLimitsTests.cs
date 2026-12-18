@@ -1,0 +1,153 @@
+using Engine.Contracts;
+using Engine.Contracts.Requirements;
+using Engine.Core;
+using Engine.Core.Commands;
+using Engine.Core.Hosting;
+using Engine.Core.Queries;
+using Engine.Geometry.Manifold;
+using Engine.Tests.Geometry;
+
+namespace Engine.Tests.Queries;
+
+// Row K30b (TASK-0568): the limits of the print measures (ADR-0252). ADR-0252 names this file in enforced-by. Each expected wall
+// and gap comes from the faces of boxes placed by hand, as in CheckPrintMeasuresTests.
+public sealed class CheckPrintLimitsTests
+{
+    private static async Task<CommandResult> Applied(DocumentSession session, Command command)
+    {
+        var result = await session.Apply(command);
+        Assert.True(result.Status == CommandStatus.Applied, $"{command.Name}: {result.Error?.Code} {result.Error?.Message}");
+        return result;
+    }
+
+    private static Guid Output(CommandResult result, string name)
+        => result.Outputs.TryGet<Guid>(name, out var id) ? id : throw new InvalidOperationException($"No output {name}.");
+
+    private static async Task<Guid> Box(DocumentSession session, double sx, double sy, double sz, double cx = 0, double cy = 0, double cz = 0)
+    {
+        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = sx, SizeY = sy, SizeZ = sz }), "bodyId");
+        return cx == 0 && cy == 0 && cz == 0
+            ? box
+            : Output(await Applied(session, new TranslateCommand { BodyId = box, Dx = cx, Dy = cy, Dz = cz }), "bodyId");
+    }
+
+    // A plate of 40 × 40 × 10 with a pocket of 20 × 20 × 8 from the top: its thinnest wall is the floor, 2 thick.
+    private static async Task<Guid> Plate(DocumentSession session)
+    {
+        var plate = await Box(session, 40, 40, 10);
+        var pocket = await Box(session, 20, 20, 8, 0, 0, 1);
+        return Output(await Applied(session, new SubtractCommand { MinuendBodyId = plate, SubtrahendBodyId = pocket }), "bodyId");
+    }
+
+    private static async Task<Guid> Requirement(DocumentSession session, double? value, string unit = "mm")
+        => Output(await Applied(session, new AddRequirementCommand
+        {
+            Text = "A limit of the print.",
+            Value = value,
+            Unit = value is null ? "" : unit,
+            Status = RequirementRecord.Estimated,
+        }), "requirementId");
+
+    private static async Task<PrintMeasuresInfo> Measures(DocumentSession session, Guid? wall = null, Guid? gap = null)
+    {
+        var result = await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { WallRequirementId = wall, GapRequirementId = gap });
+        Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
+        return result.Result!;
+    }
+
+    // Items 1, 3 and 5: the floor of 2 passes a limit of 1.5 and a limit of 2, and fails a limit of 2.5. The check names its
+    // requirement, its limit and the body, with the class DependsOnData; the measures keep the class Guaranteed.
+    [NativeManifoldFact]
+    public async Task A_Wall_Passes_At_Or_Above_Its_Limit_And_Fails_Below_It()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        var plate = await Plate(session);
+        var below = await Requirement(session, 1.5);
+        var equal = await Requirement(session, 2);
+        var above = await Requirement(session, 2.5);
+
+        var passed = await Measures(session, wall: below);
+        var check = Assert.Single(passed.Limits);
+        Assert.Equal((below, LimitCheck.Wall, 1.5, LimitCheck.Pass, CheckBasis.DependsOnData), (check.RequirementId, check.Measure, check.Limit, check.Outcome, check.Basis));
+        var item = Assert.Single(check.Items);
+        Assert.Equal((plate, (Guid?)null, (double?)2.0, LimitCheck.Pass, false), (item.BodyId, item.BodyIdB, item.Value, item.Outcome, item.MeshOnly));
+        Assert.Equal(CheckBasis.Guaranteed, passed.Basis);
+
+        Assert.Equal(LimitCheck.Pass, Assert.Single((await Measures(session, wall: equal)).Limits).Outcome);
+        var failed = Assert.Single((await Measures(session, wall: above)).Limits);
+        Assert.Equal((LimitCheck.Fail, LimitCheck.Fail), (failed.Outcome, Assert.Single(failed.Items).Outcome));
+    }
+
+    // Items 1, 4 and 5: two boxes 3 apart. The gap passes a limit of 2 and fails a limit of 4, with its two bodies. The wall check
+    // comes first, and a wall check of a limit of 12 fails each of the two boxes, whose walls are 10.
+    [NativeManifoldFact]
+    public async Task A_Gap_Names_Its_Bodies_And_The_Wall_Check_Comes_First()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        var a = await Box(session, 10, 10, 10);
+        var b = await Box(session, 10, 10, 10, 13, 0, 0);
+        var open = await Requirement(session, 2);
+        var wide = await Requirement(session, 4);
+        var thick = await Requirement(session, 12);
+
+        var gap = Assert.Single((await Measures(session, gap: open)).Limits);
+        Assert.Equal((LimitCheck.Gap, LimitCheck.Pass), (gap.Measure, gap.Outcome));
+        var item = Assert.Single(gap.Items);
+        Assert.Equal((a, (Guid?)b, (double?)3.0, LimitCheck.Pass), (item.BodyId, item.BodyIdB, item.Value, item.Outcome));
+
+        var both = await Measures(session, wall: thick, gap: wide);
+        Assert.Equal([LimitCheck.Wall, LimitCheck.Gap], both.Limits.Select(check => check.Measure));
+        Assert.Equal([LimitCheck.Fail, LimitCheck.Fail], both.Limits.Select(check => check.Outcome));
+        Assert.Equal([a, b], both.Limits[0].Items.Select(wall => wall.BodyId));
+        Assert.All(both.Limits[0].Items, wall => Assert.Equal(LimitCheck.Fail, wall.Outcome));
+    }
+
+    // Item 4: one body has no gap, so the gap check has no item and passes. A query with no requirement gives no check.
+    [NativeManifoldFact]
+    public async Task No_Gap_Passes_And_No_Requirement_Gives_No_Check()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        await Plate(session);
+        var gap = await Requirement(session, 0.4);
+
+        var check = Assert.Single((await Measures(session, gap: gap)).Limits);
+        Assert.Equal((LimitCheck.Gap, LimitCheck.Pass, 0), (check.Measure, check.Outcome, check.Items.Count));
+        Assert.Empty((await Measures(session)).Limits);
+    }
+
+    // Item 2: a requirement that the Document does not hold gives E-REQUIREMENT-NOT-FOUND. A requirement with a unit that is not mm,
+    // or with no value, gives E-CHECK-LIMIT-INVALID.
+    [NativeManifoldFact]
+    public async Task A_Requirement_That_Is_No_Length_Is_Refused()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        await Plate(session);
+        var mass = await Requirement(session, 5, "g");
+        var none = await Requirement(session, null);
+
+        async Task<string?> Code(Guid? wall, Guid? gap)
+            => (await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { WallRequirementId = wall, GapRequirementId = gap })).Error?.Code;
+
+        Assert.Equal(DiagnosticCodes.RequirementNotFound, await Code(Guid.NewGuid(), null));
+        Assert.Equal(DiagnosticCodes.CheckLimitInvalid, await Code(mass, null));
+        Assert.Equal(DiagnosticCodes.CheckLimitInvalid, await Code(null, none));
+    }
+
+    // Item 3: a wall below the limit fails even when the search is not complete; a wall at or above the limit is undecided when the
+    // search is not complete; a body with no wall passes.
+    [Fact]
+    public void An_Incomplete_Wall_Fails_Below_The_Limit_And_Is_Undecided_Above_It()
+    {
+        var body = Guid.NewGuid();
+        WallMeasure Wall(double? thickness, bool complete) => new(body, thickness, null, null, complete, false);
+
+        Assert.Equal(LimitCheck.Fail, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(1, false), 2));
+        Assert.Equal(LimitCheck.Undecided, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(3, false), 2));
+        Assert.Equal(LimitCheck.Pass, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(3, true), 2));
+        Assert.Equal(LimitCheck.Pass, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(null, true), 2));
+    }
+}

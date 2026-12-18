@@ -19,6 +19,8 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
         new Dictionary<string, FieldSchema>
         {
             ["bodyIds"] = new("string"),
+            ["wallRequirementId"] = new("guid"),
+            ["gapRequirementId"] = new("guid"),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
@@ -29,6 +31,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
             ["gap"] = new("object"),
             ["contacts"] = new("integer"),
             ["basis"] = new("string"),
+            ["limits"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -36,6 +39,8 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     {
         QueryId = input.QueryId,
         BodyIds = input.Parameters.GetValueOrDefault("bodyIds") as string,
+        WallRequirementId = input.Parameters.GetValueOrDefault("wallRequirementId") as Guid?,
+        GapRequirementId = input.Parameters.GetValueOrDefault("gapRequirementId") as Guid?,
     };
 
     // Item 4: the depth of the splits of one pair of opposite pieces. Each split cuts the larger piece in four triangles or
@@ -49,6 +54,14 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
         var (ids, listError) = BodyList(document, print.BodyIds);
         if (ids is null)
             return Failure(listError!);
+
+        // ADR-0252 item 2: each requirement is checked before the geometry, so a wrong requirement costs no search.
+        var (wallLimit, wallError) = LimitOf(document, print.WallRequirementId, "wallRequirementId");
+        if (wallError is not null)
+            return Failure(wallError);
+        var (gapLimit, gapError) = LimitOf(document, print.GapRequirementId, "gapRequirementId");
+        if (gapError is not null)
+            return Failure(gapError);
 
         // Item 2: each body as the pair check prepares it, with the same refusals and the same limit of pieces.
         var parts = new List<CheckInterferenceQueryHandler.Part>(ids.Count);
@@ -117,7 +130,49 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
             }
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new PrintMeasuresInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed)));
+        var limits = new List<LimitCheck>(2);
+        if (wallLimit is { } wallRequirement)
+            limits.Add(Verdict(wallRequirement.Id, LimitCheck.Wall, wallRequirement.Limit,
+                [.. walls.Select(wall => new LimitItem(wall.BodyId, null, wall.Thickness, WallOutcome(wall, wallRequirement.Limit), wall.MeshOnly))]));
+        if (gapLimit is { } gapRequirement)
+            limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, gap is null
+                ? []
+                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, gap.Gap < gapRequirement.Limit ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly)]));
+
+        return Task.FromResult(QueryHandlerResult.Success(new PrintMeasuresInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed, limits)));
+    }
+
+    // ADR-0252 item 2: the limit of a requirement that the query names. The requirement is in the Document, its unit is mm, and its
+    // value is a finite length above zero. Null and no error when the query names no requirement.
+    private static ((Guid Id, double Limit)? Limit, ErrorDetail? Error) LimitOf(Document document, Guid? id, string parameter)
+    {
+        if (id is not { } requirementId)
+            return (null, null);
+        if (document.Requirements.FirstOrDefault(requirement => requirement.Id == requirementId) is not { } found)
+            return (null, new ErrorDetail(DiagnosticCodes.RequirementNotFound, $"The Document holds no requirement '{requirementId}' ({parameter})."));
+        if (found.Unit != "mm" || found.Value is not { } value || !double.IsFinite(value) || value <= 0)
+            return (null, new ErrorDetail(DiagnosticCodes.CheckLimitInvalid,
+                $"The requirement '{requirementId}' ({parameter}) is no limit of a length: its unit must be mm and its value a finite length above zero (ADR-0252 item 2)."));
+        return ((requirementId, value), null);
+    }
+
+    // ADR-0252 item 3: a wall below the limit fails, even when the search is not complete, because the wall exists. A wall at or
+    // above the limit passes when the search is complete, and is undecided when it is not, because a thinner wall can exist. A
+    // body with no wall passes.
+    internal static string WallOutcome(WallMeasure wall, double limit) => wall.Thickness switch
+    {
+        null => LimitCheck.Pass,
+        { } thickness when thickness < limit => LimitCheck.Fail,
+        _ => wall.Complete ? LimitCheck.Pass : LimitCheck.Undecided,
+    };
+
+    // ADR-0252 item 4: the outcome of the check is the worst outcome of its items, with fail before undecided before pass.
+    private static LimitCheck Verdict(Guid id, string measure, double limit, IReadOnlyList<LimitItem> items)
+    {
+        var outcome = items.Any(item => item.Outcome == LimitCheck.Fail) ? LimitCheck.Fail
+            : items.Any(item => item.Outcome == LimitCheck.Undecided) ? LimitCheck.Undecided
+            : LimitCheck.Pass;
+        return new LimitCheck(id, measure, limit, outcome, items, CheckBasis.DependsOnData);
     }
 
     // Item 3: the answer of one body from its search.

@@ -18005,3 +18005,37 @@ New tests: 2 in `PhoneProposalTests`. The test list holds 3970 (2364 in `Engine.
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
 1 high, 12 medium and 26 low. The files of this task hold two open findings, not made worse: E269 and E270 (`AgentFork.cs`), which
 gets one line `using` only. Product milestones since the review of v0.549: 1 (P29). The failed runs since the entry v0.550: none.
+
+## v0.552 — The limits of the print measures (K30b, TASK-0568)
+
+Row K30b (G12 item 2 A of 2026-12-06). `CheckPrintMeasures` (row K30a) gave the thinnest wall of each body and the smallest gap,
+with the class "guaranteed from the nominal geometry". A requirement of P13a holds a value and a unit, but no field that names a
+measure. On 2026-12-18 the owner ordered autonomous work on the roadmap with no design questions; the session took the recommended
+option for C1 to C3, and ADR-0252 records the options.
+
+**What changed.** The query takes two optional parameters, `wallRequirementId` and `gapRequirementId`, and its answer gives
+`limits`: for each named requirement, the measure, the limit in mm, one item for each wall or the item of the gap, and the outcome
+`pass`, `fail` or `undecided`, with the class `DependsOnData` (a new member of `CheckBasis`). A wall below the limit fails; a
+wall at the limit or above it passes when its search is complete and is undecided when it is not. A contact is no gap, and the gap
+check does not judge it. A requirement that is not in the Document gives `E-REQUIREMENT-NOT-FOUND`; one that is no length in mm
+above zero gives the new code `E-CHECK-LIMIT-INVALID`. `Engine.Contracts` does not change. ADR-0252 amends ADR-0250 items 1 and 6.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next commit. `CheckPrintLimitsTests` (5 tests): a wall of 2 passes 1.5 and 2 and fails
+2.5; a gap of 3 names its two bodies, passes 2 and fails 4, and the wall check comes first; one body gives a gap check with no item
+that passes; a requirement that is not in the Document, in grams or with no value is refused; an incomplete wall fails below the
+limit and is undecided above it. Seven injections, each restored from its saved text, made a named test fail: an incomplete wall
+that passes, a wall equal to the limit that fails, a gap with pass and fail swapped, any unit accepted, a check that ignores a
+failed item, the class Guaranteed, and the wall check left out. A probe on the lamp support case (the fixture
+`LampSupportCase`), deleted after the run, took 35.4 seconds: each wall passes 1.2 mm, and the gap of 0.25 mm fails 0.4 mm.
+
+Not verified:
+- No injection covers the outcome "undecided" of a whole check: no fixture gives an incomplete wall through the query.
+- The time of the query does not change: the limits read the measures. Finding E275 stays open; the review of 2026-12-18
+  asked this row to examine the time, and this entry gives the measured time.
+
+New tests: 5 in `CheckPrintLimitsTests`. The test list holds 3975 (2369 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic code: `E-CHECK-LIMIT-INVALID`.
+Open findings: 0 critical, 1 high, 12 medium and 26 low; E275 is in the file of this task and is not made worse. Product milestones
+since the review of v0.549: 2 (P29, K30b). The failed runs since the entry v0.551: none. Run 50292337492 of the branch of P29
+(`1cfeee1b`, v0.551) passed on each job; this entry records it, and TASK-0567 gets its last box and a line.
