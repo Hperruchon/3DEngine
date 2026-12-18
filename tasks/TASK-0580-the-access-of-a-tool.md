@@ -65,7 +65,7 @@ The agent can check that a key or a screwdriver reaches each screw of an assembl
 - [x] A pose moves the bodies and the axis of the screw, and two poses are refused
       (`A_Pose_Moves_The_Bodies_And_The_Axis_Of_The_Screw`).
 - [x] The query leaves the Document as it was (`DocumentWriteGateTests`, whose scene gets a plate with a screw).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -83,3 +83,4 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-18: opened after K21. The query, five tests, thirteen injections, ADR-0264 and ledger entry v0.564. Records the green run
   of TASK-0579. Closed at v0.564.
 - 2026-12-18: the entry names the lost macOS runner of attempt 1 of the run of `main` after the merge of K21.
+- 2026-12-18: run 50378385362 of the branch (`97166779`) passed on each job at attempt 2. TASK-0581 records it.

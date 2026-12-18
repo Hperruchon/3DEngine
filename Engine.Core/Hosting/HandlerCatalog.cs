@@ -82,6 +82,7 @@ public static class HandlerCatalog
         new PlaceBodyCommandHandler(),
         new AddInstanceCommandHandler(),
         new AddPatternCommandHandler(),
+        new MakeIndependentCommandHandler(),
         // ADR-0193 item 6 (phase P11a, TASK-0479): the commands of a joint.
         new AddJointCommandHandler(),
         new SetJointValueCommandHandler(),

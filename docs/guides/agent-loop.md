@@ -44,6 +44,8 @@ refused, or an answer does not have its shape, the test fails.
   `linear` pattern takes the step `dx`, `dy`, `dz`; a `grid` pattern also takes `count2` and the step `ex`, `ey`, `ez`; a
   `radial` pattern takes the quaternion `qw`, `qx`, `qy`, `qz` of one step and the centre `cx`, `cy`, `cz`. Each copy is an
   instance, and `bodyIds` names the copies (ADR-0263).
+- **Change one copy alone with `MakeIndependent`.** `MakeIndependent` takes the `bodyId` of an instance and gives a new body
+  with the shape of the source now. A later edit of the source does not change it, and each command takes it (ADR-0265).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of

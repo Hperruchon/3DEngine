@@ -17,26 +17,35 @@ public sealed class FeatureGraph
     // ADR-0245 item 3 (phase P12, TASK-0558): a creator in the state after an edit that is not yet in the log, or null.
     private readonly Command? _after;
 
-    private FeatureGraph(FeatureList list, Command? after = null) => (_list, _after) = (list, after);
+    // ADR-0265 item 2 (phase P20b, TASK-0581): the place before which the graph sees the steps, or int.MaxValue for each step.
+    private readonly int _limit;
+
+    private FeatureGraph(FeatureList list, Command? after = null, int limit = int.MaxValue) => (_list, _after, _limit) = (list, after, limit);
 
     public static FeatureGraph Of(Document document) => new(FeatureList.Of(document));
 
     public static FeatureGraph Of(IReadOnlyList<LogEntry> log) => new(FeatureList.Build(log));
 
     // The command in effect that creates the handle, or null.
-    public Command? Creator(Guid handle) => _after is { } after && after.CommandId == handle ? after : _list.Creator(handle);
+    public Command? Creator(Guid handle) => _after is { } after && after.CommandId == handle ? after : _list.CreatorBefore(handle, _limit);
 
     // ADR-0245 item 3: the graph in the state after an edit of the size of a box or a cylinder. The creator has the
     // identifier of the command in the log and the new size, so a datum on a face of the box reads the new size.
-    public FeatureGraph With(Command creator) => new(_list, creator);
+    public FeatureGraph With(Command creator) => new(_list, creator, _limit);
+
+    // ADR-0265 item 2: the graph in the state before the place: each step at the place or after it is not in effect.
+    public FeatureGraph Before(int place) => new(_list, _after, Math.Min(place, _limit));
+
+    // ADR-0265 item 2: the distance in effect of the extrude in the state of the graph.
+    public double Distance(ExtrudeCommand extrude) => _list.DistanceBefore(extrude, _limit);
 
     // The command in effect that consumes the handle, or null.
-    public Command? Consumer(Guid handle) => _list.Consumer(handle);
+    public Command? Consumer(Guid handle) => _list.ConsumerBefore(handle, _limit);
 
     // Finding E200 of the codebase review of 2026-11-10 (phase P0.140, TASK-0338): the CreateDatum in effect whose datum
     // has the id, or null; a datum takes the id of its command.
     public CreateDatumCommand? Datum(Guid datumId)
-        => _list.Order(datumId) == int.MaxValue ? null : _list.Steps.OfType<CreateDatumCommand>().FirstOrDefault(step => step.CommandId == datumId);
+        => _list.Order(datumId) >= _limit ? null : _list.Steps.OfType<CreateDatumCommand>().FirstOrDefault(step => step.CommandId == datumId);
 
     // The place of a command among the steps in effect, for an order that a hash set does not give.
     public int Order(Guid commandId) => _list.Order(commandId);
@@ -51,5 +60,5 @@ public sealed class FeatureGraph
     // effect of the body, else the placement that its creator gives it. A Subtract, a Union and an Intersect give the
     // placement of their first body at their step; each other creator gives the identity. The place is the order of a step,
     // or int.MaxValue for the state after the last step.
-    public BodyPlacement Placement(Guid handle, int place = int.MaxValue) => _list.BodyPlacement(handle, place);
+    public BodyPlacement Placement(Guid handle, int place = int.MaxValue) => _list.BodyPlacement(handle, Math.Min(place, _limit));
 }
