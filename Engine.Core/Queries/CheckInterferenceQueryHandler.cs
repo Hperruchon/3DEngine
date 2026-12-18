@@ -21,12 +21,14 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         {
             ["bodyIds"] = new("string"),
             ["intendedPairs"] = new("string"),
+            ["gapRequirementId"] = new("guid"),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
             ["pairs"] = new("array"),
+            ["gaps"] = new("object"),
         };
 
     // Per ADR-0016.
@@ -35,6 +37,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         QueryId = input.QueryId,
         BodyIds = input.Parameters.GetValueOrDefault("bodyIds") as string,
         IntendedPairs = input.Parameters.GetValueOrDefault("intendedPairs") as string,
+        GapRequirementId = input.Parameters.GetValueOrDefault("gapRequirementId") as Guid?,
     };
 
     public Task<QueryHandlerResult> Handle(
@@ -51,6 +54,11 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         var (intended, pairError) = Intended(check.IntendedPairs, ids);
         if (intended is null)
             return Failure(pairError!);
+
+        // ADR-0253 item 1 (row P13b, TASK-0569): the requirement of the rule of a gap, checked before the geometry.
+        var (gapRule, ruleError) = CheckPrintMeasuresQueryHandler.LimitOf(document, check.GapRequirementId, "gapRequirementId");
+        if (ruleError is not null)
+            return Failure(ruleError);
 
         // ADR-0239 item 1 (phase P11e, TASK-0552): a joint declares a contact of its two bodies, not an overlap, so
         // its pair is not intended, and an overlap of it is a fault. Item 3: a joined pair whose class comes from crossings has none.
@@ -109,7 +117,14 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             }
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used }));
+        // ADR-0253 items 2 and 3: each pair that is Apart, against the value of the requirement.
+        var gaps = gapRule is { } rule
+            ? CheckPrintMeasuresQueryHandler.Verdict(rule.Id, LimitCheck.Gap, rule.Limit, [.. pairs
+                .Where(pair => pair.Class == PairClass.Apart)
+                .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass, pair.MeshOnly))])
+            : null;
+
+        return Task.FromResult(QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used, Gaps = gaps }));
     }
 
     // ADR-0206 item 3 (phase K24, TASK-0493; it amends ADR-0182 item 8): the greatest work of one check, as a count of tests. A

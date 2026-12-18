@@ -18039,3 +18039,31 @@ New tests: 5 in `CheckPrintLimitsTests`. The test list holds 3975 (2369 in `Engi
 Open findings: 0 critical, 1 high, 12 medium and 26 low; E275 is in the file of this task and is not made worse. Product milestones
 since the review of v0.549: 2 (P29, K30b). The failed runs since the entry v0.551: none. Run 50292337492 of the branch of P29
 (`1cfeee1b`, v0.551) passed on each job; this entry records it, and TASK-0567 gets its last box and a line.
+
+## v0.553 — The rule of a gap in the pair check, step 1 of P13b (P13b, TASK-0569)
+
+Row P13b holds the assumptions, the intended contacts that no joint declares, and the rule of a gap as a requirement with a value
+of the process (ADR-0157 item 7). The first two need new records in `Engine.Contracts`, so on 2026-12-18 the session asked the
+owner five questions (Q1 and Q2 for P13b, Q3 to Q5 for P19) and did the part that needs no contract change. The session took
+the recommended option for C1 and C2, and ADR-0253 records the options.
+
+**What changed.** `CheckInterference` takes the optional parameter `gapRequirementId`, with the rule of ADR-0252 item 2. Its
+answer then gives `gaps`, a check of the form of ADR-0252: one item for each pair of the class Apart, the intended pairs and the
+joint pairs included, with the outcome `pass` or `fail` against the value, and the class `DependsOnData`. A pair that touches or
+overlaps gets no item, and no pair, class or fault changes. ADR-0253 amends ADR-0182 items 1 and 5.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `GapRuleTests` (3 tests): of three boxes, the pair 3 apart fails 4, the
+pair 13 apart passes it, and the pair that touches has no item; an intended pair is judged; a smaller value passes; no
+requirement gives no rule; a requirement that is not in the Document or in newtons is refused. Four injections, each restored
+from its saved text, made a named test fail: a judged contact, a reversed comparison, no check of the requirement, and an
+intended pair left out.
+
+Not verified:
+- No client shows the rule. An agent reads it from the query.
+
+New tests: 3 in `GapRuleTests`. The test list holds 3978 (2372 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 3 (P29,
+K30b, P13b step 1). The failed runs since the entry v0.552: none. Run 50294718542 of the branch of K30b (`db35004f`, v0.552)
+passed on each job; this entry records it, and TASK-0568 gets its last box and a line.
