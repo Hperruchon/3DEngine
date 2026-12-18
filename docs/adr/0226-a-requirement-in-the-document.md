@@ -1,13 +1,13 @@
 ---
 id: 0226
 title: A requirement in the Document, with a text, a value, a unit, references and a status
-status: Accepted
+status: Amended
 topic: Contracts, assembly
 date: 2026-12-09
 supersedes: []
 superseded-by: []
 amends: ['0060', '0225']
-amended-by: []
+amended-by: ['0254']
 affects:
   - Engine.Contracts/Requirements/RequirementRecord.cs
   - Engine.Contracts/Document.cs
@@ -142,3 +142,5 @@ limit; R43 and P11e follow.
   the query, the events and four codes (row P13a, G12 item 2 A of 2026-12-06, the answers of the owner of 2026-12-09). It
   amends ADR-0060 item 2 (the unit kind `requirement-value`) and ADR-0225 item 6 (P13b stores the intended contacts).
 - 2026-12-09 · TASK-0538 · Shipped at v0.522.
+- 2026-12-18 · TASK-0570 · ADR-0254 item 1 amends items 1 and 6: a requirement has a kind, "requirement" or "assumption", and
+  `AddRequirement` takes it. ADR-0254 gives the intended contacts that no joint declares.

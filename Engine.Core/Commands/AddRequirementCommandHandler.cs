@@ -25,6 +25,7 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
             ["date"] = new("string"),
             ["result"] = new("string"),
             ["note"] = new("string"),
+            ["kind"] = new("string"),
         };
 
     public IReadOnlyDictionary<string, FieldSchema> Outputs { get; } =
@@ -37,7 +38,7 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
     public IReadOnlyDictionary<string, object?> Encode(Command command)
     {
         var add = (AddRequirementCommand)command;
-        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        var parameters = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["text"] = add.Text,
             ["value"] = add.Value,
@@ -48,6 +49,12 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
             ["result"] = add.Result,
             ["note"] = add.Note,
         };
+
+        // ADR-0254 item 1: the log holds a kind only when the command gives one, so the entry of a command with no kind does not
+        // change.
+        if (add.Kind is not null)
+            parameters["kind"] = add.Kind;
+        return parameters;
     }
 
     public Command Create(CommandInput input) => new AddRequirementCommand
@@ -62,6 +69,7 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         Date = input.Parameters.GetValueOrDefault("date") as string,
         Result = input.Parameters.GetValueOrDefault("result") as string,
         Note = input.Parameters.GetValueOrDefault("note") as string,
+        Kind = input.Parameters.GetValueOrDefault("kind") as string,
     };
 
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
@@ -76,6 +84,11 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         if (RequirementResults.ValueFault(add.Value, add.Unit) is { } value)
             return RequirementResults.Invalid(value);
 
+        // ADR-0254 item 1: the kind, "requirement" when the command gives none.
+        var kind = add.Kind ?? RequirementRecord.Requirement;
+        if (!RequirementRecord.Kinds.Contains(kind))
+            return RequirementResults.Invalid($"The kind '{kind}' is not 'requirement' or 'assumption' (ADR-0254 item 1).");
+
         var (verification, status) = RequirementResults.Status(add.Status, add.Date, add.Result, add.Note);
         if (status is not null)
             return RequirementResults.Invalid(status);
@@ -84,7 +97,7 @@ public sealed class AddRequirementCommandHandler : ICommandHandler, ICommandEnco
         if (reference is not null)
             return RequirementResults.Refused(DiagnosticCodes.RequirementReferenceInvalid, reference);
 
-        var requirement = new RequirementRecord(add.CommandId, add.Text, add.Value, add.Unit, references, add.Status, verification);
+        var requirement = new RequirementRecord(add.CommandId, add.Text, add.Value, add.Unit, references, add.Status, verification, kind);
         var outputs = new Outputs(new Dictionary<string, object?> { ["requirementId"] = requirement.Id });
         return Task.FromResult(CommandHandlerResult.Success(outputs, createdRequirements: [requirement]));
     }

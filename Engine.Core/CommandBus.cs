@@ -75,6 +75,9 @@ public sealed class CommandBus
     // ADR-0235 item 5 (phase P18, TASK-0547): the identifier of each group of bodies that this bus created, as for a requirement.
     private readonly HashSet<Guid> _createdGroups = [];
 
+    // ADR-0254 item 3 (row P13b, TASK-0570): the identifier of each intended contact that this bus created, as for a group.
+    private readonly HashSet<Guid> _createdContacts = [];
+
     // ADR-0193 item 9: for each applied step that changes the placement of a body, each such body and its new placement. A joint
     // places bodies that its command does not name, so the feature list reads the placements of a step here (PlacedBy), and
     // the walks of the steps give each body the placement that the step gave it. A replay and a fork apply each command through
@@ -310,6 +313,7 @@ public sealed class CommandBus
         RefuseWrongJointLists(command, handlerResult);
         RefuseWrongRequirementLists(command, handlerResult);
         RefuseWrongGroupLists(command, handlerResult);
+        RefuseWrongContactLists(command, handlerResult);
 
         if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
             return refused;
@@ -351,7 +355,9 @@ public sealed class CommandBus
             handlerResult.ChangedRequirements.Select(requirement => (LiveRequirement(requirement.Id), requirement)).ToList(),
             handlerResult.RemovedRequirements.Select(LiveRequirement).ToList(),
             handlerResult.CreatedGroups,
-            handlerResult.RemovedGroups.Select(LiveGroup).ToList());
+            handlerResult.RemovedGroups.Select(LiveGroup).ToList(),
+            handlerResult.CreatedContacts,
+            handlerResult.RemovedContacts.Select(LiveContact).ToList());
         var committed = Commit(
             command,
             [new Effect(
@@ -363,7 +369,8 @@ public sealed class CommandBus
                 handlerResult.CreatedSheets, handlerResult.RemovedSheets, handlerResult.ChangedSheets,
                 handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
                 handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements,
-                handlerResult.CreatedGroups, handlerResult.RemovedGroups)],
+                handlerResult.CreatedGroups, handlerResult.RemovedGroups,
+                handlerResult.CreatedContacts, handlerResult.RemovedContacts)],
             handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
         var (followed, events) = Follow(command, step, committed.Item2);
         _history.Record(followed);
@@ -405,7 +412,8 @@ public sealed class CommandBus
             CreatedSheets: [], RemovedSheets: [], ChangedSheets: [],
             CreatedJoints: [], RemovedJoints: [], ChangedJoints: outcome.Joints,
             CreatedRequirements: [], RemovedRequirements: [], ChangedRequirements: [],
-            CreatedGroups: [], RemovedGroups: []), all, first - 1);
+            CreatedGroups: [], RemovedGroups: [],
+            CreatedContacts: [], RemovedContacts: []), all, first - 1);
 
         // ADR-0193 item 9: the follow moves bodies, so the entry of the command records their placements too.
         var entry = _document.Log.Count - 1;
@@ -477,6 +485,9 @@ public sealed class CommandBus
     private GroupRecord LiveGroup(Guid id)
         => _document.Groups.First(group => group.Id == id);
 
+    private IntendedContactRecord LiveContact(Guid id)
+        => _document.IntendedContacts.First(contact => contact.Id == id);
+
     // ADR-0031 items 4, 7 and 8: an Undo or a Redo. The bus makes the lists from the
     // step, so RefuseWrongBodyLists does not judge them: a reversal makes a consumed body
     // live again, which ADR-0021 item 1, as amended, permits only here. No call of the
@@ -498,7 +509,8 @@ public sealed class CommandBus
                 + handlerResult.CreatedJoints.Count + handlerResult.ChangedJoints.Count + handlerResult.RemovedJoints.Count
                 + handlerResult.CreatedRequirements.Count + handlerResult.ChangedRequirements.Count
                 + handlerResult.RemovedRequirements.Count
-                + handlerResult.CreatedGroups.Count + handlerResult.RemovedGroups.Count > 0)
+                + handlerResult.CreatedGroups.Count + handlerResult.RemovedGroups.Count
+                + handlerResult.CreatedContacts.Count + handlerResult.RemovedContacts.Count > 0)
             throw new InvalidOperationException(
                 $"The handler of '{command.Name}'@{command.SchemaVersion} gives the move {handlerResult.History} and a list of "
                 + "bodies, sketches, images, datums or references, or a move that does not exist. ADR-0031 item 7: the bus computes the changes of a move.");
@@ -569,7 +581,8 @@ public sealed class CommandBus
         step.ChangedJoints.Select(change => change.Before).ToList(),
         step.RemovedRequirements, step.CreatedRequirements.Select(requirement => requirement.Id).ToList(),
         step.ChangedRequirements.Select(change => change.Before).ToList(),
-        step.RemovedGroups, step.CreatedGroups.Select(group => group.Id).ToList());
+        step.RemovedGroups, step.CreatedGroups.Select(group => group.Id).ToList(),
+        step.RemovedContacts, step.CreatedContacts.Select(contact => contact.Id).ToList());
 
     // ADR-0031 item 4: a Redo of one step gives the changes of its first commit.
     private static Effect Repeat(Step step) => new(
@@ -585,7 +598,8 @@ public sealed class CommandBus
         step.ChangedJoints.Select(change => change.After).ToList(),
         step.CreatedRequirements, step.RemovedRequirements.Select(requirement => requirement.Id).ToList(),
         step.ChangedRequirements.Select(change => change.After).ToList(),
-        step.CreatedGroups, step.RemovedGroups.Select(group => group.Id).ToList());
+        step.CreatedGroups, step.RemovedGroups.Select(group => group.Id).ToList(),
+        step.CreatedContacts, step.RemovedContacts.Select(contact => contact.Id).ToList());
 
     // ADR-0015 item 4: the entry goes into the file before the commit, so each
     // applied command is in the file before its result. A command that the file
@@ -845,6 +859,27 @@ public sealed class CommandBus
         }
     }
 
+    // ADR-0254 item 3 (row P13b, TASK-0570): the rule of the groups, for the intended contacts.
+    private void RefuseWrongContactLists(Command command, CommandHandlerResult result)
+    {
+        var seen = new HashSet<Guid>();
+        foreach (var contact in result.CreatedContacts)
+        {
+            if (_createdContacts.Contains(contact.Id) || !seen.Add(contact.Id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} creates intended contact {contact.Id}, which this bus "
+                    + "created before or which is in a list two times. ADR-0254 item 3: an identifier is given one time.");
+        }
+
+        foreach (var id in result.RemovedContacts)
+        {
+            if (!_document.IntendedContacts.Any(contact => contact.Id == id) || !seen.Add(id))
+                throw new InvalidOperationException(
+                    $"The handler of '{command.Name}'@{command.SchemaVersion} removes intended contact {id}, which is not in the "
+                    + "Document or which is in a list two times. ADR-0254 item 3 permits one removal of a contact.");
+        }
+    }
+
     // The changes of one commit to the live bodies, sketches, images, datums and references. Only an
     // Undo removes a body, a sketch, an image, a datum or a reference.
     private sealed record Effect(
@@ -873,7 +908,9 @@ public sealed class CommandBus
         IReadOnlyList<Guid> RemovedRequirements,
         IReadOnlyList<RequirementRecord> ChangedRequirements,
         IReadOnlyList<GroupRecord> CreatedGroups,
-        IReadOnlyList<Guid> RemovedGroups);
+        IReadOnlyList<Guid> RemovedGroups,
+        IReadOnlyList<IntendedContactRecord> CreatedContacts,
+        IReadOnlyList<Guid> RemovedContacts);
 
     // 4. Commit: compute each Seq, append the log, register the created bodies,
     // remove the consumed and the removed bodies, then the same for the sketches. The
@@ -906,7 +943,8 @@ public sealed class CommandBus
             + effect.CreatedReferences.Count + effect.RemovedReferences.Count
             + effect.CreatedJoints.Count + effect.RemovedJoints.Count + effect.ChangedJoints.Count
             + effect.CreatedRequirements.Count + effect.RemovedRequirements.Count + effect.ChangedRequirements.Count
-            + effect.CreatedGroups.Count + effect.RemovedGroups.Count);
+            + effect.CreatedGroups.Count + effect.RemovedGroups.Count
+            + effect.CreatedContacts.Count + effect.RemovedContacts.Count);
         var appliedSeq = TakeSeqs(count);
         var events = new List<EventRecord>(count)
         {
@@ -1214,6 +1252,31 @@ public sealed class CommandBus
             }));
         }
 
+        // ADR-0254 item 3 (row P13b, TASK-0570): each contact.created and each contact.removed, after the group events.
+        foreach (var contact in effect.CreatedContacts)
+        {
+            _document.AddIntendedContact(contact);
+            _createdContacts.Add(contact.Id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "contact.created", new Dictionary<string, object?>
+            {
+                ["contactId"] = contact.Id,
+                ["bodyA"] = contact.BodyA,
+                ["bodyB"] = contact.BodyB,
+                ["note"] = contact.Note,
+            }));
+        }
+
+        foreach (var id in effect.RemovedContacts)
+        {
+            _document.RemoveIntendedContact(id);
+            lastSeq++;
+            events.Add(Event(lastSeq, command, "contact.removed", new Dictionary<string, object?>
+            {
+                ["contactId"] = id,
+            }));
+        }
+
         return lastSeq;
     }
 
@@ -1260,6 +1323,8 @@ public sealed class CommandBus
         ["references"] = requirement.References,
         ["status"] = requirement.Status,
         ["verification"] = requirement.Verification,
+        // ADR-0254 item 1 (row P13b, TASK-0570): "requirement" or "assumption".
+        ["kind"] = requirement.Kind,
     };
 
     // ADR-0235 item 5: the record of a group is small, so its event carries it.

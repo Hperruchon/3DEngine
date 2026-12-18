@@ -60,7 +60,7 @@ The pair check gives each pair that is apart against the value of a requirement,
 - [x] An intended pair is judged, and no requirement gives no rule
       (`GapRuleTests.An_Intended_Pair_Is_Judged_And_No_Requirement_Gives_No_Rule`).
 - [x] A requirement that is no length is refused (`GapRuleTests.A_Requirement_That_Is_No_Length_Is_Refused`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -78,3 +78,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after K30b (v0.552), while Q1 to Q5 wait for the owner. The parameter, three tests, ADR-0253 and ledger
   entry v0.553. Records the green run of K30b in TASK-0568. Closed at v0.553.
+- 2026-12-18: run 50296887086 of the branch (v0.553) passed on each job. TASK-0570 records it in ledger entry v0.554.

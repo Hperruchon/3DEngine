@@ -134,6 +134,12 @@ public sealed record CommandHandlerResult(
 
     public IReadOnlyList<Guid> RemovedGroups { get; init; } = Array.Empty<Guid>();
 
+    // ADR-0254 item 3 (row P13b, TASK-0570): the intended contacts, with the rule of the groups. The commit emits contact.created
+    // and contact.removed after the group events. Empty by default.
+    public IReadOnlyList<Requirements.IntendedContactRecord> CreatedContacts { get; init; } = Array.Empty<Requirements.IntendedContactRecord>();
+
+    public IReadOnlyList<Guid> RemovedContacts { get; init; } = Array.Empty<Guid>();
+
     public static CommandHandlerResult Success(
         Outputs outputs,
         IReadOnlyList<Diagnostic>? diagnostics = null,
@@ -157,7 +163,9 @@ public sealed record CommandHandlerResult(
         IReadOnlyList<Requirements.RequirementRecord>? changedRequirements = null,
         IReadOnlyList<Guid>? removedRequirements = null,
         IReadOnlyList<Groups.GroupRecord>? createdGroups = null,
-        IReadOnlyList<Guid>? removedGroups = null)
+        IReadOnlyList<Guid>? removedGroups = null,
+        IReadOnlyList<Requirements.IntendedContactRecord>? createdContacts = null,
+        IReadOnlyList<Guid>? removedContacts = null)
         => new(
             outputs,
             diagnostics ?? Array.Empty<Diagnostic>(),
@@ -184,6 +192,8 @@ public sealed record CommandHandlerResult(
             RemovedRequirements = removedRequirements ?? Array.Empty<Guid>(),
             CreatedGroups = createdGroups ?? Array.Empty<Groups.GroupRecord>(),
             RemovedGroups = removedGroups ?? Array.Empty<Guid>(),
+            CreatedContacts = createdContacts ?? Array.Empty<Requirements.IntendedContactRecord>(),
+            RemovedContacts = removedContacts ?? Array.Empty<Guid>(),
         };
 
     public static CommandHandlerResult Failure(

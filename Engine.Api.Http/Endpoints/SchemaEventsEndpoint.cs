@@ -91,8 +91,9 @@ internal static class SchemaEventsEndpoint
 
     // ADR-0226 item 5 (phase P13a, TASK-0538): requirement.created and requirement.changed carry the whole record. A
     // requirement with no number has a null value, and a requirement that is not "verified" has a null verification.
+    // ADR-0254 item 1 (row P13b, TASK-0570): the record also carries its kind.
     private static readonly IReadOnlyDictionary<string, FieldSchema> RequirementFields = new Dictionary<string, FieldSchema>(Fields(
-        ("requirementId", "guid"), ("text", "string"), ("unit", "string"), ("references", "array"), ("status", "string")),
+        ("requirementId", "guid"), ("text", "string"), ("unit", "string"), ("references", "array"), ("status", "string"), ("kind", "string")),
         StringComparer.Ordinal)
     {
         ["value"] = new FieldSchema("number", Required: false),
@@ -147,6 +148,8 @@ internal static class SchemaEventsEndpoint
         new("requirement.changed", RequirementFields), // ADR-0226 item 5, TASK-0538
         new("group.created", Fields(("groupId", "guid"), ("name", "string"), ("members", "array"), ("rigid", "boolean"), ("joints", "array"))), // ADR-0235 item 5, TASK-0547
         new("group.removed", Fields(("groupId", "guid"))), // ADR-0235 item 5, TASK-0547
+        new("contact.created", Fields(("contactId", "guid"), ("bodyA", "guid"), ("bodyB", "guid"), ("note", "string"))), // ADR-0254 item 3, TASK-0570
+        new("contact.removed", Fields(("contactId", "guid"))), // ADR-0254 item 3, TASK-0570
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

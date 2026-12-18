@@ -18067,3 +18067,34 @@ New tests: 3 in `GapRuleTests`. The test list holds 3978 (2372 in `Engine.Tests`
 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 3 (P29,
 K30b, P13b step 1). The failed runs since the entry v0.552: none. Run 50294718542 of the branch of K30b (`db35004f`, v0.552)
 passed on each job; this entry records it, and TASK-0568 gets its last box and a line.
+
+## v0.554 — An assumption is a requirement of its kind, and an intended contact is a record of the Document (P13b, TASK-0570)
+
+The owner answered Q1 to Q5 of 2026-12-18 with "All a". This entry gives Q1 and Q2, the rest of row P13b. Row P19 takes Q3 to Q5.
+ADR-0254 records the five answers.
+
+**What changed.** A requirement has the field `kind`: `requirement` or `assumption`. `AddRequirement` takes the optional
+parameter `kind`, and the entry of the log holds it only when the command gives it, so an older file does not change. The new
+record `IntendedContactRecord` holds two bodies whose contact or overlap is intended and that no joint declares, with a note. The
+commands `AddIntendedContact` and `RemoveIntendedContact` add and remove it, the events `contact.created` and `contact.removed`
+carry it, and the query `GetIntendedContacts` gives it. A contact holds the identity of each body, as a member of a group does,
+so it stays after a move. `CheckInterference` treats each contact as an intended pair, so its overlap is no fault. ADR-0254
+amends ADR-0226 items 1 and 6 and ADR-0182 item 5.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `IntendedContactTests` (4 tests): an assumption keeps its kind, an entry
+with no kind holds no kind, and a wrong kind is refused; a contact makes an overlap intended, and Undo, Redo and a file that is
+opened again keep it; a contact stays after a Translate and its removal makes the overlap a fault again; and each wrong contact
+is refused. `DocumentFileTests` reads back both new commands and the kind. Injections, each restored from its saved text, made
+a named test fail: five cases, listed in TASK-0570.
+
+Not verified:
+- No client shows a contact or a kind. An agent reads them from the queries.
+- `CheckTravel` and `CheckEnvelope` do not read the contacts (ADR-0254 item 4).
+
+New tests: 4 in `IntendedContactTests`. The test list holds 3982 (2376 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: `E-CONTACT-ID-IN-USE`,
+`E-CONTACT-NOT-FOUND` and `E-CONTACT-INVALID`. `E-REQUIREMENT-INVALID` also covers a wrong kind now.
+Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since
+the review of v0.549: 4 (P29, K30b, P13b step 1, P13b). The failed runs since the entry v0.553: none. Run 50296887086 of the
+branch of P13b step 1 (`fa84efc5`, v0.553) passed on each job; this entry records it, and TASK-0569 gets its last box and a line.

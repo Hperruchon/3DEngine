@@ -86,6 +86,10 @@ public sealed class Document
     private readonly Dictionary<Guid, Groups.GroupRecord> _groups = new();
     public IReadOnlyCollection<Groups.GroupRecord> Groups => _groups.Values;
 
+    // ADR-0254 item 3 (row P13b, TASK-0570): one record for each intended contact that no joint declares, as for a group.
+    private readonly Dictionary<Guid, Requirements.IntendedContactRecord> _contacts = new();
+    public IReadOnlyCollection<Requirements.IntendedContactRecord> IntendedContacts => _contacts.Values;
+
     public Document(Guid? projectId = null, int schemaVersion = 1, string lengthUnit = Millimetre, string kind = Part)
     {
         if (lengthUnit != Millimetre)
@@ -182,6 +186,11 @@ public sealed class Document
     internal void AddGroup(Groups.GroupRecord group) => _groups[group.Id] = group;
 
     internal void RemoveGroup(Guid id) => _groups.Remove(id);
+
+    // ADR-0254 item 3: an intended contact is added or removed. A record of a contact never changes.
+    internal void AddIntendedContact(Requirements.IntendedContactRecord contact) => _contacts[contact.Id] = contact;
+
+    internal void RemoveIntendedContact(Guid id) => _contacts.Remove(id);
 
     // ADR-0045 item 1: an edit gives a new record with the same identifier.
     internal void ReplaceImage(Images.ImageRecord image)
