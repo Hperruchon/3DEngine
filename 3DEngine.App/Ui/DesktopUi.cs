@@ -698,7 +698,11 @@ internal sealed unsafe partial class DesktopUi : IDisposable
         (_dimensionPlates, PlacedLabels) = ([], []);
         // ADR-0232 item 4 (phase R38a, TASK-0544): the marks of the constraints, under the outline of a selected face.
         if (!page && _home is null)
+        {
             ConstraintPicture();
+            // ADR-0257 (row R51, TASK-0573): the lines of the screws, with the marks of the constraints.
+            ScrewPicture();
+        }
         if (face is not null && !page)
             FaceOutline(face);
         // ADR-0243 item 2 (phase R39, TASK-0556): the targets of the shown proposal, over the outline of the selected face.

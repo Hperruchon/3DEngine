@@ -62,7 +62,7 @@ A query checks each screw: the class of each body on its axis, the engagement, t
       (`CheckScrewsTests.The_Head_Needs_A_Smaller_Hole_And_Room_Above_The_Seat`).
 - [x] The class of a hole follows the table (`CheckScrewsTests.The_Class_Of_A_Hole_Follows_The_Table`).
 - [x] A screw that is not in the Document is refused (`CheckScrewsTests.A_Screw_That_Is_Not_In_The_Document_Is_Refused`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -85,3 +85,5 @@ Self-review: I read the whole diff before the commit.
   a reason: a walk that toggles in place of the side of the normal (no scene of the tests touches an edge), and no test of the
   parallel axis (ADR-0256, Consequences). The review of the walk found that at one place it must enter before it leaves; the
   order is corrected. Records the green run of TASK-0571. Closed at v0.556.
+- 2026-12-18: attempt 2 of run 50330440611 of the branch (`9ad6fe46`) passed on each job; attempt 1 lost its macOS runner.
+  TASK-0573 records it.
