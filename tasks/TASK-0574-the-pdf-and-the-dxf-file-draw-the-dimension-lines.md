@@ -57,7 +57,7 @@ The SVG, PDF and DXF files of one sheet show the same dimensions.
       vertical line, and a text only for a dimension that is not true (`PdfExportTests.A_True_Dimension_Has_Its_Lines_And_Its_Text_Beside_Them`).
 - [x] The DXF file has the LINE and SOLID entities on the layer of the texts, and the justification of each text
       (`DxfExportTests.A_True_Dimension_Has_Its_Lines_And_Its_Text_Beside_Them`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -76,3 +76,5 @@ Self-review: I read the whole diff before the commit.
   item 7) and ledger entry v0.558. Eight injections, each restored, made the two new tests fail: no strokes and no heads in the
   PDF file, the end anchor as the middle, the text at the place; no LINE, no SOLID, the justification 1 for the end, and the text
   at the place in the DXF file. Closes R-0087. Records the green run of TASK-0573. Closed at v0.558.
+- 2026-12-18: attempt 4 of run 50339202747 of the branch (`6adfec8c`) passed on each job; attempts 1 to 3 lost their macOS
+  runner. TASK-0575 records it.

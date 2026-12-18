@@ -317,17 +317,6 @@ window. The clicks on Accept, on the buttons of the panel and on the rows worked
 list. The cause is not known. A session that tests the window with computer use cannot reject a proposal.
 Exit: a task finds the cause and makes the tap work for both, or the owner accepts it.
 
-### R-0101 · `GetJoints` gives "tight" for a joint whose body is removed
-- class: question
-- opened: 2026-12-17
-- due: 2027-03-17
-- extended: no
-- refs: ADR-0246, TASK-0561
-After the accept of RemoveBody of "Fond" in the run of R45 of 2026-12-17, `GetJoints` gave the two joints of "Fond" with
-`"state": "tight"`, and their `parentBodyId` named the removed body. The window lists the same joints under "Unresolved". An
-agent that reads only `GetJoints` sees two tight joints.
-Exit: a task decides the state of such a joint in `GetJoints` with an ADR, or the owner accepts it.
-
 ### R-0102 · The word "goes" on a removed body covers the summary of the proposal
 - class: question
 - opened: 2026-12-17
@@ -552,6 +541,19 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0101 · `GetJoints` gives "tight" for a joint whose body is removed
+- class: question
+- opened: 2026-12-17
+- due: 2027-03-17
+- extended: no
+- refs: ADR-0246, TASK-0561
+After the accept of RemoveBody of "Fond" in the run of R45 of 2026-12-17, `GetJoints` gave the two joints of "Fond" with
+`"state": "tight"`, and their `parentBodyId` named the removed body. The window lists the same joints under "Unresolved". An
+agent that reads only `GetJoints` sees two tight joints.
+Exit: a task decides the state of such a joint in `GetJoints` with an ADR, or the owner accepts it.
+Closed 2026-12-18 · decided · TASK-0575 · ADR-0259. `GetJoints` gets the field `unresolved` with each joint whose parent or
+child is not a live body; the record keeps its state, and the guide of the agent names the field.
 
 ### R-0087 · The PDF and the DXF file of a sheet give no dimension line
 - class: debt

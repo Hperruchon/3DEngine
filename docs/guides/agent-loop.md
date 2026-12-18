@@ -40,7 +40,8 @@ refused, or an answer does not have its shape, the test fails.
   datum (`parentDatumId`), and the same for the child. The child face meets the parent face with the normals opposite. A pivot
   takes `cos` and `sin`, a slider takes `distance`, and the limits are optional. `SetJointValue` moves the joint, and the
   child and each body under it follow; a `PlaceBody` of a child is refused, and a `PlaceBody` of a root moves its tree.
-  `GetJoints` gives the joints (ADR-0193).
+  `GetJoints` gives the joints (ADR-0193). Its field `unresolved` names each joint whose parent or child is not a live body,
+  for example after `RemoveBody`; such a joint keeps its state and places nothing (ADR-0259).
 - **Change the limits of a joint.** `SetJointLimits` takes the `jointId` of a pivot or a slider and its new limits, as `AddJoint`
   takes them: `lowerCos`, `lowerSin`, `upperCos` and `upperSin`, or `lowerDistance` and `upperDistance`. `none: true` removes
   the limits. The joint keeps its identifier and its value, and no body moves. A value outside the new limits is refused with

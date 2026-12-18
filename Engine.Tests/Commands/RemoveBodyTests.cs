@@ -92,6 +92,32 @@ public sealed class RemoveBodyTests
         Assert.False(await Live(session, box));
     }
 
+    // ADR-0259 item 1 (phase P0.223, TASK-0575): after the removal of a body, GetJoints names each joint at the body as unresolved,
+    // and keeps the state of its record; an Undo makes the joint resolved again. Register entry R-0101.
+    [Fact]
+    public async Task GetJoints_Names_A_Joint_At_A_Removed_Body_As_Unresolved()
+    {
+        var session = NewSession(new InProcessMeshBackend());
+        var back = await Made(session, new CreateBoxCommand { SizeX = 300, SizeY = 10, SizeZ = 400 }, "bodyId");
+        var side = await Made(session, new CreateBoxCommand { SizeX = 10, SizeY = 200, SizeZ = 400 }, "bodyId");
+        var shelf = await Made(session, new CreateBoxCommand { SizeX = 280, SizeY = 200, SizeZ = 10 }, "bodyId");
+        var top = await Made(session, new CreateBoxCommand { SizeX = 280, SizeY = 200, SizeZ = 10 }, "bodyId");
+        var held = await Made(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = back, ParentFeatureId = back, ParentElement = "-x", ChildBodyId = side, AsPlaced = true }, "jointId");
+        var other = await Made(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = side, ParentFeatureId = side, ParentElement = "+z", ChildBodyId = shelf, AsPlaced = true }, "jointId");
+        var child = await Made(session, new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = top, ParentFeatureId = top, ParentElement = "-z", ChildBodyId = back, AsPlaced = true }, "jointId");
+        async Task<JointsInfo> Joints() => (await session.Query<JointsInfo>(new GetJointsQuery())).Result!;
+        Assert.Empty((await Joints()).Unresolved);
+
+        await Applied(session, new RemoveBodyCommand { BodyId = back });
+
+        var joints = await Joints();
+        Assert.Equal([held, child], joints.Unresolved);
+        Assert.DoesNotContain(other, joints.Unresolved);
+        Assert.All(joints.Joints, joint => Assert.Equal(JointRecord.Tight, joint.State));
+        await Applied(session, new UndoCommand());
+        Assert.Empty((await Joints()).Unresolved);
+    }
+
     // Items 2 and 3: a body that is not live is refused, a second removal too, and the query names no other body.
     [Fact]
     public async Task A_Body_That_Is_Not_Live_Is_Refused()

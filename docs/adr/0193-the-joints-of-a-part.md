@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259']
 affects:
   - Engine.Contracts/Joints/JointRecord.cs
   - Engine.Contracts/Document.cs
@@ -103,7 +103,8 @@ gave the facts and the questions Q1 to Q7, and the owner answered "Yes, all A" o
    first, so a subscriber has the placement of each child. A joint whose parent or child is not live places nothing.
 7. **The query.** `GetJoints` gives each joint of the Document with its whole record in the order of the log of its
    `AddJoint`, as `GetSheets` does for the sheets (ADR-0189 item 3). The snapshot of `/events` gives no joint, as it gives no
-   sheet; a client reads `GetJoints` after a reset.
+   sheet; a client reads `GetJoints` after a reset. ADR-0259 item 1 amends this item: since TASK-0575 the result also names
+   each joint whose parent or child is not a live body in the field `unresolved`.
 8. **The diagnostic codes.** `E-JOINT-ID-IN-USE` (the identifier of a command of the log), `E-JOINT-NOT-FOUND` (no such
    joint), `E-JOINT-INVALID` (a kind, a pair of bodies, a value or limits that are not valid), `E-JOINT-CONNECTOR-INVALID` (a
    connector that names no face and no datum, both, a face that the body does not have or that gives no frame, or a datum that
@@ -175,3 +176,4 @@ preview need no change.
   later one planar, and one pass places each body after each of its parents.
 - 2026-12-17 · TASK-0564 · Amended by ADR-0249: item 6, the command `SetJointLimits` sets or removes the limits of a pivot or of
   a slider and keeps the joint, its identifier and its value.
+- 2026-12-18 · TASK-0575 · Amended by ADR-0259 item 1: `GetJoints` names each joint at a body that is not live in `unresolved`.
