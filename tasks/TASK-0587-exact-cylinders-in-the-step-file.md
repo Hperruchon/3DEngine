@@ -63,7 +63,7 @@ A program that reads a STEP file of the engine shows a whole hole or a whole sha
 - [x] A curve that the facets do not follow gives no ring.
 - [x] In each file each edge is used twice, once in each direction, and each circle turns with its plane.
 - [x] A file with no cylinder keeps its bytes: the hash of ADR-0070 item 1 does not change.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -81,3 +81,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after K6d. The rings, the circles, the description, seven new tests, thirteen injections, ADR-0270 and
   ledger entry v0.571. Records the green run of TASK-0586. Closed at v0.571.
+- 2026-12-19: run 50410245028 of the branch (`ffb65999`) passed on each job at attempt 1, and run 50411166350 of the merge
+  `abf77d28` on `main`. Entry v0.572 records them.
