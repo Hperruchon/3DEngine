@@ -141,9 +141,31 @@ public static class PdfExport
                 w.Append(CultureInfo.InvariantCulture, $"% The body {skipped.Body} gives no lines: {OneLine(skipped.Reason)}\n");
         }
 
-        // Item 6: the value of each dimension, centred at its place, or "lost", as in the SVG file.
+        // ADR-0258 item 1 (TASK-0574): the extension lines, the dimension line and the arrows of each dimension whose length is
+        // true, thin, as in the SVG file.
+        var strokes = sheet.Dimensions.SelectMany(DimensionLines.Strokes).ToList();
+        if (strokes.Count > 0)
+        {
+            w.Append("% Dimension lines.\n");
+            w.Append(CultureInfo.InvariantCulture, $"{N(SvgExport.Thin)} w [] 0 d\n");
+            foreach (var line in strokes)
+            {
+                Path(w, line);
+                if (SvgExport.Stroke(line) != SvgExport.LineStroke.Arrow)
+                    continue;
+                var head = SvgExport.Head(line);
+                w.Append(CultureInfo.InvariantCulture, $"{N(head[0].X)} {N(head[0].Y)} m {N(head[1].X)} {N(head[1].Y)} l {N(head[2].X)} {N(head[2].Y)} l h f\n");
+            }
+        }
+
+        // Item 6: the value of each dimension, or "lost", as in the SVG file. ADR-0258 item 2: at the place of its text beside
+        // its line (DimensionLines.TextPlace), or centred at its place when it has no line.
         foreach (var dimension in sheet.Dimensions)
-            Label(w, SvgExport.Value(dimension, "\u00d8"), dimension.X, dimension.Y, 3.5, centred: true);
+        {
+            var (x, y, anchor) = DimensionLines.TextPlace(dimension, 3.5);
+            Label(w, SvgExport.Value(dimension, "\u00d8"), x, y, 3.5, anchor);
+        }
+
         return w.ToString();
     }
 
@@ -246,8 +268,17 @@ public static class PdfExport
     // ADR-0161 item 6: a text of Helvetica at its place; a centred text has its middle at the place on its base line, with the
     // width from the metrics of the font.
     private static void Label(StringBuilder w, string text, double x, double y, double size, bool centred)
+        => Label(w, text, x, y, size, centred ? "middle" : "start");
+
+    // The anchor is the one of SVG: "start", "middle" or "end" of the text at x.
+    private static void Label(StringBuilder w, string text, double x, double y, double size, string anchor)
     {
-        var start = centred ? x - (Width(text) * size / 2000) : x;
+        var start = anchor switch
+        {
+            "middle" => x - (Width(text) * size / 2000),
+            "end" => x - (Width(text) * size / 1000),
+            _ => x,
+        };
         w.Append(CultureInfo.InvariantCulture, $"BT /F1 {N(size)} Tf {N(start)} {N(y)} Td {Literal(text)} Tj ET\n");
     }
 

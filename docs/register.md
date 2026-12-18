@@ -261,18 +261,6 @@ Exit: a phase gives the phone a project file through the document picker, or the
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
 
-### R-0087 · The PDF and the DXF file of a sheet give no dimension line
-- class: debt
-- opened: 2026-11-29
-- due: 2027-05-28
-- extended: no
-- refs: `Engine.Core/Export/PdfExport.cs`, `Engine.Core/Export/DxfExport.cs`, `Engine.Core/Drawing/DimensionLines.cs` (`Strokes`), ADR-0203 item 7, TASK-0504
-Since R22d the SVG draws the extension lines, the dimension line and the arrows of each dimension whose length is true, and puts
-its text beside the line. The PDF and the DXF file still write the text only, centred at the place of the dimension, so the three
-files of one sheet do not show the same drawing.
-Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
-accepts the difference.
-
 ### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
 - class: question
 - opened: 2026-12-04
@@ -564,6 +552,20 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0087 · The PDF and the DXF file of a sheet give no dimension line
+- class: debt
+- opened: 2026-11-29
+- due: 2027-05-28
+- extended: no
+- refs: `Engine.Core/Export/PdfExport.cs`, `Engine.Core/Export/DxfExport.cs`, `Engine.Core/Drawing/DimensionLines.cs` (`Strokes`), ADR-0203 item 7, TASK-0504
+Since R22d the SVG draws the extension lines, the dimension line and the arrows of each dimension whose length is true, and puts
+its text beside the line. The PDF and the DXF file still write the text only, centred at the place of the dimension, so the three
+files of one sheet do not show the same drawing.
+Exit: a task writes `DimensionLines.Strokes` and `DimensionLines.TextPlace` in the PDF and the DXF file with a test, or the owner
+accepts the difference.
+Closed 2026-12-18 · fixed · TASK-0574 · ADR-0258. The PDF and the DXF file write `DimensionLines.Strokes` and put the text at
+`DimensionLines.TextPlace`, with a test of each file.
 
 ### R-0099 · The review of a fork names no target, so "Remove this" on the fork shows no amber target
 - class: question

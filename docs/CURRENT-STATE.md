@@ -18182,3 +18182,25 @@ New tests: 3 in `ScrewMarksTests`. The test list holds 3994 (2385 in `Engine.Tes
 K30b, P13b step 1, P13b, P19, K18, R51). The failed runs since the entry v0.556: attempt 1 of run 50330440611
 of the branch of K18, whose macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50330440611 (`9ad6fe46`,
 v0.556) passed on each job; this entry records it, and TASK-0572 gets its last box and a line.
+
+## v0.558 — The PDF and the DXF file draw the dimension lines (P0.222, TASK-0574)
+
+Phase P0.222 closes register entry R-0087. ADR-0258 records the options and amends ADR-0203 item 7.
+
+**What changed.** The PDF file and the DXF file of a sheet write the extension lines, the dimension line and the arrows of each
+dimension whose length is true, as the SVG file does since R22d. The text of such a dimension goes above a horizontal line or
+ends left of a vertical line. A dimension that is not true keeps its text only, centred at its place. In the DXF file the lines
+are LINE entities and the heads are SOLID entities, on the layer of the texts.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `PdfExportTests` and `DxfExportTests` each get one test of a horizontal, a
+vertical and an untrue dimension. Eight injections, each restored from its saved text, made the new tests fail (TASK-0574).
+
+Not verified:
+- No reader program opened the files. The tests read the text of each file.
+
+New tests: 2. The test list holds 3996 (2387 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1201 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 12 of 15 (R-0087 closed). New diagnostic codes: none. Open findings: 0 critical, 1 high,
+12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 7; a P0 phase
+is not a product milestone. The failed runs since the entry v0.557: none. Run 50336144301 of the branch of R51 (`9a7b97da`, v0.557)
+passed on each job; this entry records it, and TASK-0573 gets its last box and a line.

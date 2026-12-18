@@ -493,4 +493,34 @@ public sealed class PdfExportTests : IDisposable
         Assert.Equal(778 + 556 + 556, PdfExport.Width("\u00d816"));
         Assert.Contains($"BT /F1 3.5 Tf {PdfExport.N(120 - (1890 * 3.5 / 2000))} 30 Td (\\33016) Tj ET\n", content, StringComparison.Ordinal);
     }
+
+    // ADR-0258 items 1 and 2 (TASK-0574): a dimension whose length is true gets its extension lines, its dimension line and its
+    // arrows, thin, as in the SVG file; its text goes above a horizontal line and ends left of a vertical line. A dimension whose
+    // length is not true keeps its text only, centred at its place.
+    [Fact]
+    public void A_True_Dimension_Has_Its_Lines_And_Its_Text_Beside_Them()
+    {
+        var horizontal = new SheetDimensionInfo(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "constraint", 90, 40, false, "length", 20)
+        {
+            Line = new SheetDimensionLine(80, 30, 100, 30, true),
+        };
+        var vertical = new SheetDimensionInfo(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "constraint", 190, 40, false, "length", 40)
+        {
+            Line = new SheetDimensionLine(200, 20, 200, 60, true),
+        };
+        var oblique = vertical with { DimensionId = Guid.NewGuid(), Line = vertical.Line with { TrueLength = false } };
+
+        var content = Content(Sheet([], [horizontal, vertical]));
+        var lines = content[content.IndexOf("% Dimension lines.\n0.25 w [] 0 d\n", StringComparison.Ordinal)..];
+        lines = lines[..lines.IndexOf("BT ", StringComparison.Ordinal)];
+        Assert.Equal(8, lines.Split(" l S\n").Length - 1);
+        Assert.Equal(4, lines.Split(" l h f\n").Length - 1);
+        Assert.Contains("80 31 m 80 42 l S\n", lines, StringComparison.Ordinal);
+        Assert.Contains($"BT /F1 3.5 Tf {PdfExport.N(90 - (PdfExport.Width("20") * 3.5 / 2000))} 41 Td (20) Tj ET\n", content, StringComparison.Ordinal);
+        Assert.Contains($"BT /F1 3.5 Tf {PdfExport.N(189 - (PdfExport.Width("40") * 3.5 / 1000))} 38.25 Td (40) Tj ET\n", content, StringComparison.Ordinal);
+
+        var text = Content(Sheet([], [oblique]));
+        Assert.DoesNotContain("% Dimension lines.", text, StringComparison.Ordinal);
+        Assert.Contains($"BT /F1 3.5 Tf {PdfExport.N(190 - (PdfExport.Width("40") * 3.5 / 2000))} 40 Td (40) Tj ET\n", text, StringComparison.Ordinal);
+    }
 }
