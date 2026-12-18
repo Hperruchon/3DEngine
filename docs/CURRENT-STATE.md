@@ -18518,3 +18518,30 @@ New tests: 0. The test list holds 4031 (2411 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 12 medium and 27
 low. The failed runs since the entry v0.568: none. Run 50399342845 of the branch of K6c (`8ae19d0f`) and run 50400901421 of its
 merge `e1c833c9` on `main` passed at attempt 1; TASK-0584 gets its last box and a line.
+
+## v0.570 — The name of a body in the STEP file (K6d, TASK-0586)
+
+Row K6d. ADR-0070 item 6 keeps the name and the colour of a body in the file for a later slice of K6, and the review of
+2026-12-18 (b) recommends the name first. The session took the recommended option under the autonomous order of the owner;
+ADR-0269 records the options. No field of `Engine.Contracts` changes.
+
+**What changed.** The solid of a body with a name has that name; a body with no name keeps its identifier, so a file with no
+names has the same bytes as before, and the hash of ADR-0070 item 1 does not change. `StepExport.Text` writes a name in ASCII as
+ISO 10303-21 gives it: an apostrophe and a reverse solidus doubled, and one directive `\X2\` or `\X4\`, ended by `\X0\`, for each
+run of other characters. The surface, the command line and "Export STEP..." of the window read the same writer.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `StepExportTests.A_Name_Is_A_String_Of_The_Standard_In_Ascii` (eight
+cases) and `StepExportTests.Each_Solid_Has_The_Name_Of_Its_Body_Or_Its_Identifier` hold the decision. Eight injections, each
+restored from its saved text, made a named test fail: the name ignored, no doubled apostrophe, no doubled reverse solidus, no
+end directive, `\X2\` for a code point above the basic plane, no end before `\X4\`, the name dropped by the Document path, and
+one directive for each character (TASK-0586).
+
+Not verified:
+- No program of another vendor read a file with a name. The tests read the text of the file.
+
+New tests: 9 in `StepExportTests`. The test list holds 4040 (2420 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 27 low; the files of this task hold no open finding. Product milestones since the review of
+v0.568: 1 (K6d). The failed runs since the entry v0.569: none. Run 50403021478 of the branch of the review (`f636a7d5`) passed
+at attempt 1; TASK-0585 gets its last box and a line.

@@ -24,7 +24,7 @@ public static class StepExport
     public static (byte[]? Content, ErrorDetail? Error) Write(Document document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var solids = new List<(Guid Body, Brep Brep)>();
+        var solids = new List<(Guid Body, string? Name, Brep Brep)>();
         foreach (var record in document.Bodies.OrderBy(body => body.Handle.Id))
         {
             // ADR-0083 item 4 (TASK-0258): a mesh body is exported as STL only.
@@ -44,7 +44,8 @@ public static class StepExport
                 return Refused(record.Handle.Id, ex.Message);
             }
 
-            solids.Add((record.Handle.Id, brep));
+            // ADR-0269 item 1 (phase K6d, TASK-0586): the solid has the name of its body.
+            solids.Add((record.Handle.Id, record.Name, brep));
         }
 
         return Write(solids);
@@ -54,13 +55,21 @@ public static class StepExport
     public static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, Brep Brep)> solids)
     {
         ArgumentNullException.ThrowIfNull(solids);
-        var planned = new List<(Guid Body, Brep Brep, IReadOnlyList<Solid> Solids)>();
-        foreach (var (body, brep) in solids)
+        return Write([.. solids.Select(solid => (solid.Body, (string?)null, solid.Brep))]);
+    }
+
+    // ADR-0269 item 1 (phase K6d, TASK-0586): the file of B-Reps of the kernel, each one under the name of its body, or under the
+    // identifier of its body for a body with no name.
+    public static (byte[]? Content, ErrorDetail? Error) Write(IReadOnlyList<(Guid Body, string? Name, Brep Brep)> solids)
+    {
+        ArgumentNullException.ThrowIfNull(solids);
+        var planned = new List<(Guid Body, string? Name, Brep Brep, IReadOnlyList<Solid> Solids)>();
+        foreach (var (body, name, brep) in solids)
         {
             var (plan, reason) = Plan(brep);
             if (plan is null)
                 return Refused(body, reason!);
-            planned.Add((body, brep, plan));
+            planned.Add((body, name, brep, plan));
         }
 
         var file = new Writer();
@@ -87,8 +96,8 @@ public static class StepExport
         var placement = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(origin)},{Ref(z)},{Ref(x)})");
 
         var items = new List<int> { placement };
-        foreach (var (body, brep, plan) in planned)
-            items.AddRange(Body(file, body, brep, plan));
+        foreach (var (body, name, brep, plan) in planned)
+            items.AddRange(Body(file, body, name, brep, plan));
 
         var representation = file.Add($"ADVANCED_BREP_SHAPE_REPRESENTATION('',({string.Join(',', items.Select(Ref))}),{Ref(context)})");
         file.Add($"SHAPE_DEFINITION_REPRESENTATION({Ref(shape)},{Ref(representation)})");
@@ -123,6 +132,47 @@ public static class StepExport
         var e = text.AsSpan().IndexOfAnyInRange('A', 'Z');
         var (mantissa, exponent) = e < 0 ? (text, "") : (text[..e], text[e..]);
         return mantissa.Contains('.', StringComparison.Ordinal) ? mantissa + exponent : mantissa + "." + exponent;
+    }
+
+    // ADR-0269 item 2: the text of a string of ISO 10303-21, with no quotes around it. A printable ASCII character stays, an
+    // apostrophe and a reverse solidus are doubled, and each run of other characters is one directive \X2\ (four hexadecimal
+    // digits for each character of the basic plane) or \X4\ (eight digits for each code point above it), ended by \X0\. So
+    // each name gives the same ASCII bytes on each platform.
+    public static string Text(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var text = new StringBuilder();
+        string? open = null;
+        foreach (var rune in value.EnumerateRunes())
+        {
+            var code = rune.Value;
+            if (code is >= 0x20 and <= 0x7E)
+            {
+                if (open is not null)
+                {
+                    text.Append(@"\X0\");
+                    open = null;
+                }
+
+                text.Append(code switch { '\'' => "''", '\\' => @"\\", _ => ((char)code).ToString() });
+                continue;
+            }
+
+            var wide = code > 0xFFFF ? @"\X4\" : @"\X2\";
+            if (open != wide)
+            {
+                if (open is not null)
+                    text.Append(@"\X0\");
+                text.Append(wide);
+                open = wide;
+            }
+
+            text.Append(code.ToString(code > 0xFFFF ? "X8" : "X4", CultureInfo.InvariantCulture));
+        }
+
+        if (open is not null)
+            text.Append(@"\X0\");
+        return text.ToString();
     }
 
     private static (byte[]? Content, ErrorDetail? Error) Refused(Guid body, string reason)
@@ -317,7 +367,7 @@ public static class StepExport
 
     // Item 2: the entities of one body, from the leaves up, so each reference names an earlier instance. The result is the
     // list of its solids, one for each outer shell.
-    private static List<int> Body(Writer file, Guid body, Brep brep, IReadOnlyList<Solid> solids)
+    private static List<int> Body(Writer file, Guid body, string? label, Brep brep, IReadOnlyList<Solid> solids)
     {
         var points = brep.Vertices.Select(p => file.Add($"CARTESIAN_POINT('',{Triple(p.ToDoubles())})")).ToList();
         var vertices = points.Select(p => file.Add($"VERTEX_POINT('',{Ref(p)})")).ToList();
@@ -366,7 +416,8 @@ public static class StepExport
             faces.Add(file.Add($"ADVANCED_FACE('',({string.Join(',', bounds.Select(Ref))}),{Ref(plane)},.T.)"));
         }
 
-        var name = body.ToString("D", CultureInfo.InvariantCulture);
+        // ADR-0269 item 1: the name of the body, or its identifier for a body with no name.
+        var name = string.IsNullOrEmpty(label) ? body.ToString("D", CultureInfo.InvariantCulture) : Text(label);
         int Closed(int shell) => file.Add($"CLOSED_SHELL('',({string.Join(',', brep.Shells[shell].Select(f => Ref(faces[f])))}))");
         return [.. solids.Select(solid =>
         {

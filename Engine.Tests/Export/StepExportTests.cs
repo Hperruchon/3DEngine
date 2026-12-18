@@ -360,6 +360,43 @@ public sealed class StepExportTests : IDisposable
         Assert.Equal(before, await session.Read((document, _) => document.Version));
     }
 
+    // ADR-0269 item 2 (phase K6d, TASK-0586): a name is a string of ISO 10303-21 in ASCII. An apostrophe and a reverse solidus
+    // are doubled, a character outside printable ASCII is a directive \X2\ or \X4\ that \X0\ ends, and one run of such
+    // characters is one directive.
+    [Theory]
+    [InlineData("Shelf", "Shelf")]
+    [InlineData("Bob's \\ part", "Bob''s \\\\ part")]
+    [InlineData("\u00C9tag\u00E8re", "\\X2\\00C9\\X0\\tag\\X2\\00E8\\X0\\re")]
+    [InlineData("\u00E9\u00E8", "\\X2\\00E900E8\\X0\\")]
+    [InlineData("a\tb", "a\\X2\\0009\\X0\\b")]
+    [InlineData("\U0001F600!", "\\X4\\0001F600\\X0\\!")]
+    [InlineData("\u00E9\U0001F600", "\\X2\\00E9\\X0\\\\X4\\0001F600\\X0\\")]
+    [InlineData("", "")]
+    public void A_Name_Is_A_String_Of_The_Standard_In_Ascii(string name, string text)
+        => Assert.Equal(text, StepExport.Text(name));
+
+    // ADR-0269 item 1: the solid of a body with a name has that name, and the solid of a body with no name has the identifier of
+    // its body, as before K6d; the file stays ASCII.
+    [NativeManifoldFact]
+    public async Task Each_Solid_Has_The_Name_Of_Its_Body_Or_Its_Identifier()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var named = await Body(session, new CreateBoxCommand { SizeX = 20, SizeY = 10, SizeZ = 2 });
+        var plain = await Body(session, new CreateBoxCommand { SizeX = 4, SizeY = 4, SizeZ = 4 });
+        Assert.Equal(CommandStatus.Applied, (await session.Apply(new RenameBodyCommand { BodyId = named, NewName = "Bob's \u00E9tag\u00E8re" })).Status);
+
+        var (content, error) = await session.ReadGeometry((document, _) => StepExport.Write(document));
+
+        Assert.True(error is null, $"{error?.Code} {error?.Message}");
+        Assert.All(content!, value => Assert.True(value < 0x80, $"The byte {value} is not ASCII."));
+        var text = Encoding.ASCII.GetString(content!);
+        Assert.Contains("MANIFOLD_SOLID_BREP('Bob''s \\X2\\00E9\\X0\\tag\\X2\\00E8\\X0\\re',", text, StringComparison.Ordinal);
+        Assert.Contains($"MANIFOLD_SOLID_BREP('{plain:D}',", text, StringComparison.Ordinal);
+        Assert.DoesNotContain($"'{named:D}'", text, StringComparison.Ordinal);
+        Assert.Equal(2, StepReader.Parse(content!).Count("MANIFOLD_SOLID_BREP"));
+    }
+
     // Items 2 and 3: a body with a fault gives E-EXPORT-BODY-FAILED with its reason, and a document with no body gives a
     // file with no solid.
     [NativeManifoldFact]
