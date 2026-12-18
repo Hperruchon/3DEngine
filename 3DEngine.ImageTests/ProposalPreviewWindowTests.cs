@@ -5,6 +5,7 @@ using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Preview;
+using Engine.Core.Proposing;
 using Engine.Core.Queries;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Desktop;
@@ -152,7 +153,7 @@ public sealed class ProposalPreviewWindowTests
 
             // The shape is the tessellation of the bracket after the accept: the fork and the Document give one solid.
             var shape = Assert.Single(card.Shapes);
-            Assert.Equal(Engine.Api.Http.ProposalStates.Accepted, (await surface.Host.Proposals.Accept(id))?.State);
+            Assert.Equal(Engine.Core.Proposing.ProposalStates.Accepted, (await surface.Host.Proposals.Accept(id))?.State);
             var accepted = (await surface.Host.Session.Query<Engine.Contracts.Geometry.Tessellation>(new GetTessellationQuery { BodyId = bracket.Body })).Result!;
             Assert.Equal(accepted.Positions, shape.Triangles.Positions);
             Assert.Equal(accepted.Indices, shape.Triangles.Indices);
@@ -170,7 +171,7 @@ public sealed class ProposalPreviewWindowTests
             Assert.True(again.Current);
             Assert.True(again.Version > first.Version);
             Assert.Equal(PreviewStates.Ready, (await surface.Host.Proposals.Preview(second))?.State);
-            Assert.Equal(Engine.Api.Http.ProposalStates.Rejected, desk.Reject(second, null, null).State);
+            Assert.Equal(Engine.Core.Proposing.ProposalStates.Rejected, desk.Reject(second, null, null).State);
             Assert.Empty(desk.Preview(second)?.Shapes ?? []);
         });
     }

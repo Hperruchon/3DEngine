@@ -17974,3 +17974,34 @@ the states of the findings of the window come from the ledger entries of their t
 New tests: 0. The test list holds 3968 (2364 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1196 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 12 medium and 26
 low. The failed runs since the entry v0.549: none.
+
+## v0.551 — The queue of the proposals in the session layer, and a proposal on the phone (P29, TASK-0567)
+
+Row P29 (G12 item 6 A of 2026-12-06). The queue of the proposals was in the surface library, so the phone, which has no HTTP
+surface, showed no proposal (ADR-0092 item 8). On 2026-12-18 the owner ordered autonomous work on the roadmap until 2026-12-20
+with no design questions; the session took the recommended option for C1 to C3, and ADR-0251 records the options.
+
+**What changed.** The queue (`Proposals`, its previews, the comparison of two previews) and its records move from
+`Engine.Api.Http` to `Engine.Core/Proposing/`, with no change of a member, a lock, a limit or a state. The routes of the surface
+read the same queue. The comparison of the outputs of two results uses one set of JSON options of `Engine.Core` for both. The
+host with no surface (`LocalSessionHost`), which the phone runs, keeps a queue with previews on forks and gives the window the
+desk of the proposals; `3DEngine.App/QueueDesk.cs` holds the parts of the desk that both hosts use. No agent posts on the phone
+yet, so only a caller in the process adds a proposal there. Thirteen ADRs get the new paths in their affects fields, and the
+lists "create" of TASK-0326, TASK-0456 and TASK-0463 name the new paths, each with a line that says so.
+
+**Proof.** A local run on Windows passed each test, and the project of the phone built with 0 warnings. The run of continuous
+integration of the branch follows in the next commit. `PhoneProposalTests` (2 tests): the host of the phone gives the window a
+card, a preview on a fork and an accept that renames the body, with no HTTP; a reject applies nothing and keeps the reason. The
+tests of the queue, the routes and the window pass with no change of an assertion. Three injections, each restored from its
+saved text, made a named test fail: a host with no factory of forks and a desk with no queue
+(`The_Host_Of_The_Phone_Shows_A_Proposal_With_No_Http`), and a comparison that ignores the outputs
+(`ProposalAcceptTests.Two_Previews_Compare_By_Their_Content`). A clean build gave 0 warnings.
+
+Not verified:
+- No agent posts on the phone, so a person sees no proposal there in use (ADR-0251 item 4).
+- The window of the phone with a proposal ran in no test: the test reads the desk that the window reads.
+
+New tests: 2 in `PhoneProposalTests`. The test list holds 3970 (2364 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 12 medium and 26 low. The files of this task hold two open findings, not made worse: E269 and E270 (`AgentFork.cs`), which
+gets one line `using` only. Product milestones since the review of v0.549: 1 (P29). The failed runs since the entry v0.550: none.

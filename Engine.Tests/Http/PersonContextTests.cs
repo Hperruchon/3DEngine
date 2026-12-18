@@ -6,6 +6,7 @@ using Engine.Api.Http;
 using Engine.Api.Http.WebSockets;
 using Engine.Contracts;
 using Engine.Core;
+using Engine.Core.Proposing;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;

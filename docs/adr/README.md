@@ -97,7 +97,7 @@ names. Do not read all of them.
 | [0089](0089-the-cone-the-sphere-and-the-torus-are-closed-meshes.md) | The cone, the sphere and the torus are closed meshes that the engine makes | Accepted | Geometry, kernel | — | — |
 | [0090](0090-the-answer-of-a-save-lists-its-warnings.md) | The HTTP answer of a save lists its warnings | Accepted | Surface, persistence | 0030 | — |
 | [0091](0091-the-fonts-of-the-redesign.md) | The interface draws with Instrument Sans, and a value on an edge with JetBrains Mono | Amended | Clients, rendering | 0027, 0078 | 0117, 0175 |
-| [0092](0092-an-agent-proposes-and-the-person-accepts.md) | An agent proposes commands, and the person accepts or rejects them | Amended | Surface, clients | — | 0107, 0108, 0110, 0111, 0113, 0130, 0133, 0134, 0135, 0136, 0177, 0185, 0187, 0188, 0217, 0218, 0220, 0223, 0242, 0243 |
+| [0092](0092-an-agent-proposes-and-the-person-accepts.md) | An agent proposes commands, and the person accepts or rejects them | Amended | Surface, clients | — | 0107, 0108, 0110, 0111, 0113, 0130, 0133, 0134, 0135, 0136, 0177, 0185, 0187, 0188, 0217, 0218, 0220, 0223, 0242, 0243, 0251 |
 | [0093](0093-the-layout-of-the-mix-has-no-panel-chrome.md) | The layout of the mix has a top bar, a panel with no chrome and a status line at the lower right | Amended | Clients, rendering | 0080 | 0099, 0100, 0113, 0124, 0127, 0174, 0229 |
 | [0094](0094-a-framed-part-fills-45-percent-of-the-picture.md) | A framed part fills 45 % of the half picture, as in the render of the mix | Accepted | Clients, rendering | 0025 | — |
 | [0095](0095-the-look-of-the-orbit-ring.md) | The ring has the look of the orbit of the render, with a guide, icons and a caption | Amended | Clients, rendering | 0081, 0086 | 0108 |
@@ -255,6 +255,7 @@ names. Do not read all of them.
 | [0248](0248-the-targets-of-the-review-of-a-fork.md) | The targets of the review of a fork | Accepted | Agent, surface | 0220, 0242 | — |
 | [0249](0249-a-change-of-the-limits-of-a-joint.md) | A change of the limits of a joint keeps the joint, its identifier and its value | Accepted | Contracts, assembly, agent | 0185, 0187, 0193 | — |
 | [0250](0250-the-print-measures-of-the-geometry.md) | The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies | Accepted | Geometry, assembly, agent | — | — |
+| [0251](0251-the-proposal-queue-in-the-session-layer.md) | The queue of the proposals is in the session layer, so a host with no surface shows a proposal | Accepted | Agent, clients | 0092 | — |
 
 ## Topics
 

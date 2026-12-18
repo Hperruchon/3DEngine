@@ -1,6 +1,7 @@
 using System.Numerics;
 using Engine.Api.Http;
 using Engine.Contracts;
+using Engine.Core.Proposing;
 using ThreeDEngine.Desktop;
 using ThreeDEngine.Desktop.Ui;
 using ThreeDEngine.Vulkan;

@@ -5,6 +5,7 @@ using Engine.Api.Http;
 using Engine.Contracts;
 using Engine.Core;
 using Engine.Core.Geometry;
+using Engine.Core.Proposing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;

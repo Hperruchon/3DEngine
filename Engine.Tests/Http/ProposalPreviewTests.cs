@@ -11,6 +11,7 @@ using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Geometry;
 using Engine.Core.Preview;
+using Engine.Core.Proposing;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
 using Engine.Tests.Assembly;

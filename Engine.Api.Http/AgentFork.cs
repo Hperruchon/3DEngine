@@ -4,6 +4,7 @@ using Engine.Contracts.Geometry;
 using Engine.Core;
 using Engine.Core.Assets;
 using Engine.Core.Preview;
+using Engine.Core.Proposing;
 
 namespace Engine.Api.Http;
 

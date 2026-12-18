@@ -9,7 +9,7 @@ governed-by: [0004, 0007, 0013, 0015, 0016, 0019, 0024, 0025, 0027, 0029, 0030, 
 writes:
   create:
     - tasks/TASK-0326-the-agent-arc.md
-    - Engine.Api.Http/Proposals.cs
+    - Engine.Core/Proposing/Proposals.cs
     - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
     - Engine.Tests/Http/ProposalsEndpointTests.cs
     - 3DEngine.App/Ui/DesktopUi.Proposal.cs
@@ -95,3 +95,5 @@ Weakest:    a command line shows the values of its parameters, and an identifier
   of the engine, so the window undoes each command of an accept. Local: the gates, a clean build with zero warnings, the
   tests of the solution and the phone project.
 - 2026-11-09: run 42568869630 passed. Closed at v0.309.
+- 2026-12-18: TASK-0567 (ADR-0251) moved `Engine.Api.Http/Proposals.cs` to `Engine.Core/Proposing/Proposals.cs`, so the list "create" names the new path. This task
+  made the file at the old path.

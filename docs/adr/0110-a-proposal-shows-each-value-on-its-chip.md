@@ -15,6 +15,7 @@ affects:
   - 3DEngine.App/NativeThreeDEngine.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.ImageTests/PendingChipTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/PendingChipTests.cs
 ---
 
@@ -106,3 +107,5 @@ while that body is selected.
   the proposal keeps its form until R18i.
 - 2026-11-14 · TASK-0358 · ADR-0130 item 1 amends item 2: the row of a proposed value gives the value now crossed out and
   the proposed value in amber.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

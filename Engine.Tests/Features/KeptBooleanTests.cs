@@ -349,10 +349,10 @@ public sealed class KeptBooleanTests : IDisposable
         var kept = KernelProjection.BooleansKept;
 
         var proposals = new List<Guid>();
-        for (var i = 0; i < Engine.Api.Http.Proposals.MostOpen; i++)
+        for (var i = 0; i < Engine.Core.Proposing.Proposals.MostOpen; i++)
         {
             var command = new TranslateCommand { BodyId = cut, Dx = i + 1, Dy = 0, Dz = 0 };
-            var text = new Engine.Api.Http.ProposedCommand("Translate", 1, new Dictionary<string, System.Text.Json.JsonElement>(), command.CommandId, null);
+            var text = new Engine.Core.Proposing.ProposedCommand("Translate", 1, new Dictionary<string, System.Text.Json.JsonElement>(), command.CommandId, null);
             var summary = $"Move {i}";
             var added = await session.Read((document, _) => host.Proposals.Add(summary, [(text, command)], document));
             proposals.Add(added!.Id);
@@ -362,7 +362,7 @@ public sealed class KeptBooleanTests : IDisposable
             await Applied(session, new RenameBodyCommand { BodyId = cut, NewName = $"Plate {i}" });
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         foreach (var id in proposals)
-            Assert.Equal(Engine.Api.Http.PreviewStates.Ready, (await host.Proposals.Preview(id, limit.Token))?.State);
+            Assert.Equal(Engine.Core.Proposing.PreviewStates.Ready, (await host.Proposals.Preview(id, limit.Token))?.State);
 
         Assert.Equal(kept, KernelProjection.BooleansKept);
         Assert.True(KernelProjection.IsBooleanKept(session.DocumentId, step), "A fork pushed out the kept result of the cut.");

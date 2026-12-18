@@ -1,6 +1,7 @@
 using Engine.Api.Http;
 using Engine.Contracts;
 using Engine.Core;
+using Engine.Core.Proposing;
 using ThreeDEngine.Desktop.Ui;
 
 namespace ThreeDEngine.Desktop;
@@ -33,13 +34,9 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
 
     public int Listeners => Host.Listeners;
 
-    public IReadOnlyList<ProposalCard> Waiting()
-        => [.. Host.Proposals.Waiting().Select(proposal => new ProposalCard(proposal.Id, proposal.Summary,
-            [.. proposal.Commands.Select(command => ProposalCard.Line(command.Name, command.Parameters))], proposal.Stale, proposal.State == ProposalStates.Applying,
-            [.. proposal.Commands.Select(command => ProposedValues.Of(command.Name, command.Parameters))], [.. proposal.Commands.Select(command => command.CommandId)],
-            [.. proposal.Commands.Select(command => ProposedSheet.ItemOf(command.Name, command.Parameters, command.CommandId))],
-            // ADR-0243 item 2 (phase R39, TASK-0556): the targets that the window draws in amber.
-            [.. (proposal.Targets ?? []).Select(target => new ProposalTarget(target.BodyId, target.Face, target.Edge is { } edge ? (edge.First, edge.Second) : null))]))];
+    // ADR-0251 item 3 (phase P29, TASK-0567): the cards, the outcomes and the previews come from QueueDesk, which the host with
+    // no surface uses too.
+    public IReadOnlyList<ProposalCard> Waiting() => QueueDesk.Waiting(Host.Proposals);
 
     // ADR-0220 item 5 (phase P27, TASK-0529): the count of the commands of the fork of the agent, for "AGENT IS WORKING".
     public int? Working() => Host.Fork?.Count();
@@ -48,24 +45,14 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
     public bool AgentDirect { get; }
 
     // ADR-0188 item 6 (phase P16, TASK-0463): seen is the version of the preview that the panel showed, or null.
-    public async Task<ProposalOutcome> Accept(Guid id, long? seen) => Outcome(await Host.Proposals.Accept(id, seen).ConfigureAwait(false));
+    public Task<ProposalOutcome> Accept(Guid id, long? seen) => QueueDesk.Accept(Host.Proposals, id, seen);
 
     // ADR-0217 item 1 (phase P26, TASK-0526): the reason and the text of the person go to the answer of the proposal.
-    public ProposalOutcome Reject(Guid id, string? reason, string? text) => Outcome(Host.Proposals.Reject(id, reason, text));
+    public ProposalOutcome Reject(Guid id, string? reason, string? text) => QueueDesk.Reject(Host.Proposals, id, reason, text);
 
     // ADR-0187 item 3: the last preview of the proposal with its shapes, from the lock of the queue only, or null. ADR-0188 item
     // 6: with the code of the note of an accept that applied nothing because the result changed.
-    public PreviewCard? Preview(Guid id)
-        => Host.Proposals.Kept(id) is not { Preview: var preview } kept
-            ? null
-            : new PreviewCard(preview.ProposalId, preview.DocumentVersion, kept.Current, preview.Error?.Code, preview.FailedIndex, preview.FailedCode,
-                preview.Bodies, preview.Sketches ?? [], preview.Measures ?? [], preview.Checks ?? [], kept.Shapes, kept.ShapesLeftOut, kept.Held)
-            {
-                // ADR-0246 item 6 (phase P25, TASK-0559).
-                Dependants = preview.Dependants ?? [],
-                // ADR-0249 item 4 (phase K31, TASK-0564).
-                Limits = preview.Limits ?? [],
-            };
+    public PreviewCard? Preview(Guid id) => QueueDesk.Preview(Host.Proposals, id);
 
     // ADR-0243 item 1 (phase R39, TASK-0556): the context of the window as the message of the surface. The host checks its form; a
     // refused message keeps the last one, and the window has no line for it, because the person did nothing wrong.
@@ -83,8 +70,4 @@ internal sealed class HostedSession : ISessionHost, IProposalDesk
             context.View is { } view ? new ContextVector(view.X, view.Y, view.Z) : null,
             context.Tool,
             context.Proposal);
-
-    private static ProposalOutcome Outcome(Proposal? proposal)
-        => proposal is null ? ProposalOutcome.Gone
-            : new(proposal.State, proposal.Results.Count(result => result.Status == CommandStatus.Applied), proposal.Commands.Count, proposal.FailedIndex, proposal.FailedCode, proposal.Held?.Code);
 }

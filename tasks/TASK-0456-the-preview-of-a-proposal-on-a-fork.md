@@ -11,7 +11,7 @@ writes:
     - tasks/TASK-0456-the-preview-of-a-proposal-on-a-fork.md
     - docs/adr/0185-the-preview-of-a-proposal-on-a-fork.md
     - Engine.Core/Preview/DocumentFork.cs
-    - Engine.Api.Http/Proposals.Preview.cs
+    - Engine.Core/Proposing/Proposals.Preview.cs
     - Engine.Tests/Http/ProposalPreviewTests.cs
   modify:
     - Engine.Core/DiagnosticCodes.cs
@@ -174,3 +174,5 @@ give 0 warnings.
   route, the factory of each host, the code `E-API-PREVIEW-FAILED`, the guide example, ten tests, the injections, the rows
   P15a and P15b, and the ledger entry v0.440.
 - 2026-11-22: run 45022828650 of `486d4bfc` passed on each job. Closed at v0.440.
+- 2026-12-18: TASK-0567 (ADR-0251) moved `Engine.Api.Http/Proposals.Preview.cs` to `Engine.Core/Proposing/Proposals.Preview.cs`, so the list "create" names the new path. This task
+  made the file at the old path.

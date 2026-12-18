@@ -11,8 +11,8 @@ amended-by: ['0187', '0188', '0220', '0247', '0249']
 affects:
   - Engine.Core/Preview/**
   - Engine.Core/Features/KernelProjection.cs
-  - Engine.Api.Http/Proposals.cs
-  - Engine.Api.Http/Proposals.Preview.cs
+  - Engine.Core/Proposing/Proposals.cs
+  - Engine.Core/Proposing/Proposals.Preview.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
   - Engine.Api.Http/EngineHost.cs
   - Engine.Api.Http/EngineSurface.cs
@@ -269,3 +269,5 @@ serves P16, R25, K12 and P15b.
   `GetBoundingBox` on the fork.
 - 2026-12-17 · TASK-0564 · ADR-0249 item 4 amends item 4: the preview also gives `limits`, each joint whose limits the commands
   change, with the limits before and after.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

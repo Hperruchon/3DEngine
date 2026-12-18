@@ -98,7 +98,7 @@ internal static class PhoneHost
                 // turn and the window, so each way out of Run disposes it; until TASK-0272 a stale session and a timeout of the
                 // window left its session and its native backend. ADR-0219 item 2 (TASK-0528): an end at the destroy of the
                 // activity keeps it.
-                host = document?.Host ?? new LocalSessionHost(create(), assets);
+                host = document?.Host ?? new LocalSessionHost(create(), assets, create);
                 number = document?.Number ?? Interlocked.Increment(ref s_documents);
                 while (true)
                 {
@@ -115,7 +115,7 @@ internal static class PhoneHost
                     if (step is Session.NewPart or Session.NewPartAfterLostSurface)
                     {
                         host.Dispose();
-                        host = new LocalSessionHost(create(), assets);
+                        host = new LocalSessionHost(create(), assets, create);
                         number = Interlocked.Increment(ref s_documents);
                         Console.Error.WriteLine($"3DEngine: a new part document, document {number}.");
                         // E184 (TASK-0281): after a lost surface the next engine waits. ADR-0219 item 1: for a surface.

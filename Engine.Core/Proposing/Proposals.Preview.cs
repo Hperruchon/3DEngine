@@ -4,7 +4,7 @@ using Engine.Core;
 using Engine.Core.Assets;
 using Engine.Core.Preview;
 
-namespace Engine.Api.Http;
+namespace Engine.Core.Proposing;
 
 // ADR-0185 (phase P15a, TASK-0456): the preview of each proposal of the queue, on a fork of the Document. The owner answered
 // Q2 to Q5 of the third codebase review of 2026-11-21 with option A on 2026-11-22.

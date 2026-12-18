@@ -194,8 +194,8 @@ public sealed class RejectReasonTests
     [Fact]
     public void The_Values_Of_The_Window_Are_The_Values_Of_The_Surface()
     {
-        Assert.Equal(Engine.Api.Http.ProposalReasons.Known, DesktopUi.RejectReasons.Where(reason => reason.Value is not null).Select(reason => reason.Value!));
+        Assert.Equal(Engine.Core.Proposing.ProposalReasons.Known, DesktopUi.RejectReasons.Where(reason => reason.Value is not null).Select(reason => reason.Value!));
         Assert.Null(DesktopUi.RejectReasons[^1].Value);
-        Assert.Equal(Engine.Api.Http.ProposalReasons.MostText, DesktopUi.MostRejectText);
+        Assert.Equal(Engine.Core.Proposing.ProposalReasons.MostText, DesktopUi.MostRejectText);
     }
 }

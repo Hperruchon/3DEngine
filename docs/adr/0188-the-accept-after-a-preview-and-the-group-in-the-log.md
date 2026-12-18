@@ -20,9 +20,9 @@ affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
   - Engine.Core/Preview/**
-  - Engine.Api.Http/Proposals.cs
-  - Engine.Api.Http/Proposals.Preview.cs
-  - Engine.Api.Http/PreviewContent.cs
+  - Engine.Core/Proposing/Proposals.cs
+  - Engine.Core/Proposing/Proposals.Preview.cs
+  - Engine.Core/Proposing/PreviewContent.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.App/StepTexts.cs
   - 3DEngine.App/ProposalPreview.cs
@@ -39,6 +39,7 @@ affects:
   - 3DEngine.ImageTests/ProposalArcTests.cs
   - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
   - 3DEngine.ImageTests/ProposedSheetTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: Engine.Tests/Http/ProposalAcceptTests.cs
 notes: P16 (TASK-0463). ADR-0157 items 9 and 10 give the row; the owner answered Q2, Q3, Q4 and Q6 of the codebase review of 2026-11-23 with option A on 2026-11-23, and ordered "Start P16" on 2026-11-24.
 ---
@@ -213,3 +214,5 @@ bytes, so each older file opens and replays as before.
   its status line; a client of the surface still cannot give it (phase R49).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

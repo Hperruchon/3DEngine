@@ -15,10 +15,12 @@ affects:
   - Engine.Api.Http/Json/ApiJson.cs
   - Engine.Api.Http/Endpoints/ContextEndpoint.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Api.Http/Proposals.cs
+  - Engine.Core/Proposing/Proposals.cs
   - Engine.Api.Http/WebSockets/EventBroadcaster.cs
   - Engine.Tests/Http/PersonContextTests.cs
   - docs/guides/agent-loop.md
+  - Engine.Core/Proposing/SelectionPath.cs
+  - 3DEngine.App/LocalSessionHost.cs
 enforced-by: Engine.Tests/Http/PersonContextTests.cs
 notes: P23. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-14.
 ---
@@ -105,3 +107,5 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
 - 2026-12-15 · TASK-0556 · ADR-0243 amends item 1: the desktop window sends the context through its host on each change and at
   the end of an orbit, never once for each frame.
 - 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 3: the review of a fork takes the same targets.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
