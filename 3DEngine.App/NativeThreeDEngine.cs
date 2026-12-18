@@ -48,6 +48,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0038: the drag of the translate gizmo, and the overlay pipeline that draws it.
     private readonly GizmoActions _gizmo = new();
 
+    // ADR-0266 (phase R29, TASK-0582): the drag of the arrow of the selected face, the target that shows in this frame, and the
+    // target kept with the body, its geometry key and the face, so that a frame does not query the size again.
+    private readonly FaceDrag _faceDrag = new();
+    private FaceDrag.Target? _faceShown;
+    private (Guid Body, Guid? Key, Engine.Contracts.Sketch.DatumReference Face, FaceDrag.Target? Target)? _faceKept;
+
     // ADR-0199 (phase R23, TASK-0497): the joints of the session, the drag of the turn handle of a pivot, the read of its travel,
     // and the joint and the frame of the handle that shows now, or null.
     private SessionJoints? _joints;
@@ -403,6 +409,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         _jointShown = JointGizmoShown();
         if (_jointShown is { } jointShown && JointLayout() is { } jointLayout)
             _intents.HitTest = (x, y) => JointGizmo.Press(jointLayout, jointShown, turnPicture, x, y, (px, py) => BodyPoint(px, py) is not null);
+        // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the selected face wins over each other handle.
+        _faceShown = FaceShown();
+        if (_faceShown is { } faceShown && FaceDrag.Arrow(faceShown, Camera, window.width, window.height) is { } faceArrow)
+        {
+            var under = _intents.HitTest;
+            _intents.HitTest = (x, y) => FaceDrag.Hit(faceArrow, x, y) ? GizmoHandle.Face : under?.Invoke(x, y);
+        }
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
@@ -418,6 +431,13 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 _line.Text = AcceptHold.Text;
             if (passed is not { } intent)
                 continue;
+
+            // ADR-0266 item 3 (phase R29, TASK-0582): a drag of the arrow of a face moves its outline, and its end changes the value.
+            if (_actions is not null && _faceDrag.Apply(intent, _faceShown, Camera, window.width, window.height, SendFace, out var faceRejection))
+            {
+                _line.Text = faceRejection ?? _line.Text;
+                continue;
+            }
 
             // ADR-0199 item 4 (phase R23, TASK-0497): a drag of the turn handle turns the drawing, and its end sends one SetJointValue.
             if (_turn is not null && _renderer is not null
@@ -493,6 +513,45 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
     // ADR-0038 item 7: the gizmo shows on the selected body when the body is live and visible,
     // the mode is Scene, and no pad is open.
+    // ADR-0266 items 1 and 2 (phase R29, TASK-0582): the target of the selected face, where the gizmo would show: the mode Scene, no
+    // pad, no home screen and no paper of the lines, a body that is not a mesh and has no fault.
+    private FaceDrag.Target? FaceShown()
+    {
+        var window = _window.Extent;
+        if (_renderer is null || _actions is null || _ui?.Pad is not null || _sketchActions?.Active is not null || Selection is not { } body
+            || window.width == 0 || window.height == 0 || _ui?.HomeShown == true || ViewLines.PaperShows(_ui?.LinesOn == true, Camera))
+            return null;
+        if (_renderer.LiveBodies.FirstOrDefault(live => live.Id == body) is not { Fault: null } live || live.Kind == Engine.Core.Commands.ImportStlCommandHandler.MeshKind)
+            return null;
+        var key = _renderer.KeyOf(body);
+        if (_actions.SelectedFace(key) is not { } face)
+            return null;
+        if (_faceKept is { } kept && kept.Body == body && kept.Key == key && key is not null && kept.Face == face.Reference)
+            return kept.Target;
+        var target = FaceDrag.Of(body, face, _actions.Size, live.Kind, live.Kind == "Extrude" ? _actions.DistanceOf(body, key) : null);
+        _faceKept = (body, key, face.Reference, target);
+        return target;
+    }
+
+    // ADR-0266 item 3: the end of a drag of a face, with the text of its step.
+    private string? SendFace(FaceDrag.Target target, double next)
+    {
+        var text = target.Kind switch
+        {
+            FaceDrag.Extrude => StepTexts.DistanceText(next),
+            FaceDrag.Cylinder => StepTexts.CylinderSizeText(target.Values["radius"], next),
+            _ => StepTexts.BoxSizeText(
+                target.Field == "sizeX" ? next : target.Values["sizeX"], target.Field == "sizeY" ? next : target.Values["sizeY"], target.Field == "sizeZ" ? next : target.Values["sizeZ"]),
+        };
+        return _actions!.ResizeFace(target, next, (commands, group) =>
+        {
+            if (group is { } unit)
+                _steps.ExpectGroup(commands, unit, text);
+            else
+                _steps.Expect(commands[0], text);
+        });
+    }
+
     private GizmoLayout? GizmoLayout()
     {
         var window = _window.Extent;
@@ -803,6 +862,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
         if (Selection is { } faceBody && _actions?.SelectedFace(_renderer.KeyOf(faceBody)) is { } selectedFace)
         {
             var drag = _gizmo.Active is null ? default : _gizmo.Offset;
+            // ADR-0266 item 2 (phase R29, TASK-0582): the outline of the face follows a drag of its arrow along the normal.
+            if (_faceDrag.Active is { } dragged)
+                drag = (dragged.Normal.X * _faceDrag.Offset, dragged.Normal.Y * _faceDrag.Offset, dragged.Normal.Z * _faceDrag.Offset);
+            var arrowShown = _faceDrag.Active ?? _faceShown;
+            var faceArrow = arrowShown is null ? null : FaceDrag.Arrow(arrowShown, Camera, window.width, window.height, _faceDrag.Active is null ? 0 : _faceDrag.Offset);
+            var arrowText = _faceDrag.Active is { } moving ? FaceDrag.Text(moving, FaceDrag.Next(moving, _faceDrag.Offset) ?? 0, _host.Session.LengthUnit) : null;
             var selectedEdge = _actions.SelectedEdge(_renderer.KeyOf(faceBody));
             faceLine = new FaceLine(FaceOverlay.Text(selectedFace, _host.Session.LengthUnit), selectedFace.Normal is not null,
                 FaceOverlay.Of(selectedFace.Outline, Camera, window.width, window.height, drag),
@@ -812,7 +877,8 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 $"Face {selectedFace.Reference.Element}",
                 selectedEdge is null ? null : $"Edge {selectedEdge.First.Element} | {selectedEdge.Second.Element}",
                 // ADR-0245 item 7 (phase P12, TASK-0558): the box or the cylinder that made the face, for "Set size".
-                _actions.PrimitiveKind(selectedFace.Reference.FeatureId) is { } primitiveKind ? new FacePrimitive(selectedFace.Reference.FeatureId, primitiveKind) : null);
+                _actions.PrimitiveKind(selectedFace.Reference.FeatureId) is { } primitiveKind ? new FacePrimitive(selectedFace.Reference.FeatureId, primitiveKind) : null,
+                faceArrow is { } shownArrow ? (shownArrow.Foot, shownArrow.Tip) : null, arrowText);
         }
 
         // ADR-0081 (TASK-0253): the centre of the box of the selected body on the screen, for the tool ring. ADR-0086 item 1

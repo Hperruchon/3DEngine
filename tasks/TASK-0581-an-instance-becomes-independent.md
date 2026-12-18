@@ -67,7 +67,7 @@ One copy of a part can change alone, and the other copies keep following the par
 - [x] A later distance and a Translate of the source do not change the new body of a copy of a pattern, and an open gives the
       same records and solid (`A_Later_Distance_Does_Not_Change_The_New_Body_And_An_Open_Gives_The_Same_Body`).
 - [x] The refusals (`A_Body_That_Is_Not_A_Live_Instance_With_A_Source_Is_Refused`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -84,3 +84,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after K20. The command, the graph before a step, three tests, eleven injections, ADR-0265, R-0103 and
   ledger entry v0.565. Records the green run of TASK-0580. Closed at v0.565.
+- 2026-12-18: run 50383339364 of the branch (`92dcfde3`) passed on each job. Entry v0.566 records it.

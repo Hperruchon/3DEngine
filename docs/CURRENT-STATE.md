@@ -18400,3 +18400,34 @@ Product milestones since the review of v0.549: 12 (P29, K30b, P13b step 1, P13b,
 failed runs since the entry v0.564: attempt 1 of run 50378385362 of the branch of K20 (`97166779`, v0.564) failed in the job
 that builds the APK of the phone: the checkout could not reach github.com. Attempt 2 passed on each job; this entry records the
 run, and TASK-0580 gets its last box and a line.
+
+## v0.566 — A drag of a face changes its value (R29, TASK-0582)
+
+Row R29 comes after P12. ADR-0157 item 15 asks for the drag of a face as a change of the value that owns it. The list "Next" is
+empty, so the loop of the owner of 2026-12-18 takes the next row that needs nothing from the owner. ADR-0266 records the
+options. No field of `Engine.Contracts` changes, and no command is new.
+
+**What changed.** A selected face of a box, a flat face of a cylinder, or the end face of the selected extrude shows an arrow
+along its normal, with a knob (`FaceDrag`). A drag of the arrow moves the outline of the face and shows the new value beside the
+knob. The end of the drag sends `SetBoxSize`, `SetCylinderSize` or `SetExtrudeDistance`. For a box or a cylinder that is the
+primitive, or a chain of `Translate` and `Rotate` of it, the window also sends a `PlaceBody` by half of the shift in one group,
+so the opposite face stays and Undo takes one step. The result of a boolean and a body that a tight joint holds change about the
+centre and do not move. The new handle `GizmoHandle.Face` takes the press before each other handle.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `FaceDragTests` (5 tests) drives the drag through the intents with the
+native backend and checks the box of the backend: a face of a box and the opposite face, a box that a Translate moved, the result
+of a cut, Undo, a cancel, a size of zero or less, the extrude, a held body and the arrow on the screen. Fourteen injections, each
+restored from its saved text, made a named test fail: no half shift, the full shift, the wrong sign, no check of the chain of
+moves, a boolean in the chain, the start face of an extrude as a target, no check of a positive value, a wider line, no limit of
+the line of sight, the length of the move in place of its part along the arrow, a cancel that sends, the wrong field of a box,
+one command in place of the group, and the placement of the body ignored (TASK-0582).
+
+Not verified:
+- The window did not run with a person. The tests drive the drag with no GPU.
+
+New tests: 5 in `FaceDragTests`. The test list holds 4025 (2406 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1211 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of
+v0.549: 13 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P20b, R29). Run 50383339364 of the branch of
+P20b (`92dcfde3`, v0.565) passed on each job; this entry records it, and TASK-0581 gets its last box and a line.

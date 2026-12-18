@@ -210,7 +210,9 @@ internal sealed record SketchOnSelectedFaceAction : PanelAction;
 // ADR-0245 item 7 (phase P12, TASK-0558): the box or the cylinder that made the face, live or consumed, or null.
 internal sealed record FaceLine(string Text, bool CanSketch, IReadOnlyList<(System.Numerics.Vector2 A, System.Numerics.Vector2 B)> Outline,
     string? EdgeText = null, IReadOnlyList<(System.Numerics.Vector2 A, System.Numerics.Vector2 B)>? Edge = null,
-    string? Name = null, string? EdgeName = null, FacePrimitive? Primitive = null);
+    string? Name = null, string? EdgeName = null, FacePrimitive? Primitive = null,
+    // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the face, whose drag changes its value, and the value during a drag.
+    (System.Numerics.Vector2 Foot, System.Numerics.Vector2 Tip)? Arrow = null, string? ArrowText = null);
 
 // ADR-0245 item 7: the CreateBox or the CreateCylinder that made a face: the identifier of the command and its name.
 internal sealed record FacePrimitive(Guid Feature, string Kind);

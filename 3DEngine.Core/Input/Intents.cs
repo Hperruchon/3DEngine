@@ -61,6 +61,9 @@ public enum GizmoHandle
     // ADR-0241 item 1 (phase R38b2, TASK-0554): a press on the selected body that a joint holds, which moves it along its free
     // motions.
     Body,
+
+    // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the selected face, whose drag changes the value that owns the face.
+    Face,
 }
 
 // ADR-0038 item 5: a drag of a handle of the gizmo. The start gives the handle and the point of

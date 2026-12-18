@@ -39,6 +39,21 @@ internal sealed unsafe partial class DesktopUi
         // ADR-0077 item 4 (phase R12b, TASK-0245): the selected edge over the outline, wider.
         foreach (var (a, b) in face.Edge ?? [])
             Cased(list, a, b, SelectedColour, SelectedEdgeWidth);
+
+        // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the face in the colour of a selected item, with its knob, and the
+        // value during a drag beside the knob.
+        if (face.Arrow is { } arrow)
+        {
+            Cased(list, arrow.Foot, arrow.Tip, SelectedColour, SelectedLineWidth);
+            list.AddCircleFilled(arrow.Tip, FaceDrag.KnobPoints + Theme.CasingWidth, Theme.Casing);
+            list.AddCircleFilled(arrow.Tip, FaceDrag.KnobPoints, SelectedColour);
+            if (face.ArrowText is { } text)
+            {
+                var at = arrow.Tip + new Vector2(FaceDrag.KnobPoints * 2, -ImGui.GetTextLineHeight() / 2);
+                list.AddText(at + Vector2.One, Theme.Casing, text);
+                list.AddText(at, SelectedColour, text);
+            }
+        }
     }
 
     // ADR-0078 item 2 (TASK-0246): a mark of the viewport over a dark casing of 2 pixels on each side, so that it holds
