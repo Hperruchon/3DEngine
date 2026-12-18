@@ -788,6 +788,8 @@ Therefore each approved objective must have a track here.
 - P20b — An instance becomes a body with the shape of its source at the step. v0.565, TASK-0581, ADR-0265.
 - R29 — A drag of the arrow of a selected face changes the size of its box or cylinder, or the distance of its extrude. v0.566,
   TASK-0582, ADR-0266.
+- R28 — An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module. v0.567,
+  TASK-0583, ADR-0267.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1198,7 +1200,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R25 | The preview of a proposal in the window: the new shape in dashed amber lines on the present shape, a switch "before, after, both", a table "measure, before, after", and the state of the solver after (gap G12 of the render, ADR-0157 item 8). Desktop first. After P15. The fork reads the triangles of each body with a new solid for a host that draws, and a panel at the lower right holds the switch, the table, the state of the solver and the checks that change. TASK-0462, ADR-0187. | 2 |
 | R26 | The section view: a cut plane on an origin plane or on a datum, a pad for its offset, and a cap on the cut faces; presentation only (kernel boundary: section by a plane). After K10. TASK-0447, ADR-0184. | 1–2 |
 | R27 | A tool of the window that turns a body, and the snap of a body to a body by two connectors (ADR-0157 items 3 and 4). After P11. Done at v0.485: "Turn" of a body that no joint holds opens a pad of an angle about the axis of the view and sends one `PlaceBody`; "Snap" of a body with a selected face arms the next tap on a face of another body, which sends one `PlaceByConnectors`; the two tools are in the command line, and on the ring where it has room. TASK-0503, ADR-0202. | 2 |
-| R28 | The end-to-end scenario of the bookcase: the agent places the panels of a module by connectors, uses one module several times, checks the gaps and the screws, and proposes a change of a width, with the criteria C1 to C11 of the design file (ADR-0157 item 12). After P20 and K18. | 1–2 |
+| R28 | The end-to-end scenario of the bookcase: the agent places the panels of a module by connectors, uses one module several times, checks the gaps and the screws, and proposes a change of a width, with the criteria C1 to C11 of the design file (ADR-0157 item 12). After P20 and K18. Done at v0.567 (TASK-0583, ADR-0267): an agent script builds three modules of four panels and proves C1 to C7, C9 and C11; C8 and C10 are criteria of the window, and the load test is the owner's. | 1–2 |
 | R29 | The drag of a face as a change of the value that owns the face: the distance of an extrude or the size of a primitive (ADR-0157 item 15). After P12. Done at v0.566 (TASK-0582, ADR-0266): an arrow on the selected face of a box, a cylinder or the end of an extrude. | to estimate |
 | R30a | The lines of the sheet in a flat view: a query of the lines of one frame from the code of GetSheet, read off the frame thread; a switch "Lines" (key L) with a light background, dashed hidden lines, no fill and no outline of a sketch; Frame fills the free part (ADR-0162 items 2 and 3). After P0.162. TASK-0406, ADR-0166. | 2 |
 | R30b | "Add to sheet" and "Standard views" in the net of the views and in the command line; the pad of the paper and the scale; the place of a new view from the projection; the command ScaleSheetView (ADR-0162 items 4 to 6). After R30a. TASK-0407, ADR-0167. | 2 |
@@ -1377,7 +1379,7 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566).
+No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567).
 
 1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
@@ -1386,7 +1388,6 @@ No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a i
 ### Parked
 
 - R34 — project files on the phone. It waits for the owner at the phone, and its open follows the ADR of R41 (G12 item 6 A).
-- R28 — the bookcase from start to end. R45 is the scenario of the person and the agent now; R28 waits for P20 and K18.
 - R42 and R44 — an edit of a value before the accept, and a list of the steps of undo (ADR-0214 item 7). No row yet.
 
 ### Dropped
@@ -1693,6 +1694,7 @@ The rules and the dated order until 2026-12-06:
    (TASK-0578, v0.562, ADR-0262) gives the instances, and row P20b keeps `MakeIndependent`. K21 (TASK-0579, v0.563,
    ADR-0263) gives the patterns, whose copies are instances. K20 (TASK-0580, v0.564, ADR-0264) gives the access of a tool.
    P20b (TASK-0581, v0.565, ADR-0265) gives `MakeIndependent`. R29 (TASK-0582, v0.566, ADR-0266) gives the drag of a face.
+   R28 (TASK-0583, v0.567, ADR-0267) gives the scenario of the bookcase; P20 and K18 were complete, so it left the list "Parked".
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

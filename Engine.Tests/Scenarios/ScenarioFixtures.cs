@@ -135,5 +135,28 @@ internal static class ScenarioFixtures
         ],
         NeedsRobotFiles: true);
 
-    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, Sixpack];
+    // ADR-0267 (row R28, TASK-0583): the three modules of the bookcase that the agent builds by connectors, with a screw and a
+    // pattern of each panel. The box of each panel, in mm: the shelf about x = 700 k, the sides on its ends, the back on its rear.
+    internal static readonly IReadOnlyDictionary<string, Aabb> ModuleBoxes = Enumerable.Range(0, 3)
+        .SelectMany(k => new (string Role, Aabb Box)[]
+        {
+            ("Shelf", new(700 * k - 300, -150, -9, 700 * k + 300, 150, 9)),
+            ("Left", new(700 * k - 318, -150, -350, 700 * k - 300, 150, 350)),
+            ("Right", new(700 * k + 300, -150, -350, 700 * k + 318, 150, 350)),
+            ("Back", new(700 * k - 318, 150, -350, 700 * k + 318, 156, 350)),
+        }.Select(panel => ($"{panel.Role} {k + 1}", panel.Box)))
+        .ToDictionary(pair => pair.Item1, pair => pair.Box, StringComparer.Ordinal);
+
+    internal static readonly Scenario BookcaseModules = new(
+        "bookcase-modules",
+        "R28",
+        context => BookcaseModuleCase.Named(context.Session, new BookcaseModuleCase.Brief()),
+        [
+            new BodiesAre([.. ModuleBoxes.Keys], DocumentNames: false),
+            .. ModuleBoxes.Select(pair => new BoxIs(pair.Key, pair.Value)),
+            new NoFault([], Margin: 0),
+            new SaveAndOpen(),
+        ]);
+
+    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack];
 }

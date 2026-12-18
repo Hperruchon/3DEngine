@@ -18431,3 +18431,37 @@ New tests: 5 in `FaceDragTests`. The test list holds 4025 (2406 in `Engine.Tests
 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of
 v0.549: 13 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P20b, R29). Run 50383339364 of the branch of
 P20b (`92dcfde3`, v0.565) passed on each job; this entry records it, and TASK-0581 gets its last box and a line.
+
+## v0.567 — The scenario of the bookcase (R28, TASK-0583)
+
+Row R28 comes after P20 and K18. ADR-0157 item 12 asks for the end-to-end scenario of the bookcase with the criteria C1 to C11 of
+the design file of 2026-11-15. ADR-0267 records the options. No code of the engine changes, and no field of `Engine.Contracts`.
+
+**What changed.** The agent script `BookcaseModuleCase` builds one module of four panels from a brief with 16 commands: it places
+the two sides and the back on the shelf with `PlaceByConnectors`, makes the holes and an M5 screw through the back into the shelf,
+adds the rule of a gap of 10 mm and the load of a shelf ("to-verify"), and makes a pattern of three of each panel. It proposes a
+new inside width as one group: `SetBoxSize` of the shelf and the back, and a `PlaceBody` of each of the six sides. The harness has
+the new scenario `bookcase-modules`, and `eng/scenario-run` compiles the script.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `BookcaseScenarioTests` (4 tests) proves C1, C3 to C7, C9 and C11: the
+boxes of the 12 panels, 66 pairs with 15 touching pairs in the modules and no fault, the gap rule and the screw pass, a shelf
+1 mm too long gives six overlaps of 2,700 mm³, the preview of a width of 650 gives the boxes of the accept, each identifier and
+reference stays, one Undo takes the group back, and an accept asks again only when the result changes. The four tests took 18 s
+together locally. `ScenarioHarnessTests.The_Bookcase_Modules_Meet_Each_Criterion` proves C2 with a save and an open, and
+`eng/scenario-run -- bookcase-modules` gave "15 criteria, 0 failed". Five injections in the script, each restored from its saved
+text, made a named test fail: the back on the front face, no move of the sides, a screw of 40, a tapped hole of 20 and a move
+of the sides inward (TASK-0583).
+
+Not verified:
+- C8 and C10 are criteria of the window. This row does not prove them.
+- The agent is a script, not a language model.
+- The physical load test of a shelf waits for the owner. The scenario records the requirement only.
+
+New tests: 4 in `BookcaseScenarioTests` and 1 in `ScenarioHarnessTests`. The test list holds 4030 (2411 in `Engine.Tests`, 405 in
+`3DEngine.Tests`, 1211 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes:
+none. Open findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones
+since the review of v0.549: 14 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P20b, R29, R28). The failed
+runs since the entry v0.565: attempt 1 of run 50386370913 on `main` (the merge of P20b, `9c626d0d`) lost its macOS runner, and
+attempt 2 passed on each job. Run 50389453799 of the branch of R29 (`9c09129c`, v0.566) passed on each job; this entry records
+it, and TASK-0582 gets its last box and a line.

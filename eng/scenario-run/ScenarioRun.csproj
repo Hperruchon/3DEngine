@@ -22,6 +22,7 @@
     <Compile Include="..\..\Engine.Tests\Assembly\BookcaseCase.cs" Link="BookcaseCase.cs" />
     <Compile Include="..\..\Engine.Tests\Assembly\LampSupportCase.cs" Link="LampSupportCase.cs" />
     <Compile Include="..\..\Engine.Tests\Assembly\SixpackCase.cs" Link="SixpackCase.cs" />
+    <Compile Include="..\..\Engine.Tests\Assembly\BookcaseModuleCase.cs" Link="BookcaseModuleCase.cs" />
   </ItemGroup>
 
   <ItemGroup>
