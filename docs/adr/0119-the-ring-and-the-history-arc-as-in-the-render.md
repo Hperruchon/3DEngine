@@ -7,7 +7,7 @@ date: 2026-11-11
 supersedes: []
 superseded-by: []
 amends: ['0081', '0098', '0104']
-amended-by: ['0122', '0123']
+amended-by: ['0122', '0123', '0261']
 affects:
   - 3DEngine.App/Ui/DesktopUi.cs
   - 3DEngine.App/Ui/DesktopUi.Ring.cs
@@ -80,3 +80,5 @@ display the two new tools leave the ring.
 - 2026-11-12 · TASK-0348 · Finding V172 of the codebase review of 2026-11-12: the span of four segments is 1.80 radians, from
   about 308 to 52 degrees, as `RingSpan` gives; the record said 1.84 radians and 307 to 53 degrees.
 - 2026-11-12 · TASK-0350 · Amended by ADR-0123: "Edit sketch" opens the sketch along the first input (finding V168).
+- 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: a ring that the span makes smaller turns, so a swipe shows the tools
+  that leave it.

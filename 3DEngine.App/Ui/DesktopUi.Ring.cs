@@ -159,6 +159,39 @@ internal sealed unsafe partial class DesktopUi
 
     public static string RingItem(string label) => $"Ring:{label}";
 
+    // ADR-0261 (row R50, TASK-0577): the ring that turns. The turn is the index in the whole list of the tools of the first segment.
+    // The key does not start with "Ring", so the plates of the dimensions do not keep away from the dots (DesktopUi.Overlay).
+    public const string RingMoreItem = "Turn:more";
+    private int _ringTurn;
+    private string _ringTurnKey = string.Empty;
+    private bool _ringTurnable;
+    private List<string> _ringFull = [];
+
+    // True when the ring of this frame has fewer segments than tools, so it turns.
+    internal bool RingTurnable => _ringTurnable;
+
+    // Each tool of a ring that turns, in its order; empty for another ring.
+    internal IReadOnlyList<string> RingTools => _ringFull;
+
+    // The count of the turns of the ring, for a test.
+    internal int RingTurns { get; private set; }
+
+    // ADR-0261 item 2: the whole count of segments from a press to a release on the band of the ring, along the direction of the
+    // segments, or 0 when the release is off the band or less than half a segment away.
+    internal static int TurnSteps(RingLayout ring, Vector2 press, Vector2 release)
+    {
+        var r = (release - ring.Centre).Length();
+        if (r < ring.Inner - 24f || r > ring.Outer + 24f)
+            return 0;
+        var (a, b) = (press - ring.Centre, release - ring.Centre);
+        var turn = MathF.Atan2(b.Y, b.X) - MathF.Atan2(a.Y, a.X);
+        if (turn > MathF.PI)
+            turn -= MathF.Tau;
+        if (turn < -MathF.PI)
+            turn += MathF.Tau;
+        return (int)MathF.Round(ring.Direction * turn / (ring.Segment + RingGap));
+    }
+
     // The rectangle of the text of the label of a segment.
     public static string RingTextItem(string label) => $"RingText:{label}";
 
@@ -555,6 +588,16 @@ internal sealed unsafe partial class DesktopUi
                 labels.Add(SketchOnFaceButtonLabel);
         }
 
+        // ADR-0261 item 1 (row R50, TASK-0577): each tool of the ring of the body, in its order, with "Remove" after Hide, before the
+        // rules below take tools out of a small ring.
+        List<string>? full = null;
+        if (!_sketchActive && body is not null && !ChoosesJoint(body))
+        {
+            full = [.. labels];
+            if (removes)
+                full.Insert(full.FindIndex(label => label == HideLabel || label == ShowLabel) + 1, RemoveBodyLabel);
+        }
+
         // ADR-0097 item 4 (the redesign, slice n, TASK-0308): on a landscape display the ring of a sketch is on the right of the
         // sketch, and right of the rows of the sketch of the last frame, which are at the left in the place of the panel.
         var sketchRing = _sketchActive && !Portrait(displaySize);
@@ -608,6 +651,29 @@ internal sealed unsafe partial class DesktopUi
                 labels.Insert(after, RemoveBodyLabel);
         }
 
+        // ADR-0261 items 1 and 2: a ring that the rules above made smaller than the list of its tools turns. Its cycle is the tools
+        // that the rules keep, in their order, then the tools that they take out, in their order, so with no turn the ring is the
+        // ring of before R50. It keeps its count of segments, and shows the tools of the cycle from the turn on, around the end of
+        // the cycle. A new cycle starts at no turn.
+        _ringTurnable = full is not null && full.Count > labels.Count;
+        if (full is not null)
+        {
+            full = [.. labels, .. full.Where(label => !labels.Contains(label))];
+            var key = string.Join("|", full);
+            if (key != _ringTurnKey)
+                (_ringTurn, _ringTurnKey) = (0, key);
+            if (_ringTurnable)
+            {
+                var count = labels.Count;
+                labels = [.. Enumerable.Range(0, count).Select(i => full[(_ringTurn + i) % full.Count])];
+            }
+            else
+            {
+                _ringTurn = 0;
+            }
+        }
+
+        _ringFull = _ringTurnable ? full! : [];
         var ring = sketchRing
             ? SketchLayout(displaySize, at, labels.Count, size, _sketchWindow?.Z ?? 0f, Portrait(displaySize) ? 0f : 16f + _inset.Y + LeastControlHeight + 8f, TargetSize)
             : Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
@@ -681,8 +747,31 @@ internal sealed unsafe partial class DesktopUi
                 Use(released, body);
         }
 
+        // ADR-0261 item 2: a press on a tool and a release on the band of the ring at least half a segment along it turn the ring by
+        // the count of segments between them, the nearest whole number. The tools follow the pointer. A turn gives no tool.
+        if (_ringTurnable && ImGui.IsMouseReleased(ImGuiMouseButton.Left) && !OverWindowAtRelease() && RingTapAt(io.MouseClickedPos[0]) is not null
+            && TurnSteps(ring, io.MouseClickedPos[0], io.MousePos) is var turned and not 0)
+        {
+            var n = _ringFull.Count;
+            _ringTurn = (((_ringTurn - (turned * (int)ring.Direction)) % n) + n) % n;
+            RingTurns++;
+        }
+
         var list = ImGui.GetBackgroundDrawList();
         var colours = ImGui.GetStyle().Colors;
+        // ADR-0261 item 3: a ring that turns shows three dots 8 pixels inside its inner radius, at the end of its last segment, in the
+        // ink of the labels. Past the end they would leave the display on the corner ring of a phone.
+        _items.Remove(RingMoreItem);
+        if (_ringTurnable && ring.Segments(labels) is { Count: > 0 } shownSegments)
+        {
+            var end = ring.Direction > 0 ? shownSegments.Max(segment => segment.To) : shownSegments.Min(segment => segment.From);
+            var radius = ring.Inner - 8f;
+            var dots = Enumerable.Range(1, 3).Select(i => ring.Centre + (new Vector2(MathF.Cos(end - (ring.Direction * i * 0.05f)), MathF.Sin(end - (ring.Direction * i * 0.05f))) * radius)).ToList();
+            foreach (var dot in dots)
+                list.AddCircleFilled(dot, 2.5f, ImGui.GetColorU32(colours[(int)ImGuiCol.Text]));
+            _items[RingMoreItem] = new Vector4(dots.Min(dot => dot.X) - 3f, dots.Min(dot => dot.Y) - 3f, dots.Max(dot => dot.X) + 3f, dots.Max(dot => dot.Y) + 3f);
+        }
+
         // ADR-0095 item 1 (TASK-0306): the guide of a landscape ring, under its segments.
         var landscape = !Portrait(displaySize);
         if (landscape)

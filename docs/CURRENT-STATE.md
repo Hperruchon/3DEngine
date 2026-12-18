@@ -18250,3 +18250,29 @@ New tests: 2 (one theory with two sizes). The test list holds 3999 (2388 in `Eng
 findings: 0 critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the
 review of v0.549: 7. The failed runs since the entry v0.559: none. Run 50352292011 of the branch of P0.223 (`76f39909`, v0.559) passed on
 each job; this entry records it, and TASK-0575 gets its last box and a line.
+
+## v0.561 — A ring that turns (R50, TASK-0577)
+
+Row R50 gives the ring that turns, which the owner asked for on 2026-12-16 (ADR-0246 item 8). ADR-0261 records the options and
+amends ADR-0119 item 2, ADR-0122 item 1 and ADR-0202 item 1.
+
+**What changed.** When the rules of a small ring of a body take tools out, the ring turns. Its cycle is the tools that the rules
+keep, then the tools that they take out. With no turn the ring is the ring of before R50. A swipe from a tool along the band turns
+the ring by the count of segments between the press and the release, and gives no tool. Three dots inside the inner radius at the
+end of the last segment mark a ring that turns. On a phone the ring of a box now reaches "Dimensions", "Turn", "Snap", "Joint",
+"Fix here" and "Face on face" again.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `RingTurnTests` (3 tests) runs the ring of a box at 360 x 640 and 412 x 915
+with the pointer samples of a finger. Six injections, each restored from its saved text, made a named test of `RingTurnTests`
+fail: no turn, the order of the large window, the wrong direction, a cut in place of the nearest whole number, no check of the
+band, and no dots (TASK-0577).
+
+Not verified:
+- The session did not swipe on the phone.
+
+New tests: 3 in `RingTurnTests`. The test list holds 4002 (2388 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1206 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 8 (P29,
+K30b, P13b step 1, P13b, P19, K18, R51, R50). The failed runs since the entry v0.560: attempt 1 of run 50353976435 of the branch of P0.224;
+its macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50353976435 (`2c512648`, v0.560) passed on each job; this entry records it, and TASK-0576 gets its last box and a line.

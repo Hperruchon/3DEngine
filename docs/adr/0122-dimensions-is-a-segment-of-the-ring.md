@@ -7,7 +7,7 @@ date: 2026-11-11
 supersedes: []
 superseded-by: []
 amends: ['0119']
-amended-by: ['0246']
+amended-by: ['0246', '0261']
 affects:
   - 3DEngine.App/Ui/DesktopUi.Ring.cs
   - 3DEngine.App/Ui/DesktopUi.Orbit.cs
@@ -67,3 +67,4 @@ order puts "Focus" before "Dimensions", so a small ring keeps "Focus", which has
 - 2026-12-16 · TASK-0559 · ADR-0246 item 8 amends item 1: when a ring has no room for one more segment, "Remove" takes the
   place of "Dimensions" after "Hide"; the command line and the net of the views keep the toggle. Row R50 makes a ring that
   turns.
+- 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Dimensions" that leaves a small ring comes back when the ring turns.
