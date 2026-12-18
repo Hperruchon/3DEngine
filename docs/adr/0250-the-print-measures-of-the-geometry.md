@@ -1,13 +1,13 @@
 ---
 id: 0250
 title: The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies
-status: Accepted
+status: Amended
 topic: Geometry, assembly, agent
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0252']
 affects:
   - Engine.Core/Queries/CheckPrintMeasuresQuery.cs
   - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
@@ -115,3 +115,5 @@ same on each platform.
 
 - 2026-12-18 · TASK-0565 · Accepted: the recommended option for C1 to C3, under the autonomous order of the owner of
   2026-12-18.
+- 2026-12-18 · TASK-0568 · ADR-0252 amends items 1 and 6: the query also takes a requirement for the wall and one for the gap,
+  and gives the pass or the fail of each measure against its value, with the class `DependsOnData`.

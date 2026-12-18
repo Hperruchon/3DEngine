@@ -14,6 +14,12 @@ public sealed record CheckPrintMeasuresQuery : Query
     public override int SchemaVersion => 1;
 
     public string? BodyIds { get; init; }
+
+    // ADR-0252 item 1 (row K30b, TASK-0568): a requirement whose value is the least thickness of each wall, or null.
+    public Guid? WallRequirementId { get; init; }
+
+    // ADR-0252 item 1: a requirement whose value is the least gap between two bodies, or null.
+    public Guid? GapRequirementId { get; init; }
 }
 
 // Item 3: the thinnest wall of one body. Thickness is the distance in mm between a point of one piece of the boundary and a
@@ -27,13 +33,32 @@ public sealed record WallMeasure(Guid BodyId, double? Thickness, DatumPoint? Poi
 // point of each, A before B in the order of the bodies of the query.
 public sealed record GapMeasure(Guid BodyIdA, Guid BodyIdB, double Gap, DatumPoint PointA, DatumPoint PointB, bool MeshOnly);
 
+// ADR-0252 items 3 and 4 (row K30b, TASK-0568): the result of one measure against the limit of a requirement. BodyIdB is the
+// second body of a gap, null for a wall. Value is the measure, null for a body with no wall or for no gap. Outcome is "pass",
+// "fail" or "undecided" (a wall that is not complete and not below the limit).
+public sealed record LimitItem(Guid BodyId, Guid? BodyIdB, double? Value, string Outcome, bool MeshOnly);
+
+// ADR-0252 items 2 to 5: the check of one requirement. Measure is "wall" or "gap". Limit is the value of the requirement in mm.
+// Items holds one item for each wall, or the one item of the gap, or none when no gap exists. Outcome is "fail" when an item
+// fails, else "undecided" when an item is undecided, else "pass". Basis is DependsOnData: the limit is data of the Document.
+public sealed record LimitCheck(Guid RequirementId, string Measure, double Limit, string Outcome, IReadOnlyList<LimitItem> Items, CheckBasis Basis)
+{
+    public const string Wall = "wall";
+    public const string Gap = "gap";
+    public const string Pass = "pass";
+    public const string Fail = "fail";
+    public const string Undecided = "undecided";
+}
+
 // Items 3 to 6: the answer. BodyIds gives the bodies that the two measures cover, in the order of the query. Walls holds one
 // wall for each body. Gap is null when fewer than two bodies are measured, or when no pair is Apart. Contacts is the count of
 // the pairs that touch or overlap, which the gap does not cover. Basis is the class of each measure (ADR-0250 item 6):
-// Guaranteed, from the nominal geometry alone.
+// Guaranteed, from the nominal geometry alone. ADR-0252 item 5: Limits holds the check of each requirement that the query names,
+// the wall first; it is empty when the query names none.
 public sealed record PrintMeasuresInfo(
     IReadOnlyList<Guid> BodyIds,
     IReadOnlyList<WallMeasure> Walls,
     GapMeasure? Gap,
     int Contacts,
-    CheckBasis Basis);
+    CheckBasis Basis,
+    IReadOnlyList<LimitCheck> Limits);
