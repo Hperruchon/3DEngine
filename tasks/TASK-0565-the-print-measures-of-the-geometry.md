@@ -1,7 +1,7 @@
 ---
 id: 0565
 title: The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies
-status: Done
+status: Active
 phase: K30a
 opened: 2026-12-18
 depends-on: [0537]
@@ -66,6 +66,7 @@ A query gives the thinnest wall of each body and the smallest gap between two bo
       (`CheckPrintMeasuresTests.A_Wall_At_A_Hole_Is_Exact_For_Its_Facets_And_Has_Their_Mark`,
       `CheckPrintMeasuresTests.A_Mesh_Body_Has_Its_Wall_With_The_Mark_Of_A_Mesh`).
 - [x] A pair undecided at the depth limit makes the answer incomplete
+- [x] A pair with air between its pieces is apart and leaves the answer complete
       (`CheckPrintMeasuresTests.A_Pair_Undecided_At_The_Depth_Limit_Makes_The_Answer_Incomplete`).
 - [x] A list that is not valid is refused (`CheckPrintMeasuresTests.A_List_That_Is_Not_Valid_Is_Refused`).
 - [x] An injection for each new rule makes a named test fail, or the ledger says that no test fails (nine injections, ledger
@@ -84,9 +85,11 @@ Status: Done · v0.549
 
 Mechanical: the parse of the list, the preparation of the bodies and the gap reuse the pair check; the walk of the tree follows
             the gap search of ADR-0206 item 2.
-Judgement:  the definition of a wall (three conditions and the rule of the pieces that meet), the early rule of a split, and the
-            mark of an incomplete answer, in place of a sampled ray method (ADR-0250, C2).
-Weakest:    condition 3 (no piece crossed) has no test that fails without it; the ledger entry gives the reason.
+Judgement:  the definition of a wall (three conditions and the rule of the pieces that meet), the best-first search with the
+            rule "apart", and the mark of an incomplete answer, in place of a sampled ray method (ADR-0250, C2).
+Weakest:    condition 3 (no piece crossed) and the rule "apart" at a split have no test that fails without them; the time on
+            the lamp support case is 34 seconds. The ledger entry gives each.
 Self-review: I read the whole diff before the commit. I found and corrected: a comment of a test that gave a wrong floor, a test
-            that read the order of the two points, a test that the first pair of the gap passed by chance, and citations of
-            ADRs whose affects do not name the new files (the citation gate).
+            that read the order of the two points, a test that the first pair of the gap passed by chance, citations of
+            ADRs whose affects do not name the new files (the citation gate), and a depth-first search that passed the work
+            limit on a real bracket (found by a probe, replaced by the best-first search).

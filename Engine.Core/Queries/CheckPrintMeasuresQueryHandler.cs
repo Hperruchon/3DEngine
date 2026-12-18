@@ -141,178 +141,211 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     // 2. comes to Q from the material: (b - a) · nQ > 0;
     // 3. goes through no piece of the solid strictly inside it.
     // The answer is the shortest wall. Two pieces that meet (a gap of at most the global length value, ADR-0250 item 3) give no
-    // wall: they meet at an edge or at a corner. Of two pieces, the nearest pair of points is the first candidate. When it is no
-    // wall and is nearer than the best wall, the larger piece splits and each part is a pair again, to the depth SplitDepth (a test gives
-    // another depth). A part pair that is still undecided at that depth makes the answer incomplete when it is nearer than the answer. Null when
-    // the work passes its limit.
+    // wall: they meet at an edge or at a corner. Null when the work passes its limit.
+    //
+    // Item 4: the search takes the nearest item first. An item is a pair of nodes of the tree, with the gap of their boxes; a pair
+    // of pieces, with the gap of their boxes; or a pair of parts of two pieces, with the exact square of the distance of its
+    // nearest points. Each bound is at most the length of each wall in the item, so the first pair of parts whose nearest points
+    // are a wall gives the answer. A pair of parts whose nearest points are no wall splits its larger part, to the depth
+    // SplitDepth (a test gives another depth); a pair that is still undecided at that depth makes the answer incomplete. A pair
+    // of pieces or parts in which no segment can satisfy conditions 1 and 2 together is left out (Apart). Items of the same
+    // bound come in the order in which the search made them, so each run gives the same answer.
     internal static Wall? Thinnest(NearestPoints.Tree tree, NearestPoints.WorkCount work, CancellationToken ct, int depth = SplitDepth)
     {
         ArgumentNullException.ThrowIfNull(tree);
         ArgumentNullException.ThrowIfNull(work);
-        var search = new Search(tree, work, depth, ct);
         if (tree.Nodes.Count == 0)
             return new Wall(null, true);
 
-        // The walk of the tree against itself: each pair of nodes once, a node with itself included. A pair of nodes further
-        // apart than the best wall holds no better wall. The order of the walk does not change the answer: a better wall is
-        // always nearer, and a tie goes to the first pair of pieces in the order of the tree.
-        var stack = new Stack<(int A, int B)>();
-        stack.Push((0, 0));
-        while (stack.Count > 0)
+        var queue = new PriorityQueue<Item, (Rational Bound, long Order)>(ItemOrder.Instance);
+        long made = 0;
+        void Add(Item item, Rational bound) => queue.Enqueue(item, (bound, made++));
+        var complete = true;
+
+        Add(new Item(0, 0, -1, -1, null, null, 0, null), Rational.Zero);
+        while (queue.TryDequeue(out var item, out _))
         {
             ct.ThrowIfCancellationRequested();
-            var (i, j) = stack.Pop();
-            var (x, y) = (tree.Nodes[i], tree.Nodes[j]);
             if (work.Add(1))
                 return null;
-            if (search.Beyond(NearestPoints.Gap(x.Low, x.High, y.Low, y.High)))
-                continue;
-            if (x.Leaf && y.Leaf)
+
+            // A pair of nodes: each pair of nodes once, a node with itself included.
+            if (item.Part is null && item.P < 0)
             {
-                for (var m = x.Start; m < x.Start + x.Count; m++)
+                var (i, j) = (item.NodeA, item.NodeB);
+                var (x, y) = (tree.Nodes[i], tree.Nodes[j]);
+                if (x.Leaf && y.Leaf)
                 {
-                    for (var n = i == j ? m + 1 : y.Start; n < y.Start + y.Count; n++)
+                    for (var m = x.Start; m < x.Start + x.Count; m++)
                     {
-                        var (first, second) = (tree.Order[m], tree.Order[n]);
-                        if (!search.Pair(Math.Min(first, second), Math.Max(first, second)))
-                            return null;
+                        for (var n = i == j ? m + 1 : y.Start; n < y.Start + y.Count; n++)
+                        {
+                            var (p, q) = (Math.Min(tree.Order[m], tree.Order[n]), Math.Max(tree.Order[m], tree.Order[n]));
+                            var (pieceP, pieceQ) = (tree.Pieces[p], tree.Pieces[q]);
+                            if (!pieceP.IsPolygon || !pieceQ.IsPolygon || pieceP.Normal.Dot(pieceQ.Normal).Sign >= 0)
+                                continue;
+                            if (work.Add(1))
+                                return null;
+                            if (!Apart(pieceP, pieceQ, pieceP.Normal, pieceQ.Normal))
+                                Add(new Item(i, j, p, q, null, null, 0, null), NearestPoints.BoxGap(pieceP, pieceQ));
+                        }
                     }
+
+                    continue;
                 }
 
+                IEnumerable<(int, int)> children = i == j
+                    ? [(x.Left, x.Left), (x.Left, x.Right), (x.Right, x.Right)]
+                    : !x.Leaf && (y.Leaf || x.Count >= y.Count) ? [(x.Left, j), (x.Right, j)] : [(i, y.Left), (i, y.Right)];
+                foreach (var (a, b) in children)
+                    Add(new Item(a, b, -1, -1, null, null, 0, null), NearestPoints.Gap(tree.Nodes[a].Low, tree.Nodes[a].High, tree.Nodes[b].Low, tree.Nodes[b].High));
                 continue;
             }
 
-            if (i == j)
+            // A pair of pieces: two pieces that meet give no wall, and no part of them is tested.
+            if (item.Part is null)
             {
-                stack.Push((x.Left, x.Right));
-                stack.Push((x.Right, x.Right));
-                stack.Push((x.Left, x.Left));
+                var (pieceP, pieceQ) = (tree.Pieces[item.P], tree.Pieces[item.Q]);
+                if (work.Add((long)pieceP.Vertices.Count * pieceQ.Vertices.Count))
+                    return null;
+                var whole = NearestPoints.Between(pieceP, pieceQ);
+                if (Exact.LengthTolerance.IsContactGap(whole.Squared))
+                    continue;
+                Add(item with { Part = pieceP, Other = pieceQ, Nearest = whole }, whole.Squared);
                 continue;
             }
 
-            var openA = !x.Leaf && (y.Leaf || x.Count >= y.Count);
-            stack.Push(openA ? (x.Right, j) : (i, y.Right));
-            stack.Push(openA ? (x.Left, j) : (i, y.Left));
-        }
-
-        return search.Answer();
-    }
-
-    // The state of one search: the best wall, the key of its pair of pieces, and the squares of the undecided part pairs.
-    private sealed class Search(NearestPoints.Tree tree, NearestPoints.WorkCount work, int limit, CancellationToken ct)
-    {
-        private readonly List<Rational> open = [];
-        private NearestPoints.Pair? best;
-        private (int P, int Q) key;
-
-        // True when a square of a distance is above the best wall, so nothing there can be better or equal.
-        public bool Beyond(Rational squared) => best is { } known && squared > known.Squared;
-
-        public Wall Answer()
-            => new(best, !open.Any(squared => best is not { } known || squared < known.Squared));
-
-        // One pair of pieces of the tree, p before q in the order of the pieces. False when the work passes its limit.
-        public bool Pair(int p, int q)
-        {
-            if (work.Add(1))
-                return false;
-            var (pieceP, pieceQ) = (tree.Pieces[p], tree.Pieces[q]);
-            if (!pieceP.IsPolygon || !pieceQ.IsPolygon || pieceP.Normal.Dot(pieceQ.Normal).Sign >= 0)
-                return true;
-            if (Beyond(NearestPoints.BoxGap(pieceP, pieceQ)))
-                return true;
-            if (work.Add((long)pieceP.Vertices.Count * pieceQ.Vertices.Count))
-                return false;
-
-            // Two pieces that meet give no wall, and no part of them is tested.
-            if (Exact.LengthTolerance.IsContactGap(NearestPoints.Between(pieceP, pieceQ).Squared))
-                return true;
-            return Part(pieceP, pieceQ, pieceP, pieceQ, (p, q), 0);
-        }
-
-        // A part p of the piece P against a part q of the piece Q.
-        private bool Part(NearestPoints.Piece p, NearestPoints.Piece q, NearestPoints.Piece wholeP, NearestPoints.Piece wholeQ, (int P, int Q) pairKey, int depth)
-        {
-            ct.ThrowIfCancellationRequested();
-            var (nP, nQ) = (wholeP.Normal, wholeQ.Normal);
-
-            // No point of q is on the inner side of the plane of P, or no point of p is on the inner side of the plane of Q: no
-            // segment between the parts can satisfy condition 1 or condition 2.
-            var offsetP = nP.Dot(wholeP.Vertices[0]);
-            var offsetQ = nQ.Dot(wholeQ.Vertices[0]);
-            if (q.Vertices.All(v => (nP.Dot(v) - offsetP).Sign >= 0) || p.Vertices.All(v => (nQ.Dot(v) - offsetQ).Sign >= 0))
-                return true;
-            if (work.Add((long)p.Vertices.Count * q.Vertices.Count))
-                return false;
-            var pair = NearestPoints.Between(p, q);
-            if (Beyond(pair.Squared))
-                return true;
-
+            // A pair of parts with its nearest points.
+            var (nP, nQ) = (tree.Pieces[item.P].Normal, tree.Pieces[item.Q].Normal);
+            var pair = item.Nearest!.Value;
             var d = pair.B - pair.A;
             if (nP.Dot(d).Sign < 0 && nQ.Dot(d).Sign > 0)
             {
-                var (through, within) = Through(pair.A, pair.B);
-                if (!within)
-                    return false;
-                if (!through)
+                switch (Through(tree, pair.A, pair.B, work))
                 {
-                    if (best is not { } known || pair.Squared < known.Squared || (pair.Squared == known.Squared && pairKey.CompareTo(key) < 0))
-                        (best, key) = (pair, pairKey);
-                    return true;
+                    case null:
+                        return null;
+                    case false:
+                        return new Wall(pair, complete);
                 }
             }
 
-            if (depth == limit)
+            if (item.Depth == depth)
             {
-                open.Add(pair.Squared);
-                return true;
+                complete = false;
+                continue;
             }
 
-            var splitP = Size(p) >= Size(q);
-            foreach (var part in Split(splitP ? p : q))
+            var (part, other) = (item.Part, item.Other!);
+            var splitP = Size(part) >= Size(other);
+            foreach (var piece in Split(splitP ? part : other))
             {
-                if (!(splitP ? Part(part, q, wholeP, wholeQ, pairKey, depth + 1) : Part(p, part, wholeP, wholeQ, pairKey, depth + 1)))
-                    return false;
+                var (p, q) = splitP ? (piece, other) : (part, piece);
+                if (Apart(p, q, nP, nQ))
+                    continue;
+                if (work.Add((long)p.Vertices.Count * q.Vertices.Count))
+                    return null;
+                var nearest = NearestPoints.Between(p, q);
+                Add(item with { Part = p, Other = q, Nearest = nearest, Depth = item.Depth + 1 }, nearest.Squared);
             }
-
-            return true;
         }
 
-        // Condition 3: true when the segment goes through a piece of the solid strictly inside it. Within is false when the work
-        // passes its limit.
-        private (bool Through, bool Within) Through(Vector3R a, Vector3R b)
+        return new Wall(null, complete);
+    }
+
+    // One item of the search: a pair of nodes (P < 0), a pair of pieces P and Q of the tree (Part null), or a pair of parts of P and
+    // Q with its nearest points and its depth.
+    private sealed record Item(int NodeA, int NodeB, int P, int Q, NearestPoints.Piece? Part, NearestPoints.Piece? Other, int Depth, NearestPoints.Pair? Nearest);
+
+    // The order of the items: the bound, then the order in which the search made them.
+    private sealed class ItemOrder : IComparer<(Rational Bound, long Order)>
+    {
+        public static readonly ItemOrder Instance = new();
+
+        public int Compare((Rational Bound, long Order) x, (Rational Bound, long Order) y)
         {
-            var segment = new NearestPoints.Piece([a, b]);
-            var stack = new Stack<int>();
-            stack.Push(0);
-            while (stack.Count > 0)
-            {
-                var node = tree.Nodes[stack.Pop()];
-                if (work.Add(1))
-                    return (false, false);
-                if (!NearestPoints.Gap(node.Low, node.High, segment.Low, segment.High).IsZero)
-                    continue;
-                if (!node.Leaf)
-                {
-                    stack.Push(node.Right);
-                    stack.Push(node.Left);
-                    continue;
-                }
+            var bound = x.Bound.CompareTo(y.Bound);
+            return bound != 0 ? bound : x.Order.CompareTo(y.Order);
+        }
+    }
 
-                for (var k = node.Start; k < node.Start + node.Count; k++)
+    // Item 4: true when no segment from a point a of p to a point b of q satisfies conditions 1 and 2 together: (b - a) · nP < 0
+    // and (b - a) · nQ > 0. The two values are linear on the pairs of points, so the pairs give a convex set of value pairs, which
+    // misses the open quarter of the plane exactly when a line through the origin with a normal of no negative part separates them.
+    // So the pair is apart when, for a t in [0, 1], t (b - a) · nP - (1 - t) (b - a) · nQ is at least 0 for each pair of points. The
+    // least value over the pairs is the least over the vertices of q of b · w plus the least over the vertices of p of -a · w, with
+    // w = t nP - (1 - t) nQ; it is concave and piecewise linear in t, so its greatest value is at 0, at 1 or where two vertices of
+    // one part give the same value.
+    internal static bool Apart(NearestPoints.Piece p, NearestPoints.Piece q, Vector3R nP, Vector3R nQ)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        ArgumentNullException.ThrowIfNull(q);
+        var at = new List<Rational> { Rational.Zero, Rational.One };
+
+        // For a vertex v the value v · w is v · (nP + nQ) t - v · nQ, so two vertices give the same value at one t at most.
+        void Crossings(IReadOnlyList<Vector3R> vertices)
+        {
+            var sum = nP + nQ;
+            for (var i = 0; i < vertices.Count; i++)
+            {
+                for (var k = i + 1; k < vertices.Count; k++)
                 {
-                    var piece = tree.Pieces[tree.Order[k]];
-                    if (!piece.IsPolygon || !NearestPoints.BoxGap(piece, segment).IsZero)
+                    var slope = (vertices[i] - vertices[k]).Dot(sum);
+                    if (slope.IsZero)
                         continue;
-                    if (work.Add(piece.Vertices.Count))
-                        return (false, false);
-                    if (MeshCrossings.Pierces(segment, piece))
-                        return (true, true);
+                    var t = (vertices[i] - vertices[k]).Dot(nQ) / slope;
+                    if (t.Sign > 0 && t < Rational.One)
+                        at.Add(t);
                 }
             }
-
-            return (false, true);
         }
+
+        Crossings(p.Vertices);
+        Crossings(q.Vertices);
+        foreach (var t in at)
+        {
+            var w = (nP * t) - (nQ * (Rational.One - t));
+            var least = q.Vertices.Min(v => v.Dot(w)) - p.Vertices.Max(v => v.Dot(w));
+            if (least.Sign >= 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    // Condition 3: true when the segment goes through a piece of the solid strictly inside it; null when the work passes its limit.
+    private static bool? Through(NearestPoints.Tree tree, Vector3R a, Vector3R b, NearestPoints.WorkCount work)
+    {
+        var segment = new NearestPoints.Piece([a, b]);
+        var stack = new Stack<int>();
+        stack.Push(0);
+        while (stack.Count > 0)
+        {
+            var node = tree.Nodes[stack.Pop()];
+            if (work.Add(1))
+                return null;
+            if (!NearestPoints.Gap(node.Low, node.High, segment.Low, segment.High).IsZero)
+                continue;
+            if (!node.Leaf)
+            {
+                stack.Push(node.Right);
+                stack.Push(node.Left);
+                continue;
+            }
+
+            for (var k = node.Start; k < node.Start + node.Count; k++)
+            {
+                var piece = tree.Pieces[tree.Order[k]];
+                if (!piece.IsPolygon || !NearestPoints.BoxGap(piece, segment).IsZero)
+                    continue;
+                if (work.Add(piece.Vertices.Count))
+                    return null;
+                if (MeshCrossings.Pierces(segment, piece))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     // The square of the diagonal of the box of a piece.

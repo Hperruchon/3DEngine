@@ -54,15 +54,18 @@ for each choice below and records the other options.
    The thinnest wall is the shortest wall. Two pieces that meet, at a gap of at most the global length value (ADR-0225 item 2),
    give no wall: they meet at an edge or at a corner of the body. The answer for a body gives the thickness, a point of each
    piece, and null when the body has no wall.
-4. **The search.** The search walks the tree of the boxes of the pieces of the body against itself (ADR-0206 item 2), and skips
-   a pair of nodes further apart than the best wall. For a pair of opposite pieces, the nearest pair of points is the first
-   candidate. When no point of Q is on the inner side of the plane of P, or no point of P on the inner side of the plane of Q,
-   no segment satisfies condition 1 or 2, and the pair is no wall. Else, when the nearest pair is no wall and is nearer than the
-   best wall, the larger piece splits (a triangle into four, a polygon into one triangle for each side, to the mean of its
-   vertices), and each part pair is a pair again, to a depth of 6. A part pair that is still undecided at that depth and is
-   nearer than the answer makes the answer incomplete: `complete` is false, and a thinner wall can exist. Each step uses + - * /
-   and comparisons on exact rationals, so each platform gives the same answer. A tie goes to the first pair of pieces in the
-   order of the tree.
+4. **The search.** The search is best first. It keeps a queue of items in the order of a lower bound of their distance, and
+   takes the item with the smallest bound each time. An item is a pair of nodes of the tree of the boxes of the pieces
+   (ADR-0206 item 2), a pair of opposite pieces, or a pair of parts of two pieces. The bound of a node pair is the gap of its
+   boxes, and the bound of a piece pair or a part pair is the distance of its nearest points. A pair of opposite pieces goes
+   into the queue only when some segment of the pair satisfies conditions 1 and 2 together. An exact test of a small linear
+   problem decides this (the rule "apart"). The first part pair whose nearest points satisfy conditions 1 to 3 is the
+   thinnest wall, because each item later in the queue has a bound that is not smaller. When the nearest points of a part pair
+   are no wall, the larger part splits (a triangle into four, a polygon into one triangle for each side, to the mean of its
+   vertices), and each new part pair that is not "apart" goes into the queue, to a depth of 6. A part pair that is still
+   undecided at that depth makes the answer incomplete: `complete` is false, and a thinner wall can exist. Each step uses + - *
+   / and comparisons on exact rationals, so each platform gives the same answer. Items with an equal bound come out in the order
+   in which the search made them, so a tie has one answer.
 5. **The gap (choice C3, option A).** The gap is the smallest gap of the pairs that the pair check classes as Apart, with its two
    bodies in the order of the query and a point of each. A pair that touches or overlaps is not a gap: the answer gives the
    count of such pairs as `contacts`, and `CheckInterference` gives each of them. No pair is intended and no joint changes a
@@ -104,6 +107,9 @@ same on each platform.
 - The search can stop undecided at the depth limit. The answer then says so with `complete`, and the value is a wall of the body,
   not the thinnest one with certainty.
 - The print orientation, the supports and the overhangs are outside this record (ADR-0213 item 10).
+- The time on a large body is long. On the lamp support case of seven bodies (the test fixture `LampSupportCase`) the query takes about 34 seconds on the
+  computer of the owner, of which the pair check takes 10 seconds and the wall of one body 18 seconds. Row K30b examines the
+  time.
 
 ## History
 

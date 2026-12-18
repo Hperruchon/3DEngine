@@ -208,6 +208,30 @@ public sealed class CheckPrintMeasuresTests
         Assert.NotNull(deep.Pair);
     }
 
+    // Item 4, the rule "apart": two squares 2 apart that face each other across the air have no segment that leaves one into
+    // the material, so the pair never goes into the queue, and the answer is complete with no wall also at the depth 0. The same
+    // squares that face away from each other hold material between them and give the wall of 2.
+    [Fact]
+    public void A_Pair_With_Air_Between_Its_Pieces_Is_Apart_And_Leaves_The_Answer_Complete()
+    {
+        static Vector3R P(long x, long y, long z) => new(x, y, z);
+        var up = new NearestPoints.Piece([P(0, 0, 0), P(10, 0, 0), P(10, 10, 0), P(0, 10, 0)]);
+        var down = new NearestPoints.Piece([P(0, 0, 2), P(0, 10, 2), P(10, 10, 2), P(10, 0, 2)]);
+        Assert.True(up.Normal.Z.Sign > 0 && down.Normal.Z.Sign < 0);
+        var floor = new NearestPoints.Piece([P(0, 0, 0), P(0, 10, 0), P(10, 10, 0), P(10, 0, 0)]);
+        var roof = new NearestPoints.Piece([P(0, 0, 2), P(10, 0, 2), P(10, 10, 2), P(0, 10, 2)]);
+
+        Assert.True(CheckPrintMeasuresQueryHandler.Apart(up, down, up.Normal, down.Normal));
+        Assert.False(CheckPrintMeasuresQueryHandler.Apart(floor, roof, floor.Normal, roof.Normal));
+        var air = CheckPrintMeasuresQueryHandler.Thinnest(
+            new NearestPoints.Tree([up, down]), new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
+        var material = CheckPrintMeasuresQueryHandler.Thinnest(
+            new NearestPoints.Tree([floor, roof]), new NearestPoints.WorkCount(long.MaxValue), CancellationToken.None, depth: 0)!;
+
+        Assert.Equal((null, true), (air.Pair, air.Complete));
+        Assert.Equal(new Rational(4, 1), material.Pair!.Value.Squared);
+    }
+
     // Item 4: the split of a piece keeps the normal of the piece and the sum of the areas, as twice the length of the sum of the
     // cross products of the sides.
     [Fact]

@@ -17912,30 +17912,40 @@ the options.
 **What changed.** The query `CheckPrintMeasures` takes `bodyIds`, one body or more, or no value for each live body in the order of
 the log. For each body it gives the thinnest wall: the shortest segment from a piece of the boundary to an opposite piece that
 leaves the first piece into the material, comes to the second from the material, and goes through no other piece, with its two
-points. Two pieces that meet give no wall. A pair whose nearest points are no wall splits, to a depth of 6, and a pair that stays
-undecided and is nearer than the answer sets `complete` to false. The query gives the smallest gap of the pairs that the pair check
+points. Two pieces that meet give no wall. The search is best first: it takes the pair with the smallest lower bound each time,
+so the first wall that it finds is the thinnest. A pair of pieces in which no segment satisfies the first two conditions together
+does not go into the search (an exact test of a small linear problem). A pair whose nearest points are no wall splits, to a depth
+of 6, and a pair that stays undecided sets `complete` to false. The query gives the smallest gap of the pairs that the pair check
 classes as Apart, with its two bodies, and the count of the pairs that touch or overlap. Each value has the basis `Guaranteed`
 and the mark `meshOnly` of the pair check for a mesh body or a body with a curved face. The search is exact on rationals.
 
 **Proof.** A local run on Windows passed each test. The run of continuous integration of the branch follows in the next commit.
-`CheckPrintMeasuresTests` (9 tests): the floor of 2 under a pocket of a plate with its points; the slot of 2 between two teeth of
+`CheckPrintMeasuresTests` (10 tests): the floor of 2 under a pocket of a plate with its points; the slot of 2 between two teeth of
 a comb is no wall and the answer is 10; a mesh prism with an edge of about 11° gives no wall at the edge and 10 between its ends;
 the gap of 3 names its two bodies and a contact counts once, also when the first pair that is Apart is not the smallest; a wall
 of 5 at a hole on the facets with the mark; a mesh cube of 10 with the mark; a pair undecided at the depth 0 gives no wall and an
-incomplete answer, and the full depth finds a wall; the refusals of the list; and the split of a piece keeps its normal and its
-area. Nine injections, each restored from its saved text: eight made a named test fail (no orientation rule, no early rule of a
-split, no rule of the pieces that meet, a contact as a gap, the first gap in place of the smallest, no test of opposite normals,
-an answer that is always complete, and a list of one body refused). One made no test fail; see "Not verified". A clean build
-gave 0 warnings.
+incomplete answer, and the full depth finds a wall; two squares with air between them are apart and leave the answer complete,
+and the same squares with material between them give 2; the refusals of the list; and the split of a piece keeps its normal and its
+area. Nine injections on the final search, each restored from its saved text: seven made a named test fail (no orientation rule,
+no rule "apart" for a pair of pieces, no rule of the pieces that meet, no test of opposite normals, an answer that is always
+complete, a touch as a gap, and the first gap in place of the smallest). Two made no test fail; see "Not verified". A clean
+build gave 0 warnings.
+
+A probe that was not committed measured real bodies on the computer of the owner. The first search (depth first) passed the work
+limit of 150,000 on `testdata/stl/bracket.stl` (540 triangles) and on the lamp support case, so the session changed it to the
+best-first search before the first run of continuous integration was complete, and cancelled that run. With the final search the
+bracket gives a wall of 4 in 3.5 seconds. The lamp support case of seven bodies gives each wall (2, 2.5, 6, 4.03, 47.0, 25 and
+3.36), a gap of 0.25 and 6 contacts in 34 seconds: the pair check takes 10 seconds and the wall of one body 18 seconds.
 
 Not verified:
 - Condition 3 of ADR-0250 item 3 (no piece crossed): no test fails when it is removed. A segment through the air with conditions
   1 and 2 enters the material at each end, so a shorter wall is near it, and the value does not change in the test bodies. The
   check keeps the two points of the answer on a real wall.
 - No window and no agent read the query. No row asks for a line in the window yet; row K30b reads the measures.
-- The wall of a real part of the owner (the lamp case or the SIXpack) was not measured.
+- The rule "apart" at a split changes only the count of the pairs: no test fails when it is removed.
+- The time of 34 seconds on the lamp support case is long for an agent. Row K30b examines the time; the SIXpack was not measured.
 
-New tests: 9 in `CheckPrintMeasuresTests`. The test list holds 3967 (2363 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1196 in
+New tests: 10 in `CheckPrintMeasuresTests`. The test list holds 3968 (2364 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1196 in
 `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
 1 high, 11 medium and 26 low; the files of this task hold none. Product milestones since the review of v0.531: 15 (the fourteen of
 the entry v0.548 and K30a), so a codebase review is due before the next product milestone. The failed runs since the entry
