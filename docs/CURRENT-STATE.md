@@ -18339,3 +18339,32 @@ critical, 1 high, 12 medium and 26 low; the files of this task hold no open find
 v0.549: 10 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21). The failed runs since the entry v0.562: none. Run
 50366719146 of the branch of P20a (`425606ee`, v0.562) passed on each job; this entry records it, and TASK-0578 gets its last
 box and a line.
+
+## v0.564 — The access of a tool (K20, TASK-0580)
+
+Row K20 comes after K18. ADR-0264 records the options. No field of `Engine.Contracts` changes.
+
+**What changed.** The query `CheckToolAccess` checks that a cylinder of a tool on the axis of a screw is free of each body. The
+cylinder starts at the top of the head, or at the seat for a countersunk head, and goes away from the seat. The parameter `pose`
+gives the state to check, in the form of one pose of `CheckPoses`; a pose that moves the body of the screw moves its axis. The
+result gives `pass`, `fail` or `undecided`, and each body in the way with its distance from the head. The query clips each convex piece of
+a solid between the two ends of the cylinder and takes the point of the clipped piece nearest to the axis. A touch within
+1e-6 mm does not block. `docs/guides/agent-loop.md` names the query.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `CheckToolAccessTests` (5 tests) checks a body on the axis, a body
+beside the axis at three diameters, the corner of a box, a countersunk head, a pose of a cap and of the plate of the screw,
+the refusals and a screw with no place. The scene of `DocumentWriteGateTests` gets a plate with a screw, so the gate runs the
+query. Thirteen injections, each restored from its saved text, made a named test fail: no touch tolerance, no head height, a countersunk head as
+a socket head, no clip at each end, no distance of an edge, no crossing of the plane, the farthest point in place of the
+nearest, the diameter as the radius, no move of the axis, no pose of the bodies and two poses taken (TASK-0580).
+
+Not verified:
+- The window does not show the result.
+
+New tests: 5 in `CheckToolAccessTests`. The test list holds 4017 (2403 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1206 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of
+v0.549: 11 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20). The failed runs since the entry v0.563: attempt 1 of run 50373617489 on
+`main` (the merge of K21, `d8e66ed5`) lost its macOS runner, and attempt 2 passed on each job. Run 50372026450 of the branch of K21 (`b13ae840`, v0.563) passed on each job; this entry records it, and TASK-0579 gets its
+last box and a line.

@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Engine.Contracts;
+using Engine.Contracts.Fasteners;
 using Engine.Contracts.Handlers;
 using Engine.Contracts.Joints;
 using Engine.Contracts.Sketch;
@@ -203,9 +204,12 @@ public class DocumentWriteGateTests
         ["eyeX"] = 0.0,
         ["eyeY"] = 0.0,
         ["eyeZ"] = 1.0,
+        ["screwId"] = scene.Screw,
+        ["diameter"] = 4.0,
+        ["length"] = 10.0,
     };
 
-    private sealed record Scene(DocumentSession Session, ManifoldGeometryBackend Backend, Guid Parent, Guid Child, Guid Joint, Guid Datum, Guid Sketch, Guid Sheet, Guid View);
+    private sealed record Scene(DocumentSession Session, ManifoldGeometryBackend Backend, Guid Parent, Guid Child, Guid Joint, Guid Datum, Guid Sketch, Guid Sheet, Guid View, Guid Screw);
 
     private static async Task<Guid> Applied(DocumentSession session, Command command, string output)
     {
@@ -216,7 +220,7 @@ public class DocumentWriteGateTests
 
     // A parent box of 40 x 30 x 10 and a child box of 20 x 10 x 6 on a pivot from the face "+x" of the parent to the face "-z"
     // of the child (the scene of CheckTravelTests), a datum on the face "+z" of the parent, a closed sketch with its extrude, and
-    // a sheet with one view that a command moved.
+    // a sheet with one view that a command moved, and a plate with a screw.
     private static async Task<Scene> NewScene()
     {
         var backend = new ManifoldGeometryBackend();
@@ -250,7 +254,17 @@ public class DocumentWriteGateTests
         // cast can change in place.
         await Applied(session, new MoveSheetViewCommand { SheetId = sheet, ViewId = view, X = 210, Y = 150 }, "viewId");
 
-        return new Scene(session, backend, parent, child, joint, datum, sketch, sheet, view);
+        // ADR-0264 item 1 (phase K20, TASK-0580): a plate with a screw, apart from the other bodies, for CheckToolAccess.
+        var plate = await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 10 }, "bodyId");
+        var moved = await Applied(session, new TranslateCommand { BodyId = plate, Dx = 0, Dy = 200, Dz = 0 }, "bodyId");
+        var holed = await Applied(session, new HoleCommand { BodyId = moved, FeatureId = plate, Element = "+z", X = 0, Y = 200, Z = 5, Diameter = 5.5 }, "bodyId");
+        var screw = await Applied(session, new AddScrewCommand
+        {
+            BodyId = holed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = "M5", Length = 8,
+            Head = ScrewRecord.SocketHead,
+        }, "screwId");
+
+        return new Scene(session, backend, parent, child, joint, datum, sketch, sheet, view, screw);
     }
 
     // The state that a query must not change: the version, the count of the log and of the events, the time of the last
