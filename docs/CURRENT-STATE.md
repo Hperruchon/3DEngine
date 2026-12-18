@@ -18128,3 +18128,31 @@ New tests: 3 in `ScrewTests`. The test list holds 3985 (2379 in `Engine.Tests`, 
 no open finding. Product milestones since the review of v0.549: 5 (P29, K30b, P13b step 1, P13b, P19). The failed runs since the
 entry v0.554: none. Run 50325831657 of the branch of P13b (`4d2116ca`, v0.554) passed on each job; this entry records it, and
 TASK-0570 gets its last box and a line.
+
+## v0.556 — The check of a screw (K18, TASK-0572)
+
+Row K18 checks the screws of row P19. The owner ordered on 2026-12-18 that the session takes the recommended option of each
+design choice; ADR-0256 records the options.
+
+**What changed.** The query `CheckScrews` checks each screw, or one screw. For each live body it reads the line of the axis of
+the screw: the holes on the axis (the cylinders of the design on the axis) with their spans, and the parts of the line in the
+material, from exact crossings with the faces of the solid. Each body on the shank gets a class: `clearance` (at least the fine
+clearance hole of ISO 273), `tapped` (from d - 1.5 P to d - 0.5 P) or `overlap`. The result gives the engagement in tapped holes,
+whether the head is seated, and whether the tip reaches the bottom of a blind hole. The outcome is pass, fail or undecided.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `CheckScrewsTests` (6 tests): an M5 x 12 through a hole of 5.5 into a
+tapped hole of 4.2, 8 deep, passes with an engagement of 2; an M5 x 20 reaches the bottom; no hole, a hole of 5 and clearance
+holes only each fail; a hole of 9 at the seat and a body above the head fail, and a countersunk head under the seat passes; the
+classes follow the table; an unknown screw is refused. Six injections made a named test fail, and two changes with no failing
+test stay with a reason (TASK-0572).
+
+Not verified:
+- The check reads the axis line only (ADR-0256, Consequences).
+- The values of ISO 273 come from data sheets.
+
+New tests: 6 in `CheckScrewsTests`. The test list holds 3991 (2385 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1198 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 6 (P29,
+K30b, P13b step 1, P13b, P19, K18). The failed runs since the entry v0.555: none. Run 50328342341 of the branch of P19 (`4b72eccd`,
+v0.555) passed on each job; this entry records it, and TASK-0571 gets its last box and a line.

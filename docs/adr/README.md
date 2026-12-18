@@ -260,6 +260,7 @@ names. Do not read all of them.
 | [0253](0253-the-rule-of-a-gap-in-the-pair-check.md) | The rule of a gap in the pair check - each pair that is apart against the value of a requirement | Accepted | Geometry, assembly, agent | 0182 | — |
 | [0254](0254-assumptions-and-intended-contacts.md) | An assumption is a requirement of its kind, and an intended contact that no joint declares is a record of the Document | Accepted | Contracts, assembly, agent | 0182, 0226 | — |
 | [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Accepted | Contracts, assembly | — | — |
+| [0256](0256-the-check-of-a-screw.md) | The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it | Accepted | Queries, assembly | — | — |
 
 ## Topics
 

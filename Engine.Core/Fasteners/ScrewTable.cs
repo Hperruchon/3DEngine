@@ -48,6 +48,28 @@ public static class ScrewTable
 
     public static Size? SizeOf(string name) => Sizes.FirstOrDefault(size => size.Name == name);
 
+    // ADR-0256 item 3 (row K18, TASK-0572): the fine series of the clearance holes of ISO 273 for each size.
+    private static readonly IReadOnlyDictionary<string, double> ClearanceFine = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["M2"] = 2.2, ["M2.5"] = 2.7, ["M3"] = 3.2, ["M4"] = 4.3, ["M5"] = 5.3, ["M6"] = 6.4, ["M8"] = 8.4, ["M10"] = 10.5, ["M12"] = 13,
+    };
+
+    // The classes of a hole on the axis of a screw.
+    public const string Clearance = "clearance";
+    public const string Tapped = "tapped";
+    public const string Overlap = "overlap";
+
+    // ADR-0256 item 3: the class of a hole of the diameter for the size. A hole at least the fine clearance hole of ISO 273 is a
+    // clearance hole. A hole from d - 1.5 P to d - 0.5 P, about the tap drill d - P, is a tapped hole. Each other hole is an
+    // overlap: the screw cuts the material.
+    public static string ClassOf(Size size, double hole)
+    {
+        ArgumentNullException.ThrowIfNull(size);
+        if (hole >= ClearanceFine[size.Name])
+            return Clearance;
+        return hole >= size.Diameter - (1.5 * size.Pitch) && hole <= size.Diameter - (0.5 * size.Pitch) ? Tapped : Overlap;
+    }
+
     // The head of the standard for the size, or null when the standard does not give the size.
     public static Head? HeadOf(string standard, string size)
         => Heads.TryGetValue(standard, out var heads) && heads.TryGetValue(size, out var head) ? head : null;
