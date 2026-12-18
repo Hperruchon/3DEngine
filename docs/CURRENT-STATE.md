@@ -18577,3 +18577,32 @@ v0.568: 2 (K6d, K6e). The failed runs since the entry v0.570: none. Run 50405025
 50407793678 of its merge `1c6cd2e6` on `main` passed at attempt 1; TASK-0586 gets its last box and a line. The probe of the
 window of 2026-12-19 drew the lines of a screw on the axis of its hole, and `CheckScrews` gave its result (finding V249, in
 part).
+
+## v0.572 — Arcs of a sketch in the STEP file (K6f, TASK-0588)
+
+Row K6f. ADR-0270 writes a whole ring of a cylinder as one face and keeps a part of the turn for a later slice. The session
+took the recommended option under the autonomous order of the owner, and ADR-0271 records the options. No field of
+`Engine.Contracts` changes.
+
+**What changed.** `StepRings.Bands` finds each set of facets of one cylinder of the design that is no ring and whose boundary
+is one cycle of four sides: an arc, a line, an arc and a line. The writer gives such a band one `ADVANCED_FACE` on a
+`CYLINDRICAL_SURFACE`; each arc is one `EDGE_CURVE` on a `CIRCLE` between its two end vertices, and the face of the arc uses it
+in place of its facet edges. Any other set of facets stays planes, and a file with no ring and no band keeps its bytes.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `StepArcTests` (seven tests) checks a bulge and a bite, a rounded corner,
+a slot with a hole (two bands and one ring), two cuts that keep planes, and curves that the facets do not follow; in each file
+each edge is used twice, once in each direction, and each arc of a quarter turn goes the way of its circle. Thirteen
+injections, each restored from its saved text: seven made a named test fail (the sense of an arc, the use of an arc by its
+face and by the band, the use of a line by the band, the sense of the band, no bands, and no check of the radius). Six
+survived (one cycle, four runs, two planes, a vertex inside an arc, one turn of an arc, the ring first); a later condition
+refuses the same sets, so they stay as guards (TASK-0588).
+
+Not verified:
+- No program of another vendor read a file with a band. The tests read the text and check the topology.
+
+New tests: 7 in `StepArcTests`. The test list holds 4054 (2434 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 12 medium and 27 low; the files of this task hold no open finding. Product milestones since the review of
+v0.568: 3 (K6d, K6e, K6f). The failed runs since the entry v0.571: none. Run 50410245028 of the branch of K6e (`ffb65999`) and
+run 50411166350 of its merge `abf77d28` on `main` passed at attempt 1; TASK-0587 gets its last box and a line.

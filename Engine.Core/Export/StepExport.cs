@@ -395,7 +395,25 @@ public static class StepExport
                 ringOf[f] = r;
         }
 
+        // ADR-0271 (phase K6f, TASK-0588): each band of StepRings is one face on a CYLINDRICAL_SURFACE between two arcs of a CIRCLE
+        // and two lines; the vertices inside its arcs are not written.
+        var bands = StepRings.Bands(brep, curves, turned);
+        var bandOf = new Dictionary<int, int>();
+        for (var b = 0; b < bands.Count; b++)
+        {
+            foreach (var f in bands[b].Faces)
+                bandOf[f] = b;
+        }
+
+        var arcEdges = new HashSet<(int, int)>();
+        foreach (var run in bands.SelectMany(band => band.Runs).Where(run => run.Arc))
+        {
+            for (var i = 0; i + 1 < run.Vertices.Count; i++)
+                arcEdges.Add(run.Vertices[i] < run.Vertices[i + 1] ? (run.Vertices[i], run.Vertices[i + 1]) : (run.Vertices[i + 1], run.Vertices[i]));
+        }
+
         var gone = rings.SelectMany(ring => ring.Boundaries).SelectMany(loop => loop.Vertices).ToHashSet();
+        gone.UnionWith(bands.SelectMany(band => band.Runs).Where(run => run.Arc).SelectMany(run => run.Vertices.Skip(1).SkipLast(1)));
         var points = new Dictionary<int, int>();
         var vertices = new Dictionary<int, int>();
         for (var v = 0; v < brep.Vertices.Count; v++)
@@ -412,7 +430,8 @@ public static class StepExport
         var edgeOf = new Dictionary<(int From, int To), int>();
         foreach (var edge in brep.Edges)
         {
-            if (edge.Faces.Any(ringOf.ContainsKey))
+            if (edge.Faces.Any(ringOf.ContainsKey) || arcEdges.Contains((edge.From, edge.To))
+                || (edge.Faces.Count == 2 && bandOf.TryGetValue(edge.Faces[0], out var b0) && bandOf.TryGetValue(edge.Faces[1], out var b1) && b0 == b1))
                 continue;
             var direction = file.Add($"DIRECTION('',{Triple(Unit(brep.Vertices[edge.To] - brep.Vertices[edge.From]))})");
             var vector = file.Add($"VECTOR('',{Ref(direction)},1.)");
@@ -450,6 +469,28 @@ public static class StepExport
             }
         }
 
+        // ADR-0271 item 3: the arc of each side of a band, from its first vertex to its last in the turn of the facets, on a circle
+        // with its centre on the axis and its first direction to the first vertex. The other face uses it the other way.
+        var arcs = new Dictionary<int, (int Edge, IReadOnlyList<int> Vertices)>();
+        foreach (var band in bands)
+        {
+            var axisLength = band.Curve.Axis.Dot(band.Curve.Axis);
+            var axis = Unit(band.Curve.Axis);
+            var radius = band.Curve.Radius.ToDouble();
+            foreach (var run in band.Runs.Where(run => run.Arc))
+            {
+                var first = brep.Vertices[run.Vertices[0]];
+                var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
+                var axisDirection = file.Add($"DIRECTION('',{Triple(axis)})");
+                var referenceDirection = file.Add($"DIRECTION('',{Triple(Unit(first - centre))})");
+                var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(centre.ToDoubles())})"))},{Ref(axisDirection)},{Ref(referenceDirection)})");
+                var circle = file.Add($"CIRCLE('',{Ref(frame)},{Real(radius)})");
+                var counter = (brep.Vertices[run.Vertices[1]] - centre).Cross(brep.Vertices[run.Vertices[0]] - centre).Dot(band.Curve.Axis).Sign < 0;
+                var edge = file.Add($"EDGE_CURVE('',{Ref(vertices[run.Vertices[0]])},{Ref(vertices[run.Vertices[^1]])},{Ref(circle)},{(counter ? ".T." : ".F.")})");
+                arcs[run.Vertices[^1]] = (edge, [.. run.Vertices.Reverse()]);
+            }
+        }
+
         var faces = new Dictionary<int, int>();
         for (var f = 0; f < brep.Faces.Count; f++)
         {
@@ -458,6 +499,13 @@ public static class StepExport
             {
                 if (rings[r].Faces[0] == f)
                     faces[f] = Cylinder(file, brep, rings[r], circles);
+                continue;
+            }
+
+            if (bandOf.TryGetValue(f, out var bandIndex))
+            {
+                if (bands[bandIndex].Faces[0] == f)
+                    faces[f] = Partial(file, brep, bands[bandIndex], arcs, edges, edgeOf);
                 continue;
             }
 
@@ -474,8 +522,20 @@ public static class StepExport
                 else
                 {
                     var loop = turn ? (IReadOnlyList<int>)[.. kept.Vertices.Reverse()] : kept.Vertices;
+                    var shift = 0;
+                    while (gone.Contains(loop[shift]))
+                        shift++;
+                    if (shift > 0)
+                        loop = [.. loop.Skip(shift), .. loop.Take(shift)];
                     for (var i = 0; i < loop.Count; i++)
                     {
+                        if (arcs.TryGetValue(loop[i], out var arc) && arc.Vertices[1] == loop[(i + 1) % loop.Count])
+                        {
+                            uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(arc.Edge)},.F.)"));
+                            i += arc.Vertices.Count - 2;
+                            continue;
+                        }
+
                         var (a, b) = (loop[i], loop[(i + 1) % loop.Count]);
                         var edge = edges[edgeOf[a < b ? (a, b) : (b, a)]];
                         uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(edge)},{(a < b ? ".T." : ".F.")})"));
@@ -500,6 +560,11 @@ public static class StepExport
             else
             {
                 var outer = turn ? (IReadOnlyList<int>)[.. face.Loops[0].Vertices.Reverse()] : face.Loops[0].Vertices;
+                var keep = 0;
+                while (gone.Contains(outer[keep]))
+                    keep++;
+                if (keep > 0)
+                    outer = [.. outer.Skip(keep), .. outer.Take(keep)];
                 var reference = file.Add($"DIRECTION('',{Triple(Unit(brep.Vertices[outer[1]] - brep.Vertices[outer[0]]))})");
                 frameOfPlane = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(points[outer[0]])},{Ref(axisOfPlane)},{Ref(reference)})");
             }
@@ -544,6 +609,38 @@ public static class StepExport
         var corner = brep.Vertices[facet.Loops[0].Vertices[0]];
         var outward = facet.Plane.Normal.Dot(corner - StepRings.Centre(ring.Curve, StepRings.Along(ring.Curve, corner, axisLength))).Sign > 0;
         return file.Add($"ADVANCED_FACE('',({string.Join(',', bounds.Select(Ref))}),{Ref(surface)},{(outward ? ".T." : ".F.")})");
+    }
+
+    // ADR-0271 item 3: the face of a band: a CYLINDRICAL_SURFACE on the axis of the curve, bounded by one loop in the turn of the
+    // facets: each arc as it is, and each line as the facet beside it uses it. Its sense is true when the facets point away from
+    // the axis.
+    private static int Partial(Writer file, Brep brep, StepRings.Band band, IReadOnlyDictionary<int, (int Edge, IReadOnlyList<int> Vertices)> arcs, IReadOnlyList<int> edges, IReadOnlyDictionary<(int From, int To), int> edgeOf)
+    {
+        var axisLength = band.Curve.Axis.Dot(band.Curve.Axis);
+        var first = brep.Vertices[band.Runs[0].Vertices[0]];
+        var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
+        var axis = file.Add($"DIRECTION('',{Triple(Unit(band.Curve.Axis))})");
+        var reference = file.Add($"DIRECTION('',{Triple(Unit(first - centre))})");
+        var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(band.Curve.Base.ToDoubles())})"))},{Ref(axis)},{Ref(reference)})");
+        var surface = file.Add($"CYLINDRICAL_SURFACE('',{Ref(frame)},{Real(band.Curve.Radius.ToDouble())})");
+        var uses = new List<int>();
+        foreach (var run in band.Runs)
+        {
+            if (run.Arc)
+            {
+                uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(arcs[run.Vertices[^1]].Edge)},.T.)"));
+                continue;
+            }
+
+            var (a, b) = (run.Vertices[0], run.Vertices[1]);
+            uses.Add(file.Add($"ORIENTED_EDGE('',*,*,{Ref(edges[edgeOf[a < b ? (a, b) : (b, a)]])},{(a < b ? ".T." : ".F.")})"));
+        }
+
+        var bound = file.Add($"FACE_OUTER_BOUND('',{Ref(file.Add($"EDGE_LOOP('',({string.Join(',', uses.Select(Ref))}))"))},.T.)");
+        var facet = brep.Faces[band.Faces[0]];
+        var corner = brep.Vertices[facet.Loops[0].Vertices[0]];
+        var outward = facet.Plane.Normal.Dot(corner - StepRings.Centre(band.Curve, StepRings.Along(band.Curve, corner, axisLength))).Sign > 0;
+        return file.Add($"ADVANCED_FACE('',({Ref(bound)}),{Ref(surface)},{(outward ? ".T." : ".F.")})");
     }
 
     // ADR-0270 item 3: the origin and the first direction of a plane whose outer loop is a circle: the centre of the circle, and the
