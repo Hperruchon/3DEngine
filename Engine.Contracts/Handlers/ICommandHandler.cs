@@ -140,6 +140,12 @@ public sealed record CommandHandlerResult(
 
     public IReadOnlyList<Guid> RemovedContacts { get; init; } = Array.Empty<Guid>();
 
+    // ADR-0255 item 2 (row P19, TASK-0571): the screws, with the rule of the contacts. The commit emits screw.created and
+    // screw.removed after the contact events. Empty by default.
+    public IReadOnlyList<Fasteners.ScrewRecord> CreatedScrews { get; init; } = Array.Empty<Fasteners.ScrewRecord>();
+
+    public IReadOnlyList<Guid> RemovedScrews { get; init; } = Array.Empty<Guid>();
+
     public static CommandHandlerResult Success(
         Outputs outputs,
         IReadOnlyList<Diagnostic>? diagnostics = null,
@@ -165,7 +171,9 @@ public sealed record CommandHandlerResult(
         IReadOnlyList<Groups.GroupRecord>? createdGroups = null,
         IReadOnlyList<Guid>? removedGroups = null,
         IReadOnlyList<Requirements.IntendedContactRecord>? createdContacts = null,
-        IReadOnlyList<Guid>? removedContacts = null)
+        IReadOnlyList<Guid>? removedContacts = null,
+        IReadOnlyList<Fasteners.ScrewRecord>? createdScrews = null,
+        IReadOnlyList<Guid>? removedScrews = null)
         => new(
             outputs,
             diagnostics ?? Array.Empty<Diagnostic>(),
@@ -194,6 +202,8 @@ public sealed record CommandHandlerResult(
             RemovedGroups = removedGroups ?? Array.Empty<Guid>(),
             CreatedContacts = createdContacts ?? Array.Empty<Requirements.IntendedContactRecord>(),
             RemovedContacts = removedContacts ?? Array.Empty<Guid>(),
+            CreatedScrews = createdScrews ?? Array.Empty<Fasteners.ScrewRecord>(),
+            RemovedScrews = removedScrews ?? Array.Empty<Guid>(),
         };
 
     public static CommandHandlerResult Failure(

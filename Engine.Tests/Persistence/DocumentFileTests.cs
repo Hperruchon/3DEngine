@@ -96,6 +96,8 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveGroup"] = new RemoveGroupCommand { BodyGroupId = Guid.NewGuid() },
         ["AddIntendedContact"] = new AddIntendedContactCommand { BodyIdA = Guid.NewGuid(), BodyIdB = Guid.NewGuid(), Note = "a \"pin\" é 𝄞" }, // ADR-0254 item 2, TASK-0570
         ["RemoveIntendedContact"] = new RemoveIntendedContactCommand { ContactId = Guid.NewGuid() }, // ADR-0254 item 2, TASK-0570
+        ["AddScrew"] = new AddScrewCommand { BodyId = Guid.NewGuid(), HoleFeatureId = Guid.NewGuid(), HoleElement = "side", HoleItemId = Guid.NewGuid(), SeatFeatureId = Guid.NewGuid(), SeatElement = "+z", SeatItemId = Guid.NewGuid(), Size = "M2.5", Length = 0.1 + 0.2, Head = "ISO 4762" }, // ADR-0255 item 2, TASK-0571
+        ["RemoveScrew"] = new RemoveScrewCommand { ScrewId = Guid.NewGuid() }, // ADR-0255 item 2, TASK-0571
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand

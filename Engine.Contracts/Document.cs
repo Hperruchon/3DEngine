@@ -90,6 +90,10 @@ public sealed class Document
     private readonly Dictionary<Guid, Requirements.IntendedContactRecord> _contacts = new();
     public IReadOnlyCollection<Requirements.IntendedContactRecord> IntendedContacts => _contacts.Values;
 
+    // ADR-0255 item 2 (row P19, TASK-0571): one record for each screw, as for an intended contact.
+    private readonly Dictionary<Guid, Fasteners.ScrewRecord> _screws = new();
+    public IReadOnlyCollection<Fasteners.ScrewRecord> Screws => _screws.Values;
+
     public Document(Guid? projectId = null, int schemaVersion = 1, string lengthUnit = Millimetre, string kind = Part)
     {
         if (lengthUnit != Millimetre)
@@ -191,6 +195,11 @@ public sealed class Document
     internal void AddIntendedContact(Requirements.IntendedContactRecord contact) => _contacts[contact.Id] = contact;
 
     internal void RemoveIntendedContact(Guid id) => _contacts.Remove(id);
+
+    // ADR-0255 item 2: a screw is added or removed. A record of a screw never changes.
+    internal void AddScrew(Fasteners.ScrewRecord screw) => _screws[screw.Id] = screw;
+
+    internal void RemoveScrew(Guid id) => _screws.Remove(id);
 
     // ADR-0045 item 1: an edit gives a new record with the same identifier.
     internal void ReplaceImage(Images.ImageRecord image)

@@ -294,6 +294,11 @@ public static class DiagnosticCodes
     public const string ContactNotFound = "E-CONTACT-NOT-FOUND";
     public const string ContactInvalid = "E-CONTACT-INVALID";
 
+    // ADR-0255 item 2 (row P19, TASK-0571): the commands of a screw.
+    public const string ScrewIdInUse = "E-SCREW-ID-IN-USE";
+    public const string ScrewNotFound = "E-SCREW-NOT-FOUND";
+    public const string ScrewInvalid = "E-SCREW-INVALID";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";
