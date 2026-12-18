@@ -784,6 +784,7 @@ Therefore each approved objective must have a track here.
 - R50 — A ring of a body with no room for each tool turns by a swipe. v0.561, TASK-0577, ADR-0261.
 - P20 — An instance of a body follows the shape of its source at its own placement (part P20a). v0.562, TASK-0578, ADR-0262.
 - K21 — A linear, a grid and a radial pattern of a body give instances in one step. v0.563, TASK-0579, ADR-0263.
+- K20 — A query checks that a cylinder of a tool on the axis of a screw is free. v0.564, TASK-0580, ADR-0264.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1298,7 +1299,7 @@ boundary and each refused rung.
 | K17 | The connectors of a body: a query gives each named datum of the body, and the implicit frames of its faces: the centre and the normal of a plane face, and the axis of a cylinder face (ADR-0157 item 4). After K10. TASK-0443, ADR-0183. | 1 |
 | K18 | The check of a screw: for a screw of P19 a query gives each body that its axis crosses, the class of each hole from a table (clearance, tapped or overlap), the length of engagement, the seat of the head, and a tip that reaches the end of a blind hole. After P19 and K11; the section "Order" puts it after P19 (G9 A of 2026-12-06). Done at v0.556 (TASK-0572, ADR-0256): `CheckScrews` reads the line of the axis through each body and gives the class of each crossing, the engagement, the seat of the head and a blocked tip. | 2 |
 | K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. The query `CheckAssemblyOrder` takes the six axis directions and the groups; a touch stops a move only when an exact intersection between two events of the sweep shares a volume; the screw axes wait for P19 (ADR-0200, the standing order of 2026-11-28). TASK-0499, ADR-0200. | 1–2 |
-| K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. | to estimate |
+| K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. Done at v0.564 (TASK-0580, ADR-0264): the query `CheckToolAccess`. | to estimate |
 | K21 | A linear and a grid pattern of a body; a radial pattern records a quaternion for each copy, as `Rotate` does. With P20 each copy is an instance. After P20. Done at v0.563 (TASK-0579, ADR-0263): the command `AddPattern`, whose copies are instances. | 2 |
 | K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer; no edge chain, anti-objective 11). After R24. | to estimate |
 | K23 | A hole command: a hole of a diameter and a depth, through or blind, on a plane face at a point, as one step of the log. K10b makes each hole by a `Subtract` of a cylinder that `CreateCylinder` centres on the origin, so a blind hole needs a computed move. A new command is a new record of the log (ADR-0016), so its ADR comes in the same commit; the ADR decides if the thread waits for P19. After K10b. The command `Hole` records the face, a point of the Document, the diameter and an optional depth; the tool starts one eighth of the diameter outside the face; the thread waits for P19 (ADR-0198, the standing order of 2026-11-28). TASK-0496, ADR-0198. | 1–2 |
@@ -1373,7 +1374,7 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563).
+No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564).
 
 1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
@@ -1687,7 +1688,7 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-18 the coordinator passed on the order of the loop: the rows with no place, R50 and then P20, in that order.
    R50 (TASK-0577, v0.561, ADR-0261) gives the ring that turns. The owner took "all a" for Q0 to Q4 of P20; P20a
    (TASK-0578, v0.562, ADR-0262) gives the instances, and row P20b keeps `MakeIndependent`. K21 (TASK-0579, v0.563,
-   ADR-0263) gives the patterns, whose copies are instances.
+   ADR-0263) gives the patterns, whose copies are instances. K20 (TASK-0580, v0.564, ADR-0264) gives the access of a tool.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

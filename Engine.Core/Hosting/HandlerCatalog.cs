@@ -128,6 +128,7 @@ public static class HandlerCatalog
         new GetIntendedContactsQueryHandler(), // ADR-0254 item 5, TASK-0570
         new GetScrewsQueryHandler(), // ADR-0255 item 5, TASK-0571
         new CheckScrewsQueryHandler(), // ADR-0256, TASK-0572
+        new CheckToolAccessQueryHandler(), // ADR-0264, TASK-0580
         new GetBodyDependantsQueryHandler(), // ADR-0246 item 3, TASK-0559
         new CheckTravelQueryHandler(), // ADR-0195, TASK-0490
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524

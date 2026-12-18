@@ -65,7 +65,7 @@ A row, a grid or a circle of one part is one command, and an edit of the part ch
 - [x] A radial copy is the copy before it turned about the centre (`A_Radial_Pattern_Turns_Each_Copy_About_The_Centre`).
 - [x] The refusals and the most copies (`A_Pattern_With_No_Copy_Or_A_Missing_Value_Is_Refused`).
 - [x] An open of the file gives the same records (`An_Open_Gives_The_Same_Copies`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -83,3 +83,4 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-18: opened after P20a. The command, the places, five tests, ADR-0263 and ledger entry v0.563. Ten injections
   made a named test fail; a case variable in the walk of the solid overflowed the stack, and the case now declares none. Records the green run
   of TASK-0578. Closed at v0.563.
+- 2026-12-18: run 50372026450 of the branch (`b13ae840`) passed on each job. TASK-0580 records it.

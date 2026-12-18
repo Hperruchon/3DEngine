@@ -188,7 +188,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
     // Item 2: the placement of each body that the values of one pose move. Each value takes the placement of the parent of its
     // joint as the pose has it, so the order of the values does not change the result: a value of a joint above another one moves
     // the whole subtree again with the values of the pose.
-    private static Dictionary<Guid, BodyPlacement> Place(Document document, IReadOnlyList<(JointRecord Joint, JointValue Value)> pose)
+    internal static Dictionary<Guid, BodyPlacement> Place(Document document, IReadOnlyList<(JointRecord Joint, JointValue Value)> pose)
     {
         var joints = document.Joints.ToList();
         foreach (var (joint, value) in pose)
