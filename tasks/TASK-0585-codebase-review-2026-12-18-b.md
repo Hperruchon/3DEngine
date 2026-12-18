@@ -49,7 +49,7 @@ A review of the code at the merge of K6c is in `docs/reviews/`, in the form of `
 
 - [x] Each finding of the previous review has a line with its state and its evidence.
 - [x] The measures use the method of the last review, and the script gives the values of the last review at `e78dad45`.
-- [ ] `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass; continuous integration passes on
+- [x] `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass; continuous integration passes on
       the branch and on `main` after the merge.
 
 ## Outcome
@@ -71,3 +71,4 @@ Self-review: the session read the review against the ledger entries of the range
 
 - 2026-12-18: opened after K6c. The review, a probe of the window, and ledger entry v0.569. Records the green run of TASK-0584.
   Closed at v0.569.
+- 2026-12-18: run 50403021478 of the branch (`f636a7d5`) passed on each job at attempt 1. Entry v0.570 records it.
