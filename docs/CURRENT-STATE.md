@@ -18494,3 +18494,27 @@ v0.549: 15 (P29, K30b, P13b step 1, P13b, P19, K18, R51, R50, P20a, K21, K20, P2
 milestone needs a codebase review first. The failed runs since the entry v0.566: I cancelled run 50393046506 of the branch of
 R28 (`0aca413c`) after a new commit took its place, and attempt 1 of run 50393283612 of the branch of R28 (`a82fd3dc`, v0.567)
 lost its macOS runner. Attempt 2 passed on each job; this entry records the run, and TASK-0583 gets its last box and a line.
+
+## v0.569 — The codebase review of 2026-12-18 (b) (governance, TASK-0585)
+
+Fifteen product milestones follow v0.549, the version that the review of 2026-12-18 examined, so the next product milestone
+needs a review. `docs/reviews/2026-12-18-b-codebase-review.md` examines `e1c833c9`, the merge of K6c. One session wrote it alone
+under the autonomous order of the owner of 2026-12-18, with no agents.
+
+The range fixed no open finding and made none worse; seven rows changed the file of an open finding outside its open part. One
+new finding is low: V249, eight rows of the window merged with no run of the window. No new finding is critical, high or medium.
+A low finding gets no task of its own (`docs/templates.md`, section 7).
+
+The review ran a probe of the window: the desktop host of `e1c833c9` on port 5199 with an agent that changes directly, a box, a
+linear pattern of three instances and a cylinder. The window drew the four shelves at their placements, and "2 overlaps" agreed
+with the two overlapping pairs of `CheckInterference`. A grid pattern of 999 instances took 8 ms in the engine, and each later
+command took at most 10 ms.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. The script of the measures
+gives the values of the last review at `e78dad45`. Not verified: the probe did not cover the lines of a screw, the arrow of a
+face, the turning ring or the dialog of "Export STEP...", and no probe ran on the phone.
+
+New tests: 0. The test list holds 4031 (2411 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 12 medium and 27
+low. The failed runs since the entry v0.568: none. Run 50399342845 of the branch of K6c (`8ae19d0f`) and run 50400901421 of its
+merge `e1c833c9` on `main` passed at attempt 1; TASK-0584 gets its last box and a line.

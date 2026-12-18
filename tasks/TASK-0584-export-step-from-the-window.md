@@ -64,7 +64,7 @@ A person exports a STEP file from the window, with no terminal.
       count of bodies, and the project keeps its bytes; a body with a fault gives `E-EXPORT-BODY-FAILED` and no file
       (`ProjectPathTests.Export_Step_Writes_The_Step_File_Of_The_Engine_And_A_Refusal_Writes_Nothing`).
 - [x] The file menu and the command line give `ExportStepAction` (`DesktopDocumentTests`, `PartRingTests`, `ProjectPathTests`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -81,3 +81,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after R28. The action, the dialog, the write, one new test, five injections, ADR-0268 and ledger entry
   v0.568. Records the green run of TASK-0583. Closed at v0.568.
+- 2026-12-18: run 50399342845 of the branch (`8ae19d0f`) passed on each job at attempt 1, and run 50400901421 of the merge
+  `e1c833c9` on `main`. Entry v0.569 records them.

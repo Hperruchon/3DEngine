@@ -791,6 +791,7 @@ Therefore each approved objective must have a track here.
 - R28 — An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module. v0.567,
   TASK-0583, ADR-0267.
 - K6c — The window exports the live bodies as one STEP file with "Export STEP...". v0.568, TASK-0584, ADR-0268.
+- Review — The codebase review of 2026-12-18 (b). v0.569, TASK-0585.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
