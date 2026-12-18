@@ -56,7 +56,7 @@ A program that reads a STEP file of the engine shows the names that the person g
       characters, one directive for one run (`StepExportTests.A_Name_Is_A_String_Of_The_Standard_In_Ascii`).
 - [x] The solid of a named body has its name, the solid of a body with no name has its identifier, and the file is ASCII
       (`StepExportTests.Each_Solid_Has_The_Name_Of_Its_Body_Or_Its_Identifier`); the hash of ADR-0070 item 1 does not change.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -74,3 +74,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after the review of 2026-12-18 (b). The name, the text, two new tests (nine cases), eight injections,
   ADR-0269 and ledger entry v0.570. Records the green run of TASK-0585. Closed at v0.570.
+- 2026-12-19: run 50405025333 of the branch (`fd6e3965`) passed on each job at attempt 1, and run 50407793678 of the merge
+  `1c6cd2e6` on `main`. Entry v0.571 records them.
