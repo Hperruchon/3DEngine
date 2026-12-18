@@ -308,6 +308,10 @@ public sealed class CommandBus
         if (handlerResult.History != HistoryMove.None)
             return Move(command, handler, handlerResult, stopwatch, entry);
 
+        // ADR-0262 item 3 (phase P20a, TASK-0578): a step that consumes an instance is refused, before the log holds it.
+        if (Commands.InstanceFollow.Consumed(_document, command, handlerResult.ConsumedBodies) is { } consumesInstance)
+            return Reject(command, consumesInstance, stopwatch);
+
         RefuseWrongBodyLists(command, handlerResult);
         RefuseWrongSketchLists(command, handlerResult);
         RefuseWrongImageLists(command, handlerResult);
@@ -399,30 +403,28 @@ public sealed class CommandBus
     // ADR-0227 items 1 to 4: after the changes of the handler, each joint follows its two bodies in the same commit, and the
     // tree of each changed joint places its children. The follow is a part of the step, so one Undo reverses the command and
     // the follow together, and a Redo gives both. Its events come after the events of the handler, with the next sequences.
+    // ADR-0262 items 3 and 4 (phase P20a, TASK-0578): each instance follows its source first, in its own effect, so the joints read
+    // the new shape of an instance; an instance whose shape changes is reshaped for the joints.
     private (Step Step, IReadOnlyList<EventRecord> Events) Follow(Command command, Step step, IReadOnlyList<EventRecord> events)
     {
-        var reshaped = step.Changed.Where(change => change.Before.GeometryKey != change.After.GeometryKey).Select(change => change.After.Handle.Id).ToHashSet();
+        var all = new List<EventRecord>(events);
+        var instances = Commands.InstanceFollow.After(_document);
+        var followed = instances.Select(body => (Before: LiveRecord(body.Handle), After: body)).ToList();
+        if (instances.Count > 0)
+            Apply(command, Changes(instances, []), all, TakeSeqs(instances.Count) - 1);
+
+        var reshaped = step.Changed.Where(change => change.Before.GeometryKey != change.After.GeometryKey).Select(change => change.After.Handle.Id)
+            .Concat(followed.Where(pair => pair.Before.GeometryKey != pair.After.GeometryKey).Select(pair => pair.After.Handle.Id)).ToHashSet();
         var datums = step.ChangedDatums.Select(change => change.After.Id).ToHashSet();
         var outcome = Commands.JointFollow.After(_document, reshaped, datums, step.Consumed.ToDictionary(body => body.Handle.Id));
-        if (outcome.Joints.Count == 0 && outcome.Bodies.Count == 0)
+        if (outcome.Joints.Count == 0 && outcome.Bodies.Count == 0 && instances.Count == 0)
             return (step, events);
 
         var joints = outcome.Joints.Select(joint => (Before: LiveJoint(joint.Id), After: joint)).ToList();
-        var bodies = outcome.Bodies.Select(body => (Before: LiveRecord(body.Handle), After: body)).ToList();
-        var all = new List<EventRecord>(events);
-        var first = TakeSeqs(joints.Count + bodies.Count);
-        Apply(command, new Effect(
-            Created: [], Consumed: [], Removed: [], Changed: outcome.Bodies,
-            CreatedSketches: [], RemovedSketches: [], ChangedSketches: [],
-            CreatedImages: [], RemovedImages: [], ChangedImages: [],
-            CreatedDatums: [], RemovedDatums: [], ChangedDatums: [],
-            CreatedReferences: [], RemovedReferences: [],
-            CreatedSheets: [], RemovedSheets: [], ChangedSheets: [],
-            CreatedJoints: [], RemovedJoints: [], ChangedJoints: outcome.Joints,
-            CreatedRequirements: [], RemovedRequirements: [], ChangedRequirements: [],
-            CreatedGroups: [], RemovedGroups: [],
-            CreatedContacts: [], RemovedContacts: [],
-            CreatedScrews: [], RemovedScrews: []), all, first - 1);
+        var bodies = outcome.Bodies.Select(body => (Before: followed.FirstOrDefault(pair => pair.After.Handle.Id == body.Handle.Id).Before ?? LiveRecord(body.Handle), After: body)).ToList();
+        bodies.AddRange(followed.Where(pair => outcome.Bodies.All(body => body.Handle.Id != pair.After.Handle.Id)));
+        if (outcome.Joints.Count > 0 || outcome.Bodies.Count > 0)
+            Apply(command, Changes(outcome.Bodies, outcome.Joints), all, TakeSeqs(outcome.Joints.Count + outcome.Bodies.Count) - 1);
 
         // ADR-0193 item 9: the follow moves bodies, so the entry of the command records their placements too.
         var entry = _document.Log.Count - 1;
@@ -453,6 +455,20 @@ public sealed class CommandBus
             ChangedJoints = changedJoints,
         }, all);
     }
+
+    // The effect of a follow: changed bodies and changed joints only.
+    private static Effect Changes(IReadOnlyList<BodyRecord> bodies, IReadOnlyList<JointRecord> joints) => new(
+        Created: [], Consumed: [], Removed: [], Changed: bodies,
+        CreatedSketches: [], RemovedSketches: [], ChangedSketches: [],
+        CreatedImages: [], RemovedImages: [], ChangedImages: [],
+        CreatedDatums: [], RemovedDatums: [], ChangedDatums: [],
+        CreatedReferences: [], RemovedReferences: [],
+        CreatedSheets: [], RemovedSheets: [], ChangedSheets: [],
+        CreatedJoints: [], RemovedJoints: [], ChangedJoints: joints,
+        CreatedRequirements: [], RemovedRequirements: [], ChangedRequirements: [],
+        CreatedGroups: [], RemovedGroups: [],
+        CreatedContacts: [], RemovedContacts: [],
+        CreatedScrews: [], RemovedScrews: []);
 
     // ADR-0037 item 8: the fault of a body in an event, or null.
     private static IReadOnlyDictionary<string, object?>? Fault(BodyFault? fault)

@@ -16,4 +16,5 @@ public sealed record GetBodyInfoQuery : Query
 // ADR-0191 item 8 (phase P11.0, TASK-0474): the placement of the body, null at the identity, so a client that moves a body
 // with the absolute PlaceBody reads where the body is.
 // ADR-0197 item 2 (phase P14, TASK-0494): Role is print, context or excluded.
-public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print);
+// ADR-0262 item 1 (phase P20a, TASK-0578): Source is the source of an instance, or null.
+public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print, Guid? Source = null);

@@ -69,6 +69,8 @@ public sealed class DocumentFileTests : IDisposable
         ["Rotate"] = new RotateCommand { BodyId = Guid.NewGuid(), Qw = -0.0, Qx = 1e-300, Qy = 123456789.125, Qz = double.Epsilon },
         // ADR-0191 item 3 (phase P11.0, TASK-0474): the seven numbers of a placement, each in its shortest form.
         ["PlaceBody"] = new PlaceBodyCommand { BodyId = Guid.NewGuid(), Qw = -0.0, Qx = 1e-300, Qy = 0.1, Qz = double.Epsilon, Dx = -123456789.125, Dy = 5e-324, Dz = 1.0 / 3 },
+        // ADR-0262 item 2 (phase P20a, TASK-0578).
+        ["AddInstance"] = new AddInstanceCommand { SourceId = Guid.NewGuid(), Qw = -0.0, Qx = 1e-300, Qy = 0.1, Qz = double.Epsilon, Dx = -123456789.125, Dy = 5e-324, Dz = 1.0 / 3 },
         // ADR-0193 (phase P11a, TASK-0479): the commands of a joint, with each optional field once.
         ["AddJoint"] = new AddJointCommand
         {

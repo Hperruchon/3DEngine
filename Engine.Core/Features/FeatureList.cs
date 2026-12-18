@@ -67,9 +67,10 @@ public sealed class FeatureList
     // ADR-0083 item 1 (TASK-0258): ImportStl creates a mesh body, a feature with no input, as a box is.
     // ADR-0181 item 1 (phase K16, TASK-0433): Union and Intersect create a body, as Subtract does.
     // ADR-0198 item 5 (phase K23, TASK-0496): a Hole creates a body, as Subtract does.
+    // ADR-0262 item 2 (phase P20a, TASK-0578): AddInstance creates a body and consumes none.
     public static bool Creates(Command command)
         => command is CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand or ExtrudeCommand or TranslateCommand or RotateCommand or SubtractCommand
-            or UnionCommand or IntersectCommand or HoleCommand;
+            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand;
 
     // ADR-0021 item 3: the bodies that a command consumes, in the order of its fields.
     public static IReadOnlyList<Guid> Operands(Command command) => command switch
@@ -125,6 +126,9 @@ public sealed class FeatureList
             if (Placement(handle, place) is { } step)
                 return step;
             var creator = Creator(handle);
+            // ADR-0262 item 2 (phase P20a, TASK-0578): an instance starts at the placement of its command.
+            if (creator is AddInstanceCommand add)
+                return add.Placement;
             Guid? first = creator switch
             {
                 SubtractCommand subtract => subtract.MinuendBodyId,

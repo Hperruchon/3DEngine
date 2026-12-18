@@ -67,7 +67,8 @@ public sealed class PlaceBodyCommandHandler : ICommandHandler, ICommandEncoder
 
     // ADR-0191 item 3: a quaternion that gives no turn, with four finite parts, one of them not zero, and a finite sum of
     // squares, as Rotate tells that case.
-    private static bool TooSmall(PlaceBodyCommand place)
+    // ADR-0262 item 2: AddInstance tells that case the same way.
+    internal static bool TooSmall(BodyPlacement place)
     {
         double[] parts = [place.Qw, place.Qx, place.Qy, place.Qz];
         var s = (place.Qw * place.Qw) + (place.Qx * place.Qx) + (place.Qy * place.Qy) + (place.Qz * place.Qz);
@@ -87,7 +88,7 @@ public sealed class PlaceBodyCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{place.BodyId}' exists in the Document.");
 
         if (Placements.Turn(place.Placement) is null)
-            return TooSmall(place)
+            return TooSmall(place.Placement)
                 ? Failure(
                     DiagnosticCodes.GeomQuaternionTooSmall,
                     "PlaceBody requires qw² + qx² + qy² + qz² of at least 2^-969; smaller parts round the turn into a scale (ADR-0191 item 3).")

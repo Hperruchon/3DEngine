@@ -357,6 +357,15 @@ internal static class KernelProjection
     // ADR-0059 item 3: the handle at the end of the chain of consumers of the body of a feature, and true when a Subtract
     // is on the chain. A consumer that is not a Translate, a Rotate (ADR-0112 item 6) or a Subtract gives no end. ADR-0181
     // item 6 (phase K16, TASK-0433): a Union and an Intersect can remove a face too, so each is on the chain as a Subtract is.
+    // ADR-0262 item 1 (phase P20a, TASK-0578): the live end of the chain of the source of an instance, or null when the source is
+    // gone: a RemoveBody, or a consumer that is not on a chain.
+    internal static Guid? Source(FeatureGraph graph, AddInstanceCommand add)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(add);
+        return End(graph, add.SourceId).End;
+    }
+
     public static (Guid? End, bool Cut) End(FeatureGraph graph, Guid feature)
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -417,6 +426,9 @@ internal static class KernelProjection
         var two = (Rational)2;
         switch (graph.Creator(handle))
         {
+            // ADR-0262 item 1: an instance has the curves of its source.
+            case AddInstanceCommand add:
+                return Source(graph, add) is { } source ? CurvesOf(document, graph, source, state, frameOf) : [];
             case CreateCylinderCommand cylinder:
             {
                 var height = Rational.FromDouble(cylinder.Height);
@@ -530,6 +542,9 @@ internal static class KernelProjection
     {
         switch (graph.Creator(handle))
         {
+            // ADR-0262 item 1: an instance has the map of its source.
+            case AddInstanceCommand add:
+                return Source(graph, add) is { } source ? PlacedOf(graph, source) : null;
             case TranslateCommand translate:
                 return Compose(PlacedOf(graph, translate.BodyId), AtStep(graph, translate.BodyId, translate)) is { } moved
                     ? moved with { Offset = moved.Offset + Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz) }
@@ -626,12 +641,23 @@ internal static class KernelProjection
                 return HoleSolid(document, graph, hole, state, frameOf);
             case ImportStlCommand:
                 return (null, $"The body '{handle}' is a mesh body of an STL file, which the owned kernel does not build (ADR-0083 item 4).");
+            // ADR-0262 item 1 (phase P20a, TASK-0578): an instance has the shape of the live end of the chain of its source, in the
+            // frame of that body. A method of its own for the size of the frame, as the Hole.
+            case AddInstanceCommand add:
+                return InstanceSolid(document, graph, add, state, frameOf);
             case null:
                 return (null, $"No command in effect creates the body '{handle}'.");
             case var other:
                 return (null, $"The owned kernel does not build the command '{other.Name}'.");
         }
     }
+
+    // ADR-0262 item 1: the solid of the source of an instance, or the reason that it has none.
+    private static (KernelSolid? Solid, string? Reason) InstanceSolid(
+        Guid document, FeatureGraph graph, AddInstanceCommand add, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
+        => Source(graph, add) is { } source
+            ? Solid(document, graph, source, state, frameOf)
+            : (null, $"The source '{add.SourceId}' of the instance '{add.CommandId}' is gone (ADR-0262 item 4).");
 
     // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
     private static Dictionary<FaceTag, Drawing.SideCurve> PairCurves(

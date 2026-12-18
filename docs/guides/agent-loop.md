@@ -35,6 +35,11 @@ refused, or an answer does not have its shape, the test fails.
   placement of a body, null at the identity, so read it before you compute a new one. `Rotate` and `Translate` make a new
   body with a new identifier (ADR-0191). A `PlaceBody` keeps the key `geometry` of the body, so if you keep the triangles of
   `GetTessellation`, read them again when `geometry` or `placement` changes in `body.changed`.
+- **Use one part several times with `AddInstance`.** `AddInstance` takes `sourceId` and the seven numbers of `PlaceBody`, and
+  gives a body of the kind `Instance` with the shape of its source at its own placement. An edit of the source changes each
+  instance. `GetBodyInfo` and `GetBodies` give its `source`. Move an instance with `PlaceBody` only: a `Translate`, a
+  `Rotate`, a boolean or a `Hole` of an instance is refused with `E-INSTANCE-CONSUMED`. After a `RemoveBody` of the source, the
+  instance keeps its last shape with the fault `W-INSTANCE-SOURCE-GONE` (ADR-0262).
 - **Connect two parts with a joint.** `AddJoint` takes a `kind` (`fixed`, `pivot` or `slider`), a `parentBodyId` and a
   `childBodyId`, and a connector on each: a face (`parentFeatureId` and `parentElement`, as `GetConnectors` names it) or a
   datum (`parentDatumId`), and the same for the child. The child face meets the parent face with the normals opposite. A pivot
