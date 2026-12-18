@@ -18,6 +18,10 @@ public sealed record CheckInterferenceQuery : Query
     public string? BodyIds { get; init; }
     public string? IntendedPairs { get; init; }
 
+    // ADR-0253 item 1 (row P13b, TASK-0569): a requirement whose value is the least gap of each pair (the rule of a gap of the
+    // process), or null.
+    public Guid? GapRequirementId { get; init; }
+
     // ADR-0188 item 8 (phase P16, TASK-0463, Q6 A of the codebase review of 2026-11-23): the most work that this check may do,
     // as a count of tests (ADR-0206 item 3, phase K24, TASK-0493). The fork of a preview gives the work that its bound leaves; a client
     // cannot give it, because the binder knows no such parameter, so a check of a client has the limit of ADR-0182 item 8.
@@ -82,4 +86,8 @@ public sealed record InterferenceInfo(IReadOnlyList<PairCheck> Pairs)
     // ADR-0188 item 8 (Q6 A): the work that the check counted, the count of the tests of ADR-0206 item 3 (TASK-0493). The fork of a
     // preview adds it to the work of its other pairs. Internal, so the answer of the query to a client does not change.
     internal long Work { get; init; }
+
+    // ADR-0253 items 2 and 3 (row P13b, TASK-0569): the rule of a gap, null when the query names no requirement. One item for each
+    // pair that is Apart, in the order of the pairs; a pair that touches or overlaps has no item. The class is DependsOnData.
+    public LimitCheck? Gaps { get; init; }
 }

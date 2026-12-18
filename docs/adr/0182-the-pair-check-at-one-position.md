@@ -7,7 +7,7 @@ date: 2026-11-21
 supersedes: []
 superseded-by: []
 amends: ['0083']
-amended-by: ['0188', '0192', '0194', '0206', '0210', '0225', '0239']
+amended-by: ['0188', '0192', '0194', '0206', '0210', '0225', '0239', '0253']
 affects:
   - Engine.Core/Queries/CheckInterferenceQuery.cs
   - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -197,3 +197,5 @@ check. The two lists are text, which a client must build; a typo gives a refusal
   overlap whose mean thickness is at most that value is a contact (row K33).
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 5: a joint pair is not intended, so its overlap is a fault; a joint pair with
   the basis `Crossings` has no fault (row P11e).
+- 2026-12-18 · TASK-0569 · ADR-0253 amends items 1 and 5: the check also takes a requirement of the gap of the process, and
+  gives each pair that is Apart against its value, with the class `DependsOnData`.

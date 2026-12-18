@@ -70,7 +70,7 @@ data" (ADR-0157 item 7).
 - [x] A requirement that is no length is refused (`CheckPrintLimitsTests.A_Requirement_That_Is_No_Length_Is_Refused`).
 - [x] An incomplete wall fails below the limit and is undecided above it
       (`CheckPrintLimitsTests.An_Incomplete_Wall_Fails_Below_The_Limit_And_Is_Undecided_Above_It`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -90,3 +90,4 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-18: opened after P29 (v0.551). The query, five tests, ADR-0252, the code and ledger entry v0.552. A probe on the lamp
   support case: 35.4 s; each wall passes 1.2 mm, and the gap of 0.25 fails 0.4 mm. Records the green run of P29 in TASK-0567.
   Closed at v0.552.
+- 2026-12-18: run 50294718542 of `db35004f` passed on each job. TASK-0569 records it, because this task was Done in its commit.

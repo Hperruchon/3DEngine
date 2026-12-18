@@ -143,8 +143,9 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     }
 
     // ADR-0252 item 2: the limit of a requirement that the query names. The requirement is in the Document, its unit is mm, and its
-    // value is a finite length above zero. Null and no error when the query names no requirement.
-    private static ((Guid Id, double Limit)? Limit, ErrorDetail? Error) LimitOf(Document document, Guid? id, string parameter)
+    // value is a finite length above zero. Null and no error when the query names no requirement. ADR-0253 item 1: CheckInterference
+    // reads its requirement with this rule too.
+    internal static ((Guid Id, double Limit)? Limit, ErrorDetail? Error) LimitOf(Document document, Guid? id, string parameter)
     {
         if (id is not { } requirementId)
             return (null, null);
@@ -167,7 +168,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     };
 
     // ADR-0252 item 4: the outcome of the check is the worst outcome of its items, with fail before undecided before pass.
-    private static LimitCheck Verdict(Guid id, string measure, double limit, IReadOnlyList<LimitItem> items)
+    internal static LimitCheck Verdict(Guid id, string measure, double limit, IReadOnlyList<LimitItem> items)
     {
         var outcome = items.Any(item => item.Outcome == LimitCheck.Fail) ? LimitCheck.Fail
             : items.Any(item => item.Outcome == LimitCheck.Undecided) ? LimitCheck.Undecided
