@@ -17901,3 +17901,42 @@ critical, 1 high, 11 medium and 26 low. The files of this task hold one open fin
 (`PreviewDifferences.cs`), because the change adds a record and does not change the work of the checks. Product milestones
 since the review of v0.531: 14 (the thirteen of the entry v0.547 and K31). The failed runs since the entry v0.547: none; run 50134684746 on `main` (`6fc82b33`) passed each job
 in attempt 1.
+
+## v0.549 — The print measures of the geometry (K30a, TASK-0565)
+
+Row K30a. ADR-0213 item 10 (Q6 A of the owner, 2026-12-05) makes the thinnest wall of a body and the smallest gap between two
+bodies into checks with the class "guaranteed from the nominal geometry". On 2026-12-18 the owner ordered autonomous work on the
+roadmap until 2026-12-20 with no design questions; the session took the recommended option for C1 to C3, and ADR-0250 records
+the options.
+
+**What changed.** The query `CheckPrintMeasures` takes `bodyIds`, one body or more, or no value for each live body in the order of
+the log. For each body it gives the thinnest wall: the shortest segment from a piece of the boundary to an opposite piece that
+leaves the first piece into the material, comes to the second from the material, and goes through no other piece, with its two
+points. Two pieces that meet give no wall. A pair whose nearest points are no wall splits, to a depth of 6, and a pair that stays
+undecided and is nearer than the answer sets `complete` to false. The query gives the smallest gap of the pairs that the pair check
+classes as Apart, with its two bodies, and the count of the pairs that touch or overlap. Each value has the basis `Guaranteed`
+and the mark `meshOnly` of the pair check for a mesh body or a body with a curved face. The search is exact on rationals.
+
+**Proof.** A local run on Windows passed each test. The run of continuous integration of the branch follows in the next commit.
+`CheckPrintMeasuresTests` (9 tests): the floor of 2 under a pocket of a plate with its points; the slot of 2 between two teeth of
+a comb is no wall and the answer is 10; a mesh prism with an edge of about 11° gives no wall at the edge and 10 between its ends;
+the gap of 3 names its two bodies and a contact counts once, also when the first pair that is Apart is not the smallest; a wall
+of 5 at a hole on the facets with the mark; a mesh cube of 10 with the mark; a pair undecided at the depth 0 gives no wall and an
+incomplete answer, and the full depth finds a wall; the refusals of the list; and the split of a piece keeps its normal and its
+area. Nine injections, each restored from its saved text: eight made a named test fail (no orientation rule, no early rule of a
+split, no rule of the pieces that meet, a contact as a gap, the first gap in place of the smallest, no test of opposite normals,
+an answer that is always complete, and a list of one body refused). One made no test fail; see "Not verified". A clean build
+gave 0 warnings.
+
+Not verified:
+- Condition 3 of ADR-0250 item 3 (no piece crossed): no test fails when it is removed. A segment through the air with conditions
+  1 and 2 enters the material at each end, so a shorter wall is near it, and the value does not change in the test bodies. The
+  check keeps the two points of the answer on a real wall.
+- No window and no agent read the query. No row asks for a line in the window yet; row K30b reads the measures.
+- The wall of a real part of the owner (the lamp case or the SIXpack) was not measured.
+
+New tests: 9 in `CheckPrintMeasuresTests`. The test list holds 3967 (2363 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1196 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 11 medium and 26 low; the files of this task hold none. Product milestones since the review of v0.531: 15 (the fourteen of
+the entry v0.548 and K30a), so a codebase review is due before the next product milestone. The failed runs since the entry
+v0.548: none; run 50254370455 on `main` (`2121a006`) passed each job in attempt 1.
