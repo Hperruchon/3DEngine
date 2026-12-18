@@ -18156,3 +18156,29 @@ New tests: 6 in `CheckScrewsTests`. The test list holds 3991 (2385 in `Engine.Te
 1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 6 (P29,
 K30b, P13b step 1, P13b, P19, K18). The failed runs since the entry v0.555: none. Run 50328342341 of the branch of P19 (`4b72eccd`,
 v0.555) passed on each job; this entry records it, and TASK-0571 gets its last box and a line.
+
+## v0.557 — The window draws each screw (R51, TASK-0573)
+
+Row R51 gives the drawing of a screw, the answer Q5 A of the owner of 2026-12-18 (ADR-0255 item 6). ADR-0257 records the options.
+
+**What changed.** The desktop host reads `GetScrews` off the frame thread after each change of the log or of the shapes, and
+draws each screw over the view as lines of two cylinders: the shank of the nominal diameter to the tip, and the head of its
+table (a cone under the seat for ISO 10642). The lines have the ink of the marks of the constraints, and the switch
+"Constraints" shows and hides both. The order of the roadmap gets a paragraph: after R51 the list "Next" holds only rows that
+wait for the owner or for a measure.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `ScrewMarksTests` (3 tests): a socket screw and a countersunk screw are
+104 lines each, in the window, a longer screw reaches lower, and a screw with no place has no lines; the window draws the
+lines, the switch hides them, and the cache reads one time for each key. Seven injections, each restored from its saved text,
+made a named test fail (TASK-0573).
+
+Not verified:
+- The session did not look at a running window. The lines have no depth test (ADR-0257, Consequences).
+
+New tests: 3 in `ScrewMarksTests`. The test list holds 3994 (2385 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1201 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: none. Open findings: 0 critical,
+1 high, 12 medium and 26 low; the files of this task hold no open finding. Product milestones since the review of v0.549: 7 (P29,
+K30b, P13b step 1, P13b, P19, K18, R51). The failed runs since the entry v0.556: attempt 1 of run 50330440611
+of the branch of K18, whose macOS job lost its runner after 15 minutes in the queue. Attempt 2 of run 50330440611 (`9ad6fe46`,
+v0.556) passed on each job; this entry records it, and TASK-0572 gets its last box and a line.

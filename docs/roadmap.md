@@ -780,6 +780,7 @@ Therefore each approved objective must have a track here.
   heads. v0.555, TASK-0571, ADR-0255.
 - K18 — The check of a screw: the class of each body on its axis, the engagement, the seat of the head and a blocked tip.
   v0.556, TASK-0572, ADR-0256.
+- R51 — The window draws each screw as lines of two cylinders over the view. v0.557, TASK-0573, ADR-0257.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1225,7 +1226,7 @@ The first objective. Each phase ends with something that a person can observe.
 | R48 | "Home" gets a name for what it does, and the views get a home view (Q3 A of the review of the phone; B5; the review of the owner on the PC, item 8). Today the control "Home" beside "Frame" opens the home screen of the app over the model (ADR-0083, TASK-0259), and the home screen has no way back to the document. The control gets a name for the home screen, for example "Start", and "Views" gets a home view, the view of a new document. The ADR says if the home screen also gets a way back to the open document (B5). Its ADR amends ADR-0083 and ADR-0127. Acceptance: the control shows its new name, and the home view gives the view of a new document. After R47. Done at v0.516 (TASK-0532, ADR-0222): the control and the command of the home screen say "Start"; the cell of "3D" in the net of the views says "Home" and gives the view of a new document (yaw 135, pitch 30), framed; the command line has "Home view"; the home screen that "Start" opens has "Back to the document". The owner checks them on the S23 Ultra (R-0097). | 1 |
 | R49 | The status line shows an overlap (Q5 A of the review of the phone; B9; the review of the owner on the PC, item 5). "All correct" counts failed features only, so three boxes that overlap at the origin show "all correct". The status line adds the count of the pairs of bodies with no joint between them whose class is "Overlapping" (K33), Its ADR amends ADR-0093 item 3, ADR-0124 item 2 and ADR-0127. Acceptance: three boxes at the origin give three overlaps, and the shelf of P11c1 gives none. After K33 and P11c1. Done at v0.525 (TASK-0541, ADR-0229): the state is "all correct" with no failed feature and no overlap, else "N failed · N overlaps" in red (the owner, 2026-12-10, Q1 A); the first row of the panel gives the same state (Q2 A). The host checks after each change of the bodies, off the thread of the frame, with a tenth of the limit of work, and a check that does not end gives "overlaps not checked" (Q3 A). | 1–2 |
 | R50 | A ring that turns (the owner, 2026-12-16, during P25; ADR-0246 item 8). A swipe along a ring turns its segments, so a ring with no room for each tool shows the others after the turn: the ring of a body, the ring of the part and the ring of a sketch. Until then a small ring leaves tools out: "Dimensions" makes room for "Remove" (ADR-0246 item 8), and the tools of ADR-0202 item 1 and ADR-0233 item 1 leave. Its ADR amends the layout rules of the ring (ADR-0119 item 2, ADR-0122 item 1, ADR-0202 item 1). Acceptance: on a phone the ring of a box has each tool of the ring of a large window, "Dimensions" comes back, and each target stays at least 48 dp. | 1–2 |
-| R51 | The window draws each screw of `GetScrews`: the shank from the frame to the tip, and the head of its table, as a drawing with no body (ADR-0255 item 6, Q5 A of 2026-12-18). After P19. | 1–2 |
+| R51 | The window draws each screw of `GetScrews`: the shank from the frame to the tip, and the head of its table, as a drawing with no body (ADR-0255 item 6, Q5 A of 2026-12-18). After P19. Done at v0.557 (TASK-0573, ADR-0257): the lines of two cylinders over the view, with the switch "Constraints". | 1–2 |
 
 ## Track K — The kernel
 
@@ -1368,10 +1369,11 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-1. R51 — the window draws each screw (ADR-0255 item 6). P19 and K18 are complete (v0.556). Objective 11.
-2. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
+No row: P19, K18 and R51 are complete (v0.557).
+
+1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
-3. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
+2. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
 
 ### Parked
 
@@ -1674,6 +1676,10 @@ The rules and the dated order until 2026-12-06:
    On 2026-12-16 the owner took "Tests + run sheet", "Claude Code, real", "Small in R45, else row" and "Size row under
    volume". R45 (TASK-0560, v0.544, ADR-0247) runs the four examples in the window, names the other body of a joint, and gives
    the size of each body in the preview. R45 stays open until the owner runs `docs/guides/r45-the-shelf-with-the-agent.md`.
+   On 2026-12-18 the owner ordered the session to work the list alone until 2026-12-20, and took "All a" for Q1 to Q5 of
+   P13b and P19. P13b (v0.553, v0.554), P19 (v0.555) and K18 (v0.556) are complete. P19 added row R51, the drawing of a screw
+   (ADR-0255 item 6), after K18; R51 (TASK-0573, v0.557, ADR-0257) completes it. The list "Next" then holds only rows that
+   wait for the owner or for a measure.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

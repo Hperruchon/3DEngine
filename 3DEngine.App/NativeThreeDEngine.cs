@@ -56,6 +56,9 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
 
     // ADR-0232 item 4 (phase R38a, TASK-0544): the scene of the marks of the constraints.
     private readonly ConstraintSceneCache _constraintScene = new();
+
+    // ADR-0257 item 3 (row R51, TASK-0573): the screws, read again after each change of the log or of the shapes.
+    private readonly ScrewsCache _screws = new();
     private (Engine.Contracts.Joints.JointRecord Joint, TurnHandle.Axis Axis)? _turnShown;
 
     // ADR-0240 items 1 to 4 (phase R38b1, TASK-0553): the drag of the joint gizmo, the gizmo that shows now, and the free motions of the
@@ -994,6 +997,10 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             _ui.ShowConstraints(ConstraintTree.Of(joints, live, sessionJoints.Groups, marksScene?.Motions),
                 joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
+        // ADR-0257 items 1 to 3 (row R51, TASK-0573): the lines of the screws, from a read off the frame thread.
+        var screwSession = _host.Session;
+        _ui.ShowScrews(ScrewMarks.Layout(Camera, window.width, window.height,
+            _screws.Read($"{_shapes.Count}:{_steps.LogCount}", () => Task.Run(() => ScrewMarks.Read(screwSession)))));
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
