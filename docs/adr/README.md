@@ -271,6 +271,7 @@ names. Do not read all of them.
 | [0264](0264-the-access-of-a-tool.md) | A query checks that a cylinder of a tool on the axis of a screw is free of each body | Accepted | Assembly | — | — |
 | [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Accepted | Assembly | — | — |
 | [0266](0266-drag-a-face-to-change-its-value.md) | A drag of the arrow of a selected face changes the size of its box or cylinder, or the distance of its extrude | Accepted | Window | — | — |
+| [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Accepted | Assembly | — | — |
 
 ## Topics
 

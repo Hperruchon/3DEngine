@@ -45,6 +45,17 @@ public sealed class ScenarioHarnessTests : IDisposable
         Assert.Equal(1 + 7 + 3 + 21 + 1, outcomes.Count);
     }
 
+    // ADR-0267 (row R28, TASK-0583): the three modules of the bookcase give their 12 panels and boxes, no fault, and the same
+    // bodies after a save and an open (criterion C2).
+    [NativeManifoldFact]
+    public async Task The_Bookcase_Modules_Meet_Each_Criterion()
+    {
+        var outcomes = await ScenarioHarness.Run(ScenarioFixtures.BookcaseModules, () => new ManifoldGeometryBackend(), _folder, null);
+
+        Assert.True(outcomes.All(outcome => outcome.Passed), Failed(outcomes));
+        Assert.Equal(1 + 12 + 1 + 1, outcomes.Count);
+    }
+
     // Item 4: the SIXpack gives its 28 bodies and 24 joints, and no fault at the zero of each joint.
     [RobotFilesFact]
     public async Task The_Sixpack_Meets_Each_Criterion()
@@ -278,7 +289,7 @@ public sealed class ScenarioHarnessTests : IDisposable
         foreach (var file in new[]
                  {
                      @"Scenarios\ScenarioHarness.cs", @"Scenarios\ScenarioReport.cs", @"Scenarios\ScenarioFixtures.cs",
-                     @"Assembly\BookcaseCase.cs", @"Assembly\LampSupportCase.cs", @"Assembly\SixpackCase.cs",
+                     @"Assembly\BookcaseCase.cs", @"Assembly\LampSupportCase.cs", @"Assembly\SixpackCase.cs", @"Assembly\BookcaseModuleCase.cs",
                  })
             Assert.Contains($@"<Compile Include=""..\..\Engine.Tests\{file}""", project, StringComparison.Ordinal);
         var program = RepositoryFiles.Read("eng", "scenario-run", "Program.cs");

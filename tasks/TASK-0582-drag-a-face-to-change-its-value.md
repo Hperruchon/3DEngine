@@ -70,7 +70,7 @@ The person changes a size by a drag of the face that the size made, and sees the
       (`An_Extrude_Grows_From_Its_Sketch_And_A_Held_Body_Does_Not_Move`).
 - [x] The arrow follows the normal on the screen and takes a press on it only
       (`The_Arrow_Points_Along_The_Normal_And_Takes_A_Press_On_It`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -87,3 +87,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after P20b. The arrow, the drag, five tests, fourteen injections, ADR-0266 and ledger entry v0.566. Records the green run of
   TASK-0581. Closed at v0.566.
+- 2026-12-18: run 50389453799 of the branch (`9c09129c`) passed on each job. Entry v0.567 records it.
