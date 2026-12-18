@@ -17952,3 +17952,25 @@ New tests: 10 in `CheckPrintMeasuresTests`. The test list holds 3968 (2364 in `E
 the entry v0.548 and K30a), so a codebase review is due before the next product milestone. The failed runs since the entry
 v0.548: none; run 50283141876 of the first commit of the branch (`1b4c5f30`) was cancelled by the session after the probe, and
 run 50254370455 on `main` (`2121a006`) passed each job in attempt 1.
+
+## v0.550 — The codebase review of 2026-12-18 (governance, TASK-0566)
+
+Fifteen product milestones follow v0.531, the version that the review of 2026-12-13 examined, so the next product milestone,
+P29, needs a review. `docs/reviews/2026-12-18-codebase-review.md` examines `e78dad45`, the merge of K30a. One session wrote it
+alone under the autonomous order of the owner of 2026-12-18, with no agents and no new probe of the window or of the phone.
+
+The range fixed seven findings: E271 (high), E272, E273, E267, T216, T210 and V247; V246 and V242 are smaller. One new finding is
+medium: E275, `CheckPrintMeasures` holds the serial section of the session for about 34 seconds on the lamp support case, so
+each command of the person waits; row K30b examines the time. No new finding is high or critical. A medium finding gets no task
+of its own (`docs/templates.md`, section 7).
+
+This entry corrects a false statement: the entry v0.548 says that E267 is open in `PreviewDifferences.cs`. TASK-0552 fixed it at
+v0.536, as the entry v0.536 says: `PreviewWork.Take` spends the work only when a check stopped on its count.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. The script of the measures
+gives the values of the last review at `dbf61c82`. Not verified: the review ran no probe of the window or of the phone, and
+the states of the findings of the window come from the ledger entries of their tasks and a read of the code.
+
+New tests: 0. The test list holds 3968 (2364 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1196 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 13 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 12 medium and 26
+low. The failed runs since the entry v0.549: none.
