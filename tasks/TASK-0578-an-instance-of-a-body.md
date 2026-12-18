@@ -78,7 +78,7 @@ A design uses one shape several times, and an edit of the shape changes each use
 - [x] A RemoveBody of the source leaves the instance with its last key and `W-INSTANCE-SOURCE-GONE`
       (`An_Instance_Whose_Source_Is_Gone_Keeps_Its_Last_Shape_With_A_Fault`).
 - [x] An open of the file gives the same records and the same box (`An_Open_Gives_The_Same_Instances`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -98,3 +98,4 @@ Self-review: I read the whole diff before the commit.
   entry v0.562. The first case of the instance in the walk of the solid made its frame larger, and the 150 turns of the
   bookcase overflowed the stack; the case is now a method of its own, as the Hole. Records the green run of TASK-0577. Closed
   at v0.562.
+- 2026-12-18: run 50366719146 of the branch (`425606ee`) passed on each job. TASK-0579 records it.
