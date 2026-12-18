@@ -2,6 +2,8 @@ using Engine.Contracts;
 using Engine.Contracts.Geometry;
 using Engine.Core;
 using Engine.Core.Hosting;
+using Engine.Core.Proposing;
+using ThreeDEngine.Desktop.Ui;
 
 namespace ThreeDEngine.Desktop;
 
@@ -9,30 +11,60 @@ namespace ThreeDEngine.Desktop;
 // It composes a DocumentSession on the backend that the host gives, with a sink that gives each committed event to each
 // subscription after the inner sink holds it, as EngineHost does through its broadcaster. The document has no file in
 // this slice; the picker of Android comes in a later slice of R14e.
-internal sealed class LocalSessionHost : ISessionHost, IDisposable
+//
+// ADR-0251 items 2 and 3 (phase P29, TASK-0567): the host keeps the queue of the proposals of the session layer, so the window
+// shows a proposal on the phone as on the desktop, with no HTTP surface. The queue makes previews on forks when the host gives
+// a factory of backends; the window of the phone draws the shapes of a preview, so the queue keeps them. No agent posts on the
+// phone yet: the host has no surface, so only a caller in the process adds a proposal (Proposals.Add).
+internal sealed class LocalSessionHost : ISessionHost, IProposalDesk, IDisposable
 {
     private readonly IGeometryBackend _backend;
     private readonly FanOutSink _sink;
 
     // ADR-0083 item 2 (TASK-0260): assets is the store of the phone, which the import of an STL file reads.
-    public LocalSessionHost(IGeometryBackend backend, Engine.Core.Assets.IAssetSource? assets = null)
+    // ADR-0251 item 2: forks makes the backend of each fork of a preview, or null for no preview.
+    public LocalSessionHost(IGeometryBackend backend, Engine.Core.Assets.IAssetSource? assets = null, Func<IGeometryBackend>? forks = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
         _backend = backend;
         var kit = EngineHosting.CreateDefault(backend, assets: assets);
         _sink = new FanOutSink(kit.Events);
         Session = new DocumentSession(kit, _sink);
+        Proposals = new Proposals(Session, _sink.Listen, forks, assets) { KeepShapes = true };
     }
 
     public DocumentSession Session { get; }
+
+    // ADR-0251 item 2: the queue of the proposals of this session.
+    public Proposals Proposals { get; }
+
+    public IReadOnlyList<ProposalCard> Waiting() => QueueDesk.Waiting(Proposals);
+
+    // No fork of an agent on a host with no surface (ADR-0220), so no count.
+    public int? Working() => null;
+
+    // ADR-0223 item 4: an agent on this host has no route to the Document, so its commands never change it directly.
+    public bool AgentDirect => false;
+
+    public Task<ProposalOutcome> Accept(Guid id, long? seen) => QueueDesk.Accept(Proposals, id, seen);
+
+    public ProposalOutcome Reject(Guid id, string? reason, string? text) => QueueDesk.Reject(Proposals, id, reason, text);
+
+    public PreviewCard? Preview(Guid id) => QueueDesk.Preview(Proposals, id);
+
+    // ADR-0251 item 2: the context of the person goes to an agent on the event stream of a surface (ADR-0242), and this host has
+    // none, so the host keeps nothing.
+    public void SendContext(PersonContextCard context) => ArgumentNullException.ThrowIfNull(context);
 
     public string? FileName => null;
 
     public IDisposable Subscribe(Action<EventRecord> action) => _sink.Listen(action);
 
-    // The session closes first and waits for a command that still runs, then the backend is freed, as EngineHost does.
+    // The session closes first and waits for a command that still runs, then the backend is freed, as EngineHost does. ADR-0251
+    // item 2: the queue stops its forks before, as EngineHost disposes its queue.
     public void Dispose()
     {
+        Proposals.Dispose();
         Session.Close();
         (_backend as IDisposable)?.Dispose();
     }

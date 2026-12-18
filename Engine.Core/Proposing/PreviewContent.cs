@@ -1,9 +1,9 @@
 using System.Text.Json;
-using Engine.Api.Http.Json;
+using System.Text.Json.Serialization;
 using Engine.Contracts;
 using Engine.Core.Preview;
 
-namespace Engine.Api.Http;
+namespace Engine.Core.Proposing;
 
 // ADR-0188 item 6 (phase P16, TASK-0463): the accept applies when the result of the commands at the version of its apply equals
 // the result that the person saw. Two previews compare by content, member by member, because the equality of a record compares a
@@ -15,6 +15,10 @@ namespace Engine.Api.Http;
 // one of these records gets a member that this comparison does not name, so the comparison changes with the record.
 internal static class PreviewContent
 {
+    // ADR-0251 item 1 (phase P29, TASK-0567): the outputs of two results compare as JSON text with one set of options for both, so
+    // the comparison needs no options of the HTTP surface. Until P29 it used the options of the surface (ApiJson).
+    private static readonly JsonSerializerOptions Values = new() { Converters = { new JsonStringEnumConverter() } };
+
     public static bool Same(ProposalPreview a, ProposalPreview b)
     {
         ArgumentNullException.ThrowIfNull(a);
@@ -42,7 +46,7 @@ internal static class PreviewContent
             && a.CommandName == b.CommandName
             && a.Status == b.Status
             && a.Error?.Code == b.Error?.Code
-            && JsonSerializer.Serialize(a.Outputs.Values, ApiJson.Options) == JsonSerializer.Serialize(b.Outputs.Values, ApiJson.Options)
+            && JsonSerializer.Serialize(a.Outputs.Values, Values) == JsonSerializer.Serialize(b.Outputs.Values, Values)
             && a.Diagnostics.Select(diagnostic => (diagnostic.Severity, diagnostic.Code)).SequenceEqual(b.Diagnostics.Select(diagnostic => (diagnostic.Severity, diagnostic.Code)));
 
     // A body record and a body change hold no list (ProposalPreviewTests), so the equality of the record compares content.

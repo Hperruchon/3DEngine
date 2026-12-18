@@ -1,4 +1,5 @@
 using Engine.Contracts.Sketch;
+using Engine.Core.Proposing;
 
 namespace Engine.Api.Http;
 
@@ -21,14 +22,6 @@ public sealed record ContextMessage(
     ContextVector? View,
     string? Tool,
     Guid? Proposal);
-
-// ADR-0242 items 1 and 3: a body, and a face and an edge of it, or null. A face is the reference of GetFaces and GetFaceAt; an
-// edge is the pair of the faces that meet at it, as GetFaces gives it. The path of the selection and a target of a proposal have
-// this form.
-public sealed record SelectionPath(Guid BodyId, DatumReference? Face, EdgeFaces? Edge);
-
-// ADR-0242 item 1: the two faces of an edge, in the order of GetFaces or in the other order.
-public sealed record EdgeFaces(DatumReference First, DatumReference Second);
 
 // ADR-0242 item 1: a direction in the Document.
 public sealed record ContextVector(double X, double Y, double Z);

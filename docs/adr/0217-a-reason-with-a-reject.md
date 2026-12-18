@@ -9,7 +9,7 @@ superseded-by: []
 amends: ['0092']
 amended-by: []
 affects:
-  - Engine.Api.Http/Proposals.cs
+  - Engine.Core/Proposing/Proposals.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.App/NativeThreeDEngine.cs
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
@@ -20,6 +20,7 @@ affects:
   - 3DEngine.ImageTests/RejectReasonTests.cs
   - 3DEngine.ImageTests/ProposalArcTests.cs
   - 3DEngine.ImageTests/ProposedSheetTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/RejectReasonTests.cs
 notes: Phase P26, TASK-0526. The owner took Q2 A of R-0094 on 2026-12-05 (ADR-0214 item 3). Items 2 and 3 hold choices of the session about the place of the list and the text that the owner can change.
 ---
@@ -94,3 +95,5 @@ the two lists.
 
 - 2026-12-06 · TASK-0526 · Accepted with the answer of the owner of 2026-12-05 (Q2 A of R-0094, ADR-0214 item 3). Shipped at
   v0.509.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

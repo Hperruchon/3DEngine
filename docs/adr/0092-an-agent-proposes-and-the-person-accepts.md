@@ -7,9 +7,9 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242', '0243']
+amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242', '0243', '0251']
 affects:
-  - Engine.Api.Http/Proposals.cs
+  - Engine.Core/Proposing/Proposals.cs
   - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
   - Engine.Api.Http/EngineSurface.cs
   - Engine.Api.Http/EngineHost.cs
@@ -20,6 +20,8 @@ affects:
   - 3DEngine.App/WindowDispatch.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.ImageTests/ProposalArcTests.cs
+  - 3DEngine.App/QueueDesk.cs
+  - 3DEngine.App/LocalSessionHost.cs
 enforced-by: Engine.Tests/Http/ProposalsEndpointTests.cs
 ---
 
@@ -189,3 +191,6 @@ first one.
   proposal with targets has from 0 to 16 envelopes, and the accept of a proposal with no command applies nothing.
 - 2026-12-15 · TASK-0556 · ADR-0243 amends items 5 and 7: the desktop window draws the targets of the shown proposal in amber,
   and shows a proposal with targets and no command as the question "Is this the piece?".
+- 2026-12-18 · TASK-0567 · ADR-0251 amends items 7 and 8: the queue of the proposals is in the session layer of `Engine.Core`, and
+  the host with no surface (the phone) keeps a queue and gives the window the desk of the proposals. The affects field names the
+  new files.

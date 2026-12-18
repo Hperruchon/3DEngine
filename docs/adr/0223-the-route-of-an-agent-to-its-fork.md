@@ -28,6 +28,7 @@ affects:
   - Engine.Tests/Guides/AgentGuideExamplesTests.cs
   - 3DEngine.ImageTests/ProjectPathTests.cs
   - 3DEngine.ImageTests/StlOpenTests.cs
+  - 3DEngine.App/LocalSessionHost.cs
 enforced-by: Engine.Tests/Http/AgentRouteTests.cs
 notes: Phase P17b, TASK-0533. The owner took Q1 A of ADR-0214 on 2026-12-05 and G2 A on 2026-12-06 (ADR-0213 item 14), and said "Start P17b" on 2026-12-07. Items 2 and 3 hold the choices of the session that the row asks this record to make; the owner can change them.
 ---
@@ -106,3 +107,5 @@ an agent to its fork in place of the refusal. The row asks this record to decide
 ## History
 
 - 2026-12-07 · TASK-0533 · Accepted with the answers Q1 A of 2026-12-05 and G2 A of 2026-12-06 of the owner. Shipped at v0.517.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

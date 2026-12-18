@@ -2,7 +2,7 @@ using System.Text.Json;
 using Engine.Contracts;
 using Engine.Core;
 
-namespace Engine.Api.Http;
+namespace Engine.Core.Proposing;
 
 // ADR-0092 items 1, 3, 4 and 6 (TASK-0326): the queue of the proposals of an agent, outside the log. An agent posts a
 // proposal over HTTP (ProposalsEndpoint); the person accepts or rejects it in the window. No route calls Accept or Reject,
@@ -14,6 +14,10 @@ namespace Engine.Api.Http;
 // Accept takes this lock only between two commands, never while it waits for the session.
 //
 // ADR-0185 (phase P15a, TASK-0456): Proposals.Preview.cs gives the preview of each proposal on a fork of the Document.
+//
+// ADR-0251 items 1 and 2 (phase P29, TASK-0567): the queue is in the session layer of Engine.Core, not in the surface library, so
+// a host with no HTTP surface (the phone) keeps a queue too. The routes of the surface call the same public members. The
+// constructor, Add and Withdraw are public because the surface is another assembly; no route calls Accept or Reject.
 public sealed partial class Proposals : IDisposable
 {
     // Item 3: at most 8 open proposals, first in, first out; the queue keeps the last 32 closed proposals.
@@ -38,7 +42,7 @@ public sealed partial class Proposals : IDisposable
     // The host gives its session and its subscription to the committed events (EngineHost.Subscribe). ADR-0185 item 2: forks
     // makes the backend of each fork of a preview, and assets is the store that the fork reads as the session does; with no
     // forks the queue makes no preview.
-    internal Proposals(
+    public Proposals(
         DocumentSession session,
         Func<Action<EventRecord>, IDisposable> subscribe,
         Func<Engine.Contracts.Geometry.IGeometryBackend>? forks = null,
@@ -70,7 +74,7 @@ public sealed partial class Proposals : IDisposable
     // DocumentSession.Read and gives the Document, so each later commit marks the proposal (item 4). ADR-0185 item 3: the
     // proposal keeps a copy of the log for its first preview, made here under the serial lock.
     // ADR-0242 item 3: targets holds the bodies, faces and edges that the proposal names, which the window draws in amber.
-    internal Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, Document document, IReadOnlyList<SelectionPath>? targets = null)
+    public Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, Document document, IReadOnlyList<SelectionPath>? targets = null)
     {
         ArgumentNullException.ThrowIfNull(summary);
         ArgumentNullException.ThrowIfNull(commands);
@@ -96,7 +100,7 @@ public sealed partial class Proposals : IDisposable
 
     // Item 2: the agent withdraws an open proposal. A closed proposal, or a proposal that applies now, is refused. The state
     // is the state of the proposal before the call, or null when no proposal has the identifier.
-    internal (Proposal? Proposal, string? State) Withdraw(Guid id)
+    public (Proposal? Proposal, string? State) Withdraw(Guid id)
     {
         lock (_lock)
         {

@@ -4,6 +4,7 @@ using Engine.Contracts.Geometry;
 using Engine.Core;
 using Engine.Core.Hosting;
 using Engine.Core.Persistence;
+using Engine.Core.Proposing;
 
 namespace Engine.Api.Http;
 

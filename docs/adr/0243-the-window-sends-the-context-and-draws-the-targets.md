@@ -17,6 +17,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Proposal.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.ImageTests/PersonContextWindowTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/PersonContextWindowTests.cs
 notes: R39. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-15.
 ---
@@ -90,3 +91,5 @@ On 2026-12-15 the owner said "Start R39" and took the recommended option of four
 ## History
 
 - 2026-12-15 · TASK-0556 · Accepted.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

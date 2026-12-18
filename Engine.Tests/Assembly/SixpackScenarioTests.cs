@@ -11,6 +11,7 @@ using Engine.Core;
 using Engine.Core.Assets;
 using Engine.Core.Commands;
 using Engine.Core.Export;
+using Engine.Core.Proposing;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
 using Microsoft.AspNetCore.Builder;

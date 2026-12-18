@@ -16,6 +16,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Sheet.cs
   - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
   - 3DEngine.ImageTests/ProposedSheetTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/ProposedSheetTests.cs
 ---
 
@@ -107,3 +108,5 @@ preview of a proposal on a fork (R25).
   the owner), draws over the paper, and a tap on Accept or Reject over the paper is the tap of the arc only (finding V221).
 - 2026-11-22 · TASK-0453 · Item 2: the amber value of a source that the same proposal changes shows the proposed number of the
   last change (R-0071, the correction of finding V222, by the standing order of the owner of 2026-11-20).
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

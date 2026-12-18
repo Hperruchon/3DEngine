@@ -10,7 +10,7 @@ writes:
   create:
     - tasks/TASK-0463-the-accept-after-a-preview.md
     - docs/adr/0188-the-accept-after-a-preview-and-the-group-in-the-log.md
-    - Engine.Api.Http/PreviewContent.cs
+    - Engine.Core/Proposing/PreviewContent.cs
     - Engine.Tests/History/GroupHistoryTests.cs
     - Engine.Tests/Http/ProposalAcceptTests.cs
   modify:
@@ -198,3 +198,5 @@ window of the race is one take of the lock of the queue, and the test did not me
 for a copy of the log when the last preview is older than the version of the call has no test either; it closes the case of a
 commit while the group of an accept waits for the serial section.
 - 2026-11-24: run 45295782451 of `030dcca4` passed on each job. Closed at v0.446.
+- 2026-12-18: TASK-0567 (ADR-0251) moved `Engine.Api.Http/PreviewContent.cs` to `Engine.Core/Proposing/PreviewContent.cs`, so the list "create" names the new path. This task
+  made the file at the old path.

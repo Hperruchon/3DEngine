@@ -23,6 +23,7 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Fixed.cs
   - Engine.Tests/Http/AgentForkTests.cs
   - 3DEngine.ImageTests/AgentForkWindowTests.cs
+  - 3DEngine.App/LocalSessionHost.cs
 enforced-by: Engine.Tests/Http/AgentForkTests.cs
 notes: Phase P27, TASK-0529. The owner took G2 A and G12 A of the review of the roadmap on 2026-12-06 (ADR-0213 item 14), and said "Start new P27". Items 1, 3, 4 and 5 hold choices of the session about the routes, the codes, the limit and the bound; the owner can change them.
 ---
@@ -128,3 +129,5 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 1: on the desktop `POST /commands` is the route of the fork and opens it
   at the first command, and `POST /queries` reads the fork while one is open.
 - 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 5: the review of a fork also takes `targets`.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

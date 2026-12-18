@@ -11,8 +11,8 @@ amended-by: ['0188', '0218', '0246', '0247', '0249']
 affects:
   - Engine.Core/Preview/PreviewShape.cs
   - Engine.Core/Preview/DocumentFork.cs
-  - Engine.Api.Http/Proposals.cs
-  - Engine.Api.Http/Proposals.Preview.cs
+  - Engine.Core/Proposing/Proposals.cs
+  - Engine.Core/Proposing/Proposals.Preview.cs
   - 3DEngine/DesktopSession.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.App/ProposalPreview.cs
@@ -26,6 +26,7 @@ affects:
   - 3DEngine.Vulkan/Shaders/highlight.frag
   - Engine.Tests/Http/ProposalPreviewTests.cs
   - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
 notes: R25 (TASK-0462). ADR-0157 item 8 and gap G12 of docs/proposals/2026-11-10-gaps-to-the-render.md give the row; the owner ordered "Start R25" on 2026-11-23.
 ---
@@ -186,3 +187,5 @@ authority diagram stays: the host projects a result of the engine into the rende
 - 2026-12-16 · TASK-0560 · ADR-0247 item 3 amends item 6: under the row of each body a line gives its size, "Size 1164 x 394 x 18".
 - 2026-12-17 · TASK-0564 · ADR-0249 item 4 amends item 6: the panel gives each joint whose limits change in amber, "Joint Hip 1:
   -40° to 40°", and the limits before on a quiet line under it.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

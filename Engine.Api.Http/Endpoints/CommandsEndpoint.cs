@@ -6,6 +6,7 @@ using Engine.Contracts;
 using Engine.Contracts.Handlers;
 using Engine.Core;
 using Engine.Core.Hosting;
+using Engine.Core.Proposing;
 using Microsoft.AspNetCore.Http;
 
 namespace Engine.Api.Http.Endpoints;

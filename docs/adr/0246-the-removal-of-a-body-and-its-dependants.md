@@ -19,8 +19,8 @@ affects:
   - Engine.Core/Queries/GetBodyDependantsQueryHandler.cs
   - Engine.Core/Preview/DocumentFork.cs
   - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Proposals.Preview.cs
-  - Engine.Api.Http/PreviewContent.cs
+  - Engine.Core/Proposing/Proposals.Preview.cs
+  - Engine.Core/Proposing/PreviewContent.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.App/BodyActions.cs
   - 3DEngine.App/DependantTexts.cs
@@ -46,6 +46,7 @@ affects:
   - 3DEngine.ImageTests/CornerRingLabelsTests.cs
   - 3DEngine.ImageTests/DimensionOverlayTests.cs
   - 3DEngine.ImageTests/AcceptConsequenceTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: Engine.Tests/Commands/RemoveBodyTests.cs
 notes: P25. The owner answered four questions on 2026-12-15, each with the recommended option, and the place of "Remove" on a small ring on 2026-12-16.
 ---
@@ -173,3 +174,5 @@ and the new row R50 makes a ring that turns.
   writes "Joint fixed with Bas".
 - 2026-12-17 · TASK-0561 · No decision changes. The window now gives the group of "Remove with its joints" to the texts of
   its steps, so its label of Undo counts the group as one step, as item 8 says. The run of R45 of 2026-12-17 found the error.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

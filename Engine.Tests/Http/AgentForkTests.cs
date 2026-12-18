@@ -9,6 +9,7 @@ using Engine.Core;
 using Engine.Core.Assets;
 using Engine.Core.Commands;
 using Engine.Core.Geometry;
+using Engine.Core.Proposing;
 using Engine.Geometry.Manifold;
 using Engine.Tests.Assembly;
 using Engine.Tests.Geometry; // NativeManifoldFact

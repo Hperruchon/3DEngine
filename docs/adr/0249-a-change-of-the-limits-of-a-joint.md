@@ -14,8 +14,8 @@ affects:
   - Engine.Core/Hosting/HandlerCatalog.cs
   - Engine.Core/Preview/PreviewDifferences.cs
   - Engine.Core/Preview/DocumentFork.cs
-  - Engine.Api.Http/Proposals.Preview.cs
-  - Engine.Api.Http/PreviewContent.cs
+  - Engine.Core/Proposing/Proposals.Preview.cs
+  - Engine.Core/Proposing/PreviewContent.cs
   - 3DEngine/HostedSession.cs
   - 3DEngine.App/ProposalPreview.cs
   - 3DEngine.App/Ui/DesktopUi.Preview.cs
@@ -23,6 +23,7 @@ affects:
   - Engine.Tests/Http/ProposalAcceptTests.cs
   - Engine.Tests/Persistence/DocumentFileTests.cs
   - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
+  - 3DEngine.App/QueueDesk.cs
 enforced-by: Engine.Tests/Commands/JointLimitsTests.cs
 notes: Phase K31, TASK-0564. The owner took the recommended option for each of the four questions on 2026-12-17.
 ---
@@ -97,3 +98,5 @@ the checks of `AddJoint`, so a limit has one rule.
 
 - 2026-12-17 · TASK-0564 · Accepted: the answers of the owner, the recommended option for Q1 to Q4. Amends ADR-0193 item 6, and
   ADR-0185 item 4 and ADR-0187 item 6 for the preview.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
+  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.

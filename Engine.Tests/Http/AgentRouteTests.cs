@@ -7,6 +7,7 @@ using Engine.Contracts.Geometry;
 using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Geometry;
+using Engine.Core.Proposing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
