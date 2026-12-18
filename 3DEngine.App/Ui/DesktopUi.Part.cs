@@ -203,7 +203,7 @@ internal sealed unsafe partial class DesktopUi
             foreach (var (label, action) in new (string, PanelAction)[]
             {
                 (OpenProjectLabel, new OpenProjectAction()), (SaveAsLabel, new SaveAsAction()),
-                (ExportStlLabel, new ExportStlAction()), (ImportStlLabel, new ImportStlAction()),
+                (ExportStlLabel, new ExportStlAction()), (ExportStepLabel, new ExportStepAction()), (ImportStlLabel, new ImportStlAction()),
             })
             {
                 if (ImGui.Selectable(label, false, ImGuiSelectableFlags.None, new Vector2(FileMenuWidth, LeastControlHeight)))
@@ -235,5 +235,5 @@ internal sealed unsafe partial class DesktopUi
 
     // ADR-0174 item 4: the width of an entry of the file menu: the widest entry and a margin.
     private static float FileMenuWidth
-        => new[] { OpenProjectLabel, SaveAsLabel, ExportStlLabel, ImportStlLabel }.Max(label => ImGui.CalcTextSize(label).X) + 24f;
+        => new[] { OpenProjectLabel, SaveAsLabel, ExportStlLabel, ExportStepLabel, ImportStlLabel }.Max(label => ImGui.CalcTextSize(label).X) + 24f;
 }

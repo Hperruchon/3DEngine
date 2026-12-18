@@ -65,13 +65,13 @@ public sealed class DesktopDocumentTests : IDisposable
         using var ui = Opened();
         var file = DesktopUi.PathSegmentItem(PathLevel.Document);
 
-        foreach (var (kind, label) in new[] { (DeviceKind.Mouse, DesktopUi.OpenProjectLabel), (DeviceKind.Touch, DesktopUi.SaveAsLabel), (DeviceKind.Mouse, DesktopUi.ExportStlLabel), (DeviceKind.Touch, DesktopUi.ImportStlLabel) })
+        foreach (var (kind, label) in new[] { (DeviceKind.Mouse, DesktopUi.OpenProjectLabel), (DeviceKind.Touch, DesktopUi.SaveAsLabel), (DeviceKind.Mouse, DesktopUi.ExportStlLabel), (DeviceKind.Touch, DesktopUi.ExportStepLabel), (DeviceKind.Touch, DesktopUi.ImportStlLabel) })
         {
             Tap(ui, kind, Centre(ui, file));
             Tap(ui, kind, Centre(ui, label));
         }
 
-        Assert.Equal([new OpenProjectAction(), new SaveAsAction(), new ExportStlAction(), new ImportStlAction()], ui.TakeActions());
+        Assert.Equal([new OpenProjectAction(), new SaveAsAction(), new ExportStlAction(), new ExportStepAction(), new ImportStlAction()], ui.TakeActions());
     }
 
     // ADR-0031 item 11 (TASK-0093): a tap and a click give an undo and a redo.
@@ -96,7 +96,7 @@ public sealed class DesktopDocumentTests : IDisposable
         Step(ui);
         Step(ui);
 
-        foreach (var label in new[] { DesktopUi.OpenProjectLabel, DesktopUi.SaveAsLabel, DesktopUi.ExportStlLabel, DesktopUi.ImportStlLabel, DesktopUi.UndoLabel, DesktopUi.RedoLabel })
+        foreach (var label in new[] { DesktopUi.OpenProjectLabel, DesktopUi.SaveAsLabel, DesktopUi.ExportStlLabel, DesktopUi.ExportStepLabel, DesktopUi.ImportStlLabel, DesktopUi.UndoLabel, DesktopUi.RedoLabel })
         {
             var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
             Assert.True(rectangle.W - rectangle.Y >= DesktopUi.MinimumControlHeight, $"{label} is {rectangle.W - rectangle.Y} pixels high.");

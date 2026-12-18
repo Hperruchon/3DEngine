@@ -17,6 +17,9 @@ internal enum DialogPurpose
     ExportPdf = 4,
     ExportSvg = 5,
     ExportDxf = 6,
+
+    // ADR-0268 item 1 (phase K6c, TASK-0584): the STEP export of the live bodies.
+    ExportStep = 7,
 }
 
 // The dialogs of the system, apart from the window so that a test gives the results as samples.
@@ -54,6 +57,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     public const string ProjectPattern = "3de";
     public const string StlFilter = "STL file (.stl)";
     public const string StlPattern = "stl";
+
+    // ADR-0268 item 1 (phase K6c, TASK-0584): the filter of the STEP export.
+    public const string StepFilter = "STEP file (.step)";
+    public const string StepPattern = "step";
 
     // ADR-0224 item 1 (phase R41, TASK-0536, Q5 A of 2026-12-05): "Open project..." shows project files only, and "Import
     // STL..." takes an STL file. From TASK-0328 (ADR-0106) to TASK-0536 the dialog of the open showed "Project or STL" first
@@ -127,6 +134,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     public FileOutcome Export()
         => dialogs.Save(StlFilter, StlPattern, DialogPurpose.ExportStl, Project() is { } project ? Path.ChangeExtension(project, ".stl") : null) ? default : BusyOutcome;
 
+    // ADR-0268 item 1: the export dialog of a STEP file starts at the name of the project with ".step".
+    public FileOutcome ExportStep()
+        => dialogs.Save(StepFilter, StepPattern, DialogPurpose.ExportStep, Project() is { } project ? Path.ChangeExtension(project, ".step") : null) ? default : BusyOutcome;
+
     // The path of the file of the project, or null for a document with no file.
     private string? Project() => host.FileName is not null ? host.Session.FilePath : null;
 
@@ -194,6 +205,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
                 return done && waiting is not null && waiting() is { Line: not null } next ? next : saved;
             case DialogPurpose.ExportStl:
                 return Write(path);
+            case DialogPurpose.ExportStep:
+                return WriteStep(path);
             default:
                 return default;
         }
@@ -229,6 +242,27 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         }
 
         return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {Path.GetFileName(path)}");
+    }
+
+    // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that
+    // the export refuses gives E-EXPORT-BODY-FAILED with its reason, and no file.
+    private FileOutcome WriteStep(string path)
+    {
+        path = WithExtension(path, ".step");
+        var (content, error) = host.Session.ReadGeometry((document, _) => Engine.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
+        if (error is not null)
+            return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
+        try
+        {
+            File.WriteAllBytes(path, content!);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {ex.Message}", (Engine.Core.DiagnosticCodes.IoSaveFailed, ex.Message));
+        }
+
+        var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
+        return new FileOutcome($"Exported {bodies} {(bodies == 1 ? "body" : "bodies")} to {Path.GetFileName(path)}");
     }
 
     // The path with the extension, which a dialog of the system can leave out.

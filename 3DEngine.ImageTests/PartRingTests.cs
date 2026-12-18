@@ -219,7 +219,7 @@ public sealed class PartRingTests
         Assert.True(ui.FileMenuOpen);
         var menu = ui.ItemRectangle(DesktopUi.FileMenuItem) ?? throw new InvalidOperationException("No file menu.");
         Assert.True(menu.Y >= ui.ItemRectangle(file)!.Value.W, "The menu is not under the file name.");
-        foreach (var label in new[] { DesktopUi.OpenProjectLabel, DesktopUi.SaveAsLabel, DesktopUi.ExportStlLabel, DesktopUi.ImportStlLabel })
+        foreach (var label in new[] { DesktopUi.OpenProjectLabel, DesktopUi.SaveAsLabel, DesktopUi.ExportStlLabel, DesktopUi.ExportStepLabel, DesktopUi.ImportStlLabel })
             Assert.NotNull(ui.ItemRectangle(label));
 
         Tap(ui, display, DesktopUi.SaveAsLabel);

@@ -49,7 +49,7 @@ public sealed class SheetExportTests : IDisposable
         Assert.Equal(3, SheetExports.Formats.Select(SheetExports.Purpose).Distinct().Count());
         foreach (var format in SheetExports.Formats)
             Assert.Equal(format, SheetExports.FormatOf(SheetExports.Purpose(format)));
-        foreach (var other in new[] { DialogPurpose.ImportStl, DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl })
+        foreach (var other in new[] { DialogPurpose.ImportStl, DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl, DialogPurpose.ExportStep })
             Assert.Null(SheetExports.FormatOf(other));
         Assert.Equal(["Export PDF", "Export SVG", "Export DXF"], SheetExports.Formats.Select(DesktopUi.ExportLabel));
     }
@@ -229,7 +229,7 @@ public sealed class SheetExportTests : IDisposable
         var (host, record) = await Setup();
         using var _ = host;
         using var ui = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
-        Assert.DoesNotContain(ui.Commands([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != DesktopUi.ExportStlLabel);
+        Assert.DoesNotContain(ui.Commands([Body], null), command => command.Name.StartsWith("Export ", StringComparison.Ordinal) && command.Name != DesktopUi.ExportStlLabel && command.Name != DesktopUi.ExportStepLabel);
 
         ui.ShowSheets([record]);
         var commands = ui.Commands([Body], null);

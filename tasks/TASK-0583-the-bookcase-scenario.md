@@ -62,7 +62,7 @@ One test shows that the engine does the work of the bookcase from a brief to an 
 - [x] C3, C6 and one Undo: `The_Proposal_Of_A_Wider_Module_Previews_Its_Result_And_Keeps_Each_Reference`.
 - [x] C7: `A_Stale_Proposal_Asks_Again_Only_When_Its_Result_Differs`.
 - [x] C2: `ScenarioHarnessTests.The_Bookcase_Modules_Meet_Each_Criterion` and `eng/scenario-run -- bookcase-modules`.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -80,3 +80,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-18: opened after R29. The agent script, five tests, five injections, ADR-0267 and ledger entry v0.567. Records the
   green run of TASK-0582. Closed at v0.567.
+- 2026-12-18: run 50393283612 of the branch (`a82fd3dc`) passed on each job at attempt 2. Entry v0.568 records it.

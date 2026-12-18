@@ -790,6 +790,7 @@ Therefore each approved objective must have a track here.
   TASK-0582, ADR-0266.
 - R28 — An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module. v0.567,
   TASK-0583, ADR-0267.
+- K6c — The window exports the live bodies as one STEP file with "Export STEP...". v0.568, TASK-0584, ADR-0268.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1279,6 +1280,7 @@ boundary and each refused rung.
 | K6 | STEP export for the analytic subset. | 6–12 |
 | K6a | The planar B-Rep of the owned kernel of each live body as one STEP file of AP214, with the same bytes on each platform, from the surface and the command line (the engine lane of the order of 2026-11-05). ADR-0070, TASK-0200. | 1–2 |
 | K6b | A void inside a body is a `BREP_WITH_VOIDS` of the smallest solid that holds it, by an exact ray (ADR-0070 item 2; the engine lane of the order of 2026-11-05). TASK-0201. | 1 |
+| K6c | "Export STEP..." in the file menu and the command line of the window writes the STEP file of ADR-0070 (ADR-0070, "Next"). Done at v0.568 (TASK-0584, ADR-0268). | 1 |
 | K7 | General extrude and revolve of a simple curve. **Optional.** Year two. | 40–65 |
 | K8 | A command turns a body by a quaternion about the origin of the Document, and each reader of a move reads the turn: the owned kernel, the rebuild, the frame of a datum and the determinism probe (R-0057; Q5 C of the owner, 2026-11-10). ADR-0112, TASK-0335. | 1–2 |
 | K9 | The edges of a view: the visible edges and the hidden edges of the live bodies seen along a direction, from the exact faces of the owned kernel, with the circle or the arc of a curved side and not its facets (ADR-0118 items 2 and 6). It needs an ADR on the feature boundary of the charter. After R21. | 4–6 |
@@ -1379,7 +1381,7 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567).
+No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568).
 
 1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
@@ -1695,6 +1697,8 @@ The rules and the dated order until 2026-12-06:
    ADR-0263) gives the patterns, whose copies are instances. K20 (TASK-0580, v0.564, ADR-0264) gives the access of a tool.
    P20b (TASK-0581, v0.565, ADR-0265) gives `MakeIndependent`. R29 (TASK-0582, v0.566, ADR-0266) gives the drag of a face.
    R28 (TASK-0583, v0.567, ADR-0267) gives the scenario of the bookcase; P20 and K18 were complete, so it left the list "Parked".
+   After R28 the list "Next" was empty. On 2026-12-18 the session asked the owner and started the recommended row while it
+   waited: K6c (TASK-0584, v0.568, ADR-0268), the button of ADR-0070.
 2. R2 blocks each later phase in track R. No mesh leaves the geometry backend today.
 3. K4 needs K0, K1 and K2. Do not start K4 before the reference model exists.
 4. The path to the milestone "CAD on one part" (the owner, 2026-10-27, KD2): R7b, R8a, R8b, the codebase

@@ -40,6 +40,9 @@ internal sealed record SaveAsAction : PanelAction;
 
 internal sealed record ExportStlAction : PanelAction;
 
+// ADR-0268 item 1 (phase K6c, TASK-0584): "Export STEP..." opens the save dialog of a STEP file.
+internal sealed record ExportStepAction : PanelAction;
+
 // ADR-0102 item 5 (Q3 A): the answer to the question before a change of project while the document has no file.
 internal enum ChangeAnswer
 {

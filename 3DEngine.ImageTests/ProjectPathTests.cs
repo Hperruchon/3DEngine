@@ -173,6 +173,41 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Equal(before, Bytes(file));
     }
 
+    // ADR-0268 (phase K6c, TASK-0584): "Export STEP..." asks for the save dialog of a STEP file at the name of the project; the
+    // export writes <name>.step with the bytes of StepExport, says how many bodies it wrote, and the file of the project keeps its
+    // bytes. A body that the export refuses gives E-EXPORT-BODY-FAILED and writes no file.
+    [Fact]
+    public async Task Export_Step_Writes_The_Step_File_Of_The_Engine_And_A_Refusal_Writes_Nothing()
+    {
+        var file = Path.Combine(Projects, "EntryHallShelf.3de");
+        using var session = Started(Settings(file));
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 1200, SizeY = 18, SizeZ = 370 });
+        await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 });
+        var before = Bytes(file);
+        var dialogs = new Dialogs();
+        var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
+
+        Assert.Equal(default, projects.ExportStep());
+        Assert.Equal([(ProjectFiles.StepFilter, "step", DialogPurpose.ExportStep, (string?)Path.ChangeExtension(Path.GetFullPath(file), ".step"), true)], dialogs.Asked);
+        var exported = Path.Combine(_folder, "export");
+        var outcome = projects.Take(exported, null, DialogPurpose.ExportStep);
+
+        Assert.Equal("Exported 2 bodies to export.step", outcome.Line);
+        var expected = await session.Host.Session.Read((document, _) => Engine.Core.Export.StepExport.Write(document).Content);
+        Assert.Equal(expected, File.ReadAllBytes(exported + ".step"));
+        Assert.Equal(before, Bytes(file));
+
+        // An instance whose source is gone has a fault, so the export refuses it and writes no file.
+        var source = (await session.Host.Session.Apply(new CreateBoxCommand { SizeX = 5, SizeY = 5, SizeZ = 5 })).Outputs.TryGet<Guid>("bodyId", out var made) ? made : Guid.Empty;
+        Assert.Equal(CommandStatus.Applied, (await session.Host.Session.Apply(new AddInstanceCommand { SourceId = source, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 50, Dy = 0, Dz = 0 })).Status);
+        Assert.Equal(CommandStatus.Applied, (await session.Host.Session.Apply(new RemoveBodyCommand { BodyId = source })).Status);
+        var failed = Path.Combine(_folder, "failed");
+        var refusal = projects.Take(failed, null, DialogPurpose.ExportStep);
+        Assert.Equal(Engine.Core.DiagnosticCodes.ExportBodyFailed, refusal.Refusal?.Code);
+        Assert.StartsWith("E-EXPORT-BODY-FAILED: ", refusal.Line, StringComparison.Ordinal);
+        Assert.False(File.Exists(failed + ".step"));
+    }
+
     // Step 8: a dialog that the person closes changes nothing and shows nothing; a dialog that fails gives its reason; a
     // second dialog while one is open gives "A file dialog is open already".
     [Fact]
@@ -182,7 +217,7 @@ public sealed class ProjectPathTests : IDisposable
         var dialogs = new Dialogs();
         var projects = new ProjectFiles(new HostedSession(session.Host), session.Document, dialogs);
 
-        foreach (var purpose in new[] { DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl })
+        foreach (var purpose in new[] { DialogPurpose.OpenProject, DialogPurpose.SaveProject, DialogPurpose.ExportStl, DialogPurpose.ExportStep })
             Assert.Equal(default, projects.Take(null, null, purpose));
         Assert.Null(session.Document.RequestedOpen);
         Assert.Empty(Directory.GetFiles(Projects));
@@ -449,6 +484,7 @@ public sealed class ProjectPathTests : IDisposable
         Assert.Contains(DesktopUi.OpenProjectLabel, names);
         Assert.Contains(DesktopUi.SaveAsLabel, names);
         Assert.Contains(DesktopUi.ExportStlLabel, names);
+        Assert.Contains(DesktopUi.ExportStepLabel, names);
         Assert.Contains(DesktopUi.ImportStlLabel, names);
 
         var discard = ui.ItemRectangle($"{DesktopUi.QuestionItem}:{DesktopUi.DiscardLabel}") ?? throw new InvalidOperationException("No question.");
