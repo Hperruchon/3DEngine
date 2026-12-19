@@ -95,6 +95,39 @@ public sealed class StepOpenBandTests
         Assert.Empty(Bands(curve with { Radius = curve.Radius * new Rational(2, 1) }));
     }
 
+    // Finding E276 of the codebase review of 2026-12-19 (P0.225, TASK-0591): a moved vertex of the flat is in the band, the face of
+    // its arc and the face of its line only; the same vertex with any one of those faces left out is the corner of another face,
+    // and Part refuses such a band.
+    [NativeManifoldFact]
+    public async Task A_Moved_Vertex_Is_The_Corner_Of_Its_Three_Faces_Only()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var cylinder = await Output(session, new CreateCylinderCommand { Radius = 10, Height = 20 }, "bodyId");
+        var box = await Output(session, new CreateBoxCommand { SizeX = 10, SizeY = 30, SizeZ = 30 }, "bodyId");
+        var moved = await Output(session, new TranslateCommand { BodyId = box, Dx = 12, Dy = 0, Dz = 0 }, "bodyId");
+        var cut = await Output(session, new SubtractCommand { MinuendBodyId = cylinder, SubtrahendBodyId = moved }, "bodyId");
+        var (brep, curves) = await session.ReadGeometry((document, _) =>
+            (Brep.Of(KernelProjection.Of(document, cut).Solid!), KernelProjection.Curves(document, cut)));
+        var band = Assert.Single(StepRings.Bands(brep, curves, new HashSet<int>()));
+        var facets = band.Faces.ToHashSet();
+        var corners = 0;
+        foreach (var line in band.Runs.Where(run => !run.Arc))
+        {
+            foreach (var v in line.Vertices)
+            {
+                var arc = band.Runs.Single(run => run.Arc && (run.Vertices[0] == v || run.Vertices[^1] == v));
+                Assert.True(StepRings.Corner(brep, v, facets, arc.Face, line.Face));
+                Assert.False(StepRings.Corner(brep, v, facets, arc.Face, arc.Face));
+                Assert.False(StepRings.Corner(brep, v, facets, line.Face, line.Face));
+                Assert.False(StepRings.Corner(brep, v, new HashSet<int>(), arc.Face, line.Face));
+                corners++;
+            }
+        }
+
+        Assert.Equal(4, corners);
+    }
+
     // Item 1: each arc that is no whole circle starts at the first direction of its circle, and passes the direction from its centre, in the way that its sense gives: counter-
     // clockwise about the axis of its circle from its first vertex to its last for .T., and the other way for .F.. The test
     // uses cross products only, so it holds for an arc of more than a half turn.

@@ -68,3 +68,4 @@ Self-review: the session read the review against the diff of the range and the c
 ## Progress
 
 - 2026-12-19: opened after K6g. The review and ledger entry v0.574. Records the green run of TASK-0589. Closed at v0.574.
+- 2026-12-19: run 50419007468 of the branch (`4f0c3caa`) passed on each job at attempt 1. Entry v0.575 records it.

@@ -18656,3 +18656,23 @@ New tests: 0. The test list holds 4056 (2436 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 13 medium and 27
 low. The failed runs since the entry v0.573: none. Run 50416587868 of the branch of K6g (`093188c7`) and run 50417710642 of its
 merge `2f3cb893` on `main` passed at attempt 1; TASK-0589 gets its last box and a line.
+
+## v0.575 — A moved vertex of the STEP file has three faces (P0.225, TASK-0591)
+
+Phase P0.225 corrects finding E276 (medium) of the codebase review of 2026-12-19. ADR-0272 item 2 gets one condition; no new
+ADR. No field of `Engine.Contracts` changes.
+
+**What changed.** Before `StepRings.Part` moves the end of an arc to the circle, `StepRings.Corner` checks that the vertex is
+the corner of the band, the face of its arc and the face of its line only. Otherwise the facets stay planes, so no line of a
+fourth face starts at the moved point and misses its other end.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `A_Moved_Vertex_Is_The_Corner_Of_Its_Three_Faces_Only` checks the four
+moved vertices of a cylinder with a flat, and the same vertices with one face left out. Three injections, each restored from its
+saved text: two made the test fail (no fourth face found, the facets of the band not skipped). One survived: the call of
+`Corner` removed from `Part`, because no shape of the engine has a band with a fourth face at a moved end (TASK-0591).
+
+New tests: 1. The test list holds 4057 (2437 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and
+27 low; E276 is fixed. The failed runs since the entry v0.574: none. Run 50419007468 of the branch of the review (`4f0c3caa`)
+passed at attempt 1; TASK-0590 gets a line, and the run of its merge `417058d7` on `main` follows in the next entry.
