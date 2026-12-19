@@ -65,3 +65,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.238 for finding T208. The test, one injection and ledger entry v0.590. Records the green run of
   TASK-0605. Closed at v0.590.
+- 2026-12-19: run 50509523721 of the branch (`c6d758e2`) passed on each job at attempt 1. Entry v0.591 records it; the run of
+  the merge on `main` follows in the next entry.

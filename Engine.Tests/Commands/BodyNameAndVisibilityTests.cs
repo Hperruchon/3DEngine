@@ -227,7 +227,8 @@ public class BodyNameAndVisibilityTests
         Assert.Equal(before.Item2, after.Item2);
     }
 
-    // ADR-0028 item 5 (R8-Q5).
+    // ADR-0028 item 5 (R8-Q5). ADR-0274 item 1 (TASK-0607): GetBodyInfo gives the origin of ADR-0227 item 5, the box, through
+    // the Translate and the Subtract.
     [Fact]
     public async Task The_Result_Of_Translate_And_Subtract_Keeps_The_Name_And_Visibility_Of_Its_Source()
     {
@@ -240,11 +241,11 @@ public class BodyNameAndVisibilityTests
 
         var moved = await session.Apply(new TranslateCommand { BodyId = source, Dx = 1, Dy = 0, Dz = 0 });
         Assert.True(moved.Outputs.TryGet<Guid>("bodyId", out var movedId));
-        Assert.Equal(new BodyInfo(movedId, "Solid", "Plate", false), await Info(session, movedId));
+        Assert.Equal(new BodyInfo(movedId, "Solid", "Plate", false, Origin: new BodyOrigin(source, "Box")), await Info(session, movedId));
 
         var cut = await session.Apply(new SubtractCommand { MinuendBodyId = movedId, SubtrahendBodyId = subtrahend });
         Assert.True(cut.Outputs.TryGet<Guid>("bodyId", out var cutId));
-        Assert.Equal(new BodyInfo(cutId, "Solid", "Plate", false), await Info(session, cutId));
+        Assert.Equal(new BodyInfo(cutId, "Solid", "Plate", false, Origin: new BodyOrigin(source, "Box")), await Info(session, cutId));
     }
 
     // ADR-0028 item 7: body.created and each body of the snapshot give the name and the
@@ -263,6 +264,24 @@ public class BodyNameAndVisibilityTests
 
         var snapshot = await session.Read((document, _) => SnapshotProjector.Project(document, seq: 0));
         Assert.Equal(new SnapshotBodyEntry(id, "Box", "Plate", false, id, null), Assert.Single(snapshot.Bodies));
+    }
+
+    // Finding E274 of the codebase review of 2026-12-06 (ADR-0274 item 2, TASK-0607): each body of the snapshot gives its origin of
+    // ADR-0227 item 5, as body.created gives it, so a client after subscription.reset shows an unnamed body as the window does.
+    [Fact]
+    public async Task The_Snapshot_Gives_The_Origin_Of_Each_Body()
+    {
+        var (session, events) = NewSession();
+        var id = await NewBox(session);
+        var moved = await session.Apply(new TranslateCommand { BodyId = id, Dx = 1, Dy = 0, Dz = 0 });
+        Assert.True(moved.Outputs.TryGet<Guid>("bodyId", out var movedId));
+        var other = await NewBox(session);
+
+        var created = (IReadOnlyDictionary<string, object?>)events.Snapshot().Last(record => record.Kind == "body.created" && ((IReadOnlyDictionary<string, object?>)record.Payload!)["bodyId"] is Guid body && body == movedId).Payload!;
+        var snapshot = await session.Read((document, _) => SnapshotProjector.Project(document, seq: 0));
+        Assert.Equal(new BodyOrigin(id, "Box"), Assert.Single(snapshot.Bodies, body => body.Handle == movedId).Origin);
+        Assert.NotNull(created["origin"]);
+        Assert.Null(Assert.Single(snapshot.Bodies, body => body.Handle == other).Origin);
     }
 
     // A backend that stores each body and runs translate and subtract, with no geometry.

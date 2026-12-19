@@ -7,7 +7,7 @@ date: 2026-12-10
 supersedes: []
 superseded-by: []
 amends: ['0193', '0194']
-amended-by: ['0228', '0236']
+amended-by: ['0228', '0236', '0274']
 affects:
   - Engine.Contracts/BodyRecord.cs
   - Engine.Core/CommandBus.cs
@@ -116,3 +116,5 @@ a cut removes keeps its old frame, and no check reports it before P25.
 - 2026-12-13 · TASK-0549 · Amended by ADR-0236: item 1, a `Union`, an `Intersect` or a `Subtract` whose follow would give the
   result two parent joints or close a loop is refused with `E-JOINT-FOLLOW-CONFLICT` (finding E271 of the codebase review of
   2026-12-13).
+- 2026-12-19 · TASK-0607 · Amended by ADR-0274: item 5, `GetBodyInfo`, `GetBodies` and the snapshot of a subscription give
+  the origin too.

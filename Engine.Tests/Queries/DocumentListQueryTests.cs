@@ -124,7 +124,8 @@ public sealed class DocumentListQueryTests
         Assert.Equal(new[] { a, extrude, c, moved }, await session.Read((document, _) => document.Bodies.Select(body => body.Handle.Id).ToList()));
         Assert.Equal(new BodyInfo(a, "Box", "Base", true), Assert.Single(bodies, body => body.BodyId == a));
         Assert.Equal(new BodyInfo(c, "Cylinder", null, false), Assert.Single(bodies, body => body.BodyId == c));
-        Assert.Equal(new BodyInfo(moved, "Solid", "Moved", true), Assert.Single(bodies, body => body.BodyId == moved));
+        // ADR-0274 item 1 (TASK-0607): the moved body gives its origin, the box b.
+        Assert.Equal(new BodyInfo(moved, "Solid", "Moved", true, Origin: new BodyOrigin(b, "Box")), Assert.Single(bodies, body => body.BodyId == moved));
         Assert.Equal(2.5, Assert.Single(bodies, body => body.BodyId == extrude).Distance);
         foreach (var body in bodies)
             Assert.Equal(await Read<BodyInfo>(session, new GetBodyInfoQuery { BodyId = body.BodyId }), body);
