@@ -18701,3 +18701,25 @@ New tests: 1. The test list holds 4058 (2438 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and
 27 low. The failed runs since the entry v0.575: none. Run 50420637718 of the branch of P0.225 (`e79659e3`) and run 50421697011
 of its merge `8a35c5c1` on `main` passed at attempt 1; TASK-0591 gets its last box and a line.
+
+## v0.577 — A hidden body counts in the gaps while "Hidden too" is on (P0.227, TASK-0593)
+
+The list "Next" of the roadmap is empty, so the session took finding V248 (medium) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no file of `Engine.*` changes.
+
+**What changed.** ADR-0234 says that a hidden body counts in the openings and the spacings while "Hidden too" is on. The window
+gave `BoxOf`, which is null for a hidden body, so a hidden body never counted. `SessionBodies.GapsOf` now takes the box of the
+mesh of each live body, visible or hidden, and the window takes the gaps from it through `SceneRenderer.GapsOf`. Each other use
+of `BoxOf` stays the box of a visible body.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`DimensionKindTests.The_Bodies_Of_The_Window_Give_A_Hidden_Body_To_The_Gaps_While_Hidden_Too_Is_On` uses a real session and
+`SessionBodies`: with "Hidden too" on, the middle board of three has an opening of 40 and a spacing of 50 to the hidden low
+board, and with it off it has no gap to that board. The injection "the gaps take BoxOf again", restored from its saved text,
+made the test fail. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 1 (`VulkanImageFact`, so it runs on Linux only in continuous integration). The test list holds 4059 (2438 in
+`Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New
+diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 27 low (V248 fixed). The failed runs since the entry
+v0.576: none. Run 50438181729 of the branch of P0.226 (`31ece0ed`) and run 50438920115 of its merge `7f69a9b8` on `main` passed
+at attempt 1, with "11 of 11 files read as the list gives" on each system; TASK-0592 gets its last box and a line.
