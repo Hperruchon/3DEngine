@@ -54,7 +54,7 @@ The text of ADR-0220 and of `DocumentFork` agrees with the code, and a test hold
 
 - [x] After the first open, one backend lives; a replay holds two at most, and one lives after it.
 - [x] The injection "close the old fork before the open of the new one" makes the test fail with (1, 1).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -71,3 +71,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.232 for finding E270, because the list "Next" is empty. The text, the test, one injection and
   ledger entry v0.583. Records the green run of TASK-0598. Closed at v0.583.
+- 2026-12-19: run 50499624862 of the branch (`8e92492a`) passed on each job at attempt 1. Entry v0.584 records it; the run of
+  the merge on `main` follows in the next entry.
