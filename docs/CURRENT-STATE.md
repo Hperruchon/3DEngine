@@ -18676,3 +18676,28 @@ New tests: 1. The test list holds 4057 (2437 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and
 27 low; E276 is fixed. The failed runs since the entry v0.574: none. Run 50419007468 of the branch of the review (`4f0c3caa`)
 passed at attempt 1; TASK-0590 gets a line, and the run of its merge `417058d7` on `main` follows in the next entry.
+
+## v0.576 — A STEP reader of another vendor in the pipeline (P0.226, TASK-0592)
+
+On 2026-12-19 the owner answered "a" to the question of the session: a reader of another vendor reads the STEP files of the
+engine in continuous integration. ADR-0273 records the form. No field of `Engine.Contracts` changes, and no file of `Engine.*`
+changes.
+
+**What changed.** `StepSampleFilesTests` builds eleven shapes through the commands, one for each kind of face of ADR-0070 and
+ADR-0269 to ADR-0272, and checks their counts. When `STEP_SAMPLES_DIR` names a folder, it writes each file and a list with the
+exact volume of each shape. The new step "Read the STEP files with Open CASCADE" of the job "Gate" installs `occt-import-js`
+0.0.23 (Open CASCADE Technology in WebAssembly, LGPL-2.1, pinned by `eng/step-reader/package-lock.json`) and runs
+`eng/step-reader/check.js`, which fails when a file does not read, or when its solids, its faces or the volume of its triangles
+(0.5 %) differ from the list. The repository holds no file of the package.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. Open CASCADE read the
+eleven files with their counts, and each volume was within 0.2 % of the exact volume. Four injections into `StepExport.cs`, each
+restored from its saved text: two made the check fail (an arc that turns the wrong way failed six files, a circle 5 % too large
+failed the cylinder); two passed (the sense of a band and the sense of a ring), because the reader gives the same volume for
+both senses. The tests of the sense stay in the C# tests. The run of continuous integration of the branch follows in the next
+entry.
+
+New tests: 1. The test list holds 4058 (2438 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and
+27 low. The failed runs since the entry v0.575: none. Run 50420637718 of the branch of P0.225 (`e79659e3`) and run 50421697011
+of its merge `8a35c5c1` on `main` passed at attempt 1; TASK-0591 gets its last box and a line.
