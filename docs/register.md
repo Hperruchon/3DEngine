@@ -290,6 +290,10 @@ the result; or the owner accepts the proof of the emulator.
 Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. The job of the emulator also proves a
 destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
 run on a device; their tests run on the computer.
+Progress 2026-12-19: the owner ran steps 8, 13 and 14 on the S23 Ultra with the APK of v0.594, and each one kept its
+document. In step 13 Android destroyed the activity at the open of the picker, and after Back the home screen of "Start" had
+no "Back to the document". TASK-0611 corrects it, and the owner saw the way back with the corrected APK. Steps 15 and 16
+(rows R47 and R48) stay.
 
 ### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
 - class: question

@@ -255,9 +255,15 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
             if (files.TakeImport() is { } import)
                 Import(import);
             else if (files.Home)
-                _ui.ShowHome(files.Recent(RecentCount), files.HasFolder);
+                ShowStartHome(_ui, files);
         }
     }
+
+    // ADR-0222 item 3 (TASK-0611): the home screen at the start of an engine. It goes back to the document when "Start"
+    // opened it, also in a new engine of the same files. The phone makes one after a destroy of its activity, as the picker
+    // of an STL file can give; until TASK-0611 that home screen had no way back (step 13 of the test sheet of the phone).
+    internal static void ShowStartHome(DesktopUi ui, IDocumentFiles files)
+        => ui.ShowHome(files.Recent(RecentCount), files.HasFolder, back: files.HomeBack);
 
     // The count of the recent projects of the home screen: each one that the list keeps (ADR-0102 item 6, Q2 A). Until
     // TASK-0316 the home screen showed five files of the document folder.

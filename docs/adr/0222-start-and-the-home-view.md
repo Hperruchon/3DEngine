@@ -16,6 +16,9 @@ affects:
   - 3DEngine.App/NativeThreeDEngine.cs
   - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.App/SessionScene.cs
+  - 3DEngine.App/ISessionHost.cs
+  - 3DEngine.App/PhoneFiles.cs
+  - 3DEngine/DesktopDocument.cs
 enforced-by: 3DEngine.ImageTests/StartAndHomeViewTests.cs
 ---
 
@@ -85,3 +88,7 @@ or leaves the app (ADR-0219); "Back to the document" is the way back.
 - 2026-12-06 · TASK-0532 · The record, with the recommended options as choices of the session (rules of the run of R46 to R48).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-19 · TASK-0611 · Item 3 holds in a new engine of the same files too. The owner found on the S23 Ultra that the
+  home screen of "Start" had no way back after Back in the picker of an STL file, because Android destroyed the activity
+  and the new engine showed the home screen of a start. The files of the host keep `HomeBack`, and the affects field names
+  the three files. No decision changes.

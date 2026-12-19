@@ -19088,3 +19088,30 @@ New tests: none. The test list holds 4083 (2462 in `Engine.Tests`, 405 in `3DEng
 7 medium and 20 low (V29 open in part: the steps by touch). The failed runs since the entry v0.593: none. Run 50514341730 of the
 branch of P0.242 (`97897b40`) and run 50515212909 of its merge `cf230ae8` on `main` passed at attempt 1; TASK-0609 gets its last
 box and a line.
+
+## v0.595 — The home screen of Start keeps its way back after the picker of the phone (P0.244, TASK-0611)
+
+The owner ran steps 8, 13 and 14 of `docs/android-test-sheet.md` on the S23 Ultra on 2026-12-19 (R-0097), and the session read
+the log through `adb`.
+
+**What the run found.** Step 8 passed: after the Home key the engine drew the same document in the same process. Step 14
+passed: after the Back key and a start from the launcher, the log gave "the session keeps document 5" and "the session takes
+document 5", with no "failed to create window". Step 13 passed for the import, but Android destroyed the activity at the open
+of the picker, and after Back the new engine showed the home screen of a first start. The person saw no "Back to the
+document" (ADR-0222 item 3).
+
+**What changed.** The files of a host keep `HomeBack`, which "Start" sets, and the start of an engine shows the way back from
+it (`NativeThreeDEngine.ShowStartHome`). The owner then saw the way back with the corrected APK, and a tap gave the box. In that
+run Android did not destroy the activity, so the test, not the phone, proves the new engine. ADR-0222 gets a line of history
+and three files in its affects field; no decision changes. R-0097 keeps steps 15 and 16 (rows R47 and R48), and the list
+"Waiting for the owner" names them. TASK-0610 left the line "Row R46 closes R-0088." under the files of the Spiderbot in that
+list; this task removes it, because R-0088 closed at TASK-0528.
+
+**Proof.** The new test `StartAndHomeViewTests.The_Home_Screen_Of_Start_Keeps_Its_Way_Back_In_A_New_Engine` makes two
+interfaces on one `PhoneFiles`; with `HomeBack` removed from the start, it failed. A local run on Windows passed each test of
+the solution, and a clean build gave 0 warnings.
+
+New tests: 1. The test list holds 4084 (2462 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 7 medium and 20
+low. The failed runs since the entry v0.594: none. Run 50530022049 of the branch of P0.243 (`34ea0c73`) and run 50530854635 of
+its merge `6e3567ca` on `main` passed at attempt 1; TASK-0610 gets a line.
