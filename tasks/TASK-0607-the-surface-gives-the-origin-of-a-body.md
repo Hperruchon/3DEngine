@@ -76,3 +76,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.239 for finding E274. ADR-0274, the change, the tests, one injection and ledger entry v0.591.
   Records the green run of TASK-0606. Closed at v0.591.
+- 2026-12-19: run 50511186034 of the branch (`e042777d`) passed on each job at attempt 1. Entry v0.592 records it; the run of
+  the merge on `main` follows in the next entry.
