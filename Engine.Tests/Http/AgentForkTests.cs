@@ -111,6 +111,28 @@ public sealed class AgentForkTests(ITestOutputHelper output)
 
     private static Task<int> Count(EngineHost host) => host.Session.Read((document, _) => document.Bodies.Count);
 
+    // Finding E269 of the codebase review of 2026-12-18 (b) (TASK-0596): a listener of the host that is slow holds the serial
+    // section of the person after the fork queued its replay. Each commit of the person then moves the base of the fork. Until
+    // TASK-0596 the replay carried the token of the section, the session refused its read, and the base stayed at the first one.
+    [Fact]
+    public async Task A_Slow_Listener_Of_The_Host_Does_Not_Keep_The_Fork_On_An_Old_Base()
+    {
+        await using var served = await Served.Start(Managed);
+        await Ok(served, HttpMethod.Post, "/fork", "{}");
+        await Applied(served, Box(Guid.NewGuid()));
+        using var slow = served.Host.Subscribe(_ => Thread.Sleep(20));
+
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(CommandStatus.Applied, (await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 })).Status);
+            await Task.Delay(30);
+        }
+
+        var state = await Ok(served, HttpMethod.Get, "/fork");
+        Assert.Equal(await Version(served.Host), state.GetProperty("baseVersion").GetInt64());
+        Assert.Equal(1, state.GetProperty("commands").GetArrayLength());
+    }
+
     // Item 1: a host with no factory of backends gives an agent no fork.
     [Fact]
     public async Task A_Host_With_No_Forks_Gives_No_Fork()
