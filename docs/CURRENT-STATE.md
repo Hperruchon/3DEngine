@@ -18874,3 +18874,23 @@ New tests: 1. The test list holds 4068 (2447 in `Engine.Tests`, 405 in `3DEngine
 low (T218 fixed). The failed runs since the entry v0.583: none. Run 50499279204 of the merge `c6137212` of P0.232 on `main` and
 run 50499624862 of the branch of P0.233 (`8e92492a`) passed at attempt 1; TASK-0599 gets its last box and a line. The run of the
 merge of P0.233 on `main` follows in the next entry.
+
+## v0.585 — A test ties the payloads of the joint events to /schema/events (P0.235, TASK-0601)
+
+The list "Next" of the roadmap has no row to do, so the session took finding T217 (low) of the codebase review of 2026-12-18 (b).
+No code file changes; one test grows.
+
+**What changed.** `EventPayloadSchemaTests.Each_Payload_That_The_Bus_Emits_Agrees_With_Its_Entry` adds a slider as placed, its
+limits, a value, a move of its parent that the child follows, its removal, an undo and a redo. The test now sees `joint.created`,
+`joint.changed` and `joint.removed`, and checks each payload against its entry of `/schema/events`, with the field `limits` once
+absent and once present. Until TASK-0601 no test tied the fields `alignment` and `asPlaced` of P11c2 and R38a to the schema.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The injection "the entry of
+a joint has no field asPlaced", restored from its saved text, failed the test with four problems; the old test passed with it.
+The run of continuous integration of the branch follows in the next entry.
+
+New tests: none (one test grows). The test list holds 4068 (2447 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in
+`3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0
+critical, 1 high, 8 medium and 22 low (T217 fixed). The failed runs since the entry v0.584: none. Run 50500407649 of the merge
+`37a1a110` of P0.233 on `main` and run 50500662303 of the branch of P0.234 (`5469defe`) passed at attempt 1; TASK-0600 gets its
+last box and a line. The run of the merge of P0.234 on `main` follows in the next entry.

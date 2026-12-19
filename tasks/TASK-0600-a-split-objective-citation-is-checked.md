@@ -48,7 +48,7 @@ Each number that an item of "Next" cites as an objective exists in the charter, 
 ## Acceptance criteria
 
 - [x] The injection "Objective" and "99." on two lines of item 2 of "Next" fails the new test; the four old tests passed with it.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -65,3 +65,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.233 for finding T218, because the list "Next" is empty of rows to do. The test, one injection and
   ledger entry v0.584. Records the green run of TASK-0599. Closed at v0.584.
+- 2026-12-19: run 50500662303 of the branch (`5469defe`) passed on each job at attempt 1. Entry v0.585 records it; the run of
+  the merge on `main` follows in the next entry.

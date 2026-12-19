@@ -119,9 +119,33 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         foreach (var step in new Command[] { new RemoveGroupCommand { BodyGroupId = group }, new UndoCommand(), new RedoCommand() })
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
+        // Finding T217 of the codebase review of 2026-12-18 (b) (TASK-0601): a slider as placed, its limits, a value, a move of
+        // its parent that the child follows, its removal, then an undo and a redo, so that each joint event comes with "limits"
+        // once absent and once present (ADR-0193 item 6, ADR-0231 item 1, ADR-0232 item 1).
+        var rail = await host.Session.Apply(new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 2 });
+        Assert.True(rail.Outputs.TryGet<Guid>("bodyId", out var parent));
+        var carriage = await host.Session.Apply(new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 });
+        Assert.True(carriage.Outputs.TryGet<Guid>("bodyId", out var child));
+        var slider = await host.Session.Apply(new AddJointCommand
+        {
+            Kind = Engine.Contracts.Joints.JointRecord.Slider, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+z", ChildBodyId = child, AsPlaced = true,
+        });
+        Assert.Equal(CommandStatus.Applied, slider.Status);
+        Assert.True(slider.Outputs.TryGet<Guid>("jointId", out var joint));
+        foreach (var step in new Command[]
+        {
+            new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
+            new SetJointValueCommand { JointId = joint, Distance = 3 },
+            new PlaceBodyCommand { BodyId = parent, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 0, Dz = 0 },
+            new RemoveJointCommand { JointId = joint },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
-                "datum.changed", "datum.created", "datum.removed", "group.created", "group.removed", "requirement.changed", "requirement.created", "requirement.removed",
+                "datum.changed", "datum.created", "datum.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed",
+                "requirement.changed", "requirement.created", "requirement.removed",
                 "sketch.changed", "sketch.created", "sketch.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
         var problems = records.SelectMany(PayloadProblems).ToList();
