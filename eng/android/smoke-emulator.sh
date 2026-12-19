@@ -86,19 +86,41 @@ lifecycle_fail() {
     | while IFS= read -r line; do echo "::warning title=Last lines::${line:0:300}"; done || true
   fail "$1"
 }
-# wait_draw <n> <case>: 60 seconds at most for the n-th line "draws document", which must name document 1.
+# Finding T215 of the codebase review of 2026-12-06 (TASK-0604): a check took the n-th line of the whole log, so a line from
+# before its step could pass it. Each step of the life cycle now writes a line to the log of Android first, and each check
+# reads only the lines after the line of its step.
+# step <name>: the line of the next step in the log.
+step_no=0
+step() {
+  step_no=$((step_no + 1))
+  timeout 30 "$adb" shell log -t 3DEngineSmoke "step $step_no $1" || true
+}
+# since_step: the lines of the report after the line of the last step; before the first step, the whole report. If the log
+# lost the line of the step, the whole report with a warning, as before TASK-0604.
+since_step() {
+  if [ "$step_no" = 0 ]; then
+    cat "$report"
+  elif grep -q "3DEngineSmoke: step $step_no " "$report"; then
+    awk -v m="3DEngineSmoke: step $step_no " 'f { print } index($0, m) { f = 1 }' "$report"
+  else
+    echo "::warning title=Life cycle::the log has no line of step $step_no, so the check reads the whole log" >&2
+    cat "$report"
+  fi
+}
+# wait_draw <case>: 60 seconds at most for the first line "draws document" after the line of the last step, which must name
+# document 1.
 wait_draw() {
   local line=""
   for _ in $(seq 1 30); do
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-    line=$(grep "3DEngine: the engine draws document " "$report" | sed -n "$1p" || true)
+    line=$(since_step 2>/dev/null | grep "3DEngine: the engine draws document " | head -n 1 || true)
     [ -n "$line" ] && break
   done
-  [ -n "$line" ] || lifecycle_fail "$2: the engine drew no frame in 60 seconds"
+  [ -n "$line" ] || lifecycle_fail "$1: the engine drew no frame in 60 seconds"
   case "$line" in
-    *"draws document 1.") echo "::notice title=Life cycle::$2: ${line:0:200}" ;;
-    *) lifecycle_fail "$2: the engine draws another document: ${line:0:200}" ;;
+    *"draws document 1.") echo "::notice title=Life cycle::$1: ${line:0:200}" ;;
+    *) lifecycle_fail "$1: the engine draws another document: ${line:0:200}" ;;
   esac
 }
 # press_home: the Home key, and 30 seconds at most for the stop of the activity. SDL pauses at the stop, not at the pause, so
@@ -120,7 +142,7 @@ press_home() {
 if [ "$drawn" = 1 ]; then
   component=org.threedengine.phone/org.threedengine.phone.MainActivity
   first_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
-  wait_draw 1 "the start"
+  wait_draw "the start"
   # ADR-0221 item 1 (TASK-0531): the window takes the scale of the display, so its units are the points of Android.
   scale=$(grep -m 1 "The scale of the user interface is " "$report" || true)
   [ -n "$scale" ] || lifecycle_fail "the log gives no scale of the user interface"
@@ -138,43 +160,47 @@ if [ "$drawn" = 1 ]; then
     sleep 2
   done
   [ -n "$picker" ] || lifecycle_fail "the picker of Android did not open in 30 seconds"
+  step "the picker"
   timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true
-  wait_draw 2 "after the picker"
+  wait_draw "after the picker"
   # 2 The Home key, then a start with the intent of the first start, which brings its task to the front.
+  step "the Home key"
   press_home
   timeout 60 "$adb" shell am start -n "$component" > /dev/null 2>&1 || true
-  wait_draw 3 "after the Home key"
+  wait_draw "after the Home key"
   # 3 A destroy of the activity, and a new activity in the same process (R-0088). The program keeps the keyboard of Android
   # open, and the keyboard takes each Back key (runs 47706918490 and 47707800000; B4 of the review of the phone, row R14g),
   # and the setting "Don't keep activities" did not destroy the activity (run 47708799780). So the test starts the activity
   # with the flags NEW_TASK and CLEAR_TASK: Android destroys the activity and creates a new one in the same process.
+  step "the destroy"
   timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
   kept=0
   for _ in $(seq 1 15); do
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-    if grep -q "3DEngine: the session keeps document 1 " "$report"; then
+    if since_step | grep -q "3DEngine: the session keeps document 1 "; then
       kept=1
       break
     fi
   done
   [ "$kept" = 1 ] || lifecycle_fail "after the destroy of the activity the session did not keep its document in 30 seconds"
-  wait_draw 4 "after the destroy"
+  wait_draw "after the destroy"
   # Finding D5 of the codebase review of 2026-12-06: a crash a few seconds after the last draw must fail the job, so the log
   # is read again after 5 seconds, before the checks below and the checks of a crash. ADR-0219 item 3 (runs 47711192286,
   # 47712817236 and 47712828799): Android stops and destroys the old activity after it creates the new one, and each callback
   # of the old activity must leave SDL.
   sleep 5
   timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-  grep -q "3DEngine: the session takes document 1 " "$report" || lifecycle_fail "after the destroy the new session did not take document 1"
+  since_step | grep -q "3DEngine: the session takes document 1 " || lifecycle_fail "after the destroy the new session did not take document 1"
   # 4 A destroy of the activity in the background (ADR-0219 item 3). The Home key pauses SDL, and the session waits for a
   # resume with no time limit. The create of the new activity resumes SDL first, so the earlier session sees its stale turn.
+  step "the destroy in the background"
   press_home
   timeout 60 "$adb" shell am start -n "$component" -f 0x10008000 > /dev/null 2>&1 || true
-  wait_draw 5 "after the destroy in the background"
+  wait_draw "after the destroy in the background"
   sleep 5
   timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-  grep -q "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." "$report" \
+  since_step | grep -q "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." \
     || lifecycle_fail "after the Home key the create did not resume the earlier session"
   grep -E "3DEngine: (a newer activity|an earlier session waits)" "$report" | head -n 12 | while IFS= read -r stale; do
     echo "::notice title=Life cycle::${stale:0:200}"

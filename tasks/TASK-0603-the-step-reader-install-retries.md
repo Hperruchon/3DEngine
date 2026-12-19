@@ -51,7 +51,7 @@ One fault of the npm registry does not make a run red.
 
 - [x] The test reads two installs at most, joined by `||`, before the reader, with no condition on the step.
 - [x] With the old step the test fails.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -68,3 +68,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after the review of 2026-12-19 (b) for finding T220. The change, the test and ledger entry v0.587. Records
   the green run of TASK-0602. Closed at v0.587.
+- 2026-12-19: run 50504179770 of the branch (`5e7bd143`) passed on each job at attempt 1. Entry v0.588 records it; the run of
+  the merge on `main` follows in the next entry.

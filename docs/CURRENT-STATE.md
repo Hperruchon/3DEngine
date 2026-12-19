@@ -18935,3 +18935,24 @@ New tests: 1. The test list holds 4069 (2448 in `Engine.Tests`, 405 in `3DEngine
 low (T220 fixed). The failed runs since the entry v0.586: none. Run 50502526313 of the merge `fdaf77c2` of P0.235 on `main` and
 run 50503042503 of the branch of the review (`4b51376b`) passed at attempt 1; TASK-0602 gets a line. The run of the merge of the
 review on `main` follows in the next entry.
+
+## v0.588 — Each check of the life cycle in the job of the emulator reads the log after its step (P0.237, TASK-0604)
+
+The session took finding T215 (low) of the codebase review of 2026-12-06. No file of `Engine.*` changes outside the tests.
+
+**What changed.** In `eng/android/smoke-emulator.sh` each step of the life cycle (the picker, the Home key, the destroy, the
+destroy in the background) first writes a line with the tag `3DEngineSmoke` to the log of Android. `wait_draw` takes the first
+line "draws document" after the line of its step, and the checks of "keeps", "takes" and "an earlier session waits" read the
+same lines. Until TASK-0604 a wait took the n-th line of the whole log, so a line from before its step could pass it. If the log
+lost the line of a step, the check reads the whole log with a warning. A line, not a count of lines, marks the step, because
+Android can drop the old lines of its buffer.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The five new tests of
+`EmulatorLifeCycleTests` read the script as text; with the old script each of them failed. The filter of `since_step` ran on a
+sample log. Only the job of the emulator runs the script; its run on the branch follows in the next entry.
+
+New tests: 5. The test list holds 4074 (2453 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 21
+low (T215 fixed). The failed runs since the entry v0.587: none. Run 50503854259 of the merge `6c9294f7` of the review on `main`
+and run 50504179770 of the branch of P0.236 (`5e7bd143`) passed at attempt 1; TASK-0603 gets its last box and a line. The run of
+the merge of P0.236 on `main` follows in the next entry.
