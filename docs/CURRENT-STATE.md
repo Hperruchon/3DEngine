@@ -19001,3 +19001,25 @@ New tests: 1. The test list holds 4076 (2455 in `Engine.Tests`, 405 in `3DEngine
 low (T208 stays open in one part). The failed runs since the entry v0.589: none. Run 50507989527 of the merge `974c15d6` of
 P0.237 on `main` and run 50508311695 of the branch of P0.238 (`907d9f7a`) passed at attempt 1; TASK-0605 gets a line. The run of
 the merge of P0.238 on `main` follows in the next entry.
+
+## v0.591 — GetBodyInfo, GetBodies and the snapshot give the origin of a body (P0.240, TASK-0607)
+
+The session took finding E274 (low) of the codebase review of 2026-12-06. ADR-0274 amends ADR-0227 item 5. No field of
+`Engine.Contracts` changes: `BodyOrigin` is there since ADR-0227.
+
+**What changed.** `BodyInfo`, the result of `GetBodyInfo` and each item of `GetBodies`, gets the optional last member `Origin`,
+and each body of the snapshot of a subscription gets the member `origin`, as `body.created` gives it. Until TASK-0607 a client
+after `subscription.reset`, or one that read `GetBodies` first, could not show an unnamed body of a `Translate` or a boolean by
+its origin, as ADR-0227 item 5 says. The review offered two corrections; the session took the first, and ADR-0274 gives the
+reason. Two tests that compare a whole `BodyInfo` of a moved or a cut body now name its origin.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`BodyNameAndVisibilityTests.The_Snapshot_Gives_The_Origin_Of_Each_Body` checks the origin of a moved body and no origin for a new
+box. The injection "the snapshot gives no origin", restored from its saved text, failed it. No test of a client over HTTP reads
+the new member. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 1. The test list holds 4077 (2456 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 20
+low (E274 fixed). The failed runs since the entry v0.590: none. Run 50509129650 of the merge `0d3a3114` of P0.238 on `main` and
+run 50509523721 of the branch of P0.239 (`c6d758e2`) passed at attempt 1; TASK-0606 gets its last box and a line. The run of the
+merge of P0.239 on `main` follows in the next entry.

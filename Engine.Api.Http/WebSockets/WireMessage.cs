@@ -64,7 +64,8 @@ internal sealed record SnapshotReferenceEntry(Guid ReferenceId, string Part, lon
 // ADR-0037 item 8: the snapshot gives the geometry key and the fault of each body.
 // ADR-0191 item 8 (phase P11.0, TASK-0474): and the placement of each body, null at the identity.
 // ADR-0197 item 2 (phase P14, TASK-0494): and the role of each body, print for a record with no role.
-internal sealed record SnapshotBodyEntry(Guid Handle, string Kind, string? Name, bool Visible, Guid Geometry, BodyFault? Fault, BodyPlacement? Placement = null, string Role = BodyRecord.Print);
+// ADR-0274 item 2 (phase P0.240, TASK-0607): and the origin of each body, or null, as body.created gives it.
+internal sealed record SnapshotBodyEntry(Guid Handle, string Kind, string? Name, bool Visible, Guid Geometry, BodyFault? Fault, BodyPlacement? Placement = null, string Role = BodyRecord.Print, BodyOrigin? Origin = null);
 
 // ADR-0033 item 9, which amends ADR-0012 §6: each live sketch with its datum and its name.
 internal sealed record SnapshotSketchEntry(Guid SketchId, Guid DatumId, string? Name);
@@ -91,7 +92,7 @@ internal static class SnapshotProjector
         LengthUnit: doc.LengthUnit,
         // ADR-0192 (phase K25, TASK-0478): the live bodies in the order of the log, as GetBodies gives them.
         Bodies: Engine.Core.LogOrder.Bodies(doc)
-            .Select(b => new SnapshotBodyEntry(b.Handle.Id, b.Kind, b.Name, b.Visible, b.GeometryKey, b.Fault, b.Placement, b.RoleOrPrint))
+            .Select(b => new SnapshotBodyEntry(b.Handle.Id, b.Kind, b.Name, b.Visible, b.GeometryKey, b.Fault, b.Placement, b.RoleOrPrint, b.Origin))
             .ToArray(),
         Sketches: doc.Sketches
             .Select(s => new SnapshotSketchEntry(s.Id, s.DatumId, s.Name))

@@ -17,4 +17,6 @@ public sealed record GetBodyInfoQuery : Query
 // with the absolute PlaceBody reads where the body is.
 // ADR-0197 item 2 (phase P14, TASK-0494): Role is print, context or excluded.
 // ADR-0262 item 1 (phase P20a, TASK-0578): Source is the source of an instance, or null.
-public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print, Guid? Source = null);
+// ADR-0274 item 1 (phase P0.240, TASK-0607): Origin is the first body of the chain of consumers, or null, so a client that
+// reads GetBodies first shows an unnamed body and orders the bodies as the window does.
+public sealed record BodyInfo(Guid BodyId, string Kind, string? Name, bool Visible, double? Distance = null, BodyPlacement? Placement = null, string Role = BodyRecord.Print, Guid? Source = null, BodyOrigin? Origin = null);
