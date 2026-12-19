@@ -55,7 +55,7 @@ Each check of a step of the life cycle reads only the lines of the log after the
 
 - [x] The test needs a step before each wait after the start, no wait by number, and `since_step` in each check of the session.
 - [x] With the old script each of the five tests fails.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes, with the
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes, with the
       job of the emulator.
 
 ## Outcome
@@ -77,3 +77,5 @@ Self-review: I read the whole diff before the commit.
   TASK-0603. Closed at v0.588.
 - 2026-12-19: run 50505350122 of the branch (`0f87839b`) failed in the job of the emulator: with `pipefail` the pipe
   `since_step | grep -q` failed on SIGPIPE. The checks read a file now (`step_has`).
+- 2026-12-19: run 50507137449 of the branch (`09f28ed6`) passed on each job at attempt 1, with the five steps of the life cycle
+  in the job of the emulator. Entry v0.589 records it.
