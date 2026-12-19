@@ -669,7 +669,7 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
     // ADR-0234 (phase R40, TASK-0546): the board flag and the gaps of the selected body, from the boxes of the scene.
     private (bool Board, IReadOnlyList<ThreeDEngine.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(
         Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, bool hiddenToo)
-        => _renderer is not { } renderer ? (false, null) : DimensionOverlay.GapsOf(selected, box, renderer.LiveBodies, renderer.BoxOf, renderer.PlacementOf, hiddenToo);
+        => _renderer is not { } renderer ? (false, null) : renderer.GapsOf(selected, box, hiddenToo);
 
     // ADR-0077 item 3 (phase R12b, TASK-0245): the edge of the selected face nearest the point, at most 12 pixels away.
     private (DatumReference First, DatumReference Second)? EdgeAt(double x, double y)

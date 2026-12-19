@@ -1,9 +1,13 @@
 using System.Numerics;
+using Engine.Api.Http;
 using Engine.Contracts;
+using Engine.Core.Commands;
+using Engine.Geometry.Manifold;
 using ThreeDEngine.Core.Measuring;
 using ThreeDEngine.Core.Models;
 using ThreeDEngine.Desktop;
 using ThreeDEngine.Desktop.Ui;
+using ThreeDEngine.Vulkan;
 
 namespace ThreeDEngine.ImageTests;
 
@@ -45,6 +49,48 @@ public sealed class DimensionKindTests
 
     private static (bool Board, IReadOnlyList<Gaps.Gap>? Gaps) GapsOf(Guid selected, IReadOnlyList<LiveBody> bodies, bool hiddenToo = false, Guid? turned = null)
         => DimensionOverlay.GapsOf(selected, Boxes[selected], bodies, id => Boxes[id], id => id == turned ? Turned : BodyPlacement.Identity, hiddenToo);
+
+    // Finding V248 of the codebase review of 2026-12-18 (b) (TASK-0593), through the bodies of the window and a real session: three
+    // boards of 100 x 100 x 10, centred at z 0, 50 and 200. The low board is hidden. The middle board has its gaps to the high board
+    // only, until "Hidden too" is on; then it has an opening of 40 and a spacing of 50 to the low board. Until TASK-0593 the window
+    // gave the box of the visible bodies only, and no gap went to the low board in both cases.
+    [VulkanImageFact]
+    public async Task The_Bodies_Of_The_Window_Give_A_Hidden_Body_To_The_Gaps_While_Hidden_Too_Is_On()
+    {
+        using var host = new EngineHost(new ManifoldGeometryBackend());
+        async Task<Guid> Board(double z)
+        {
+            var created = await host.Session.Apply(new CreateBoxCommand { SizeX = 100, SizeY = 100, SizeZ = 10 });
+            Assert.True(created.Outputs.TryGet<Guid>("bodyId", out var box));
+            var moved = await host.Session.Apply(new TranslateCommand { BodyId = box, Dx = 0, Dy = 0, Dz = z });
+            return moved.Outputs.TryGet<Guid>("bodyId", out var id) ? id : throw new InvalidOperationException("No output bodyId.");
+        }
+
+        var (low, middle, high) = (await Board(0), await Board(50), await Board(200));
+        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new SetBodyVisibilityCommand { BodyId = low, Visible = false })).Status);
+        using var device = new GraphicsDevice("3DEngine.ImageTests", enableValidation: true, window: null);
+        var scene = SessionScene.Create();
+        var meshes = new Dictionary<string, GpuMesh>();
+        try
+        {
+            using var bodies = new SessionBodies(new HostedSession(host));
+            bodies.Apply(scene, meshes, device);
+            var box = bodies.RestBoxOf(middle)!.Value;
+
+            var shown = bodies.GapsOf(middle, box, hiddenToo: false).Gaps!;
+            Assert.DoesNotContain(shown, gap => gap.Other == low);
+            Assert.Contains(shown, gap => gap.Other == high);
+
+            var all = bodies.GapsOf(middle, box, hiddenToo: true).Gaps!;
+            Assert.Equal([(Dimensions.Kind.Opening, 40.0), (Dimensions.Kind.Spacing, 50.0)],
+                all.Where(gap => gap.Other == low).Select(gap => (gap.Kind, gap.Value)));
+        }
+        finally
+        {
+            foreach (var mesh in meshes.Values)
+                mesh.Dispose();
+        }
+    }
 
     // Items 2 and 3: the middle shelf is a board with two openings and two spacings; a hidden shelf gives no gap until "Hidden
     // too" is on, and then the shelf below is nearer again.

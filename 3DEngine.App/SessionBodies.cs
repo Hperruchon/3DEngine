@@ -501,6 +501,17 @@ internal sealed class SessionBodies : IDisposable, IWindowScene
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId)
         => _boxes.ContainsKey(bodyId.ToString()) && IsVisible(bodyId.ToString()) ? Shifted(bodyId.ToString()) : null;
 
+    // Finding V248 of the codebase review of 2026-12-18 (b) (TASK-0593): the gaps of the selected body. The other bodies
+    // take the box of their mesh whether they are visible or not, so a hidden body counts while "Hidden too" is on. Until TASK-0593
+    // the window gave BoxOf, which is null for a hidden body, and DimensionOverlay.GapsOf skipped each hidden body.
+    public (bool Board, IReadOnlyList<ThreeDEngine.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(
+        Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, bool hiddenToo)
+        => DimensionOverlay.GapsOf(selected, box, _live, AnyBoxOf, PlacementOf, hiddenToo);
+
+    // The box of the mesh of a live body, visible or hidden, or null.
+    private ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? AnyBoxOf(Guid bodyId)
+        => _boxes.ContainsKey(bodyId.ToString()) ? Shifted(bodyId.ToString()) : null;
+
     // Finding V109 of the codebase review of 2026-11-06 (d) (TASK-0243): the geometry key of the mesh of a live body, which
     // a rebuild changes (ADR-0037 item 2), or null. Finding V239 of the codebase review of 2026-11-28 (TASK-0477): a PlaceBody
     // keeps the geometry key and moves each face (ADR-0191 item 8), so a placed body gives a key of its geometry key and the

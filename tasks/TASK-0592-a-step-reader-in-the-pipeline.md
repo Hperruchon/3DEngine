@@ -60,7 +60,7 @@ Each run of the pipeline reads a STEP file of each kind of face with Open CASCAD
 - [x] Open CASCADE reads the eleven sample files with their solids, faces and volumes (a local run with `occt-import-js`
       0.0.23).
 - [x] An arc that turns the wrong way, and a circle of a wrong radius, make the check fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -78,3 +78,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.225 on the answer "a" of the owner. The samples, the check, the step of the pipeline, four
   injections, ADR-0273 and ledger entry v0.576. Records the green run of TASK-0591. Closed at v0.576.
+- 2026-12-19: run 50438181729 of the branch (`31ece0ed`) passed on each job at attempt 1, with "11 of 11 files read as the list
+  gives" on Windows, macOS and Linux, and run 50438920115 of the merge `7f69a9b8` on `main`. Entry v0.577 records them.

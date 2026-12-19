@@ -189,6 +189,11 @@ internal sealed unsafe class SceneRenderer : IDisposable, IWindowScene
 
     public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId) => _bodies.BoxOf(bodyId);
 
+    // V248 (TASK-0593): the gaps of the selected body, with each hidden body while "Hidden too" is on.
+    public (bool Board, IReadOnlyList<ThreeDEngine.Core.Measuring.Gaps.Gap>? Gaps) GapsOf(
+        Guid selected, ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) box, bool hiddenToo)
+        => _bodies.GapsOf(selected, box, hiddenToo);
+
     // V109 (TASK-0243): the geometry key of the mesh of a live body, or null.
     public Guid? KeyOf(Guid bodyId) => _bodies.KeyOf(bodyId);
 
