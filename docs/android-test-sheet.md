@@ -42,6 +42,10 @@ No touch, no background and no other step of section 3 runs there, and the emula
 
 ## 3 The steps
 
+The owner, 2026-12-19: a check that a picture decides is the work of the session, not of the owner. With the phone on the
+cable, the session reads the screen with `adb exec-out screencap -p`, taps with `adb shell input tap`, and reads the log; an
+example is step 15, where 48 dp is 180 pixels at a scale of 3.75. The owner does only what needs a person at the phone.
+
 Write the result of each step in the table of section 4. A step that fails does not stop the test: go to the next step
 when you can.
 

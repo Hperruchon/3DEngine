@@ -19115,3 +19115,23 @@ New tests: 1. The test list holds 4084 (2462 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 10 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 7 medium and 20
 low. The failed runs since the entry v0.594: none. Run 50530022049 of the branch of P0.243 (`34ea0c73`) and run 50530854635 of
 its merge `6e3567ca` on `main` passed at attempt 1; TASK-0610 gets a line.
+
+## v0.596 — Steps 15 and 16 of the phone pass on the S23 Ultra, and R-0097 closes (P0.245, TASK-0612)
+
+The owner ran steps 15 and 16 of `docs/android-test-sheet.md` on the S23 Ultra on 2026-12-19, with the APK of TASK-0611.
+
+**What changed.** Both steps passed: the controls of rows R47 and R48 have their size and sharp letters, each tap hits its tool
+or key, and "Home" of the views frames the box. With steps 8, 13 and 14 of TASK-0611, R-0097 closes, and the list "Waiting for
+the owner" names no run of the phone. The owner said that a check like step 15 is the work of the session; section 3 of the
+sheet now says so, with the commands `adb exec-out screencap -p` and `adb shell input tap`.
+
+**Proof.** The words of the owner in the thread of the project: "step 15, it works" and "step 16 it works". No code changed. A
+local run on Windows passed each test of the solution, and a clean build gave 0 warnings.
+
+New tests: none. The test list holds 4084 (2462 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15 (R-0097 closed). New diagnostic codes: none. Open findings: 0 critical, 1 high, 7
+medium and 20 low. The failed runs since the entry v0.595: run 50534133674 of the branch of P0.244 (`bce0883c`) failed at
+attempt 1 on the gate of Windows and of macOS, because the new test of TASK-0611 runs there too and the count of
+`3DEngine.ImageTests` off Linux was 1137, not 1136; the second commit of the branch corrected `eng/test-floor.txt`. Run
+50535051341 of the branch (`8c339ebe`) and run 50535868171 of the merge `c09d4501` on `main` passed at attempt 1; TASK-0611
+gets a line.

@@ -274,27 +274,6 @@ count of the pair check and not the count of the sweeps, which counts features a
 Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
 or the owner accepts the refusal.
 
-### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
-- class: question
-- opened: 2026-12-06
-- due: 2027-01-05
-- extended: no
-- refs: `docs/android-test-sheet.md` (steps 8, 13 and 14), `docs/adr/0219-the-phone-keeps-its-document.md`, TASK-0528
-The job of the emulator proves the picker, the Home key and a destroy of the activity of row R46 at each run. The keyboard
-of Android takes each Back key on the emulator (B4), so a start with CLEAR_TASK destroys the activity there, and no run tested
-Back. The emulator runs Vulkan in software, and the S23 Ultra can give another order of the events of Android. Rows R47
-and R48 change the size of the controls and the name of "Home", which only the owner can judge on the phone. The phone was
-not on the cable during the session of R46 to R48.
-Exit: the owner runs steps 8, 13 and 14 of the test sheet, and the steps of R47 and R48, on the S23 Ultra, and a task records
-the result; or the owner accepts the proof of the emulator.
-Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. The job of the emulator also proves a
-destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
-run on a device; their tests run on the computer.
-Progress 2026-12-19: the owner ran steps 8, 13 and 14 on the S23 Ultra with the APK of v0.594, and each one kept its
-document. In step 13 Android destroyed the activity at the open of the picker, and after Back the home screen of "Start" had
-no "Back to the document". TASK-0611 corrects it, and the owner saw the way back with the corrected APK. Steps 15 and 16
-(rows R47 and R48) stay.
-
 ### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
 - class: question
 - opened: 2026-12-17
@@ -531,6 +510,30 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
+- class: question
+- opened: 2026-12-06
+- due: 2027-01-05
+- extended: no
+- refs: `docs/android-test-sheet.md` (steps 8, 13 and 14), `docs/adr/0219-the-phone-keeps-its-document.md`, TASK-0528
+The job of the emulator proves the picker, the Home key and a destroy of the activity of row R46 at each run. The keyboard
+of Android takes each Back key on the emulator (B4), so a start with CLEAR_TASK destroys the activity there, and no run tested
+Back. The emulator runs Vulkan in software, and the S23 Ultra can give another order of the events of Android. Rows R47
+and R48 change the size of the controls and the name of "Home", which only the owner can judge on the phone. The phone was
+not on the cable during the session of R46 to R48.
+Exit: the owner runs steps 8, 13 and 14 of the test sheet, and the steps of R47 and R48, on the S23 Ultra, and a task records
+the result; or the owner accepts the proof of the emulator.
+Progress 2026-12-06: R46 (v0.512), R47 (v0.515) and R48 (v0.516) are on `main`. The job of the emulator also proves a
+destroy in the background, and gives the scale 2.625 and a window of 411 by 858 units. "Start" and the home view have no
+run on a device; their tests run on the computer.
+Progress 2026-12-19: the owner ran steps 8, 13 and 14 on the S23 Ultra with the APK of v0.594, and each one kept its
+document. In step 13 Android destroyed the activity at the open of the picker, and after Back the home screen of "Start" had
+no "Back to the document". TASK-0611 corrects it, and the owner saw the way back with the corrected APK. Steps 15 and 16
+(rows R47 and R48) stay.
+Closed 2026-12-19 · fixed · TASK-0612. The owner ran steps 15 and 16 on the S23 Ultra, and both passed: the controls
+have their size and sharp letters, each tap hits its tool or key, and "Home" of the views frames the box. With TASK-0611,
+steps 8, 13 and 14 passed too.
 
 ### R-0090 · No run of the phone gave the hash of the current probe
 - class: risk
