@@ -18764,3 +18764,27 @@ New tests: 4. The test list holds 4063 (2442 in `Engine.Tests`, 405 in `3DEngine
 low (T213 fixed). The failed runs since the entry v0.578: none. Run 50493005807 of the merge `fd4c1df9` of P0.227 on `main` and
 run 50493328143 of the branch of P0.228 (`268f253f`) passed at attempt 1; TASK-0594 gets its last box and a line. The run of the
 merge of P0.228 on `main` follows in the next entry.
+
+## v0.580 — The replay of the fork of the agent carries no token of the commit of the person (P0.230, TASK-0596)
+
+The list "Next" of the roadmap is empty, so the session took finding E269 (medium) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no file of `Engine.Core` changes.
+
+**What changed.** `AgentFork.OnEvent` runs inside the serial section of the person, and its worker took the execution context
+with it, so the replay carried the token of that section. When the replay read the Document of the person before the commit
+ended, the session refused the read, and the fork stayed on the old base, against ADR-0220 item 3. The worker now starts inside
+`ExecutionContext.SuppressFlow()`, as the rule of `DocumentSession` (findings E42 and E43) and `Proposals.KickLocked` say. Each
+exception of the replay now sets `_behind` again; until TASK-0596 only a cancellation did.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`AgentForkTests.A_Slow_Listener_Of_The_Host_Does_Not_Keep_The_Fork_On_An_Old_Base` adds a listener that sleeps 20 ms and makes
+ten commits of the person: the base of the fork is the version of the person. With the old `AgentFork.cs` the base stayed at 0
+of 10. The tests of `Engine.Tests.Http` passed three times in a row with the fix. The run of continuous integration of the branch
+follows in the next entry.
+
+New tests: 1. The test list holds 4064 (2443 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 27
+low (E269 fixed). The failed runs since the entry v0.579: attempt 1 of run 50494472227 of the branch of P0.229 (`99482cb4`), in
+the job of the emulator only: the program lost its surface, came back, and wrote no determinism hash, the pattern of V141.
+Attempt 2 passed on each job. Run 50494183091 of the merge `7358fd53` of P0.228 on `main` passed at attempt 1. TASK-0595 gets its
+last box and a line. The run of the merge of P0.229 on `main` follows in the next entry.

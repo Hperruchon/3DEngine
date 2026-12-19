@@ -300,6 +300,10 @@ public sealed class AgentFork : IDisposable
 
     // Item 3: a commit of the person marks the fork behind and queues one replay. A burst of commits gives one replay at the last
     // version, as the worker of the previews does.
+    // Finding E269 of the codebase review of 2026-12-18 (b) (TASK-0596): the host calls this method inside the serial section of
+    // the person, so the worker starts inside ExecutionContext.SuppressFlow (DocumentSession, findings E42 and E43). Until
+    // TASK-0596 the worker carried the token of that section, and a read of the replay that came before the end of the commit was
+    // refused; the fork then stayed on the old base.
     private void OnEvent(EventRecord record)
     {
         if (record.Kind != CommandApplied)
@@ -310,7 +314,8 @@ public sealed class AgentFork : IDisposable
             if (_disposed || _queued)
                 return;
             _queued = true;
-            _worker = _worker.ContinueWith(_ => Background(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+            using (ExecutionContext.SuppressFlow())
+                _worker = _worker.ContinueWith(_ => Background(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
         }
     }
 
@@ -377,9 +382,10 @@ public sealed class AgentFork : IDisposable
         {
             await ReplayOnceLocked(ct).ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        catch
         {
-            // A request that stops, or the stop of the host, leaves the fork as it was, and the next request replays it.
+            // A request that stops, or the stop of the host, leaves the fork as it was, and the next request replays it. E269
+            // (TASK-0596): each other exception does the same; until TASK-0596 it left the fork marked current on the old base.
             _behind = true;
             throw;
         }

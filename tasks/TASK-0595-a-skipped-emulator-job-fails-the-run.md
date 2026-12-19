@@ -52,7 +52,7 @@ A run whose emulator job was skipped is red.
 - [x] The script fails for `skipped` and for `success` with no hash of the phone, and compares three for `failure` and
       `cancelled`.
 - [x] With the old script, the test for `skipped` fails.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -70,3 +70,6 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.228 for finding T213, because the list "Next" is empty. The change, four tests, one injection and
   ledger entry v0.579. Records the green run of TASK-0594. Closed at v0.579.
+- 2026-12-19: run 50494472227 of the branch (`99482cb4`) failed at attempt 1 in the job of the emulator only: the program lost its
+  surface, came back, and wrote no determinism hash (the pattern of V141; the change touches no code of the phone). Attempt 2
+  passed on each job. Entry v0.580 records it; the run of the merge on `main` follows in the next entry.
