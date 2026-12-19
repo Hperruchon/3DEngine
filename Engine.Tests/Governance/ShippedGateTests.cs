@@ -58,6 +58,27 @@ public class ShippedGateTests
             + "<version>, <task>.\". A phase that is not in \"Shipped\" is pending.\n  " + string.Join("\n  ", problems));
     }
 
+    // Finding T219 of the codebase review of 2026-12-18 (b) (TASK-0597): a task that is Done and whose phase names no row escaped the
+    // gate above, because the gate reads only a phase that names a row. For a product phase CodebaseReviewGateTests caught it; a
+    // task of track 0 escaped both gates. The phase "governance" names the codebase reviews, which have no row.
+    [Fact]
+    public void Each_Done_Task_Names_A_Row_In_Its_Phase()
+    {
+        var (_, rows) = Roadmap();
+        var rowIds = rows.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
+        var problems = RepositoryFiles.Tasks()
+            .Where(task => task.Status == "Done")
+            .Select(task => (task.Id, Phase: task.Fields.GetValueOrDefault("phase", string.Empty)))
+            .Where(task => task.Phase != "governance" && !rowIds.Contains(task.Phase))
+            .Select(task => $"{task.Id}: the phase \"{task.Phase}\" names no row")
+            .ToList();
+
+        Assert.True(
+            problems.Count == 0,
+            "docs/roadmap.md: the phase of each Done task must name a row of a table of phases, so that the gate of \"Shipped\" "
+            + "reads it. Add the row, or correct the phase.\n  " + string.Join("\n  ", problems));
+    }
+
     [Fact]
     public void Each_Line_Of_Shipped_Has_A_Label()
     {

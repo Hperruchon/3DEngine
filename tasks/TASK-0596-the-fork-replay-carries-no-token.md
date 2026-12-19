@@ -53,7 +53,7 @@ A commit of the person moves the base of the fork, also when a listener of the h
 
 - [x] With a listener that sleeps 20 ms, ten commits of the person move the base of the fork to the version of the person.
 - [x] With the old `AgentFork.cs`, the test fails: the base stays at 0 of 10.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -70,3 +70,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.229 for finding E269, because the list "Next" is empty. The change, one test, one injection and
   ledger entry v0.580. Records the green run of TASK-0595. Closed at v0.580.
+- 2026-12-19: run 50496078976 of the branch (`49080c40`) passed on each job at attempt 1. Entry v0.581 records it; the run of
+  the merge on `main` follows in the next entry.
