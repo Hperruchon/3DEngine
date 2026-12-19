@@ -203,18 +203,58 @@ public sealed class JointFindingsTests : IDisposable
         async Task<List<FaceConnector>> All(DocumentSession session)
             => [.. (await Faces(session, parent)).Concat(await Faces(session, child)).Concat(await Faces(session, third))];
 
-        var before = await All(live);
+        var before = Bits(await All(live));
         await Applied(live, new SetJointValueCommand { JointId = joint, Cos = -0.28, Sin = 0.96 });
-        var after = await All(live);
+        var after = Bits(await All(live));
         await Applied(live, new UndoCommand());
-        Assert.Equal(before, await All(live));
+        Assert.Equal(before, Bits(await All(live)));
         await Applied(live, new RedoCommand());
-        Assert.Equal(after, await All(live));
+        Assert.Equal(after, Bits(await All(live)));
         live.Close();
 
         var opened = NewSession();
         await DocumentFile.Open(opened, path);
-        Assert.Equal(after, await All(opened));
+        Assert.Equal(after, Bits(await All(opened)));
         opened.Close();
+    }
+
+    // T206 (TASK-0605): the faces as the bits of each number, because the equality of a record takes -0.0 and +0.0 as equal, and
+    // ADR-0193 item 9 says that an open gives the same solids bit for bit.
+    private static List<string> Bits(IEnumerable<FaceConnector> faces)
+    {
+        static string Of(double? value) => value is { } number ? BitConverter.DoubleToInt64Bits(number).ToString("x16", System.Globalization.CultureInfo.InvariantCulture) : "-";
+        return [.. faces.Select(face => string.Join(" ",
+            face.Reference.ToString(), face.Kind.ToString(),
+            Of(face.Point?.X), Of(face.Point?.Y), Of(face.Point?.Z),
+            Of(face.Direction?.X), Of(face.Direction?.Y), Of(face.Direction?.Z), Of(face.Radius)))];
+    }
+
+    // T206 (TASK-0605): a datum with a fault is no connector (E-JOINT-CONNECTOR-INVALID), because its frame is not where the design
+    // is (ADR-0193 item 2). A union removes the face "+x" of the first box, so its datum keeps its last plane with the fault
+    // E-DATUM-REFERENCE-FAILED; a joint on it is refused, and a joint on the datum of the kept face "-x" is applied.
+    [NativeManifoldFact]
+    public async Task A_Datum_With_A_Fault_Is_No_Connector()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var first = await Box(session, 10, 10, 10);
+        var second = Output(await Applied(session, new TranslateCommand { BodyId = await Box(session, 10, 10, 10), Dx = 5, Dy = 0, Dz = 0 }), "bodyId");
+        var gone = Output(await Applied(session, new CreateDatumCommand { FeatureId = first, Element = "+x" }), "datumId");
+        var kept = Output(await Applied(session, new CreateDatumCommand { FeatureId = first, Element = "-x" }), "datumId");
+        var united = Output(await Applied(session, new UnionCommand { FirstBodyId = first, SecondBodyId = second }), "bodyId");
+        Assert.Equal(DiagnosticCodes.DatumReferenceFailed, await session.Read((document, _) => document.Datums.Single(datum => datum.Id == gone).Fault?.Code));
+        var child = await Box(session, 4, 4, 4);
+
+        AddJointCommand On(Guid datum) => new()
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = united, ParentDatumId = datum,
+            ChildBodyId = child, ChildFeatureId = child, ChildElement = "-z",
+        };
+
+        var refusal = await session.Apply(On(gone) with { CommandId = Guid.NewGuid() });
+        Assert.Equal(CommandStatus.Rejected, refusal.Status);
+        Assert.Equal(DiagnosticCodes.JointConnectorInvalid, refusal.Error!.Code);
+        Assert.Contains(DiagnosticCodes.DatumReferenceFailed, refusal.Error.Message, StringComparison.Ordinal);
+        await Applied(session, On(kept));
     }
 }

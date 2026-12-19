@@ -18959,3 +18959,25 @@ New tests: 5. The test list holds 4074 (2453 in `Engine.Tests`, 405 in `3DEngine
 low (T215 fixed). The failed runs since the entry v0.587: run 50505350122 of the branch of this task (above). Run 50503854259 of the merge `6c9294f7` of the review on `main`
 and run 50504179770 of the branch of P0.236 (`5e7bd143`) passed at attempt 1; TASK-0603 gets its last box and a line. The run of
 the merge of P0.236 on `main` follows in the next entry.
+
+## v0.589 — A test refuses a joint on a datum with a fault, and compares the faces bit for bit (P0.238, TASK-0605)
+
+The session took finding T206 (low) of the second codebase review of 2026-11-28, which TASK-0488 made smaller. No code file
+changes.
+
+**What changed.** `JointFindingsTests.A_Datum_With_A_Fault_Is_No_Connector` unites two boxes, so the datum on the face "+x" of
+the first box gets the fault `E-DATUM-REFERENCE-FAILED`; a joint on it is refused with `E-JOINT-CONNECTOR-INVALID`, and a joint
+on the datum of the kept face "-x" is applied. `An_Open_An_Undo_And_A_Redo_Give_The_Same_Faces` now compares the bits of each
+number of each face, because the equality of a record takes -0.0 and +0.0 as equal. The third open part of T206 stays: four
+tests of joints need the native backend.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The injection "the check
+of the fault in `JointResults.Connector` is gone", restored from its saved text, failed the new test. No injection made a zero of
+another sign. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 1. The test list holds 4075 (2454 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 21
+low (T206 stays open in one part). The failed runs since the entry v0.588: none. Run 50507137449 of the branch of P0.237
+(`09f28ed6`) passed at attempt 1, with each step of the life cycle in the job of the emulator; TASK-0604 gets its last box and a
+line. Run 50504959622 of the merge `1abc91fa` of P0.236 on `main` passed at attempt 1. The run of the merge of P0.237 on `main`
+follows in the next entry.
