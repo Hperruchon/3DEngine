@@ -57,7 +57,7 @@ A program that reads a STEP file of the engine shows a rounded corner, a slot en
 - [x] A box that cuts the bulge in two, and a notch in its rim, keep plane facets.
 - [x] A curve that the facets do not follow gives no band.
 - [x] In each file each edge is used twice, once in each direction.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -77,3 +77,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after K6e. The bands, the arcs, seven new tests, thirteen injections, ADR-0271 and ledger entry v0.572.
   Records the green run of TASK-0587. Closed at v0.572.
+- 2026-12-19: run 50413225573 of the branch (`71516c83`) passed on each job at attempt 1, and run 50414227304 of the merge
+  `73bbaf65` on `main`. Entry v0.573 records them.

@@ -18606,3 +18606,33 @@ New tests: 7 in `StepArcTests`. The test list holds 4054 (2434 in `Engine.Tests`
 critical, 1 high, 12 medium and 27 low; the files of this task hold no open finding. Product milestones since the review of
 v0.568: 3 (K6d, K6e, K6f). The failed runs since the entry v0.571: none. Run 50410245028 of the branch of K6e (`ffb65999`) and
 run 50411166350 of its merge `abf77d28` on `main` passed at attempt 1; TASK-0587 gets its last box and a line.
+
+## v0.573 — Bands that a cut opened in the STEP file (K6g, TASK-0589)
+
+Row K6g. ADR-0271 writes a band of four sides as one face only when its arcs end at the radius. On 2026-12-19 the coordinator
+relayed to start this row (option B of the session) under the autonomous order of the owner. The session took the recommended
+option, and ADR-0272 records it and amends ADR-0270. No field of `Engine.Contracts` changes.
+
+**What changed.** A cut along the axis ends the arcs of a band on a chord of a facet. When a line of a band is parallel to the
+axis and an end is off the radius, `StepRings` moves each end of the line to the nearer point of the circle in the plane of its
+arc and in the plane of the cut, by no more than the edge of the arc there; the file writes the vertex at that point, and its
+circle starts at it. A shaft with a flat and a hole that a slot opens are now one cylindrical face each. The test of ADR-0270 for
+a cylinder cut on one side moved to `StepOpenBandTests` with the new result.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The run of continuous
+integration of the branch follows in the next entry. `StepOpenBandTests` (three tests) checks a cylinder with a flat (each
+vertex on the circle and on the plane of the flat), a hole that a slot opens (sense `.F.`), and a radius that the facets do not
+have; each arc starts at the first direction of its circle and passes the side of the material, and each edge is used twice,
+once in each direction. Seven injections, each restored from its saved text: five made a named test fail (the farther root, no
+move, the radius check of a moved end, the point not moved, the start of the circle not moved). Two survived: the limit of the
+move and the check that the line is parallel to the axis; no shape of the engine reaches them now (TASK-0589).
+
+Not verified:
+- No program of another vendor read a file with a moved vertex. The tests read the text and check the topology.
+
+New tests: 3 in `StepOpenBandTests`, and one test of `StepCylinderTests` moved there. The test list holds 4056 (2436 in
+`Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in `3DEngine.ImageTests`, 3 in `3DEngine.VisionTests`). Open entries: 11 of 15.
+New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and 27 low; the files of this task hold no open
+finding. Product milestones since the review of v0.568: 4 (K6d, K6e, K6f, K6g). The failed runs since the entry v0.572: none.
+Run 50413225573 of the branch of K6f (`71516c83`) and run 50414227304 of its merge `73bbaf65` on `main` passed at attempt 1;
+TASK-0588 gets its last box and a line.

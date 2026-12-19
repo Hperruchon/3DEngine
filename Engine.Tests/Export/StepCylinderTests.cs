@@ -73,27 +73,6 @@ public sealed class StepCylinderTests
         EachCircleTurnsWithItsPlane(file);
     }
 
-    // Item 2: a cylinder that a box cuts on one side has no ring of the whole turn, so its facets stay planes, as before K6e.
-    [NativeManifoldFact]
-    public async Task A_Cylinder_That_A_Box_Cuts_On_One_Side_Stays_Planes()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = Session(backend);
-        var cylinder = await Body(session, new CreateCylinderCommand { Radius = 10, Height = 20 });
-        var box = await Body(session, new CreateBoxCommand { SizeX = 10, SizeY = 30, SizeZ = 30 });
-        var moved = await Body(session, new TranslateCommand { BodyId = box, Dx = 12, Dy = 0, Dz = 0 });
-        await Body(session, new SubtractCommand { MinuendBodyId = cylinder, SubtrahendBodyId = moved });
-
-        var file = await Written(session);
-
-        Assert.Equal(0, file.Count("CYLINDRICAL_SURFACE"));
-        Assert.Equal(0, file.Count("CIRCLE"));
-        Assert.Contains(StepExport.Description, Encoding.ASCII.GetString(await Bytes(session)), StringComparison.Ordinal);
-        Assert.True(file.Count("PLANE") > 3);
-        EachEdgeIsUsedTwiceOneEachWay(file);
-        EachCircleTurnsWithItsPlane(file);
-    }
-
     // Item 1: a translated cylinder keeps its ring, with the axis and the circles at the new place.
     [NativeManifoldFact]
     public async Task A_Moved_Cylinder_Has_Its_Circles_At_The_New_Place()

@@ -413,6 +413,7 @@ public static class StepExport
         }
 
         var gone = rings.SelectMany(ring => ring.Boundaries).SelectMany(loop => loop.Vertices).ToHashSet();
+        var movedTo = bands.SelectMany(band => band.Moved).ToDictionary(pair => pair.Key, pair => pair.Value);
         gone.UnionWith(bands.SelectMany(band => band.Runs).Where(run => run.Arc).SelectMany(run => run.Vertices.Skip(1).SkipLast(1)));
         var points = new Dictionary<int, int>();
         var vertices = new Dictionary<int, int>();
@@ -420,7 +421,7 @@ public static class StepExport
         {
             if (gone.Contains(v))
                 continue;
-            points[v] = file.Add($"CARTESIAN_POINT('',{Triple(brep.Vertices[v].ToDoubles())})");
+            points[v] = file.Add($"CARTESIAN_POINT('',{Triple(movedTo.TryGetValue(v, out var place) ? place : brep.Vertices[v].ToDoubles())})");
         }
 
         foreach (var (v, point) in points)
@@ -482,7 +483,7 @@ public static class StepExport
                 var first = brep.Vertices[run.Vertices[0]];
                 var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
                 var axisDirection = file.Add($"DIRECTION('',{Triple(axis)})");
-                var referenceDirection = file.Add($"DIRECTION('',{Triple(Unit(first - centre))})");
+                var referenceDirection = file.Add($"DIRECTION('',{Triple(band.Moved.TryGetValue(run.Vertices[0], out var place) ? Toward(place, centre) : Unit(first - centre))})");
                 var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(centre.ToDoubles())})"))},{Ref(axisDirection)},{Ref(referenceDirection)})");
                 var circle = file.Add($"CIRCLE('',{Ref(frame)},{Real(radius)})");
                 var counter = (brep.Vertices[run.Vertices[1]] - centre).Cross(brep.Vertices[run.Vertices[0]] - centre).Dot(band.Curve.Axis).Sign < 0;
@@ -620,7 +621,7 @@ public static class StepExport
         var first = brep.Vertices[band.Runs[0].Vertices[0]];
         var centre = StepRings.Centre(band.Curve, StepRings.Along(band.Curve, first, axisLength));
         var axis = file.Add($"DIRECTION('',{Triple(Unit(band.Curve.Axis))})");
-        var reference = file.Add($"DIRECTION('',{Triple(Unit(first - centre))})");
+        var reference = file.Add($"DIRECTION('',{Triple(band.Moved.TryGetValue(band.Runs[0].Vertices[0], out var place) ? Toward(place, centre) : Unit(first - centre))})");
         var frame = file.Add($"AXIS2_PLACEMENT_3D('',{Ref(file.Add($"CARTESIAN_POINT('',{Triple(band.Curve.Base.ToDoubles())})"))},{Ref(axis)},{Ref(reference)})");
         var surface = file.Add($"CYLINDRICAL_SURFACE('',{Ref(frame)},{Real(band.Curve.Radius.ToDouble())})");
         var uses = new List<int>();
@@ -671,6 +672,15 @@ public static class StepExport
         if (Abs(v.Z) > largest)
             largest = Abs(v.Z);
         var (x, y, z) = ((v.X / largest).ToDouble(), (v.Y / largest).ToDouble(), (v.Z / largest).ToDouble());
+        var length = Math.Sqrt((x * x) + (y * y) + (z * z));
+        return (x / length, y / length, z / length);
+    }
+
+    // ADR-0272 item 1: the unit direction from the centre to a moved vertex, in doubles.
+    private static (double X, double Y, double Z) Toward((double X, double Y, double Z) place, Vector3R centre)
+    {
+        var (cx, cy, cz) = centre.ToDoubles();
+        var (x, y, z) = (place.X - cx, place.Y - cy, place.Z - cz);
         var length = Math.Sqrt((x * x) + (y * y) + (z * z));
         return (x / length, y / length, z / length);
     }

@@ -274,8 +274,9 @@ names. Do not read all of them.
 | [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Accepted | Assembly | — | — |
 | [0268](0268-export-step-from-the-window.md) | The window exports the live bodies as one STEP file with "Export STEP..." | Accepted | Window, clients | — | — |
 | [0269](0269-the-name-of-a-body-in-the-step-file.md) | The solid of a body in the STEP file has the name of the body | Accepted | Export | — | — |
-| [0270](0270-exact-cylinders-in-the-step-file.md) | A whole ring of a cylinder of the design is one cylindrical face in the STEP file | Accepted | Export | — | — |
+| [0270](0270-exact-cylinders-in-the-step-file.md) | A whole ring of a cylinder of the design is one cylindrical face in the STEP file | Amended | Export | — | 0272 |
 | [0271](0271-arcs-of-a-sketch-in-the-step-file.md) | A band of an arc of the design is one cylindrical face between two arcs in the STEP file | Accepted | Export | — | — |
+| [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
 
 ## Topics
 

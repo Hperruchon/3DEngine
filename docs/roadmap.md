@@ -795,6 +795,7 @@ Therefore each approved objective must have a track here.
 - K6d — The solid of a body in the STEP file has the name of the body. v0.570, TASK-0586, ADR-0269.
 - K6e — A whole ring of a cylinder of the design is one cylindrical face in the STEP file. v0.571, TASK-0587, ADR-0270.
 - K6f — A band of an arc of the design is one cylindrical face between two arcs in the STEP file. v0.572, TASK-0588, ADR-0271.
+- K6g — A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file. v0.573, TASK-0589, ADR-0272.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1288,6 +1289,7 @@ boundary and each refused rung.
 | K6d | The solid of a body in the STEP file has the name of the body, in ASCII as ISO 10303-21 gives it; a body with no name keeps its identifier (ADR-0070 item 6; the review of 2026-12-18 (b)). Done at v0.570 (TASK-0586, ADR-0269). | 1 |
 | K6e | A whole ring of plane facets of a cylinder of the design is one face on a `CYLINDRICAL_SURFACE` between two circles in the STEP file; any other set of facets stays planes (ADR-0070, "Next"). Done at v0.571 (TASK-0587, ADR-0270). | 1 |
 | K6f | A band of plane facets of an arc of the design (a part of the turn, with four sides) is one face on a `CYLINDRICAL_SURFACE` between two arcs and two lines in the STEP file; any other set of facets stays planes (ADR-0270, "Alternatives"). Done at v0.572 (TASK-0588, ADR-0271). | 1 |
+| K6g | A band of a cylinder that a plane cut along the axis opened (a flat on a shaft, a slot into a hole) is one face on a `CYLINDRICAL_SURFACE`; the ends of its arcs move from the chord of the facets to the circle in the plane of the cut (ADR-0271, "Alternatives"). Done at v0.573 (TASK-0589, ADR-0272). | 1 |
 | K7 | General extrude and revolve of a simple curve. **Optional.** Year two. | 40–65 |
 | K8 | A command turns a body by a quaternion about the origin of the Document, and each reader of a move reads the turn: the owned kernel, the rebuild, the frame of a datum and the determinism probe (R-0057; Q5 C of the owner, 2026-11-10). ADR-0112, TASK-0335. | 1–2 |
 | K9 | The edges of a view: the visible edges and the hidden edges of the live bodies seen along a direction, from the exact faces of the owned kernel, with the circle or the arc of a curved side and not its facets (ADR-0118 items 2 and 6). It needs an ADR on the feature boundary of the charter. After R21. | 4–6 |
@@ -1388,7 +1390,7 @@ No row: K30b is complete (v0.552).
 
 No row: P13b is complete (v0.554).
 
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568). K6d is complete (v0.570). K6e is complete (v0.571). K6f is complete (v0.572).
+No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568). K6d is complete (v0.570). K6e is complete (v0.571). K6f is complete (v0.572). K6g is complete (v0.573).
 
 1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
    Objective 11.
