@@ -1,13 +1,13 @@
 ---
 id: 0270
 title: A whole ring of a cylinder of the design is one cylindrical face in the STEP file
-status: Accepted
+status: Amended
 topic: Export
 date: 2026-12-19
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0272]
 affects:
   - Engine.Core/Export/StepExport.cs
   - Engine.Core/Export/StepRings.cs
@@ -68,3 +68,5 @@ cylindrical face, and the facets are not on the cylinder between their vertices.
 ## History
 
 - 2026-12-19 · TASK-0587 · Accepted.
+- 2026-12-19 · TASK-0589 · Amended by ADR-0272: its test of a cylinder cut on one side moves to `StepOpenBandTests`, where the
+  cylinder is one band.

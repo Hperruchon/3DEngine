@@ -125,7 +125,12 @@ internal static class StepRings
 
     // ADR-0271 item 1: one band: the facets of a part of the turn of a cylinder, the curve of its design, and its four sides in
     // the turn of its facets: an arc, a line, an arc and a line.
-    public sealed record Band(IReadOnlyList<int> Faces, SideCurve Curve, IReadOnlyList<Run> Runs);
+    public sealed record Band(IReadOnlyList<int> Faces, SideCurve Curve, IReadOnlyList<Run> Runs)
+    {
+        // ADR-0272 item 1 (phase K6g, TASK-0589): the end vertices of the arcs that a cut along the axis put on a chord, and the
+        // place of each on the circle. The file writes each such vertex at that place.
+        public IReadOnlyDictionary<int, (double X, double Y, double Z)> Moved { get; init; } = new Dictionary<int, (double X, double Y, double Z)>();
+    }
 
     // ADR-0271 items 1 and 2: each band of the B-Rep, in the order of its first facet: a set of facets of one cylinder of the
     // design that is no ring of Of and that makes one band of a part of the turn. Any other set of facets stays planes.
@@ -222,8 +227,29 @@ internal static class StepRings
         if (Along(curve, brep.Vertices[runs[0].Vertices[0]], axisLength) == Along(curve, brep.Vertices[runs[2].Vertices[0]], axisLength))
             return null;
 
-        // Each vertex of an arc at the radius, and each arc turns one way about the axis.
+        // ADR-0272 items 1 and 2: a line along the axis whose ends are not at the radius is the trace of a plane cut. Each of its
+        // ends moves in the plane of its arc and in the plane of the cut to the nearer point of the circle, by no more than the
+        // length of the edge of the arc at that end.
         var radius = curve.Radius.ToDouble();
+        var moved = new Dictionary<int, (double X, double Y, double Z)>();
+        foreach (var line in runs.Where(run => !run.Arc))
+        {
+            var (a, b) = (line.Vertices[0], line.Vertices[1]);
+            if (OnCircle(brep, curve, a, axisLength, radius) && OnCircle(brep, curve, b, axisLength, radius))
+                continue;
+            if (!(brep.Vertices[b] - brep.Vertices[a]).Cross(curve.Axis).Dot((brep.Vertices[b] - brep.Vertices[a]).Cross(curve.Axis)).IsZero)
+                return null;
+            foreach (var v in new[] { a, b })
+            {
+                var arc = runs.Single(run => run.Arc && (run.Vertices[0] == v || run.Vertices[^1] == v));
+                var neighbour = arc.Vertices[0] == v ? arc.Vertices[1] : arc.Vertices[^2];
+                if (Onto(brep, curve, v, brep.Faces[line.Face].Plane.Normal, axisLength, radius, Distance(brep.Vertices[v], brep.Vertices[neighbour])) is not { } place)
+                    return null;
+                moved[v] = place;
+            }
+        }
+
+        // Each vertex of an arc at the radius, and each arc turns one way about the axis.
         foreach (var run in runs.Where(run => run.Arc))
         {
             var centre = Centre(curve, Along(curve, brep.Vertices[run.Vertices[0]], axisLength));
@@ -231,8 +257,7 @@ internal static class StepRings
             for (var i = 0; i < run.Vertices.Count; i++)
             {
                 var p = brep.Vertices[run.Vertices[i]];
-                var (dx, dy, dz) = (p - centre).ToDoubles();
-                if (Math.Abs(Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz)) - radius) > RadiusTolerance * radius)
+                if (!moved.ContainsKey(run.Vertices[i]) && !OnCircle(brep, curve, run.Vertices[i], axisLength, radius))
                     return null;
                 if (i == 0)
                     continue;
@@ -259,7 +284,45 @@ internal static class StepRings
                 return null;
         }
 
-        return new Band(facets, curve, runs);
+        return new Band(facets, curve, runs) { Moved = moved };
+    }
+
+    private static bool OnCircle(Brep brep, SideCurve curve, int v, Rational axisLength, double radius)
+    {
+        var p = brep.Vertices[v];
+        var (dx, dy, dz) = (p - Centre(curve, Along(curve, p, axisLength))).ToDoubles();
+        return Math.Abs(Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz)) - radius) <= RadiusTolerance * radius;
+    }
+
+    private static double Distance(Vector3R a, Vector3R b)
+    {
+        var (dx, dy, dz) = (b - a).ToDoubles();
+        return Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));
+    }
+
+    // ADR-0272 item 1: the point of the circle in the plane of the vertex at a right angle to the axis and in the plane of the
+    // cut through the vertex, nearer to the vertex; null when there is none, or when it is farther than the limit. The line of
+    // the two planes has the direction w = axis x normal, and |d + t w| = radius gives t, with only + - * / and sqrt.
+    private static (double X, double Y, double Z)? Onto(Brep brep, SideCurve curve, int v, Vector3R normal, Rational axisLength, double radius, double limit)
+    {
+        var p = brep.Vertices[v];
+        var (dx, dy, dz) = (p - Centre(curve, Along(curve, p, axisLength))).ToDoubles();
+        var (wx, wy, wz) = curve.Axis.Cross(normal).ToDoubles();
+        var ww = (wx * wx) + (wy * wy) + (wz * wz);
+        if (ww == 0)
+            return null;
+        var dw = (dx * wx) + (dy * wy) + (dz * wz);
+        var dd = (dx * dx) + (dy * dy) + (dz * dz);
+        var discriminant = (dw * dw) - (ww * (dd - (radius * radius)));
+        if (discriminant < 0)
+            return null;
+        var root = Math.Sqrt(discriminant);
+        var (t1, t2) = ((-dw + root) / ww, (-dw - root) / ww);
+        var t = Math.Abs(t1) <= Math.Abs(t2) ? t1 : t2;
+        if (Math.Abs(t) * Math.Sqrt(ww) > limit)
+            return null;
+        var (px, py, pz) = p.ToDoubles();
+        return (px + (t * wx), py + (t * wy), pz + (t * wz));
     }
 
     // The parameter of the point along the axis, from the base: 0 at the base and 1 at the base plus the axis.
