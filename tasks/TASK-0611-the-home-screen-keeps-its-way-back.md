@@ -1,7 +1,7 @@
 ---
 id: 0611
 title: The home screen of Start keeps its way back after a destroy of the activity of the phone
-status: Done
+status: Active
 phase: P0.244
 opened: 2026-12-19
 depends-on: [0610]
@@ -59,11 +59,11 @@ The home screen that "Start" opened keeps "Back to the document" in a new engine
 - [x] A new engine of files whose home screen came from "Start" shows "Back to the document"; at a first start it shows none.
 - [x] With `HomeBack` removed from the start of the engine, the test fails.
 - [x] On the S23 Ultra, steps 8, 13 and 14 pass, and the corrected APK shows the way back after Back in the picker.
-- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
-Status: Done · v0.595
+Status: Active
 
 ## Method
 
@@ -79,3 +79,5 @@ Self-review: I read the whole diff before the commit.
   "the session keeps document 5" and "the session takes document 5", and no "failed to create window". Step 13: the import
   of a picked file passed, and after Back the home screen had no way back. The correction, the test, one injection, and a
   run of the corrected APK. Entry v0.595. Records the green run of TASK-0610. Closed at v0.595.
+- 2026-12-19: run 50534133674 of the branch (`bce0883c`) failed on the gate of Windows and of macOS: the new test runs there
+  too, so the count of `3DEngine.ImageTests` off Linux is 1137, not 1136. The test floor gets it.
