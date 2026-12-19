@@ -274,21 +274,6 @@ count of the pair check and not the count of the sweeps, which counts features a
 Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
 or the owner accepts the refusal.
 
-### R-0090 · No run of the phone gave the hash of the current probe
-- class: risk
-- opened: 2026-12-04
-- due: 2027-01-03
-- extended: no
-- refs: `docs/CHARTER.md` (anti-objective 16), `docs/android-test-sheet.md` (step 10), ADR-0208 item 3, TASK-0512, finding C2
-  of the council of 2026-12-04, finding V29 of the codebase review of 2026-11-29
-Anti-objective 16 names android-arm64 as a platform that a person proves with the reference phone. Since the probe changed
-last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
-Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
-Progress 2026-12-10: TASK-0540 (P11c1, ADR-0228 item 7) adds a step to the probe, so step 10 gives the new hash
-`48d8591e…`. G11 A put the run after P11c1, so the run can start now.
-Progress 2026-12-13: TASK-0543 (P11c2, v0.527) changed the probe again, so step 10 gives `3a9275e9…`. TASK-0548 (the codebase
-review of 2026-12-13) found the old hash here and adds this line.
-
 ### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
 - class: question
 - opened: 2026-12-06
@@ -542,6 +527,24 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0090 · No run of the phone gave the hash of the current probe
+- class: risk
+- opened: 2026-12-04
+- due: 2027-01-03
+- extended: no
+- refs: `docs/CHARTER.md` (anti-objective 16), `docs/android-test-sheet.md` (step 10), ADR-0208 item 3, TASK-0512, finding C2
+  of the council of 2026-12-04, finding V29 of the codebase review of 2026-11-29
+Anti-objective 16 names android-arm64 as a platform that a person proves with the reference phone. Since the probe changed
+last, no run on the phone gave its hash (V29). So no proof of android-arm64 holds for the current probe.
+Exit: the owner runs step 10 on the S23 Ultra, and the ledger records the date and the hash. Or the owner accepts the gap.
+Progress 2026-12-10: TASK-0540 (P11c1, ADR-0228 item 7) adds a step to the probe, so step 10 gives the new hash
+`48d8591e…`. G11 A put the run after P11c1, so the run can start now.
+Progress 2026-12-13: TASK-0543 (P11c2, v0.527) changed the probe again, so step 10 gives `3a9275e9…`. TASK-0548 (the codebase
+review of 2026-12-13) found the old hash here and adds this line.
+Closed 2026-12-19 · fixed · TASK-0610. The session installed the APK of v0.593 on the S23 Ultra (SM-S918B, Android 17)
+and ran step 10: the line "3DEngine: determinism 3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d", the hash
+of the three desktop runners and of the emulator in run 50515212909.
 
 ### R-0102 · The word "goes" on a removed body covers the summary of the proposal
 - class: question
