@@ -50,7 +50,7 @@ The STEP file never writes a moved vertex that a fourth face shares.
 
 - [x] Each moved vertex of a cylinder with a flat is the corner of its band, its arc face and its line face only, and the
       same vertex with one of them left out is the corner of another face (`StepOpenBandTests`).
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -67,3 +67,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after the review of 2026-12-19. The check, one new test, three injections, an amendment of ADR-0272 item 2
   and ledger entry v0.575. Records the green run of TASK-0590. Closed at v0.575.
+- 2026-12-19: run 50420637718 of the branch (`e79659e3`) passed on each job at attempt 1, and run 50421697011 of the merge
+  `8a35c5c1` on `main`. Entry v0.576 records them.

@@ -134,6 +134,8 @@ jobs:
           IMAGE_TEST_OUTPUT: ${{ runner.temp }}/pictures
           # The determinism test writes the hash of its native replay here (TASK-0156).
           DETERMINISM_HASH_FILE: ${{ runner.temp }}/determinism/hash.txt
+          # The STEP files that the step "Read the STEP files with Open CASCADE" reads (ADR-0273).
+          STEP_SAMPLES_DIR: ${{ runner.temp }}/step-samples
         run: |
           results="$RUNNER_TEMP/test-results"
           dotnet test --no-build --logger trx --results-directory "$results" \
@@ -182,6 +184,16 @@ jobs:
       # Both files are gate files.
       - name: Count the tests
         run: node eng/count-tests.js "$RUNNER_TEMP/test-results" eng/test-floor.txt
+
+      # A reader of another vendor reads each STEP file of StepSampleFilesTests: Open
+      # CASCADE Technology, as the WebAssembly build of the npm package occt-import-js at
+      # the version of eng/step-reader/package-lock.json. A file that it does not read, or
+      # whose solids, faces or volume differ from the list, fails the job (ADR-0273,
+      # TASK-0592). The owner agreed to the package on 2026-12-19.
+      - name: Read the STEP files with Open CASCADE
+        run: |
+          npm ci --prefix eng/step-reader --no-audit --no-fund
+          node eng/step-reader/check.js "$RUNNER_TEMP/step-samples"
 
       - name: Smoke test the command-line host with NoOp
         run: |

@@ -1,0 +1,9 @@
+{
+  "name": "step-reader",
+  "private": true,
+  "description": "Reads each STEP file of the tests with Open CASCADE Technology (occt-import-js), TASK-0592.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "occt-import-js": "0.0.23"
+  }
+}

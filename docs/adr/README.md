@@ -277,6 +277,7 @@ names. Do not read all of them.
 | [0270](0270-exact-cylinders-in-the-step-file.md) | A whole ring of a cylinder of the design is one cylindrical face in the STEP file | Amended | Export | — | 0272 |
 | [0271](0271-arcs-of-a-sketch-in-the-step-file.md) | A band of an arc of the design is one cylindrical face between two arcs in the STEP file | Accepted | Export | — | — |
 | [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
+| [0273](0273-a-step-reader-of-another-vendor-in-the-pipeline.md) | A STEP reader of another vendor reads the sample files in the pipeline | Accepted | Export, pipeline | — | — |
 
 ## Topics
 
