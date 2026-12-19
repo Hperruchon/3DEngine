@@ -189,10 +189,14 @@ jobs:
       # CASCADE Technology, as the WebAssembly build of the npm package occt-import-js at
       # the version of eng/step-reader/package-lock.json. A file that it does not read, or
       # whose solids, faces or volume differ from the list, fails the job (ADR-0273,
-      # TASK-0592). The owner agreed to the package on 2026-12-19.
+      # TASK-0592). The owner agreed to the package on 2026-12-19. Finding T220 of the codebase
+      # review of 2026-12-19 (b) (TASK-0603): a fault of the npm registry gave a red run that the
+      # workflow of the re-run does not re-run, so the install has one more attempt after 30 s.
+      # Engine.Tests/Pipeline/TestStepTests.cs reads this step.
       - name: Read the STEP files with Open CASCADE
         run: |
-          npm ci --prefix eng/step-reader --no-audit --no-fund
+          npm ci --prefix eng/step-reader --no-audit --no-fund \
+            || { echo "::warning title=npm::the first install failed; one more attempt in 30 s"; sleep 30; npm ci --prefix eng/step-reader --no-audit --no-fund; }
           node eng/step-reader/check.js "$RUNNER_TEMP/step-samples"
 
       - name: Smoke test the command-line host with NoOp
