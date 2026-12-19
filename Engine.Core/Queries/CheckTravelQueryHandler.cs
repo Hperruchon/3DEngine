@@ -118,8 +118,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         var pieces = moving.Sum(m => (long)m.Shape.Polygons.Count) + still.Sum(s => (long)s.Solid.Polygons.Count);
         if (pieces > CheckInterferenceQueryHandler.PieceLimit)
             return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel holds {pieces} pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0206 item 4).");
-        moving = [.. moving.Select(m => (m.Body, m.Shape.JoinedTiles()))];
-        var parts = still.Select(s => Of(s.Id, s.Solid.JoinedTiles())).ToList();
+        moving = [.. moving.Select(m => (m.Body, m.Shape.JoinedTiles(ct)))];
+        var parts = still.Select(s => Of(s.Id, s.Solid.JoinedTiles(ct))).ToList();
 
         var joined = document.Joints.Select(other => Key(other.ParentBodyId, other.ChildBodyId)).ToHashSet();
         var all = moving.SelectMany(m => parts.Select(s => (Moving: m, Still: s))).ToList();

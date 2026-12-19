@@ -177,4 +177,16 @@ public sealed class JoinedTilesTurnTests
         Assert.Equal(Text(Reference(solid)), Text(joined.Polygons.Select(polygon => polygon.Vertices)));
         Assert.Equal(solid.Volume(), joined.Volume());
     }
+
+    // E268 (TASK-0609): the join reads the token of its query at each step, so a cancelled check ends in the join too; with no
+    // token, it joins as before.
+    [Fact]
+    public void A_Cancelled_Token_Ends_The_Join()
+    {
+        var solid = Solid("fan of 40");
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+        Assert.Throws<OperationCanceledException>(() => solid.JoinedTiles(cancel.Token));
+        Assert.True(solid.JoinedTiles(CancellationToken.None).Polygons.Count < solid.Polygons.Count);
+    }
 }

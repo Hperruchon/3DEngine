@@ -83,7 +83,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
         foreach (var part in parts)
         {
             ct.ThrowIfCancellationRequested();
-            var (body, error) = CheckInterferenceQueryHandler.Resolve(part);
+            var (body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
             if (body is null)
                 return Failure(error!);
             bodies.Add(body);

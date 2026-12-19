@@ -89,7 +89,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         foreach (var part in parts)
         {
             ct.ThrowIfCancellationRequested();
-            var (body, error) = Resolve(part);
+            var (body, error) = Resolve(part, ct);
             if (body is null)
                 return Failure(error!);
             bodies.Add(body);
@@ -416,7 +416,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     // Items 4 and 7: the solid of one body. A mesh body of an STL file gives the solid of its triangles, from the doubles of
     // the backend, when they close a solid; else it is refused. Each other body has the solid of the measure queries.
-    internal static (Body? Body, ErrorDetail? Error) Resolve(Part part)
+    internal static (Body? Body, ErrorDetail? Error) Resolve(Part part, CancellationToken ct = default)
     {
         KernelSolid? solid = part.Solid;
         IReadOnlyList<Shell> shells = [], voids = [];
@@ -429,7 +429,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
         // ADR-0206 items 1 and 2: the check reads a copy of the solid with its tiles joined, and the tree of its pieces. The solid
         // of the Document does not change.
-        var joined = solid!.JoinedTiles();
+        var joined = solid!.JoinedTiles(ct);
         var (low, high) = BoxOf(joined);
         return (new Body(part.Id, joined, low, high, new NearestPoints.Tree([.. joined.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]), part.Mesh is not null || MeasureTarget.HasCurve(solid))
         {

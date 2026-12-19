@@ -89,8 +89,9 @@ public sealed class KernelSolid
     // A vertex of the union on a straight line between its neighbours goes. The union takes the place and the tag of the
     // earlier polygon. Each test uses + - * and comparisons on exact rationals, so the surface of the copy is the surface of
     // the solid: each point, each volume and each distance stays. The booleans cut a face into many convex pieces; this joins
-    // the pieces that share a whole edge, and not the pieces that meet at a T-junction.
-    public KernelSolid JoinedTiles()
+    // the pieces that share a whole edge, and not the pieces that meet at a T-junction. Finding E268 of the codebase review of
+    // 2026-12-06 (TASK-0609): the join reads the token of its query at each step, so a cancelled check does not wait for it.
+    public KernelSolid JoinedTiles(CancellationToken ct = default)
     {
         var groups = new List<List<KernelPolygon?>>();
         var byPlane = new Dictionary<PlaneR, int>();
@@ -109,7 +110,7 @@ public sealed class KernelSolid
         var result = new List<KernelPolygon>(Polygons.Count);
         foreach (var group in groups)
         {
-            JoinGroup(group);
+            JoinGroup(group, ct);
             result.AddRange(group.OfType<KernelPolygon>());
         }
 
@@ -129,7 +130,7 @@ public sealed class KernelSolid
     // neighbours, and so its turn, except the two ends a and b of the shared edge. So the test reads those two turns only, and
     // gives the same polygon as the test of each vertex. A polygon that is not strict, as a triangle of a mesh with a vertex on a
     // straight line, takes the test of each vertex, as before. A union is strict, because the test removes each straight vertex.
-    private static void JoinGroup(List<KernelPolygon?> group)
+    private static void JoinGroup(List<KernelPolygon?> group, CancellationToken ct)
     {
         if (group.Count < 2)
             return;
@@ -168,6 +169,7 @@ public sealed class KernelSolid
         var i = 0;
         while (i < group.Count)
         {
+            ct.ThrowIfCancellationRequested();
             if (group[i] is not { } p || Partner(p, i) is not { } found)
             {
                 i++;

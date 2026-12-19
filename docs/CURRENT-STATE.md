@@ -19049,3 +19049,22 @@ New tests: 5. The test list holds 4082 (2461 in `Engine.Tests`, 405 in `3DEngine
 low (E268 smaller). The failed runs since the entry v0.591: none. Run 50510338872 of the merge `d57e162a` of P0.239 and run
 50512024041 of the merge `88d75b75` of P0.240 on `main`, and run 50511186034 of the branch of P0.240 (`e042777d`), passed at
 attempt 1; TASK-0607 gets its last box and a line.
+
+## v0.593 — The join of the tiles reads the token of its query (P0.242, TASK-0609)
+
+The session took the rest of finding E268 (medium) of the codebase review of 2026-12-06, after TASK-0608 made the join faster.
+
+**What changed.** `KernelSolid.JoinedTiles` takes an optional token and reads it at each step of its walk, and `CheckInterference`,
+`CheckPoses`, `CheckPrintMeasures` and `CheckTravel` give it their token. Until TASK-0609 a cancelled check waited for the join.
+The review offered a count of the join in the work, or the token; the session took the token, because a count changes the bound
+of work of ADR-0206, which the owner chose. With TASK-0608 and TASK-0609, E268 is fixed: the join stays quadratic in the steps of
+its walk, with a smaller factor, and a cancel ends it.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`JoinedTilesTurnTests.A_Cancelled_Token_Ends_The_Join` cancels the token before the join; with the read of the token removed, it
+failed. No test cancels a query during its join. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 1. The test list holds 4083 (2462 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 7 medium and 20
+low (E268 fixed). The failed runs since the entry v0.592: none. Run 50513219616 of the branch of P0.241 (`437364c1`) passed at
+attempt 1; TASK-0608 gets its last box and a line. The run of the merge `44a94c23` of P0.241 on `main` follows in the next entry.
