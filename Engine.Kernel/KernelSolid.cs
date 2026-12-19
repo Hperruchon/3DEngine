@@ -122,17 +122,33 @@ public sealed class KernelSolid
     // earlier place of the two. The walk then goes on from that place, so a union that a join makes is tested again, and at the
     // end no two polygons of the group join. The order of each step is the order of the polygons and of their vertices, so each
     // run gives the same polygons.
+    //
+    // Finding E268 of the codebase review of 2026-12-06 (TASK-0608): the test of each candidate read each vertex of the union,
+    // so a fan of triangles in one plane, which grows one polygon, cost time in the square of its triangles at each step. A
+    // polygon is strict when each of its turns is to the left. In the union of two strict polygons each vertex keeps its two
+    // neighbours, and so its turn, except the two ends a and b of the shared edge. So the test reads those two turns only, and
+    // gives the same polygon as the test of each vertex. A polygon that is not strict, as a triangle of a mesh with a vertex on a
+    // straight line, takes the test of each vertex, as before. A union is strict, because the test removes each straight vertex.
     private static void JoinGroup(List<KernelPolygon?> group)
     {
         if (group.Count < 2)
             return;
         var normal = group[0]!.Plane.Normal;
+        var strict = new bool[group.Count];
+        for (var index = 0; index < group.Count; index++)
+            strict[index] = Strict(group[index]!.Vertices, normal);
         var edges = new Dictionary<(Vector3R From, Vector3R To), int>();
         void Enter(int index)
         {
             var vertices = group[index]!.Vertices;
             for (var v = 0; v < vertices.Count; v++)
                 edges.TryAdd((vertices[v], vertices[(v + 1) % vertices.Count]), index);
+        }
+
+        void Remove((Vector3R From, Vector3R To) edge, int index)
+        {
+            if (edges.TryGetValue(edge, out var owner) && owner == index)
+                edges.Remove(edge);
         }
 
         void Leave(int index)
@@ -159,16 +175,38 @@ public sealed class KernelSolid
             }
 
             var (low, high) = i < found.Other ? (i, found.Other) : (found.Other, i);
-            Leave(i);
-            Leave(found.Other);
-            group[low] = group[low]! with { Vertices = found.Vertices };
-            group[high] = null;
-            Enter(low);
+            if (found.Seam is { } seam && low == i)
+            {
+                // E268: p stays in its place, so each edge of p away from a and b keeps its owner. Only the shared edge, the
+                // edges at a straight end that the union removes, and the edges of q change; the result is the result of a
+                // leave and an enter of the two polygons.
+                Remove((seam.A, seam.B), i);
+                if (seam.DropA)
+                    Remove((seam.BeforeA, seam.A), i);
+                if (seam.DropB)
+                    Remove((seam.B, seam.AfterB), i);
+                Leave(found.Other);
+                group[low] = group[low]! with { Vertices = found.Vertices };
+                group[high] = null;
+                var union = found.Vertices;
+                for (var m = seam.KeptOfP - 1; m < union.Count; m++)
+                    edges.TryAdd((union[m], union[(m + 1) % union.Count]), low);
+            }
+            else
+            {
+                Leave(i);
+                Leave(found.Other);
+                group[low] = group[low]! with { Vertices = found.Vertices };
+                group[high] = null;
+                Enter(low);
+            }
+
+            strict[low] = true;
             i = low;
         }
 
         // The first polygon, in the order of the edges of p, on the other side of an edge of p, whose union with p is convex.
-        (int Other, List<Vector3R> Vertices)? Partner(KernelPolygon p, int index)
+        (int Other, List<Vector3R> Vertices, Seam? Seam)? Partner(KernelPolygon p, int index)
         {
             var pv = p.Vertices;
             for (var v = 0; v < pv.Count; v++)
@@ -183,6 +221,33 @@ public sealed class KernelSolid
                 if (k == qv.Count)
                     continue;
 
+                // E268: the turns at a and at b, the only turns of the union that are not turns of p or of q.
+                if (strict[index] && strict[other])
+                {
+                    var atA = Turn(pv[(v + pv.Count - 1) % pv.Count], a, qv[(k + 2) % qv.Count], normal);
+                    var atB = Turn(qv[(k + qv.Count - 1) % qv.Count], b, pv[(v + 2) % pv.Count], normal);
+                    if (atA is null || atB is null)
+                        continue;
+                    var joined = new List<Vector3R>(pv.Count + qv.Count - 2);
+                    for (var m = 0; m < pv.Count; m++)
+                    {
+                        var vertex = pv[(v + 1 + m) % pv.Count];
+                        if ((m == 0 && atB == false) || (m == pv.Count - 1 && atA == false))
+                            continue;
+                        joined.Add(vertex);
+                    }
+
+                    for (var m = 2; m < qv.Count; m++)
+                        joined.Add(qv[(k + m) % qv.Count]);
+                    if (joined.Count >= 3)
+                    {
+                        var kept = pv.Count - (atA == false ? 1 : 0) - (atB == false ? 1 : 0);
+                        return (other, joined, new Seam(a, b, pv[(v + pv.Count - 1) % pv.Count], pv[(v + 2) % pv.Count], atA == false, atB == false, kept));
+                    }
+
+                    continue;
+                }
+
                 // The union goes from b round p to a, then round q back to b.
                 var union = new List<Vector3R>(pv.Count + qv.Count - 2);
                 for (var m = 0; m < pv.Count; m++)
@@ -190,11 +255,40 @@ public sealed class KernelSolid
                 for (var m = 2; m < qv.Count; m++)
                     union.Add(qv[(k + m) % qv.Count]);
                 if (Convex(union, normal) is { } vertices)
-                    return (other, vertices);
+                    return (other, vertices, null);
             }
 
             return null;
         }
+    }
+
+    // E268: the shared edge from a to b of a join of two strict polygons, the neighbours of a and b in p, whether the union
+    // removes a or b as a vertex on a straight line, and the count of the vertices of p that the union keeps; they come first in
+    // the union.
+    private sealed record Seam(Vector3R A, Vector3R B, Vector3R BeforeA, Vector3R AfterB, bool DropA, bool DropB, int KeptOfP);
+
+    // E268: true when each turn of the polygon is to the left about the normal.
+    private static bool Strict(IReadOnlyList<Vector3R> vertices, Vector3R normal)
+    {
+        for (var i = 0; i < vertices.Count; i++)
+        {
+            if (Turn(vertices[(i + vertices.Count - 1) % vertices.Count], vertices[i], vertices[(i + 1) % vertices.Count], normal) != true)
+                return false;
+        }
+
+        return vertices.Count >= 3;
+    }
+
+    // E268: the turn at a vertex, as the test of each vertex reads it: true for a turn to the left, false for a vertex on a
+    // straight line that goes on, and null for a turn to the right or a turn back.
+    private static bool? Turn(Vector3R before, Vector3R at, Vector3R after, Vector3R normal)
+    {
+        var turn = (at - before).Cross(after - at).Dot(normal).Sign;
+        if (turn > 0)
+            return true;
+        if (turn < 0)
+            return null;
+        return (at - before).Dot(after - at).Sign > 0 ? false : null;
     }
 
     // The vertices with each vertex on a straight line between its neighbours removed, when each turn is to the left about the

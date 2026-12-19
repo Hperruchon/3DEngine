@@ -19023,3 +19023,29 @@ New tests: 1. The test list holds 4077 (2456 in `Engine.Tests`, 405 in `3DEngine
 low (E274 fixed). The failed runs since the entry v0.590: none. Run 50509129650 of the merge `0d3a3114` of P0.238 on `main` and
 run 50509523721 of the branch of P0.239 (`c6d758e2`) passed at attempt 1; TASK-0606 gets its last box and a line. The run of the
 merge of P0.239 on `main` follows in the next entry.
+
+## v0.592 — The join of the tiles reads two turns of a union, not each vertex (P0.241, TASK-0608)
+
+The session took finding E268 (medium) of the codebase review of 2026-12-06, in part. No ADR changes: the join gives the same
+polygons as ADR-0206 item 1 says.
+
+**What changed.** `KernelSolid.JoinedTiles` tested each candidate union by the turn at each of its vertices, and left and entered
+each edge of the two polygons at each join. A fan of triangles in one plane grows one polygon, so the cost grew with the square of
+its triangles. Now, when both polygons are strict (each turn to the left), the test reads the turns at the two ends of the shared
+edge only, because each other vertex keeps its two neighbours. When the union stays in the place of p, only the shared edge, the
+edges at a straight end and the edges of q leave and enter the map. A polygon that is not strict takes the earlier path.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`JoinedTilesTurnTests` keeps the earlier join as its reference and compares the polygons, vertex for vertex and in order, on five
+solids: two fans of a mesh (one with straight sides), an L of a mesh, a plate with four holes and a cut extrude whose cap is not
+strict. Three injections failed the tests: no removal of a straight end a, no test of the turn at a, and no new edge from the
+last vertex of p. A fourth injection survived: a stale edge at a straight end stays in the map, and no lookup can use it,
+because the union has no vertex a. A probe of a Debug build on a prism whose caps are fans: 2,000, 4,000 and 8,000 triangles in
+one cap took 0.57 s, 2.15 s and 8.47 s, and 5.99 s, 23.95 s and 96.35 s before the change. The join stays quadratic in the steps
+of its walk, and it has no count of work and no token of cancellation, so E268 stays open in that part.
+
+New tests: 5. The test list holds 4082 (2461 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 20
+low (E268 smaller). The failed runs since the entry v0.591: none. Run 50510338872 of the merge `d57e162a` of P0.239 and run
+50512024041 of the merge `88d75b75` of P0.240 on `main`, and run 50511186034 of the branch of P0.240 (`e042777d`), passed at
+attempt 1; TASK-0607 gets its last box and a line.
