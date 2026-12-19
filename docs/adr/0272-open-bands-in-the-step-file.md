@@ -35,7 +35,8 @@ changes.
    nearer of the two points. The file writes the vertex at that point, and the circle of its arc starts at it
    (`StepRings.Band.Moved`). The point is a double; the computation uses `+ - * /` and `sqrt` only.
 2. **The conditions.** The move is valid only when the two planes meet the circle and the point is no farther from the vertex
-   than the edge of the arc at that end. Otherwise the facets stay planes. Each other condition of ADR-0271 item 2 holds.
+   than the edge of the arc at that end, and when the vertex is the corner of the band, the face of its arc and the face of its
+   line only (P0.225, `StepRings.Corner`). Otherwise the facets stay planes. Each other condition of ADR-0271 item 2 holds.
 3. **ADR-0270.** The test of ADR-0270 for a cylinder cut on one side moves to `StepOpenBandTests`, where the cylinder is one
    band. ADR-0270 item 2 stays true for a ring.
 
@@ -55,3 +56,5 @@ a file of this ADR in the session.
 ## History
 
 - 2026-12-19 · TASK-0589 · Accepted.
+- 2026-12-19 · TASK-0591 · Item 2 gets the condition of the three faces of a moved vertex (finding E276 of the codebase review
+  of 2026-12-19).

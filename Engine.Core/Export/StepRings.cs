@@ -243,6 +243,11 @@ internal static class StepRings
             {
                 var arc = runs.Single(run => run.Arc && (run.Vertices[0] == v || run.Vertices[^1] == v));
                 var neighbour = arc.Vertices[0] == v ? arc.Vertices[1] : arc.Vertices[^2];
+
+                // Finding E276 of the codebase review of 2026-12-19 (P0.225, TASK-0591): a moved vertex is in the band, the face of
+                // its arc and the face of its line only, so no line of a fourth face starts at the moved point and misses its end.
+                if (!Corner(brep, v, inBand, arc.Face, line.Face))
+                    return null;
                 if (Onto(brep, curve, v, brep.Faces[line.Face].Plane.Normal, axisLength, radius, Distance(brep.Vertices[v], brep.Vertices[neighbour])) is not { } place)
                     return null;
                 moved[v] = place;
@@ -285,6 +290,20 @@ internal static class StepRings
         }
 
         return new Band(facets, curve, runs) { Moved = moved };
+    }
+
+    // P0.225: true when each face that holds the vertex is a facet of the band, the face of its arc or the face of its line.
+    internal static bool Corner(Brep brep, int v, IReadOnlySet<int> band, int arcFace, int lineFace)
+    {
+        for (var f = 0; f < brep.Faces.Count; f++)
+        {
+            if (band.Contains(f) || f == arcFace || f == lineFace)
+                continue;
+            if (brep.Faces[f].Loops.Any(loop => loop.Vertices.Contains(v)))
+                return false;
+        }
+
+        return true;
     }
 
     private static bool OnCircle(Brep brep, SideCurve curve, int v, Rational axisLength, double radius)
