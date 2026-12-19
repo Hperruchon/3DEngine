@@ -18788,3 +18788,25 @@ low (E269 fixed). The failed runs since the entry v0.579: attempt 1 of run 50494
 the job of the emulator only: the program lost its surface, came back, and wrote no determinism hash, the pattern of V141.
 Attempt 2 passed on each job. Run 50494183091 of the merge `7358fd53` of P0.228 on `main` passed at attempt 1. TASK-0595 gets its
 last box and a line. The run of the merge of P0.229 on `main` follows in the next entry.
+
+## v0.581 — The phase of each Done task names a row of the roadmap (P0.231, TASK-0597)
+
+The list "Next" of the roadmap is empty, so the session took finding T219 (low) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no file of `Engine.*` changes.
+
+**What changed.** The new test `ShippedGateTests.Each_Done_Task_Names_A_Row_In_Its_Phase` refuses a Done task whose phase names
+no row of a table of phases; the phase "governance" of the codebase reviews is out of the rule. Until TASK-0597 the gate of
+"Shipped" read only a phase that names a row, so such a task escaped it. The review named TASK-0427 (P0.170). The new test found
+three more, of this session on 2026-12-18: TASK-0574, TASK-0575 and TASK-0576 (P0.222, P0.223 and P0.224). The roadmap now has
+the four rows, and "Shipped" has the lines of P0.222 to P0.224; P0.170 had its line. This corrects a false statement of the
+roadmap: these three phases looked pending.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. With the roadmap of `main`
+the new test named the four tasks, and the two old tests of the gate passed. The run of continuous integration of the branch
+follows in the next entry.
+
+New tests: 1. The test list holds 4065 (2444 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 26
+low (T219 fixed). The failed runs since the entry v0.580: none. Run 50495788022 of the merge `7ba53a22` of P0.229 on `main` and
+run 50496078976 of the branch of P0.230 (`49080c40`) passed at attempt 1; TASK-0596 gets its last box and a line. The run of the
+merge of P0.230 on `main` follows in the next entry.
