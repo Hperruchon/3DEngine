@@ -48,7 +48,7 @@ A task that a ledger entry from the entry of TASK-0509 on names cannot lose its 
 
 - [x] Each task that the ledger names from TASK-0509 on has the line today, so the wider gate passes on `main`.
 - [x] The injection "TASK-0592 set to Active with no line Self-review" fails the new gate and passes the old gate.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -65,3 +65,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.227 for finding T214, because the list "Next" is empty. The change, one injection and ledger entry
   v0.578. Records the green run of TASK-0593. Closed at v0.578.
+- 2026-12-19: run 50493328143 of the branch (`268f253f`) passed on each job at attempt 1. Entry v0.579 records it; the run of
+  the merge on `main` follows in the next entry.
