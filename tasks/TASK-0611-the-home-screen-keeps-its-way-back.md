@@ -81,3 +81,5 @@ Self-review: I read the whole diff before the commit.
   run of the corrected APK. Entry v0.595. Records the green run of TASK-0610. Closed at v0.595.
 - 2026-12-19: run 50534133674 of the branch (`bce0883c`) failed on the gate of Windows and of macOS: the new test runs there
   too, so the count of `3DEngine.ImageTests` off Linux is 1137, not 1136. The test floor gets it. Closed again at v0.595.
+- 2026-12-19: run 50535051341 of the branch (`8c339ebe`) passed on each job at attempt 1, and run 50535868171 of the merge
+  `c09d4501` on `main`. Entry v0.596 records them, and the failed run 50534133674.
