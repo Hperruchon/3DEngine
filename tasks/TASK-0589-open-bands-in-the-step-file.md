@@ -60,7 +60,7 @@ A program that reads a STEP file of the engine shows a shaft with a flat, or a h
       the material (`StepOpenBandTests`).
 - [x] A radius that the facets do not have gives no band.
 - [x] In each file each edge is used twice, once in each direction.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -78,3 +78,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after K6f. The move, three new tests (one test of ADR-0270 moved here), seven injections, ADR-0272 and
   ledger entry v0.573. Records the green run of TASK-0588. Closed at v0.573.
+- 2026-12-19: run 50416587868 of the branch (`093188c7`) passed on each job at attempt 1, and run 50417710642 of the merge
+  `2f3cb893` on `main`. Entry v0.574 records them.

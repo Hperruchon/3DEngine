@@ -796,6 +796,7 @@ Therefore each approved objective must have a track here.
 - K6e — A whole ring of a cylinder of the design is one cylindrical face in the STEP file. v0.571, TASK-0587, ADR-0270.
 - K6f — A band of an arc of the design is one cylindrical face between two arcs in the STEP file. v0.572, TASK-0588, ADR-0271.
 - K6g — A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file. v0.573, TASK-0589, ADR-0272.
+- Review — The codebase review of 2026-12-19. v0.574, TASK-0590.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
