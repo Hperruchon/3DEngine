@@ -18636,3 +18636,23 @@ New diagnostic codes: none. Open findings: 0 critical, 1 high, 12 medium and 27 
 finding. Product milestones since the review of v0.568: 4 (K6d, K6e, K6f, K6g). The failed runs since the entry v0.572: none.
 Run 50413225573 of the branch of K6f (`71516c83`) and run 50414227304 of its merge `73bbaf65` on `main` passed at attempt 1;
 TASK-0588 gets its last box and a line.
+
+## v0.574 — The codebase review of 2026-12-19 (governance, TASK-0590)
+
+Four product milestones (K6d to K6g) follow v0.568, the version that the review of 2026-12-18 (b) examined, so a review is not
+due. The coordinator relayed on 2026-12-19 to write one now, because the list "Next" is empty. `docs/reviews/2026-12-19-codebase-review.md`
+examines `2f3cb893`, the merge of K6g. One session wrote it alone under the autonomous order of the owner of 2026-12-18, with no
+agents, and it reviewed its own code of K6e to K6g.
+
+The range changed only `Engine.Core/Export/` and `Engine.Tests/Export/`, so it fixed no open finding and made none worse. One
+new finding is medium: E276, a vertex that ADR-0272 moves to the circle can be a corner of a fourth face, whose line then misses
+the vertex; it is inferred from the code and not reproduced. It gets a task of its own, P0.225, before the next product row.
+V249 is smaller: the probe of entry v0.571 drew the lines of a screw.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: no probe of the
+window or of the phone ran, and no program of another vendor read a STEP file.
+
+New tests: 0. The test list holds 4056 (2436 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1212 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 13 medium and 27
+low. The failed runs since the entry v0.573: none. Run 50416587868 of the branch of K6g (`093188c7`) and run 50417710642 of its
+merge `2f3cb893` on `main` passed at attempt 1; TASK-0589 gets its last box and a line.
