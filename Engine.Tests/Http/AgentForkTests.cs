@@ -235,6 +235,38 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         Assert.Equal(version, await Version(served.Host));
     }
 
+    // ADR-0220 item 6 (finding T211 of the codebase review of 2026-12-18 (b), TASK-0598): the fork sends no event to a client. A
+    // listener of the host counts each event: the commands and the queries of the agent, and the replay of the fork at a commit of
+    // the person, add none; the commit of the person adds its own event only, and the accept adds the events of the commands.
+    [Fact]
+    public async Task The_Fork_Sends_No_Event_To_A_Client_Until_The_Accept()
+    {
+        await using var served = await Served.Start(Managed);
+        var events = new System.Collections.Concurrent.ConcurrentQueue<EventRecord>();
+        using var listener = served.Host.Subscribe(events.Enqueue);
+        await Ok(served, HttpMethod.Post, "/fork", "{}");
+        var box = await Applied(served, Box(Guid.NewGuid()));
+        await Applied(served, Rename(box, "Agent box"));
+        await Ok(served, HttpMethod.Post, "/fork/queries", Bodies);
+        Assert.Empty(events);
+
+        var replays = served.Host.Fork!.Replays;
+        Assert.Equal(CommandStatus.Applied, (await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 })).Status);
+        var state = await Ok(served, HttpMethod.Get, "/fork");
+        Assert.Equal(await Version(served.Host), state.GetProperty("baseVersion").GetInt64());
+        Assert.True(served.Host.Fork.Replays > replays);
+        var person = events.Count;
+        Assert.True(person > 0, "The commit of the person sent no event.");
+
+        var proposal = await Ok(served, HttpMethod.Post, "/fork/review", "{\"summary\":\"One box\"}");
+        Assert.Equal(person, events.Count);
+        var id = proposal.GetProperty("id").GetGuid();
+        var preview = await served.Host.Proposals.Preview(id) ?? throw new InvalidOperationException("No preview.");
+        Assert.Equal(person, events.Count);
+        Assert.Equal(ProposalStates.Accepted, (await served.Host.Proposals.Accept(id, preview.DocumentVersion))!.State);
+        Assert.True(events.Count > person, "The accept sent no event.");
+    }
+
     // ADR-0248 item 1 (TASK-0562, the answer of the owner of 2026-12-17 to R-0099): the review of a fork takes the targets of a
     // proposal, with the same checks against the Document of the person. A body that only the fork holds is not a target, and a
     // refused target leaves the fork working. A review with no target gives an empty list, as before.

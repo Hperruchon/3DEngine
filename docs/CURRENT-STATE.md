@@ -18810,3 +18810,23 @@ New tests: 1. The test list holds 4065 (2444 in `Engine.Tests`, 405 in `3DEngine
 low (T219 fixed). The failed runs since the entry v0.580: none. Run 50495788022 of the merge `7ba53a22` of P0.229 on `main` and
 run 50496078976 of the branch of P0.230 (`49080c40`) passed at attempt 1; TASK-0596 gets its last box and a line. The run of the
 merge of P0.230 on `main` follows in the next entry.
+
+## v0.582 — A test holds the rule that the fork of the agent sends no event (P0.232, TASK-0598)
+
+The list "Next" of the roadmap is empty, so the session took finding T211 (low) of the codebase review of 2026-12-18 (b). No
+code file changes; one test is new.
+
+**What changed.** ADR-0220 item 6 says that the fork sends no event to a client, and no test held it. The new test
+`AgentForkTests.The_Fork_Sends_No_Event_To_A_Client_Until_The_Accept` counts each event with a listener of the host, which reads
+the same broadcaster as a WebSocket client. The commands and the queries of the agent, the replay at a commit of the person and
+the review add no event; the commit of the person and the accept add events.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The injection "each command
+of the fork also applies a NoOp to the person", restored from its saved text, made the test fail with two events. The run of
+continuous integration of the branch follows in the next entry.
+
+New tests: 1. The test list holds 4066 (2445 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 25
+low (T211 fixed). The failed runs since the entry v0.581: none. Run 50497107082 of the merge `ca1ea969` of P0.230 on `main` and
+run 50497381136 of the branch of P0.231 (`175cb0e4`) passed at attempt 1; TASK-0597 gets its last box and a line. The run of the
+merge of P0.231 on `main` follows in the next entry.
