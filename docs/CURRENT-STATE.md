@@ -19068,3 +19068,23 @@ New tests: 1. The test list holds 4083 (2462 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 7 medium and 20
 low (E268 fixed). The failed runs since the entry v0.592: none. Run 50513219616 of the branch of P0.241 (`437364c1`) passed at
 attempt 1; TASK-0608 gets its last box and a line. The run of the merge `44a94c23` of P0.241 on `main` follows in the next entry.
+
+## v0.594 — The phone gives the hash of the current probe (P0.243, TASK-0610)
+
+The owner chose the run of the phone on 2026-12-19, and put the S23 Ultra on the cable of this computer.
+
+**What changed.** The session built the APK of `main` at `cf230ae8` (v0.593), installed it on the S23 Ultra (SM-S918B,
+Android 17, arm64) with `adb`, and ran step 10 of `docs/android-test-sheet.md`. On 2026-12-19 the log of the phone gave
+"3DEngine: determinism 3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d", the hash of the three desktop
+runners and of the emulator in run 50515212909. So android-arm64 has its proof for the current probe (ADR-0208 item 3), and
+R-0090 closes. The run leaves the list "Waiting for the owner" of the roadmap. Steps 1 to 9 and 11 to 16 need a person at the
+screen; R-0097 and finding V29 keep them.
+
+**Proof.** The line of the log above, and the 46 lines "determinism-line" before it, in one run of the probe. No code changed.
+A local run on Windows passed each test of the solution, and a clean build gave 0 warnings.
+
+New tests: none. The test list holds 4083 (2462 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 10 of 15 (R-0090 closed). New diagnostic codes: none. Open findings: 0 critical, 1 high,
+7 medium and 20 low (V29 open in part: the steps by touch). The failed runs since the entry v0.593: none. Run 50514341730 of the
+branch of P0.242 (`97897b40`) and run 50515212909 of its merge `cf230ae8` on `main` passed at attempt 1; TASK-0609 gets its last
+box and a line.
