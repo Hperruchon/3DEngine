@@ -170,6 +170,37 @@ public sealed class PrintExportTests : IDisposable
         Assert.Equal(DiagnosticCodes.ExportMeshDegenerate, StlExport.MeshFault(body, new Tessellation([1, 0, 0, 1 + 1e-12, 0, 0, 0, 1, 0], [0, 1, 2]))!.Code);
     }
 
+    // Finding T208 of the third codebase review of 2026-11-28 (TASK-0606): item 4 checks that the mesh is closed and oriented, and
+    // not that its triangles face out. A closed tetrahedron whose triangles all face in passes, and its signed volume is below
+    // zero. The check keeps this choice: a body of the kernel gives triangles that face out, and the reader of the printer takes
+    // the order of the vertices of the file. A change of the choice must change this test.
+    [Fact]
+    public void The_Check_Of_A_Mesh_Takes_A_Closed_Mesh_Whose_Triangles_Face_In()
+    {
+        double[] corners = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
+        uint[] outward = [0, 2, 1, 0, 1, 3, 0, 3, 2, 1, 2, 3];
+        uint[] inward = [.. Enumerable.Range(0, outward.Length / 3).SelectMany(t => new[] { outward[3 * t], outward[(3 * t) + 2], outward[(3 * t) + 1] })];
+
+        static double Volume(double[] p, uint[] triangles)
+        {
+            var sum = 0.0;
+            for (var t = 0; t < triangles.Length; t += 3)
+            {
+                var (a, b, c) = (3 * (int)triangles[t], 3 * (int)triangles[t + 1], 3 * (int)triangles[t + 2]);
+                sum += (p[a] * ((p[b + 1] * p[c + 2]) - (p[b + 2] * p[c + 1])))
+                    - (p[a + 1] * ((p[b] * p[c + 2]) - (p[b + 2] * p[c])))
+                    + (p[a + 2] * ((p[b] * p[c + 1]) - (p[b + 1] * p[c])));
+            }
+
+            return sum / 6;
+        }
+
+        Assert.True(Volume(corners, outward) > 0);
+        Assert.True(Volume(corners, inward) < 0);
+        Assert.Null(StlExport.MeshFault(Guid.NewGuid(), new Tessellation(corners, outward)));
+        Assert.Null(StlExport.MeshFault(Guid.NewGuid(), new Tessellation(corners, inward)));
+    }
+
     // Items 3 and 5: the print export writes one file for each body with the role print, in the order of the log, named by the
     // body, or by its identifier for a body with no name, a name that is not a plain file name, or a name of two parts; a body with
     // another role has no file, and the export of one body that is not to print is refused.

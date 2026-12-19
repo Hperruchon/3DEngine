@@ -18981,3 +18981,23 @@ low (T206 stays open in one part). The failed runs since the entry v0.588: none.
 (`09f28ed6`) passed at attempt 1, with each step of the life cycle in the job of the emulator; TASK-0604 gets its last box and a
 line. Run 50504959622 of the merge `1abc91fa` of P0.236 on `main` passed at attempt 1. The run of the merge of P0.237 on `main`
 follows in the next entry.
+
+## v0.590 — A test records that the check of a mesh takes a closed mesh whose triangles face in (P0.239, TASK-0606)
+
+The session took finding T208 (low) of the third codebase review of 2026-11-28, which TASK-0498 made smaller. No code file
+changes.
+
+**What changed.** `PrintExportTests.The_Check_Of_A_Mesh_Takes_A_Closed_Mesh_Whose_Triangles_Face_In` gives the check of ADR-0197
+item 4 a closed tetrahedron with its triangles out and the same one with its triangles in, with signed volumes above and below
+zero; the check takes both. The check reads "closed and oriented" only, and the test records that choice, so a change of it must
+change the test. The other open part of T208 stays: no test has a write of the command line that fails part of the way.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The injection "the check
+refuses a negative signed volume", restored from its saved text, failed the new test. The run of continuous integration of the
+branch follows in the next entry.
+
+New tests: 1. The test list holds 4076 (2455 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 21
+low (T208 stays open in one part). The failed runs since the entry v0.589: none. Run 50507989527 of the merge `974c15d6` of
+P0.237 on `main` and run 50508311695 of the branch of P0.238 (`907d9f7a`) passed at attempt 1; TASK-0605 gets a line. The run of
+the merge of P0.238 on `main` follows in the next entry.
