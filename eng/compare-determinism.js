@@ -5,6 +5,11 @@
 // seven runs compared no hash at all. The job now runs when the gate passed; the three desktop runners are required, and
 // the phone is required only when its job passed. With no hash of the phone the script compares three and says so.
 //
+// Finding T213 of the codebase review of 2026-12-18 (b) (TASK-0595): a skipped emulator job gave the warning only, so a run with
+// "if: false" on the job passed with no proof of Android. ADR-0208 item 6 says that a missing hash of the emulator fails the run.
+// A skipped job now fails this script. A failed or cancelled job already fails the run, so the script still compares the three
+// desktop runners for it (T152).
+//
 // The folder holds one subfolder for each artifact "determinism-<os>" of the job "Gate", each with
 // the file hash.txt that Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs writes: the hash on
 // the first line, then a line for each body and each solved point. The script fails when a runner
@@ -21,6 +26,11 @@ const emulator = process.argv[3] ?? 'success';
 if (!folder) {
   console.error('Usage: node eng/compare-determinism.js <folder> [result of the emulator job]');
   process.exit(2);
+}
+
+if (emulator === 'skipped') {
+  console.log('::error title=Determinism::the emulator job was skipped, so the run has no hash of the phone (ADR-0208 item 6)');
+  process.exit(1);
 }
 
 const phone = path.join(folder, 'determinism-android-x64', 'hash.txt');

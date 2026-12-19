@@ -18742,3 +18742,25 @@ New tests: none. The test list holds 4059 (2438 in `Engine.Tests`, 405 in `3DEng
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 10 medium and 27
 low (T214 fixed). The failed runs since the entry v0.577: none. Run 50492162130 of the branch of P0.227 (`ef46c78d`) passed at
 attempt 1; TASK-0593 gets its last box and a line. The run of its merge `fd4c1df9` on `main` follows in the next entry.
+
+## v0.579 — A skipped emulator job fails the comparison of the determinism hashes (P0.229, TASK-0595)
+
+The list "Next" of the roadmap is empty, so the session took finding T213 (medium) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no file of `Engine.*` changes.
+
+**What changed.** `eng/compare-determinism.js` fails when the result of the emulator job is `skipped`. Until TASK-0595 it gave a
+warning and compared the three desktop runners, so a run with `if: ${{ false }}` on the job `android-emulator` passed with no
+proof of Android, against ADR-0208 item 6. A failed or cancelled emulator job already makes the run red, and the script still
+compares the three desktop runners for it (finding T152). A passed job with no hash of the phone fails, as before, so
+`continue-on-error` on the job or on its steps also gives a red run.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new theory
+`CompareDeterminismTests.The_Result_Of_The_Emulator_Job_Decides_If_The_Phone_Is_Required` runs the script with Node.js for the
+results `skipped` (exit 1), `failure` (0), `cancelled` (0) and `success` (1, no hash of the phone). With the old script, the case
+`skipped` failed. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 4. The test list holds 4063 (2442 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 9 medium and 27
+low (T213 fixed). The failed runs since the entry v0.578: none. Run 50493005807 of the merge `fd4c1df9` of P0.227 on `main` and
+run 50493328143 of the branch of P0.228 (`268f253f`) passed at attempt 1; TASK-0594 gets its last box and a line. The run of the
+merge of P0.228 on `main` follows in the next entry.
