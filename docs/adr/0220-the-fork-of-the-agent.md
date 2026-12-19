@@ -65,6 +65,9 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 2. **The fork stays open (amends ADR-0185 items 2 and 5).** The fork of an agent lives from `POST /fork` to `DELETE /fork`, a
    failure of its replay, or the stop of the host. Its backend lives as long as it does. So the bound of ADR-0185 item 5 gets one
    more Document with a backend and at most 256 commands (item 4) for each host. The forks of the previews do not change.
+   A replay (item 3) opens its new fork before it closes the old one, so that a replay that a request cancels leaves the old
+   fork open: for that time the fork holds two backends, and a preview of the proposals can add one more (finding E270 of the
+   codebase review of 2026-12-18 (b), TASK-0599).
 3. **The replay at each commit of the person (amends ADR-0185 item 3).** The subscription of the fork marks it behind at each
    commit of the person and asks its worker for one replay. A burst of commits gives one replay. The replay copies the log
    inside a read, opens a new fork, and applies the commands of the agent again in their order. The first command that does not
@@ -131,3 +134,5 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 - 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 5: the review of a fork also takes `targets`.
 - 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
   parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-19 · TASK-0599 · No decision changes. Item 2 states the second backend that a replay holds until its end (finding
+  E270), and `AgentForkTests` holds the count.

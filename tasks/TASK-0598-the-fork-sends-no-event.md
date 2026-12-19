@@ -50,7 +50,7 @@ A test fails when an event of the fork reaches a client before the accept.
 
 - [x] The commands, the queries, the replay and the review add no event; the commit of the person and the accept add events.
 - [x] The injection "each command of the fork also applies a NoOp to the person" makes the test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -67,3 +67,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.231 for finding T211, because the list "Next" is empty. The test, one injection and ledger entry
   v0.582. Records the green run of TASK-0597. Closed at v0.582.
+- 2026-12-19: run 50498493998 of the branch (`9f06d2d4`) passed on each job at attempt 1. Entry v0.583 records it; the run of
+  the merge on `main` follows in the next entry.
