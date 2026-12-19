@@ -18854,3 +18854,23 @@ New tests: 1. The test list holds 4067 (2446 in `Engine.Tests`, 405 in `3DEngine
 low (E270 closed). The failed runs since the entry v0.582: none. Run 50498177432 of the merge `4ec43c08` of P0.231 on `main` and
 run 50498493998 of the branch of P0.232 (`9f06d2d4`) passed at attempt 1; TASK-0598 gets its last box and a line. The run of the
 merge of P0.232 on `main` follows in the next entry.
+
+## v0.584 — The gate checks an objective that the list "Next" cites over two lines (P0.234, TASK-0600)
+
+The list "Next" of the roadmap has no row to do, so the session took finding T218 (low) of the codebase review of 2026-12-18 (b).
+No code file changes; one test is new.
+
+**What changed.** The new test `ObjectiveReferenceGateTests.Each_Objective_That_The_List_Next_Cites_Exists` checks each number
+that a joined item of "Next" cites as an objective against the charter. Until TASK-0600 the test of "Next" joined the lines of an
+item, and the test of the cited objectives read one line at a time, so "Objective" at the end of a line and "99." on the next
+line passed both.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The injection "Objective"
+and "99." on two lines of item 2 of "Next", restored from its saved text, failed the new test; the four old tests of the gate
+passed with it. The run of continuous integration of the branch follows in the next entry.
+
+New tests: 1. The test list holds 4068 (2447 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 23
+low (T218 fixed). The failed runs since the entry v0.583: none. Run 50499279204 of the merge `c6137212` of P0.232 on `main` and
+run 50499624862 of the branch of P0.233 (`8e92492a`) passed at attempt 1; TASK-0599 gets its last box and a line. The run of the
+merge of P0.233 on `main` follows in the next entry.

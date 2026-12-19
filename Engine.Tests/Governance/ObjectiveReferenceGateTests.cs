@@ -88,6 +88,26 @@ public class ObjectiveReferenceGateTests
             + "or say \"Track 0\".\n  " + string.Join("\n  ", problems));
     }
 
+    // Finding T218 of the codebase review of 2026-12-18 (b) (TASK-0600): the test above joins the lines of an item, but
+    // Each_Cited_Objective_Exists reads one line at a time. A citation "Objective" at the end of a line and its number on the next
+    // line met the rule of the test above, and no test checked the number. This test checks each number of each joined item.
+    [Fact]
+    public void Each_Objective_That_The_List_Next_Cites_Exists()
+    {
+        var known = Numbers(Section(Charter(), ObjectivesHeading)).ToHashSet();
+        var problems = NextItems()
+            .SelectMany(item => ObjectiveCitation.Matches(item)
+                .SelectMany(match => Number.Matches(match.Groups[1].Value).Select(digits => int.Parse(digits.Value)))
+                .Where(number => !known.Contains(number))
+                .Select(number => $"objective {number} in \"{(item.Length > 60 ? item[..60] + "..." : item)}\""))
+            .ToList();
+
+        Assert.True(
+            problems.Count == 0,
+            "docs/roadmap.md, section \"Order\", list \"Next\": an item cites an objective that docs/CHARTER.md does not define.\n  "
+            + string.Join("\n  ", problems));
+    }
+
     // Each item of the lists of the subsection "### Next" of the section "## Order", with its
     // lines of continuation joined.
     private static List<string> NextItems()
