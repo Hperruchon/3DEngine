@@ -107,6 +107,13 @@ since_step() {
     cat "$report"
   fi
 }
+# step_has <text>: true if a line after the line of the last step holds the text. The lines go through a file, because with
+# pipefail a "grep -q" that ends at its first match gives the writer of a pipe SIGPIPE, and the pipe then fails (the first run
+# of TASK-0604, 50505350122, failed so on a line that the log held).
+step_has() {
+  since_step > "$report.step"
+  grep -qF -- "$1" "$report.step"
+}
 # wait_draw <case>: 60 seconds at most for the first line "draws document" after the line of the last step, which must name
 # document 1.
 wait_draw() {
@@ -114,7 +121,8 @@ wait_draw() {
   for _ in $(seq 1 30); do
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-    line=$(since_step 2>/dev/null | grep "3DEngine: the engine draws document " | head -n 1 || true)
+    since_step > "$report.step" 2>/dev/null
+    line=$(grep -m 1 "3DEngine: the engine draws document " "$report.step" || true)
     [ -n "$line" ] && break
   done
   [ -n "$line" ] || lifecycle_fail "$1: the engine drew no frame in 60 seconds"
@@ -178,7 +186,7 @@ if [ "$drawn" = 1 ]; then
   for _ in $(seq 1 15); do
     sleep 2
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-    if since_step | grep -q "3DEngine: the session keeps document 1 "; then
+    if step_has "3DEngine: the session keeps document 1 "; then
       kept=1
       break
     fi
@@ -191,7 +199,7 @@ if [ "$drawn" = 1 ]; then
   # of the old activity must leave SDL.
   sleep 5
   timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-  since_step | grep -q "3DEngine: the session takes document 1 " || lifecycle_fail "after the destroy the new session did not take document 1"
+  step_has "3DEngine: the session takes document 1 " || lifecycle_fail "after the destroy the new session did not take document 1"
   # 4 A destroy of the activity in the background (ADR-0219 item 3). The Home key pauses SDL, and the session waits for a
   # resume with no time limit. The create of the new activity resumes SDL first, so the earlier session sees its stale turn.
   step "the destroy in the background"
@@ -200,7 +208,7 @@ if [ "$drawn" = 1 ]; then
   wait_draw "after the destroy in the background"
   sleep 5
   timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-  since_step | grep -q "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." \
+  step_has "3DEngine: an earlier session waits in the background, so the create resumes SDL for it." \
     || lifecycle_fail "after the Home key the create did not resume the earlier session"
   grep -E "3DEngine: (a newer activity|an earlier session waits)" "$report" | head -n 12 | while IFS= read -r stale; do
     echo "::notice title=Life cycle::${stale:0:200}"

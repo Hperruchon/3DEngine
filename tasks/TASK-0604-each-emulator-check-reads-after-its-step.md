@@ -1,7 +1,7 @@
 ---
 id: 0604
 title: Each check of the life cycle in the job of the emulator reads the log after its step
-status: Done
+status: Active
 phase: P0.237
 opened: 2026-12-19
 depends-on: [0603]
@@ -60,7 +60,7 @@ Each check of a step of the life cycle reads only the lines of the log after the
 
 ## Outcome
 
-Status: Done · v0.588
+Status: Active
 
 ## Method
 
@@ -75,3 +75,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.236 for finding T215. The change, the test and ledger entry v0.588. Records the green run of
   TASK-0603. Closed at v0.588.
+- 2026-12-19: run 50505350122 of the branch (`0f87839b`) failed in the job of the emulator: with `pipefail` the pipe
+  `since_step | grep -q` failed on SIGPIPE. The checks read a file now (`step_has`).

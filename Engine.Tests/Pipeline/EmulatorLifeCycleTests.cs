@@ -19,7 +19,9 @@ public sealed class EmulatorLifeCycleTests
     {
         var text = string.Join("\n", Lines());
         Assert.DoesNotContain("sed -n \"$1p\"", text, StringComparison.Ordinal);
-        Assert.Contains("line=$(since_step 2>/dev/null | grep \"3DEngine: the engine draws document \" | head -n 1 || true)", text, StringComparison.Ordinal);
+        Assert.Contains("since_step > \"$report.step\" 2>/dev/null\n    line=$(grep -m 1 \"3DEngine: the engine draws document \" \"$report.step\" || true)", text, StringComparison.Ordinal);
+        // With pipefail a "grep -q" at the end of a pipe from since_step fails when its writer gets SIGPIPE (run 50505350122).
+        Assert.DoesNotContain("since_step |", text, StringComparison.Ordinal);
         Assert.DoesNotMatch(new Regex(@"^\s+wait_draw [0-9]", RegexOptions.Multiline), text);
     }
 
@@ -47,8 +49,8 @@ public sealed class EmulatorLifeCycleTests
     [InlineData("3DEngine: an earlier session waits in the background, so the create resumes SDL for it.")]
     public void A_Check_Of_The_Session_Reads_The_Lines_After_Its_Step(string text)
     {
-        var lines = Lines().Where(line => line.Contains($"grep -q \"{text}\"", StringComparison.Ordinal)).ToList();
+        var lines = Lines().Where(line => line.Contains($"\"{text}\"", StringComparison.Ordinal)).ToList();
         Assert.Single(lines);
-        Assert.Contains("since_step | grep -q", lines[0], StringComparison.Ordinal);
+        Assert.Contains($"step_has \"{text}\"", lines[0], StringComparison.Ordinal);
     }
 }

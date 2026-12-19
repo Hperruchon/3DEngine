@@ -18949,10 +18949,13 @@ Android can drop the old lines of its buffer.
 
 **Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The five new tests of
 `EmulatorLifeCycleTests` read the script as text; with the old script each of them failed. The filter of `since_step` ran on a
-sample log. Only the job of the emulator runs the script; its run on the branch follows in the next entry.
+sample log. Only the job of the emulator runs the script. Its first run on the branch, 50505350122, failed: with `pipefail`, a
+`grep -q` at the end of a pipe from `since_step` stopped at its match, the writer got SIGPIPE, and the pipe failed on a line
+that the log held. Each check now writes the lines to a file and reads the file (`step_has`), and the test refuses a pipe from
+`since_step`. The next run of the branch follows in the next entry.
 
 New tests: 5. The test list holds 4074 (2453 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
 `3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 21
-low (T215 fixed). The failed runs since the entry v0.587: none. Run 50503854259 of the merge `6c9294f7` of the review on `main`
+low (T215 fixed). The failed runs since the entry v0.587: run 50505350122 of the branch of this task (above). Run 50503854259 of the merge `6c9294f7` of the review on `main`
 and run 50504179770 of the branch of P0.236 (`5e7bd143`) passed at attempt 1; TASK-0603 gets its last box and a line. The run of
 the merge of P0.236 on `main` follows in the next entry.
