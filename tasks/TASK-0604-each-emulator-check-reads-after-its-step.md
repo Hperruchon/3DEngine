@@ -1,7 +1,7 @@
 ---
 id: 0604
 title: Each check of the life cycle in the job of the emulator reads the log after its step
-status: Active
+status: Done
 phase: P0.237
 opened: 2026-12-19
 depends-on: [0603]
@@ -60,7 +60,7 @@ Each check of a step of the life cycle reads only the lines of the log after the
 
 ## Outcome
 
-Status: Active
+Status: Done · v0.588
 
 ## Method
 
