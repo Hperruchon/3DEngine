@@ -114,6 +114,8 @@ Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204) fixed E6 (c) and (e): `apply` 
 the bodies of the file and a second command builds on the first, and an unknown command name goes through the bus of the
 command line and of `POST /commands`, with a `Seq` and the event `command.rejected`. E6 (b) in the part of the cache, C1 and
 P1 stay.
+Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code agrees with section 7 of ADR-0006 except
+its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
 
 ### R-0028 · Nine new findings in the engine and the hosts have no task
 - class: debt

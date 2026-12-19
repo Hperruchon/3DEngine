@@ -19135,3 +19135,20 @@ attempt 1 on the gate of Windows and of macOS, because the new test of TASK-0611
 `3DEngine.ImageTests` off Linux was 1137, not 1136; the second commit of the branch corrected `eng/test-floor.txt`. Run
 50535051341 of the branch (`8c339ebe`) and run 50535868171 of the merge `c09d4501` on `main` passed at attempt 1; TASK-0611
 gets a line.
+
+## v0.597 — Section 7 of ADR-0006 gives the true window of the cache of the bus (P0.246, TASK-0613)
+
+The owner, on 2026-12-20, let the session check the last part of finding E6 (b) alone (register entry R-0027).
+
+**What changed.** Section 7 of ADR-0006 said that the bus keeps the "most recent 1024 applied command IDs". The code keeps the
+results of the last 1,024 `CommandId`s of each status except `Cancelled`, first in, first out, and an open and a replay apply
+the entries of a log with no window. The code has its tests (`CommandBusIdempotencyTests` holds the cached rejection), so the
+words of section 7 change, with a line of history; no decision changes. E6 is fixed, and R-0027 keeps C1 and P1.
+
+**Proof.** A read of `IdempotencyCache.cs`, of `CommandBus.Apply` and of the two test files. No code changed. A local run on
+Windows passed each test of the solution, and a clean build gave 0 warnings.
+
+New tests: none. The test list holds 4084 (2462 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium and 20
+low (E6 fixed). The failed runs since the entry v0.596: none. Run 50542804476 of the branch of P0.245 (`bbb24e9b`) and run
+50543486148 of its merge `8948aed1` on `main` passed at attempt 1; TASK-0612 gets a line.
