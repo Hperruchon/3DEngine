@@ -51,7 +51,7 @@ The roadmap has a row for each Done task, and a gate holds it.
 
 - [x] With the roadmap of `main`, the new test names the four tasks; the old tests passed with it.
 - [x] With the four rows, each test of the gate passes.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -68,3 +68,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.230 for finding T219, because the list "Next" is empty. The test, four rows, three lines, one
   injection and ledger entry v0.581. Records the green run of TASK-0596. Closed at v0.581.
+- 2026-12-19: run 50497381136 of the branch (`175cb0e4`) passed on each job at attempt 1. Entry v0.582 records it; the run of
+  the merge on `main` follows in the next entry.
