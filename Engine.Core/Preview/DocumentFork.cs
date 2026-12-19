@@ -19,6 +19,8 @@ public static class DocumentFork
     // items 8 to 10): the fork then reads the state of the solver, the measures and the checks after the commands, and, when a
     // value before them is necessary, replays the same copy again in a second session (the base) and reads it there. Each
     // session closes and each backend is freed before the next one starts, so at most one backend of a fork lives at a time.
+    // The fork of an agent (AgentFork) is not such a fork: its replay holds the old backend until the new one is ready, so it holds
+    // two backends for that time (ADR-0220 item 2, finding E270 of the codebase review of 2026-12-18 (b), TASK-0599).
     //
     // A copy that does not replay throws: BackendMismatchException when an entry records another backend (ADR-0015 item 6),
     // and ReplayDivergenceException when an entry does not apply again or gives another version. A factory that throws gives

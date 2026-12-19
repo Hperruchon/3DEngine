@@ -267,6 +267,62 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         Assert.True(events.Count > person, "The accept sent no event.");
     }
 
+    // ADR-0220 item 2 (finding E270 of the codebase review of 2026-12-18 (b), TASK-0599): a replay opens its new fork before it closes
+    // the old one, so the fork holds two backends while a replay runs and one after it. A factory counts the backends that live.
+    [Fact]
+    public async Task A_Replay_Holds_Two_Backends_Of_The_Fork_And_Then_One()
+    {
+        var live = 0;
+        var most = 0;
+        IGeometryBackend Counted()
+        {
+            var now = Interlocked.Increment(ref live);
+            InterlockedMax(ref most, now);
+            return new CountedBackend(new InProcessMeshBackend(), () => Interlocked.Decrement(ref live));
+        }
+
+        await using var served = await Served.Start(Counted);
+        await Ok(served, HttpMethod.Post, "/fork", "{}");
+        await Applied(served, Box(Guid.NewGuid()));
+        Assert.Equal((1, 1), (Volatile.Read(ref live), Volatile.Read(ref most)));
+
+        var replays = served.Host.Fork!.Replays;
+        Assert.Equal(CommandStatus.Applied, (await served.Host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 })).Status);
+        await Ok(served, HttpMethod.Get, "/fork");
+        Assert.True(served.Host.Fork.Replays > replays);
+        Assert.Equal((1, 2), (Volatile.Read(ref live), Volatile.Read(ref most)));
+    }
+
+    // A backend that gives each capability of its inner backend and calls a function when the fork frees it.
+    private sealed class CountedBackend(IGeometryBackend inner, Action freed) : IGeometryBackend, IDisposable
+    {
+        private int _freed;
+
+        public BackendCapabilities Capabilities => inner.Capabilities;
+
+        public BackendIdentity Identity => inner.Identity;
+
+        public T? TryGet<T>() where T : class => inner.TryGet<T>();
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _freed, 1) == 0)
+                freed();
+        }
+    }
+
+    private static void InterlockedMax(ref int target, int value)
+    {
+        var current = Volatile.Read(ref target);
+        while (value > current)
+        {
+            var seen = Interlocked.CompareExchange(ref target, value, current);
+            if (seen == current)
+                return;
+            current = seen;
+        }
+    }
+
     // ADR-0248 item 1 (TASK-0562, the answer of the owner of 2026-12-17 to R-0099): the review of a fork takes the targets of a
     // proposal, with the same checks against the Document of the person. A body that only the fork holds is not a target, and a
     // refused target leaves the fork working. A review with no target gives an empty list, as before.

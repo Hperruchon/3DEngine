@@ -18830,3 +18830,27 @@ New tests: 1. The test list holds 4066 (2445 in `Engine.Tests`, 405 in `3DEngine
 low (T211 fixed). The failed runs since the entry v0.581: none. Run 50497107082 of the merge `ca1ea969` of P0.230 on `main` and
 run 50497381136 of the branch of P0.231 (`175cb0e4`) passed at attempt 1; TASK-0597 gets its last box and a line. The run of the
 merge of P0.231 on `main` follows in the next entry.
+
+## v0.583 — A replay of the fork holds two backends, as ADR-0220 now says (P0.233, TASK-0599)
+
+The list "Next" of the roadmap is empty, so the session took finding E270 (low) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no code of a product changes; one comment of `Engine.Core` changes.
+
+**What changed.** ADR-0220 item 2 gave the fork of an agent "one more Document with a backend", but a replay opens its new fork
+before it closes the old one, so that a replay that a request cancels leaves the old fork open. Item 2 now states the second
+backend and its reason, with a line in the history of the ADR; no decision changes. The comment of `DocumentFork` says that its
+rule of one backend is the rule of a preview, not of the fork of an agent. The review also offered a close of the old fork before
+the replay; the task records why it did not take it: "open" is the session of the fork today, so a cancelled replay after such a
+close would leave the fork closed.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`AgentForkTests.A_Replay_Holds_Two_Backends_Of_The_Fork_And_Then_One` counts the backends of a factory until the fork frees each
+one: one after the open, two at most during a replay, and one after it. The injection "close the old fork before the open of the
+new one", restored from its saved text, made the test fail with (1, 1). The run of continuous integration of the branch follows
+in the next entry.
+
+New tests: 1. The test list holds 4067 (2446 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 24
+low (E270 closed). The failed runs since the entry v0.582: none. Run 50498177432 of the merge `4ec43c08` of P0.231 on `main` and
+run 50498493998 of the branch of P0.232 (`9f06d2d4`) passed at attempt 1; TASK-0598 gets its last box and a line. The run of the
+merge of P0.232 on `main` follows in the next entry.
