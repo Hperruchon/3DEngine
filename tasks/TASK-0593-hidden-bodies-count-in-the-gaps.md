@@ -53,7 +53,7 @@ The window gives the gaps of the selected body with each hidden body while "Hidd
 - [x] With "Hidden too" on, the middle board of three has an opening of 40 and a spacing of 50 to the hidden low board; with it
       off, it has no gap to that board.
 - [x] The injection "the gaps take BoxOf again" makes the new test fail.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -70,3 +70,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.226 for finding V248, because the list "Next" is empty. The fix, the test, one injection and ledger
   entry v0.577. Records the green run of TASK-0592. Closed at v0.577.
+- 2026-12-19: run 50492162130 of the branch (`ef46c78d`) passed on each job at attempt 1. Entry v0.578 records it; the run of
+  the merge `fd4c1df9` on `main` follows in the next entry.

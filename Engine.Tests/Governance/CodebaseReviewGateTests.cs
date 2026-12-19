@@ -297,8 +297,9 @@ public class CodebaseReviewGateTests
     // The self-review of the decision of 2026-12-04 (Q1 A, TASK-0509): a task reviews its own diff before its merge, and
     // its block "Method" says so in a line "Self-review:". The rule binds each task that the ledger entry of TASK-0509 or
     // a later entry names. A task number does not mark the start: TASK-0510 merged before TASK-0509, under the old rule,
-    // because parallel sessions take numbers in another order than they merge. A Ready or Active task has no block
-    // "Method" yet, so only a Done task is read.
+    // because parallel sessions take numbers in another order than they merge. Finding T214 of the codebase review of
+    // 2026-12-18 (b) (TASK-0594): the rule reads each task that such an entry names, whatever its status. Until TASK-0594 it
+    // read only a Done task, so a merged task left Active escaped it. A task that an entry names has its block "Method".
     private const string SelfReviewStart = "TASK-0509";
 
     // The tasks that the ledger entry of SelfReviewStart and each later entry name, or null when no entry names it.
@@ -322,13 +323,13 @@ public class CodebaseReviewGateTests
         => MethodBlock.Match(text) is { Success: true } method && SelfReviewLine.IsMatch(method.Groups["block"].Value);
 
     [Fact]
-    public void Each_Done_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review()
+    public void Each_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review()
     {
         var bound = TasksBoundBySelfReview(RepositoryFiles.Read("docs", "CURRENT-STATE.md"));
         Assert.True(bound is not null, $"No ledger heading names {SelfReviewStart}, so the start of the rule of the self-review is lost.");
 
         var problems = RepositoryFiles.Tasks()
-            .Where(task => task.Status == "Done" && bound!.Contains(task.Id))
+            .Where(task => bound!.Contains(task.Id))
             .Where(task => !HasSelfReview(File.ReadAllText(task.File)))
             .Select(task => $"{task.Id}: the block \"Method\" has no line \"Self-review:\"")
             .ToArray();
