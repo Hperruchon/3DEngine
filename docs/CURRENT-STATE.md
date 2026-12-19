@@ -18723,3 +18723,22 @@ New tests: 1 (`VulkanImageFact`, so it runs on Linux only in continuous integrat
 diagnostic codes: none. Open findings: 0 critical, 1 high, 11 medium and 27 low (V248 fixed). The failed runs since the entry
 v0.576: none. Run 50438181729 of the branch of P0.226 (`31ece0ed`) and run 50438920115 of its merge `7f69a9b8` on `main` passed
 at attempt 1, with "11 of 11 files read as the list gives" on each system; TASK-0592 gets its last box and a line.
+
+## v0.578 — The gate of the self-review reads each task that the ledger names (P0.228, TASK-0594)
+
+The list "Next" of the roadmap is empty, so the session took finding T214 (medium) of the codebase review of 2026-12-18 (b). No
+field of `Engine.Contracts` changes, and no file of `Engine.*` changes.
+
+**What changed.** `CodebaseReviewGateTests.Each_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review` reads each task
+that a ledger heading from the entry of TASK-0509 on names, whatever its status. Until TASK-0594 it read only a Done task, so a
+merged task left Active escaped it. The test had the name `Each_Done_Task_From_The_Ledger_Entry_Of_TASK_0509_On_States_Its_Self_Review`.
+The finding also named TASK-0523 as Active after its merge; its status is Done now, so that part needs no change.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. Each task that the ledger
+names from TASK-0509 on has the line today. The injection "TASK-0592 set to Active with no line Self-review", restored from its
+saved text, failed the new gate and passed the old gate. The run of continuous integration of the branch follows in the next entry.
+
+New tests: none. The test list holds 4059 (2438 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 10 medium and 27
+low (T214 fixed). The failed runs since the entry v0.577: none. Run 50492162130 of the branch of P0.227 (`ef46c78d`) passed at
+attempt 1; TASK-0593 gets its last box and a line. The run of its merge `fd4c1df9` on `main` follows in the next entry.
