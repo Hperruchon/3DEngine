@@ -818,6 +818,7 @@ Therefore each approved objective must have a track here.
 - P0.239 — A test records that the check of a mesh takes a closed mesh whose triangles face in. v0.590, TASK-0606.
 - P0.240 — GetBodyInfo, GetBodies and the snapshot give the origin of a body. v0.591, TASK-0607.
 - P0.241 — The join of the tiles reads two turns of a union, not each vertex. v0.592, TASK-0608.
+- P0.242 — The join of the tiles reads the token of its query. v0.593, TASK-0609.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1074,6 +1075,7 @@ This track removes each condition that blocks other work.
 | P0.239 | A test records that the check of a mesh takes a closed mesh whose triangles face in (finding T208 of the third codebase review of 2026-11-28). Track 0. Done at v0.590 (TASK-0606). | 1 |
 | P0.240 | GetBodyInfo, GetBodies and the snapshot give the origin of a body (finding E274 of the codebase review of 2026-12-06, ADR-0274). Track 0. Done at v0.591 (TASK-0607). | 1 |
 | P0.241 | The join of the tiles reads two turns of a union, not each vertex (finding E268 of the codebase review of 2026-12-06, in part). Track 0. Done at v0.592 (TASK-0608). | 1 |
+| P0.242 | The join of the tiles reads the token of its query (finding E268 of the codebase review of 2026-12-06, the rest). Track 0. Done at v0.593 (TASK-0609). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |

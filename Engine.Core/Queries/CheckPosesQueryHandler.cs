@@ -99,7 +99,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
                     return Failure(error!);
                 if (part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
                     return Failure(DiagnosticCodes.CheckWorkLimit, $"The body '{id}' holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0215 item 4).");
-                var (body, bodyError) = CheckInterferenceQueryHandler.Resolve(part);
+                var (body, bodyError) = CheckInterferenceQueryHandler.Resolve(part, ct);
                 if (body is null)
                     return Failure(bodyError!);
                 var work = new NearestPoints.WorkCount(limit);

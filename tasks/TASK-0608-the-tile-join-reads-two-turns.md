@@ -72,3 +72,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.240 for finding E268. The change, the test, four injections, a probe of the time and ledger entry
   v0.592. Records the green run of TASK-0607. Closed at v0.592.
+- 2026-12-19: run 50513219616 of the branch (`437364c1`) passed on each job at attempt 1. Entry v0.593 records it; the run of
+  the merge on `main` follows in the next entry.
