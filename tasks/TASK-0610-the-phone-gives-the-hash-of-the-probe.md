@@ -66,3 +66,5 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-19: the APK of `main` at `cf230ae8` (v0.593) on the S23 Ultra (SM-S918B, Android 17), installed with `adb install -r`.
   At 20:26:17 local time the log gave "3DEngine: determinism 3a9275e9f3e22cd82145ed5fdd19f41a38c07d7478e63aedf53a5bfb12de963d",
   the hash of the job that compares the runners in run 50515212909. Entry v0.594. Records the green run of TASK-0609.  Closed at v0.594.
+- 2026-12-19: run 50530022049 of the branch (`34ea0c73`) passed on each job at attempt 1. Entry v0.595 records it, and run
+  50530854635 of the merge `6e3567ca` on `main`.

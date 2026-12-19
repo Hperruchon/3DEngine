@@ -56,6 +56,8 @@ public sealed class WindowDispatchTests
     {
         public bool Home { get; set; }
 
+        public bool HomeBack { get; set; }
+
         public bool HasFolder => true;
 
         public IReadOnlyList<string> Recent(int count) => ["C:/Projects/Shelf.3de"];
@@ -344,6 +346,7 @@ public sealed class WindowDispatchTests
 
         window.Dispatch.Apply([new HomeAction()], window.Bodies.Live);
         Assert.True(files.Home);
+        Assert.True(files.HomeBack);
         Assert.True(window.Ui.HomeShown);
         window.Dispatch.Apply([new CloseHomeAction()], window.Bodies.Live);
         Assert.False(files.Home);

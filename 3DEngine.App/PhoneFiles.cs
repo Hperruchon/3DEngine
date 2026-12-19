@@ -42,5 +42,7 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     public bool Home { get; set; } = true;
 
+    public bool HomeBack { get; set; }
+
     public bool HasFolder => false;
 }

@@ -83,6 +83,30 @@ public sealed class StartAndHomeViewTests
         Assert.Null(ui.ItemRectangle(DesktopUi.BackToDocumentLabel));
     }
 
+    // ADR-0222 item 3 (TASK-0611): a new engine of the same files, as the phone makes after a destroy of its activity, shows
+    // the way back when "Start" opened the home screen; the home screen of the first start shows none. Until TASK-0611 the new
+    // engine showed the home screen of a start (step 13 of the test sheet of the phone, 2026-12-19).
+    [Fact]
+    public void The_Home_Screen_Of_Start_Keeps_Its_Way_Back_In_A_New_Engine()
+    {
+        var display = new Vector2(390, 844);
+        var files = new PhoneFiles();
+        using (var first = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre))
+        {
+            NativeThreeDEngine.ShowStartHome(first, files);
+            Step(first, display);
+            Step(first, display);
+            Assert.Null(first.ItemRectangle(DesktopUi.BackToDocumentLabel));
+        }
+
+        files.HomeBack = true;
+        using var again = new DesktopUi("http://127.0.0.1:5180", Document.Millimetre);
+        NativeThreeDEngine.ShowStartHome(again, files);
+        Step(again, display);
+        Step(again, display);
+        Assert.NotNull(again.ItemRectangle(DesktopUi.BackToDocumentLabel));
+    }
+
     // ADR-0222 item 2: the home view leaves a flat view and gives the yaw and the pitch of the camera of a new document.
     [Theory]
     [InlineData(FlatView.Front)]

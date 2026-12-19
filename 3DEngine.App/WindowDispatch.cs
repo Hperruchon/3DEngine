@@ -262,6 +262,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     break;
                 case HomeAction when _document is not null:
                     _document.Home = true;
+                    _document.HomeBack = true;
                     // ADR-0222 item 3 (phase R48, TASK-0532): the home screen over a document goes back to it.
                     _ui.ShowHome(_document.Recent(NativeThreeDEngine.RecentCount), _document.HasFolder, back: true);
                     break;
