@@ -49,7 +49,7 @@ A field of a joint event that its entry does not list fails a test.
 
 - [x] The test sees `joint.created`, `joint.changed` and `joint.removed`, and each payload agrees with its entry.
 - [x] The injection "the entry has no field asPlaced" fails the test; the old test passed with it.
-- [ ] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
+- [x] A clean build, `dotnet test`, the write-set check and `eng/repo-gates` pass, and continuous integration passes.
 
 ## Outcome
 
@@ -66,3 +66,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: opened after P0.234 for finding T217, because the list "Next" has no row to do. The test, one injection and ledger
   entry v0.585. Records the green run of TASK-0600. Closed at v0.585.
+- 2026-12-19: run 50501736649 of the branch (`b585c521`) passed on each job at attempt 1. Entry v0.586 records it; the run of
+  the merge `fdaf77c2` on `main` follows in the next entry.

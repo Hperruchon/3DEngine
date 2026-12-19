@@ -811,6 +811,7 @@ Therefore each approved objective must have a track here.
 - P0.233 — ADR-0220 states the second backend that a replay of the fork holds, and a test counts it. v0.583, TASK-0599.
 - P0.234 — The gate checks each objective that an item of the list "Next" cites over two lines. v0.584, TASK-0600.
 - P0.235 — A test ties the payloads of the joint events to /schema/events. v0.585, TASK-0601.
+- Review — The codebase review of 2026-12-19 (b). v0.586, TASK-0602.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
