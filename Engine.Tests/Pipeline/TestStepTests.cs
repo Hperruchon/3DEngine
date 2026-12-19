@@ -20,6 +20,22 @@ public sealed class TestStepTests
         return string.Join("\n", lines.Skip(start).Take((end < 0 ? lines.Count : end) - start));
     }
 
+    // Finding T220 of the codebase review of 2026-12-19 (b) (TASK-0603): the step of the STEP reader of ADR-0273 installs its
+    // package from the npm registry, and a fault of the registry is not a fault of the code. The install has one more attempt,
+    // then the reader runs; the step has no condition, so it runs on each system.
+    [Fact]
+    public void The_Step_Of_The_Step_Reader_Installs_Twice_At_Most_And_Then_Reads()
+    {
+        var step = Step("Read the STEP files with Open CASCADE");
+        var install = "npm ci --prefix eng/step-reader --no-audit --no-fund";
+        Assert.Equal(2, step.Split(install).Length - 1);
+        Assert.Contains("|| {", step, StringComparison.Ordinal);
+        Assert.Contains("node eng/step-reader/check.js \"$RUNNER_TEMP/step-samples\"", step, StringComparison.Ordinal);
+        Assert.True(step.IndexOf(install, StringComparison.Ordinal) < step.IndexOf("node eng/step-reader/check.js", StringComparison.Ordinal));
+        Assert.DoesNotContain("if:", step, StringComparison.Ordinal);
+        Assert.DoesNotContain("continue-on-error", step, StringComparison.Ordinal);
+    }
+
     // On each system the step "Test" gives --blame-crash with a mini dump after the options of the hang, with no condition on
     // the system, and the step runs with no condition.
     [Fact]

@@ -18914,3 +18914,24 @@ New tests: 0. The test list holds 4068 (2447 in `Engine.Tests`, 405 in `3DEngine
 The failed runs since the entry v0.585: none. Run 50501437230 of the merge `028463b8` of P0.234 on `main` and run 50501736649 of
 the branch of P0.235 (`b585c521`) passed at attempt 1; TASK-0601 gets its last box and a line. The run of the merge `fdaf77c2` on
 `main` follows in the next entry.
+
+## v0.587 — The install of the STEP reader has one more attempt (P0.236, TASK-0603)
+
+The session took finding T220 (low), the new finding of the codebase review of 2026-12-19 (b). No file of `Engine.*` changes
+outside the tests.
+
+**What changed.** The step "Read the STEP files with Open CASCADE" of the job "Gate" installs its package from the npm registry.
+After a failed install it gives a warning, waits 30 s and installs once more; a second fault stays red. Until TASK-0603 one fault
+of the registry gave a red run, and the workflow of the re-run does not re-run such a job. The review also offered a cache of the
+package; one retry needs no new action and no key.
+
+**Proof.** A local run on Windows passed each test of the solution, and a clean build gave 0 warnings. The new test
+`TestStepTests.The_Step_Of_The_Step_Reader_Installs_Twice_At_Most_And_Then_Reads` reads the step as text; with the old step it
+failed. No run tests the retry itself, because the registry gave no fault. The run of continuous integration of the branch follows
+in the next entry.
+
+New tests: 1. The test list holds 4069 (2448 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1213 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 11 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 8 medium and 22
+low (T220 fixed). The failed runs since the entry v0.586: none. Run 50502526313 of the merge `fdaf77c2` of P0.235 on `main` and
+run 50503042503 of the branch of the review (`4b51376b`) passed at attempt 1; TASK-0602 gets a line. The run of the merge of the
+review on `main` follows in the next entry.
