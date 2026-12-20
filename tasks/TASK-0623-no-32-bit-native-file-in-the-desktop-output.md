@@ -68,3 +68,4 @@ Self-review: I read the whole diff before the commit.
 ## Progress
 
 - 2026-12-20: the target, the test (2 rows, injection), entry v0.607. Records the green run of TASK-0622. Closed at v0.607.
+- 2026-12-20: run 50619791797 of the branch (`09800a4c`) passed at attempt 1; merged to `main` at `4298815c` (TASK-0624).

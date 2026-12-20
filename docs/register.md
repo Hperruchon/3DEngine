@@ -116,6 +116,8 @@ command line and of `POST /commands`, with a `Seq` and the event `command.reject
 P1 stay.
 Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code agrees with section 7 of ADR-0006 except
 its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
+Progress 2026-12-20: the owner took A for C1 and P1 (TASK-0624): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts` with an
+ADR; the pause of the snapshot is measured on a large scene first, and it leaves the lock only if it is long.
 
 ### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
 - class: debt
@@ -153,46 +155,7 @@ Progress 2026-12-20: TASK-0617 (P0.249, ADR-0277) fixed E21: `IGeometryBackend.R
 command that does not commit. Open: E19 in part, E24 part 2.
 Progress 2026-12-20: TASK-0619 (P0.251, ADR-0279) fixed E19: a read of the session gets a view of the Document that the
 end of the section closes, and the events with no `Append`. Open: E24 part 2.
-
-### R-0036 · Fifteen findings of the fourth codebase review in the engine and the hosts have no task
-- class: debt
-- opened: 2026-10-08
-- due: 2027-04-06
-- extended: no
-- refs: `docs/reviews/2026-10-08-codebase-review.md` findings E25 to E39, TASK-0019
-A replayed Document can never get a command bus, so a load path cannot continue live (E25). After a
-divergence the backend keeps its bodies, and a handler exception escapes the replay raw (E27, E28).
-The version can go back through a cast of the log (E26). E29 to E39 are smaller defects in the replay,
-the queries, `/schema/backend`, the exit codes and the backend selection.
-Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
-Progress 2026-10-17: TASK-0067 corrected the open part of E36: each failure of the start of a host has a
-documented exit code (5 for each failure other than codes 1 to 4), and no failure of the start crashes.
-Progress 2026-10-31: TASK-0135 corrects E26 (the log is a read-only view), E29 (a cancelled replay throws
-`OperationCanceledException`) and E32 (a query of a body that the backend does not hold gives `E-GEOM-NATIVE-OP`).
-Progress 2026-10-31: TASK-0136 corrects E28 (an exception of a handler in a replay is a `ReplayDivergenceException`)
-and E30 (the backend of a replay is required). E27 stays: its refusal needs a member of `IGeometryBackend` that tells
-if the backend holds a body, which is a change of `Engine.Contracts` and needs the owner and an ADR.
-Progress 2026-10-31: TASK-0137 corrects E37 (with no library, a misspelled name gives its own error) and E31 (the
-comments of a repeated identifier, and the ".." of the message of a divergence). E25 stays: its correction needs a
-decision on the handover of the bus of a replay, and an open of a document file is the load path today.
-Progress 2026-10-31: TASK-0138 corrects E38 (the reason of a library that does not load gives a missing file or a
-platform with no payload).
-Progress 2026-10-31: TASK-0139 corrects E35 (ADR-0008 §9 lists `/schema/backend`, a gate holds the routes equal to
-the list, and the endpoint gives the identity of the backend).
-Progress 2026-10-31: TASK-0140 corrects E18 of R-0033, the only cause of E33; the next review judges E33 again.
-Progress 2026-10-31: the owner accepts E25 and E27 (questions Q1 A and Q2 A of the codebase review of 2026-10-31 (b),
-by the standing answer of 2026-10-31; TASK-0142 records it). E25: no production code replays a log, and the open of
-a document file is the load path that continues live. E27: its refusal needs a change of `Engine.Contracts`, and
-only a test or a script replays a log. E34 and E39 stay.
-Progress 2026-11-09: a check found E33 fixed by TASK-0140 (a sink must not throw, and each sink is tested), as the codebase
-review of 2026-10-31 (b) said. Open: E34 (the version of the backend is a constant, and the C API of Manifold gives no
-version) and E39 (the hosts choose the backend in three places).
-Progress 2026-11-30: the owner answered "One shared function" for E39 (TASK-0506, P0.205): row P0.206 gives the choice of
-the backend of the command line, of the server and of the desktop one function in `Engine.Geometry.Manifold`. E34 and E39
-stay until P0.206.
-Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204 item 6) fixed E39: `BackendChoice` in `Engine.Geometry.Manifold` is the one
-choice of the backend of the command line, the server, the desktop and the phone (the finding named two copies; the
-desktop and the phone held two more), and a test refuses a probe of the library outside that project. E34 stays.
+Progress 2026-12-20: the owner took A for E24 part 2 (TASK-0624): the session owns its bus, and the static table goes.
 
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question
@@ -256,16 +219,6 @@ The owned kernel builds a body that `MakeIndependent` made from the steps before
 and the frames of the datums as they are now. A `MoveSketchPoint` on the sketch of an extruded source after the step changes
 the solid of the kernel of the frozen body, and the backend keeps the old shape under its geometry key.
 Exit: the kernel reads the sketch and the datums of the state before the step, or the command refuses such an edit.
-
-### R-0104 · Step 9 of the test sheet of the phone expects a new document after a close from the recent apps
-- class: question
-- opened: 2026-12-20
-- due: 2027-01-20
-- extended: no
-- refs: `docs/android-test-sheet.md` (step 9), ADR-0219 item 2, TASK-0622
-On the S23 Ultra a close from the list of recent apps destroys the activity and keeps the process, so the next start takes the
-same document. The sheet expects an empty scene. The owner must say if a close from the recent apps keeps the part or ends it.
-Exit: the owner chooses, and the sheet or the program agrees with the choice.
 
 ## Accepted compromises
 
@@ -482,6 +435,61 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 
 ## Closed
 
+### R-0104 · Step 9 of the test sheet of the phone expects a new document after a close from the recent apps
+- class: question
+- opened: 2026-12-20
+- due: 2027-01-20
+- extended: no
+- refs: `docs/android-test-sheet.md` (step 9), ADR-0219 item 2, TASK-0622
+On the S23 Ultra a close from the list of recent apps destroys the activity and keeps the process, so the next start takes the
+same document. The sheet expects an empty scene. The owner must say if a close from the recent apps keeps the part or ends it.
+Exit: the owner chooses, and the sheet or the program agrees with the choice.
+Closed 2026-12-20 · answered · TASK-0624. The owner took A (answer 13): a close from the recent apps keeps the part, and step 9
+of the test sheet says so.
+
+### R-0036 · Fifteen findings of the fourth codebase review in the engine and the hosts have no task
+- class: debt
+- opened: 2026-10-08
+- due: 2027-04-06
+- extended: no
+- refs: `docs/reviews/2026-10-08-codebase-review.md` findings E25 to E39, TASK-0019
+A replayed Document can never get a command bus, so a load path cannot continue live (E25). After a
+divergence the backend keeps its bodies, and a handler exception escapes the replay raw (E27, E28).
+The version can go back through a cast of the log (E26). E29 to E39 are smaller defects in the replay,
+the queries, `/schema/backend`, the exit codes and the backend selection.
+Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
+Progress 2026-10-17: TASK-0067 corrected the open part of E36: each failure of the start of a host has a
+documented exit code (5 for each failure other than codes 1 to 4), and no failure of the start crashes.
+Progress 2026-10-31: TASK-0135 corrects E26 (the log is a read-only view), E29 (a cancelled replay throws
+`OperationCanceledException`) and E32 (a query of a body that the backend does not hold gives `E-GEOM-NATIVE-OP`).
+Progress 2026-10-31: TASK-0136 corrects E28 (an exception of a handler in a replay is a `ReplayDivergenceException`)
+and E30 (the backend of a replay is required). E27 stays: its refusal needs a member of `IGeometryBackend` that tells
+if the backend holds a body, which is a change of `Engine.Contracts` and needs the owner and an ADR.
+Progress 2026-10-31: TASK-0137 corrects E37 (with no library, a misspelled name gives its own error) and E31 (the
+comments of a repeated identifier, and the ".." of the message of a divergence). E25 stays: its correction needs a
+decision on the handover of the bus of a replay, and an open of a document file is the load path today.
+Progress 2026-10-31: TASK-0138 corrects E38 (the reason of a library that does not load gives a missing file or a
+platform with no payload).
+Progress 2026-10-31: TASK-0139 corrects E35 (ADR-0008 §9 lists `/schema/backend`, a gate holds the routes equal to
+the list, and the endpoint gives the identity of the backend).
+Progress 2026-10-31: TASK-0140 corrects E18 of R-0033, the only cause of E33; the next review judges E33 again.
+Progress 2026-10-31: the owner accepts E25 and E27 (questions Q1 A and Q2 A of the codebase review of 2026-10-31 (b),
+by the standing answer of 2026-10-31; TASK-0142 records it). E25: no production code replays a log, and the open of
+a document file is the load path that continues live. E27: its refusal needs a change of `Engine.Contracts`, and
+only a test or a script replays a log. E34 and E39 stay.
+Progress 2026-11-09: a check found E33 fixed by TASK-0140 (a sink must not throw, and each sink is tested), as the codebase
+review of 2026-10-31 (b) said. Open: E34 (the version of the backend is a constant, and the C API of Manifold gives no
+version) and E39 (the hosts choose the backend in three places).
+Progress 2026-11-30: the owner answered "One shared function" for E39 (TASK-0506, P0.205): row P0.206 gives the choice of
+the backend of the command line, of the server and of the desktop one function in `Engine.Geometry.Manifold`. E34 and E39
+stay until P0.206.
+Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204 item 6) fixed E39: `BackendChoice` in `Engine.Geometry.Manifold` is the one
+choice of the backend of the command line, the server, the desktop and the phone (the finding named two copies; the
+desktop and the phone held two more), and a test refuses a probe of the library outside that project. E34 stays.
+Progress 2026-12-20: the owner accepted E34 (answer 10 A, TASK-0624): the Manifold C API gives no version, so `/schema/backend`
+gives the pinned version.
+Closed 2026-12-20 · accepted · TASK-0624. Each of the fifteen findings is fixed or accepted by the owner (E34).
+
 ### R-0028 · Nine new findings in the engine and the hosts have no task
 - class: debt
 - opened: 2026-09-30
@@ -682,7 +690,6 @@ owner accepts the noise.
 Progress 2026-12-06: R37 (TASK-0525) found no fault of the SIXpack in its walk. The planning session proposes row K33, one
 tolerance from the global length value for the class of a contact, as the task of the exit. On 2026-12-06 the owner
 confirmed it: "Yes, K33 closes it". Row K33 closes this entry (TASK-0523).
-
 
 Closed 2026-12-08 · resolved · TASK-0537 · ADR-0225. A gap of at most 0.01 mm and an overlap whose mean thickness is at most
 0.01 mm are `Touching`, so the rounding of the placements no longer decides the class of a joined contact. The test of the
@@ -1759,8 +1766,6 @@ Seven positions in the solution register handlers. Therefore the determinism gat
 set of handlers that the hosts use. The architecture depends on this one test.
 Exit: the hosts and the tests use one handler catalog.
 Closed 2026-09-20 - resolved - TASK-0016, ADR-0016, v0.18
-
-
 
 ### R-0004 · The dependency direction gate does not exist
 - class: debt

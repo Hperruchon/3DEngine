@@ -19400,3 +19400,22 @@ New tests: 2. The test list holds 4112 (2488 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 16 low
 (V88 is fixed). No run failed since the entry v0.606: run 50618758996 of the branch of P0.254 (`83e26bde`) passed at attempt 1;
 TASK-0622 gets a line.
+
+## v0.608 — The answers of the owner on the thirteen questions of the open findings (P0.256, TASK-0624)
+
+On 2026-12-20 the session put thirteen questions to the owner, one for each open finding that needs a choice, and the owner
+answered "tout a" (all A). `tasks/TASK-0624-the-answers-on-the-open-findings.md` lists each answer. In order of work: the tests of
+V84, V246, T209 and T207 (answer 11); T32 (1); E84 (2); E262 (7); V242 (8); E24 part 2 (3); C1 (4), whose removal of `IBRepOps` and
+`IFeatureIdMap` from `Engine.Contracts` the owner approved with an ADR; T143 (5); and the measures of P1 (6) and V15 (9).
+
+Question 1 named by error the part of T32 that TASK-0057 fixed: a branch is judged from its merge base with `main`. The open part
+is on `main`, where the job judges the commits of the push only; its correction judges each commit after the last commit of
+`main` whose run passed.
+
+**Closed without code.** E34 is accepted (answer 10): the C API of Manifold gives no version, and R-0036 closes. V143 is accepted
+(answer 12): 100 relaunches showed no crash. R-0104 closes (answer 13): a close from the recent apps keeps the part, and step 9 of
+`docs/android-test-sheet.md` now says so. R-0027 and R-0033 get a progress line.
+
+New tests: 0. The test list holds 4112. Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium
+and 14 low (E34 and V143 are accepted). No run failed since the entry v0.607: run 50619791797 of the branch of P0.255 (`09800a4c`)
+and run 50619409954 of the merge `e7fd8eb7` on `main` passed at attempt 1; TASK-0623 gets a line.
