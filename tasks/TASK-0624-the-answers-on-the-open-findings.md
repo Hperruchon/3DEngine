@@ -74,3 +74,4 @@ Self-review: I read the whole diff before the commit.
 ## Progress
 
 - 2026-12-20: the answers, entry v0.608. Records the green run of TASK-0623. Closed at v0.608.
+- 2026-12-20: run 50620731176 of the branch (`2dbc4900`) passed at attempt 1; merged to `main` at `5f9db334` (TASK-0625).

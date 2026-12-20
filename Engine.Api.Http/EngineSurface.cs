@@ -70,7 +70,13 @@ public static class EngineSurface
         builder.Services.Configure<Microsoft.Extensions.Hosting.HostOptions>(options => options.ShutdownTimeout = ShutdownTimeout);
 
         builder.Services.AddSingleton(services => services.GetRequiredService<EngineHost>().Broadcaster);
-        builder.Services.AddSingleton(SubscriberOptions.Default);
+        // Finding T207 of the codebase review of 2026-11-28 (b), answer 11 of 2026-12-20 (TASK-0625, ADR-0005 section 5): a host
+        // in the environment Development has no limit for the subscribe frame. The factory of the tests gives each host that
+        // environment, and a runner that held the threads of the pool for more than the limit gave a valid frame the close 1007
+        // (main run 46113600404). A program runs in the environment Production unless its person sets another, so it keeps 30 s.
+        builder.Services.AddSingleton(services => services.GetRequiredService<Microsoft.Extensions.Hosting.IHostEnvironment>().EnvironmentName == Microsoft.Extensions.Hosting.Environments.Development
+            ? SubscriberOptions.Default with { SubscribeTimeout = Timeout.InfiniteTimeSpan }
+            : SubscriberOptions.Default);
 
         // ADR-0030 item 2: a host that registered its own folder keeps it.
         builder.Services.TryAddSingleton(services => new DocumentFolder(
