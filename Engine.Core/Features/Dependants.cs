@@ -76,7 +76,7 @@ public static class Dependants
 
     // Item 3: the dependants of the body, in the order of Kinds, and in each kind in the order of the log of the commands that
     // made them. The records of the Document are in no fixed order.
-    public static IReadOnlyList<DependantEntry> Of(Document document, Guid body)
+    public static IReadOnlyList<DependantEntry> Of(IDocumentView document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
         var list = FeatureList.Of(document);

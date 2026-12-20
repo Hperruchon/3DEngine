@@ -49,10 +49,10 @@ public sealed class KeptBooleanTests : IDisposable
     }
 
     private static Task<KernelSolid?> Solid(DocumentSession session, Guid body)
-        => session.Read((document, _) => KernelProjection.Of(document, body).Solid);
+        => session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
 
     private static Task<KernelSolid?> KeptSolid(DocumentSession session, Guid body)
-        => session.Read((document, _) => KernelProjection.OfRecord(document, document.Bodies.Single(record => record.Handle.Id == body)).Solid);
+        => session.Read((document, _) => KernelProjection.OfRecord(SectionView.Live(document), document.Bodies.Single(record => record.Handle.Id == body)).Solid);
 
     // A plate of 10 by 6 on the plane XY, extruded by the distance, with a datum on its side x = 10, and a box of 4 by 20 by 20
     // at x = 10 that cuts the part of the plate from x = 8 to x = 10. The part that stays is 8 by 6 by the distance, and the

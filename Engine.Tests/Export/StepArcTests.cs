@@ -85,7 +85,7 @@ public sealed class StepArcTests
         var session = Session(backend);
         var bulge = await ArcExtrude(session, bite: false);
         var (brep, curves) = await session.ReadGeometry((document, _) =>
-            (Brep.Of(KernelProjection.Of(document, bulge).Solid!), KernelProjection.Curves(document, bulge)));
+            (Brep.Of(KernelProjection.Of(SectionView.Live(document), bulge).Solid!), KernelProjection.Curves(SectionView.Live(document), bulge)));
         var (tag, curve) = curves.Single();
         IReadOnlyList<StepRings.Band> Bands(SideCurve changed) => StepRings.Bands(brep, new Dictionary<FaceTag, SideCurve> { [tag] = changed }, new HashSet<int>());
 

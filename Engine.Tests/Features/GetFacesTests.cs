@@ -380,7 +380,7 @@ public sealed class GetFacesTests
         var body = await Extrude(session, sketch.Id, 3);
         var handler = new GetFacesQueryHandler();
         Task<FacesInfo> Run() => session.ReadGeometry((document, geometry) =>
-            (FacesInfo)handler.Handle(new GetFacesQuery { BodyId = body }, document, geometry, default).Result.Result!);
+            (FacesInfo)handler.Handle(new GetFacesQuery { BodyId = body }, SectionView.Live(document), geometry, default).Result.Result!);
 
         var first = await Run();
         var second = await Run();
@@ -417,7 +417,7 @@ public sealed class GetFacesTests
         Assert.Equal(new[] { notched, away }.Order(), bodies.Order());
         foreach (var body in bodies)
         {
-            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(document, body));
+            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body));
             Assert.True(solid is not null, reason);
             var points = solid!.Polygons.SelectMany(polygon => polygon.Vertices).Select(p => p.ToDoubles()).ToList();
             var box = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;

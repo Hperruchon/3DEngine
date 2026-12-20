@@ -74,11 +74,13 @@ public sealed partial class Proposals : IDisposable
     // DocumentSession.Read and gives the Document, so each later commit marks the proposal (item 4). ADR-0185 item 3: the
     // proposal keeps a copy of the log for its first preview, made here under the serial lock.
     // ADR-0242 item 3: targets holds the bodies, faces and edges that the proposal names, which the window draws in amber.
-    public Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, Document document, IReadOnlyList<SelectionPath>? targets = null)
+    public Proposal? Add(string summary, IReadOnlyList<(ProposedCommand Text, Command Command)> commands, IDocumentView view, IReadOnlyList<SelectionPath>? targets = null)
     {
         ArgumentNullException.ThrowIfNull(summary);
         ArgumentNullException.ThrowIfNull(commands);
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         if (commands.Count == 0 && targets is not { Count: > 0 })
             throw new ArgumentException("A proposal with no command is a question, which names at least one target.", nameof(commands));
         lock (_lock)

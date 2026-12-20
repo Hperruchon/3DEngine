@@ -305,12 +305,13 @@ public sealed class DocumentSession
         return rest(ct);
     }
 
-    // A read of the Document and of the event sink in the section. The function
-    // must not keep a reference to the Document after it returns: a reference
-    // that leaves the section is a reader with no lock again.
-    public async Task<T> Read<T>(Func<Document, IEventSink, T> read, CancellationToken ct = default)
+    // A read of the Document and of the events in the section. ADR-0279 items 3 and 4 (P0.251, TASK-0619; finding E19): the
+    // function gets a view that the end of the section closes, so a reference that leaves the section throws at its next
+    // use, and it gets the events without Append.
+    public async Task<T> Read<T>(Func<IDocumentView, IEventLog, T> read, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(read);
+        SectionView? view = null;
 
         RefuseReentry();
         RefuseClosed();
@@ -318,10 +319,12 @@ public sealed class DocumentSession
         Hold();
         try
         {
-            return read(_document, _events);
+            view = new SectionView(_document, _events);
+            return read(view, view);
         }
         finally
         {
+            view?.Close();
             Release();
         }
     }
@@ -329,9 +332,11 @@ public sealed class DocumentSession
     // ADR-0048 item 3 (phase P8g, TASK-0157): a read of the Document and of the geometry of its bodies in the
     // section, as a query reads them, for an export that is not a query. The function must not keep a
     // reference to the Document or to the backend after it returns.
-    public async Task<T> ReadGeometry<T>(Func<Document, Engine.Contracts.Geometry.IGeometryBackend, T> read, CancellationToken ct = default)
+    // ADR-0279 item 4 (TASK-0619): the function gets the view of the Document that the end of the section closes.
+    public async Task<T> ReadGeometry<T>(Func<IDocumentView, Engine.Contracts.Geometry.IGeometryBackend, T> read, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(read);
+        SectionView? view = null;
 
         RefuseReentry();
         RefuseClosed();
@@ -339,10 +344,12 @@ public sealed class DocumentSession
         Hold();
         try
         {
-            return read(_document, _backend);
+            view = new SectionView(_document, _events);
+            return read(view, _backend);
         }
         finally
         {
+            view?.Close();
             Release();
         }
     }

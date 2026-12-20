@@ -268,7 +268,7 @@ public sealed class ProposedSheetTests
                 var logBefore = await surface.Host.Session.Read((document, _) => document.Log.Count);
                 var read = await ReadOf(surface.Host.Session, card.Id, sheet, await Sketches(surface.Host.Session));
                 Assert.Equal(logBefore, await surface.Host.Session.Read((document, _) => document.Log.Count));
-                Assert.Empty(await surface.Host.Session.Read((document, _) => document.Sheets));
+                Assert.Empty(await surface.Host.Session.Read((document, _) => document.Sheets.ToArray()));
 
                 Assert.Equal((Sheet, "Proposed", 297.0, 210.0), (read.NewSheet!.SheetId, read.NewSheet.Name, read.NewSheet.Width, read.NewSheet.Height));
                 Assert.Equal(["Front 2:1", "Top 2:1", "Right 2:1"], read.Boxes.Select(box => box.Name));

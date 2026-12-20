@@ -112,7 +112,7 @@ public sealed class PatternTests : IDisposable
         {
             var record = await Record(session, copies[k]);
             Assert.Equal(turned with { Dx = expected[k].Item1, Dy = expected[k].Item2 }, record.Placement);
-            var graph = await session.Read((document, _) => FeatureGraph.Of(document).Placement(copies[k]));
+            var graph = await session.Read((document, _) => FeatureGraph.Of(SectionView.Live(document)).Placement(copies[k]));
             Assert.Equal(record.Placement, graph);
         }
     }

@@ -63,7 +63,7 @@ public sealed class HoleCommandTests : IDisposable
 
     // The exact volume of the kernel solid of the live body.
     private static Task<Rational> KernelVolume(DocumentSession session, Guid body)
-        => session.Read((document, _) => KernelProjection.Of(document, body).Solid!.Volume());
+        => session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid!.Volume());
 
     // The exact volume of a cylinder of the circle of 64 vertices of ADR-0040 with the radius and the height.
     private static Rational Prism(double radius, double height)
@@ -106,7 +106,7 @@ public sealed class HoleCommandTests : IDisposable
         Assert.Equal(12000 - (36 * Math.PI), mass.Volume, 9);
         Assert.Equal(new Aabb(-20, -15, -5, 20, 15, 5), await Box(session, hole));
 
-        var curves = await session.Read((document, _) => KernelProjection.Curves(document, hole));
+        var curves = await session.Read((document, _) => KernelProjection.Curves(SectionView.Live(document), hole));
         var wall = curves[new FaceTag(hole, HoleTool.Wall)];
         Assert.Equal(Engine.Core.Drawing.SideCurveKind.Cylinder, wall.Kind);
         Assert.Equal((5.0, 3.0, 5.75), wall.Base.ToDoubles());

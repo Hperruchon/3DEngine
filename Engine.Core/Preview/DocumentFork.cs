@@ -151,7 +151,7 @@ public static class DocumentFork
     }
 
     // ADR-0246 item 6: the dependants of each removed body whose consumer is a RemoveBody, as an array.
-    private static Features.DependantEntry[] Dependants(Document document, IReadOnlyList<Guid> removed)
+    private static Features.DependantEntry[] Dependants(IDocumentView document, IReadOnlyList<Guid> removed)
     {
         var list = Features.FeatureList.Of(document);
         return [.. removed.Where(body => list.Consumer(body) is Commands.RemoveBodyCommand).SelectMany(body => Features.Dependants.Of(document, body))];
@@ -177,7 +177,7 @@ public static class DocumentFork
         CloseSession(session);
     }
 
-    private static (BodyRecord[] Bodies, Engine.Contracts.Sketch.SketchRecord[] Sketches, Engine.Contracts.Joints.JointRecord[] Joints) Records(Document document, IEventSink events)
+    private static (BodyRecord[] Bodies, Engine.Contracts.Sketch.SketchRecord[] Sketches, Engine.Contracts.Joints.JointRecord[] Joints) Records(IDocumentView document, IEventLog events)
         => ([.. document.Bodies], [.. document.Sketches], [.. document.Joints]);
 
     // The replay of the copy in a new session on the backend. It applies each entry one time, with no look-up in the
@@ -244,7 +244,7 @@ public sealed record ForkSource(long Version, IReadOnlyList<LogEntry> Log, strin
 {
     public Guid DocumentId { get; init; }
 
-    public static ForkSource Of(Document document)
+    public static ForkSource Of(IDocumentView document)
     {
         ArgumentNullException.ThrowIfNull(document);
         return new ForkSource(document.Version, [.. document.Log], document.LengthUnit, document.Kind) { DocumentId = document.DocumentId };

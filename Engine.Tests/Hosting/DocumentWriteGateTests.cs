@@ -284,7 +284,7 @@ public class DocumentWriteGateTests
             [],
             ""));
         state = state with { Values = [.. state.Records.Select(record => JsonSerializer.Serialize(record, record.GetType()))] };
-        var hash = await scene.Session.ReadGeometry((document, backend) => CrossPlatformProbe.State(document, backend).Hash);
+        var hash = await scene.Session.ReadGeometry((document, backend) => CrossPlatformProbe.State(SectionView.Live(document), backend).Hash);
         return state with { Hash = hash };
     }
 

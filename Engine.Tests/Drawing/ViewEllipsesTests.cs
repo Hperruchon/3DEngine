@@ -168,7 +168,7 @@ public sealed class ViewEllipsesTests
         var cylinder = await Body(session, new CreateCylinderCommand { Radius = 10, Height = 20 });
         await Body(session, new RotateCommand { BodyId = cylinder, Qw = Math.Sqrt(0.8), Qx = Math.Sqrt(0.2), Qy = 0, Qz = 0 });
 
-        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Front)));
+        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Front)));
 
         Assert.Empty(skipped);
         var arcs = lines.Where(line => line.Ellipse is not null).ToArray();

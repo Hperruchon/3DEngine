@@ -44,10 +44,12 @@ public sealed class FeatureList
     private FeatureList(Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? placedBy = null) => _placedBy = placedBy;
 
     // The list of the Document, advanced to the end of its log. The log of a Document only grows (ADR-0020).
-    public static FeatureList Of(Document document)
+    public static FeatureList Of(IDocumentView document)
     {
-        var list = Lists.GetValue(document, owner => new FeatureList(step => CommandBus.PlacedBy(owner, step)));
-        list.Advance(document.Log);
+        // ADR-0279 item 5 (TASK-0619): the cache has the Document as its key, also for a view of a read of the session.
+        var live = SectionView.Live(document);
+        var list = Lists.GetValue(live, owner => new FeatureList(step => CommandBus.PlacedBy(owner, step)));
+        list.Advance(live.Log);
         return list;
     }
 

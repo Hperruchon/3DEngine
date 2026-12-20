@@ -317,7 +317,7 @@ public sealed class MeasureQueryTests
         var box = await Box(session, 4, 4, 4);
 
         var mass = await Mass(session, cut);
-        var facets = await session.Read((document, _) => KernelProjection.Of(document, cut).Solid!.Volume().ToDouble());
+        var facets = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), cut).Solid!.Volume().ToDouble());
         Assert.True(mass.Facets);
         Assert.Equal(facets, mass.Volume);
         var curve = 4000 - (10 * ((9 * Math.PI) - (9 * Math.Acos(1.0 / 3)) + Math.Sqrt(8)));

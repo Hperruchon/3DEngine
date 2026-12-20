@@ -140,7 +140,7 @@ public sealed class StepCylinderTests
         var session = Session(backend);
         var cylinder = await Body(session, new CreateCylinderCommand { Radius = 10, Height = 20 });
         var (brep, curves) = await session.ReadGeometry((document, _) =>
-            (Brep.Of(KernelProjection.Of(document, cylinder).Solid!), KernelProjection.Curves(document, cylinder)));
+            (Brep.Of(KernelProjection.Of(SectionView.Live(document), cylinder).Solid!), KernelProjection.Curves(SectionView.Live(document), cylinder)));
         var (tag, curve) = curves.Single();
         IReadOnlyList<StepRings.Ring> Rings(SideCurve changed) => StepRings.Of(brep, new Dictionary<FaceTag, SideCurve> { [tag] = changed }, new HashSet<int>());
 

@@ -38,9 +38,11 @@ public static class PdfExport
     private const int DigitWidth = 556;
 
     // The file of the live sheet with the identifier, with each body that gives no lines, or E-SHEET-NOT-FOUND.
-    public static (byte[]? Content, IReadOnlyList<SheetSkippedBody> Skipped, ErrorDetail? Error) Write(Document document, Guid sheetId, CancellationToken ct = default)
+    public static (byte[]? Content, IReadOnlyList<SheetSkippedBody> Skipped, ErrorDetail? Error) Write(IDocumentView view, Guid sheetId, CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         if (document.Sheets.FirstOrDefault(sheet => sheet.Id == sheetId) is not { } record)
             return (null, [], new ErrorDetail(DiagnosticCodes.SheetNotFound, $"No live sheet with id '{sheetId}' exists in the document."));
 

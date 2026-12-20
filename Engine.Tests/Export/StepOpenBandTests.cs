@@ -87,7 +87,7 @@ public sealed class StepOpenBandTests
         var moved = await Output(session, new TranslateCommand { BodyId = box, Dx = 12, Dy = 0, Dz = 0 }, "bodyId");
         var cut = await Output(session, new SubtractCommand { MinuendBodyId = cylinder, SubtrahendBodyId = moved }, "bodyId");
         var (brep, curves) = await session.ReadGeometry((document, _) =>
-            (Brep.Of(KernelProjection.Of(document, cut).Solid!), KernelProjection.Curves(document, cut)));
+            (Brep.Of(KernelProjection.Of(SectionView.Live(document), cut).Solid!), KernelProjection.Curves(SectionView.Live(document), cut)));
         var (tag, curve) = curves.Single();
         IReadOnlyList<StepRings.Band> Bands(SideCurve changed) => StepRings.Bands(brep, new Dictionary<FaceTag, SideCurve> { [tag] = changed }, new HashSet<int>());
 
@@ -108,7 +108,7 @@ public sealed class StepOpenBandTests
         var moved = await Output(session, new TranslateCommand { BodyId = box, Dx = 12, Dy = 0, Dz = 0 }, "bodyId");
         var cut = await Output(session, new SubtractCommand { MinuendBodyId = cylinder, SubtrahendBodyId = moved }, "bodyId");
         var (brep, curves) = await session.ReadGeometry((document, _) =>
-            (Brep.Of(KernelProjection.Of(document, cut).Solid!), KernelProjection.Curves(document, cut)));
+            (Brep.Of(KernelProjection.Of(SectionView.Live(document), cut).Solid!), KernelProjection.Curves(SectionView.Live(document), cut)));
         var band = Assert.Single(StepRings.Bands(brep, curves, new HashSet<int>()));
         var facets = band.Faces.ToHashSet();
         var corners = 0;

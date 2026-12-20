@@ -151,6 +151,8 @@ Progress 2026-12-20: the owner took A for E21 and E19 (TASK-0615, the codebase r
 gets a release, with an ADR, and a read of the session gets a read-only view of the Document, each in a task of its own.
 Progress 2026-12-20: TASK-0617 (P0.249, ADR-0277) fixed E21: `IGeometryBackend.Release`, and the bus frees each solid of a
 command that does not commit. Open: E19 in part, E24 part 2.
+Progress 2026-12-20: TASK-0619 (P0.251, ADR-0279) fixed E19: a read of the session gets a view of the Document that the
+end of the section closes, and the events with no `Append`. Open: E24 part 2.
 
 ### R-0036 · Fifteen findings of the fourth codebase review in the engine and the hosts have no task
 - class: debt

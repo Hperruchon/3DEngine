@@ -101,8 +101,8 @@ public sealed class InstanceTests : IDisposable
         Assert.Equal(twinFaces.Select(face => face.Area), faces.Select(face => face.Area));
 
         // Item 1: the owned kernel builds the solid of the instance from the solid of its source, at the placement of the instance.
-        var solid = await session.Read((document, _) => KernelProjection.Of(document, instance));
-        var twinSolid = await session.Read((document, _) => KernelProjection.Of(document, twin));
+        var solid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), instance));
+        var twinSolid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), twin));
         Assert.NotNull(solid.Solid);
         Assert.Equal(twinSolid.Solid!.Polygons.Count, solid.Solid!.Polygons.Count);
         Assert.Equal(twinSolid.Solid.Polygons.SelectMany(polygon => polygon.Vertices), solid.Solid.Polygons.SelectMany(polygon => polygon.Vertices));

@@ -170,13 +170,13 @@ public sealed class FaceGoneTests
         var record = await session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == body));
         Assert.NotEqual(record.Handle.Id, record.GeometryKey);
 
-        var (solid, _) = await session.Read((document, _) => Engine.Core.Features.KernelProjection.OfRecord(document, record));
+        var (solid, _) = await session.Read((document, _) => Engine.Core.Features.KernelProjection.OfRecord(SectionView.Live(document), record));
         Assert.NotNull(solid);
         var documentId = await session.Read((document, _) => document.DocumentId);
         Assert.True(Engine.Core.Features.KernelProjection.IsKept(documentId, record.GeometryKey));
 
         var faulted = record with { Fault = new BodyFault(DiagnosticCodes.SketchRebuildFailed, "A test fault.") };
-        var (none, reason) = await session.Read((document, _) => Engine.Core.Features.KernelProjection.OfRecord(document, faulted));
+        var (none, reason) = await session.Read((document, _) => Engine.Core.Features.KernelProjection.OfRecord(SectionView.Live(document), faulted));
         Assert.Null(none);
         Assert.Contains(DiagnosticCodes.SketchRebuildFailed, reason, StringComparison.Ordinal);
     }

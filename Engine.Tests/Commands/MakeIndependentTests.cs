@@ -49,7 +49,7 @@ public sealed class MakeIndependentTests : IDisposable
     private static async Task<((double, double, double) Backend, (double, double, double) Kernel)> Extent(DocumentSession session, Guid body)
     {
         var aabb = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
-        var solid = await session.Read((document, _) => KernelProjection.Of(document, body).Solid);
+        var solid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
         Assert.NotNull(solid);
         var points = solid.Polygons.SelectMany(polygon => polygon.Vertices).Select(vertex => vertex.ToDoubles()).ToList();
         return ((Math.Round(aabb.MinX, 9), Math.Round(aabb.MaxX, 9), Math.Round(aabb.MaxZ, 9)),
@@ -115,14 +115,14 @@ public sealed class MakeIndependentTests : IDisposable
         Assert.Equal(((40.0, 50.0, 12.0), (40.0, 50.0, 12.0)), await Extent(session, body));
         Assert.Equal(((20.0, 30.0, 130.0), (20.0, 30.0, 130.0)), await Extent(session, copies[0]));
         var bodies = await session.Read((document, _) => document.Bodies.ToList());
-        var solid = await session.Read((document, _) => KernelProjection.Of(document, body).Solid);
+        var solid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
         session.Close();
 
         using var second = new ManifoldGeometryBackend();
         var opened = NewSession(second);
         await DocumentFile.Open(opened, path);
         Assert.Equal(bodies, await opened.Read((document, _) => document.Bodies.ToList()));
-        var again = await opened.Read((document, _) => KernelProjection.Of(document, body).Solid);
+        var again = await opened.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
         Assert.Equal(solid!.Polygons.SelectMany(p => p.Vertices), again!.Polygons.SelectMany(p => p.Vertices));
         opened.Close();
     }

@@ -26,9 +26,11 @@ public static class StepExport
 
     // Item 2: the file of each live body in the order of its handle, or E-EXPORT-BODY-FAILED for the first body that the
     // owned kernel does not give as closed planar shells.
-    public static (byte[]? Content, ErrorDetail? Error) Write(Document document)
+    public static (byte[]? Content, ErrorDetail? Error) Write(IDocumentView view)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         var solids = new List<(Guid Body, string? Name, Brep Brep)>();
         var curves = new Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>>();
         foreach (var record in document.Bodies.OrderBy(body => body.Handle.Id))

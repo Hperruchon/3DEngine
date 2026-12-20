@@ -114,3 +114,4 @@ Self-review: I read the whole diff before the commit. It found a blank line afte
 - 2026-12-20: the constraint, the callers, two tests, one injection (the constraint out of `QueryResult`: the test of the shape
   failed), ADR-0278, entry v0.602. Records the green run of TASK-0617. Closed at
   v0.602.
+- 2026-12-20: run 50563567951 of the branch (`26442d7f`) passed at attempt 1; merged to `main` at `15d16b0b` (TASK-0619).

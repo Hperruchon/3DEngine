@@ -141,8 +141,8 @@ public sealed class ViewCurvesTests
         var moved = await Output(session, new TranslateCommand { BodyId = tool, Dx = 20, Dy = 0, Dz = 0 }, "bodyId");
         await Output(session, new SubtractCommand { MinuendBodyId = disc, SubtrahendBodyId = moved }, "bodyId");
 
-        var (top, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Top)));
-        var (front, _) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Front)));
+        var (top, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Top)));
+        var (front, _) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Front)));
 
         Assert.Empty(skipped);
         Assert.Equal(new[] { new ViewCircle((20, 0), 3), new ViewCircle((20, 0), 7) }, top.Select(line => line.Circle).OrderBy(circle => circle!.Radius));
