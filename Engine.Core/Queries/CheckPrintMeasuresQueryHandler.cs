@@ -29,7 +29,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
             ["bodyIds"] = new("array"),
             ["walls"] = new("array"),
             ["gap"] = new("object"),
-            ["contacts"] = new("integer"),
+            ["contacts"] = new("integer", Unit: UnitKinds.Count),
             ["basis"] = new("string"),
             ["limits"] = new("array"),
         };

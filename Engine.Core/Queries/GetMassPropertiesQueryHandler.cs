@@ -24,7 +24,7 @@ public sealed class GetMassPropertiesQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["volume"] = new("number"),
+            ["volume"] = new("number", Unit: UnitKinds.Volume),
             ["centre"] = new("object"),
             ["facets"] = new("boolean"),
         };

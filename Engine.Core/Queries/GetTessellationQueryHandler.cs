@@ -22,8 +22,8 @@ public sealed class GetTessellationQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["vertexCount"] = new("integer"),
-            ["triangleCount"] = new("integer"),
+            ["vertexCount"] = new("integer", Unit: UnitKinds.Count),
+            ["triangleCount"] = new("integer", Unit: UnitKinds.Count),
             ["positions"] = new("array"),
             ["indices"] = new("array"),
         };

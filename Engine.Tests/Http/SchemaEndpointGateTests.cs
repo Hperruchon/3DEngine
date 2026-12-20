@@ -97,12 +97,27 @@ public class SchemaEndpointGateTests : IClassFixture<WebApplicationFactory<Progr
         Assert.True(problems.Length == 0, "ADR-0060 item 6:\n  " + string.Join("\n  ", problems));
     }
 
-    // ADR-0060 item 2, amended by ADR-0112 item 2 (TASK-0335) and by ADR-0226 item 3 (TASK-0538). A new unit needs a change of
+    // ADR-0287 item 2 (TASK-0635, R-0053): each number and each integer of the outputs of a command and of the result of a query
+    // declares one unit of the vocabulary too. A member of an object or of an array waits for the nested schema of ADR-0013.
+    [Fact]
+    public void Each_Number_Of_An_Output_Or_A_Result_Declares_One_Unit_Of_The_Vocabulary()
+    {
+        var host = (EngineHost)_factory.Services.GetService(typeof(EngineHost))!;
+
+        var problems = host.CommandRegistry.Handlers
+            .SelectMany(h => UnitProblems(h.CommandName + " (output)", h.Outputs))
+            .Concat(host.QueryRegistry.Handlers.SelectMany(h => UnitProblems(h.QueryName + " (result)", h.Result)))
+            .ToArray();
+
+        Assert.True(problems.Length == 0, "ADR-0287 item 2:\n  " + string.Join("\n  ", problems));
+    }
+
+    // ADR-0060 item 2, amended by ADR-0112 item 2 (TASK-0335), by ADR-0226 item 3 (TASK-0538) and by ADR-0287 item 1 (TASK-0635). A new unit needs a change of
     // the record, not only of the code.
     [Fact]
     public void The_Unit_Vocabulary_Is_The_List_Of_ADR_0060()
         => Assert.Equal(
-            ["length", "pixel", "scale", "cosine", "sine", "sign", "constraint-value", "direction", "count", "quaternion", "requirement-value"],
+            ["length", "pixel", "scale", "cosine", "sine", "sign", "constraint-value", "direction", "count", "quaternion", "requirement-value", "volume"],
             UnitKinds.All);
 
     // The acceptance criteria of TASK-0186: the wire gives the unit of a field, the map
@@ -119,7 +134,12 @@ public class SchemaEndpointGateTests : IClassFixture<WebApplicationFactory<Progr
         Assert.Equal("pixel", calibrate.GetProperty("parameters").GetProperty("x1").GetProperty("unit").GetString());
         Assert.False(calibrate.GetProperty("parameters").GetProperty("imageId").TryGetProperty("unit", out _));
         Assert.False(calibrate.GetProperty("parameters").GetProperty("imageId").TryGetProperty("unitBy", out _));
-        Assert.False(calibrate.GetProperty("outputs").GetProperty("scale").TryGetProperty("unit", out _));
+        // ADR-0287 item 2 (TASK-0635): an output declares its unit too; until R-0053 this field had none.
+        Assert.Equal("scale", calibrate.GetProperty("outputs").GetProperty("scale").GetProperty("unit").GetString());
+        var box3 = JsonDocument.Parse(await client.GetStringAsync("/schema/queries/GetBoundingBox@1")).RootElement;
+        Assert.Equal("length", box3.GetProperty("result").GetProperty("minX").GetProperty("unit").GetString());
+        var mass = JsonDocument.Parse(await client.GetStringAsync("/schema/queries/GetMassProperties@1")).RootElement;
+        Assert.Equal("volume", mass.GetProperty("result").GetProperty("volume").GetProperty("unit").GetString());
 
         var constraint = JsonDocument.Parse(await client.GetStringAsync("/schema/commands/AddSketchConstraint@1")).RootElement;
         var value = constraint.GetProperty("parameters").GetProperty("value");

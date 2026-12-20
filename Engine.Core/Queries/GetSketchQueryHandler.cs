@@ -32,7 +32,7 @@ public sealed class GetSketchQueryHandler : IQueryHandler
             ["arcs"] = new("array"),
             ["constraints"] = new("array"),
             ["solved"] = new("boolean"),
-            ["freedom"] = new("integer"),
+            ["freedom"] = new("integer", Unit: UnitKinds.Count),
             ["references"] = new("array"),
             ["frame"] = new("object"),
             ["fixedLengths"] = new("array"),

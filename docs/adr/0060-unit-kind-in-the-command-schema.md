@@ -7,7 +7,7 @@ date: 2026-11-05
 supersedes: []
 superseded-by: []
 amends: ['0013']
-amended-by: ['0071', '0112', '0226']
+amended-by: ['0071', '0112', '0226', '0287']
 affects:
   - Engine.Contracts/Schema/**
   - Engine.Core/Commands/**
@@ -101,3 +101,4 @@ same date the owner chose `constraint-value` for `SetSketchConstraintValue`, `sc
 - 2026-11-10 · TASK-0335 · ADR-0112 item 2 amends item 2: the vocabulary adds `quaternion` for the four numbers of `Rotate`.
 - 2026-12-09 · TASK-0538 · ADR-0226 item 3 amends item 2: the vocabulary adds `requirement-value` for the value of
   `AddRequirement`.
+- 2026-12-20 · TASK-0635 · Amended by ADR-0287: item 2 gets volume, and item 7 is replaced: outputs and results declare units (R-0053).

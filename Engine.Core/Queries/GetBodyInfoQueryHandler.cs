@@ -27,7 +27,7 @@ public sealed class GetBodyInfoQueryHandler : IQueryHandler
             ["kind"] = new("string"),
             ["name"] = new("string"),
             ["visible"] = new("boolean"),
-            ["distance"] = new("number", Required: false),
+            ["distance"] = new("number", Required: false, Unit: UnitKinds.Length),
             // ADR-0191 item 8 (TASK-0474): the seven numbers of the placement, null at the identity.
             ["placement"] = new("object", Required: false),
         };

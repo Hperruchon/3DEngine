@@ -37,7 +37,7 @@ public sealed class GetDistanceQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["distance"] = new("number"),
+            ["distance"] = new("number", Unit: UnitKinds.Length),
             ["pointA"] = new("object"),
             ["pointB"] = new("object"),
         };

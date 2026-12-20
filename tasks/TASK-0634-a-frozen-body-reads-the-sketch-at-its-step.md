@@ -73,3 +73,4 @@ records are immutable, so this costs two dictionaries of references for each ste
 ## Progress
 
 - 2026-12-20: opened from R-0103, written, proved by injection, and closed at v0.618.
+- 2026-12-20: run 50681502716 of the branch (`80678e16`) failed at attempt 1 (the artifact of the determinism hash of the macOS gate timed out at upload) and passed at attempt 2; merged to `main` at `a9e85f62` (TASK-0635).
