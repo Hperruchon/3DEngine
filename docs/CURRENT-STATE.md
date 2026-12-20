@@ -19524,3 +19524,21 @@ New tests: 1. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 6
 and run 50623559292 of the merge `09bd9f76` on `main` passed at attempt 1; TASK-0627 gets a line. Two earlier pushes of that
 branch were replaced by a force push: `1b35c717` was refused by the local judge after its commit (a chain with no pipefail), and its
 run was cancelled before it ended.
+
+## v0.613 — The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts (P0.261, TASK-0629)
+
+Finding C1 of the codebase review of 2026-09-23 (R-0027), answer 4 of the owner (TASK-0624): A, with an ADR. The owner approved
+this change of the public shape of `Engine.Contracts` (ADR-0282).
+
+- `Engine.Contracts/Geometry/IBRepOps.cs` and `Engine.Contracts/Geometry/IFeatureIdMap.cs` are gone. They were empty interfaces
+  that no backend implemented and no handler asked for. No command, event or saved document named them.
+- The three tests that asked a backend for them and got null are gone: two in `InProcessMeshBackendTests` and one in
+  `ManifoldGeometryBackendTests`.
+- `InProcessMeshBackendTests.No_Public_Interface_Of_The_Contracts_Is_An_Empty_Marker` refuses a public interface of
+  `Engine.Contracts` with no member. Injection: `IBRepOps` back; the test failed and named it.
+- ADR-0001 item 2 and ADR-0012 name the two markers as removed, with a History line. The glossary and `docs/INDEX.md` no longer
+  name them. The flags `BRep` and `FaceIds` of `BackendCapabilities` stay (ADR-0282 item 3).
+
+New tests: 1, and 3 removed. The test list holds 4118 (2492 in `Engine.Tests`). Open entries: 6 of 15. New diagnostic codes: 0.
+Open findings: 0 critical, 0 high, 0 medium and 6 low. No run failed since the entry v0.612: run 50624841121 of the branch of
+P0.260 (`de7fdf38`) and run 50624553345 of the merge `34dda2ee` on `main` passed at attempt 1; TASK-0628 gets a line.

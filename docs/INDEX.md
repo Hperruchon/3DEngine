@@ -15,7 +15,7 @@ it is not correct and it must not be used.
 | Path | Purpose |
 |---|---|
 | `Engine.Contracts/` | Design-truth contracts: the wire and record types that every consumer shares. Zero project references. A change to its public shape needs an ADR ([templates.md](templates.md), section 1). |
-| `Engine.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, reserved `IBRepOps` and `IFeatureIdMap`, `BackendCapabilities`). |
+| `Engine.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, `BackendCapabilities`). |
 | `Engine.Contracts/Handlers/` | Handler abstractions (`ICommandHandler`, `IQueryHandler`) and their result records. |
 | `Engine.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
 | `Engine.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References only `Engine.Contracts`. |

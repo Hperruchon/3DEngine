@@ -78,14 +78,6 @@ public class ManifoldGeometryBackendTests
     }
 
     [NativeManifoldFact]
-    public void TryGet_Returns_Null_For_Reserved_Capabilities()
-    {
-        using var backend = NewBackend();
-        Assert.Null(backend.TryGet<IBRepOps>());
-        Assert.Null(backend.TryGet<IFeatureIdMap>());
-    }
-
-    [NativeManifoldFact]
     public void CreateBox_Then_GetBoundingBox_Returns_Origin_Centered_Aabb()
     {
         using var backend = NewBackend();

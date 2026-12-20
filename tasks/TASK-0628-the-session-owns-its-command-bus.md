@@ -69,3 +69,4 @@ Self-review: the change of `Engine.Contracts` is internal; ADR-0281 is in the sa
 
 - 2026-12-20: opened from answer 3 of TASK-0624.
 - 2026-12-20: the change, entry v0.612. Records the green run of TASK-0627. Closed at v0.612.
+- 2026-12-20: run 50624841121 of the branch (`de7fdf38`) passed at attempt 1; merged to `main` at `9b33930a` (TASK-0629).
