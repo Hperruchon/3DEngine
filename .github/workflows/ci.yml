@@ -401,6 +401,11 @@ jobs:
     # "Contract-touched-needs-ADR" checked on a range of commits until then. For a
     # pull request the judge reads the commits after the merge base with main;
     # the push of the branch judges each of them.
+    # Finding T32 (TASK-0626, ADR-0280): on main the judge starts at the last commit whose
+    # job of the write set passed, so it reads the list of the runs of this workflow.
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -455,8 +460,9 @@ jobs:
           fi
 
       # One commit at a time, and not the whole branch. A task governs the commit
-      # that carries it (TASK-0026). On main the judge reads each commit of the
-      # push. On a branch it reads each commit after the merge base with main, so
+      # that carries it (TASK-0026). On main the judge reads each commit after the
+      # newest commit of main whose job of the write set passed (finding T32,
+      # TASK-0626). On a branch it reads each commit after the merge base with main, so
       # a green later push cannot hide a red earlier one (finding T32). The judge
       # also holds the contract rule: a commit that changes Engine.Contracts/
       # changes docs/adr/ too (finding T26). eng/write-set-check/Judge.cs holds the
@@ -469,6 +475,7 @@ jobs:
         env:
           REF: ${{ github.ref }}
           PUSH_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # The shell of a step stops at the first failed command (bash -e), so each
           # exit code is caught with `|| status=$?` and read after the command.
@@ -476,7 +483,25 @@ jobs:
           judge="$RUNNER_TEMP/judge-bin/write-set-check.dll"
           status=0
           if [ "$REF" = refs/heads/main ]; then
-            dotnet "$judge" --range "$PUSH_BEFORE" --strict || status=$?
+            # Finding T32 (TASK-0626, ADR-0280): the base is the newest commit of main, at or
+            # before the tip before this push, whose job of the write set passed. A commit that
+            # the judge refused stays in the range of each later push, so a green later push
+            # cannot hide it. With no such run in the last 30, or when the list cannot be read,
+            # the base is the tip before the push, as until TASK-0626.
+            base="$PUSH_BEFORE"
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30" \
+              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') || { echo "::warning title=Write set::the list of the runs of main cannot be read"; runs=""; }
+            while read -r id sha; do
+              [ -n "$id" ] || continue
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
+                --jq '[.jobs[] | select(.name == "Write set of the governing task") | .conclusion] | first') || passed=""
+              if [ "$passed" = success ] && git merge-base --is-ancestor "$sha" "$PUSH_BEFORE" 2>/dev/null; then
+                base="$sha"
+                break
+              fi
+            done <<< "$runs"
+            echo "base of the range: $base (the tip before the push: $PUSH_BEFORE)"
+            dotnet "$judge" --range "$base" --strict || status=$?
           else
             dotnet "$judge" --merge-base origin/main || status=$?
           fi

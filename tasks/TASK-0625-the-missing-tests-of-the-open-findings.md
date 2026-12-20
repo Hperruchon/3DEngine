@@ -77,3 +77,4 @@ Self-review: each test names its finding and the answer; each injection is in th
 
 - 2026-12-20: opened from answer 11 of TASK-0624.
 - 2026-12-20: the tests, entry v0.609. Records the green run of TASK-0624. Closed at v0.609.
+- 2026-12-20: run 50621894012 of the branch (`d54f7e62`) passed at attempt 1; merged to `main` at `27221833` (TASK-0626).

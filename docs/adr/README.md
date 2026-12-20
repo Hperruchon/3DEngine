@@ -284,6 +284,7 @@ names. Do not read all of them.
 | [0277](0277-a-failed-command-releases-its-solids.md) | A command that does not commit releases each solid that its handler made | Accepted | Geometry, command bus | — | — |
 | [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
 | [0279](0279-a-read-of-the-session-gets-a-view.md) | A read of the session gets a view of the Document that the end of the section closes | Accepted | Document session, contracts | — | — |
+| [0280](0280-on-main-the-judge-starts-at-the-last-green-judge.md) | On main the judge of the write set starts at the last commit that it passed | Accepted | Pipeline | — | — |
 
 ## Topics
 

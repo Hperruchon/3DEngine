@@ -275,8 +275,9 @@ public class WriteSetJudgeTests
     }
 
     // The other part of finding T37 (TASK-0620): the steps of the workflow that build and run the judge. The judge comes from
-    // main, or from the tip of main before the push; on main it judges each commit of the push with the strict rules, and on a
-    // branch each commit after the merge base with main (finding T32); the step exits with the code of the judge.
+    // main, or from the tip of main before the push; on main it judges with the strict rules each commit after the newest commit
+    // of main whose job of the write set passed (finding T32, TASK-0626, ADR-0280), and on a branch each commit after the merge
+    // base with main; the step exits with the code of the judge.
     [Fact]
     public void The_Workflow_Runs_The_Judge_Of_Main_On_Each_Commit()
     {
@@ -289,7 +290,13 @@ public class WriteSetJudgeTests
             "git worktree add --detach \"$RUNNER_TEMP/judge\" \"$judge_ref\"\n",
             "dotnet build \"$RUNNER_TEMP/judge/eng/write-set-check/WriteSetCheck.csproj\" -c Release -o \"$RUNNER_TEMP/judge-bin\"\n",
             "judge=\"$RUNNER_TEMP/judge-bin/write-set-check.dll\"\n",
-            "dotnet \"$judge\" --range \"$PUSH_BEFORE\" --strict || status=$?\n",
+            "base=\"$PUSH_BEFORE\"\n",
+            "select(.name == \"Write set of the governing task\") | .conclusion] | first",
+            "if [ \"$passed\" = success ] && git merge-base --is-ancestor \"$sha\" \"$PUSH_BEFORE\" 2>/dev/null; then\n",
+            "base=\"$sha\"\n",
+            "dotnet \"$judge\" --range \"$base\" --strict || status=$?\n",
+            "    name: Write set of the governing task\n",
+            "      actions: read\n",
             "dotnet \"$judge\" --merge-base origin/main || status=$?\n",
             "exit \"$status\"\n",
         ];
