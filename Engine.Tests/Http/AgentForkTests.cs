@@ -296,6 +296,9 @@ public sealed class AgentForkTests(ITestOutputHelper output)
     // A backend that gives each capability of its inner backend and calls a function when the fork frees it.
     private sealed class CountedBackend(IGeometryBackend inner, Action freed) : IGeometryBackend, IDisposable
     {
+        // A release goes to the backend inside.
+        public void Release(BodyHandle handle) => inner.Release(handle);
+
         private int _freed;
 
         public BackendCapabilities Capabilities => inner.Capabilities;

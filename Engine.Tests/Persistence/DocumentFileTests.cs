@@ -988,6 +988,11 @@ public sealed class DocumentFileTests : IDisposable
     // identity is the identity of the managed backend, so an open reaches the handler.
     private sealed class ThrowingBackend : IGeometryBackend
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         public BackendIdentity Identity { get; } = new InProcessMeshBackend().Identity;
 
         public BackendCapabilities Capabilities => BackendCapabilities.Mesh;

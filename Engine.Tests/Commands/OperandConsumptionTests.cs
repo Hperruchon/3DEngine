@@ -230,6 +230,11 @@ public class OperandConsumptionTests
     // an unknown operand, as the native backend does.
     private sealed class RecordingBackend : IGeometryBackend, IMeshOps, ITransformOps, IBooleanOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         private readonly HashSet<Guid> _bodies = [];
 
         public List<string> Calls { get; } = [];

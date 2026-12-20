@@ -49,6 +49,11 @@ public sealed class CommandBusBackendFailureTests
     // failure of the native library would.
     private sealed class FailingBackend : IGeometryBackend, IMeshOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         public InProcessMeshBackend Inner { get; } = new();
         public bool Fail { get; set; }
         public int Calls { get; private set; }

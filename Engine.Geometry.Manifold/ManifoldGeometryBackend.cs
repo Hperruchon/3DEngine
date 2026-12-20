@@ -586,6 +586,15 @@ public sealed class ManifoldGeometryBackend
         return new Tessellation(positions, indices);
     }
 
+    // ADR-0277 item 1 (P0.249, TASK-0617): the native solid or the triangles under the handle go. After Dispose, nothing is
+    // held, so the call changes nothing.
+    public void Release(BodyHandle handle)
+    {
+        _meshes.Remove(handle.Id);
+        if (_solids.Remove(handle.Id, out var solid))
+            solid.Dispose();
+    }
+
     public void Dispose()
     {
         if (_disposed) return;

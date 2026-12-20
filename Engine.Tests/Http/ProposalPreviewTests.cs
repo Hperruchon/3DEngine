@@ -892,6 +892,9 @@ public sealed class ProposalPreviewTests
 
         private sealed class Counted(IGeometryBackend inner, Counter counter) : IGeometryBackend, IDisposable
         {
+            // A release goes to the backend inside.
+            public void Release(BodyHandle handle) => inner.Release(handle);
+
             private int _freed;
 
             public BackendCapabilities Capabilities => inner.Capabilities;
