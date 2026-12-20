@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
 using Engine.Contracts.Handlers;
@@ -29,12 +28,6 @@ namespace Engine.Core;
 // Replay and the tests; inside a session it is always free.
 public sealed class CommandBus
 {
-    // One bus for each Document (finding E10). The sequence counter belongs to the
-    // bus, therefore a second bus on the same Document starts the sequence at 1
-    // again. The table holds each Document weakly, so a Document that nobody uses
-    // can go.
-    private static readonly ConditionalWeakTable<Document, CommandBus> BusOfDocument = new();
-
     private readonly Document _document;
     private readonly CommandRegistry _registry;
     private readonly IEventSink _events;
@@ -93,12 +86,13 @@ public sealed class CommandBus
     // ADR-0193 item 9: the placements that the step at the place of the log gave, or null when the Document has no bus or the
     // step changed no placement.
     internal static IReadOnlyList<(Guid Body, BodyPlacement Placement)>? PlacedBy(Document document, int entry)
-        => BusOfDocument.TryGetValue(document, out var bus) && bus._placedBy.TryGetValue(entry, out var placed) ? placed : null;
+        => document.Bus is CommandBus bus && bus._placedBy.TryGetValue(entry, out var placed) ? placed : null;
 
     // ADR-0071 item 5: each reference identifier that a commit of this bus created.
     private readonly HashSet<Guid> _createdReferences = [];
 
-    public CommandBus(
+    // Finding E24 part 2 (TASK-0628, ADR-0281): only the engine makes a bus; a host gets one from its DocumentSession.
+    internal CommandBus(
         Document document,
         CommandRegistry registry,
         IEventSink events,
@@ -133,7 +127,9 @@ public sealed class CommandBus
         _backend = backend ?? NullGeometryBackend.Instance;
         _idempotency = deduplicate ? idempotency : null;
 
-        if (!BusOfDocument.TryAdd(_document, this))
+        // One bus for each Document (finding E10). The sequence counter belongs to the bus, therefore a second bus on the same
+        // Document would start the sequence at 1 again. The Document holds its bus (ADR-0281).
+        if (!_document.Claim(this))
             throw new InvalidOperationException(
                 "The Document already has a command bus. Use the DocumentSession of the Document.");
     }

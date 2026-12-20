@@ -285,6 +285,7 @@ names. Do not read all of them.
 | [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
 | [0279](0279-a-read-of-the-session-gets-a-view.md) | A read of the session gets a view of the Document that the end of the section closes | Accepted | Document session, contracts | — | — |
 | [0280](0280-on-main-the-judge-starts-at-the-last-green-judge.md) | On main the judge of the write set starts at the last commit that it passed | Accepted | Pipeline | — | — |
+| [0281](0281-the-session-owns-its-command-bus.md) | The session owns its command bus, and the Document holds it with no static table | Accepted | Document session, contracts | — | — |
 
 ## Topics
 

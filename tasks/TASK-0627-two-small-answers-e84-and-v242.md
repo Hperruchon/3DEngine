@@ -69,3 +69,4 @@ Self-review: the code of `DocumentJournal` already set `Broken` before the cut; 
 - 2026-12-20: E84, the test of the refusals after a failed cut.
 - 2026-12-20: V242, the key of the read of the screws; entry v0.611. Records the green run of TASK-0626. Closed at v0.611.
 - 2026-12-20: the ledger entry v0.611 said by error that a review is due; the gate counts product milestones only.
+- 2026-12-20: run 50623871119 of the branch (`ba8ab4cd`) passed at attempt 1; merged to `main` at `34dda2ee` (TASK-0628).

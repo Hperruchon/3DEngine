@@ -111,6 +111,21 @@ public sealed class Document : IDocumentView
         UpdatedAt = CreatedAt;
     }
 
+    // Finding E24 part 2 of the codebase review of 2026-10-04, answer 3 of 2026-12-20 (TASK-0628, ADR-0281): the command bus of
+    // this Document, which its session makes and owns. The first bus claims the Document for its whole life, because the bus
+    // holds the sequence of the events (finding E10); a second bus is refused. Until TASK-0628 a static table of Engine.Core held
+    // the bus of each Document. The type is object, because Engine.Contracts does not reference Engine.Core.
+    private object? _bus;
+
+    internal object? Bus => Volatile.Read(ref _bus);
+
+    // True when the bus claimed this Document, false when another bus has it.
+    internal bool Claim(object bus)
+    {
+        ArgumentNullException.ThrowIfNull(bus);
+        return Interlocked.CompareExchange(ref _bus, bus, null) is null;
+    }
+
     internal void AppendCommand(LogEntry entry)
     {
         _log.Add(entry);
