@@ -19376,3 +19376,27 @@ part: the pinch with two fingers has no run, and `adb` input is not a finger.
 New tests: 0. The test list holds 4110. Open entries: 9 of 15 (R-0104 is new). New diagnostic codes: 0. Open findings: 0
 critical, 0 high, 1 medium and 17 low (V144 and V250 are fixed). No run failed since the entry v0.605: run 50610478426 of the
 branch of P0.253 (`0e825261`) and run 50611184659 of the merge `4123e328` on `main` passed at attempt 1; TASK-0621 gets a line.
+
+## v0.607 — The build output of the desktop holds no native file of a 32-bit runtime (P0.255, TASK-0623)
+
+Finding V88 of the codebase review of 2026-11-06 (low): `3DEngine/bin/Debug/net10.0/runtimes/` held `win-x86`, `linux-x86`,
+`android-x86`, `android-arm` and `linux-arm`, from the packages of SDL and of Dear ImGui. CLAUDE.md, determinism rule 5: no program
+ships a file of 32-bit x86. The owner asked on 2026-12-20 for the findings of a desktop package.
+
+`Directory.Build.targets` (new) removes the folders of `win-x86`, `linux-x86`, `android-x86`, `android-arm`, `linux-arm` and
+`win-arm` from `runtimes/` of each output after the build, also a folder that an earlier build left. A filter of the copied items
+needs an item kind that no gate reads, so the target removes folders. `3DEngine.ImageTests/BuildOutputRuntimeTests.cs` (new, 2
+rows) reads the output of the test project and of the desktop: no such folder, and `win-x64` present.
+
+**Proof.** With an empty `Directory.Build.targets`, both rows failed; with the file, both passed. A clean build of `3DEngine` gives
+`android-arm64`, `android-x64`, `ios`, `linux-arm64`, `linux-x64`, `osx`, `osx-arm64`, `osx-x64`, `win-arm64` and `win-x64`. V88 is
+fixed. A desktop package (`dotnet publish`) does not exist yet.
+
+**V249, one part.** On the S23 Ultra, a swipe along the ring of a selected box turned it: Move went to the end, and Dimensions,
+"Face on face" and "Fix here" came into view (R50, v0.561). The arrow of a face and the dialog of "Export STEP..." still have no
+run.
+
+New tests: 2. The test list holds 4112 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1216 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 16 low
+(V88 is fixed). No run failed since the entry v0.606: run 50618758996 of the branch of P0.254 (`83e26bde`) passed at attempt 1;
+TASK-0622 gets a line.
