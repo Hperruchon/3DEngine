@@ -8,4 +8,4 @@ Engine.Tests 1826 linux=2494
 # The verification spike of the vision library (ADR-0042, TASK-0145).
 3DEngine.VisionTests 3
 # The image test runs on Ubuntu only (ADR-0025 item 4, R-0040).
-3DEngine.ImageTests 1139 linux=1218
+3DEngine.ImageTests 1140 linux=1220

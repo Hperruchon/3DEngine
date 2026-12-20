@@ -19579,3 +19579,25 @@ snapshot out of the lock of the broadcaster only if the pause is long.
 New tests: 0. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 4 low. No run failed since the entry v0.614: run 50627191595 of the branch of P0.262
 (`abc6ae3b`) and run 50626685830 of the merge `6fd9cfd0` on `main` passed at attempt 1; TASK-0630 gets a line.
+
+## v0.616 — The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (P0.264, TASK-0632)
+
+Finding V15 of the codebase review of 2026-10-13, answer 9 of the owner (TASK-0624): A, measure first, then use the memory of
+the device with a staging copy (ADR-0284).
+
+- The setting `Desktop:Measure` runs the measure of the phone (`PhoneMeasure`) in a new part document of the desktop and writes
+  its lines to the standard error. A value that is not true or false stops the start.
+- `GpuBuffer.InDeviceMemory` fills a buffer in the memory of the device through a staging buffer and one copy. The CPU cannot
+  read or write it. `GpuMesh` puts its vertices, its indices and its edge lines there; the buffers that the CPU writes at each
+  frame stay in the memory that the host sees.
+- The measure, on the computer of the owner (NVIDIA GeForce RTX 4070 SUPER, Release build, two runs of each build): the frames of
+  the box, the cylinder and the octahedron of 297,992 triangles went from a median of 0.8 ms (95th percentile 1.0 ms to 1.1 ms)
+  to 0.6 ms (0.7 ms). The upload of the octahedron stayed at 13 ms to 17 ms.
+
+`DeviceMemoryTests` holds the copy and the setting. Injections: the copy left out (the bytes differed) and the setting not read
+(the start did not stop); each test failed. V15 is closed as answered; the wait for an idle device at each consumed body, one
+allocation for each buffer and the frames with no limit stay, because the measure shows no need now.
+
+New tests: 2. The test list holds 4122 (1220 in `3DEngine.ImageTests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 3 low. No run failed since the entry v0.615: run 50628319859 of the branch of P0.263
+(`560ada9e`) and run 50628006813 of the merge `6a1ae168` on `main` passed at attempt 1; TASK-0631 gets a line.

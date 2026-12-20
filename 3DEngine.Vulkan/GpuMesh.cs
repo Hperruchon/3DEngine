@@ -6,7 +6,7 @@ namespace ThreeDEngine.Vulkan;
 // One mesh on the GPU (TASK-0070): its vertices in MeshVertex form and its 32-bit
 // indices, each in its own buffer. ADR-0109 item 2 (phase R18b, TASK-0333): the
 // vertices of its edge lines (EdgeLines) in a third buffer, or none when the mesh
-// has no edge.
+// has no edge. V15 (TASK-0632): each buffer is in the memory of the device.
 public sealed class GpuMesh : IDisposable
 {
     private readonly GpuBuffer _vertices;
@@ -15,12 +15,12 @@ public sealed class GpuMesh : IDisposable
 
     public GpuMesh(GraphicsDevice device, float[] positions, uint[] indices, float[]? edges = null)
     {
-        _vertices = new GpuBuffer(device, VkBufferUsageFlags.VertexBuffer, MemoryMarshal.AsBytes<float>(positions));
-        _indices = new GpuBuffer(device, VkBufferUsageFlags.IndexBuffer, MemoryMarshal.AsBytes<uint>(indices));
+        _vertices = GpuBuffer.InDeviceMemory(device, VkBufferUsageFlags.VertexBuffer, MemoryMarshal.AsBytes<float>(positions));
+        _indices = GpuBuffer.InDeviceMemory(device, VkBufferUsageFlags.IndexBuffer, MemoryMarshal.AsBytes<uint>(indices));
         IndexCount = (uint)indices.Length;
         if (edges is { Length: > 0 })
         {
-            _edges = new GpuBuffer(device, VkBufferUsageFlags.VertexBuffer, MemoryMarshal.AsBytes<float>(edges));
+            _edges = GpuBuffer.InDeviceMemory(device, VkBufferUsageFlags.VertexBuffer, MemoryMarshal.AsBytes<float>(edges));
             EdgeVertexCount = (uint)(edges.Length / EdgeLines.FloatsPerVertex);
         }
     }

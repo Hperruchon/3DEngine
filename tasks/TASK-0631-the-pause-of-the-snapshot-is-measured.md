@@ -60,3 +60,4 @@ first call, which includes the compile of the code at run time.
 ## Progress
 
 - 2026-12-20: opened from answer 6 of TASK-0624, measured, and closed at v0.615.
+- 2026-12-20: run 50628319859 of the branch (`560ada9e`) passed at attempt 1; merged to `main` at `301d0989` (TASK-0632).
