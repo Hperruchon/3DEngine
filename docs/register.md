@@ -75,52 +75,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0027 · Six findings of the first codebase review have no task
-- class: debt
-- opened: 2026-09-30
-- due: 2027-03-29
-- extended: no
-- refs: `docs/reviews/2026-09-23-codebase-review.md` findings E5, E6, V4, T2, C1 and P1, `docs/reviews/2026-09-30-codebase-review.md` finding E12
-No task and no register entry named these findings until the second review. E5 is one line, and the
-new finding E12 must be corrected with it: the binder refuses a whole number for a number field, so
-the correction of E5 alone makes each HTTP request with a whole value fail. The open part of T2 is the
-absent test for a backend that throws through the command bus.
-Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
-Progress 2026-10-04: the third codebase review finds one part of C1 corrected: `Engine.Api.Http/Program.cs`
-no longer cites the removed clamp. E5, E6, E12, V4, the open part of T2 and the other parts of C1
-stay. P1 costs more, because the snapshot now also holds the session.
-Progress 2026-10-06: TASK-0036 corrected the comment of `Engine.Api.Http/EngineHost.cs` that cited the
-removed clamp, which is the last comment part of C1 (also listed in E24 of R-0033). The empty markers
-and the flags that nothing reads stay.
-Progress 2026-11-09: TASK-0319 fixed the Vulkan parts of V4: the log line of the instance gives the version of the
-loader, the fallback to the old layers of LunarG and Google is gone, and `ISceneLoader` and `SampleSceneFactory`, which
-nothing called, are gone. The other parts of V4 were fixed before (the exit code of a failed start, the results of Vulkan).
-Progress 2026-11-09: TASK-0321 fixed E5 and E12 (a whole JSON number stays a long, an integer field gets the exact value
-above 2^53, and a number field takes a long or an int) and the open part of T2 (`CommandBusBackendFailureTests`: a backend
-that throws gives `E-GEOM-NATIVE-OP`, and the log, the bodies and the backend do not change). Open: E6 (a) the style of a
-date and time, (b) the queue of the bus, (c) an unknown command outside the bus, (d) five event kinds that no code emits,
-which ADR-0005 defines, so their removal is a contract change, (e) the command line that builds an empty Document; C1, the
-two empty interfaces in `Engine.Contracts`; P1, the snapshot under the lock of the broadcaster.
-Progress 2026-11-10: the owner answered Q2 B of the codebase reviews of 2026-11-09 (TASK-0331): the five event kinds of E6
-(d) stay in ADR-0005 and in `/schema/events` as planned kinds, so E6 (d) is no longer open. E6 (a), (b), (c) and (e), C1
-and P1 stay.
-Progress 2026-11-28: TASK-0483 (P0.197) fixed E6 (a): a `"datetime"` value binds as UTC, a value with an offset gives its
-instant in UTC and a value with no offset is UTC (ADR-0013, History). E6 (b), (c) and (e), C1 and P1 stay.
-Progress 2026-11-30: TASK-0506 (P0.205) records two answers of the owner. E6 (b): "Change the ADR"; ADR-0006 sections 4 and 5
-now give no `Cancellable` flag and no bounded queue, with the reason (ADR-0006, History); the part on the cache of section 7
-was not checked. E6 (c) and (e): "Work on a file"; row P0.206 makes `apply` and `query` of the command line read and save a
-document file through the bus. E6 (b) in the part of the cache, (c) and (e), C1 and P1 stay.
-Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204) fixed E6 (c) and (e): `apply` and `query` take `--file`, so a query finds
-the bodies of the file and a second command builds on the first, and an unknown command name goes through the bus of the
-command line and of `POST /commands`, with a `Seq` and the event `command.rejected`. E6 (b) in the part of the cache, C1 and
-P1 stay.
-Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code agrees with section 7 of ADR-0006 except
-its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
-Progress 2026-12-20: the owner took A for C1 and P1 (TASK-0624): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts` with an
-ADR; the pause of the snapshot is measured on a large scene first, and it leaves the lock only if it is long.
-Progress 2026-12-20: TASK-0629 (P0.261, ADR-0282) fixed C1: `IBRepOps` and `IFeatureIdMap` are gone, and a test refuses an
-empty public interface in `Engine.Contracts`. P1 stays.
-
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question
 - opened: 2026-11-05
@@ -385,6 +339,56 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0027 · Six findings of the first codebase review have no task
+- class: debt
+- opened: 2026-09-30
+- due: 2027-03-29
+- extended: no
+- refs: `docs/reviews/2026-09-23-codebase-review.md` findings E5, E6, V4, T2, C1 and P1, `docs/reviews/2026-09-30-codebase-review.md` finding E12
+No task and no register entry named these findings until the second review. E5 is one line, and the
+new finding E12 must be corrected with it: the binder refuses a whole number for a number field, so
+the correction of E5 alone makes each HTTP request with a whole value fail. The open part of T2 is the
+absent test for a backend that throws through the command bus.
+Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
+Progress 2026-10-04: the third codebase review finds one part of C1 corrected: `Engine.Api.Http/Program.cs`
+no longer cites the removed clamp. E5, E6, E12, V4, the open part of T2 and the other parts of C1
+stay. P1 costs more, because the snapshot now also holds the session.
+Progress 2026-10-06: TASK-0036 corrected the comment of `Engine.Api.Http/EngineHost.cs` that cited the
+removed clamp, which is the last comment part of C1 (also listed in E24 of R-0033). The empty markers
+and the flags that nothing reads stay.
+Progress 2026-11-09: TASK-0319 fixed the Vulkan parts of V4: the log line of the instance gives the version of the
+loader, the fallback to the old layers of LunarG and Google is gone, and `ISceneLoader` and `SampleSceneFactory`, which
+nothing called, are gone. The other parts of V4 were fixed before (the exit code of a failed start, the results of Vulkan).
+Progress 2026-11-09: TASK-0321 fixed E5 and E12 (a whole JSON number stays a long, an integer field gets the exact value
+above 2^53, and a number field takes a long or an int) and the open part of T2 (`CommandBusBackendFailureTests`: a backend
+that throws gives `E-GEOM-NATIVE-OP`, and the log, the bodies and the backend do not change). Open: E6 (a) the style of a
+date and time, (b) the queue of the bus, (c) an unknown command outside the bus, (d) five event kinds that no code emits,
+which ADR-0005 defines, so their removal is a contract change, (e) the command line that builds an empty Document; C1, the
+two empty interfaces in `Engine.Contracts`; P1, the snapshot under the lock of the broadcaster.
+Progress 2026-11-10: the owner answered Q2 B of the codebase reviews of 2026-11-09 (TASK-0331): the five event kinds of E6
+(d) stay in ADR-0005 and in `/schema/events` as planned kinds, so E6 (d) is no longer open. E6 (a), (b), (c) and (e), C1
+and P1 stay.
+Progress 2026-11-28: TASK-0483 (P0.197) fixed E6 (a): a `"datetime"` value binds as UTC, a value with an offset gives its
+instant in UTC and a value with no offset is UTC (ADR-0013, History). E6 (b), (c) and (e), C1 and P1 stay.
+Progress 2026-11-30: TASK-0506 (P0.205) records two answers of the owner. E6 (b): "Change the ADR"; ADR-0006 sections 4 and 5
+now give no `Cancellable` flag and no bounded queue, with the reason (ADR-0006, History); the part on the cache of section 7
+was not checked. E6 (c) and (e): "Work on a file"; row P0.206 makes `apply` and `query` of the command line read and save a
+document file through the bus. E6 (b) in the part of the cache, (c) and (e), C1 and P1 stay.
+Progress 2026-12-01: TASK-0507 (P0.206, ADR-0204) fixed E6 (c) and (e): `apply` and `query` take `--file`, so a query finds
+the bodies of the file and a second command builds on the first, and an unknown command name goes through the bus of the
+command line and of `POST /commands`, with a `Seq` and the event `command.rejected`. E6 (b) in the part of the cache, C1 and
+P1 stay.
+Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code agrees with section 7 of ADR-0006 except
+its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
+Progress 2026-12-20: the owner took A for C1 and P1 (TASK-0624): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts` with an
+ADR; the pause of the snapshot is measured on a large scene first, and it leaves the lock only if it is long.
+Progress 2026-12-20: TASK-0629 (P0.261, ADR-0282) fixed C1: `IBRepOps` and `IFeatureIdMap` are gone, and a test refuses an
+empty public interface in `Engine.Contracts`. P1 stays.
+Progress 2026-12-20: TASK-0631 (P0.263) measured P1 in a Release build: the snapshot of 5,000 bodies takes a median of 0.9 ms
+(1,000 bodies: 0.29 ms; 100 bodies: 0.04 ms), and the first call, with the compile at run time, 10 ms. The pause is short, so
+the snapshot stays under the lock of the broadcaster.
+Closed 2026-12-20 · accepted · TASK-0631. E5, E6, E12, V4, T2 and C1 are fixed; P1 is measured and accepted.
 
 ### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
 - class: question

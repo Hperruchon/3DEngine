@@ -74,3 +74,4 @@ start and at the end, and an interior point of it is an interior point of the pr
 
 - 2026-12-20: opened from answer 7 of TASK-0624.
 - 2026-12-20: the change, entry v0.614. Records the green run of TASK-0629. Closed at v0.614.
+- 2026-12-20: run 50627191595 of the branch (`abc6ae3b`) passed at attempt 1; merged to `main` at `6a1ae168` (TASK-0631).
