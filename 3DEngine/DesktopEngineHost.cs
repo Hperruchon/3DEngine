@@ -140,12 +140,39 @@ internal static class DesktopEngineHost
         }
     }
 
+    // V15 (TASK-0632): the measure run of the phone (phase R35, TASK-0505) on the session of the desktop: a box and a cylinder,
+    // then the octahedron through the import of an STL file, so its mesh finds its edges on the thread pool.
+    private static PhoneMeasure Measure(NativeThreeDEngine engine, DesktopSurface surface)
+        => new(
+            async () =>
+            {
+                var box = await surface.Host.Session.Apply(new Engine.Core.Commands.CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 2 }).ConfigureAwait(false);
+                var cylinder = await surface.Host.Session.Apply(new Engine.Core.Commands.CreateCylinderCommand { Radius = 2, Height = 8 }).ConfigureAwait(false);
+                return box.Status == Engine.Contracts.CommandStatus.Applied && cylinder.Status == Engine.Contracts.CommandStatus.Applied && box.Outputs.TryGet<Guid>("bodyId", out var id)
+                    ? id
+                    : null;
+            },
+            engine.Select,
+            async () =>
+            {
+                var (import, fault) = await StlOpening.Prepare(PhoneMeasure.LargeMeshName, PhoneMeasure.Octahedron(PhoneMeasure.Divisions, PhoneMeasure.Step), surface.Assets).ConfigureAwait(false);
+                if (import is null)
+                    throw new InvalidOperationException($"{fault?.Code}: {fault?.Message}");
+                var (body, error) = await StlOpening.Import(surface.Host.Session, import).ConfigureAwait(false);
+                return body ?? throw new InvalidOperationException($"{error?.Code}: {error?.Message}");
+            },
+            engine.HasEdgeLines,
+            Console.Error.WriteLine);
+
     // The window loop of one session, until the window closes, the surface stops, or an open is accepted. False when the
     // loop failed (V92): until TASK-0225 the run then gave the exit code 0.
     private static unsafe bool Show(Window window, DesktopSurface surface, bool later)
     {
         try
         {
+            // V15 (TASK-0632): the measure runs in a new part document, with no home screen.
+            if (surface.Measure)
+                surface.Document.Home = false;
             var scene = SessionScene.Create();
             using var engine = new NativeThreeDEngine(window, new HostedSession(surface.Host, surface.Session.AgentDirect), synchronizationValidation: surface.SynchronizationValidation, address: surface.Address, document: surface.Document, assets: surface.Assets);
 
@@ -165,12 +192,24 @@ internal static class DesktopEngineHost
             // ADR-0163 item 3 (TASK-0404): the same frame runs from the event watch of a live resize, inside SDL_PollEvent,
             // so the layout follows a drag of the border. A failure there stays for the loop, which throws it.
             Exception? liveFailure = null;
+            // V15 (TASK-0632): the measure of the frames, when the setting asks for it, in the first part document.
+            var measurePending = surface.Measure;
+            PhoneMeasure? measureRun = null;
             void Frame()
             {
                 long now = System.Diagnostics.Stopwatch.GetTimestamp();
-                engine.Update(System.Diagnostics.Stopwatch.GetElapsedTime(lastFrame, now));
+                var interval = System.Diagnostics.Stopwatch.GetElapsedTime(lastFrame, now);
+                engine.Update(interval);
                 engine.Render();
+                var renderTime = System.Diagnostics.Stopwatch.GetElapsedTime(now);
                 lastFrame = now;
+                if (measurePending && !engine.HomeShown)
+                {
+                    measurePending = false;
+                    measureRun = Measure(engine, surface);
+                }
+
+                measureRun?.AfterFrame(renderTime.TotalMilliseconds, interval.TotalMilliseconds);
             }
 
             window.FollowLiveResize(() =>

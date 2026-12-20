@@ -39,6 +39,10 @@ namespace ThreeDEngine.Desktop;
 // of an agent change the Document directly for one run, and the top bar says "AGENT CHANGES DIRECTLY". By default each command
 // of POST /commands goes to the fork of the agent (DesktopSession). Give it as --Desktop:AgentDirect=true.
 //
+// Finding V15 (TASK-0632, answer 9 of the owner of 2026-12-20): the setting "Desktop:Measure" (true or false, false by default)
+// runs the measure of PhoneMeasure in the first part document, as the extra "measure" of the phone does, and writes its lines to
+// the standard error. Give it as --Desktop:Measure=true.
+//
 // The document file (ADR-0030, TASK-0092): DesktopSession gives the rules.
 internal sealed class DesktopSurface : IDisposable
 {
@@ -70,10 +74,14 @@ internal sealed class DesktopSurface : IDisposable
 
     public const string AgentDirectSetting = "Desktop:AgentDirect";
 
+    // V15 (TASK-0632): the measure of the frames.
+    public const string MeasureSetting = "Desktop:Measure";
+
     private readonly WebApplication _app;
 
-    private DesktopSurface(WebApplication app, DesktopSession session, string address, bool synchronizationValidation)
+    private DesktopSurface(WebApplication app, DesktopSession session, string address, bool synchronizationValidation, bool measure)
     {
+        Measure = measure;
         _app = app;
         Session = session;
         Address = address;
@@ -85,6 +93,9 @@ internal sealed class DesktopSurface : IDisposable
 
     // True when the validation layer must also check the synchronization (V16).
     public bool SynchronizationValidation { get; }
+
+    // V15 (TASK-0632): true when the window runs the measure of PhoneMeasure.
+    public bool Measure { get; }
 
     public DesktopDocument Document => Session.Document;
 
@@ -122,6 +133,10 @@ internal sealed class DesktopSurface : IDisposable
         var synchronizationSetting = builder.Configuration[SynchronizationValidationSetting] ?? "false";
         if (!bool.TryParse(synchronizationSetting, out var synchronizationValidation))
             return (null, ExitSettingInvalid, $"The setting '{SynchronizationValidationSetting}' must be true or false, and '{synchronizationSetting}' is not.");
+
+        var measureSetting = builder.Configuration[MeasureSetting] ?? "false";
+        if (!bool.TryParse(measureSetting, out var measure))
+            return (null, ExitSettingInvalid, $"The setting '{MeasureSetting}' must be true or false, and '{measureSetting}' is not.");
 
         var (session, code, message) = DesktopSession.Open(builder.Configuration, file);
         if (session is null)
@@ -184,7 +199,7 @@ internal sealed class DesktopSurface : IDisposable
             return (null, ExitAddressRefused, boundRefusal);
         }
 
-        return (new DesktopSurface(app, session, app.Urls.First(), synchronizationValidation), 0, null);
+        return (new DesktopSurface(app, session, app.Urls.First(), synchronizationValidation, measure), 0, null);
     }
 
     // Stops and frees the surface and its port. The session stays for the host, which disposes it (R14b).
