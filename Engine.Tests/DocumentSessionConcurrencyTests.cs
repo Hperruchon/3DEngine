@@ -70,7 +70,7 @@ public class DocumentSessionConcurrencyTests
                     Interlocked.Increment(ref queries);
                     try
                     {
-                        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = bodyId });
+                        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = bodyId });
                         if (result.Error is not null)
                             Count($"query error {result.Error.Code} for an applied body");
                     }

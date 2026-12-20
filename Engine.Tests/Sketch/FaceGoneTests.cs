@@ -147,7 +147,7 @@ public sealed class FaceGoneTests
             await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % 4] });
         var plug = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 1 }), "bodyId");
 
-        var box = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = plug })).Result;
+        var box = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = plug })).Result!;
         Assert.Equal((1.0, 2.0), (box.MinX, box.MaxX));
     }
 

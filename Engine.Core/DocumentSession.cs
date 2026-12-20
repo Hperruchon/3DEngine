@@ -284,6 +284,7 @@ public sealed class DocumentSession
         => _document.Version == start ? null : await _commands.Reverse(group).ConfigureAwait(false);
 
     public async Task<QueryResult<T>> Query<T>(Query query, CancellationToken ct = default)
+        where T : class // ADR-0278 item 1 (TASK-0618)
     {
         RefuseReentry();
         RefuseClosed();

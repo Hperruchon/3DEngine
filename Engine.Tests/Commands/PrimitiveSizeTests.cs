@@ -33,9 +33,9 @@ public sealed class PrimitiveSizeTests
 
     private static async Task<Aabb> Box(DocumentSession session, Guid body)
     {
-        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body });
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
         Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
-        return result.Result;
+        return (Aabb)result.Result!;
     }
 
     private static async Task<IReadOnlyList<FeatureInfo>> Features(DocumentSession session)

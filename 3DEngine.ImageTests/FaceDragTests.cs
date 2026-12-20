@@ -34,7 +34,7 @@ public class FaceDragTests
     private static async Task<FaceEntry> Face(EngineHost host, Guid body, string element)
         => (await host.Session.Query<FacesInfo>(new GetFacesQuery { BodyId = body })).Result!.Faces.Single(face => face.Reference.Element == element);
 
-    private static async Task<Aabb> Box(EngineHost host, Guid body) => (await host.Session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result!;
+    private static async Task<Aabb> Box(EngineHost host, Guid body) => ((Aabb)(await host.Session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
 
     private static async Task<FaceDrag.Target> Target(EngineHost host, BodyActions actions, Guid body, string element)
     {

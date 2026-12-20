@@ -102,7 +102,7 @@ public sealed class ExtrudeTests : IDisposable
         var body = await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = distance }, "bodyId");
 
         Assert.Equal(300.0, backend.Volume(new BodyHandle(await Key(session, body))), 9);
-        var box = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+        var box = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
         Assert.Equal((minX, minY, minZ, maxX, maxY, maxZ), (box.MinX, box.MinY, box.MinZ, box.MaxX, box.MaxY, box.MaxZ));
         var info = (await session.Query<BodyInfo>(new GetBodyInfoQuery { BodyId = body })).Result!;
         Assert.Equal("Extrude", info.Kind);
@@ -260,9 +260,9 @@ public sealed class ExtrudeTests : IDisposable
             body = await Applied(live, new ExtrudeCommand { SketchId = sketch, Distance = -5 }, "bodyId");
 
             Assert.Equal(before, await live.Read((document, _) => document.Sketches.Single()));
-            first = (await live.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+            first = ((Aabb)(await live.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
             await Applied(live, new MoveSketchPointCommand { SketchId = sketch, PointId = points[2], X = 20, Y = 20 }, "pointId");
-            moved = (await live.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+            moved = ((Aabb)(await live.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
             Assert.Equal((1.0, 0.0, 2.0, 20.0, 5.0, 20.0), (moved.MinX, moved.MinY, moved.MinZ, moved.MaxX, moved.MaxY, moved.MaxZ));
             live.Close();
         }
@@ -271,14 +271,14 @@ public sealed class ExtrudeTests : IDisposable
         {
             var opened = new DocumentSession(EngineHosting.CreateDefault(backend));
             await DocumentFile.Open(opened, path);
-            Assert.Equal(moved, (await opened.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result);
+            Assert.Equal(moved, (await opened.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result);
             // The loop (1, 2), (11, 2), (20, 20), (1, 8) has the area 147, by 5.
             Assert.Equal(735.0, backend.Volume(new BodyHandle(await Key(opened, body))), 9);
 
             await Applied(opened, new UndoCommand(), "commandId");
-            Assert.Equal(first, (await opened.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result);
+            Assert.Equal(first, (await opened.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result);
             await Applied(opened, new UndoCommand(), "commandId");
-            Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await opened.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Error?.Code);
+            Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await opened.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Error?.Code);
             Assert.Equal(1, await opened.Read((document, _) => document.Sketches.Count));
             opened.Close();
         }

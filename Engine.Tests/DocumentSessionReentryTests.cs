@@ -53,7 +53,7 @@ public class DocumentSessionReentryTests
         await session.Apply(box);
 
         var started = await session.Read((_, _) =>
-            session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = box.CommandId }));
+            session.Query<object>(new GetBoundingBoxQuery { BodyId = box.CommandId }));
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => started);
         Assert.Contains("serial section", error.Message, StringComparison.Ordinal);

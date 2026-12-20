@@ -124,7 +124,7 @@ internal static class BookcaseModuleCase
         {
             var along = new List<(double X, Guid Id)>();
             foreach (var body in bodies.Where(body => body.Source == source))
-                along.Add(((await session.Query<Engine.Contracts.Geometry.Aabb>(new GetBoundingBoxQuery { BodyId = body.BodyId })).Result!.MinX, body.BodyId));
+                along.Add((((Engine.Contracts.Geometry.Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body.BodyId })).Result!).MinX, body.BodyId));
             copies.Add([.. along.OrderBy(copy => copy.X).Select(copy => copy.Id)]);
         }
 

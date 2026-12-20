@@ -117,55 +117,6 @@ P1 stay.
 Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code agrees with section 7 of ADR-0006 except
 its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
 
-### R-0028 · Nine new findings in the engine and the hosts have no task
-- class: debt
-- opened: 2026-09-30
-- due: 2027-03-29
-- extended: no
-- refs: `docs/reviews/2026-09-30-codebase-review.md` findings E7, E9, E10, E11, E13, E14, E15, E16 and E17, TASK-0034, TASK-0038
-A replay discards each result (E7). A subscriber that connects during a commit can lose an event or
-receive it two times (E9). A second bus starts the sequence again (E10). A value that is not finite
-enters the log (E11). A failed query returns a box of zeros (E13). The Manifold wrapper frees a caller
-buffer with the C++ `delete` (E14). The host has no bind rule, no Origin check and no Host check
-(E15). The request envelope ignores an unknown member (E16). TASK-0034 closes E9 and E10 when it adds
-the tests that the review gives. E15 must be corrected before TASK-0038 ships, because the desktop
-host then serves the surface while a person has a document open.
-Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
-Progress 2026-09-30: TASK-0044 corrected E15. The host refuses an address that is not a loopback
-address, a foreign Origin gets 403, and a foreign Host gets 400. The other findings stay.
-Progress 2026-10-01: TASK-0034 corrected E9 and E10, and their tests pass. The first live `seq` after
-a reset equals the snapshot version plus one, a second bus on one Document is refused, and the bus
-refuses to move the version back. `Document.AdvanceVersion` still accepts a lower value, because
-`Engine.Contracts` was outside that task; TASK-0035 modifies the file. E7, E11, E13, E14, E16 and
-E17 stay.
-Progress 2026-10-04: the third codebase review confirms E9 fixed and E10 fixed in part. Two parts
-of E17 are corrected: the close status, which `docs/diagnostics.md` now gives as 1007, and the
-subscriber that the handshake leaves, which a `finally` now disposes. E7, E11, E13, E14, E16 and
-eleven parts of E17 stay.
-Progress 2026-10-05: TASK-0035 corrected E7 (a replay stops at a divergence and names it), closed E10
-(the version is the count of the log, and no code can set it), and corrected the replay part of E17 (a
-replay applies each entry with no cache). E11, E13, E14, E16 and ten parts of E17 stay.
-Progress 2026-11-09: a check found E11, E14 and E16 fixed by TASK-0115. TASK-0321 fixed the rest of E16 (a subscribe frame
-with an unknown member closes with 1007 and `E-API-WS-INVALID-SUBSCRIBE`) and four parts of E17: HTTP 415 gives the error
-envelope with `E-API-BAD-REQUEST`, a negative cursor gets a reset, and the command line writes UTF-8. Open: E13 in part
-(`QueryResult<T>` of `Engine.Contracts` gives a struct of zeros on a failure; the hosts ask for `object`), and E17 parts
-1 and 2 (they need new diagnostic codes), 3 (the text of a JSON exception and an unknown charset), 5 (the pump stops before
-the close frame), 6 (no time limit on the subscribe frame) and 9 (a flag read as a command name).
-Progress 2026-11-28: TASK-0481 (P0.195) fixed E17 parts 3, 5, 6 and 9: a refused body of `/commands`, `/queries` and
-`/proposals` gives the place of the fault and no internal type, and an unknown charset gets HTTP 415; the pump sends the close
-frame before it cancels, so a lagged client of Kestrel reads 1008 and `subscriber.lagged` (a run of the old order gave a broken
-connection); a subscribe frame that does not come in 10 seconds gets 1007 and `E-API-WS-INVALID-SUBSCRIBE` (ADR-0005 section
-5); an option in the place of a name is a usage error. Open: E13 in part, and E17 parts 1 and 2.
-Progress 2026-11-28: TASK-0485 (P0.199) fixed the part of E17 where `QueryBus` gave `E-QRY-UNKNOWN` for a result of another
-type than the caller asks for: the new code `E-QRY-RESULT-TYPE` holds that case. Open: E13 in part, and the part of E17 where
-an exception of a handler, other than a cancellation, leaves the command bus; a rejection in its place changes the commit of
-the bus (ADR-0006), so it needs the owner.
-Progress 2026-11-30: the owner answered "Accept, keep it loud" for the last part of E17 (TASK-0506, P0.205): an exception
-of a handler leaves the bus before the commit, so the Document stays correct, and a crash is a defect to correct (ADR-0006,
-section 1 and History). Open: E13 in part.
-Progress 2026-12-20: the owner took A for E13 (TASK-0615, the codebase review of 2026-12-20): `QueryResult` gives no
-value when it has an error, with an ADR, in a task of its own.
-
 ### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
 - class: debt
 - opened: 2026-10-04
@@ -518,6 +469,58 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0028 · Nine new findings in the engine and the hosts have no task
+- class: debt
+- opened: 2026-09-30
+- due: 2027-03-29
+- extended: no
+- refs: `docs/reviews/2026-09-30-codebase-review.md` findings E7, E9, E10, E11, E13, E14, E15, E16 and E17, TASK-0034, TASK-0038
+A replay discards each result (E7). A subscriber that connects during a commit can lose an event or
+receive it two times (E9). A second bus starts the sequence again (E10). A value that is not finite
+enters the log (E11). A failed query returns a box of zeros (E13). The Manifold wrapper frees a caller
+buffer with the C++ `delete` (E14). The host has no bind rule, no Origin check and no Host check
+(E15). The request envelope ignores an unknown member (E16). TASK-0034 closes E9 and E10 when it adds
+the tests that the review gives. E15 must be corrected before TASK-0038 ships, because the desktop
+host then serves the surface while a person has a document open.
+Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
+Progress 2026-09-30: TASK-0044 corrected E15. The host refuses an address that is not a loopback
+address, a foreign Origin gets 403, and a foreign Host gets 400. The other findings stay.
+Progress 2026-10-01: TASK-0034 corrected E9 and E10, and their tests pass. The first live `seq` after
+a reset equals the snapshot version plus one, a second bus on one Document is refused, and the bus
+refuses to move the version back. `Document.AdvanceVersion` still accepts a lower value, because
+`Engine.Contracts` was outside that task; TASK-0035 modifies the file. E7, E11, E13, E14, E16 and
+E17 stay.
+Progress 2026-10-04: the third codebase review confirms E9 fixed and E10 fixed in part. Two parts
+of E17 are corrected: the close status, which `docs/diagnostics.md` now gives as 1007, and the
+subscriber that the handshake leaves, which a `finally` now disposes. E7, E11, E13, E14, E16 and
+eleven parts of E17 stay.
+Progress 2026-10-05: TASK-0035 corrected E7 (a replay stops at a divergence and names it), closed E10
+(the version is the count of the log, and no code can set it), and corrected the replay part of E17 (a
+replay applies each entry with no cache). E11, E13, E14, E16 and ten parts of E17 stay.
+Progress 2026-11-09: a check found E11, E14 and E16 fixed by TASK-0115. TASK-0321 fixed the rest of E16 (a subscribe frame
+with an unknown member closes with 1007 and `E-API-WS-INVALID-SUBSCRIBE`) and four parts of E17: HTTP 415 gives the error
+envelope with `E-API-BAD-REQUEST`, a negative cursor gets a reset, and the command line writes UTF-8. Open: E13 in part
+(`QueryResult<T>` of `Engine.Contracts` gives a struct of zeros on a failure; the hosts ask for `object`), and E17 parts
+1 and 2 (they need new diagnostic codes), 3 (the text of a JSON exception and an unknown charset), 5 (the pump stops before
+the close frame), 6 (no time limit on the subscribe frame) and 9 (a flag read as a command name).
+Progress 2026-11-28: TASK-0481 (P0.195) fixed E17 parts 3, 5, 6 and 9: a refused body of `/commands`, `/queries` and
+`/proposals` gives the place of the fault and no internal type, and an unknown charset gets HTTP 415; the pump sends the close
+frame before it cancels, so a lagged client of Kestrel reads 1008 and `subscriber.lagged` (a run of the old order gave a broken
+connection); a subscribe frame that does not come in 10 seconds gets 1007 and `E-API-WS-INVALID-SUBSCRIBE` (ADR-0005 section
+5); an option in the place of a name is a usage error. Open: E13 in part, and E17 parts 1 and 2.
+Progress 2026-11-28: TASK-0485 (P0.199) fixed the part of E17 where `QueryBus` gave `E-QRY-UNKNOWN` for a result of another
+type than the caller asks for: the new code `E-QRY-RESULT-TYPE` holds that case. Open: E13 in part, and the part of E17 where
+an exception of a handler, other than a cancellation, leaves the command bus; a rejection in its place changes the commit of
+the bus (ADR-0006), so it needs the owner.
+Progress 2026-11-30: the owner answered "Accept, keep it loud" for the last part of E17 (TASK-0506, P0.205): an exception
+of a handler leaves the bus before the commit, so the Document stays correct, and a crash is a defect to correct (ADR-0006,
+section 1 and History). Open: E13 in part.
+Progress 2026-12-20: the owner took A for E13 (TASK-0615, the codebase review of 2026-12-20): `QueryResult` gives no
+value when it has an error, with an ADR, in a task of its own.
+Progress 2026-12-20 (TASK-0618, ADR-0278): `QueryResult<T>` takes a reference type only, so a failed query gives null and a
+read of `Result` with no check does not compile. E13 is fixed.
+Closed 2026-12-20 · fixed · TASK-0618. Each of the nine findings is fixed or accepted by the owner (E17, TASK-0506).
 
 ### R-0097 · The fixes of the phone in rows R46 to R48 have no run on the S23 Ultra
 - class: question

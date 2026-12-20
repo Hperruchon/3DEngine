@@ -67,10 +67,10 @@ static async Task<SortedDictionary<string, Aabb>> Boxes(DocumentSession session)
     var boxes = new SortedDictionary<string, Aabb>(StringComparer.Ordinal);
     foreach (var (name, id) in bodies)
     {
-        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = id });
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = id });
         if (result.Error is { } error)
             throw new InvalidOperationException($"{name}: {error.Code} {error.Message}");
-        boxes.Add(name, result.Result);
+        boxes.Add(name, result.Result is Aabb box ? box : throw new InvalidOperationException($"{name}: no box"));
     }
 
     return boxes;

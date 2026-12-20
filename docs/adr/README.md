@@ -282,6 +282,7 @@ names. Do not read all of them.
 | [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Accepted | Pipeline | — | — |
 | [0276](0276-the-long-checks-run-after-the-serial-section.md) | The long checks run their long part after the serial section of the session | Accepted | Queries, session | — | — |
 | [0277](0277-a-failed-command-releases-its-solids.md) | A command that does not commit releases each solid that its handler made | Accepted | Geometry, command bus | — | — |
+| [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
 
 ## Topics
 

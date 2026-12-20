@@ -42,6 +42,7 @@ public sealed class MeasureQueryTests
         => Output(await Applied(session, new TranslateCommand { BodyId = body, Dx = dx, Dy = dy, Dz = dz }));
 
     private static async Task<T> Answer<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -49,6 +50,7 @@ public sealed class MeasureQueryTests
     }
 
     private static async Task<string?> Refusal<T>(DocumentSession session, Query query)
+        where T : class
         => (await session.Query<T>(query)).Error?.Code;
 
     private static Task<MassProperties> Mass(DocumentSession session, Guid body)

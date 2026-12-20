@@ -223,8 +223,9 @@ internal sealed class PreviewValues
         foreach (var id in after ? plan.Measured : plan.Measured.Where(plan.MeasuredBefore.Contains))
         {
             var mass = await session.Query<MassProperties>(new GetMassPropertiesQuery { BodyId = id }, ct).ConfigureAwait(false);
-            var box = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = id }, ct).ConfigureAwait(false);
-            values.Measures[id] = new BodyMeasure(mass.Error is null ? mass.Result : null, mass.Error) { Box = box.Error is null ? box.Result : null };
+            // ADR-0278 item 2 (TASK-0618): a box is a value type, so the query gives an object, and a failed query gives null.
+            var box = await session.Query<object>(new GetBoundingBoxQuery { BodyId = id }, ct).ConfigureAwait(false);
+            values.Measures[id] = new BodyMeasure(mass.Error is null ? mass.Result : null, mass.Error) { Box = box.Result as Aabb? };
         }
 
         // Item 10 (Q4 A): one query for each pair, so the bound of work of the check applies to each pair. ADR-0188 item 8 (Q6 A):

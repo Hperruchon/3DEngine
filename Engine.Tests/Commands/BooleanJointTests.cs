@@ -88,8 +88,8 @@ public sealed class BooleanJointTests
         Assert.Equal(one, Assert.Single(await ParentsOf(session, result)).Id);
         // A box is centred on its origin, so the result starts at z = -5, and a slide of 30 moves it to 25.
         await Applied(session, new SetJointValueCommand { JointId = one, Distance = 30 });
-        var box = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = result });
-        Assert.True(Math.Abs(box.Result.MinZ - 25) < 1e-9, $"The result starts at z = {box.Result.MinZ}, not 25.");
+        var box = await session.Query<object>(new GetBoundingBoxQuery { BodyId = result });
+        Assert.True(Math.Abs(((Aabb)box.Result!).MinZ - 25) < 1e-9, $"The result starts at z = {((Aabb)box.Result!).MinZ}, not 25.");
     }
 
     [NativeManifoldFact]

@@ -43,7 +43,7 @@ public sealed class BodyPlaceTests
     }
 
     private static async Task<Aabb> BoxOf(DocumentSession session, Guid body)
-        => (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+        => ((Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
 
     private static Task<BodyPlacement> PlacementOf(DocumentSession session, Guid body)
         => session.Read((document, _) => Placements.Of(document.Bodies.Single(record => record.Handle.Id == body)));

@@ -282,7 +282,7 @@ public sealed class StlImportTests
 
         var tessellation = (await session.Query<Tessellation>(new GetTessellationQuery { BodyId = mesh })).Result!;
         Assert.Equal(Triangle.Select(value => (double)value), tessellation.Positions);
-        var box3 = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = mesh })).Result!;
+        var box3 = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = mesh })).Result!;
         Assert.Equal((0.0, 0.0, 0.0, 10.0, 10.0, 0.0), (box3.MinX, box3.MinY, box3.MinZ, box3.MaxX, box3.MaxY, box3.MaxZ));
         var (step, stepError) = await session.Read((document, _) => StepExport.Write(document));
         Assert.Null(step);

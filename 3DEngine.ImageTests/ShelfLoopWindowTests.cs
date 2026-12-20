@@ -143,7 +143,7 @@ public sealed class ShelfLoopWindowTests
         public Task<Dictionary<string, Guid>> Named()
             => Session.Read((document, _) => document.Bodies.Where(body => body.Name is not null).ToDictionary(body => body.Name!, body => body.Handle.Id, StringComparer.Ordinal));
 
-        public async Task<Aabb> Box(Guid body) => (await Session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result!;
+        public async Task<Aabb> Box(Guid body) => ((Aabb)(await Session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
 
         // The middle one of the points of the window, on a grid of 4 pixels, where the pick hits the body.
         public SelectIntent TapOn(Guid body)
