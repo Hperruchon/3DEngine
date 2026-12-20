@@ -19331,3 +19331,26 @@ New tests: 3, on Linux only, as each test of the governance (ADR-0275). The test
 50564642866 of the branch of P0.251 (`872069ff`) passed at attempt 1; TASK-0619 gets a line. Run 50565690680 of this branch (`b851cff7`) failed in the count
 of the tests on Windows and macOS: the floor gave 1823 off Linux, and the new tests run on Linux only; the floor gives 1820
 now. The run of the merge `e7e00119` on `main` follows in the next entry.
+
+## v0.605 — A run of the relaunch on the S23 Ultra shows the fix of the crash at a start (P0.253, TASK-0621)
+
+Finding V141 of the codebase review of 2026-11-08 (high): the program of the phone crashed in native code in run 42433201851,
+after Android destroyed the first activity during its start. TASK-0294 (v0.277) made the main function of a stale session wait
+and not return (ADR-0079 item 5), but no run repeated the relaunch, so each later review kept V141 open. The program of the phone
+does not change.
+
+`eng/android/relaunch-loop.sh` starts the program, waits, starts it again with the flags NEW_TASK and CLEAR_TASK, which destroy
+the first activity, and then reads the process and the crash buffer of the log. A rotation does not give the relaunch: the
+activity is locked to portrait and handles each change of the configuration.
+
+**Proof.** On the S23 Ultra (serial R3CW30FFPCP) with the APK of v0.604: 100 relaunches, 20 at each delay of 0.05, 0.2, 0.5, 1 and
+2 seconds between the two starts. The stale session waited in 82 runs; in 18 runs at 0.05 seconds the first session had not
+started yet. No run crashed or lost its process, and a screenshot after a relaunch shows the home view of "Start". V141 is fixed.
+V143 (the race between the check of the turn and a new create) gave no crash in the same runs, and stays open as a window that no
+run showed. Not verified: the emulator of the pipeline did not run the loop.
+
+New tests: 0. The test list holds 4110 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 19 low
+(V141 is fixed). The failed runs since the entry v0.604: run 50565690680 of the branch of P0.252, which the entry v0.604 names.
+Run 50565386813 of the merge `e7e00119` of P0.251 and run 50567085537 of the merge `db58a5ec` of P0.252 on `main`, and run
+50566424377 of the branch of P0.252 (`e6ce19b5`), passed at attempt 1; TASK-0620 gets a line.

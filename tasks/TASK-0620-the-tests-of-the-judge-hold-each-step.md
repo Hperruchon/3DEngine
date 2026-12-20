@@ -66,3 +66,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-20: three tests, two injections, entry v0.604. Records the green run of TASK-0619. Run 50565690680 failed: the floor off
   Linux counted the new tests, which run on Linux only; corrected. Closed at v0.604.
+- 2026-12-20: run 50566424377 of the branch (`e6ce19b5`) passed at attempt 1; merged to `main` at `db58a5ec` (TASK-0621).
