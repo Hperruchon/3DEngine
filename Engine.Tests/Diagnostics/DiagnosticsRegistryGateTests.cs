@@ -2,6 +2,7 @@ using System.Text;
 
 namespace Engine.Tests.Diagnostics;
 
+[Trait("Systems", "Linux")]
 public class DiagnosticsRegistryGateTests
 {
     [Fact]

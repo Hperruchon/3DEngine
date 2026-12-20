@@ -19152,3 +19152,24 @@ New tests: none. The test list holds 4084 (2462 in `Engine.Tests`, 405 in `3DEng
 `3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium and 20
 low (E6 fixed). The failed runs since the entry v0.596: none. Run 50542804476 of the branch of P0.245 (`bbb24e9b`) and run
 50543486148 of its merge `8948aed1` on `main` passed at attempt 1; TASK-0612 gets a line.
+
+## v0.598 — The gates of the repository and the slowest tests of the engine run on Linux only (P0.247, TASK-0614)
+
+The owner asked on 2026-12-19 why the pipeline takes so long, and took Q1 A on 2026-12-20. ADR-0275 records the decision.
+
+**What changed.** Off Linux, the step "Test" of the job "Gate" runs `dotnet test` with the filter
+`FullyQualifiedName!~.Governance.&Systems!=Linux`, so the runners of Windows and macOS skip the gates of the repository and
+eight members with the trait `Systems` = `Linux`: seven tests of the engine of 30 to 64 seconds each, and the registry gate of
+the diagnostic codes. `Engine.Tests/OneSystem.cs` lists the members, and `OneSystemListTests` compares the list with the traits
+and reads the filter in `ci.yml`. `TestStepTests` now permits the one use of the system in the step, for the filter. The test
+floor gives 1799 for `Engine.Tests` off Linux and 2464 on Linux. ADR-0275 item 4: after a merge, a session does not wait for
+the run on `main` when `main` did not change during the task, and reads that run before its next merge.
+
+**Proof.** With a trait removed, or with the filter removed from `ci.yml`, both tests of `OneSystemListTests` failed. A local
+run of `Engine.Tests` with the filter took 56 seconds, against 95 seconds with no filter. A local run on Windows passed each test
+of the solution, and a clean build gave 0 warnings. The run of the branch gives the times of the jobs, in the next entry.
+
+New tests: 2. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`), on Linux. Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium
+and 20 low. The failed runs since the entry v0.597: none. Run 50554390616 of the branch of P0.246 (`8982ae89`) passed at
+attempt 1; TASK-0613 gets a line. The run of its merge `6ef081bc` on `main` follows in the next entry.

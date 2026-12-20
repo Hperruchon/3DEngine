@@ -136,9 +136,15 @@ jobs:
           DETERMINISM_HASH_FILE: ${{ runner.temp }}/determinism/hash.txt
           # The STEP files that the step "Read the STEP files with Open CASCADE" reads (ADR-0273).
           STEP_SAMPLES_DIR: ${{ runner.temp }}/step-samples
+        # The owner, 2026-12-20, Q1 A (TASK-0614): off Linux the step skips the gates of the repository and the slowest tests of
+        # the engine (Engine.Tests/OneSystem.cs), so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
         run: |
           results="$RUNNER_TEMP/test-results"
-          dotnet test --no-build --logger trx --results-directory "$results" \
+          filter=()
+          if [ "$RUNNER_OS" != "Linux" ]; then
+            filter=(--filter "FullyQualifiedName!~.Governance.&Systems!=Linux")
+          fi
+          dotnet test --no-build "${filter[@]}" --logger trx --results-directory "$results" \
               --blame-hang-timeout 2m --blame-hang-dump-type none --blame-crash --blame-crash-dump-type mini \
             || { node eng/report-failed-tests.js "$results"; exit 1; }
 

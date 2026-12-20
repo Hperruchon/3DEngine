@@ -36,6 +36,7 @@ public sealed class ScenarioHarnessTests : IDisposable
 
     // Item 4: the lamp gives its 7 bodies with their names and boxes, the mount within 60 mm under the crossbar, the class of each
     // of its 21 pairs, and the same bodies after a save and an open.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [NativeManifoldFact]
     public async Task The_Lamp_Support_Meets_Each_Criterion()
     {
