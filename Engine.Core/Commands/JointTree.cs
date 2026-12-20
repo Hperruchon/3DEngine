@@ -355,9 +355,16 @@ internal static class JointTree
     public static List<(BodyRecord Body, BodyPlacement Placement)> Subtree(Document document, IReadOnlyCollection<JointRecord> joints, Guid root, BodyPlacement at)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return Subtree(LogOrder(document), document.Bodies.ToDictionary(body => body.Handle.Id), joints, root, at);
+    }
+
+    // ADR-0276 item 4 (P0.248, TASK-0616; finding E275): the same walk on a copy of the order of the log and of the live bodies,
+    // so that CheckTravel places its samples after the serial section of the session.
+    public static List<(BodyRecord Body, BodyPlacement Placement)> Subtree(IReadOnlyDictionary<Guid, (int Entry, int Index)> order, IReadOnlyDictionary<Guid, BodyRecord> live, IReadOnlyCollection<JointRecord> joints, Guid root, BodyPlacement at)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(live);
         ArgumentNullException.ThrowIfNull(joints);
-        var order = LogOrder(document);
-        var live = document.Bodies.ToDictionary(body => body.Handle.Id);
         // ADR-0194 item 2 (phase P11b, TASK-0489): a loose joint gives no placement, so its child and the bodies under it stay.
         var tight = joints
             .Where(joint => joint.State == JointRecord.Tight && (joint.ParentBodyId == root || live.ContainsKey(joint.ParentBodyId)) && live.ContainsKey(joint.ChildBodyId))

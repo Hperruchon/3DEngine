@@ -289,14 +289,19 @@ public sealed class DocumentSession
         RefuseClosed();
         await _serial.WaitAsync(ct).ConfigureAwait(false);
         Hold();
+        Func<CancellationToken, QueryResult<T>> rest;
         try
         {
-            return await _queries.Query<T>(query, ct).ConfigureAwait(false);
+            rest = await _queries.Begin<T>(query, ct).ConfigureAwait(false);
         }
         finally
         {
             Release();
         }
+
+        // ADR-0276 item 3 (P0.248, TASK-0616; finding E275): the long part of a check runs after the section, on the copy that
+        // its first part made, so a command does not wait for it.
+        return rest(ct);
     }
 
     // A read of the Document and of the event sink in the section. The function

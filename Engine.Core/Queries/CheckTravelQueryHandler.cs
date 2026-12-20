@@ -14,7 +14,7 @@ namespace Engine.Core.Queries;
 // tight joints in memory, from the lower limit to the upper limit, and gives the first contact with a body that does not turn
 //. Each step uses + - * / and sqrt only, so each platform gives the same answer, and the query
 // writes nothing to the log.
-public sealed class CheckTravelQueryHandler : IQueryHandler
+public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckTravel";
     public int SchemaVersion => 1;
@@ -66,27 +66,33 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
     private sealed record Part(Guid Id, KernelSolid Solid, NearestPoints.Tree Tree, Vector3R Low, Vector3R High);
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
+        => SplitQuery.Whole(this, query, document, backend, ct);
+
+    // ADR-0276 item 4 (P0.248, TASK-0616; finding E275): the part in the serial section reads the joint, the solids of the bodies
+    // that turn and of the bodies that stay, the joints, the order of the log and the live bodies. The joins of the tiles and the
+    // samples come after the section, in Rest.
+    public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
         var travel = (CheckTravelQuery)query;
         var tolerance = travel.Tolerance ?? DefaultTolerance;
         if (!(tolerance > 0 && double.IsFinite(tolerance)))
-            return Failure(DiagnosticCodes.CheckTravelInvalid, $"The tolerance of a travel is a finite length above zero, and the query gives {tolerance} (ADR-0195 item 3).");
+            return Refused(DiagnosticCodes.CheckTravelInvalid, $"The tolerance of a travel is a finite length above zero, and the query gives {tolerance} (ADR-0195 item 3).");
         if (document.Joints.FirstOrDefault(joint => joint.Id == travel.JointId) is not { } joint)
-            return Failure(DiagnosticCodes.JointNotFound, $"No joint with id '{travel.JointId}' exists in the document.");
+            return Refused(DiagnosticCodes.JointNotFound, $"No joint with id '{travel.JointId}' exists in the document.");
         // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
         if (joint.Kind == JointRecord.Planar)
-            return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{joint.Id}' is planar, and CheckTravel moves a pivot or a slider only (ADR-0231 item 5).");
+            return Refused(DiagnosticCodes.JointKindUnsupported, $"The joint '{joint.Id}' is planar, and CheckTravel moves a pivot or a slider only (ADR-0231 item 5).");
         // ADR-0237 item 6 (phase P11d2, TASK-0550): the travel moves the tree under the joint, so a body with several parents is refused.
         if (JointTree.SeveralParentsBelow(document, joint.ChildBodyId) is { } several)
-            return Failure(DiagnosticCodes.JointParentsUnsupported, $"The joint '{joint.Id}' moves the body '{several}' has several parent joints, and CheckTravel moves a body with one parent joint only (ADR-0237 item 6).");
+            return Refused(DiagnosticCodes.JointParentsUnsupported, $"The joint '{joint.Id}' moves the body '{several}' has several parent joints, and CheckTravel moves a body with one parent joint only (ADR-0237 item 6).");
         // ADR-0196 item 1 (phase K12b, TASK-0491): a slider with limits has a travel too.
         if (joint.Kind is not (JointRecord.Pivot or JointRecord.Slider) || joint.Limits is not { } limits)
-            return Failure(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");
+            return Refused(DiagnosticCodes.CheckTravelInvalid, $"The joint '{joint.Id}' is not a pivot or a slider with limits, and a travel moves a joint from its lower to its upper limit (ADR-0195 item 1, ADR-0196 item 1).");
         var parent = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ParentBodyId);
         var child = document.Bodies.FirstOrDefault(body => body.Handle.Id == joint.ChildBodyId);
         if (parent is null || child is null)
-            return Failure(DiagnosticCodes.GeomBodyNotFound, $"The parent or the child of the joint '{joint.Id}' is not a live body, so the joint places nothing.");
+            return Refused(DiagnosticCodes.GeomBodyNotFound, $"The parent or the child of the joint '{joint.Id}' is not a live body, so the joint places nothing.");
 
         // Item 2: the bodies that turn are the child and each body under it through tight joints; each other live body does not
         // turn. ADR-0239 item 2 (phase P11e, TASK-0552): a pair of the two bodies of a joint is no longer exempt. Its contact does not
@@ -97,9 +103,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         {
             var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
             if (solid is null)
-                return Failure(error!);
+                return Refused(error!);
             if (KernelProjection.OfRecord(document, body, local: true).Solid is not { } shape)
-                return Failure(DiagnosticCodes.GeomFacesFailed, $"The body '{body.Handle.Id}' has no solid of its shape.");
+                return Refused(DiagnosticCodes.GeomFacesFailed, $"The body '{body.Handle.Id}' has no solid of its shape.");
             moving.Add((body, shape));
         }
 
@@ -109,7 +115,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         {
             var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
             if (solid is null)
-                return Failure(error!);
+                return Refused(error!);
             still.Add((body.Handle.Id, solid));
         }
 
@@ -117,11 +123,32 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         // then each sample counts its tests as they run, with the limit of one check.
         var pieces = moving.Sum(m => (long)m.Shape.Polygons.Count) + still.Sum(s => (long)s.Solid.Polygons.Count);
         if (pieces > CheckInterferenceQueryHandler.PieceLimit)
-            return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel holds {pieces} pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0206 item 4).");
+            return Refused(DiagnosticCodes.CheckWorkLimit, $"The travel holds {pieces} pieces of its bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0206 item 4).");
+        var joints = document.Joints.ToList();
+        var order = JointTree.LogOrder(document);
+        var live = document.Bodies.ToDictionary(body => body.Handle.Id);
+        return token => Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token);
+    }
+
+    // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
+    private static QueryHandlerResult Rest(
+        CheckTravelQuery travel,
+        double tolerance,
+        JointRecord joint,
+        JointLimits limits,
+        BodyPlacement parentPlacement,
+        BodyRecord child,
+        List<(BodyRecord Body, KernelSolid Shape)> moving,
+        List<(Guid Id, KernelSolid Solid)> still,
+        List<JointRecord> joints,
+        Dictionary<Guid, (int Entry, int Index)> order,
+        Dictionary<Guid, BodyRecord> live,
+        CancellationToken ct)
+    {
         moving = [.. moving.Select(m => (m.Body, m.Shape.JoinedTiles(ct)))];
         var parts = still.Select(s => Of(s.Id, s.Solid.JoinedTiles(ct))).ToList();
 
-        var joined = document.Joints.Select(other => Key(other.ParentBodyId, other.ChildBodyId)).ToHashSet();
+        var joined = joints.Select(other => Key(other.ParentBodyId, other.ChildBodyId)).ToHashSet();
         var all = moving.SelectMany(m => parts.Select(s => (Moving: m, Still: s))).ToList();
         var pairs = all.Where(pair => !joined.Contains(Key(pair.Moving.Body.Handle.Id, pair.Still.Id))).ToList();
         var jointPairs = all.Where(pair => joined.Contains(Key(pair.Moving.Body.Handle.Id, pair.Still.Id))).ToList();
@@ -131,7 +158,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         {
             var at = JointTree.Child(parentPlacement, joint with { Value = value });
             var placed = new Dictionary<Guid, BodyPlacement> { [child.Handle.Id] = at };
-            foreach (var (body, placement) in JointTree.Subtree(document, document.Joints, child.Handle.Id, at))
+            foreach (var (body, placement) in JointTree.Subtree(order, live, joints, child.Handle.Id, at))
                 placed[body.Handle.Id] = placement;
             return placed;
         }
@@ -269,7 +296,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
     // value also finds an overlap. The answer has the gap 0 at the contact; the tolerance is not used.
     // ADR-0239 item 2 (phase P11e, TASK-0552): a joint pair has no event of the sweep. Its overlap is tested at samples from the lower
     // distance, at most JointStep apart, until the first contact of the sweep; the first sample with an overlap stops the travel.
-    private static Task<QueryHandlerResult> Slide(
+    private static QueryHandlerResult Slide(
         JointRecord joint,
         JointLimits limits,
         BodyPlacement parentPlacement,
@@ -438,9 +465,11 @@ public sealed class CheckTravelQueryHandler : IQueryHandler
         return (Beyond(turn) ? -cosine : cosine, Math.Sqrt(Math.Max(0, (1 - turn.C) / 2)));
     }
 
-    private static Task<QueryHandlerResult> Success(TravelInfo info) => Task.FromResult(QueryHandlerResult.Success(info));
+    private static QueryHandlerResult Success(TravelInfo info) => QueryHandlerResult.Success(info);
 
-    private static Task<QueryHandlerResult> Failure(string code, string message) => Failure(new ErrorDetail(code, message));
+    private static QueryHandlerResult Failure(string code, string message) => QueryHandlerResult.Failure(new ErrorDetail(code, message));
 
-    private static Task<QueryHandlerResult> Failure(ErrorDetail error) => Task.FromResult(QueryHandlerResult.Failure(error));
+    private static Func<CancellationToken, QueryHandlerResult> Refused(string code, string message) => SplitQuery.Done(Failure(code, message));
+
+    private static Func<CancellationToken, QueryHandlerResult> Refused(ErrorDetail error) => SplitQuery.Done(QueryHandlerResult.Failure(error));
 }

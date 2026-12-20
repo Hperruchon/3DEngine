@@ -11,7 +11,7 @@ namespace Engine.Core.Queries;
 // kernel, as the measure queries do, and computes each overlap with the exact intersection of the kernel in memory: it writes
 // nothing to the log and makes no body. Each step that decides a class uses + - * / and comparisons on exact rationals; the
 // gap leaves as the root of an exact square, and each other value as the nearest double to an exact value.
-public sealed class CheckInterferenceQueryHandler : IQueryHandler
+public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckInterference";
     public int SchemaVersion => 1;
@@ -45,15 +45,25 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         Document document,
         IGeometryBackend backend,
         CancellationToken ct)
+        => SplitQuery.Whole(this, query, document, backend, ct);
+
+    // ADR-0276 item 4 (P0.248, TASK-0616; finding E275): the part in the serial section reads the list of the bodies, the
+    // pairs, the requirement and the solid or the triangles of each body. The joins of the tiles and the tests of the pairs come
+    // after the section, in Rest.
+    public Func<CancellationToken, QueryHandlerResult> Begin(
+        Query query,
+        Document document,
+        IGeometryBackend backend,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
         var check = (CheckInterferenceQuery)query;
         var (ids, listError) = BodyList(document, check.BodyIds);
         if (ids is null)
-            return Failure(listError!);
+            return Refused(listError!);
         var (intended, pairError) = Intended(check.IntendedPairs, ids);
         if (intended is null)
-            return Failure(pairError!);
+            return Refused(pairError!);
 
         // ADR-0254 item 4 (row P13b, TASK-0570): each intended contact of the Document is an intended pair too.
         intended.UnionWith(Commands.ContactResults.Pairs(document, ids));
@@ -61,7 +71,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         // ADR-0253 item 1 (row P13b, TASK-0569): the requirement of the rule of a gap, checked before the geometry.
         var (gapRule, ruleError) = CheckPrintMeasuresQueryHandler.LimitOf(document, check.GapRequirementId, "gapRequirementId");
         if (ruleError is not null)
-            return Failure(ruleError);
+            return Refused(ruleError);
 
         // ADR-0239 item 1 (phase P11e, TASK-0552): a joint declares a contact of its two bodies, not an overlap, so
         // its pair is not intended, and an overlap of it is a fault. Item 3: a joined pair whose class comes from crossings has none.
@@ -73,7 +83,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
             ct.ThrowIfCancellationRequested();
             var (part, error) = Prepare(document, backend, id);
             if (part is null)
-                return Failure(error!);
+                return Refused(error!);
             parts.Add(part);
         }
 
@@ -82,16 +92,23 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         // shells; this count keeps that rule, from the count of the triangles of a mesh body.
         var pieces = parts.Sum(part => part.Pieces);
         if (pieces > PieceLimit)
-            return Failure(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
+            return Refused(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
                 $"The check holds {pieces} pieces of its bodies, above the limit of {PieceLimit} (ADR-0206 item 4). Give fewer bodies with bodyIds, or bodies with fewer facets."));
 
+        var workLimit = check.WorkLimit;
+        return token => Rest(parts, intended, joined, gapRule, workLimit, token);
+    }
+
+    // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
+    private static QueryHandlerResult Rest(List<Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? gapRule, long workLimit, CancellationToken ct)
+    {
         var bodies = new List<Body>(parts.Count);
         foreach (var part in parts)
         {
             ct.ThrowIfCancellationRequested();
             var (body, error) = Resolve(part, ct);
             if (body is null)
-                return Failure(error!);
+                return QueryHandlerResult.Failure(error!);
             bodies.Add(body);
         }
 
@@ -99,15 +116,15 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
         // the check stops and is refused, so it cannot hold the session for minutes. ADR-0188 item 8 (phase P16, TASK-0463, Q6 A):
         // the fork of a preview gives a smaller limit, the work that the bound of the preview leaves, and reads the work of the
         // check in its answer.
-        var work = new NearestPoints.WorkCount(Math.Max(0L, Math.Min(WorkLimit, check.WorkLimit)));
+        var work = new NearestPoints.WorkCount(Math.Max(0L, Math.Min(WorkLimit, workLimit)));
         foreach (var body in bodies)
         {
             if (Crossing(body, work, ct) is { } crossing)
-                return Failure(crossing);
+                return QueryHandlerResult.Failure(crossing);
         }
 
         // Items 2 and 8: each pair once, in the order of the bodies.
-        var pairs = new List<PairCheck>(ids.Count * (ids.Count - 1) / 2);
+        var pairs = new List<PairCheck>(bodies.Count * (bodies.Count - 1) / 2);
         for (var i = 0; i < bodies.Count; i++)
         {
             for (var j = i + 1; j < bodies.Count; j++)
@@ -115,7 +132,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 ct.ThrowIfCancellationRequested();
                 var key = Key(bodies[i].Id, bodies[j].Id);
                 if (Check(bodies[i], bodies[j], intended.Contains(key), joined.Contains(key), work, ct) is not { } pair)
-                    return Failure(Limit(work.Limit));
+                    return QueryHandlerResult.Failure(Limit(work.Limit));
                 pairs.Add(pair);
             }
         }
@@ -127,7 +144,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
                 .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass, pair.MeshOnly))])
             : null;
 
-        return Task.FromResult(QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used, Gaps = gaps }));
+        return QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used, Gaps = gaps });
     }
 
     // ADR-0206 item 3 (phase K24, TASK-0493; it amends ADR-0182 item 8): the greatest work of one check, as a count of tests. A
@@ -621,5 +638,5 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler
 
     private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckPairInvalid, message);
 
-    private static Task<QueryHandlerResult> Failure(ErrorDetail error) => Task.FromResult(QueryHandlerResult.Failure(error));
+    private static Func<CancellationToken, QueryHandlerResult> Refused(ErrorDetail error) => SplitQuery.Done(QueryHandlerResult.Failure(error));
 }

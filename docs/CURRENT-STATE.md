@@ -19196,3 +19196,33 @@ New tests: 0. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine
 The failed runs since the entry v0.598: none. Run 50557720674 of the merge `6ef081bc` of P0.246 on `main` and run 50558492655 of
 the branch of P0.247 (`3733614e`) passed at attempt 1; TASK-0614 gets a line. The run of the merge `70728a98` on `main` follows in
 the next entry.
+
+## v0.600 — The long checks run their long part after the serial section of the session (P0.248, TASK-0616)
+
+Finding E275 of the codebase review of 2026-12-18: a query held the serial section of the session while it ran, and
+`CheckPrintMeasures` held it for about 34 seconds on the lamp support case, so each command of the person waited. The owner
+chose on 2026-12-20 (answer Q2 A) that the long checks run on a copy of the Document outside the serial section, in each host.
+ADR-0276 records the change.
+
+A handler can now have two parts (`ISplitQueryHandler`). `Begin` runs in the section: it reads the Document and the backend,
+and copies the records, the solids and the triangles that the check needs. The function that it gives runs after the section
+and reads only that copy. `DocumentSession.Query` releases the section between the two parts, and each host uses that
+method. `CheckInterference`, `CheckPrintMeasures`, `CheckTravel` and `CheckPoses` have two parts: the joins of the tiles, the
+walls, the gaps, the pairs and the samples run after the section. Each answer and each refusal is the same as before; the
+answer has the version that the first part read. The copy is the part of the Document that a check reads, not a copy of the
+whole Document, because the feature list and the triangles of a mesh body are not in the records (ADR-0276, "Alternatives
+considered").
+
+**Proof.** `SplitQueryTests` (ten tests): each of the four checks has two parts; `Rest` and the closures of each handler keep
+no Document and no backend; a command applies while the long part of a query runs, and the answer has the version 0 that the
+first part read; the pair check answers for the Document that its first part read (an overlap of 500 after a command moved
+the body away). Two injections failed the tests: the long part run inside the section (the test of the session failed after
+30 seconds), and a closure of `CheckInterference` that keeps the Document. Each earlier test of the four checks passes with no
+change. A clean build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: no test
+times a check on the lamp support case with a command in parallel.
+
+New tests: 10. The test list holds 4096 (2474 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 5 medium and 19 low
+(E275 is fixed). The failed runs since the entry v0.599: none. Run 50559738980 of the branch of the review (`0ff8c67d`), run
+50559146163 of the merge `70728a98` of P0.247 and run 50560406271 of the merge `c60be715` of the review on `main` passed at
+attempt 1; TASK-0615 gets a line.
