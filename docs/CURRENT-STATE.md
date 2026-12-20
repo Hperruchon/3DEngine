@@ -19542,3 +19542,24 @@ this change of the public shape of `Engine.Contracts` (ADR-0282).
 New tests: 1, and 3 removed. The test list holds 4118 (2492 in `Engine.Tests`). Open entries: 6 of 15. New diagnostic codes: 0.
 Open findings: 0 critical, 0 high, 0 medium and 6 low. No run failed since the entry v0.612: run 50624841121 of the branch of
 P0.260 (`de7fdf38`) and run 50624553345 of the merge `34dda2ee` on `main` passed at attempt 1; TASK-0628 gets a line.
+
+## v0.614 — The order of assembly decides a convex prism in a passage before the sweeps (P0.262, TASK-0630)
+
+Finding E262 of the codebase review of 2026-11-29 (R-0089), answer 7 of the owner (TASK-0624): A. A round pin in a through hole
+needed 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, and the order was refused with `E-CHECK-WORK-LIMIT` (ADR-0283).
+
+- `Engine.Core/Queries/PrismPassage.cs` finds a prism: a convex solid whose faces are parallel or perpendicular to one axis and
+  whose vertices are on its two ends. A cylinder is a prism along its axis; a box is a prism along x.
+- Before the sweeps, each pair of a prism and another body gets the rule of a passage. When the section of the prism, extended
+  along its axis over both bodies, shares no volume with the other body, that body never stops the prism along the axis, and it
+  stops the prism across the axis when the swept convex hull shares a volume with it. The pair then has no sweep.
+- A stuck part gets the distances of those stops from the sweeps, under the same bound of work.
+- A prism that already shares a volume with the other body stops at 0 in each direction that reaches it.
+
+The pin of radius 2.5 of E262 now gets a complete order: the plate leaves up, and the pin is the base. The pin of radius 3 is
+stuck at 0, because its facets go past the facets of the hole. Three tests replace the test of the refusal. Injections: the rule
+off (the pin test failed with the refusal), and the distances of a stuck part not computed (the peg test failed). R-0089 closes.
+
+New tests: 3, and 1 removed. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 5 of 15. New diagnostic codes: 0.
+Open findings: 0 critical, 0 high, 0 medium and 5 low. No run failed since the entry v0.613: run 50625986591 of the branch of
+P0.261 (`0260e471`) and run 50625696802 of the merge `9b33930a` on `main` passed at attempt 1; TASK-0629 gets a line.

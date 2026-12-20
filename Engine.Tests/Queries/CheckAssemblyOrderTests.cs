@@ -184,21 +184,68 @@ public sealed class CheckAssemblyOrderTests
         Assert.True((await Order(session)).Complete);
     }
 
-    // Item 5 and finding E262 of the codebase review of 2026-11-29: a round pin in a hole of the command Hole needs more tests of
-    // the sweeps than the bound of work, because the facets of the pin and of the hole touch along each move; row K24 decides that
-    // bound. The measure of the review was 5,458,464 tests for this pair.
+    // ADR-0283 (TASK-0630, finding E262 of the codebase review of 2026-11-29): a round pin in a through hole of the command Hole.
+    // Until TASK-0630 the sweeps of the pin and the hole needed 5,458,464 tests of the features, above the bound of work. The rule
+    // of a prism in a passage decides the pair with a few intersections: the plate, first in the list, leaves up, and the pin is
+    // the base. A pin of radius 3 in the hole of diameter 6 shares a volume with the plate, because its facets go past the facets
+    // of the hole, so it stops at the distance 0 in each direction.
     [NativeManifoldFact]
-    public async Task A_Round_Pin_In_Its_Hole_Passes_The_Bound_Of_Work()
+    public async Task A_Round_Pin_In_Its_Hole_Leaves_Along_Its_Axis()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
-        Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
-        Output(await Applied(session, new CreateCylinderCommand { Radius = 3, Height = 30 }));
+        plate = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
+        var pin = Output(await Applied(session, new CreateCylinderCommand { Radius = 2.5, Height = 30 }));
 
-        var result = await session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
-        Assert.Equal(DiagnosticCodes.CheckWorkLimit, result.Error?.Code);
-        Assert.Contains("above the limit of 100000", result.Error!.Message, StringComparison.Ordinal);
+        var order = await Order(session);
+        Assert.True(order.Complete);
+        Assert.Equal([new OrderStep([plate], "+z"), new OrderStep([pin], null)], order.Steps, new StepComparer());
+
+        await Applied(session, new SetCylinderSizeCommand { CylinderId = pin, Radius = 3, Height = 30 });
+        var stuck = await Order(session);
+        Assert.False(stuck.Complete);
+        var part = Assert.Single(stuck.Stuck, s => s.BodyIds.SequenceEqual([pin]));
+        Assert.All(part.Blocks, block => Assert.Equal((plate, 0.0), (block.BodyId, block.Distance)));
+    }
+
+    // ADR-0283 item 3: a stop that a passage decides gets its distance from the sweeps when a part is stuck. A square peg through
+    // a square hole of the same size in a plate, with a cap above and a cap below in one group with the plate: the peg touches
+    // the walls of the hole, so each move across its axis stops at 0, and each cap stops it 1 along its axis.
+    [NativeManifoldFact]
+    public async Task A_Stuck_Peg_Gets_The_Distances_Of_The_Stops_Of_Its_Passage()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var plate = await Cut(session, await Box(session, 20, 20, 4, 0, 0, 0), await Box(session, 2, 2, 10, 0, 0, 0));
+        var peg = await Box(session, 2, 2, 30, 0, 0, 0);
+        var top = await Box(session, 6, 6, 2, 0, 0, 17);
+        var bottom = await Box(session, 6, 6, 2, 0, 0, -17);
+
+        var order = await Order(session, groups: $"{plate}:{top}:{bottom}");
+        Assert.False(order.Complete);
+        var part = Assert.Single(order.Stuck, s => s.BodyIds.SequenceEqual([peg]));
+        Assert.Equal(
+            [("+x", plate, 0.0), ("-x", plate, 0.0), ("+y", plate, 0.0), ("-y", plate, 0.0), ("+z", top, 1.0), ("-z", bottom, 1.0)],
+            part.Blocks.Select(block => (block.Direction, block.BodyId, block.Distance)));
+    }
+
+    // ADR-0283 item 1: a box is a prism along x, the first axis that fits; a cylinder is a prism along its axis; a plate with a
+    // hole is not convex, so it is no prism.
+    [NativeManifoldFact]
+    public async Task A_Convex_Prism_Is_Found_Along_The_First_Axis_That_Fits()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var box = await Box(session, 2, 4, 6, 0, 0, 0);
+        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 1, Height = 5 }));
+        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
+        plate = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
+
+        var boxPrism = PrismPassage.PrismOf((await Part(session, box)).Solid)!;
+        Assert.Equal((0, -1.0, 1.0, 4), (boxPrism.Axis, boxPrism.Low.ToDouble(), boxPrism.High.ToDouble(), boxPrism.Section.Count));
+        Assert.Equal(2, PrismPassage.PrismOf((await Part(session, cylinder)).Solid)!.Axis);
+        Assert.Null(PrismPassage.PrismOf((await Part(session, plate)).Solid));
     }
 
     // Two steps are equal when they have the same bodies in the same order and the same direction.
