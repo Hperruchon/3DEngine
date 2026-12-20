@@ -1,7 +1,7 @@
 ---
 id: 0620
 title: The tests of the judge hold a failed read of a test file and the steps of the workflow
-status: Done
+status: Active
 phase: P0.252
 opened: 2026-12-20
 depends-on: [0619]
@@ -64,4 +64,5 @@ Self-review: I read the whole diff before the commit.
 
 ## Progress
 
-- 2026-12-20: three tests, two injections, entry v0.604. Records the green run of TASK-0619. Closed at v0.604.
+- 2026-12-20: three tests, two injections, entry v0.604. Records the green run of TASK-0619. Run 50565690680 failed: the floor off
+  Linux counted the new tests, which run on Linux only; corrected. Closed at v0.604.
