@@ -19478,3 +19478,27 @@ accepted commits waits for a need.
 T32 is closed. New tests: 0. The test list holds 4119. Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 10 low. No run failed since the entry v0.609: run 50621894012 of the branch of P0.257 (`d54f7e62`) and run
 50621491167 of the merge `5f9db334` on `main` passed at attempt 1; TASK-0625 gets a line.
+
+## v0.611 — The answers on E84 and V242: a broken journal and the read of the screws (P0.259, TASK-0627)
+
+Answers 2 and 8 of the owner (TASK-0624), both A. One commit for each.
+
+**E84, fixed.** The question of 2026-12-20 said that the journal stays whole when the write of a line succeeds and the flush and the
+cut both fail. That was false: `DocumentJournal.Append` sets `Broken` before the cut, since TASK-0099. The answer A therefore holds
+already. `DocumentFileTests.A_Failed_Cut_Says_That_The_File_Can_Keep_The_Line` now holds it: after the failed cut the journal is
+broken, the next command is refused with `E-IO-WRITE-FAILED` before it writes (ADR-0015 item 4), and a save to a new file is refused
+with `E-IO-SAVE-FAILED`. The file can keep the line, and the first refusal says so. Injection: the catch of the cut set `Broken` to
+false; the test failed.
+
+**V242, fixed.** TASK-0553 made the travel, the marks and the overlaps start a read only after an event that changes a shape, a place
+or a joint (`ShapeChanges`). The read of the screws of R51 took the count of the log too, so a hide, a rename, a sheet, a requirement
+or a group started a read that holds the serial section of the session. It now takes the count of `ShapeChanges` only; an event of a
+screw counts there, and `JointGizmoTests.Only_A_Change_Of_A_Shape_A_Place_Or_A_Joint_Counts` holds it. The key is one line of the
+frame of the host, which no test drives, as for the other reads of V246. A token that cancels a read when a command comes is not the
+answer, and stays out.
+
+New tests: 0 (two tests have new assertions). The test list holds 4119. Open entries: 7 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 8 low. No run failed since the entry v0.610: run 50622874017 of the branch of P0.258
+(`86560580`) and run 50622578238 of the merge `27221833` on `main` passed at attempt 1; TASK-0626 gets a line. No codebase review is
+due: no product milestone follows the review of v0.599. The first run of `main` after the merge of P0.258 (run 50623559292)
+printed the base of its range, `27221833`, the newest commit whose job of the write set passed (ADR-0280).
