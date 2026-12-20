@@ -253,6 +253,50 @@ public class WriteSetJudgeTests
         Assert.Contains("cannot read", Assert.Single(problems), StringComparison.Ordinal);
     }
 
+    // Finding T37 of the codebase review of 2026-10-11 (TASK-0620): a failed read of a changed file under Engine.Tests/ is a
+    // failure, so the judge cannot skip the look for a call that redirects a gate. Until TASK-0620 no test held it: a skip in
+    // place of the failure passed each test of the judge.
+    [Theory]
+    [InlineData("ls-tree")]
+    [InlineData("show")]
+    public void A_Failed_Read_Of_A_Test_File_Is_A_Failure(string failing)
+    {
+        Func<string[], string?> git = arguments => arguments switch
+        {
+            [var command, ..] when command == failing => null,
+            ["ls-tree", "-z", "--name-only", _, "--", var path] => path + "\0",
+            ["show", _] => "public class Leak { }",
+            _ => null,
+        };
+
+        var problems = new Judge(git).Check("abc1234", ["Engine.Tests/Leak.cs"], null);
+
+        Assert.Contains(problems, problem => problem.StartsWith("git cannot read Engine.Tests/Leak.cs", StringComparison.Ordinal));
+    }
+
+    // The other part of finding T37 (TASK-0620): the steps of the workflow that build and run the judge. The judge comes from
+    // main, or from the tip of main before the push; on main it judges each commit of the push with the strict rules, and on a
+    // branch each commit after the merge base with main (finding T32); the step exits with the code of the judge.
+    [Fact]
+    public void The_Workflow_Runs_The_Judge_Of_Main_On_Each_Commit()
+    {
+        var workflow = RepositoryFiles.Read(".github", "workflows", "ci.yml").ReplaceLineEndings("\n");
+
+        string[] steps =
+        [
+            "judge_ref=origin/main\n",
+            "judge_ref=\"$PUSH_BEFORE\"\n",
+            "git worktree add --detach \"$RUNNER_TEMP/judge\" \"$judge_ref\"\n",
+            "dotnet build \"$RUNNER_TEMP/judge/eng/write-set-check/WriteSetCheck.csproj\" -c Release -o \"$RUNNER_TEMP/judge-bin\"\n",
+            "judge=\"$RUNNER_TEMP/judge-bin/write-set-check.dll\"\n",
+            "dotnet \"$judge\" --range \"$PUSH_BEFORE\" --strict || status=$?\n",
+            "dotnet \"$judge\" --merge-base origin/main || status=$?\n",
+            "exit \"$status\"\n",
+        ];
+
+        Assert.All(steps, step => Assert.Contains(step, workflow, StringComparison.Ordinal));
+    }
+
     // The same finding: a folder of PATH outside the checkout can be a link into it.
     // On Windows the test makes a junction, which needs no special right; on Linux
     // and macOS it makes a symbolic link.

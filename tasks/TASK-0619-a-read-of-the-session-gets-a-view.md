@@ -123,3 +123,4 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-20: the view, the events, four tests, two injections (no close of the view at the end of the section: the test of a
   reference that leaves failed; the cache of the feature list keyed on another object: the test of the cache failed), ADR-0279,
   entry v0.603. Records the green run of TASK-0618. Closed at v0.603.
+- 2026-12-20: run 50564642866 of the branch (`872069ff`) passed at attempt 1; merged to `main` at `e7e00119` (TASK-0620).

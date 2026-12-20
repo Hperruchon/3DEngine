@@ -19310,3 +19310,24 @@ New tests: 4. The test list holds 4107 (2485 in `Engine.Tests`, 405 in `3DEngine
 (E19 is fixed). The failed runs since the entry v0.602: none. Run 50563144761 of the merge `4e8d1a3e` of P0.249 on `main` and run
 50563567951 of the branch of P0.250 (`26442d7f`) passed at attempt 1; TASK-0618 gets a line. The run of the merge `15d16b0b` on
 `main` follows in the next entry.
+
+## v0.604 — The tests of the judge hold a failed read of a test file and the steps of the workflow (P0.252, TASK-0620)
+
+Finding T37 of the codebase review of 2026-10-11 was open in part since TASK-0061: a failed read of a changed test file and
+the steps of the workflow that build and run the judge of the write set had no test. A review agent turned the failure into a
+skip in `eng/write-set-check/Judge.cs`, and each test of the judge passed. The judge and the workflow do not change.
+
+**Proof.** `WriteSetJudgeTests` gets three tests: a failed read of a changed file under `Engine.Tests/` is a failure, by
+`ls-tree` and by `show`; the workflow builds the judge from `origin/main` or from the tip of `main` before the push, runs it with
+`--range "$PUSH_BEFORE" --strict` on `main` and `--merge-base origin/main` on a branch, and exits with its code. Two injections
+failed the tests: the skip of the review in `Judge.cs` (both cases of the failed read), and `--strict` out of the step of `main`
+(the test of the steps). A clean build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not
+verified: the test of the steps reads the text of the workflow; it does not run the workflow. The part of finding T32 on `main`
+stays.
+
+New tests: 3, on Linux only, as each test of the governance (ADR-0275). The test list holds 4110 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 1 medium and 19 low
+(T37 is fixed). The failed runs since the entry v0.603: none. Run 50564248074 of the merge `15d16b0b` of P0.250 on `main` and run
+50564642866 of the branch of P0.251 (`872069ff`) passed at attempt 1; TASK-0619 gets a line. Run 50565690680 of this branch (`b851cff7`) failed in the count
+of the tests on Windows and macOS: the floor gave 1823 off Linux, and the new tests run on Linux only; the floor gives 1820
+now. The run of the merge `e7e00119` on `main` follows in the next entry.
