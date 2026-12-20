@@ -213,6 +213,7 @@ public sealed class PrimitiveSizeTests
     // The acceptance of row P12: a new diameter of the collar of the knob rebuilds the knob, with no STL and no manual history,
     // and the check of the assembly reads the new knob. A collar of 50 mm reaches the plate of the bracket; a collar of 12 mm,
     // the size of the case, gives the old answer again.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [NativeManifoldFact]
     public async Task A_New_Diameter_Of_The_Collar_Rebuilds_The_Knob_And_The_Check_Reads_It()
     {

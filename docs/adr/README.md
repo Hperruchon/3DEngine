@@ -279,6 +279,7 @@ names. Do not read all of them.
 | [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
 | [0273](0273-a-step-reader-of-another-vendor-in-the-pipeline.md) | A STEP reader of another vendor reads the sample files in the pipeline | Accepted | Export, pipeline | — | — |
 | [0274](0274-a-client-reads-the-origin-of-a-body-from-the-surface.md) | A client reads the origin of a body from GetBodyInfo, GetBodies and the snapshot | Accepted | Queries, events | 0227 | — |
+| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Accepted | Pipeline | — | — |
 
 ## Topics
 

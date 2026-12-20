@@ -255,6 +255,7 @@ public sealed class SectionCutTests
     // volume; and the lines of the view and the hatch of the cut faces are the same, up to the order of the two ends of a
     // line. Both results are closed and share each polygon of the solid, so their caps have one boundary on one plane and
     // are the same region.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [Theory]
     [InlineData("box")]
     [InlineData("plate")]

@@ -37,13 +37,17 @@ public sealed class TestStepTests
     }
 
     // On each system the step "Test" gives --blame-crash with a mini dump after the options of the hang, with no condition on
-    // the system, and the step runs with no condition.
+    // the system but the filter of TASK-0614, and the step runs with no condition.
     [Fact]
     public void The_Test_Step_Collects_A_Crash_Dump_On_Each_System()
     {
         var test = Step("Test");
         Assert.Contains("--blame-hang-timeout 2m --blame-hang-dump-type none --blame-crash --blame-crash-dump-type mini \\", test, StringComparison.Ordinal);
-        Assert.DoesNotContain("RUNNER_OS", test, StringComparison.Ordinal);
+        // TASK-0614 (the owner, 2026-12-20, Q1 A): the one use of the system is the filter of the tests of one system; the one call
+        // of dotnet test, with its flags of the dumps, runs on each system.
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(test, "RUNNER_OS"));
+        Assert.Contains("if [ \"$RUNNER_OS\" != \"Linux\" ]; then\n            filter=(--filter ", test, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(test, "dotnet test "));
         Assert.DoesNotContain("runner.os", test, StringComparison.Ordinal);
         Assert.DoesNotContain("if:", test, StringComparison.Ordinal);
     }

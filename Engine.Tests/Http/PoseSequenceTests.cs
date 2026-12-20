@@ -141,6 +141,7 @@ public sealed class PoseSequenceTests(ITestOutputHelper output)
         yield return Slide(scene.Slider, step == 7 ? 22 : 5);
     }
 
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [Fact]
     public async Task Twenty_Poses_Through_The_Preview_Give_The_Overlap_Of_One_Pose_And_Change_Nothing()
     {

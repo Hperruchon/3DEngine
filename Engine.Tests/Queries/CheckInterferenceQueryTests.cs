@@ -317,6 +317,7 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
     // check join, and the gap walks a tree of boxes, so the two spheres apart need less than 2,000 tests and are apart by 30 mm.
     // The work is a count of the tests as they run: a sphere and a plate overlap with a work w, and a limit of w - 1 stops the
     // check in its intersection.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [NativeManifoldFact]
     public async Task Two_Spheres_Apart_Need_Few_Tests_And_A_Check_Stops_At_Its_Limit()
     {

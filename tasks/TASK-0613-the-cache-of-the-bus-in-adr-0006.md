@@ -66,3 +66,5 @@ Self-review: I read the whole diff before the commit.
 ## Progress
 
 - 2026-12-20: the read, the words, entry v0.597. Records the green runs of TASK-0612. Closed at v0.597.
+- 2026-12-20: run 50554390616 of the branch (`8982ae89`) passed on each job at attempt 1. Entry v0.598 records it; the run of
+  the merge `6ef081bc` on `main` follows in the next entry.

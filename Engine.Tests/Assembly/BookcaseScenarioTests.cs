@@ -154,6 +154,7 @@ public sealed class BookcaseScenarioTests
 
     // C7: a change after the preview with no effect on the result (a new assumption) lets the accept apply; a change with an effect
     // (a deeper back) holds the accept with W-API-PROPOSAL-RESULT-CHANGED and opens the proposal again with the new preview.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [NativeManifoldFact]
     public async Task A_Stale_Proposal_Asks_Again_Only_When_Its_Result_Differs()
     {

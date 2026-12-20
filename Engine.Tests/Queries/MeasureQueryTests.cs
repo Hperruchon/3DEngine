@@ -598,6 +598,7 @@ public sealed class MeasureQueryTests
     // (2, 3, 10) removes the cap under z = 5, from u = -6 to u = -5 about its centre: π (36 - (216 - 125) / 3) = 17 π / 3,
     // with its centre at u = -30.25 / (17 / 3). A cap keeps the test short: the exact facets of a sphere through the whole
     // plate take about 45 s.
+    [Trait(OneSystem.Trait, OneSystem.Linux)]
     [NativeManifoldFact]
     public async Task A_Cone_Or_A_Sphere_Through_A_Plate_Gives_The_Volume_Of_The_Curve()
     {
