@@ -69,3 +69,4 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-20: the script, 100 relaunches on the S23 Ultra (serial R3CW30FFPCP, APK of v0.604), entry v0.605. Records the green
   run of TASK-0620. Closed at v0.605.
+- 2026-12-20: run 50610478426 of the branch (`0e825261`) and run 50611184659 of the merge `4123e328` on `main` passed at attempt 1 (TASK-0622).

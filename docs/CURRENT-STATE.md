@@ -19354,3 +19354,25 @@ New tests: 0. The test list holds 4110 (2488 in `Engine.Tests`, 405 in `3DEngine
 (V141 is fixed). The failed runs since the entry v0.604: run 50565690680 of the branch of P0.252, which the entry v0.604 names.
 Run 50565386813 of the merge `e7e00119` of P0.251 and run 50567085537 of the merge `db58a5ec` of P0.252 on `main`, and run
 50566424377 of the branch of P0.252 (`e6ce19b5`), passed at attempt 1; TASK-0620 gets a line.
+
+## v0.606 — The steps of the phone that waited run by adb on the S23 Ultra (P0.254, TASK-0622)
+
+On 2026-12-20 the owner asked for the findings that the phone can close. With the S23 Ultra on the cable and the APK of v0.604,
+the session drove steps 1 to 7, 9, 11 and 12 of `docs/android-test-sheet.md` with `adb shell input`, and read each result by
+screenshot and log. The program of the phone does not change.
+
+**Results.** Steps 1, 2, 3, 4, 5, 7 and 11 pass. Step 6 passes for one finger; `adb` gives one pointer, so the pinch has no run.
+Step 12 passes with each line of the sheet: 384 by 823 units at a scale of 3.75, a render median of 1.4 ms with a box and a
+cylinder, an octahedron of 297992 triangles up in 176 ms, its 2316 edges in 913 ms, and a render median of 1.6 ms with it.
+Step 9 does not agree with the sheet: a close from the recent apps destroys the activity and keeps the process, so a new start
+takes the same document (ADR-0219 item 2). Register entry R-0104 asks the owner which result is correct.
+
+**V250 is fixed.** On the home screen of "Start", the Back key of the system destroyed the activity ("the session keeps document
+2"). The new start showed "Back to the document", and a tap on it gave the same box. The setting "Do not keep activities" did not
+destroy the activity at the picker on this phone, so the run used Back; the session removed the setting after the run.
+**V144 is fixed:** ADR-0079 item 5 calls the cause inferred, and the 100 relaunches of v0.605 gave no crash. V29 stays open in
+part: the pinch with two fingers has no run, and `adb` input is not a finger.
+
+New tests: 0. The test list holds 4110. Open entries: 9 of 15 (R-0104 is new). New diagnostic codes: 0. Open findings: 0
+critical, 0 high, 1 medium and 17 low (V144 and V250 are fixed). No run failed since the entry v0.605: run 50610478426 of the
+branch of P0.253 (`0e825261`) and run 50611184659 of the merge `4123e328` on `main` passed at attempt 1; TASK-0621 gets a line.
