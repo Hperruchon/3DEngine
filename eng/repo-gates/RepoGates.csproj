@@ -28,6 +28,7 @@
     <Compile Include="..\..\Engine.Tests\Governance\ConstantStrings.cs" Link="Gates\ConstantStrings.cs" />
     <Compile Include="..\..\Engine.Tests\Diagnostics\DiagnosticsRegistryGateTests.cs" Link="Gates\DiagnosticsRegistryGateTests.cs" />
     <Compile Include="..\..\Engine.Tests\Diagnostics\DiagnosticsScanner.cs" Link="Gates\DiagnosticsScanner.cs" />
+    <Compile Include="..\..\Engine.Tests\Diagnostics\CodeFlow.cs" Link="Gates\CodeFlow.cs" />
   </ItemGroup>
 
   <ItemGroup>

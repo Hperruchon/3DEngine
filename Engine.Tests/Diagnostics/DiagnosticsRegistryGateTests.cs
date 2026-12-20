@@ -45,6 +45,26 @@ public class DiagnosticsRegistryGateTests
         Assert.Fail(message.ToString());
     }
 
+    // Finding T143 of the codebase review of 2026-12-13 (TASK-0633, answer 5 B of the owner of 2026-12-20): each value that the
+    // compiler sends to a property or a field of type string whose name ends in Code, in an Engine project, is a registered code
+    // or a value that comes from one. CodeFlow gives the walk. A code that the program builds, as a severity from an enumeration
+    // or an index joined to the rest of a code, holds no constant part, so the test above does not see it.
+    [Fact]
+    public void Each_Value_That_Becomes_A_Code_Is_A_Registered_Code()
+    {
+        var repoRoot = DiagnosticsScanner.FindRepoRoot(AppContext.BaseDirectory);
+        var registry = DiagnosticsScanner.ParseRegistry(File.ReadAllText(Path.Combine(repoRoot, "docs", "diagnostics.md")));
+        var files = DiagnosticsScanner.EnumerateEngineSources(repoRoot)
+            .Select(path => (Path: Path.GetRelativePath(repoRoot, path).Replace('\\', '/'), Text: File.ReadAllText(path)))
+            .ToList();
+        var (findings, values) = CodeFlow.Check(Engine.Tests.Governance.ConstantStrings.Models(files), registry.Contains);
+
+        Assert.True(values > 400, $"The walk read {values} values only; it lost its roots.");
+        Assert.True(findings.Count == 0,
+            "Each value that becomes the code of a diagnostic must be a registered code, or come from one:\n"
+            + string.Join("\n", findings.Select(f => $"  {f.Path}:{f.Line}: {f.Reason}: {f.Text}")));
+    }
+
     [Fact]
     public void Registry_Parser_Extracts_All_Seed_Codes()
     {

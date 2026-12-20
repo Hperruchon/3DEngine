@@ -842,6 +842,7 @@ Therefore each approved objective must have a track here.
 - P0.262 — The order of assembly decides a convex prism in a passage before the sweeps (E262). v0.614, TASK-0630.
 - P0.263 — The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (P1). v0.615, TASK-0631.
 - P0.264 — The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (V15). v0.616, TASK-0632.
+- P0.265 — A gate follows each value that becomes a diagnostic code back to a registered code (T143). v0.617, TASK-0633.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1121,6 +1122,7 @@ This track removes each condition that blocks other work.
 | P0.262 | The order of assembly decides a convex prism in a passage of another body before the sweeps (finding E262, answer 7 of 2026-12-20, ADR-0283). Track 0. Done at v0.614 (TASK-0630). | 1 |
 | P0.263 | The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (finding P1, answer 6 of 2026-12-20). Track 0. Done at v0.615 (TASK-0631). | 1 |
 | P0.264 | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (finding V15, answer 9 of 2026-12-20, ADR-0284). Track 0. Done at v0.616 (TASK-0632). | 1 |
+| P0.265 | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string (finding T143, answer 5 B of 2026-12-20, ADR-0285). Track 0. Done at v0.617 (TASK-0633). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
