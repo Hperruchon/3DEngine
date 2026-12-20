@@ -53,6 +53,35 @@ internal static class ConstantStrings
     // throws, so each gate that reads constants fails, as DeterminismCallGateTests does.
     public static IEnumerable<(string Path, int Line, object Value, ExpressionSyntax Expression)> Constants(IEnumerable<(string Path, string Text)> files)
     {
+        var work = Models(files);
+
+        // TASK-0442: the compiler binds about 570,000 expressions of the repository, and one thread
+        // took 26 seconds for UiLibraryGateTests alone on the computer of the owner. A compilation
+        // and its semantic models are safe on more than one thread, so each file binds on a thread
+        // of its own. The constants of each file keep their order, and the files keep their order.
+        var found = new List<(string Path, int Line, object Value, ExpressionSyntax Expression)>[work.Count];
+        Parallel.For(0, work.Count, index =>
+        {
+            var model = work[index];
+            var tree = model.SyntaxTree;
+            var constants = new List<(string Path, int Line, object Value, ExpressionSyntax Expression)>();
+            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>())
+            {
+                if (model.GetConstantValue(expression) is { HasValue: true, Value: { } value })
+                    constants.Add((tree.FilePath, expression.GetLocation().GetLineSpan().StartLinePosition.Line + 1, value, expression));
+            }
+
+            found[index] = constants;
+        });
+
+        foreach (var constant in found.SelectMany(constants => constants))
+            yield return constant;
+    }
+
+    // Finding T143 (TASK-0633): the semantic model of each file in the compilation of its project, in the order of the
+    // projects and of the files, for a gate that follows a value through the symbols.
+    public static IReadOnlyList<SemanticModel> Models(IEnumerable<(string Path, string Text)> files)
+    {
         var trees = files
             .Select(file => CSharpSyntaxTree.ParseText(file.Text, new CSharpParseOptions(LanguageVersion.Preview), path: file.Path))
             .ToList();
@@ -77,38 +106,19 @@ internal static class ConstantStrings
                 project, [.. byProject[project], Preamble(project)], [.. RuntimeReferences.Value, .. referenced],
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
             compilations[project] = compilation;
+            // TASK-0633: the mark of a project in work stayed after its compilation, so a later project that referenced it did
+            // not get it, and its names did not bind (Engine.Core had no Engine.Contracts when Engine.Api.Http came first).
+            building.Remove(project);
             return compilation;
         }
 
-        var work = byProject.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+        return byProject.OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .SelectMany(pair =>
             {
                 var compilation = CompilationOf(pair.Key);
-                return pair.Value.Select(tree => (Compilation: compilation, Tree: tree));
+                return pair.Value.Select(tree => compilation.GetSemanticModel(tree));
             })
-            .ToArray();
-
-        // TASK-0442: the compiler binds about 570,000 expressions of the repository, and one thread
-        // took 26 seconds for UiLibraryGateTests alone on the computer of the owner. A compilation
-        // and its semantic models are safe on more than one thread, so each file binds on a thread
-        // of its own. The constants of each file keep their order, and the files keep their order.
-        var found = new List<(string Path, int Line, object Value, ExpressionSyntax Expression)>[work.Length];
-        Parallel.For(0, work.Length, index =>
-        {
-            var (compilation, tree) = work[index];
-            var model = compilation.GetSemanticModel(tree);
-            var constants = new List<(string Path, int Line, object Value, ExpressionSyntax Expression)>();
-            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>())
-            {
-                if (model.GetConstantValue(expression) is { HasValue: true, Value: { } value })
-                    constants.Add((tree.FilePath, expression.GetLocation().GetLineSpan().StartLinePosition.Line + 1, value, expression));
-            }
-
-            found[index] = constants;
-        });
-
-        foreach (var constant in found.SelectMany(constants => constants))
-            yield return constant;
+            .ToList();
     }
 
     private static string Project(SyntaxTree tree) => tree.FilePath.Split('/')[0];

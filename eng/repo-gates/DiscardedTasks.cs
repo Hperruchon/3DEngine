@@ -26,7 +26,7 @@ internal static class DiscardedTasks
     // the codebase review of 2026-10-30 (b) (TASK-0123): the check did not read them, and a thread
     // in DiagnosticsScanner.cs passed. It reads them now.
     private static IEnumerable<string> HelperFiles(string root)
-        => new[] { Path.Combine(root, "Engine.Tests", "Governance", "RepositoryFiles.cs"), Path.Combine(root, "Engine.Tests", "Governance", "ConstantStrings.cs"), Path.Combine(root, "Engine.Tests", "Diagnostics", "DiagnosticsScanner.cs") }
+        => new[] { Path.Combine(root, "Engine.Tests", "Governance", "RepositoryFiles.cs"), Path.Combine(root, "Engine.Tests", "Governance", "ConstantStrings.cs"), Path.Combine(root, "Engine.Tests", "Diagnostics", "DiagnosticsScanner.cs"), Path.Combine(root, "Engine.Tests", "Diagnostics", "CodeFlow.cs") }
             .Where(File.Exists);
 
     public static IEnumerable<string> Problems(string root)

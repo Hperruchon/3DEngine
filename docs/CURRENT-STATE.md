@@ -19601,3 +19601,24 @@ allocation for each buffer and the frames with no limit stay, because the measur
 New tests: 2. The test list holds 4122 (1220 in `3DEngine.ImageTests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 3 low. No run failed since the entry v0.615: run 50628319859 of the branch of P0.263
 (`560ada9e`) and run 50628006813 of the merge `6a1ae168` on `main` passed at attempt 1; TASK-0631 gets a line.
+
+## v0.617 — A gate follows each value that becomes a diagnostic code back to a registered code (P0.265, TASK-0633)
+
+Finding T143 of the codebase review of 2026-12-13. Answer 5 of 2026-12-20 first recorded A (a type for a code); the owner then
+chose B on 2026-12-20: keep the string, and add a semantic gate (ADR-0285). `Engine.Contracts` does not change.
+
+- `CodeFlow` starts at each property or field of type string whose name ends in `Code` in the Engine projects, and goes back
+  through each argument, assignment, initializer, return, conditional, `??`, `?.` and switch. Each value at the end must be a
+  registered code or null. The gate reads 563 values and finds 0, and it fails below 400 values.
+- `DiagnosticsRegistryGateTests.Each_Value_That_Becomes_A_Code_Is_A_Registered_Code` runs in `Engine.Tests` and in `repo-gates`.
+- `ConstantStrings` kept the mark of a project in work after its compilation, so `Engine.Core` did not get `Engine.Contracts`
+  when `Engine.Api.Http` came first, and its names did not bind. The first run of the walk read 174 values for that reason. The
+  mark now goes; each gate that reads `ConstantStrings` passes.
+
+Injection: `DiagnosticCodes.GeomInvalidParam.Replace("PARAM", "PARAMS", ...)` in `CreateBoxCommandHandler` failed the new gate
+and passed the gate of the parts of a code. `CodeFlowTests` holds 5 forms that pass and 8 forms of T143 that each give one
+finding. T143 is closed.
+
+New tests: 14. The test list holds 4136 (2508 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.616: run 50630186272 of the branch of P0.264
+(`aff3989f`) and run 50630888156 of the merge `09b86d74` on `main` passed at attempt 1; TASK-0632 gets a line.

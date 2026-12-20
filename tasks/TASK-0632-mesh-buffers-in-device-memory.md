@@ -71,3 +71,4 @@ so its gain can be zero; its next measure run tells.
 ## Progress
 
 - 2026-12-20: opened from answer 9 of TASK-0624, measured, changed, measured again, and closed at v0.616.
+- 2026-12-20: run 50630186272 of the branch (`aff3989f`) passed at attempt 1; merged to `main` at `09b86d74`, and run 50630888156 there passed (TASK-0633).
