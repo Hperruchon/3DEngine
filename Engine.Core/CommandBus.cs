@@ -88,6 +88,15 @@ public sealed class CommandBus
     internal static IReadOnlyList<(Guid Body, BodyPlacement Placement)>? PlacedBy(Document document, int entry)
         => document.Bus is CommandBus bus && bus._placedBy.TryGetValue(entry, out var placed) ? placed : null;
 
+    // R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at the step of each MakeIndependent, with the place
+    // of its entry in the log as the key, as for _placedBy.
+    private readonly Dictionary<int, Features.FrozenState> _frozenBy = [];
+
+    // R-0103: the state that the step at the place of the log froze, or null when the Document has no bus or the step is no
+    // MakeIndependent.
+    internal static Features.FrozenState? FrozenBy(Document document, int entry)
+        => document.Bus is CommandBus bus && bus._frozenBy.TryGetValue(entry, out var frozen) ? frozen : null;
+
     // ADR-0071 item 5: each reference identifier that a commit of this bus created.
     private readonly HashSet<Guid> _createdReferences = [];
 
@@ -345,6 +354,12 @@ public sealed class CommandBus
                 .ToList();
             if (placed.Count > 0)
                 _placedBy[_document.Log.Count] = placed;
+
+            // R-0103: the state that a MakeIndependent freezes, before the log holds its command.
+            if (command is Commands.MakeIndependentCommand)
+                _frozenBy[_document.Log.Count] = new Features.FrozenState(
+                    _document.Sketches.ToDictionary(sketch => sketch.Id),
+                    _document.Datums.ToDictionary(datum => datum.Id, datum => datum.Frame));
 
             // ADR-0031 item 3 and ADR-0033 item 10: the records before the commit, so that an
             // Undo can give them back.

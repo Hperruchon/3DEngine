@@ -41,14 +41,20 @@ public sealed class FeatureList
     // log with no Document.
     private readonly Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? _placedBy;
 
-    private FeatureList(Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? placedBy = null) => _placedBy = placedBy;
+    // R-0103 (ADR-0286, TASK-0634): the state that the bus froze for the entry at a place of the log, and the state of each
+    // MakeIndependent step by its identifier. A log with no Document has none.
+    private readonly Func<int, FrozenState?>? _frozenBy;
+    private readonly Dictionary<Guid, FrozenState> _frozen = [];
+
+    private FeatureList(Func<int, IReadOnlyList<(Guid Body, BodyPlacement Placement)>?>? placedBy = null, Func<int, FrozenState?>? frozenBy = null)
+        => (_placedBy, _frozenBy) = (placedBy, frozenBy);
 
     // The list of the Document, advanced to the end of its log. The log of a Document only grows (ADR-0020).
     public static FeatureList Of(IDocumentView document)
     {
         // ADR-0279 item 5 (TASK-0619): the cache has the Document as its key, also for a view of a read of the session.
         var live = SectionView.Live(document);
-        var list = Lists.GetValue(live, owner => new FeatureList(step => CommandBus.PlacedBy(owner, step)));
+        var list = Lists.GetValue(live, owner => new FeatureList(step => CommandBus.PlacedBy(owner, step), step => CommandBus.FrozenBy(owner, step)));
         list.Advance(live.Log);
         return list;
     }
@@ -117,6 +123,13 @@ public sealed class FeatureList
 
     // The place of a command among the steps in effect, for an order that a hash set does not give.
     public int Order(Guid commandId) => _order.GetValueOrDefault(commandId, int.MaxValue);
+
+    // R-0103: the state that the MakeIndependent step froze, or null for a log with no Document.
+    internal FrozenState? Frozen(Guid step)
+    {
+        lock (_gate)
+            return _frozen.GetValueOrDefault(step);
+    }
 
     // ADR-0049 item 2: the Extrude in effect with the identifier, live or consumed, or null.
     public ExtrudeCommand? Extrude(Guid extrudeId) => _creators.GetValueOrDefault(extrudeId) as ExtrudeCommand;
@@ -260,6 +273,8 @@ public sealed class FeatureList
                         Add(command, _placedBy?.Invoke(_applied) ?? (command is PlaceBodyCommand place ? [(place.BodyId, place.Placement)] : null));
                         _undone.Clear();
                         _undonePlaced.Clear();
+                        if (command is MakeIndependentCommand && _frozenBy?.Invoke(_applied) is { } frozen)
+                            _frozen[command.CommandId] = frozen;
                         break;
                 }
             }

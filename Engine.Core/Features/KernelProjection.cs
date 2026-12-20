@@ -679,12 +679,21 @@ internal static class KernelProjection
     {
         var make = (MakeIndependentCommand)graph.Creator(handle)!;
         var before = graph.Before(graph.Order(make.CommandId));
-        return Solid(document, before, make.BodyId, Frozen(before, state), frameOf);
+        return Solid(document, before, make.BodyId, Frozen(before, graph.Frozen(make.CommandId), state), Frozen(graph.Frozen(make.CommandId), frameOf));
     }
 
-    // ADR-0265 item 2: the state of an extrude with the distance of the graph.
-    private static Func<ExtrudeCommand, DatumResolver.ExtrudeState> Frozen(FeatureGraph before, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state)
-        => extrude => state(extrude) with { Distance = before.Distance(extrude) };
+    // ADR-0265 item 2: the state of an extrude with the distance of the graph. R-0103 (ADR-0286, TASK-0634): and with the sketch
+    // at the step, which the bus froze; a log with no Document has no frozen state and reads the sketch as it is now.
+    private static Func<ExtrudeCommand, DatumResolver.ExtrudeState> Frozen(FeatureGraph before, FrozenState? frozen, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state)
+        => extrude => state(extrude) with
+        {
+            Distance = before.Distance(extrude),
+            Sketch = frozen is not null && frozen.Sketches.TryGetValue(extrude.SketchId, out var sketch) ? sketch : state(extrude).Sketch,
+        };
+
+    // R-0103: the frame of a datum at the step, which the bus froze. An origin plane does not move.
+    private static Func<Guid, DatumFrame?> Frozen(FrozenState? frozen, Func<Guid, DatumFrame?> frameOf)
+        => frozen is null ? frameOf : id => DatumResolver.OriginPlane(id) ?? (frozen.Frames.TryGetValue(id, out var frame) ? frame : frameOf(id));
 
     // ADR-0262 item 1: the solid of the source of an instance, or the reason that it has none.
     private static (KernelSolid? Solid, string? Reason) InstanceSolid(
@@ -701,7 +710,7 @@ internal static class KernelProjection
         Guid document, FeatureGraph graph, MakeIndependentCommand make, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
     {
         var before = graph.Before(graph.Order(make.CommandId));
-        return CurvesOf(document, before, make.BodyId, Frozen(before, state), frameOf);
+        return CurvesOf(document, before, make.BodyId, Frozen(before, graph.Frozen(make.CommandId), state), Frozen(graph.Frozen(make.CommandId), frameOf));
     }
 
     // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
