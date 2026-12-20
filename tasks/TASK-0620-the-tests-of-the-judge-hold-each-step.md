@@ -1,7 +1,7 @@
 ---
 id: 0620
 title: The tests of the judge hold a failed read of a test file and the steps of the workflow
-status: Active
+status: Done
 phase: P0.252
 opened: 2026-12-20
 depends-on: [0619]
