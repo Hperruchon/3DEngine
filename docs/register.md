@@ -118,6 +118,8 @@ Progress 2026-12-20: TASK-0613 checked the part of the cache of E6 (b): the code
 its words "applied command IDs", and section 7 now gives the true window. E6 is fixed. C1 and P1 stay.
 Progress 2026-12-20: the owner took A for C1 and P1 (TASK-0624): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts` with an
 ADR; the pause of the snapshot is measured on a large scene first, and it leaves the lock only if it is long.
+Progress 2026-12-20: TASK-0629 (P0.261, ADR-0282) fixed C1: `IBRepOps` and `IFeatureIdMap` are gone, and a test refuses an
+empty public interface in `Engine.Contracts`. P1 stays.
 
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question

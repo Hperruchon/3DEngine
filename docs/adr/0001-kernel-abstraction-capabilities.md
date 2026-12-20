@@ -1,13 +1,13 @@
 ---
 id: 0001
 title: Geometry kernel abstraction by capabilities
-status: Accepted
+status: Amended
 topic: Boundary, geometry
 date: 2026-04-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0282']
 affects:
   - Engine.Contracts/Geometry/**
 enforced-by: Engine.Tests/Geometry/InProcessMeshBackendTests.cs
@@ -44,8 +44,8 @@ The kernel layer is structured as **capability-typed backends**, not paradigm-ty
 
    - `IMeshOps` — primitive creation, transform, mesh boolean, validate, tessellate-export. **V1.**
    - `IGeometryQuery` — bbox, volume, area, mass properties, raycast. **V1.**
-   - `IBRepOps` — primitive creation, transform, boolean with face map, fillet, chamfer. **Reserved, not implemented in V1.**
-   - `IFeatureIdMap` — stable face/edge IDs across operations. **Reserved, not implemented in V1.**
+   - `IBRepOps` — primitive creation, transform, boolean with face map, fillet, chamfer. **Reserved, not implemented in V1.** ADR-0282 removed it.
+   - `IFeatureIdMap` — stable face/edge IDs across operations. **Reserved, not implemented in V1.** ADR-0282 removed it.
 
 3. **`BodyHandle`** is opaque (`record BodyHandle(Guid Id)`). The Document holds handles and commands; **the backend owns the geometry data** behind those handles. Switching backends is performed by replaying the command log against the new backend.
 
@@ -81,3 +81,8 @@ A change to the kernel layer must pass all of:
 
 - The exact shape of `IFeatureIdMap` cannot be finalized without an OCCT prototype. The interface is reserved, not frozen — expect one breaking revision when the first B-Rep command lands.
 - Tessellation parameters (chord tolerance, angular deviation) will need a home. Provisionally on `IBRepOps.Tessellate`, not on `BodyHandle`.
+
+## History
+
+- 2026-12-20 · TASK-0629 · ADR-0282 removes the reserved markers `IBRepOps` and `IFeatureIdMap` from `Engine.Contracts`
+  (finding C1, answer 4 of the owner). A backend of boundary representation adds its own capabilities when it comes.

@@ -7,7 +7,7 @@ date: 2026-05-27
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192']
+amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192', '0282']
 affects:
   - Engine.Contracts/Geometry/**
   - Engine.Core/Commands/**
@@ -83,7 +83,7 @@ Notes:
 - `BoxParameters` and `Aabb` are POCO value types in `Engine.Contracts.Geometry`. They are NOT generic geometry POCOs (rejected by ADR-0001 §Non-goals); they are command-input and query-output value types.
 - `IMeshOps.CreateBox` takes a pre-computed `BodyHandle` and is responsible for storing the body under it. The handler chooses the handle; see §4.
 - A later capability gets its own interface when a backend can be unable to honour it, under its own task and a change to this ADR.
-- `IBRepOps` and `IFeatureIdMap` remain reserved markers per ADR-0001 §1.
+- `IBRepOps` and `IFeatureIdMap` remain reserved markers per ADR-0001 §1. ADR-0282 removed them (TASK-0629).
 
 Two more capability interfaces hold the operations that need a real kernel:
 
@@ -269,3 +269,4 @@ This is *not* the Manifold backend — it is the wiring slice. A follow-on TASK 
 - 2026-11-10 · TASK-0335 · ADR-0112 item 4 amends item 1: `ITransformOps` gets `Rotate`, a copy of a body turned about the origin.
 - 2026-11-21 · TASK-0433 · ADR-0181 item 4 amends §1: `IBooleanOps` gets `Union` and `Intersect`, with the contract of `Subtract`.
 - 2026-11-28 · TASK-0478 · ADR-0192 amends section 6: the member `bodies` of the snapshot gives the live bodies in the order of the log.
+- 2026-12-20 · TASK-0629 · ADR-0282 removes the reserved markers `IBRepOps` and `IFeatureIdMap` (finding C1).

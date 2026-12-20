@@ -6,6 +6,18 @@ namespace Engine.Tests.Geometry;
 
 public class InProcessMeshBackendTests
 {
+    // ADR-0282 (TASK-0629, finding C1): the contract holds no reserved marker. Each public interface of Engine.Contracts has a
+    // member, so a capability that nobody designed cannot enter the public shape as an empty interface again.
+    [Fact]
+    public void No_Public_Interface_Of_The_Contracts_Is_An_Empty_Marker()
+    {
+        var empty = typeof(IGeometryBackend).Assembly.GetExportedTypes()
+            .Where(type => type.IsInterface && type.GetMembers().Length == 0 && type.GetInterfaces().Length == 0)
+            .Select(type => type.FullName)
+            .ToArray();
+        Assert.Empty(empty);
+    }
+
     [Fact]
     public void Capabilities_Are_Mesh_And_Query()
     {
@@ -29,20 +41,6 @@ public class InProcessMeshBackendTests
         var query = backend.TryGet<IGeometryQuery>();
         Assert.NotNull(query);
         Assert.Same(backend, query);
-    }
-
-    [Fact]
-    public void TryGet_Returns_Null_For_BRep_Ops()
-    {
-        var backend = new InProcessMeshBackend();
-        Assert.Null(backend.TryGet<IBRepOps>());
-    }
-
-    [Fact]
-    public void TryGet_Returns_Null_For_FeatureIdMap()
-    {
-        var backend = new InProcessMeshBackend();
-        Assert.Null(backend.TryGet<IFeatureIdMap>());
     }
 
     // The managed stub honestly lacks transform + boolean capabilities (P7c):
