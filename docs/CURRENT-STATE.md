@@ -19459,3 +19459,22 @@ New tests: 7. The test list holds 4119 (2493 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 10 low.
 No run failed since the entry v0.608: run 50620731176 of the branch of P0.256 (`2dbc4900`) and run 50620565598 of the merge
 `4298815c` on `main` passed at attempt 1; TASK-0624 gets a line.
+
+## v0.610 — On main the judge of the write set starts at the last commit that it passed (P0.258, TASK-0626)
+
+Finding T32 (medium), answer 1 of the owner (TASK-0624). On `main` the job "Write set of the governing task" judged the commits of
+the push only, so a green later push hid a refused earlier push. Now the base of the range is the newest commit of `main`, at or
+before the tip before the push, whose job of the write set passed (ADR-0280). The step reads the last 30 completed runs of the
+workflow on `main` with the token of the job, which has `actions: read` and `contents: read`. With no such run, or when the list
+cannot be read, the base is the tip before the push, as before, so the step is never weaker than before.
+
+A local run of the two calls on the real list gave the base `4298815c`, the newest commit whose job passed, before the tip
+`5f9db334`, whose run was in progress. `WriteSetJudgeTests.The_Workflow_Runs_The_Judge_Of_Main_On_Each_Commit` holds the lines and
+the permission; with the old step it failed. The first run on `main` after this merge must print the base; the next entry gives it.
+
+Consequence: a refused commit on `main` keeps each later run of `main` red until a task acts (ADR-0280, consequences). A list of
+accepted commits waits for a need.
+
+T32 is closed. New tests: 0. The test list holds 4119. Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+0 high, 0 medium and 10 low. No run failed since the entry v0.609: run 50621894012 of the branch of P0.257 (`d54f7e62`) and run
+50621491167 of the merge `5f9db334` on `main` passed at attempt 1; TASK-0625 gets a line.
