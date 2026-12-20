@@ -824,6 +824,7 @@ Therefore each approved objective must have a track here.
 - P0.245 — Steps 15 and 16 of the phone pass on the S23 Ultra, and R-0097 closes. v0.596, TASK-0612.
 - P0.246 — Section 7 of ADR-0006 gives the true window of the cache of the bus. v0.597, TASK-0613.
 - P0.247 — The gates of the repository and the slowest tests of the engine run on Linux only. v0.598, TASK-0614, ADR-0275.
+- Review — The codebase review of 2026-12-20. v0.599, TASK-0615.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
