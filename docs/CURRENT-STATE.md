@@ -19419,3 +19419,43 @@ is on `main`, where the job judges the commits of the push only; its correction 
 New tests: 0. The test list holds 4112. Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium
 and 14 low (E34 and V143 are accepted). No run failed since the entry v0.607: run 50619791797 of the branch of P0.255 (`09800a4c`)
 and run 50619409954 of the merge `e7fd8eb7` on `main` passed at attempt 1; TASK-0623 gets a line.
+
+## v0.609 — The missing tests of the open findings V84, V246, T209 and T207 (P0.257, TASK-0625)
+
+Answer 11 of the owner (TASK-0624): write the missing tests. Each new test failed on an injected fault and passed after the
+restore.
+
+**V84, fixed.** `WindowDispatchTests.Sketch_On_Face_And_A_Tap_Send_A_Datum_And_A_Sketch` arms "Sketch on face", taps the top of
+the base through `WindowDispatch.TakeTap`, and finds one CreateDatum on `+z` and one CreateSketch in the log. The arm ends, and a
+second tap sends nothing. Injection: the armed tap of `WindowDispatch` sent nothing; the test failed.
+
+**V246, fixed.** TASK-0551 (ADR-0238) moved the dispatch and the taps of Turn, Snap and Joint into `WindowDispatch`, and
+`WindowDispatchTests` drives them. The reviews since then name the structure tree and the count of the overlaps. Each is a function
+that tests drive (`ConstraintTree.Of` and `ConstraintMarks.Read` in `ConstraintViewTests`, `OverlapCheck` in `OverlapStatusTests`),
+and the host keeps one call of each, as for the screws of R51 that the review of 2026-12-13 accepted.
+
+**T209, fixed.** Two new tests and two reasons:
+
+- `HoleCommandTests.A_Rebuild_That_Removes_The_Face_Of_A_Hole_Gives_The_Hole_A_Fault`: a second hole on the bottom of a blind hole;
+  a shorter extrude makes the first hole go through, and the second hole gets `W-FEATURE-REBUILD-FAILED` with "has no face" (ADR-0198
+  item 6). Injection: a different text of `E-HOLE-FACE-NOT-FOUND`; the test failed.
+- `WindowDispatchTests.The_Pad_Of_The_Angle_Keeps_Its_Text_When_The_Limit_Refuses_It`: a pivot with limits of a quarter turn each
+  way; 135 degrees is refused with `E-JOINT-LIMIT`, and the pad stays open with "135" and the reason; 45 degrees closes the pad and
+  logs one SetJointValue. `DesktopUi.OpenTurnPad` is internal now for the test. Injection: the dispatch closed the pad after each
+  send; the test failed.
+- "No gizmo on a body that a joint holds" is replaced: ADR-0240 (R38b1) gives a held body the joint gizmo, and
+  `JointGizmoTests.The_Host_Choices_Of_The_Gizmo_And_Of_The_Ring` holds the choice.
+- `E-GEOM-FACES-FAILED` of the hole has no test. The checks before it refuse a mesh body and a body with a fault, and a Rotate that
+  gives no turn is refused at its own command. The session found no sequence of commands that reaches the branch, so it stays a
+  defence. **[Inferred]**
+
+**T207, fixed.** A host in the environment Development has no limit for the subscribe frame (`EngineSurface`, History line of
+ADR-0005). The test factory `WebApplicationFactory<Program>` gives each host that environment; a program in the environment
+Production keeps 30 s, and the Kestrel test of the limit sets 200 ms. A module initializer in `Engine.Tests` was the first form; the
+write-set judge refuses it (finding T31), so the rule went into the surface. `TestHostSubscribeLimitTests` holds both sides.
+Injection: the old registration; two of the four tests failed.
+
+New tests: 7. The test list holds 4119 (2493 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1218 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 10 low.
+No run failed since the entry v0.608: run 50620731176 of the branch of P0.256 (`2dbc4900`) and run 50620565598 of the merge
+`4298815c` on `main` passed at attempt 1; TASK-0624 gets a line.

@@ -72,7 +72,7 @@ There is no "replay from arbitrary historical Seq beyond the ring." Older state 
 ### 5. Reconnect protocol
 
 1. Client opens transport (WebSocket).
-2. Client sends `subscribe { documentId?, lastSeenSeq? }`. A frame that does not come in 30 s after the upgrade is missing, and the engine closes the connection with status 1007 and the reason `E-API-WS-INVALID-SUBSCRIBE`, as for a malformed frame.
+2. Client sends `subscribe { documentId?, lastSeenSeq? }`. A frame that does not come in 30 s after the upgrade is missing (a host in the environment Development has no limit), and the engine closes the connection with status 1007 and the reason `E-API-WS-INVALID-SUBSCRIBE`, as for a malformed frame.
 3. Engine responds with one of:
    - `subscription.resume { fromSeq }` followed by buffered + live events.
    - `subscription.reset { documentId, snapshot }` followed by live events.
@@ -138,3 +138,6 @@ Anything else introducing a new `Kind` requires a contracts PR with an updated s
   46113600404 failed on Windows: a test that sent its frame at once got the close of a missing frame.
 - 2026-12-14 · TASK-0555 · ADR-0242 amends sections 5 and 7: the stream gives the context of the person as a frame of the kind
   context with no seq, and a new subscriber gets the last one after its first frame.
+- 2026-12-20 · TASK-0625 · A host in the environment Development has no limit in section 5 step 2 (finding T207, answer 11
+  of the owner). The factory of the tests gives each host that environment, so a busy runner does not close a valid frame. A
+  program in the environment Production keeps 30 s. `Engine.Tests/Http/TestHostSubscribeLimitTests.cs` holds the rule.

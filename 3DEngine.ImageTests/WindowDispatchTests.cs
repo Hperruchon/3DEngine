@@ -261,6 +261,60 @@ public sealed class WindowDispatchTests
         Assert.Null(window.Dispatch.FaceArm.Child);
     });
 
+    // Finding V84 of the codebase review of 2026-11-05, answer 11 of 2026-12-20 (TASK-0625): "Sketch on face" from the panel arms
+    // the tap, and the dispatch of the tap sends one CreateDatum on the top of the base and one CreateSketch on that datum. The
+    // arm then ends, and a second tap starts nothing.
+    [VulkanImageFact]
+    public Task Sketch_On_Face_And_A_Tap_Send_A_Datum_And_A_Sketch() => OnDevice(async window =>
+    {
+        window.Ui.FaceArm.Panel(new SketchOnFaceAction(), sketchActive: false);
+        Assert.True(window.Ui.FaceArm.Armed);
+        var before = (await window.Log()).Count;
+        Assert.True(window.Dispatch.TakeTap(window.TapOn(window.Base, Up), held: false));
+        Assert.Null(window.Line.Text);
+
+        var log = await window.Log();
+        Assert.Equal(before + 2, log.Count);
+        var datum = Assert.IsType<CreateDatumCommand>(log[^2]);
+        Assert.Equal((window.Base, "+z"), (datum.FeatureId, datum.Element));
+        Assert.IsType<CreateSketchCommand>(log[^1]);
+        Assert.False(window.Ui.FaceArm.Armed);
+        Assert.False(window.Dispatch.TakeTap(window.TapOn(window.Base, Up), held: false));
+        Assert.Equal(before + 2, (await window.Log()).Count);
+    });
+
+    // ADR-0199 item 2, finding T209 of the codebase review of 2026-11-29, answer 11 of 2026-12-20 (TASK-0625): the pad of the angle
+    // of a pivot with the limits of a quarter turn each way. The angle 135 is outside, the engine refuses it with E-JOINT-LIMIT, and the
+    // pad stays open with its text and the reason. The angle 45 is inside: the pad closes and the log has one SetJointValue.
+    [VulkanImageFact]
+    public Task The_Pad_Of_The_Angle_Keeps_Its_Text_When_The_Limit_Refuses_It() => OnDevice(async window =>
+    {
+        var session = window.Host.Session;
+        var pivot = Output(await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Pivot, ParentBodyId = window.Base, ParentFeatureId = window.Base, ParentElement = "+z",
+            ChildBodyId = window.Cube, ChildFeatureId = window.Cube, ChildElement = "-z", Cos = 1, Sin = 0,
+        }), "jointId");
+        await Applied(session, new SetJointLimitsCommand { JointId = pivot, LowerCos = 0, LowerSin = -1, UpperCos = 0, UpperSin = 1 });
+        window.Ui.OpenTurnPad(new JointShown(window.Cube, pivot, JointRecord.Pivot, new JointValue(1, 0, 0)));
+        var pad = window.Ui.Pad ?? throw new InvalidOperationException("No pad.");
+        var count = (await window.Log()).Count;
+
+        var outside = TurnHandle.FromDegrees(135)!;
+        pad.Clear();
+        pad.Append("135");
+        window.Dispatch.Apply([new SetJointValueAction(pivot, outside.Cos, outside.Sin)], window.Bodies.Live);
+        Assert.Same(pad, window.Ui.Pad);
+        Assert.Equal("135", pad.Fields[0].Text);
+        Assert.Contains(DiagnosticCodes.JointLimit, pad.Message, StringComparison.Ordinal);
+        Assert.Equal(count, (await window.Log()).Count);
+
+        var inside = TurnHandle.FromDegrees(45)!;
+        window.Dispatch.Apply([new SetJointValueAction(pivot, inside.Cos, inside.Sin)], window.Bodies.Live);
+        Assert.Null(window.Ui.Pad);
+        Assert.IsType<SetJointValueCommand>((await window.Log())[^1]);
+    });
+
     // ADR-0238 item 3, ADR-0228 item 4: "Joint" on a native body takes the face of another body, and the choice of the kind sends
     // one AddJoint as placed of that kind.
     [VulkanImageFact]

@@ -45,7 +45,7 @@ internal sealed unsafe partial class DesktopUi
     // Item 2: the pad of the angle, which starts with the angle now. Its apply gives the cosine and the sine of the angle, exact
     // for a whole number of quarter turns (TurnHandle.FromDegrees); the engine refuses a value outside the limits with E-JOINT-LIMIT,
     // and the pad keeps the text with the reason.
-    private void OpenTurnPad(JointShown joint)
+    internal void OpenTurnPad(JointShown joint)
     {
         var degrees = Math.Round(TurnHandle.Degrees(joint.Value), 2, MidpointRounding.AwayFromZero);
         OpenPad(new NumericPad(TurnLabel, DegreeUnit, new PadField("angle", SketchText.Number(degrees + 0.0))), values =>

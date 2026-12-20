@@ -218,6 +218,35 @@ public sealed class HoleCommandTests : IDisposable
         Assert.Equal(2000 - (12 * Math.PI), (await Mass(session, hole)).Volume, 9);
     }
 
+    // Item 6 and finding T209 of the codebase review of 2026-11-29, answer 11 of 2026-12-20 (TASK-0625): a face that the edit
+    // removes gives the fault of the rebuild. A blind hole of the depth 3 on the end of an extrude of 10, and a second hole on its
+    // bottom. The distance 2 makes the first hole go through the body, so its bottom face goes, and the rebuild of the second hole
+    // finds no face: the fault of the rebuild names the missing face.
+    [NativeManifoldFact]
+    public async Task A_Rebuild_That_Removes_The_Face_Of_A_Hole_Gives_The_Hole_A_Fault()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
+        (double X, double Y)[] corners = [(0, 0), (10, 0), (10, 10), (0, 10)];
+        var points = new Guid[corners.Length];
+        for (var i = 0; i < points.Length; i++)
+            points[i] = Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = corners[i].X, Y = corners[i].Y }), "pointId");
+        for (var i = 0; i < points.Length; i++)
+            await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Length] });
+        var extrude = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 10 }));
+        var first = Output(await Applied(session, Hole(extrude, extrude, "end", 5, 5, 10, 6, depth: 3)));
+        var second = Output(await Applied(session, Hole(first, first, HoleTool.Bottom, 5, 5, 7, 2)));
+        Assert.Null(await session.Read((document, _) => document.Bodies.Single().Fault));
+
+        await session.Apply(new SetExtrudeDistanceCommand { ExtrudeId = extrude, Distance = 2 });
+
+        var fault = await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == second).Fault);
+        Assert.NotNull(fault);
+        Assert.Equal(DiagnosticCodes.FeatureRebuildFailed, fault.Code);
+        Assert.Contains("has no face", fault.Message, StringComparison.Ordinal);
+    }
+
     // Items 4 and 7: the bottom of a hole is a plane face for a second hole. A counterbore of the diameter 10 and the depth 2, then
     // a hole of the diameter 5 through the plate from the bottom of the counterbore, on one axis: 12,000 - (25 · 2 + 6.25 · 8) π.
     [NativeManifoldFact]
