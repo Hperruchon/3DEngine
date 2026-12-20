@@ -19563,3 +19563,19 @@ off (the pin test failed with the refusal), and the distances of a stuck part no
 New tests: 3, and 1 removed. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 5 of 15. New diagnostic codes: 0.
 Open findings: 0 critical, 0 high, 0 medium and 5 low. No run failed since the entry v0.613: run 50625986591 of the branch of
 P0.261 (`0260e471`) and run 50625696802 of the merge `9b33930a` on `main` passed at attempt 1; TASK-0629 gets a line.
+
+## v0.615 — The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (P0.263, TASK-0631)
+
+Finding P1 of the codebase review of 2026-09-23 (R-0027), answer 6 of the owner (TASK-0624): A, measure first, and move the
+snapshot out of the lock of the broadcaster only if the pause is long.
+
+- A test program that was not kept timed `SnapshotProjector.Project` seven times on Documents of N boxes, in a Release build on
+  the computer of the owner (Windows, x64). Median and largest time: 100 bodies, 0.04 ms and 4.8 ms; 1,000 bodies, 0.29 ms and
+  0.37 ms; 5,000 bodies, 0.90 ms and 9.7 ms. The largest time of a series is its first call, with the compile at run time.
+- `Project` reads the records of the Document only, not the meshes, so the count of bodies sets the time.
+- The pause is short against a frame of 16 ms, so `EventBroadcaster.AttachAndPrime` does not change. R-0027 closes: E5, E6, E12,
+  V4, T2 and C1 are fixed, and P1 is measured and accepted.
+
+New tests: 0. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 4 low. No run failed since the entry v0.614: run 50627191595 of the branch of P0.262
+(`abc6ae3b`) and run 50626685830 of the merge `6fd9cfd0` on `main` passed at attempt 1; TASK-0630 gets a line.
