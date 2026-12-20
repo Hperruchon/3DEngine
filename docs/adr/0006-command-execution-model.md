@@ -91,7 +91,11 @@ Task<CommandResult> Apply(Command, CancellationToken)
 ### 7. Idempotency
 
 - Commands carry a `CommandId : Guid`.
-- The engine deduplicates within a short window (V1 default: most recent 1024 applied command IDs). A duplicate `CommandId` returns the cached `CommandResult` of the prior application without re-executing.
+- The engine deduplicates within a short window: the results of the last 1,024 `CommandId`s, first in, first out
+  (`IdempotencyCache.DefaultCapacity`). A result of each status goes in the window, except `Cancelled` (finding E22), so a
+  retry of a rejected command gets the same rejection. A duplicate `CommandId` returns the cached `CommandResult` of the prior
+  application without re-executing. An open of a file and a replay apply the entries of a log with no window (finding E100).
+  (Changed 2026-12-20, finding E6 (b), see History.)
 - This protects against transport retry storms (HTTP/WS reconnects), not against intentional repeats — a client that wants to apply the same logical command twice generates two `CommandId`s.
 
 ## Consequences
@@ -139,3 +143,7 @@ Task<CommandResult> Apply(Command, CancellationToken)
   checked in this task. Finding E17 of the codebase review of 2026-09-30 (register entry R-0028): an exception of a handler,
   other than a cancellation of the caller, leaves the bus. The owner answered "Accept, keep it loud": a crash is a defect to
   correct, and the commit is the last step, so the Document stays correct. Section 1 now says so.
+- 2026-12-20 · TASK-0613 · The last part of finding E6 (b) (register entry R-0027): section 7 said "most recent 1024 applied
+  command IDs". The code of `IdempotencyCache` and `CommandBus` keeps the results of each status except `Cancelled`, first in,
+  first out, and an open and a replay use no window; `CommandBusIdempotencyTests` holds the cached rejection. Section 7 now
+  says so. No decision changes.

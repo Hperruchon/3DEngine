@@ -65,3 +65,5 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-19: the owner reported "step 15, it works" and "step 16 it works". Entry v0.596. Records the green runs of TASK-0611.
   Closed at v0.596.
+- 2026-12-20: run 50542804476 of the branch (`bbb24e9b`) passed on each job at attempt 1, and run 50543486148 of the merge
+  `8948aed1` on `main`. Entry v0.597 records them.
