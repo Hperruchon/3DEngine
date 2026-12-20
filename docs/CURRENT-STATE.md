@@ -19502,3 +19502,25 @@ findings: 0 critical, 0 high, 0 medium and 8 low. No run failed since the entry 
 (`86560580`) and run 50622578238 of the merge `27221833` on `main` passed at attempt 1; TASK-0626 gets a line. No codebase review is
 due: no product milestone follows the review of v0.599. The first run of `main` after the merge of P0.258 (run 50623559292)
 printed the base of its range, `27221833`, the newest commit whose job of the write set passed (ADR-0280).
+
+## v0.612 — The session owns its command bus, and the Document holds it with no static table (P0.260, TASK-0628)
+
+Finding E24 part 2 of the codebase review of 2026-10-04 (R-0033), answer 3 of the owner (TASK-0624): A. A static table of
+`CommandBus` held the bus of each Document, and the public `EngineKit.CreateCommandBus` threw when a session existed (ADR-0281).
+
+- The Document holds its bus: `Document.Claim` gives the Document to the first bus and refuses each later bus, and `Document.Bus`
+  gives it. Both are internal, so the public shape of `Engine.Contracts` does not change. The type is `object`, because
+  `Engine.Contracts` does not reference `Engine.Core`.
+- The static table is gone. `CommandBus.PlacedBy`, which the feature list reads (ADR-0193 item 9), reads the bus of the Document.
+- The constructors of `CommandBus` and `EngineKit.CreateCommandBus` are internal. Only `Engine.Core` and `Engine.Tests` made a
+  bus; a host gets the bus through its `DocumentSession`.
+- The rule of E10 stays: a Document has one bus for its whole life.
+
+`EngineHostingTests.Only_The_Engine_Makes_A_Command_Bus_And_The_Document_Holds_It` holds the three points. Injection: the old
+`CommandBus` and `EngineHosting`; the test failed. R-0033 closes: each finding of it is corrected or accepted.
+
+New tests: 1. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 7 low. No run failed since the entry v0.611: run 50623871119 of the branch of P0.259 (`ba8ab4cd`)
+and run 50623559292 of the merge `09bd9f76` on `main` passed at attempt 1; TASK-0627 gets a line. Two earlier pushes of that
+branch were replaced by a force push: `1b35c717` was refused by the local judge after its commit (a chain with no pipefail), and its
+run was cancelled before it ended.

@@ -83,6 +83,25 @@ public class EngineHostingTests
         Assert.Throws<ArgumentNullException>(() => kit.CreateCommandBus(null!));
     }
 
+    // Finding E24 part 2, answer 3 of 2026-12-20 (TASK-0628, ADR-0281): the session owns its bus. No public member of the engine
+    // makes a bus, so a host cannot make a second bus on the Document of a session, and the Document holds its bus with no static
+    // table. The first bus claims the Document, and a second claim is refused.
+    [Fact]
+    public async Task Only_The_Engine_Makes_A_Command_Bus_And_The_Document_Holds_It()
+    {
+        Assert.DoesNotContain(typeof(CommandBus).GetConstructors(), constructor => constructor.IsPublic);
+        Assert.DoesNotContain(typeof(EngineKit).GetMethods(), method => method.IsPublic && method.ReturnType == typeof(CommandBus));
+        Assert.DoesNotContain(
+            typeof(CommandBus).GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public),
+            field => field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition() == typeof(System.Runtime.CompilerServices.ConditionalWeakTable<,>));
+
+        var session = new DocumentSession(Kit());
+        var document = await session.Read((d, _) => SectionView.Live(d));
+        Assert.IsType<CommandBus>(document.Bus);
+        Assert.False(document.Claim(new object()));
+        session.Close();
+    }
+
     [Fact]
     public async Task A_Bus_From_The_Kit_Applies_A_Command_And_Announces_It()
     {

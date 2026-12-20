@@ -119,44 +119,6 @@ its words "applied command IDs", and section 7 now gives the true window. E6 is 
 Progress 2026-12-20: the owner took A for C1 and P1 (TASK-0624): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts` with an
 ADR; the pause of the snapshot is measured on a large scene first, and it leaves the lock only if it is long.
 
-### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
-- class: debt
-- opened: 2026-10-04
-- due: 2027-04-02
-- extended: no
-- refs: `docs/reviews/2026-10-04-codebase-review.md` findings E18 to E24, TASK-0038
-A sink that throws leaves a gap in the sequence, and nothing sends a reset (E18). A reference to the
-Document or to the sink can leave the session (E19). A call back into the session blocks every client
-(E20). A handler that fails after it changed the backend leaves an orphan solid (E21). A cancellation
-from a handler is cached (E22). The bind guard reads one source of addresses (E23). E24 holds nine
-small findings. E20 and E23 must be corrected before TASK-0038 ships, because the desktop host then
-serves the surface while a person has a document open.
-Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
-Progress 2026-10-04: the owner answered question Q4 of the review: a sink must not throw, by
-contract, and a test holds each sink to it. That is the correction of E18. TASK-0047 records it.
-Progress 2026-10-08: the fourth codebase review finds each of E18 to E23 open, and E24 open in seven
-parts of nine (TASK-0035 and TASK-0036 corrected two). The order of the owner of 2026-10-08 puts the
-corrections of E20 and E23 in the next task, before TASK-0037.
-Progress 2026-10-08: TASK-0051 corrected E20 (a call back into the session throws at once) and E23
-(the HTTP host checks each source of an address before the start and the bound addresses after it).
-TASK-0038 now depends on TASK-0051. E18, E19, E21, E22 and seven parts of E24 stay.
-Progress 2026-10-31: TASK-0140 corrects E18 by the answer Q4: `IEventSink` states that a sink must not throw, and
-`Engine.Tests/EventSinkContractTests.cs` finds each sink of the engine and of the surface and tests it.
-Progress 2026-11-09: TASK-0321 fixed E22 (only a cancellation of the caller is Cancelled, and a cancelled result is not
-cached; a replay and an open treat another cancellation exception of a handler as a divergence and a failed open) and E24
-parts 3, 4, 5, 6, 7 and 9 (the comments of the cache give 1,024 results; the heartbeat starts after the handshake; a client
-that leaves before its frame ends quietly; the bind guard accepts only localhost, 127.0.0.1 and [::1], as the Host filter;
-the Host filter reads the options of the container; the close code 1007 and the true order of the locks). Open: E19 in part
-(the read of a session gives the live Document and the sink), E21 (an orphan solid; `IGeometryBackend` has no release, a
-contract change), E24 part 2 (one bus for each Document) and part 8, which TASK-0044 accepted.
-Progress 2026-12-20: the owner took A for E21 and E19 (TASK-0615, the codebase review of 2026-12-20): `IGeometryBackend`
-gets a release, with an ADR, and a read of the session gets a read-only view of the Document, each in a task of its own.
-Progress 2026-12-20: TASK-0617 (P0.249, ADR-0277) fixed E21: `IGeometryBackend.Release`, and the bus frees each solid of a
-command that does not commit. Open: E19 in part, E24 part 2.
-Progress 2026-12-20: TASK-0619 (P0.251, ADR-0279) fixed E19: a read of the session gets a view of the Document that the
-end of the section closes, and the events with no `Append`. Open: E24 part 2.
-Progress 2026-12-20: the owner took A for E24 part 2 (TASK-0624): the session owns its bus, and the static table goes.
-
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question
 - opened: 2026-11-05
@@ -434,6 +396,47 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
+- class: debt
+- opened: 2026-10-04
+- due: 2027-04-02
+- extended: no
+- refs: `docs/reviews/2026-10-04-codebase-review.md` findings E18 to E24, TASK-0038
+A sink that throws leaves a gap in the sequence, and nothing sends a reset (E18). A reference to the
+Document or to the sink can leave the session (E19). A call back into the session blocks every client
+(E20). A handler that fails after it changed the backend leaves an orphan solid (E21). A cancellation
+from a handler is cached (E22). The bind guard reads one source of addresses (E23). E24 holds nine
+small findings. E20 and E23 must be corrected before TASK-0038 ships, because the desktop host then
+serves the surface while a person has a document open.
+Exit: each finding has a task, or it is corrected, or the owner accepts it and gives the reason.
+Progress 2026-10-04: the owner answered question Q4 of the review: a sink must not throw, by
+contract, and a test holds each sink to it. That is the correction of E18. TASK-0047 records it.
+Progress 2026-10-08: the fourth codebase review finds each of E18 to E23 open, and E24 open in seven
+parts of nine (TASK-0035 and TASK-0036 corrected two). The order of the owner of 2026-10-08 puts the
+corrections of E20 and E23 in the next task, before TASK-0037.
+Progress 2026-10-08: TASK-0051 corrected E20 (a call back into the session throws at once) and E23
+(the HTTP host checks each source of an address before the start and the bound addresses after it).
+TASK-0038 now depends on TASK-0051. E18, E19, E21, E22 and seven parts of E24 stay.
+Progress 2026-10-31: TASK-0140 corrects E18 by the answer Q4: `IEventSink` states that a sink must not throw, and
+`Engine.Tests/EventSinkContractTests.cs` finds each sink of the engine and of the surface and tests it.
+Progress 2026-11-09: TASK-0321 fixed E22 (only a cancellation of the caller is Cancelled, and a cancelled result is not
+cached; a replay and an open treat another cancellation exception of a handler as a divergence and a failed open) and E24
+parts 3, 4, 5, 6, 7 and 9 (the comments of the cache give 1,024 results; the heartbeat starts after the handshake; a client
+that leaves before its frame ends quietly; the bind guard accepts only localhost, 127.0.0.1 and [::1], as the Host filter;
+the Host filter reads the options of the container; the close code 1007 and the true order of the locks). Open: E19 in part
+(the read of a session gives the live Document and the sink), E21 (an orphan solid; `IGeometryBackend` has no release, a
+contract change), E24 part 2 (one bus for each Document) and part 8, which TASK-0044 accepted.
+Progress 2026-12-20: the owner took A for E21 and E19 (TASK-0615, the codebase review of 2026-12-20): `IGeometryBackend`
+gets a release, with an ADR, and a read of the session gets a read-only view of the Document, each in a task of its own.
+Progress 2026-12-20: TASK-0617 (P0.249, ADR-0277) fixed E21: `IGeometryBackend.Release`, and the bus frees each solid of a
+command that does not commit. Open: E19 in part, E24 part 2.
+Progress 2026-12-20: TASK-0619 (P0.251, ADR-0279) fixed E19: a read of the session gets a view of the Document that the
+end of the section closes, and the events with no `Append`. Open: E24 part 2.
+Progress 2026-12-20: the owner took A for E24 part 2 (TASK-0624): the session owns its bus, and the static table goes.
+Progress 2026-12-20: TASK-0628 (P0.260, ADR-0281) fixed E24 part 2: the Document holds its bus, the static table is gone, and only
+the engine makes a bus.
+Closed 2026-12-20 · fixed · TASK-0628. Each finding is corrected, or accepted (E24 part 8, TASK-0044).
 
 ### R-0104 · Step 9 of the test sheet of the phone expects a new document after a close from the recent apps
 - class: question

@@ -60,14 +60,15 @@ public sealed record EngineKit(
     IGeometryBackend Backend)
 {
     // The sink parameter is the decorated sink when a host decorates one, and
-    // Events when a host does not.
-    public CommandBus CreateCommandBus(IEventSink sink)
+    // Events when a host does not. Finding E24 part 2 (TASK-0628, ADR-0281): the
+    // session makes its bus here, and a host gets the bus from its DocumentSession.
+    internal CommandBus CreateCommandBus(IEventSink sink)
     {
         ArgumentNullException.ThrowIfNull(sink);
         return new CommandBus(Document, CommandRegistry, sink, Backend);
     }
 
-    public CommandBus CreateCommandBus() => CreateCommandBus(Events);
+    internal CommandBus CreateCommandBus() => CreateCommandBus(Events);
 
     public QueryBus CreateQueryBus() => new(Document, QueryRegistry, Backend);
 }

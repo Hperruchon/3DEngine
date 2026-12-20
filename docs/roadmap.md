@@ -837,6 +837,7 @@ Therefore each approved objective must have a track here.
 - P0.257 — The missing tests of the open findings V84, V246, T209 and T207. v0.609, TASK-0625.
 - P0.258 — On main the judge of the write set starts at the last commit that it passed (T32). v0.610, TASK-0626.
 - P0.259 — The answers on E84 and V242: a broken journal and the read of the screws. v0.611, TASK-0627.
+- P0.260 — The session owns its command bus, and the Document holds it with no static table (E24 part 2). v0.612, TASK-0628.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1111,6 +1112,7 @@ This track removes each condition that blocks other work.
 | P0.257 | The missing tests of the open findings V84, V246, T209 and T207 (answer 11 of 2026-12-20). Track 0. Done at v0.609 (TASK-0625). | 1 |
 | P0.258 | On main the judge of the write set starts at the last commit that it passed (finding T32, answer 1 of 2026-12-20, ADR-0280). Track 0. Done at v0.610 (TASK-0626). | 1 |
 | P0.259 | The answers on E84 and V242: a broken journal after a failed cut, and the read of the screws (answers 2 and 8 of 2026-12-20). Track 0. Done at v0.611 (TASK-0627). | 1 |
+| P0.260 | The session owns its command bus, and the Document holds it with no static table (finding E24 part 2, answer 3 of 2026-12-20, ADR-0281). Track 0. Done at v0.612 (TASK-0628). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
