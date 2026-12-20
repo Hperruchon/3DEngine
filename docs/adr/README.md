@@ -269,7 +269,7 @@ names. Do not read all of them.
 | [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Accepted | Contracts, assembly | — | — |
 | [0263](0263-a-pattern-of-a-body.md) | A linear, a grid and a radial pattern of a body give instances of the body in one step | Accepted | Assembly | — | — |
 | [0264](0264-the-access-of-a-tool.md) | A query checks that a cylinder of a tool on the axis of a screw is free of each body | Accepted | Assembly | — | — |
-| [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Accepted | Assembly | — | — |
+| [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Amended | Assembly | — | 0286 |
 | [0266](0266-drag-a-face-to-change-its-value.md) | A drag of the arrow of a selected face changes the size of its box or cylinder, or the distance of its extrude | Accepted | Window | — | — |
 | [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Accepted | Assembly | — | — |
 | [0268](0268-export-step-from-the-window.md) | The window exports the live bodies as one STEP file with "Export STEP..." | Accepted | Window, clients | — | — |
@@ -290,6 +290,7 @@ names. Do not read all of them.
 | [0283](0283-a-prism-in-a-passage-before-the-sweeps.md) | The order of assembly decides a convex prism in a passage of another body before the sweeps of the features | Accepted | Kernel, queries, assembly | 0200 | — |
 | [0284](0284-mesh-buffers-in-device-memory.md) | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames | Accepted | Rendering, clients | — | — |
 | [0285](0285-a-gate-follows-each-value-to-a-code.md) | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string | Accepted | Diagnostics, governance | — | — |
+| [0286](0286-a-frozen-body-reads-the-sketch-at-its-step.md) | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step | Accepted | Assembly | 0265 | — |
 
 ## Topics
 

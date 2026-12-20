@@ -19622,3 +19622,22 @@ finding. T143 is closed.
 New tests: 14. The test list holds 4136 (2508 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.616: run 50630186272 of the branch of P0.264
 (`aff3989f`) and run 50630888156 of the merge `09b86d74` on `main` passed at attempt 1; TASK-0632 gets a line.
+
+## v0.618 — The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step (P0.266, TASK-0634)
+
+The roadmap order has no row, and the owner said "next" on 2026-12-20. This task takes the open register entry R-0103 (ADR-0286,
+which amends ADR-0265 item 2).
+
+- At the commit of a `MakeIndependent`, the bus records the sketches and the frames of the datums of the Document, with the
+  place of the entry in the log as the key, as it records the placements of a step. The type `FrozenState` is internal to
+  `Engine.Core`; `Engine.Contracts` does not change.
+- The feature list keeps the state of each such step, and `FeatureGraph.Frozen` gives it. The owned kernel builds the frozen body
+  with the sketch of each extrude and the frame of each datum of that state.
+- Before the change, two moves of the points of the sketch of the source after the step gave a kernel box of 100 to 120 and a
+  backend box of 100 to 110. Now both give 100 to 110, also after an Undo and a Redo of the move and after an open of the file.
+
+Injection: the feature list did not keep the state; the new test failed. R-0103 is closed.
+
+New tests: 1. The test list holds 4137 (2509 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.617: run 50679036270 of the branch of P0.265
+(`cb0199da`) and run 50679910208 of the merge `db1399e7` on `main` passed at attempt 1; TASK-0633 gets a line.

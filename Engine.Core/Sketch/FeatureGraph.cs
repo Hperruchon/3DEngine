@@ -50,6 +50,9 @@ public sealed class FeatureGraph
     // The place of a command among the steps in effect, for an order that a hash set does not give.
     public int Order(Guid commandId) => _list.Order(commandId);
 
+    // R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at a MakeIndependent step, or null.
+    internal FrozenState? Frozen(Guid step) => _list.Frozen(step);
+
     // The kinds of command that create a body, which the graph knows.
     public static bool Creates(Command command) => FeatureList.Creates(command);
 

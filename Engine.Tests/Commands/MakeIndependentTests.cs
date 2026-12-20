@@ -127,6 +127,45 @@ public sealed class MakeIndependentTests : IDisposable
         opened.Close();
     }
 
+    // R-0103 (TASK-0634, ADR-0286): a move of a point of the sketch of the source after the step changes the source and not the
+    // new body, in the backend and in the owned kernel, also after an open of the file and after an Undo and a Redo of the move.
+    [NativeManifoldFact]
+    public async Task A_Later_Move_Of_A_Sketch_Point_Does_Not_Change_The_New_Body()
+    {
+        var path = Path.Combine(_folder, "moved" + DocumentFile.Extension);
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        DocumentFile.Create(session, path);
+        var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
+        (double X, double Y)[] corners = [(0, 0), (10, 0), (10, 10), (0, 10)];
+        var points = new Guid[corners.Length];
+        for (var i = 0; i < points.Length; i++)
+            points[i] = Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = corners[i].X, Y = corners[i].Y }), "pointId");
+        for (var i = 0; i < points.Length; i++)
+            await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Length] });
+        var extrude = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 10 }));
+        var instance = Output(await Applied(session, Instance(extrude, 100)));
+        var body = Output(await Applied(session, new MakeIndependentCommand { BodyId = instance }));
+        await Applied(session, new MoveSketchPointCommand { SketchId = sketch, PointId = points[1], X = 20, Y = 0 });
+        await Applied(session, new MoveSketchPointCommand { SketchId = sketch, PointId = points[2], X = 20, Y = 10 });
+
+        Assert.Equal(((100.0, 110.0, 10.0), (100.0, 110.0, 10.0)), await Extent(session, body));
+        Assert.Equal(((0.0, 20.0, 10.0), (0.0, 20.0, 10.0)), await Extent(session, extrude));
+        await Applied(session, new UndoCommand());
+        await Applied(session, new RedoCommand());
+        Assert.Equal(((100.0, 110.0, 10.0), (100.0, 110.0, 10.0)), await Extent(session, body));
+        var solid = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
+        session.Close();
+
+        using var second = new ManifoldGeometryBackend();
+        var opened = NewSession(second);
+        await DocumentFile.Open(opened, path);
+        Assert.Equal(((100.0, 110.0, 10.0), (100.0, 110.0, 10.0)), await Extent(opened, body));
+        var again = await opened.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid);
+        Assert.Equal(solid!.Polygons.SelectMany(p => p.Vertices), again!.Polygons.SelectMany(p => p.Vertices));
+        opened.Close();
+    }
+
     // Item 1: the refusals: no live body, a body that is not an instance, and an instance whose source is gone.
     [Fact]
     public async Task A_Body_That_Is_Not_A_Live_Instance_With_A_Source_Is_Refused()

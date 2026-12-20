@@ -1,13 +1,13 @@
 ---
 id: 0265
 title: MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it
-status: Accepted
+status: Amended
 topic: Assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0286]
 affects:
   - Engine.Core/Commands/MakeIndependentCommand.cs
   - Engine.Core/Commands/MakeIndependentCommandHandler.cs
@@ -71,3 +71,4 @@ rule. No field of `Engine.Contracts` changes.
 ## History
 
 - 2026-12-18 · TASK-0581 · Accepted.
+- 2026-12-20 · TASK-0634 · Amended by ADR-0286: item 2 reads the sketches and the frames of the datums at the step (R-0103).
