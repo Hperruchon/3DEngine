@@ -100,12 +100,40 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 unitOf[member] = u;
         }
 
+        // ADR-0283 (TASK-0630, finding E262): the rule of a convex prism in a passage of another body comes before the sweeps. A
+        // pair that the rule decides has no sweep. The key of a passage is the pair (prism, other body).
+        var work = new Work(ExactSweep.SweepLimit);
+        var prisms = parts.Select(part => PrismPassage.PrismOf(part.Solid)).ToArray();
+        var passages = new Dictionary<(int Prism, int Other), PrismPassage.Passage>();
+        for (var a = 0; a < parts.Count; a++)
+        {
+            for (var q = a + 1; q < parts.Count; q++)
+            {
+                if (unitOf[a] == unitOf[q])
+                    continue;
+                foreach (var (p, o) in new[] { (a, q), (q, a) })
+                {
+                    if (prisms[p] is not { } prism)
+                        continue;
+                    ct.ThrowIfCancellationRequested();
+                    var (passage, within) = PrismPassage.Of(prism, parts[o].Solid, d => Reach(parts[p], parts[o], Directions[d].Axis, Directions[d].Sign), work, ct);
+                    if (!within)
+                        return Failure(Limit($"The rule of a prism in a passage needs at least {work.Intersections} products of the polygons of the bodies"));
+                    if (passage is not null)
+                    {
+                        passages[(p, o)] = passage;
+                        break;
+                    }
+                }
+            }
+        }
+
         var sweeps = 0L;
         for (var a = 0; a < parts.Count; a++)
         {
             for (var q = 0; q < parts.Count; q++)
             {
-                if (unitOf[a] == unitOf[q])
+                if (unitOf[a] == unitOf[q] || passages.ContainsKey((a, q)) || passages.ContainsKey((q, a)))
                     continue;
                 foreach (var direction in Directions)
                 {
@@ -120,13 +148,15 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
         // Item 3: for each part and each direction, the distance at which each other body stops it. A body stops a part when it
         // stops one of its bodies, at the smallest distance.
-        var work = new Work(ExactSweep.SweepLimit);
+        // ADR-0283 item 3: a passage gives no distance; a stop that it decides waits in later until a stuck part needs its distance.
         var stops = new Dictionary<int, Rational>[units.Count, Directions.Length];
+        var later = new HashSet<int>[units.Count, Directions.Length];
         for (var u = 0; u < units.Count; u++)
         {
             for (var d = 0; d < Directions.Length; d++)
             {
                 var found = new Dictionary<int, Rational>();
+                var waiting = new HashSet<int>();
                 foreach (var a in units[u])
                 {
                     for (var q = 0; q < parts.Count; q++)
@@ -134,6 +164,15 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                         if (unitOf[q] == u)
                             continue;
                         ct.ThrowIfCancellationRequested();
+                        if (Passed(passages, a, q, d) is { } passed)
+                        {
+                            if (passed.Blocked && passed.Overlap)
+                                found[q] = Rational.Zero;
+                            else if (passed.Blocked)
+                                waiting.Add(q);
+                            continue;
+                        }
+
                         var (distance, within) = Stop(parts[a], parts[q], d, work, ct);
                         if (!within)
                             return Failure(Limit($"The intersections of the order need at least {work.Intersections} products of the polygons of the bodies"));
@@ -143,6 +182,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
                 }
 
                 stops[u, d] = found;
+                later[u, d] = waiting;
             }
         }
 
@@ -159,7 +199,7 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
             {
                 for (var d = 0; d < Directions.Length && next is null; d++)
                 {
-                    if (!stops[u, d].Keys.Any(bodies.Contains))
+                    if (!stops[u, d].Keys.Any(bodies.Contains) && !later[u, d].Any(bodies.Contains))
                         next = (u, d);
                 }
 
@@ -169,6 +209,29 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
 
             if (next is not { } step)
             {
+                // ADR-0283 item 3: the distance of a stop that a passage decided comes from the sweeps of the features now, as each
+                // other stop, under the same bound of work.
+                foreach (var u in staying)
+                {
+                    for (var d = 0; d < Directions.Length; d++)
+                    {
+                        foreach (var q in later[u, d].Where(bodies.Contains).Order())
+                        {
+                            foreach (var a in units[u])
+                            {
+                                ct.ThrowIfCancellationRequested();
+                                if (!work.Add(ExactSweep.Work(parts[a].Solid, parts[q].Solid)))
+                                    return Failure(Limit($"The sweeps of the order need at least {work.Intersections} tests of the features of the bodies"));
+                                var (distance, within) = Stop(parts[a], parts[q], d, work, ct);
+                                if (!within)
+                                    return Failure(Limit($"The intersections of the order need at least {work.Intersections} products of the polygons of the bodies"));
+                                if (distance is { } t && (!stops[u, d].TryGetValue(q, out var known) || t < known))
+                                    stops[u, d][q] = t;
+                            }
+                        }
+                    }
+                }
+
                 var stuck = staying.Select(u => new StuckPart(Ids(parts, units[u]), [.. Enumerable.Range(0, Directions.Length).Select(d =>
                 {
                     var first = stops[u, d].Where(stop => bodies.Contains(stop.Key)).OrderBy(stop => stop.Value).ThenBy(stop => stop.Key).First();
@@ -214,6 +277,18 @@ public sealed class CheckAssemblyOrderQueryHandler : IQueryHandler
         }
 
         return (null, true);
+    }
+
+    // ADR-0283 item 2: if the passage of the pair stops the body a moved in the direction d past the body q, and if the two bodies
+    // already share a volume, or null when no passage decides the pair. A move of the other body in a direction is a move of the
+    // prism in the opposite direction, and the directions come in pairs (+x, -x), (+y, -y), (+z, -z).
+    private static (bool Blocked, bool Overlap)? Passed(Dictionary<(int Prism, int Other), PrismPassage.Passage> passages, int a, int q, int d)
+    {
+        if (passages.TryGetValue((a, q), out var passage))
+            return (passage.Blocked[d], passage.Overlap);
+        if (passages.TryGetValue((q, a), out passage))
+            return (passage.Blocked[d ^ 1], passage.Overlap);
+        return null;
     }
 
     // Item 4: the length of the move along the axis after which the box of a is past the box of q, or null when no move along the

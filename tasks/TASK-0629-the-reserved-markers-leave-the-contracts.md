@@ -72,3 +72,4 @@ Self-review: the public shape changes with the approval of the owner; no command
 
 - 2026-12-20: opened from answer 4 of TASK-0624.
 - 2026-12-20: the change, entry v0.613. Records the green run of TASK-0628. Closed at v0.613.
+- 2026-12-20: run 50625986591 of the branch (`0260e471`) passed at attempt 1; merged to `main` at `6fd9cfd0` (TASK-0630).

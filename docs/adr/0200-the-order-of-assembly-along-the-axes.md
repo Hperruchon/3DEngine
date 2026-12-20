@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0206']
+amended-by: ['0206', '0283']
 affects:
   - Engine.Core/Queries/CheckAssemblyOrderQuery.cs
   - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -107,3 +107,5 @@ joint, which has no direction to leave, and wrong for an order of assembly.
   row K24 decides that bound.
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 5: the counts of the order keep the limit of 100,000 as `ExactSweep.SweepLimit`; the new count of the
   pair check does not apply. Finding E262 stays open in R-0089.
+- 2026-12-20 · TASK-0630 · ADR-0283 amends items 3 to 5: a convex prism in a passage of another body is decided before the
+  sweeps, and a stuck part gets the distances of those stops from the sweeps. Finding E262 is fixed; R-0089 closes.

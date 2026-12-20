@@ -149,19 +149,6 @@ Exit: a phase gives the phone a project file through the document picker, or the
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
 
-### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
-- class: question
-- opened: 2026-12-04
-- due: 2027-03-04
-- extended: no
-- refs: `Engine.Core/Queries/ExactSweep.cs` (`SweepLimit`), `Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs`, ADR-0200 item 5,
-  ADR-0206 item 7, TASK-0493, finding E262 of the codebase review of 2026-11-29
-Finding E262: one round pin in its hole of the command `Hole` needs 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, 55
-times the limit of 100,000, so the order of a part with a pin is refused with `E-CHECK-WORK-LIMIT`. Row K24 (ADR-0206) changed the
-count of the pair check and not the count of the sweeps, which counts features and not tests of a tree.
-Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
-or the owner accepts the refusal.
-
 ### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
 - class: question
 - opened: 2026-12-17
@@ -398,6 +385,22 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0089 · The order of assembly refuses one round pin in its hole by the limit of its sweeps
+- class: question
+- opened: 2026-12-04
+- due: 2027-03-04
+- extended: no
+- refs: `Engine.Core/Queries/ExactSweep.cs` (`SweepLimit`), `Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs`, ADR-0200 item 5,
+  ADR-0206 item 7, TASK-0493, finding E262 of the codebase review of 2026-11-29
+Finding E262: one round pin in its hole of the command `Hole` needs 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, 55
+times the limit of 100,000, so the order of a part with a pin is refused with `E-CHECK-WORK-LIMIT`. Row K24 (ADR-0206) changed the
+count of the pair check and not the count of the sweeps, which counts features and not tests of a tree.
+Exit: a task measures the sweeps on the joined tiles and sets their limit, and the order of the pin of the test of E262 is given,
+or the owner accepts the refusal.
+Progress 2026-12-20: the owner took A (TASK-0624): a rule for a coaxial cylinder in a hole comes before the tests of the features.
+Closed 2026-12-20 · fixed · TASK-0630. ADR-0283 decides a convex prism in a passage before the sweeps; the pin of radius 2.5 of E262
+gets an order, and the pin of radius 3, whose facets go past the facets of the hole, stops at 0.
 
 ### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
 - class: debt
