@@ -348,6 +348,11 @@ public sealed class EngineDebtTests
     // A backend that makes a box and then holds nothing, as after a failure of the native library.
     private sealed class ForgettingBackend : IGeometryBackend, IMeshOps, IGeometryQuery, ITessellationOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         public BackendIdentity Identity { get; } = new("test", "1");
 
         public BackendCapabilities Capabilities => BackendCapabilities.Mesh | BackendCapabilities.Query | BackendCapabilities.Tessellation;

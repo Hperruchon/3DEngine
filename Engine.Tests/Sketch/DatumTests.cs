@@ -531,6 +531,9 @@ public sealed class DatumTests : IDisposable
     // The backend of Manifold, with an extrude that throws when its frame starts above a height.
     private sealed class FailingExtrudeBackend(ManifoldGeometryBackend inner) : IGeometryBackend, IExtrudeOps
     {
+        // A release goes to the backend inside.
+        public void Release(BodyHandle handle) => inner.Release(handle);
+
         public double FailAbove { get; set; } = double.PositiveInfinity;
 
         public BackendCapabilities Capabilities => inner.Capabilities;

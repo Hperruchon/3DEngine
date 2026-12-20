@@ -287,106 +287,125 @@ public sealed class CommandBus
             return Reject(command, error, stopwatch);
         }
 
-        // 3. Run handler. No mutation of Document until commit-at-end. The handler
-        // is the last step that observes the token.
-        CommandHandlerResult handlerResult;
+        // ADR-0277 item 3 (P0.249, TASK-0617; finding E21 of the codebase review of 2026-10-04, answer Q3 A of the owner of
+        // 2026-12-20): the handler gets a view of the backend that records each solid that it makes. When the command does not
+        // commit (a rejection, a cancellation, a refusal of the bus or an exception), the bus frees each of them, so the backend
+        // holds the solids of the Document only, and the same command can come again. From the commit on, the solids stay.
+        var made = new Geometry.RecordingBackend(_backend);
+        var kept = false;
         try
         {
-            handlerResult = await handler.Handle(command, _document, _backend, ct).ConfigureAwait(false);
+            // 3. Run handler. No mutation of Document until commit-at-end. The handler
+            // is the last step that observes the token.
+            CommandHandlerResult handlerResult;
+            try
+            {
+                handlerResult = await handler.Handle(command, _document, made, ct).ConfigureAwait(false);
+            }
+            // Finding E22 of the codebase review of 2026-10-04 (R-0033, TASK-0321): only a cancellation of the caller is
+            // Cancelled. An OperationCanceledException with a live token of the caller leaves the bus, as each other
+            // exception of a handler does. Until TASK-0321 the bus turned each such exception into Cancelled.
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return Cancel(command, stopwatch);
+            }
+
+            if (!handlerResult.IsSuccess)
+                return Reject(command, handlerResult.Error!, stopwatch, handlerResult.Diagnostics);
+
+            if (handlerResult.History != HistoryMove.None)
+            {
+                kept = true;
+                return Move(command, handler, handlerResult, stopwatch, entry);
+            }
+
+            // ADR-0262 item 3 (phase P20a, TASK-0578): a step that consumes an instance is refused, before the log holds it.
+            if (Commands.InstanceFollow.Consumed(_document, command, handlerResult.ConsumedBodies) is { } consumesInstance)
+                return Reject(command, consumesInstance, stopwatch);
+
+            RefuseWrongBodyLists(command, handlerResult);
+            RefuseWrongSketchLists(command, handlerResult);
+            RefuseWrongImageLists(command, handlerResult);
+            RefuseWrongDatumLists(command, handlerResult);
+            RefuseWrongReferenceLists(command, handlerResult);
+            RefuseWrongSheetLists(command, handlerResult);
+            RefuseWrongJointLists(command, handlerResult);
+            RefuseWrongRequirementLists(command, handlerResult);
+            RefuseWrongGroupLists(command, handlerResult);
+            RefuseWrongContactLists(command, handlerResult);
+            RefuseWrongScrewLists(command, handlerResult);
+
+            if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
+                return refused;
+
+            // ADR-0227 item 5 (phase K32, TASK-0539): a body that a step makes from the bodies that it consumes takes the origin of
+            // the first of them.
+            var created = Originated(handlerResult);
+
+            // ADR-0193 item 9: the placements of the step, before the log holds its command.
+            var placed = handlerResult.ChangedBodies
+                .Where(body => LiveRecord(body.Handle).Placement != body.Placement)
+                .Select(body => (body.Handle.Id, Placements.Of(body)))
+                .ToList();
+            if (placed.Count > 0)
+                _placedBy[_document.Log.Count] = placed;
+
+            // ADR-0031 item 3 and ADR-0033 item 10: the records before the commit, so that an
+            // Undo can give them back.
+            var step = new Step(
+                command.CommandId,
+                command.GroupId,
+                created,
+                handlerResult.ConsumedBodies.Select(LiveRecord).ToList(),
+                handlerResult.ChangedBodies.Select(body => (LiveRecord(body.Handle), body)).ToList(),
+                handlerResult.CreatedSketches,
+                handlerResult.ChangedSketches.Select(sketch => (LiveSketch(sketch.Id), sketch)).ToList(),
+                handlerResult.CreatedImages,
+                handlerResult.ChangedImages.Select(image => (LiveImage(image.Id), image)).ToList(),
+                handlerResult.CreatedDatums,
+                handlerResult.ChangedDatums.Select(datum => (LiveDatum(datum.Id), datum)).ToList(),
+                handlerResult.CreatedReferences,
+                handlerResult.CreatedSheets,
+                handlerResult.ChangedSheets.Select(sheet => (LiveSheet(sheet.Id), sheet)).ToList(),
+                handlerResult.RemovedSheets.Select(LiveSheet).ToList(),
+                handlerResult.CreatedJoints,
+                handlerResult.ChangedJoints.Select(joint => (LiveJoint(joint.Id), joint)).ToList(),
+                handlerResult.RemovedJoints.Select(LiveJoint).ToList(),
+                handlerResult.CreatedRequirements,
+                handlerResult.ChangedRequirements.Select(requirement => (LiveRequirement(requirement.Id), requirement)).ToList(),
+                handlerResult.RemovedRequirements.Select(LiveRequirement).ToList(),
+                handlerResult.CreatedGroups,
+                handlerResult.RemovedGroups.Select(LiveGroup).ToList(),
+                handlerResult.CreatedContacts,
+                handlerResult.RemovedContacts.Select(LiveContact).ToList(),
+                handlerResult.CreatedScrews,
+                handlerResult.RemovedScrews.Select(LiveScrew).ToList());
+            kept = true;
+            var committed = Commit(
+                command,
+                [new Effect(
+                    created, handlerResult.ConsumedBodies, [], handlerResult.ChangedBodies,
+                    handlerResult.CreatedSketches, [], handlerResult.ChangedSketches,
+                    handlerResult.CreatedImages, [], handlerResult.ChangedImages,
+                    handlerResult.CreatedDatums, [], handlerResult.ChangedDatums,
+                    handlerResult.CreatedReferences, [],
+                    handlerResult.CreatedSheets, handlerResult.RemovedSheets, handlerResult.ChangedSheets,
+                    handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
+                    handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements,
+                    handlerResult.CreatedGroups, handlerResult.RemovedGroups,
+                    handlerResult.CreatedContacts, handlerResult.RemovedContacts,
+                    handlerResult.CreatedScrews, handlerResult.RemovedScrews)],
+                handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
+            var (followed, events) = Follow(command, step, committed.Item2);
+            _history.Record(followed);
+            return (committed.Item1, events);
+
         }
-        // Finding E22 of the codebase review of 2026-10-04 (R-0033, TASK-0321): only a cancellation of the caller is
-        // Cancelled. An OperationCanceledException with a live token of the caller leaves the bus, as each other
-        // exception of a handler does. Until TASK-0321 the bus turned each such exception into Cancelled.
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        finally
         {
-            return Cancel(command, stopwatch);
+            if (!kept)
+                made.ReleaseMade();
         }
-
-        if (!handlerResult.IsSuccess)
-            return Reject(command, handlerResult.Error!, stopwatch, handlerResult.Diagnostics);
-
-        if (handlerResult.History != HistoryMove.None)
-            return Move(command, handler, handlerResult, stopwatch, entry);
-
-        // ADR-0262 item 3 (phase P20a, TASK-0578): a step that consumes an instance is refused, before the log holds it.
-        if (Commands.InstanceFollow.Consumed(_document, command, handlerResult.ConsumedBodies) is { } consumesInstance)
-            return Reject(command, consumesInstance, stopwatch);
-
-        RefuseWrongBodyLists(command, handlerResult);
-        RefuseWrongSketchLists(command, handlerResult);
-        RefuseWrongImageLists(command, handlerResult);
-        RefuseWrongDatumLists(command, handlerResult);
-        RefuseWrongReferenceLists(command, handlerResult);
-        RefuseWrongSheetLists(command, handlerResult);
-        RefuseWrongJointLists(command, handlerResult);
-        RefuseWrongRequirementLists(command, handlerResult);
-        RefuseWrongGroupLists(command, handlerResult);
-        RefuseWrongContactLists(command, handlerResult);
-        RefuseWrongScrewLists(command, handlerResult);
-
-        if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
-            return refused;
-
-        // ADR-0227 item 5 (phase K32, TASK-0539): a body that a step makes from the bodies that it consumes takes the origin of
-        // the first of them.
-        var created = Originated(handlerResult);
-
-        // ADR-0193 item 9: the placements of the step, before the log holds its command.
-        var placed = handlerResult.ChangedBodies
-            .Where(body => LiveRecord(body.Handle).Placement != body.Placement)
-            .Select(body => (body.Handle.Id, Placements.Of(body)))
-            .ToList();
-        if (placed.Count > 0)
-            _placedBy[_document.Log.Count] = placed;
-
-        // ADR-0031 item 3 and ADR-0033 item 10: the records before the commit, so that an
-        // Undo can give them back.
-        var step = new Step(
-            command.CommandId,
-            command.GroupId,
-            created,
-            handlerResult.ConsumedBodies.Select(LiveRecord).ToList(),
-            handlerResult.ChangedBodies.Select(body => (LiveRecord(body.Handle), body)).ToList(),
-            handlerResult.CreatedSketches,
-            handlerResult.ChangedSketches.Select(sketch => (LiveSketch(sketch.Id), sketch)).ToList(),
-            handlerResult.CreatedImages,
-            handlerResult.ChangedImages.Select(image => (LiveImage(image.Id), image)).ToList(),
-            handlerResult.CreatedDatums,
-            handlerResult.ChangedDatums.Select(datum => (LiveDatum(datum.Id), datum)).ToList(),
-            handlerResult.CreatedReferences,
-            handlerResult.CreatedSheets,
-            handlerResult.ChangedSheets.Select(sheet => (LiveSheet(sheet.Id), sheet)).ToList(),
-            handlerResult.RemovedSheets.Select(LiveSheet).ToList(),
-            handlerResult.CreatedJoints,
-            handlerResult.ChangedJoints.Select(joint => (LiveJoint(joint.Id), joint)).ToList(),
-            handlerResult.RemovedJoints.Select(LiveJoint).ToList(),
-            handlerResult.CreatedRequirements,
-            handlerResult.ChangedRequirements.Select(requirement => (LiveRequirement(requirement.Id), requirement)).ToList(),
-            handlerResult.RemovedRequirements.Select(LiveRequirement).ToList(),
-            handlerResult.CreatedGroups,
-            handlerResult.RemovedGroups.Select(LiveGroup).ToList(),
-            handlerResult.CreatedContacts,
-            handlerResult.RemovedContacts.Select(LiveContact).ToList(),
-            handlerResult.CreatedScrews,
-            handlerResult.RemovedScrews.Select(LiveScrew).ToList());
-        var committed = Commit(
-            command,
-            [new Effect(
-                created, handlerResult.ConsumedBodies, [], handlerResult.ChangedBodies,
-                handlerResult.CreatedSketches, [], handlerResult.ChangedSketches,
-                handlerResult.CreatedImages, [], handlerResult.ChangedImages,
-                handlerResult.CreatedDatums, [], handlerResult.ChangedDatums,
-                handlerResult.CreatedReferences, [],
-                handlerResult.CreatedSheets, handlerResult.RemovedSheets, handlerResult.ChangedSheets,
-                handlerResult.CreatedJoints, handlerResult.RemovedJoints, handlerResult.ChangedJoints,
-                handlerResult.CreatedRequirements, handlerResult.RemovedRequirements, handlerResult.ChangedRequirements,
-                handlerResult.CreatedGroups, handlerResult.RemovedGroups,
-                handlerResult.CreatedContacts, handlerResult.RemovedContacts,
-                handlerResult.CreatedScrews, handlerResult.RemovedScrews)],
-            handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
-        var (followed, events) = Follow(command, step, committed.Item2);
-        _history.Record(followed);
-        return (committed.Item1, events);
     }
 
     // ADR-0227 item 5: the created bodies of the result. When the step consumes a body, each created body with no origin takes

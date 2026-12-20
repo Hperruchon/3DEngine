@@ -291,6 +291,9 @@ public sealed class RegenerationTests
     // while FailExtrude is true.
     private sealed class CountingBackend(ManifoldGeometryBackend inner) : IGeometryBackend, IExtrudeOps, ITransformOps, IBooleanOps
     {
+        // A release goes to the backend inside.
+        public void Release(BodyHandle handle) => inner.Release(handle);
+
         public Dictionary<string, int> Counts { get; } = [];
 
         public bool FailExtrude { get; set; }

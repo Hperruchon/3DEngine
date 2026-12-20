@@ -198,6 +198,8 @@ the Host filter reads the options of the container; the close code 1007 and the 
 contract change), E24 part 2 (one bus for each Document) and part 8, which TASK-0044 accepted.
 Progress 2026-12-20: the owner took A for E21 and E19 (TASK-0615, the codebase review of 2026-12-20): `IGeometryBackend`
 gets a release, with an ADR, and a read of the session gets a read-only view of the Document, each in a task of its own.
+Progress 2026-12-20: TASK-0617 (P0.249, ADR-0277) fixed E21: `IGeometryBackend.Release`, and the bus frees each solid of a
+command that does not commit. Open: E19 in part, E24 part 2.
 
 ### R-0036 · Fifteen findings of the fourth codebase review in the engine and the hosts have no task
 - class: debt

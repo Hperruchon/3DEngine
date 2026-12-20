@@ -201,6 +201,9 @@ public sealed class PrimitiveSizeTests
     // A backend that loses IMeshOps when Off is true.
     private sealed class NoBoxAfterCreate(InProcessMeshBackend inner) : IGeometryBackend
     {
+        // A release goes to the backend inside.
+        public void Release(BodyHandle handle) => inner.Release(handle);
+
         public bool Off { get; set; }
 
         public BackendCapabilities Capabilities => inner.Capabilities;

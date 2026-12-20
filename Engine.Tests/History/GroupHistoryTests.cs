@@ -496,6 +496,11 @@ public sealed class GroupHistoryTests
     // A backend that records each body and moves nothing, enough for the history of the bus.
     private sealed class OperationsBackend : IGeometryBackend, IMeshOps, IGeometryQuery, ITransformOps, IBooleanOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         private readonly HashSet<Guid> _bodies = [];
 
         public BackendIdentity Identity { get; } = new("test", "1");

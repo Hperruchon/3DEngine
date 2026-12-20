@@ -97,6 +97,12 @@ public class EngineHostStopTests
     // the end of the call and its own disposal in their order.
     private sealed class SlowBackend : IGeometryBackend, IMeshOps, IDisposable
     {
+        // This test backend keeps each solid until the end of its test. The property Release is the gate of
+        // CreateBox, so the method has the name of the interface.
+        void IGeometryBackend.Release(BodyHandle handle)
+        {
+        }
+
         private readonly object _lock = new();
 
         public ManualResetEventSlim Entered { get; } = new();

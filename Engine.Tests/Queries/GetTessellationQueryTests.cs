@@ -77,6 +77,11 @@ public class GetTessellationQueryTests
     // that it holds, so that the rules of the query need no native library.
     private sealed class OneTriangleBackend : IGeometryBackend, IMeshOps, ITessellationOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         private readonly HashSet<Guid> _bodies = [];
 
         public BackendIdentity Identity { get; } = new("test", "1");

@@ -270,6 +270,11 @@ public class UndoRedoTests
     // A backend that stores each body and runs translate and subtract, with no geometry.
     private sealed class OperationsBackend : IGeometryBackend, IMeshOps, IGeometryQuery, ITransformOps, IBooleanOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         private readonly HashSet<Guid> _bodies = [];
 
         public BackendIdentity Identity { get; } = new("test", "1");

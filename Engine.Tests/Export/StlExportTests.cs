@@ -407,6 +407,11 @@ public sealed class StlExportTests : IDisposable
     // A backend whose each body has one shared mesh of a million triangles with no area.
     private sealed class LargeMeshBackend : IGeometryBackend, ITessellationOps
     {
+        // This test backend keeps each solid until the end of its test.
+        public void Release(BodyHandle handle)
+        {
+        }
+
         private static readonly Tessellation Mesh = new([0, 0, 0], new uint[3_000_000]);
 
         public BackendCapabilities Capabilities => BackendCapabilities.None;

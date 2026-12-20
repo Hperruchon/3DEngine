@@ -82,3 +82,6 @@ Self-review: I read the whole diff before the commit.
 - 2026-12-20: opened after the review of 2026-12-20. The two parts, ten tests, two injections (the long part run inside the
   section: the test of the session failed after 30 seconds; a closure of `CheckInterference` that keeps the Document: the test
   of the closures failed), ADR-0276, entry v0.600. Records the green run of TASK-0615. Closed at v0.600.
+- 2026-12-20: run 50561490193 of the branch (`43b73a20`) passed on each job at attempt 1. Entry v0.601 records it; the merge
+  `c37e437a` changed nothing of the tree, so the session did not wait for its run (ADR-0275 item 4), and the next entry
+  records it.

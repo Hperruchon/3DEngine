@@ -31,6 +31,13 @@ public sealed class InProcessMeshBackend : IGeometryBackend, IMeshOps, IGeometry
 
     public T? TryGet<T>() where T : class => this as T;
 
+    // ADR-0277 item 1: the box or the mesh under the handle goes.
+    public void Release(BodyHandle handle)
+    {
+        _boxes.Remove(handle.Id);
+        _meshes.Remove(handle.Id);
+    }
+
     // IMeshOps. Stores the box under the given handle. Throws on duplicate,
     // because the bus computes handles from CommandId. The idempotency cache of
     // a live bus stops a command that comes again only while the cache holds its

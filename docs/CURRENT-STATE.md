@@ -19226,3 +19226,30 @@ New tests: 10. The test list holds 4096 (2474 in `Engine.Tests`, 405 in `3DEngin
 (E275 is fixed). The failed runs since the entry v0.599: none. Run 50559738980 of the branch of the review (`0ff8c67d`), run
 50559146163 of the merge `70728a98` of P0.247 and run 50560406271 of the merge `c60be715` of the review on `main` passed at
 attempt 1; TASK-0615 gets a line.
+
+## v0.601 — A command that does not commit releases each solid that its handler made (P0.249, TASK-0617)
+
+Finding E21 of the codebase review of 2026-10-04 (R-0033): a handler makes its solids in the backend before the commit. When
+the handler then failed, the Document did not change, but the backend kept the solids, and the same command was refused with
+`E-GEOM-NATIVE-OP`. The owner chose on 2026-12-20 (answer Q3 A) a release method on `IGeometryBackend`, with an ADR; the answer
+approves the change of the public shape of `Engine.Contracts`. ADR-0277 records it.
+
+`IGeometryBackend.Release(BodyHandle)` frees the solid or the mesh under a handle; a handle that the backend does not hold
+changes nothing, and the method must not throw. The native, the managed and the null backend implement it, and so does each
+test backend. For each command the bus gives the handler a `RecordingBackend`, a view of its backend that records the handle of
+each operation that makes a solid. When the command does not commit (a rejection, a cancellation, a refusal of the bus, an
+exception), the bus frees each recorded handle, the last one first. From the call of the commit or of a move of the history on,
+the solids stay. The log, the events and the replay do not change.
+
+**Proof.** `ReleaseOnFailureTests` (five tests): a rejected command and a handler that throws leave no solid in the backend; a
+command that commits keeps its solid; the native backend frees a solid and takes its handle again; the view records each of the
+six interfaces of `Engine.Contracts.Geometry` with an operation that makes a solid. Three injections failed the tests: the
+handler given the backend of the bus (both tests of a failure), one interface out of the list of the view (the test of the
+list), and a native release that frees nothing (the test of the native backend). A clean build gives 0 warnings; `dotnet test`,
+the write-set check and `eng/repo-gates` pass. Not verified: no test runs a native boolean that fails after it made its placed
+operands.
+
+New tests: 5. The test list holds 4101 (2479 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 4 medium and 19 low
+(E21 is fixed). The failed runs since the entry v0.600: none. Run 50561490193 of the branch of P0.248 (`43b73a20`) passed at
+attempt 1; TASK-0616 gets a line. The run of the merge `c37e437a` on `main` follows in the next entry.

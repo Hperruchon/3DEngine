@@ -1,3 +1,4 @@
+using Engine.Contracts;
 using Engine.Contracts.Geometry;
 
 namespace Engine.Core.Geometry;
@@ -17,4 +18,9 @@ public sealed class NullGeometryBackend : IGeometryBackend
     public BackendCapabilities Capabilities => BackendCapabilities.None;
 
     public T? TryGet<T>() where T : class => null;
+
+    // ADR-0277 item 1: the null backend holds no solid.
+    public void Release(BodyHandle handle)
+    {
+    }
 }
