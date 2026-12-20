@@ -1070,9 +1070,12 @@ public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
                 joints.Count == 0 ? null : ConstraintMarks.Layout(Camera, window.width, window.height, joints, live, _renderer.PlacementOf, marksScene, Selection));
         }
         // ADR-0257 items 1 to 3 (row R51, TASK-0573): the lines of the screws, from a read off the frame thread.
+        // Finding V242, answer 8 of 2026-12-20 (TASK-0627): the read starts again only after an event that changes a shape, a place,
+        // a joint or a screw. Until TASK-0627 its key held the count of the log too, so a hide, a rename, a sheet, a requirement and
+        // a group started a read that holds the serial section of the session.
         var screwSession = _host.Session;
         _ui.ShowScrews(ScrewMarks.Layout(Camera, window.width, window.height,
-            _screws.Read($"{_shapes.Count}:{_steps.LogCount}", () => Task.Run(() => ScrewMarks.Read(screwSession)))));
+            _screws.Read($"{_shapes.Count}", () => Task.Run(() => ScrewMarks.Read(screwSession)))));
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
         _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.

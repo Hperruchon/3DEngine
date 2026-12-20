@@ -66,3 +66,4 @@ Self-review: the code of `DocumentJournal` already set `Broken` before the cut; 
 ## Progress
 
 - 2026-12-20: opened from answers 2 and 8 of TASK-0624.
+- 2026-12-20: E84, the test of the refusals after a failed cut.
