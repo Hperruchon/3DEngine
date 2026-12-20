@@ -81,3 +81,6 @@ Self-review: I read the whole diff before the commit.
 
 - 2026-12-20: the filter, the trait, the list test, two injections (a trait removed, the filter removed: both tests of
   `OneSystemListTests` failed), ADR-0275, entry v0.598. Records the green run of TASK-0613. Closed at v0.598.
+- 2026-12-20: run 50558492655 of the branch (`3733614e`) passed on each job at attempt 1: the job of Windows took 3.1
+  minutes and the job of macOS 4.4, against 6.3 and 7.0 in run 50535868171. Entry v0.599 records it; the merge `70728a98`
+  changed nothing of the tree, so the session did not wait for its run (ADR-0275 item 4), and the next entry records it.

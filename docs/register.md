@@ -163,6 +163,8 @@ the bus (ADR-0006), so it needs the owner.
 Progress 2026-11-30: the owner answered "Accept, keep it loud" for the last part of E17 (TASK-0506, P0.205): an exception
 of a handler leaves the bus before the commit, so the Document stays correct, and a crash is a defect to correct (ADR-0006,
 section 1 and History). Open: E13 in part.
+Progress 2026-12-20: the owner took A for E13 (TASK-0615, the codebase review of 2026-12-20): `QueryResult` gives no
+value when it has an error, with an ADR, in a task of its own.
 
 ### R-0033 · Seven findings of the third codebase review in the engine and the hosts have no task
 - class: debt
@@ -194,6 +196,8 @@ that leaves before its frame ends quietly; the bind guard accepts only localhost
 the Host filter reads the options of the container; the close code 1007 and the true order of the locks). Open: E19 in part
 (the read of a session gives the live Document and the sink), E21 (an orphan solid; `IGeometryBackend` has no release, a
 contract change), E24 part 2 (one bus for each Document) and part 8, which TASK-0044 accepted.
+Progress 2026-12-20: the owner took A for E21 and E19 (TASK-0615, the codebase review of 2026-12-20): `IGeometryBackend`
+gets a release, with an ADR, and a read of the session gets a read-only view of the Document, each in a task of its own.
 
 ### R-0036 · Fifteen findings of the fourth codebase review in the engine and the hosts have no task
 - class: debt

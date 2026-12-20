@@ -19173,3 +19173,26 @@ New tests: 2. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`), on Linux. Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium
 and 20 low. The failed runs since the entry v0.597: none. Run 50554390616 of the branch of P0.246 (`8982ae89`) passed at
 attempt 1; TASK-0613 gets a line. The run of its merge `6ef081bc` on `main` follows in the next entry.
+
+## v0.599 — The codebase review of 2026-12-20 (governance, TASK-0615)
+
+Thirteen ledger entries follow v0.585, the version that the review of 2026-12-19 (b) examined, so the next entry needs a review.
+`docs/reviews/2026-12-20-codebase-review.md` examines `70728a98`, the merge of P0.247. One session wrote it alone under the
+autonomous order of the owner of 2026-12-18, with no agents, and it reviewed its own code of the range.
+
+The range fixed seven findings (E6 and E268 of severity medium; T220, T215, T206, T208 and E274 of severity low). The phone ran
+the steps that waited for the owner, and R-0090 and R-0097 closed. One new finding is low: V250, no run on a device shows the
+way back of TASK-0611 after a destroy of the activity. The owner took A for E275, E21, E13 and E19 on 2026-12-20; the review
+records the answers, and R-0028 and R-0033 get a progress line.
+
+**Correction.** The entries v0.592 to v0.598 gave 20 low findings. The true count was 18 from v0.591 on: the review of
+2026-12-19 (b) gave 23, and T220, T215, T206, T208 and E274 are fixed. With V250 the count is 19.
+
+**Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: no probe of the
+window ran.
+
+New tests: 0. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 6 medium and 19 low.
+The failed runs since the entry v0.598: none. Run 50557720674 of the merge `6ef081bc` of P0.246 on `main` and run 50558492655 of
+the branch of P0.247 (`3733614e`) passed at attempt 1; TASK-0614 gets a line. The run of the merge `70728a98` on `main` follows in
+the next entry.
