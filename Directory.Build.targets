@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Finding V88 of the codebase review of 2026-11-06 (TASK-0623): the packages of SDL and of Dear ImGui carry native files for
+    each runtime identifier, and the build output held the files of 32-bit x86 and of 32-bit ARM. CLAUDE.md, determinism rule 5:
+    no program ships a file of 32-bit x86. This target removes these folders from the output after each build, also a folder
+    that an earlier build left. 3DEngine.ImageTests/BuildOutputRuntimeTests.cs holds the rule.
+  -->
+  <Target Name="RemoveThirtyTwoBitRuntimeFolders" AfterTargets="Build">
+    <RemoveDir Directories="$(OutDir)runtimes/win-x86;$(OutDir)runtimes/linux-x86;$(OutDir)runtimes/android-x86;$(OutDir)runtimes/android-arm;$(OutDir)runtimes/linux-arm;$(OutDir)runtimes/win-arm" />
+  </Target>
+</Project>
