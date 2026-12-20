@@ -72,3 +72,5 @@ Self-review: the session read the review against the diff of the range and the c
 
 - 2026-12-20: opened after P0.247. The review, two progress lines of the register, and ledger entry v0.599. Records the green
   run of TASK-0614. Closed at v0.599.
+- 2026-12-20: run 50559738980 of the branch (`0ff8c67d`) passed on each job at attempt 1, and run 50560406271 of the merge
+  `c60be715` on `main` passed. Entry v0.600 records them.

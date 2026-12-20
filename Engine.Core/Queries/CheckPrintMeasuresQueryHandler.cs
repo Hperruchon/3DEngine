@@ -10,7 +10,7 @@ namespace Engine.Core.Queries;
 // ADR-0250 (row K30a, TASK-0565): the print measures of the geometry. The query reads the solid of each body as the pair check
 // reads it (ADR-0250 item 2), and writes nothing to the log. Each decision uses + - * / and comparisons on exact
 // rationals; a distance leaves as the root of an exact square.
-public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
+public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckPrintMeasures";
     public int SchemaVersion => 1;
@@ -48,20 +48,25 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     internal const int SplitDepth = 6;
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
+        => SplitQuery.Whole(this, query, document, backend, ct);
+
+    // ADR-0276 item 4 (P0.248, TASK-0616; finding E275): the part in the serial section reads the list of the bodies, the two
+    // requirements and the solid or the triangles of each body. The walls and the gap come after the section, in Rest.
+    public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
         var print = (CheckPrintMeasuresQuery)query;
         var (ids, listError) = BodyList(document, print.BodyIds);
         if (ids is null)
-            return Failure(listError!);
+            return Refused(listError!);
 
         // ADR-0252 item 2: each requirement is checked before the geometry, so a wrong requirement costs no search.
         var (wallLimit, wallError) = LimitOf(document, print.WallRequirementId, "wallRequirementId");
         if (wallError is not null)
-            return Failure(wallError);
+            return Refused(wallError);
         var (gapLimit, gapError) = LimitOf(document, print.GapRequirementId, "gapRequirementId");
         if (gapError is not null)
-            return Failure(gapError);
+            return Refused(gapError);
 
         // Item 2: each body as the pair check prepares it, with the same refusals and the same limit of pieces.
         var parts = new List<CheckInterferenceQueryHandler.Part>(ids.Count);
@@ -70,22 +75,28 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
             ct.ThrowIfCancellationRequested();
             var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, document.Bodies.First(body => body.Handle.Id == id));
             if (part is null)
-                return Failure(error!);
+                return Refused(error!);
             parts.Add(part);
         }
 
         var pieces = parts.Sum(part => part.Pieces);
         if (pieces > CheckInterferenceQueryHandler.PieceLimit)
-            return Failure(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
+            return Refused(new ErrorDetail(DiagnosticCodes.CheckWorkLimit,
                 $"The print measures hold {pieces} pieces of their bodies, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0250 item 2). Give fewer bodies with bodyIds, or bodies with fewer facets."));
 
+        return token => Rest(ids, parts, wallLimit, gapLimit, token);
+    }
+
+    // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
+    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit, CancellationToken ct)
+    {
         var bodies = new List<CheckInterferenceQueryHandler.Body>(parts.Count);
         foreach (var part in parts)
         {
             ct.ThrowIfCancellationRequested();
             var (body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
             if (body is null)
-                return Failure(error!);
+                return QueryHandlerResult.Failure(error!);
             bodies.Add(body);
         }
 
@@ -95,7 +106,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
         {
             var work = new NearestPoints.WorkCount(CheckInterferenceQueryHandler.WorkLimit);
             if (Thinnest(body.Tree, work, ct) is not { } wall)
-                return Failure(Limit($"the thinnest wall of the body '{body.Id}'"));
+                return QueryHandlerResult.Failure(Limit($"the thinnest wall of the body '{body.Id}'"));
             walls.Add(Measure(body, wall));
         }
 
@@ -107,7 +118,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
             foreach (var body in bodies)
             {
                 if (CheckInterferenceQueryHandler.Crossing(body, new NearestPoints.WorkCount(CheckInterferenceQueryHandler.WorkLimit), ct) is { } crossing)
-                    return Failure(crossing);
+                    return QueryHandlerResult.Failure(crossing);
             }
 
             for (var i = 0; i < bodies.Count; i++)
@@ -117,7 +128,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
                     ct.ThrowIfCancellationRequested();
                     var work = new NearestPoints.WorkCount(CheckInterferenceQueryHandler.WorkLimit);
                     if (CheckInterferenceQueryHandler.Check(bodies[i], bodies[j], intended: false, joined: false, work, ct) is not { } pair)
-                        return Failure(Limit($"the gap of the bodies '{bodies[i].Id}' and '{bodies[j].Id}'"));
+                        return QueryHandlerResult.Failure(Limit($"the gap of the bodies '{bodies[i].Id}' and '{bodies[j].Id}'"));
                     if (pair.Class != PairClass.Apart)
                     {
                         contacts++;
@@ -139,7 +150,7 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
                 ? []
                 : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, gap.Gap < gapRequirement.Limit ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly)]));
 
-        return Task.FromResult(QueryHandlerResult.Success(new PrintMeasuresInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed, limits)));
+        return QueryHandlerResult.Success(new PrintMeasuresInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed, limits));
     }
 
     // ADR-0252 item 2: the limit of a requirement that the query names. The requirement is in the Document, its unit is mm, and its
@@ -458,5 +469,5 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler
     private static ErrorDetail Limit(string what) => new(DiagnosticCodes.CheckWorkLimit,
         $"The print measures passed the limit of {CheckInterferenceQueryHandler.WorkLimit} tests for {what} (ADR-0250 item 7). Give fewer bodies with bodyIds, or bodies with fewer facets.");
 
-    private static Task<QueryHandlerResult> Failure(ErrorDetail error) => Task.FromResult(QueryHandlerResult.Failure(error));
+    private static Func<CancellationToken, QueryHandlerResult> Refused(ErrorDetail error) => SplitQuery.Done(QueryHandlerResult.Failure(error));
 }

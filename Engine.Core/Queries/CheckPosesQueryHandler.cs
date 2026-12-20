@@ -14,7 +14,7 @@ namespace Engine.Core.Queries;
 // was at the bound of work of the preview before the pose, so it gave no answer. This query places the bodies in memory through
 // the joint tree, keeps the solid of each body that a pose does not move, and checks only the pairs that are near. Each placement uses + - * / and sqrt only, as the placements
 // of SetJointValue, so each platform gives the same answer, and the query writes nothing to the log.
-public sealed class CheckPosesQueryHandler : IQueryHandler
+public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckPoses";
     public int SchemaVersion => 1;
@@ -53,60 +53,100 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
     };
 
     public Task<QueryHandlerResult> Handle(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
+        => SplitQuery.Whole(this, query, document, backend, ct);
+
+    // ADR-0276 item 4 (P0.248, TASK-0616; finding E275): the part in the serial section reads the poses, the list of the bodies,
+    // the pairs, the placements of each pose and the solid or the triangles of each body at each placement that it takes. A
+    // body at the placement that it had at its last part keeps that part. The joins of the tiles and the tests of the pairs come
+    // after the section, in Rest. A refusal of a part stops the first part, and Rest gives it at its place in the order.
+    public Func<CancellationToken, QueryHandlerResult> Begin(Query query, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
         var check = (CheckPosesQuery)query;
         var margin = check.Margin ?? DefaultMargin;
         if (!(margin >= 0 && double.IsFinite(margin)))
-            return Failure(DiagnosticCodes.CheckPoseInvalid, $"The margin of a pose check is a finite length of zero or more, and the query gives {margin} (ADR-0215 item 3).");
+            return Refused(DiagnosticCodes.CheckPoseInvalid, $"The margin of a pose check is a finite length of zero or more, and the query gives {margin} (ADR-0215 item 3).");
         var (poses, poseError) = Parse(document, check.Poses);
         if (poses is null)
-            return Failure(poseError!);
+            return Refused(poseError!);
         var (ids, listError) = CheckInterferenceQueryHandler.BodyList(document, check.BodyIds);
         if (ids is null)
-            return Failure(listError!);
+            return Refused(listError!);
         var (intended, pairError) = CheckInterferenceQueryHandler.Intended(check.IntendedPairs, ids);
         if (intended is null)
-            return Failure(pairError!);
+            return Refused(pairError!);
         // ADR-0239 item 4 (phase P11e, TASK-0552): a joint pair is checked as each other pair; only the pairs of IntendedPairs are not.
         var joined = CheckInterferenceQueryHandler.Joined(document, ids);
 
         var records = document.Bodies.ToDictionary(body => body.Handle.Id);
-        var gap = Rational.FromDouble(margin);
-        // Item 2: the solid of each body at its last placement. A body that the next pose does not move keeps it, with the test of
-        // its shells, so a pose pays only for the bodies that it moves.
-        var cache = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Body Body)>();
-        var answers = new List<PoseCheck>(poses.Count);
+        var plan = new List<List<Item>>(poses.Count);
+        var last = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Part Part)>();
         for (var index = 0; index < poses.Count; index++)
         {
             ct.ThrowIfCancellationRequested();
             var placed = Place(document, poses[index]);
-            var limit = Math.Max(0L, Math.Min(CheckInterferenceQueryHandler.WorkLimit, check.WorkLimit));
-            var (used, limited) = (0L, new List<PairIds>());
-            var bodies = new List<CheckInterferenceQueryHandler.Body?>(ids.Count);
+            var items = new List<Item>(ids.Count);
+            plan.Add(items);
             foreach (var id in ids)
             {
                 var placement = placed.TryGetValue(id, out var at) ? at : Placements.Of(records[id]);
+                if (last.TryGetValue(id, out var kept) && kept.Placement == placement)
+                {
+                    items.Add(new Item(id, placement, kept.Part, null));
+                    continue;
+                }
+
+                var record = records[id] with { Placement = Placements.Stored(placement) };
+                var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
+                items.Add(new Item(id, placement, part, error));
+                if (part is null)
+                    return token => Rest(plan, intended, joined, margin, check.WorkLimit, token);
+                last[id] = (placement, part);
+            }
+        }
+
+        var workLimit = check.WorkLimit;
+        return token => Rest(plan, intended, joined, margin, workLimit, token);
+    }
+
+    // ADR-0276 item 4: one body of one pose in the plan of Begin: its placement, and its part at that placement, or the refusal
+    // of the part.
+    private sealed record Item(Guid Id, BodyPlacement Placement, CheckInterferenceQueryHandler.Part? Part, ErrorDetail? Error);
+
+    // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
+    private static QueryHandlerResult Rest(List<List<Item>> plan, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, double margin, long workLimit, CancellationToken ct)
+    {
+        var gap = Rational.FromDouble(margin);
+        // Item 2: the solid of each body at its last placement. A body that the next pose does not move keeps it, with the test of
+        // its shells, so a pose pays only for the bodies that it moves.
+        var cache = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Body Body)>();
+        var answers = new List<PoseCheck>(plan.Count);
+        for (var index = 0; index < plan.Count; index++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var limit = Math.Max(0L, Math.Min(CheckInterferenceQueryHandler.WorkLimit, workLimit));
+            var (used, limited) = (0L, new List<PairIds>());
+            var bodies = new List<CheckInterferenceQueryHandler.Body?>(plan[index].Count);
+            foreach (var (id, placement, part, partError) in plan[index])
+            {
                 if (cache.TryGetValue(id, out var kept) && kept.Placement == placement)
                 {
                     bodies.Add(kept.Body);
                     continue;
                 }
 
-                var record = records[id] with { Placement = Placements.Stored(placement) };
-                var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
                 if (part is null)
-                    return Failure(error!);
+                    return QueryHandlerResult.Failure(partError!);
                 if (part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
-                    return Failure(DiagnosticCodes.CheckWorkLimit, $"The body '{id}' holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0215 item 4).");
+                    return QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.CheckWorkLimit, $"The body '{id}' holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit} (ADR-0215 item 4)."));
                 var (body, bodyError) = CheckInterferenceQueryHandler.Resolve(part, ct);
                 if (body is null)
-                    return Failure(bodyError!);
+                    return QueryHandlerResult.Failure(bodyError!);
                 var work = new NearestPoints.WorkCount(limit);
                 var crossing = CheckInterferenceQueryHandler.Crossing(body, work, ct);
                 used += work.Used;
                 if (crossing is { Code: not DiagnosticCodes.CheckWorkLimit })
-                    return Failure(crossing);
+                    return QueryHandlerResult.Failure(crossing);
                 if (crossing is not null)
                 {
                     limited.Add(new PairIds(id, id));
@@ -121,7 +161,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
             answers.Add(Pose(index, bodies, intended, joined, gap, margin, limit, used, limited, ct));
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new PosesInfo(answers, margin)));
+        return QueryHandlerResult.Success(new PosesInfo(answers, margin));
     }
 
     // Items 3 to 5: the pairs of one pose, each pair once in the order of the bodies. An intended pair is not checked. A pair whose
@@ -270,7 +310,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler
 
     private static ErrorDetail Invalid(string message) => new(DiagnosticCodes.CheckPoseInvalid, message);
 
-    private static Task<QueryHandlerResult> Failure(ErrorDetail error) => Task.FromResult(QueryHandlerResult.Failure(error));
+    private static Func<CancellationToken, QueryHandlerResult> Refused(ErrorDetail error) => SplitQuery.Done(QueryHandlerResult.Failure(error));
 
-    private static Task<QueryHandlerResult> Failure(string code, string message) => Failure(new ErrorDetail(code, message));
+    private static Func<CancellationToken, QueryHandlerResult> Refused(string code, string message) => Refused(new ErrorDetail(code, message));
 }
