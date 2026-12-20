@@ -48,6 +48,7 @@ public sealed class UnionIntersectCommandTests : IDisposable
     }
 
     private static async Task<T> Answer<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -57,8 +58,8 @@ public sealed class UnionIntersectCommandTests : IDisposable
     private static Task<MassProperties> Mass(DocumentSession session, Guid body)
         => Answer<MassProperties>(session, new GetMassPropertiesQuery { BodyId = body });
 
-    private static Task<Aabb> Box(DocumentSession session, Guid body)
-        => Answer<Aabb>(session, new GetBoundingBoxQuery { BodyId = body });
+    private static async Task<Aabb> Box(DocumentSession session, Guid body)
+        => (Aabb)await Answer<object>(session, new GetBoundingBoxQuery { BodyId = body });
 
     private static Task<IReadOnlyList<Guid>> Live(DocumentSession session)
         => session.Read<IReadOnlyList<Guid>>((document, _) => [.. document.Bodies.Select(body => body.Handle.Id).Order()]);

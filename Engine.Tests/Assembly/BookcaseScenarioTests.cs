@@ -24,7 +24,7 @@ public sealed class BookcaseScenarioTests
     private static EngineHost NewHost() => new(new ManifoldGeometryBackend(), forks: () => new ManifoldGeometryBackend());
 
     private static async Task<Aabb> Box(DocumentSession session, Guid body)
-        => (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result!;
+        => ((Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!);
 
     private static async Task<InterferenceInfo> Check(DocumentSession session, Guid? gapRule = null)
     {

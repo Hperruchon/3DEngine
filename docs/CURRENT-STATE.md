@@ -19253,3 +19253,29 @@ New tests: 5. The test list holds 4101 (2479 in `Engine.Tests`, 405 in `3DEngine
 `3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 4 medium and 19 low
 (E21 is fixed). The failed runs since the entry v0.600: none. Run 50561490193 of the branch of P0.248 (`43b73a20`) passed at
 attempt 1; TASK-0616 gets a line. The run of the merge `c37e437a` on `main` follows in the next entry.
+
+## v0.602 — The result of a query is a reference type, so a failed query gives no value (P0.250, TASK-0618)
+
+Finding E13 of the codebase review of 2026-09-30 (R-0028): `QueryResult<T>.Result` has the type `T?`. For a value type as
+`Aabb`, `T?` in an open generic type is `T` itself, so a failed `GetBoundingBox` gave a box of zeros with the error, and the
+compiler did not make the caller check it. The owner chose on 2026-12-20 (answer Q4 A) that `QueryResult` gives no value when
+it has an error, so the compiler makes each caller check; the answer approves the change of the public shape of
+`Engine.Contracts`. ADR-0278 records it.
+
+`QueryResult<T>` has the constraint `where T : class`, and so have `QueryBus.Query`, `QueryBus.Begin`, `DocumentSession.Query`
+and `JsonRenderer.WriteQueryResult`. A caller of a query with a result of a value type asks for `object` and reads the value
+with a pattern or a cast. The preview of a proposal and `eng/bookcase-compare` read the box with a pattern, so a failed query
+gives no box. About 45 callers in the tests changed. The handlers, the wire, the JSON of the hosts, the log and the replay do
+not change. R-0028 closes: each of its nine findings is fixed or accepted by the owner.
+
+**Proof.** `QueryResultShapeTests` (two tests): `QueryResult`, `QueryBus.Query` and `DocumentSession.Query` take a reference
+type only; a failed query of a box gives null. One injection failed the tests: the constraint out of `QueryResult` (the test of
+the shape). `A_Result_Of_Another_Type_Gives_E_QRY_RESULT_TYPE` now asks for a `Tessellation` in place of an `Aabb`. A clean
+build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: a client of the surface
+library outside this repository that reads a box through `Query<Aabb>` does not compile now; no such client is known.
+
+New tests: 2. The test list holds 4103 (2481 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 3 medium and 19 low
+(E13 is fixed). The failed runs since the entry v0.601: none. Run 50562176498 of the merge `c37e437a` of P0.248 on `main` and run
+50562359593 of the branch of P0.249 (`01b9019e`) passed at attempt 1; TASK-0617 gets a line. The run of the merge `4e8d1a3e` on
+`main` follows in the next entry.

@@ -26,6 +26,7 @@ public sealed class DocumentListQueryTests
         => result.Outputs.TryGet<Guid>(name, out var id) ? id : throw new InvalidOperationException($"No output {name}.");
 
     private static async Task<T> Read<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.Name}: {result.Error?.Code} {result.Error?.Message}");

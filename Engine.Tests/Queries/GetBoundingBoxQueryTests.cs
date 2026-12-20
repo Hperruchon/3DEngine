@@ -37,22 +37,22 @@ public class GetBoundingBoxQueryTests
     public async Task GetBoundingBox_Returns_Stored_Aabb_For_Existing_Body()
     {
         var (_, queryBus, bodyId) = await SetupWithOneBox();
-        var result = await queryBus.Query<Aabb>(new GetBoundingBoxQuery { BodyId = bodyId });
+        var result = await queryBus.Query<object>(new GetBoundingBoxQuery { BodyId = bodyId });
 
         Assert.Null(result.Error);
-        Assert.Equal(-5.0,  result.Result.MinX);
-        Assert.Equal(-10.0, result.Result.MinY);
-        Assert.Equal(-20.0, result.Result.MinZ);
-        Assert.Equal(5.0,   result.Result.MaxX);
-        Assert.Equal(10.0,  result.Result.MaxY);
-        Assert.Equal(20.0,  result.Result.MaxZ);
+        Assert.Equal(-5.0,  ((Aabb)result.Result!).MinX);
+        Assert.Equal(-10.0, ((Aabb)result.Result!).MinY);
+        Assert.Equal(-20.0, ((Aabb)result.Result!).MinZ);
+        Assert.Equal(5.0,   ((Aabb)result.Result!).MaxX);
+        Assert.Equal(10.0,  ((Aabb)result.Result!).MaxY);
+        Assert.Equal(20.0,  ((Aabb)result.Result!).MaxZ);
     }
 
     [Fact]
     public async Task GetBoundingBox_For_Unknown_Body_Returns_E_GEOM_BODY_NOT_FOUND()
     {
         var (_, queryBus, _) = await SetupWithOneBox();
-        var result = await queryBus.Query<Aabb>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
+        var result = await queryBus.Query<object>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
 
         Assert.NotNull(result.Error);
         Assert.Equal(DiagnosticCodes.GeomBodyNotFound, result.Error!.Code);
@@ -67,7 +67,7 @@ public class GetBoundingBoxQueryTests
         // Use NullGeometryBackend so TryGet<IGeometryQuery>() returns null.
         var queryBus = new QueryBus(doc, queryRegistry, NullGeometryBackend.Instance);
 
-        var result = await queryBus.Query<Aabb>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
+        var result = await queryBus.Query<object>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
         Assert.NotNull(result.Error);
         Assert.Equal(DiagnosticCodes.GeomCapMissing, result.Error!.Code);
     }

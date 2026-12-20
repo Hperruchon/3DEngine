@@ -95,3 +95,4 @@ Self-review: I read the whole diff before the commit.
   failure failed; one interface out of the list of the view: the test of the list failed; a native release that frees
   nothing: the test of the native backend failed), ADR-0277, entry v0.601. Records the green run of TASK-0616. Closed at
   v0.601.
+- 2026-12-20: run 50562359593 of the branch (`01b9019e`) passed at attempt 1; merged to `main` at `4e8d1a3e` (TASK-0618).

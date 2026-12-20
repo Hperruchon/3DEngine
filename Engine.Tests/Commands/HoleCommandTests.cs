@@ -39,6 +39,7 @@ public sealed class HoleCommandTests : IDisposable
         => result.Outputs.TryGet<Guid>(name, out var id) ? id : throw new InvalidOperationException($"No output {name}.");
 
     private static async Task<T> Answer<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -48,8 +49,8 @@ public sealed class HoleCommandTests : IDisposable
     private static Task<MassProperties> Mass(DocumentSession session, Guid body)
         => Answer<MassProperties>(session, new GetMassPropertiesQuery { BodyId = body });
 
-    private static Task<Aabb> Box(DocumentSession session, Guid body)
-        => Answer<Aabb>(session, new GetBoundingBoxQuery { BodyId = body });
+    private static async Task<Aabb> Box(DocumentSession session, Guid body)
+        => (Aabb)await Answer<object>(session, new GetBoundingBoxQuery { BodyId = body });
 
     private static Task<FacesInfo> Faces(DocumentSession session, Guid body)
         => Answer<FacesInfo>(session, new GetFacesQuery { BodyId = body });

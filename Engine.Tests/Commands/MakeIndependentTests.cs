@@ -48,7 +48,7 @@ public sealed class MakeIndependentTests : IDisposable
     // The box of the backend and the box of the solid of the owned kernel, each as (min x, max x, max z), rounded.
     private static async Task<((double, double, double) Backend, (double, double, double) Kernel)> Extent(DocumentSession session, Guid body)
     {
-        var aabb = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result!;
+        var aabb = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
         var solid = await session.Read((document, _) => KernelProjection.Of(document, body).Solid);
         Assert.NotNull(solid);
         var points = solid.Polygons.SelectMany(polygon => polygon.Vertices).Select(vertex => vertex.ToDoubles()).ToList();

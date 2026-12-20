@@ -22,6 +22,7 @@ public sealed class QueryBus
     }
 
     public async Task<QueryResult<T>> Query<T>(Query query, CancellationToken ct = default)
+        where T : class // ADR-0278 item 1 (TASK-0618)
         => (await Begin<T>(query, ct).ConfigureAwait(false))(ct);
 
     // ADR-0276 item 2 (P0.248, TASK-0616): the part of a query in the serial section. A handler of two parts
@@ -29,6 +30,7 @@ public sealed class QueryBus
     // the session calls the function after the section. Each other handler runs whole here. The version of the answer is the
     // version that the section read.
     internal async Task<Func<CancellationToken, QueryResult<T>>> Begin<T>(Query query, CancellationToken ct)
+        where T : class
     {
         if (query is null) throw new ArgumentNullException(nameof(query));
 
@@ -62,6 +64,7 @@ public sealed class QueryBus
     }
 
     private static QueryResult<T> Typed<T>(Query query, long version, QueryHandlerResult handlerResult, Stopwatch stopwatch)
+        where T : class
     {
         // Box-to-T cast. Failure here is a programmer error (caller asked for
         // the wrong T); surface as an error rather than throwing through to

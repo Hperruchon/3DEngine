@@ -47,7 +47,9 @@ internal static class JsonRenderer
         writer.WriteLine(json);
     }
 
+    // ADR-0278 item 1 (TASK-0618): a query result takes a reference type only.
     public static void WriteQueryResult<T>(QueryResult<T> result, TextWriter writer)
+        where T : class
     {
         var json = JsonSerializer.Serialize(result, Options);
         writer.WriteLine(json);

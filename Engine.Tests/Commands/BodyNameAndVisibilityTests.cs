@@ -73,7 +73,7 @@ public class BodyNameAndVisibilityTests
         Assert.Equal(CommandStatus.Applied, (await session.Apply(new SetBodyVisibilityCommand { BodyId = id, Visible = false })).Status);
 
         Assert.False((await Info(session, id)).Visible);
-        Assert.Null((await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = id })).Error);
+        Assert.Null((await session.Query<object>(new GetBoundingBoxQuery { BodyId = id })).Error);
         Assert.Equal(CommandStatus.Applied, (await session.Apply(new RenameBodyCommand { BodyId = id, NewName = "Hidden" })).Status);
         var move = await session.Apply(new TranslateCommand { BodyId = id, Dx = 1, Dy = 0, Dz = 0 });
         Assert.Equal(CommandStatus.Applied, move.Status);

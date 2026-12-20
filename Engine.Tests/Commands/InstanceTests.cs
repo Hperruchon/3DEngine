@@ -48,6 +48,7 @@ public sealed class InstanceTests : IDisposable
         => result.Outputs.TryGet<Guid>(name, out var id) ? id : throw new InvalidOperationException($"No output {name}.");
 
     private static async Task<T> Read<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.GetType().Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -91,7 +92,7 @@ public sealed class InstanceTests : IDisposable
 
         var twin = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }));
         await Applied(session, Place(twin, Where));
-        Near(await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = twin }), await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = instance }), "box");
+        Near((Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = twin }), (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = instance }), "box");
         var (mass, twinMass) = (await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = instance }), await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = twin }));
         Assert.True(Math.Abs(mass.Volume - twinMass.Volume) <= 1e-6, $"{mass.Volume} and {twinMass.Volume}");
         var faces = (await Read<FacesInfo>(session, new GetFacesQuery { BodyId = instance })).Faces;
@@ -122,7 +123,7 @@ public sealed class InstanceTests : IDisposable
         var resized = await Record(session, instance);
         Assert.Equal((await Record(session, box)).GeometryKey, resized.GeometryKey);
         Assert.NotEqual(before.GeometryKey, resized.GeometryKey);
-        var aabb = await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = instance });
+        var aabb = (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = instance });
         Assert.Equal(50, aabb.MaxX - aabb.MinX, 9);
         Assert.Equal(75, aabb.MinX, 9);
 
@@ -136,7 +137,7 @@ public sealed class InstanceTests : IDisposable
         var after = await Record(session, instance);
         Assert.Equal((await Record(session, moved)).GeometryKey, after.GeometryKey);
         Assert.Equal(box, after.Source);
-        var lifted = await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = instance });
+        var lifted = (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = instance });
         Assert.Equal(75, lifted.MinX, 9);
         // The box is centred on its origin, so the move of 5 gives a height from 0 to 10.
         Assert.Equal(0, lifted.MinZ, 9);
@@ -206,7 +207,7 @@ public sealed class InstanceTests : IDisposable
             instance = Output(await Applied(live, Instance(box, Where)));
             await Applied(live, new SetBoxSizeCommand { BoxId = box, SizeX = 20, SizeY = 30, SizeZ = 10 });
             bodies = await live.Read((document, _) => document.Bodies.ToList());
-            aabb = await Read<Aabb>(live, new GetBoundingBoxQuery { BodyId = instance });
+            aabb = (Aabb)await Read<object>(live, new GetBoundingBoxQuery { BodyId = instance });
             live.Close();
         }
 
@@ -215,7 +216,7 @@ public sealed class InstanceTests : IDisposable
             var opened = NewSession(backend);
             await DocumentFile.Open(opened, path);
             Assert.Equal(bodies, await opened.Read((document, _) => document.Bodies.ToList()));
-            Assert.Equal(aabb, await Read<Aabb>(opened, new GetBoundingBoxQuery { BodyId = instance }));
+            Assert.Equal(aabb, (Aabb)await Read<object>(opened, new GetBoundingBoxQuery { BodyId = instance }));
             opened.Close();
         }
     }

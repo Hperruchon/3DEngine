@@ -43,12 +43,12 @@ public class QueryBusTests
         registry.Register(new TextHandler());
         var bus = new QueryBus(doc, registry);
 
-        var wrong = await bus.Query<Aabb>(new TextQuery());
+        var wrong = await bus.Query<Tessellation>(new TextQuery());
         var right = await bus.Query<string>(new TextQuery());
 
         Assert.Equal(DiagnosticCodes.QueryResultType, wrong.Error!.Code);
         Assert.Contains("String", wrong.Error.Message);
-        Assert.Contains("Aabb", wrong.Error.Message);
+        Assert.Contains("Tessellation", wrong.Error.Message);
         Assert.Null(right.Error);
         Assert.Equal("text", right.Result);
     }
@@ -86,7 +86,7 @@ public class QueryBusTests
         var before = kit.Events.Snapshot();
 
         await session.Query<object>(new UnknownQuery());
-        await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
+        await session.Query<object>(new GetBoundingBoxQuery { BodyId = Guid.NewGuid() });
 
         Assert.Single(before);
         Assert.Equal(before, kit.Events.Snapshot());

@@ -157,8 +157,8 @@ internal static class ScenarioHarness
 
     private static async Task<Aabb> Box(DocumentSession session, Guid body)
     {
-        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body });
-        return result.Error is null ? result.Result : throw new InvalidOperationException($"{result.Error.Code} {result.Error.Message}");
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
+        return result.Result is Aabb box ? box : throw new InvalidOperationException($"{result.Error?.Code} {result.Error?.Message}");
     }
 
     private static bool Near(Aabb a, Aabb b, double tolerance)

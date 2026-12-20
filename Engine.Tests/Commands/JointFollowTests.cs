@@ -48,9 +48,9 @@ public sealed class JointFollowTests : IDisposable
 
     private static async Task<(double Low, double High)> Heights(DocumentSession session, Guid body)
     {
-        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body });
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
         Assert.True(result.Error is null, result.Error?.Message);
-        return (result.Result.MinZ, result.Result.MaxZ);
+        return (((Aabb)result.Result!).MinZ, ((Aabb)result.Result!).MaxZ);
     }
 
     private static void Near((double Low, double High) expected, (double Low, double High) actual, string what)

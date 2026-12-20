@@ -74,9 +74,9 @@ public sealed class ChainRebuildTests : IDisposable
 
     private static async Task<(double, double, double, double, double, double)> Bounds(DocumentSession session, Guid body)
     {
-        var result = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body });
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
         Assert.True(result.Error is null, result.Error?.Message);
-        var box = result.Result;
+        var box = Assert.IsType<Aabb>(result.Result);
         return (Math.Round(box.MinX, 9), Math.Round(box.MinY, 9), Math.Round(box.MinZ, 9), Math.Round(box.MaxX, 9), Math.Round(box.MaxY, 9), Math.Round(box.MaxZ, 9));
     }
 

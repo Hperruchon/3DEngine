@@ -46,6 +46,7 @@ public sealed class PatternTests : IDisposable
         => result.Outputs.TryGet<IReadOnlyList<Guid>>("bodyIds", out var ids) && ids is not null ? ids : throw new InvalidOperationException("No output bodyIds.");
 
     private static async Task<T> Read<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.GetType().Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -77,13 +78,13 @@ public sealed class PatternTests : IDisposable
             Assert.Equal(BodyRecord.InstanceKind, record.Kind);
             Assert.Equal(box, record.Source);
             Assert.Equal(BodyPlacement.Identity with { Dx = 50 * (k + 1) }, record.Placement);
-            var aabb = await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = copies[k] });
+            var aabb = (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = copies[k] });
             Assert.Equal((50 * (k + 1)) - 20, aabb.MinX, 9);
             Assert.Equal(6, (await Read<FacesInfo>(session, new GetFacesQuery { BodyId = copies[k] })).Faces.Count);
         }
 
         await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 20, SizeY = 30, SizeZ = 10 });
-        var last = await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = copies[2] });
+        var last = (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = copies[2] });
         Assert.Equal(20, last.MaxX - last.MinX, 9);
 
         await Applied(session, new UndoCommand());

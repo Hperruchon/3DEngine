@@ -138,10 +138,10 @@ public sealed class CurveProfileTests
         var extrude = await session.Apply(new ExtrudeCommand { SketchId = sketch, Distance = 3 });
         Assert.True(extrude.Status == CommandStatus.Applied, $"{extrude.Error?.Code} {extrude.Error?.Message}");
         var body = (Guid)extrude.Outputs.Values["bodyId"]!;
-        var before = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+        var before = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
 
         Assert.Equal(CommandStatus.Applied, (await session.Apply(new SetSketchConstraintValueCommand { SketchId = sketch, ConstraintId = radius, Value = 6 })).Status);
-        var after = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+        var after = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
         var record = await session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == body));
 
         // The vertex half a turn from the start comes after 32 turns of the step, so it holds the

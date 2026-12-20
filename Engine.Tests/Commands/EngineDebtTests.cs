@@ -101,7 +101,7 @@ public sealed class EngineDebtTests
         var box = await session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
         var body = (Guid)box.Outputs.Values["bodyId"]!;
 
-        var bounds = await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body });
+        var bounds = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
         var mesh = await session.Query<Tessellation>(new GetTessellationQuery { BodyId = body });
 
         Assert.Equal(DiagnosticCodes.GeomNativeOp, bounds.Error?.Code);

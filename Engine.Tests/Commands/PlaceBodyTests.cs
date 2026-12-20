@@ -82,6 +82,7 @@ public sealed class PlaceBodyTests : IDisposable
         => result.Outputs.TryGet<Guid>(name, out var id) ? id : throw new InvalidOperationException($"No output {name}.");
 
     private static async Task<T> Read<T>(DocumentSession session, Query query)
+        where T : class
     {
         var result = await session.Query<T>(query);
         Assert.True(result.Error is null, $"{query.GetType().Name}: {result.Error?.Code} {result.Error?.Message}");
@@ -134,7 +135,7 @@ public sealed class PlaceBodyTests : IDisposable
     [NativeManifoldFact]
     public async Task The_Box_Of_A_Placed_Body_Is_The_Box_Of_The_Moved_Body()
     {
-        var (moved, placed) = await Both(async (session, move) => await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = await MovedBox(session, move, Where) }));
+        var (moved, placed) = await Both(async (session, move) => (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = await MovedBox(session, move, Where) }));
 
         Near(moved, placed, 1e-9, "box");
         // The box of the shape has its centre at the origin, so the box of the body has its centre at the offset.
@@ -438,7 +439,7 @@ public sealed class PlaceBodyTests : IDisposable
             var record = await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == result));
             return (Record: record,
                 Mass: await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = result }),
-                Box: await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = result }),
+                Box: (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = result }),
                 Faces: (await Read<FacesInfo>(session, new GetFacesQuery { BodyId = result })).Faces.Count);
         });
 
@@ -460,7 +461,7 @@ public sealed class PlaceBodyTests : IDisposable
             var turned = Output(await Applied(session, new RotateCommand { BodyId = body, Qw = 1, Qx = 0, Qy = 1, Qz = 0 }));
             var last = Output(await Applied(session, new TranslateCommand { BodyId = turned, Dx = -4, Dy = 2, Dz = 1 }));
             var record = await session.Read((document, _) => document.Bodies.Single(b => b.Handle.Id == last));
-            return (record.Placement, Box: await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = last }),
+            return (record.Placement, Box: (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = last }),
                 Faces: await Read<FacesInfo>(session, new GetFacesQuery { BodyId = last }));
         });
 
@@ -482,7 +483,7 @@ public sealed class PlaceBodyTests : IDisposable
             var body = await move(session, square, Where);
             var last = Output(await Applied(session, new TranslateCommand { BodyId = body, Dx = 1, Dy = 2, Dz = 3 }));
             await Applied(session, new SetExtrudeDistanceCommand { ExtrudeId = square, Distance = 9 });
-            return (Box: await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = last }),
+            return (Box: (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = last }),
                 Mass: await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = last }));
         });
 
@@ -581,7 +582,7 @@ public sealed class PlaceBodyTests : IDisposable
             DocumentFile.Create(live, path);
             body = await MovedBox(live, ByPlacement, Where);
             bodies = await live.Read((document, _) => document.Bodies.ToList());
-            box = await Read<Aabb>(live, new GetBoundingBoxQuery { BodyId = body });
+            box = (Aabb)await Read<object>(live, new GetBoundingBoxQuery { BodyId = body });
             live.Close();
         }
 
@@ -590,7 +591,7 @@ public sealed class PlaceBodyTests : IDisposable
             var opened = NewSession(backend);
             await DocumentFile.Open(opened, path);
             Assert.Equal(bodies, await opened.Read((document, _) => document.Bodies.ToList()));
-            Assert.Equal(box, await Read<Aabb>(opened, new GetBoundingBoxQuery { BodyId = body }));
+            Assert.Equal(box, (Aabb)await Read<object>(opened, new GetBoundingBoxQuery { BodyId = body }));
             opened.Close();
         }
     }
@@ -675,7 +676,7 @@ public sealed class PlaceBodyTests : IDisposable
             await Applied(session, new PlaceBodyCommand { BodyId = b, Qw = scale, Qx = 0, Qy = scale, Qz = 0, Dx = 0, Dy = 1, Dz = 0 });
             var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = a, SubtrahendBodyId = b }));
             return ((await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = cut })).Volume,
-                await Read<Aabb>(session, new GetBoundingBoxQuery { BodyId = cut }));
+                (Aabb)await Read<object>(session, new GetBoundingBoxQuery { BodyId = cut }));
         }
 
         var (small, large) = (await Scene(1), await Scene(1e80));

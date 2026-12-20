@@ -48,9 +48,9 @@ public class DesktopSurfaceTests
         response.EnsureSuccessStatusCode();
 
         // A typed query of the host on the same session reads the body.
-        var box = await host.Session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = commandId }, limit.Token);
+        var box = await host.Session.Query<object>(new GetBoundingBoxQuery { BodyId = commandId }, limit.Token);
         Assert.Null(box.Error);
-        Assert.Equal(2.0, box.Result.MaxY - box.Result.MinY, 9);
+        Assert.Equal(2.0, ((Aabb)box.Result!).MaxY - ((Aabb)box.Result!).MinY, 9);
     }
 
     [Fact]

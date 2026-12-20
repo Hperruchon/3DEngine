@@ -420,7 +420,7 @@ public sealed class GetFacesTests
             var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(document, body));
             Assert.True(solid is not null, reason);
             var points = solid!.Polygons.SelectMany(polygon => polygon.Vertices).Select(p => p.ToDoubles()).ToList();
-            var box = (await session.Query<Aabb>(new GetBoundingBoxQuery { BodyId = body })).Result;
+            var box = (Aabb)(await session.Query<object>(new GetBoundingBoxQuery { BodyId = body })).Result!;
             double[] kernel = [points.Min(p => p.X), points.Min(p => p.Y), points.Min(p => p.Z), points.Max(p => p.X), points.Max(p => p.Y), points.Max(p => p.Z)];
             double[] manifold = [box.MinX, box.MinY, box.MinZ, box.MaxX, box.MaxY, box.MaxZ];
             for (var i = 0; i < 6; i++)
