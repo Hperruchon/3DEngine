@@ -962,18 +962,27 @@ public sealed class DocumentFileTests : IDisposable
     }
 
     // E84: when the flush and the cut both fail, the file can keep the complete line of a
-    // command that its client saw rejected. The rejection says so.
+    // command that its client saw rejected. The rejection says so. Answer 2 of the owner on
+    // 2026-12-20 (TASK-0627): the journal is broken in this case too, so the next command and a
+    // save are refused before they write.
     [Fact]
     public async Task A_Failed_Cut_Says_That_The_File_Can_Keep_The_Line()
     {
         var session = NewSession();
-        session.Attach(DocumentJournal.ForTest(FileNamed("cut"), Document.Millimetre, new CutFailingStream()));
+        var journal = DocumentJournal.ForTest(FileNamed("cut"), Document.Millimetre, new CutFailingStream());
+        session.Attach(journal);
 
         var result = await session.Apply(new NoOpCommand { Echo = "one" });
+        var next = await session.Apply(new NoOpCommand { Echo = "two" });
+        var save = await session.SaveAs(FileNamed("cut-copy"));
         session.Close();
 
         Assert.Equal(DiagnosticCodes.IoWriteFailed, result.Error!.Code);
         Assert.Contains("can keep the line of this command", result.Error.Message, StringComparison.Ordinal);
+        Assert.True(journal.Broken);
+        Assert.Equal(DiagnosticCodes.IoWriteFailed, next.Error!.Code);
+        Assert.Contains("refuses each command", next.Error.Message, StringComparison.Ordinal);
+        Assert.Equal(DiagnosticCodes.IoSaveFailed, save?.Code);
     }
 
     // A stream that takes each write and fails each flush and each cut.

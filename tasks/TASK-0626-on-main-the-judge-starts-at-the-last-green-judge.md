@@ -63,3 +63,4 @@ Self-review: the step falls back to the old base on each error, so the change ca
 - 2026-12-20: opened from answer 1 of TASK-0624.
 - 2026-12-20: the step, entry v0.610. Records the green run of TASK-0625. The first run on `main` after the merge must print the base of the range;
   the next ledger entry gives it.
+- 2026-12-20: run 50622874017 of the branch (`86560580`) passed at attempt 1; merged to `main` at `09bd9f76` (TASK-0627).

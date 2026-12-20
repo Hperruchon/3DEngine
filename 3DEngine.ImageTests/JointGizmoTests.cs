@@ -428,7 +428,8 @@ public sealed class JointGizmoTests
     }
 
     // Finding V242 (TASK-0553): the reads that hold the session start again after a change of a shape, a place or a joint, and not
-    // after a hide, a rename, a sheet, a requirement or a group.
+    // after a hide, a rename, a sheet, a requirement or a group. TASK-0627: the read of the screws takes the same count, so an event of
+    // a screw counts.
     [Fact]
     public void Only_A_Change_Of_A_Shape_A_Place_Or_A_Joint_Counts()
     {
@@ -445,8 +446,8 @@ public sealed class JointGizmoTests
         Assert.False(shapes.Take(Changed("Arm 2", true, 0)));
         Assert.False(shapes.Take(Changed("Arm 2", false, 0)));
         Assert.True(shapes.Take(Changed("Arm 2", false, 5)));
-        Assert.Equal([false, false, false, true, true, true], new[] { "sheet.created", "requirement.changed", "group.created", "joint.changed", "body.created", "sketch.created" }.Select(kind => shapes.Take(Of(kind))));
-        Assert.Equal(5, shapes.Count);
+        Assert.Equal([false, false, false, true, true, true, true, true], new[] { "sheet.created", "requirement.changed", "group.created", "joint.changed", "body.created", "sketch.created", "screw.created", "screw.removed" }.Select(kind => shapes.Take(Of(kind))));
+        Assert.Equal(7, shapes.Count);
     }
 
     private static readonly LiveBody Base = new(Guid.Parse("85300000-0000-0000-0000-000000000001"), "Box", "Base", true);
