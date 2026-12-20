@@ -168,7 +168,7 @@ public sealed class ViewEdgesTests
         await Body(session, new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 });
 
         var before = await session.Read((document, _) => (document.Version, document.Log.Count));
-        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Front)));
+        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Front)));
 
         Assert.Empty(skipped);
         Assert.Equal(2, lines.Select(line => line.Body).Distinct().Count());

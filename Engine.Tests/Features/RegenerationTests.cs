@@ -115,7 +115,7 @@ public sealed class RegenerationTests
                     var built = new Dictionary<Guid, Guid?>();
                     foreach (var body in document.Bodies)
                     {
-                        var expected = Build(document, list, backend, body.Handle.Id, built);
+                        var expected = Build(SectionView.Live(document), list, backend, body.Handle.Id, built);
                         if (body.Fault is not null)
                         {
                             Assert.True(expected is null, $"The body '{body.Handle.Id}' has a fault, and a build from nothing gives it.");

@@ -351,7 +351,7 @@ public sealed class StepExportTests : IDisposable
         var (content, error) = await session.ReadGeometry((document, _) => StepExport.Write(document));
         var solids = await session.ReadGeometry((document, _) => document.Bodies
             .OrderBy(body => body.Handle.Id)
-            .Select(body => (body.Handle.Id, Brep.Of(KernelProjection.Of(document, body.Handle.Id).Solid!)))
+            .Select(body => (body.Handle.Id, Brep.Of(KernelProjection.Of(SectionView.Live(document), body.Handle.Id).Solid!)))
             .ToArray());
 
         Assert.True(error is null, $"{error?.Code} {error?.Message}");

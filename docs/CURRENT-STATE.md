@@ -19279,3 +19279,34 @@ New tests: 2. The test list holds 4103 (2481 in `Engine.Tests`, 405 in `3DEngine
 (E13 is fixed). The failed runs since the entry v0.601: none. Run 50562176498 of the merge `c37e437a` of P0.248 on `main` and run
 50562359593 of the branch of P0.249 (`01b9019e`) passed at attempt 1; TASK-0617 gets a line. The run of the merge `4e8d1a3e` on
 `main` follows in the next entry.
+
+## v0.603 — A read of the session gets a view of the Document that the end of the section closes (P0.251, TASK-0619)
+
+Finding E19 of the codebase review of 2026-10-04 (R-0033): `DocumentSession.Read` gave the live Document and the writable event
+sink, and `ReadGeometry` gave the live Document too. A reference that left the section was a reader with no lock, and a
+function could append an event. The owner chose on 2026-12-20 (answer Q5 A) that a read of the session gets a read-only view of
+the Document; the answer approves the change of the public shape of `Engine.Contracts`. ADR-0279 records it.
+
+`IDocumentView` in `Engine.Contracts` holds the members of the Document that a reader can see, and `Document` implements it.
+`IEventLog` holds `Snapshot` and `Count`, and `IEventSink` extends it with `Append`. `Read` takes a
+`Func<IDocumentView, IEventLog, T>`, and `ReadGeometry` a `Func<IDocumentView, IGeometryBackend, T>`. For each call the session
+gives a new `SectionView` and closes it when the section ends: after that, each member, each collection that it gave, each
+enumerator and each indexer of the log throws `InvalidOperationException`. A copy that the function makes stays valid. The
+exports, `Proposals.Add`, `GetFreeMotionsQueryHandler.Of`, `FeatureList.Of` and `LogOrder.Bodies` take the view; the internal
+`SectionView.Live` gives the Document under an open view, for the cache of the feature list. The log, the events and the replay
+do not change.
+
+**Proof.** `DocumentSessionViewTests` (four tests): a view, a collection, an enumerator, an indexer of the log and the events that
+leave `Read` throw at their next use, and so does a view that leaves `ReadGeometry`; a copy stays valid; `Read` gives the events
+with no `Append`; the feature list of a view is the list of its Document. Two injections failed the tests: no close of the view
+(the test of a reference that leaves), and the cache keyed on another object (the test of the cache). The guard found two tests
+that kept a live collection out of the section (`GetConnectorsQueryTests` and `ProposedSheetTests`); they now copy it. A clean
+build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: the desktop window ran no
+manual session; its reads of the session copy their values, and the window tests pass. `ReadGeometry` still gives the live
+backend (ADR-0279, Consequences).
+
+New tests: 4. The test list holds 4107 (2485 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
+`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 2 medium and 19 low
+(E19 is fixed). The failed runs since the entry v0.602: none. Run 50563144761 of the merge `4e8d1a3e` of P0.249 on `main` and run
+50563567951 of the branch of P0.250 (`26442d7f`) passed at attempt 1; TASK-0618 gets a line. The run of the merge `15d16b0b` on
+`main` follows in the next entry.

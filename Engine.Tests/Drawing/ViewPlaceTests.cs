@@ -99,7 +99,7 @@ public sealed class ViewPlaceTests
         if (dx != 0 || dy != 0)
             await Body(session, new TranslateCommand { BodyId = body, Dx = dx, Dy = dy, Dz = 0 });
 
-        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Top)));
+        var (lines, skipped) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Top)));
 
         Assert.Empty(skipped);
         var line = Assert.Single(lines);
@@ -122,7 +122,7 @@ public sealed class ViewPlaceTests
         body = await Body(session, new RotateCommand { BodyId = body, Qw = Math.Cos(Math.PI / 12), Qx = Math.Sin(Math.PI / 12), Qy = 0, Qz = 0 });
         await Body(session, new RotateCommand { BodyId = body, Qw = Math.Cos(Math.PI / 6), Qx = Math.Sin(Math.PI / 6), Qy = 0, Qz = 0 });
 
-        var (lines, _) = await session.ReadGeometry((document, _) => ViewEdges.Of(document, ViewFrame.Of(StandardView.Top)));
+        var (lines, _) = await session.ReadGeometry((document, _) => ViewEdges.Of(SectionView.Live(document), ViewFrame.Of(StandardView.Top)));
 
         Assert.Equal(4, lines.Count);
         Assert.All(lines, line => Assert.True(line.Visible && line.Ellipse is null && line.Circle is null));

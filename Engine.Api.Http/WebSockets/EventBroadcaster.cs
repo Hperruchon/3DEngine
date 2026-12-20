@@ -45,8 +45,8 @@ internal sealed class EventBroadcaster
 
     public void AttachAndPrime(
         Subscriber subscriber,
-        Document document,
-        IEventSink events,
+        IDocumentView document,
+        IEventLog events,
         SubscribeRequest request)
     {
         lock (_lock)

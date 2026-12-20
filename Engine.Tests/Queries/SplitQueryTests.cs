@@ -85,7 +85,7 @@ public sealed class SplitQueryTests
         b = await BodyOf(session, new TranslateCommand { BodyId = b, Dx = 5, Dy = 0, Dz = 0 });
         var query = new CheckInterferenceQuery { BodyIds = $"{a},{b}" };
 
-        var rest = await session.ReadGeometry((document, geometry) => new CheckInterferenceQueryHandler().Begin(query, document, geometry, CancellationToken.None));
+        var rest = await session.ReadGeometry((document, geometry) => new CheckInterferenceQueryHandler().Begin(query, SectionView.Live(document), geometry, CancellationToken.None));
         var c = await BodyOf(session, new TranslateCommand { BodyId = b, Dx = 100, Dy = 0, Dz = 0 });
 
         var before = Assert.IsType<InterferenceInfo>(rest(CancellationToken.None).Result);

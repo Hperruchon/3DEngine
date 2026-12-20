@@ -453,7 +453,7 @@ public sealed class DatumTests : IDisposable
         var boss = await Extrude(session, top, 3);
         var high = await Datum(session, boss, "end");
         var floor = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
-        var document = await session.Read((document, _) => document);
+        var document = await session.Read((document, _) => SectionView.Live(document));
         var graph = FeatureGraph.Of(document.Log);
 
         // The distance double.MaxValue puts the low datum at z = MaxValue and the end of the boss at infinity.
@@ -500,7 +500,7 @@ public sealed class DatumTests : IDisposable
 
         Assert.DoesNotContain(later.Diagnostics, d => d.Code is DiagnosticCodes.DatumReferenceFailed or DiagnosticCodes.SketchReferenceFailed);
         Assert.Equal(DiagnosticCodes.DatumReferenceFailed, (await Get(session, datum)).Fault?.Code);
-        var record = await session.Read((document, _) => SketchModel.Find(document, floor)!);
+        var record = await session.Read((document, _) => SketchModel.Find(SectionView.Live(document), floor)!);
         Assert.Equal(DiagnosticCodes.SketchReferenceFailed, record.References.Single().Fault?.Code);
     }
 

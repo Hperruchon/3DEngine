@@ -160,7 +160,7 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
         var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 5, Height = 10 }));
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 2 }));
         var far = await Box(session, 2, 0, 0, 20);
-        var solid = await session.Read((document, _) => KernelProjection.OfRecord(document, document.Bodies.Single(body => body.Handle.Id == cylinder)).Solid!);
+        var solid = await session.Read((document, _) => KernelProjection.OfRecord(SectionView.Live(document), document.Bodies.Single(body => body.Handle.Id == cylinder)).Solid!);
         var facets = solid.Volume().ToDouble();
         var xs = solid.Polygons.SelectMany(polygon => polygon.Vertices).Select(v => v.X.ToDouble()).ToList();
         var ys = solid.Polygons.SelectMany(polygon => polygon.Vertices).Select(v => v.Y.ToDouble()).ToList();
@@ -327,7 +327,7 @@ public sealed class CheckInterferenceQueryTests(ITestOutputHelper output)
         var far = Output(await Applied(session, new CreateSphereCommand { Radius = 10 }));
         far = Output(await Applied(session, new TranslateCommand { BodyId = far, Dx = 50, Dy = 0, Dz = 0 }));
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 2 }));
-        var pieces = await session.Read((document, _) => KernelProjection.OfRecord(document, document.Bodies.Single(body => body.Handle.Id == sphere)).Solid!.Polygons.Count);
+        var pieces = await session.Read((document, _) => KernelProjection.OfRecord(SectionView.Live(document), document.Bodies.Single(body => body.Handle.Id == sphere)).Solid!.Polygons.Count);
         Assert.Equal(3968, pieces);
 
         var spheres = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = Ids(sphere, far) });

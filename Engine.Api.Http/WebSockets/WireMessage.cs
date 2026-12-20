@@ -80,7 +80,7 @@ internal sealed record SnapshotDatumEntry(Guid DatumId, string? Name);
 
 internal static class SnapshotProjector
 {
-    public static SnapshotMessage Project(Document doc, long seq) => new(
+    public static SnapshotMessage Project(IDocumentView doc, long seq) => new(
         DocumentId: doc.DocumentId,
         ProjectId: doc.ProjectId,
         SchemaVersion: doc.SchemaVersion,

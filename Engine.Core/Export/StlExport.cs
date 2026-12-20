@@ -19,9 +19,11 @@ public static class StlExport
     public static readonly int MaximumTriangles = (int)((Array.MaxLength - 84L) / 50);
 
     // The file of each live body in the order of its handle, or the error of a backend with no tessellation.
-    public static (byte[]? Content, ErrorDetail? Error) Write(Document document, IGeometryBackend backend)
+    public static (byte[]? Content, ErrorDetail? Error) Write(IDocumentView view, IGeometryBackend backend)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         ArgumentNullException.ThrowIfNull(backend);
         if (backend.TryGet<ITessellationOps>() is not { } ops)
             return (null, new ErrorDetail(DiagnosticCodes.GeomCapMissing, "The backend does not implement ITessellationOps, so it gives no triangles for an STL file."));
@@ -47,9 +49,11 @@ public static class StlExport
     public sealed record PrintPart(Guid BodyId, string File, byte[]? Content, int Triangles, ErrorDetail? Error);
 
     // ADR-0197 item 3: the file of one live body with the role print, after the check of its mesh (item 4).
-    public static (byte[]? Content, int Triangles, ErrorDetail? Error) Part(Document document, IGeometryBackend backend, Guid bodyId)
+    public static (byte[]? Content, int Triangles, ErrorDetail? Error) Part(IDocumentView view, IGeometryBackend backend, Guid bodyId)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         ArgumentNullException.ThrowIfNull(backend);
         if (document.Bodies.FirstOrDefault(body => body.Handle.Id == bodyId) is not { } record)
             return (null, 0, new ErrorDetail(DiagnosticCodes.GeomBodyNotFound, $"No live body with id '{bodyId}' exists in the Document."));
@@ -76,9 +80,11 @@ public static class StlExport
 
     // ADR-0197 items 3 to 5: the file of each live body with the role print, in the order of the log. A part that fails gives its
     // reason, and the other parts keep their files (the answer Q4 A).
-    public static IReadOnlyList<PrintPart> Print(Document document, IGeometryBackend backend)
+    public static IReadOnlyList<PrintPart> Print(IDocumentView view, IGeometryBackend backend)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         var parts = LogOrder.Bodies(document).Where(body => body.RoleOrPrint == BodyRecord.Print).ToList();
         // Finding E260 of the third codebase review of 2026-11-28 (TASK-0498): a name that is the identifier of a part is not
         // unique, because the file of a part with no plain name has the name of its identifier.

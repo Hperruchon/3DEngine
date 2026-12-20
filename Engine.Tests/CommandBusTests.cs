@@ -212,10 +212,10 @@ public class CommandBusTests
         var first = await session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 2, SizeZ = 3 });
 
         // A reference that leaves the session on purpose. Only a test does this.
-        var document = await session.Read((d, _) => d);
+        var document = await session.Read((d, _) => SectionView.Live(d));
 
         Assert.Throws<InvalidOperationException>(
-            () => new CommandBus(document, kit.CommandRegistry, new InMemoryEventSink(), kit.Backend));
+            () => new CommandBus(SectionView.Live(document), kit.CommandRegistry, new InMemoryEventSink(), kit.Backend));
 
         var second = await session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 2, SizeZ = 3 });
         Assert.Equal(first.AppliedAtSeq + 2, second.AppliedAtSeq);

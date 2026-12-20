@@ -230,7 +230,7 @@ public sealed class UnionIntersectCommandTests : IDisposable
             var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 2, Height = 20 }));
             var cube = await Cube(session);
             var body = Output(await Applied(session, unite ? Union(cube, cylinder) : Intersect(cube, cylinder)));
-            var curves = await session.Read((document, _) => Engine.Core.Features.KernelProjection.Curves(document, body));
+            var curves = await session.Read((document, _) => Engine.Core.Features.KernelProjection.Curves(SectionView.Live(document), body));
             Assert.Contains(new Engine.Kernel.FaceTag(cylinder, "side"), curves.Keys);
         }
     }

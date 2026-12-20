@@ -127,7 +127,7 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
             records = await session.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
             version = await session.Read((document, _) => document.Version);
             clock.Restart();
-            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(document, body));
+            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body));
             var kernelTime = clock.Elapsed;
             Assert.True(solid is not null, reason);
             var faces = await session.Query<FacesInfo>(new GetFacesQuery { BodyId = body });
@@ -221,7 +221,7 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
             records = await session.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
             version = await session.Read((document, _) => document.Version);
             clock.Restart();
-            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(document, body));
+            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body));
             var kernelTime = clock.Elapsed;
             Assert.True(solid is not null, reason);
             var faces = await session.Query<FacesInfo>(new GetFacesQuery { BodyId = body });

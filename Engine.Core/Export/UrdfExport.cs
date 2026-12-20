@@ -31,9 +31,11 @@ public static class UrdfExport
     private const string MeshScale = "0.001 0.001 0.001";
 
     // The file of the joints of the Document, or the reason that the export refuses it.
-    public static (UrdfFile? File, ErrorDetail? Error) Write(Document document)
+    public static (UrdfFile? File, ErrorDetail? Error) Write(IDocumentView view)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
 
         // Item 3: a link is a body that a joint holds, or the root of the tree of such a body. A loose joint holds nothing.
         var held = LogOrder.Bodies(document).Where(body => JointTree.HolderOf(document, body.Handle.Id) is not null).ToList();

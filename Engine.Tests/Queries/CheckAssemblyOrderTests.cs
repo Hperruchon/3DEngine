@@ -38,7 +38,7 @@ public sealed class CheckAssemblyOrderTests
         => Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = tool }));
 
     private static Task<CheckAssemblyOrderQueryHandler.Part> Part(DocumentSession session, Guid body)
-        => session.Read((document, _) => CheckAssemblyOrderQueryHandler.Part.Of(body, MeasureTarget.SolidOf(document, body).Solid!));
+        => session.Read((document, _) => CheckAssemblyOrderQueryHandler.Part.Of(body, MeasureTarget.SolidOf(SectionView.Live(document), body).Solid!));
 
     private static async Task<AssemblyOrderInfo> Order(DocumentSession session, string? bodyIds = null, string? groups = null)
     {

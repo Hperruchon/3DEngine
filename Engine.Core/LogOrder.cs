@@ -9,7 +9,7 @@ public static class LogOrder
 {
     // Each live body in the order of the command that made it. The identifier of a body is the identifier of its command
     // (ADR-0012 §4), and the log holds each command once.
-    public static IReadOnlyList<BodyRecord> Bodies(Document document)
+    public static IReadOnlyList<BodyRecord> Bodies(IDocumentView document)
     {
         ArgumentNullException.ThrowIfNull(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);

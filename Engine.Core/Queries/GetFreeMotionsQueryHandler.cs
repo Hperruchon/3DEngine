@@ -34,9 +34,11 @@ public sealed class GetFreeMotionsQueryHandler : IQueryHandler
     // whose parent is not live end the path, as they place nothing. The walk stops at a body that it has seen.
     // ADR-0237 item 4 (phase P11d2, TASK-0550): at a body with several parent joints, the walk adds the motions that its parent
     // joints leave together (Several) and stops, because a motion above such a body does not move it as one rigid part.
-    public static FreeMotionsInfo Of(Document document)
+    public static FreeMotionsInfo Of(IDocumentView view)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(view);
+        // ADR-0279 item 5 (TASK-0619): a view of a read of the session, or a Document.
+        var document = SectionView.Live(view);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
         var order = JointTree.LogOrder(document);
         var passes = new Dictionary<Guid, (List<JointRecord> Parents, ParentPass.Placed? Pass)>();

@@ -97,7 +97,7 @@ public sealed class GetConnectorsQueryTests
         Assert.Equal(Plane(box, "+z", (0, 0, 5.5), (0, 0, 1)), Face(info, box, "+z"));
         Assert.Equal(Plane(box, "-z", (0, 0, -5.5), (0, 0, -1)), Face(info, box, "-z"));
         Assert.Equal(version, await session.Read((document, _) => document.Version));
-        Assert.Single(await session.Read((document, _) => document.Bodies));
+        Assert.Single(await session.Read((document, _) => document.Bodies.ToArray()));
     }
 
     // Items 4 and 6: the box of 3 by 7 by 11 moved by (10, 20, 30), then turned about z by the quaternion (2, 0, 0, 1) of

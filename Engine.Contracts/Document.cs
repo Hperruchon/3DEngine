@@ -1,6 +1,6 @@
 namespace Engine.Contracts;
 
-public sealed class Document
+public sealed class Document : IDocumentView
 {
     public Guid DocumentId { get; }
     public Guid? ProjectId { get; }
