@@ -257,6 +257,16 @@ and the frames of the datums as they are now. A `MoveSketchPoint` on the sketch 
 the solid of the kernel of the frozen body, and the backend keeps the old shape under its geometry key.
 Exit: the kernel reads the sketch and the datums of the state before the step, or the command refuses such an edit.
 
+### R-0104 · Step 9 of the test sheet of the phone expects a new document after a close from the recent apps
+- class: question
+- opened: 2026-12-20
+- due: 2027-01-20
+- extended: no
+- refs: `docs/android-test-sheet.md` (step 9), ADR-0219 item 2, TASK-0622
+On the S23 Ultra a close from the list of recent apps destroys the activity and keeps the process, so the next start takes the
+same document. The sheet expects an empty scene. The owner must say if a close from the recent apps keeps the part or ends it.
+Exit: the owner chooses, and the sheet or the program agrees with the choice.
+
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
