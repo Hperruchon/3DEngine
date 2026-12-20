@@ -54,6 +54,9 @@ public static class UnitKinds
     // mm2, mm3, deg, g, N, or no unit.
     public const string RequirementValue = "requirement-value";
 
+    // ADR-0287 item 1 (TASK-0635, R-0053): a volume, in the cube of the length unit of the document, as the volume of GetMassProperties.
+    public const string Volume = "volume";
+
     public static IReadOnlyList<string> All { get; } =
-        [Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion, RequirementValue];
+        [Length, Pixel, Scale, Cosine, Sine, Sign, ConstraintValue, Direction, Count, Quaternion, RequirementValue, Volume];
 }

@@ -29,7 +29,7 @@ public sealed class CalibrateImageCommandHandler : ICommandHandler, ICommandEnco
         new Dictionary<string, FieldSchema>
         {
             ["imageId"] = new("guid"),
-            ["scale"] = new("number"),
+            ["scale"] = new("number", Unit: UnitKinds.Scale),
         };
 
     // ADR-0015 item 11: the parameters that Create reads.

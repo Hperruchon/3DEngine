@@ -75,21 +75,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0053 · A query result and a command output give a number with no unit
-- class: question
-- opened: 2026-11-05
-- due: 2027-02-03
-- extended: no
-- refs: `docs/adr/0060-unit-kind-in-the-command-schema.md` item 7, `docs/adr/0013-command-query-schema-declaration.md` item 2, TASK-0186
-Since TASK-0186 each number parameter of a command declares its unit kind, but `Outputs` of a command and `Result`
-of a query declare none. `CalibrateImage` gives `scale` and `GetBoundingBox` gives six lengths with no stated
-meaning, so a client that shows them still holds the meaning in its own code. `GetFaces` gives an array, and the
-areas inside it need the nested schema that ADR-0013 defers.
-Exit: an ADR gives the units of results and outputs, with the nested schema or without it, or the owner accepts that a
-client holds them.
-Progress 2026-11-09: the owner chose the first exit: an ADR gives the units of results and outputs (TASK-0317). It changes
-the public shape of `Engine.Contracts`, so a task of its own writes that ADR with the change.
-
 ### R-0056 · The phone opens and saves no project file
 - class: question
 - opened: 2026-11-09
@@ -328,6 +313,23 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0053 · A query result and a command output give a number with no unit
+- class: question
+- opened: 2026-11-05
+- due: 2027-02-03
+- extended: no
+- refs: `docs/adr/0060-unit-kind-in-the-command-schema.md` item 7, `docs/adr/0013-command-query-schema-declaration.md` item 2, TASK-0186
+Since TASK-0186 each number parameter of a command declares its unit kind, but `Outputs` of a command and `Result`
+of a query declare none. `CalibrateImage` gives `scale` and `GetBoundingBox` gives six lengths with no stated
+meaning, so a client that shows them still holds the meaning in its own code. `GetFaces` gives an array, and the
+areas inside it need the nested schema that ADR-0013 defers.
+Exit: an ADR gives the units of results and outputs, with the nested schema or without it, or the owner accepts that a
+client holds them.
+Progress 2026-11-09: the owner chose the first exit: an ADR gives the units of results and outputs (TASK-0317). It changes
+the public shape of `Engine.Contracts`, so a task of its own writes that ADR with the change.
+Closed 2026-12-20 · fixed · TASK-0635. ADR-0287: each number of an output or a result declares its unit, and a gate holds it; a
+number inside an object or an array waits for the nested schema.
 
 ### R-0103 · A move of a sketch point changes a body that MakeIndependent froze
 - class: debt

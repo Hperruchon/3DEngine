@@ -30,8 +30,8 @@ public sealed class GetAngleQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["cosine"] = new("number"),
-            ["sine"] = new("number"),
+            ["cosine"] = new("number", Unit: UnitKinds.Cosine),
+            ["sine"] = new("number", Unit: UnitKinds.Sine),
         };
 
     // Per ADR-0016.

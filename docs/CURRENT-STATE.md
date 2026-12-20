@@ -19641,3 +19641,23 @@ Injection: the feature list did not keep the state; the new test failed. R-0103 
 New tests: 1. The test list holds 4137 (2509 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.617: run 50679036270 of the branch of P0.265
 (`cb0199da`) and run 50679910208 of the merge `db1399e7` on `main` passed at attempt 1; TASK-0633 gets a line.
+
+## v0.619 — Each number of the outputs of a command and of the result of a query declares its unit (P0.267, TASK-0635)
+
+The roadmap order has no row; this task takes the open register entry R-0053, whose exit the owner chose on 2026-11-09
+(ADR-0287, which amends ADR-0060 items 2 and 7).
+
+- The vocabulary gets `volume` (`UnitKinds.Volume`), a volume in the cube of the length unit of the document. This is the change
+  of `Engine.Contracts` that the answer of the owner covers.
+- 19 numbers and integers of 10 handlers declare a unit: `CalibrateImage.scale`, the six fields of `GetBoundingBox`,
+  `GetBodyInfo.distance`, `GetDistance.distance`, `GetTessellation.vertexCount` and `triangleCount`, `GetSketch.freedom`,
+  `CheckPrintMeasures.contacts`, `GetMassProperties.volume`, `GetAngle.cosine` and `sine`, and `GetSheet.width` and `height`.
+- `SchemaEndpointGateTests.Each_Number_Of_An_Output_Or_A_Result_Declares_One_Unit_Of_The_Vocabulary` holds the rule. A number
+  inside an object or an array of a result waits for the nested schema of ADR-0013.
+
+Injection: `GetDistance.distance` with no unit failed the new gate. R-0053 is closed.
+
+New tests: 1. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 2 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Since the entry v0.618, run 50681502716 of the branch of P0.266 (`80678e16`) failed at
+attempt 1: the upload of the artifact of the determinism hash of the macOS gate timed out; attempt 2 passed. TASK-0634 gets a
+line.

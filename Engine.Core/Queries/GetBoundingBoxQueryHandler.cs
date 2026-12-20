@@ -19,12 +19,12 @@ public sealed class GetBoundingBoxQueryHandler : IQueryHandler
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
         new Dictionary<string, FieldSchema>
         {
-            ["minX"] = new("number"),
-            ["minY"] = new("number"),
-            ["minZ"] = new("number"),
-            ["maxX"] = new("number"),
-            ["maxY"] = new("number"),
-            ["maxZ"] = new("number"),
+            ["minX"] = new("number", Unit: UnitKinds.Length),
+            ["minY"] = new("number", Unit: UnitKinds.Length),
+            ["minZ"] = new("number", Unit: UnitKinds.Length),
+            ["maxX"] = new("number", Unit: UnitKinds.Length),
+            ["maxY"] = new("number", Unit: UnitKinds.Length),
+            ["maxZ"] = new("number", Unit: UnitKinds.Length),
         };
 
     // Per ADR-0016.
