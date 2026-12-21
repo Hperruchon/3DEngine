@@ -59,9 +59,19 @@ internal static class StlOpening
 
     // The name of the file of a path, or of a content URI of the document picker of Android, whose last segment holds the
     // folder and the name with %2F for each separator ("content://.../document/primary%3ADownload%2Fbracket.stl").
-    public static string FileName(string path)
+    // ADR-0205 item 9 (phase R34, TASK-0508): the provider of the downloads gives an address with a number and no name
+    // ("content://.../document/8409"), so the host of the phone gives the name that the provider shows, through ContentName.
+    public static string FileName(string path) => FileName(path, ContentName);
+
+    // ADR-0205 item 9: the shown name of a content address from the provider of the address, or null. Only the phone sets it,
+    // one time at the start of the program.
+    public static Func<string, string?>? ContentName { get; set; }
+
+    internal static string FileName(string path, Func<string, string?>? contentName)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if (path.StartsWith("content:", StringComparison.Ordinal) && contentName?.Invoke(path) is { Length: > 0 } shown)
+            return shown;
         var text = path.StartsWith("content:", StringComparison.Ordinal) ? Uri.UnescapeDataString(path) : path;
         var cut = text.LastIndexOfAny(['/', '\\', ':']);
         return cut < 0 ? text : text[(cut + 1)..];

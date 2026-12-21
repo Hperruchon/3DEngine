@@ -4,6 +4,7 @@ using Engine.Core;
 using Engine.Core.Hosting;
 using Engine.Core.Proposing;
 using ThreeDEngine.Desktop.Ui;
+using Engine.Core.Persistence;
 
 namespace ThreeDEngine.Desktop;
 
@@ -23,15 +24,34 @@ internal sealed class LocalSessionHost : ISessionHost, IProposalDesk, IDisposabl
 
     // ADR-0083 item 2 (TASK-0260): assets is the store of the phone, which the import of an STL file reads.
     // ADR-0251 item 2: forks makes the backend of each fork of a preview, or null for no preview.
-    public LocalSessionHost(IGeometryBackend backend, Engine.Core.Assets.IAssetSource? assets = null, Func<IGeometryBackend>? forks = null)
+    // ADR-0205 item 1 (phase R34, TASK-0508): open is a working file that the session opens and holds as its journal; else
+    // unsaved is the folder of the journal of a new part, from its first command. name gives the name for the top bar.
+    public LocalSessionHost(IGeometryBackend backend, Engine.Core.Assets.IAssetSource? assets = null, Func<IGeometryBackend>? forks = null, string? open = null, string? unsaved = null, Func<string?>? name = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
         _backend = backend;
-        var kit = EngineHosting.CreateDefault(backend, assets: assets);
+        _name = name;
+        var kit = open is null
+            ? EngineHosting.CreateDefault(backend, assets: assets)
+            : EngineHosting.CreateDefault(backend, DocumentFile.ReadLengthUnit(open), DocumentFile.ReadKind(open), assets);
         _sink = new FanOutSink(kit.Events);
         Session = new DocumentSession(kit, _sink);
         Proposals = new Proposals(Session, _sink.Listen, forks, assets) { KeepShapes = true };
+        try
+        {
+            if (open is not null)
+                OpenWarnings = DocumentFile.Open(Session, open).GetAwaiter().GetResult();
+            else if (unsaved is not null)
+                DocumentFile.Unsaved(Session, unsaved);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
+
+    private readonly Func<string?>? _name;
 
     public DocumentSession Session { get; }
 
@@ -56,7 +76,10 @@ internal sealed class LocalSessionHost : ISessionHost, IProposalDesk, IDisposabl
     // none, so the host keeps nothing.
     public void SendContext(PersonContextCard context) => ArgumentNullException.ThrowIfNull(context);
 
-    public string? FileName => null;
+    // The warnings of the open of a working file (ADR-0205 item 1).
+    public IReadOnlyList<Diagnostic> OpenWarnings { get; } = [];
+
+    public string? FileName => _name?.Invoke();
 
     public IDisposable Subscribe(Action<EventRecord> action) => _sink.Listen(action);
 
