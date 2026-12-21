@@ -59,3 +59,4 @@ list, so two taps leave it closed, and a second tap on Accept changes nothing. N
 ## Progress
 
 - 2026-12-21: opened from R-0100, run with computer use, closed at v0.620 with the answer of the owner.
+- 2026-12-21: run 50791619958 of the branch (`3e1c425f`) and run 50792744369 of the merge `b489d78b` on `main` passed at attempt 1.

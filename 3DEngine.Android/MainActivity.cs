@@ -55,6 +55,8 @@ public sealed class MainActivity : SDLActivity
         // ADR-0079 item 1 (TASK-0247): SDLActivity loaded SDL in base.OnCreate, so the hint can be set now; a later create of
         // the activity in this process then goes on, where SDL ended the process with the code 0 (run 42289169473).
         PhoneHost.AllowNewStart();
+        // ADR-0205 item 9 (phase R34, TASK-0508): the shown name of a content address of the picker, from its provider.
+        StlOpening.ContentName = ShownName;
     }
 
     public override void OnConfigurationChanged(Configuration newConfig)
@@ -113,7 +115,12 @@ public sealed class MainActivity : SDLActivity
 
     protected override void OnResume() => ForSdl("resume", base.OnResume);
 
-    protected override void OnPause() => ForSdl("pause", base.OnPause);
+    // ADR-0205 item 11 (phase R34, TASK-0508): the document goes to its origin before SDL pauses the session.
+    protected override void OnPause()
+    {
+        PhoneHost.WriteAtPause();
+        ForSdl("pause", base.OnPause);
+    }
 
     protected override void OnStop() => ForSdl("stop", base.OnStop);
 
@@ -179,6 +186,21 @@ public sealed class MainActivity : SDLActivity
         {
             Console.Error.WriteLine("3DEngine: the main function of this stale session waits, so SDL keeps the newest activity.");
             Thread.Sleep(Timeout.Infinite);
+        }
+    }
+
+    // ADR-0205 item 9: the column "_display_name" of the address, or null when the provider gives none or refuses the query.
+    private static string? ShownName(string address)
+    {
+        try
+        {
+            using var cursor = Application.Context.ContentResolver?.Query(global::Android.Net.Uri.Parse(address)!, [global::Android.Provider.IOpenableColumns.DisplayName], null, null, null);
+            return cursor is not null && cursor.MoveToFirst() ? cursor.GetString(0) : null;
+        }
+        catch (Exception ex) when (ex is Java.Lang.Exception or InvalidOperationException)
+        {
+            Console.Error.WriteLine($"3DEngine: the name of {address} is not known: {ex.Message}");
+            return null;
         }
     }
 }

@@ -243,6 +243,10 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case SaveAsAction when _projects is not null:
                     Report(_projects.SaveAs());
                     break;
+                // ADR-0205 item 2 (phase R34, TASK-0508): the phone writes the document to its content address.
+                case SaveAction when _projects is not null:
+                    Report(_projects.Save());
+                    break;
                 case ExportStlAction when _projects is not null:
                     Report(_projects.Export());
                     break;

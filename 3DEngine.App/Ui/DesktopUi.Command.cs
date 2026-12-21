@@ -122,6 +122,8 @@ internal sealed unsafe partial class DesktopUi
             if (_files)
             {
                 commands.Add((OpenProjectLabel, () => _actions.Add(new OpenProjectAction())));
+                if (_save)
+                    commands.Add((SaveLabel, () => _actions.Add(new SaveAction())));
                 commands.Add((SaveAsLabel, () => _actions.Add(new SaveAsAction())));
                 commands.Add((ExportStlLabel, () => _actions.Add(new ExportStlAction())));
                 commands.Add((ExportStepLabel, () => _actions.Add(new ExportStepAction())));

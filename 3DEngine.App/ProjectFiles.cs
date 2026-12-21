@@ -148,8 +148,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // engine, for example "The entry of version 3 (CreateBox) does not bind".
     public FileOutcome OpenPath(string path)
     {
-        var name = Path.GetFileName(path);
-        if (path.EndsWith(".stl", StringComparison.OrdinalIgnoreCase))
+        var name = NameOf(path);
+        if (name.EndsWith(".stl", StringComparison.OrdinalIgnoreCase))
         {
             var stl = StlText(name);
             return new FileOutcome(stl, (string.Empty, stl), Project: true);
@@ -171,9 +171,12 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     // ADR-0224 item 4: what happened, in words, and what to do; the words name no command of the log and no code.
     internal static string FailureText(string path, string engineMessage)
     {
-        var name = Path.GetFileName(path);
-        if (!File.Exists(path))
+        // ADR-0205 item 1 (TASK-0508): a content address of the phone has no folder to look in.
+        var name = NameOf(path);
+        if (!IsContent(path) && !File.Exists(path))
             return $"{name} is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.";
+        if (engineMessage.Contains("could not be read", StringComparison.Ordinal))
+            return $"{name} could not be read. Choose it again, or choose a copy of it.";
         if (engineMessage.Contains("cannot be held", StringComparison.Ordinal))
             return $"{name} is open in another program or in another window of 3DEngine. Close it there, then open it again.";
         if (engineMessage.Contains("already in progress", StringComparison.Ordinal))
@@ -213,35 +216,41 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     }
 
     // Item 3: the session moves its journal to the path (ADR-0015 item 9), and the recent projects remember it.
+    // ADR-0205 item 2 (phase R34, TASK-0508): the files of the host save; the phone writes a copy to a content address.
     private (FileOutcome Outcome, bool Done) Save(string path)
     {
         path = WithExtension(path, ".3de");
         var warnings = new List<Diagnostic>();
-        var error = host.Session.SaveAs(path, warnings).GetAwaiter().GetResult();
+        var error = files.SaveTo(host.Session, path, warnings);
         if (error is not null)
             return (new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message)), false);
         files.Remember(path);
-        var saved = $"Saved as {Path.GetFileName(path)}";
+        var saved = $"Saved as {NameOf(path)}";
         return (new FileOutcome(warnings.Count == 0 ? saved : $"{saved}. {string.Join(" ", warnings.Select(w => $"{w.Code}: {w.Message}"))}"), true);
     }
 
+    // ADR-0205 item 2: "Save" writes the document to its origin with no dialog; with no origin it is "Save as...".
+    public FileOutcome Save()
+    {
+        if (files.Origin is not { } origin)
+            return SaveAs();
+        return files.Save(host.Session) is { } error
+            ? new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message))
+            : new FileOutcome($"Saved {NameOf(origin)}");
+    }
+
     // Item 4: the live bodies as one STL file at the path (ADR-0048 item 6); the file of the project does not change.
+    // ADR-0205 item 6: a content address of the phone takes the bytes through SDL, as the export of a sheet (ADR-0170 item 3).
     private FileOutcome Write(string path)
     {
         path = WithExtension(path, ".stl");
         var (content, error) = host.Session.ReadGeometry(Engine.Core.Export.StlExport.Write).GetAwaiter().GetResult();
         if (error is not null)
             return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
-        try
-        {
-            File.WriteAllBytes(path, content!);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {ex.Message}", (Engine.Core.DiagnosticCodes.IoSaveFailed, ex.Message));
-        }
+        if (WriteBytes(path, content!) is { } failed)
+            return failed;
 
-        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {Path.GetFileName(path)}");
+        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {NameOf(path)}");
     }
 
     // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that
@@ -252,20 +261,45 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         var (content, error) = host.Session.ReadGeometry((document, _) => Engine.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
         if (error is not null)
             return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
-        try
-        {
-            File.WriteAllBytes(path, content!);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {ex.Message}", (Engine.Core.DiagnosticCodes.IoSaveFailed, ex.Message));
-        }
+        if (WriteBytes(path, content!) is { } failed)
+            return failed;
 
         var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
-        return new FileOutcome($"Exported {bodies} {(bodies == 1 ? "body" : "bodies")} to {Path.GetFileName(path)}");
+        return new FileOutcome($"Exported {bodies} {(bodies == 1 ? "body" : "bodies")} to {NameOf(path)}");
     }
 
-    // The path with the extension, which a dialog of the system can leave out.
+    // ADR-0205 item 6 (phase R34, TASK-0508): the bytes of an export go to a file, or through SDL to a content address of the
+    // phone, as for the export of a sheet (ADR-0170 item 3); null when the write is complete.
+    private static FileOutcome? WriteBytes(string path, byte[] content)
+    {
+        string? failure = null;
+        if (IsContent(path))
+        {
+            failure = Window.WriteFile(path, content);
+        }
+        else
+        {
+            try
+            {
+                File.WriteAllBytes(path, content);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failure = ex.Message;
+            }
+        }
+
+        return failure is null ? null : new FileOutcome($"{Engine.Core.DiagnosticCodes.IoSaveFailed}: {failure}", (Engine.Core.DiagnosticCodes.IoSaveFailed, failure));
+    }
+
+    // The path with the extension, which a dialog of the system can leave out. ADR-0205 item 6: a content address keeps its
+    // name, as for the export of a sheet (ADR-0170 item 3).
     internal static string WithExtension(string path, string extension)
-        => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? path : path + extension;
+        => IsContent(path) || path.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? path : path + extension;
+
+    // ADR-0205: a content address of the document picker of Android.
+    internal static bool IsContent(string path) => path.StartsWith("content:", StringComparison.Ordinal);
+
+    // The name of the file of a path or of a content address, for a message.
+    internal static string NameOf(string path) => IsContent(path) ? StlOpening.FileName(path) : Path.GetFileName(path);
 }
