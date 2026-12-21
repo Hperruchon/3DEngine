@@ -88,17 +88,6 @@ Exit: a phase gives the phone a project file through the document picker, or the
 file and moves this entry to the accepted compromises.
 Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
 
-### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
-- class: question
-- opened: 2026-12-17
-- due: 2027-03-17
-- extended: no
-- refs: `3DEngine.App/Ui/DesktopUi.Proposal.cs` (the tap of Reject and Accept), TASK-0561
-In the run of R45 of 2026-12-17 the clicks of computer use on the Reject circle did nothing, many times and at two sizes of the
-window. The clicks on Accept, on the buttons of the panel and on the rows worked. One tap of the mouse of the owner opened the
-list. The cause is not known. A session that tests the window with computer use cannot reject a proposal.
-Exit: a task finds the cause and makes the tap work for both, or the owner accepts it.
-
 ## Accepted compromises
 
 These are conditions that the project keeps permanently and by decision. They do not age.
@@ -313,6 +302,19 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
+- class: question
+- opened: 2026-12-17
+- due: 2027-03-17
+- extended: no
+- refs: `3DEngine.App/Ui/DesktopUi.Proposal.cs` (the tap of Reject and Accept), TASK-0561
+In the run of R45 of 2026-12-17 the clicks of computer use on the Reject circle did nothing, many times and at two sizes of the
+window. The clicks on Accept, on the buttons of the panel and on the rows worked. One tap of the mouse of the owner opened the
+list. The cause is not known. A session that tests the window with computer use cannot reject a proposal.
+Exit: a task finds the cause and makes the tap work for both, or the owner accepts it.
+Closed 2026-12-21 · not reproduced · TASK-0636. On v0.619 computer use opened, closed and opened the reasons with three taps on
+Reject, and "Wrong value" rejected; the code of the tap had no change since the run. The owner accepted the close.
 
 ### R-0053 · A query result and a command output give a number with no unit
 - class: question
