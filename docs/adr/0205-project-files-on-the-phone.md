@@ -19,6 +19,9 @@ affects:
   - 3DEngine.App/Ui/DesktopUi.Command.cs
   - 3DEngine.App/Ui/DesktopUi.Part.cs
   - 3DEngine.Android/PhoneHost.cs
+  - 3DEngine.Android/MainActivity.cs
+  - 3DEngine.App/StlOpening.cs
+  - 3DEngine.App/WindowDispatch.cs
   - 3DEngine.ImageTests/PhoneFilesTests.cs
   - 3DEngine.ImageTests/DesktopDocumentTests.cs
 enforced-by: 3DEngine.ImageTests/PhoneFilesTests.cs
@@ -81,6 +84,11 @@ append, and a write that fails in the middle of a commit can damage the file. Th
 10. **A kept document keeps its working file.** A session that takes the document of an earlier session of the process (ADR-0219
     item 2) takes its files too, and the private folder is not deleted then. The folder goes only when a session makes new
     files (item 4).
+11. **A write at the pause of the activity.** SDL holds the thread of the session while the activity is paused, so the
+    session sees the background only when the person returns. Android can end a paused program before that return. So the
+    pause of the activity writes the document to its origin, on the thread of the activity, before SDL pauses (the run of
+    2026-12-21). A lock in the phone host holds the write at the pause and each change of the document, so the pause
+    never writes a document that a session disposes. A lock in `PhoneFiles` makes each write to a content address serial. The writes of item 3 stay.
 
 This record amends ADR-0102 item 9.
 
@@ -95,10 +103,10 @@ the network. A program that Android ends before its background write loses the c
 start deletes the private folder (item 4). A change on another device between the open and the save is lost (item 5). The
 person opens a project through the picker each time.
 
-**Next:** R-0056 closes when the owner runs the step of the phone. A list of recent projects needs a lasting permission of a
+**Next:** R-0056 closed at v0.621, after the run of step 17 on the S23 Ultra on 2026-12-21. A list of recent projects needs a lasting permission of a
 file, which is Java code in `MainActivity`: a later row, if the owner asks for it.
 
 ## History
 
 - 2026-12-04 · TASK-0508 · The record, with the answers of the owner of 2026-12-04.
-- 2026-12-21 · TASK-0508 · Items 9 and 10, from the merge onto `main` after ADR-0219 and the run of the phone of 2026-12-21.
+- 2026-12-21 · TASK-0508 · The affects field names `MainActivity.cs`, `StlOpening.cs` and `WindowDispatch.cs` (ADR-0238). Items 9 and 10, from the merge onto `main` after ADR-0219 and the run of the phone of 2026-12-21. Item 11, from the same run.

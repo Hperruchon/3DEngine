@@ -19674,3 +19674,20 @@ as not reproduced. No code changes.
 New tests: 0. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.619: run 50683178170 of the branch of P0.267
 (`a3dcf954`) and run 50683888671 of the merge `a16d3a27` on `main` passed at attempt 1; TASK-0635 gets a line.
+
+## v0.621 — The phone opens and saves a project file through the document picker of Android (R34, TASK-0508)
+
+The branch of R34 of 2026-12-04 is merged onto `main` at `b489d78b`. The conflicts keep the kept document of ADR-0219, the
+proposals of the session and the file menu of `main`. An open on the phone copies the content address to a private working file;
+"Save" and "Save as..." write that file to the address. The phone writes the document at the pause of the activity, at the
+background, at the end and before a change of document. The run of step 17 on the S23 Ultra on 2026-12-21 found two gaps, now
+fixed. The provider of the downloads gives a number as the name, so the phone asks the provider for the name (ADR-0205 item 9).
+SDL holds the session while the activity is paused, so the pause of the activity writes the document (item 11). Step 17 then
+passed: Save as, Save, the write at the pause and in the background, and Open project with the saved document. The session ran
+the phone by adb with the owner's permission of the day. R-0056 closes.
+
+New tests: 10. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.620: run 50791619958 of the branch of P0.268
+(`3e1c425f`) and run 50792744369 of the merge `b489d78b` on `main` passed at attempt 1; TASK-0636 gets a line. Run 50800932662 of this branch (`0ae9db83`) failed: two tests of
+`PhoneLifecycleTests` read the old text of `OnPause` and of the end of the session. The end keeps its pinned form, and the test
+now pins the write at the pause; an injection that removes the write makes it fail.

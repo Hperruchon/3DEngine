@@ -27,6 +27,10 @@ internal sealed class PhoneFiles : IDocumentFiles
     private string? _origin;
     private string? _originName;
 
+    // ADR-0205 item 11: one write to a content address at a time. "Save" on the thread of the session and the write at the pause
+    // of the activity on the thread of Android can come at the same time.
+    private readonly Lock _writing = new();
+
     // A phone with no project files: the form of P9d, for a test of the import.
     public PhoneFiles()
     {
@@ -194,7 +198,10 @@ internal sealed class PhoneFiles : IDocumentFiles
             return new ErrorDetail(DiagnosticCodes.IoSaveFailed, $"The working file could not be read: {ex.Message}");
         }
 
-        return _write(address, content) is { } failure
+        string? failure;
+        lock (_writing)
+            failure = _write(address, content);
+        return failure is not null
             ? new ErrorDetail(DiagnosticCodes.IoSaveFailed, $"The save to {StlOpening.FileName(address)} failed: {failure}")
             : null;
     }

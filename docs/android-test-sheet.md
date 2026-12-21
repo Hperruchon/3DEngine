@@ -67,7 +67,7 @@ when you can.
 | 14 | Make a box, press Back, and open the app from the launcher. | The same box, in the same process. The log gives "the session keeps document N" and "the session takes document N", or no new session when Android moved the task to the background. No line "failed to create window" (ADR-0219, TASK-0528). |
 | 15 | Open the app. On the home screen, measure the height of "New part" with a ruler. Make a box as in step 11, select it, and tap each tool of its ring and each key of a pad with a finger. | "New part" is about 9 mm high (48 dp; 180 pixels at a scale of 3.75). The letters are sharp. Each tap hits the tool or the key that the finger is on (ADR-0221, TASK-0531). |
 | 16 | Open a part with a box. Tap "Start" at the lower left, then "Back to the document". Orbit the box, tap "Views", and tap "Home" at the right of "Top". | "Start" opens the home screen, and "Back to the document" gives the same box. "Home" gives the view of a new document, with the box framed (ADR-0222, TASK-0532). |
-| 17 | Tap "Start", then "New part". Tap New, then Box, give 10, 10 and 2, and tap Apply. Tap the file name at the top, then "Save as...", and save as shelf.3de in the folder Download of the phone. Tap New, then Cylinder, give 2 and 8, tap Apply, tap the file name, then "Save". Press Home, and open the app again. Tap "Start", then "New part", then "Start" and "Open project...", and choose Download/shelf.3de. | After "Save as..." the top bar shows shelf.3de, and the file menu holds "Save". After "Save" the line "Saved shelf.3de". After the open, the box and the cylinder (ADR-0205, R-0056, TASK-0508). In the log, the lines "the document is written to shelf.3de in the background" and "the project shelf.3de is open". |
+| 17 | Tap "Start", then "New part". Tap New, then Box, give 10, 10 and 2, and tap Apply. Tap the file name at the top, then "Save as...", and save as shelf.3de in the folder Download of the phone. Tap New, then Cylinder, give 2 and 8, tap Apply, tap the file name, then "Save". Press Home, and open the app again. Tap "Start", then "New part", then "Start" and "Open project...", and choose Download/shelf.3de. | After "Save as..." the top bar shows shelf.3de, and the file menu holds "Save". After "Save" the line "Saved shelf.3de". After the open, the box and the cylinder (ADR-0205, R-0056, TASK-0508). In the log, the lines "the document is written to shelf.3de at the pause of the activity", "the document is written to shelf.3de in the background" and "the project shelf.3de is open". |
 
 ## 4 Results
 
@@ -89,7 +89,7 @@ when you can.
 | 14 | | |
 | 15 | | |
 | 16 | | |
-| 17 | | |
+| 17 | Pass, 2026-12-21, by adb (rule of the owner of 2026-12-19), with shelf2.3de. The top bar showed shelf2.3de, the line "Saved shelf2.3de", the open gave the saved document. | "the document is written to shelf2.3de at the pause of the activity", "the document is written to shelf2.3de in the background", "the project shelf2.3de is open, document 2" |
 
 ## 5 Known limits of this test
 

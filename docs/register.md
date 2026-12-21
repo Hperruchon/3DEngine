@@ -75,20 +75,6 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
-### R-0056 · The phone opens and saves no project file
-- class: question
-- opened: 2026-11-09
-- due: 2027-02-07
-- extended: no
-- refs: `docs/adr/0102-a-project-in-any-folder.md` item 9, `3DEngine.App/PhoneFiles.cs`, TASK-0316, TASK-0317
-Since P9g the desktop opens and saves a project in each folder, but the phone has no document folder: `PhoneFiles`
-refuses each save and each open, and the home screen of the phone shows "Import STL..." only. The document picker of
-Android gives a content address, not a path. The owner put the phone out of the scope of P9g (Q4 A, 2026-11-08).
-Exit: a phase gives the phone a project file through the document picker, or the owner accepts a phone with no project
-file and moves this entry to the accepted compromises.
-Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
-Progress 2026-12-04: the owner answered Q1 A to Q4 A of the proposal of R34, and ADR-0205 records the model: a private
-working file whose origin is the content address (TASK-0508). The entry closes when the owner runs step 13 of the test sheet.
 
 ## Accepted compromises
 
@@ -304,6 +290,24 @@ only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and 
 ---
 
 ## Closed
+
+### R-0056 · The phone opens and saves no project file
+- class: question
+- opened: 2026-11-09
+- due: 2027-02-07
+- extended: no
+- refs: `docs/adr/0102-a-project-in-any-folder.md` item 9, `3DEngine.App/PhoneFiles.cs`, TASK-0316, TASK-0317
+Since P9g the desktop opens and saves a project in each folder, but the phone has no document folder: `PhoneFiles`
+refuses each save and each open, and the home screen of the phone shows "Import STL..." only. The document picker of
+Android gives a content address, not a path. The owner put the phone out of the scope of P9g (Q4 A, 2026-11-08).
+Exit: a phase gives the phone a project file through the document picker, or the owner accepts a phone with no project
+file and moves this entry to the accepted compromises.
+Progress 2026-11-26: the owner answered "give the phone project files" (TASK-0472). Row R34 does the exit.
+Progress 2026-12-04: the owner answered Q1 A to Q4 A of the proposal of R34, and ADR-0205 records the model: a private
+working file whose origin is the content address (TASK-0508). The entry closes when the owner runs step 13 of the test sheet.
+Progress 2026-12-21: the run of step 17 on the S23 Ultra passed (Save as, Save, the write at the pause and in the
+background, and Open project). ADR-0205 items 9 to 11 come from the run.
+Closed 2026-12-21 · fixed · TASK-0508
 
 ### R-0100 · A tap of computer use on Reject of the arc of a proposal opens no list of reasons
 - class: question

@@ -28,6 +28,11 @@ internal static class PhoneHost
     // session of this process; null when no session left one. The count gives each document of the process its number, which
     // the log of each engine names, so that the test of the emulator sees the same document after a return.
     private static KeptDocument? s_kept;
+
+    // ADR-0205 item 11 (phase R34, TASK-0508): the document that the pause of the activity writes to its origin, or null. The
+    // lock holds the write and each change of the document, so the pause never writes a document that a session disposes.
+    private static readonly Lock s_pauseLock = new();
+    private static (LocalSessionHost Host, PhoneFiles Files)? s_paused;
     private static int s_documents;
 
     private sealed record KeptDocument(LocalSessionHost Host, PhoneFiles Files, AssetStore Assets, int Number);
@@ -122,6 +127,7 @@ internal static class PhoneHost
                 // activity keeps it.
                 host = document?.Host ?? NewHost(null);
                 number = document?.Number ?? Interlocked.Increment(ref s_documents);
+                Pausable(host, files);
                 while (true)
                 {
                     // Finding E172 of the codebase review of 2026-11-07 (b) (TASK-0269): the turn at each pass, so a session
@@ -140,11 +146,13 @@ internal static class PhoneHost
                         // when the write fails, until the next start of the program.
                         var (written, working) = (WriteOrigin(host, files, "before the change of document"), host.Session.FilePath);
                         var hadOrigin = files.Origin is not null;
+                        Pausable(null, files);
                         host.Dispose();
                         if (hadOrigin && written)
                             files.Drop(working);
                         var open = files.TakeOpen();
                         host = NewHost(open);
+                        Pausable(host, files);
                         number = Interlocked.Increment(ref s_documents);
                         Console.Error.WriteLine(open is null
                             ? $"3DEngine: a new part document, document {number}."
@@ -181,6 +189,8 @@ internal static class PhoneHost
                 }
                 else
                 {
+                    // ADR-0205 item 11: a kept host stays alive, so only a disposed host leaves the pause.
+                    Pausable(null, files);
                     host?.Dispose();
                 }
 
@@ -229,6 +239,25 @@ internal static class PhoneHost
             });
         files.Clear();
         return files;
+    }
+
+    // ADR-0205 item 11: the document that the next pause writes, or none.
+    private static void Pausable(LocalSessionHost? host, PhoneFiles files)
+    {
+        lock (s_pauseLock)
+            s_paused = host is null ? null : (host, files);
+    }
+
+    // ADR-0205 item 11: SDL blocks the thread of the session while the activity is paused (BlockOnPause), so the loop sees the
+    // background only at the return. The pause of the activity writes the document to its origin before SDL pauses, on the
+    // thread of the activity; the session serializes the read of the journal with each commit.
+    public static void WriteAtPause()
+    {
+        lock (s_pauseLock)
+        {
+            if (s_paused is { } paused)
+                WriteOrigin(paused.Host, paused.Files, "at the pause of the activity");
+        }
     }
 
     // ADR-0205 items 2 and 3 (phase R34, TASK-0508): writes the working file of the session to its origin, with a line in the log.

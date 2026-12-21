@@ -155,8 +155,10 @@ public sealed class PhoneLifecycleTests
         Assert.Matches(
             @"private void ForSdl\(string callback, Action call\)\s*\{\s*if \(!LeavesSdl\(callback\)\)\s*\{\s*call\(\);\s*return;\s*\}\s*var broken = MBrokenLibraries;\s*var next = MNextNativeState;\s*var resumed = MIsResumedCalled;\s*MBrokenLibraries = true;\s*try\s*\{\s*call\(\);\s*\}\s*finally\s*\{\s*MBrokenLibraries = broken;\s*MNextNativeState = next;\s*MIsResumedCalled = resumed;\s*\}\s*\}",
             activity);
-        foreach (var callback in new[] { "OnStart", "OnResume", "OnPause", "OnStop" })
+        foreach (var callback in new[] { "OnStart", "OnResume", "OnStop" })
             Assert.Matches(@"protected override void " + callback + @"\(\) => ForSdl\(""[a-z ]+"", base\." + callback + @"\);", activity);
+        // ADR-0205 item 11 (TASK-0508): the pause writes the document to its origin before SDL pauses.
+        Assert.Matches(@"protected override void OnPause\(\)\s*\{\s*PhoneHost\.WriteAtPause\(\);\s*ForSdl\(""pause"", base\.OnPause\);\s*\}", activity);
         Assert.Matches(@"public override void OnWindowFocusChanged\(bool hasFocus\) => ForSdl\(""[a-z ]+"", \(\) => base\.OnWindowFocusChanged\(hasFocus\)\);", activity);
         Assert.Matches(@"protected override void OnDestroy\(\)\s*\{(?:(?!\n    \})[\s\S])*ForSdl\(""destroy"", base\.OnDestroy\);\s*\}", activity);
         Assert.Matches(@"protected override SDLSurface\? CreateSDLSurface\(Context\? context\) => new ActivitySurface\(context, this\);", activity);

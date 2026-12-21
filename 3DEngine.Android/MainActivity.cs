@@ -115,7 +115,12 @@ public sealed class MainActivity : SDLActivity
 
     protected override void OnResume() => ForSdl("resume", base.OnResume);
 
-    protected override void OnPause() => ForSdl("pause", base.OnPause);
+    // ADR-0205 item 11 (phase R34, TASK-0508): the document goes to its origin before SDL pauses the session.
+    protected override void OnPause()
+    {
+        PhoneHost.WriteAtPause();
+        ForSdl("pause", base.OnPause);
+    }
 
     protected override void OnStop() => ForSdl("stop", base.OnStop);
 
