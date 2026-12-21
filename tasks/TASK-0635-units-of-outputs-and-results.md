@@ -76,3 +76,4 @@ sheet do. That is a second meaning of "length"; ADR-0287 names it.
 ## Progress
 
 - 2026-12-20: opened from R-0053, written, proved by injection, and closed at v0.619.
+- 2026-12-20: run 50683178170 of the branch (`a3dcf954`) passed at attempt 1; merged to `main` at `a16d3a27`, and run 50683888671 there passed (TASK-0636).

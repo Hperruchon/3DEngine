@@ -19661,3 +19661,16 @@ New tests: 1. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 2
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.618, run 50681502716 of the branch of P0.266 (`80678e16`) failed at
 attempt 1: the upload of the artifact of the determinism hash of the macOS gate timed out; attempt 2 passed. TASK-0634 gets a
 line.
+
+## v0.620 — The tap of computer use on Reject works, and R-0100 closes as not reproduced (P0.268, TASK-0636)
+
+The owner asked for R-0100 on 2026-12-21. The Release build of v0.619 ran with a proposal from `POST /proposals`. With full
+control of the screen, computer use tapped Reject three times: the reasons opened, closed and opened again. A tap on "Wrong value"
+rejected the proposal, and the server recorded the reason `wrong-value`. The background clicks of computer use do not reach the
+window, which takes real input only. `DesktopUi.Proposal.cs` has no change since the run of R45 of 2026-12-17, so the cause is
+not found; a click that arrives two times opens and closes the list, which fits what the run saw. The owner accepted the close
+as not reproduced. No code changes.
+
+New tests: 0. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.619: run 50683178170 of the branch of P0.267
+(`a3dcf954`) and run 50683888671 of the merge `a16d3a27` on `main` passed at attempt 1; TASK-0635 gets a line.
