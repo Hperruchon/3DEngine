@@ -1,7 +1,7 @@
 ---
 id: 0637
 title: The first pages for the owner exist, and the documents hold no known false sentence
-status: Active
+status: Done
 phase: P0.269
 opened: 2026-12-22
 depends-on: [0636]
