@@ -89,14 +89,14 @@ the pad is open it takes each key. After a move, the moved body is selected.
 - The line `3DEngine serves the document at http://127.0.0.1:5180`. An agent sends commands and
   queries to that address, on the document that the window holds (ADR-0019, TASK-0054). The surface
   stops when the window closes.
-- A window of 1280 by 720 pixels, cleared to green.
+- A window of 1280 by 720 pixels, with a dark blue ground.
 - The console gives the Vulkan instance version, the validation layer, each instance extension, and
   the name of the sample scene.
 - A validation message appears in the console as `[WARN]` or `[ERROR]`. A correct run gives none.
 
 ## Sketches
-The desktop draws each live sketch over the scene, in yellow, read only (ADR-0033): each point and each
-line, on its origin plane XY, XZ or YZ. The panel has no sketch tool yet (phase K2b). An agent builds a sketch
+The desktop draws each live sketch over the scene, in yellow (ADR-0033). "Sketch" on the ring starts a sketch on an origin
+plane or on a face, with lines, arcs, circles and constraints. An agent also builds a sketch
 with `POST /commands`, for example `{"name": "CreateSketch", "parameters": {"datumId":
 "00000000-0000-0000-0000-000000000001"}}`, then `AddSketchPoint`, `AddSketchLine` and `AddSketchConstraint`, and
 reads it with `POST /queries {"name": "GetSketch"}`, which gives the residual of each constraint.
@@ -104,9 +104,10 @@ reads it with `POST /queries {"name": "GetSketch"}`, which gives the residual of
 ## Useful Notes
 - The Vulkan code lives in `3DEngine.Vulkan`. See ADR-0017.
 - If Vulkan initialization fails, check GPU driver support and the presence of the Vulkan runtime on the machine.
-- The desktop stops before the window with exit code 1 for an address that is not loopback, 2 for a
+- The desktop stops with exit code 1 for an address that is not loopback, 2 for a
   port that is not a number from 0 to 65535, 3 when the native geometry library does not load, 4
   when another process holds the port, 5 when the start fails for another reason, for example a
-  port that the system refuses, and 6 when the document file does not open.
+  port that the system refuses, 6 when the document file does not open, and 7 when the
+  window or its renderer fails.
 - When the window closes, the surface waits at most 2 seconds for an open request.
 - Ctrl+C in the console stops the surface and closes the window.

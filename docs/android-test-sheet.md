@@ -2,8 +2,8 @@
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
-**Status: the first test of R14e.** Written 2026-11-06 by TASK-0227. The row R14e of `docs/roadmap.md` closes only after
-the owner does this test on the reference device (ADR-0061 items 2 and 9). No phone ran the program before this test.
+**Status: each step ran on the reference phone by 2026-12-21, except the pinch with two fingers of step 6** (v0.594, v0.595,
+v0.596, v0.606 and v0.621). Written 2026-11-06 by TASK-0227 as the first test of R14e (ADR-0061 items 2 and 9).
 Since TASK-0229 the pipeline starts it at each push on the emulator of Android 14 for x86-64, with Vulkan in software,
 up to its first frame, and since TASK-0233 it compares the determinism hash of the emulator with the desktop runners.
 No touch, no background and no other step of section 3 runs there, and the emulator runs no code of arm64.

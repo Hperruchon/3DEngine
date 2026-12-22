@@ -19691,3 +19691,24 @@ New tests: 10. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 
 (`3e1c425f`) and run 50792744369 of the merge `b489d78b` on `main` passed at attempt 1; TASK-0636 gets a line. Run 50800932662 of this branch (`0ae9db83`) failed: two tests of
 `PhoneLifecycleTests` read the old text of `OnPause` and of the end of the session. The end keeps its pinned form, and the test
 now pins the write at the pause; an injection that removes the write makes it fail.
+
+## v0.622 — The first pages for the owner exist, and the documents hold no known false sentence (P0.269, TASK-0637)
+
+The owner approved the first step of the review of the documents on 2026-12-22. No program changes.
+
+- `README.md` is the first page of the repository, in French and in English, with a picture of the window.
+- `docs/fr/ce-que-l-app-sait-faire.md` says for each function if the window has it, only an agent has it, or it does not exist.
+  The window uses 45 of the 69 commands and 13 of the 33 queries.
+- `docs/fr/ou-on-en-est.md` gives the stage, the decisions of 2026-12-22, what waits for the owner and the known faults.
+- `.ignore` keeps the tasks, the reviews, the archive and the history map out of a search with ripgrep. A search that names one
+  of these folders reads it.
+- The false sentences that the review of the documents found are corrected in 13 files, for example the five jobs of `ci.yml` and
+  the folder `3DEngine.App/Ui/`. The charter does not change: one sentence about `Engine.Api.Http` waits for the owner.
+
+Three known faults of the checks are now on the page of the owner, and no code corrects them yet: the check of the gap skips two
+bodies that touch and passes, the check of a screw passes a very short engagement, and the checks of a screw and of its tool skip
+an imported mesh with no message.
+
+New tests: 0. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Since the entry v0.621, run 50803236852 of the branch of R34 (`89880664`) passed at
+attempt 2, and run 50807585974 of the merge `ad691f6c` on `main` passed at attempt 1.
