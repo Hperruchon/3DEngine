@@ -79,3 +79,5 @@ Self-review: no gate holds the two pages in French, so a change of the program c
 ## Progress
 
 - 2026-12-22: opened and closed at v0.622 on the branch `doc-first-pages`. The owner reads the pages before a merge.
+- 2026-12-22: the owner accepted the pages and the merge. Run 51141922927 of `fced1f4a` failed at attempts 1 and 2 only because
+  GitHub gave no macOS runner; the other jobs passed. The page of the stage now holds the decision on free forms.
