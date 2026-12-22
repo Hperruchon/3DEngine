@@ -165,7 +165,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## 5 The library of the user interface
 
-TASK-0084 added the NuGet package ImGui.NET 1.91.6.1 to `3DEngine/3DEngine.csproj` (ADR-0027). The
+TASK-0084 added the NuGet package ImGui.NET 1.91.6.1, which `3DEngine.App/3DEngine.App.csproj` pins (ADR-0027). The
 repository does not hold the package; a restore downloads it. The build output of the desktop holds its
 native library `cimgui`, which holds Dear ImGui 1.91.6 and its default font ProggyClean, so a package of
 the desktop must give these four notices. Each one is the MIT License.

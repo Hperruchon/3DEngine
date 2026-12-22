@@ -848,6 +848,7 @@ Therefore each approved objective must have a track here.
 - P0.268 — The tap of computer use on Reject works, and R-0100 closes as not reproduced. v0.620, TASK-0636.
 - R34 — The phone opens a project file through the document picker of Android, saves it with "Save" and "Save as...", and
   writes it at the pause and at the background; R-0056 closes. v0.621, TASK-0508, ADR-0205.
+- P0.269 — The first pages for the owner exist, and the documents hold no known false sentence. v0.622, TASK-0637.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1131,6 +1132,7 @@ This track removes each condition that blocks other work.
 | P0.266 | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step (register entry R-0103, ADR-0286). Track 0. Done at v0.618 (TASK-0634). | 1 |
 | P0.267 | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume (register entry R-0053, ADR-0287). Track 0. Done at v0.619 (TASK-0635). | 1 |
 | P0.268 | The tap of computer use on Reject of the arc of a proposal works, and R-0100 closes as not reproduced (the owner, 2026-12-21). Track 0. Done at v0.620 (TASK-0636). | 1 |
+| P0.269 | The first pages for the owner: `README.md`, what the program can do, and where the project is; the false sentences of the documents are corrected (the owner, 2026-12-22). Track 0. Done at v0.622 (TASK-0637). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |

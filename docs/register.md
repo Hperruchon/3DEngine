@@ -18,10 +18,8 @@ problem and the repair.
 
 A record of a problem is not progress. A list with no expiry date becomes longer.
 
-This repository has the same condition today. `nuget.config` calls its folder feed an interim
-bootstrap. `ArgParser.cs` says that a later task replaces it. The native build workflow says
-"DRAFT — not yet executed", but it ran successfully months before. Two open questions from
-2026-05-06 have no change.
+This repository had the same condition in September 2026. A workflow said "DRAFT — not yet executed", but it had run
+successfully months before, and two questions from 2026-05-06 had no change. This register is the answer.
 
 ## The rules
 

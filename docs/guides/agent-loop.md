@@ -27,7 +27,7 @@ refused, or an answer does not have its shape, the test fails.
 - **An accept is one step of undo, and applies each command or none.** The accept runs the commands again on the Document as
   it is. It applies only when the result equals the preview that the person saw, and one `Undo` then reverses the whole
   proposal. When a command stops, nothing stays applied (ADR-0188).
-- **Each length is in millimetres.** An answer gives a number with no unit (register entry R-0053).
+- **Each length is in millimetres.** The schema declares the unit of each number of an answer (ADR-0287).
 - **A turn is a quaternion, never an angle.** The command `Rotate` takes `qw`, `qx`, `qy` and `qz`. If you think in
   degrees, compute the sine and the cosine yourself, and send the numbers (determinism rule 2 of `CLAUDE.md`).
 - **Move a part with `PlaceBody`.** `PlaceBody` takes `bodyId`, a quaternion `qw`, `qx`, `qy`, `qz` and an offset `dx`, `dy`,

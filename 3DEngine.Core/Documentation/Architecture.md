@@ -1,7 +1,7 @@
 # 3DEngine.Core Architecture
 
 ## Purpose
-`3DEngine.Core` is the shared engine/domain library for the solution. It defines the contracts, scene model, and resource descriptors that the desktop runtime consumes without bringing native rendering dependencies into shared code.
+`3DEngine.Core` is the render-side scene kernel (ADR-0009). It is not design truth. It defines the contracts, scene model, and resource descriptors that the desktop runtime consumes without bringing native rendering dependencies into shared code.
 
 ## What Belongs Here
 - Engine lifecycle contracts such as `IThreeDEngine`

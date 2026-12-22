@@ -28,9 +28,9 @@ The repository holds both files, so that each run uses the same bytes:
 
 Do the desktop first, then the phone. Do the same six steps on each device.
 
-1. **Start.** Open the app. The home screen shows "Open file", "New part" and the recent files, if any. The phone has no
-   recent file yet: it saves no document file.
-2. **Find the file.** Select "Open file". The file picker of the system opens. Go to Downloads and select `bracket.stl`.
+1. **Start.** Open the app. The home screen shows "Open project...", "Import STL...", "New part" and the recent files, if any. The phone
+   keeps no list of recent files.
+2. **Find the file.** Select "Import STL...". The file picker of the system opens. Go to Downloads and select `bracket.stl`.
    - Desktop: the file dialog of Windows, with the filter "STL file".
    - Phone: the document picker of Android. The app asks for no permission of storage.
 3. **See the part.** The bracket shows framed: the whole part is in the viewport, with a small margin, and both holes are
@@ -91,7 +91,7 @@ After the run, add one line: the one change that would help most.
 
 ## 5 Known limits of this run
 
-- The phone has no document folder yet, so it shows no recent file and saves no document (ADR-0083 item 7, TASK-0260).
+- The phone opens and saves a project through the picker of Android since v0.621 (ADR-0205), and it shows no recent file.
 - The limit of 300,000 triangles is measured on this computer only (ADR-0083 item 6); the S23 is not measured.
 - The size of a mesh body shows only with the toggle "Dimensions" on; an open turns it on.
 - When Android starts the activity again during a session, the program ends that session quietly (ADR-0079 item 4). The

@@ -18,7 +18,7 @@ it is not correct and it must not be used.
 | `Engine.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, `BackendCapabilities`). |
 | `Engine.Contracts/Handlers/` | Handler abstractions (`ICommandHandler`, `IQueryHandler`) and their result records. |
 | `Engine.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
-| `Engine.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References only `Engine.Contracts`. |
+| `Engine.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Engine.Contracts` and `Engine.Kernel` only. |
 | `Engine.Core/Commands/` and `Engine.Core/Queries/` | One file for each command or query, with its handler ([templates.md](templates.md), section 4). |
 | `Engine.Core/Geometry/` | In-process backends (`InProcessMeshBackend`, `NullGeometryBackend`). |
 | `Engine.Core/Hosting/` | `HandlerCatalog`, the one list of handlers, and `ParameterBinder` (ADR-0016). |
@@ -34,7 +34,7 @@ it is not correct and it must not be used.
 | `3DEngine.Vulkan/Shaders/` | The GLSL source, the SPIR-V and `shaders.lock` of each shader. `node 3DEngine.Vulkan/Shaders/compile.js` compiles each one with the Vulkan SDK; run it after each change of a shader (ADR-0022). |
 | `3DEngine.Tests/` | The tests of the render side, with no GPU. It may reference `3DEngine.Core` and `3DEngine.Vulkan` only (ADR-0022). |
 | `3DEngine.ImageTests/` | The image test of the first demonstration: a Vulkan device with no window draws the cut, and the test compares the picture by structure. It may reference the host `3DEngine` and the projects of that host. The pipeline runs it on Ubuntu with lavapipe (ADR-0025). |
-| `3DEngine.VisionTests/` | The verification spike of the vision library (phase V0): OpenCvSharp4 loads on each runner and finds the contour and the edges of a synthetic image. It references no project, and it holds the only pins of OpenCvSharp4 (ADR-0042). |
+| `3DEngine.VisionTests/` | The verification spike of the vision library (phase V0): OpenCvSharp5 loads on each runner and finds the contour and the edges of a synthetic image. It references no project, and it holds the only pins of OpenCvSharp5 (ADR-0042). |
 | `scripts/first-demonstration.js` | Sends the four commands of the first demonstration over HTTP to the desktop: `node scripts/first-demonstration.js [address]` (ADR-0025 items 1 and 7). |
 | `3DEngine/` | The Vulkan desktop host. Draws through `3DEngine.App` and `3DEngine.Vulkan`, which uses SDL3. It owns a document session and serves the surface library on 127.0.0.1, port 5180 by default, so that an agent works on the document that the person has open (ADR-0019, TASK-0054). It gives the session to the application through `HostedSession` and its document folder through `DesktopDocument` (ADR-0072). Change it only when a task gives that scope. Track R changes it. |
 | `3DEngine.App/` | The application of a host that draws: the scene, the user interface and the actions on the session of a document (ADR-0072, TASK-0222). It references `Engine.Contracts`, `Engine.Core` and the render side only, and no surface, so that a program for Android can reference it. `3DEngine.App/Ui/` holds the user interface: the only files that name the library Dear ImGui (ADR-0027, `UiLibraryGateTests`). Track R changes it. |
@@ -47,6 +47,12 @@ it is not correct and it must not be used.
 | `CLAUDE.md` | Your position: the language, the workflow, the authority diagram, the determinism rules, the stop conditions, the tests, and the rules with no other home. |
 | `docs/CHARTER.md` | Mission, the twenty-one objectives, target consumers, non-goals against anti-objectives, the kernel boundary, the agent scope test. Read first if you do not know whether to act. |
 | `docs/INDEX.md` | This map. |
+| `README.md` | The first page of the repository, in French and in English: what the project is, a picture, and how to run the program. |
+| `docs/fr/ce-que-l-app-sait-faire.md` | In French, for the owner: what the program can do today, in the window, through an agent or not at all (TASK-0637). |
+| `docs/fr/ou-on-en-est.md` | In French, for the owner: the present stage, the decisions, what waits for the owner and the known faults (TASK-0637). |
+| `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
+| `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
+| `.ignore` | The folders that a search with ripgrep does not read: the reviews, the tasks, the archive and the history map. A search that names one of these folders reads it (TASK-0637). |
 | `docs/templates.md` | The forms for an ADR, a task, a commit and a codebase review; the code conventions; the gate table; the rule for rules. |
 | `docs/register.md` | Known problems, questions, accepted compromises and temporary mechanisms. Each entry has a date and a time limit. |
 | `docs/glossary.md` | The approved terms. Each term has one line and a pointer to its source. |
@@ -56,14 +62,14 @@ it is not correct and it must not be used.
 | `docs/history-map-2026-11-26.txt` | The map from each old commit id to its new id after the rewrite of the history of 2026-11-26 (TASK-0472). The records before that date cite the old ids. |
 | `docs/android-test-sheet.md` | The test of the owner on the reference phone: build, install, the steps and a table of results (ADR-0061, ADR-0073, TASK-0227). The row R14e closes after it. |
 | `docs/demo-stl-test-sheet.md` | The run of the owner for the demonstration "Open the same STL on desktop and Android": setup, six steps, ten criteria and an observation sheet for the S23 (ADR-0083, TASK-0266). The rows P9c to P9e close after it. |
-| `docs/guides/r45-the-shelf-with-the-agent.md` | The run of the owner for R45: the four examples of the review of the owner on the PC in the window, with a real agent, the words to type, the conditions to pass and a table of results (ADR-0247, TASK-0560). The row R45 closes after it. |
+| `docs/guides/r45-the-shelf-with-the-agent.md` | The run of the owner for R45: the four examples of the review of the owner on the PC in the window, with a real agent, the words to type, the conditions to pass and a table of results (ADR-0247, TASK-0560). The row R45 closed at v0.547 (TASK-0563). |
 | `docs/guides/agent-loop.md` | The guide for an agent on the HTTP surface: the loop read, measure, propose and check, with the bookcase of K10a as its example, the refusals and the limits (ADR-0157 item 13, TASK-0439). `Engine.Tests/Guides/AgentGuideExamplesTests.cs` sends each example of the guide to a host. |
 | `docs/adr/` | Architectural decisions, the *why*. Start at [adr/README.md](adr/README.md); read only the ones that `governed-by` names. |
 | `docs/reviews/` | Dated reviews of the code and of the rules, one file for each review. A review is a record and not the authority. A task, a register entry or an ADR closes a finding; an edit to the review does not. |
 | `docs/proposals/` | Analyses that precede a decision. Not a rule. |
 | `docs/archive/` | Records that are not rules and must not be used as rules. Each file has a header that says so. |
 | `tasks/` | Sized work units. Read only the task that you advance. |
-| `.github/workflows/ci.yml` | The gate: build, test and two smoke tests on three operating systems; the contract gate; the write-set gate. |
+| `.github/workflows/ci.yml` | Five jobs: the gate (build, test and two smoke tests on three operating systems), the comparison of the determinism hashes, the build of the APK, the Android emulator, and the write-set gate. |
 | `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS` | The pull request form, and the owner of each surface. |
 | `eng/write-set-cutoff.txt` | The commit after which the write-set gate applies. |
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |

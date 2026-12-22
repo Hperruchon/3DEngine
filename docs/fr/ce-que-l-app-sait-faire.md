@@ -1,0 +1,74 @@
+# Ce que l'app sait faire
+
+État de la version v0.621, relu dans le code le 22 décembre 2026.
+
+L'app compte 69 commandes, qui changent le dessin, et 33 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+commandes et 13 questions. Le reste passe par l'agent.
+
+- **Fenêtre** : tu peux le faire toi-même sur le PC.
+- **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
+- **Non** : cela n'existe pas.
+
+## Dessiner
+
+| Fonction | Où |
+|---|---|
+| Boîte, cylindre, cône, sphère, tore | Fenêtre |
+| Esquisse avec lignes, arcs, cercles et contraintes, puis extrusion | Fenêtre |
+| Couper une pièce avec une autre | Fenêtre |
+| Changer une cote après coup, taper un calcul comme `2*30+4` | Fenêtre |
+| Retrouver un contour sur une photo | Fenêtre |
+| Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
+| Trou en un geste, fusion de deux pièces, partie commune | Agent |
+| Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
+| Arrondi, pièce creuse | Non |
+
+## Assembler
+
+| Fonction | Où |
+|---|---|
+| Déplacer, tourner, poser une face contre une autre | Fenêtre |
+| Liaison fixe, pivot, glissière, et leur mouvement | Fenêtre |
+| Groupe de pièces, limites d'une liaison | Agent |
+| Vis : taille, tête, longueur et place | Agent |
+| Pièce à ne pas imprimer | Agent |
+| Liste des pièces à acheter, matière, insert à chaud | Non |
+
+## Vérifier
+
+| Fonction | Où |
+|---|---|
+| Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
+| Paroi trop fine, jeu trop petit | Agent |
+| Vis, et passage du tournevis | Agent |
+| Ordre de montage, sans les vis | Agent |
+| Volume et centre d'une pièce | Agent |
+| Taille du plateau, porte-à-faux, solidité | Non |
+
+**À savoir avant d'imprimer.** Dans la fenêtre, « all correct » veut dire deux choses seulement : aucune étape n'a échoué, et
+aucune pièce n'en traverse une autre. Ces mots ne disent rien sur les parois, les jeux, les vis ou le montage.
+
+## Fabriquer et partager
+
+| Fonction | Où |
+|---|---|
+| Toutes les pièces dans un seul fichier STL ou STEP | Fenêtre |
+| Plans cotés en PDF, SVG ou DXF, avec vues et coupes | Fenêtre |
+| Ouvrir un modèle STL | Fenêtre |
+| Un fichier STL par pièce à imprimer | Agent |
+| Un robot au format URDF, pour un simulateur | Agent |
+| Fichier 3MF, notice de montage, ouvrir un fichier STEP | Non |
+
+## Travailler avec l'agent
+
+L'agent travaille sur une copie du projet. Il montre son changement, et tu acceptes ou tu refuses. Rien ne change avant ton
+accord. On peut aussi lancer l'app pour que l'agent change le projet directement : la fenêtre l'affiche alors en haut.
+
+## Sur le téléphone
+
+Le téléphone utilise la même fenêtre que le PC, en hauteur.
+
+- **Essayé sur le Galaxy S23 Ultra :** créer une boîte et un cylindre, couper, annuler, ouvrir un STL, ouvrir et enregistrer un
+  projet, retrouver sa pièce après une pause.
+- **Pas encore essayé :** le zoom à deux doigts, l'export STL et STEP, les plans.
+- **Absent :** l'agent, et la ligne où l'on tape une commande.
