@@ -13,8 +13,8 @@ premier coup, comme l'app l'avait prédit.
 |---|---|
 | Le but | Validé le 22 décembre |
 | La charte, en une page | Validée le 22 décembre, pas encore dans le projet |
-| Les documents | Première étape faite, à relire |
-| Le parcours de la boîte | À faire |
+| Les documents | Première étape faite et relue |
+| Le parcours de la boîte | Premier texte écrit, à reprendre après les questions posées à Henri |
 | La maquette de la fenêtre, pour PC et téléphone | À faire, c'est le plus gros travail |
 | La règle du jeu entre deux pièces | À faire |
 | Les cinq objets d'essai | À faire |
@@ -28,11 +28,11 @@ Dix jalons viennent ensuite. Le premier corrige les contrôles, pour qu'un « bo
 - L'app sera en français d'abord, puis en anglais et dans d'autres langues, au choix.
 - La pire erreur est de dire « ça se monte » quand c'est faux. Dans le doute, l'app écrit « pas vérifié ».
 - Le téléphone passe par l'app Claude et le PC pour commencer. Un connecteur permettra ensuite de choisir son IA.
+- Le dessin avec des cotes et la forme libre iront ensemble, sur la même pièce, après les boîtes simples.
 - Chacun imprime avec le programme de son choix, à partir d'un fichier STL ou CAO.
 
 ## Ce qui attend Henri
 
-- Relire les trois premières pages.
 - Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.
 - Dire quels anciens projets peuvent servir de test public.
 
