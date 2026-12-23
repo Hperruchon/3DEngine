@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 You work in a 3D Engine solution. This file gives your position and the rules that each session
-must know. `docs/INDEX.md` gives the purpose of each file. `docs/CHARTER.md` gives the mission,
-the objectives and the scope test.
+must know. `docs/INDEX.md` gives the purpose of each file. `docs/CHARTER.md` gives the purpose, the
+present stage, the ten promises and how to decide. `docs/limits.md` gives what the project does not do now.
 
 ## Language
 
@@ -38,7 +38,10 @@ A session starts in this order:
 3. Take the first task in `docs/roadmap.md` order whose status is `Ready` and whose `depends-on`
    tasks are `Done`.
 4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
-5. Read `docs/CHARTER.md` when you do not know if a request is in scope. It holds the scope test.
+5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
+
+No code of the app starts before the owner says that the whole plan is finished (2026-12-23, ADR-0288 item 10).
+Until then, step 3 gives a task of documents, gates or planning only.
 
 The charter says if you can act. This file says where. The relevant ADR says how. The ledger says
 what exists. Find the minimum information.
@@ -56,8 +59,10 @@ A codebase review is due when more than fifteen product milestones (tracks R, K,
 review, or when the owner asks for one. The build fails when it is late. A medium or low finding gets no task
 of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
 that changes the file of an open finding corrects it. `docs/templates.md`, section 7, gives the form and the
-order of its findings. When evidence shows that an objective or
-the roadmap needs a change, report it to the owner. Do not change an objective without the owner.
+order of its findings. When evidence shows that the charter, a limit or
+the roadmap needs a change, report it to the owner. Do not change the charter or a limit without the owner.
+
+An old record cites an objective or an anti-objective by its number. `docs/charter-numbers.md` gives its new place.
 
 ## Authority diagram
 
@@ -95,7 +100,8 @@ processes.
 ## Determinism rules
 
 A replay must give the same result on each supported platform: win-x64, linux-x64, osx-arm64 and android-arm64.
-Anti-objective 16 in `docs/CHARTER.md` gives the property and the proof of each platform. These rules keep it.
+Promise 6 of `docs/CHARTER.md` gives the property, and `docs/limits.md`, section "The platforms", gives the proof of
+each platform. These rules keep it.
 
 The operations `+`, `-`, `*`, `/` and `sqrt` give one correct result on each platform. Code that uses
 only those operations and comparisons is safe.
@@ -129,9 +135,14 @@ Stop work and ask a question in these conditions:
 
 - You must change the public shape of `Engine.Contracts/**`: a new required field, a new name, a
   removed field, a new meaning for a field, a new event kind. A change needs an ADR in the same
-  commit.
+  commit. The charter gives one exception ("How to decide", rule 2): information that is only added to the
+  saved files does not need the owner, if each test project still opens with the same design and if
+  another agent has reviewed the ADR. Put it in the list for the owner at the next big stop. The exception
+  needs the test that opens the set of kept old projects. Until that test exists, ask the owner. If an old
+  project changes, does not open or loses information, the owner decides.
 - You must add a diagnostic code, but you cannot register it in `docs/diagnostics.md`.
-- An ADR is not clear about replay determinism, event order or serial commit.
+- The change alters replay determinism or the event order, an ADR is not clear about them or about serial
+  commit, or two ADRs disagree.
 - The change crosses the authority boundary. An example is a client that reads internal state.
 - A decision and the code disagree. Report both. The owner says which one is correct. Then the same
   task corrects the other.

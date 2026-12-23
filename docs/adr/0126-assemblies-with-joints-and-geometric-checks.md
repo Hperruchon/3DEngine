@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0157', '0191', '0207']
+amended-by: ['0157', '0191', '0207', '0288']
 affects:
   - docs/CHARTER.md
 enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
@@ -41,7 +41,8 @@ On 2026-11-12 the owner answered seven questions, D1 to D7.
    non-goal "Simulation and analysis" excepts the geometric checks and the load check of this record. ADR-0207 adds three
    changes. Objective 11: a body of an assembly can be a mesh body, and the engine computes no force and no time.
    Objective 16: a free external program computes a simulation from an export file of the engine. The non-goal also
-   excepts the poses of a motion.
+   excepts the poses of a motion. ADR-0288 item 4 changes this: we write the calculation of forces, of time and of strength
+   ourselves, and `docs/charter-numbers.md` gives the new place of objectives 11 and 16.
 2. **One part Document (D2).** The parts of a mechanism are bodies of one part Document, and a joint connects two bodies. An
    assembly of several part files (ADR-0071) stays later work.
 3. **A move is a `Rotate` (D3).** A joint moves a body with `Rotate` commands (ADR-0112), one at the end of a drag or of an
@@ -84,3 +85,4 @@ adds a body to the log for each move. The reference case may need features that 
   travel, and the measures, the pair check and the preview of a proposal come before the joints.
 - 2026-11-28 · TASK-0474 · ADR-0191 amends item 3: a joint moves a body with `PlaceBody`, an absolute placement, and not with `Rotate`.
 - 2026-12-04 · TASK-0511 · ADR-0207 amends item 1: the charter words of objectives 11 and 16 and of the non-goal for motion, simulation and FEM.
+- 2026-12-23 · TASK-0638 · ADR-0288 item 4 amends item 1: we write the calculation of forces, time and strength ourselves.

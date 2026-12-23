@@ -82,10 +82,12 @@ observation of a change, and it appears only in the event stream.
 | Term | Meaning | Defined / decided |
 |---|---|---|
 | **Replay** | Reconstructing an equivalent `Document` (+ backend state) by re-applying a log on a fresh backend. Equivalence holds modulo `Timestamp`/`DocumentId`. | `Engine.Core/Replay.cs` · ADR-0005, ADR-0012 §2 |
-| **projection** | Any state regenerable from the log — `Document.Bodies`, the event stream, render scene, snapshots. Losing a projection is recovery, not data loss. | concept · [CHARTER.md](CHARTER.md) · ADR-0012 §3 |
-| **design truth** | The authoritative, ordered, replayable command log (the `Document`) that every other piece of state is downstream of. Owned by `Engine.*`. | concept · [CHARTER.md](CHARTER.md) · ADR-0004 |
-| **objective** | A result that the project must achieve. There are twenty-one, and each one has a number. Only the owner changes one. | [CHARTER.md](CHARTER.md) "The twenty-one objectives" |
-| **anti-objective** | A thing that the project refuses at each version. Each one protects an objective. Example: anti-objective 1, "no second source of truth", protects objective 17. | [CHARTER.md](CHARTER.md) "Anti-objectives" |
+| **projection** | Any state regenerable from the log — `Document.Bodies`, the event stream, render scene, snapshots. Losing a projection is recovery, not data loss. | concept · [CHARTER.md](CHARTER.md) promise 1 · ADR-0012 §3 |
+| **design truth** | The authoritative, ordered, replayable command log (the `Document`) that every other piece of state is downstream of. Owned by `Engine.*`. | concept · [CHARTER.md](CHARTER.md) promises 1 and 2 · ADR-0004 |
+| **promise** | A rule of the charter that no change can break. There are ten, and each one has a number. Only the owner changes one. | [CHARTER.md](CHARTER.md) "Ten promises" · ADR-0288 |
+| **limit** | A thing that the project does not do now, with its reason and the moment to read it again. Only the owner opens one. | [limits.md](limits.md) · ADR-0288 |
+| **objective**, **anti-objective** | A numbered rule of the charter of 2026-09-20. The number stays valid in an old text, and a new text cites a promise or a limit. | [charter-numbers.md](charter-numbers.md) · ADR-0288 |
+| **Demyr** | The name of the program since 2026-12-21. The code, the folders and the documents keep "3DEngine" until the owner orders the change. | [fr/charte.md](fr/charte.md) |
 | **the two kernels** | `Engine.*` (design truth) and `3DEngine.Core` (render state) — peers that never reference each other; render hosts own the projection from events. | [CLAUDE.md](../CLAUDE.md) "Authority diagram" · ADR-0009 |
 | **Vulkan layer** | `3DEngine.Vulkan` — the first-party GPU code. It draws render state and never sees design truth; only a host that draws references it. | `3DEngine.Vulkan/` · ADR-0017 |
 | **V1** | The label of the first six milestones, v0.1 to v0.6: the engine spine, the command-line host and the first gates. ADR-0001 to ADR-0015 use it. | [CURRENT-STATE.md](CURRENT-STATE.md) v0.6 |

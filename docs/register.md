@@ -73,6 +73,20 @@ Exit: state the condition that closes this entry.
 
 ## Open
 
+### R-0105 · A message of the app, comments of the code and four lines of the roadmap still follow the old charter
+- class: debt
+- opened: 2026-12-23
+- due: 2027-06-21
+- extended: no
+- refs: `Engine.Api.Http/EngineSurface.cs:229-230`, `Engine.Api.Http.Server/Program.cs:9`, `Engine.Core/Export/StepExport.cs:93`,
+  `Engine.Tests/Http/HostGuardTests.cs:18`, `3DEngine.Tests/IntentParityTests.cs:5`, `3DEngine.ImageTests/DesktopUiTests.cs:111`,
+  `3DEngine.ImageTests/BodyActionsTests.cs:73`, `scripts/first-demonstration.js:1`, `docs/roadmap.md` (P22b, K22, "Waiting for the
+  owner"), ADR-0288, TASK-0638
+The refusal of an address other than localhost sends the person to the section "Target consumers" of `docs/CHARTER.md`, which does
+not exist now. The comments name other old sections or numbers. In the roadmap, the row P22b, its line in the list "Next", the
+words "After R24" of K22 and the run of MuJoCo still follow the old plan. No code of the app changes before the end of the plan.
+Exit: the message names a section that exists, each comment names the new place, and the roadmap agrees with the new plan.
+
 
 ## Accepted compromises
 

@@ -13,6 +13,7 @@ projet personnel et open source, en cours de travail. La fenêtre est en anglais
 
 - [Ce que l'app sait faire](docs/fr/ce-que-l-app-sait-faire.md), et ce qu'elle ne sait pas encore faire
 - [Où on en est](docs/fr/ou-on-en-est.md), et la suite
+- [La charte](docs/fr/charte.md) : le but du projet et ses dix promesses
 
 **Lancer l'app sur un PC**
 
@@ -55,6 +56,7 @@ steps to build and install the app.
 
 **Read more**
 
+- [The charter](docs/CHARTER.md): the purpose and the ten promises
 - [The map of the repository](docs/INDEX.md)
 - [The guide for an agent](docs/guides/agent-loop.md)
 - [The rules of the work](CLAUDE.md)
