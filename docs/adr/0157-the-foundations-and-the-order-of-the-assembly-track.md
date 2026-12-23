@@ -7,7 +7,7 @@ date: 2026-11-15
 supersedes: []
 superseded-by: []
 amends: ['0126']
-amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239']
+amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239', '0288']
 affects:
   - docs/proposals/2026-11-15-assembly-and-agent-design.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
@@ -59,8 +59,9 @@ for A2. The owner accepted the order of the features of the Plasticity file.
    the body, and the change of one length. The ADR of P11.0 then decides between `Rotate` commands and a placement as data
    with the value of a joint in the log. Register entry R-0070 holds the question.
 3. **Constraints (A3).** A part has connectors, and a joint connects two connectors. The joints make a kinematic tree with
-   one parent for each part. The engine computes each place from the tree with `+ - * /` only. No solver is in the
-   engine. A joint that closes a loop is refused with a diagnostic code. The first kinds are fixed, revolute and slider.
+   one parent for each part. The engine computes each place from the tree with `+ - * /` only. The placement by the joints needs
+   no solver. A joint that closes a loop is refused with a diagnostic code. The first kinds are fixed, revolute and slider. The
+   calculation of motion is separate, and we write it ourselves (ADR-0288 item 5).
 4. **A connector (A4).** A connector is a named datum of a body, or an implicit frame that a query gives from the faces of
    the body: the centre and the normal of a plane face, and the axis of a cylinder face.
 5. **Intended contacts (A5).** The Document holds each pair of parts whose contact or overlap is intended. A joint declares
@@ -100,7 +101,8 @@ for A2. The owner accepted the order of the features of the Plasticity file.
     (K19), and the access of a tool as a cylinder on the screw axis (K20). No general path planner.
 15. **The features from the Plasticity file.** Union and intersection (K16); the section view (R26); the drag of a face as a
     change of the value that owns the face (R29); linear and grid patterns (K21); the flat chamfer of one edge (K22); the
-    snap of a body to a body (R27). No fillet (anti-objective 11). A STEP import has no row; a 3MF export stays in row P14.
+    snap of a body to a body (R27). The rounds and the chamfers that meet in a square corner are open, with one radius for each
+    step (ADR-0288 item 7). A STEP import has no row; a 3MF export stays in row P14.
 16. **No code in this record.** The record changes ADR-0126, the roadmap, the register and the index of the ADRs. Each phase
     opens its task at its start, and its ADR when it changes the Document or the contract.
 
@@ -133,3 +135,5 @@ record and is not in that field. So the code of a later phase cites the ADR of i
   one planar. A loop stays refused.
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 5: a joint no longer declares an intended pair of the checks. A contact of its
   two bodies is no fault, and their overlap is a fault (row P11e).
+- 2026-12-23 · TASK-0638 · ADR-0288 amends items 3 and 15: the calculation of motion is our own, apart from the placement by the
+  joints, and the rounds are open.

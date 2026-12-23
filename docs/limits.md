@@ -1,0 +1,148 @@
+# Limits
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+A limit is a thing that the project does not do now, with its reason and the moment when the owner reads it again. A limit is not
+a promise: the ten promises are in [CHARTER.md](CHARTER.md). ADR-0288 put this page in force on 2026-12-23.
+
+- A request of the owner is accepted by default. If a promise or a limit stops it, the session tells the owner which one and asks.
+- An agent does not build past a limit without the agreement of the owner.
+- Only the owner opens a limit. The task that records his answer changes the row here, with the date.
+- A clear order of the owner enters the plan, also when it is later work (charter, "How to decide", rule 3).
+- An idea of the agent that is absent here gets one line. The agent does not build it without the agreement of the owner (rule 4).
+
+## What the promises do not hold yet
+
+This is the list that the charter names. A task that closes a line removes it in the same commit. A task that finds a new line
+adds it.
+
+**Promise 5, an old file always opens.**
+
+- A file whose extrude only the rounded checks accepted does not open. No tool repairs it (ADR-0050).
+- A file from before v0.523 that moves the tight child of a joint does not open. Other old files with a joint can give other
+  places (ADR-0227 items 4 and 6).
+- An old file with a sketch can show the points at other positions (ADR-0035).
+- A file of v0.105 with an edit after an extrude can give another solid than the window gave then (ADR-0037).
+- A file whose log names another geometry library does not open (`E-IO-BACKEND-MISMATCH`). Another version of the same library
+  gives a warning only.
+- No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
+
+**Promise 8, the same commands for all.** The window sends 45 of the 69 commands and 13 of the 33 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 24 commands have no place in the window:
+
+- bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
+- joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
+- checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
+  `RemoveScrew`;
+- sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
+- `NoOp`, which changes nothing and is for the tests.
+
+The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
+
+**Promise 9, nothing in silence.**
+
+- The check of a gap does not judge two bodies that touch or overlap, and it can still pass (ADR-0252 item 4, ADR-0253 item 2).
+- The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
+- The check of a screw and the check of its tool skip an imported mesh, and they do not say so.
+- The check of the order of assembly does not know the screws.
+- The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
+- "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
+  the gaps, the screws and the assembly.
+
+## Limits that the owner reads again
+
+| Limit | Reason | Read again |
+|---|---|---|
+| Saved views | No object needs them before the instructions for the assembly. | At the milestone of the instructions |
+| Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
+| STEP import | An imported file is often not valid, and an exact import needs shape healing. Shape healing is 93,110 lines in OCCT. | At the start of the machines |
+| Calculation of air | No printed box needs it. The design takes it into account: a force from the air must be able to enter later with no rewrite. | At the start of the drones |
+| Chemistry and the data of living things | They have no dataset and no workflow now. | At the start of the human body |
+| Installation by other people | The app must first make one machine for the owner. | After the first machine |
+| Work by several persons at the same time, and their presence | One person works on one project. | Only if the owner needs it |
+| A web version, and a WebGPU renderer | The owner said on 2026-09-25 that a browser client is not the main idea (R-0021). | Only if the owner needs it |
+| Very large scenes: mesh shaders, culling on the graphics processor | The present objects have few bodies. | Only if the owner needs it |
+| Event filtering, and an event schema from a registry | Each client reads the full stream today, and no client asked for less. | Only if a client needs it |
+| An address other than localhost, and an access key | Promise 10. No authentication design exists. | When the owner asks for control from another device |
+
+## Refused, unless the owner opens it again
+
+| Limit | Reason |
+|---|---|
+| Several radii at the same corner, and rounds on a free form | A round creates tangency, and there the arithmetic stops converging. SolveSpace refused rounds for seventeen years. OCCT uses 96,234 lines for them. Rounds that meet in a square corner, with one radius for each step, are open. |
+| A general calculation of surfaces, as in SolidWorks: a general intersector, a knot vector, an arbitrary degree | The sizing research of the old charter measured it as too large for one person. A free form is open, but it does not bring this calculation with it. |
+| A general calculation of the loops of joints | The joints of a part make a tree, and `AddJoint` refuses a joint that closes a loop (`E-JOINT-LOOP`). |
+| A tolerance for each face, edge or point | A tolerance for each entity starts shape healing, which is 93,110 lines in OCCT. A repair of a model is not refused: the app names it and keeps the original (promise 9). |
+
+## The geometry
+
+The project owns a geometry kernel. Its purpose is identity, and not computation. It gives each face, edge and vertex a name that
+stays the same. Manifold computes each boolean, each transform and each mesh. Manifold cannot tell where a face comes from.
+
+- **One tolerance.** One length of 0.01 mm for the checks (`Engine.Core/Exact/LengthTolerance.cs`, ADR-0225), and one chord value
+  for the triangles of a curve.
+- **Surfaces, a closed list of five:** plane, cylinder, cone, sphere, torus. Each one is analytic and exact.
+- **Curves, a closed list of three:** line, circle, ellipse. A fourth type records an approximate intersection, and it says so.
+- **Topology, a closed list of seven:** vertex, edge, coedge, loop, face, shell, solid.
+- **Operations, a closed list of six:** extrude a sketch, revolve a sketch, boolean, transform, flat chamfer, section by a plane.
+- **A pair of surfaces with no closed formula refuses.** The operation then continues in Manifold, and the app must say so
+  (promise 9).
+- **Exact booleans exist for plane faces only** (ADR-0057). The owned kernel still stores a cylinder as 64 flat faces (ADR-0076).
+
+A change to a closed list needs an ADR. The rounds and the free forms are open, so the first package of each one writes that ADR
+before its code (ADR-0288). A kernel that can refuse is a kernel that one person can finish.
+
+## The rules of construction
+
+These rules protect the files and the replay. The short charter does not repeat each one, but each one stays in force. The last
+column gives the record of a rule, and the test with the part that the test holds. "Judgement" means that no test holds the part.
+
+| Rule | Held by |
+|---|---|
+| The two kernels, `Engine.*` and `3DEngine.Core`, never reference each other. A host that draws projects the events from one to the other. A camera and a light never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
+| Engine code knows nothing about HTTP or processes, and it starts no external program. | `DependencyDirectionGateTests` for the references; ADR-0207 item 1 and judgement for the rest |
+| The HTTP surface binds to localhost only. | `HostGuardTests`, ADR-0019 |
+| A query changes no state, writes nothing to the log, never replays and never streams. | `DocumentWriteGateTests` for the state and the log; judgement for the rest |
+| No client treats its own copy of the Document as correct. A copy that the client discards and builds again is permitted. | Judgement |
+| A preview stays in the client. A tool sends one command when the person releases the control. | ADR-0007; `GizmoActionsTests` and `JointGizmoTests` for the drag of a body; judgement for the other tools |
+| To save is to write the log, with an optional checkpoint that the log produces. It is never to write the memory. | `DocumentFileTests` |
+| A failed step stays in the list of steps, and the steps after it continue. The fault lives in the cache and never in the log. | ADR-0055, `RegenerationTests` |
+| Nothing enters the log that a replay cannot reproduce. A result, a dataset, the output of a solver, the output of an inference and derived geometry stay outside. A mesh for display is derived geometry. The log can record that a job made an artifact. A replay rebuilds the reference, never the bytes. | `ReplayDeterminismGateTests` for its fixture; ADR-0207 item 1, ADR-0288 item 4 and judgement for the rest |
+| A command records the backend that did the operation, and a replay uses that backend. | ADR-0012, `DocumentFileTests` |
+| No client has a privilege. A slow subscriber never stops the authority. | `EventsEndpointLagTests` for a slow subscriber; judgement for the privilege |
+| Automation drives each capability. The same session by touch and by mouse gives the same log. | `BodyActionsTests` for the log of one script, `IntentParityTests` for the gestures; judgement for the rest |
+| No type forces different geometries into one shape. No geometry object goes on the wire. An absent capability never gives a silent fallback. | `BackendSelectionTests` for an absent native library; judgement for the rest |
+| No business rule lives in a client. A window keeps only the camera, the selection and the hover. | `DispatchSurfaceGateTests` for the names of the commands and the queries in a host; judgement for the rest |
+| The engine publishes the schema of its commands, queries and events while it runs. | `SchemaEndpointGateTests`, `EventPayloadSchemaTests` |
+| A handler reaches geometry only through a capability. | ADR-0012 |
+| Each domain keeps its own model. One structure never holds CAD, electricity, chemistry and living things together. | Judgement |
+| `Engine.Cli` is the test client: one client, no state between two runs, JSON in and JSON out. A capability that does not work there is not built. | Judgement |
+| A face keeps its name when the design changes. | ADR-0059 |
+| A session classifies a request by its effect on the design, and not by the word that the person used. It reads `docs/CURRENT-STATE.md` first. | `CLAUDE.md` |
+
+## The platforms
+
+`Engine.Tests/Governance/SupportedPlatformsGateTests.cs` compares this section with the projects, the pipeline and the native
+manifest. This is the old anti-objective 16.
+
+**A replay gives the same result on each supported platform.** The supported platforms are win-x64, linux-x64, osx-arm64 and
+android-arm64. The pipeline proves the property on win-x64, linux-x64 and osx-arm64. It also proves it on android-x64 in the
+emulator, a build that exists only for the pipeline. A person proves it on android-arm64 with the reference phone
+(`docs/android-test-sheet.md`, step 10), and the ledger records the date. The engine builds no native library for win-arm64,
+linux-arm64 or osx-x64, so a host stops there (ADR-0208, the decision of the owner of 2026-12-04). `CLAUDE.md` holds the
+operational rules that keep this property.
+
+A result of a simulation can vary a little between two devices, and it says so (promise 6). It never enters the log.
+
+## Opened since 2026-12-22
+
+These limits of the old charter are open. The plan holds the work. No code of the app starts before the whole plan is finished.
+
+| Opened | What | Reason |
+|---|---|---|
+| 2026-12-22 | Free forms | One app must give exact sizes and free form on the same part. |
+| 2026-12-23 | Our own simulation: motion, ground, shocks, strength of the parts, with its result in the window | To take ideas from what exists, to do better, and not to be blocked by a licence. |
+| 2026-12-23 | The torque at a joint | The calculation of motion gives it. |
+| 2026-12-23 | Electricity: the components, the wires, the battery and the circuit board | They are in the plan for the machines. |
+| 2026-12-23 | Rounds and chamfers that meet in a square corner, with one radius for each step | A box needs them. The answer of the owner names square corners only, so a session asks him before it rounds another corner. |

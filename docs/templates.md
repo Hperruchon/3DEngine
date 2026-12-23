@@ -77,7 +77,9 @@ a Ready task implements is the one exception, until that task closes.
 1. When a task changes a decision, the same task changes the ADR text. It adds one line to the
    section "History": the date, the task, and the change in one sentence. Git holds each old text.
 2. The owner accepts each change to a section "Decision", as the owner accepts an ADR. A change to
-   "Context", "Consequences", "History" or the front matter needs no acceptance.
+   "Context", "Consequences", "History" or the front matter needs no acceptance. `docs/CHARTER.md`,
+   section "How to decide", rule 2, gives the one exception: information that is only added to the
+   saved files. `CLAUDE.md`, section "Stop and ask", gives its conditions.
 3. Write a separate ADR when a decision is new, or when the change needs its own context. It then
    supersedes the old record, or it amends the old record and the old text changes in the same
    commit. "Amended" means: the amending ADR holds the why, and the base ADR holds the current what.
@@ -285,13 +287,13 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `DiagnosticsRegistryGateTests` | each `Engine.*` source and `docs/diagnostics.md` | a code in the source is absent from the registry |
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than one code is reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
-| `ObjectiveReferenceGateTests` | `docs/CHARTER.md`, each document, and the list "Next" of `docs/roadmap.md` | an objective is not numbered 1 to 21, a citation (also in the plural, as "Objectives 9 and 11") names an objective that does not exist, or a line of the list "Next" cites no objective and does not say "Track 0" (TASK-0534) |
+| `ObjectiveReferenceGateTests` | `docs/charter-numbers.md`, `docs/CHARTER.md`, `docs/fr/charte.md`, each document, and the list "Next" of `docs/roadmap.md` | the table does not give a new place and a state ("Kept", or "Changed" or "Left" with a date) to each old objective from 1 to 21 and each old anti-objective from 1 to 16, one of the two texts of the charter does not hold ten promises in order (TASK-0638), a citation (also in the plural, as "Objectives 9 and 11") names an objective or a promise that does not exist, or a line of the list "Next" cites no promise and no objective and does not say "Track 0" (TASK-0534) |
 | `ShippedGateTests` | the tables of phases and the section "Shipped" of `docs/roadmap.md`, and the `status` and `phase` of each task | a row says "Done at", or a Done task names it as its phase, and no line of "Shipped" names it; or a line of "Shipped" has no label "- <row> — " (TASK-0535) |
 | `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a Done task of the ledger entry of TASK-0509 or of a later entry has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
 | `DocumentWriteGateTests` | each source of the `Engine.*` projects other than the tests, compiled with Roslyn and with no build; the members of the Document and the friend assemblies of `Engine.Contracts`, by reflection; and the result of each query of `HandlerCatalog` on a scene | a file other than `Engine.Core/CommandBus.cs` calls a write method of the Document, the Document has a public write member, `Engine.Contracts` gives its internals to a third assembly, or a query changes the version, the log, the events, a record or the geometry of the Document (ADR-0008 rule 5, TASK-0512) |
-| `SupportedPlatformsGateTests` | anti-objective 16 of `docs/CHARTER.md`, the section "Determinism rules" of `CLAUDE.md`, the runtime identifiers of `build-manifold-native.yml`, the runners of the job "Gate" of `ci.yml`, and the runners of `eng/compare-determinism.js` | the lists of the supported platforms differ, a supported platform has no native build or no proof, the pipeline proves a platform that is not supported, or the native build adds a platform other than android-x64 (ADR-0208, TASK-0512) |
+| `SupportedPlatformsGateTests` | the section "The platforms" of `docs/limits.md`, the section "Determinism rules" of `CLAUDE.md`, the runtime identifiers of `build-manifold-native.yml`, the runners of the job "Gate" of `ci.yml`, and the runners of `eng/compare-determinism.js` | the lists of the supported platforms differ, a supported platform has no native build or no proof, the pipeline proves a platform that is not supported, or the native build adds a platform other than android-x64 (ADR-0208, TASK-0512) |
 | `SchemaEndpointGateTests` | the `/schema` endpoints and the handlers | the output differs from the declaration, or an endpoint names a command |
 | `ReplayDeterminismGateTests` | the fixture | the replay result differs, except for the timestamp and the document identifier |
 
@@ -328,7 +330,7 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
 
 ## 6 The rule for rules
 
-1. A rule is born from one of two sources: an objective or an anti-objective in the charter, or a
+1. A rule is born from one of two sources: a promise of the charter or a limit of `docs/limits.md`, or a
    register entry that closed with the exit "decided". The rule names its source.
 2. A rule has one of three forms: a gate, a form field that a gate reads, or one line of text.
 3. A text rule that an agent broke two times becomes a gate, or the rule is deleted.
@@ -358,7 +360,7 @@ when the row of a product phase in `docs/roadmap.md` names its task, and the tas
 that row (TASK-0098). It also counts an entry whose heading names a product phase, and the heading must give the
 phase of the task file (TASK-0107). Each ledger version is greater than the one before it, and each heading after the last
 review names one task. An entry with no task is not a product milestone. The gate counts ledger entries in
-`docs/CURRENT-STATE.md`, not days, because objective 12 says that time is irregular.
+`docs/CURRENT-STATE.md`, not days, because the time of the owner is irregular (old objective 12).
 
 **The order of the findings.** A critical or high finding goes into a task that comes before the next product
 phase. A medium or low finding gets no task of its own (the owner, 2026-12-04, Q1 A). It stays open in its review

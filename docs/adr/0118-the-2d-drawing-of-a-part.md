@@ -7,7 +7,7 @@ date: 2026-11-10
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0153', '0162']
+amended-by: ['0153', '0162', '0288']
 affects:
   - docs/CHARTER.md
 enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
@@ -41,8 +41,8 @@ recommended order, and Q5 A.
 ## Decision
 
 1. **The date (Q1 A).** Objective 18 changes: 2D drawing and technical drawing of a part have a place in the roadmap,
-   after R18. Electrical schematics stay a direction with no date. The list of the non-goals keeps electrical schematics
-   only.
+   after R18. Electricity is in the plan for the machines since 2026-12-23: the components, the wires, the battery and the
+   circuit board. Its first package decides if it draws a schematic (ADR-0288 item 11).
 2. **The order (Q5 A, Q4).** The work starts with a flat view in the 3D window, and each later phase uses the one before
    it:
    - R21: the flat views in the window;
@@ -91,3 +91,4 @@ recommended order, and Q5 A.
 - 2026-11-10 · TASK-0343 · Shipped at v0.326.
 - 2026-11-15 · TASK-0389 · Amended by ADR-0153: the record of a sheet, its views and its dimensions, and the commands that change it (the answers of the owner of 2026-11-14 to Q1 to Q8).
 - 2026-11-18 · TASK-0403 · Amended by ADR-0162: the hatch of a section and a note of the general tolerances come into the scope of item 7 (the answers of the owner of 2026-11-18 to Q16 and Q18).
+- 2026-12-23 · TASK-0638 · Amended by ADR-0288 item 11: item 1 says that electricity is in the plan for the machines (the answer of the owner to question 52).

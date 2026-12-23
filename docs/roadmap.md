@@ -9,8 +9,8 @@ it becomes a task in `tasks/`. The `status` field in the task file is the author
 When a phase ships, add its line to "Shipped". Give the version and the task identifier. A phase
 that is not in "Shipped" is pending.
 
-The scope test in `docs/CHARTER.md` uses this document. The absence of a track is a stop signal.
-Therefore each approved objective must have a track here.
+`docs/CHARTER.md`, section "How to decide", says how a request enters this document: a clear order of the owner is
+sufficient. An idea of an agent stays one line until the owner agrees.
 
 ## Shipped
 
@@ -849,6 +849,7 @@ Therefore each approved objective must have a track here.
 - R34 — The phone opens a project file through the document picker of Android, saves it with "Save" and "Save as...", and
   writes it at the pause and at the background; R-0056 closes. v0.621, TASK-0508, ADR-0205.
 - P0.269 — The first pages for the owner exist, and the documents hold no known false sentence. v0.622, TASK-0637.
+- P0.270 — The new charter of one page is in force, with its limits and the table of the old numbers. v0.623, TASK-0638, ADR-0288.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1133,6 +1134,7 @@ This track removes each condition that blocks other work.
 | P0.267 | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume (register entry R-0053, ADR-0287). Track 0. Done at v0.619 (TASK-0635). | 1 |
 | P0.268 | The tap of computer use on Reject of the arc of a proposal works, and R-0100 closes as not reproduced (the owner, 2026-12-21). Track 0. Done at v0.620 (TASK-0636). | 1 |
 | P0.269 | The first pages for the owner: `README.md`, what the program can do, and where the project is; the false sentences of the documents are corrected (the owner, 2026-12-22). Track 0. Done at v0.622 (TASK-0637). | 1 |
+| P0.270 | The new charter of one page, which the owner validated on 2026-12-22, replaces the old one: ten promises, the page of the limits, the table of the old numbers, and the two gates that read the charter (the owner, 2026-12-23; ADR-0288). Track 0. Done at v0.623 (TASK-0638). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1205,7 +1207,7 @@ This track removes each condition that blocks other work.
 
 ## Track R — The renderer
 
-The first objective. Each phase ends with something that a person can observe.
+Each phase ends with something that a person can observe.
 
 | Phase | Content | Evenings |
 |---|---|---|
@@ -1348,7 +1350,7 @@ The first objective. Each phase ends with something that a person can observe.
 
 ## Track K — The kernel
 
-The owned kernel gives identity. Manifold gives geometry. `docs/CHARTER.md` holds the closed feature
+The owned kernel gives identity. Manifold gives geometry. `docs/limits.md` holds the closed feature
 boundary and each refused rung.
 
 | Phase | Content | Evenings |
@@ -1406,7 +1408,7 @@ boundary and each refused rung.
 | K12a | The travel of a pivot: the query `CheckTravel` turns the child and the bodies under it in memory from the lower to the upper limit, with a step that passes no contact (the gap above the radius times the chord), the pairs of the joints exempt, and the first contact to a tolerance of 0.01 mm by default. After P0.201. TASK-0490, ADR-0195. | 1 |
 | K12b | The travel of a slider: one exact sweep of the bodies that move, from the lower to the upper distance, by the first event of a vertex on a face or of an edge on an edge. After K12a. TASK-0491, ADR-0196. | 1–2 |
 | K13 | The envelope: a query gives the extent below a reference face over the travel, and names the bodies that the roles exclude. After K12 and P14. TASK-0500, ADR-0201. | 1–2 |
-| K14.0 | The ADR of the load check, with no code. It decides the method under anti-objective 15: stage 1 is a closed formula for one section of a part; stage 2 is an export of the load case for a free external FEM program (the STEP or STL file, the fixed faces and the loaded faces by identity, and the force). The result gets the class "depends on data" (ADR-0157 item 7, ADR-0207). After P0.210 and R37. | 1 |
+| K14.0 | The ADR of the load check, with no code. It decides the method: stage 1 is a closed formula for one section of a part; stage 2 is our own calculation of the strength of a part, and a free program checks its numbers only in our tests (ADR-0288 item 4). The result gets the class "depends on data" (ADR-0157 item 7, ADR-0207). After P0.210 and R37. | 1 |
 | K14 | The load check of a printed part (ADR-0126 item 1). The ADR of K14.0 decides the method. After R24 and K14.0. | to estimate |
 | K15 | Measure queries in the engine, so that the window and an agent measure by one path: `GetMassProperties` gives the exact volume and the centre of a body; `GetDistance` gives the minimum distance between two bodies, faces, edges or vertices, with its two points; `GetAngle` gives the cosine and the sine between two faces (ADR-0157). First the bodies of plane faces, then the curved faces. After K10. | 2–3 |
 | K15a | The measure queries for bodies of plane faces: `GetMassProperties` gives the exact volume and centre, and the volume of the facets of a curved body with a flag; `GetDistance` gives the minimum distance between two bodies, faces or edges, with its two points; `GetAngle` gives the cosine and the sine between two plane faces. A face or an edge is named as `GetFaces` names it. It comes before K10b, because the lamp waits for the sizes of the owner (R-0070). TASK-0432, ADR-0180. | 2 |
@@ -1419,7 +1421,7 @@ boundary and each refused rung.
 | K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. The query `CheckAssemblyOrder` takes the six axis directions and the groups; a touch stops a move only when an exact intersection between two events of the sweep shares a volume; the screw axes wait for P19 (ADR-0200, the standing order of 2026-11-28). TASK-0499, ADR-0200. | 1–2 |
 | K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. Done at v0.564 (TASK-0580, ADR-0264): the query `CheckToolAccess`. | to estimate |
 | K21 | A linear and a grid pattern of a body; a radial pattern records a quaternion for each copy, as `Rotate` does. With P20 each copy is an instance. After P20. Done at v0.563 (TASK-0579, ADR-0263): the command `AddPattern`, whose copies are instances. | 2 |
-| K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer; no edge chain, anti-objective 11). After R24. | to estimate |
+| K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer). The rounds and the chamfers that meet in a square corner are open, and they get their own rows and their own ADR (ADR-0288 item 7). After R24. | to estimate |
 | K23 | A hole command: a hole of a diameter and a depth, through or blind, on a plane face at a point, as one step of the log. K10b makes each hole by a `Subtract` of a cylinder that `CreateCylinder` centres on the origin, so a blind hole needs a computed move. A new command is a new record of the log (ADR-0016), so its ADR comes in the same commit; the ADR decides if the thread waits for P19. After K10b. The command `Hole` records the face, a point of the Document, the diameter and an optional depth; the tool starts one eighth of the diameter outside the face; the thread waits for P19 (ADR-0198, the standing order of 2026-11-28). TASK-0496, ADR-0198. | 1–2 |
 | K24 | The pair check of bodies with holes: the bound of work of ADR-0182 item 8 refuses 8 of the 21 pairs of the case of the lamp (K10b) with `E-CHECK-WORK-LIMIT`, from 126,968 to 2,801,550 products of pieces for one pair, above the limit of 100,000, and 6,133,070 for the whole case. Three of the refused pairs are intended contacts of the mount. The ADR decides between fewer pieces for a body with a hole and a larger bound with a time limit, and amends ADR-0182 item 8; it also amends ADR-0188 item 8 and decides the bound of one preview with the bound of one pair (the answer Q4 A of the owner of 2026-11-26 to the codebase review of 2026-11-25); `LampSupportCaseTests` then gives the class of each pair. The measures of 2026-11-28 (P0.202, a Debug build): the booleans cut the faces into many pieces: the crossbar has 1,966 pieces on 138 planes, the bracket 1,425 on 204, the knob 538 on 196 and the arm 236 on 70. `NearestPoints.Nearest` of the crossbar and the knob, which are apart, takes 9.2 s for 1,057,708 products, because no pair of pieces gives a gap of zero to end the search; the bracket and the arm touch, and the search ends after 6 ms. Pairs whose boxes share a volume also run the exact intersection, which the bound guards too. The codebase review of 2026-11-29 (finding E262) adds one measure: one round pin in its hole of the command `Hole` needs 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, 55 times the bound, so the bound of K24 also decides the order of a pin. The owner answered the proposal of TASK-0493 on 2026-11-30 with "Join tiles + box tree": the check and the travel merge the convex pieces of each face that share an edge in a copy, so the solids of the Document do not change; a tree of boxes, built in a fixed order, takes the place of the filter of item 2 of the proposal, so a far piece costs no test of each piece of the other body; and a new measure with both sets the new bound, which stays a count. On 2026-12-04 the owner answered Q3 A: the tree of boxes also takes the triangles of a closed mesh body, so that the check accepts the STL parts of the two robots of row K26 (estimates from the sizes of the binary STL files, which the first measure of K24 checks: Spiderbot V6 body × coxa, about 176 million products; SIXpack Body × LegUPart, about 19 million). Question Q4 of `docs/proposals/2026-12-04-queue-motion-and-fem.md` proposed a split into K24a (the tree) and K24b (the join of tiles); the answer Q4 A is overtaken, because K24 shipped both at v0.492 (ADR-0207 item 5). After K10b; before K12, which checks the travel of the pivot of this case. Done at v0.492: the check and the travel join the tiles in a copy, a tree of exact boxes gives the gap of the old loop, and the work is a count of the tests as they run, 150,000 for one check, with a count of 40,000 pieces before the solids (ADR-0206); the 21 pairs of the lamp case need about 92,000 tests, and the sweeps keep their limit of 100,000 (R-0089). A closed mesh body takes the same path, with the count of 40,000 pieces before its solid; the robot parts are not measured, and K24 was not split. TASK-0493. | to estimate |
 | K25 | The order of the log in the snapshot of `/events` and in `CheckInterference` with no `bodyIds`: the bodies in the order of the commands that made them, as `GetBodies` gives them (ADR-0189 item 3), and not in the order of a .NET `Dictionary` (R-0080; the answer of the owner of 2026-11-26, "task fixes"). It changes an existing shape, so its ADR comes in the same commit. TASK-0478, ADR-0192. | 1 |
@@ -1435,7 +1437,7 @@ boundary and each refused rung.
 
 ## Track V — Machine vision
 
-The first domain extension. Objective 15 puts it before materials, chemistry and biological data.
+The first domain extension. Its phases V0 to V3 are complete.
 
 | Phase | Content | Evenings |
 |---|---|---|
@@ -1463,9 +1465,12 @@ adds a dated paragraph to the history.
 
 ### Next
 
-Each line gives the row, what the owner gets, its objectives and the reason for its place. The two lanes can run at the
-same time (G3 A). A row of track 0 says "Track 0" in place of an objective. `ObjectiveReferenceGateTests` fails when a line
-cites no objective and does not say "Track 0" (P0.219).
+No code of the app starts before the owner says that the whole plan is finished (`CLAUDE.md`, section "Workflow"). The rows of
+the new plan are not here yet.
+
+Each line gives the row, what the owner gets, its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`),
+and the reason for its place. The two lanes can run at the same time (G3 A). A row of track 0 says "Track 0" in place of them.
+`ObjectiveReferenceGateTests` fails when a line cites none of them and does not say "Track 0" (P0.219, ADR-0288 item 3).
 
 Now, in either lane: no row. Each lane starts with its first row.
 
@@ -1833,7 +1838,11 @@ because R-0088 closed at TASK-0528.
 2026-12-19 (TASK-0612): steps 15 and 16 of the phone passed on the S23 Ultra and R-0097 closed, so the list "Waiting for the
 owner" no longer names a run of the phone.
 
+2026-12-23 (TASK-0638, ADR-0288): no code of the app starts before the owner says that the whole plan is finished, and the list
+"Next" says so. Stage 2 of K14.0 is our own calculation of strength, and K22 no longer refuses the rounds. A later task writes the
+rows of the new plan here.
+
 ## Not on a track
 
-`docs/CHARTER.md` holds each deferred non-goal and each anti-objective. An item there has no phase.
-It needs an ADR and a task first.
+`docs/limits.md` holds each thing that the project does not do now, with the moment to read it again. An item
+there has no phase. Only the owner opens it.

@@ -19712,3 +19712,33 @@ an imported mesh with no message.
 New tests: 0. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.621, run 50803236852 of the branch of R34 (`89880664`) passed at
 attempt 2, and run 50807585974 of the merge `ad691f6c` on `main` passed at attempt 1.
+
+## v0.623 — The new charter of one page is in force, with its limits and the table of the old numbers (P0.270, TASK-0638)
+
+The owner validated a charter of one page on 2026-12-22, and he put it in force on 2026-12-23 (ADR-0288). No program changes.
+
+- `docs/fr/charte.md` holds the validated text, with the five changes that his answers gave. `docs/CHARTER.md` holds the same in
+  English. If the two differ, the French text wins.
+- `docs/limits.md` holds what the project does not do now, what the promises do not hold yet, the rules of construction and the
+  platforms. It names the 24 commands that have no place in the window.
+- `docs/charter-numbers.md` gives the new place of the 21 objectives, the 16 anti-objectives and each other part. A citation of an
+  old number stays valid. `docs/archive/charter-of-2026-09-20.md` holds the complete old charter.
+- We write the simulation ourselves, and a free program only checks the numbers in our tests. The rounds of a part can meet in a
+  square corner, with one radius for each step. Electricity is in the plan. ADR-0288 amends ADR-0058, ADR-0118, ADR-0126, ADR-0157,
+  ADR-0207 and ADR-0208.
+- `ObjectiveReferenceGateTests` reads the old numbers in the table. It now checks the ten promises in the two languages and the
+  number of each cited promise, and a line of the list "Next" can cite a promise. `SupportedPlatformsGateTests` reads the platforms
+  in `docs/limits.md`. Eighteen planted violations each failed a gate.
+- No code of the app starts before the owner says that the whole plan is finished. `CLAUDE.md` says so.
+
+A refusal of `Engine.Api.Http` for an address other than localhost still names the section "Target consumers" of the old charter.
+Some comments of the code name other old sections or numbers of `docs/CHARTER.md`, and `docs/charter-numbers.md` gives their new
+place. Register entry R-0105 holds them, with four lines of the roadmap that still follow the old plan.
+
+New tests: 3. The test list holds 4151 (2513 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Since the entry v0.622, these runs failed at attempts 1 and 2 only because GitHub gave no
+macOS runner: run 51141922927 (`fced1f4a`), run 51149843522 (`0c825c8b`) and run 51181493315 of the merge `d617d28f` on `main`. The
+comparison of the determinism hashes did not run in them. Run 51149333252 (`cdeb11a0`) failed at attempt 1 for the same reason and
+for the write set: TASK-0637 was Done before and after the commit, so it governed no change. Run 51177863191 of `0c825c8b` passed at
+attempt 1. A correction of the entry v0.621: run 50792744369 of the merge `b489d78b` failed at attempt 1, with no macOS runner, and
+passed at attempt 2.

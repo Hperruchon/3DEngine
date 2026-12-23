@@ -45,7 +45,10 @@ it is not correct and it must not be used.
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md` | Your position: the language, the workflow, the authority diagram, the determinism rules, the stop conditions, the tests, and the rules with no other home. |
-| `docs/CHARTER.md` | Mission, the twenty-one objectives, target consumers, non-goals against anti-objectives, the kernel boundary, the agent scope test. Read first if you do not know whether to act. |
+| `docs/CHARTER.md` | The purpose, the present stage, the ten promises, the choices of today and how to decide. Read first if you do not know whether to act (ADR-0288). |
+| `docs/fr/charte.md` | The charter in French, as the owner validated it. It wins if the English text differs (ADR-0288). |
+| `docs/limits.md` | What the project does not do now, with the reason and the moment to read it again; what the promises do not hold yet; the kernel boundary; the rules of construction; the platforms (ADR-0288). |
+| `docs/charter-numbers.md` | The new place of each objective, each anti-objective and each part of the old charter. A citation of an old number stays valid (ADR-0288). |
 | `docs/INDEX.md` | This map. |
 | `README.md` | The first page of the repository, in French and in English: what the project is, a picture, and how to run the program. |
 | `docs/fr/ce-que-l-app-sait-faire.md` | In French, for the owner: what the program can do today, in the window, through an agent or not at all (TASK-0637). |
