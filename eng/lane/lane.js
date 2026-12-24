@@ -2,6 +2,8 @@
 // The rules are in docs/design/order.md, sections 2, 5 and 7. The rows are in docs/design/lane/. store.js holds the files.
 //
 //   take   <lane> [session]                 takes the lane and prints the session number
+//   due    <lane>                           the scheduled task: takes the lane and prints the session number if a session is
+//                                           necessary. Exit 2: the lane is alive, or it waits and a session looked today
 //   mine   <lock> <session>                 exit 0 and a new time if the lock is yours, else exit 1
 //   lock   <merge|review|plan> <session>    takes one of the three other locks
 //   give   <lock> <session>                 gives a lock back
@@ -23,6 +25,8 @@ const { LANES, now, locks, data, read, write, writeText, remove, exclusive, lock
 const OTHER_LOCKS = ['merge', 'review', 'plan'];
 // A row that changes names in each file: no other row is open at the same time (docs/design/order.md, section 8.1).
 const ALONE = ['P0.286'];
+// A lane that waits gets one session in this time. It looks for an answer of the owner, a due date or a red run.
+const WAITING_LOOK_MS = 24 * 60 * 60 * 1000;
 
 const doneFile = path.join(data, 'done.json');
 const parkedFile = path.join(data, 'parked-rows.json');
@@ -133,8 +137,19 @@ function arrived(thing) {
     if ((read(waitingFile(lane), {}).for ?? []).includes(thing)) remove(waitingFile(lane));
 }
 
+const newSession = () => String(Math.floor(Math.random() * 9e8) + 1e8);
+
 const commands = {
-  take([lane, session = String(Math.floor(Math.random() * 9e8) + 1e8)]) { take(laneName(lane), session); console.log(session); },
+  take([lane, session = newSession()]) { take(laneName(lane), session); console.log(session); },
+  due([lane]) {
+    if (alive(readLock(laneName(lane)))) { console.log(`No session is necessary: a session holds lane ${lane}.`); return 2; }
+    const waiting = read(waitingFile(lane), null);
+    if (waiting !== null) {
+      if (now - (waiting.looked ?? waiting.time) < WAITING_LOOK_MS) { console.log(`No session is necessary: lane ${lane} waits for ${waiting.for.join(', ')}.`); return 2; }
+      write(waitingFile(lane), { ...waiting, looked: now });
+    }
+    commands.take([lane]);
+  },
   mine([name, session]) { mine(lockName(name), session); console.log('yours'); },
   lock([name, session]) {
     if (!OTHER_LOCKS.includes(name)) stop('The lock must be merge, review or plan.');

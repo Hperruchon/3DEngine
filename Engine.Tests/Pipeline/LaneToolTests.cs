@@ -5,8 +5,7 @@ using Engine.Tests.Governance;
 
 namespace Engine.Tests.Pipeline;
 
-// ADR-0289 (TASK-0640): the tool of the lanes, eng/lane/lane.js, the program of the scheduled task, eng/lane/restart.js, and
-// the data of the rows, docs/design/lane/. Each test has its own folder of locks, its own rows and its own time, so it reads no
+// ADR-0289 (TASK-0640): the tool of the lanes, eng/lane/lane.js, and the data of the rows, docs/design/lane/. Each test has its own folder of locks, its own rows and its own time, so it reads no
 // lock of a real session. Only the tests of the last part read the real rows.
 public sealed class LaneToolTests : IDisposable
 {
@@ -281,77 +280,59 @@ public sealed class LaneToolTests : IDisposable
 
     // ---- The scheduled task
 
-    private void Config(string program = "node", string arguments = "[]", string more = "")
-        => Lock("restart.json", JsonSerializer.Serialize(new Dictionary<string, object>
+    // The lanes that get a session at this time. The locks of the test come back, so that a test can ask again.
+    private string Due(long time)
+    {
+        var before = Directory.EnumerateFiles(Locks).ToDictionary(file => file, File.ReadAllText);
+        var lanes = string.Concat(new[] { "B", "S" }.Where(lane =>
         {
-            ["program"] = program,
-            ["arguments"] = JsonDocument.Parse(arguments).RootElement,
-            ["off"] = more == "off",
-            ["B"] = new Dictionary<string, string> { ["folder"] = _root },
-            ["S"] = new Dictionary<string, string> { ["folder"] = _root },
+            var (exit, output) = Lane(time, "due", lane);
+            Assert.True(exit is 0 or 2, output);
+            if (exit == 0)
+                Accepted(time, "mine", lane, output);
+            return exit == 0;
         }));
-
-    private string Restart(long time)
-    {
-        var (exit, output) = End(Begin(Tool("restart.js"), time, Data, "--dry-run"));
-        Assert.True(exit == 0, output);
-        using var decisions = JsonDocument.Parse(output);
-        return string.Concat(decisions.RootElement.EnumerateObject().Where(lane => lane.Value.GetProperty("start").GetBoolean()).Select(lane => lane.Name));
+        foreach (var file in Directory.EnumerateFiles(Locks))
+            File.Delete(file);
+        foreach (var (file, text) in before)
+            File.WriteAllText(file, text);
+        return lanes;
     }
 
     [Fact]
-    public void The_Scheduled_Task_Starts_Nothing_Without_A_Good_File_Or_When_It_Is_Off()
+    public void The_Scheduled_Task_Takes_A_Lane_With_No_Live_Session()
     {
-        Assert.Equal("", Restart(Start));
-        Config();
-        Assert.Equal("BS", Restart(Start));
-        Config(more: "off");
-        Assert.Equal("", Restart(Start));
-        Config(program: "claude.cmd");
-        Assert.Equal("", Restart(Start));
-        Config(arguments: "\"-p\"");
-        Assert.Equal("", Restart(Start));
-        Lock("restart.json", "{\"program\":\"node\",\"arguments\":[],\"S\":{\"folder\":\"x\"}}");
-        Assert.Equal("S", Restart(Start));
-    }
-
-    [Fact]
-    public void The_Scheduled_Task_Starts_No_Session_For_A_Lane_That_Is_Alive()
-    {
-        Config();
+        Assert.Equal("BS", Due(Start));
         Accepted(Start, "take", "B");
-        Assert.Equal("S", Restart(Start + 44 * Minute));
-        Assert.Equal("BS", Restart(Start + 46 * Minute));
-
-        // The lock is dead, but the session that the program started still runs.
-        Lock("restart-state.json", $"{{\"B\":{{\"time\":{Start},\"process\":{Environment.ProcessId}}}}}");
-        Assert.Equal("S", Restart(Start + 46 * Minute));
-        Assert.Equal("BS", Restart(Start + 13 * Hour));
-
-        // A session that started some minutes ago did not take its lane yet.
-        Lock("restart-state.json", $"{{\"S\":{{\"time\":{Start + 40 * Minute}}}}}");
-        Assert.Equal("B", Restart(Start + 46 * Minute));
+        Assert.Equal("S", Due(Start + 44 * Minute));
+        Assert.Equal("BS", Due(Start + 46 * Minute));
     }
 
     [Fact]
     public void A_Lane_That_Waits_Gets_One_Session_Each_24_Hours_Until_The_Thing_Arrives()
     {
-        Config();
-        Lock("restart-state.json", $"{{\"S\":{{\"time\":{Start}}},\"B\":{{\"time\":{Start}}}}}");
         Accepted(Start, "take", "S", "s");
         Accepted(Start, "wait", "S", "s", "B1.1,an answer", "no", "row", "is", "free");
         Accepted(Start, "give", "S", "s");
-        Assert.Equal("B", Restart(Start + 23 * Hour));
-        Assert.Equal("BS", Restart(Start + 25 * Hour));
+        Assert.Equal("B", Due(Start + 23 * Hour));
+        Assert.Equal("BS", Due(Start + 25 * Hour));
+
+        // The look of this day is written: the next one comes 24 hours after it.
+        Accepted(Start + 25 * Hour, "give", "S", Accepted(Start + 25 * Hour, "due", "S"));
+        Assert.Equal("B", Due(Start + 48 * Hour));
+        Assert.Equal("BS", Due(Start + 50 * Hour));
 
         // The other lane merges the row that the file names.
         Accepted(Start, "take", "B", "b");
         Accepted(Start, "start", "B", "b", "B1.2");
         Accepted(Start, "start", "B", "b", "B1.1");
         Accepted(Start, "merged", "B", "b", "B1.2");
-        Assert.Equal("B", Restart(Start + 23 * Hour));
+        Accepted(Start, "give", "B", "b");
+        Assert.Equal("B", Due(Start + 30 * Hour));
+        Accepted(Start, "take", "B", "b");
         Accepted(Start, "merged", "B", "b", "B1.1");
-        Assert.Equal("BS", Restart(Start + 23 * Hour));
+        Accepted(Start, "give", "B", "b");
+        Assert.Equal("BS", Due(Start + 30 * Hour));
     }
 
     [Theory]
@@ -360,63 +341,20 @@ public sealed class LaneToolTests : IDisposable
     [InlineData("start")]
     public void The_Wait_Of_A_Lane_Ends(string way)
     {
-        Config();
-        Lock("restart-state.json", $"{{\"S\":{{\"time\":{Start}}}}}");
         Accepted(Start, "take", "S", "s");
         Done("S3.12");
         Accepted(Start, "start", "S", "s", "S3.14");
         Refused("These rows are open: S3.14", Start, "wait", "S", "s", "x", "reason");
         Accepted(Start, "leave", "S", "s", "S3.14");
         Accepted(Start, "wait", "S", "s", "x", "reason");
-        Assert.Equal("B", Restart(Start + 23 * Hour));
+        Assert.Equal("B", Due(Start + 23 * Hour));
         _ = way switch
         {
             "resume" => Accepted(Start, "resume", "S"),
             "visit" => Accepted(Start, "visit", "S3.12", "2027-01-01", "ok"),
             _ => Accepted(Start, "start", "S", "s", "S3.14"),
         };
-        Assert.Equal("BS", Restart(Start + 23 * Hour));
-    }
-
-    [Fact]
-    public void The_Scheduled_Task_Starts_The_Program_In_The_Folder_Of_The_Lane_With_Its_Prompt()
-    {
-        Config(arguments: """["-e", "require('fs').writeFileSync('prompt-' + process.pid + '.txt', process.argv[1])"]""");
-        Accepted(Start, "take", "S");
-        var (exit, output) = End(Begin(Tool("restart.js"), Start, Data));
-        Assert.True(exit == 0, output);
-        using var state = JsonDocument.Parse(File.ReadAllText(Path.Combine(Locks, "restart-state.json")));
-        var started = Assert.Single(state.RootElement.EnumerateObject());
-        Assert.Equal("B", started.Name);
-        var process = started.Value.GetProperty("process").GetInt32();
-        var file = Path.Combine(_root, $"prompt-{process}.txt");
-
-        // The program must end before the test reads its file and removes its folder.
-        Assert.True(SpinWait.SpinUntil(() => Ended(process), TimeSpan.FromSeconds(30)), "the program did not end");
-        Assert.StartsWith("You are the session of lane B.", File.ReadAllText(file), StringComparison.Ordinal);
-    }
-
-    private static bool Ended(int process)
-    {
-        try
-        {
-            using var running = Process.GetProcessById(process);
-            return running.HasExited;
-        }
-        catch (ArgumentException)
-        {
-            return true;
-        }
-    }
-
-    [Fact]
-    public void A_Program_That_Does_Not_Start_Leaves_No_State()
-    {
-        Config(program: "no-such-program-of-the-lanes");
-        var (exit, output) = End(Begin(Tool("restart.js"), Start, Data));
-        Assert.Equal(1, exit);
-        Assert.Contains("lane B: the program did not start", output, StringComparison.Ordinal);
-        Assert.False(File.Exists(Path.Combine(Locks, "restart-state.json")));
+        Assert.Equal("BS", Due(Start + 23 * Hour));
     }
 
     // ---- The real rows

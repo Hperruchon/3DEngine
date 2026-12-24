@@ -1,4 +1,4 @@
-// The files of the locks, which lane.js and restart.js share (ADR-0289, TASK-0640).
+// The files of the locks for lane.js (ADR-0289, TASK-0640).
 // They are in the folder "lanes" of the common git folder, so that each worktree of one clone sees the same files.
 // A test sets LANE_DIR (this folder), LANE_DATA (the folder of the rows) and LANE_NOW (the time in milliseconds).
 'use strict';

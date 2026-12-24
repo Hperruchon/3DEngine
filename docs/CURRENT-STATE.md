@@ -19801,3 +19801,17 @@ that folder. No program changes.
 
 New tests: 1. The test list holds 4189 (2551 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51652191038 of `b61ff519` passed at attempt 1.
+
+## v0.627 — Two scheduled tasks of the Claude app start the lanes again (P0.291, TASK-0642)
+
+A scheduled task of Windows could not start a session: the program of Claude on the PC is not signed in, and the name of its folder
+changes at each update of the app. The owner said yes to two scheduled tasks of the Claude app on 2026-12-24 (Q82; ADR-0289
+item 6). No program of the app changes.
+
+- `lane.js due` is the first command of a session that such a task starts. It takes the lane and prints the session number, or it
+  exits with 2: a session holds the lane, or the lane waits and a session looked less than 24 hours ago.
+- `eng/lane/restart.js`, which v0.625 added, and its tests leave.
+- The two tasks are settings of the PC of the owner. A session makes them after the merge, and this entry does not prove them.
+
+New tests: 5, and 8 leave. The test list holds 4186 (2548 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low.

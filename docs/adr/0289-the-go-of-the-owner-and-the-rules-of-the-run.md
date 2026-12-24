@@ -13,7 +13,7 @@ affects:
   - docs/design/order.md
   - docs/design/lane/**
 enforced-by: Engine.Tests/Pipeline/LaneToolTests.cs
-notes: Phase P0.271, TASK-0640. The owner gave the go on 2026-12-24. Governance only.
+notes: Phase P0.271, TASK-0640; item 6 of P0.291, TASK-0642. The owner gave the go on 2026-12-24. Governance only.
 ---
 
 # ADR-0289 — The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run
@@ -53,10 +53,10 @@ folder is the one place that each worktree of one clone shares.
 5. **A stop row and the visit of the owner are two facts.** A stop row is Done when its page is merged. A row that needs a stop
    row waits until the file `visits.json` in the folder of the locks names that stop. The session that gets the answer of the
    owner writes it, with the date and his words.
-6. **The restart.** `eng/lane/restart.js` is the program of a scheduled task of the PC. It starts one session for a lane that
-   has no live lock and whose last session, which it started, does not run any more. It starts no session for a lane that waits, except one each 24 hours. The file `restart.json` beside the
-   locks names the worktrees and the program, and `"off": true` stops each start. The owner makes the scheduled task and can
-   delete it. The program never puts the PC to sleep and never wakes it.
+6. **The restart.** Each lane has a scheduled task in the Claude app of the PC, which starts a session each 30 minutes. The
+   session runs `lane.js due` first. This command takes the lane and prints a session number, or it says that no session is
+   necessary: a session holds the lane, or the lane waits and a session looked less than 24 hours ago. The owner permitted the
+   two tasks on 2026-12-24 (Q82), and he can switch them off or delete them. No task puts the PC to sleep or wakes it.
 7. **Decisions during the run.** Another agent accepts a new or changed decision, on three conditions: it breaks no promise of
    the charter, each old project opens with the same design, and it adds no external component. The owner alone still decides
    when the form of the saved files, the result of an old design or the role of the agent changes, except the three changes
@@ -74,6 +74,8 @@ folder is the one place that each worktree of one clone shares.
 - **One session for all rows.** Refused: the order shows that the two lanes are independent for most of the run.
 - **A lock in a file of the repository.** Refused: a session sees it only after a fetch, and a merge is necessary to take it.
 - **A lock with no time limit.** Refused: a session that stops at a usage limit would hold its lane for ever.
+- **A scheduled task of Windows that starts the program of Claude.** Refused after a look at the PC: that program is not signed
+  in, and the name of its folder changes at each update of the app.
 - **The owner accepts each decision.** Refused by the owner: he lends this right for the time of the run, with three conditions.
 
 ## Consequences
@@ -84,7 +86,8 @@ when the owner is absent, and each choice made for him is on one page.
 **Bad:** the locks are files of one PC, so a second clone on another computer does not see them. A session that crashes holds
 its lane for 45 minutes, and its open rows until the next session of its lane. The lock is a rule between sessions: nothing
 stops a session that does not run `mine`. The three conditions of item 7 need judgement, and a wrong judgement is found only
-at the next stop. `LaneToolTests` starts a small program in place of a session, so no test shows that a real session starts.
+at the next stop. The scheduled tasks are settings of one PC, so no test reads them. They run only while the app is open. Each
+look uses a small part of the usage of the owner, also when no session is necessary.
 
 **Next:** row P0.272 puts the plan, the sheets and the mock-up in `docs/design/`. Row P0.273 makes the test of the old
 projects, which item 7 needs for a decision that adds saved data.
@@ -92,3 +95,5 @@ projects, which item 7 needs for a decision that adds saved data.
 ## History
 
 - 2026-12-24 · TASK-0640 · Accepted, from the go of the owner of 2026-12-24.
+- 2026-12-24 · TASK-0642 · Item 6: two scheduled tasks of the Claude app and `lane.js due` replace a scheduled task of Windows and
+  its program, with the yes of the owner (Q82).

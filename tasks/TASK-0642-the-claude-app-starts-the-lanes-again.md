@@ -1,0 +1,75 @@
+---
+id: 0642
+title: Two scheduled tasks of the Claude app start the lanes again
+status: Done
+phase: P0.291
+opened: 2026-12-24
+depends-on: [0641]
+governed-by: []
+writes:
+  create:
+    - tasks/TASK-0642-the-claude-app-starts-the-lanes-again.md
+  modify:
+    - tasks/TASK-0642-the-claude-app-starts-the-lanes-again.md
+    - tasks/TASK-0640-rules-and-tools-of-the-run.md
+    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/adr/0289-the-go-of-the-owner-and-the-rules-of-the-run.md
+    - docs/design/lane/order.template.md
+    - docs/design/lane/packages-b.js
+    - docs/design/order.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/roadmap.md
+    - docs/templates.md
+    - eng/lane/lane.js
+    - eng/lane/restart.js
+    - eng/lane/store.js
+    - eng/test-floor.txt
+  forbid:
+    - Engine.Core/**
+    - Engine.Contracts/**
+---
+
+# TASK-0642 — Two scheduled tasks of the Claude app start the lanes again
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+A look at the PC of the owner showed that a scheduled task of Windows cannot start a session: the program of Claude is not signed
+in there, and the name of its folder changes at each update of the app. On 2026-12-24 the owner said yes to two scheduled tasks of
+the Claude app (Q82).
+
+## Goal
+
+A session that a scheduled task starts knows with one command if it must work, and it then holds the lane.
+
+## Scope
+
+In: the command `lane.js due`, the removal of `eng/lane/restart.js` and of its tests, and the texts on the restart.
+
+Out: the two scheduled tasks. They are settings of the PC, and a session makes them after the merge.
+
+## Acceptance criteria
+
+- [x] `lane.js due` takes a lane with no live session. It takes no lane that is alive.
+- [x] A lane that waits gets one session each 24 hours, until the thing that it waits for arrives.
+- [x] No file names `restart.js` as a program that exists.
+
+## Outcome
+
+See the ledger entry v0.627.
+
+## Method
+
+The session holds the lane when `due` ends, so two sessions that start at the same time cannot both work. A planted fault for each
+rule of the command made a test fail.
+
+Self-review: the diff was read line by line. The list `create` of TASK-0640 no longer names `restart.js`, because
+`WriteSetGateTests` looks for each file of a Done task.
+
+## Progress
+
+- 2026-12-24: opened and closed at v0.627 on the branch `p0290-old-worktrees`.

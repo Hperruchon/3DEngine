@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.626.
+Mis à jour le 24 décembre 2026, à la version v0.627.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -49,7 +49,7 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 
 ## Ce qui attend l'auteur
 
-- Créer avec l'agent la tâche planifiée de Windows qui relance le travail.
+- Laisser l'app Claude ouverte et le PC allumé : deux tâches planifiées de l'app relancent le travail.
 - Venir essayer l'app aux grands arrêts : la page de chaque arrêt dit quoi essayer.
 - Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.
 - Dire quels anciens projets peuvent servir de test public.
