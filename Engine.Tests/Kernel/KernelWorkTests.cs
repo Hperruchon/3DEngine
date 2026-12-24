@@ -86,9 +86,12 @@ public sealed class KernelWorkTests
 
         Assert.Equal((2, 1, 0), Walks(2));
         var deep = (0, 0, 0);
-        var thread = new Thread(() => deep = Walks(700), 128 * 1024);
+        Exception? error = null;
+        var thread = new Thread(() => error = Record.Exception(() => { deep = Walks(700); }), 128 * 1024);
         thread.Start();
         thread.Join();
+
+        Assert.Null(error);
 
         Assert.Equal((700, 1, 0), deep);
     }

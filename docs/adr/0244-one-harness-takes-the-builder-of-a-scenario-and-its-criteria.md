@@ -83,8 +83,8 @@ On 2026-12-15 the owner said "start" and answered four questions:
 
    The tables of the bookcase and of the lamp move from their test classes into the fixtures, apart from the builders, so a
    wrong size or place in a builder fails a criterion. The builder of the SIXpack moves from its test class into
-   `SixpackCase`. The special tests stay in their own files: the 150 turns of a module of the bookcase, the intersections of
-   the pairs of the lamp that the bound refused, and the walk, the proposals and the URDF file of the SIXpack.
+   `SixpackCase`. The special tests stay in their own files: the 150 turns of a module of the bookcase and the intersections
+   of the pairs of the lamp that the bound refused (until TASK-0645), and the walk, the proposals and the URDF file of the SIXpack.
 
 ## Consequences
 

@@ -72,7 +72,8 @@ writes:
     - docs/adr/0275-some-tests-run-on-linux-only.md
     - docs/adr/0283-a-prism-in-a-passage-before-the-sweeps.md
     - docs/adr/0290-a-merge-waits-for-the-quick-check-of-the-pc.md
-    - docs/design/lane/done.json
+    - .github/workflows/ci.yml
+    - Engine.Tests/Governance/KeptBooleanCollectionGateTests.cs
     - docs/design/lane/order.template.md
     - docs/design/order.md
     - docs/fr/choix-faits-sans-toi.md
@@ -133,32 +134,32 @@ See the ledger entry v0.634. The table gives each removed test and the small tes
 | `GetConnectorsQueryTests.An_Extrude_Of_A_Circle_Gives_Its_Axis_And_Each_Other_Curved_Face_Has_No_Frame` | `GetConnectorsQueryTests.The_Side_Of_A_Cone_And_Of_An_Arc_Have_No_Frame`, `GetConnectorsQueryTests.An_Extrude_Of_A_Circle_Gives_Its_Axis_And_Its_Item`, `GetConnectorsQueryTests.The_Surface_Of_A_Sphere_Has_No_Frame` |
 | `JointTests.A_Curved_Face_That_Is_Not_The_Side_Of_A_Cylinder_Is_No_Connector` | `JointTests.The_Side_Of_A_Cone_Is_No_Connector` |
 | `RegenerationTests.Each_Live_Body_Has_The_Solid_That_A_Build_From_Nothing_Gives_After_Each_Command` | `RegenerationTests.A_Cut_Whose_Operand_Fails_Has_The_Fault`, `RegenerationTests.An_Edit_Of_One_Operand_Keeps_The_Distance_In_Effect_Of_The_Other` |
-| `FeatureListTests.The_Fold_Gives_What_A_Walk_Of_The_Whole_Log_Gives_After_Each_Command` | the other tests of `FeatureListTests` |
+| `FeatureListTests.The_Fold_Gives_What_A_Walk_Of_The_Whole_Log_Gives_After_Each_Command` | `FeatureListTests.The_Fold_Of_A_Written_Log_Gives_What_The_Walk_Gives` |
 | `DocumentWriteGateTests.Each_Query_Of_The_Catalog_Leaves_The_Document_And_The_Events_As_They_Were` | `DocumentWriteGateTests.No_Query_Of_The_Catalog_Changes_The_Document_The_Events_Or_The_Geometry`, `DocumentWriteGateTests.No_Query_Of_The_Screws_Changes_The_Document_The_Events_Or_The_Geometry` |
 | `DocumentSessionConcurrencyTests.Commands_Queries_And_Snapshot_Copies_In_Parallel_Never_Overlap` | `DocumentSessionConcurrencyTests.Each_Call_Waits_While_A_Read_Holds_The_Section`, `DocumentSessionReentryTests.A_Query_Handler_That_Calls_The_Session_Gets_An_Exception` |
 | `PoseSequenceTests.Twenty_Poses_Through_The_Preview_Give_The_Overlap_Of_One_Pose_And_Change_Nothing` | `PoseSequenceTests.A_Pose_Through_The_Preview_Gives_The_Overlap_Of_A_Body_That_Only_Moves`, `PoseSequenceTests.A_Body_That_Only_Slides_Or_Only_Turns_Is_Checked_Again` |
-| `ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit` | the other tests of `ProposalPreviewTests` |
+| `ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit` | `ProposalAcceptTests.The_Checks_Of_One_Preview_Share_One_Bound_Of_Work`, `ProposalPreviewTests.A_Pair_That_The_Piece_Limit_Refuses_Spends_No_Work_Of_The_Preview` |
 | `DocumentEndpointTests.A_Name_That_Is_Not_A_Plain_File_Name_Is_Refused` | `DocumentEndpointTests.Each_Name_That_Is_Not_A_Plain_File_Name_Is_Refused` |
 | `HttpConcurrencyTests.Queries_And_Commands_In_Parallel_Get_No_Http_500` | `HttpConcurrencyTests.No_Route_Reads_The_Document_Or_The_Backend_Of_The_Host` |
 | `HostGuardTests.A_Change_Of_The_Configuration_File_After_The_Start_Starts_No_Endpoint` | `HostGuardTests.A_Reload_Of_The_Configuration_After_The_Start_Starts_No_Endpoint` |
 | `EngineHostStopTests.A_Stop_Frees_The_Backend_Only_After_The_Running_Command_Ends` | `EngineHostStopTests.A_Stop_And_A_Disposal_Free_The_Backend_Only_After_The_Running_Command_Ends` |
 | `SectionCutTests.The_Cut_By_A_Plane_Gives_The_Section_Of_The_Subtract_Of_A_Box` | `SectionCutTests.A_Section_Has_The_Length_Of_Its_Parent_In_Each_Look`, `SectionCutTests.A_Cut_Through_A_Point_Far_From_The_Solid_Is_Closed`, `SectionCutTests.A_Cut_On_A_Face_In_Pieces_Has_No_Cap`, `SectionCutTests.A_Cut_Of_Two_Pieces_With_A_Gap_Is_Closed` |
 | `SectionCutTests.The_Cut_Of_A_Sphere_Splits_Far_Fewer_Polygons_Than_The_Subtract_Of_A_Box` | `SectionCutTests.A_Cut_Splits_Each_Polygon_One_Time_And_Its_Cap_Has_Few_Walls` |
-| `SheetViewTests.A_Read_Of_Three_Views_Of_A_Sphere_Gives_Its_Circles` | the other tests of `SheetViewTests` |
+| `SheetViewTests.A_Read_Of_Three_Views_Of_A_Sphere_Gives_Its_Circles` | `SheetViewTests.The_Curves_On_The_Paper_Have_The_Size_Of_The_Design_At_The_Scale_Of_The_View`, `SheetViewTests.A_Read_Builds_The_BRep_Again_When_A_Body_Changes_And_Keeps_None_Of_A_Body_That_Is_Gone` |
 | `SheetViewTests.A_View_Of_Any_Length_Gives_The_Curves_Of_The_Design` | `SheetViewTests.A_Frame_Of_Any_Length_Has_A_Finite_Length_And_Eye`, `SheetViewTests.The_Curves_On_The_Paper_Have_The_Size_Of_The_Design_At_The_Scale_Of_The_View`, `ViewCurvesTests.A_Frame_Of_Any_Length_Gives_The_Curves_Of_The_Design` |
 | `ViewCurvesTests.The_Outline_Of_A_Sphere_Is_One_Whole_Circle` | `ViewCurvesTests.The_Outline_Of_A_Sphere_Is_The_Circle_Of_The_Design` |
 | `PlaceBodyTests.The_Mass_Of_A_Cut_Of_A_Placed_Result_Of_A_Step_Has_Its_Centre_In_Its_Place` | `PlaceBodyTests.The_Mass_Of_A_Cut_Of_A_Placed_Step_Moves_One_Time`, `PlaceBodyTests.The_Mass_Of_A_Placed_Cut_Moves_From_The_Place_Of_Its_First_Body` |
 | `PlaceBodyTests.The_Section_Of_A_Sheet_Cuts_A_Placed_Body_In_Its_Place` | `PlaceBodyTests.A_Section_Cuts_A_Placed_Body_In_Its_Place` |
 | `CreateSphereAndTorusCommandTests.A_Sphere_Cuts_A_Hole_Of_One_Name` | `KernelWorkTests.The_Work_Of_A_Subtract_Stays_Below_A_Bound`, `KernelWorkTests.A_Point_Near_The_Plane_Needs_No_Exact_Sign`, `KernelWorkTests.Each_Walk_Of_A_Deep_Tree_Needs_A_Small_Stack_Only` |
 | `PrimitiveSizeTests.A_New_Diameter_Of_The_Collar_Rebuilds_The_Knob_And_The_Check_Reads_It` | `PrimitiveSizeTests.The_Check_Of_A_Pair_Reads_The_New_Size`, `PrimitiveSizeTests.A_Placed_Box_Keeps_Its_Place_And_Takes_Its_First_Size_Again` |
-| `BookcaseScenarioTests.A_Stale_Proposal_Asks_Again_Only_When_Its_Result_Differs` | `ProposalAcceptTests` |
+| `BookcaseScenarioTests.A_Stale_Proposal_Asks_Again_Only_When_Its_Result_Differs` | `ProposalAcceptTests.A_Commit_That_Changes_The_Result_Applies_Nothing_And_Shows_The_New_Preview`, `ProposalAcceptTests.A_Commit_That_Does_Not_Change_The_Result_Runs_One_Fork_And_Applies` |
 | `BookcaseScenarioTests.The_Proposal_Of_A_Wider_Module_Previews_Its_Result_And_Keeps_Each_Reference` | `InstanceTests.A_Preview_Measures_An_Instance_Whose_Shape_Changes` |
 | `ScenarioHarnessTests.The_Lamp_Support_Meets_Each_Criterion` | `NearestTreeTests.The_Tree_Gives_The_Answer_Of_The_Loop_Over_Each_Pair`, `NearestTreeTests.Two_Rows_Of_Pieces_Need_Few_Tests`, `NearestTreeTests.The_Limit_Of_Work_Is_Above_The_Need_Of_The_Lamp` |
 | `BookcaseCaseTests.One_Hundred_And_Fifty_Turns_Of_A_Module_About_Its_Hinge_Keep_Its_Box_And_Replay_The_Same` | `KernelWalkTests.The_Walk_Of_450_Steps_Fits_In_The_Stack` |
-| `LampSupportCaseTests.Each_Pair_That_The_Bound_Refuses_Shares_No_Volume` | tests on cubes and on one curved body |
+| `LampSupportCaseTests.Each_Pair_That_The_Bound_Refuses_Shares_No_Volume` | `UnionIntersectCommandTests.Touching_And_Apart_Cubes_Join_And_Share_No_Volume`, `CheckInterferenceQueryTests.A_Curved_Body_Is_Checked_On_Its_Facets_With_The_Mark_Of_A_Mesh` |
 | `AgentForkTests.An_Agent_Builds_40_Commands_On_The_Shelf_And_The_Person_Accepts_Them_In_One_Step` | `AgentForkTests.An_Accept_Empties_The_Fork_And_Moves_Its_Base` |
-| `AgentForkTests.The_Fork_Refuses_Undo_And_Holds_At_Most_256_Commands` | `AgentForkTests.The_Fork_Refuses_The_Command_After_The_Limit` |
-| `SideFilterTests.The_Filter_Gives_The_Exact_Side_Of_Each_Vertex_Of_A_Sphere` | the other tests of `SideFilterTests` |
+| `AgentForkTests.The_Fork_Refuses_Undo_And_Holds_At_Most_256_Commands` | `AgentForkTests.The_Fork_Refuses_The_Command_After_The_Limit`, `AgentRouteTests.On_The_Desktop_The_Fork_Refuses_An_Unknown_Name_And_Undo` |
+| `SideFilterTests.The_Filter_Gives_The_Exact_Side_Of_Each_Vertex_Of_A_Sphere` | `SideFilterTests.A_Point_On_A_Plane_Or_A_Tiny_Distance_From_It_Gets_The_Exact_Side` |
 | `PairCheckWorkTests.The_Tree_Gives_The_Pair_Of_The_Loop_Over_Each_Pair_Of_Pieces` | `PairCheckWorkTests.Of_Pairs_At_One_Distance_The_Tree_Gives_The_First_Of_The_Loop_And_Each_Lower_Limit_Stops_It`, `PairCheckWorkTests.Far_Pieces_Cost_Few_Tests` |
 | `CheckInterferenceQueryTests.Two_Spheres_Apart_Need_Few_Tests_And_A_Check_Stops_At_Its_Limit` | `CheckInterferenceQueryTests.The_Exact_Intersection_Counts_In_The_Work_And_One_Test_Less_Stops_The_Check` |
 | `MeshCrossingsTests.The_Class_Of_Each_Pair_With_The_Bracket_Is_The_Class_Of_The_Exact_Intersection` | `MeshCrossingsTests.Two_Faces_Of_One_Plane_Are_Evidence_Only_With_A_Shared_Area_And_One_Direction`, `MeshCrossingsTests.The_Walk_Finds_The_Evidence_At_Each_Piece_Of_A_Side`, `MeshCrossingsTests.A_Mesh_Whose_Ray_Goes_Through_A_Wall_Of_The_Other_Is_Apart`, `MeshCrossingsTests.A_Mesh_Inside_A_Mesh_Whose_Rays_Each_Meet_A_Corner_Takes_The_Exact_Intersection` |

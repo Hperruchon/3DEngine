@@ -19997,5 +19997,5 @@ These guards are weaker or gone now:
 - The early release of the section by four methods of the session has no guard.
 - The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
 
-Test list: 12 fewer tests, so it holds 4302 (2657 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+Test list: 16 fewer tests, so it holds 4302 (2657 in `Engine.Tests`). The entry of v0.633 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51680107455 of `654170fc` on main goes on. The runs of `4b537a48` and of `86046833` go on.

@@ -32,8 +32,9 @@ public sealed class KernelWalkTests
         }
 
         var used = 0L;
+        Exception? error = null;
         var walk = new Thread(
-            () =>
+            () => error = Record.Exception(() =>
             {
                 var top = Address();
                 KernelProjection.Local(Guid.NewGuid(), FeatureGraph.Of(log), step.CommandId, _ =>
@@ -41,11 +42,12 @@ public sealed class KernelWalkTests
                     used = top - Address();
                     return new DatumResolver.ExtrudeState(null, 1);
                 }, _ => null);
-            },
+            }),
             16 * 1024 * 1024);
         walk.Start();
         walk.Join();
 
+        Assert.Null(error);
         Assert.True(used > 0 && used < ThreadStack, $"The walk of 450 steps takes {used} bytes of the stack, and a thread has {ThreadStack}. Put the new case of KernelProjection.Solid in a method of its own.");
     }
 
