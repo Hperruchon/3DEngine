@@ -864,6 +864,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.273 — Projects that v0.622 wrote open at each test with the same design. v0.634, TASK-0800.
 - P0.293 — The slow tests that the owner does not want are gone, and small tests hold their rules. v0.635, TASK-0645.
 - P0.296 — Five rules make the run fast and stop work that is done two times. v0.636, TASK-0652.
+- B2.0 — The expected answers of block B2: the units, five bad data sheets and a thin wall. v0.637, TASK-0649.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1511,7 +1512,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. | 2 |
+| B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
 | B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. | 2 |
 | B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. | 2 |
