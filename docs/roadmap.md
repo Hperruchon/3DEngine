@@ -859,6 +859,8 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.272 — The plan, its sheets and the accepted mock-up are in the repository. v0.629, TASK-0644.
 - P0.294 — Four lanes work at the same time, two for each list of rows. v0.630, TASK-0646, ADR-0291.
 - P0.295 — The triangles of a hole follow a new size of a box or of a cylinder. v0.631, TASK-0647.
+- P0.282 — The three programs that check our numbers have a pin and a checked download. v0.632, TASK-1200, ADR-0600.
+- P0.276 — A folder starts the desktop with a double click, with no .NET on the PC. v0.633, TASK-1600.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1478,7 +1480,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. | preparation |
+| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
 | P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. | preparation |
 | P0.285 | The old documents leave the repository. | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
@@ -1765,7 +1767,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | P0.273 | W1. Old projects open at each test. | preparation |
 | P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. | preparation |
-| P0.276 | W4. Double-click start. | preparation |
+| P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. | preparation |
 | P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. | preparation |
