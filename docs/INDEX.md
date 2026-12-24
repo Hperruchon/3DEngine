@@ -53,6 +53,9 @@ it is not correct and it must not be used.
 | `README.md` | The first page of the repository, in French and in English: what the project is, a picture, and how to run the program. |
 | `docs/fr/ce-que-l-app-sait-faire.md` | In French, for the owner: what the program can do today, in the window, through an agent or not at all (TASK-0637). |
 | `docs/fr/ou-on-en-est.md` | In French, for the owner: the present stage, the decisions, what waits for the owner and the known faults (TASK-0637). |
+| `docs/fr/choix-faits-sans-toi.md` | In French, for the owner: each choice that an agent made in his place during the run, and how to take it back (ADR-0289, TASK-0640). |
+| `docs/design/order.md` | The order of work after the go of the owner: the rows, the two lanes, the shared files, the stops and the rules of the run. `docs/design/lane/render.js` writes it. Do not change it by hand (ADR-0289). |
+| `docs/design/lane/` | The data of `docs/design/order.md`: the rows of each lane, the parked rows, the template, `docs/design/lane/check.js`, which plays the two lanes, `docs/design/lane/done.json`, which holds the rows that are Done, and `docs/design/lane/parked-rows.json`, which holds the rows that wait. Only `eng/lane/lane.js` changes the last two. |
 | `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
 | `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
 | `.ignore` | The folders that a search with ripgrep does not read: the reviews, the tasks, the archive and the history map. A search that names one of these folders reads it (TASK-0637). |
@@ -76,6 +79,9 @@ it is not correct and it must not be used.
 | `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS` | The pull request form, and the owner of each surface. |
 | `eng/write-set-cutoff.txt` | The commit after which the write-set gate applies. |
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |
+| `eng/lane/lane.js` | The tool of the lanes: it takes a lane with a lock in the common git folder, says if the lane is still yours, and prints the next free row (ADR-0289). `LaneToolTests` runs it. |
+| `eng/lane/restart.js` | The program of the scheduled task of the PC: it starts a session for a lane that has no live lock, and none for a lane that waits (ADR-0289). |
+| `eng/lane/store.js` | The files of the locks, which the two programs share: one program at a time, and a write that no reader sees in part (ADR-0289). |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
 | `eng/bookcase-compare/` | The program that compares the builder of the bookcase of K10a with the document file of the owner, which is not in the repository. The owner runs it with `dotnet run --project eng/bookcase-compare [-- <file.3de>]`; the pipeline builds it and does not run it (TASK-0431, finding T186). |
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |

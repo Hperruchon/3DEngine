@@ -293,7 +293,8 @@ names. Do not read all of them.
 | [0285](0285-a-gate-follows-each-value-to-a-code.md) | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string | Accepted | Diagnostics, governance | — | — |
 | [0286](0286-a-frozen-body-reads-the-sketch-at-its-step.md) | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step | Accepted | Assembly | 0265 | — |
 | [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Accepted | Contracts, clients | 0060 | — |
-| [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Accepted | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | — |
+| [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289 |
+| [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Accepted | Process, run | 0288 | — |
 
 ## Topics
 
@@ -309,7 +310,9 @@ names. Do not read all of them.
 ## Adding an ADR
 
 1. Use the form in `docs/templates.md`, section 1.
-2. Number sequentially. The status is `Proposed` until the owner accepts the record.
+2. Number sequentially. The status is `Proposed` until the owner accepts the record. During the run of
+   `docs/design/order.md`, another agent accepts it on the three conditions of ADR-0289, and the record goes in the
+   list `docs/fr/choix-faits-sans-toi.md`. The numbers of each lane are in section 4 of that file.
 3. If the record amends an earlier ADR, add the entry in its "Amended by" column above, and change
    the text of the earlier ADR in the same commit (`docs/templates.md`, section 1, "An ADR agrees
    with the code").

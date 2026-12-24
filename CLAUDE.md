@@ -35,29 +35,33 @@ A session starts in this order:
 
 1. Read this file.
 2. Read the last entry in `docs/CURRENT-STATE.md`. It is the authority for "does X exist".
-3. Take the first task in `docs/roadmap.md` order whose status is `Ready` and whose `depends-on`
-   tasks are `Done`.
+3. Take your lane: `node eng/lane/lane.js take B` or `take S`. Then take the first row of your lane that
+   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes
+   the first task in `docs/roadmap.md` order whose status is `Ready` and whose `depends-on` tasks are `Done`.
 4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
 5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
 
-No code of the app starts before the owner says that the whole plan is finished (2026-12-23, ADR-0288 item 10).
-Until then, step 3 gives a task of documents, gates or planning only.
+The owner said on 2026-12-24 that the plan is finished, and he gave the go (ADR-0289). `docs/design/order.md` gives the
+order of the rows, the two lanes and the rules of the run. Two sessions never work in one lane: before each commit, each
+push and each merge, run `node eng/lane/lane.js mine <lane> <session>`. If it fails, stop at once.
 
 The charter says if you can act. This file says where. The relevant ADR says how. The ledger says
 what exists. Find the minimum information.
 
 A session ends only in these conditions:
 
-- `docs/CURRENT-STATE.md` has a new entry. An entry is permanent. To correct one, add a new entry.
+- `docs/CURRENT-STATE.md` has a new entry. An entry of the ledger is permanent, with two exceptions that the owner gave on
+  2026-12-24: the rename of P0.286 changes old names in old entries, and a cleaning row removes old entries. Git keeps each
+  one. To correct an entry, add a new entry.
 - The status in the task file agrees with the work.
 - The build passes and the tests pass.
 - You registered each new diagnostic code.
 - You put each open question in `docs/register.md` with a date and a time limit.
 - The task reviewed its own diff before the merge, and its block "Method" has the line "Self-review:".
 
-A codebase review is due when more than fifteen product milestones (tracks R, K, P and V) follow the last
-review, or when the owner asks for one. The build fails when it is late. A medium or low finding gets no task
-of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
+A codebase review is due when more than fifteen product milestones (tracks R, K, P and V, and each row B or S of
+`docs/design/order.md` that does not end in `.0`) follow the last review, or when the owner
+asks for one. The build fails when it is late. A medium or low finding gets no task of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
 that changes the file of an open finding corrects it. `docs/templates.md`, section 7, gives the form and the
 order of its findings. When evidence shows that the charter, a limit or
 the roadmap needs a change, report it to the owner. Do not change the charter or a limit without the owner.
@@ -140,12 +144,18 @@ Stop work and ask a question in these conditions:
   another agent has reviewed the ADR. Put it in the list for the owner at the next big stop. The exception
   needs the test that opens the set of kept old projects. Until that test exists, ask the owner. If an old
   project changes, does not open or loses information, the owner decides.
+  The go of 2026-12-24 gives a second exception for the time of the run (ADR-0289): another agent accepts each other new or
+  changed decision, if it breaks no promise of the charter, if each old project opens with the same design, and if it adds
+  no external component. The owner alone still decides when the form of the saved files, the result of an old design or the
+  role of the agent changes. Write each such choice in `docs/fr/choix-faits-sans-toi.md`.
 - You must add a diagnostic code, but you cannot register it in `docs/diagnostics.md`.
 - The change alters replay determinism or the event order, an ADR is not clear about them or about serial
-  commit, or two ADRs disagree.
+  commit, or two ADRs disagree. During the run, two ADRs that disagree on another subject do not stop the work: follow the
+  rule of the last item of this list.
 - The change crosses the authority boundary. An example is a client that reads internal state.
 - A decision and the code disagree. Report both. The owner says which one is correct. Then the same
-  task corrects the other.
+  task corrects the other. During the run, do not wait: take the choice that gives fewer results "bon", write it in the
+  decision, and put it in `docs/fr/choix-faits-sans-toi.md` (ADR-0289).
 
 A false statement about the repository is not a decision. Examples are a path that does not exist
 and a count that is wrong. Correct it in the task that finds it, and say so in the ledger entry.
@@ -183,8 +193,9 @@ Each rule here came from an error in an earlier session.
 - Do not add an abstraction for a requirement that does not exist, if a later change can add it at
   a low cost. Add a property now if a later change must rewrite the log, rewrite each command
   payload, or migrate each saved document. Give the reason in an ADR.
-- Do not add a command that changes a file outside `Engine.Core/Commands/` and
-  `Engine.Core/Hosting/HandlerCatalog.cs`. `DispatchSurfaceGateTests` enforces it (ADR-0016).
+- A new command changes no host. `DispatchSurfaceGateTests` fails when a host names a command or a query (ADR-0016). A
+  command has its handler in `Engine.Core/Commands/` and its line in `Engine.Core/Hosting/HandlerCatalog.cs`. It can also
+  change its contract, its records, its tests and its documents.
 - The quality limit for work by an agent is higher than for work by a person. If the owner cannot
   understand the work well enough to keep it, the work failed.
 - A rule in text only is a rule that an agent will break. Prefer a compile error, then a test, then

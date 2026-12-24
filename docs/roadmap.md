@@ -851,6 +851,8 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.269 — The first pages for the owner exist, and the documents hold no known false sentence. v0.622, TASK-0637.
 - P0.270 — The new charter of one page is in force, with its limits and the table of the old numbers. v0.623, TASK-0638, ADR-0288.
 - P0.281 — The charter names no person and no company. v0.624, TASK-0639.
+- P0.271 — The owner gave the go: the order of work, the tool of the two lanes and the rules of the run are in the repository.
+  v0.625, TASK-0640, ADR-0289.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1137,6 +1139,7 @@ This track removes each condition that blocks other work.
 | P0.269 | The first pages for the owner: `README.md`, what the program can do, and where the project is; the false sentences of the documents are corrected (the owner, 2026-12-22). Track 0. Done at v0.622 (TASK-0637). | 1 |
 | P0.270 | The new charter of one page, which the owner validated on 2026-12-22, replaces the old one: ten promises, the page of the limits, the table of the old numbers, and the two gates that read the charter (the owner, 2026-12-23; ADR-0288). Track 0. Done at v0.623 (TASK-0638). | 1 |
 | P0.281 | The charter names no person and no company: "Purpose" says that this is an open-source project where a person can learn (the owner, 2026-12-24). The numbers P0.271 to P0.280 belong to the new plan. Track 0. Done at v0.624 (TASK-0639). | 1 |
+| P0.271 | The go of the owner of 2026-12-24: the order of work (`docs/design/order.md`) and its data, the tool of the lanes with its locks, the program of the scheduled task, the decisions that another agent accepts during the run, and the rows of the order as milestones for the review gate (ADR-0289). Track 0. Done at v0.625 (TASK-0640). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1475,8 +1478,8 @@ the charter until 2026-12-24 (TASK-0639).
 
 ### Next
 
-No code of the app starts before the owner says that the whole plan is finished (`CLAUDE.md`, section "Workflow"). The rows of
-the new plan are not here yet.
+The owner gave the go on 2026-12-24 (ADR-0289). `docs/design/order.md` gives the rows of the plan and their order, and
+`node eng/lane/lane.js next B` prints the next free row of a lane. Row P0.272 writes one short row here for each number.
 
 Each line gives the row, what the owner gets, its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`),
 and the reason for its place. The two lanes can run at the same time (G3 A). A row of track 0 says "Track 0" in place of them.

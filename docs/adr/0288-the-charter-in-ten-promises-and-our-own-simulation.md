@@ -1,13 +1,13 @@
 ---
 id: 0288
 title: The charter is one page with ten promises, the limits have their own page, and we write our own simulation
-status: Accepted
+status: Amended
 topic: Charter, simulation
 date: 2026-12-23
 supersedes: []
 superseded-by: []
 amends: ['0058', '0118', '0126', '0157', '0207', '0208']
-amended-by: []
+amended-by: ['0289']
 affects:
   - docs/CHARTER.md
   - docs/limits.md
@@ -62,8 +62,9 @@ rounds of a part can meet in a square corner, with one radius for each step (que
    platforms", with no change of meaning. `SupportedPlatformsGateTests` reads them there.
 9. **The first package of each subject writes its own decision before its code.** The subjects are motion, strength, rounds, free
    forms and electricity, and each later subject of the same size. This record chooses no method, no name and no format for them.
-10. **No code of the app starts before the owner says that the whole plan is finished** (his answer B to question 59,
-    2026-12-23). A task of documents, gates or planning can start.
+10. **The code of the app started after the owner said that the whole plan is finished.** He said it on 2026-12-24, and he
+    gave the go (ADR-0289). Before that date, only a task of documents, gates or planning could start (his answer B to
+    question 59, 2026-12-23).
 11. **Electricity (amends ADR-0118 item 1).** The components, the wires, the battery and the circuit board are in the plan for the
     machines (his answer to question 52). The first package of electricity decides the form of its drawing, also if it draws a
     schematic.
@@ -92,3 +93,4 @@ until a task can change that code (register entry R-0105).
 ## History
 
 - 2026-12-23 · TASK-0638 · Accepted, from the answers of the owner of 2026-12-22 and 2026-12-23.
+- 2026-12-24 · TASK-0640 · ADR-0289 amends item 10: the owner gave the go, so the code of the app can start.
