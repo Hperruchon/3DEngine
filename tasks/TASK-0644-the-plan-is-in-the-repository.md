@@ -1,7 +1,7 @@
 ---
 id: 0644
 title: The plan, its sheets and the accepted mock-up are in the repository
-status: Active
+status: Done
 phase: P0.272
 opened: 2026-12-24
 depends-on: [0642]
