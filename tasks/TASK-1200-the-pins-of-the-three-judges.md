@@ -81,3 +81,4 @@ A program downloads each judge from the address of its maker, and refuses a file
   KiCad has its checksum and the signature of its maker.
 - 2026-12-24: a review by another agent gave 13 findings, and each one is corrected. 47 planted faults of 47 make a case fail.
 - 2026-12-25: the second look of the same agent gave two more cases. 50 planted faults of 50 make a case fail.
+- 2026-12-25: main taken at v0.631. The conflict was in `eng/test-floor.txt`: the counts of the two changes are added.

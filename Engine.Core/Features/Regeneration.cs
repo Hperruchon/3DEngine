@@ -77,7 +77,7 @@ internal static class Regeneration
             Through = extrude => !first.Targets(extrude) && first.Other(extrude).Sketch is { } sketch && moved.Contains(sketch.DatumId) ? sketch.DatumId : null,
         };
 
-        var solids = new Solids(document, backend, list, edit, before, planes.FrameOf);
+        var solids = new Solids(document, backend, list, graph, edit, before, planes.FrameOf);
         solids.Walk();
 
         // ADR-0059 item 3 (phase K4c, TASK-0185): after the solids, a datum on a face that a cut removed gets a fault. The
@@ -129,7 +129,7 @@ internal static class Regeneration
     // ADR-0055 item 1, walk 2: the solids. A live extrude is the end of its own chain; a consumed extrude follows its
     // chain of Translate and Subtract to the live body at its end (ADR-0039 items 2 to 7).
     private sealed class Solids(
-        Document document, IGeometryBackend backend, FeatureList list, Edit edit, Func<Guid, DatumFrame?> before, Func<Guid, DatumFrame?> after)
+        Document document, IGeometryBackend backend, FeatureList list, FeatureGraph graph, Edit edit, Func<Guid, DatumFrame?> before, Func<Guid, DatumFrame?> after)
     {
         public List<BodyRecord> Changed { get; } = [];
 
@@ -243,8 +243,13 @@ internal static class Regeneration
                 return Primitive(handle, key, sized);
             switch (list.Creator(handle))
             {
-                // ADR-0083 item 1 (TASK-0258): no edit changes a mesh body. A box or a cylinder that an edit of its size does not
-                // target keeps its solid (ADR-0245 item 3).
+                // P0.295: the solid of the handle has the first size of the box or of the cylinder. With a new size in effect, the step
+                // runs again with that size, also when the edit has another target.
+                case CreateBoxCommand or CreateCylinderCommand when list.HasNewSize(handle):
+                    return Primitive(handle, key, list.Creator(handle)!);
+
+                // ADR-0083 item 1 (TASK-0258): no edit changes a mesh body. A box or a cylinder with its first size keeps its solid
+                // when the edit does not target it (ADR-0245 item 3).
                 case CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand:
                     return (handle, false, null);
 
@@ -358,7 +363,8 @@ internal static class Regeneration
         }
 
         // ADR-0198 item 6: the step of a Hole. The tool comes from the solid of the body in the state after the edit, with no check
-        // of the point, so the hole follows a face that the edit moves. The tool goes under a key of the key of the step.
+        // of the point, so the hole follows a face that the edit moves. The graph holds the new size of a box or of a cylinder
+        // (P0.295). The tool goes under a key of the key of the step.
         private (Guid Key, bool Changed, string? Failure) EvaluateHole(Guid handle, Guid key, HoleCommand hole)
         {
             var (source, changed, failure) = Evaluate(hole.BodyId);
@@ -368,7 +374,7 @@ internal static class Regeneration
                 return (handle, false, null);
             if (backend.TryGet<IExtrudeOps>() is not { } extrude || backend.TryGet<IBooleanOps>() is not { } boolean)
                 return (handle, false, "the active backend does not implement IExtrudeOps and IBooleanOps");
-            var (body, reason) = KernelProjection.Local(document.DocumentId, FeatureGraph.Of(document), hole.BodyId, StateAfter, after);
+            var (body, reason) = KernelProjection.Local(document.DocumentId, graph, hole.BodyId, StateAfter, after);
             if (body is null)
                 return (handle, false, $"the Hole '{handle}': {reason}");
             var (shape, _, message) = HoleTool.Of(hole, body, list.BodyPlacement(hole.BodyId, list.Order(hole.CommandId)), check: false);
