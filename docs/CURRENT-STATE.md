@@ -20066,3 +20066,21 @@ and the file takes this stricter reading.
 
 New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.638 — The expected answers of the rounds and the chamfers exist before their code (B3.0, TASK-0650)
+
+`Engine.Tests/Rounds/Cases/` holds 46 cases for the rows B3.1 to B3.4, each with its calculation and one planted error. Their programmer
+must not change them. No program of the app changes, and no test reads these files yet.
+
+- The four proofs of the sheet (`docs/design/annex.md`, section 7) came out again: 50, 57.942496, 58.282977 and 178,568.282763 mm3.
+- A second agent calculated 94 values of the first 38 cases again, with no difference. The cases after the review have one calculation.
+- A tap on an edge that ends at a round of the same step takes the whole smooth line (`screens.md` C27). So a second tap on a box can take
+  two edges.
+- These are refused, because the sheet gives no shape: a chamfer and a round at one corner, an outside edge that ends at an inside corner,
+  a round that takes a whole face, and the edge beside an arc that a person drew.
+
+A review by another agent asked for corrections, and the most important was the interval of a ball with facets: it did not catch
+its own planted error. The review read the corrections one time and found nothing more.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.

@@ -893,6 +893,7 @@ A case has a prefix that is not a phase. Two sheets both use "M1", three use "C1
 | `FIT-` | annex §4 | Fits |
 | `DAT-` | bad sheets, units (B2.0) | Data |
 | `REP-` | nervures M6-n | Repeat |
+| `RND-` | annex §7 | Rounds |
 | `MAK-` | nervures M7-n | Making |
 | `FAM-` | autres M1 to M31 | Making |
 | `FREE-` | forme-libre C1 to C40 | FreeForm |
