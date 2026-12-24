@@ -226,8 +226,8 @@ public static class EngineSurface
                 continue;
 
             return $"The surface binds to a loopback address only, and '{url}' is not one. "
-                + "Use http://127.0.0.1:<port> or http://localhost:<port>. See docs/CHARTER.md, "
-                + "section \"Target consumers\", and ADR-0019 section 5.";
+                + "Use http://127.0.0.1:<port> or http://localhost:<port>. See docs/limits.md, "
+                + "section \"The rules of construction\", and ADR-0019 section 5.";
         }
 
         return null;

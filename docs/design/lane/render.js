@@ -17,7 +17,7 @@ const n={B:0,S:0,a:0};const rows=[];for(const l of 'BS')for(const b of L[l])for(
 const all=n.B+n.S,rev=play.REVIEWS,m=all-1+rev;
 const gap=(a,b)=>Math.abs(play.stops[a]-play.stops[b]),gaps=[Math.max(gap('S3.12','B5.9'),gap('S3.12','S6.8'),gap('B5.9','S6.8')),gap('S7.17','B8.2')];
 const list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('');
-const v={STEPS:play.STEPS,COUNTED:play.COUNTED,LASTB:play.LASTB,LASTS:play.LASTS,HELPED:play.HELPED,HELPBLOCKS:list(play.HELPBLOCKS),IDLE:play.IDLE,HELPSTEPS:play.HELPSTEPS,ABSENT:play.ABSENT,ABSENTB:play.ABSENTB,ABSENTS:play.ABSENTS,
+const v={STEPS:play.STEPS,COUNTED:play.COUNTED,LASTB:play.LASTB,LASTS:play.LASTS,HELPED:play.HELPED,HELPBLOCKS:list(play.HELPBLOCKS),IDLE:play.IDLE,EMPTY:play.EMPTY,HELPSTEPS:play.HELPSTEPS,ABSENT:play.ABSENT,ABSENTB:play.ABSENTB,ABSENTS:play.ABSENTS,
   MA:play.stops['S3.12'],BA:play.stops['B5.9'],MB:play.stops['S6.8'],BB:play.stops['B8.2'],MC:play.stops['S7.17'],BC:play.stops['B10.6'],MD:play.stops['S10.9'],GAPA:gaps[0],GAPB:gaps[1],GAPMAX:Math.max(...gaps),
   ALL:all,TODO:all-1,NB:n.B,NS:n.S,REV:rev,MERGES:m,ADR:rows.filter(r=>/ADR/.test(r[5])&&!/no ADR/.test(r[5])).length};
 t=t.replace(/\{\{([A-Z]+)\}\}/g,(x,k)=>{if(!(k in v))throw k;return v[k];});

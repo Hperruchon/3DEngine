@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Engine.Tests.Http;
 
-// docs/CHARTER.md, target consumers: Engine.Api.Http binds to localhost only.
+// docs/limits.md, "The rules of construction": each host binds to localhost only.
 // ADR-0019 §5: the desktop listens on the loopback address only. Finding E15 of
 // the codebase review of 2026-09-30: no source checked the address, a WebSocket
 // upgrade with a foreign Origin was accepted, and a command with a foreign Host

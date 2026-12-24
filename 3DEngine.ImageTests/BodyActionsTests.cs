@@ -70,7 +70,7 @@ public class BodyActionsTests
     private static PointerSample Mouse(double x, double y, PointerButtons buttons, PointerPhase phase, ulong ms)
         => new(DeviceKind.Mouse, 1, 0, x, y, 1, buttons, KeyModifiers.None, phase, ms * Ms);
 
-    // Anti-objective 7 and objective 9 of docs/CHARTER.md: select A, hide B at its point, hide the
+    // Promise 8 of docs/CHARTER.md: select A, hide B at its point, hide the
     // selection, then show all; by touch and by mouse and keyboard.
     [Fact]
     public async Task A_Touch_Script_And_A_Mouse_Script_Give_The_Same_Command_Log()

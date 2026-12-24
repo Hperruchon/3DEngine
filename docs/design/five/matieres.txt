@@ -1,0 +1,142 @@
+## blocking
+- C24 as a minimum. The draft treats 24 MPa as a value that can give 'bon'. It is a low class value: the 5th percentile, so about 5 percent of the pieces can be weaker. A Eurocode 5 guide also reduces it before any comparison: design value = kmod x value / 1.3, with kmod 0.60 for a permanent load. So 24 MPa becomes about 11 MPa (my calculation). A direct comparison with 24 gives a false 'bon'. Corrected in the page. Source read: Design of timber structures, Volume 2, UK edition 1:2022, sections 3.1, 3.2 and 3.4.1, https://www.universityofgalway.ie/media/timberengineeringresearchgroup/Design-of-timber-structures_Volume2_Rules-and-formulas-according-to-Eurocode-5.pdf. The French coefficients are to be verified.
+- Domain of C24. The scope of EN 338 says timber for structural use, and the class refers to EN 14081-1. A shop board with no marking has no right to C24. The draft also applied C24 to a small 10 x 4 mm bar. Corrected: a board with no marking gives 'pas vérifié', and the small bars are only tests of the formula with given numbers.
+- Partly filled print. The draft gives 'ça dépend' for a part at 25 percent infill with a maker sheet made at 100 percent. The value is outside its own conditions, so the draft breaks its own rule. Corrected: strength and stiffness are 'pas vérifié' until a measurement.
+- The home bar does not measure strength. It gives stiffness only, for one direction. The draft question says that a measurement lifts 'ça dépend' for a part that bends OR breaks. Corrected: five bars for each direction give the stiffness. For breaking, bars or a part must be loaded until they break.
+- 'Bon' needs more than a minimum. The minimum applies to one product form, one thickness and one state, and the bought material must really be that product. The maker sheets themselves refuse to be a guarantee (Ovako: illustrative only; Aalco: indicative only). A safety margin must also be written beside the verdict. The page now lists these conditions. The value of the margin is not chosen here and has no source yet.
+- The only question is already answered. His worst failure is a false 'it works', and 'ça dépend' is his own word. Option B contradicts the first and option C blocks almost everything. An agent can decide A, so I removed the question.
+- US Wood Handbook. The draft puts it in the list of sources that the app can carry and says that the rule for other countries was not checked. The page that it cites answers this: the notes say that the US rule does not remove protection in other countries. Do not ship its tables. Type a few values with their source. Source read: https://www.law.cornell.edu/uscode/text/17/105
+- Repository, before any code: line 196 of docs/CHARTER.md is the real lock (materials are in the list 'do not build under a current task'). Lines 93-94 and ADR-0207 item 1 also say that the engine computes no stress, so 'ça plie' and 'ça casse' are blocked too. The draft names only lines 25, 91 and 92. The owner must accept the charter change once, together with the other charter changes of this phase.
+
+## falseFacts
+- 'Up to 0.9 when it is wet' (wood friction). The handbook gives 0.7 to 0.9 near fibre saturation, and it says that friction DEcreases when the surface is flooded with water. These are sliding values.
+- 'About 3.1 to 4.5 millionths per degree' (wood along the grain) has a missing condition: the values are for completely dry wood. The correction of the printed 0.000031 is right (0.0000017 per F x 1.8 = 0.0000031 per K).
+- 'Onshape gives zero mass' is incomplete. Onshape also warns that a part has no material and turns the mass icon red (https://cad.onshape.com/help/Content/massprops-ps.htm). It is not a silent error like water density.
+- 'A calliper reads 2.9 mm to about 3 percent' has no source. It is true only if the reading error is 0.1 mm (0.1 / 2.91 = 3.4 percent). The thickness error is larger: 0.1 mm on 4 mm changes the calculated stiffness by about 8 percent.
+- 'In another study the infill changes little' is too strong. The medians go from 35.2 to 41.8 MPa between 10 and 90 percent infill, which is 19 percent. At 100 percent it is 39.6 MPa.
+- 'EN 10025-2: a revision is in development since July 2026'. The page gives the stage 'to be revised' on 13 July 2026, and a revision project with no date.
+- 'Citer leur numéro est libre' (draft page) has no source. Removed. Only the price of EN 338 was seen (23.92 euros), so 'les lire est payant' for all norms is also not proven.
+- 'PLA cubes changed by 8 to 9 percent' is the maximum. It depends on the layer thickness and the height of the part, and the across direction changes much less. The 8 to 9 percent is in the abstract; the text says about 8 percent.
+- 'At 5 degrees it holds' is not a general fact for PLA. The range 0.12 to 0.38 comes from the abstract of one study, for static friction. It is a calculation case with given numbers, not a promise for his parts.
+- The draft puts three kinds of value in one row with one common state: PLA 35 (typical), C24 14.5 (low class value), aluminium 290 (minimum). The aluminium density and stiffness are typical values, not minimums. The page now gives the kind in each cell.
+
+## pageFr
+## Matières
+
+Chaque matière a une fiche. Chaque valeur montre son chiffre, son sens, sa source et son état. Une valeur absente reste absente : l’app n’en invente jamais une.
+
+### Quatre choses séparées
+
+| Quoi | Où | Exemple |
+| --- | --- | --- |
+| Matière | une fiche, copiée dans ton projet | PLA Basic |
+| Fabrication | sur la pièce | sens des couches ou du bois, remplissage |
+| Frottement | entre deux matières | PLA sur PLA |
+| Aspect | sur la pièce | bleu, texture |
+
+Changer la couleur ne change aucun calcul.
+
+### Les valeurs utiles, dans l’ordre
+
+| Question | Valeur |
+| --- | --- |
+| Combien ça pèse ? | densité si la pièce est pleine, sinon la pièce pesée |
+| Ça glisse ? | frottement des deux matières |
+| Ça plie ? | rigidité, selon le sens |
+| Ça casse ? | résistance, selon le sens |
+| Et s’il fait chaud ? | dilatation, température limite |
+
+### Trois fiches d’exemple
+
+1 MPa, c’est la force de 1 newton (environ 100 g) sur 1 mm².
+
+| | PLA Basic imprimé plein | Bois de structure C24 | Aluminium 6082 T6, profilé ouvert, 5 mm au plus |
+| --- | --- | --- | --- |
+| Densité, kg/m³ | 1240, typique | 420, moyenne | 2710, typique |
+| Rigidité, MPa | 2580 le long des couches, 2060 en travers, typique | 11 000 dans le fil, 370 en travers, moyenne | 70 000, typique |
+| Traction avant rupture, MPa | 35 le long des couches, 31 en travers, typique | 14,5 dans le fil, 0,4 en travers, valeur basse de la classe | 290, minimum |
+| Reste tordu à partir de, MPa | absent | absent | 250, minimum |
+| 100 mm chauffés de 30 °C | absent | absent : l’humidité compte souvent plus | + 0,07 mm, calculé |
+| Chaleur | ramollit vers 57 °C sous une petite charge | absent | absent |
+| Source | fiche du fabricant, V3.0 | norme EN 338, lue dans deux copies, pas dans la norme | fiche du fabricant, 03/2023 |
+
+### Ce que l’app répond
+
+| Elle connaît | Elle dit |
+| --- | --- |
+| Un minimum fait pour ce produit, cette épaisseur et ce sens | **bon** ou **refusé**, avec la marge écrite à côté |
+| Une valeur basse et une haute, et la réponse change entre les deux | **ça dépend** |
+| Une valeur typique seulement | **ça dépend**, ou **refusé** si même la valeur haute ne suffit pas |
+| Rien, ou une valeur mesurée dans d’autres conditions | **pas vérifié**, avec le nom de ce qui manque |
+| Une fiche, un sens ou un réglage qui a changé | **périmé** |
+
+Deux pièges évités :
+
+- **Le bois.** Pour C24, la fiche dit 24 MPa en flexion. Mais environ 5 pièces sur 100 peuvent faire moins, et le bois tient moins bien une charge qui reste. Un guide de calcul descend à environ 11 MPa pour une charge permanente (coefficients français à vérifier). Une planche sans marquage n’a pas droit à la classe C24 : pas vérifié.
+- **L’aluminium.** Le minimum change avec l’épaisseur et la forme. L’app demande donc les deux, et le nom exact du métal acheté.
+
+### Les pièces imprimées
+
+Le fabricant a testé des barres pleines, chauffées 8 heures à 55 °C. Ta pièce est différente.
+
+Dans une étude, 25 % de remplissage donne 26 MPa au lieu de 60. Dans une autre, on reste entre 35 et 42 MPa, car les parois font l’essentiel du travail. L’app ne calcule donc pas la résistance à partir du remplissage. Si la pièce n’est pas pleine, l’app prend les valeurs mesurées à 25 % comme valeurs basses. Moins de 25 % : pas vérifié. Pièce de plus de 2,4 mm, remplissage pas connu : ça dépend au mieux.
+
+Pour mesurer la rigidité : cinq petites barres par sens, avec ton filament et tes réglages. Pour savoir quand ça casse, il faut aller jusqu’à la casse. Ce n’est jamais obligatoire. La méthode est calculée, pas encore essayée.
+
+### Les normes
+
+Elles donnent les noms, les essais et les classes. Parmi celles regardées, aucune n’est une bibliothèque gratuite de valeurs. On recopie donc peu de valeurs, chacune avec sa source, et jamais le texte d’une norme.
+
+### Premiers cas d’essai
+
+- Un cube plein de 20 mm pèse 9,9 g en PLA et 21,7 g en aluminium. Sans matière : pas vérifié, et jamais 0 g.
+- PLA sur PLA en pente, avec un frottement donné de 0,12 à 0,38 : à 5° ça tient, à 15° ça dépend, à 25° ça glisse. Ces chiffres viennent d’une seule étude.
+- La même barre en bois, coupée en travers du fil : le calcul donne environ 30 fois plus de flexion. L’app doit montrer que le sens du bois est la cause.
+
+### Pas encore su
+
+- Une charge qui reste des mois sur du plastique, par exemple un clip qui reste plié : pas vérifié. Les bras du cran de la boîte 1 sont droits quand elle est fermée, donc cette limite ne les touche pas.
+- Le frottement du PLA sur l’acier ou l’aluminium : pas trouvé.
+- La dilatation exacte du PLA imprimé : pas trouvée.
+- La marge de sécurité est 1,2. C’est un choix : registry.md, section 11.3, donne la règle et sa raison.
+
+### Décidé par l’agent, réversible
+
+- Quatre fiches au départ : PLA Basic, bois C24, aluminium 6082, acier S235. Pas de grand catalogue.
+- Une valeur typique ne donne jamais « bon ».
+- Notre propre fiche, simple. Vers les autres logiciels, le but est de transmettre au moins le nom et la densité (à vérifier).
+- Pas d’achat de la norme du bois (23,92 €) tant qu’aucun objet en bois n’est prévu.
+
+### Sources lues
+
+[PLA Basic](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Basic_Technical_Data_Sheet_bf3411ce-be39-4db7-9669-1b4671d2196b.pdf?v=1734060943) · [bois C24 et charge permanente](https://www.universityofgalway.ie/media/timberengineeringresearchgroup/Design-of-timber-structures_Volume2_Rules-and-formulas-according-to-Eurocode-5.pdf) · [aluminium 6082](https://hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf) · [acier S235](https://www.ovako.com/media/205/s235.pdf) · [remplissage, étude 1](https://mdpi.com/1996-1944/18/14/3262) · [remplissage, étude 2](https://mdpi-res.com/d_attachment/polymers/polymers-18-03113/article_deploy/polymers-18-03113.pdf) · [frottement du PLA, résumé seulement](https://api.crossref.org/works/10.1177/1464420720978997) · [norme EN 338, page du catalogue](https://genorma.com/en/standards/en-338-2016)
+
+## summaryFr
+Chaque matière aura une fiche, et chaque valeur dira d’où elle vient et dans quel sens elle compte. Une valeur absente donne « pas vérifié », et une valeur typique ne donne jamais « bon ». On commence avec quatre fiches : PLA, bois C24, aluminium 6082 et acier S235. La relecture a évité un faux « bon » : le bois C24 affiche 24 MPa, mais il faut compter environ 11 MPa pour une charge permanente (coefficients français à vérifier). Aucune question pour toi sur ce sujet.
+
+## questions
+
+
+## verified
+- PLA Basic V3.0, local text of the PDF read again: density 1.24 g/cm3; stiffness 2580 +/- 220 and 2060 +/- 170 MPa; tension 35 +/- 4 and 31 +/- 3 MPa; bending stiffness 2750 and 2370 MPa; 57 C at 0.45 MPa; bars at 100 percent infill, 220 C, 200 mm/s, annealed and dried at 55 C for 8 h; values for reference and comparison only.
+- Two PDF files with the same mark V3.0 have melt index 42.4 and 23.2 (both local texts read). So a source needs the address, the date and a fingerprint of the file.
+- C24: 24 / 14.5 / 0.4 MPa, 11,000 / 7,400 / 370 MPa, 350 / 420 kg/m3. Read in two independent copies of EN 338:2016: the MIT program Blueprints (licence confirmed) and the university guide, section 3.4.1. The norm itself was not read.
+- EN 338:2016 catalogue page read: published 16 June 2016, confirmed 17 July 2022, 23.92 euros, 13 pages. Scope read in the local copy of the page: timber for structural use.
+- Wood design rule read: kmod 0.60 for a permanent load in service classes 1 and 2, coefficient 1.3 for structural timber, a national parameter. 24 x 0.60 / 1.3 = 11.1 MPa (my calculation).
+- Aluminium 6082 T6 sheet, Rev. 4, 03/2023, read: open profile up to 5 mm: 250 and 290 MPa minimum; 5 to 25 mm: 260 and 310; density 2.71, stiffness 70 GPa, expansion 23.1 millionths, typical.
+- Steel S235JR sheet, 31 January 2025, read: 235 MPa minimum up to 16 mm, 225 up to 40 mm, tension 360 to 510 MPa; typical 210 GPa, 7800 kg/m3, 12 millionths.
+- 6061-T6: supplier minimum 240 MPa (page read), FreeCAD card 276 MPa (file read), ratio 1.15. The FreeCAD card names a MatWeb address as its source.
+- FreeCAD wood card read: 12,000 MPa in all directions, 700 kg/m3, CC-BY-3.0. AlMgSi1F31 card: LGPL-2.0-or-later. 6061-T6 card: CC-BY-4.0.
+- Friction of printed PLA on PLA 0.12 to 0.38 and PETG 0.13 to 0.21: static, inclined plane, abstract only.
+- Infill studies, local texts read: 26.24 against 60.04 MPa and 1245 against 2645 MPa, five specimens for each group; second study 35.21 to 41.77 MPa, with 83.4 percent of the section always full.
+- Heat study read: permanent change of up to 8 to 9 percent after the first heating to 80 C, expansion 1.6 to 1.8 times higher between 32 and 60 C, licence CC BY 4.0. Expansion values are only in curves.
+- Spruce, 1999 and 2010 editions read: metric 9,900 MPa and 65 MPa in 1999, against 10,800 and 70 in 2010. The inch table of 1999 gives 10,200 psi and 1.57 million psi, thus 70.3 and 10,825 MPa. Spread table read: 22, 16 and 10 percent.
+- Birch plywood sheet read: 10,048 and 7,452 MPa, 26.1 and 34.1 MPa, about 65 percent lengthwise, and the density note names spruce.
+- Bending test page read: 10 x 4 mm bar, supports 64 mm apart, 0.1 mm of thickness error gives about 5 percent of stress error.
+- Formulas computed again: cubes 9.92, 21.68, 3.36 and 2.80 g; bar 2.909, 3.376, 0.114, 0.727 and 21.62 mm, stress 7.5 MPa; slopes 6.8 and 20.8 degrees; heat 0.0693 mm; ratio 29.7; ISO 178 span with 10 N: 0.372 mm; thickness error 7.7 to 7.9 percent.
+- Open data read: Open Filament Database schema (direction, spread, unit, standard, dry or conditioned, specimen, address, quote, date) and MIT licence; Ultimaker profiles CC0-1.0 and density 1.24; OpenPrintTag 16,775 materials.
+- Exchange read: scope of ISO 10303-45:2019; STEP entity material_property with AP242 in its list (local copy); MatML draft of 6 June 2006 (local copy). The material and density guide of 2005 was seen in search results only, and no newer release was found.
+- EN ISO 17295:2023 page read: published, replaces EN ISO/ASTM 52921:2016. EN 10025-2:2019 page read: published, stage 'to be revised' on 13 July 2026.
+- COMSOL page read (stop sign for a required absent value, check mark for a present one). Total Materia terms read (collection of data forbidden). EU court decision of 5 March 2024 read: the operative part does not speak about copyright. EU database summary read: 15 years.
+- Repository read at commit d617d28f: MaterialDefinition.cs holds a shader and a texture only; SheetRecord.cs:60 is a free text 'Material'; a search of the Engine.* code finds no material density and no friction; roadmap row P22b only plans a density in an export; the charter of before v0.623; ADR-0207 item 1. No file of the repository was changed.
+- Not verified: iso.org, MatWeb and the official Wood Handbook pages answer 403; no text of a paid norm was read; the exact STEP entities for name and density; the French Eurocode 5 coefficients; the safety margins; the slow yielding of PLA; the home bar with supports 160 mm apart.

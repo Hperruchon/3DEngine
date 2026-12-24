@@ -1,0 +1,113 @@
+Replaced by objects.md. The question about the lid has the answer: a small catch.
+
+## blocking
+- NOSE POCKET OF THE HANDLE (sheet 3). The draft read only the male table of ISO 1173:1975. Page 3 of the same PDF gives the socket: female hexagon 6.3, forms D and F, 6.390 to 6.448 mm across flats, corners at least 7.22. The drafted pocket of 6.49 is outside that norm, and his rule is 'norms first'. Correction: nose pocket drawn 6.419 (middle of the norm), wanted gap 0.040 to 0.156 (6.390-6.350 and 6.448-6.292). Its test making must hold IT10 (0.058), not IT11 (0.090). The storage pockets of sheets 2 and 3 keep 6.49 with 'entrer facilement' 0.080 to 0.260, because storing a bit is not turning it.
+- TWO MEANINGS FOR ONE NUMBER. The sheets define the gap as the worst case of the making, but the faults quote the drawn gap (1-A '0', 1-B '0.80', 2-A '0 to 0.058', 2-E, 3-A, 4-B). With a score to 0.01 mm this makes a right answer look wrong. Correction: each answer gives two values, the DRAWN gap (with the min and max of a bought part) and the WORST CASE of the making. The score reads the drawn gap; the verdict uses the worst case.
+- 'REFUSÉ' WITHOUT PROOF. Faults 1-C and 2-F expect 'refusé, aucune direction' or 'aucun ordre'. His Simulation page says that a path not found does not mean impossible. Correction: 'refusé' only when the part is proved enclosed (it cannot move past its own gap in any direction). Any other path not found gives 'pas vérifié'.
+- FAULT 4-E IS NOT A FAULT. Outer screws 390 apart for 400 put one screw 10 mm from the stud axis. A common stud M48/35 is sold with a face of about 35 mm, so the screw is still in it with about 7.5 mm to spare. Correction: the test data also give the stud width, 35. The fault becomes screws 360 apart: refusé, 'une vis est à 40 mm de l'axe, 22,5 mm hors du montant'. Keep 390 as a control: it must not say 'à côté'.
+- FUNCTION NAMES CONTRADICT HIS PAGE. The draft table says 'Glisser' and 'Tourner' with H11/c11. His page 'La règle du jeu' gives 'glisser avec précision' H7/g6 and 'tourner' H8/f7. The page must say 'glisser large' and 'tourner large' and tell him that four functions are added: these two, 'bloquer la rotation' and 'ne jamais toucher'. The draft page spoke of one.
+- THE LID OF BOX 1 HAS NOTHING THAT HOLDS IT. By the sheet itself it is free to the front, so it can slide out when the box is tilted. It is the only object printed by default, and the draft hid this in a 'pas vérifié' line. No answer of his on this was found in the pages read (But, Plan, Parcours, Règle du jeu, Carte des outils, Simulation) or in the last messages of the thread. It is a real choice of use, so it becomes the one question.
+- BOTH DRAFT QUESTIONS REMOVED. Magnets: these two objects stay on screen by default, so the agent decides 'no magnet', reversible. Hidden second set: the plan already says 'défauts cachés' written by another agent, and the Simulation page has the same rule. 'Plus honnête' was also a leading word.
+- MISSING SIZES, to add before any use of the sheets: clamp knob has a head pocket 6 deep (the 57 mm closing length and the 12 mm of fault 5-A need the 4 mm that remain); hinge base knuckles 8 + 8 beside the slot of 14, for the 30 mm pin; length of the rail dovetail; height of the rail bevel and of the hook lip (13 of lift needs a lip that ends 1 mm from the wall).
+- STRESS PLACE. 3.25 MPa and 16.56 MPa are right for a straight bar at mid-height of the clamp back only. The inside corner carries more. The expected answer must name the middle of the back, and leave the corner 'pas vérifié' until the FEM level.
+
+## falseFacts
+- 'La fiche met 6,49' for the bit that is turned: false against the norm (socket 6.390 to 6.448). 6.49 is right only for storage.
+- Fault 3-C '6,82 mm, jeu de 0,47 à 0,52': 6.49 x 1.05 = 6.8145, so 6.81 and 0.46 to 0.52. With the corrected nose pocket: 6.419 x 1.05 = 6.74, gap 0.39 to 0.45, maximum 0.156.
+- Page: 'Son patin doit monter, puis sortir de côté'. The part that is surely stuck is the nut: its pocket closes the sides, 14 mm of material closes the outside, and the upper arm stops it above. The pad can leave sideways once the screw is out. It also must not be called 'refusé': the app would find no order.
+- ISO 2338: 'which lengths are sold for 3 mm is not legible'. The table picture shows the range for 3 mm from 8 to 30 mm, so 3 x 30 is a normal length.
+- Fault 4-E 'une vis tombe à côté du montant de 10 mm': 10 mm from the axis is not outside a stud of about 35 mm.
+- Fault 2-B '10 embouts traversent le couvercle de 2,0 mm': they enter 2.0 mm into a roof of 2.4 mm, they do not go through.
+- Fault 5-B 'l'écrou tourne dans son logement': 11.05 is the MINIMUM across corners. A perfect hexagon of 10.00 has 11.55. Correct words: 'l'écrou peut tourner'.
+- Page 'Il faut une fonction de plus': the sheets add four.
+- 'Vis à 400 mm comme les montants d'une cloison': the guide gives 40 or 60 cm, depending on the wall height. 400 is one of the two.
+- 'La hauteur réglée au départ est 250, pas 256': the 250 is confirmed in the maker's files; the 256 could not be read again (the wiki answered 402). No object here depends on it, so it is removed from the page.
+
+## pageFr
+## Les cinq objets d'essai
+
+Chaque objet a une version bonne et six versions avec un seul défaut. La bonne ne doit donner aucune alarme. Chaque défaut doit être trouvé au bon endroit, avec le bon chiffre.
+
+L'agent qui écrit ces fiches ne programme pas les contrôles. À chaque arrêt, un agent neuf ajoute un deuxième lot avec d'autres chiffres. Sinon, l'app pourrait réussir parce qu'elle connaît déjà les réponses.
+
+| Objet | Cotes et raison | Jalons |
+|---|---|---|
+| Boîte à couvercle coulissant | 100 × 60 × 30 mm dedans, l'exemple de ton parcours | 1 à 10 |
+| Boîte à charnière | 10 embouts [de 25 mm](https://digicat.wiha.com/detail/cce2e293df59a9388e2a828a4e23687d), axe acheté de 3 × 30 mm | 1 à 7 |
+| Manche à embouts | 40 mm de diamètre et 120 de long, [conseillés pour une prise à pleine main](https://ccohs.ca/oshanswers/ergonomics/handtools/tooldesign.html) | 7 et 9 |
+| Rail mural | 440 mm en deux moitiés, car le plateau d'essai fait 256 mm. Vis du bord à 400 mm, [un écart courant entre montants](https://www.rockwool.com/siteassets/rw-f/telechargements/guides-de-pose-et-mise-en-oeuvre/cloisons/rockwool_mise_en_oeuvre_isolation_des_cloisons.pdf) | 7, 11, 12 |
+| Serre-joint | Serre de 0 à 30 mm, avec une vis M6 de 60 mm et un écrou achetés | 11 et 12 |
+
+### Le jeu vient de la fonction
+
+| Fonction | Où | Jeu voulu |
+|---|---|---|
+| Glisser large | Largeur du couvercle | 0,14 à 0,52 mm |
+| Tourner large | Couvercle sur son axe de 3 mm | 0,07 à 0,22 mm |
+| Entrer facilement | Embout rangé dans son logement | 0,08 à 0,26 mm |
+| Bloquer la rotation | Embout dans le nez du manche | 0,04 à 0,156 mm |
+| Poser | Crochet sur le rail | 0 |
+| Serrer | Axe dans le socle | À trouver : je n'ai pas de valeur vérifiée pour du plastique imprimé |
+
+**Quatre fonctions s'ajoutent à la règle du jeu :** glisser large, tourner large, bloquer la rotation, et ne jamais toucher. Ta page n'avait que des versions précises pour glisser et tourner, trop fines pour une imprimante de bureau.
+
+Les trois premières plages viennent de la classe large H11/c11. Je les ai lues dans [une table ANSI](https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf) et dans [une table publique](https://en.wikipedia.org/wiki/Engineering_fit). Elles sont d'accord, sauf une case fausse dans la deuxième.
+
+### Un défaut par objet
+
+| Défaut | L'app doit répondre |
+|---|---|
+| Couvercle aussi large que la rainure | Refusé : jeu dessiné 0, il faut 0,14 à 0,52 mm |
+| Embouts trop près du bord | Refusé : le couvercle les touche à 5,1 degrés d'ouverture |
+| Manche agrandi à 105 % | Refusé : le logement du nez passe de 6,42 à 6,74 mm |
+| Rail d'une seule pièce | Refusé : 440 mm pour un plateau de 256 |
+| Vis de 45 mm au lieu de 60 | Refusé : serre à partir de 12 mm, pas de 0 |
+
+L'app donne deux chiffres : le jeu dessiné, et le pire cas de la fabrication.
+
+### Ce que la recherche a changé
+
+- **L'embout.** Il mesure de 6,292 à 6,35 mm entre deux faces plates, donc un logement de 6,35 est trop juste. [La norme des embouts](https://cdn.standards.iteh.ai/samples/5753/e09ec66c04eb4e148c53c7b553bb83f3/ISO-1173-1975.pdf) donne 6,39 à 6,448 mm pour le nez. Pour ranger, la fiche met 6,49. J'ai lu l'édition de 1975. Ce nombre reste à confirmer : le jalon 7 cherche l'édition actuelle avant de faire le manche.
+- **L'écrou.** [Sa taille varie de 0,22 mm](https://cdn.standards.iteh.ai/samples/26382/0f8d850e82f741f5b13e5ed78b236426/ISO-4032-1999.pdf), plus que la plage « entrer facilement ». Son logement suit donc une autre règle : plus de 10 mm pour qu'il entre, moins de 11,05 pour qu'il ne tourne pas.
+- **Le bon serre-joint.** D'après ses règles écrites, l'app ne trouverait pas son ordre de montage aujourd'hui. L'écrou doit monter, puis sortir de côté, et elle ne connaît qu'un seul mouvement droit. C'est à corriger avant le jalon 11.
+
+### « Bon » dépend de la fabrication
+
+Les versions bonnes supposent une fabrication assez précise. Avec une imprimante de bureau, la réponse juste est « ça dépend », et l'app dit quelle mesure trancherait.
+
+« Refusé » demande une preuve. Si l'app n'a seulement pas trouvé de chemin de montage, elle écrit « pas vérifié ».
+
+### Ce qui reste « pas vérifié »
+
+- La tenue de l'axe et du bouchon.
+- La tenue des embouts. Les essais à l'écran se font sans aimant.
+- Le mur et ses chevilles.
+- La solidité, avant le jalon 12.
+
+Le couvercle de la première boîte n'a rien qui le retient. C'est le seul point à décider.
+
+## summaryFr
+Les cinq fiches sont relues : cotes avec leur raison, jeux selon la fonction, 30 défauts et 5 versions bonnes. La relecture a corrigé le logement du nez du manche, qui suit maintenant la norme des embouts, et un défaut du rail qui n'en était pas un. D'après le code lu, l'app peut encore dire « bon » à un couvercle sans jeu. Elle ne trouverait pas non plus l'ordre de montage du bon serre-joint. Quelques cotes secondaires manquent encore dans les fiches, et l'agent les ajoute. Il reste une seule question pour toi.
+
+## questions
+- Le couvercle de la première boîte peut-il glisser librement, sans rien qui le retienne ?
+- Oui (conseillé) : rien ne plie, et l'app peut vérifier le jeu et la course. Défaut : le couvercle peut sortir si tu penches la boîte.
+- Non, avec un petit cran : la boîte reste mieux fermée. Défaut : le cran doit plier un peu, et sa tenue reste « pas vérifié » jusqu'à une petite pièce d'essai imprimée.
+Avec « oui », le cran peut venir sur la boîte 2.
+
+## verified
+- READ AGAIN. H11/c11 gaps: ANSI B4.2 table 12 (university copy, extracted text) gives 0.060-0.180 at 3 mm, 0.080-0.260 at 8 and 10, 0.095-0.315 at 12 and 16, 0.140-0.520 at 60, 0.170-0.610 at 100. Same as the draft. It also confirms that the encyclopedia cell for c11 at 6-10 mm is wrong (-0.170, not -0.205). Two independent tables agree, so no norm has to be bought to start (decided by the agent, reversible).
+- READ. IT11 and IT9 to IT14 values: encyclopedia page and the table of a French component maker (composants.emile-maurin.fr) agree. That maker's document also says that ISO 286 applies to two parallel planes, so a lid in a groove may use it.
+- READ AS PICTURE. ISO 1173:1975 table: male 6.3 = 6.292 to 6.350, corners 7.11 to 7.18; female 6.3 = 6.390 to 6.448, corners at least 7.22. The current edition was not found.
+- READ AS PICTURE. ISO 4032:1999, M6: flats 9.78 to 10.00, corners at least 11.05, height 4.9 to 5.2. ISO 2338:1997, 3 mm: classes m6 and h8, lengths 8 to 30.
+- READ. fasten.it, ISO 4017 M6: head height 4, flats 10. The length 60 is offered by several sellers (search results only). Bit 25 mm, C 6.3, DIN 3126 and ISO 1173: read on the maker's page.
+- READ. CCOHS: power grip 40 mm (30 to 50), length at least 100, about 120 recommended. The page speaks of tool handles in general, not of screwdrivers.
+- READ. Rockwool guide: studs 40 or 60 cm apart, DTU 25.41 of February 2022 cited. Stud M48/35: named in that guide; the 35 mm face is from search results only (one seller says 36), the seller pages refused the reader.
+- READ. Printer maker's profile files: plate 256 x 256, excluded corner 18 x 28 on the P1S, height 250 in the common base file, and no other height in the two files between.
+- READ. Wall guide: 1.2 mm, three lines of 0.4, for a functional part; 0.8 for a basic part. It is a seller's guide, so it stays test data only.
+- COMPUTED AGAIN, all right: box 106.4 x 66.4 x 37.32, volumes 52.11 and 15.81 cm3; stop at 51.2; gap 20.33; bit pocket 6.49 gives 0.095 to 0.243; pin hole 3.113 gives 0.083 to 0.157; hinge 35.1 against 37.6, contact at 5.1 degrees, balance at 62.3, table at 160.1, lid 14.92 cm3; handle walls 2.5, 6.25 and 0.25; diagonal 362; hook 2.22 MPa; clamp length 57, so 45 closes from 12; 3.25 and 16.56 MPa.
+- READ IN CODE, main v0.622 (d617d28f), not run: CheckPrintMeasuresQueryHandler counts a touching pair as a contact and skips it; with no pair apart, the gap limit passes (ADR-0252 item 4). So a lid with zero gap can pass.
+- READ IN CODE, not run: CheckScrews passes with any engagement above zero, counts an M6 hole of 4.5 to 5.5 as tapped, and has no hexagon head; CheckScrews and CheckToolAccess skip a body with no solid without a word. A screw is data and makes no body (ADR-0255 item 1).
+- READ. ADR-0200 items 2 and 3: one straight move along six directions, free at any distance. ADR-0283 item 4: a round pin equal to its hole already overlaps. So the good hinge box is also stuck today at its pressed pin. ADR-0225 and ADR-0244 are as the draft says.
+- READ, his pages: the milestones of each object, the box size 100 x 60 x 30, the six functions, 'Refusé' and 'Ça dépend' as used here, and 'un autre agent que celui qui programme'.
+- OUTSIDE THIS TOPIC: the pages now say that our own code calculates milestone 14, that no object needs a print, and that the first object is the box with a sliding lid.

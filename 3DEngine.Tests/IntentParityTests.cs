@@ -2,7 +2,7 @@ using ThreeDEngine.Core.Input;
 
 namespace ThreeDEngine.Tests;
 
-// The parity of touch and mouse (ADR-0026 item 5, objective 9 of docs/CHARTER.md,
+// The parity of touch and mouse (ADR-0026 item 5, promise 8 of docs/CHARTER.md,
 // TASK-0082): for each kind of intent, a script of touch samples and a script of mouse
 // samples on the same path give the same intents, and a kind of intent with no touch
 // script fails the coverage check. No computer of the project has a touch screen, so the

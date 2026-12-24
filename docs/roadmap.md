@@ -856,6 +856,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.290 — The gate of the citations does not read the worktrees of other sessions. v0.626, TASK-0641.
 - P0.291 — Two scheduled tasks of the Claude app start the sessions of the lanes again, with `lane.js due`. v0.627, TASK-0642.
 - P0.292 — A merge waits for the quick check of the PC, and GitHub runs each test after the merge. v0.628, TASK-0643, ADR-0290.
+- P0.272 — The plan, its sheets and the accepted mock-up are in the repository. v0.629, TASK-0644.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1146,6 +1147,7 @@ This track removes each condition that blocks other work.
 | P0.290 | The gate `AffectsCitationGateTests` leaves out `.claude/`, as four other gates do, so that it passes in a checkout that holds the worktrees of other sessions. Track 0. Done at v0.626 (TASK-0641). | 1 |
 | P0.291 | The command `lane.js due` replaces `restart.js`: two scheduled tasks of the Claude app start the sessions of the lanes again, in place of a scheduled task of Windows (the owner, 2026-12-24, Q82; ADR-0289 item 6). The tool keeps the folder of each lane, reads the rows on main, and starts no row before P0.286 when P0.286 can start. Track 0. Done at v0.627 (TASK-0642). | 1 |
 | P0.292 | The quick check `eng/quick-check/quick-check.js`: it runs the gates and the tests that the change touches at the same time, in about one minute, and a task merges when it passes. GitHub runs each test after the merge, and a push to a branch starts no run, except a branch `ci/<name>` (the owner, 2026-12-24; ADR-0290). Track 0. Done at v0.628 (TASK-0643). | 1 |
+| P0.272 | The plan, its sheets and the accepted mock-up are in the repository (`docs/design/`), with each correction of the last review of the plan. An agent that reads only the repository finds its next row, its sheet and its stop rule. Track 0. Done at v0.629 (TASK-0644). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1207,7 +1209,7 @@ This track removes each condition that blocks other work.
 | P20b | `MakeIndependent`: an instance becomes a body with a shape of its own, which a later edit of its source does not change (Q2 A of 2026-12-18, ADR-0262 item 5). Its ADR decides how the owned kernel builds a frozen shape again. After P20a. Done at v0.565 (TASK-0581, ADR-0265): the graph before the step builds the frozen shape. | 1–2 |
 | P21 | Two queries for an agent: the sheets of the Document, and the live bodies with their names (R-0075, Q5 A of 2026-11-25). Each is a new shape of `Engine.Contracts`, so an ADR comes in the same commit, with tested examples in `docs/guides/agent-loop.md` section 12. After P0.188. The results are records of `Engine.Core/Queries`, as for `GetConnectors`, so no file of `Engine.Contracts` changes; the new shape is that of the public surface. TASK-0471, ADR-0189. | 1 |
 | P22a | A URDF export of the bodies and the joints, kinematic first (the owner, 2026-12-04, Q3 A of P0.208, row (4); Q7 A, Q8 A and Q9 A of the proposal, ADR-0207). URDF (Unified Robot Description Format) is the XML file of links and joints that free simulators read. One link for each body that a joint holds and for the root, with its STL mesh in the frame of its body; each joint fixed, revolute, continuous or prismatic, with its origin, its axis and its limits from the connector frames; no `Math.Atan2` (determinism rule 1). The file never enters a command, an event, the Document or the log (anti-objective 5), and the engine starts no simulator: a person or a client runs a free program outside the engine, because the engine knows nothing about processes (`CLAUDE.md`). Each angle comes from `MeasureCurve.Angle`, and a replay gives the same export bytes on each platform of the pipeline (Q9 A). Acceptance: in MuJoCo, which the owner runs by hand (Q8 A), the pose of each link equals the pose of the engine within 1e-6 m at ten joint values. Its ADR comes first. After K26 and P0.210. The owner answered its four questions on 2026-12-05 (ADR-0211). Done at v0.501: GET /export/urdf and engine export urdf; the kinematics of the file give the places of the engine within 1e-6 m at ten values in a test; the run in MuJoCo by the owner is still to come. TASK-0518. | 2 |
-| P22b | Mass in the export: `GetMassProperties` takes a closed mesh body (the volume, the centre and the six numbers of the inertia for a density of one, with + − × ÷ only, "exact for the mesh only"), and the export takes a density and writes the inertia of each link. Build it only after the first simulator run shows that the simulator needs it (ADR-0207). Its ADR amends ADR-0180. After P22a and R37. | 1–2 |
+| P22b | Mass in the export: `GetMassProperties` takes a closed mesh body (the volume, the centre and the six numbers of the inertia for a density of one, with + − × ÷ only, "exact for the mesh only"), and the export takes a density and writes the inertia of each link. The rows S2.2 and S3.1 of the plan calculate the mass, the centre and the inertia of a shape, a closed mesh included. The inertia in the URDF file waits until a person needs that file in another program. | 1–2 |
 | P23 | The context of the person as a message of the session, and the targets of a proposal, on the surface (the owner, 2026-12-05, Q4 A, ADR-0213 item 8). At each change of the selection the window sends its host one message: the path of the selection (the body, the face and the edge, with the identifiers of the Document), the focus, the hidden bodies, the direction of the view, the active tool and the open proposal. The host keeps the last message only, puts a copy on the event stream, and gives it at `GET /context`. The message never enters the Document, a command or the log (ADR-0092 item 1). A proposal can name targets, and a proposal with targets and no command is a question whose accept means "yes, this one". The guide of P17b gets the targets. Its ADR amends ADR-0007 (a shared selection after V2) and ADR-0092 item 2 (from 1 to 16 commands). No technical link: the section "Order" puts it after R38b (G3 A of 2026-12-06). Done at v0.539 (TASK-0555, ADR-0242). | 2 |
 | P24 | Dropped on 2026-12-06 (G12 item 3 A): the row leaves the order until a real run of an external program needs a record. The row stays in the table, so that R37 and ADR-0207 keep their reference, and its text stays for that day; its names P13 and R37 are those of 2026-12-04. The record of a run of an external program: a command records the name and the version of the program, the SHA-256 of its input and of its result in the asset store (ADR-0044), and the requirement of P13 that the run answers, with a status. A client runs the program, and the engine starts no process (anti-objective 15). When it starts, it removes the non-goal "A record in the Document of a run of an external program" of the charter, and it amends anti-objective 5 (item 5 of section "Objectives for motion simulation and FEM" of `docs/proposals/2026-12-04-queue-motion-and-fem.md`). After P13 and R37. | to estimate |
 | P25 | A command `RemoveBody` and a query of the dependants of a body: each joint, datum, sketch and later command that uses it (the review of the owner on the PC, item 2; G8 A of 2026-12-06; ADR-0213). A removal turns each dependant into an unresolved reference, which the charter names as a normal state of a rebuild, and a joint whose parent is not live places nothing (ADR-0193). The preview of a proposal and the label of R43 show each dependant before the Accept. Hide (`SetBodyVisibility`) stays apart. Its ADR changes the contract. Acceptance: a proposal removes the back panel of the shelf, and the preview names the joints and the dimensions that become unresolved. No technical link to P23 (G3 A). Done at v0.543 (TASK-0559, ADR-0246): `RemoveBody` consumes the live body and makes none, so an undo gives it back; `GetBodyDependants` gives the joints, groups, requirements, datums, sketches and dimensions of a sheet that use the body, and with no body the unresolved ones of the Document; a datum and a reference of a sketch keep their last place with a fault; the preview of a proposal gains `dependants`, and Accept says "· N become unresolved". In the window "Remove" follows "Hide" on the ring and in the command line; a body with dependants opens a card with "Remove", "Remove with its joints" (one step of undo) and "Cancel", and the structure view lists the unresolved dependants with "Remove" for each one that a command removes. On a ring with no room for one more segment "Remove" takes the place of "Dimensions" (the owner, 2026-12-16). | 2 |
@@ -1432,7 +1434,7 @@ boundary and each refused rung.
 | K19 | The order of assembly along the axes: a query moves a part or a group along each of the six axis directions and each screw axis on a fork, and gives an order in which each part can leave, or says that this family of moves has none (ADR-0157 item 14). After K12. The query `CheckAssemblyOrder` takes the six axis directions and the groups; a touch stops a move only when an exact intersection between two events of the sweep shares a volume; the screw axes wait for P19 (ADR-0200, the standing order of 2026-11-28). TASK-0499, ADR-0200. | 1–2 |
 | K20 | The access of a tool: a query checks that a cylinder on the axis of a screw is free at a stated state of the assembly (ADR-0157 item 14). After K18. Done at v0.564 (TASK-0580, ADR-0264): the query `CheckToolAccess`. | to estimate |
 | K21 | A linear and a grid pattern of a body; a radial pattern records a quaternion for each copy, as `Rotate` does. With P20 each copy is an instance. After P20. Done at v0.563 (TASK-0579, ADR-0263): the command `AddPattern`, whose copies are instances. | 2 |
-| K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer). The rounds and the chamfers that meet in a square corner are open, and they get their own rows and their own ADR (ADR-0288 item 7). After R24. | to estimate |
+| K22 | The flat chamfer of one edge between two plane faces (kernel boundary: flat chamfer). The rounds and the chamfers that meet in a square corner are open, and they get their own rows and their own ADR (ADR-0288 item 7). The rows of B3 of the plan replace this row. | to estimate |
 | K23 | A hole command: a hole of a diameter and a depth, through or blind, on a plane face at a point, as one step of the log. K10b makes each hole by a `Subtract` of a cylinder that `CreateCylinder` centres on the origin, so a blind hole needs a computed move. A new command is a new record of the log (ADR-0016), so its ADR comes in the same commit; the ADR decides if the thread waits for P19. After K10b. The command `Hole` records the face, a point of the Document, the diameter and an optional depth; the tool starts one eighth of the diameter outside the face; the thread waits for P19 (ADR-0198, the standing order of 2026-11-28). TASK-0496, ADR-0198. | 1–2 |
 | K24 | The pair check of bodies with holes: the bound of work of ADR-0182 item 8 refuses 8 of the 21 pairs of the case of the lamp (K10b) with `E-CHECK-WORK-LIMIT`, from 126,968 to 2,801,550 products of pieces for one pair, above the limit of 100,000, and 6,133,070 for the whole case. Three of the refused pairs are intended contacts of the mount. The ADR decides between fewer pieces for a body with a hole and a larger bound with a time limit, and amends ADR-0182 item 8; it also amends ADR-0188 item 8 and decides the bound of one preview with the bound of one pair (the answer Q4 A of the owner of 2026-11-26 to the codebase review of 2026-11-25); `LampSupportCaseTests` then gives the class of each pair. The measures of 2026-11-28 (P0.202, a Debug build): the booleans cut the faces into many pieces: the crossbar has 1,966 pieces on 138 planes, the bracket 1,425 on 204, the knob 538 on 196 and the arm 236 on 70. `NearestPoints.Nearest` of the crossbar and the knob, which are apart, takes 9.2 s for 1,057,708 products, because no pair of pieces gives a gap of zero to end the search; the bracket and the arm touch, and the search ends after 6 ms. Pairs whose boxes share a volume also run the exact intersection, which the bound guards too. The codebase review of 2026-11-29 (finding E262) adds one measure: one round pin in its hole of the command `Hole` needs 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, 55 times the bound, so the bound of K24 also decides the order of a pin. The owner answered the proposal of TASK-0493 on 2026-11-30 with "Join tiles + box tree": the check and the travel merge the convex pieces of each face that share an edge in a copy, so the solids of the Document do not change; a tree of boxes, built in a fixed order, takes the place of the filter of item 2 of the proposal, so a far piece costs no test of each piece of the other body; and a new measure with both sets the new bound, which stays a count. On 2026-12-04 the owner answered Q3 A: the tree of boxes also takes the triangles of a closed mesh body, so that the check accepts the STL parts of the two robots of row K26 (estimates from the sizes of the binary STL files, which the first measure of K24 checks: Spiderbot V6 body × coxa, about 176 million products; SIXpack Body × LegUPart, about 19 million). Question Q4 of `docs/proposals/2026-12-04-queue-motion-and-fem.md` proposed a split into K24a (the tree) and K24b (the join of tiles); the answer Q4 A is overtaken, because K24 shipped both at v0.492 (ADR-0207 item 5). After K10b; before K12, which checks the travel of the pivot of this case. Done at v0.492: the check and the travel join the tiles in a copy, a tree of exact boxes gives the gap of the old loop, and the work is a count of the tests as they run, 150,000 for one check, with a count of 40,000 pieces before the solids (ADR-0206); the 21 pairs of the lamp case need about 92,000 tests, and the sweeps keep their limit of 100,000 (R-0089). A closed mesh body takes the same path, with the count of 40,000 pieces before its solid; the robot parts are not measured, and K24 was not split. TASK-0493. | to estimate |
 | K25 | The order of the log in the snapshot of `/events` and in `CheckInterference` with no `bodyIds`: the bodies in the order of the commands that made them, as `GetBodies` gives them (ADR-0189 item 3), and not in the order of a .NET `Dictionary` (R-0080; the answer of the owner of 2026-11-26, "task fixes"). It changes an existing shape, so its ADR comes in the same commit. TASK-0478, ADR-0192. | 1 |
@@ -1462,6 +1464,500 @@ The first domain extension. Its phases V0 to V3 are complete.
 | V2 | Place an image on a datum. Calibrate it to real units. Done: V2a (TASK-0152) and V2b (TASK-0153), on 2026-10-31. | 2–3 |
 | V3 | A contour proposal becomes an editable sketch. Propose and accept. The desktop proposes the contour of the largest region with its own code, and an accept records a sketch (ADR-0047). TASK-0155. | 3–5 |
 
+## The plan of the run
+
+The owner gave the go on 2026-12-24 (ADR-0289). Each row here is one task of `docs/design/order.md`, section 8, which gives its order, its
+needs, its files, its proof and what stays if it fails. This table gives only the number and the content, and `ShippedGateTests` reads
+it. A row takes about one session. A session that adds a row to the plan adds its line here.
+
+### Preparation — Preparations, first lane (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. | preparation |
+| P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. | preparation |
+| P0.285 | The old documents leave the repository. | preparation |
+| P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
+| P0.280 | Project `Engine.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. | preparation |
+| P0.274 | W2. Each step records the version of the app. | preparation |
+| P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. | preparation |
+| P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. | preparation |
+
+### B1 — A right verdict (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). | 1 |
+| B1.1 | M1a. Record of the function and its commands. | 1 |
+| B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). | 1 |
+| B1.3 | M1c. Hole and shaft, true radius. | 1 |
+| B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |
+| B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
+| B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |
+| B1.7 | M1g. Pictures and phone, end of milestone 1. | 1 |
+
+### B2 — Common blocks of the two lanes, then everything in the window (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. | 2 |
+| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. | 2 |
+| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
+| B2.3 | COMMON. The card that moves and docks right or at the bottom. | 2 |
+| B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |
+| B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
+| B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |
+| B2.5 | Réunir (union, cut, common part) and Trou in the window. | 2 |
+| B2.6 | Plain pattern in the window, one STL for each part. | 2 |
+| B2.9 | "Bilan" under the name, and the field on the phone. It runs tools and values alone. | 2 |
+| B2.10 | Start sheet with Rectangle and Cercle in one gesture. | 2 |
+| B2.12 | The sizes on the part and the sketch, in the new window. | 2 |
+| B2.11 | A sketch that sticks to the part. An outline drawn on a face takes the outside edges, the inside edges and the middle at 12 points, and it follows them. No constraint to write. | 2 |
+| B2.13 | The proposal of the assistant and its preview, in the new window. | 2 |
+| B2.18 | The history, and the marks of joints and screws, in the new window. | 2 |
+| B2.14 | The page « Plan coté », the section and the images, in the new window. | 2 |
+| B2.15 | The old window leaves. End of milestone 2. | 2 |
+| B2.17 | The frame X, Y, Z: three axes in the corner, an origin that he can put on a face, and the place of the thing in hand. | 2 |
+| B2.16 | Change the size of a cone and of a ball, as for a box and a cylinder. | 2 |
+
+### B3 — Rounds and chamfers (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B3.0 | Answers of milestone 3. | 3 |
+| B3.1 | Chamfer of one edge. | 3 |
+| B3.2 | Round of one edge. | 3 |
+| B3.3 | Corners with one radius, two edges and three edges. | 3 |
+| B3.4 | Window, change and remove, end of milestone 3. | 3 |
+
+### B4 — Hollow a part (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B4.0 | Answers of milestone 4. | 4 |
+| B4.1 | Hollow a box and a cylinder. | 4 |
+| B4.2 | Hollow a drawn contour, with its rounds. | 4 |
+| B4.3 | Thinnest and thickest wall. Another agent than B4.1. | 4 |
+| B4.4 | Window, change and remove, end of milestone 4. | 4 |
+
+### B5 — Close without screws, then BOXES STOP 1 (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B5.0 | Answers, and the good files of box 1 and of the hinge box, with the first set of faults. All sizes, answers and faults from `objects.md`. The good files use the commands of today, `AddFit` and `SetBodyMaterial`. | 5 |
+| B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
+| B5.2 | 5b. The lid made from the box, and the slide. | 5 |
+| B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |
+| B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". | 5 |
+| B5.5 | S22. Shape of the catch in the lid step. | 5 |
+| B5.6 | S23. `CheckCatch`, saved question, result. | 5 |
+| B5.7 | S24. Card of the catch, slider "Pencher la boîte". | 5 |
+| B5.11 | 5d, first part. The travel of a hinge ends in seconds: a range of the turn is cut only where faces can meet. | 5 |
+| B5.8 | 5d, second part. Hinge with a bought pin. | 5 |
+| B5.12 | « Languette » in one tool: tap an edge of a wall or of an opening, and give thickness and height. The other part gets its groove, with the gap of the function. | 5 |
+| B5.13 | Lid that is put on: a plate, and a rim that goes into the opening. With « Tenu par un cran » or free. | 5 |
+| B5.9 | BOXES STOP 1. Frozen commit, second set by a fresh agent, score, page. | 5 |
+| B5.10 | 5e. Lid that holds only by a clip. After the stop, so it does not hold it. | 5 |
+
+### B6 — Ribs, patterns, mirror (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B6.0 | Answers. | 6 |
+| B6.1 | Function of the row. | 6 |
+| B6.2 | `RepeatShape`, raised rib, speed. | 6 |
+| B6.3 | Change, remove, rebuild, undo. | 6 |
+| B6.4 | Card of the repeat. | 6 |
+| B6.5 | Groove, hole, grid, copies left out. | 6 |
+| B6.6 | Mirror. | 6 |
+| B6.7 | Outline and axis. It can wait. | 6 |
+| B6.8 | End of milestone 6. The five tasks of the mock-up. | 6 |
+
+### B7 — Ready to make (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. | 7 |
+| B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. | 7 |
+| B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Engine.Making` starts here. | 7 |
+| B7.3 | Layers, start face, catch, line of the lip of box 1. | 7 |
+| B7.4 | Plate, position, walls. | 7 |
+| B7.5 | "Bloquer la rotation" and the bit handle. | 7 |
+| B7.6 | Files. The one ZIP writer of the app starts here. A line of B7.4 or B7.5 that is missing says pas vérifié. | 7 |
+| B7.7 | Page "Fabriquer". | 7 |
+| B7.12 | Light and shadow in the drawing: one sun with a soft shadow on the parts and on the floor, and one light of the sky. | 7 |
+| B7.13 | Tool « Caméra et lumière »: views with a name, lens or no perspective, direction and force of the light. | 7 |
+| B7.14 | « Suivre cette pièce »: a saved view follows a part that moves. No row waits for it. | 7 |
+| B7.8 | Picture 1920 x 1080, from a saved view, with its light. | 7 |
+| B7.9 | Measuring piece. Never mandatory. | 7 |
+| B7.10 | Surfaces in the air. Information, never a refusal. | 7 |
+| B7.11 | End of milestone 7. Three smallest margins of box 1. | 7 |
+
+### B8 — Box 1, then BOXES STOP 2 (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B8.1 | The agent draws box 1 with window commands only. Each lack becomes a new row before the stop. | 8 |
+| B8.4 | Option « lèvre en biais à 45° » of the slide family. The app proposes it on the line « Affaissement de la lèvre ». Box 1 does not change. | 8 |
+| B8.2 | BOXES STOP 2. Prediction: three risky sizes, margins, order. Files ready, if he wishes to print. No print is asked. | 8 |
+| B8.3 | Result of a print of box 1 against the prediction. ONLY if he prints on his own wish. The agent never asks for it, and no row waits for it. | 8 |
+
+### B9 — Pull the shape (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B9.0 | Answers C1 to C19, C28 to C33, C35, C37 to C40. | 9 |
+| B9.1 | Measure Manifold, decision D1. | 9 |
+| B9.2 | Smooth surface. | 9 |
+| B9.3 | Free, pull, crease. | 9 |
+| B9.4 | Exact zones last. | 9 |
+| B9.5 | Walls, gap, mass, decision D2. | 9 |
+| B9.6 | Tool on the PC. | 9 |
+| B9.7 | Tool on the phone. | 9 |
+| B9.8 | Export. | 9 |
+| B9.9 | More forms and arms. | 9 |
+| B9.10 | Proof of milestone 9. | 9 |
+
+### B10 — Imported forms, text, box 2, then BOXES STOP 3 (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B10.0 | Answers C20 to C27, C34, C36. The sheet has no package for them. | 10 |
+| B10.1 | Imported STL as a solid, decision D3. | 10 |
+| B10.2 | Lighten. | 10 |
+| B10.3 | Text and patterns on flat faces, decision D4. | 10 |
+| B10.4 | Text on cylinders and free faces. | 10 |
+| B10.5 | Bend, twist, taper, OBJ. | 10 |
+| B10.6 | BOXES STOP 3. Box 2: the agent prepares one, he pulls his own. | 10 |
+| B10.7 | Result of a print of box 2. ONLY if he prints on his own wish. As B8.3. | 10 |
+
+### B11 — Screws, catalogue, assembly (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B11.0 | Answers C1 to C35, DAT-117 and DAT-118, and the list of the false "bon". Box 1 from `objects.md` 3. | 11 |
+| B11.1 | Measure the work of the order check. | 11 |
+| B11.2 | Families `fastener` and `tool` of `Engine.Values/Library`, with their reader. No new project. | 11 |
+| B11.3 | Real sizes in `CheckScrews`. | 11 |
+| B11.4 | Hardware as data. | 11 |
+| B11.5 | Hold: six modes, low and high. | 11 |
+| B11.6 | Fixing as a group. | 11 |
+| B11.7 | Nut pocket, insert, bearing seat, pin hole. | 11 |
+| B11.8 | List to buy. The one CSV writer starts here. | 11 |
+| B11.9 | Block `Engine.AssemblyPlanning`. | 11 |
+| B11.10 | Oblique directions and two moves. | 11 |
+| B11.11 | Joint positions, turn, screw movement. | 11 |
+| B11.12 | Zero gap and proofs of "refusé". | 11 |
+| B11.13 | Hardware and STL in the order, `notVerified`. | 11 |
+| B11.14 | Tool and hand. | 11 |
+| B11.15 | Effort, weight, what falls. | 11 |
+| B11.16 | Clip and press as steps. Cases with the catch of `objects.md` 3. | 11 |
+| B11.17 | Plan of the person. | 11 |
+| B11.18 | Window: Fixer, Catalogue, Liste d’achat. | 11 |
+| B11.19 | Window Montage and player. | 11 |
+| B11.20 | Exploded view and instructions. | 11 |
+| B11.21 | Complete project with its STL files. It uses the ZIP writer of B7.6. | 11 |
+| B11.22 | Proof of milestone 11: clamp and rail with their faults. | 11 |
+
+### B18 — Colour or texture of a part (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B18.0 | Answers COL-1 to COL-11, by an agent that does not write the code. | more functions |
+| B18.1 | LookRecord, SetBodyLook, GetLooks, events, code. | more functions |
+| B18.2 | Plain colour for each drawn body. | more functions |
+| B18.3 | Card Couleur and view Couleurs, PC and phone, same tool for the assistant. | more functions |
+| B18.4 | Six textures. | more functions |
+| B18.5 | Colours in the STEP export. | more functions |
+
+### B16 — Other people install the app. The assistant on the phone (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B16.0 | Answers: another agent writes all cases and calculates [calc] again. | more functions |
+| B16.1 | Identity, folders, version, copy of the old folder, newer project. The name becomes Demyr (his yes: Q75 A). First act: the line on installation in `docs/limits.md`. | more functions |
+| B16.2 | First: port 5180 closed to web pages. Then the first way: guides, « Changements directs », « Demandes » and `GET /requests`, silent field. | more functions |
+| B16.3 | Notices from shipped files. | more functions |
+| B16.4 | Windows package, and the self-check of a package (sheet 2.12). | more functions |
+| B16.5 | Android package. Identifier `app.demyr`. WAITS FOR HIM: his signing key. | more functions |
+| B16.6 | Linux package. | more functions |
+| B16.8 | Release draft. Waits for B16.5, so for his key. | more functions |
+| B16.9 | Crash: writer, marker, card. | more functions |
+| B16.10 | « À propos », then « Vérifier maintenant ». | more functions |
+| B16.11 | First guide and trial by another person. End of subject 1. Waits for B16.5, so for his key. | more functions |
+| B16.12 | Picture. | more functions |
+| B16.13 | Keys, the door of 5181, forwarded checks on 5180. No tool yet. | more functions |
+| B16.14 | Connector reads. | more functions |
+| B16.15 | Connector proposes: owner of the copy, sender, runs. Then several ideas beside the part. | more functions |
+| B16.16 | Page « Assistants », key card, sign. | more functions |
+| B16.17 | Attack trial by a fresh agent that did not write the code: threat table and a test copy on this PC. | more functions |
+| B16.18 | Real runs: this PC, keep awake, then from outside. End of subject 2. | more functions |
+
+### B17 — Named sizes, sketch tools, turn, sweep, join (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B17.0 | Expected answers, by another agent, with its own program, before the code. | more functions |
+| B17.18 | Reader of formulas. | more functions |
+| B17.4 | Named sizes, records and links. | more functions |
+| B17.15 | Change in one gesture, and window. | more functions |
+| B17.3 | Smooth link and slot. First step: see the behaviour of `tangent` at a shared end in the engine. | more functions |
+| B17.12 | Cut and extend. | more functions |
+| B17.13 | Offset. First step: the solver accepts the copy, freedom 0. | more functions |
+| B17.19 | Construction line. | more functions |
+| B17.17 | One question for all steps that read a sketch. No behaviour change. | more functions |
+| B17.1 | Full turn. The export counts the round faces that it writes as facets. | more functions |
+| B17.8 | Part of a turn, change, window. | more functions |
+| B17.9 | True curves in checks and STEP. | more functions |
+| B17.2 | Sweep. The path with arcs uses `smooth` of B17.3; if B17.3 is parked, a joint within 0.000001 is still accepted. | more functions |
+| B17.10 | Window, true volume and STEP of the sweep. | more functions |
+| B17.11 | Join two outlines, and a plane at a distance. | more functions |
+| B17.14 | Free curve. | more functions |
+| B17.16 | PROOF. The agent makes four objects with the window only. | more functions |
+
+### B19 — Open a STEP file (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B19.0 | Answers STP-1 to STP-28, and the small STEP files written by hand. | more functions |
+| B19.1 | First act: the line on STEP import in `docs/limits.md`. Reader of the text: tokens, entities, texts, limits, stop. | more functions |
+| B19.2 | Units, products and list of the content. | more functions |
+| B19.3 | Solids with flat faces, exact corners, shape asset. | more functions |
+| B19.4 | Round faces: cylinder, cone, sphere, torus, common edge chains, exact strips. | more functions |
+| B19.5 | Command ImportStep, solid in the kernel, each place that treats a mesh apart. | more functions |
+| B19.6 | Incomplete shapes: mesh, name, repair. | more functions |
+| B19.7 | Assembly, instances, names, group of commands. | more functions |
+| B19.8 | Colours of the file. | more functions |
+| B19.9 | Window, phone, route, command line, assistant. | more functions |
+| B19.10 | Damaged files, limits, memory. | more functions |
+| B19.11 | Free curves and free surfaces of a STEP file, as facets. First act: one sentence in the charter (his yes: Q76 A). | more functions |
+| B19.12 | PROOF of STEP. Second set of faults by a fresh agent, both devices. Files that he brings, if he brings some. | more functions |
+
+### B15 — Other ways to make (first lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B15.0 | Answers M1 to M31. | 15 |
+| B15.1 | `Engine.Making` learns the other ways. Optional fields for grain and stock on the record of B7.1. | 15 |
+| B15.2 | Plate reader. | 15 |
+| B15.3 | Flat rules, one `CheckMaking` for all ways. | 15 |
+| B15.4 | Cutting DXF. | 15 |
+| B15.5 | Window. Targets of 48, not 44. | 15 |
+| B15.6 | Corner relief. | 15 |
+| B15.7 | Boards, stock, movement of wood. Needs the sheets of milestone 7, not 12. | 15 |
+| B15.8 | Wood screws and dowels. | 15 |
+| B15.9 | Cut list and drill list. | 15 |
+| B15.10 | Cut plan. | 15 |
+| B15.11 | Milling: directions and set-ups. | 15 |
+| B15.12 | Milling rules. | 15 |
+| B15.13 | Bent sheet: reader and flat length. | 15 |
+| B15.14 | Bend rules and flat DXF. | 15 |
+| B15.15 | Many parts. | 15 |
+| B15.16 | Proof of milestone 15. | 15 |
+
+### Preparation — Preparations, second lane (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| P0.273 | W1. Old projects open at each test. | preparation |
+| P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. | preparation |
+| P0.276 | W4. Double-click start. | preparation |
+| P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. | preparation |
+| P0.277 | W5a. Texts out of the code: mechanism and one screen. | preparation |
+| P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. | preparation |
+| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
+| P0.279 | W5c. English, one time, on the new window. | preparation |
+
+### S1 — The module and the bars (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. | 12 and 13, base |
+| S1.1 | Decision and empty module `Engine.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). | 12 and 13, base |
+| S1.2 | Bar laws, with the low and high values and the words of `Engine.Values`. | 12 and 13, base |
+| S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. | 12 and 13, base |
+
+### S2 — Own motion, levels 1 and 2 (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. | 13 |
+| S2.2 | Inertia of a shape. The exact sum is in `Engine.Core` with `Rational`; the module gets plain numbers, turns them and adds them. | 13 |
+| S2.3 | Tree, needed effort, joint forces. | 13 |
+| S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. | 13 |
+| S2.5 | Friction, stops, solver. | 13 |
+| S2.6 | Motor, ratio, protection, low and high runs. | 13 |
+| S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. | 13 |
+
+### S3 — A machine in the window, then MACHINES STOP 1 (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S3.1 | Typed mass and density of a body. Query `GetInertia`. The test uses a test material: it does not wait for B5.4. | 13 |
+| S3.2 | Motor, spring, transmission. Joint state "waiting". | 13 |
+| S3.3 | Motion and its orders, stored form. | 13 |
+| S3.4 | From a project to numbers. | 13 |
+| S3.5 | Result of a motion in the store of B2.2. | 13 |
+| S3.6 | Queries for agent and command line, contact line, cancel. `CheckMotion` runs in the runner of B2.2. The slices are inside it. S7.12 adds the ground. | 13 |
+| S3.7 | Window: place a motor, a spring, a transmission. | 13 |
+| S3.8 | Space Animer: play bar and the one list "Ordres". Pull a part, type a line, wait, undo. | 13 |
+| S3.9 | Window: Jouer, card, curve. | 13 |
+| S3.10 | Voir and Corriger, at most three proposals. | 13 |
+| S3.11 | Item « air » of the line « Pas compté : … » and its high estimate. | 13 |
+| S3.12 | MACHINES STOP 1. Carriage, arm with STS3215, then a joint of his own project. | 13 |
+
+### S4 — Thin parts, then the held robot (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S4.1 | Sections of any solid, tap by hand, `CheckBending`. | 12, first half; 14, held robot |
+| S4.2 | Plates, compression, thin zones. | 12, first half; 14, held robot |
+| S4.3 | Several motors, comparison of two tests. | 12, first half; 14, held robot |
+| S4.4 | Leg, then the test robot of 28 bodies of S3.4 held by its base. | 12, first half; 14, held robot |
+
+### S5 — Parts, wires and box (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. | step 7, electronics |
+| S5.1 | Decision and empty module `Engine.Electric`. | step 7, electronics |
+| S5.2 | Solver. | step 7, electronics |
+| S5.3 | Models, sign rule, missing number. | step 7, electronics |
+| S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
+| S5.5 | Saved data 1: sheet and component. One sheet for a motor, shared with S3.2. | step 7, electronics |
+| S5.6 | Saved data 2: connections, nets, `CheckElectric`. | step 7, electronics |
+| S5.7 | The other sheets of the first 15, with `sts3215-c046` and `xl330-m288`. Reader A, then reader B alone. | step 7, electronics |
+| S5.8 | Window on the PC. | step 7, electronics |
+| S5.9 | Window on the phone, five touches. | step 7, electronics |
+| S5.10 | List of connections, ready-made cable, Corriger. | step 7, electronics |
+| S5.11 | Bodies of the components. | step 7, electronics |
+| S5.12 | Plug access and heat of a closed box. | step 7, electronics |
+| S5.13 | Saved data 3: path of a wire. | step 7, electronics |
+| S5.14 | Clearance of a path. | step 7, electronics |
+| S5.15 | Draw a path by hand. | step 7, electronics |
+| S5.16 | Wiring picture and exports. | step 7, electronics |
+
+### S6 — Sensors, moving wires, electricity in the motion, then MACHINES STOP 2 (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. | step 7, control |
+| S6.1 | Column "Programmer": the four folded lines under the list (Scène, Capteurs, Conditions, Essais), and the full list: group, repeat, wait with a maximum, output. The line Scène is absent until S7.13 brings the floor. | step 7, control |
+| S6.2 | Sensors with names, in the orders. | step 7, control |
+| S6.3 | Wire through a joint, calculation. | step 7, control |
+| S6.4 | Wire through a joint, window. | step 7, control |
+| S6.5 | Electricity with the motion, calculation. | step 7, control |
+| S6.6 | Electricity with the motion, window. | step 7, control |
+| S6.7 | Frozen commit. Fresh agent: ten faulty machines, three good. | step 7, control |
+| S6.8 | MACHINES STOP 2. "Arrête quand le capteur touche". | step 7, control |
+
+### S7 — Ground, shocks and walk, then MACHINES STOP 3 (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Engine.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. | 14 |
+| S7.1 | Contact solver. | 14 |
+| S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. | 14 |
+| S7.3 | Shapes on the floor. | 14 |
+| S7.4 | Does it stand? Friction needed. | 14 |
+| S7.5 | Saved data: floor, contact shape. A pair of surfaces is a data sheet. | 14 |
+| S7.6 | Search of the instant. | 14 |
+| S7.7 | Real faces and edges of a part. | 14 |
+| S7.8 | Part on part. | 14 |
+| S7.9 | Shocks. | 14 |
+| S7.10 | Repeated runs. | 14 |
+| S7.11 | Judge MuJoCo. Same version and folder as S2.7. | 14 |
+| S7.12 | `CheckStance`, and the ground in the query `CheckMotion` of S3.6. | 14 |
+| S7.13 | Window: Scène, Sol, marks of the feet. | 14 |
+| S7.14 | Test robot and walk. | 14 |
+| S7.15 | Walk in the window, 60 runs, two kept runs. | 14 |
+| S7.16 | Speed on the PC. The emulator only proves that the run ends. The real phone and the probe wait for S7.17. | 14 |
+| S7.17 | MACHINES STOP 3. His robot walks on a normal floor, then on a slippery floor. | 14 |
+
+### S8 — Strength of a whole part (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S8.0 | Answers: cases 23 to 39 and 41, and the clamp (3.25 and 16.56 MPa in the middle of the back). | 12, second half |
+| S8.1 | Brick with 27 nodes, direct solver. | 12, second half |
+| S8.2 | Supports, loads, refusals. | 12, second half |
+| S8.3 | Three grids and the error. | 12, second half |
+| S8.4 | Cut bricks, drawing pulled along one axis. | 12, second half |
+| S8.5 | General solids. | 12, second half |
+| S8.6 | Highest stress, sharp corners. | 12, second half |
+| S8.7 | Layers of a print. | 12, second half |
+| S8.8 | Forces from joints, contacts and motion. | 12, second half |
+| S8.9 | Speed, memory, cancel. | 12, second half |
+| S8.10 | `CheckStrength` in the runner and the store of B2.2. No own route. | 12, second half |
+| S8.11 | Card, colours, bent shape, phone. | 12, second half |
+| S8.12 | Buckling, compressed thin walls. | 12, second half |
+| S8.13 | Judge CalculiX, PC only. | 12, second half |
+| S8.14 | Proof of milestone 12: clamp, hook of the rail, one arm of the lid of box 1, with a fault set of a fresh agent. | 12, second half |
+
+### S11 — Ball joint and turning slide (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S11.0 | Answers JNT-1 to JNT-27. | more functions |
+| S11.1 | No silent default for a kind. | more functions |
+| S11.2 | The two kinds: record, commands, place, limits, connectors, free motions. | more functions |
+| S11.3 | Window: place, move, limits, marks, tree, on PC and phone. | more functions |
+| S11.4 | Poses, envelope, true gap of a ball, held or forced. | more functions |
+| S11.5 | Travel with two and three movements, one path, directions for the order check. | more functions |
+| S11.6 | Motion: turning slide, screw, motor on one freedom. | more functions |
+| S11.7 | Motion: ball, friction, stop on the lean. | more functions |
+| S11.8 | PROOF. A lamp head on a ball and a nut on a screw, with their faults, by a fresh agent. | more functions |
+
+### S9 — Printed board, one layer (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S9.0 | Answers of P1: cases 1 to 14, 19, 21 to 26 and 33. The sheet gives only 1 to 11 and 23 to 26, but PCB6, 7, 11 and 12 need the others. | step 11 |
+| S9.1 | Decisions A and B, empty module `Engine.Boards`. | step 11 |
+| S9.2 | Shapes, exact gap. | step 11 |
+| S9.3 | Footprints and first library. | step 11 |
+| S9.4 | Saved data: board, footprint, plate face. | step 11 |
+| S9.5 | Saved data: parts, places, adapter to the connections. | step 11 |
+| S9.6 | Saved data: tracks, printed text. | step 11 |
+| S9.7 | `CheckBoard`. | step 11 |
+| S9.8 | Heat of a track. The network gets an LED: a fixed voltage drop, low and high, and no current in reverse. | step 11 |
+| S9.9 | Page of the board, read only. | step 11 |
+| S9.10 | States, texts, card. | step 11 |
+| S9.11 | Place the parts. | step 11 |
+| S9.12 | Draw the tracks. | step 11 |
+| S9.13 | Link with the box. | step 11 |
+| S9.14 | KiCad writer. | step 11 |
+| S9.15 | Judge KiCad, PC only. First step: install KiCad for the present user, from the file that P0.282 checked. | step 11 |
+| S9.16 | Own line font. | step 11 |
+| S9.17 | Gerber and drill writer. | step 11 |
+| S9.18 | Independent reader. Another agent than S9.17. | step 11 |
+| S9.19 | Pack for the maker. It uses the ZIP writer of B7.6. | step 11 |
+| S9.20 | Paper 1:1, first power-up sheet. | step 11 |
+| S9.21 | End of P1. Shown on "où on en est", with no stop. | step 11 |
+
+### S10 — Board with two layers, robot board, then MACHINES STOP 4 (second lane)
+
+| Phase | Content | Milestone |
+|---|---|---|
+| S10.0 | Answers of P2 and P3: cases 15 to 18, 20, 27 to 32. | step 11 |
+| S10.1 | Vias, second side, plane. | step 11 |
+| S10.2 | Necks, lonely copper, spokes. | step 11 |
+| S10.3 | Heat map. | step 11 |
+| S10.4 | Connector current, supply range, signals. | step 11 |
+| S10.5 | Finish a connection, then all. | step 11 |
+| S10.6 | Motor driver board, window commands only. | step 11 |
+| S10.7 | KiCad reader and comparison. | step 11 |
+| S10.8 | Robot board, with modules. The robot is the second test robot of S7.14: six legs with two joints, 12 servos. The currents come from S6.5 on the walk K28. | step 11 |
+| S10.9 | MACHINES STOP 4. First board. He decides alone if he orders it. | step 11 |
+
+### Parked rows of the plan
+
+| Phase | Content | Milestone |
+|---|---|---|
+| B16.7 | Package for the Mac. It waits for: a person with a Mac, and his yes to a new component (the Vulkan layer). Proof: the first guide on a real Mac. | more functions |
+| B16.19 | ChatGPT and Gemini, with a sign-in page. It waits for: his wish. | more functions |
+| B16.20 | The phone as a window on the project of the PC. It waits for: its own sheet, and his word: it opens the local network. | more functions |
+
 ## Order
 
 This section gives the current order (G10 A and G12 item 11 A of 2026-12-06): first what waits for the owner, then the
@@ -1471,56 +1967,31 @@ adds a dated paragraph to the history.
 
 ### The stage
 
-Small printed objects: boxes and tools. The stage ends when a chosen object goes together at the first attempt, as the app
-predicted. At the same time, we start our own calculation of motion. If the two need the same thing, the objects come first.
+Small printed objects: boxes and tools. The stage ends when a chosen object goes together on the screen, as
+the app predicted. No print is asked. Only the owner says that the stage is finished. At the same time, we start our own calculation of motion. If the two need the same thing, the objects come first.
 
 Machines and drones come next, then the motion of the human body. A future stage never blocks the present stage. This text was in
 the charter until 2026-12-24 (TASK-0639).
 
 ### Waiting for the owner
 
-- The run of MuJoCo on the folder of the URDF file of R37 (ADR-0216). Its result is a note in the task until a row records it.
-- The mirrored STL files of the Spiderbot V6 (Q12 A of P0.210).
+- The mirrored STL files of a robot of the owner (Q12 A of P0.210).
 
 ### Next
 
-The owner gave the go on 2026-12-24 (ADR-0289). `docs/design/order.md` gives the rows of the plan and their order, and
-`node eng/lane/lane.js next B` prints the next free row of a lane. Row P0.272 writes one short row here for each number.
+`node eng/lane/lane.js next B` and `next S` print the next free row of each lane. The two lanes run at the same time.
+Each line below cites its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`), or it says "Track 0".
+`ObjectiveReferenceGateTests` holds it (P0.219, ADR-0288 item 3).
 
-Each line gives the row, what the owner gets, its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`),
-and the reason for its place. The two lanes can run at the same time (G3 A). A row of track 0 says "Track 0" in place of them.
-`ObjectiveReferenceGateTests` fails when a line cites none of them and does not say "Track 0" (P0.219, ADR-0288 item 3).
-
-Now, in either lane: no row. Each lane starts with its first row.
-
-The lane of the constraints:
-
-No row: R38b is complete. The rows P23 and R39 of the shelf came after R38b, and both are complete.
-
-The lane of the agent:
-
-No row: P29 is complete (v0.551).
-
-Then the shelf, before the Spiderbot V6 (G3 A, G4 A):
-
-No row: R45 is complete (v0.547).
-
-Then:
-
-No row: K31 is complete (v0.548).
-
-No row: K30b is complete (v0.552).
-
-No row: P13b is complete (v0.554).
-
-No row: P19, K18 and R51 are complete (v0.557). R50 is complete (v0.561). P20a is complete (v0.562). K21 is complete (v0.563). K20 is complete (v0.564). P20b is complete (v0.565). R29 is complete (v0.566). R28 is complete (v0.567). K6c is complete (v0.568). K6d is complete (v0.570). K6e is complete (v0.571). K6f is complete (v0.572). K6g is complete (v0.573). R34 is complete (v0.621).
-
-1. The Spiderbot V6 — a measure only, with no row, unless R37 or the shelf finds a gap that only it shows (G3 A).
-   Objective 11.
-2. P22b, K29, K14.0 and R24 — each one when its measure asks for it (ADR-0207). Objective 16.
+1. The preparations of the two lanes: the rows P0.273 to P0.294. Track 0.
+2. The first lane: the boxes, from a right verdict to box 1 and box 2, then the screws and the other functions. Promises 1 and 9.
+3. The second lane: the bars, our own calculation of motion and strength, the electronics, the ground and the boards. Promises 1
+   and 9.
 
 ### Parked
 
+- P22b and K29 — a measure must ask for each one (ADR-0207). K14.0, K14 and R24: the rows of S1, S4 and S8 replace the calculation.
+  The robot of the owner is a measure only (G3 A).
 - R42 and R44 — an edit of a value before the accept, and a list of the steps of undo (ADR-0214 item 7). No row yet.
 
 ### Dropped

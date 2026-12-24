@@ -1,4 +1,4 @@
-// The first demonstration (objective 6 of docs/CHARTER.md, ADR-0025 items 1 and 7).
+// The first demonstration (reached at v0.74; ADR-0025 items 1 and 7).
 // It sends four commands over HTTP to a host that serves a document, for example the
 // desktop 3DEngine: a box A of 10 x 10 x 10 at the origin, a box B of the same size,
 // a move of box B by (5, 5, 5), and the subtraction of box B from box A. The cut

@@ -9,7 +9,9 @@ rendez-vous.
 
 ## Choix qui changent ce que l'app dit « bon »
 
-Aucun pour le moment.
+| Date | Tâche | Le choix | Pourquoi | Pour revenir en arrière |
+|---|---|---|---|---|
+| 24 décembre 2026 | P0.272 | Le cran du couvercle de la boîte 1 : l'app dit « bon » pour les bras qui plient, avec une petite marge. Le plastique s'étire de 0,453 % au plus, pour une limite de 0,465 %. | Le calcul additionne déjà les pires valeurs, et une seule d'entre elles ajoute au moins 30 %. La limite est déjà réduite, elle aussi. Le mot change si le frottement dépasse 0,49. La seule étude trouvée donne 0,38 au plus. | Dis « ça dépend » au prochain rendez-vous. L'app garde alors ce mot jusqu'à ce qu'une deuxième source donne le frottement. On change `docs/design/objects.md`, section 3.4, et les réponses attendues. |
 
 ## Autres choix
 

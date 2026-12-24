@@ -90,7 +90,7 @@ public static class StepExport
         var file = new Writer();
 
         // The context of the product and of the representation: the millimetre, the radian, the steradian, and one global
-        // uncertainty of length (the charter, "The kernel boundary": one global length value).
+        // uncertainty of length (docs/limits.md, "The geometry": one global length value).
         var application = file.Add("APPLICATION_CONTEXT('automotive design')");
         file.Add($"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{Ref(application)})");
         var productContext = file.Add($"PRODUCT_CONTEXT('',{Ref(application)},'mechanical')");
