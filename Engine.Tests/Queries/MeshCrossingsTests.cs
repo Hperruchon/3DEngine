@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.Text;
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
@@ -13,8 +12,6 @@ using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
 using Engine.Kernel;
 using Engine.Tests.Geometry;
-using Engine.Tests.Governance;
-using Xunit.Abstractions;
 
 namespace Engine.Tests.Queries;
 
@@ -22,7 +19,7 @@ namespace Engine.Tests.Queries;
 // ADR-0210 names this file in enforced-by. Each expected class comes from a computation by hand or from the exact intersection
 // of the owned kernel (PlanarBoolean.Intersect) and the exact nearest pair, not from the code under test. The tests of the
 // check use the native backend, because only that backend gives the triangles of a mesh body.
-public sealed class MeshCrossingsTests(ITestOutputHelper output)
+public sealed class MeshCrossingsTests
 {
     // ADR-0210 item 2: a turned block of side 6 with its first corner at the centre of the cube of 10 crosses the boundary of the
     // cube. The pair is Overlapping with the basis Crossings, no volume, no box, a gap of 0 and no points; Fault is true unless
@@ -214,37 +211,79 @@ public sealed class MeshCrossingsTests(ITestOutputHelper output)
         Assert.Equal((PairClass.Overlapping, 64.0, CheckBasis.Guaranteed), (nested.Class, nested.Volume, nested.Basis));
     }
 
-    // ADR-0210 items 2 to 4: the bracket of testdata/stl/bracket.stl (a base of 60 by 40 by 4, a wall 4 thick and 30 high, two
-    // holes of 6 through the base at x = 15 and x = 45, y = 24) and mesh cubes of 4 at 27 places of a grid, and 4 more cubes: one
-    // of 2 in the hole at x = 15, one of 2 in the wall, one of 2 in the base, and one of 4 on the top of the base. The class of each pair is the class from the
-    // exact intersection and the exact nearest pair of the kernel; an overlap with the basis Guaranteed has its volume.
-    [NativeManifoldFact]
-    public async Task The_Class_Of_Each_Pair_With_The_Bracket_Is_The_Class_Of_The_Exact_Intersection()
+    // ADR-0210 item 2: two faces of one plane are evidence only when they share an area and their normals point in the same direction.
+    // A small block stands on a large one: the top of the large block is 20 by 20, and the bottom of the small block is 4 by 4 inside
+    // it. The two blocks touch. With the normals in the same direction, the two blocks share a volume. A triangle beside the top has
+    // one corner on an edge of it and shares no area: only that edge separates the two faces, and no edge of the triangle does.
+    [Fact]
+    public void Two_Faces_Of_One_Plane_Are_Evidence_Only_With_A_Shared_Area_And_One_Direction()
     {
-        var bracket = Triangles(File.ReadAllBytes(RepositoryFiles.Path("testdata", "stl", "bracket.stl")));
-        var places = (from x in new[] { 13f, 30f, 58f } from y in new[] { -2f, 2f, 22f } from z in new[] { -2f, 2f, 20f } select (x, y, z, 4f)).ToList();
-        places.AddRange([(13, 22, 1, 2), (20, 1, 10, 2), (20, 10, 1, 2), (20, 10, 4, 4)]);
+        static NearestPoints.Tree Face(params (int X, int Y)[] corners) => new([new NearestPoints.Piece([.. corners.Select(p => new Vector3R(p.X, p.Y, 0))])]);
+        var top = Face((-10, -10), (10, -10), (10, 10), (-10, 10));
+        var bottom = Face((-2, -2), (-2, 2), (2, 2), (2, -2));
+        var same = Face((-2, -2), (2, -2), (2, 2), (-2, 2));
+        var beside = Face((10, 0), (20, -5), (20, 5));
+
+        foreach (var (small, found) in new[] { (bottom, MeshCrossings.Outcome.None), (same, MeshCrossings.Outcome.Found), (beside, MeshCrossings.Outcome.None) })
+        {
+            Assert.Equal(found, MeshCrossings.Evidence(top, small, new NearestPoints.WorkCount(1000), CancellationToken.None));
+            Assert.Equal(found, MeshCrossings.Evidence(small, top, new NearestPoints.WorkCount(1000), CancellationToken.None));
+        }
+    }
+
+    // ADR-0210 item 2: the walk of the evidence visits each piece whose box meets the other side. A triangle goes through one of ten
+    // triangles in a row, each in its turn, and the walk finds it in each order of the two sides. Only one edge of the triangle goes
+    // through the row. It is the first, the last or the middle edge of the triangle in turn, so the walk must read each edge.
+    [Fact]
+    public void The_Walk_Finds_The_Evidence_At_Each_Piece_Of_A_Side()
+    {
+        var row = Tree([.. Enumerable.Range(0, 10).Select(i => (float[])[20 * i, 0, 0, (20 * i) + 10, 0, 0, 20 * i, 10, 0])]);
+        for (var i = 0; i < 10; i++)
+        {
+            float[][] corners = [[(20 * i) + 2, 2, -5], [(20 * i) + 2, 2, 5], [(20 * i) + 1, 1, 0]];
+            var spike = Tree([[.. corners[i % 3], .. corners[(i + 1) % 3], .. corners[(i + 2) % 3]]]);
+            Assert.Equal(MeshCrossings.Outcome.Found, MeshCrossings.Evidence(row, spike, new NearestPoints.WorkCount(1000), CancellationToken.None));
+            Assert.Equal(MeshCrossings.Outcome.Found, MeshCrossings.Evidence(spike, row, new NearestPoints.WorkCount(1000), CancellationToken.None));
+        }
+    }
+
+    // ADR-0210 item 3: a point is inside only when a ray from it crosses the boundary an odd number of times. The L prism has its
+    // walls at x = 10 to 20 and at y = 10 to 20, and a block of 8 by 8 by 6 is in its corner, 2 from each wall. The box of the L
+    // holds the block. Each ray of the first direction goes into the wall at x = 10 and out of it at x = 20, so the block is
+    // outside the L and apart by 2.
+    [NativeManifoldFact]
+    public async Task A_Mesh_Whose_Ray_Goes_Through_A_Wall_Of_The_Other_Is_Apart()
+    {
         using var backend = new ManifoldGeometryBackend();
         var (session, assets) = Session(backend);
-        var body = await Mesh(session, assets, bracket);
-        var seen = new HashSet<(PairClass, CheckBasis)>();
-        var clock = Stopwatch.StartNew();
-        foreach (var (x, y, z, side) in places)
-        {
-            var cube = Cube(x, y, z, side);
-            var pair = await Pair(session, body, await Mesh(session, assets, cube));
-            var (expected, volume) = Exact(bracket, cube);
-            Assert.True(expected == pair.Class, $"The cube at ({x}, {y}, {z}) gives {pair.Class}; the kernel gives {expected}.");
-            if (pair.Basis == CheckBasis.Guaranteed && pair.Class == PairClass.Overlapping)
-                Assert.Equal(volume, pair.Volume);
-            seen.Add((pair.Class, pair.Basis));
-        }
+        var l = await Mesh(session, assets, Prism([(10, 10), (10, 0), (20, 0), (20, 20), (0, 20), (0, 10)], 0, 10));
+        var block = await Mesh(session, assets, Block(0, 0, 2, [8, 0, 0], [0, 8, 0], [0, 0, 6]));
 
-        output.WriteLine($"{places.Count} pairs in {clock.ElapsedMilliseconds} ms: {string.Join(", ", seen)}");
-        Assert.Contains((PairClass.Apart, CheckBasis.Guaranteed), seen);
-        Assert.Contains((PairClass.Touching, CheckBasis.Guaranteed), seen);
-        Assert.Contains((PairClass.Overlapping, CheckBasis.Crossings), seen);
-        Assert.Contains((PairClass.Overlapping, CheckBasis.Guaranteed), seen);
+        foreach (var pair in new[] { await Pair(session, l, block), await Pair(session, block, l) })
+            Assert.Equal((PairClass.Apart, 2.0, CheckBasis.Guaranteed), (pair.Class, pair.Gap, pair.Basis));
+    }
+
+    // ADR-0210 items 3 and 4: an octahedron has its six corners on the six directions of the test of a point inside, seen from the
+    // origin: (91, 13, 7) is 91 × (1, 1/7, 1/13), and so on. A tetrahedron of volume 1/6 inside it has its first corner at the
+    // origin, so each ray of that corner meets a corner of the octahedron, and no direction is of use. The exact path gives the
+    // whole tetrahedron. Without it, the two bodies would be apart.
+    [NativeManifoldFact]
+    public async Task A_Mesh_Inside_A_Mesh_Whose_Rays_Each_Meet_A_Corner_Takes_The_Exact_Intersection()
+    {
+        var (right, back, top) = ((float[])[91, 13, 7], (float[])[29, 493, 17], (float[])[37, 31, 1147]);
+        var (left, front, bottom) = ((float[])[-1763, 129, 205], (float[])[371, -2491, 423], (float[])[671, 767, -3599]);
+        float[][][] faces =
+        [
+            [right, back, top], [right, top, front], [right, bottom, back], [right, front, bottom],
+            [left, top, back], [left, front, top], [left, back, bottom], [left, bottom, front],
+        ];
+        using var backend = new ManifoldGeometryBackend();
+        var (session, assets) = Session(backend);
+        var octahedron = await Mesh(session, assets, [.. faces.Select(face => (float[])[.. face[0], .. face[1], .. face[2]])]);
+        var inner = await Mesh(session, assets, [[0, 0, 0, 0, 1, 0, 1, 0, 0], [0, 0, 0, 1, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1]]);
+
+        var pair = await Pair(session, octahedron, inner);
+        Assert.Equal((PairClass.Overlapping, 1.0 / 6, (Aabb?)new Aabb(0, 0, 0, 1, 1, 1), CheckBasis.Guaranteed), (pair.Class, pair.Volume, pair.Box, pair.Basis));
     }
 
     // ADR-0210 item 5: the walk of the evidence and the test of a point inside count in the work of the check. With the limit at
@@ -280,6 +319,8 @@ public sealed class MeshCrossingsTests(ITestOutputHelper output)
     // ADR-0210 items 2 and 5: one triangle in the plane z = 0 and one in the plane y = 2. When an edge of the second goes through
     // (2, 2, 0), strictly inside the first, the walk finds the evidence; when it goes through (0, 2, 0), on an edge of the first,
     // it does not. Each walk counts 1 for the pair of leaves, with the boxes of the two triangles, and 3 × 3 for the triangles.
+    // Two more edges go from z = -1 to z = 3, so they meet the floor at a quarter of their length: one at (2, 2, 0), and one at
+    // (22, 2, 0), outside the first triangle. At three quarters, the first is outside it and the second is inside it.
     [Fact]
     public void An_Edge_Through_A_Polygon_Strictly_Inside_It_Is_Evidence_And_An_Edge_On_Its_Edge_Is_Not()
     {
@@ -292,6 +333,8 @@ public sealed class MeshCrossingsTests(ITestOutputHelper output)
             Assert.Equal(10, work.Used);
         }
 
+        Assert.Equal(MeshCrossings.Outcome.Found, MeshCrossings.Evidence(floor, Tree([[-8, 2, -1, 32, 2, 3, 4, 2, 0]]), new NearestPoints.WorkCount(1000), CancellationToken.None));
+        Assert.Equal(MeshCrossings.Outcome.None, MeshCrossings.Evidence(floor, Tree([[32, 2, -1, -8, 2, 3, 24, 2, 0]]), new NearestPoints.WorkCount(1000), CancellationToken.None));
         Assert.Equal(MeshCrossings.Outcome.Over, MeshCrossings.Evidence(floor, Tree([[2, 2, -5, 2, 2, 5, -1, 2, 0]]), new NearestPoints.WorkCount(9), CancellationToken.None));
     }
 
@@ -425,13 +468,6 @@ public sealed class MeshCrossingsTests(ITestOutputHelper output)
         }
 
         return [.. triangles];
-    }
-
-    // The triangles of a binary STL file.
-    private static float[][] Triangles(byte[] bytes)
-    {
-        var count = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(80));
-        return [.. Enumerable.Range(0, count).Select(t => Enumerable.Range(0, 9).Select(i => BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(84 + (50 * t) + 12 + (i * 4)))).ToArray())];
     }
 
     // A binary STL file of the triangles, with a normal of zero for each.

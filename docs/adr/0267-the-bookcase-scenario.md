@@ -42,11 +42,12 @@ preview and accept of a proposal (ADR-0185, ADR-0188). No code of the engine cha
    `SetBoxSize` of the shelf and of the back, and a `PlaceBody` of each of the six sides outward by half of the change. The copies
    follow the size of their source, but a copy keeps the placement that its pattern gave, so each side needs its own move. The
    screw is on the axis of the module, so a new width keeps it in its holes.
-3. **The criteria.** `BookcaseScenarioTests` proves C1 (16 commands), C3 (each panel, the screw and the requirement keep their
-   identifiers and resolve), C4 (a shelf 1 mm too long gives six overlaps, and the clean case none), C5 (each pair has the class
-   `Guaranteed`, the rule of a gap `DependsOnData`, and the load "to-verify"), C6 (the boxes of the preview are the boxes after the
-   accept), C7 (a change with no effect lets the accept apply; a change with an effect holds it), C9 (66 pairs in less than 30 s)
-   and C11 (the load has its own record). The scenario `bookcase-modules` of the harness proves C2 with a save and an open, and
+3. **The criteria.** Until TASK-0645 `BookcaseScenarioTests` proved each criterion below. Now `ProposalAcceptTests`,
+   `ProposalPreviewTests` and `RequirementTests` hold C3, C6 and C7 on small bodies, and `BookcaseScenarioTests` proves the others:
+   C1 (16 commands), C4 (a shelf 1 mm too long gives six overlaps, and the clean case none), C5 (each pair has the class
+   `Guaranteed`, the rule of a gap `DependsOnData`, and the load "to-verify"), C9 (66 pairs in less than 30 s) and C11 (the load has
+   its own record). C3: each panel, the screw and the requirement keep their identifiers and resolve. C6: the boxes of the preview are
+   the boxes after the accept. C7: a change with no effect lets the accept apply, and a change with an effect holds it. The scenario `bookcase-modules` of the harness proves C2 with a save and an open, and
    continuous integration runs it on three operating systems. C8 and C10 are criteria of the window; this row does not prove them.
 
 ## Alternatives considered
@@ -69,3 +70,4 @@ preview and accept of a proposal (ADR-0185, ADR-0188). No code of the engine cha
 ## History
 
 - 2026-12-18 · TASK-0583 · Accepted.
+- 2026-12-24 · TASK-0645 · Item 3: the two slow tests of the proposals are gone (ADR-0290 item 3).

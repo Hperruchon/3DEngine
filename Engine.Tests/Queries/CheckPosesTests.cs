@@ -115,41 +115,25 @@ public sealed class CheckPosesTests
         Assert.Equal(placements, await scene.Session.Read((document, _) => document.Bodies.Select(Placements.Of).ToList()));
     }
 
-    // Items 2 and 5: each pose gives the answer of the commands. For each pose of a cycle of the hip and the knee, the faults, the
-    // near pairs and the closest pair are those of CheckInterference after SetJointValue of the same values, for each pair. ADR-0239
+    // Items 2 and 5: a pose gives the answer of the commands. For one pose of the hip and the knee that puts the arm into the plate, the
+    // faults, the near pairs and the closest pair are those of CheckInterference after SetJointValue of the same values. ADR-0239
     // item 4 (phase P11e, TASK-0552): a joint pair is checked too. The margin of 1000 mm checks each pair.
     [Fact]
-    public async Task Each_Pose_Gives_The_Answer_Of_The_Commands()
+    public async Task A_Pose_Of_Two_Joints_Gives_The_Answer_Of_The_Commands()
     {
         var scene = await Build();
-        var cycle = Enumerable.Range(0, 6).Select(step => (Hip: step * 18.0, Knee: (step * 50.0) - 120)).ToList();
-        var answer = await Poses(scene.Session, string.Join("|", cycle.Select(pose => $"{Turn(scene.Hip, pose.Hip)},{Turn(scene.Knee, pose.Knee)}")), margin: 1000);
-        Assert.Equal(cycle.Count, answer.Poses.Count);
+        var pose = Assert.Single((await Poses(scene.Session, $"{scene.Hip}:0.6:0.8,{scene.Knee}:0.96:0.28", margin: 1000)).Poses);
 
-        for (var index = 0; index < cycle.Count; index++)
-        {
-            foreach (var (joint, degrees) in new[] { (scene.Hip, cycle[index].Hip), (scene.Knee, cycle[index].Knee) })
-            {
-                var radians = degrees * Math.PI / 180;
-                await Applied(scene.Session, new SetJointValueCommand { JointId = joint, Cos = Math.Cos(radians), Sin = Math.Sin(radians) });
-            }
+        await Applied(scene.Session, new SetJointValueCommand { JointId = scene.Hip, Cos = 0.6, Sin = 0.8 });
+        await Applied(scene.Session, new SetJointValueCommand { JointId = scene.Knee, Cos = 0.96, Sin = 0.28 });
+        var pairs = (await scene.Session.Query<InterferenceInfo>(new CheckInterferenceQuery())).Result!.Pairs;
 
-            var check = await scene.Session.Query<InterferenceInfo>(new CheckInterferenceQuery());
-            Assert.True(check.Error is null, check.Error?.Message);
-            var pairs = check.Result!.Pairs.ToList();
-            var pose = answer.Poses[index];
-            Assert.Equal(0, pose.Clear);
-            Assert.Equal(0, pose.Intended);
-            Assert.Equal(pairs.Count, pose.Checked);
-            Assert.Equal(pairs.Where(pair => pair.Class == PairClass.Overlapping).Select(Key).Order(), pose.Faults.Select(Key).Order());
-            Assert.Equal(pairs.Where(pair => pair.Class != PairClass.Overlapping).Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1),
-                pose.Near.Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1));
-            var closest = pairs.Where(pair => pair.Class != PairClass.Overlapping).MinBy(pair => pair.Gap)!;
-            Assert.Equal((Key(closest), closest.Gap), (Key(pose.Closest!), pose.Closest!.Gap));
-        }
-
-        Assert.Contains(answer.Poses, pose => pose.Faults.Count > 0);
-        Assert.Contains(answer.Poses, pose => pose.Faults.Count == 0);
+        Assert.Equal(pairs.Count, pose.Checked);
+        Assert.NotEmpty(pose.Faults);
+        Assert.Equal(pairs.Where(pair => pair.Fault).Select(Key).Order(), pose.Faults.Select(Key).Order());
+        var near = pairs.Where(pair => !pair.Fault).Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1).ToList();
+        Assert.Equal(near, pose.Near.Select(pair => (Key(pair), pair.Class, pair.Gap)).OrderBy(item => item.Item1));
+        Assert.Equal(near.Min(item => item.Gap), pose.Closest!.Gap);
     }
 
     // Item 2: a mesh body of an STL file follows its joint as a native body does. A cube of 10 mm from an STL file turns on a pivot
@@ -192,6 +176,29 @@ public sealed class CheckPosesTests
         Assert.True(answer.Poses[0].Faults.Count == 0 && answer.Poses[0].Near.Any(pair => pair.MeshOnly && Math.Abs(pair.Gap - 1) < 1e-9), $"{answer.Poses[0]}");
     }
 
+    // ADR-0239 item 3 (phase P11e, TASK-0552): the triangles of a mesh body that cross the other body of its joint are no fault, and the
+    // pair is near. The connector of the cube is 1 mm inside it, so the joint puts the cube 1 mm into the root.
+    [NativeManifoldFact]
+    public async Task The_Crossings_Of_A_Mesh_Body_And_Its_Joint_Parent_Are_No_Fault_In_A_Pose()
+    {
+        var assets = new AssetBytes();
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend, assets: assets));
+        var root = await Box(session, 40, 30, 30);
+        var cube = Output(await Applied(session, new ImportStlCommand { Asset = assets.Add(Stl(Cube())) }), "bodyId");
+        await Applied(session, new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = root, ParentFeatureId = root, ParentElement = "+x",
+            ChildBodyId = cube, ChildMesh = "frame",
+            ChildX1 = 5, ChildY1 = 5, ChildZ1 = 1, ChildX2 = 0, ChildY2 = 0, ChildZ2 = -1, ChildX3 = 6, ChildY3 = 5, ChildZ3 = 1,
+        });
+
+        var pose = Assert.Single((await Poses(session, "")).Poses);
+
+        Assert.Empty(pose.Faults);
+        Assert.Equal((PairClass.Overlapping, CheckBasis.Crossings), (Assert.Single(pose.Near).Class, pose.Near[0].Basis));
+    }
+
     private static float[][] Cube() =>
     [
         [0, 0, 0, 0, 10, 0, 10, 10, 0], [0, 0, 0, 10, 10, 0, 10, 0, 0],
@@ -232,6 +239,8 @@ public sealed class CheckPosesTests
     // Item 3: a pair whose boxes are apart by more than the margin on one axis is clear, with no test. With the margin of 1 mm by
     // default each pair that no joint joins is clear (the nearest is 3 mm apart), and with a margin of 1000 mm each one is checked.
     // A pair of intendedPairs is not checked. ADR-0239 item 4 (phase P11e, TASK-0552): the two joint pairs touch, so they are checked.
+    // Item 5: with the pairs that touch out of the check, the closest pair is the root and the plate, 3 mm apart. The pair of the root
+    // and the finger, 6 mm apart, comes before it in the order of the bodies.
     [Fact]
     public async Task The_Margin_Clears_A_Far_Pair_And_An_Intended_Pair_Is_Not_Checked()
     {
@@ -241,8 +250,9 @@ public sealed class CheckPosesTests
         Assert.Equal((0, 8, 2), (near.Intended, near.Clear, near.Checked));
         var all = (await Poses(scene.Session, "", margin: 1000)).Poses[0];
         Assert.Equal((0, 0, 10), (all.Intended, all.Clear, all.Checked));
-        var intended = (await Poses(scene.Session, "", margin: 1000, intendedPairs: $"{scene.Arm}:{scene.Plate}")).Poses[0];
-        Assert.Equal((1, 9), (intended.Intended, intended.Checked));
+        var intended = (await Poses(scene.Session, "", margin: 1000, intendedPairs: $"{scene.Arm}:{scene.Plate},{scene.Root}:{scene.Arm},{scene.Arm}:{scene.Finger}")).Poses[0];
+        Assert.Equal((3, 7), (intended.Intended, intended.Checked));
+        Assert.Equal((scene.Root, scene.Plate, 3.0), (intended.Closest!.BodyIdA, intended.Closest.BodyIdB, Math.Round(intended.Closest.Gap, 9)));
         Assert.DoesNotContain(intended.Near, pair => Key(pair) == (new[] { scene.Arm, scene.Plate }.Min(), new[] { scene.Arm, scene.Plate }.Max()));
     }
 

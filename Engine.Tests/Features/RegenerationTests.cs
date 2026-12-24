@@ -3,17 +3,15 @@ using Engine.Contracts.Geometry;
 using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Commands;
-using Engine.Core.Features;
 using Engine.Core.Hosting;
-using Engine.Core.Sketch;
 using Engine.Geometry.Manifold;
 using Engine.Tests.Geometry;
 
 namespace Engine.Tests.Features;
 
-// The regeneration (ADR-0055, TASK-0174). ADR-0055 names this file in enforced-by. After each command of a session the
-// solid of each live body is the solid that a build from nothing of the features in effect gives, and an edit calls the
-// backend only for the steps downstream of it, with the ends in the order of the log.
+// The regeneration (ADR-0055, TASK-0174). ADR-0055 names this file in enforced-by. An edit calls the backend only for the
+// steps downstream of it, with the ends in the order of the log, and an operand that fails gives its fault to the end.
+// ChainRebuildTests, RebuildTests, ExtrudeDistanceTests and DatumTests hold the solid that each edit gives.
 public sealed class RegenerationTests
 {
     // A rectangle of 10 by 6 with its first corner at the origin, counter-clockwise.
@@ -42,171 +40,45 @@ public sealed class RegenerationTests
         return new Sketch(sketch, points);
     }
 
-    // Items 1, 2 and 5: after each command of eight sessions of 250 commands with sketches on the origin planes and on
-    // the end of an extrude, moves of a point that break and mend a profile, new distances, moves, cuts, undos and redos,
-    // each live body with no fault has the solid that a build from nothing of its chain gives from the records of the
-    // Document, and each body with a fault has a chain that a build from nothing cannot give.
+    // Item 1: a cut whose operand cannot be built again gives the fault to its end, for the first operand and for the second. A
+    // cut that lost the fault of an operand kept its old solid and looked correct.
     [NativeManifoldFact]
-    public async Task Each_Live_Body_Has_The_Solid_That_A_Build_From_Nothing_Gives_After_Each_Command()
+    public async Task A_Cut_Whose_Operand_Fails_Has_The_Fault()
     {
-        var kinds = new HashSet<string>();
-        var (checkedBodies, faulted) = (0, 0);
-        for (var seed = 1; seed <= 8; seed++)
-            await Session(seed);
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        var a = await NewSketch(session, Datums.XY.Id, Rectangle);
+        async Task<Guid> Extrude() => Output(await Applied(session, new ExtrudeCommand { SketchId = a.Id, Distance = 5 }), "bodyId");
+        async Task<Guid> Box(double size) => Output(await Applied(session, new CreateBoxCommand { SizeX = size, SizeY = size, SizeZ = 2 }), "bodyId");
+        var first = Output(await Applied(session, new SubtractCommand { MinuendBodyId = await Extrude(), SubtrahendBodyId = await Box(4) }), "bodyId");
+        var second = Output(await Applied(session, new SubtractCommand { MinuendBodyId = await Box(40), SubtrahendBodyId = await Extrude() }), "bodyId");
 
-        Assert.Superset(new HashSet<string> { "Extrude", "CreateBox", "Translate", "Subtract", "SetExtrudeDistance", "MoveSketchPoint", "CreateDatum", "Undo", "Redo" }, kinds);
-        Assert.True(checkedBodies > 10000, $"Only {checkedBodies} bodies were compared.");
-        Assert.True(faulted > 100, $"Only {faulted} bodies had a fault.");
+        // The corner crosses the opposite side, so the two extrudes have no profile.
+        await Applied(session, new MoveSketchPointCommand { SketchId = a.Id, PointId = a.Points[2], X = -5, Y = 3 });
 
-        async Task Session(int seed)
-        {
-            using var backend = new ManifoldGeometryBackend();
-            var session = new DocumentSession(EngineHosting.CreateDefault(backend));
-            Sketch[] sketches = [await NewSketch(session, Datums.XY.Id, Rectangle), await NewSketch(session, Datums.XZ.Id, Rectangle)];
-            var random = new Random(seed);
-            for (var step = 0; step < 250; step++)
-            {
-                var (bodies, extrudes) = await session.Read((document, _) => (
-                    document.Bodies.Where(body => body.Fault is null).Select(body => body.Handle.Id).OrderBy(id => FeatureList.Of(document).Order(id)).ToList(),
-                    FeatureList.Of(document).Steps.OfType<ExtrudeCommand>().Select(extrude => extrude.CommandId).ToList()));
-                Guid Any(List<Guid> ids) => ids[random.Next(ids.Count)];
-                var sketch = sketches[random.Next(sketches.Length)];
-                switch (random.Next(11))
-                {
-                    case 0 or 1:
-                        await Apply(new ExtrudeCommand { SketchId = sketch.Id, Distance = (random.Next(2) == 0 ? 1 : -1) * (1 + random.Next(8)) });
-                        break;
-                    case 2:
-                        await Apply(new CreateBoxCommand { SizeX = 2 + random.Next(20), SizeY = 2 + random.Next(20), SizeZ = 1 + random.Next(4) });
-                        break;
-                    case 3 when bodies.Count > 0:
-                        await Apply(new TranslateCommand { BodyId = Any(bodies), Dx = random.Next(-3, 4), Dy = random.Next(-3, 4), Dz = random.Next(-3, 4) });
-                        break;
-                    case 4 when bodies.Count > 1:
-                        var minuend = Any(bodies);
-                        await Apply(new SubtractCommand { MinuendBodyId = minuend, SubtrahendBodyId = Any([.. bodies.Where(id => id != minuend)]) });
-                        break;
-                    case 5 when extrudes.Count > 0:
-                        await Apply(new SetExtrudeDistanceCommand { ExtrudeId = Any(extrudes), Distance = 1 + random.Next(9) });
-                        break;
-                    case 6 or 7:
-                        var (x, y) = random.Next(4) == 0 ? (-5, 3) : (8 + random.Next(6), 4 + random.Next(6));
-                        await Apply(new MoveSketchPointCommand { SketchId = sketch.Id, PointId = sketch.Points[2], X = x, Y = y });
-                        break;
-                    case 8 when extrudes.Count > 0:
-                        // A sketch on the end of an extrude, and an extrude of it: a chain through a datum (ADR-0051).
-                        var datum = await Apply(new CreateDatumCommand { FeatureId = Any(extrudes), Element = "end" });
-                        if (datum.Status != CommandStatus.Applied)
-                            break;
-                        var top = await NewSketch(session, Output(datum, "datumId"), [(1, 1), (3, 1), (3, 3), (1, 3)]);
-                        await Apply(new ExtrudeCommand { SketchId = top.Id, Distance = 2 });
-                        break;
-                    case 9:
-                        await Apply(new UndoCommand());
-                        break;
-                    default:
-                        await Apply(new RedoCommand());
-                        break;
-                }
-
-                await session.Read((document, _) =>
-                {
-                    var list = FeatureList.Of(document);
-                    var built = new Dictionary<Guid, Guid?>();
-                    foreach (var body in document.Bodies)
-                    {
-                        var expected = Build(SectionView.Live(document), list, backend, body.Handle.Id, built);
-                        if (body.Fault is not null)
-                        {
-                            Assert.True(expected is null, $"The body '{body.Handle.Id}' has a fault, and a build from nothing gives it.");
-                            faulted++;
-                            continue;
-                        }
-                        Assert.True(expected is not null, $"The body '{body.Handle.Id}' has no fault, and a build from nothing fails.");
-                        Assert.Equal(Measure(backend, expected.Value), Measure(backend, body.GeometryKey));
-                        checkedBodies++;
-                    }
-                    return 0;
-                });
-            }
-
-            async Task<CommandResult> Apply(Command command)
-            {
-                var result = await session.Apply(command);
-                if (result.Status == CommandStatus.Applied)
-                    kinds.Add(command.Name);
-                return result;
-            }
-        }
+        var faults = await session.Read((document, _) => document.Bodies.ToDictionary(body => body.Handle.Id, body => body.Fault?.Code));
+        Assert.Equal((DiagnosticCodes.SketchRebuildFailed, DiagnosticCodes.SketchRebuildFailed), (faults[first], faults[second]));
     }
 
-    // A build from nothing: the solid of the handle from the records of the Document, under new keys, or null when a step
-    // does not resolve or the backend refuses it.
-    private static Guid? Build(Document document, FeatureList list, IGeometryBackend backend, Guid handle, Dictionary<Guid, Guid?> built)
+    // Item 1: an edit of one operand of a cut builds the other operand again with its distance in effect (ADR-0049 item 3), and
+    // not with the distance of its Extrude. The top of the cut is the distance of the plate.
+    [NativeManifoldFact]
+    public async Task An_Edit_Of_One_Operand_Keeps_The_Distance_In_Effect_Of_The_Other()
     {
-        if (built.TryGetValue(handle, out var known))
-            return known;
-        var key = Guid.NewGuid();
-        Guid? result;
-        try
-        {
-            switch (list.Creator(handle))
-            {
-                case CreateBoxCommand:
-                    result = handle;
-                    break;
-                case ExtrudeCommand extrude:
-                    var sketch = SketchModel.Find(document, extrude.SketchId);
-                    var frame = sketch is null ? null : DatumResolver.Frame(document, sketch.DatumId);
-                    var parameters = sketch is null || frame is null ? null : ExtrudeProfile.Parameters(sketch, list.DistanceInEffect(extrude.CommandId)!.Value, frame).Parameters;
-                    if (parameters is not { } profile)
-                    {
-                        result = null;
-                        break;
-                    }
-                    backend.TryGet<IExtrudeOps>()!.Extrude(new BodyHandle(key), profile);
-                    result = key;
-                    break;
-                case TranslateCommand translate when Build(document, list, backend, translate.BodyId, built) is { } source:
-                    backend.TryGet<ITransformOps>()!.Translate(new BodyHandle(key), new BodyHandle(source), translate.Dx, translate.Dy, translate.Dz);
-                    result = key;
-                    break;
-                case SubtractCommand subtract
-                    when Build(document, list, backend, subtract.MinuendBodyId, built) is { } minuend
-                        && Build(document, list, backend, subtract.SubtrahendBodyId, built) is { } subtrahend:
-                    backend.TryGet<IBooleanOps>()!.Subtract(new BodyHandle(key), new BodyHandle(minuend), new BodyHandle(subtrahend));
-                    result = key;
-                    break;
-                default:
-                    result = null;
-                    break;
-            }
-        }
-        catch (Exception)
-        {
-            result = null;
-        }
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        var (a, b) = (await NewSketch(session, Datums.XY.Id, Rectangle), await NewSketch(session, Datums.XY.Id, [(2, 2), (4, 2), (4, 4), (2, 4)]));
+        var plate = Output(await Applied(session, new ExtrudeCommand { SketchId = a.Id, Distance = 5 }), "bodyId");
+        var pin = Output(await Applied(session, new ExtrudeCommand { SketchId = b.Id, Distance = 1 }), "bodyId");
+        var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = plate, SubtrahendBodyId = pin }), "bodyId");
+        await Applied(session, new SetExtrudeDistanceCommand { ExtrudeId = plate, Distance = 8 });
+        Task<double> Top() => session.ReadGeometry((document, geometry)
+            => geometry.TryGet<IGeometryQuery>()!.GetBoundingBox(new BodyHandle(document.Bodies.Single(body => body.Handle.Id == cut).GeometryKey)).MaxZ);
 
-        built[handle] = result;
-        return result;
-    }
-
-    // The bounds and the volume of a solid, rounded.
-    private static (double, double, double, double, double, double, double) Measure(IGeometryBackend backend, Guid key)
-    {
-        var box = backend.TryGet<IGeometryQuery>()!.GetBoundingBox(new BodyHandle(key));
-        var mesh = backend.TryGet<ITessellationOps>()!.Tessellate(new BodyHandle(key));
-        var volume = 0.0;
-        for (var i = 0; i < mesh.Indices.Length; i += 3)
-        {
-            double P(int corner, int axis) => mesh.Positions[(mesh.Indices[i + corner] * 3) + axis];
-            volume += ((P(0, 0) * ((P(1, 1) * P(2, 2)) - (P(1, 2) * P(2, 1))))
-                - (P(0, 1) * ((P(1, 0) * P(2, 2)) - (P(1, 2) * P(2, 0))))
-                + (P(0, 2) * ((P(1, 0) * P(2, 1)) - (P(1, 1) * P(2, 0))))) / 6;
-        }
-
-        return (Math.Round(box.MinX, 9), Math.Round(box.MinY, 9), Math.Round(box.MinZ, 9),
-            Math.Round(box.MaxX, 9), Math.Round(box.MaxY, 9), Math.Round(box.MaxZ, 9), Math.Round(volume, 6));
+        await Applied(session, new MoveSketchPointCommand { SketchId = b.Id, PointId = b.Points[2], X = 5, Y = 5 });
+        Assert.Equal(8, await Top());
+        await Applied(session, new SetExtrudeDistanceCommand { ExtrudeId = pin, Distance = 2 });
+        Assert.Equal(8, await Top());
     }
 
     // Items 2 and 4: an edit calls the backend only for the steps downstream of it, each other body keeps its key, the

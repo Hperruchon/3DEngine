@@ -12,8 +12,8 @@ using Engine.Tests.Geometry;
 
 namespace Engine.Tests.Features;
 
-// The ordered feature list (ADR-0054, TASK-0173). ADR-0054 names this file in enforced-by. The fold of the log against
-// a walk of the whole log after each command, and the rows, the inputs and the states of GetFeatures.
+// The ordered feature list (ADR-0054, TASK-0173). ADR-0054 names this file in enforced-by. The fold of a written
+// log against a walk of the whole log, and the rows, the inputs and the states of GetFeatures.
 public sealed class FeatureListTests
 {
     // A rectangle of 10 by 6 with its first corner at the origin, counter-clockwise.
@@ -41,50 +41,6 @@ public sealed class FeatureListTests
         for (var i = 0; i < lines.Length; i++)
             lines[i] = Output(await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Length] }), "lineId");
         return new Sketch(sketch, points, lines);
-    }
-
-    // Items 1 and 4: after each command of a log of 400 commands with each kind of the graph, undos and redos, the fold of
-    // the session gives what a walk of the whole log gives: the steps in effect in the order of the log, the identifiers of
-    // the log, each creator, consumer and place, and the distance in effect of each extrude.
-    [NativeManifoldFact]
-    public async Task The_Fold_Gives_What_A_Walk_Of_The_Whole_Log_Gives_After_Each_Command()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
-        var sketch = await NewSketch(session, Datums.XY.Id);
-        var random = new Random(173);
-        var kinds = new HashSet<string>();
-        for (var step = 0; step < 400; step++)
-        {
-            var (bodies, extrudes) = await session.Read((document, _) => (
-                document.Bodies.Select(body => body.Handle.Id).Order().ToList(),
-                FeatureList.Of(document).Steps.OfType<ExtrudeCommand>().Select(extrude => extrude.CommandId).ToList()));
-            Guid Any(List<Guid> ids) => ids[random.Next(ids.Count)];
-            Command command = random.Next(10) switch
-            {
-                0 => new CreateBoxCommand { SizeX = 1 + random.Next(5), SizeY = 2, SizeZ = 3 },
-                1 => new ExtrudeCommand { SketchId = sketch.Id, Distance = 1 + random.Next(9) },
-                2 when bodies.Count > 0 => new TranslateCommand { BodyId = Any(bodies), Dx = random.Next(-3, 4), Dy = 0, Dz = 1 },
-                3 when bodies.Count > 1 => new SubtractCommand { MinuendBodyId = bodies[0], SubtrahendBodyId = bodies[^1] },
-                4 when extrudes.Count > 0 => new SetExtrudeDistanceCommand { ExtrudeId = Any(extrudes), Distance = 1 + random.Next(9) },
-                5 => new MoveSketchPointCommand { SketchId = sketch.Id, PointId = sketch.Points[2], X = 10 + random.Next(3), Y = 6 },
-                6 when extrudes.Count > 0 => new CreateDatumCommand { FeatureId = Any(extrudes), Element = "end" },
-                7 or 8 => new UndoCommand(),
-                _ => new RedoCommand(),
-            };
-            var result = await session.Apply(command);
-            if (result.Status == CommandStatus.Applied)
-                kinds.Add(command.Name);
-
-            await session.Read((document, _) =>
-            {
-                AssertSameAsWalk(document.Log, FeatureList.Of(document));
-                AssertSameAsWalk(document.Log, FeatureList.Build(document.Log));
-                return 0;
-            });
-        }
-
-        Assert.Superset(new HashSet<string> { "CreateBox", "Extrude", "Translate", "Subtract", "SetExtrudeDistance", "MoveSketchPoint", "CreateDatum", "Undo", "Redo" }, kinds);
     }
 
     // Item 4: a log that the bus cannot give, with a Redo after a new step and an Undo or a Redo with no step, folds as

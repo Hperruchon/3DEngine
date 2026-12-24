@@ -144,8 +144,8 @@ jobs:
           DETERMINISM_HASH_FILE: ${{ runner.temp }}/determinism/hash.txt
           # The STEP files that the step "Read the STEP files with Open CASCADE" reads (ADR-0273).
           STEP_SAMPLES_DIR: ${{ runner.temp }}/step-samples
-        # The owner, 2026-12-20, Q1 A (TASK-0614): off Linux the step skips the gates of the repository and the slowest tests of
-        # the engine (Engine.Tests/OneSystem.cs), so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
+        # The owner, 2026-12-20, Q1 A (TASK-0614): off Linux the step skips the gates of the repository and each other test
+        # of the list Engine.Tests/OneSystem.cs, so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
         # On Linux it skips the gates that the job "Write set of the governing task" runs in the same run (ADR-0290).
         run: |
           results="$RUNNER_TEMP/test-results"

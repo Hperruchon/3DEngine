@@ -11,8 +11,8 @@ using Engine.Tests.Governance;
 
 namespace Engine.Tests.Scenarios;
 
-// ADR-0244 (phase P28, TASK-0557): the scenario harness. The fixtures of the bookcase and of the lamp use the native backend, as
-// their tests did, and cannot skip in continuous integration (NativeManifoldFact). The SIXpack reads the robot files of the owner
+// ADR-0244 (phase P28, TASK-0557): the scenario harness. The fixture of the bookcase uses the native backend, as its tests did,
+// and cannot skip in continuous integration (NativeManifoldFact). The SIXpack reads the robot files of the owner
 // and skips where they are absent (RobotFilesFact). The tests of the harness itself move a box, so they use the native backend too.
 public sealed class ScenarioHarnessTests : IDisposable
 {
@@ -32,18 +32,6 @@ public sealed class ScenarioHarnessTests : IDisposable
 
         Assert.True(outcomes.All(outcome => outcome.Passed), Failed(outcomes));
         Assert.Equal(1 + 19 + 1, outcomes.Count);
-    }
-
-    // Item 4: the lamp gives its 7 bodies with their names and boxes, the mount within 60 mm under the crossbar, the class of each
-    // of its 21 pairs, and the same bodies after a save and an open.
-    [Trait(OneSystem.Trait, OneSystem.Linux)]
-    [NativeManifoldFact]
-    public async Task The_Lamp_Support_Meets_Each_Criterion()
-    {
-        var outcomes = await ScenarioHarness.Run(ScenarioFixtures.Lamp, () => new ManifoldGeometryBackend(), _folder, null);
-
-        Assert.True(outcomes.All(outcome => outcome.Passed), Failed(outcomes));
-        Assert.Equal(1 + 7 + 3 + 21 + 1, outcomes.Count);
     }
 
     // ADR-0267 (row R28, TASK-0583): the three modules of the bookcase give their 12 panels and boxes, no fault, and the same

@@ -99,7 +99,7 @@ it is not correct and it must not be used.
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
 | `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
-| `eng/quick-check/slow-tests.txt` | The slow tests, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
+| `eng/quick-check/slow-tests.txt` | The few slow tests that have no small form, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
 | `eng/windows-folder/make-windows-folder.js` | The command that makes the folder that starts the desktop with a double click on Windows x64, with no .NET and no console. It downloads nothing (P0.276). |
 | `eng/windows-folder/check-windows-folder.js` | The check of that folder: no 32-bit file, no console, no need of an installed .NET, no absent file, and a shortcut that a copy keeps. `WindowsFolderTests` holds it. |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
@@ -107,6 +107,9 @@ it is not correct and it must not be used.
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |
 | `Engine.Tests/Scenarios/` | The scenario harness: the kinds of criteria, the fixtures and the report that `eng/scenario-run` compiles (ADR-0244). |
 | `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Engine.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
+| `Engine.Tests/Data/Cases/` | The expected answers of block B2: the units, the bad data sheets with their texts, and the thin wall. Two agents calculated them from the plan. The rows B2.1 and B2.4 read them and must not change them (B2.0, TASK-0649). |
+| `Engine.Tests/Rounds/Cases/` | The expected answers of milestone 3: chamfers, rounds, corners, edits and refusals. The rows B3.1 to B3.4 read them and must not change them (B3.0, TASK-0650). |
+| `Engine.Tests/Hollow/Cases/` | The expected answers of milestone 4: hollow bodies, changes, walls and refusals. The rows B4.1 to B4.4 read them and must not change them (B4.0, TASK-0651). |
 | `eng/step-reader/` | The check that reads each STEP file of `StepSampleFilesTests` with Open CASCADE Technology (the npm package `occt-import-js`, pinned in `eng/step-reader/package-lock.json`) and compares its solids, faces and volume with the list. The step "Read the STEP files with Open CASCADE" of the pipeline runs it (ADR-0273, TASK-0592). |
 | `eng/report-failed-tests.js` | Writes the name and the message of each failed test as a public annotation when the step "Test" of the pipeline fails (TASK-0045). |
 | `eng/manifold-native/` | The packaging project for the native Manifold payload. |

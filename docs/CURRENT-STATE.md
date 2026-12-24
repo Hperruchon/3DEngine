@@ -19998,3 +19998,107 @@ New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine
 entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
 first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
 main passed at attempt 2.
+
+## v0.635 — The slow tests that the owner does not want are gone, and small tests hold their rules (P0.293, TASK-0645)
+
+The owner asked on 2026-12-24 to remove two groups of slow tests: the tests of whole objects (the shelf, the lamp), and the long tests
+of load and of wide comparisons. 42 tests left (ADR-0290 item 3). No program of the app changes.
+
+- A small test, of less than one second, holds each rule that lost its last guard. `tasks/TASK-0645-no-slow-tests.md` names it for each
+  removed test.
+- The eight tests of the shelf, the lamp and the fork took about 73 s, and their small tests take about 0.5 s.
+- The list of the slow tests has eight lines now: the four tools of the lanes, the commits and the judges, one test of promise 6, and
+  three tests of the window.
+
+Five agents wrote the small tests. Five other agents then planted 155 faults in the code of the app. More than 60
+of them failed no small test at first, and for at least 36 of these a removed test failed. These 36 now make a small test fail.
+
+These guards are weaker or gone now:
+
+- No test compares two methods on a sphere, on a cone or on the shelf. The small tests hold the faults that somebody thought of.
+- No quick test cuts a plate with a sphere through the commands.
+- No test sends many commands and queries at the same time to one session. A test shows that each call waits for its turn.
+- The limit of 2 s for the replay of the fork has a guard only when the files of the SIXpack are on the computer.
+- Two tests read the text of the source: the routes that must not read the Document, and the start of the server.
+- Nothing measures the work of the check of the real lamp. A test holds only the limit of the work.
+- The early release of the section by four methods of the session has no guard.
+- The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
+
+Test list: 16 fewer tests, so it holds 4325 (2680 in `Engine.Tests`). The entries of v0.633 and v0.634 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51683110324 of `4b537a48` on main goes on. The runs of `86046833` and of `ab8a2ca9` go on.
+
+## v0.636 — Five rules make the run fast and stop work that is done two times (P0.296, TASK-0652)
+
+The owner asked on 2026-12-25 how to be fast, do much and make nothing two times. He accepted four rules and added a fifth one
+(`docs/design/order.md`, section 2, "Fast"; ADR-0291 item 6). No program of the app changes.
+
+- What opens the way goes first: P0.273, P0.284 and P0.285, because about 300 rows wait for the change of the names (P0.286).
+- No answers far in advance. `lane.js` refuses the answers row of a block that is not one of the first three of its list with
+  work that can come. Answers that another block needs, and answers that already wait in a branch, are free.
+- Checks by the risk. Two agents calculate only the answers on gaps, contacts and lids. One is enough where MuJoCo, CalculiX or a known
+  formula can judge the number.
+- Small rows that change the same files go in one branch, with one check, one review and one merge.
+- No task and no check that is not strictly necessary. The review by another agent before each merge stays.
+
+A review by another agent found 1 high, 2 medium and 1 low finding, all corrected. The high one: blocks that wait for the owner or for a
+parked row kept the three near places, so the lanes stopped beside work.
+
+New tests: 2. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+
+## v0.637 — The expected answers of block B2 exist before its code (B2.0, TASK-0649)
+
+The rows B2.1 and B2.4 get their answers from `Engine.Tests/Data/Cases/`. Their programmer must not change them. No program of the app
+changes, and no test reads these files yet.
+
+- `units.json`: the 44 units of `docs/design/registry.md` 10.2 with their exact factors, 13 conversions, and the dimension of each
+  key of a data sheet. A unit of another dimension is refused. Six units were absent and join the table: mH, deg/s, deg/m, K/W, N.m/A and mT.
+- `bad-data-sheets.json`: five bad sheets with their code, and two good controls. Four have their line and their key too.
+  The plan did not name the five faults: a low side above the high side, a unit, a state and a member that do not exist, and a text of 65,537 bytes.
+- `thin-wall.json`: a wall of 1.0 mm for a limit of 1.2 mm is refused, and 0.2 mm is missing. A wall of 1.2 mm is good. A wall with no
+  limit is not verified.
+
+A second agent calculated each answer again from the plan and did not see the first numbers. Each number, code, line and word agreed, with
+one difference: the first list had five absent units, and the second had mT too (the magnet of the sensor AS5600, 30 to 90 mT). A third
+agent also added mT, so the file has it. The third agent alone also added kg.cm, kg.cm/A, mohm, um and bit/s. The file gives the reason
+why they stay out: the first four are finite decimals in the units of the table, and the last one is no value of a data sheet. A review
+by a fourth agent asked for the refusal of another dimension. The second agent calculated these cases too. It gave a text value the unit 1,
+and the file takes this stricter reading.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
+
+## v0.638 — The expected answers of the rounds and the chamfers exist before their code (B3.0, TASK-0650)
+
+`Engine.Tests/Rounds/Cases/` holds 46 cases for the rows B3.1 to B3.4, each with its calculation and one planted error. Their programmer
+must not change them. No program of the app changes, and no test reads these files yet.
+
+- The four proofs of the sheet (`docs/design/annex.md`, section 7) came out again: 50, 57.942496, 58.282977 and 178,568.282763 mm3.
+- A second agent calculated 94 values of the first 38 cases again, with no difference. The cases after the review have one calculation.
+- A tap on an edge that ends at a round of the same step takes the whole smooth line (`screens.md` C27). So a second tap on a box can take
+  two edges.
+- These are refused, because the sheet gives no shape: a chamfer and a round at one corner, an outside edge that ends at an inside corner,
+  a round that takes a whole face, and the edge beside an arc that a person drew.
+
+A review by another agent asked for corrections, and the most important was the interval of a ball with facets: it did not catch
+its own planted error. The review read the corrections one time and found nothing more.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
+
+## v0.639 — The expected answers of a hollow part exist before its code (B4.0, TASK-0651)
+
+`Engine.Tests/Hollow/Cases/` holds 65 cases for the rows B4.1 to B4.4, each with its row, its calculation and one planted error: 19 hollow
+bodies, 10 changes, 14 walls and 22 refusals. Their programmer must not change them. No program of the app changes, and no test reads
+these files yet.
+
+- A second agent calculated the first set again from the sheet: 32,992 mm3 and 1.586 mm came out again, and no number was different. The
+  volumes after the review have one calculation with its formula.
+- The bodies have their place in space, so a program that opens the wrong side, or that moves the kept inside, does not pass.
+- 1.586 mm is for true circles. A body with 64 facets for each turn gives 1.584 mm.
+- A round along the edge of the open face is accepted when its radius is less than the wall, if the outside is kept.
+
+The sheet does not say if a round that breaks through a wall is refused or shown as a fault (HOL-W13), and how thick a wall is where a
+round meets the rim (HOL-W14). B4.3 decides these two.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
