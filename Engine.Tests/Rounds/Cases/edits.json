@@ -4,7 +4,7 @@
     {
       "id": "RND-31",
       "row": "B3.4",
-      "title": "One tap adds one edge, a second tap on it takes it out",
+      "title": "Taps on edges that touch the list",
       "body": "CreateBox 100 x 60 x 30",
       "steps": [
         {
@@ -34,12 +34,245 @@
           {
             "edges": [
               "+x/+y",
-              "+y/+z"
+              "+y/+z",
+              "+x/+z"
             ],
-            "removedTrue": 248.49565,
-            "removedFacets": 249.946309,
-            "volumeTrue": 179751.50435,
-            "volumeFacets": 179750.053691
+            "removedTrue": 362.449225,
+            "volumeTrue": 179637.550775,
+            "volumeInterval": [179635.394613, 179635.49654],
+            "removedInterval": [364.50346, 364.605387]
+          },
+          {
+            "edges": [
+              "+y/+z",
+              "+x/+z"
+            ],
+            "removedTrue": 306.438146,
+            "removedFacets": 308.229285,
+            "volumeTrue": 179693.561854,
+            "volumeFacets": 179691.770715
+          }
+        ]
+      },
+      "how": [
+        "first tap: one edge only, RND-11",
+        "second tap: the round of the first tap makes +y/+z and +x/+z one smooth line, so the two enter; the corner has a ball: RND-22",
+        "third tap: it takes out one edge only; two edges and a mitre stay: RND-21",
+        "the three taps leave one step in the list (annex.md 7: a tap on an edge that touches the list extends the step)"
+      ],
+      "reading": "screens.md C27 says \"one tap rounds ONE edge\", and also that the round follows the smooth line over a round corner. Taken: the second sentence is the exception of the first one, here as in RND-57.",
+      "plantedError": {
+        "what": "The second tap takes the edge +y/+z only, and the round stops at the arc. The value is the body with one mitre (true value).",
+        "wouldGive": 179751.50435
+      }
+    },
+    {
+      "id": "RND-57",
+      "row": "B3.4",
+      "title": "After the four corners, a tap on a top edge takes the whole smooth line",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "tap": "+x/+y",
+          "radius": 3
+        },
+        {
+          "button": "Les 4 coins"
+        },
+        {
+          "tap": "+y/+z",
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "countOfSteps": 1,
+        "theWindowSaysThatTheLineIsTaken": true,
+        "afterEachStep": [
+          {
+            "edges": [
+              "+x/+y"
+            ],
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "edges": [
+              "+x/+y",
+              "+x/-y",
+              "-x/+y",
+              "-x/-y"
+            ],
+            "removedTrue": 231.769984,
+            "removedFacets": 233.131908,
+            "volumeTrue": 179768.230016,
+            "volumeFacets": 179766.868092
+          },
+          {
+            "edges": [
+              "+x/+y",
+              "+x/-y",
+              "-x/+y",
+              "-x/-y",
+              "+x/+z",
+              "-x/+z",
+              "+y/+z",
+              "-y/+z"
+            ],
+            "removedTrue": 831.74361,
+            "volumeTrue": 179168.25639,
+            "volumeInterval": [179163.263537, 179163.671246],
+            "removedInterval": [836.328754, 836.736463]
+          }
+        ]
+      },
+      "how": [
+        "the button takes the 4 edges along z: RND-14",
+        "the four round corners make the four top edges one closed smooth line, so the four enter the step (screens.md C27)",
+        "8 edges and 4 balls: RND-26"
+      ],
+      "plantedError": {
+        "what": "Only the edge +y/+z enters: 5 edges and two mitres (true value).",
+        "wouldGive": 179580.265362
+      }
+    },
+    {
+      "id": "RND-58",
+      "row": "B3.4",
+      "title": "The same tap with another radius",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "tap": "+x/+y",
+          "radius": 3
+        },
+        {
+          "button": "Les 4 coins"
+        },
+        {
+          "tap": "+y/+z",
+          "radius": 2
+        }
+      ],
+      "expected": {
+        "refusedStep": 3,
+        "code": "E-EDGE-CORNER",
+        "reasonInTheMessage": "another radius at the same corner",
+        "edges": [
+          "+x/+y",
+          "+x/-y",
+          "-x/+y",
+          "-x/-y"
+        ],
+        "removedTrue": 231.769984,
+        "removedFacets": 233.131908,
+        "volumeTrue": 179768.230016,
+        "volumeFacets": 179766.868092
+      },
+      "how": [
+        "the edge +y/+z ends at two corners that have 3 mm",
+        "the volume stays the value of RND-14"
+      ],
+      "plantedError": {
+        "what": "The radius of the whole step changes to 2 and no word says it.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-59",
+      "row": "B3.4",
+      "title": "A tap on an edge that does not touch the list, and the last edge taken out",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "tap": "+x/+y",
+          "radius": 3
+        },
+        {
+          "tap": "-x/-y",
+          "radius": 3
+        },
+        {
+          "tap": "+x/+y"
+        },
+        {
+          "tap": "-x/-y"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "countOfSteps": 1,
+            "edges": [
+              "+x/+y"
+            ],
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "countOfSteps": 1,
+            "edges": [
+              "+x/+y",
+              "-x/-y"
+            ],
+            "removedTrue": 115.884992,
+            "removedFacets": 116.565954,
+            "volumeTrue": 179884.115008,
+            "volumeFacets": 179883.434046
+          },
+          {
+            "countOfSteps": 1,
+            "edges": [
+              "-x/-y"
+            ],
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "countOfSteps": 0,
+            "edges": [],
+            "volume": 180000
+          }
+        ]
+      },
+      "how": [
+        "second tap: 2 x 30 = 60 mm of edge; true 1.931416529 x 60 = 115.884991766; facets 1.942765896 x 60 = 116.565953738",
+        "the last tap leaves no edge, so the step leaves the list and the plain box stays: 180000"
+      ],
+      "reading": "annex.md 7 speaks of an edge that touches the list. screens.md C27 says that a tap on another edge adds it with the same value, and it does not ask for a contact. Taken: the same step. The sheet does not say what an empty list becomes. Taken: the step goes away, as with RemoveFeature.",
+      "plantedError": {
+        "what": "The last edge cannot be taken out, so one round stays (true value).",
+        "wouldGive": 179942.057504
+      }
+    },
+    {
+      "id": "RND-60",
+      "row": "B3.4",
+      "title": "The button for the whole outline",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "select": "face +z"
+        },
+        {
+          "tap": "+y/+z",
+          "radius": 3
+        },
+        {
+          "button": "Tout le tour"
+        }
+      ],
+      "expected": {
+        "countOfSteps": 1,
+        "afterEachStep": [
+          {
+            "edges": [],
+            "volume": 180000
           },
           {
             "edges": [
@@ -49,23 +282,29 @@
             "removedFacets": 194.27659,
             "volumeTrue": 179806.858347,
             "volumeFacets": 179805.72341
+          },
+          {
+            "edges": [
+              "+x/+z",
+              "-x/+z",
+              "+y/+z",
+              "-y/+z"
+            ],
+            "removedTrue": 607.699293,
+            "removedFacets": 611.232055,
+            "volumeTrue": 179392.300707,
+            "volumeFacets": 179388.767945
           }
         ]
       },
       "how": [
-        "first tap: RND-11",
-        "straight length: 30 + 100 = 130",
-        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
-        "one mitre is counted twice in the length, so take it away one time: true r^3 (5/3 - pi/2) = 2.588499177; facets 2.613257918 (formula in conventions.json); 1 mitre(s)",
-        "removed true: 1.931416529 x 130 - 1 x 2.588499177 = 248.495649648",
-        "removed facets: 1.942765896 x 130 - 1 x 2.613257918 = 249.946308598",
-        "volume: 180000 - removed",
-        "third tap: only +y/+z stays: true 1.931416529 x 100, facets 1.942765896 x 100",
-        "the three taps leave one step in the list (annex.md 7: a tap on an edge that touches the list extends the step)"
+        "with a face selected, the tool waits for an edge (screens.md C27)",
+        "the tap gives one edge of 100 mm; the button gives the 4 edges of the face +z: RND-23"
       ],
+      "reading": "An edge is on the outline of two faces, and the sheet does not say which outline the button takes. This case selects the face +z first. With no face selected the sheet gives no answer.",
       "plantedError": {
-        "what": "The first tap rounds the outline of the face +z (RND-23, true value).",
-        "wouldGive": 179392.300707
+        "what": "The tap alone takes the outline, or the button takes the outline of the face +y (true value: 2 x 100 + 2 x 30 = 260 mm, 4 mitres).",
+        "wouldGive": 179508.185699
       }
     },
     {
@@ -201,8 +440,8 @@
           {
             "removedTrue": 362.449225,
             "volumeTrue": 179637.550775,
-            "volumeInterval": [179635.394613, 179637.550775],
-            "removedInterval": [362.449225, 364.605387]
+            "volumeInterval": [179635.394613, 179635.49654],
+            "removedInterval": [364.50346, 364.605387]
           },
           {
             "volume": 180000
@@ -210,8 +449,8 @@
           {
             "removedTrue": 362.449225,
             "volumeTrue": 179637.550775,
-            "volumeInterval": [179635.394613, 179637.550775],
-            "removedInterval": [362.449225, 364.605387]
+            "volumeInterval": [179635.394613, 179635.49654],
+            "removedInterval": [364.50346, 364.605387]
           }
         ]
       },
@@ -255,8 +494,12 @@
             "volumeFacets": 171538.175207
           },
           {
-            "fault": "E-EDGE-NO-ROOM",
-            "stepStaysInTheList": true
+            "fault": "W-FEATURE-SIZE-REBUILD-FAILED",
+            "reasonInTheMessage": "no room",
+            "stepStaysInTheList": true,
+            "bodyKeepsItsLastSolid": true,
+            "shownVolumeTrue": 171587.608005,
+            "shownVolumeFacets": 171538.175207
           },
           {
             "removedTrue": 8412.391995,
@@ -268,12 +511,12 @@
       },
       "how": [
         "the face +y is then 20 high, and the two rounds need 14 + 14 = 28 mm",
-        "docs/limits.md, \"The rules of construction\": a failed step stays in the list"
+        "docs/limits.md, \"The rules of construction\": a failed step stays in the list",
+        "ADR-0245 item 5: SetBoxSize applies, the body keeps its last solid and gets this code; so the shown volume is the volume before the new size"
       ],
-      "reading": "The sheet does not say which shape the window draws while the step has a fault. This case asks only for the fault, for the step in the list, and for the undo.",
       "plantedError": {
-        "what": "No fault, and a wrong or an open solid.",
-        "wouldGive": "no fault"
+        "what": "The step is dropped and the plain box 100 x 60 x 20 is shown.",
+        "wouldGive": 120000
       }
     }
   ]

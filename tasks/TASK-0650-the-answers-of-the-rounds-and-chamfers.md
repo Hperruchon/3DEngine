@@ -45,7 +45,8 @@ The cases of a chamfer, of a round, of the corners, of the edits and of the refu
 ## Acceptance criteria
 
 - [x] Each number has its formula and its numbers beside it.
-- [x] A second agent calculates 50, 57.942, 58.283 and 178,568.28 mm³ again, and each other volume of an accepted case.
+- [x] A second agent calculates 50, 57.942, 58.283 and 178,568.28 mm³ again. The values of the correction have one calculation and one
+  check by a script (a decision of the owner, 2026-12-25).
 - [x] Each case names a planted error that a wrong program would give.
 - [x] Each reading of an unclear sentence is written in its case.
 
@@ -53,36 +54,42 @@ The cases of a chamfer, of a round, of the corners, of the edits and of the refu
 
 Text for the ledger:
 
-The expected answers of milestone 3 are in `Engine.Tests/Rounds/Cases/`: 38 cases, RND-1 to RND-56 with gaps in the numbers.
-`conventions.json` holds the rules. `chamfer.json` has 4 cases, `round.json` 6, `corners.json` 8, `edits.json` 5 and
-`refusals.json` 15. Each case has its calculation and one planted error. No code changed, and no test reads the cases yet.
+The expected answers of milestone 3 are in `Engine.Tests/Rounds/Cases/`: 46 cases, RND-1 to RND-64 with gaps in the numbers.
+`conventions.json` holds the rules. `chamfer.json` has 4 cases, `round.json` 7, `corners.json` 9, `edits.json` 9 and
+`refusals.json` 17. Each case has its calculation and one planted error. No code changed, and no test reads the cases yet.
 
 The four proofs of the sheet came out again: 50, 57.942496, 58.282977 and 178,568.282763 mm³. The whole box with facets must be between
-178,559.658982 and 178,568.282763 mm³. A second agent calculated each accepted case again, in two ways, and did not see the first
-values. Of 94 compared values, none differs, so no third calculation was necessary.
+178,559.658982 and 178,560.474399 mm³. For the first 38 cases, a second agent calculated the accepted cases again and did not see the
+values: 94 values, no difference. A review then corrected and added cases. Their values have one calculation, and a script with
+slices in place of the formulas checked them one time.
 
 Readings of an unclear sheet, each one in the field `reading` of its case:
 
-- RND-25: a chamfer on an outline joins with plain flat cuts. The sheet names the mitre for rounds only.
-- RND-35: the sheet does not say which shape stays when a new size leaves no room. The case asks for the fault only.
-- RND-42 and RND-43: one chosen edge with a corner that is not square is refused.
-- RND-51: two rounds that take exactly the whole face are refused.
-- RND-52: the arc at the end of a round is refused. `annex.md` 7 and `screens.md` C27 disagree here.
-- RND-53: three chamfers at one corner are refused, because the sheet gives no shape for them.
+- RND-25 and RND-53: flat chamfers that meet at a corner are plain cuts, for two and for three edges.
+- RND-31 and RND-57: a tap on a straight edge that ends at a round of the same step takes the whole smooth line (`screens.md` C27).
+- RND-59: a tap on an edge that does not touch the list adds it to the same step. A step with no edge goes away.
+- RND-60: « Tout le tour » takes the outline of the face that was selected first.
+- RND-42 and RND-43: one chosen edge is refused at a corner that is not square, or between two faces that are not square.
+- RND-51 and RND-61: a round that takes exactly the whole face is refused.
+- RND-52: the arc at the end of a round, chosen alone, is refused.
 - RND-54: a chamfer and a round at one corner are refused.
+- RND-62: an outside edge that ends at an inside corner is refused.
+- RND-63: a straight edge that ends in a tangent arc of the sketch is refused.
 
 Open: `docs/design/registry.md`, section 14.4, has no prefix for the area Rounds. The cases use `RND-`.
 
 ## Method
 
 Mechanical: the formulas and the numbers.
-Judgement:  the choice of the cases, the readings above, and the interval of a faceted ball: a ball of radius r - 2h is its low end.
-Weakest:    the interval of the ball. The sphere of ADR-0089 gives 178,560.02 mm³ for the whole box, which is inside. A coarser ball
-fails.
-Self-review: a second agent calculated the numbers again. No agent reviewed the readings and the codes of the refusals yet.
+Judgement:  the choice of the cases, the readings above, and the interval of a ball with facets: the true ball is its high end, and a
+ball of radius r - 2h is its low end.
+Weakest:    the readings RND-31 and RND-62. The interval holds the sphere of ADR-0089 (178,560.02 mm³ for the whole box), and it does not
+hold three plain cuts (178,573.60 mm³).
+Self-review: another agent reviewed the cases. Its findings changed RND-35, the high end of each interval, RND-52 and RND-53, and
+added RND-57 to RND-64. The correction itself had no second review.
 
 ## Progress
 
-- 2026-12-25: the 38 cases, and the second calculation with no difference. The merge is for the lane.
-
 - 2026-12-25: opened on the branch `b3-0-answers`.
+- 2026-12-25: the 38 cases, and the second calculation with no difference. The merge is for the lane.
+- 2026-12-25: the findings of the review are corrected, 46 cases.

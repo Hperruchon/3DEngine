@@ -58,8 +58,8 @@
       "expected": {
         "removedTrue": 362.449225,
         "volumeTrue": 179637.550775,
-        "volumeInterval": [179635.394613, 179637.550775],
-        "removedInterval": [362.449225, 364.605387],
+        "volumeInterval": [179635.394613, 179635.49654],
+        "removedInterval": [364.50346, 364.605387],
         "faces": {
           "flat": 6,
           "cylinder": 3,
@@ -71,11 +71,13 @@
         "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
         "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
         "removed true: 1.931416529 x 181 + 1 x 12.862833059 = 362.449224884",
-        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 181 + 1 x 12.964760133 = 364.605387358",
+        "least removed with facets (exact facets on the straight parts, true ball): 1.942765896 x 181 + 1 x 12.862833059 = 364.503460284",
+        "greatest removed with facets: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 181 + 1 x 12.964760133 = 364.605387358",
         "volume: 180000 - removed"
       ],
       "plantedError": {
-        "what": "Three plain cylinder cuts and no ball. The corner loses r^3 (sqrt 2 - 1) = 11.183766 and not 12.862833 (true value). The value is above the interval.",
+        "what": "Three plain cylinder cuts and no ball. The corner loses r^3 (sqrt 2 - 1) = 11.183766 and not 12.862833 (wouldGive is the true form). The facet form is above the interval.",
+        "wouldGiveFacets": 179637.137527,
         "wouldGive": 179639.229842
       }
     },
@@ -147,8 +149,8 @@
       "expected": {
         "removedTrue": 1431.717237,
         "volumeTrue": 178568.282763,
-        "volumeInterval": [178559.658982, 178568.282763],
-        "removedInterval": [1431.717237, 1440.341018],
+        "volumeInterval": [178559.658982, 178560.474399],
+        "removedInterval": [1439.525601, 1440.341018],
         "faces": {
           "flat": 6,
           "cylinder": 12,
@@ -164,13 +166,15 @@
         "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
         "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
         "removed true: 1.931416529 x 688 + 8 x 12.862833059 = 1431.717236714",
-        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 688 + 8 x 12.964760133 = 1440.341017699",
+        "least removed with facets (exact facets on the straight parts, true ball): 1.942765896 x 688 + 8 x 12.862833059 = 1439.525601106",
+        "greatest removed with facets: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 688 + 8 x 12.964760133 = 1440.341017699",
         "volume: 180000 - removed",
         "second way, true: core 94 x 54 x 24 = 121824; six plates 2 x 3 x (94 x 54 + 94 x 24 + 54 x 24) = 51768; quarter cylinders 9 pi x (94 + 54 + 24) = 4863.185303; one ball 4/3 pi 27 = 113.097336; sum 178568.28 (the proof of the sheet)",
         "the sheet asks for a true cylinder in the STEP file for a straight round only; it says nothing about the ball"
       ],
       "plantedError": {
-        "what": "The 8 corners are three plain cylinder cuts and no ball (true value). The value is above the interval.",
+        "what": "The 8 corners are three plain cylinder cuts and no ball (wouldGive is the true form). The facet form is above the interval.",
+        "wouldGiveFacets": 178573.602296,
         "wouldGive": 178581.715298
       }
     },
@@ -210,6 +214,42 @@
       }
     },
     {
+      "id": "RND-53",
+      "row": "B3.3",
+      "title": "Three chamfers at one corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z",
+            "+x/+z",
+            "+x/+y"
+          ],
+          "size": 1
+        }
+      ],
+      "expected": {
+        "removed": 94.25,
+        "volume": 179905.75,
+        "faces": {
+          "flat": 9
+        }
+      },
+      "how": [
+        "straight length, without 1 mm at the common corner: 99 + 59 + 29 = 187; 1 x 1 / 2 x 187 = 93.5",
+        "in the cube of the corner the part that stays has each sum of two distances at least 1: its volume is s^3 / 4, so 3/4 s^3 = 0.75 leaves",
+        "removed: 93.5 + 0.75 = 94.25",
+        "second way: 1 x 1 / 2 x 190 - 3 x s^3 / 3 + s^3 / 4 = 95 - 1 + 0.25 = 94.25 (each pair of cuts shares s^3 / 3, the three share s^3 / 4)",
+        "the three planes meet at 0.5 mm from each of the three faces"
+      ],
+      "reading": "The sheet names the shape of three rounds only. A flat cut on each edge gives one shape only, so no choice is necessary.",
+      "plantedError": {
+        "what": "A small flat triangle is cut at the corner too: it takes 1/12 mm3 more, and it is a 10th flat face.",
+        "wouldGive": 179905.666667
+      }
+    },
+    {
       "id": "RND-26",
       "row": "B3.3",
       "title": "The top outline and the four upright edges, four balls",
@@ -233,8 +273,8 @@
       "expected": {
         "removedTrue": 831.74361,
         "volumeTrue": 179168.25639,
-        "volumeInterval": [179163.263537, 179168.25639],
-        "removedInterval": [831.74361, 836.736463],
+        "volumeInterval": [179163.263537, 179163.671246],
+        "removedInterval": [836.328754, 836.736463],
         "faces": {
           "flat": 6,
           "cylinder": 8,
@@ -246,11 +286,13 @@
         "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
         "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
         "removed true: 1.931416529 x 404 + 4 x 12.862833059 = 831.743610122",
-        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 404 + 4 x 12.964760133 = 836.736462626",
+        "least removed with facets (exact facets on the straight parts, true ball): 1.942765896 x 404 + 4 x 12.862833059 = 836.328754329",
+        "greatest removed with facets: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 404 + 4 x 12.964760133 = 836.736462626",
         "volume: 180000 - removed"
       ],
       "plantedError": {
-        "what": "The 4 corners are three plain cylinder cuts and no ball (true value). The value is above the interval.",
+        "what": "The 4 corners are three plain cylinder cuts and no ball (wouldGive is the true form). The facet form is above the interval.",
+        "wouldGiveFacets": 179170.235194,
         "wouldGive": 179174.972657
       }
     },
@@ -282,15 +324,16 @@
       "expected": {
         "removedTrue": 298.31277,
         "volumeTrue": 23701.68723,
-        "volumeInterval": [23699.871846, 23701.68723],
-        "removedInterval": [298.31277, 300.128154]
+        "volumeInterval": [23699.871846, 23700.113451],
+        "removedInterval": [299.886549, 300.128154]
       },
       "how": [
         "straight length, without 2 mm at each end that has a ball: 4 x (36 + 26 + 16) = 312",
         "true section: r^2 (1 - pi/4) = 0.858407346; facet section: r^2 (1 - 8 sin(pi/32)) = 0.863451509",
         "removed at one ball: r^3 (1 - pi/6) = 3.811209795",
         "removed true: 0.858407346 x 312 + 8 x 3.811209795 = 298.312770442",
-        "greatest removed: h = r (1 - cos(pi/64)) = 0.002409088; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 3.841410410; 0.863451509 x 312 + 8 x 3.841410410 = 300.128154228",
+        "least removed with facets (exact facets on the straight parts, true ball): 0.863451509 x 312 + 8 x 3.811209795 = 299.886549311",
+        "greatest removed with facets: h = r (1 - cos(pi/64)) = 0.002409088; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 3.841410410; 0.863451509 x 312 + 8 x 3.841410410 = 300.128154228",
         "volume: 24000 - removed"
       ],
       "plantedError": {
@@ -330,15 +373,16 @@
       "expected": {
         "removedTrue": 1740.743881,
         "volumeTrue": 250259.256119,
-        "volumeInterval": [250248.816439, 250259.256119],
-        "removedInterval": [1740.743881, 1751.183561]
+        "volumeInterval": [250248.816439, 250249.631855],
+        "removedInterval": [1750.368145, 1751.183561]
       },
       "how": [
         "straight length, without 3 mm at each end that has a ball: 4 x (134 + 54 + 24) = 848",
         "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
         "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
         "removed true: 1.931416529 x 848 + 8 x 12.862833059 = 1740.743881421",
-        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 848 + 8 x 12.964760133 = 1751.183561103",
+        "least removed with facets (exact facets on the straight parts, true ball): 1.942765896 x 848 + 8 x 12.862833059 = 1750.368144509",
+        "greatest removed with facets: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 848 + 8 x 12.964760133 = 1751.183561103",
         "volume: 252000 - removed",
         "140 x 60 x 30 = 252000"
       ],

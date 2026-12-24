@@ -225,6 +225,62 @@
       }
     },
     {
+      "id": "RND-64",
+      "row": "B3.2",
+      "title": "A body that is turned and moved",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "Rotate",
+          "qw": 0.948683298050514,
+          "qx": 0.316227766016838,
+          "qy": 0,
+          "qz": 0
+        },
+        {
+          "command": "Translate",
+          "by": [10, 20, 30]
+        },
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        }
+      ],
+      "otherOrder": "The round first, then Rotate and Translate: the same answer.",
+      "expected": {
+        "removedTrue": 57.942496,
+        "removedFacets": 58.282977,
+        "volumeTrue": 179942.057504,
+        "volumeFacets": 179941.717023,
+        "centreTrue": [9.984115457, 19.992444468, 29.994333351],
+        "centreFacets": [9.984022882, 19.992400693, 29.99430052],
+        "faces": {
+          "flat": 6,
+          "cylinder": 1
+        },
+        "step": {
+          "cylinderSurfaces": 1,
+          "radius": 3,
+          "axisPoint": [57, 41.6, 46.2],
+          "axisDirection": [0, -0.6, 0.8]
+        }
+      },
+      "how": [
+        "the quaternion (sqrt 0.9, sqrt 0.1, 0, 0) turns about x with the cosine 0.9 - 0.1 = 0.8 and the sine 2 x sqrt 0.09 = 0.6",
+        "a point (x, y, z) goes to (x + 10, 0.8 y - 0.6 z + 20, 0.6 y + 0.8 z + 30)",
+        "the volumes are the volumes of RND-11, and the centre is the moved centre of RND-11",
+        "the axis point (47, 27, 0) goes to (57, 41.6, 46.2); the direction z goes to (0, -0.6, 0.8); each point of the axis is permitted, and the opposite direction too",
+        "the names of the faces stay the names of the box before the turn"
+      ],
+      "plantedError": {
+        "what": "The cut is made at the place of the box before the turn. The centre of mass is then the centre of RND-11, or the volume is another one.",
+        "wouldGiveCentreTrue": [-0.015884543, -0.009444415, 0]
+      }
+    },
+    {
       "id": "RND-16",
       "row": "B3.2",
       "title": "Two large rounds that leave 2 mm of the face between them",
