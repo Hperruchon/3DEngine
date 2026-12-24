@@ -17,13 +17,18 @@ for(const l of 'BS')order[l].forEach((id,i)=>{for(const n of rows[id].needs){
 // 2 run of the two lanes, one unit of time for each row, boxes first
 const counted=id=>/^(?:[RKV]\d+(?:[a-z]\d*|\.\d+)?|P(?!0\.)\d+(?:[a-z]\d*|\.\d+)?|[BS]\d+\.[1-9]\d*)$/.test(id);
 const old=id=>/^(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?$/.test(id);
+// As in eng/lane/lane.js: this row runs alone. When its needs are done, no other row starts before it is done.
+const ALONE=['P0.286'];
 function run(ownerAway){
  const done=new Set(DONE),q={B:order.B.filter(x=>!DONE.has(x)),S:[...order.S]},helped=[],empty=[],t=[],waits=[];let time=0,cnt=0,reviews=0;const at={},last={};
  while(q.B.length+q.S.length&&time<600){
   const run={};let heldHot='';
+  const alone=ALONE.find(id=>rows[id]&&!done.has(id)&&rows[id].needs.every(n=>done.has(n)));
   for(const l of 'BS'){
+    if(alone&&rows[alone].lane!==l){empty.push(l+'@'+time);waits.push([time,l,alone+' runs alone','NOTHING']);continue;}
     const skipped=[];
     let k=q[l].findIndex(id=>{
+      if(alone&&id!==alone)return false;
       const r=rows[id];
       const miss=r.needs.filter(n=>!done.has(n));
       const hot=[...r.hot].filter(h=>h!=='R'&&heldHot.includes(h));
@@ -48,6 +53,8 @@ function run(ownerAway){
 }
 const r=run();
 const all=Object.keys(rows);
+// The steps where a lane has nothing to take before the last row of its own list, with the reason of the first row that waits.
+const emptyBefore=r.empty.filter(e=>+e.slice(2)<r.last[e[0]]).map(e=>{const w=r.waits.find(x=>x[0]===+e.slice(2)&&x[1]===e[0]);return `lane ${e[0]} at step ${e.slice(2)}${w?` (${w[2]})`:''}`;}).join(', ')||'none';
 say('rows',all.length,'B',order.B.length,'S',order.S.length,'counted B',order.B.filter(counted).length,'counted S',order.S.filter(counted).length,'old regex counts',all.filter(old).length);
 say('steps',r.time,'reviews at 12',r.reviews,'last row of its own at',JSON.stringify(r.last),'lane empty at',r.empty.join(' ')||'never');
 say('done before the go',[...DONE].join(' '),'| parked',parked.map(p=>p[0]).join(' '),'| helped',r.helped.join(' '));
@@ -72,5 +79,5 @@ let absent;
 for(const [f,,id] of require('./leaves.js')){if(!rows[id])fault('LEAVES unknown row',f,id);else if(order.B.indexOf(id)>order.B.indexOf('B2.15'))fault('LEAVES too late',f,id);}
 for(const bl of [...B,...S])for(const x of bl.rows)if(/DesktopUi/.test(x.join(' '))&&!['P0.289','B2.15'].includes(x[0]))fault('OLD WINDOW',x[0]);
 if(faults)console.log(faults,'faults');else say('no fault');
-module.exports={faults,STEPS:r.time,REVIEWS:r.reviews,COUNTED:all.filter(counted).length,LASTB:r.last.B,LASTS:r.last.S,HELPED:r.helped.length,
+module.exports={faults,STEPS:r.time,REVIEWS:r.reviews,COUNTED:all.filter(counted).length,LASTB:r.last.B,LASTS:r.last.S,HELPED:r.helped.length,EMPTY:emptyBefore,
   IDLE:r.empty.filter(e=>e[0]==='S'&&+e.slice(2)>r.last.S).length,HELPSTEPS:r.time-1-r.last.S,HELPBLOCKS:[...new Set(r.helped.map(h=>rows[h.split('@')[0]].block))],stops:Object.fromEntries(stops.map(s=>[s,r.at[s]])),...absent};

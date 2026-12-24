@@ -19861,3 +19861,25 @@ other agents gave 19 findings, and this change corrects each of them.
 
 New tests: 39. The test list holds 4245 (2607 in `Engine.Tests`). 27 planted faults of 27 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51664561231 of `5dd887bf` and run 51664845361 of `478fe3be` on main passed.
+
+## v0.629 — The plan, its sheets and the accepted mock-up are in the repository (P0.272, TASK-0644)
+
+The owner accepted the plan on 2026-12-24, and his go permits it in the public repository without his name and without his own
+projects. Before, the sheets that `docs/design/order.md` names were only on his computer. No program of the app changes.
+
+- `docs/design/README.md` is the first page: what to read, in which order, and which text wins when two differ.
+- `docs/design/` holds the plan in French for the owner, the names (`registry.md`), the five objects with their right answers and
+  their planted faults (`objects.md`), the window (`screens.md`), 13 sheets, the accepted mock-up and its pictures.
+- The 127 findings of the review of the plan are applied or closed. `docs/design/review-2026-12-24.md` keeps them as a record.
+- `docs/roadmap.md` has one line for each of the 338 rows of the order.
+- The rule for a gap with a making is in one place: when the best class does not stay in the range, the word is "refusé".
+- A proof on three systems does not hold a merge: the run of `main` after the merge gives it (ADR-0290).
+- The message of the refused address and the comments that named the old charter have their new places. R-0105 is closed.
+
+The entry v0.326 says that electrical schematics have no date. The plan now gives them rows: S5, S9 and S10.
+
+Seven agents applied the findings. Two fresh readers and a last one then read the result. The first reader knew only the repository,
+and it named the next row of each lane and its stop rule. The numbers of the sheets were not all calculated again.
+
+New tests: 0. The test list holds 4245 (2607 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51668908048 of `478fe3be` on main passed. Run 51671519496 of `943cfda1` goes on.

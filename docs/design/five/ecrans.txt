@@ -1,0 +1,148 @@
+Replaced by screens.md for the place of the answer (a card near the part), the names and the sizes.
+
+## blocking
+- 1. The rule for « refusé » hides a limit. The draft says « no invented limit », but « the part is not at its place » needs a number: a real motor always ends a very small distance away. Define it before the build: the gap must be larger than the error of the calculation itself, measured by the second run with half the time step (r9.txt, FLOW item 4). Decided by the agent, reversible. The page now says this in plain words.
+- 2. The first correction in the draft, « Donner 1,5 s à cet ordre », leaves no reserve. I calculated it again: the soft curve then needs exactly 100 mm/s, and the motor gives at most 100 mm/s. Case 5 of the draft forbids a plain « bon » here. Each proposal of Corriger must pass the same check as a normal run and must show its reserve.
+- 3. The phone layout fails at the smallest size that the project tests. At 360 x 640 the band (226), the bottom (60), the open area (237) and the top bar (52) leave 65 units for the 3D view. ADR-0221 item 5 and 3DEngine.ImageTests/PhoneTargetTests.cs:19 hold this size. The open area must become shorter there, or the curve must fold.
+- 4. 44 or 48 on the phone is not settled in the draft. The owner said rows of 44. ADR-0221 records his later answer: each touch target of a phone is at least 48 units, and a test holds it. Proposed rule: 48 for each thing that a finger touches. With 48, only 3.6 rows fit in the common area, not 4. Calculate the area again.
+- 5. Question 65 is still open in the thread. It already speaks of five small tasks on PC and phone for the window. Do not give him a second series beside it. Join the simulation tasks to his large stops: he answered 48 B, only a few large stops. The page now says this.
+- 6. Question 2 of the draft (column, tabs or « + ») is removed. He already decided two tools, simple at the start, nothing in the way. His answer 61 A also says that the agent takes its recommended choice, notes it, and shows it at the next large stop. The choice stays as « decided by the agent, reversible ».
+- 7. The question that stays must get the next free number of the thread (69 if nothing else was sent after 68).
+
+## falseFacts
+- « Le calcul s'arrête sans dire pourquoi » is false as a general statement. I read two SolidWorks messages on its user forum: both give the instant, one gives five possible causes, the other gives four actions. Neither names the part. Altair Inspire has a help page for a failed calculation with a list of settings to try, and it names no part and no instant. The true fault is: no part is named, and the words are words of calculation. The 2015 post in the draft is only a question of one user.
+- « Un ancien résultat reste affiché » as a repeated fault is not supported. Fusion shows an out-of-date icon. Altair Inspire removes the check icon, and the results cannot be read before a new run. The SolidWorks page only says that the person must calculate again before a replay.
+- « Trois défauts reviennent » is not supported. Each fault was seen in one or two programs, from a few pages and a few forum messages.
+- « J'ai regardé neuf logiciels » promises too much. Only pages were read, and no program was run. For Siemens MCD it was one blog article. The page now says this.
+- « Rien d'autre ne bouge » is false on the phone. By the sizes of the draft, the 3D view goes from 485 to 248 units of height when Programmer opens.
+- « L'objet devient deux fois plus petit » is not exact. The height of the view is halved. The size of the object depends on the camera.
+- « A est la seule qui garde la même place sur PC et sur téléphone » is false. In the draft itself, the band goes to the right when the phone is on its side. The reason in the question is changed.
+- The table of texts had no line for « bon », which is one of his five words. The last sentence used « ça marche », which is not one of his five words. Both are corrected.
+- The simple tool spoke of a motor only. He decided that motor, weight and spring come first. Corrected.
+- « Pas encore choisi » was incomplete. In question 42 he accepted that the app plays the wanted motion and writes that it is not verified when the motor is not known. The solid part is then not a calculated result. Corrected.
+- The example (88 mm at 0.5 s) was shown without its conditions. It is true only for a soft start, with no mass. Other curves give 85 to 90 mm. The conditions are now on the page.
+- Not false, but not confirmed: the Fusion forum complaints (error 403 again, search result only) and the Siemens Runtime Inspector (the training page gives only the title of a module). Neither is on the page.
+
+## pageFr
+## Les deux outils de simulation à l'écran
+
+Rien n'est encore dessiné ni essayé. L'agent a fait les choix de cette page, et tu peux revenir dessus. Une seule question reste pour toi : où lire la réponse. La page suppose qu'elle est en bas.
+
+### L'outil simple : Animer
+
+1. Touche une liaison, puis choisis **Moteur** ou **Ressort**. Le poids agit tout seul.
+2. Tire la pièce là où elle doit aller. L'ordre s'ajoute à la liste, et **Annuler** l'enlève. Tu peux aussi l'écrire, ou le demander à l'assistant : c'est la même liste.
+3. Appuie sur **Jouer**. La pièce pleine montre le mouvement calculé. La pièce transparente montre la place demandée.
+4. Lis une phrase et une courbe.
+
+Si le moteur n'est pas encore choisi, l'app joue le mouvement demandé. Elle calcule le moteur qu'il faut, et elle écrit « pas vérifié ».
+
+Exemple : « Refusé. À 0,5 s, le chariot est vers 88 mm au lieu de 140 mm. Le moteur ne tourne pas assez vite. »
+
+*Calcul à la main, sans la masse : départ à 40 mm, vis de 8 mm par tour, moteur à 750 tours par minute, donc 100 mm par seconde au plus. L'ordre demande 100 mm en 0,5 s, avec un départ et un arrêt doux.*
+
+**Voir** montre l'endroit et l'instant. **Corriger** propose des solutions, seulement si tu le demandes.
+
+### L'outil complet : Programmer
+
+Le bouton **Programmer** ouvre une colonne avec cinq lignes. La phrase, le temps et la courbe restent à leur place.
+
+| Ligne | Ce que tu y fais |
+|---|---|
+| Scène | Poser un sol, un obstacle, une charge |
+| Capteurs | Toucher un point pour le mesurer |
+| Programme | « Quand la butée est touchée, le chariot s'arrête » |
+| Conditions | Poids, frottement, batterie, retard accepté |
+| Essais | Garder, refaire, comparer deux essais |
+
+Quand tu fermes Programmer, une ligne rappelle ce qui agit encore : « Actifs : sol, 1 condition ».
+
+### Ce que l'app écrit
+
+| Situation | Texte |
+|---|---|
+| Vide | Rien ne bouge encore. Touche une liaison pour poser un moteur. |
+| En cours | Calcul : 0,8 s sur 2 s. **Arrêter** |
+| Bon | La pièce arrive à l'heure, et la marge qui reste au moteur |
+| Refusé | L'endroit, l'instant et la cause |
+| Ça dépend | La donnée qui manque |
+| Pas vérifié | Ce qui n'est pas compté, par exemple le sol |
+| Périmé | Tu as changé la vis. **Jouer** refait le calcul. |
+
+- « Bon » apparaît seulement pour un calcul qui a réussi ses cas simples.
+- Un calcul qui s'arrête donne « pas vérifié », jamais « bon ».
+- Si le moteur est à fond et que la pièce n'arrive pas, c'est « refusé ». L'écart doit être plus grand que l'erreur du calcul.
+- Si la pièce arrive un peu en retard, l'app donne l'écart. Elle écrit « ça dépend » tant que tu n'as pas donné le retard accepté.
+- Avec plusieurs moteurs, comme sur le robot à pattes, le plus mauvais résultat passe devant.
+
+### PC et téléphone
+
+Les mêmes mots, dans le même ordre. Sur téléphone, ce qui s'ouvre se place au-dessus de la phrase et de la courbe. Tu vois donc la courbe changer pendant un réglage. Défaut : la vue de l'objet perd environ la moitié de sa hauteur pendant ce temps. Sur un très petit écran, ce dessin ne tient pas encore.
+
+### Ce que je reprends des autres logiciels
+
+J'ai lu des pages d'aide, des articles et des forums. Je n'ai essayé aucun de ces logiciels.
+
+| Ce que j'ai lu | Ce que je choisis |
+|---|---|
+| SolidWorks : après un changement, [il faut recalculer soi-même avant de rejouer](https://help.solidworks.com/2021/English/SolidWorks/motionstudies/r_motionmanager_tools.htm) | Un seul bouton, **Jouer**, qui recalcule si besoin |
+| SolidWorks : [un message d'erreur](https://3dswym.3dexperience.3ds.com/question/solidworks-user-forum/i-have-a-big-problem-with-motion-sos_476-u7h4QpWdMeHr2LmGhg) donne l'instant et des causes possibles, mais pas la pièce | La pièce, l'instant et la cause, en mots simples |
+| Fusion : [une icône dans la liste](https://help.autodesk.com/cloudhelp/ENU/Fusion-Simulate/files/GUID-417AB8B2-0920-433F-B72A-FA5198727700.htm) signale un résultat qui n'est plus à jour | « Périmé », écrit sur le résultat lui-même |
+| Altair Inspire : [un petit cadre pour le moteur, puis la vitesse demandée et la vitesse obtenue](https://help.altair.com/inspire/en_us/topics/inspire/tutorials/tut_joints_motors_plotting_c.htm) sur une courbe | La même idée, avec la position d'abord |
+| Webots : sans [un ordre précis avant d'enregistrer](https://raw.githubusercontent.com/cyberbotics/webots/master/docs/guide/tutorial-1-your-first-simulation-in-webots.md), les positions se décalent | La position de départ reste dans le projet. Jouer ne la change jamais. |
+| Isaac Sim : dans plusieurs essais, [le verdict en haut, puis une ligne par liaison](https://docs.isaacsim.omniverse.nvidia.com/6.3.0/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html) | La phrase, puis la liaison, puis la courbe |
+
+À vérifier : comment Siemens montre une erreur ou compare deux essais. Je n'ai pas trouvé non plus de bon exemple sur téléphone.
+
+### Tes essais
+
+Tu les fais à tes grands arrêts, et un agent les fait avant toi.
+
+| Outil | Essai | Réussi si |
+|---|---|---|
+| Animer | Faire avancer le chariot | Tu y arrives sans aide |
+| Animer | Trouver pourquoi il est en retard | Tu dis l'instant et la cause |
+| Animer | Changer la vis, puis revenir | Tu vois que le résultat est périmé |
+| Programmer | Ajouter un sol et 3 kg, puis comparer | Tu dis ce qui a changé |
+| Programmer | Arrêter le chariot avec un capteur | Tu sais que la règle reste active |
+
+Si l'app écrit « bon » à tort une seule fois, l'écran est à refaire.
+
+## summaryFr
+Animer et Programmer partagent le même écran : une phrase, le temps et une courbe. Programmer ajoute une colonne : scène, capteurs, programme, conditions et essais. Un calcul arrêté donne « pas vérifié », et un résultat ancien donne « périmé », jamais « bon ». Il reste une question de goût : où lire la réponse. Rien n'est encore dessiné ni essayé, et le dessin pour les très petits téléphones est à revoir.
+
+## questions
+- Où veux-tu lire la réponse de la simulation ?
+A. Dans une bande fixe en bas, avec la phrase, le temps et la courbe. Défaut : elle prend toujours environ un quart de la hauteur de l'écran.
+B. Dans une petite carte à côté de la pièce en cause. L'objet garde plus de place. Défaut : la carte cache une partie de l'objet, et elle ne montre qu'un moteur à la fois.
+C. Dans une colonne à droite, avec tous les ordres écrits en lignes. Un long programme se lit mieux. Défaut : elle prend un quart de la largeur sur PC, et sur téléphone la phrase et la courbe ne se voient pas ensemble.
+Je conseille A, parce que la phrase et la courbe restent visibles ensemble sans cacher l'objet. « Oui » veut dire A. Tu pourras changer d'avis en voyant la maquette.
+
+## verified
+- SolidWorks, Calculate: after a change of the simulation, the person must recalculate before a replay. READ in the source of the saved page (ux-sim/sw_tools.html). The fetch tool did not show the text today. https://help.solidworks.com/2021/English/SolidWorks/motionstudies/r_motionmanager_tools.htm
+- SolidWorks error messages: one gives an instant and five possible causes, the other gives an instant (about 0.159 s) and four actions. Neither names a part. READ today (extract), two user posts: https://3dswym.3dexperience.3ds.com/question/solidworks-user-forum/i-have-a-big-problem-with-motion-sos_476-u7h4QpWdMeHr2LmGhg and https://3dswym.3dexperience.3ds.com/question/solidworks-user-forum/help-with-motion-analysis_Fxb4CSEbQOyMvhFVYEeXfg
+- SolidWorks forum posts of 2012, 2015 and 2019: the texts agree with the draft. READ in the saved copies. One user each.
+- Altair Inspire, failed calculation: the help lists settings to try and names no part and no instant. READ today (extract). https://help.altair.com/inspire/en_us/topics/inspire/motion/m_error_18.htm
+- Altair Inspire, motor: tool, centre point, base part, small box with type, value, direction and profile, then a plot of the desired and the actual speed. The same button starts and stops the run. READ today (extract). https://help.altair.com/inspire/en_us/topics/inspire/tutorials/tut_joints_motors_plotting_c.htm
+- Altair Inspire, Quick Run replays the old result only if the end time and the model did not change. The draft had a search result only. READ today (extract) on the 2021 version. https://2021.help.altair.com/2021/inspire/en_us/topics/inspire/motion/quick_run_t.htm
+- Altair Inspire, plots: frozen curves for a comparison of runs, a time line that moves the animation, .csv import. After a change that needs a new run, the old results cannot be read. READ in the saved page, version 2022. https://2022.help.altair.com/2022/inspire/en_us/topics/inspire/motion/motion_plots_c.htm
+- Altair Inspire, run states: complete, incomplete, failed. READ in the saved pages, version 2022. The forum reply (old runs can be plotted, not animated) is now READ in the saved copy.
+- Fusion Simulation: an out-of-date icon appears beside the study in the browser after a change of loads, constraints or materials. READ today (extract).
+- Fusion Motion Study: joints, value, play buttons, mode, speed slider. No motor and no force on the page. READ today (extract).
+- Onshape Animate: one degree of freedom at a time, start, end and steps, about 60 steps each second. No motor is named. READ today (extract).
+- Webots: order pause, reset, modify, save, or position errors accumulate. Save overwrites the file with no backup. READ today (extract), two pages.
+- Siemens MCD: a part with no rigid body stays still, and a box with no collision body falls through the conveyor. READ today (extract), one blog article.
+- Isaac Sim Gain Tuner: Run Test becomes Cancel Test, a progress bar, a verdict banner above a table of the joints for three of the five tests, commanded and measured position on the charts. READ today (extract, the last part of the page not read).
+- Isaac Sim troubleshooting and the crash report of one user (October 2023): agree with the draft. READ (extract today, and saved copy).
+- Blender: a baked result is protected, and its settings cannot change before Delete Bake. READ in the saved copy (error 403 today).
+- MuJoCo viewer: slider for each motor, Save key, history of at most 2,000 states or 100 MB. READ in the saved source at the cited lines. A divergence stops the program with a message only if the automatic reset is off. The manual gives this reset as on by default (in a saved copy of the manual).
+- Response times: over 1 s show that work goes on, over 10 s show a percentage and a way to stop. READ today (extract). https://www.nngroup.com/articles/response-times-3-important-limits/
+- WCAG 2.5.7, level AA, for web content: another way without dragging. READ today (extract).
+- Numbers of the example, calculated again: 8 mm x 750 / 60 = 100 mm/s. For 40 to 140 mm in 0.5 s with a soft curve and no mass: 87.8 mm at 0.5 s, arrival at 1.02 s. Other curves give 85.2 to 90 mm. The gap is 52 mm. A soft curve needs 1.5 s at the least, with no reserve. For 0.5 s: 2,250 turns per minute, or a screw of 24 mm per turn.
+- Free fall of 100 mm: 0.143 s. Calculated again.
+- Sizes calculated again: PC 56 + 604 + 226 + 14 = 900, phone 52 + 485 + 226 + 60 = 823. The band is 25 % of the height on PC and 27 % on the phone. With Programmer open the phone view is 248 units. The right column is 360 of 1,440, a quarter of the width.
+- Contrasts on #0f1d31, calculated again with the colours of mock-up index.html: 15.0, 11.6, 10.8, 8.35, 7.6, 8.8, line 1.63, #7d8fa6 5.12.
+- Rows: 30 on PC (docs/adr/0175, item 1). Phone 48 units, the reference phone 384 by 823 (docs/adr/0221, items 1, 2 and 4). READ in the repository at d617d28f.
+- Faults of the first mock-up: agree with the DEFECTS section of planning file r2.txt. READ. The mock-up was not run again.
+- Answers of the owner, READ in the project thread: 40 C (motor, weight or spring), 41 A (robot with legs), 42 A (real motion solid, wanted place transparent), 44 B (two tools), 48 B (a few large stops), 51 B (corrections on demand), 59 B (no code before the plan is complete), 61 A (the agent takes its recommended taste choice and shows it later). Question 65 was still open when I read the thread.
+- Not found: how Siemens MCD shows an error or compares two runs, and a good motion simulator on a phone. Not read: the Fusion forum (error 403).

@@ -6,9 +6,8 @@ using Microsoft.AspNetCore.Connections;
 // one document session and mounts the surface library on it; the desktop host
 // mounts the same library on its own session (TASK-0054).
 //
-// The host binds to a loopback address only. docs/CHARTER.md, target consumers,
-// says so for engine-api-http, and ADR-0019 item 5 says so for each host of the
-// surface. The framework default, with no value, is localhost. A refusal is an
+// The host binds to a loopback address only: docs/limits.md, "The rules of
+// construction", and ADR-0019 item 5 say so for each host of the surface. The framework default, with no value, is localhost. A refusal is an
 // exit code and a message, not an exception (TASK-0044). The checks live in the
 // library, so each host uses the same checks (EngineSurface).
 //

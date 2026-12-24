@@ -1,11 +1,11 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.627.
+Mis à jour le 24 décembre 2026, à la version v0.629.
 
 ## L'étape en cours : de petits objets imprimés
 
-Des boîtes et des outils, imprimés en PLA ou en PETG sur une Bambu Lab P1S. L'étape est finie quand un objet choisi se monte du
-premier coup, comme l'app l'avait prédit.
+Des boîtes et des outils, en PLA ou en PETG. L'étape est finie quand un objet choisi se monte à l'écran, comme l'app l'avait
+prédit. Aucune impression n'est demandée. Seul l'auteur dit que l'étape est finie.
 
 **Le plan est fini et l'auteur a donné le feu vert le 24 décembre 2026.** Le code de l'app commence, dans l'ordre du plan.
 L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait à la place de l'auteur sont sur la page
@@ -20,14 +20,23 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
 | Les règles du travail autonome | Faites : deux files de travail, leurs verrous et la relance automatique |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
-| Les cinq objets d'essai | Fiches écrites, il manque encore quelques tailles |
+| Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
-Depuis le oui de l'auteur, deux travaux avancent en même temps :
+Depuis le oui de l'auteur, deux files de travail avancent en même temps :
 
 1. **Les boîtes et les outils.** Le premier jalon corrige les contrôles, pour qu'un « bon » soit toujours vrai.
 2. **Notre propre calcul du mouvement.** Si les deux ont besoin de la même chose, les boîtes passent d'abord.
 
 Ensuite viennent les machines et les drones, puis le mouvement du corps humain. Une étape future ne bloque jamais l'étape en cours.
+
+## Le prochain rendez-vous
+
+Le premier grand arrêt des boîtes vient quand elles se ferment sans vis. L'auteur ouvre et ferme alors les deux premières boîtes,
+sur le PC et sur le téléphone. Deux arrêts des machines tombent presque au même moment : un premier moteur, puis la batterie et
+les capteurs. Les trois se font donc en un seul rendez-vous.
+
+Il y a sept grands arrêts en tout, en quatre rendez-vous si tout va bien. Entre deux, le travail continue avec ce qui ne dépend
+pas de l'auteur.
 
 ## Ce qui est décidé
 
@@ -35,13 +44,13 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 - Tout doit marcher sur tous les supports, le PC comme le téléphone.
 - L'app sera en français d'abord, puis en anglais et dans d'autres langues, au choix.
 - La pire erreur est de dire « ça se monte » quand c'est faux. Dans le doute, l'app écrit « pas vérifié ».
-- Le téléphone passe par l'app Claude et le PC pour commencer. Un connecteur permettra ensuite de choisir son IA.
+- Le téléphone passe par l'app Claude et le PC pour commencer. Ensuite, Claude pourra se relier avec une clé. ChatGPT et Gemini
+  attendent.
 - Le dessin avec des cotes et la forme libre iront ensemble, sur la même pièce, après les boîtes simples.
 - Chacun imprime avec le programme de son choix, à partir d'un fichier STL ou CAO.
 - Nous écrivons nous-mêmes la simulation : le mouvement, le sol, les chocs et la résistance des pièces. Des programmes libres
   vérifient nos calculs, seulement dans nos tests.
 - L'électronique est dans le plan : les composants, les fils, la batterie et la carte.
-- L'auteur essaie la maquette avant le code.
 - Le jeu entre deux pièces dépend de ce qu'elles font ensemble. Il y a dix fonctions, par exemple poser, glisser, tourner ou serrer.
 - Les arrondis d'une pièce peuvent se rejoindre dans un coin, avec un seul rayon à la fois.
 - Le couvercle de la première boîte a un petit cran qui le retient. L'app calculera s'il tient ou s'il tombe.
@@ -50,9 +59,10 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 ## Ce qui attend l'auteur
 
 - Laisser l'app Claude ouverte et le PC allumé : deux tâches planifiées de l'app, une par file, doivent relancer le travail.
-- Venir essayer l'app aux grands arrêts : la page de chaque arrêt dit quoi essayer.
-- Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.
-- Dire quels anciens projets peuvent servir de test public.
+- Donner un dossier avec des copies de ses anciens projets. Sans lui, les essais utilisent des fichiers fabriqués.
+- Dire quels anciens projets peuvent servir de test public. La réponse « aucun » ne bloque rien.
+- Venir essayer l'app aux grands arrêts, avec le téléphone sur son câble : la page de chaque arrêt dit quoi essayer.
+- Plus tard, créer la clé qui signe l'app Android.
 
 ## Les défauts connus
 

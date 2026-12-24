@@ -108,7 +108,7 @@ public class DesktopUiTests
         Assert.StartsWith("Solid", Assert.Single(ui.ShownBodies), StringComparison.Ordinal);
     }
 
-    // Objective 9 of docs/CHARTER.md: a finger and a mouse give the same action.
+    // Promise 8 of docs/CHARTER.md: a finger and a mouse give the same action.
     [Theory]
     [InlineData(DeviceKind.Mouse)]
     [InlineData(DeviceKind.Touch)]
