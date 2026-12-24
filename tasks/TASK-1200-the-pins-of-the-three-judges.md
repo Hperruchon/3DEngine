@@ -1,7 +1,7 @@
 ---
 id: 1200
 title: The three programs that check our numbers have a pin, a checked download and a check of what is on the PC
-status: Active
+status: Done
 phase: P0.282
 opened: 2026-12-24
 depends-on: [0640, 0644]
@@ -70,9 +70,23 @@ A program downloads each judge from the address of its maker, and refuses a file
 
 ## Acceptance criteria
 
-- [ ] JUD-1 to JUD-5 pass, and each planted fault makes one of them fail.
-- [ ] MuJoCo and CalculiX print their pinned version.
-- [ ] The file of KiCad has its pinned size, its pinned checksum and the signature of its maker.
+- [x] JUD-1 to JUD-5 pass, and each planted fault makes one of them fail.
+- [x] MuJoCo and CalculiX print their pinned version.
+- [x] The file of KiCad has its pinned size, its pinned checksum and the signature of its maker.
+
+## Outcome
+
+See the ledger entry v0.632.
+
+## Method
+
+Mechanical: the pins, copied from the sheet and compared with the servers of the makers.
+Judgement: the solver of CalculiX, and the SHA-256 of each unpacked program, which the sheet did not ask for.
+Weakest: the first file of CalculiX, because its author gives no checksum. JUD-9 in S8.13 shows a program that calculates wrongly.
+
+Self-review: another agent reviewed the first commit and planted 42 faults, of which 17 made no case fail. It gave 4 medium and 9 low
+findings, and each one is corrected. Then 50 planted faults of 50 made a case fail. The same agent read the corrections. It accepted
+ADR-0600 and the changed item 8 of ADR-0207 on the three conditions of ADR-0289 item 7.
 
 ## Progress
 
@@ -82,3 +96,4 @@ A program downloads each judge from the address of its maker, and refuses a file
 - 2026-12-24: a review by another agent gave 13 findings, and each one is corrected. 47 planted faults of 47 make a case fail.
 - 2026-12-25: the second look of the same agent gave two more cases. 50 planted faults of 50 make a case fail.
 - 2026-12-25: main taken at v0.631. The conflict was in `eng/test-floor.txt`: the counts of the two changes are added.
+- 2026-12-25: done at v0.632.

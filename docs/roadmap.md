@@ -859,6 +859,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.272 — The plan, its sheets and the accepted mock-up are in the repository. v0.629, TASK-0644.
 - P0.294 — Four lanes work at the same time, two for each list of rows. v0.630, TASK-0646, ADR-0291.
 - P0.295 — The triangles of a hole follow a new size of a box or of a cylinder. v0.631, TASK-0647.
+- P0.282 — The three programs that check our numbers have a pin and a checked download. v0.632, TASK-1200, ADR-0600.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1478,7 +1479,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. | preparation |
+| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
 | P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. | preparation |
 | P0.285 | The old documents leave the repository. | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
