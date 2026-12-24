@@ -243,6 +243,46 @@ public sealed class WindowsFolderTests : IDisposable
         Assert.Contains($"holds \"{sign}\"", text, StringComparison.Ordinal);
     }
 
+    // The publish takes seconds, and a person can write a file into the old folder in that time.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("app/plate.3de")]
+    [InlineData("notes.txt")]
+    public void The_New_Folder_Takes_The_Place_Only_When_The_Old_One_Holds_No_File_Of_A_Person(string? late)
+    {
+        var work = Directory.CreateDirectory(_folder + ".new").FullName;
+        var before = work + "-before";
+        try
+        {
+            File.WriteAllText(Path.Combine(work, "new"), "new");
+            if (late is not null)
+                File.WriteAllText(Path.Combine(_folder, late), "work");
+
+            var start = new ProcessStartInfo("node", ["-e", "require('./eng/windows-folder/make-windows-folder.js').replace(...process.argv.slice(1))", work, _folder, before])
+            {
+                RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = RepositoryFiles.Path(),
+            };
+            using var process = Process.Start(start)!;
+            var text = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            Assert.False(Directory.Exists(before));
+            Assert.Equal(late is null, process.ExitCode == 0);
+            Assert.Equal(late is null, File.Exists(Path.Combine(_folder, "new")));
+            Assert.Equal(late is not null, File.Exists(App("3DEngine.exe")));
+            if (late is not null)
+            {
+                Assert.Contains($"for example {late}", text, StringComparison.Ordinal);
+                Assert.Equal("work", File.ReadAllText(Path.Combine(_folder, late)));
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(work))
+                Directory.Delete(work, recursive: true);
+        }
+    }
+
     // A package that is not on the PC must stop the program: the only source is the folder of the repository, so nothing is downloaded.
     [Fact]
     public void The_Folder_Gets_Its_Own_Net_And_Downloads_Nothing()

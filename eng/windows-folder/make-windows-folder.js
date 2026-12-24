@@ -60,32 +60,45 @@ function writeShortcut(folder) {
   fs.chmodSync(link, 0o444);
 }
 
+const strange = (target, name) => `${target} holds files that this program did not make, for example ${name}. Move them or give another folder.`;
+
+// Puts the folder of work in the place of the old folder. A person can add a file while the publish runs, so the old folder is
+// read again when nobody can reach it by its name. A fault gives the old folder its name again.
+function replace(work, target, before) {
+  const old = fs.existsSync(target);
+  if (old) rename(target, before, `${target} is in use. Close 3DEngine and each window that shows this folder, then start again.`);
+  try {
+    const foreign = old ? others(before) : [];
+    if (foreign.length > 0) stop(strange(target, foreign[0]));
+    rename(work, target, `${target} did not get its name. Start again.`);
+  } catch (error) {
+    if (old) rename(before, target, `The old folder is now ${before}. Give it its name again.`);
+    throw error;
+  }
+  if (old) remove(before);
+}
+
 function make(target) {
-  // dotnet reads "%", ";", "," and "'" in a path as its own signs, and Windows writes a shortcut with the letters of its code page only.
+  // dotnet reads "%", ";", "," and "'" in a path as its own signs. Windows did not write a shortcut to a path with a letter that its
+  // code page does not hold, so this program permits the letters of Latin-1 only, which is stricter.
   const sign = /[%;,']|[^\x20-\xff]/.exec(target);
   if (sign) stop(`The path ${target} holds "${sign[0]}", which this program cannot use. Give another folder.`);
-  const old = fs.existsSync(target);
-  const foreign = old ? others(target) : [];
-  if (foreign.length > 0) stop(`${target} holds files that this program did not make, for example ${foreign[0]}. Move them or give another folder.`);
+  const foreign = fs.existsSync(target) ? others(target) : [];
+  if (foreign.length > 0) stop(strange(target, foreign[0]));
   if (process.platform !== 'win32') stop('This program runs on Windows only.');
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  const work = fs.mkdtempSync(`${target}.new-`), before = `${work}-before`;
+  const work = fs.mkdtempSync(`${target}.new-`);
   try {
     publish(path.join(work, APP));
     writeList(path.join(work, APP));
     writeShortcut(work);
     const faults = check(work);
     if (faults.length > 0) stop(`The new folder has faults, so ${target} did not change:\n${faults.join('\n')}`);
-    if (old) rename(target, before, `${target} is in use. Close 3DEngine and each window that shows this folder, then start again.`);
-    try { rename(work, target, `${target} did not get its name. Start again.`); } catch (error) {
-      if (old) fs.renameSync(before, target);
-      throw error;
-    }
-    if (old) remove(before);
+    replace(work, target, `${work}-before`);
   } finally { remove(work); }
 }
 
-module.exports = { publishArguments };
+module.exports = { publishArguments, replace };
 
 if (require.main === module) {
   const [folder = path.join(root, 'artifacts', PROGRAM), ...rest] = process.argv.slice(2);

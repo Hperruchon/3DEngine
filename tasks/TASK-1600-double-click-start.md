@@ -70,6 +70,7 @@ beside an open one and the notices of a package. B16.3, B16.4 and P0.278 do them
 
 ## Progress
 
+- 2026-12-25: a file that arrives in the old folder during the publish is kept (finding A of the second review).
 - 2026-12-24: another agent reviewed the change. Its ten findings are corrected or named in the block "Method".
 - 2026-12-24: the program, the message, the command and its check work on the PC of the owner.
 - 2026-12-24: opened on the branch `p0276-double-click-start`, in the lane S2.
