@@ -280,7 +280,7 @@ names. Do not read all of them.
 | [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
 | [0273](0273-a-step-reader-of-another-vendor-in-the-pipeline.md) | A STEP reader of another vendor reads the sample files in the pipeline | Accepted | Export, pipeline | — | — |
 | [0274](0274-a-client-reads-the-origin-of-a-body-from-the-surface.md) | A client reads the origin of a body from GetBodyInfo, GetBodies and the snapshot | Accepted | Queries, events | 0227 | — |
-| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Accepted | Pipeline | — | — |
+| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Amended | Pipeline | — | 0290 |
 | [0276](0276-the-long-checks-run-after-the-serial-section.md) | The long checks run their long part after the serial section of the session | Accepted | Queries, session | — | — |
 | [0277](0277-a-failed-command-releases-its-solids.md) | A command that does not commit releases each solid that its handler made | Accepted | Geometry, command bus | — | — |
 | [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
@@ -295,6 +295,7 @@ names. Do not read all of them.
 | [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Accepted | Contracts, clients | 0060 | — |
 | [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289 |
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Accepted | Process, run | 0288 | — |
+| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0275 | — |
 
 ## Topics
 

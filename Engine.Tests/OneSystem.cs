@@ -17,6 +17,10 @@ internal static class OneSystem
     // The filter of the step "Test" off Linux.
     public const string Filter = "FullyQualifiedName!~.Governance.&Systems!=Linux";
 
+    // The filter on Linux, and of the quick check of the PC: the gates that the program eng/repo-gates runs do not run a second
+    // time (ADR-0290). That program compiles each file *GateTests.cs of Governance and the registry gate of the codes.
+    public const string LinuxFilter = "(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.)&FullyQualifiedName!~.DiagnosticsRegistryGateTests.";
+
     // Each member with the trait: a class, or a class and a method.
     public static readonly string[] Members =
     [

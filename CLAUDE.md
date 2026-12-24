@@ -166,19 +166,20 @@ Each rule here came from an error in an earlier session.
 
 - Read a file before you cite it. A statement in a prompt, or a copy of a file in your context, is
   a lead and not evidence. Report what you did not verify.
-- While you work, run the tests for the file that you changed. Before each commit, run
-  `dotnet test` and the write-set check:
+- While you work, run the tests for the file that you changed. Before each merge, and before a commit that ends a task, run the
+  quick check and the write-set check:
 
   ```bash
   dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
-    dotnet run --project eng/repo-gates -- --root .
+    node eng/quick-check/quick-check.js
   ```
 
   The first command judges the staged change against the write set of the task, and `&&` stops the
-  block at its failure. The second command runs each gate that reads only files of the repository.
-  The pipeline runs the same two programs, built from `main` (TASK-0053, TASK-0064). Continuous integration on three operating systems is the proof. `.github/workflows/ci.yml` lists
-  its jobs. Report a local result as local. Do not report that work is complete before the gate is
-  green.
+  block at its failure. The second command builds, then it runs each gate and the tests that the change touches, at the same time.
+  Merge when both pass and another agent reviewed the change. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
+  GitHub runs each test on three operating systems and on the emulator after each merge. `.github/workflows/ci.yml` lists
+  its jobs. This run is the proof on the other systems: read the last complete run before the next merge, and repair a real fault
+  first. Report a local result as local.
 - Run a command chain with `set -o pipefail`. A chain that ends in `tail` reports the exit code of
   `tail`.
 - Count warnings with a clean build: `dotnet build 3DEngine.sln --no-incremental`.

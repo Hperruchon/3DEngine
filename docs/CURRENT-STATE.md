@@ -19835,3 +19835,21 @@ findings: 0 critical, 0 high, 0 medium and 2 low. Run 51654552394 of `8f63beb2` 
 delete a folder that its program still used, and this test left. GitHub gave no macOS runner to this run. Run 51655133029 of
 `5f2c6d7c` failed: the download of the Android tools stopped before its end. Run 51654063420 of `f112630f` on main passed at
 attempt 2, after a first attempt with no macOS runner.
+
+## v0.628 — A merge waits for the quick check of the PC, and GitHub runs each test after the merge (P0.292, TASK-0643)
+
+The owner decided on 2026-12-24 that a task merges as soon as the quick tests pass on his PC (ADR-0290). Before, a task waited for
+the run of its branch on GitHub: about 7 minutes, and more than 15 when GitHub gave no macOS runner. No program of the app changes.
+
+- `node eng/quick-check/quick-check.js` builds, then it runs the gates and the tests that the change touches at the same time. For
+  a change of the drawing code it took 58 seconds on the PC of the owner. For a change of documents it runs the gates only.
+- `eng/quick-check/slow-tests.txt` lists the slow tests with the files that each one proves. The quick check runs one only when the
+  change touches these files. A file that no rule knows runs each test.
+- `eng/repo-gates` takes `--part i/n`. Four parts at the same time take about 26 seconds, against 75 seconds for one.
+- A push starts the pipeline on `main` and on a branch `ci/<name>` only. While one run goes on, only the newest push waits.
+- On Linux the step "Test" leaves out the gates that the job of the write set runs in the same run.
+
+The first run of the quick check found a fault of this change: three files cited ADR-0290 before the record existed.
+
+New tests: 25. The test list holds 4231 (2593 in `Engine.Tests`). 17 planted faults of 17 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51664561231 of `5dd887bf` and run 51664845361 of `478fe3be` on main passed.

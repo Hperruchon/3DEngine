@@ -17,16 +17,23 @@ name: CI
 # 2026-09-30, finding T6).
 
 on:
-  # Each push runs the gate, on each branch. A pull request is therefore not a
-  # condition for a report. Before TASK-0023 this trigger named the main branch
-  # only, so the gate could not report on a branch and a person had to open a
-  # pull request by hand.
-  #
-  # A branch with an open pull request runs the gate two times. That cost is
-  # accepted: the repository is public, therefore a run is free, and an automatic
-  # report is worth more than a saved minute.
+  # Each push to main runs the gate. No merge waits for it: the quick check of the
+  # PC (eng/quick-check/quick-check.js) comes before the merge, and this run tests
+  # everything after it (the owner, 2026-12-24; ADR-0290). A branch that needs the
+  # proof of another system before its merge has a name that starts with ci/.
+  # From TASK-0023 to TASK-0643 a push to each branch ran the gate, and each task
+  # waited two times for the same tests.
   push:
+    branches: [main, 'ci/**']
   pull_request:
+  workflow_dispatch:
+
+# On one branch, one run goes on and only the newest push waits. A waiting run that a
+# newer push replaces is cancelled before its start: the newer run tests its commits too,
+# and the judge of the write set starts at the last commit that it passed (ADR-0280).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 # The token of each job reads the repository and nothing else, and no checkout keeps
 # it in the git configuration. A test can write any file into the folder that a
@@ -138,9 +145,10 @@ jobs:
           STEP_SAMPLES_DIR: ${{ runner.temp }}/step-samples
         # The owner, 2026-12-20, Q1 A (TASK-0614): off Linux the step skips the gates of the repository and the slowest tests of
         # the engine (Engine.Tests/OneSystem.cs), so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
+        # On Linux it skips the gates that the job "Write set of the governing task" runs in the same run (ADR-0290).
         run: |
           results="$RUNNER_TEMP/test-results"
-          filter=()
+          filter=(--filter "(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.)&FullyQualifiedName!~.DiagnosticsRegistryGateTests.")
           if [ "$RUNNER_OS" != "Linux" ]; then
             filter=(--filter "FullyQualifiedName!~.Governance.&Systems!=Linux")
           fi

@@ -1,0 +1,108 @@
+'use strict';
+// The quick check of the PC (ADR-0290). One command before each merge:
+//
+//   node eng/quick-check/quick-check.js            build, then the gates and the tests that the change touches, at the same time
+//   node eng/quick-check/quick-check.js --all      each test, with the slow ones
+//   node eng/quick-check/quick-check.js --plan     prints the choice and runs nothing
+//   node eng/quick-check/quick-check.js --files a,b  takes these files as the change (for the tests of this program)
+//
+// The change: each file that differs from the common ancestor with origin/main, committed or not. eng/quick-check/plan.js makes
+// the choice. Exit code 0: each part passed. 1: the build or a part failed, or a part ran no test. 2: a wrong argument.
+// The write-set check is a separate command, because it needs the number of the task (CLAUDE.md, section "Method").
+const { execFileSync, spawn } = require('child_process');
+const os = require('os');
+const path = require('path');
+const { plan } = require('./plan.js');
+
+const GATE_PARTS = 4;
+const root = path.resolve(__dirname, '..', '..');
+const git = (...words) => execFileSync('git', words, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+
+function changedFiles() {
+  const base = git('merge-base', 'origin/main', 'HEAD').trim();
+  const lines = text => text.split('\0').filter(Boolean);
+  return [...new Set([
+    ...lines(git('diff', '--name-only', '--no-renames', '-z', base)),
+    ...lines(git('ls-files', '--others', '--exclude-standard', '-z')),
+  ])].sort();
+}
+
+// The parts that run at the same time. Each one is a process of its own, so that what runs one by one inside a process, such as
+// the tests of the window, does not hold the others.
+function parts(choice) {
+  const list = [];
+  for (let i = 1; i <= GATE_PARTS; i++)
+    list.push({ name: `gates ${i} of ${GATE_PARTS}`, file: 'dotnet', args: ['run', '--no-build', '--project', 'eng/repo-gates', '--', '--root', '.', '--part', `${i}/${GATE_PARTS}`], count: /(\d+) runs of \d+ checks/ });
+  for (const project of choice.projects) {
+    // The gates run above, so the test project does not run them a second time.
+    const not = project.without.map(name => /\.[A-Z]\w*Tests$/.test(name) ? `FullyQualifiedName!~${name}.` : `FullyQualifiedName!=${name}`);
+    if (project.name === 'Engine.Tests') not.push('(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.)', 'FullyQualifiedName!~.DiagnosticsRegistryGateTests.');
+    const only = (project.only ?? []).map(name => `FullyQualifiedName~${name}`);
+    const cuts = project.name === '3DEngine.ImageTests' && !project.without.includes('ThreeDEngine.ImageTests.ResponsiveLayoutTests')
+      ? [['a', 'FullyQualifiedName~.ResponsiveLayoutTests.'], ['b', 'FullyQualifiedName!~.ResponsiveLayoutTests.']] : [['', '']];
+    for (const [cut, extra] of cuts) {
+      const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not, ...(extra ? [extra] : [])].join('&');
+      list.push({ name: `${project.name}${cut && ` ${cut}`}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], count: /Total:\s*(\d+)/ });
+    }
+  }
+  return list;
+}
+
+function run(part) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    let text = '';
+    const child = spawn(part.file, part.args, { cwd: part.cwd ?? root, env: { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en', DOTNET_NOLOGO: '1' } });
+    child.stdout.on('data', data => { text += data; });
+    child.stderr.on('data', data => { text += data; });
+    const end = code => {
+      const count = Number(part.count?.exec(text)?.[1] ?? 0);
+      // An empty result is not evidence: a part that ran nothing fails.
+      const empty = part.count && code === 0 && count === 0;
+      resolve({ name: part.name, passed: code === 0 && !empty, count, empty, seconds: (Date.now() - start) / 1000, text });
+    };
+    child.on('error', error => { text += String(error); end(1); });
+    child.on('close', end);
+  });
+}
+
+function show(result) {
+  console.log(`${result.passed ? 'pass' : 'FAIL'}  ${result.name.padEnd(24)} ${String(result.count).padStart(5)} runs  ${result.seconds.toFixed(0)} s`);
+  if (result.passed) return;
+  if (result.empty) console.log('      this part ran no test: its filter is wrong');
+  // The program of the gates prints "pass" or "FAIL" before each check, and a check can take several lines: only the failed ones.
+  let failed = false;
+  const blocks = result.text.split(/\r?\n/).filter(line => { if (/^(pass|FAIL)  /.test(line)) failed = line.startsWith('FAIL'); return failed; });
+  const lines = blocks.length ? blocks : result.text.split(/\r?\n/).filter(line => line.trim());
+  console.log(lines.slice(-60).map(line => `      ${line}`).join('\n'));
+}
+
+async function runAll(list) {
+  const results = await Promise.all(list.map(part => run(part).then(result => { show(result); return result; })));
+  return results.every(result => result.passed);
+}
+
+async function main(words) {
+  const known = ['--all', '--plan', '--files'];
+  const files = words.includes('--files') ? words[words.indexOf('--files') + 1] : null;
+  if (words.some(word => !known.includes(word) && word !== files) || (words.includes('--files') && files === undefined)) {
+    console.error('usage: node eng/quick-check/quick-check.js [--all] [--plan] [--files <path,path>]');
+    return 2;
+  }
+  const start = Date.now();
+  const changed = words.includes('--all') ? ['*'] : files !== null ? files.split(',').filter(Boolean) : changedFiles();
+  const choice = plan(root, changed);
+  if (words.includes('--plan')) { console.log(JSON.stringify({ changed, ...choice, parts: parts(choice).map(part => part.name) }, null, 1)); return 0; }
+
+  const left = choice.projects.reduce((sum, project) => sum + project.without.length, 0);
+  console.log(`${changed.length} changed files. Test projects: ${choice.projects.map(project => project.name).join(', ') || 'none, only the gates'}. Slow tests that the change does not touch: ${left}`);
+  for (const note of choice.notes) console.log(`note  ${note}`);
+  const build = await run({ name: 'build', file: 'dotnet', args: ['build', choice.projects.length ? '3DEngine.sln' : 'eng/repo-gates', '--nologo', '-v', 'q'] });
+  show(build);
+  const passed = build.passed && await runAll(parts(choice));
+  console.log(`${passed ? 'PASS' : 'FAIL'}: the quick check took ${((Date.now() - start) / 1000).toFixed(0)} s on ${os.cpus().length} processors`);
+  return passed ? 0 : 1;
+}
+
+module.exports = { parts, run, runAll };
+if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; }, error => { console.error(error); process.exitCode = 1; });
