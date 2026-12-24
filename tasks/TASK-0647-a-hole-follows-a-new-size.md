@@ -1,7 +1,7 @@
 ---
 id: 0647
 title: The triangles of a hole follow a new size of a box or of a cylinder
-status: Active
+status: Done
 phase: P0.295
 opened: 2026-12-24
 depends-on: [0646]
