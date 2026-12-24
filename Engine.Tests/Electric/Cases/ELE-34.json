@@ -1,0 +1,38 @@
+{
+  "case": "ELE-34",
+  "title": "Clearance between a wire and a wall",
+  "source": "electronique, case 34; 4.12 clearance",
+  "rows": ["S5.14"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "diameter of the wire", "value": 1.7, "unit": "mm" },
+    { "name": "distance from the line of the wire to the wall", "value": 1.5, "unit": "mm" },
+    { "name": "arc", "value": "90 degrees, radius 10 mm, cut in 8 straight parts of 11.25 degrees" },
+    { "name": "part of the radius that the rule takes away", "value": 0.00482 }
+  ],
+  "answers": [
+    { "name": "straight wire: free distance", "unit": "mm", "value": 0.65, "tolerance": 6.5e-10, "sheet": "0.65", "how": "1.5 - 1.7/2" },
+    {
+      "name": "arc: largest distance between the arc and its straight parts",
+      "unit": "mm",
+      "value": 0.048152733278,
+      "tolerance": 4.82e-11,
+      "sheet": "0.048",
+      "how": "10*(1 - cos(5.625 degrees)) = 10*(1 - 0.99518473)"
+    },
+    {
+      "name": "arc: free distance, when the straight parts are 1.5 mm from the wall",
+      "unit": "mm",
+      "value": 0.6018,
+      "tolerance": 6.02e-10,
+      "added": true,
+      "how": "1.5 - 0.85 - 0.00482*10"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The radius of the wire is forgotten.", "name": "straight wire: free distance", "unit": "mm", "value": 1.5 }
+  ],
+  "readings": [
+    "The rule takes away 0.0482 mm, and the exact value is 0.04815 mm. So the free distance is a little too small, which is the careful side."
+  ]
+}

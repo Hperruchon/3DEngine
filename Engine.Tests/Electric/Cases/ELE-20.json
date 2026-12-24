@@ -1,0 +1,109 @@
+{
+  "case": "ELE-20",
+  "title": "Thin branch",
+  "source": "electronique, case 20; 4.7 test 4",
+  "rows": ["S5.4", "S5.10"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "full pack", "value": 8.4, "unit": "V" },
+    { "name": "low resistance of the pack", "value": 0.14, "unit": "ohm" },
+    { "name": "wire", "value": "1 m of AWG 28 each way" },
+    { "name": "AWG 28", "value": 0.2129, "unit": "ohm/m" },
+    { "name": "copper of AWG 28", "value": 0.081, "unit": "mm2" },
+    { "name": "k for copper with PVC", "value": 115 },
+    { "name": "fuse", "value": "three variants: ATOF 10 A, 5 A and 2 A" },
+    {
+      "name": "table of the fuse",
+      "value": "Rows of the ATOF fuse, longest time: 110 % 100 h, 135 % 600 s, 160 % 50 s, 200 % 5 s, 350 % 0.5 s, 600 % 0.1 s."
+    }
+  ],
+  "answers": [
+    {
+      "name": "current of the short circuit",
+      "unit": "A",
+      "value": 14.8462354189,
+      "tolerance": 1.48e-8,
+      "sheet": "14.85",
+      "how": "8.4 / (0.14 + 2*0.2129) = 8.4/0.5658"
+    },
+    {
+      "name": "time that the wire supports",
+      "unit": "s",
+      "value": 0.393670645725,
+      "tolerance": 0.00394,
+      "sheet": "0.394",
+      "how": "(115*0.0810/14.84623542)^2 = (9.315/14.84623542)^2"
+    },
+    {
+      "name": "10 A fuse: current for the rating",
+      "unit": "%",
+      "value": 148.462354189,
+      "tolerance": 1.48e-7,
+      "sheet": "148",
+      "how": "14.84623542/10 * 100"
+    },
+    { "name": "10 A fuse: longest time, row below", "unit": "s", "value": 600, "tolerance": 6e-7, "sheet": "600", "how": "the row 135 %" },
+    {
+      "name": "10 A fuse: time of the straight line",
+      "unit": "s",
+      "value": 303.828207847,
+      "tolerance": 3.04,
+      "added": true,
+      "how": "600 - (148.4623542 - 135)/(160 - 135) * (600 - 50)"
+    },
+    {
+      "name": "10 A fuse: word",
+      "verdict": "refused",
+      "sentence": "Le fil brûle avant le fusible.",
+      "place": "the thin wire",
+      "how": "The wire burns first, also with the straight line: 0.394 s against 303.8 s."
+    },
+    {
+      "name": "5 A fuse: current for the rating",
+      "unit": "%",
+      "value": 296.924708378,
+      "tolerance": 2.97e-7,
+      "sheet": "297",
+      "how": "14.84623542/5 * 100"
+    },
+    {
+      "name": "5 A fuse: time of the straight line",
+      "unit": "s",
+      "value": 2.09225874867,
+      "tolerance": 0.0209,
+      "sheet": "2.1",
+      "how": "5 - (296.9247084 - 200)/(350 - 200) * (5 - 0.5)"
+    },
+    {
+      "name": "5 A fuse: word",
+      "verdict": "refused",
+      "sentence": "Le fil brûle avant le fusible.",
+      "place": "the thin wire",
+      "how": "The wire burns first, also with the straight line: 0.394 s against 2.09 s."
+    },
+    {
+      "name": "2 A fuse: current for the rating",
+      "unit": "%",
+      "value": 742.311770944,
+      "tolerance": 7.42e-7,
+      "sheet": "742",
+      "how": "14.84623542/2 * 100"
+    },
+    { "name": "2 A fuse: longest time", "unit": "s", "value": 0.1, "tolerance": 1e-10, "sheet": "0.1", "how": "above 600 %: the last row, 0.1 s" },
+    {
+      "name": "2 A fuse: word of this test",
+      "verdict": "good",
+      "how": "0.394 s is longer than 0.1 s. The other five tests of 4.7 are not in this word."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The shortest time of the fuse is used: 0.15 s at 200 % and 0.08 s at 350 %. At 297 % this is 0.105 s.",
+      "name": "5 A fuse: word",
+      "verdict": "good"
+    }
+  ],
+  "readings": [
+    "The sheet names the error \"use the typical time\". The table has no typical time, only a shortest one and a longest one. The error is written here with the shortest time (faits-a-confirmer 3.1, row 33)."
+  ]
+}

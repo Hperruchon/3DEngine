@@ -1,0 +1,60 @@
+{
+  "case": "ELE-03",
+  "title": "Twelve blocked motors behind one pair of wires",
+  "source": "electronique, case 3; 4.2 blocked motor; 4.5 current in a conductor",
+  "rows": ["S5.2"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "source", "value": 5, "unit": "V" },
+    { "name": "resistance of the source", "value": 0, "unit": "ohm" },
+    { "name": "number of blocked motors in parallel", "value": 12 },
+    { "name": "resistance of one blocked motor", "value": 3.4014, "unit": "ohm" },
+    { "name": "resistance of the wires, plus and minus together", "value": 0.05296, "unit": "ohm" }
+  ],
+  "answers": [
+    {
+      "name": "current of the source",
+      "unit": "A",
+      "value": 14.8628162064,
+      "tolerance": 1.49e-8,
+      "sheet": "14.863",
+      "how": "motors: 3.4014/12 = 0.28345 ohm. I = 5 / (0.28345 + 0.05296) = 5 / 0.33641"
+    },
+    {
+      "name": "voltage at the motors",
+      "unit": "V",
+      "value": 4.21286525371,
+      "tolerance": 4.21e-9,
+      "sheet": "4.213",
+      "how": "14.86281621 * 0.28345"
+    },
+    { "name": "heat in the wires", "unit": "W", "value": 11.6990390638, "tolerance": 1.17e-8, "sheet": "11.70", "how": "14.86281621^2 * 0.05296" },
+    {
+      "name": "careful sum of the currents",
+      "unit": "A",
+      "value": 17.6397953784,
+      "tolerance": 1.76e-8,
+      "sheet": "17.64",
+      "how": "each motor at the full voltage with no loss: 12 * 5 / 3.4014"
+    },
+    {
+      "name": "loss in the wires with the careful sum",
+      "unit": "V",
+      "value": 0.934203563239,
+      "tolerance": 9.34e-10,
+      "sheet": "0.934",
+      "how": "17.63979538 * 0.05296"
+    },
+    {
+      "name": "voltage at the motors with the careful sum",
+      "unit": "V",
+      "value": 4.06579643676,
+      "tolerance": 4.07e-9,
+      "sheet": "4.066",
+      "how": "5 - 0.93420356"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The careful sum is given as the solved current.", "name": "current of the source", "unit": "A", "value": 17.6397953784 }
+  ]
+}

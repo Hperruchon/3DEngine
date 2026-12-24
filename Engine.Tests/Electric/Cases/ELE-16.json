@@ -1,0 +1,582 @@
+{
+  "case": "ELE-16",
+  "title": "The sign rule finds the lowest and the highest voltage",
+  "source": "electronique, case 16; 4.5",
+  "rows": ["S5.3"],
+  "checked": "two calculations by two agents",
+  "given": [
+    {
+      "name": "networks",
+      "value": "the 24 networks of this file: 12 with one source, 12 with two sources that have separate plus nets and a common minus. Half of each have a loop"
+    },
+    { "name": "each resistance and each source resistance", "value": "any value from its low to its high" },
+    { "name": "checked load", "value": "always on" },
+    {
+      "name": "each other load",
+      "value": "on or idle. A load with \"amps\" draws this current. A load with \"blockedOhm\" is a blocked motor: a resistance when it is on, and nothing when it is idle"
+    },
+    { "name": "0 V", "value": "the net minus0" }
+  ],
+  "answers": [
+    {
+      "name": "lowest and highest voltage of each network",
+      "networks": [
+        {
+          "network": 1,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 4.98, "lowOhm": 0.1354, "highOhm": 0.3112 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0192, "highOhm": 0.216 },
+            { "id": "R2", "from": "plus2", "to": "plus0", "lowOhm": 0.0219, "highOhm": 0.0401 },
+            { "id": "R3", "from": "plus3", "to": "plus0", "lowOhm": 0.0374, "highOhm": 0.2494 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0852, "highOhm": 0.3727 },
+            { "id": "R5", "from": "minus2", "to": "minus0", "lowOhm": 0.085, "highOhm": 0.3516 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus3", "minus": "minus1", "blockedOhm": 2.08 },
+            { "id": "L2", "plus": "plus1", "minus": "minus2", "blockedOhm": 2.17 },
+            { "id": "L3", "plus": "plus0", "minus": "minus1", "amps": 0.28 }
+          ],
+          "checked": "L1",
+          "lowest": { "volts": 2.93533462814, "high": ["R2", "R3", "R4", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 4.43045337896, "high": [], "on": ["L1"] },
+          "allHighAllOn": { "volts": 2.9921783664 }
+        },
+        {
+          "network": 2,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 8.22, "lowOhm": 0.0576, "highOhm": 0.0907 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0569, "highOhm": 0.2248 },
+            { "id": "R2", "from": "plus2", "to": "plus0", "lowOhm": 0.0037, "highOhm": 0.0703 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0151, "highOhm": 0.273 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0689, "highOhm": 0.1775 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus0", "blockedOhm": 2.26 },
+            { "id": "L2", "plus": "plus1", "minus": "minus2", "blockedOhm": 7.42 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "amps": 0.71 },
+            { "id": "L4", "plus": "plus1", "minus": "minus1", "blockedOhm": 5.64 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 6.51856386088, "high": ["R1", "R2", "R3", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 8.0353577371, "high": [], "on": ["L4"] },
+          "allHighAllOn": { "volts": 6.52221344953 }
+        },
+        {
+          "network": 3,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 8.33, "lowOhm": 0.0621, "highOhm": 0.221 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0245, "highOhm": 0.2399 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0546, "highOhm": 0.2501 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0635, "highOhm": 0.3586 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0597, "highOhm": 0.0995 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus2", "minus": "minus1", "amps": 0.28 },
+            { "id": "L2", "plus": "plus0", "minus": "minus0", "blockedOhm": 4.17 },
+            { "id": "L3", "plus": "plus2", "minus": "minus2", "blockedOhm": 4.13 },
+            { "id": "L4", "plus": "plus0", "minus": "minus2", "blockedOhm": 6.91 }
+          ],
+          "checked": "L2",
+          "lowest": { "volts": 7.28183780752, "high": ["E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 8.2077691926, "high": ["R1"], "on": ["L2"] },
+          "allHighAllOn": { "volts": 7.32222313101 }
+        },
+        {
+          "network": 4,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.94, "lowOhm": 0.0464, "highOhm": 0.1688 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.002, "highOhm": 0.0176 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0633, "highOhm": 0.2896 },
+            { "id": "R3", "from": "plus3", "to": "plus1", "lowOhm": 0.0463, "highOhm": 0.2678 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0441, "highOhm": 0.0881 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus0", "blockedOhm": 2.85 },
+            { "id": "L2", "plus": "plus0", "minus": "minus1", "amps": 1.04 },
+            { "id": "L3", "plus": "plus3", "minus": "minus0", "blockedOhm": 3.58 },
+            { "id": "L4", "plus": "plus1", "minus": "minus1", "amps": 0.37 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 5.87098444462, "high": ["R1", "R4", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 6.905775, "high": ["R3"], "on": ["L4"] },
+          "allHighAllOn": { "volts": 5.88691100662 }
+        },
+        {
+          "network": 5,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.41, "lowOhm": 0.0848, "highOhm": 0.1819 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.015, "highOhm": 0.2497 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0625, "highOhm": 0.1385 },
+            { "id": "R3", "from": "plus3", "to": "plus1", "lowOhm": 0.0507, "highOhm": 0.2519 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0773, "highOhm": 0.37 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus0", "blockedOhm": 2.54 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "blockedOhm": 2.67 },
+            { "id": "L3", "plus": "plus0", "minus": "minus0", "amps": 1.68 },
+            { "id": "L4", "plus": "plus0", "minus": "minus1", "blockedOhm": 5.21 }
+          ],
+          "checked": "L2",
+          "lowest": { "volts": 2.99485734007, "high": ["R1", "R2", "R4", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 4.96449683805, "high": [], "on": ["L2"] },
+          "allHighAllOn": { "volts": 2.99485734007 }
+        },
+        {
+          "network": 6,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 7.35, "lowOhm": 0.1451, "highOhm": 0.2392 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0069, "highOhm": 0.2046 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0632, "highOhm": 0.2701 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0949, "highOhm": 0.3411 },
+            { "id": "R4", "from": "minus2", "to": "minus1", "lowOhm": 0.0252, "highOhm": 0.0657 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus2", "minus": "minus1", "amps": 1.43 },
+            { "id": "L2", "plus": "plus1", "minus": "minus2", "amps": 1.28 },
+            { "id": "L3", "plus": "plus0", "minus": "minus2", "blockedOhm": 6.49 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 5.17789498178, "high": ["R3", "R4", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 7.06144895784, "high": ["R2"], "on": ["L3"] },
+          "allHighAllOn": { "volts": 5.17789498178 }
+        },
+        {
+          "network": 7,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.82, "lowOhm": 0.136, "highOhm": 0.172 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0755, "highOhm": 0.3472 },
+            { "id": "R2", "from": "plus2", "to": "plus0", "lowOhm": 0.03, "highOhm": 0.2145 },
+            { "id": "R3", "from": "plus3", "to": "plus2", "lowOhm": 0.099, "highOhm": 0.1198 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0757, "highOhm": 0.2889 },
+            { "id": "R5", "from": "plus3", "to": "plus2", "lowOhm": 0.0575, "highOhm": 0.336 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 4.27 },
+            { "id": "L2", "plus": "plus3", "minus": "minus0", "blockedOhm": 6.41 },
+            { "id": "L3", "plus": "plus2", "minus": "minus0", "amps": 1.82 }
+          ],
+          "checked": "L2",
+          "lowest": { "volts": 5.47300003565, "high": ["R2", "R3", "R5", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 6.6112717323, "high": [], "on": ["L2"] },
+          "allHighAllOn": { "volts": 5.4941915363 }
+        },
+        {
+          "network": 8,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 8, "lowOhm": 0.0933, "highOhm": 0.1676 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0558, "highOhm": 0.3133 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0097, "highOhm": 0.1536 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.04, "highOhm": 0.2193 },
+            { "id": "R4", "from": "plus2", "to": "plus1", "lowOhm": 0.0298, "highOhm": 0.3268 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus2", "minus": "minus0", "blockedOhm": 5.03 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "amps": 0.55 },
+            { "id": "L3", "plus": "plus0", "minus": "minus1", "blockedOhm": 5.53 },
+            { "id": "L4", "plus": "plus2", "minus": "minus0", "blockedOhm": 5.61 }
+          ],
+          "checked": "L1",
+          "lowest": { "volts": 6.11026448833, "high": ["R1", "R2", "R4", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 7.75872677374, "high": [], "on": ["L1"] },
+          "allHighAllOn": { "volts": 6.11800227447 }
+        },
+        {
+          "network": 9,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.73, "lowOhm": 0.0906, "highOhm": 0.2449 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0929, "highOhm": 0.2902 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0933, "highOhm": 0.2055 },
+            { "id": "R3", "from": "plus3", "to": "plus2", "lowOhm": 0.0366, "highOhm": 0.0917 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0449, "highOhm": 0.139 },
+            { "id": "R5", "from": "minus1", "to": "minus0", "lowOhm": 0.0601, "highOhm": 0.3349 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "amps": 0.39 },
+            { "id": "L2", "plus": "plus0", "minus": "minus0", "amps": 1.36 },
+            { "id": "L3", "plus": "plus1", "minus": "minus0", "blockedOhm": 7.69 },
+            { "id": "L4", "plus": "plus3", "minus": "minus1", "amps": 0.64 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 4.5305310902, "high": ["R1", "R3", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 5.5964564679, "high": [], "on": ["L3"] },
+          "allHighAllOn": { "volts": 4.5305310902 }
+        },
+        {
+          "network": 10,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 7.56, "lowOhm": 0.0507, "highOhm": 0.0668 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0625, "highOhm": 0.357 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0488, "highOhm": 0.1656 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0261, "highOhm": 0.2198 },
+            { "id": "R4", "from": "minus2", "to": "minus1", "lowOhm": 0.0973, "highOhm": 0.2843 },
+            { "id": "R5", "from": "plus1", "to": "plus2", "lowOhm": 0.0829, "highOhm": 0.2161 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus0", "blockedOhm": 4.47 },
+            { "id": "L2", "plus": "plus2", "minus": "minus2", "blockedOhm": 7.33 },
+            { "id": "L3", "plus": "plus1", "minus": "minus2", "blockedOhm": 7.51 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 5.56995012494, "high": ["R1", "R3", "R4", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 7.32909921772, "high": ["R2", "R5"], "on": ["L3"] },
+          "allHighAllOn": { "volts": 5.57457293709 }
+        },
+        {
+          "network": 11,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.87, "lowOhm": 0.0365, "highOhm": 0.158 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.047, "highOhm": 0.1889 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0178, "highOhm": 0.1431 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0561, "highOhm": 0.1135 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0659, "highOhm": 0.1969 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus0", "blockedOhm": 6.83 },
+            { "id": "L2", "plus": "plus0", "minus": "minus0", "blockedOhm": 3.84 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "blockedOhm": 7.07 },
+            { "id": "L4", "plus": "plus1", "minus": "minus1", "amps": 1.89 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 4.4822648025, "high": ["R1", "R3", "R4", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 5.77700959555, "high": [], "on": ["L3"] },
+          "allHighAllOn": { "volts": 4.4822648025 }
+        },
+        {
+          "network": 12,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.05, "lowOhm": 0.0628, "highOhm": 0.1683 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.013, "highOhm": 0.3118 },
+            { "id": "R2", "from": "plus2", "to": "plus1", "lowOhm": 0.0956, "highOhm": 0.2259 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0244, "highOhm": 0.2029 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0293, "highOhm": 0.1819 },
+            { "id": "R5", "from": "plus0", "to": "plus2", "lowOhm": 0.0886, "highOhm": 0.2772 },
+            { "id": "R6", "from": "minus1", "to": "minus2", "lowOhm": 0.0339, "highOhm": 0.2679 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 4.15 },
+            { "id": "L2", "plus": "plus2", "minus": "minus0", "blockedOhm": 3.86 },
+            { "id": "L3", "plus": "plus0", "minus": "minus2", "blockedOhm": 5.38 },
+            { "id": "L4", "plus": "plus2", "minus": "minus1", "blockedOhm": 3.91 }
+          ],
+          "checked": "L1",
+          "lowest": { "volts": 3.72906636018, "high": ["R1", "R3", "R4", "R5", "R6", "E1"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 4.93983960679, "high": [], "on": ["L1"] },
+          "allHighAllOn": { "volts": 3.74899718931 }
+        },
+        {
+          "network": 13,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 4.83, "lowOhm": 0.042, "highOhm": 0.1555 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 8.32, "lowOhm": 0.1338, "highOhm": 0.1993 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0705, "highOhm": 0.3065 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0529, "highOhm": 0.1473 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0736, "highOhm": 0.3342 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0122, "highOhm": 0.1812 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus2", "blockedOhm": 5.63 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "blockedOhm": 7.61 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "blockedOhm": 2.44 },
+            { "id": "L4", "plus": "plus2", "minus": "minus0", "blockedOhm": 2.25 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 6.56570677913, "high": ["R2", "R3", "E2"], "on": ["L2", "L4"] },
+          "highest": { "volts": 7.74825384417, "high": [], "on": ["L3", "L4"] },
+          "allHighAllOn": { "volts": 7.03214180982 }
+        },
+        {
+          "network": 14,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.92, "lowOhm": 0.0414, "highOhm": 0.1709 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 5.39, "lowOhm": 0.1049, "highOhm": 0.2693 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0093, "highOhm": 0.0735 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0385, "highOhm": 0.3277 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0258, "highOhm": 0.3113 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 7.07 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "amps": 1.51 },
+            { "id": "L3", "plus": "plus0", "minus": "minus0", "amps": 1.57 },
+            { "id": "L4", "plus": "plus2", "minus": "minus0", "blockedOhm": 4.6 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 4.42486240976, "high": ["R2", "R3", "E2"], "on": ["L2", "L4"] },
+          "highest": { "volts": 5.26548058711, "high": ["R2"], "on": ["L1", "L4"] },
+          "allHighAllOn": { "volts": 4.67744273519 }
+        },
+        {
+          "network": 15,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 8.33, "lowOhm": 0.0209, "highOhm": 0.0889 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 5.08, "lowOhm": 0.1121, "highOhm": 0.2255 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0334, "highOhm": 0.1283 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0346, "highOhm": 0.1641 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0312, "highOhm": 0.1832 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus0", "amps": 1.23 },
+            { "id": "L2", "plus": "plus3", "minus": "minus1", "blockedOhm": 2.65 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "blockedOhm": 4.8 }
+          ],
+          "checked": "L1",
+          "lowest": { "volts": 8.07311771148, "high": ["E1"], "on": ["L1", "L3"] },
+          "highest": { "volts": 8.304293, "high": [], "on": ["L1"] },
+          "allHighAllOn": { "volts": 8.08012226165 }
+        },
+        {
+          "network": 16,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.68, "lowOhm": 0.0256, "highOhm": 0.2123 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 8.32, "lowOhm": 0.067, "highOhm": 0.1871 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0592, "highOhm": 0.2592 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0938, "highOhm": 0.1881 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0531, "highOhm": 0.2988 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0716, "highOhm": 0.1122 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus2", "amps": 0.52 },
+            { "id": "L2", "plus": "plus2", "minus": "minus2", "blockedOhm": 3.2 },
+            { "id": "L3", "plus": "plus1", "minus": "minus2", "amps": 1.05 }
+          ],
+          "checked": "L2",
+          "lowest": { "volts": 6.86140628209, "high": ["R3", "R4", "E2"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 7.8497508624, "high": ["R2"], "on": ["L2"] },
+          "allHighAllOn": { "volts": 6.86140628209 }
+        },
+        {
+          "network": 17,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.3, "lowOhm": 0.0235, "highOhm": 0.1255 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 7.24, "lowOhm": 0.0999, "highOhm": 0.1661 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0357, "highOhm": 0.2027 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0192, "highOhm": 0.0564 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0943, "highOhm": 0.2094 },
+            { "id": "R4", "from": "minus2", "to": "minus0", "lowOhm": 0.0496, "highOhm": 0.1976 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus2", "blockedOhm": 6.05 },
+            { "id": "L2", "plus": "plus2", "minus": "minus2", "blockedOhm": 6.02 },
+            { "id": "L3", "plus": "plus0", "minus": "minus2", "amps": 2.23 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 5.10406727631, "high": ["R4", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 6.136987, "high": [], "on": ["L3"] },
+          "allHighAllOn": { "volts": 5.11617943944 }
+        },
+        {
+          "network": 18,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 6.01, "lowOhm": 0.1252, "highOhm": 0.2141 },
+            { "id": "E2", "plus": "plus2", "minus": "minus0", "volts": 7.09, "lowOhm": 0.076, "highOhm": 0.1599 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.088, "highOhm": 0.2436 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0561, "highOhm": 0.2948 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0969, "highOhm": 0.1904 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus0", "blockedOhm": 6.12 },
+            { "id": "L2", "plus": "plus3", "minus": "minus1", "amps": 2.03 },
+            { "id": "L3", "plus": "plus1", "minus": "minus0", "blockedOhm": 3.95 },
+            { "id": "L4", "plus": "plus2", "minus": "minus0", "amps": 0.64 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 5.04761641048, "high": ["R1", "E1"], "on": ["L1", "L3"] },
+          "highest": { "volts": 5.70222425058, "high": [], "on": ["L3"] },
+          "allHighAllOn": { "volts": 5.04761641048 }
+        },
+        {
+          "network": 19,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 7.85, "lowOhm": 0.0967, "highOhm": 0.1358 },
+            { "id": "E2", "plus": "plus2", "minus": "minus0", "volts": 6.2, "lowOhm": 0.0924, "highOhm": 0.1632 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0236, "highOhm": 0.2621 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0454, "highOhm": 0.2493 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0348, "highOhm": 0.0963 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0413, "highOhm": 0.2113 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus0", "amps": 1.1 },
+            { "id": "L2", "plus": "plus3", "minus": "minus1", "blockedOhm": 6.94 },
+            { "id": "L3", "plus": "plus0", "minus": "minus0", "amps": 1.58 },
+            { "id": "L4", "plus": "plus2", "minus": "minus1", "amps": 1.52 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 5.66537467187, "high": ["R3", "R4", "E2"], "on": ["L2", "L4"] },
+          "highest": { "volts": 6.0308449724, "high": [], "on": ["L4"] },
+          "allHighAllOn": { "volts": 5.67048714607 }
+        },
+        {
+          "network": 20,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 8.07, "lowOhm": 0.0245, "highOhm": 0.1064 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 7.08, "lowOhm": 0.1285, "highOhm": 0.1419 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0938, "highOhm": 0.1644 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0848, "highOhm": 0.2843 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0723, "highOhm": 0.1237 },
+            { "id": "R4", "from": "minus2", "to": "minus1", "lowOhm": 0.0399, "highOhm": 0.1706 },
+            { "id": "R5", "from": "plus0", "to": "plus1", "lowOhm": 0.0624, "highOhm": 0.2991 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus0", "blockedOhm": 7.22 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "blockedOhm": 5.61 },
+            { "id": "L3", "plus": "plus0", "minus": "minus1", "blockedOhm": 2.01 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 7.14082579954, "high": ["R2", "R3", "R5", "E1"], "on": ["L1", "L2", "L3"] },
+          "highest": { "volts": 7.69921207519, "high": ["R2", "E2"], "on": ["L3"] },
+          "allHighAllOn": { "volts": 7.14082579954 }
+        },
+        {
+          "network": 21,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 7.65, "lowOhm": 0.08, "highOhm": 0.1215 },
+            { "id": "E2", "plus": "plus2", "minus": "minus2", "volts": 5.56, "lowOhm": 0.1451, "highOhm": 0.1881 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0859, "highOhm": 0.1416 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0592, "highOhm": 0.1767 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0477, "highOhm": 0.2747 },
+            { "id": "R4", "from": "minus2", "to": "minus1", "lowOhm": 0.0339, "highOhm": 0.0997 },
+            { "id": "R5", "from": "plus1", "to": "plus0", "lowOhm": 0.0958, "highOhm": 0.287 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus0", "minus": "minus1", "blockedOhm": 2.87 },
+            { "id": "L2", "plus": "plus2", "minus": "minus0", "blockedOhm": 4.85 },
+            { "id": "L3", "plus": "plus1", "minus": "minus2", "blockedOhm": 3.35 },
+            { "id": "L4", "plus": "plus2", "minus": "minus2", "amps": 0.98 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 5.14247569958, "high": ["R2", "R3", "R4", "E2"], "on": ["L1", "L2", "L3", "L4"] },
+          "highest": { "volts": 5.417802, "high": ["R2", "R4", "E1"], "on": ["L1", "L3", "L4"] },
+          "allHighAllOn": { "volts": 5.14374279175 }
+        },
+        {
+          "network": 22,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.65, "lowOhm": 0.0839, "highOhm": 0.247 },
+            { "id": "E2", "plus": "plus2", "minus": "minus0", "volts": 7.96, "lowOhm": 0.037, "highOhm": 0.0675 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0334, "highOhm": 0.2388 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0316, "highOhm": 0.125 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0874, "highOhm": 0.3254 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0332, "highOhm": 0.3031 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 2.41 },
+            { "id": "L2", "plus": "plus3", "minus": "minus1", "amps": 1.73 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "blockedOhm": 6.97 },
+            { "id": "L4", "plus": "plus2", "minus": "minus0", "blockedOhm": 7.9 }
+          ],
+          "checked": "L4",
+          "lowest": { "volts": 7.77677784751, "high": ["E2"], "on": ["L2", "L4"] },
+          "highest": { "volts": 7.92289278065, "high": [], "on": ["L4"] },
+          "allHighAllOn": { "volts": 7.77677784751 }
+        },
+        {
+          "network": 23,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 5.32, "lowOhm": 0.0593, "highOhm": 0.1223 },
+            { "id": "E2", "plus": "plus2", "minus": "minus1", "volts": 5.25, "lowOhm": 0.0681, "highOhm": 0.1839 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0983, "highOhm": 0.3412 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0663, "highOhm": 0.1576 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0432, "highOhm": 0.2064 },
+            { "id": "R4", "from": "minus2", "to": "minus1", "lowOhm": 0.0785, "highOhm": 0.2332 },
+            { "id": "R5", "from": "minus2", "to": "minus0", "lowOhm": 0.0586, "highOhm": 0.0928 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 4.47 },
+            { "id": "L2", "plus": "plus3", "minus": "minus2", "amps": 1.54 },
+            { "id": "L3", "plus": "plus1", "minus": "minus1", "amps": 2.21 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 3.54812957493, "high": ["R1", "R3", "R4", "R5", "E1"], "on": ["L1", "L3"] },
+          "highest": { "volts": 4.93485504478, "high": ["R4"], "on": ["L2", "L3"] },
+          "allHighAllOn": { "volts": 3.6711247137 }
+        },
+        {
+          "network": 24,
+          "sources": [
+            { "id": "E1", "plus": "plus0", "minus": "minus0", "volts": 4.97, "lowOhm": 0.0696, "highOhm": 0.0889 },
+            { "id": "E2", "plus": "plus2", "minus": "minus0", "volts": 7.14, "lowOhm": 0.0838, "highOhm": 0.1879 }
+          ],
+          "resistances": [
+            { "id": "R1", "from": "plus1", "to": "plus0", "lowOhm": 0.0919, "highOhm": 0.2168 },
+            { "id": "R2", "from": "plus3", "to": "plus2", "lowOhm": 0.0552, "highOhm": 0.2494 },
+            { "id": "R3", "from": "minus1", "to": "minus0", "lowOhm": 0.0703, "highOhm": 0.1613 },
+            { "id": "R4", "from": "minus1", "to": "minus0", "lowOhm": 0.0669, "highOhm": 0.2262 }
+          ],
+          "loads": [
+            { "id": "L1", "plus": "plus1", "minus": "minus1", "blockedOhm": 2.54 },
+            { "id": "L2", "plus": "plus2", "minus": "minus1", "blockedOhm": 5.89 },
+            { "id": "L3", "plus": "plus0", "minus": "minus0", "blockedOhm": 5.14 },
+            { "id": "L4", "plus": "plus2", "minus": "minus1", "blockedOhm": 3.03 }
+          ],
+          "checked": "L3",
+          "lowest": { "volts": 4.73045308048, "high": ["E1"], "on": ["L1", "L3"] },
+          "highest": { "volts": 4.90360104423, "high": [], "on": ["L3"] },
+          "allHighAllOn": { "volts": 4.74878126564 }
+        }
+      ],
+      "tolerance": 1e-9,
+      "how": "Each choice of the low or the high value of each resistance, and of on or idle for each other load, was solved as one linear system. The voltage at the load goes only up or only down when one of these values changes and the others stay. So the lowest and the highest voltage are among these choices. \"high\" names the resistances with their high value (the others have their low value), and \"on\" names the loads that are on. A person checks one line with one linear system. An item whose current is 0 does not change the answer, so its choice can be different."
+    },
+    {
+      "name": "1,600 random networks of the test, 150 random choices each",
+      "property": "No choice gives a voltage below the lowest voltage of the rule, or above the highest one, by more than 1e-9 V.",
+      "how": "The property of the sheet. S5.3 makes the networks: 1 or 2 sources, with and without loops."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "All resistances high and all loads on, in place of the sign rule.",
+      "name": "lowest and highest voltage of each network",
+      "property": "The value \"allHighAllOn\" of each network. It is above the lowest voltage in 16 of the 24 networks, by up to 0.466 V."
+    }
+  ],
+  "readings": [
+    "The sheet says that the wrong rule is beaten by up to 0.09 V with one source and 0.63 V with two. These two numbers belong to the random networks of the sheet, which are not in the repository. So they are no answer here.",
+    "A current that is 0 in theory comes out as 1e-17 A with one sign or the other. Then the rule changes its choice at each turn, and in about 2 % of the networks it does not settle. When the product of the two currents is below 1e-12, the rule must keep its former choice. With this, the rule found the exact lowest and the exact highest voltage in each of 19,200 random networks, in at most 4 turns."
+  ]
+}

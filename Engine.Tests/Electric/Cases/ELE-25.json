@@ -1,0 +1,64 @@
+{
+  "case": "ELE-25",
+  "title": "Seven wires together",
+  "source": "electronique, case 25; 4.8 N wires",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    {
+      "name": "formula",
+      "value": "4.8: for each metre and for each wire, P = I*I*R. N wires together have the diameter N-factor * D. rise = P*(N/(pi*Db*h) + inside), and R grows with the heat"
+    },
+    { "name": "AWG 22", "value": "0.05315 ohm/m, outside 1.7 mm, stranded conductor 0.76 mm" },
+    { "name": "wires together", "value": 7 },
+    { "name": "factor of the bundle, 7 wires", "value": 3 },
+    { "name": "air", "value": 25, "unit": "C" },
+    { "name": "current of each wire", "value": 3, "unit": "A" },
+    { "name": "plastic that the wire touches", "value": "PLA: 54 C for good, 57 C for refused" }
+  ],
+  "answers": [
+    {
+      "name": "seven wires: low temperature",
+      "unit": "C",
+      "value": 31.9332061143,
+      "tolerance": 0.0693,
+      "sheet": "31.9",
+      "how": "Bundle 5.1 mm. Strongest: h = 0.0416/0.0051 + 23.4 = 31.5569, 7/(pi*0.0051*h) = 13.84472 K.m/W. Weakest: h = 0.0182/0.0051 + 4.0 = 7.5686, 7/(pi*0.0051*h) = 57.72459, insulation (D/d - 1)/(2*pi*0.16) = 1.23031, still air 7/(4*pi*0.026) = 21.4247, together 80.3796 K.m/W. A = 0.47835 W/m * 13.84472 K.m/W = 6.62262. rise = A*1.01965/(1 - 0.00393*A) = 6.9332 K, + 25"
+    },
+    {
+      "name": "seven wires: high temperature",
+      "unit": "C",
+      "value": 71.1838084608,
+      "tolerance": 0.462,
+      "sheet": "71.2",
+      "how": "A = 0.47835 W/m * 80.3796 K.m/W = 38.44958. rise = A*1.01965/(1 - 0.00393*A) = 46.1838 K, + 25"
+    },
+    { "name": "seven wires: word", "verdict": "depends", "how": "The low side, 31.9 C, passes. The high side, 71.2 C, is above 54 C." },
+    {
+      "name": "one wire alone: low temperature",
+      "unit": "C",
+      "value": 26.9219166767,
+      "tolerance": 0.0192,
+      "sheet": "26.9",
+      "how": "Bundle 1.7 mm. Strongest: h = 0.0416/0.0017 + 23.4 = 47.8706, 1/(pi*0.0017*h) = 3.9114 K.m/W. Weakest: h = 0.0182/0.0017 + 4.0 = 14.7059, 1/(pi*0.0017*h) = 12.7324, insulation (D/d - 1)/(2*pi*0.16) = 1.23031, together 13.96271 K.m/W. A = 0.47835 W/m * 3.9114 K.m/W = 1.87102. rise = A*1.01965/(1 - 0.00393*A) = 1.9219 K, + 25"
+    },
+    {
+      "name": "one wire alone: high temperature",
+      "unit": "C",
+      "value": 31.9938838834,
+      "tolerance": 0.0699,
+      "sheet": "32.0",
+      "how": "A = 0.47835 W/m * 13.96271 K.m/W = 6.67906. rise = A*1.01965/(1 - 0.00393*A) = 6.9939 K, + 25"
+    },
+    { "name": "one wire alone: word", "verdict": "good", "how": "32 C is below 54 C." }
+  ],
+  "plantedErrors": [
+    { "error": "The diameter of one wire is used for the bundle.", "name": "seven wires: low temperature", "unit": "C", "value": 39.079171753 },
+    {
+      "error": "The diameter of one wire is used for the bundle.",
+      "name": "seven wires: high temperature",
+      "unit": "C",
+      "value": 94.0268373162
+    }
+  ]
+}

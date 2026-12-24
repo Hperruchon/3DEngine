@@ -1,0 +1,30 @@
+{
+  "case": "ELE-46",
+  "title": "The same bits everywhere",
+  "source": "electronique, case 46; CLAUDE.md, determinism rules",
+  "rows": ["S6.5", "S6.8"],
+  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "given": [
+    { "name": "cases that are calculated", "value": "ELE-12 and ELE-13 of this folder, ELE-43 and ELE-50 of S6.0" },
+    { "name": "systems", "value": "Windows, Linux and macOS in a unit test. The phone in the probe, at S6.8" }
+  ],
+  "answers": [
+    {
+      "name": "result on each system",
+      "property": "The 64 bits of each number are equal on each system.",
+      "how": "The test makes one hash of the bits of all numbers, in the order of the answers of each file. The hash is one fixed text in the test. It cannot be calculated from the sheet: the first correct run gives it, after ELE-12 and ELE-13 pass."
+    },
+    {
+      "name": "result with the components and the connections in another order of input",
+      "property": "The 64 bits of each number are equal.",
+      "how": "The rows of the matrix are sorted by identifier (4.3), so the order of input does not enter the result."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The nets are numbered in the order of a hash table. The result changes in its last bits when the order of input changes.",
+      "name": "result with the components and the connections in another order of input",
+      "verdict": "not equal"
+    }
+  ]
+}

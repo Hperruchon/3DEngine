@@ -1,0 +1,24 @@
+{
+  "case": "ELE-10",
+  "title": "Equal to the limit",
+  "source": "electronique, case 10; 4.4",
+  "rows": ["S5.2"],
+  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "given": [
+    { "name": "battery", "value": "3 cells of 4.2 V in one pack. The voltage is the product 3 * 4.2" },
+    { "name": "highest voltage that the servo accepts", "value": 12.6, "unit": "V" },
+    { "name": "equal", "value": "two values that differ by less than 1e-9 of the larger one" }
+  ],
+  "answers": [
+    {
+      "name": "word at 3 * 4.2 V",
+      "verdict": "good",
+      "how": "The binary product is 12.600000000000001. The difference is 1.4e-16 of the value, so it is equal. Equal is permitted."
+    },
+    { "name": "word at 12.6000000063 V", "verdict": "good", "added": true, "how": "The difference is 5e-10 of the value: below 1e-9." },
+    { "name": "word at 12.6000000252 V", "verdict": "refused", "added": true, "how": "The difference is 2e-9 of the value: above 1e-9." }
+  ],
+  "plantedErrors": [
+    { "error": "The comparison is strict.", "name": "word at 3 * 4.2 V", "verdict": "refused" }
+  ]
+}

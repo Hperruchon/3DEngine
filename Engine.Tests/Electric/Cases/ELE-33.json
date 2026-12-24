@@ -1,0 +1,48 @@
+{
+  "case": "ELE-33",
+  "title": "Length of a path with a turn of 60 degrees",
+  "source": "electronique, case 33; 4.12",
+  "rows": ["S5.13"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "path", "value": "80 mm, a turn of 60 degrees, 60 mm. The lengths go to the corner. A turn of 0 degrees is a straight path" },
+    { "name": "radius of the bend", "value": 15, "unit": "mm" },
+    { "name": "slack at each end", "value": 10, "unit": "mm" },
+    { "name": "step of the length to cut", "value": 5, "unit": "mm" }
+  ],
+  "answers": [
+    {
+      "name": "distance from the corner to the start of the arc",
+      "unit": "mm",
+      "value": 8.66025403784,
+      "tolerance": 8.66e-9,
+      "sheet": "8.660",
+      "how": "c = cos(60) = 0.5. 15*sqrt(0.5/1.5)"
+    },
+    { "name": "length of the arc", "unit": "mm", "value": 15.7079632679, "tolerance": 1.57e-8, "sheet": "15.708", "how": "15*pi/3" },
+    {
+      "name": "length of the path",
+      "unit": "mm",
+      "value": 138.387455192,
+      "tolerance": 1.38e-7,
+      "sheet": "138.387",
+      "how": "80 + 60 - 2*8.66025404 + 15.70796327"
+    },
+    {
+      "name": "length to cut",
+      "unit": "mm",
+      "value": 160,
+      "tolerance": 1.6e-7,
+      "added": true,
+      "how": "138.387 + 20 = 158.387, then up to the next 5 mm"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The inside angle, 120 degrees, is used as the turn: tangent 25.981, arc 31.416.",
+      "name": "length of the path",
+      "unit": "mm",
+      "value": 119.454402309
+    }
+  ]
+}

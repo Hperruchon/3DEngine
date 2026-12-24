@@ -1,0 +1,28 @@
+{
+  "case": "ELE-08",
+  "title": "No return wire",
+  "source": "electronique, case 8; 4.1 item 3",
+  "rows": ["S5.2", "S5.6"],
+  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "given": [
+    { "name": "battery", "value": "pins plus and minus, 7.4 V" },
+    { "name": "motor", "value": "pins plus and minus" },
+    { "name": "connections", "value": "battery plus to motor plus. Nothing else." }
+  ],
+  "answers": [
+    {
+      "name": "word of the circuit",
+      "verdict": "refused",
+      "sentence": "Il manque le fil du moins.",
+      "place": "the minus pin of the motor",
+      "how": "The motor has a plus and no return to the minus of the source."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The circuit is solved with a current of 0 A, and nothing is above a limit.",
+      "name": "word of the circuit",
+      "verdict": "good"
+    }
+  ]
+}

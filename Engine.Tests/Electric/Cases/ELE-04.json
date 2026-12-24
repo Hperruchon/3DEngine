@@ -1,0 +1,46 @@
+{
+  "case": "ELE-04",
+  "title": "Constant power behind a resistance",
+  "source": "electronique, case 4; 4.3",
+  "rows": ["S5.2"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "source", "value": 7.4, "unit": "V" },
+    { "name": "resistance of the line", "value": 0.5, "unit": "ohm" },
+    { "name": "powers of the load, one after the other", "value": "10 W, 27 W, 27.38 W" }
+  ],
+  "answers": [
+    {
+      "name": "voltage at the load, 10 W",
+      "unit": "V",
+      "value": 6.6478805946,
+      "tolerance": 1e-8,
+      "sheet": "6.64788",
+      "how": "V = (E + sqrt(E*E - 4*R*P))/2 = (7.4 + sqrt(54.76 - 20))/2 = (7.4 + 5.89576119)/2"
+    },
+    {
+      "name": "voltage at the load, 27 W",
+      "unit": "V",
+      "value": 4.13588989435,
+      "tolerance": 1e-8,
+      "sheet": "4.13589",
+      "how": "(7.4 + sqrt(54.76 - 54))/2 = (7.4 + 0.87177979)/2"
+    },
+    { "name": "largest possible power", "unit": "W", "value": 27.38, "tolerance": 2.74e-8, "sheet": "27.38", "how": "E*E/(4*R) = 54.76/2" },
+    {
+      "name": "word at 27.38 W",
+      "notVerdict": "good",
+      "how": "At the largest power the root of the formula is 0, so nothing is left for the smallest error. The sheet permits each word but \"good\"."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The loop at 27.38 W looks settled near 3.7 V, and the line gets the word \"good\".",
+      "name": "word at 27.38 W",
+      "verdict": "good"
+    }
+  ],
+  "readings": [
+    "At 27.38 W the steps of the loop become half as large at each turn, and the rounding of the numbers decides if it settles in 60 turns. So the code cannot use \"the loop settled\" as its only proof. Each word but \"good\" is correct here."
+  ]
+}

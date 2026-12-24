@@ -1,0 +1,57 @@
+{
+  "case": "ELE-28",
+  "title": "Mean for the battery, root mean square for the heat",
+  "source": "electronique, case 28; 4.8; 4.10",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "current", "value": "6 A for 1 s, then 1 A for 9 s, again and again" },
+    { "name": "capacity of the pack", "value": 2.2, "unit": "Ah" },
+    { "name": "row of the sheet at this current", "value": "none" },
+    { "name": "low capacity with no row", "value": "72 %: 0.8 for an old pack and 0.9. State: supposed" },
+    { "name": "time that the person wants", "value": 30, "unit": "min" }
+  ],
+  "answers": [
+    { "name": "mean current, for the battery", "unit": "A", "value": 1.5, "tolerance": 1.5e-9, "sheet": "1.500", "how": "(6*1 + 1*9)/10" },
+    {
+      "name": "root mean square, for the heat",
+      "unit": "A",
+      "value": 2.12132034356,
+      "tolerance": 2.12e-9,
+      "sheet": "2.121",
+      "how": "sqrt((36*1 + 1*9)/10) = sqrt(4.5)"
+    },
+    { "name": "0.6 A: shortest time", "unit": "min", "value": 158.4, "tolerance": 1.58e-7, "sheet": "158", "how": "2.2*0.72/0.6*60. Shown: 158" },
+    { "name": "0.6 A: longest time", "unit": "min", "value": 220, "tolerance": 2.2e-7, "sheet": "220", "how": "2.2/0.6*60" },
+    { "name": "1.2 A: shortest time", "unit": "min", "value": 79.2, "tolerance": 7.92e-8, "sheet": "79", "how": "2.2*0.72/1.2*60. Shown: 79" },
+    { "name": "1.2 A: longest time", "unit": "min", "value": 110, "tolerance": 1.1e-7, "sheet": "110", "how": "2.2/1.2*60" },
+    {
+      "name": "30 min at 0.6 A: share of the full capacity",
+      "unit": "%",
+      "value": 13.6363636364,
+      "tolerance": 1.36e-8,
+      "sheet": "13.6",
+      "how": "0.5 h * 0.6 A = 0.3 Ah. 0.3/2.2"
+    },
+    {
+      "name": "30 min at 0.6 A: share of the low capacity",
+      "unit": "%",
+      "value": 18.9393939394,
+      "tolerance": 1.89e-8,
+      "added": true,
+      "how": "0.3/(2.2*0.72)"
+    },
+    {
+      "name": "30 min at 0.6 A: word",
+      "verdict": "depends",
+      "added": true,
+      "how": "Both ends are longer than 30 min. The low end holds a supposed value, so it cannot give \"good\" (4.10)."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The mean is used for the heat.", "name": "root mean square, for the heat", "unit": "A", "value": 1.5 }
+  ],
+  "readings": [
+    "The sheet gives one share, 13.6 %, with the full capacity. With the low capacity it is 18.9 %. The answer of the app shows both, as 4.10 asks for both ends."
+  ]
+}

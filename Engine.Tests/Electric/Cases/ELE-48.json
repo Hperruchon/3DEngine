@@ -1,0 +1,69 @@
+{
+  "case": "ELE-48",
+  "title": "A fuse between the two ends",
+  "source": "electronique, case 48; 4.7 test 4",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "wire", "value": "AWG 22" },
+    { "name": "copper of AWG 22", "value": 0.3255, "unit": "mm2" },
+    { "name": "k for copper with PVC", "value": 115 },
+    { "name": "fuse", "value": "ATOF 5 A" },
+    {
+      "name": "table of the fuse",
+      "value": "Rows of the ATOF fuse, longest time: 110 % 100 h, 135 % 600 s, 160 % 50 s, 200 % 5 s, 350 % 0.5 s, 600 % 0.1 s."
+    },
+    { "name": "smallest current of a short circuit", "value": 10, "unit": "A" },
+    { "name": "largest current of a short circuit", "value": 35, "unit": "A" }
+  ],
+  "answers": [
+    {
+      "name": "wire time at 10 A",
+      "unit": "s",
+      "value": 14.0119205625,
+      "tolerance": 0.14,
+      "sheet": "14.0",
+      "how": "(115*0.3255/10)^2 = 3.74325^2"
+    },
+    { "name": "fuse time at 10 A, 200 %", "unit": "s", "value": 5, "tolerance": 5e-9, "sheet": "5", "how": "the row 200 %" },
+    { "name": "wire time at 35 A", "unit": "s", "value": 1.14383025, "tolerance": 0.0114, "sheet": "1.14", "how": "(37.4325/35)^2" },
+    { "name": "fuse time at 35 A, 700 %", "unit": "s", "value": 0.1, "tolerance": 1e-10, "sheet": "0.1", "how": "above 600 %: the last row" },
+    { "name": "wire time at 17.5 A", "unit": "s", "value": 4.575321, "tolerance": 0.0458, "sheet": "4.575", "how": "(37.4325/17.5)^2" },
+    {
+      "name": "fuse time just below 17.5 A, row below",
+      "unit": "s",
+      "value": 5,
+      "tolerance": 5e-9,
+      "sheet": "5",
+      "how": "just below 350 % the row below is 200 %: 5 s"
+    },
+    {
+      "name": "fuse time at 17.5 A, straight line",
+      "unit": "s",
+      "value": 0.5,
+      "tolerance": 5e-10,
+      "added": true,
+      "how": "the end of the line from 200 % to 350 %"
+    },
+    {
+      "name": "current above which the wire supports less than 5 s",
+      "unit": "A",
+      "value": 16.7403229136,
+      "tolerance": 1.67e-8,
+      "added": true,
+      "how": "37.4325/sqrt(5). This is 334.8 % of the fuse."
+    },
+    {
+      "name": "word",
+      "verdict": "depends",
+      "sentence": "Lis la courbe du fusible.",
+      "how": "Between 16.74 A and 17.5 A the row below permits 5 s, and the wire supports less. The straight line passes at each current from 10 A to 35 A."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Only the two ends, 10 A and 35 A, are tested.", "name": "word", "verdict": "good" }
+  ],
+  "readings": [
+    "At exactly 350 % the table itself gives 0.5 s. The value 5 s belongs to the currents just below. So the test of an interval of the table must use the row below for the whole interval, also at its upper end. With the 16 points inside the interval the fault is found too: the last one is 17.06 A, where the wire supports 4.815 s."
+  ]
+}

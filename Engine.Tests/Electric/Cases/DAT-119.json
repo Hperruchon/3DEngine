@@ -1,0 +1,29 @@
+{
+  "case": "DAT-119",
+  "title": "The resistance of a wire",
+  "source": "faits-a-confirmer, case DAT-119; 3.1 row 29",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "wire", "value": "0.5 m of AWG 22 each way" },
+    { "name": "resistance in the source", "value": 16.2, "unit": "ohm for 1000 ft" },
+    { "name": "1000 ft", "value": 304.8, "unit": "m" },
+    { "name": "resistance in the table of the app", "value": 0.05315, "unit": "ohm/m" },
+    { "name": "current", "value": 2, "unit": "A" }
+  ],
+  "answers": [
+    {
+      "name": "resistance of 1 m from the source",
+      "unit": "ohm",
+      "value": 0.0531496062992,
+      "tolerance": 5.31e-11,
+      "added": true,
+      "how": "16.20/304.8. The table rounds it to 0.053150."
+    },
+    { "name": "resistance of both wires", "unit": "ohm", "value": 0.05315, "tolerance": 5.32e-11, "sheet": "0.05315", "how": "2 * 0.5 * 0.053150" },
+    { "name": "voltage lost", "unit": "V", "value": 0.1063, "tolerance": 1.06e-10, "sheet": "0.1063", "how": "2 * 0.05315" }
+  ],
+  "plantedErrors": [
+    { "error": "The value for 1000 ft is used as the value for 1000 m.", "name": "resistance of both wires", "unit": "ohm", "value": 0.0162 }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "case": "ELE-01",
+  "title": "Battery sag",
+  "source": "electronique, case 1; 4.2 battery",
+  "rows": ["S5.2"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "open voltage of the battery", "value": 3.7, "unit": "V" },
+    { "name": "resistance of the battery", "value": 0.1, "unit": "ohm" },
+    { "name": "current", "value": 2, "unit": "A" }
+  ],
+  "answers": [
+    { "name": "voltage at the load", "unit": "V", "value": 3.5, "tolerance": 3.5e-9, "sheet": "3.500", "how": "V = E - I*R = 3.7 - 2*0.1" }
+  ],
+  "plantedErrors": [
+    { "error": "The internal resistance is forgotten.", "name": "voltage at the load", "unit": "V", "value": 3.7 }
+  ]
+}

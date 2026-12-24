@@ -1,0 +1,32 @@
+{
+  "case": "ELE-09",
+  "title": "The battery is full",
+  "source": "electronique, case 9; 4.1; texts of section 6",
+  "rows": ["S5.3", "S5.10"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "voltage on the name of the lithium pack", "value": 7.4, "unit": "V" },
+    { "name": "voltage of the full pack", "value": 8.4, "unit": "V" },
+    { "name": "highest voltage that the servo accepts", "value": 7.4, "unit": "V" }
+  ],
+  "answers": [
+    {
+      "name": "voltage that is compared with the limit",
+      "unit": "V",
+      "value": 8.4,
+      "tolerance": 8.4e-9,
+      "sheet": "8.4",
+      "how": "the full battery with no load: 2 cells * 4.2 V"
+    },
+    {
+      "name": "word of the voltage line",
+      "verdict": "refused",
+      "sentence": "La batterie pleine donne 8,4 V. Ce servo accepte 7,4 V au plus.",
+      "place": "the plus pin of the servo",
+      "how": "8.4 is larger than 7.4"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The voltage on the name, 7.4 V, is compared.", "name": "word of the voltage line", "verdict": "good" }
+  ]
+}

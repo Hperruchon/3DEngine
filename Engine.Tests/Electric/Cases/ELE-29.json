@@ -1,0 +1,40 @@
+{
+  "case": "ELE-29",
+  "title": "A plug and its wires in a hole",
+  "source": "electronique, case 29; 4.12 \"in a hole\"; 4.8 bundle",
+  "rows": ["S5.12", "S5.14"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "housing of the plug, across its axis", "value": "9.8 x 5.7 mm" },
+    { "name": "three wires", "value": 1.7, "unit": "mm each" },
+    { "name": "factor of the bundle, 3 wires", "value": 2.155 },
+    { "name": "round holes", "value": "12 mm, 10 mm and 4 mm" }
+  ],
+  "answers": [
+    {
+      "name": "diagonal of the housing",
+      "unit": "mm",
+      "value": 11.3371072148,
+      "tolerance": 0.001,
+      "sheet": "11.337",
+      "how": "sqrt(9.8^2 + 5.7^2) = sqrt(128.53)"
+    },
+    { "name": "hole of 12 mm: plug", "verdict": "good", "how": "11.337 <= 12" },
+    {
+      "name": "hole of 10 mm: plug",
+      "verdict": "refused",
+      "sentence": "Le fil passe, la prise non. Passe le fil, puis monte la prise.",
+      "place": "the hole",
+      "how": "11.337 > 10"
+    },
+    { "name": "diameter of the three wires together", "unit": "mm", "value": 3.6635, "tolerance": 0.001, "sheet": "3.663", "how": "2.155 * 1.7" },
+    { "name": "hole of 4 mm: wires with no plug", "verdict": "good", "how": "3.664 <= 4" }
+  ],
+  "plantedErrors": [
+    { "error": "The wires only are tested.", "name": "hole of 10 mm: plug", "verdict": "good" }
+  ],
+  "readings": [
+    "The exact factor for three circles is 1 + 2/sqrt(3) = 2.1547, and it gives 3.6630 mm. The sheet gives the factor 2.155, which gives 3.6635 mm. The tolerance permits both.",
+    "Section 6 of the sheet gives the sentence for a removable plug as information, and case 29 says \"refused\" for the hole of 10 mm. Both stay: the word \"refused\" is for the mounted plug, and the sentence is the way out when the plug is removable. When the plug is not removable, the answer has no such sentence."
+  ]
+}

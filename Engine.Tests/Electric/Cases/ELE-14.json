@@ -1,0 +1,74 @@
+{
+  "case": "ELE-14",
+  "title": "Machine B with a nearly empty battery",
+  "source": "electronique, case 14; 4.6",
+  "rows": ["S5.3"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "open voltage of the battery", "value": 5, "unit": "V" },
+    { "name": "resistance of the battery", "value": 0.25, "unit": "ohm" },
+    { "name": "plus side, battery to main point", "value": "0.15 m of AWG 20, and 0.040 ohm of contacts and fuse" },
+    { "name": "minus side, battery to main point", "value": "0.15 m of AWG 20, and 0.010 ohm of contacts" },
+    { "name": "card at the main point", "value": 0.625, "unit": "W" },
+    { "name": "AWG 20", "value": 0.032415, "unit": "ohm/m" },
+    { "name": "AWG 22", "value": 0.05315, "unit": "ohm/m" },
+    { "name": "blocked servo", "value": 2.96, "unit": "ohm" },
+    { "name": "each servo", "value": "its own pair of wires from the main point: 0.3 m of AWG 22 and 0.020 ohm on each side" },
+    {
+      "name": "chain",
+      "value": "servo 1 has 0.3 m of AWG 22 and 0.020 ohm on each side, from the main point. Servos 2, 3 and 4 have 0.2 m of AWG 22 and 0.020 ohm on each side, from the servo before"
+    },
+    { "name": "lowest voltage that the servo needs", "value": 4, "unit": "V" },
+    { "name": "motion", "value": "not calculated yet" }
+  ],
+  "answers": [
+    {
+      "name": "own wires, four blocked: voltage at each servo",
+      "unit": "V",
+      "value": 3.42718356196,
+      "tolerance": 0.001,
+      "sheet": "3.427",
+      "how": "as ELE-12 with Rs = 0.3097245: a = 1.40862234, V main = 3.51042012, times 2.96/3.03189"
+    },
+    {
+      "name": "chain, four blocked: voltage at the last servo",
+      "unit": "V",
+      "value": 2.96388993133,
+      "tolerance": 0.001,
+      "sheet": "2.964",
+      "how": "as ELE-13 with Rs = 0.3097245: a = 1.35852592, V main = 3.64132814, then 3.33830674, 3.14918095, 3.02523044 along the chain"
+    },
+    {
+      "name": "own wires, one blocked alone: voltage at this servo",
+      "unit": "V",
+      "value": 4.39087106009,
+      "tolerance": 0.001,
+      "sheet": "4.391",
+      "how": "a = 1.10215559, V main = 4.49751286, times 2.96/3.03189"
+    },
+    {
+      "name": "chain, only the last servo blocked: voltage at this servo",
+      "unit": "V",
+      "value": 4.16216657526,
+      "tolerance": 0.001,
+      "added": true,
+      "how": "path 0.07189 + 3*0.06126 + 2.96 = 3.21567 ohm, a = 1.09631725, V main = 4.52167371, times 2.96/3.21567"
+    },
+    {
+      "name": "word, own wires",
+      "verdict": "depends",
+      "place": "each servo",
+      "how": "One alone: 4.391 V, above 4 V. All together: 3.427 V, below 4 V. The answer shows both numbers."
+    },
+    {
+      "name": "word, chain",
+      "verdict": "depends",
+      "place": "the last servo",
+      "how": "One alone, also the last one: 4.162 V, above 4 V. All together: 2.964 V, below 4 V. The answer shows both numbers."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Only \"all blocked\" is tested.", "name": "word, own wires", "verdict": "refused" },
+    { "error": "Only one blocked servo is tested.", "name": "word, own wires", "verdict": "good" }
+  ]
+}

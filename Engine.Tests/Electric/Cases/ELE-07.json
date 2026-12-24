@@ -1,0 +1,48 @@
+{
+  "case": "ELE-07",
+  "title": "A motor that turns, behind its driver",
+  "source": "electronique, case 7; 4.13 supply current",
+  "rows": ["S5.3"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "source", "value": 7.4, "unit": "V" },
+    { "name": "resistance of the line", "value": 0.3, "unit": "ohm" },
+    { "name": "resistance Rm", "value": 2.96, "unit": "ohm" },
+    { "name": "speed constant Ke", "value": "the value of ELE-06, 1.27535821534 V.s/rad" },
+    { "name": "duty of the driver", "value": 0.8 },
+    { "name": "speed", "value": 3, "unit": "rad/s" }
+  ],
+  "answers": [
+    {
+      "name": "voltage at the driver",
+      "unit": "V",
+      "value": 7.24056405934,
+      "tolerance": 0.000005,
+      "sheet": "7.24056",
+      "how": "Motor: I = (0.8*V - Ke*w)/Rm. Source: Is = 0.8*I. V = 7.4 - 0.3*Is. So V = (7.4 + 0.3*0.8*3.82607465/2.96)/(1 + 0.3*0.64/2.96) = 7.71022225/1.06486486"
+    },
+    {
+      "name": "current in the motor",
+      "unit": "A",
+      "value": 0.664316419412,
+      "tolerance": 0.000005,
+      "sheet": "0.66432",
+      "how": "(0.8*7.24056406 - 3.82607465)/2.96"
+    },
+    {
+      "name": "current from the source",
+      "unit": "A",
+      "value": 0.53145313553,
+      "tolerance": 0.000005,
+      "sheet": "0.53145",
+      "how": "0.8 * 0.66431642"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The motor current is taken as the source current.", "name": "voltage at the driver", "unit": "V", "value": 7.20369449806 },
+    { "error": "The motor current is taken as the source current.", "name": "current from the source", "unit": "A", "value": 0.654351673121 }
+  ],
+  "readings": [
+    "The sheet prints Ke = 1.27536. With this rounded value the motor current is 0.6643147 A, and with the full value of ELE-06 it is 0.6643164 A. The sheet prints 0.66432, so it used the full value. The tolerance of 0.000005 permits both."
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "case": "ELE-45",
+  "title": "A value is missing",
+  "source": "electronique, case 45; 4.5 \"a number is missing\"; case 41 for the motion",
+  "rows": ["S5.3", "S5.6"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "part 1", "value": "case ELE-01 with no resistance in the sheet of the battery: 3.7 V, 2 A" },
+    { "name": "part 1, voltage that the load needs", "value": "two variants: 3.5 V and 3.8 V" },
+    { "name": "part 2", "value": "Machine B of ELE-12, and its chain of ELE-13, 6.0 V, with no resistance in the sheet of the battery" },
+    {
+      "name": "part 2, motion",
+      "value": "each of the four servos lifts 200 g at 150 mm from level to vertical in 1 s: speed up one third, constant one third, slow down one third. The weight of the arm is 0. All four move together. g = 9.81 m/s2"
+    },
+    { "name": "part 2, motor", "value": "the row 7.4 V of the STS3215: ELE-06" },
+    { "name": "part 2, instant that decides", "value": "the end of speeding up, 1/3 s" }
+  ],
+  "answers": [
+    {
+      "name": "part 1, it needs 3.5 V: limit of the resistance",
+      "unit": "ohm",
+      "value": 0.1,
+      "tolerance": 1e-10,
+      "sheet": "0.1",
+      "how": "(3.7 - 3.5)/2"
+    },
+    {
+      "name": "part 1, it needs 3.5 V: word",
+      "verdict": "depends",
+      "sentence": "La fiche ne donne pas la résistance de la batterie. Bon si elle fait moins de 0,1 ohm.",
+      "how": "0 ohm passes, and more than 0.1 ohm fails. The answer names the resistance of the battery and its limit."
+    },
+    { "name": "part 1, it needs 3.8 V: word", "verdict": "refused", "how": "0 ohm, the best value, also fails: 3.7 < 3.8." },
+    {
+      "name": "part 2: torque of each servo at 1/3 s",
+      "unit": "N.m",
+      "value": 0.303706372036,
+      "tolerance": 0.000001,
+      "added": true,
+      "how": "angle 22.5 degrees. acceleration = (pi/2)/(2/9) = 7.06858347 rad/s2. 0.2*9.81*0.15*cos(22.5 deg) + 0.2*0.15^2*7.06858347 = 0.27189775 + 0.03180863"
+    },
+    {
+      "name": "part 2: current of each servo at 1/3 s",
+      "unit": "A",
+      "value": 0.523220715517,
+      "tolerance": 0.000001,
+      "added": true,
+      "how": "I0 + T/K = 0.15 + 0.30370637/0.81374468"
+    },
+    {
+      "name": "part 2: voltage that each servo needs at 1/3 s",
+      "unit": "V",
+      "value": 4.55372531793,
+      "tolerance": 0.00001,
+      "sheet": "4.554",
+      "how": "I*Rm + Ke*w = 0.52322072*2.96 + 1.27535822*2.35619449"
+    },
+    {
+      "name": "part 2, own wires: limit of the resistance of the battery",
+      "unit": "ohm",
+      "value": 0.572242678513,
+      "tolerance": 0.0005,
+      "sheet": "0.572",
+      "how": "main point at the limit: 4.55372532 + 0.52322072*0.07189 = 4.59133966 V. Battery current: 4*0.52322072 + 0.625/4.59133966 = 2.22900871 A. (6 - 4.59133966)/2.22900871 - 0.0597245"
+    },
+    {
+      "name": "part 2, chain: limit of the resistance of the battery",
+      "unit": "ohm",
+      "value": 0.43723107096,
+      "tolerance": 0.0005,
+      "sheet": "0.437",
+      "how": "main point at the limit: 4.55372532 + 0.52322072*(4*0.07189 + 6*0.06126) = 4.89649767 V. Battery current 2.22052512 A. (6 - 4.89649767)/2.22052512 - 0.0597245"
+    },
+    {
+      "name": "part 2, own wires: word",
+      "verdict": "depends",
+      "sentence": "La fiche ne donne pas la résistance de la batterie. Bon si elle fait moins de 0,57 ohm.",
+      "how": "0 ohm passes, and more than 0.572 ohm fails. The answer names the limit."
+    },
+    {
+      "name": "part 2, chain: word",
+      "verdict": "depends",
+      "how": "0 ohm passes, and more than 0.437 ohm fails. The answer names the limit."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "An empty value is read as 0.", "name": "part 1, it needs 3.5 V: word", "verdict": "good" }
+  ],
+  "readings": [
+    "Part 2 needs the motion of ELE-41, which is a case of S6.0. So this file gives the three numbers of the instant that decides. S5.3 can test the limit with them, with no motion.",
+    "A shown limit is rounded down: 0.57 and not 0.58 (registry.md 11.3, \"rounded to the safe side\")."
+  ]
+}

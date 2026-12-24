@@ -1,0 +1,63 @@
+{
+  "case": "ELE-18",
+  "title": "Reversed plug",
+  "source": "electronique, case 18; faits-a-confirmer 3.1 row 5; texts of section 6",
+  "rows": ["S5.4", "S5.6", "S5.16"],
+  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "given": [
+    { "name": "source", "value": 6, "unit": "V" },
+    { "name": "variant A, connector", "value": "pin 1 plus, pin 2 signal, pin 3 minus, on the source and on the component" },
+    { "name": "variant B, connector of the STS3215", "value": "pin 1 minus, pin 2 plus, pin 3 signal, on the source and on the servo" },
+    { "name": "good cable", "value": "1 to 1, 2 to 2, 3 to 3" },
+    { "name": "crossed cable", "value": "1 to 3, 2 to 2, 3 to 1" }
+  ],
+  "answers": [
+    {
+      "name": "variant A, good cable: voltage from plus to minus of the component",
+      "unit": "V",
+      "value": 6,
+      "tolerance": 6e-9,
+      "added": true,
+      "how": "plus goes to plus"
+    },
+    {
+      "name": "variant A, crossed cable: voltage from plus to minus of the component",
+      "unit": "V",
+      "value": -6,
+      "tolerance": 6e-9,
+      "sheet": "-6.0",
+      "how": "The plus pin of the component is on the minus of the source, and its minus pin is on the plus: 0 - 6.0"
+    },
+    {
+      "name": "variant A, crossed cable: word",
+      "verdict": "refused",
+      "sentence": "Le plus et le moins du servo sont inversés.",
+      "place": "the connector of the component",
+      "how": "The voltage has the wrong sign."
+    },
+    {
+      "name": "variant B, crossed cable: word",
+      "verdict": "refused",
+      "sentence": "Il manque le fil du moins.",
+      "place": "the minus pin of the servo",
+      "added": true,
+      "how": "Pin 2, the plus, stays correct. The minus pin of the servo gets the signal wire, so the servo has no return. This is the fault of ELE-08 and not a reversed voltage."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Pins 1 and 3 are exchanged in the sheet of the cable, and the check compares the names of the pins of one side only.",
+      "name": "variant A, crossed cable: word",
+      "verdict": "good"
+    },
+    {
+      "error": "The wiring picture shows the connector from the mating side with the title \"wire side\" (S5.16): pin 1 and pin 3 change places, and the person makes the crossed cable.",
+      "name": "variant A, crossed cable: voltage from plus to minus of the component",
+      "unit": "V",
+      "value": -6
+    }
+  ],
+  "readings": [
+    "The sheet says that an exchange of pins 1 and 3 gives -6.0 V. This is true for a connector with plus and minus on pins 1 and 3 (variant A). It is not true for the STS3215: its order is minus, plus, signal (faits-a-confirmer 3.1, row 5). Variant B has the true order. Its word is also \"refused\", with another reason."
+  ]
+}

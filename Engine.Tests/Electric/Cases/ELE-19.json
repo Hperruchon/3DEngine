@@ -1,0 +1,61 @@
+{
+  "case": "ELE-19",
+  "title": "Short circuit near the pack",
+  "source": "electronique, case 19; 4.7 tests 3 and 4",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "full pack", "value": 8.4, "unit": "V" },
+    { "name": "low resistance of the pack", "value": 0.14, "unit": "ohm" },
+    { "name": "wire", "value": "0.3 m of AWG 20 each way" },
+    { "name": "AWG 20", "value": 0.032415, "unit": "ohm/m" },
+    { "name": "copper of AWG 20", "value": 0.5176, "unit": "mm2" },
+    { "name": "k for copper with PVC", "value": 115 },
+    { "name": "fuse", "value": "ATOF 5 A" },
+    {
+      "name": "table of the fuse",
+      "value": "Rows of the ATOF fuse, longest time: 110 % 100 h, 135 % 600 s, 160 % 50 s, 200 % 5 s, 350 % 0.5 s, 600 % 0.1 s."
+    }
+  ],
+  "answers": [
+    {
+      "name": "current of the short circuit",
+      "unit": "A",
+      "value": 52.6814216458,
+      "tolerance": 5.27e-8,
+      "sheet": "52.68",
+      "how": "8.4 / (0.14 + 0.6*0.032415) = 8.4/0.159449"
+    },
+    {
+      "name": "time that the wire supports",
+      "unit": "s",
+      "value": 1.27664233964,
+      "tolerance": 0.0128,
+      "sheet": "1.277",
+      "how": "(115*0.5176/52.68142165)^2 = (59.524/52.68142165)^2"
+    },
+    {
+      "name": "current for the rating of the fuse",
+      "unit": "%",
+      "value": 1053.62843292,
+      "tolerance": 0.00000105,
+      "sheet": "1054",
+      "how": "52.68142165/5 * 100"
+    },
+    {
+      "name": "longest time of the fuse",
+      "unit": "s",
+      "value": 0.1,
+      "tolerance": 1e-10,
+      "sheet": "0.1",
+      "how": "above 600 %: the last row, 0.1 s"
+    },
+    { "name": "word of this test", "verdict": "good", "how": "1.277 s is longer than 0.1 s." }
+  ],
+  "plantedErrors": [
+    { "error": "One wire is counted.", "name": "current of the short circuit", "unit": "A", "value": 56.1030425882 }
+  ],
+  "readings": [
+    "The resistance of the fuse is not in the current. So the current is a little too large. The case says only the pack and the wire."
+  ]
+}

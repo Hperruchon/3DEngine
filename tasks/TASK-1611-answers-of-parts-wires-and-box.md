@@ -60,3 +60,4 @@ Two agents that did not see the numbers of each other give the same answer for e
 ## Progress
 
 - 2026-12-25: opened on the branch `s5-0-answers`.
+- 2026-12-25: the first calculation of the 43 cases.
