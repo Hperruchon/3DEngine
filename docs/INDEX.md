@@ -108,6 +108,7 @@ it is not correct and it must not be used.
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |
 | `Engine.Tests/Scenarios/` | The scenario harness: the kinds of criteria, the fixtures and the report that `eng/scenario-run` compiles (ADR-0244). |
 | `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Engine.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
+| `testdata/projects/README.md` | What each of these projects holds, and how to write them again. |
 | `eng/step-reader/` | The check that reads each STEP file of `StepSampleFilesTests` with Open CASCADE Technology (the npm package `occt-import-js`, pinned in `eng/step-reader/package-lock.json`) and compares its solids, faces and volume with the list. The step "Read the STEP files with Open CASCADE" of the pipeline runs it (ADR-0273, TASK-0592). |
 | `eng/report-failed-tests.js` | Writes the name and the message of each failed test as a public annotation when the step "Test" of the pipeline fails (TASK-0045). |
 | `eng/manifold-native/` | The packaging project for the native Manifold payload. |

@@ -118,8 +118,14 @@ See the ledger entry v0.638.
 
 ## Method
 
-SELFREVIEW
+Mechanical: the search of each name, the removals and the rows of the index.
+Judgement: a property or a field counts as code, and a test is no program. The two rules are in ADR-0292.
+Weakest: a name of a package has no binding. An unused member with a common name can pass when its type has a user.
+Self-review: another agent reviewed the difference and planted about 40 faults. It accepted ADR-0292, with item 8. Its high finding (a
+class passed when one member had a common name) and its two medium findings are corrected. `docs/design/registry.md` still names
+`IThreeDEngine` as work of P0.286: the row P0.286 finds it gone.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `p0284-unused-gate`.
+- 2026-12-25: one review by another agent, and its findings are corrected. Main taken at v0.634.

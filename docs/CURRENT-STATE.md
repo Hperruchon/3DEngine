@@ -19998,3 +19998,24 @@ New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine
 entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
 first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
 main passed at attempt 2.
+
+## v0.638 — A gate finds the code and the documents that nobody uses (P0.284, TASK-0648)
+
+The owner said on 2026-12-24 that nothing unused stays (ADR-0292). No check read this rule. The app does not change.
+
+- `UnusedGateTests` reads each C# source with the compiler and follows the names from the start of each program. A type, a method, a
+  property or a field that no program uses fails, also when a test uses it. A helper of the tests fails when nobody uses it.
+- The list `Engine.Tests/Governance/unused-known-cases.txt` holds the 143 known cases that only a test uses, 67 of them in the user interface.
+  It can only become shorter. The line "name : used by row X" permits code that an open row will use.
+- A document with no row in `docs/INDEX.md` fails. Four documents got their row.
+- The code with no user at all left. TASK-0648 lists each item. The largest: the catalogue of resources, the light of the scene and
+  the interface `IThreeDEngine`. One public list left `Engine.Contracts`: no saved file and no message holds it.
+
+The gate reads no package. So an unused member with a common name, such as `Name`, can pass when its type has a user.
+
+A review by another agent found 1 high, 2 medium and 3 low findings. The high one: a class passed when one of its members had a common
+name. This is corrected, and the review accepts ADR-0292. One low finding stays: `docs/design/registry.md` still gives the removal of
+`IThreeDEngine` to P0.286.
+
+New tests: 49. The test list holds 4386 (2741 in `Engine.Tests`). Each planted fault of the row made the gate fail. Open entries: 3 of 15.
+New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51680107455 of `654170fc` on main passed at attempt 2.
