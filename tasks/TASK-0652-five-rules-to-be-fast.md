@@ -11,6 +11,7 @@ writes:
     - tasks/TASK-0652-five-rules-to-be-fast.md
   modify:
     - tasks/TASK-0652-five-rules-to-be-fast.md
+    - tasks/TASK-0645-no-slow-tests.md
     - Engine.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0291-four-lanes-two-for-each-list.md
@@ -56,8 +57,11 @@ See the ledger entry v0.636.
 
 ## Method
 
-SELFREVIEW
+- Self-review: another agent reviewed the change one time and played the real rows. 1 high, 2 medium and 1 low finding, all corrected:
+  blocks that cannot move kept the three near places, two steps disagreed with rule 5, some answers were in no group, and answers
+  that wait in a branch were refused.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `p0296-four-speed-rules`.
+- 2026-12-25: `main` at v0.634 is in the branch, and the review is corrected.

@@ -120,7 +120,7 @@ commits, and three tests of the window. They stay slow, and the quick check runs
 
 ## Outcome
 
-See the ledger entry v0.634. The table gives each removed test and the small test that holds its rule.
+See the ledger entry v0.635. The table gives each removed test and the small test that holds its rule.
 
 | Removed test | What holds its rule now |
 |---|---|
@@ -180,4 +180,4 @@ Self-review: the diff was read as a whole after the five groups came together. I
 
 - 2026-12-24: opened on the branch `p0293-no-slow-tests`.
 - 2026-12-25: another agent reviewed the whole change: 2 medium and 8 low findings. Each one is corrected, except the small margin of
-  `KernelWalkTests` on Windows: it is the real limit of the app (register entry R-0106). Done at v0.634.
+  `KernelWalkTests` on Windows: it is the real limit of the app (register entry R-0106). Done at v0.635.

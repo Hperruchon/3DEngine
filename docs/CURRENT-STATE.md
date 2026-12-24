@@ -19972,7 +19972,34 @@ important: the command could delete a file of a person in the old folder. New te
 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
 Run 51680107455 of `654170fc` goes on.
 
-## v0.634 — The slow tests that the owner does not want are gone, and small tests hold their rules (P0.293, TASK-0645)
+## v0.634 — Projects that v0.622 wrote open at each test with the same design (P0.273, TASK-0800)
+
+No test opened a file that an older version wrote. So a removed command, or a changed result, stayed silent. No program of the app
+changes.
+
+- `testdata/projects/` holds eight projects that the program of v0.622 wrote (`d617d28f`), each with the design that v0.622 read from it.
+  They hold each of the 69 commands of v0.622, an undo and a redo of each kind of record, a group of commands, and four real faults.
+- `OldProjectTests` opens a copy of each project and compares the records, the boxes, the volumes, the triangles, the joints, the screws
+  and the lines of the sheets, bit for bit. New information is no difference, and neither is the text of a sentence.
+- Without the handler of a command, the test names the file and the step: "shapes.3de does not open: E-IO-LOAD-FAILED: The entry of
+  version 32 names the command Hole@1, which this engine does not have."
+- The setting `ENGINE_OLD_PROJECTS` names one more folder, for copies of the projects of the owner. The folder has no name yet, so no
+  project of the owner was opened.
+- The test holds no answer of a check (screw, tool, gap), because milestone 1 makes the checks stricter.
+
+All eight projects gave the design of v0.622 at v0.633. The correction of v0.631 changes a design that no file holds: a hole in a box
+or in a cylinder that gets a new size after the hole. `HoleCommandTests` holds that case.
+
+A review by another agent found 2 high, 4 medium and 4 low findings, then 6 low ones on the corrections. The most important: a screw at
+another place was not seen, and the setting changed the count of the tests on the PC of the owner. Each high and medium finding is
+corrected. Two low ones stay: no stored screw has a fault, and no file has the undo of a group that failed (ADR-0190).
+
+New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine.Tests`). 6 planted faults of 6 made the test fail. Open
+entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
+first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
+main passed at attempt 2.
+
+## v0.635 — The slow tests that the owner does not want are gone, and small tests hold their rules (P0.293, TASK-0645)
 
 The owner asked on 2026-12-24 to remove two groups of slow tests: the tests of whole objects (the shelf, the lamp), and the long tests
 of load and of wide comparisons. 42 tests left (ADR-0290 item 3). No program of the app changes.
@@ -19997,8 +20024,8 @@ These guards are weaker or gone now:
 - The early release of the section by four methods of the session has no guard.
 - The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
 
-Test list: 16 fewer tests, so it holds 4302 (2657 in `Engine.Tests`). The entry of v0.633 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
-0 critical, 0 high, 0 medium and 2 low. Run 51680107455 of `654170fc` on main goes on. The runs of `4b537a48` and of `86046833` go on.
+Test list: 16 fewer tests, so it holds 4325 (2680 in `Engine.Tests`). The entries of v0.633 and v0.634 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51683110324 of `4b537a48` on main goes on. The runs of `86046833` and of `ab8a2ca9` go on.
 
 ## v0.636 — Five rules make the run fast and stop work that is done two times (P0.296, TASK-0652)
 
@@ -20006,11 +20033,15 @@ The owner asked on 2026-12-25 how to be fast, do much and make nothing two times
 (`docs/design/order.md`, section 2, "Fast"; ADR-0291 item 6). No program of the app changes.
 
 - What opens the way goes first: P0.273, P0.284 and P0.285, because about 300 rows wait for the change of the names (P0.286).
-- No answers far in advance. `lane.js` refuses the answers row of a block that is not one of the first three of its list with work.
+- No answers far in advance. `lane.js` refuses the answers row of a block that is not one of the first three of its list with
+  work that can come. Answers that another block needs, and answers that already wait in a branch, are free.
 - Checks by the risk. Two agents calculate only the answers on gaps, contacts and lids. One is enough where MuJoCo, CalculiX or a known
   formula can judge the number.
 - Small rows that change the same files go in one branch, with one check, one review and one merge.
 - No task and no check that is not strictly necessary. The review by another agent before each merge stays.
 
-New tests: 1. The test list holds 4303 (2658 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+A review by another agent found 1 high, 2 medium and 1 low finding, all corrected. The high one: blocks that wait for the owner or for a
+parked row kept the three near places, so the lanes stopped beside work.
+
+New tests: 2. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.

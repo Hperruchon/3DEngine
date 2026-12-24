@@ -33,3 +33,4 @@ ThreeDEngine.ImageTests.PhoneLifecycleTests | 3DEngine.Android 3DEngine.Vulkan
 ThreeDEngine.ImageTests.SectionViewTests | Engine.Tests/Assembly/BookcaseCase.cs
 ThreeDEngine.ImageTests.SheetAddTests | 3DEngine.App
 ThreeDEngine.Tests.ShaderSourceTests | 3DEngine.Vulkan/Shaders
+Engine.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
