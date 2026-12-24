@@ -1,0 +1,95 @@
+{
+  "case": "ELE-44",
+  "title": "The instant of the fault",
+  "source": "electronique, case 44; 4.14 item 1",
+  "rows": ["S6.5"],
+  "checked": "two calculations with separate programs, which agree to the last digit written here",
+  "given": [
+    { "name": "row of 7.4 V", "value": "2.5 A blocked, 1.9123 N.m, 0.15 A free, 312.5 deg/s" },
+    { "name": "load", "value": "a point of 200 g at 150 mm from the axis, with its inertia m*r*r" },
+    { "name": "g", "value": 9.81, "unit": "m/s2" },
+    { "name": "motion", "value": "a quarter turn from level to vertical: one third speeds up, one third is steady, one third slows down" },
+    { "name": "network", "value": "cases 12 and 13: the same battery side, wires, contacts and card, with four servos that move together" },
+    { "name": "current of a servo in the network", "value": "I0 + size of T / K" },
+    { "name": "layout", "value": "chain, 6.0 V pack, 0.8 s, sheet with the 7.4 V row only" }
+  ],
+  "answers": [
+    {
+      "name": "instant of the lowest margin",
+      "unit": "s",
+      "value": 0.266667,
+      "tolerance": 0.0005,
+      "sheet": "0.267",
+      "how": "T/3, the end of speeding up, with the acceleration of just before"
+    },
+    {
+      "name": "lowest margin",
+      "unit": "V",
+      "value": -0.150791,
+      "tolerance": 0.001,
+      "sheet": "-0.151",
+      "how": "case 43"
+    },
+    {
+      "name": "instant of the largest current",
+      "unit": "s",
+      "value": 0,
+      "tolerance": 0.0005,
+      "how": "level, with the full acceleration"
+    },
+    {
+      "name": "largest current of a servo",
+      "unit": "A",
+      "value": 0.572738,
+      "tolerance": 0.0005,
+      "how": "I0 + T/K"
+    },
+    {
+      "name": "margin at the largest current",
+      "unit": "V",
+      "value": 3.485508,
+      "tolerance": 0.001,
+      "how": "the speed is 0, so the need is small"
+    },
+    {
+      "name": "the two rows, 0.8 s: lowest margin",
+      "unit": "V",
+      "value": 0.019787,
+      "tolerance": 0.001,
+      "how": "The line of the 6 V row needs less, so the same motion has no fault"
+    },
+    {
+      "name": "the two rows, 0.7 s: lowest margin",
+      "unit": "V",
+      "value": -0.593984,
+      "tolerance": 0.001,
+      "how": "the fault is at 0.233333 s"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the largest current is tested.",
+      "name": "lowest margin",
+      "unit": "V",
+      "value": 3.485508
+    },
+    {
+      "error": "A fixed step of 0.0008 s misses the corner. Its last sample before is 0.2664 s.",
+      "name": "lowest margin",
+      "unit": "V",
+      "value": -0.147507
+    },
+    {
+      "error": "A fixed step of 0.01 s misses the corner.",
+      "name": "lowest margin",
+      "unit": "V",
+      "value": -0.068302
+    },
+    {
+      "error": "The corner is tested only with the acceleration of just after.",
+      "name": "lowest margin",
+      "unit": "V",
+      "value": 0.115306
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "case": "ELE-42",
+  "title": "The voltage that the motion needs",
+  "source": "electronique, case 42; 4.13; faits-a-confirmer 3.2 B",
+  "rows": ["S6.5"],
+  "checked": "two calculations with separate programs, which agree to the last digit written here",
+  "given": [
+    { "name": "row of 7.4 V", "value": "2.5 A blocked, 1.9123 N.m, 0.15 A free, 312.5 deg/s" },
+    { "name": "row of 6 V", "value": "2.0 A blocked, 1.618 N.m, 0.13 A free, 252.1 deg/s" },
+    { "name": "load", "value": "a point of 200 g at 150 mm from the axis, with its inertia m*r*r" },
+    { "name": "g", "value": 9.81, "unit": "m/s2" },
+    { "name": "motion", "value": "a quarter turn from level to vertical: one third speeds up, one third is steady, one third slows down" }
+  ],
+  "answers": [
+    {
+      "name": "largest need in 1 s, line of the 7.4 V row",
+      "unit": "V",
+      "value": 4.553725,
+      "tolerance": 0.001,
+      "sheet": "4.554",
+      "how": "(I0 + T/K)*Rm + Ke*w at 0.333333 s, the end of speeding up"
+    },
+    {
+      "name": "largest need in 1 s, line of the 6 V row",
+      "unit": "V",
+      "value": 4.447189,
+      "tolerance": 0.001,
+      "how": "the same instant; Rm = 3 ohm, K = 0.865241 N.m/A, Ke = 1.275007 V.s/rad"
+    },
+    {
+      "name": "largest need in 0.8 s, line of the 7.4 V row",
+      "unit": "V",
+      "value": 5.370057,
+      "tolerance": 0.001,
+      "sheet": "5.370",
+      "how": "(I0 + T/K)*Rm + Ke*w at 0.266667 s, the end of speeding up"
+    },
+    {
+      "name": "largest need in 0.8 s, line of the 6 V row",
+      "unit": "V",
+      "value": 5.260267,
+      "tolerance": 0.001,
+      "how": "the same instant; Rm = 3 ohm, K = 0.865241 N.m/A, Ke = 1.275007 V.s/rad"
+    },
+    {
+      "name": "largest need in 0.7 s, line of the 7.4 V row",
+      "unit": "V",
+      "value": 5.962006,
+      "tolerance": 0.001,
+      "sheet": "5.962",
+      "how": "(I0 + T/K)*Rm + Ke*w at 0.233333 s, the end of speeding up"
+    },
+    {
+      "name": "largest need in 0.7 s, line of the 6 V row",
+      "unit": "V",
+      "value": 5.849478,
+      "tolerance": 0.001,
+      "how": "the same instant; Rm = 3 ohm, K = 0.865241 N.m/A, Ke = 1.275007 V.s/rad"
+    },
+    {
+      "name": "largest need in 0.6 s, line of the 7.4 V row",
+      "unit": "V",
+      "value": 6.762749,
+      "tolerance": 0.001,
+      "sheet": "6.763",
+      "how": "(I0 + T/K)*Rm + Ke*w at 0.2 s, the end of speeding up"
+    },
+    {
+      "name": "largest need in 0.6 s, line of the 6 V row",
+      "unit": "V",
+      "value": 6.646034,
+      "tolerance": 0.001,
+      "how": "the same instant; Rm = 3 ohm, K = 0.865241 N.m/A, Ke = 1.275007 V.s/rad"
+    },
+    {
+      "name": "largest need in 0.5 s, line of the 7.4 V row",
+      "unit": "V",
+      "value": 7.905829,
+      "tolerance": 0.001,
+      "sheet": "7.906",
+      "how": "(I0 + T/K)*Rm + Ke*w at 0.166667 s, the end of speeding up"
+    },
+    {
+      "name": "largest need in 0.5 s, line of the 6 V row",
+      "unit": "V",
+      "value": 7.782219,
+      "tolerance": 0.001,
+      "how": "the same instant; Rm = 3 ohm, K = 0.865241 N.m/A, Ke = 1.275007 V.s/rad"
+    },
+    { "name": "0.5 s at 7.4 V", "verdict": "refused", "how": "7.906 V is more than 7.4 V, and 7.4 V is a row of the sheet." },
+    { "name": "0.6 s at 7.4 V", "verdict": "good", "how": "6.763 V is less than 7.4 V." },
+    { "name": "0.6 s at 6.0 V, sheet with the two rows", "verdict": "refused", "how": "6.646 V with the line of the 6 V row, which holds at 6.0 V." }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the torque is tested: 0.4215 N.m of 1.9123.",
+      "name": "0.5 s at 7.4 V",
+      "verdict": "good"
+    }
+  ]
+}

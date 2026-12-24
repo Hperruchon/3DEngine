@@ -1,0 +1,301 @@
+{
+  "case": "ELE-43",
+  "title": "Machine B in motion",
+  "source": "electronique, case 43; 4.2 spread, 4.13, 4.14; faits-a-confirmer 3.2 B",
+  "rows": ["S6.5", "S6.6"],
+  "checked": "two calculations with separate programs, which agree to the last digit written here",
+  "notes": [
+    "A sheet with only the 7.4 V row uses its line. A sheet with the two rows uses the line of the 6 V row below 6 V (4.13). So the test gives the rows, and it reads the answers of that line.",
+    "With strong motors, chain, 0.7 s and the 6 V row, the margin is 0.0004 V below zero, less than the tolerance. Do not test its sign."
+  ],
+  "given": [
+    { "name": "row of 7.4 V", "value": "2.5 A blocked, 1.9123 N.m, 0.15 A free, 312.5 deg/s" },
+    { "name": "row of 6 V", "value": "2.0 A blocked, 1.618 N.m, 0.13 A free, 252.1 deg/s" },
+    { "name": "load", "value": "a point of 200 g at 150 mm from the axis, with its inertia m*r*r" },
+    { "name": "g", "value": 9.81, "unit": "m/s2" },
+    { "name": "motion", "value": "a quarter turn from level to vertical: one third speeds up, one third is steady, one third slows down" },
+    { "name": "network", "value": "cases 12 and 13: the same battery side, wires, contacts and card, with four servos that move together" },
+    { "name": "current of a servo in the network", "value": "I0 + size of T / K" },
+    { "name": "weak motor", "value": "torque and free speed -10 %, blocked current +10 %. The free current does not change" },
+    { "name": "strong motor", "value": "torque and free speed +10 %, blocked current -10 %" }
+  ],
+  "answers": [
+    {
+      "name": "margin at the last servo: 6.0 V pack, 1 s, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 1.00141,
+      "tolerance": 0.001,
+      "sheet": "+1.001",
+      "how": "at 0.333333 s: 5.555136 V at the servo, 4.553725 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 1 s, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.696252,
+      "tolerance": 0.001,
+      "sheet": "+0.696",
+      "how": "at 0.333333 s: 5.249978 V at the servo, 4.553725 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.632923,
+      "tolerance": 0.001,
+      "sheet": "+0.633",
+      "how": "at 0.3 s: 5.547676 V at the servo, 4.914754 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.322417,
+      "tolerance": 0.001,
+      "sheet": "+0.322",
+      "how": "at 0.3 s: 5.237171 V at the servo, 4.914754 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.8 s, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.167191,
+      "tolerance": 0.001,
+      "sheet": "+0.167",
+      "how": "at 0.266667 s: 5.537248 V at the servo, 5.370057 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.8 s, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.150791,
+      "tolerance": 0.001,
+      "sheet": "-0.151",
+      "how": "at 0.266667 s: 5.219266 V at the servo, 5.370057 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.439969,
+      "tolerance": 0.001,
+      "sheet": "-0.440",
+      "how": "at 0.233333 s: 5.522037 V at the servo, 5.962006 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.768855,
+      "tolerance": 0.001,
+      "sheet": "-0.769",
+      "how": "at 0.233333 s: 5.19315 V at the servo, 5.962006 V needed"
+    },
+    {
+      "name": "margin at the last servo: pack of 5.0 V and 0.25 ohm, 1 s, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.284503,
+      "tolerance": 0.001,
+      "sheet": "-0.285",
+      "how": "at 0.333333 s: 4.269222 V at the servo, 4.553725 V needed"
+    },
+    {
+      "name": "margin at the last servo: pack of 5.0 V and 0.25 ohm, 1 s, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.589661,
+      "tolerance": 0.001,
+      "sheet": "-0.590",
+      "how": "at 0.333333 s: 3.964064 V at the servo, 4.553725 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, weak motors, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.076371,
+      "tolerance": 0.001,
+      "sheet": "+0.076",
+      "how": "at 0.3 s: 5.476337 V at the servo, 5.399966 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, weak motors, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.285276,
+      "tolerance": 0.001,
+      "sheet": "-0.286",
+      "how": "at 0.3 s: 5.114689 V at the servo, 5.399966 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, strong motors, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 1.077211,
+      "tolerance": 0.001,
+      "sheet": "+1.077",
+      "how": "at 0.3 s: 5.606041 V at the servo, 4.52883 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, strong motors, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.808549,
+      "tolerance": 0.001,
+      "sheet": "+0.808",
+      "how": "at 0.3 s: 5.337378 V at the servo, 4.52883 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, weak motors, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": -1.125515,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.444815 V at the servo, 6.570331 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, weak motors, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -1.509759,
+      "tolerance": 0.001,
+      "sheet": "-1.510",
+      "how": "at 0.233333 s: 5.060572 V at the servo, 6.570331 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, strong motors, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.111088,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.585213 V at the servo, 5.474125 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, strong motors, chain, line of the 7.4 V row",
+      "unit": "V",
+      "value": -0.172506,
+      "tolerance": 0.001,
+      "sheet": "-0.173",
+      "how": "at 0.233333 s: 5.301619 V at the servo, 5.474125 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 1 s, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 1.142287,
+      "tolerance": 0.001,
+      "how": "at 0.333333 s: 5.589476 V at the servo, 4.447189 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 1 s, chain, line of the 6 V row",
+      "unit": "V",
+      "value": 0.861749,
+      "tolerance": 0.001,
+      "how": "at 0.333333 s: 5.308938 V at the servo, 4.447189 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 0.775606,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.582461 V at the servo, 4.806855 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, chain, line of the 6 V row",
+      "unit": "V",
+      "value": 0.490038,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.296893 V at the servo, 4.806855 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.8 s, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 0.312386,
+      "tolerance": 0.001,
+      "how": "at 0.266667 s: 5.572654 V at the servo, 5.260267 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.8 s, chain, line of the 6 V row",
+      "unit": "V",
+      "value": 0.019787,
+      "tolerance": 0.001,
+      "how": "at 0.266667 s: 5.280055 V at the servo, 5.260267 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": -0.291129,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.558349 V at the servo, 5.849478 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, chain, line of the 6 V row",
+      "unit": "V",
+      "value": -0.593984,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.255494 V at the servo, 5.849478 V needed"
+    },
+    {
+      "name": "margin at the last servo: pack of 5.0 V and 0.25 ohm, 1 s, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": -0.12209,
+      "tolerance": 0.001,
+      "how": "at 0.333333 s: 4.325099 V at the servo, 4.447189 V needed"
+    },
+    {
+      "name": "margin at the last servo: pack of 5.0 V and 0.25 ohm, 1 s, chain, line of the 6 V row",
+      "unit": "V",
+      "value": -0.402629,
+      "tolerance": 0.001,
+      "how": "at 0.333333 s: 4.04456 V at the servo, 4.447189 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, weak motors, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 0.222007,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.515185 V at the servo, 5.293178 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, weak motors, chain, line of the 6 V row",
+      "unit": "V",
+      "value": -0.111791,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.181387 V at the servo, 5.293178 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, strong motors, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 1.219861,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.637501 V at the servo, 4.417641 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, strong motors, chain, line of the 6 V row",
+      "unit": "V",
+      "value": 0.973754,
+      "tolerance": 0.001,
+      "how": "at 0.3 s: 5.391395 V at the servo, 4.417641 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, weak motors, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": -0.973443,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.485526 V at the servo, 6.458969 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, weak motors, chain, line of the 6 V row",
+      "unit": "V",
+      "value": -1.328504,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.130466 V at the servo, 6.458969 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, strong motors, one pair of wires for each, line of the 6 V row",
+      "unit": "V",
+      "value": 0.259768,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.617926 V at the servo, 5.358158 V needed"
+    },
+    {
+      "name": "margin at the last servo: 6.0 V pack, 0.7 s, strong motors, chain, line of the 6 V row",
+      "unit": "V",
+      "value": -0.000373,
+      "tolerance": 0.001,
+      "how": "at 0.233333 s: 5.357786 V at the servo, 5.358158 V needed"
+    },
+    { "name": "word of the line \"mouvement\", with each of the two sheets", "verdict": "depends", "how": "The servo gets less than 6 V, the lowest row. A line below the lowest row is supposed, so it proves neither \"good\" nor \"refused\". The smallest voltage of the servo, 4 V, is another line (case 14)." }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The blocked current of the weak motor stays at the value of the sheet.",
+      "name": "margin at the last servo: 6.0 V pack, 0.9 s, weak motors, one pair of wires for each, line of the 7.4 V row",
+      "unit": "V",
+      "value": 0.101606
+    }
+  ]
+}
