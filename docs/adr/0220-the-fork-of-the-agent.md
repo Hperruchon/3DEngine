@@ -78,8 +78,8 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
      a Debug build, the native backend, one run on the computer of the owner: on the shelf (58 entries in the log) 2 ms; on the
      SIXpack of the owner (69 entries) 10 ms, and 14 ms for the open of the fork.
    - **The limit.** One replay with 40 commands takes less than 2 seconds. The measure is far below it, so the fork from a
-     checkpoint is not built. `AgentForkTests` holds the limit on the shelf at each run and on the SIXpack when its files are on
-     the computer.
+     checkpoint is not built. `AgentForkTests` holds the limit on the SIXpack when its files are on the computer.
+     Until TASK-0645 a test also held it on the shelf.
 4. **The commands of the agent (amends ADR-0092 item 2).** The surface checks a command for the fork as it checks an envelope of
    a proposal, and the fork applies it as `POST /commands` does. The answer is the result of the fork. Only a command that the
    fork applied joins the list, with no expected version, because the accept applies the list as a group at the version of its
@@ -136,3 +136,4 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
   parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
 - 2026-12-19 · TASK-0599 · No decision changes. Item 2 states the second backend that a replay holds until its end (finding
   E270), and `AgentForkTests` holds the count.
+- 2026-12-24 · TASK-0645 · Item 3: the test of the limit on the shelf is gone (ADR-0290 item 3).

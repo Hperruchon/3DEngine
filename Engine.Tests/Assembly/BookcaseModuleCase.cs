@@ -139,32 +139,6 @@ internal static class BookcaseModuleCase
         return panels.Select((panel, i) => (Name: $"{Roles[i % 4]} {(i / 4) + 1}", panel)).ToDictionary(pair => pair.Name, pair => pair.panel, StringComparer.Ordinal);
     }
 
-    // The proposal of the agent for a new inside width: the new size of the shelf and of the back, and a PlaceBody of each side of
-    // each module, outward by half of the change. The agent reads each placement with GetBodyInfo, and each side keeps its turn.
-    internal static async Task<IReadOnlyList<Command>> Widen(DocumentSession session, Module module, Brief brief, double width)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(module);
-        ArgumentNullException.ThrowIfNull(brief);
-        var half = (width - brief.Width) / 2;
-        var bodies = (await session.Query<BodiesInfo>(new GetBodiesQuery())).Result!.Bodies;
-        var commands = new List<Command>
-        {
-            new SetBoxSizeCommand { BoxId = module.ShelfBox, SizeX = width, SizeY = brief.Depth, SizeZ = brief.Panel },
-            new SetBoxSizeCommand { BoxId = module.BackBox, SizeX = width + (2 * brief.Panel), SizeY = brief.Back, SizeZ = brief.Height },
-        };
-        foreach (var (side, outward) in new[] { (module.Left, -1.0), (module.Right, 1.0) })
-        {
-            foreach (var body in bodies.Where(body => body.BodyId == side || body.Source == side))
-            {
-                var at = (await session.Query<BodyInfo>(new GetBodyInfoQuery { BodyId = body.BodyId })).Result!.Placement ?? BodyPlacement.Identity;
-                commands.Add(new PlaceBodyCommand { BodyId = body.BodyId, Qw = at.Qw, Qx = at.Qx, Qy = at.Qy, Qz = at.Qz, Dx = at.Dx + (outward * half), Dy = at.Dy, Dz = at.Dz });
-            }
-        }
-
-        return commands;
-    }
-
     private static PlaceByConnectorsCommand Connect(Guid parent, string parentFace, Guid child, string childFace)
         => new() { ParentBodyId = parent, ParentFeatureId = parent, ParentElement = parentFace, ChildBodyId = child, ChildFeatureId = child, ChildElement = childFace };
 

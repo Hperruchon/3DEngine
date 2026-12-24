@@ -143,55 +143,39 @@ public sealed class DocumentEndpointTests : IDisposable
         host.Session.Close();
     }
 
-    // ADR-0030 item 2: a name is a plain file name in the document folder.
-    [Theory]
-    [InlineData("../outside")]
-    [InlineData("sub/plate")]
-    [InlineData("sub\\plate")]
-    [InlineData("C:plate")]
-    [InlineData("..")]
-    [InlineData("")]
-    [InlineData("pla\nte")]
-    // E81 of the second codebase review of 2026-10-28: the rules of a file name of Windows, on
-    // each operating system.
-    [InlineData("CON")]
-    [InlineData("nul")]
-    [InlineData("com1.3de")]
-    [InlineData("LPT9.part")]
-    // E93 of the codebase review of 2026-10-29: more names that Windows keeps.
-    [InlineData("COM0")]
-    [InlineData("lpt0.3de")]
-    [InlineData("COM\u00B9")]
-    [InlineData("LPT\u00B3.old")]
-    [InlineData("CONIN$")]
-    [InlineData("conout$.3de")]
-    [InlineData("Aux .old")]
-    [InlineData("a ")]
-    [InlineData("a.")]
-    [InlineData("a .3de")]
-    [InlineData(".3de")]
-    [InlineData("a*b")]
-    [InlineData("a?b")]
-    [InlineData("a<b")]
-    [InlineData("a>b")]
-    [InlineData("a|b")]
-    [InlineData("a\"b")]
-    [InlineData(LongName)]
-    public async Task A_Name_That_Is_Not_A_Plain_File_Name_Is_Refused(string name)
+    // ADR-0030 item 2: a name is a plain file name in the document folder. Each route refuses each kind of bad name, on one host.
+    private static readonly string[] BadNames =
+    [
+        "../outside", "sub/plate", "sub\\plate", "C:plate", "..", "", "pla\nte",
+        // E81 of the second codebase review of 2026-10-28: the rules of a file name of Windows, on
+        // each operating system.
+        "CON", "nul", "com1.3de", "LPT9.part",
+        // E93 of the codebase review of 2026-10-29: more names that Windows keeps.
+        "COM0", "lpt0.3de", "COM\u00B9", "LPT\u00B3.old", "CONIN$", "conout$.3de", "Aux .old",
+        "a ", "a.", "a .3de", ".3de", "a*b", "a?b", "a<b", "a>b", "a|b", "a\"b", LongName,
+    ];
+
+    [Fact]
+    public async Task Each_Name_That_Is_Not_A_Plain_File_Name_Is_Refused()
     {
         var host = new EngineHost(new InProcessMeshBackend(), new DocumentFileOptions(null, Path.Combine(_folder, "unsaved")));
         await using var app = await StartSurface(host, new DocumentFolder(Documents, (_, _) => Task.FromResult<ErrorDetail?>(null)));
         using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
+        var before = Directory.GetFileSystemEntries(_folder, "*", SearchOption.AllDirectories);
 
-        foreach (var route in new[] { "/document/save", "/document/open" })
+        foreach (var name in BadNames)
         {
-            var (status, body) = await Post(http, route, new { name });
+            foreach (var route in new[] { "/document/save", "/document/open" })
+            {
+                var (status, body) = await Post(http, route, new { name });
 
-            Assert.Equal(HttpStatusCode.BadRequest, status);
-            Assert.Equal(DiagnosticCodes.ApiBadRequest, body.GetProperty("error").GetProperty("code").GetString());
+                Assert.True(status == HttpStatusCode.BadRequest, $"{route} of {JsonSerializer.Serialize(name)} gave {status}.");
+                Assert.Equal(DiagnosticCodes.ApiBadRequest, body.GetProperty("error").GetProperty("code").GetString());
+            }
         }
 
-        Assert.False(File.Exists(Path.Combine(_folder, "outside.3de")));
+        // No request made a file or a folder, also not outside the document folder.
+        Assert.Equal(before, Directory.GetFileSystemEntries(_folder, "*", SearchOption.AllDirectories));
         host.Session.Close();
     }
 

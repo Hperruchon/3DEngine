@@ -24,7 +24,6 @@ affects:
   - Engine.Tests/Queries/PairCheckWorkTests.cs
   - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
   - Engine.Tests/Queries/CheckTravelTests.cs
-  - Engine.Tests/Assembly/LampSupportCaseTests.cs
   - Engine.Tests/Scenarios/ScenarioFixtures.cs
   - Engine.Tests/Http/ProposalAcceptTests.cs
 enforced-by: Engine.Tests/Queries/PairCheckWorkTests.cs
@@ -114,8 +113,8 @@ The alternatives:
 
 ## Consequences
 
-**Good:** the check gives the class of each of the 21 pairs of the lamp case; the test that builds the case and checks the pairs
-one by one takes 10 s (Debug build). Two spheres apart need about 1,100 tests in place of a refusal. The answer of each check that ran before TASK-0493 stays: the class, the volume,
+**Good:** the check gives the class of each of the 21 pairs of the lamp case; the test that built the case and checked the
+pairs one by one took 10 s (Debug build) until TASK-0645 removed it. Two spheres apart need about 1,100 tests in place of a refusal. The answer of each check that ran before TASK-0493 stays: the class, the volume,
 the box and the square of the gap are the same. A check stops at a count, so each platform gives the same refusal.
 
 **Bad:**
@@ -134,3 +133,5 @@ the box and the square of the gap are the same. A check stops at a count, so eac
 - 2026-12-04 · TASK-0493 · Created (phase K24).
 - 2026-12-15 · TASK-0557 · The class of each pair of the lamp moved into the fixture of the scenario harness (ADR-0244 item
   4), so the affects field names `Engine.Tests/Scenarios/ScenarioFixtures.cs`. No change of the decision.
+- 2026-12-24 · TASK-0645 · The tests of the lamp case are gone (ADR-0290 item 3). `NearestTreeTests` and `PairCheckWorkTests` hold the tree of boxes on
+  small pieces. No change of the decision.

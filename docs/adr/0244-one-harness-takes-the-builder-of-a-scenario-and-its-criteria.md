@@ -15,7 +15,6 @@ affects:
   - Engine.Tests/Scenarios/ScenarioHarnessTests.cs
   - Engine.Tests/Assembly/SixpackCase.cs
   - Engine.Tests/Assembly/BookcaseCaseTests.cs
-  - Engine.Tests/Assembly/LampSupportCaseTests.cs
   - Engine.Tests/Governance/DependencyDirectionGateTests.cs
   - Engine.Tests/Hosting/DispatchSurfaceGateTests.cs
   - Engine.Tests/EventSinkContractTests.cs
@@ -108,3 +107,5 @@ On 2026-12-15 the owner said "start" and answered four questions:
 ## History
 
 - 2026-12-15 · TASK-0557 · Accepted.
+- 2026-12-24 · TASK-0645 · No test runs the fixture "lamp" now, and the two special tests of the bookcase and of the lamp (the 150 turns, the
+  refused pairs) are gone (ADR-0290 item 3). The program `eng/scenario-run` still runs the fixture.

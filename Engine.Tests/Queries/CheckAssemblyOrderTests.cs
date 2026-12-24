@@ -184,29 +184,79 @@ public sealed class CheckAssemblyOrderTests
         Assert.True((await Order(session)).Complete);
     }
 
-    // ADR-0283 (TASK-0630, finding E262 of the codebase review of 2026-11-29): a round pin in a through hole of the command Hole.
-    // Until TASK-0630 the sweeps of the pin and the hole needed 5,458,464 tests of the features, above the bound of work. The rule
-    // of a prism in a passage decides the pair with a few intersections: the plate, first in the list, leaves up, and the pin is
-    // the base. A pin of radius 3 in the hole of diameter 6 shares a volume with the plate, because its facets go past the facets
-    // of the hole, so it stops at the distance 0 in each direction.
+    // A square peg of the size in a through hole of the command Hole of the diameter 6 in a small plate. The hole has 64 facets, so the
+    // sweeps of the pair pass the bound of work. The peg is turned about z, so it is a prism along z only.
+    private static async Task<(Guid Plate, Guid Peg)> PegInRoundHole(DocumentSession session, double size)
+    {
+        var box = await Box(session, 10, 10, 2, 0, 0, 0);
+        var plate = Output(await Applied(session, new HoleCommand { BodyId = box, FeatureId = box, Element = "+z", X = 0, Y = 0, Z = 1, Diameter = 6 }));
+        var peg = await Box(session, size, size, 6, 0, 0, 0);
+        await Applied(session, new PlaceBodyCommand { BodyId = peg, Qw = 2, Qx = 0, Qy = 0, Qz = 1, Dx = 0, Dy = 0, Dz = 0 });
+        return (plate, peg);
+    }
+
+    // ADR-0283 (TASK-0630, finding E262 of the codebase review of 2026-11-29): until TASK-0630 the order of a pin and its round hole was
+    // refused at the bound of work. The rule of a prism in a passage decides the pair with a few intersections: the plate, first in
+    // the list, leaves up, and the peg is the base.
     [NativeManifoldFact]
-    public async Task A_Round_Pin_In_Its_Hole_Leaves_Along_Its_Axis()
+    public async Task A_Peg_In_A_Round_Hole_Leaves_Along_Its_Axis()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
-        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
-        plate = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 6 }));
-        var pin = Output(await Applied(session, new CreateCylinderCommand { Radius = 2.5, Height = 30 }));
+        var (plate, peg) = await PegInRoundHole(session, 3);
 
         var order = await Order(session);
-        Assert.True(order.Complete);
-        Assert.Equal([new OrderStep([plate], "+z"), new OrderStep([pin], null)], order.Steps, new StepComparer());
 
-        await Applied(session, new SetCylinderSizeCommand { CylinderId = pin, Radius = 3, Height = 30 });
-        var stuck = await Order(session);
-        Assert.False(stuck.Complete);
-        var part = Assert.Single(stuck.Stuck, s => s.BodyIds.SequenceEqual([pin]));
-        Assert.All(part.Blocks, block => Assert.Equal((plate, 0.0), (block.BodyId, block.Distance)));
+        Assert.True(order.Complete);
+        Assert.Equal([new OrderStep([plate], "+z"), new OrderStep([peg], null)], order.Steps, new StepComparer());
+    }
+
+    // ADR-0283 item 2: the rule needs at most five intersections, one for the column of the prism and one for each direction across its
+    // axis, so a round pin in its hole stays under the bound of work. The prism of 2 along z in a square hole of 4 is stopped across
+    // its axis and not along it.
+    [Fact]
+    public void A_Prism_In_A_Passage_Needs_At_Most_Five_Intersections()
+    {
+        var plate = PlanarBoolean.Subtract(KernelSolid.Box(Guid.NewGuid(), 20, 20, 4), KernelSolid.Box(Guid.NewGuid(), 4, 4, 10))!;
+        var prism = new PrismPassage.Prism(2, -5, 5, [(-1, -1), (1, -1), (1, 1), (-1, 1)]);
+        var work = new CheckAssemblyOrderQueryHandler.Work(long.MaxValue);
+
+        var (passage, _) = PrismPassage.Of(prism, plate, _ => 50, work, CancellationToken.None);
+
+        Assert.Equal([true, true, true, true, false, false], passage!.Blocked);
+        Assert.InRange(work.Intersections, 1, 5 * 6 * plate.Polygons.Count);
+    }
+
+    // ADR-0283 item 4: the corners of a peg of 4.25 are at 3.005 from the axis, so they go into the material around the hole by a few
+    // micrometres only, as the facets of a pin of the radius of the hole do. A prism that already shares a volume with the other body
+    // stops at the distance 0 in each direction, along its axis too, with no sweep.
+    [NativeManifoldFact]
+    public async Task A_Peg_That_Overlaps_Its_Round_Hole_Is_Stuck_In_Each_Direction()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var (plate, peg) = await PegInRoundHole(session, 4.25);
+
+        var order = await Order(session);
+
+        Assert.False(order.Complete);
+        var blocks = Assert.Single(order.Stuck, part => part.BodyIds.SequenceEqual([peg])).Blocks;
+        Assert.All(blocks, block => Assert.Equal((plate, 0.0), (block.BodyId, block.Distance)));
+    }
+
+    // ADR-0283 item 2: a move of the other body is a move of the prism in the opposite direction. A slot in a small plate is open on
+    // the side +x. The peg is turned about z, so it is a prism along z only, and it leaves the slot along +x. The plate is first in
+    // the list, so the plate leaves the peg along -x.
+    [NativeManifoldFact]
+    public async Task A_Plate_With_An_Open_Slot_Leaves_Its_Peg_On_The_Closed_Side()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var plate = await Cut(session, await Box(session, 10, 10, 2, 0, 0, 0), await Box(session, 10, 3, 4, 3.5, 0, 0));
+        var peg = await Box(session, 2, 2, 6, 0, 0, 0);
+        await Applied(session, new PlaceBodyCommand { BodyId = peg, Qw = 2, Qx = 0, Qy = 0, Qz = 1, Dx = 0, Dy = 0, Dz = 0 });
+
+        Assert.Equal([new OrderStep([plate], "-x"), new OrderStep([peg], null)], (await Order(session)).Steps, new StepComparer());
     }
 
     // ADR-0283 item 3: a stop that a passage decides gets its distance from the sweeps when a part is stuck. A square peg through

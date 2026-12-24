@@ -1,11 +1,10 @@
-using Engine.Core.Commands;
 using Engine.Kernel;
 
 namespace Engine.Tests.Kernel;
 
 // ADR-0089 item 6 (phase K5d, TASK-0289): the side of a vertex comes from a filter of doubles, and from the exact sign of
 // Rational only when the doubles are too near zero. These tests hold that the filter gives the exact sign each time: on
-// the planes and the vertices of a sphere, on points exactly on a plane, and on points a tiny distance from it.
+// points exactly on a plane, and on points a tiny distance from it.
 public sealed class SideFilterTests
 {
     private static int Exact(PlaneR plane, Vector3R p) => (plane.Normal.Dot(p) - plane.Offset).Sign;
@@ -14,30 +13,6 @@ public sealed class SideFilterTests
     {
         var (x, y, z) = (Bsp.Approximate.Near(p.X), Bsp.Approximate.Near(p.Y), Bsp.Approximate.Near(p.Z));
         return Bsp.Approximate.Of(plane).Side(plane, p, x, y, z);
-    }
-
-    // The planes of 200 triangles of a sphere, against each vertex of the sphere: about 400,000 sides.
-    [Fact]
-    public void The_Filter_Gives_The_Exact_Side_Of_Each_Vertex_Of_A_Sphere()
-    {
-        var (positions, triangles) = CreateSphereCommandHandler.Mesh(6);
-        var vertices = Enumerable.Range(0, positions.Length / 3)
-            .Select(i => Vector3R.FromDoubles(positions[3 * i], positions[(3 * i) + 1], positions[(3 * i) + 2])).ToArray();
-        var mismatches = 0;
-        var zeros = 0;
-        for (var t = 0; t < triangles.Length; t += 3 * (triangles.Length / 3 / 200))
-        {
-            var plane = PlaneR.Through(vertices[triangles[t]], vertices[triangles[t + 1]], vertices[triangles[t + 2]])!.Value;
-            foreach (var vertex in vertices)
-            {
-                var exact = Exact(plane, vertex);
-                zeros += exact == 0 ? 1 : 0;
-                mismatches += exact == Filtered(plane, vertex) ? 0 : 1;
-            }
-        }
-
-        Assert.Equal(0, mismatches);
-        Assert.True(zeros > 0, "No vertex was on a plane, so the exact branch was not tried.");
     }
 
     // A point exactly on a plane, and a point 2^-200 from it on each side: the doubles cannot see the distance, so the

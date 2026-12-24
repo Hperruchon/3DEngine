@@ -7,16 +7,12 @@ using Engine.Core.Geometry;
 using Engine.Core.Hosting;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
-using Engine.Kernel;
 using Engine.Tests.Geometry;
 
 namespace Engine.Tests.Commands;
 
 // The sphere and the torus are closed meshes that the engine makes (ADR-0089 item 5, phase K5d, TASK-0289). The refusals,
-// the record of the inputs, the meshes from the unit 64-gon of ADR-0040, the face surface, and a cut of a plate.
-// TASK-0457 (phase P0.186): the cut of a plate counts the booleans of the kernel, so the class runs in the collection "kept
-// booleans", alone (Engine.Tests/Features/KeptBooleanCollection.cs).
-[Collection("kept booleans")]
+// the record of the inputs, the meshes from the unit 64-gon of ADR-0040, and the face surface.
 public sealed class CreateSphereAndTorusCommandTests
 {
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
@@ -151,37 +147,5 @@ public sealed class CreateSphereAndTorusCommandTests
         var (s, t) = (query.GetBoundingBox(new BodyHandle(sphere)), query.GetBoundingBox(new BodyHandle(torus)));
         Assert.Equal((5.0, -5.0, 5.0, 5.5), (s.MaxX, s.MinZ, s.MaxZ, t.MaxX));
         Assert.True(Math.Abs(t.MaxZ - 1.5) < 1e-12, $"{t.MaxZ}");
-    }
-
-    // TASK-0452 (register entry R-0073): the work of the cut and of its faces, as two counts of the kernel on this thread. Each
-    // bound is 1.5 times the count of today. TASK-0454 (phase P0.184): the command subtracts the sphere from the plate one
-    // time, and the query of the faces takes the kept result, so the counts are half the counts of TASK-0452 (13,875,936 and
-    // 189,876).
-    private const long CutSplits = 6_937_968;
-    private const long CutExactSigns = 94_938;
-
-    // A sphere at the middle of a plate cuts a hole with the name surface into +z and -z of the plate.
-    [NativeManifoldFact]
-    public async Task A_Sphere_Cuts_A_Hole_Of_One_Name()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 4 }), "bodyId");
-        var tool = Output(await Applied(session, new CreateSphereCommand { Radius = 5 }), "bodyId");
-        var (splits, exactSigns, booleans) = (Bsp.SplitsOnThisThread, Bsp.ExactSignsOnThisThread, PlanarBoolean.BooleansOnThisThread);
-        var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = plate, SubtrahendBodyId = tool }), "bodyId");
-
-        var faces = await Faces(session, cut);
-        (splits, exactSigns, booleans) = (Bsp.SplitsOnThisThread - splits, Bsp.ExactSignsOnThisThread - exactSigns, PlanarBoolean.BooleansOnThisThread - booleans);
-
-        // ADR-0089 item 6: the cut took about 3 minutes before the filter of doubles of TASK-0289. TASK-0435 (phase P0.173):
-        // no time decides the test (ADR-0173 item 4), so the limit of 300 s of TASK-0300 is gone. TASK-0452: the counts of
-        // the splits of a polygon by a plane and of the exact signs hold that work. The command and the query complete on
-        // this thread, so a count of zero says that the work went to another thread, and the test fails then too.
-        Assert.Equal((1, 1), (faces.Single(f => f.Reference == new DatumReference(plate, "+z", null)).Holes, faces.Single(f => f.Reference == new DatumReference(plate, "-z", null)).Holes));
-        Assert.Contains(faces, f => f.Reference == new DatumReference(tool, "surface", null));
-        Assert.Equal(1, booleans);
-        Assert.True(splits > 0 && splits <= CutSplits * 3 / 2, $"The cut split {splits} polygons; the bound is 1.5 times {CutSplits}.");
-        Assert.True(exactSigns > 0 && exactSigns <= CutExactSigns * 3 / 2, $"The cut computed {exactSigns} exact signs; the bound is 1.5 times {CutExactSigns}.");
     }
 }

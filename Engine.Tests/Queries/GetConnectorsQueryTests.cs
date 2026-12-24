@@ -170,12 +170,10 @@ public sealed class GetConnectorsQueryTests
         AssertPlane(Face(moved, small, "-z"), (1, 5, 3), (0, 1, 0));
     }
 
-    // Items 4 and 5: an extrude by 5 of a circle of radius 3 about (2, 1) is a cylinder with its axis from (2, 1, 0) along z.
-    // Its start is a plane with the normal -z and its end a plane at z = 5. The side of a cone, the surface of a sphere and
-    // of a torus, and the side of an arc of a profile are curved faces with no frame; the base of the cone and the sides of
-    // the lines of the profile are planes.
+    // Item 5: an extrude by 5 of a circle of radius 3 about (2, 1) is a cylinder: its side has the item of the circle in its name, and
+    // its axis goes from the start (2, 1, 0) along z.
     [NativeManifoldFact]
-    public async Task An_Extrude_Of_A_Circle_Gives_Its_Axis_And_Each_Other_Curved_Face_Has_No_Frame()
+    public async Task An_Extrude_Of_A_Circle_Gives_Its_Axis_And_Its_Item()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = NewSession(backend);
@@ -184,42 +182,45 @@ public sealed class GetConnectorsQueryTests
         var circle = Output(await Applied(session, new AddSketchCircleCommand { SketchId = sketch, CenterPointId = centre, Radius = 3 }), "circleId");
         var disc = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 5 }));
 
-        var info = await Connectors(session, disc);
-        Assert.Equal(await FaceNames(session, disc), [.. info.Faces.Select(face => face.Reference)]);
         Assert.Equal(new FaceConnector(new DatumReference(disc, "side", circle), ConnectorKind.Cylinder, new DatumPoint(2, 1, 0), new DatumAxis(0, 0, 1), 3),
-            Face(info, disc, "side", circle));
-        AssertPlane(Face(info, disc, "start"), (2, 1, 0), (0, 0, -1));
-        AssertPlane(Face(info, disc, "end"), (2, 1, 5), (0, 0, 1));
-
-        var cone = Output(await Applied(session, new CreateConeCommand { Radius = 3, Height = 4 }));
-        var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 2 }));
-        var torus = Output(await Applied(session, new CreateTorusCommand { Radius = 10, TubeRadius = 2 }));
-        var (arc, arcItem, lines) = await ArcExtrude(session);
-
-        var coneFaces = await Connectors(session, cone);
-        AssertCurved(Face(coneFaces, cone, "side"));
-        AssertPlane(Face(coneFaces, cone, "-z"), (0, 0, -2), (0, 0, -1));
-        AssertCurved(Assert.Single((await Connectors(session, sphere)).Faces));
-        AssertCurved(Assert.Single((await Connectors(session, torus)).Faces));
-        var arcFaces = await Connectors(session, arc);
-        AssertCurved(Face(arcFaces, arc, "side", arcItem));
-        Assert.Equal(new FaceConnector(new DatumReference(arc, "side", lines[2]), ConnectorKind.Plane, new DatumPoint(0, 5, 2), new DatumAxis(-1, 0, 0), null),
-            Face(arcFaces, arc, "side", lines[2]));
+            Face(await Connectors(session, disc), disc, "side", circle));
     }
 
-    // The extrude by 4 of the square (0, 0), (10, 0), (10, 10), (0, 10) whose right side is a half circle about (10, 5),
-    // from (10, 0) to (10, 10). The body, the item of the arc, and the lines from (0, 0) to (10, 0), from (10, 10) to
-    // (0, 10), and from (0, 10) to (0, 0).
-    private static async Task<(Guid Body, Guid Arc, Guid[] Lines)> ArcExtrude(DocumentSession session)
+    // Item 5: a curved face that is not the whole side of a cylinder has no frame: the side of a cone, and the side of an arc of a
+    // profile. The base of the cone and the side of the line of the profile are planes. The profile is the arc about the origin from
+    // (25, 0) to (24, 7) with its chord, so its side has few facets.
+    [NativeManifoldFact]
+    public async Task The_Side_Of_A_Cone_And_Of_An_Arc_Have_No_Frame()
     {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var cone = await Connectors(session, Output(await Applied(session, new CreateConeCommand { Radius = 3, Height = 4 })));
+        AssertCurved(Assert.Single(cone.Faces, face => face.Reference.Element == "side"));
+        AssertPlane(Assert.Single(cone.Faces, face => face.Reference.Element == "-z"), (0, 0, -2), (0, 0, -1));
+
         var sketch = Output(await Applied(session, new CreateSketchCommand { DatumId = Datums.XY.Id }), "sketchId");
         async Task<Guid> Point(double x, double y) => Output(await Applied(session, new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }), "pointId");
-        var (p0, p1, p2, p3, centre) = (await Point(0, 0), await Point(10, 0), await Point(10, 10), await Point(0, 10), await Point(10, 5));
-        var lines = new List<Guid>();
-        foreach (var (start, end) in new[] { (p0, p1), (p2, p3), (p3, p0) })
-            lines.Add(Output(await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = start, EndPointId = end }), "lineId"));
-        var arc = Output(await Applied(session, new AddSketchArcCommand { SketchId = sketch, CenterPointId = centre, StartPointId = p1, EndPointId = p2 }), "arcId");
-        return (Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 4 })), arc, [.. lines]);
+        var (centre, start, end) = (await Point(0, 0), await Point(25, 0), await Point(24, 7));
+        var arc = Output(await Applied(session, new AddSketchArcCommand { SketchId = sketch, CenterPointId = centre, StartPointId = start, EndPointId = end }), "arcId");
+        var line = Output(await Applied(session, new AddSketchLineCommand { SketchId = sketch, StartPointId = end, EndPointId = start }), "lineId");
+        var body = Output(await Applied(session, new ExtrudeCommand { SketchId = sketch, Distance = 1 }));
+
+        var info = await Connectors(session, body);
+        AssertCurved(Face(info, body, "side", arc));
+        Assert.Equal(new DatumPoint(24.5, 3.5, 0.5), Face(info, body, "side", line).Point);
+    }
+
+    // Item 5: the surface of a sphere has no frame, although the design has its curve, so no joint takes it. The solid of a sphere has
+    // 3,968 triangles, so the six faces of a small box stand for them, each with the name of the surface.
+    [NativeManifoldFact]
+    public async Task The_Surface_Of_A_Sphere_Has_No_Frame()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 2 }));
+        var small = new KernelSolid([.. KernelSolid.Box(sphere, 2, 2, 2).Polygons.Select(polygon => polygon with { Tag = new FaceTag(sphere, "surface") })]);
+
+        AssertCurved(Assert.Single(await session.Read((document, _) => GetConnectorsQueryHandler.Faces(SectionView.Live(document), sphere, small))));
     }
 
     // Item 3: the datums of a body are the named datums whose reference is on a feature with the body at the end of its

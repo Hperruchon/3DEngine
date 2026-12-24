@@ -152,3 +152,5 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
 
 - 2026-12-15 · TASK-0558 · Accepted with the four answers of the owner of 2026-12-15. Amends ADR-0054 item 5 and ADR-0229
   item 1. Corrects finding V247.
+- 2026-12-24 · TASK-0645 · The test of the collar on the lamp is gone (ADR-0290 item 3). `PrimitiveSizeTests` holds the same rules on small bodies:
+  the rebuild of the end of the chain, and the check of a pair with the new size.

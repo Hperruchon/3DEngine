@@ -283,45 +283,6 @@ public sealed class ProposalPreviewTests
         Unchanged(before, await Read(served.Host));
     }
 
-    // P15b item 10 (Q4 A): a pair above the bound of work of the preview (ADR-0188 item 8) has the state limit, with
-    // E-CHECK-WORK-LIMIT and no answer of a check. A body that the proposal adds counts as apart before it, so the pair is a
-    // difference. TASK-0513: the fork gets a bound of 1,000 tests, so the work of the test does not depend on PreviewWork.Most;
-    // two spheres 10 mm apart already need about 1,100 tests, so the place of the second sphere does not change the state.
-    // Since K24 (ADR-0206 item 3) the check counts its tests as they run, and two spheres in the same place used the whole
-    // bound of 150,000 tests before the state limit: more than 60 s on a Linux runner of the pipeline (run 47293363263).
-    [NativeManifoldFact]
-    public async Task A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = new DocumentSession(Engine.Core.Hosting.EngineHosting.CreateDefault(backend));
-        Guid first;
-        ForkSource source;
-        try
-        {
-            first = BookcaseCase.Output(await BookcaseCase.Applied(session, new CreateSphereCommand { Radius = 10 }));
-            source = await session.Read((document, _) => ForkSource.Of(document));
-        }
-        finally
-        {
-            session.Close();
-        }
-
-        var second = new CreateSphereCommand { Radius = 10 };
-        var made = second.CommandId;
-        var preview = await DocumentFork.Run(source, [second], Native, null, default, 0, 1_000);
-
-        Assert.Null(preview.FailedIndex);
-        var pair = Assert.Single(preview.Checks!);
-        Assert.Equal(new[] { first, made }.Order(), new[] { pair.BodyIdA, pair.BodyIdB });
-        Assert.Null(pair.Before);
-        Assert.Equal(PairStates.Limit, pair.After!.State);
-        Assert.Equal(DiagnosticCodes.CheckWorkLimit, pair.After.Error?.Code);
-        Assert.Null(pair.After.Check);
-        var measure = Assert.Single(preview.Measures!);
-        Assert.Equal(made, measure.BodyId);
-        Assert.True(measure.After.Mass!.Volume > 0);
-    }
-
     // Finding E267 of the codebase review of 2026-12-06 (TASK-0552), the probe of reviewer A: a mesh of 40,000 triangles and a box A
     // in the Document, and a proposal that adds a box X at the place of A. The piece limit refuses the pair (mesh, X) before any
     // test (ADR-0206 item 4), so it spends no work of the preview: the pair (A, X) is checked and overlaps. Before TASK-0552 it had

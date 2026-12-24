@@ -8,15 +8,13 @@ using Engine.Core.Hosting;
 using Engine.Core.Persistence;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
-using Engine.Tests.Assembly;
 using Engine.Tests.Geometry;
 
 namespace Engine.Tests.Commands;
 
 // ADR-0245 (phase P12, TASK-0558): SetBoxSize and SetCylinderSize. The new size of a live box, an undo and a redo, the
-// refusals, the size in effect in GetFeatures, a replay of the log, a cylinder that a Union consumed, a datum on a face of a
-// box, and the acceptance of row P12: the collar of the knob of the lamp gets a new diameter, the knob rebuilds, and the
-// check of the assembly reads the new knob.
+// refusals, the size in effect in GetFeatures, a replay of the log, a cylinder that a Union consumed, and a datum on a face of
+// a box.
 public sealed class PrimitiveSizeTests
 {
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
@@ -64,6 +62,22 @@ public sealed class PrimitiveSizeTests
         Assert.Equal((12.0, 22.0, 32.0), Size(await Box(session, box)));
     }
 
+    // A new size keeps the place of the box, and the size of the create comes back when a command gives it again.
+    [Fact]
+    public async Task A_Placed_Box_Keeps_Its_Place_And_Takes_Its_First_Size_Again()
+    {
+        var session = NewSession(new InProcessMeshBackend());
+        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 }), "bodyId");
+        await Applied(session, new PlaceBodyCommand { BodyId = box, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 10, Dy = 0, Dz = 0 });
+
+        foreach (var size in new[] { 4.0, 2.0 })
+        {
+            await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = size, SizeY = 2, SizeZ = 2 });
+            var now = await Box(session, box);
+            Assert.Equal((10 - (size / 2), 10 + (size / 2)), (now.MinX, now.MaxX));
+        }
+    }
+
     // The in-process backend makes no cylinder, so each test with a cylinder uses the native backend.
     [NativeManifoldFact]
     public async Task The_Last_Size_In_Effect_Wins_And_A_Cylinder_Gives_Its_Radius_And_Height()
@@ -84,6 +98,36 @@ public sealed class PrimitiveSizeTests
         var rows = await Features(session);
         Assert.Equal(new Dictionary<string, double> { ["radius"] = 5, ["height"] = 9 }, rows.Single(feature => feature.FeatureId == cylinder).Values);
         Assert.All(rows.Where(feature => feature.FeatureId != box && feature.FeatureId != cylinder), feature => Assert.Null(feature.Values));
+    }
+
+    // The check of a pair reads the size in effect of a cylinder and of a box, and not the size of the create. The cylinder is
+    // about the origin with the radius 1, then 2. The box goes to x = 4, and its size on x is 2, then 3. So the gap is 0.5, and
+    // it is 1.5 with the old cylinder and 1 with the old box.
+    [NativeManifoldFact]
+    public async Task The_Check_Of_A_Pair_Reads_The_New_Size()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 1, Height = 2 }), "bodyId");
+        var box = Output(await Applied(session, new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 }), "bodyId");
+        await Applied(session, new TranslateCommand { BodyId = box, Dx = 4, Dy = 0, Dz = 0 });
+        await Applied(session, new SetCylinderSizeCommand { CylinderId = cylinder, Radius = 2, Height = 2 });
+        await Applied(session, new SetBoxSizeCommand { BoxId = box, SizeX = 3, SizeY = 2, SizeZ = 2 });
+
+        var pair = await OnePair(session);
+        Assert.Equal((PairClass.Apart, 0.5), (pair.Class, Math.Round(pair.Gap, 9)));
+
+        // With the radius 3 the cylinder goes into the box, and that is a fault.
+        await Applied(session, new SetCylinderSizeCommand { CylinderId = cylinder, Radius = 3, Height = 2 });
+        pair = await OnePair(session);
+        Assert.Equal((PairClass.Overlapping, true), (pair.Class, pair.Fault));
+    }
+
+    private static async Task<PairCheck> OnePair(DocumentSession session)
+    {
+        var result = await session.Query<InterferenceInfo>(new CheckInterferenceQuery());
+        Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
+        return Assert.Single(result.Result!.Pairs);
     }
 
     [NativeManifoldFact]
@@ -211,43 +255,5 @@ public sealed class PrimitiveSizeTests
         public BackendIdentity Identity => inner.Identity;
 
         public T? TryGet<T>() where T : class => Off && typeof(T) == typeof(IMeshOps) ? null : inner.TryGet<T>();
-    }
-
-    // The acceptance of row P12: a new diameter of the collar of the knob rebuilds the knob, with no STL and no manual history,
-    // and the check of the assembly reads the new knob. A collar of 50 mm reaches the plate of the bracket; a collar of 12 mm,
-    // the size of the case, gives the old answer again.
-    [Trait(OneSystem.Trait, OneSystem.Linux)]
-    [NativeManifoldFact]
-    public async Task A_New_Diameter_Of_The_Collar_Rebuilds_The_Knob_And_The_Check_Reads_It()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var bodies = await LampSupportCase.Build(session);
-        var (knob, bracket) = (bodies[LampSupportCase.Knob], bodies[LampSupportCase.Bracket]);
-        var collar = (await Features(session)).Single(feature => feature.Kind == "CreateCylinder"
-            && feature.Values is { } values && values["radius"] == 6 && values["height"] == 5).FeatureId;
-        var first = await Pair(session, knob, bracket);
-        Assert.NotEqual(PairClass.Overlapping, first.Class);
-        var box = await Box(session, knob);
-
-        await Applied(session, new SetCylinderSizeCommand { CylinderId = collar, Radius = 25, Height = 5 });
-
-        var wide = await Box(session, knob);
-        Assert.Equal(-45, wide.MinZ, 6);
-        Assert.Equal(5, wide.MaxZ, 6);
-        var overlap = await Pair(session, knob, bracket);
-        Assert.Equal((PairClass.Overlapping, true), (overlap.Class, overlap.Fault));
-
-        await Applied(session, new SetCylinderSizeCommand { CylinderId = collar, Radius = 6, Height = 5 });
-
-        Assert.Equal(box, await Box(session, knob));
-        Assert.Equal(first.Class, (await Pair(session, knob, bracket)).Class);
-    }
-
-    private static async Task<PairCheck> Pair(DocumentSession session, Guid a, Guid b)
-    {
-        var result = await session.Query<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{a},{b}" });
-        Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
-        return Assert.Single(result.Result!.Pairs);
     }
 }

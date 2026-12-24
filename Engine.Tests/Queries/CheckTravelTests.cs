@@ -148,68 +148,60 @@ public sealed class CheckTravelTests
         Assert.Equal(new JointValue(0, 1, 0), travel.Upper);
     }
 
+    // A pivot on the scene of small boxes: a parent of 2 x 2 x 2 and a child of 2 x 1 x 1, whose far corner turns at a radius of √1.25.
+    // The value of the pivot is its lower limit.
+    private static async Task<TravelInfo> SmallTravel(double lowerCos, double lowerSin, double upperCos, double upperSin)
+    {
+        var session = NewSession();
+        var parent = await Box(session, 2, 2, 2);
+        var child = await Box(session, 2, 1, 1);
+        var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
+        {
+            Cos = lowerCos, Sin = lowerSin, LowerCos = lowerCos, LowerSin = lowerSin, UpperCos = upperCos, UpperSin = upperSin,
+        }), "jointId");
+        return await Travel(session, joint);
+    }
+
     // Finding E259 of the third codebase review of 2026-11-28 (TASK-0498): the limits (-1, 3) and (-7, 21) are one direction with two
     // lengths, so the travel is the lower limit only: one sample. Before TASK-0498 the doubles of the rest rounded to a turn just below
-    // a whole turn, and the travel turned near 360 degrees. A travel from (1, 0) to (0, -1) crosses a half turn and is free; ADR-0239
-    // item 2 gives it a sample at least at each millimetre of the arc of the far corner, three quarters of 2π √125 mm, about 52.7 mm.
+    // a whole turn, and the travel turned near 360 degrees.
     [Fact]
-    public async Task Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn()
+    public async Task Limits_Of_One_Direction_Have_One_Sample()
     {
-        async Task<TravelInfo> Pivot(double lowerCos, double lowerSin, double upperCos, double upperSin)
-        {
-            var session = NewSession();
-            var parent = await Box(session, 40, 30, 10);
-            var child = await Box(session, 20, 10, 6);
-            var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
-            {
-                Cos = lowerCos, Sin = lowerSin, LowerCos = lowerCos, LowerSin = lowerSin, UpperCos = upperCos, UpperSin = upperSin,
-            }), "jointId");
-            await Box(session, 6, 60, 4, 23, 0, 100);
-            return await Travel(session, joint);
-        }
+        var travel = await SmallTravel(-1, 3, -7, 21);
+        Assert.Equal((true, 1), (travel.Free, travel.Samples));
+    }
 
-        var single = await Pivot(-1, 3, -7, 21);
-        Assert.True(single.Free);
-        Assert.Equal(1, single.Samples);
-
-        var three = await Pivot(1, 0, 0, -1);
-        Assert.True(three.Free);
-        Assert.InRange(three.Samples, 54, 200);
+    // A travel from (1, 0) to (0, -1) turns three quarters of a turn, and not one quarter back. ADR-0239 item 2 gives it a sample at
+    // least at each millimetre of the arc of the far corner, three quarters of 2π √1.25 mm, about 5.3 mm. One quarter needs three.
+    [Fact]
+    public async Task A_Travel_Crosses_A_Half_Turn()
+    {
+        var travel = await SmallTravel(1, 0, 0, -1);
+        Assert.True(travel.Free);
+        Assert.InRange(travel.Samples, 7, 20);
     }
 
     // Finding E264 of the codebase review of 2026-11-29 (TASK-0502): the upper limit (1.9999999999999998, -5) is a very small turn
-    // clockwise of the lower limit (2, -5), so in exact numbers the travel is a turn just below a whole turn, and the value (1, 0)
-    // is in the limits. A block that the child overlaps at (1, 0) is a contact of that travel. Before TASK-0502 the doubles of the
-    // rest rounded to no turn, and the travel was free after one sample.
+    // clockwise of the lower limit (2, -5), so in exact numbers the travel is a turn just below a whole turn. A corner of the child is
+    // at y = 10 c - 5 s, which is 8.36 at the lower limit, and it turns to a block whose face is at y = 9. Before TASK-0502 the
+    // doubles of the rest rounded to no turn, and the travel was free after one sample.
     [Fact]
-    public async Task A_Travel_Just_Below_A_Whole_Turn_Meets_A_Body_On_Its_Way()
+    public async Task A_Travel_Just_Below_A_Whole_Turn_Meets_A_Body()
     {
-        var (lowerCos, lowerSin, upperCos, upperSin) = (2.0, -5.0, 1.9999999999999998, -5.0);
-        var limits = new JointLimits(new JointValue(lowerCos, lowerSin, 0), new JointValue(upperCos, upperSin, 0));
-        Assert.True(JointTree.InLimits(JointRecord.Pivot, new JointValue(1, 0, 0), limits));
-
-        async Task<(DocumentSession Session, Guid Joint)> Pivot()
+        var session = NewSession();
+        var parent = await Box(session, 40, 30, 10);
+        var child = await Box(session, 20, 10, 6);
+        var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
         {
-            var session = NewSession();
-            var parent = await Box(session, 40, 30, 10);
-            var child = await Box(session, 20, 10, 6);
-            var joint = Output(await Applied(session, Joint(JointRecord.Pivot, parent, "+x", child, "-z") with
-            {
-                Cos = lowerCos, Sin = lowerSin, LowerCos = lowerCos, LowerSin = lowerSin, UpperCos = upperCos, UpperSin = upperSin,
-            }), "jointId");
-            return (session, joint);
-        }
+            Cos = 2, Sin = -5, LowerCos = 2, LowerSin = -5, UpperCos = 1.9999999999999998, UpperSin = -5,
+        }), "jointId");
+        await Box(session, 6, 2, 6, 23, 10, -7);
 
-        var (blocked, joint) = await Pivot();
-        await Box(blocked, 6, 2, 2, 23, 8, 0);
-        var travel = await Travel(blocked, joint);
+        var travel = await Travel(session, joint, 0.1);
+
         Assert.False(travel.Free);
-        Assert.True(JointTree.InLimits(JointRecord.Pivot, travel.Contact!, limits));
-
-        var (open, free) = await Pivot();
-        var whole = await Travel(open, free);
-        Assert.True(whole.Free);
-        Assert.InRange(whole.Samples, 3, CheckTravelQueryHandler.SampleLimit);
+        Assert.InRange((10 * travel.Contact!.Cos) - (5 * travel.Contact.Sin), 8.9 - 1e-9, 9 + 1e-9);
     }
 
     // Item 3: a body that overlaps a turning body at the lower limit is a contact at the lower limit, with the gap 0.
@@ -227,21 +219,22 @@ public sealed class CheckTravelTests
         Assert.Equal(1, travel.Samples);
     }
 
-    // Item 2: each body under the child through a tight joint turns too. A box on the face "+x" of the child reaches a radius of
-    // about 14.1, and the bar at z = 12.5 is beyond the radius of the child, about 11.2: the travel meets the bar with the box only.
+    // Item 2: each body under the child through a tight joint turns too, and the contact names it. A box of 4 on the face "+x" of the
+    // child has its far corner at a radius of √200 and at z = 14 s + 2 c. The lower face of a bar is at z = 2.5, and the bar starts at
+    // y = 12, beyond the radius of the child, √125: only the box can meet it.
     [Fact]
-    public async Task A_Body_Under_The_Child_Turns_With_It()
+    public async Task A_Body_Under_The_Child_Turns_With_It_And_Is_Named()
     {
         var (session, _, child, joint) = await Scene();
-        await Box(session, 6, 2, 0.5, 23, 0, 12.75);
-        Assert.True((await Travel(session, joint)).Free);
-
         var end = await Box(session, 4, 4, 4);
         await Applied(session, Joint(JointRecord.Fixed, child, "+x", end, "-z"));
-        var travel = await Travel(session, joint);
+        var bar = await Box(session, 6, 2, 2, 23, 13, 3.5);
 
-        Assert.False(travel.Free);
-        Assert.Equal(end, travel.MovingBodyId);
+        var travel = await Travel(session, joint, 0.1);
+
+        Assert.Equal((false, end, bar), (travel.Free, travel.MovingBodyId!.Value, travel.FixedBodyId!.Value));
+        Assert.InRange((14 * travel.Contact!.Sin) + (2 * travel.Contact.Cos), 2.4 - 1e-9, 2.5 + 1e-9);
+        Assert.InRange(travel.Radius, Math.Sqrt(200) - 1e-9, Math.Sqrt(200) + 1e-9);
     }
 
     // Items 1, 3 and 5: a travel needs a pivot with limits and a finite tolerance above zero.

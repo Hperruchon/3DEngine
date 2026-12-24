@@ -17,8 +17,8 @@ using Xunit.Abstractions;
 
 namespace Engine.Tests.Assembly;
 
-// Row K10a (TASK-0429): the bookcase of the owner as the first case of K10, and the measure of 150 turns for register
-// entry R-0070. The builder is BookcaseCase. docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
+// Row K10a (TASK-0429): the bookcase of the owner as the first case of K10, and the measure of 150 placements for
+// register entry R-0070. The builder is BookcaseCase. docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
 // bodies; the fixture ScenarioFixtures.Bookcase holds the same table as criteria, apart from the builder, so a wrong size or
 // place in the builder fails a criterion (ADR-0244).
 //
@@ -74,115 +74,13 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
         Assert.Contains(@"<Compile Include=""..\..\Engine.Tests\Assembly\BookcaseCase.cs""", RepositoryFiles.Read("eng", "bookcase-compare", "BookcaseCompare.csproj"), StringComparison.Ordinal);
     }
 
-    // The measure of register entry R-0070 for the study of P11.0 (ADR-0126 item 3). Module 1 turns 150 times about the
-    // vertical axis through its front left edge, the point (-1700, -200, 0), as a door turns on its hinge. Module 1 is at
-    // the left end of the bookcase, so it turns out to the front and no other body is on its path; it is a box of three
-    // different lengths, so each length shows a change. A turn about a point that is not the origin is a Translate, a
-    // Rotate and a Translate (ADR-0112 item 9), so 150 turns are 450 commands.
-    //
-    // The turn is exact rational numbers, with no sine and no cosine function (CLAUDE.md, determinism rule 1). With
-    // t = 1/115, cos = (1 - t^2) / (1 + t^2) and sin = 2t / (1 + t^2), about 0.9965 degree. The quaternion (115, 0, 0, -1)
-    // gives that turn about -z: Rotation.FromQuaternion gives (w^2 - z^2) / s = 13224 / 13226 and 2wz / s = -230 / 13226,
-    // the same two fractions, each from one division. 150 turns give about 149.5 degrees.
-    //
-    // The test asserts only what is stable: the count of bodies and of commands, the exact box of the turned body within a
-    // bound, the 18 other boxes, and that a replay of the log gives the same bodies and boxes. It writes the times, the
-    // change of each length and the size of the exact numbers of the owned kernel to the output; no time decides the
-    // test (ADR-0173 item 4).
-    [NativeManifoldFact]
-    public async Task One_Hundred_And_Fifty_Turns_Of_A_Module_About_Its_Hinge_Keep_Its_Box_And_Replay_The_Same()
-    {
-        const int Turns = 150;
-        const double W = 115, Z = -1;
-        const string Name = "Module 1 - volume indicatif";
-        (double X, double Y) hinge = (-1700, -200);
-
-        var turn = Rotation.FromQuaternion(W, 0, 0, Z)!.Value;
-        Assert.Equal((13224.0 / 13226, -230.0 / 13226), (turn.Xx, turn.Xy));
-        Assert.Equal((230.0 / 13226, 13224.0 / 13226, 1.0), (turn.Yx, turn.Yy, turn.Zz));
-
-        var path = Path.Combine(_folder, "turns" + DocumentFile.Extension);
-        SortedDictionary<string, Aabb> boxes;
-        List<BodyRecord> records;
-        Guid body;
-        long version;
-        TimeSpan time;
-        using (var backend = new ManifoldGeometryBackend())
-        {
-            var session = NewSession(backend);
-            DocumentFile.Create(session, path);
-            body = (await BookcaseCase.Build(session))[Name];
-            var before = await Boxes(session);
-
-            var clock = Stopwatch.StartNew();
-            for (var i = 0; i < Turns; i++)
-            {
-                var there = BookcaseCase.Output(await BookcaseCase.Applied(session, new TranslateCommand { BodyId = body, Dx = -hinge.X, Dy = -hinge.Y, Dz = 0 }));
-                var turned = BookcaseCase.Output(await BookcaseCase.Applied(session, new RotateCommand { BodyId = there, Qw = W, Qx = 0, Qy = 0, Qz = Z }));
-                body = BookcaseCase.Output(await BookcaseCase.Applied(session, new TranslateCommand { BodyId = turned, Dx = hinge.X, Dy = hinge.Y, Dz = 0 }));
-            }
-
-            time = clock.Elapsed;
-            boxes = await Boxes(session);
-            records = await session.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
-            version = await session.Read((document, _) => document.Version);
-            clock.Restart();
-            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body));
-            var kernelTime = clock.Elapsed;
-            Assert.True(solid is not null, reason);
-            var faces = await session.Query<FacesInfo>(new GetFacesQuery { BodyId = body });
-            Assert.True(faces.Error is null, faces.Error?.Message);
-            session.Close();
-
-            foreach (var (name, box) in before.Where(pair => pair.Key != Name))
-                Assert.Equal(box, boxes[name]);
-            Report(solid!, faces.Result!, before[Name], boxes[Name], time, kernelTime);
-        }
-
-        // 19 bodies stay: each command consumes its source. The log holds 57 commands of the builder and 450 of the turns.
-        Assert.Equal(19, records.Count);
-        Assert.Equal(57 + 450, version);
-        Assert.Contains(records, record => record.Handle.Id == body && record.Name == Name);
-
-        // The exact box of the module after the turns, from the exact turn (115 - i)^2 / 13226 to the power 150, with
-        // BigInteger and Rational only. The engine rounds each of the nine numbers of a turn to a double (relative error at
-        // most 2^-53), and each Translate and Rotate rounds each coordinate, which is less than 4096 mm, to a double (at
-        // most 2^-42 mm). Over 450 commands that is less than 450 * (2^-42 + 3 * 4096 * 2^-53) mm, below 1e-9 mm. The bound
-        // 1e-6 mm is far above it and far below a size that a person can make or measure.
-        var expected = ExactBox(hinge, 800, 400, 1000, Turns);
-        var actual = boxes[Name];
-        double[] got = [actual.MinX, actual.MinY, actual.MinZ, actual.MaxX, actual.MaxY, actual.MaxZ];
-        double[] want = [expected.MinX, expected.MinY, expected.MinZ, expected.MaxX, expected.MaxY, expected.MaxZ];
-        output.WriteLine($"The largest difference between a bound of the box and the exact turn: {Enumerable.Range(0, 6).Max(i => Math.Abs(got[i] - want[i])).ToString("R", CultureInfo.InvariantCulture)} mm.");
-        for (var i = 0; i < 6; i++)
-            Assert.True(Math.Abs(got[i] - want[i]) <= 1e-6, $"Bound {i} of the turned module is {got[i]:R}, and the exact turn gives {want[i]:R}.");
-        Assert.Equal((0.0, 1000.0), (actual.MinZ, actual.MaxZ));
-
-        // A replay of the log in a new session gives the same bodies and the same boxes, bit for bit.
-        using (var backend = new ManifoldGeometryBackend())
-        {
-            var replay = NewSession(backend);
-            var clock = Stopwatch.StartNew();
-            var warnings = await DocumentFile.Open(replay, path);
-            var replayTime = clock.Elapsed;
-            var replayed = await replay.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
-            var reboxes = await Boxes(replay);
-            replay.Close();
-
-            output.WriteLine($"The replay of the {version} commands of the log: {replayTime.TotalMilliseconds.ToString("F0", CultureInfo.InvariantCulture)} ms.");
-            Assert.Empty(warnings);
-            Assert.Equal(records, replayed);
-            Assert.Equal(boxes, reboxes);
-        }
-    }
-
-    // ADR-0191 item 5 and the answer Q7 A of the owner (phase P11.0, TASK-0474): the measure above again with PlaceBody. Each
-    // of the 150 turns is one absolute PlaceBody of the module, as a joint or an agent gives it: the client computes the
+    // ADR-0191 item 5 and the answer Q7 A of the owner (phase P11.0, TASK-0474): 150 turns with PlaceBody. Each of the
+    // 150 turns is one absolute PlaceBody of the module, as a joint or an agent gives it: the client computes the
     // quaternion of n turns, (115 - i)^n with BigInteger divided by 115^n, and the offset h - R h of the turn about the hinge
     // h, in doubles. The body keeps its handle and its shape, so the owned kernel applies one placement to the box of the
     // builder, and the exact numbers grow by one product, not by one product for each turn. The test asserts the box within
-    // the bound of the test above, the bodies, the commands and the replay, and that the longest numerator of a coordinate has
-    // fewer than 200 digits (2576 after 150 Rotate steps). It writes the times and the sizes to the output.
+    // 0.000001 mm of the exact turn, the bodies, the commands and the replay, and that the longest numerator of a coordinate has
+    // fewer than 200 digits. It writes the times and the sizes to the output.
     [NativeManifoldFact]
     public async Task One_Hundred_And_Fifty_Placements_Of_A_Module_About_Its_Hinge_Keep_Its_Box_And_Small_Numbers()
     {
@@ -232,7 +130,7 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
                 Assert.Equal(box, boxes[name]);
             var digits = solid!.Polygons.SelectMany(polygon => polygon.Vertices).SelectMany(v => new[] { v.X, v.Y, v.Z })
                 .Max(c => BigInteger.Abs(c.Numerator).ToString(CultureInfo.InvariantCulture).Length);
-            Report(solid, faces.Result!, before[Name], boxes[Name], time, kernelTime, "the 150 placements (150 commands)");
+            Report(solid, faces.Result!, before[Name], boxes[Name], time, kernelTime);
             Assert.True(digits < 200, $"The longest numerator of a coordinate has {digits} digits.");
         }
 
@@ -283,10 +181,10 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
         return new Aabb(corners.Min(c => c.Item1), corners.Min(c => c.Item2), 0, corners.Max(c => c.Item1), corners.Max(c => c.Item2), z);
     }
 
-    // The output of the measure: the time of the turns, the change of each length of the box, and the size of the exact
+    // The output of the measure: the time of the placements, the change of each length of the box, and the size of the exact
     // numbers of the owned kernel. No public query gives the exact numbers; the test reads the solid of the owned kernel
     // through the internal KernelProjection, as GetFacesTests does.
-    private void Report(KernelSolid solid, FacesInfo faces, Aabb start, Aabb end, TimeSpan time, TimeSpan kernelTime, string turns = "the 150 turns (450 commands)")
+    private void Report(KernelSolid solid, FacesInfo faces, Aabb start, Aabb end, TimeSpan time, TimeSpan kernelTime)
     {
         var vertices = solid.Polygons.SelectMany(polygon => polygon.Vertices).ToList();
         var coordinates = vertices.SelectMany(v => new[] { v.X, v.Y, v.Z }).ToList();
@@ -310,7 +208,7 @@ public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
 
         var edgeChange = faces.Edges.Max(e => new[] { 800.0, 400.0, 1000.0 }.Min(n => Math.Abs(e.Length - n)));
         var f = CultureInfo.InvariantCulture;
-        output.WriteLine($"The time of {turns}: {time.TotalMilliseconds.ToString("F0", f)} ms.");
+        output.WriteLine($"The time of the 150 placements: {time.TotalMilliseconds.ToString("F0", f)} ms.");
         output.WriteLine($"The time of the first read of the solid of the owned kernel after the turns: {kernelTime.TotalMilliseconds.ToString("F0", f)} ms.");
         output.WriteLine($"The box at the start: {Text(start)}. The box after the turns: {Text(end)}.");
         output.WriteLine($"The size of the box on z: {(end.MaxZ - end.MinZ).ToString("R", f)} (1000 at the start).");

@@ -26,7 +26,7 @@ namespace Engine.Tests.Http;
 public sealed class AgentForkTests(ITestOutputHelper output)
 {
     // ADR-0220 item 3: the limit of the time of one replay of the fork at a commit of the person, with 40 commands of the agent,
-    // on the shelf and on the SIXpack. The measure of TASK-0529 gave a time far below it (ADR-0220 item 3 gives the numbers), so
+    // on the SIXpack. The measure of TASK-0529 gave a time far below it (ADR-0220 item 3 gives the numbers), so
     // the fork from a checkpoint is not built. The limit holds a margin for a slow runner of continuous integration.
     internal static readonly TimeSpan ReplayLimit = TimeSpan.FromSeconds(2);
 
@@ -169,33 +169,6 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         Assert.Equal(HttpStatusCode.NoContent, (await Send(served, HttpMethod.Delete, "/fork")).Status);
         Assert.Null(served.Host.Fork!.Count());
         Assert.Equal(HttpStatusCode.NotFound, (await Send(served, HttpMethod.Get, "/fork")).Status);
-    }
-
-    // Item 4: the fork takes no Undo and no Redo, and keeps at most 256 commands. A command that the fork refuses does not join
-    // the list.
-    [Fact]
-    public async Task The_Fork_Refuses_Undo_And_Holds_At_Most_256_Commands()
-    {
-        await using var served = await Served.Start(Managed);
-        await Ok(served, HttpMethod.Post, "/fork", "{}");
-        foreach (var name in new[] { "Undo", "Redo" })
-        {
-            var body = await Ok(served, HttpMethod.Post, "/fork/commands", $"{{\"name\":\"{name}\",\"schemaVersion\":1,\"parameters\":{{}}}}");
-            Assert.Equal("Rejected", body.GetProperty("status").GetString());
-            Assert.Equal(DiagnosticCodes.CommandGroupMove, Code(body));
-        }
-
-        var refused = await Ok(served, HttpMethod.Post, "/fork/commands", Rename(Guid.NewGuid(), "No body"));
-        Assert.Equal("Rejected", refused.GetProperty("status").GetString());
-        Assert.Equal(0, served.Host.Fork!.Count());
-
-        var box = await Applied(served, Box(Guid.NewGuid()));
-        for (var i = 1; i < AgentFork.MostCommands; i++)
-            await Applied(served, Rename(box, $"Box {i}"));
-        var (full, error) = await Send(served, HttpMethod.Post, "/fork/commands", Rename(box, "One more"));
-        Assert.Equal(HttpStatusCode.Conflict, full);
-        Assert.Equal(DiagnosticCodes.ApiForkFull, Code(error));
-        Assert.Equal(AgentFork.MostCommands, served.Host.Fork.Count());
     }
 
     // Items 4 and 5: the commands and the queries of the agent go to its fork, and the Document of the person does not change. The
@@ -367,57 +340,51 @@ public sealed class AgentForkTests(ITestOutputHelper output)
         Assert.Equal(0, plain.GetProperty("targets").GetArrayLength());
     }
 
-    // ADR-0220 items 3 and 5, and the acceptance of row P27 on the shelf: an agent builds a change of 40 commands on its fork,
-    // checks it with queries, and the person accepts it in one step; one Undo takes the whole change back. A commit of the person
-    // during the work moves the base, and the fork applies the commands again; the time of that replay is under the limit.
-    [NativeManifoldFact]
-    public async Task An_Agent_Builds_40_Commands_On_The_Shelf_And_The_Person_Accepts_Them_In_One_Step()
+    private static Task<(CommandResult? Result, string? Refusal)> Give(EngineHost host, Command command)
+        => host.Fork!.Apply(new ProposedCommand(command.Name, command.SchemaVersion, new Dictionary<string, JsonElement>(), command.CommandId, null), command, default);
+
+    // Items 3 and 5: the accept takes the commands of the agent out of the fork, and the fork works again on the new Document. One
+    // Undo of the person takes the whole change back.
+    [Fact]
+    public async Task An_Accept_Empties_The_Fork_And_Moves_Its_Base()
     {
-        await using var served = await Served.Start(Native, Native);
-        var shelf = await BookcaseCase.Build(served.Host.Session);
-        var before = await Count(served.Host);
-        var version = await Version(served.Host);
+        using var host = new EngineHost(Managed(), forks: Managed);
+        await host.Fork!.Open(default);
+        for (var size = 1; size <= 2; size++)
+            Assert.Equal(CommandStatus.Applied, (await Give(host, new CreateBoxCommand { SizeX = size, SizeY = 1, SizeZ = 1 })).Result!.Status);
+        var version = await Version(host);
+
+        var (proposal, _) = await host.Fork.AskReview("Two boxes", [], default);
+        var preview = await host.Proposals.Preview(proposal!.Id);
+        Assert.Equal(ProposalStates.Accepted, (await host.Proposals.Accept(proposal.Id, preview!.DocumentVersion))!.State);
+
+        var state = await host.Fork.State(default);
+        Assert.Equal((AgentFork.Working, version + 2, version + 2), (state!.State, state.BaseVersion, state.Version));
+        Assert.Empty(state.Commands);
+        Assert.Empty(state.Dropped);
+        Assert.Null(state.FailedIndex);
+
+        await host.Session.Apply(new UndoCommand());
+        Assert.Equal(0, await Count(host));
+    }
+
+    // Item 4: the fork takes 256 commands and refuses the next one with 409. The review takes them all, although a proposal of the
+    // route /proposals has at most 16. The commands make no geometry, and only the last one goes through the route, so the test is
+    // quick.
+    [Fact]
+    public async Task The_Fork_Refuses_The_Command_After_The_Limit()
+    {
+        await using var served = await Served.Start(Managed);
         await Ok(served, HttpMethod.Post, "/fork", "{}");
+        for (var i = 0; i < 256; i++)
+            Assert.Null((await Give(served.Host, new NoOpCommand { Echo = "" })).Refusal);
 
-        var boxes = new List<Guid>();
-        for (var i = 0; i < 20; i++)
-            boxes.Add(await Applied(served, Box(Guid.NewGuid(), 20 + i)));
-        for (var i = 0; i < 20; i++)
-            await Applied(served, Rename(boxes[i], $"Agent box {i + 1}"));
-        Assert.Equal(40, served.Host.Fork!.Count());
-        var bodies = await Ok(served, HttpMethod.Post, "/fork/queries", Bodies);
-        Assert.Equal(before + 20, bodies.GetProperty("result").GetProperty("bodies").GetArrayLength());
-        Assert.Equal(version, await Version(served.Host));
+        var (status, body) = await Send(served, HttpMethod.Post, "/fork/commands", Box(Guid.NewGuid()));
+        Assert.Equal((HttpStatusCode.Conflict, DiagnosticCodes.ApiForkFull), (status, Code(body)));
+        Assert.Equal(256, served.Host.Fork!.Count());
 
-        // A commit of the person: the fork applies its 40 commands again on the new base.
-        var replays = served.Host.Fork.Replays;
-        await BookcaseCase.Applied(served.Host.Session, new RenameBodyCommand { BodyId = shelf.Values.First(), NewName = "Renamed by the person" });
-        var state = await Ok(served, HttpMethod.Get, "/fork");
-        Assert.Equal(version + 1, state.GetProperty("baseVersion").GetInt64());
-        Assert.Equal(40, state.GetProperty("commands").GetArrayLength());
-        Assert.Equal(JsonValueKind.Null, state.GetProperty("failedIndex").ValueKind);
-        Assert.True(served.Host.Fork.Replays > replays);
-        output.WriteLine($"shelf: {version + 1} entries in the log, 40 commands of the agent, replay {served.Host.Fork.LastReplay.TotalMilliseconds:F0} ms");
-        Assert.True(served.Host.Fork.LastReplay < ReplayLimit, $"The replay took {served.Host.Fork.LastReplay}; the limit is {ReplayLimit} (ADR-0220 item 3).");
-
-        var proposal = await Ok(served, HttpMethod.Post, "/fork/review", "{\"summary\":\"Twenty boxes with names\"}");
-        var id = proposal.GetProperty("id").GetGuid();
-        var preview = await served.Host.Proposals.Preview(id) ?? throw new InvalidOperationException("No preview.");
-        Assert.Null(preview.FailedIndex);
-        var accepted = await served.Host.Proposals.Accept(id, preview.DocumentVersion);
-        Assert.Equal(ProposalStates.Accepted, accepted!.State);
-        Assert.Equal(before + 20, await Count(served.Host));
-
-        state = await Ok(served, HttpMethod.Get, "/fork");
-        Assert.Equal(AgentFork.Working, state.GetProperty("state").GetString());
-        Assert.Equal(0, state.GetProperty("commands").GetArrayLength());
-        Assert.Equal(JsonValueKind.Null, state.GetProperty("failedIndex").ValueKind);
-        Assert.Equal(0, state.GetProperty("dropped").GetArrayLength());
-        Assert.Equal(version + 41, state.GetProperty("baseVersion").GetInt64());
-
-        var undo = await served.Host.Session.Apply(new UndoCommand());
-        Assert.Equal(CommandStatus.Applied, undo.Status);
-        Assert.Equal(before, await Count(served.Host));
+        var (proposal, _) = await served.Host.Fork.AskReview("All the commands", [], default);
+        Assert.Equal(256, proposal?.Commands.Count);
     }
 
     // Item 3: a commit of the person that consumes a body of a command of the agent cuts the list there: failedIndex and

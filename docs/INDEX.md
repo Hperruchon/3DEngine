@@ -99,7 +99,7 @@ it is not correct and it must not be used.
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
 | `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
-| `eng/quick-check/slow-tests.txt` | The slow tests, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
+| `eng/quick-check/slow-tests.txt` | The few slow tests that have no small form, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
 | `eng/windows-folder/make-windows-folder.js` | The command that makes the folder that starts the desktop with a double click on Windows x64, with no .NET and no console. It downloads nothing (P0.276). |
 | `eng/windows-folder/check-windows-folder.js` | The check of that folder: no 32-bit file, no console, no need of an installed .NET, no absent file, and a shortcut that a copy keeps. `WindowsFolderTests` holds it. |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |

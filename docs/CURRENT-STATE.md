@@ -19971,3 +19971,31 @@ important: the command could delete a file of a person in the old folder. New te
 `3DEngine.ImageTests`). The test list holds 4314 (2669 in `Engine.Tests`). 35 planted faults of 35 made a test fail. Open entries:
 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
 Run 51680107455 of `654170fc` goes on.
+
+## v0.634 — The slow tests that the owner does not want are gone, and small tests hold their rules (P0.293, TASK-0645)
+
+The owner asked on 2026-12-24 to remove two groups of slow tests: the tests of whole objects (the shelf, the lamp), and the long tests
+of load and of wide comparisons. 42 tests left (ADR-0290 item 3). No program of the app changes.
+
+- A small test, of less than one second, holds each rule that lost its last guard. `tasks/TASK-0645-no-slow-tests.md` names it for each
+  removed test.
+- The eight tests of the shelf, the lamp and the fork took about 73 s, and their small tests take about 0.5 s.
+- The list of the slow tests has eight lines now: the four tools of the lanes, the commits and the judges, one test of promise 6, and
+  three tests of the window.
+
+Five agents wrote the small tests. Five other agents then planted 155 faults in the code of the app. More than 60
+of them failed no small test at first, and for at least 36 of these a removed test failed. These 36 now make a small test fail.
+
+These guards are weaker or gone now:
+
+- No test compares two methods on a sphere, on a cone or on the shelf. The small tests hold the faults that somebody thought of.
+- No quick test cuts a plate with a sphere through the commands.
+- No test sends many commands and queries at the same time to one session. A test shows that each call waits for its turn.
+- The limit of 2 s for the replay of the fork has a guard only when the files of the SIXpack are on the computer.
+- Two tests read the text of the source: the routes that must not read the Document, and the start of the server.
+- Nothing measures the work of the check of the real lamp. A test holds only the limit of the work.
+- The early release of the section by four methods of the session has no guard.
+- The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
+
+Test list: 12 fewer tests, so it holds 4302 (2657 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51680107455 of `654170fc` on main goes on. The runs of `4b537a48` and of `86046833` go on.
