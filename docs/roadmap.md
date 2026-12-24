@@ -866,6 +866,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.296 — Five rules make the run fast and stop work that is done two times. v0.636, TASK-0652.
 - B2.0 — The expected answers of block B2: the units, five bad data sheets and a thin wall. v0.637, TASK-0649.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
+- B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1547,7 +1548,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B4.0 | Answers of milestone 4. | 4 |
+| B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
 | B4.1 | Hollow a box and a cylinder. | 4 |
 | B4.2 | Hollow a drawn contour, with its rounds. | 4 |
 | B4.3 | Thinnest and thickest wall. Another agent than B4.1. | 4 |

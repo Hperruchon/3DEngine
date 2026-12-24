@@ -20084,3 +20084,21 @@ its own planted error. The review read the corrections one time and found nothin
 
 New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.639 — The expected answers of a hollow part exist before its code (B4.0, TASK-0651)
+
+`Engine.Tests/Hollow/Cases/` holds 65 cases for the rows B4.1 to B4.4, each with its row, its calculation and one planted error: 19 hollow
+bodies, 10 changes, 14 walls and 22 refusals. Their programmer must not change them. No program of the app changes, and no test reads
+these files yet.
+
+- A second agent calculated the first set again from the sheet: 32,992 mm3 and 1.586 mm came out again, and no number was different. The
+  volumes after the review have one calculation with its formula.
+- The bodies have their place in space, so a program that opens the wrong side, or that moves the kept inside, does not pass.
+- 1.586 mm is for true circles. A body with 64 facets for each turn gives 1.584 mm.
+- A round along the edge of the open face is accepted when its radius is less than the wall, if the outside is kept.
+
+The sheet does not say if a round that breaks through a wall is refused or shown as a fault (HOL-W13), and how thick a wall is where a
+round meets the rim (HOL-W14). B4.3 decides these two.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.

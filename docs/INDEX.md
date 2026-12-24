@@ -109,6 +109,7 @@ it is not correct and it must not be used.
 | `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Engine.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
 | `Engine.Tests/Data/Cases/` | The expected answers of block B2: the units, the bad data sheets with their texts, and the thin wall. Two agents calculated them from the plan. The rows B2.1 and B2.4 read them and must not change them (B2.0, TASK-0649). |
 | `Engine.Tests/Rounds/Cases/` | The expected answers of milestone 3: chamfers, rounds, corners, edits and refusals. The rows B3.1 to B3.4 read them and must not change them (B3.0, TASK-0650). |
+| `Engine.Tests/Hollow/Cases/` | The expected answers of milestone 4: hollow bodies, changes, walls and refusals. The rows B4.1 to B4.4 read them and must not change them (B4.0, TASK-0651). |
 | `eng/step-reader/` | The check that reads each STEP file of `StepSampleFilesTests` with Open CASCADE Technology (the npm package `occt-import-js`, pinned in `eng/step-reader/package-lock.json`) and compares its solids, faces and volume with the list. The step "Read the STEP files with Open CASCADE" of the pipeline runs it (ADR-0273, TASK-0592). |
 | `eng/report-failed-tests.js` | Writes the name and the message of each failed test as a public annotation when the step "Test" of the pipeline fails (TASK-0045). |
 | `eng/manifold-native/` | The packaging project for the native Manifold payload. |
