@@ -1,7 +1,7 @@
 ---
 id: 0643
 title: A merge waits for the quick check of the PC, and GitHub runs each test after the merge
-status: Active
+status: Done
 phase: P0.292
 opened: 2026-12-24
 depends-on: [0642]
