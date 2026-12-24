@@ -565,7 +565,7 @@
       ],
       "planted": [
         "Step 5 is left out: 2 copies with a pitch of 0.8 on 8.4, and 4 copies with a pitch of 17/15 on 11.",
-        "Step 5 compares with \"smaller\" in place of \"not larger\":  on 10, 3 copies with a pitch of 1.2, and they touch."
+        "Step 5 accepts a pitch that is equal to the width: on 10, 3 copies with a pitch of 1.2, and they touch."
       ]
     },
     {

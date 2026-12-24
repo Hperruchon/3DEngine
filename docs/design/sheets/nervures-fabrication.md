@@ -78,7 +78,7 @@ All records go in `Engine.Core/Commands`. They hold what the person typed, never
 - The client calculates the direction from a tapped edge. If he taps no edge, the row goes along the longest straight edge of the face. The copies then go along the other direction. [A]
 - The engine projects the direction on the face. It refuses a direction that is square to the face.
 - `skip` is a text list with commas, as the references of `AddRequirement`. In a row its items are numbers of copies: `2,5`. In a grid they are pairs, first direction then second direction: `2:3,4:1`. The numbers are the `i` of section 6.5: **the first copy is 0**. All copies left out: refused with `E-REPEAT-VALUE-INVALID`. A number that no copy has after a size change does nothing, and the message `W-REPEAT-CUT` names it.
-- "Low" and "high" follow the second direction e2 of section 6.5.
+- "Low" and "high" follow the second direction e2 of section 6.5. On two opposite sides, e2 points up on one side and down on the other side. The client exchanges the two values where e2 points down, so « Bas » is always the lower end. [A]
 
 **`SetRepeat`**: `repeatId` and the same values. The last `SetRepeat` in effect wins.
 
@@ -95,7 +95,7 @@ All records go in `Engine.Core/Commands`. They hold what the person typed, never
 | `E-REPEAT-FACE-NOT-FOUND` | the face does not exist |
 | `E-REPEAT-FACE-CURVED` | the face is not flat |
 | `E-REPEAT-VALUE-INVALID` | a size is zero or less, the wish is not larger than the width, or the direction is square to the face |
-| `E-REPEAT-NO-ROOM` | the usable length is less than one width, or a fixed row does not enter |
+| `E-REPEAT-NO-ROOM` | the usable length is less than one width, or a fixed row does not enter, or the copies of the count mode would touch |
 | `E-REPEAT-TOO-MANY` | more than 1000 copies (the limit of `PatternSteps.MostCopies`) |
 | `E-REPEAT-NOT-WHOLE` | a copy touches another shape, or a groove goes through |
 | `E-REPEAT-NOT-FOUND`, `E-REPEAT-ID-IN-USE` | `SetRepeat` names a wrong step, or the id is used |
@@ -142,12 +142,12 @@ A copy continues after an opening. A second repeat on the same face sees the fir
 - Groove: the tool starts at height / 8 outside the body. Subtract.
 
 **Two checks before the step is accepted.** Both are exact.
-1. Volume: the change of the volume is equal to the sum of the section x length of each piece.
+1. Volume: the change of the volume is equal to the sum of the exact volumes of the prisms above the face, calculated from their own corners. Do not compare with width x height x length: the record holds doubles, and the factor of each axis is rounded, so a correct part would be refused (case REP-19).
 2. Whole faces: each top of a rib and each floor of a groove exists, with its full area width x length.
 
 Check 1 alone is not sufficient. A groove exactly as deep as the wall has the right volume, but the wall is a slot. Check 2 finds it. If a check fails: `E-REPEAT-NOT-WHOLE`, with the place.
 
-**Names of the faces:** `FaceTag(commandId, "r{i}/{piece}/top")`, then `side-a`, `side-b`, `end-a`, `end-b`. For a groove, `bottom` replaces `top`. i counts from the first end.
+**Names of the faces:** `FaceTag(commandId, "r{i}/{piece}/top")`, then `side-a`, `side-b`, `end-a`, `end-b`. For a groove, `bottom` replaces `top`. i counts from the first end and starts at 0. The piece counts from the low end and starts at 0.
 
 **Defaults** [TASTE]
 
@@ -542,6 +542,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 
 # CASES
 - Rule for all: write these cases before the code, by another agent. Tolerance is 0.000001 mm if no other value is given. Each planted error must make its case fail.
+- The answers of milestone 6 are in `Engine.Tests/Repeat/Cases/repeat.json` (row B6.0). M6-1 to M6-21 are REP-1 to REP-21. REP-22 to REP-31 are new cases for the rules that had none. The field "row" of a case names the row that proves it. If a number below disagrees with the file, the file wins.
 - M6-1. Face 106.4 x 37.32, margin 3.2, width 1.2, height 0.8, wish 4.8: 22 ribs, pitch 4.704762, space 3.504762, first at 3.2, last end at 103.2.
 - M6-2. Face 146.4: 30 ribs, pitch 4.786207, space 3.586207, both ends 3.2. Planted error: old places kept, right end 43.2.
 - M6-3. Added volume 788.1984 mm3 (22 ribs) and 1074.816 mm3 (30 ribs), exact. Tool 886.7232, hidden part 98.5248. Planted error: tool volume counted in full.
@@ -549,7 +550,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - M6-5. Count mode, 22 ribs on 146.4: pitch 6.609524, space 5.409524. Fixed mode, 22 x 4.8 on 106.4: needs 102, has 100, refused. Fixed mode, 20 x 4.8: row 92.4, from 7.0 to 99.4.
 - M6-6. Opening 10 x 10 in the centre of the face of M6-1, clearance 1.2: ribs 10 and 11 cut in two pieces of 12.46. Total length 796.24. Volume 764.3904. Message: 2 ribs cut. Planted error: clearance forgotten.
 - M6-7. Small faces: 7.0 refused (0.6 for 1.2). 7.6 gives one rib at 3.2. 9.9 gives one rib at 4.35. 10.0 gives two ribs, pitch 2.4. 12.4 gives two ribs, pitch 4.8. 14.8 is a tie and gives three ribs, pitch 3.6. 14.799 gives two ribs, pitch 7.199. Planted errors: plain binary comparison refuses 7.6; the old rule gives two ribs that touch at 8.8.
-- M6-8. Largest difference between real and wished pitch: 50 percent with 1 interval, 10 percent with 5, 5 percent with 10. The screen shows the real space.
+- M6-8. Largest difference between real and wished pitch, when step 5 of the row does not act: 50 percent with 1 interval, 10 percent with 5, 5 percent with 10. The screen shows the real space.
 - M6-9. Groove 0.8 deep in a wall of 1.6, limit 1.2: 0.8 stays, refused. Groove 0.4 deep: 1.2 stays, accepted. Planted error: thickness measured beside the groove, 2.4.
 - M6-10. Point (5, 1, 3) in the plane x + 2y + 2z = 9: (37/9, -7/9, 11/9), exact. Two times: (5, 1, 3).
 - M6-11. Tetrahedron 4, 5, 6: volume 20. Mirrored with no change of the order: -20. This is the planted error.
@@ -560,7 +561,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - M6-16. Front of box 1, 66.4 wide, groove from 32.40: 13 ribs, each 31.2 high, volume 389.376. Four sides of box 1: 70 ribs, volume 2431.5264. No rib enters the slot of the lid.
 - M6-17. Groove 1.6 deep in a wall of 1.6: the volume check passes (71.6544 mm3 for one groove of 37.32), the floor check fails. Must be E-REPEAT-NOT-WHOLE. Planted error: volume check alone.
 - M6-18. Rib 1.0 wide with a wall limit of 1.2: refused by the wall check. Rib 1.2 wide: accepted, also when its calculated width is 1.1999999999.
-- M6-19. Body turned by the quaternion (1, 2, 3, 4), not normalised: the ribs of M6-1 have an exact volume check, with no tolerance.
+- M6-19. Body turned by the quaternion (1, 2, 3, 4), not normalised: the ribs of M6-1 pass the volume check of section 6.5, with no tolerance between its two sides. The added volume is 788.1984 within 0.000001 mm3.
 - M6-20. Mirrored copy as a new part: the source changes from 50 to 70, the copy changes to 70. Its key is not the key of the source. A cut on the copy is refused. Planted error: copy keeps the key of the source, so it is not mirrored.
 - M6-21. Second row of ribs on the same face: it stops at the first ribs. RemoveFeature gives back the volume of the box exactly.
 - M7-1. Sides of box 1, 63.20 and 62.87, IT11: 0.140 to 0.520. Bon, limits included.

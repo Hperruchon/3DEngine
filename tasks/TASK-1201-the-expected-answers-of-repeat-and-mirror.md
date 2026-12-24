@@ -62,3 +62,4 @@ One file holds each case of milestone 6, with its given values, its answer and t
 - 2026-12-25: opened on the branch `b6-0-repeat-answers`.
 - 2026-12-25: a second agent calculated the 23 first cases again: 224 comparisons, no difference. It found rules that no case proved, so eight cases are
   new and ten are stronger. The volume check of the sheet refused a correct part, and its text is corrected.
+- 2026-12-25: commit 9565bbb1 says that it holds the corrections of the sheet. It does not: the next commit holds them.
