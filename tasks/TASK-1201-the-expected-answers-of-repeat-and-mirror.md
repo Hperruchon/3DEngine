@@ -65,3 +65,4 @@ One file holds each case of milestone 6, with its given values, its answer and t
 - 2026-12-25: commit 9565bbb1 says that it holds the corrections of the sheet. It does not: the next commit holds them.
 - 2026-12-25: the second look of the same agent: 301 comparisons, no difference, and 30 wrong programs of 30 are caught. It gave 13 more
   findings on the texts, and each one is corrected. The numbers leave the sheet, because the file holds them.
+- 2026-12-25: the third look accepted the change, with one low finding on a name. It is corrected.

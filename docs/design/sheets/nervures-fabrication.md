@@ -205,7 +205,8 @@ Use the card of milestone 2 (row B2.3). The place of "Répéter" is in screens.m
 | Followed | « La boîte a grandi : 30 nervures au lieu de 22, 3,59 mm entre deux. » |
 | Cut | « 2 nervures s’arrêtent avant l’ouverture. » |
 | No room | « Refusé : il faut au moins 1,2 mm de place, il y en a 0,6. » |
-| Too many | « Refusé : 5 nervures se toucheraient. Il y a la place pour 4. » |
+| Too many | « Refusé : 1000 nervures au plus. » |
+| Copies would touch | « Refusé : 5 nervures se toucheraient. Il y a la place pour 4. » |
 | Wish too small | « Refusé : l’espacement doit être plus grand que la largeur. » |
 | Not flat | « Refusé : cette face est courbe. Choisis une face plate. » |
 | Touches | « Refusé : une nervure entre dans une autre forme, ici. » |
