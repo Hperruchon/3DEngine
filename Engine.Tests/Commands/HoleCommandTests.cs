@@ -218,6 +218,80 @@ public sealed class HoleCommandTests : IDisposable
         Assert.Equal(2000 - (12 * Math.PI), (await Mass(session, hole)).Volume, 9);
     }
 
+    // Item 6 (P0.295): the triangles, which the window draws and the STL file holds, follow a new size of the box or of the
+    // cylinder too. Before P0.295 the hole stayed at its old height in the triangles, as
+    // a closed cavity, with no fault, and GetMassProperties gave the volume of a hole at the top. The triangles give the volume of
+    // the circle of 64 vertices, and the lowest point of the wall is 3 below the new top.
+    [NativeManifoldTheory]
+    [InlineData("box")]
+    [InlineData("cylinder")]
+    [InlineData("two holes")]
+    public async Task The_Triangles_Of_A_Hole_Follow_A_New_Size_Of_Its_Body(string shape)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var round = shape == "cylinder";
+        var body = Output(await Applied(session, round ? new CreateCylinderCommand { Radius = 10, Height = 10 } : new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 10 }));
+        var (oldTop, newTop) = (5, 10);
+        var hole = Output(await Applied(session, Hole(body, body, "+z", 0, 0, oldTop, 6, depth: 3)));
+        var removed = Prism(3, 3).ToDouble();
+        if (shape == "two holes")
+        {
+            hole = Output(await Applied(session, Hole(hole, hole, HoleTool.Bottom, 0, 0, oldTop - 3, 2, depth: 1)));
+            removed += Prism(1, 1).ToDouble();
+        }
+
+        await Applied(session, round ? new SetCylinderSizeCommand { CylinderId = body, Radius = 10, Height = 20 } : new SetBoxSizeCommand { BoxId = body, SizeX = 20, SizeY = 20, SizeZ = 20 });
+
+        Assert.Null(await session.Read((document, _) => document.Bodies.Single().Fault));
+        var mesh = await Answer<Tessellation>(session, new GetTessellationQuery { BodyId = hole });
+        Assert.Equal((round ? Prism(10, 20).ToDouble() : 8000) - removed, ManifoldTessellationTests.SignedVolume(mesh), 6);
+        Assert.Contains(newTop - 3.0, Heights(mesh));
+        Assert.DoesNotContain(oldTop - 3.0, Heights(mesh));
+        Assert.Equal((await KernelVolume(session, hole)).ToDouble(), ManifoldTessellationTests.SignedVolume(mesh), 6);
+
+        await Applied(session, new UndoCommand());
+        var undone = Heights(await Answer<Tessellation>(session, new GetTessellationQuery { BodyId = hole }));
+        Assert.Contains(oldTop - 3.0, undone);
+        Assert.DoesNotContain(newTop - 3.0, undone);
+    }
+
+    // P0.295: the new size of one part of a body stays when a later edit changes another part. The part is a box or a cylinder of
+    // the height 10, in a Union with a bar, with a hole on its top. The part gets the height 20, then the bar gets longer. Before
+    // P0.295 the second edit gave the triangles of the part at its first height, with no hole and no fault.
+    [NativeManifoldTheory]
+    [InlineData("box")]
+    [InlineData("cylinder")]
+    public async Task A_New_Size_Stays_In_The_Triangles_When_Another_Part_Changes(string shape)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var round = shape == "cylinder";
+        var part = Output(await Applied(session, round ? new CreateCylinderCommand { Radius = 10, Height = 10 } : new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 10 }));
+        var bar = Output(await Applied(session, new CreateBoxCommand { SizeX = 6, SizeY = 6, SizeZ = 30 }));
+        var both = Output(await Applied(session, new UnionCommand { FirstBodyId = part, SecondBodyId = bar }));
+        var hole = Output(await Applied(session, Hole(both, part, "+z", 7, 0, 5, 4, depth: 3)));
+        await Applied(session, round ? new SetCylinderSizeCommand { CylinderId = part, Radius = 10, Height = 20 } : new SetBoxSizeCommand { BoxId = part, SizeX = 20, SizeY = 20, SizeZ = 20 });
+
+        async Task Agrees(double top)
+        {
+            Assert.Null(await session.Read((document, _) => document.Bodies.Single().Fault));
+            var mesh = await Answer<Tessellation>(session, new GetTessellationQuery { BodyId = hole });
+            Assert.Equal((await KernelVolume(session, hole)).ToDouble(), ManifoldTessellationTests.SignedVolume(mesh), 6);
+            Assert.Contains(7.0, Heights(mesh));
+            Assert.Equal(top, Heights(mesh).Max());
+        }
+
+        await Applied(session, new SetBoxSizeCommand { BoxId = bar, SizeX = 6, SizeY = 6, SizeZ = 40 });
+        await Agrees(20);
+        await Applied(session, new UndoCommand());
+        await Agrees(15);
+        await Applied(session, new RedoCommand());
+        await Agrees(20);
+    }
+
+    private static double[] Heights(Tessellation mesh) => [.. mesh.Positions.Where((_, i) => i % 3 == 2).Select(z => Math.Round(z, 9)).Distinct()];
+
     // Item 6 and finding T209 of the codebase review of 2026-11-29, answer 11 of 2026-12-20 (TASK-0625): a face that the edit
     // removes gives the fault of the rebuild. A blind hole of the depth 3 on the end of an extrude of 10, and a second hole on its
     // bottom. The distance 2 makes the first hole go through the body, so its bottom face goes, and the rebuild of the second hole
