@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const LANES = ['B', 'S'];
+// The first letter gives the list of the lane: packages-b.js or packages-s.js.
+const LANES = ['B', 'S', 'B2', 'S2'];
 const DEAD_AFTER_MS = 45 * 60 * 1000;
 const MUTEX_WAIT_MS = 10_000;
 const MUTEX_DEAD_MS = 30_000;
@@ -48,18 +49,19 @@ function read(file, fallback) {
   return parse(file, text, fallback);
 }
 
-// The rows that are Done on main. The two worktrees share the name origin/main, and a push of main by one of them moves it. So the
-// two lanes read one list, and a merge that is taken back leaves it.
+// The rows that are Done on main. The worktrees share the name origin/main, and a push of main by one of them moves it. So each
+// lane reads one list, and a merge that is taken back leaves it.
 function doneOnMain() {
   if (process.env.LANE_MAIN) return read(path.join(process.env.LANE_MAIN, 'done.json'), []);
   return parse('done.json of origin/main', git('show', 'origin/main:docs/design/lane/done.json'), []);
 }
 
-// Did main change the rows since this worktree took it? A lane cuts a row, or corrects the rows after a visit.
+// Did main change the rows or this tool since this worktree took it? A lane cuts a row, or corrects the rows after a visit. An old
+// tool does not know each lane.
 function planMoved() {
   if (process.env.LANE_MAIN) return false;
   const rows = ['b', 's'].map(lane => `docs/design/lane/packages-${lane}.js`);
-  return git('diff', '--name-only', 'HEAD...origin/main', '--', ...rows).trim() !== '';
+  return git('diff', '--name-only', 'HEAD...origin/main', '--', 'eng/lane', ...rows).trim() !== '';
 }
 
 // A write to a second file and then a new name: a reader sees the old text or the new text, never a part. The text is on the disk
@@ -130,8 +132,9 @@ function isWorktree(folder) {
 function readFolders() { try { return read(foldersFile, {}); } catch { return {}; } }
 // "moves": the scheduled task names the worktree of its lane, so it brings the lane back from a wrong folder.
 function checkFolder(lane, moves = false) {
-  const folders = readFolders(), other = LANES.find(name => name !== lane);
-  if (folders[other] && real(folders[other]) === real(here) && isWorktree(folders[other])) throw new Error(`This folder is the worktree of lane ${other}. Go to the worktree of lane ${lane}.`);
+  const folders = readFolders();
+  const other = LANES.find(name => name !== lane && folders[name] && real(folders[name]) === real(here) && isWorktree(folders[name]));
+  if (other) throw new Error(`This folder is the worktree of lane ${other}. Go to the worktree of lane ${lane}.`);
   if (!moves && folders[lane] && real(folders[lane]) !== real(here) && isWorktree(folders[lane])) throw new Error(`Lane ${lane} works in ${folders[lane]}. Go there.`);
 }
 const writeFolder = lane => write(foldersFile, { ...readFolders(), [lane]: here });

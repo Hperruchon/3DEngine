@@ -14,7 +14,7 @@ The other files of the folder `docs/design/` win over this annex, each for its s
 - Q55: the seven lines of the goal are right for now.
 - Q56: the proof of milestone 1 is right. Good gap = "bon". Too tight = "refusé", and the app shows where. No function = "pas vérifié".
 - Q57: the verdict comes first in the present window. The new window comes at milestone 2.
-- Q58: two lanes at the same time: the boxes, and our own motion calculation.
+- Q58, then « 4 files » on 2026-12-24 (ADR-0291): two lists at the same time, with two lanes for each list: the boxes, and our own motion calculation.
 - Q59: **no code before the whole plan is finished.**
 - Q60: the agent merges to `main` alone when all tests pass and another agent reviewed. This applies after his "feu vert". On 2026-12-24 he changed the condition: the merge rule of `order.md`, section 2 (ADR-0290).
 - Q61: for a choice of taste that the plan does not hold, take the recommended answer, note it, and show it at the next big stop.
@@ -70,7 +70,7 @@ Then ask for the "feu vert" one time. This message must also name:
 
 ## 2. Rules of the run [AGENT]
 
-**Order in a lane.** Take the first package whose needs are done. If the two lanes need the same thing, the boxes go first.
+**Order in a lane.** Take the first package whose needs are done. If a lane of each list needs the same thing, the boxes go first.
 
 **One package** = one session = one branch. Steps:
 1. Another agent writes the expected answers in an "answers" task and commits them first. There is one answers task for each milestone.
@@ -84,7 +84,7 @@ Then ask for the "feu vert" one time. This message must also name:
 
 **Never:** merge against the merge rule of `order.md`, section 2; lower the count of the tests; change an expected answer in the task that writes the code; write "bon" for something that was not checked; change a project of the owner; treat a recommendation as his approval.
 
-**Two lanes.** Each lane has its own worktree. The blocks of numbers of each lane are in `order.md` section 4. No gate asks for numbers without a hole, and `docs/adr/README.md`, "Adding an ADR", names the blocks. Take the version v0.nn only at the merge. The second lane to merge takes `main` first, takes the next version, and follows the merge rule of `order.md`, section 2, again. A merge commit needs its TASK line. A merge with a conflict needs more: `order.md` section 2, steps 13 and 14.
+**Four lanes** (`order.md` section 1). Each lane has its own worktree. The blocks of numbers of each lane are in `order.md` section 4. No gate asks for numbers without a hole, and `docs/adr/README.md`, "Adding an ADR", names the blocks. Take the version v0.nn only at the merge. The second lane to merge takes `main` first, takes the next version, and follows the merge rule of `order.md`, section 2, again. A merge commit needs its TASK line. A merge with a conflict needs more: `order.md` section 2, steps 13 and 14.
 
 Shared files: `order.md` section 5 gives the common lists, the groups of files with a lock, and the files of one lane.
 
@@ -97,13 +97,13 @@ Shared files: `order.md` section 5 gives the common lists, the groups of files w
 **Everything stops** only if:
 - an old project does not open or changes its drawing on `main`;
 - `main` is red for a real fault;
-- no independent package is left in the two lanes.
+- no independent package is left in the lanes.
 
-For the first two, repair or revert the merge first. For the third, send one message with at most five questions and write `waiting-B.json` and `waiting-S.json` (`order.md` section 2), so that no session starts for nothing.
+For the first two, repair or revert the merge first. For the third, send one message with at most five questions and run `lane.js wait` in each lane (`order.md` section 2), so that no session starts for nothing.
 
 **A false "bon" on `main`** goes before all other work.
 
-**Where to write to him.** In `docs/fr/ou-on-en-est.md`, section "Ce qui attend l'auteur", one part for each lane. Send one message in the project thread at a big stop, or when everything stops. Send nothing for small pieces. The page is the channel that always works: it holds the complete question. A session with no tool for the thread writes the page only. When he answers, write his words and the date on the page. Then run `lane.js visit` for a stop, or `lane.js resume` for another answer (`order.md` section 2).
+**Where to write to him.** In `docs/fr/ou-on-en-est.md`, section "Ce qui attend l'auteur", one part for each list. Send one message in the project thread at a big stop, or when everything stops. Send nothing for small pieces. The page is the channel that always works: it holds the complete question. A session with no tool for the thread writes the page only. When he answers, write his words and the date on the page. Then run `lane.js visit` for a stop, or `lane.js resume` for another answer (`order.md` section 2).
 
 **No macOS runner.** No merge waits for the macOS job (ADR-0290). A big stop needs it green. `order.md` section 6 gives the rule. The workflow runs the lost job again one time. If it fails again only for this reason, make a new run with an empty commit: `git commit --allow-empty -m "New run of the pipeline"`, then push. Do not touch a task file: the judge refuses a commit that names a task that is Done before and after. Try at most three times, one hour apart. Then continue with the next package. At the start of each later session, try one more empty commit.
 

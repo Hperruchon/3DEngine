@@ -3,6 +3,8 @@ const alone=require.main===module,say=(...a)=>{if(alone)console.log(...a);};let 
 const B=require('./packages-b.js'),S=require('./packages-s.js');
 const parked=require('./parked.js'),DONE=new Set(['P0.270']); // DONE: finished before the go
 const rows={},order={B:[],S:[]};
+// eng/lane/lane.js compares the blocks by their id
+const twice=[...B,...S].map(b=>b.id).find((id,i,all)=>all.indexOf(id)!==i);if(twice)fault('TWO BLOCKS WITH ONE ID',twice);
 for(const [l,bl] of [['B',B],['S',S]])for(const b of bl)for(const r of b.rows){
   if(rows[r[0]])fault('DOUBLE',r[0]);
   if(r.length!==8)fault('BAD ROW',r[0],r.length);
@@ -14,51 +16,47 @@ for(const id in rows)for(const n of rows[id].needs)if(parked.some(p=>p[0]===n))f
 for(const l of 'BS')order[l].forEach((id,i)=>{for(const n of rows[id].needs){
   if(!rows[n])fault('UNKNOWN',id,n);
   else if(rows[n].lane===l&&order[l].indexOf(n)>=i)fault('LATER',id,n);}});
-// 2 run of the two lanes, one unit of time for each row, boxes first
+// 2 run of the lanes, one unit of time for each row, boxes first. The first letter of a lane gives its list
 const counted=id=>/^(?:[RKV]\d+(?:[a-z]\d*|\.\d+)?|P(?!0\.)\d+(?:[a-z]\d*|\.\d+)?|[BS]\d+\.[1-9]\d*)$/.test(id);
 const old=id=>/^(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?$/.test(id);
 // As in eng/lane/lane.js: this row runs alone. When its needs are done, no other row starts before it is done.
 const ALONE=['P0.286'];
-function run(ownerAway){
- const done=new Set(DONE),q={B:order.B.filter(x=>!DONE.has(x)),S:[...order.S]},helped=[],empty=[],t=[],waits=[];let time=0,cnt=0,reviews=0;const at={},last={};
+// The gate of the reviews is red above 15 counted rows. The other lanes merge rows while one lane makes the review.
+const REVIEW_AT=9;
+function run(lanes){
+ const done=new Set(DONE),q={B:order.B.filter(x=>!DONE.has(x)),S:[...order.S]},helped=[],idle=[],t=[];let time=0,cnt=0,reviews=0,most=0;const at={},last={};
  while(q.B.length+q.S.length&&time<600){
-  const run={};let heldHot='';
+  const open=[],taken=[];
+  // One lane makes the review in place of a row, each lane in its turn. The rows of the other lanes in this step come after it
+  const review=cnt>=REVIEW_AT;let now=0;
   const alone=ALONE.find(id=>rows[id]&&!done.has(id)&&rows[id].needs.every(n=>done.has(n)));
-  for(const l of 'BS'){
-    if(alone&&rows[alone].lane!==l){empty.push(l+'@'+time);waits.push([time,l,alone+' runs alone','NOTHING']);continue;}
-    const skipped=[];
-    let k=q[l].findIndex(id=>{
-      if(alone&&id!==alone)return false;
-      const r=rows[id];
-      const miss=r.needs.filter(n=>!done.has(n));
-      const hot=[...r.hot].filter(h=>h!=='R'&&heldHot.includes(h));
-      if(miss.length||hot.length){skipped.push(id+(miss.length?' needs '+miss.join(' '):' hot '+hot.join('')));return false;}
-      return true;});
-    // a lane with no row left helps the other lane: first free row of another block
-    if(!q[l].length){const o=l==='B'?'S':'B',busy=run[o]&&rows[run[o]].block;
-      const j=q[o].findIndex(id=>rows[id].block!==busy&&rows[id].needs.every(n=>done.has(n))&&![...rows[id].hot].some(h=>h!=='R'&&heldHot.includes(h)));
-      if(j>=0){run[l]=q[o].splice(j,1)[0];heldHot+=rows[run[l]].hot;helped.push(run[l]+'@'+time);}else if(q[o].length)empty.push(l+'@'+time);continue;}
-    if(k<0)empty.push(l+'@'+time);
-    if(skipped.length)waits.push([time,l,skipped[0],k>=0?q[l][k]:'NOTHING']);
-    if(k>=0){run[l]=q[l].splice(k,1)[0];heldHot+=rows[run[l]].hot;}
+  const why=id=>{const r=rows[id],miss=r.needs.filter(n=>!done.has(n)),hot=[...r.hot].filter(h=>h!=='R'&&open.some(o=>rows[o].hot.includes(h)));
+    return alone&&id!==alone?alone+' runs alone':miss.length?id+' needs '+miss.join(' '):hot.length?id+' hot '+hot.join(''):null;};
+  const apart=id=>!open.some(o=>rows[o].block===rows[id].block);
+  for(const lane of lanes){
+    if(review&&lane===lanes[reviews%lanes.length]){taken.push('REVIEW');continue;}
+    // As in eng/lane/lane.js: a row of a block that no other lane has open goes first. A lane whose list is empty helps the other list
+    const own=lane[0],other=own==='B'?'S':'B',list=q[own].length?own:other;
+    let k=q[list].findIndex(id=>apart(id)&&!why(id));
+    if(k<0&&list===own)k=q[list].findIndex(id=>!why(id));
+    if(k<0){idle.push([lane,time,q[list].length?why(q[list][0])||q[list][0]+' is beside an open row of its block':'no row is left']);taken.push('-');continue;}
+    const id=q[list].splice(k,1)[0];open.push(id);taken.push(id);if(list!==own)helped.push(id);
   }
-  for(const l of 'BS')if(run[l]&&rows[run[l]].lane===l)last[l]=time;
-  for(const l of 'BS')if(run[l]){done.add(run[l]);at[run[l]]=time;if(counted(run[l]))cnt++;}
-  if(!run.B&&!run.S){fault('BLOCKED',time,q.B.slice(0,3),q.S.slice(0,3));break;}
-  t.push([time,run.B||'-',run.S||'-',cnt]);
-  if(cnt>=12){reviews++;t.push([time,'REVIEW after '+cnt,'','']);cnt=0;}
+  for(const id of open){done.add(id);at[id]=time;last[rows[id].lane]=time;if(counted(id))now++;}
+  most=Math.max(most,cnt+now);cnt=review?now:cnt+now;if(review)reviews++;
+  if(!open.length&&!review){fault('BLOCKED',time,q.B.slice(0,3),q.S.slice(0,3));break;}
+  t.push([time,...taken,cnt]);
   time++;
  }
- return {t,waits,reviews,at,time,helped,empty,last};
+ if(most>15)fault('REVIEW TOO LATE',lanes.join(' '),most);
+ return {t,idle,reviews,at,time,helped,last,most};
 }
-const r=run();
+const r=run(['B','B2','S','S2']),two=run(['B','S']);
 const all=Object.keys(rows);
-// The steps where a lane has nothing to take before the last row of its own list, with the reason of the first row that waits.
-const emptyBefore=r.empty.filter(e=>+e.slice(2)<r.last[e[0]]).map(e=>{const w=r.waits.find(x=>x[0]===+e.slice(2)&&x[1]===e[0]);return `lane ${e[0]} at step ${e.slice(2)}${w?` (${w[2]})`:''}`;}).join(', ')||'none';
 say('rows',all.length,'B',order.B.length,'S',order.S.length,'counted B',order.B.filter(counted).length,'counted S',order.S.filter(counted).length,'old regex counts',all.filter(old).length);
-say('steps',r.time,'reviews at 12',r.reviews,'last row of its own at',JSON.stringify(r.last),'lane empty at',r.empty.join(' ')||'never');
+say('steps',r.time,'with two lanes',two.time,'reviews at',REVIEW_AT,':',r.reviews,'most counted rows',r.most,'last row of each list at',JSON.stringify(r.last));
 say('done before the go',[...DONE].join(' '),'| parked',parked.map(p=>p[0]).join(' '),'| helped',r.helped.join(' '));
-say('waits');for(const w of r.waits)say(w.join(' | '));
+say('a lane with nothing to take');for(const w of r.idle)say(w.join(' | '));
 if(process.argv[2]==='t')for(const x of r.t)say(x.join('  '));
 const ms={};for(const id of all){(ms[rows[id].ms]=ms[rows[id].ms]||[]).push(id);}say(Object.entries(ms).map(([k,v])=>k+': '+v.length).join('; '));
 const stops=all.filter(id=>/STOP \d/.test(rows[id].name)&&/^(BOXES|MACHINES)/.test(rows[id].name));say('stops',stops.map(s=>s+'@'+r.at[s]).join(' '));
@@ -79,5 +77,5 @@ let absent;
 for(const [f,,id] of require('./leaves.js')){if(!rows[id])fault('LEAVES unknown row',f,id);else if(order.B.indexOf(id)>order.B.indexOf('B2.15'))fault('LEAVES too late',f,id);}
 for(const bl of [...B,...S])for(const x of bl.rows)if(/DesktopUi/.test(x.join(' '))&&!['P0.289','B2.15'].includes(x[0]))fault('OLD WINDOW',x[0]);
 if(faults)console.log(faults,'faults');else say('no fault');
-module.exports={faults,STEPS:r.time,REVIEWS:r.reviews,COUNTED:all.filter(counted).length,LASTB:r.last.B,LASTS:r.last.S,HELPED:r.helped.length,EMPTY:emptyBefore,
-  IDLE:r.empty.filter(e=>e[0]==='S'&&+e.slice(2)>r.last.S).length,HELPSTEPS:r.time-1-r.last.S,HELPBLOCKS:[...new Set(r.helped.map(h=>rows[h.split('@')[0]].block))],stops:Object.fromEntries(stops.map(s=>[s,r.at[s]])),...absent};
+module.exports={faults,STEPS:r.time,REVIEWS:r.reviews,REVIEWAT:REVIEW_AT,MOST:r.most,COUNTED:all.filter(counted).length,TWO:two.time,LASTB:r.last.B,LASTS:r.last.S,HELPED:r.helped.length,IDLE:r.idle.length,PLACES:r.time*4,
+  HELPBLOCKS:[...new Set(r.helped.map(h=>rows[h].block))],stops:Object.fromEntries(stops.map(s=>[s,r.at[s]])),...absent};

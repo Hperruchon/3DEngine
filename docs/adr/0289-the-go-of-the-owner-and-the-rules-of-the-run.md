@@ -1,13 +1,13 @@
 ---
 id: 0289
 title: The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run
-status: Accepted
+status: Amended
 topic: Process, run
 date: 2026-12-24
 supersedes: []
 superseded-by: []
 amends: ['0288']
-amended-by: []
+amended-by: ['0291']
 affects:
   - eng/lane/**
   - docs/design/order.md
@@ -37,10 +37,10 @@ folder is the one place that each worktree of one clone shares.
 
 1. **The go.** The code of the app can start (amends ADR-0288 item 10). `docs/design/order.md` is the order of work: the rows,
    their needs, the shared files, the stops and the rules of the run. Its section 3 holds the text that the owner accepted.
-2. **Two lanes.** Lane B holds the rows of the boxes, and lane S holds the rows of the calculation. One lane has one worktree
-   and one live session. The tool keeps the folder of each lane, and it refuses a session in another folder. The
-   scheduled task names the worktree of its lane, so `due` brings a lane back from a wrong folder. If the two lanes
-   need the same shared files, lane B goes first.
+2. **Two lists, four lanes (ADR-0291).** One list holds the rows of the boxes, for the lanes B and B2. The other list holds the
+   rows of the calculation, for the lanes S and S2. One lane has one worktree and one live session. The tool keeps the folder of each lane, and it refuses a session in another folder. The
+   scheduled task names the worktree of its lane, so `due` brings a lane back from a wrong folder. If a lane of
+   each list needs the same shared files, the lane of the boxes goes first.
 3. **Locks.** `eng/lane/lane.js` keeps the locks in the folder `lanes` of the common git folder. A session takes its lane and gets
    a session number. It writes the time again at least each 20 minutes. A lock whose time is more than 45 minutes from now is
    dead, and another session can take it. A session whose number is not in the lock stops at once and changes nothing. A session
@@ -48,16 +48,16 @@ folder is the one place that each worktree of one clone shares.
    session that lost the lock `merge` keeps its lane, and it does not merge. Each command reads and writes the files of the locks
    alone, so two sessions cannot take one lock at the same time.
 4. **The next row.** `docs/design/lane/done.json` holds the rows that are Done. A task adds its row in its branch, and the tool
-   reads the list of `origin/main`. The two worktrees share this name, so they see each merge at once, and a merge that is taken
-   back leaves the list. `lane.js next` gives the first row of the lane that is not on main, not open and not parked, whose needs
-   are on main, and whose shared files the other lane does not hold. `lane.js start` opens the row, and it checks the same rule
+   reads the list of `origin/main`. The worktrees share this name, so they see each merge at once, and a merge that is taken
+   back leaves the list. `lane.js next` gives the first row of the list that is not on main, not open and not parked, whose needs
+   are on main, and whose shared files no other lane holds. A row of a block that no other lane has open goes before the others. `lane.js start` opens the row, and it checks the same rule
    again. An open row holds its shared files until `merged` or `leave`, also when its session stopped: its branch still exists.
-   A lane with no row left takes a row of the other lane. Row P0.286 changes each file, so it runs alone, and no other row starts
+   A lane with no row left in its list takes a row of the other list. Row P0.286 changes each file, so it runs alone, and no other row starts
    when its needs are on main. A repair has no line in the order: `lane.js start` takes its number and the letters of its shared
    files. A repair of a red main waits for no row, because no row merges while main is red, and one lane at a time
    makes it. A row whose work waits in a branch stays in its lane, and the tool keeps the name of the branch.
    `docs/design/lane/parked-rows.json` holds the rows that wait for the key of the owner or for his own wish. A row that failed
-   two times is in the folder of the locks, where the two lanes see it.
+   two times is in the folder of the locks, where each lane sees it.
 5. **A stop row and the visit of the owner are two facts.** A stop row is Done when its page is merged. A row that needs a stop
    row waits until the file `visits.json` in the folder of the locks names that stop. The session that gets the answer of the
    owner writes it, with the date and his words.

@@ -810,18 +810,18 @@ Effects on the first nine sheets:
 
 ### 14.1 Blocks of numbers
 
-`order.md` section 4 gives the rule. This table adds a second block for each lane. The numbers of two more lanes come with the task of the four lanes.
+`order.md` section 4 gives the rule. This table gives the block of each lane.
 
-| | Boxes and preparations | Calculation |
-|---|---|---|
-| Tasks | TASK-0640 to TASK-0799, then TASK-1200 to TASK-1599 | TASK-0800 to TASK-1199, then TASK-1600 to TASK-1999 |
-| Decisions | ADR-0289 to ADR-0399, then ADR-0600 to ADR-0799 | ADR-0400 to ADR-0599, then ADR-0800 to ADR-0999 |
-| Reviews and repairs | P0.290 to P0.499 | P0.500 and up |
-| Register entries | R-0106 to R-0299 | R-0300 to R-0499 |
-| Version | The next free one. Take it only at the merge | the same row of versions |
+| | Lane B: boxes and preparations | Lane B2: boxes | Lane S: calculation | Lane S2: calculation |
+|---|---|---|---|---|
+| Tasks | TASK-0640 to TASK-0799 | TASK-1200 to TASK-1599 | TASK-0800 to TASK-1199 | TASK-1600 to TASK-1999 |
+| Decisions | ADR-0289 to ADR-0399 | ADR-0600 to ADR-0799 | ADR-0400 to ADR-0599 | ADR-0800 to ADR-0999 |
+| Reviews and repairs | P0.290 to P0.399 | P0.400 to P0.499 | P0.500 to P0.599 | P0.600 and up |
+| Register entries | R-0106 to R-0299 | R-0500 to R-0699 | R-0300 to R-0499 | R-0700 to R-0899 |
+| Version | The next free one. Take it only at the merge | the same row of versions | the same | the same |
 
-- Reason for the second block: the first lane has 203 rows. The play gives 23 reviews in all. Rows that are cut in two, and repairs, come on top. The first block holds 160 numbers, so it ends before the last row.
-- At d617d28f the last task was TASK-0637, the last decision ADR-0287, the last row P0.269. The new charter then took TASK-0638, ADR-0288, P0.270, v0.623 and R-0105. Its correction took TASK-0639, P0.281 and v0.624. Then P0.271, P0.290 and P0.291 took TASK-0640 to TASK-0642, ADR-0289 and v0.625 to v0.627. Next free register entry of the first lane: R-0106. Read the disk again before you take a number. No gate asks for numbers with no hole. `AdrGateTests` refuses two open tasks that plan one ADR number, so the blocks also protect the two lanes from each other.
+- The list of the boxes has 203 rows for its two lanes. `order.md` section 6 gives the number of reviews in the play. Rows that are cut in two, and repairs, come on top. If the block of a lane ends, `order.md` section 4 says which block comes next.
+- At d617d28f the last task was TASK-0637, the last decision ADR-0287, the last row P0.269. The new charter then took TASK-0638, ADR-0288, P0.270, v0.623 and R-0105. Its correction took TASK-0639, P0.281 and v0.624. Then P0.271, P0.290 and P0.291 took TASK-0640 to TASK-0642, ADR-0289 and v0.625 to v0.627. Next free register entry of the first lane: R-0106. Read the disk again before you take a number. No gate asks for numbers with no hole. `AdrGateTests` refuses two open tasks that plan one ADR number, so the blocks also protect the lanes from each other.
 - A task number is taken when the row starts, never in advance.
 - **A number is used one time.** The number of a removed task, decision or register entry is never given again. A codebase review and the row P0.285 can delete closed entries of `docs/register.md`. First, it writes the highest used number of each block in the head of that file.
 
@@ -861,7 +861,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | A0, A0b | S1.1 with S2.4, S3.11. A1 (= D0), A2, A3: later |
 | C0 to C9, C-bar of the annex | `order.md` section 10, lines 1 and 2 |
 
-### 14.3 Things that both lanes need: one owner
+### 14.3 Things that the boxes and the calculation need: one owner
 
 | Thing | Made by | Used by |
 |---|---|---|
@@ -873,7 +873,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | Quaternion step | S7.2 or S11.7, the first one that starts | the other one |
 | `DataValue`, data sheets, unit kinds, `MakingRecord` | B2.1 | B5.4, S3.1, S3.2, S5.5, S7.5, S9.3, B7.1, B11.2 |
 | Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.12, S8.10, B11.9 |
-| Card; Bilan | B2.3; B2.9 | all windows of both lanes |
+| Card; Bilan | B2.3; B2.9 | all windows of the two lists |
 | `RemoveFeature` | B3.4 | B4, B5, B6, B10, B11 |
 | `SineCosine` | S1.3, in `Engine.Values` | S2.1, S2.3, B15.13 |
 | Bars and catch law | S1.2, S1.3 | B5.6, B11.15, B11.16 |
