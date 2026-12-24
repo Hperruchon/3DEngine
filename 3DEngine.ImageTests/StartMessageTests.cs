@@ -56,11 +56,11 @@ public sealed class StartMessageTests : IDisposable
     {
         var (first, second) = (await Made("first.3de"), await Made("second.3de"));
         var shown = 0;
-        bool Show(DesktopSurface surface)
+        string? Show(DesktopSurface surface)
         {
             if (++shown == 1)
                 Assert.Null(surface.Document.Folder.Open(second, CancellationToken.None).GetAwaiter().GetResult());
-            return true;
+            return null;
         }
 
         (DesktopSurface?, int, string?) Start(string[] args, string? file)
@@ -69,6 +69,30 @@ public sealed class StartMessageTests : IDisposable
         Assert.Equal(0, DesktopEngineHost.RunSessions(Arguments(first), Start, Show, _told.Add));
         Assert.Equal(2, shown);
         Assert.Equal(["The file is held."], _told);
+    }
+
+    // The box waits for the person. The port and the file must be free by then, so that no agent changes a document with no window.
+    [Fact]
+    public async Task A_Window_That_Fails_Tells_It_After_The_Surface_And_The_Document_Are_Free()
+    {
+        var file = await Made("plate.3de");
+        var port = 0;
+        string? Show(DesktopSurface surface)
+        {
+            port = new Uri(surface.Address).Port;
+            return "The window did not open: no driver";
+        }
+
+        void Tell(string sentence)
+        {
+            _told.Add(sentence);
+            using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, port);
+            listener.Start();
+            using var held = File.Open(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+
+        Assert.Equal(DesktopSurface.ExitWindowFailed, DesktopEngineHost.RunSessions(Arguments(file), DesktopEngineHost.Start, Show, Tell));
+        Assert.Equal(["The window did not open: no driver"], _told);
     }
 
     // The open cuts the last line, so the work of the last command is lost, and the person must know it. A correct file says nothing.
@@ -80,7 +104,7 @@ public sealed class StartMessageTests : IDisposable
         var file = await Made("plate.3de");
         File.AppendAllText(file, end);
 
-        Assert.Equal(0, DesktopEngineHost.RunSessions(Arguments(file), DesktopEngineHost.Start, _ => true, _told.Add));
+        Assert.Equal(0, DesktopEngineHost.RunSessions(Arguments(file), DesktopEngineHost.Start, _ => null, _told.Add));
 
         Assert.Equal(sentences, _told.Count);
         Assert.All(_told, sentence => Assert.StartsWith("The last change of this project is lost.", sentence, StringComparison.Ordinal));

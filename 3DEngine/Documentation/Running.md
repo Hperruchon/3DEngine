@@ -39,8 +39,10 @@ node eng/windows-folder/make-windows-folder.js
 ```
 
 The folder holds the shortcut `3DEngine` and the folder `app`. Double-click the shortcut. No console opens, and the PC needs no
-.NET. You can copy the whole folder to each place. Give another folder as the argument to make it there. The command downloads
-nothing. To replace the folder, close the desktop first, then run the command again.
+.NET. You can copy the whole folder to each place. Do not send it in a zip file: the
+shortcut then loses its read-only mark, and a later copy can start the program of the first folder. Give another folder as the argument to make it there. The command downloads
+nothing. To replace the folder, close the desktop first, then run the command again. The command stops when the folder holds a file
+that it did not make, so it never removes a file of yours.
 
 With no console, a failed start shows its reason in a message box of the system. A script that reads the error output gets the
 same text and no box. A `.3de` file opens with "Open project...", or with `--file` and the program `app/3DEngine.exe`.

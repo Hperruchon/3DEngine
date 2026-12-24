@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 using Engine.Tests.Governance;
 
 namespace Engine.Tests.Pipeline;
@@ -30,8 +31,11 @@ public sealed class WindowsFolderTests : IDisposable
             {"runtimeTarget":{"name":"net/win-x64"},"targets":{"net":{},"net/win-x64":{
               "3DEngine/1.0.0":{"runtime":{"3DEngine.dll":{}}},"Native/1.0.0":{"native":{"runtimes/win-x64/native/native.dll":{}}}}}}
             """);
+        List("3DEngine.dll", "3DEngine.exe", "3DEngine.deps.json", "3DEngine.runtimeconfig.json", "3DEngine.files.json", "native.dll", "x", "x/deep.dll");
         Link(@".\app\3DEngine.exe");
     }
+
+    private void List(params string[] names) => File.WriteAllText(App("3DEngine.files.json"), JsonSerializer.Serialize(names));
 
     public void Dispose()
     {
@@ -82,7 +86,7 @@ public sealed class WindowsFolderTests : IDisposable
 
     private static (int Code, string Text) Node(string program, params string[] arguments)
     {
-        var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true, StandardErrorEncoding = Encoding.UTF8, UseShellExecute = false };
         start.ArgumentList.Add(RepositoryFiles.Path("eng", "windows-folder", program));
         foreach (var argument in arguments)
             start.ArgumentList.Add(argument);
@@ -113,16 +117,43 @@ public sealed class WindowsFolderTests : IDisposable
     }
 
     [Fact]
+    public void A_32_Bit_File_In_A_Folder_Of_The_Program_Fails()
+    {
+        Directory.CreateDirectory(App("x"));
+        File.WriteAllBytes(App("x/deep.dll"), Header(I386, Window));
+        Fails("app/x/deep.dll is not for a 64-bit PC (machine 0x14c)");
+    }
+
+    [Fact]
+    public void A_32_Bit_Program_Fails()
+    {
+        File.WriteAllBytes(App("3DEngine.exe"), Header(I386, Window));
+        Fails("app/3DEngine.exe is not for a 64-bit PC (machine 0x14c)");
+    }
+
+    [Theory]
+    [InlineData(200)]
+    [InlineData(900)]
+    public void A_Library_That_Was_Cut_Fails(int length)
+    {
+        File.WriteAllBytes(App("native.dll"), Header(X64, Window, net: 1)[..length]);
+        Fails("app/native.dll is no program or library of Windows");
+    }
+
+    [Fact]
     public void A_Program_With_A_Console_Fails()
     {
         File.WriteAllBytes(App("3DEngine.exe"), Header(X64, Terminal));
         Fails("app/3DEngine.exe opens a console");
     }
 
-    [Fact]
-    public void A_Program_That_Needs_An_Installed_Net_Fails()
+    [Theory]
+    [InlineData("""{"runtimeOptions":{"framework":{"name":"Microsoft.NETCore.App"}}}""")]
+    [InlineData("""{"runtimeOptions":{"frameworks":[{"name":"Microsoft.NETCore.App"}]}}""")]
+    [InlineData("""{"runtimeOptions":{"includedFrameworks":[{"name":"Microsoft.NETCore.App"}],"frameworks":[{"name":"Microsoft.AspNetCore.App"}]}}""")]
+    public void A_Program_That_Needs_An_Installed_Net_Fails(string settings)
     {
-        File.WriteAllText(App("3DEngine.runtimeconfig.json"), """{"runtimeOptions":{"framework":{"name":"Microsoft.NETCore.App","version":"10.0.0"}}}""");
+        File.WriteAllText(App("3DEngine.runtimeconfig.json"), settings);
         Fails("the program needs an installed .NET");
     }
 
@@ -138,6 +169,14 @@ public sealed class WindowsFolderTests : IDisposable
     {
         File.WriteAllText(App("native.dll"), "an empty download");
         Fails("app/native.dll is no program or library of Windows");
+    }
+
+    [Fact]
+    public void A_Folder_With_No_Shortcut_Fails()
+    {
+        File.SetAttributes(Shortcut, FileAttributes.Normal);
+        File.Delete(Shortcut);
+        Fails("3DEngine.lnk is absent");
     }
 
     [Fact]
@@ -165,6 +204,7 @@ public sealed class WindowsFolderTests : IDisposable
     // The program replaces a folder, so a file of a person in the old one stops it before it changes anything.
     [Theory]
     [InlineData("app/plate.3de")]
+    [InlineData("app/appsettings.json")]
     [InlineData("notes.txt")]
     public void A_File_Of_A_Person_Is_Never_Removed(string name)
     {
@@ -176,6 +216,46 @@ public sealed class WindowsFolderTests : IDisposable
         Assert.Equal(1, code);
         Assert.Contains($"holds files that this program did not make, for example {name}", text, StringComparison.Ordinal);
         Assert.Equal("work", File.ReadAllText(file));
+    }
+
+    // A folder of another program can have the same names.
+    [Fact]
+    public void A_Folder_With_No_List_Is_Not_Ours()
+    {
+        File.Delete(App("3DEngine.files.json"));
+
+        var (code, text) = Node("make-windows-folder.js", _folder);
+
+        Assert.Equal(1, code);
+        Assert.Contains("holds files that this program did not make", text, StringComparison.Ordinal);
+        Assert.True(File.Exists(App("3DEngine.exe")));
+    }
+
+    [Theory]
+    [InlineData("a%20b", "%")]
+    [InlineData("l'atelier", "'")]
+    [InlineData("plan 図", "図")]
+    public void A_Path_That_Dotnet_Or_The_Shortcut_Cannot_Hold_Is_Refused(string name, string sign)
+    {
+        var (code, text) = Node("make-windows-folder.js", Path.Combine(_folder, name));
+
+        Assert.Equal(1, code);
+        Assert.Contains($"holds \"{sign}\"", text, StringComparison.Ordinal);
+    }
+
+    // A package that is not on the PC must stop the program: the only source is the folder of the repository, so nothing is downloaded.
+    [Fact]
+    public void The_Folder_Gets_Its_Own_Net_And_Downloads_Nothing()
+    {
+        var start = new ProcessStartInfo("node", ["-p", "require('./eng/windows-folder/make-windows-folder.js').publishArguments('out').join('|')"])
+        {
+            RedirectStandardOutput = true, UseShellExecute = false, WorkingDirectory = RepositoryFiles.Path(),
+        };
+        using var process = Process.Start(start)!;
+        var text = process.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit();
+        Assert.Contains("|-r|win-x64|--self-contained|true|", text, StringComparison.Ordinal);
+        Assert.Contains($"|-p:RestoreSources={RepositoryFiles.Path("nuget")}|", text, StringComparison.Ordinal);
     }
 
     // The folder needs a program with no console, and "dotnet run" keeps the console with its lines.

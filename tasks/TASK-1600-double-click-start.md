@@ -5,7 +5,7 @@ status: Active
 phase: P0.276
 opened: 2026-12-24
 depends-on: []
-governed-by: [0007, 0017, 0019, 0025, 0029, 0030, 0061, 0102, 0163, 0223, 0275, 0284, 0290]
+governed-by: [0007, 0017, 0019, 0025, 0029, 0030, 0061, 0102, 0163, 0173, 0223, 0275, 0284, 0289, 0290, 0291]
 writes:
   create:
     - tasks/TASK-1600-double-click-start.md
@@ -22,6 +22,7 @@ writes:
     - 3DEngine/StartMessage.cs
     - 3DEngine/Documentation/Running.md
     - 3DEngine.ImageTests/StartMessageTests.cs
+    - 3DEngine.ImageTests/DesktopSessionTests.cs
     - Engine.Tests/Pipeline/WindowsFolderTests.cs
     - eng/windows-folder/make-windows-folder.js
     - eng/windows-folder/check-windows-folder.js
@@ -69,5 +70,6 @@ beside an open one and the notices of a package. B16.3, B16.4 and P0.278 do them
 
 ## Progress
 
-- 2026-12-24: the program, the message, the command and its check work on the PC of the owner. 21 planted faults of 21 are seen.
+- 2026-12-24: another agent reviewed the change. Its ten findings are corrected or named in the block "Method".
+- 2026-12-24: the program, the message, the command and its check work on the PC of the owner.
 - 2026-12-24: opened on the branch `p0276-double-click-start`, in the lane S2.

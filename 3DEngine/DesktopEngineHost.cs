@@ -34,8 +34,7 @@ internal static class DesktopEngineHost
                 }
                 catch (Exception ex)
                 {
-                    Fail($"The window did not open: {ex.Message}");
-                    return false;
+                    return $"The window did not open: {ex.Message}";
                 }
 
                 return Show(window, surface, later);
@@ -46,12 +45,6 @@ internal static class DesktopEngineHost
             window?.Dispose();
             SDL_Quit();
         }
-    }
-
-    private static void Fail(string message)
-    {
-        Console.Error.WriteLine(message);
-        StartMessage.Show(message);
     }
 
     // A failure before the start of the surface, for example a configuration that
@@ -88,13 +81,16 @@ internal static class DesktopEngineHost
         => RunSessions(args, start, surface =>
         {
             show(surface);
-            return true;
+            return null;
         });
 
+    // "show" gives null, or the sentence of a window that failed. P0.276 (TASK-1600): "tell" gives a sentence to a person who
+    // started the desktop with a double click and has no console. It waits for the person, so a failure of the window comes after
+    // the stop of the surface and the close of the document: nobody then holds the port or the file.
     internal static int RunSessions(
         string[] args,
         Func<string[], string?, (DesktopSurface? Surface, int ExitCode, string? Message)> start,
-        Func<DesktopSurface, bool> show,
+        Func<DesktopSurface, string?> show,
         Action<string>? tell = null)
     {
         string? file = null;
@@ -106,8 +102,6 @@ internal static class DesktopEngineHost
             if (surface is null)
             {
                 Console.Error.WriteLine(message);
-                // P0.276 (TASK-1600): a start with a double click has no console, so the person also gets the reason in a message
-                // box, for a first start that fails and for an open that gives the previous file again.
                 tell?.Invoke(message!);
                 if (first || again)
                     return exitCode;
@@ -123,7 +117,7 @@ internal static class DesktopEngineHost
             if (StartMessage.OfOpen(surface.Host.OpenWarnings) is { } lost)
                 tell?.Invoke(lost);
             string? requested;
-            bool shown;
+            string? failure;
             var host = surface.Host;
             using (surface.Session)
             {
@@ -131,7 +125,7 @@ internal static class DesktopEngineHost
                 {
                     Console.WriteLine($"3DEngine serves the document at {surface.Address}");
                     Console.WriteLine($"3DEngine document file: {surface.Host.Session.FilePath ?? "none"}");
-                    shown = show(surface);
+                    failure = show(surface);
                     requested = surface.Document.RequestedOpen;
                 }
             }
@@ -143,8 +137,13 @@ internal static class DesktopEngineHost
             var path = host.Session.FilePath;
             previous = host.FileName is null && (path is null || !File.Exists(path)) ? null : path;
 
-            if (!shown)
+            if (failure is not null)
+            {
+                Console.Error.WriteLine(failure);
+                tell?.Invoke(failure);
                 return DesktopSurface.ExitWindowFailed;
+            }
+
             if (requested is null)
                 return 0;
             Console.WriteLine(requested == DesktopDocument.NewDocument ? "3DEngine opens a new part document" : $"3DEngine opens {requested}");
@@ -176,9 +175,9 @@ internal static class DesktopEngineHost
             engine.HasEdgeLines,
             Console.Error.WriteLine);
 
-    // The window loop of one session, until the window closes, the surface stops, or an open is accepted. False when the
-    // loop failed (V92): until TASK-0225 the run then gave the exit code 0.
-    private static unsafe bool Show(Window window, DesktopSurface surface, bool later)
+    // The window loop of one session, until the window closes, the surface stops, or an open is accepted. The sentence of
+    // the failure when the loop failed (V92), else null: until TASK-0225 the run then gave the exit code 0.
+    private static unsafe string? Show(Window window, DesktopSurface surface, bool later)
     {
         try
         {
@@ -281,10 +280,9 @@ internal static class DesktopEngineHost
         }
         catch (Exception ex)
         {
-            Fail($"3DEngine stopped: {ex.Message}");
-            return false;
+            return $"3DEngine stopped: {ex.Message}";
         }
 
-        return true;
+        return null;
     }
 }

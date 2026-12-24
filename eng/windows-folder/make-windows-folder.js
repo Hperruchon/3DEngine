@@ -6,11 +6,13 @@
 //
 // The folder holds the shortcut "3DEngine" and the folder "app". A person can copy it to each place. It downloads nothing: when a
 // package is not on the PC, it stops and names the package. An old folder of this program is replaced only when the new one
-// passes check-windows-folder.js. A folder that this program did not make is never changed. It changes no setting of Windows.
+// passes check-windows-folder.js. The folder holds the list of its files, and a file that is not in the list stops the program
+// before it changes anything. It changes no setting of Windows. If the program is stopped by force, a folder of work with the
+// name "<folder>.new-..." can stay beside the folder, and the old folder can have the name "<folder>.new-...-before".
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { check, others, PROGRAM, SHORTCUT, APP } = require('./check-windows-folder.js');
+const { check, others, writeList, PROGRAM, SHORTCUT, APP } = require('./check-windows-folder.js');
 
 const root = path.resolve(__dirname, '..', '..');
 
@@ -33,10 +35,12 @@ function remove(folder) {
   fs.rmSync(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 }
 
+// The one source of packages is the folder of the repository, so a package that is not on the PC is an error and no download.
+const publishArguments = folder => ['publish', path.join(root, '3DEngine', '3DEngine.csproj'), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+  `-p:RestoreSources=${path.join(root, 'nuget')}`, '-o', folder, '--nologo', '-v', 'q'];
+
 function publish(folder) {
-  // The one source of packages is the folder of the repository, so a package that is not on the PC is an error and no download.
-  const answer = spawnSync('dotnet', ['publish', path.join(root, '3DEngine', '3DEngine.csproj'), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
-    `-p:RestoreSources=${path.join(root, 'nuget')}`, '-o', folder, '--nologo', '-v', 'q'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const answer = spawnSync('dotnet', publishArguments(folder), { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
   if (answer.error) stop(`dotnet did not start: ${answer.error.message}`);
   if (answer.status === 0) return;
   const text = answer.stdout + answer.stderr;
@@ -57,6 +61,9 @@ function writeShortcut(folder) {
 }
 
 function make(target) {
+  // dotnet reads "%", ";", "," and "'" in a path as its own signs, and Windows writes a shortcut with the letters of its code page only.
+  const sign = /[%;,']|[^\x20-\xff]/.exec(target);
+  if (sign) stop(`The path ${target} holds "${sign[0]}", which this program cannot use. Give another folder.`);
   const old = fs.existsSync(target);
   const foreign = old ? others(target) : [];
   if (foreign.length > 0) stop(`${target} holds files that this program did not make, for example ${foreign[0]}. Move them or give another folder.`);
@@ -65,6 +72,7 @@ function make(target) {
   const work = fs.mkdtempSync(`${target}.new-`), before = `${work}-before`;
   try {
     publish(path.join(work, APP));
+    writeList(path.join(work, APP));
     writeShortcut(work);
     const faults = check(work);
     if (faults.length > 0) stop(`The new folder has faults, so ${target} did not change:\n${faults.join('\n')}`);
@@ -77,13 +85,17 @@ function make(target) {
   } finally { remove(work); }
 }
 
-const [folder = path.join(root, 'artifacts', PROGRAM), ...rest] = process.argv.slice(2);
-try {
-  if (rest.length > 0 || folder.startsWith('-')) stop('Usage: node eng/windows-folder/make-windows-folder.js [folder]');
-  const target = path.resolve(folder);
-  make(target);
-  console.log(`Ready: ${path.join(target, SHORTCUT)}`);
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+module.exports = { publishArguments };
+
+if (require.main === module) {
+  const [folder = path.join(root, 'artifacts', PROGRAM), ...rest] = process.argv.slice(2);
+  try {
+    if (rest.length > 0 || folder.startsWith('-')) stop('Usage: node eng/windows-folder/make-windows-folder.js [folder]');
+    const target = path.resolve(folder);
+    make(target);
+    console.log(`Ready: ${path.join(target, SHORTCUT)}`);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
