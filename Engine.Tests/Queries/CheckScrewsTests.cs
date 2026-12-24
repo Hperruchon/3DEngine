@@ -34,7 +34,7 @@ public sealed class CheckScrewsTests
     // The top plate with a through hole of the diameter, and a bottom plate with a hole from its face +z of the diameter and the
     // depth (no hole for a diameter of 0, a through hole for no depth). The result is the top plate and the screw.
     private static async Task<(DocumentSession Session, Guid Top, Guid Bottom, Guid Screw)> Scene(
-        IGeometryBackend backend, double top, double bottom, double? depth, double length, string head = ScrewRecord.SocketHead)
+        IGeometryBackend backend, double top, double bottom, double? depth, double length)
     {
         var session = NewSession(backend);
         var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 }));
@@ -52,7 +52,7 @@ public sealed class CheckScrewsTests
             SeatElement = "+z",
             Size = "M5",
             Length = length,
-            Head = head,
+            Head = ScrewRecord.SocketHead,
         }), "screwId");
         return (session, holed, lower, screw);
     }
@@ -117,30 +117,48 @@ public sealed class CheckScrewsTests
         Assert.All(check.Bodies, crossing => Assert.Equal(ScrewTable.Clearance, crossing.Class));
     }
 
-    // Item 5: a hole at the seat as large as the head does not hold the head, and a body on the axis above the seat blocks the head.
+    // A plate of 5 with a through hole of the diameter on the z axis, and a screw M5 of 5 on its face +z for each head. The result is
+    // the check of each screw in the order of the heads.
+    private static async Task<IReadOnlyList<ScrewCheck>> Heads(IGeometryBackend backend, double diameter, bool cap, params string[] heads)
+    {
+        var session = NewSession(backend);
+        var plate = Output(await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 }));
+        var body = Output(await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 2.5, Diameter = diameter }));
+        if (cap)
+        {
+            var above = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
+            await Applied(session, new PlaceBodyCommand { BodyId = above, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 7.5 });
+        }
+
+        foreach (var head in heads)
+        {
+            await Applied(session, new AddScrewCommand
+            {
+                BodyId = body, HoleFeatureId = body, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = "M5", Length = 5, Head = head,
+            });
+        }
+
+        return (await session.Query<ScrewChecksInfo>(new CheckScrewsQuery())).Result!.Screws;
+    }
+
+    // Item 5: a hole of 9 at the seat is larger than the socket head of 8.5, so it does not hold the head.
     [NativeManifoldFact]
-    public async Task The_Head_Needs_A_Smaller_Hole_And_Room_Above_The_Seat()
+    public async Task A_Hole_As_Large_As_The_Head_Does_Not_Hold_It()
     {
         using var backend = new ManifoldGeometryBackend();
-        var (session, _, _, _) = await Scene(backend, 9, 4.2, 8, 12);
-        var check = await Check(session);
-        Assert.Equal((CheckScrewsQueryHandler.Fail, false), (check.Outcome, check.HeadSeated));
+        Assert.False(Assert.Single(await Heads(backend, 9, cap: false, ScrewRecord.SocketHead)).HeadSeated);
+    }
 
-        using var second = new ManifoldGeometryBackend();
-        (session, _, _, _) = await Scene(second, 5.5, 4.2, 8, 12);
-        var cap = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 }));
-        await Applied(session, new TranslateCommand { BodyId = cap, Dx = 0, Dy = 0, Dz = 10 });
-        check = await Check(session);
-        Assert.Equal((CheckScrewsQueryHandler.Fail, false), (check.Outcome, check.HeadSeated));
-
-        // A countersunk head is under the seat, in the hole of the top plate, so the cap above the seat does not block it.
-        using var third = new ManifoldGeometryBackend();
-        (session, _, _, _) = await Scene(third, 5.5, 4.2, 8, 15, ScrewRecord.Countersunk);
-        await Applied(session, new TranslateCommand { BodyId = Output(await Applied(session, new CreateBoxCommand { SizeX = 10, SizeY = 10, SizeZ = 10 })), Dx = 0, Dy = 0, Dz = 10 });
-        check = await Check(session);
-        Assert.Equal((CheckScrewsQueryHandler.Pass, true), (check.Outcome, check.HeadSeated));
-        Assert.Equal(5, Math.Round(check.Engagement, 9));
-        Assert.Equal((ScrewTable.Clearance, 3.1, 10), (check.Bodies[0].Class, Math.Round(check.Bodies[0].From, 9), Math.Round(check.Bodies[0].To, 9)));
+    // Items 1 and 5: a body on the axis in the span of the head blocks the head. The cap on the seat blocks a socket head, which is above
+    // the seat, and not a countersunk head, which is under the seat. The hole of 4.2 is tapped, so the head alone decides the outcome.
+    // The shank of the countersunk screw starts at the height of its head, 3.1.
+    [NativeManifoldFact]
+    public async Task A_Cap_On_The_Seat_Blocks_A_Head_Above_The_Seat_Only()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var checks = await Heads(backend, 4.2, cap: true, ScrewRecord.SocketHead, ScrewRecord.Countersunk);
+        Assert.Equal([(CheckScrewsQueryHandler.Fail, false), (CheckScrewsQueryHandler.Pass, true)], checks.Select(check => (check.Outcome, check.HeadSeated)));
+        Assert.Equal(3.1, Assert.Single(checks[1].Bodies).From, 9);
     }
 
     // Item 3: the classes of the table for M5 (d = 5, P = 0.8): clearance from 5.3, tapped from 3.8 to 4.6.

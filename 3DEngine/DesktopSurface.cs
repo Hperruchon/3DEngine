@@ -178,7 +178,7 @@ internal sealed class DesktopSurface : IDisposable
         {
             app.DisposeAsync().AsTask().GetAwaiter().GetResult();
             session.Dispose();
-            return (null, ExitAddressInUse, $"The address is in use. Give another port with --port. {ex.Message}");
+            return (null, ExitAddressInUse, $"3DEngine is open already, or another program uses its address. Close the other window, or give another port with --port. {ex.Message}");
         }
         // Until TASK-0067 each other failure of the start, for example a port that the
         // system refuses, ended the desktop with an unhandled exception (finding E59

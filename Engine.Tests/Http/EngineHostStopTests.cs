@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using Engine.Api.Http;
 using Engine.Contracts;
 using Engine.Contracts.Geometry;
@@ -6,6 +5,7 @@ using Engine.Core.Commands;
 using Engine.Core.Geometry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Engine.Tests.Http;
 
@@ -20,54 +20,37 @@ public class EngineHostStopTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(60);
 
+    // The steps of DesktopSurface.Dispose. The stop of the server does not free the backend, and the disposal closes the session,
+    // waits for the running command, and then frees the backend. No request is open, so the stop ends at once:
+    // DesktopSurfaceTests holds the limit of a stop with an open request.
     [Fact]
-    public async Task A_Stop_Frees_The_Backend_Only_After_The_Running_Command_Ends()
+    public async Task A_Stop_And_A_Disposal_Free_The_Backend_Only_After_The_Running_Command_Ends()
     {
         var backend = new SlowBackend();
-        var host = new EngineHost(backend);
-        var app = await StartSurface(host);
-        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
-
-        var request = http.PostAsJsonAsync("/commands", new
-        {
-            name = "CreateBox",
-            schemaVersion = 1,
-            commandId = Guid.NewGuid(),
-            parameters = new { sizeX = 1.0, sizeY = 1.0, sizeZ = 1.0 },
-        });
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.AddEngineSurface(_ => new EngineHost(backend));
+        var app = builder.Build();
+        app.MapEngineSurface();
+        await app.StartAsync();
+        var session = app.Services.GetRequiredService<EngineHost>().Session;
+        var command = Task.Run(() => session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 }));
         Assert.True(backend.Entered.Wait(Limit), "The command did not reach the backend.");
 
-        // The steps of DesktopSurface.Dispose. The stop gives up the open request after
-        // its limit; the disposal must then wait for the command.
-        var stopped = false;
-        var stop = Task.Run(async () =>
+        var disposal = Task.Run(async () =>
         {
             await app.StopAsync();
-            stopped = true;
             await app.DisposeAsync();
         });
-
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        while (!Volatile.Read(ref stopped) && clock.Elapsed < Limit)
-            await Task.Delay(50);
-        Assert.True(Volatile.Read(ref stopped), "The stop did not end.");
-        await Task.Delay(500);
-
-        Assert.False(backend.Disposed, "The backend was freed while the command still ran in it.");
-        Assert.False(stop.IsCompleted, "The disposal ended while the command still ran.");
-
+        // This wait can only let a fault pass, never fail a correct host (ADR-0173 item 4).
+        await Task.WhenAny(disposal, Task.Delay(200));
+        var (ended, calls) = (disposal.IsCompleted, backend.Calls.Count);
         backend.Release.Set();
-        await stop.WaitAsync(Limit);
+        await disposal.WaitAsync(Limit);
 
         Assert.Equal(["CreateBox ended", "Disposed"], backend.Calls);
-        try
-        {
-            using var response = await request.WaitAsync(Limit);
-        }
-        catch (HttpRequestException)
-        {
-            // The stop may close the connection of the request that it gave up.
-        }
+        Assert.Equal((false, 0), (ended, calls));
+        Assert.Equal(CommandStatus.Applied, (await command).Status);
     }
 
     [Fact]
@@ -80,17 +63,6 @@ public class EngineHostStopTests
         var command = await Assert.ThrowsAsync<InvalidOperationException>(() => host.Session.Apply(box));
         Assert.Contains("closed", command.Message, StringComparison.Ordinal);
         await Assert.ThrowsAsync<InvalidOperationException>(() => host.Session.Read((document, _) => document.Version));
-    }
-
-    private static async Task<WebApplication> StartSurface(EngineHost host)
-    {
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.AddEngineSurface(_ => host);
-        var app = builder.Build();
-        app.MapEngineSurface();
-        await app.StartAsync();
-        return app;
     }
 
     // A backend whose CreateBox waits until the test releases it, and that records
@@ -111,8 +83,6 @@ public class EngineHostStopTests
 
         public List<string> Calls { get; } = [];
 
-        public bool Disposed { get; private set; }
-
         public BackendIdentity Identity { get; } = new("test", "1");
 
         public BackendCapabilities Capabilities => BackendCapabilities.Mesh;
@@ -129,7 +99,6 @@ public class EngineHostStopTests
         public void Dispose()
         {
             lock (_lock) Calls.Add("Disposed");
-            Disposed = true;
         }
     }
 }

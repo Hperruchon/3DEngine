@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "family": "material",
+  "key": "test-material",
+  "version": 1,
+  "name": "Test material",
+  "values": [
+    {"key":"density","value":"1240","unit":"kg/m3","condition":"full","state":"sheet","source":"Written for the test. Not a real product.","date":"2026-12-25"},
+    {"key":"stiffnessBending","low":"2360","value":"2750","high":"2910","unit":"MPa","condition":"full","state":"sheet","source":"Written for the test. Not a real product.","date":"2026-12-25"},
+    {"key":"softening","low":"54","high":"57","unit":"C","state":"guess","source":"Written for the test. Not a real product.","date":"2026-12-25"},
+    {"key":"strainMany","low":"0.465","unit":"%","condition":"full","state":"chosen","source":"Written for the test. Not a real product.","date":"2026-12-25"}
+  ]
+}

@@ -19944,3 +19944,161 @@ The most important: a changed program in the unpacked folder still counted as th
 New tests: 12, with 16 cases in Node.js. The test list holds 4277 (2639 in `Engine.Tests`). 50 planted faults of 50 made a case fail.
 Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c`
 on main passed at its second attempt, because GitHub gave no macOS runner to the first one. Run 51680107455 of `654170fc` goes on, for the same reason.
+
+## v0.633 — A folder starts the desktop with a double click, with no .NET on the PC (P0.276, TASK-1600)
+
+The desktop started only from a console, with an installed .NET. Now `node eng/windows-folder/make-windows-folder.js` makes the folder
+`artifacts/3DEngine`, with a shortcut and the program. A person can copy the folder to each place on Windows x64.
+
+- The program of the folder has no console. `dotnet run` keeps its console.
+- With no console, a failed start shows its reason in a message box: the port is in use, the file does not open, or the PC has no
+  Vulkan. The box comes after the port and the file are free. A project that lost its last change says it before the window opens.
+- A script that reads the error output gets the text and no box.
+- The command downloads nothing. It refuses a 32-bit file, a cut file, an absent file, a console and the need of an installed .NET.
+- The folder holds the list of its files. A file that is not in the list stops the command, so it does not remove a file of a person.
+- No setting of Windows changes: no menu entry and no type for the `.3de` files.
+
+Proof on the PC of the owner: a copy outside the repository, with a space and an accent in its path, started through its shortcut with
+no `dotnet` on the path. It used its own .NET and opened a `.3de` file. No PC without .NET was tried. Only runs by hand prove
+the real message box, the check inside the command and the removal of the folder of work.
+
+For B16.4: a zip can remove the read-only mark of the shortcut, and a later copy can then start the program of the first folder.
+A `.3de` file that a person drops on the program is ignored with no word, because only `--file` opens one. `StartMessage.cs`
+exists already, and the script is in `eng/windows-folder/`. The texts of a failed start are in English until P0.278.
+
+A review by another agent found 2 high, 2 medium and 6 low findings, then 1 medium and 5 low ones on the corrections. The most
+important: the command could delete a file of a person in the old folder. New tests: 37 (30 in `Engine.Tests` and 7 in
+`3DEngine.ImageTests`). The test list holds 4314 (2669 in `Engine.Tests`). 35 planted faults of 35 made a test fail. Open entries:
+3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
+Run 51680107455 of `654170fc` goes on.
+
+## v0.634 — Projects that v0.622 wrote open at each test with the same design (P0.273, TASK-0800)
+
+No test opened a file that an older version wrote. So a removed command, or a changed result, stayed silent. No program of the app
+changes.
+
+- `testdata/projects/` holds eight projects that the program of v0.622 wrote (`d617d28f`), each with the design that v0.622 read from it.
+  They hold each of the 69 commands of v0.622, an undo and a redo of each kind of record, a group of commands, and four real faults.
+- `OldProjectTests` opens a copy of each project and compares the records, the boxes, the volumes, the triangles, the joints, the screws
+  and the lines of the sheets, bit for bit. New information is no difference, and neither is the text of a sentence.
+- Without the handler of a command, the test names the file and the step: "shapes.3de does not open: E-IO-LOAD-FAILED: The entry of
+  version 32 names the command Hole@1, which this engine does not have."
+- The setting `ENGINE_OLD_PROJECTS` names one more folder, for copies of the projects of the owner. The folder has no name yet, so no
+  project of the owner was opened.
+- The test holds no answer of a check (screw, tool, gap), because milestone 1 makes the checks stricter.
+
+All eight projects gave the design of v0.622 at v0.633. The correction of v0.631 changes a design that no file holds: a hole in a box
+or in a cylinder that gets a new size after the hole. `HoleCommandTests` holds that case.
+
+A review by another agent found 2 high, 4 medium and 4 low findings, then 6 low ones on the corrections. The most important: a screw at
+another place was not seen, and the setting changed the count of the tests on the PC of the owner. Each high and medium finding is
+corrected. Two low ones stay: no stored screw has a fault, and no file has the undo of a group that failed (ADR-0190).
+
+New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine.Tests`). 6 planted faults of 6 made the test fail. Open
+entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
+first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
+main passed at attempt 2.
+
+## v0.635 — The slow tests that the owner does not want are gone, and small tests hold their rules (P0.293, TASK-0645)
+
+The owner asked on 2026-12-24 to remove two groups of slow tests: the tests of whole objects (the shelf, the lamp), and the long tests
+of load and of wide comparisons. 42 tests left (ADR-0290 item 3). No program of the app changes.
+
+- A small test, of less than one second, holds each rule that lost its last guard. `tasks/TASK-0645-no-slow-tests.md` names it for each
+  removed test.
+- The eight tests of the shelf, the lamp and the fork took about 73 s, and their small tests take about 0.5 s.
+- The list of the slow tests has eight lines now: the four tools of the lanes, the commits and the judges, one test of promise 6, and
+  three tests of the window.
+
+Five agents wrote the small tests. Five other agents then planted 155 faults in the code of the app. More than 60
+of them failed no small test at first, and for at least 36 of these a removed test failed. These 36 now make a small test fail.
+
+These guards are weaker or gone now:
+
+- No test compares two methods on a sphere, on a cone or on the shelf. The small tests hold the faults that somebody thought of.
+- No quick test cuts a plate with a sphere through the commands.
+- No test sends many commands and queries at the same time to one session. A test shows that each call waits for its turn.
+- The limit of 2 s for the replay of the fork has a guard only when the files of the SIXpack are on the computer.
+- Two tests read the text of the source: the routes that must not read the Document, and the start of the server.
+- Nothing measures the work of the check of the real lamp. A test holds only the limit of the work.
+- The early release of the section by four methods of the session has no guard.
+- The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
+
+Test list: 16 fewer tests, so it holds 4325 (2680 in `Engine.Tests`). The entries of v0.633 and v0.634 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51683110324 of `4b537a48` on main goes on. The runs of `86046833` and of `ab8a2ca9` go on.
+
+## v0.636 — Five rules make the run fast and stop work that is done two times (P0.296, TASK-0652)
+
+The owner asked on 2026-12-25 how to be fast, do much and make nothing two times. He accepted four rules and added a fifth one
+(`docs/design/order.md`, section 2, "Fast"; ADR-0291 item 6). No program of the app changes.
+
+- What opens the way goes first: P0.273, P0.284 and P0.285, because about 300 rows wait for the change of the names (P0.286).
+- No answers far in advance. `lane.js` refuses the answers row of a block that is not one of the first three of its list with
+  work that can come. Answers that another block needs, and answers that already wait in a branch, are free.
+- Checks by the risk. Two agents calculate only the answers on gaps, contacts and lids. One is enough where MuJoCo, CalculiX or a known
+  formula can judge the number.
+- Small rows that change the same files go in one branch, with one check, one review and one merge.
+- No task and no check that is not strictly necessary. The review by another agent before each merge stays.
+
+A review by another agent found 1 high, 2 medium and 1 low finding, all corrected. The high one: blocks that wait for the owner or for a
+parked row kept the three near places, so the lanes stopped beside work.
+
+New tests: 2. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+
+## v0.637 — The expected answers of block B2 exist before its code (B2.0, TASK-0649)
+
+The rows B2.1 and B2.4 get their answers from `Engine.Tests/Data/Cases/`. Their programmer must not change them. No program of the app
+changes, and no test reads these files yet.
+
+- `units.json`: the 44 units of `docs/design/registry.md` 10.2 with their exact factors, 13 conversions, and the dimension of each
+  key of a data sheet. A unit of another dimension is refused. Six units were absent and join the table: mH, deg/s, deg/m, K/W, N.m/A and mT.
+- `bad-data-sheets.json`: five bad sheets with their code, and two good controls. Four have their line and their key too.
+  The plan did not name the five faults: a low side above the high side, a unit, a state and a member that do not exist, and a text of 65,537 bytes.
+- `thin-wall.json`: a wall of 1.0 mm for a limit of 1.2 mm is refused, and 0.2 mm is missing. A wall of 1.2 mm is good. A wall with no
+  limit is not verified.
+
+A second agent calculated each answer again from the plan and did not see the first numbers. Each number, code, line and word agreed, with
+one difference: the first list had five absent units, and the second had mT too (the magnet of the sensor AS5600, 30 to 90 mT). A third
+agent also added mT, so the file has it. The third agent alone also added kg.cm, kg.cm/A, mohm, um and bit/s. The file gives the reason
+why they stay out: the first four are finite decimals in the units of the table, and the last one is no value of a data sheet. A review
+by a fourth agent asked for the refusal of another dimension. The second agent calculated these cases too. It gave a text value the unit 1,
+and the file takes this stricter reading.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
+
+## v0.638 — The expected answers of the rounds and the chamfers exist before their code (B3.0, TASK-0650)
+
+`Engine.Tests/Rounds/Cases/` holds 46 cases for the rows B3.1 to B3.4, each with its calculation and one planted error. Their programmer
+must not change them. No program of the app changes, and no test reads these files yet.
+
+- The four proofs of the sheet (`docs/design/annex.md`, section 7) came out again: 50, 57.942496, 58.282977 and 178,568.282763 mm3.
+- A second agent calculated 94 values of the first 38 cases again, with no difference. The cases after the review have one calculation.
+- A tap on an edge that ends at a round of the same step takes the whole smooth line (`screens.md` C27). So a second tap on a box can take
+  two edges.
+- These are refused, because the sheet gives no shape: a chamfer and a round at one corner, an outside edge that ends at an inside corner,
+  a round that takes a whole face, and the edge beside an arc that a person drew.
+
+A review by another agent asked for corrections, and the most important was the interval of a ball with facets: it did not catch
+its own planted error. The review read the corrections one time and found nothing more.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
+
+## v0.639 — The expected answers of a hollow part exist before its code (B4.0, TASK-0651)
+
+`Engine.Tests/Hollow/Cases/` holds 65 cases for the rows B4.1 to B4.4, each with its row, its calculation and one planted error: 19 hollow
+bodies, 10 changes, 14 walls and 22 refusals. Their programmer must not change them. No program of the app changes, and no test reads
+these files yet.
+
+- A second agent calculated the first set again from the sheet: 32,992 mm3 and 1.586 mm came out again, and no number was different. The
+  volumes after the review have one calculation with its formula.
+- The bodies have their place in space, so a program that opens the wrong side, or that moves the kept inside, does not pass.
+- 1.586 mm is for true circles. A body with 64 facets for each turn gives 1.584 mm.
+- A round along the edge of the open face is accepted when its radius is less than the wall, if the outside is kept.
+
+The sheet does not say if a round that breaks through a wall is refused or shown as a fault (HOL-W13), and how thick a wall is where a
+round meets the rim (HOL-W14). B4.3 decides these two.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.

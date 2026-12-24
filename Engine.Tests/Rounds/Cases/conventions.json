@@ -1,0 +1,25 @@
+{
+  "units": "Lengths in mm, volumes in mm3.",
+  "source": "docs/design/annex.md, section 7; docs/design/screens.md, C27; docs/design/registry.md, codes E-EDGE-*. No code of the app was read for a number.",
+  "frame": "CreateBox has its centre at the origin. The faces are +x, -x, +y, -y, +z, -z.",
+  "edge": "\"+y/+z\" is the edge between the faces +y and +z. In a command it is written as docs/design/registry.md, section 1, rule 3 says. In the box 100 x 60 x 30 the edge +y/+z has the length 100, +x/+z has 60 and +x/+y has 30.",
+  "chamfer": "A flat cut that meets each of the two faces at the distance \"size\" from the edge.",
+  "round": "A quarter of a circle, tangent to the two faces.",
+  "true": "The value of the exact curve. A STEP solid, and each number that the app calls true, meets this value.",
+  "facets": "The value with 64 chords for each full turn, so 16 equal chords for a quarter. Each vertex is on the curve, and the two ends are on the tangent lines. The triangles and the solid with flat facets meet this value.",
+  "mitre": "Two chosen edges at a corner, for a round and for a chamfer. Each cut goes on to the end of its edge. The part that the two cuts share is removed one time. Its volume is the integral of f(z)^2, where f is the depth of the cut at the height z.",
+  "mitreFacets": "r^3 x sum for k = 0 to 15 of (cos p - cos q)(a^2 + a b + b^2)/3, with p = k pi/32, q = p + pi/32, a = 1 - sin p, b = 1 - sin q.",
+  "threeChamfers": "Three chosen edges at a corner of a chamfer. Each cut goes on to the end of its edge. The three planes meet in one point, at half the size from each face. The corner loses 3/4 of the cube of the size.",
+  "line": "screens.md C27: a round corner makes its two edges one smooth line, and the round follows that line. So a tap on a straight edge that ends at a round of the same step takes each edge of the smooth line. This is the only case where one tap takes more than one edge.",
+  "ball": "Three chosen edges at a corner. The corner is one eighth of a ball of the same radius, tangent to the three faces.",
+  "interval": "The sheet does not fix the facets of the ball. So a case with a ball has an interval for the facets. Both ends take the exact facets on the straight parts. The high end takes the true ball at each corner, because each facet vertex is on the ball. The low end takes a ball of radius r - 2h; h is the greatest distance between an arc and its chord. The facets of the sphere of ADR-0089 stay more than r - 2h from the centre, so they are inside the interval. The interval is for the shape with facets only: its volume is inside it, with the tolerance at the two ends. The exact shape has volumeTrue, which is above the interval.",
+  "tolerance": {
+    "volume": 0.001,
+    "length": 0.000001,
+    "centre": 0.000001
+  },
+  "plantedError": "Each case names one error. A test that reads the case must fail for that error. \"wouldGive\" is a volume of the body, if no other name stands beside it.",
+  "reading": "The sheet is not clear there. The field holds the reading that was taken: the one that accepts less.",
+  "refused": "The command gives the code, the document does not change, and the volume stays as before. The reason names the edge or the corner.",
+  "secondCalculation": "A second agent did not see these values. From the inputs only, it calculated again each volume, centre, distance and angle of the accepted cases, with its own formula and with a numerical method. No value of its list differed. It also calculated the values of the planted errors of RND-1, 21, 22, 23, 24 and 25. The codes, the counts of faces (except RND-15) and the other planted errors have one author. After a review, these values were added or changed with one calculation and one check by a script: the high end of each interval, RND-31, RND-53 and RND-57 to RND-64."
+}

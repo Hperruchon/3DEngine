@@ -39,6 +39,10 @@ const OTHER_LOCKS = ['merge', 'review', 'plan'];
 const ALONE = ['P0.286'];
 // A repair or a review has no line in the plan (docs/design/order.md, section 4).
 const REPAIR = /^P0\.\d+$/;
+// The answers of a far block can be old before its code starts. So a lane writes the answers only of the first blocks of a list that
+// still have work (the owner, 2026-12-25; docs/design/order.md, section 2, "Fast").
+const ANSWERS = /^[BS]\d+\.0$/;
+const NEAR_BLOCKS = 3;
 // A lane that waits gets one session in this time. It looks for an answer of the owner, a due date or a red run.
 const WAITING_LOOK_MS = 24 * 60 * 60 * 1000;
 // A session that did not give its lane back can still live, for example after a sleep of the PC. It has this time to say so. When
@@ -121,6 +125,23 @@ function lacks(p, row) {
   return unseen.length > 0 ? 'it waits for the visit of the owner at ' + unseen.join(', ') : null;
 }
 
+// A row that waits for a parked row or for a visit of the owner, also through another row, is no work that can come.
+function waits(p, id, seen = new Map()) {
+  if (!seen.has(id)) {
+    seen.set(id, false);
+    seen.set(id, Boolean(p.parked[id]) || p.all[id].needs.some(need => (p.all[need].stop && !p.visited.has(need)) || (!p.done.has(need) && waits(p, need, seen))));
+  }
+  return seen.get(id);
+}
+
+// The reason why it is too early for the answers of a block, or null. Answers that a row of another block needs are never too early.
+function tooFar(p, id) {
+  if (!ANSWERS.test(id) || Object.values(p.all).some(row => row.needs.includes(id) && row.block !== p.all[id].block)) return null;
+  const work = p.order[listOf(id)].filter(each => !REPAIR.test(each) && !ANSWERS.test(each) && !p.done.has(each) && !waits(p, each));
+  const near = [...new Set(work.map(each => p.all[each].block))].slice(0, NEAR_BLOCKS);
+  return near.includes(p.all[id].block) ? null : `its block is too far: only the answers of ${near.join(', ')} are written now`;
+}
+
 // The reason why this lane cannot start the row now, or null.
 function held(p, lane, row) {
   if (has(p.open[lane], row.id)) return 'this lane has it open';
@@ -135,7 +156,7 @@ function held(p, lane, row) {
   const left = p.left[row.id];
   if (left && left.lane !== lane) return `lane ${left.lane} left it in the branch ${left.branch}`;
   if (p.parked[row.id]) return 'it is parked: ' + p.parked[row.id];
-  const why = lacks(p, row);
+  const why = lacks(p, row) ?? (left ? null : tooFar(p, row.id));
   if (why !== null) return why;
   const alone = every.find(open => ALONE.includes(open.id));
   if (alone) return alone.id + ' runs alone';

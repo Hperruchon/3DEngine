@@ -95,6 +95,19 @@ public sealed class CheckSlideTests
         Assert.Equal(DiagnosticCodes.CheckWorkLimit, refused.Error?.Code);
     }
 
+    // ADR-0195 item 5: a travel has at most 4,096 samples. A slide of 4,095 mm needs 4,096 samples and is not refused; a plate 1 mm in
+    // front of the child stops it after the first one. A slide of 4,096 mm needs one sample more, so it is refused.
+    [Fact]
+    public async Task A_Slide_Has_At_Most_4096_Samples()
+    {
+        var (session, _, joint) = await Scene(upper: 4095);
+        await Box(session, 5, 10, 6, 29.5, 0, 0);
+        Assert.Equal(1, (await Travel(session, joint)).Contact!.Distance);
+
+        await Applied(session, new SetJointLimitsCommand { JointId = joint, LowerDistance = 0, UpperDistance = 4096 });
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, (await session.Query<TravelInfo>(new CheckTravelQuery { JointId = joint })).Error?.Code);
+    }
+
     // Finding T210 of the codebase review of 2026-12-06 (TASK-0552), ADR-0206 item 6: the test of a contact at the lower limit of a
     // slider runs under one count of tests. With a limit of one test the travel is refused with E-CHECK-WORK-LIMIT; with the limit
     // of one check the same travel has its contact.

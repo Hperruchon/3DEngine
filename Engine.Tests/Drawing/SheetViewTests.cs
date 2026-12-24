@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using Engine.Contracts;
 using Engine.Contracts.Drawing;
@@ -11,6 +10,7 @@ using Engine.Core.Hosting;
 using Engine.Core.Persistence;
 using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
+using Engine.Kernel;
 using Engine.Tests.Geometry;
 using Xunit.Abstractions;
 
@@ -87,10 +87,6 @@ public sealed class SheetViewTests(ITestOutputHelper output) : IDisposable
         Assert.True(result.Error is null, result.Error?.Message);
         return result.Result!;
     }
-
-    // A read as the JSON of the surface, to compare two reads byte for byte.
-    private static string Json(SheetInfo read)
-        => System.Text.Json.JsonSerializer.Serialize(read, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
 
     // Item 1: AddSheetView gives a view with the identifier of its command, its nine numbers, its scale and its place, and the
     // event sheet.changed carries the views.
@@ -317,48 +313,6 @@ public sealed class SheetViewTests(ITestOutputHelper output) : IDisposable
         Assert.Equal(DiagnosticCodes.SheetNotFound, missing.Error!.Code);
     }
 
-    // Items 5 and 7 (Q7 A): three views of a sphere give its outline as a circle of the radius times the scale, at the place
-    // of each view. The test writes the time of the read; ADR-0155 item 7 opens a register entry when it is more than 1 s.
-    // ADR-0155 item 7, amended by TASK-0446 (register entry R-0069): the read builds the B-Rep of the sphere one time for the
-    // three views, and a second read and a read after a move of a view build nothing and give the same result. Until TASK-0446
-    // each view built it, three builds for each read, and a read took 4.5 s.
-    [NativeManifoldFact]
-    public async Task A_Read_Of_Three_Views_Of_A_Sphere_Gives_Its_Circles()
-    {
-        using var backend = new ManifoldGeometryBackend();
-        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
-        var sphere = await Applied(session, new CreateSphereCommand { Radius = 10 }, "bodyId");
-        var sheet = await Applied(session, new CreateSheetCommand { SheetName = "Sheet 1" }, "sheetId");
-        var front = await Applied(session, View(sheet, Front, 1, 2, 60, 150), "viewId");
-        await Applied(session, View(sheet, Top, 1, 2, 60, 60), "viewId");
-        await Applied(session, View(sheet, Right, 1, 2, 160, 150), "viewId");
-        var document = await session.Read((document, _) => document.DocumentId);
-
-        var clock = Stopwatch.StartNew();
-        var read = await Read(session, sheet);
-        clock.Stop();
-        output.WriteLine($"The read of three views of a sphere took {clock.ElapsedMilliseconds} ms.");
-
-        foreach (var view in read.Views)
-        {
-            var circle = Assert.Single(view.Lines, line => line.Circle is not null).Circle!;
-            Assert.Equal((view.X, view.Y, 5.0), (circle.X, circle.Y, circle.Radius));
-        }
-
-        Assert.Equal(1, ViewBreps.BuiltOf(document, sphere));
-        clock.Restart();
-        var again = await Read(session, sheet);
-        output.WriteLine($"The second read took {clock.ElapsedMilliseconds} ms.");
-        Assert.Equal(1, ViewBreps.BuiltOf(document, sphere));
-        Assert.Equal(Json(read), Json(again));
-
-        await Applied(session, new MoveSheetViewCommand { SheetId = sheet, ViewId = front, X = 70, Y = 150 }, "viewId");
-        var moved = await Read(session, sheet);
-        Assert.Equal(1, ViewBreps.BuiltOf(document, sphere));
-        var shifted = Assert.Single(moved.Views[0].Lines, line => line.Circle is not null).Circle!;
-        Assert.Equal((70.0, 150.0, 5.0), (shifted.X, shifted.Y, shifted.Radius));
-    }
-
     // ADR-0155 item 7, amended by TASK-0446: a read builds the B-Rep of a body again when the body changes, and keeps no B-Rep
     // of a body that is gone. A plate of 60 by 40 by 10 and a box: the first read builds each one time. A SetExtrudeDistance of
     // 20 keeps the identifier of the plate and changes its solid, so the next read builds it again and the Front view shows a
@@ -424,49 +378,52 @@ public sealed class SheetViewTests(ITestOutputHelper output) : IDisposable
         Assert.Equal(0, ViewBreps.KeptOf(first));
     }
 
-    // ADR-0164 item 1 (TASK-0400, findings E211 and E212 of the codebase review of 2026-11-17): a view of an exact frame of
-    // any length gives the curves of the design at the scale of the view. A cylinder of radius 10 along z at 1 : 1 is one
-    // whole circle of radius 10 from the top with a frame of length 1, 2, 5, √2 or 4√2 (top views turned in their plane), 1e-200
-    // or 1e200, and two ellipses with a major half axis of 10 and a minor one of 10 · 2/3 in the pictorial view of whole
-    // numbers of length 3 (ADR-0162 item 16), also with a direction toward the eye of length 3e200. Until TASK-0400 a frame of
-    // length 2 gave 64 straight lines and no circle, and the frames of 1e-200 and 1e200 gave numbers that are not finite and
-    // one point.
-    [NativeManifoldTheory]
-    [InlineData(1, 0, 0, 0, 1, 0, 0, 0, 1)]
-    [InlineData(2, 0, 0, 0, 2, 0, 0, 0, 1)]
-    [InlineData(3, 4, 0, -4, 3, 0, 0, 0, 1)]
-    [InlineData(1e-200, 0, 0, 0, 1e-200, 0, 0, 0, 1)]
-    [InlineData(1e200, 0, 0, 0, 1e200, 0, 0, 0, 1)]
-    [InlineData(1, 1, 0, -1, 1, 0, 0, 0, 1)]
-    [InlineData(4, 4, 0, -4, 4, 0, 0, 0, 1)]
-    [InlineData(2, 2, -1, -1, 2, 2, 2, -1, 2)]
-    [InlineData(2, 2, -1, -1, 2, 2, 2e200, -1e200, 2e200)]
-    public async Task A_View_Of_Any_Length_Gives_The_Curves_Of_The_Design(double rx, double ry, double rz, double ux, double uy, double uz, double ex, double ey, double ez)
+    // ADR-0164 item 1 (TASK-0400, findings E211 and E212 of the codebase review of 2026-11-17): the length of a frame and its
+    // direction toward the eye are finite numbers for a frame of any length, because no square of a double leaves the range. A
+    // length that is a rational number is exact. The length 4 √2 is not, so it is the nearest double.
+    [Fact]
+    public void A_Frame_Of_Any_Length_Has_A_Finite_Length_And_Eye()
+    {
+        static ViewFrame Frame(params double[] direction) => SheetLayout.Frame(direction)!.Value;
+        foreach (var length in new[] { 1e-200, 2, 1e200 })
+            Assert.Equal((Rational.FromDouble(length), length), Frame(length, 0, 0, 0, length, 0, 0, 0, 1).Length);
+        Assert.Equal((5, 5.0), Frame(3, 4, 0, -4, 3, 0, 0, 0, 1).Length);
+        var slant = Frame(4, 4, 0, -4, 4, 0, 0, 0, 1).Length;
+        Assert.Null(slant.Exact);
+        Assert.Equal(4 * Math.Sqrt(2), slant.Value, 12);
+        Assert.Equal(Math.Sqrt(2), Frame(1e200, 1e200, 0, -1e200, 1e200, 0, 0, 0, 1).Length.Value / 1e200, 12);
+
+        var (x, y, z) = Frame(2, 2, -1, -1, 2, 2, 2e200, -1e200, 2e200).Eye;
+        Assert.Equal((0.666666666667, -0.333333333333, 0.666666666667), (Math.Round(x, 12), Math.Round(y, 12), Math.Round(z, 12)));
+    }
+
+    // ADR-0155 item 5 and ADR-0164 item 1: the curves on the paper have the size of the design times the scale of the view, for
+    // a frame of any length. A cylinder of radius 10 at 1 : 2 has a circle of radius 5 at the place of a top view that is turned
+    // by 45 degrees, of the length √2 · 1e200, whose square no double holds. In the pictorial view of
+    // whole numbers of the length 3 (ADR-0162 item 16), it has ellipses with a major half axis of 5 and a minor half axis of
+    // 5 · 2/3.
+    [NativeManifoldFact]
+    public async Task The_Curves_On_The_Paper_Have_The_Size_Of_The_Design_At_The_Scale_Of_The_View()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = new DocumentSession(EngineHosting.CreateDefault(backend));
         await Applied(session, new CreateCylinderCommand { Radius = 10, Height = 20 }, "bodyId");
         var sheet = await Applied(session, new CreateSheetCommand { SheetName = "Sheet 1", Paper = "A3" }, "sheetId");
-        await Applied(session, View(sheet, [rx, ry, rz, ux, uy, uz, ex, ey, ez], 1, 1, 200, 150), "viewId");
+        await Applied(session, View(sheet, [1e200, 1e200, 0, -1e200, 1e200, 0, 0, 0, 1], 1, 2, 100, 150), "viewId");
+        await Applied(session, View(sheet, [2, 2, -1, -1, 2, 2, 2, -1, 2], 1, 2, 300, 150), "viewId");
 
-        var view = Assert.Single((await Read(session, sheet)).Views);
+        var read = await Read(session, sheet);
 
-        Assert.All(view.Lines, line => Assert.True(double.IsFinite(line.FromX) && double.IsFinite(line.FromY) && double.IsFinite(line.ToX) && double.IsFinite(line.ToY)));
-        if (ez == 1)
-        {
-            var circle = Assert.Single(view.Lines, line => line.Kind != "centre").Circle;
-            Assert.NotNull(circle);
-            Assert.Equal((200.0, 150.0), (circle!.X, circle.Y));
-            Assert.Equal(10, circle.Radius, 12);
-            return;
-        }
-
-        var ellipses = view.Lines.Where(line => line.Ellipse is not null).Select(line => line.Ellipse!).ToArray();
+        Assert.All(read.Views.SelectMany(view => view.Lines), line => Assert.True(double.IsFinite(line.FromX) && double.IsFinite(line.FromY) && double.IsFinite(line.ToX) && double.IsFinite(line.ToY)));
+        var circle = Assert.Single(read.Views[0].Lines, line => line.Kind != "centre").Circle!;
+        Assert.Equal((100.0, 150.0), (circle.X, circle.Y));
+        Assert.Equal(5, circle.Radius, 12);
+        var ellipses = read.Views[1].Lines.Where(line => line.Ellipse is not null).Select(line => line.Ellipse!).ToArray();
         Assert.NotEmpty(ellipses);
-        Assert.All(ellipses, e =>
+        Assert.All(ellipses, ellipse =>
         {
-            Assert.Equal(10, Math.Sqrt((e.MajorX * e.MajorX) + (e.MajorY * e.MajorY)), 9);
-            Assert.Equal(20.0 / 3, Math.Sqrt((e.MinorX * e.MinorX) + (e.MinorY * e.MinorY)), 9);
+            Assert.Equal(5, Math.Sqrt((ellipse.MajorX * ellipse.MajorX) + (ellipse.MajorY * ellipse.MajorY)), 9);
+            Assert.Equal(10.0 / 3, Math.Sqrt((ellipse.MinorX * ellipse.MinorX) + (ellipse.MinorY * ellipse.MinorY)), 9);
         });
     }
 

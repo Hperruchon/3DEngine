@@ -612,6 +612,53 @@ public sealed class LaneToolTests : IDisposable
         Refused("is not parked", Start, "unpark", "B1.1");
     }
 
+    // The owner, 2026-12-25: no work far in advance. The answers of a block (a row ".0") wait until the block is one of the first
+    // three of its list that still have work. A parked row is no work, and other rows of a far block do not wait.
+    [Fact]
+    public void The_Answers_Of_A_Far_Block_Wait()
+    {
+        File.WriteAllText(Path.Combine(Data, "packages-b.js"), Rows(
+            Block("B1", Row("B1.1", "", "D"), Row("B1.2", "", "D")), Block("B2", Row("B2.1", "", "D")), Block("B3", Row("B3.1", "", "D")),
+            Block("B4", Row("B4.0", "", ""), Row("B4.1", "", "D")), Block("B5", Row("B5.0", "", ""), Row("B5.1", "", ""))));
+        Accepted(Start, "take", "S", "s");
+        Accepted(Start, "start", "S", "s", "S3.13");
+        var output = Accepted(Start, "next", "B");
+        Assert.Contains("B4.0: its block is too far: only the answers of B1, B2, B3 are written now", output, StringComparison.Ordinal);
+        Assert.Equal("B5.1", Next("B"));
+        Accepted(Start, "take", "B", "b");
+        Refused("too far", Start, "start", "B", "b", "B5.0");
+
+        Done("B1.1");
+        Refused("too far", Start, "start", "B", "b", "B4.0");
+        Accepted(Start, "park", "B1.2", "it", "failed");
+        Assert.Equal("B4.0", Next("B"));
+        Refused("too far", Start, "start", "B", "b", "B5.0");
+        Accepted(Start, "start", "B", "b", "B4.0");
+    }
+
+    // Blocks whose work waits for a parked row or for the owner do not keep the three places. Answers that another block needs, and
+    // answers that already wait in a branch, are free.
+    [Fact]
+    public void The_Answers_Of_A_Far_Block_Do_Not_Wait_For_Work_That_Cannot_Come()
+    {
+        File.WriteAllText(Path.Combine(Data, "packages-b.js"), Rows(
+            Block("B1", Row("B1.1", "", "D"), Row("B1.2", "'B1.1'", "D")), Block("B2", Row("B2.1", "'S3.12'", "D")), Block("B3", Row("B3.1", "'B1.2'", "D")),
+            Block("B4", Row("B4.1", "", "D")), Block("B5", Row("B5.1", "", "D")), Block("B6", Row("B6.1", "", "D")),
+            Block("B7", Row("B7.0", "", ""), Row("B7.1", "'B7.0'", "D")), Block("B8", Row("B8.0", "", ""), Row("B8.1", "'B8.0'", "D")),
+            Block("B9", Row("B9.1", "'B8.0'", "D"))));
+        Accepted(Start, "take", "B", "b");
+        Accepted(Start, "start", "B", "b", "B8.0");
+        Refused("only the answers of B1, B3, B4 are written now", Start, "start", "B", "b", "B7.0");
+
+        Accepted(Start, "park", "B1.1", "it", "failed");
+        Refused("only the answers of B4, B5, B6 are written now", Start, "start", "B", "b", "B7.0");
+        Done("B4.1");
+        Accepted(Start, "start", "B", "b", "B7.0");
+        Accepted(Start, "leave", "B", "b", "B7.0", "b7-0-answers");
+        Accepted(Start, "unpark", "B1.1");
+        Accepted(Start, "start", "B", "b", "B7.0");
+    }
+
     [Fact]
     public void A_Lane_Takes_A_Row_Of_Another_Block_Of_The_Other_Lane_When_It_Has_None_Left()
     {

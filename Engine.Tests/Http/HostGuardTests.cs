@@ -7,6 +7,10 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Engine.Api.Http;
 using Engine.Api.Http.WebSockets;
+using Engine.Core.Geometry;
+using Engine.Tests.Governance;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -226,43 +230,26 @@ public class HostGuardTests : IClassFixture<WebApplicationFactory<Program>>
 
     // Finding E41 of the review of 2026-10-09: the host reloaded
     // Kestrel:Endpoints when appsettings.json changed after the start, and started
-    // the new endpoints with no check. The new endpoint here is a loopback
-    // address, so the run before the correction bound nothing foreign.
+    // the new endpoints with no check. The new endpoint here is a loopback address.
     [Fact]
-    public async Task A_Change_Of_The_Configuration_File_After_The_Start_Starts_No_Endpoint()
+    public async Task A_Reload_Of_The_Configuration_After_The_Start_Starts_No_Endpoint()
     {
-        var folder = Directory.CreateTempSubdirectory("engine-api-http-").FullName;
-        using var host = StartHost("--urls http://127.0.0.1:0", httpPorts: null, folder);
-        try
-        {
-            await ListeningAddressAsync(host);
-            var output = host.Output;
-            var start = output.IndexOf('\n', output.IndexOf("Now listening on", StringComparison.Ordinal)) + 1;
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.AddEngineSurface(_ => new EngineHost(new InProcessMeshBackend()));
+        await using var app = builder.Build();
+        await app.StartAsync();
+        var address = Assert.Single(app.Urls);
 
-            File.WriteAllText(
-                Path.Combine(folder, "appsettings.json"),
-                """{ "Kestrel": { "Endpoints": { "E1": { "Url": "http://127.0.0.1:0" } } } }""");
+        app.Configuration["Kestrel:Endpoints:E1:Url"] = "http://127.0.0.1:0";
+        ((IConfigurationRoot)app.Configuration).Reload();
 
-            // TASK-0449: the wait of 5 s can only let a fault pass, never fail a correct host, so no time decides a test that
-            // passes (ADR-0173 item 4).
-            await Task.Delay(TimeSpan.FromSeconds(5));
+        // This wait can only let a fault pass, never fail a correct host (ADR-0173 item 4).
+        await Task.Delay(200);
+        Assert.Equal([address], app.Urls);
 
-            var later = host.Output[start..];
-            Assert.DoesNotContain("Config changed", later, StringComparison.Ordinal);
-            Assert.DoesNotContain("Now listening on", later, StringComparison.Ordinal);
-        }
-        finally
-        {
-            host.Process.Kill(entireProcessTree: true);
-            try
-            {
-                Directory.Delete(folder, recursive: true);
-            }
-            catch (IOException)
-            {
-                // A file that the stopped process still held stays in the folder of Path.GetTempPath.
-            }
-        }
+        // The surface holds the setting for each host, so the program adds no setting of the server that reads the file again.
+        Assert.DoesNotContain("Kestrel(", File.ReadAllText(RepositoryFiles.Path("Engine.Api.Http.Server", "Program.cs")), StringComparison.Ordinal);
     }
 
     [Fact]

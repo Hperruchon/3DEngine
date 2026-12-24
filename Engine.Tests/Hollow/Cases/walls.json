@@ -1,0 +1,176 @@
+{
+  "about": "Expected answers of milestone 4, the walls of a hollow part. Source: docs/design/annex.md, section 8. Units: mm and mm3. The task that writes the code must not change this file.",
+  "tolerance": { "wall": 0.01, "volumeNoArc": 0.000001, "volumeArc": 0.001 },
+  "readings": [
+    "R6. The sheet does not say what a flat wall is. Here it is a pair of flat parallel faces with opposite normals and only material between them. Their common region is at least as wide as the wall is thick: a circle with this thickness as its diameter fits in it. Without this rule, the rim of an open box and its bottom would be a wall of 32.",
+    "R7. A curved side is no flat wall, also when it is made of facets.",
+    "R8. GetWallRange measures flat walls only, so it does not see the thin place at a round. CheckWallsAndGaps gives this place (docs/design/order.md, row B1.2). The warning of the sheet must use CheckWallsAndGaps.",
+    "R9. The app makes the inside round with no new field, and with no round on an inside edge, which section 7 of the sheet refuses. It puts the round before the hollow in the list of steps. The hollow then gives the two radii (reading R3 of hollow.json). With keep = outside, the step in front has the outside radius. With keep = inside, it has the inside radius."
+  ],
+  "note": "The cases HOL-W01 to HOL-W05 and HOL-W12 need no hollow step: subtract a box from a box, or a cylinder from a cylinder. So row B4.3 can use them before row B4.1.",
+  "plantedError": "Each case names one error. A test that reads the case must fail for that error.",
+  "flatWalls": [
+    {
+      "id": "HOL-W01",
+      "row": "B4.3",
+      "body": "outside 104 x 64 x 32, space 100 x 60 x 30, open top (HOL-H01)",
+      "thinnest": 2,
+      "thickest": 2,
+      "volume": 32992,
+      "how": "Four sides of 2 and a floor of 2.",
+      "plantedError": { "what": "The rim and the bottom count as a wall.", "wouldGive": { "thickest": 32 } }
+    },
+    {
+      "id": "HOL-W02",
+      "row": "B4.3",
+      "body": "outside 104.3 x 64 x 32, space 100 x 60 x 30, open top. The wall on +x is 2.3, the 3 other sides and the floor are 2",
+      "thinnest": 2,
+      "thickest": 2.3,
+      "thickestPlace": "+x",
+      "volume": 33606.4,
+      "how": "The box with one wall of 2.3 of the sheet. 100 + 2 + 2.3 = 104.3. 104.3 * 64 * 32 = 213,606.4. 213,606.4 - 180,000 = 33,606.4.",
+      "plantedError": { "what": "Only the thinnest wall is kept.", "wouldGive": { "thickest": 2 } }
+    },
+    {
+      "id": "HOL-W03",
+      "row": "B4.3",
+      "body": "outside 105.5 x 66.4 x 33.2, space 100 x 60 x 30, open top. The wall on -x is 2.3, the 3 other sides and the floor are 3.2",
+      "thinnest": 2.3,
+      "thinnestPlace": "-x",
+      "thickest": 3.2,
+      "volume": 52572.64,
+      "how": "Here 2.3 is the thin wall. 100 + 2.3 + 3.2 = 105.5, 60 + 6.4 = 66.4, 30 + 3.2 = 33.2. 105.5 * 66.4 * 33.2 = 232,572.64. 232,572.64 - 180,000 = 52,572.64.",
+      "plantedError": { "what": "The search stops at the floor.", "wouldGive": { "thinnest": 3.2 } }
+    },
+    {
+      "id": "HOL-W04",
+      "row": "B4.3",
+      "body": "outside 104 x 64 x 32, space 100 x 60 x 32, open top and bottom (HOL-H04)",
+      "thinnest": 2,
+      "thickest": 2,
+      "volume": 20992,
+      "how": "Four sides of 2. The two rims are 32 apart, but they are only 2 wide, so they are no wall (reading R6).",
+      "plantedError": { "what": "The two rims count as a wall.", "wouldGive": { "thickest": 32 } }
+    },
+    {
+      "id": "HOL-W05",
+      "row": "B4.3",
+      "body": "cylinder of radius 20 and height 40, space of radius 18 and height 38, open top (HOL-H06)",
+      "thinnest": 2,
+      "thickest": 2,
+      "place": "the floor",
+      "how": "Floor 40 - 38 = 2. The side is curved (reading R7).",
+      "plantedError": { "what": "The rim and the bottom count as a wall.", "wouldGive": { "thickest": 40 } }
+    },
+    {
+      "id": "HOL-W12",
+      "row": "B4.3",
+      "body": "cylinder of radius 20 and height 40, space of radius 18 and height 40, open top and bottom (HOL-H08)",
+      "thinnest": null,
+      "thickest": null,
+      "how": "The side is curved, and the two rims are 40 apart and only 2 wide. So there is no flat wall. The answer is 'none', and not zero.",
+      "plantedError": { "what": "The two rims count as a wall.", "wouldGive": { "thinnest": 40, "thickest": 40 } }
+    }
+  ],
+  "roundsAfterTheHollow": {
+    "start": "The body of HOL-H01, with sharp inside corners. The wall w is 2. The outside round has the radius r.",
+    "how": "In the plane across the edge, measured from the outside corner, the centre of the round is at (r, r) and the inside corner is at (2, 2). Their distance is (r - 2) * sqrt(2). For r of 2 or more, the wall is r - (r - 2) * sqrt(2).",
+    "howFacets": "With 64 facets for each turn, the nearest place is the middle part of a facet beside the diagonal. The wall is the true value * cos(2.8125 degrees) = the true value * 0.9987954562.",
+    "cases": [
+      {
+        "id": "HOL-W06",
+        "row": "B4.2",
+        "round": "radius 3 on one vertical outside edge",
+        "wallTrue": 1.585786,
+        "wallFacets": 1.583876,
+        "warns": true,
+        "offersInsideRadius": 1,
+        "flatThinnest": 2,
+        "flatThickest": 2,
+        "volumeTrue": 32930.194671,
+        "volumeFacets": 32929.831491,
+        "how": "3 - 1 * sqrt(2) = 1.585786, which is 1.586 in the sheet. The inside round is 3 - 2 = 1. Volume: 32,992 - (1 - pi/4) * 3^2 * 32 = 32,992 - 288 * (1 - pi/4).",
+        "plantedError": { "what": "Only the flat walls are measured, so the app does not warn.", "wouldGive": { "wall": 2, "warns": false } }
+      },
+      {
+        "id": "HOL-W07",
+        "row": "B4.2",
+        "round": "HOL-W06 after the person takes the offer: the round goes before the hollow, and the inside gets the radius 1",
+        "wallTrue": 2,
+        "wallFacets": 1.997591,
+        "warns": false,
+        "volumeTrue": 32936.632726,
+        "volumeFacets": 32936.307378,
+        "madeBy": [{ "block": "100 x 60 x 30", "steps": "round of radius 1 on one vertical edge, then the hollow with a wall of 2, open +z, keep = inside. The outside radius is 1 + 2 = 3" }, { "block": "104 x 64 x 32", "steps": "round of radius 3 on one vertical edge, then the hollow with a wall of 2, open +z, keep = outside. The inside radius is 3 - 2 = 1" }],
+        "how": "The two arcs have the same centre: 3 - 1 = 2. The inside radius adds (1 - pi/4) * 1^2 * 30 of material. 32,992 - 288 * (1 - pi/4) + 30 * (1 - pi/4) = 32,992 - 258 * (1 - pi/4). The two ways give the same volume.",
+        "plantedError": { "what": "The inside round gets the radius 3 of the outside. The centres are then (3, 3) and (5, 5): 2 * sqrt(2).", "wouldGive": { "wall": 2.828427 } }
+      },
+      {
+        "id": "HOL-W08",
+        "row": "B4.2",
+        "round": "radius 3 on one bottom outside edge of length 104",
+        "wallTrue": 1.585786,
+        "wallFacets": 1.583876,
+        "warns": true,
+        "offersInsideRadius": 1,
+        "volumeTrue": 32791.132681,
+        "volumeFacets": 32789.952347,
+        "how": "The same section as HOL-W06, between the floor and a side. Volume: 32,992 - (1 - pi/4) * 9 * 104 = 32,992 - 936 * (1 - pi/4).",
+        "plantedError": { "what": "Only the flat walls are measured, so the app does not warn.", "wouldGive": { "wall": 2, "warns": false } }
+      },
+      {
+        "id": "HOL-W09",
+        "row": "B4.2",
+        "round": "radius 3 on the three outside edges that meet at one bottom corner, with a ball",
+        "wallTrue": 1.267949,
+        "warns": true,
+        "offersInsideRadius": 1,
+        "how": "The centre of the ball is at (3, 3, 3) and the inside corner is at (2, 2, 2). 3 - sqrt(3) = 1.267949. No facet value, as for HOL-H16. The 1.269 of docs/design/objects.md is another object.",
+        "plantedError": { "what": "The corner uses the formula of one edge.", "wouldGive": { "wall": 1.585786 } }
+      },
+      {
+        "id": "HOL-W10",
+        "row": "B4.2",
+        "round": "radius 6 on one vertical outside edge",
+        "wallTrue": 0.343146,
+        "wallFacets": 0.342732,
+        "warns": true,
+        "offersInsideRadius": 4,
+        "how": "6 - 4 * sqrt(2) = 0.343146. The inside round is 6 - 2 = 4.",
+        "plantedError": { "what": "Only the flat walls are measured, so the app does not warn.", "wouldGive": { "wall": 2, "warns": false } }
+      },
+      {
+        "id": "HOL-W11",
+        "row": "B4.2",
+        "round": "radius 2 on one vertical outside edge",
+        "wallTrue": 2,
+        "wallFacets": 1.997591,
+        "warns": false,
+        "how": "The inside corner is the centre of the round, so the wall stays 2. The app must not warn because of the 0.0024 of the facets.",
+        "plantedError": { "what": "The app compares 1.997591 with 2 and warns.", "wouldGive": { "warns": true } }
+      },
+      {
+        "id": "HOL-W13",
+        "row": "B4.2",
+        "round": "radius 7 on one vertical outside edge",
+        "breaksThrough": true,
+        "neverVerdict": "bon",
+        "how": "7 - 5 * sqrt(2) = -0.071068. The inside corner is outside the round, so the round opens the wall. The limit is r = 2 * sqrt(2) / (sqrt(2) - 1) = 6.828427. The sheet does not say if the app refuses the round or shows a fault. It never says 'bon', and it never gives a wall above zero for this place.",
+        "plantedError": { "what": "The sign is lost.", "wouldGive": { "wall": 0.071068 } }
+      },
+      {
+        "id": "HOL-W14",
+        "row": "B4.2",
+        "round": "radius 1 on the four outside edges of the rim, with a mitre at each corner",
+        "flatRim": 1,
+        "flatThinnest": 2,
+        "flatThickest": 2,
+        "volumeTrue": 32920.277264,
+        "volumeFacets": 32919.857223,
+        "how": "The radius is less than the wall, so the rim keeps a flat part of 2 - 1 = 1. The edges have the length 2 * (104 + 64) = 336. They remove 336 * (1 - pi/4) = 72.106217. Each of the 4 corners is counted two times, so give back 4 * (5/3 - pi/2) = 0.383481. 32,992 - 72.106217 + 0.383481. For facets: 336 * (1 - k/4) = 72.529927, and one mitre is 0.096787330 (the formula mitreFacets of the answers of the rounds). This file does not fix the answer of CheckWallsAndGaps at the rim: the sheet does not say how thick a wall is where a round meets the rim.",
+        "plantedError": { "what": "The four corners are counted two times.", "wouldGive": { "volumeTrue": 32919.893783 } }
+      }
+    ],
+    "rows": "The body and its volume: row B4.2. The warning and the offer: row B4.4. The wall: CheckWallsAndGaps."
+  }
+}

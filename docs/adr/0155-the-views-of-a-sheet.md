@@ -74,12 +74,12 @@ and gave the same answer in the side session that prepared the plans of P10.3 an
    scale or a place of a view that is not valid. `E-SHEET-NOT-FOUND` is raised for a sheet that is not live by the three
    commands and by GetSheet, and `E-SHEET-ID-IN-USE` by AddSheetView, because a view takes the identifier of its command.
 7. **No cache of the lines (Q7 A), and one B-Rep for each body (TASK-0446).** Each read computes the lines of each view. A
-   test measures the read of three views of a sphere; when it takes more than 1 s, a register entry holds the time. On the
+   test measured the read of three views of a sphere, with a register entry when it took more than 1 s, until TASK-0645. On the
    computer of the owner it took 4.6 s and 5.1 s, so register entry R-0069 held it. Since TASK-0446 the read keeps the B-Rep
    of the solid of each body (`Engine.Core/Drawing/ViewBreps.cs`) for the views of the read and for the later reads. A B-Rep
    is a function of the polygons of the solid only, and the read gives a kept B-Rep only to a solid with the same polygons,
    so a kept B-Rep is the B-Rep that a new build gives. The read drops the B-Rep of each body that it did not use, and keeps
-   the B-Reps of the last 64 documents. The test counts the builds: one for the first read of three views, none for the
+   the B-Reps of the last 64 documents. A test counts the builds: one for the first read of three views, none for the
    next read. The read keeps no line.
 8. **No contract change.** The commands, the query and its result records are in `Engine.Core`. The record of a view is the
    record of ADR-0153 item 4.
@@ -110,3 +110,4 @@ one for each live body of each of the last 64 documents.
   can take it back. R-0069 is closed.
 - 2026-11-25 · TASK-0464 · The owner confirmed item 7 as TASK-0446 amended it (Q9 A of 2026-11-25): the read keeps the
   B-Rep of each body, and no line.
+- 2026-12-24 · TASK-0645 · Item 7: the test that measured the read is gone (ADR-0290 item 3). `SheetViewTests` still counts the builds of the B-Rep.

@@ -239,7 +239,7 @@ public sealed class DesktopSessionTests : IDisposable
     [Fact]
     public void A_Show_That_Fails_Gives_The_Code_Of_The_Window()
     {
-        var exit = DesktopEngineHost.RunSessions(Arguments(Path.Combine(Documents, "first.3de")), DesktopEngineHost.Start, (Func<DesktopSurface, bool>)(_ => false));
+        var exit = DesktopEngineHost.RunSessions(Arguments(Path.Combine(Documents, "first.3de")), DesktopEngineHost.Start, (Func<DesktopSurface, string?>)(_ => "the window fails"));
 
         Assert.Equal(DesktopSurface.ExitWindowFailed, exit);
         using (File.Open(Path.Combine(Documents, "first.3de"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
