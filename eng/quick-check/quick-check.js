@@ -38,16 +38,22 @@ const PRIVATE = ['Assembly.RobotPartsProbeTests.Each_Robot_File_And_Each_Pair_Gi
   .map(name => `FullyQualifiedName!=Engine.Tests.${name}`);
 
 // The pipeline fails when a project does not run the exact count of eng/test-floor.txt. It runs after the merge, so this part
-// finds a wrong count before it. The other systems skip the pictures, so only Engine.Tests has a second count here.
+// finds a wrong count before it. A picture test ([VulkanImageFact]) runs on Linux only, and --list-tests names it on each system.
+function pictureTests(project) {
+  const folder = path.join(root, path.dirname(project.file));
+  return fs.readdirSync(folder).filter(file => file.endsWith('.cs'))
+    .reduce((sum, file) => sum + (fs.readFileSync(path.join(folder, file), 'utf8').match(/^\s*\[VulkanImageFact\b/gm) ?? []).length, 0);
+}
 function countPart(project, system) {
   const line = fs.readFileSync(path.join(root, 'eng', 'test-floor.txt'), 'utf8').split(/\r?\n/).find(one => one.startsWith(`${project.name} `)) ?? '';
   const [, others, ...rest] = line.split(/\s+/);
   const expected = Number((system === 'linux' && rest.find(word => word.startsWith('linux='))?.slice(6)) || others);
   const filter = [...(project.name !== 'Engine.Tests' ? [] : system === 'linux' ? GATES : [OTHER_SYSTEMS]), ...PRIVATE].join('&');
+  const absent = project.name === '3DEngine.ImageTests' && system !== 'linux' ? pictureTests(project) : 0;
   return {
     name: `count of ${project.name}, ${system}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', '--list-tests', '--filter', filter],
     read: text => {
-      const count = (text.match(/^ {4}(?:Engine|ThreeDEngine)\.\w/gm) ?? []).length;
+      const count = (text.match(/^ {4}(?:Engine|ThreeDEngine)\.\w/gm) ?? []).length - absent;
       return { count, problem: count === expected ? null : `eng/test-floor.txt gives ${expected || 'no count'} for ${project.name} (${system}), and the project has ${count}` };
     },
   };
@@ -77,8 +83,9 @@ function parts(choice) {
       const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not, ...(extra ? [extra] : [])].join('&');
       list.push({ name: `${project.name}${cut && ` ${cut}`}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', ...(filter ? ['--filter', filter] : [])], read: readTests });
     }
-    list.push(countPart(project, 'linux'), ...(project.name === 'Engine.Tests' ? [countPart(project, 'other systems')] : []));
   }
+  for (const project of choice.counts)
+    list.push(countPart(project, 'linux'), ...(['Engine.Tests', '3DEngine.ImageTests'].includes(project.name) ? [countPart(project, 'other systems')] : []));
   return list;
 }
 

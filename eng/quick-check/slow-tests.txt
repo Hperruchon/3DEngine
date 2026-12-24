@@ -11,7 +11,7 @@
 
 # The tests of one tool.
 Engine.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
-Engine.Tests.Governance.WriteSetJudgeTests | eng/write-set-check .github/workflows/ci.yml
+Engine.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
 Engine.Tests.Governance.WriteSetRangeTests | eng/write-set-check
 
 # The exact calculations of shapes, distances and contacts.

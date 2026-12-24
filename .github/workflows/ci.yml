@@ -431,8 +431,8 @@ jobs:
         with:
           global-json-file: global.json
 
-      # The first commit of the range. The judge, the range and the gates all start at
-      # this one commit (TASK-0643): a waiting run that a newer push replaced leaves its
+      # The first commit of the range. On main the judge, the range and the gates all start
+      # at this one commit (TASK-0643): a waiting run that a newer push replaced leaves its
       # commits to the run of that push, and the tip before that push can hold a judge
       # that nobody judged yet. The step fails when the tip of main before the push is
       # not known, for example after a force push. A run that a person starts has no such
@@ -456,11 +456,17 @@ jobs:
             # Finding T32 (TASK-0626, ADR-0280): the base is the newest commit of main, at or
             # before the tip before this push, whose job of the write set passed. A commit that
             # the judge refused stays in the range of each later push, so a green later push
-            # cannot hide it. With no such run in the last 30, or when the list cannot be read,
-            # the base is the tip before the push, as until TASK-0626.
+            # cannot hide it. With no such run in the last 30 that ran, the base is the tip
+            # before the push. When the list cannot be read, the step fails, and a new attempt
+            # reads it: a waiting run that a newer push replaced leaves its commits to this run,
+            # so the tip before the push would hide them (TASK-0643).
             base="$before"
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30" \
-              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') || { echo "::warning title=Write set::the list of the runs of main cannot be read"; runs=""; }
+            for wait in 5 20 0; do
+              runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100" \
+                --jq '[.workflow_runs[] | select(.conclusion != "cancelled")][:30][] | "\(.id) \(.head_sha)"') && break
+              if [ "$wait" = 0 ]; then echo "::error title=Write set::the list of the runs of main cannot be read, so the first commit to judge is not known. Run this job again"; exit 1; fi
+              sleep "$wait"
+            done
             while read -r id sha; do
               [ -n "$id" ] || continue
               passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \

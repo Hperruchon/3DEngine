@@ -80,7 +80,7 @@ function near(test, changed) {
   return changed.some(file => file.endsWith(own) || test.paths.some(one => matches(one, file)));
 }
 
-// "changed" holds paths from the root, with "/". The result: { all, projects: [{ name, without: [test] }], notes }.
+// "changed" holds paths from the root, with "/". The result: { all, projects: [{ name, without: [test] }], counts, notes }.
 function plan(root, changed) {
   const graph = projects(root), notes = [];
   const byFolder = [...graph.values()].filter(p => p.folder).sort((a, b) => b.folder.length - a.folder.length);
@@ -119,7 +119,10 @@ function plan(root, changed) {
 
   if ([...touched].some(project => project.startsWith('3DEngine.Android/')))
     notes.push('the program of the phone holds this change, and no test of the PC starts it: read the job "Start the APK on the emulator" after the merge');
-  return { all, projects: chosen, notes };
+  // Each project whose tests can change in number. A change of the counts alone compares each project.
+  const counts = (changed.includes('eng/test-floor.txt') ? [...graph.values()].filter(p => p.test).map(p => ({ name: path.posix.basename(p.name, '.csproj'), file: p.name })) : chosen)
+    .map(({ name, file }) => ({ name, file }));
+  return { all, projects: chosen, counts, notes };
 }
 
 module.exports = { plan, projects, slowTests, readList, near, matches };

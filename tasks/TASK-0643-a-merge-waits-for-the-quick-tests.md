@@ -1,7 +1,7 @@
 ---
 id: 0643
 title: A merge waits for the quick check of the PC, and GitHub runs each test after the merge
-status: Done
+status: Active
 phase: P0.292
 opened: 2026-12-24
 depends-on: [0642]
@@ -32,6 +32,8 @@ writes:
     - docs/adr/0280-on-main-the-judge-starts-at-the-last-green-judge.md
     - docs/adr/0290-a-merge-waits-for-the-quick-check-of-the-pc.md
     - docs/adr/README.md
+    - docs/android-test-sheet.md
+    - docs/demo-stl-test-sheet.md
     - docs/design/lane/order.template.md
     - docs/design/lane/render.js
     - docs/design/order.md
@@ -91,7 +93,8 @@ Each rule of the choice got a planted fault, and a test failed for each one.
 
 Self-review: another agent read the change and gave 12 findings: 5 high, 5 medium and 2 low. Each one is corrected. The five high ones
 were the counts of the tests, the gates that did not run after a refused commit, a part whose tests all skipped and passed, the
-tests that read files as text, and a slow class that its own change did not run.
+tests that read files as text, and a slow class that its own change did not run. A second agent read the correction and gave 7 findings
+of medium or low weight. Each one is corrected too.
 
 ## Progress
 

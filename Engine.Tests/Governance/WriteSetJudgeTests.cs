@@ -291,6 +291,8 @@ public class WriteSetJudgeTests
             "dotnet build \"$RUNNER_TEMP/judge/eng/write-set-check/WriteSetCheck.csproj\" -c Release -o \"$RUNNER_TEMP/judge-bin\"\n",
             "judge=\"$RUNNER_TEMP/judge-bin/write-set-check.dll\"\n",
             "before=\"${PUSH_BEFORE:-$(git rev-parse HEAD^1)}\"\n",
+            "select(.conclusion != \"cancelled\")][:30][]",
+            "the list of the runs of main cannot be read, so the first commit to judge is not known. Run this job again\"; exit 1; fi\n",
             "base=\"$before\"\n",
             "select(.name == \"Write set of the governing task\") | .conclusion] | first",
             "if [ \"$passed\" = success ] && git merge-base --is-ancestor \"$sha\" \"$before\" 2>/dev/null; then\n",

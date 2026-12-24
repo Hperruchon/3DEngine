@@ -52,7 +52,8 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
    task" runs (amends ADR-0275 item 1). That job runs them also when its judge refused a commit.
 8. **One base.** On `main` the judge, the range of the commits and the gates start at the same commit: the newest one whose job of
    the write set passed (amends ADR-0280). Before, the judge came from the tip before the push. A waiting run that a newer push
-   replaced then let a new judge judge itself.
+   replaced then let a new judge judge itself. So a new rule of the judge helps only after a run of `main` that holds it passed this
+   job. A change that uses the new rule waits for this run.
 
 ## Alternatives considered
 

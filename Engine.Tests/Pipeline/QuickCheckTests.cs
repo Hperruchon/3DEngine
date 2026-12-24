@@ -59,10 +59,12 @@ public sealed class QuickCheckTests
     [Fact]
     public void Each_Test_Project_Has_Its_Count()
     {
-        Assert.Equal(["count of 3DEngine.ImageTests, linux", "count of Engine.Tests, linux", "count of Engine.Tests, other systems"],
+        Assert.Equal(["count of 3DEngine.ImageTests, linux", "count of 3DEngine.ImageTests, other systems", "count of Engine.Tests, linux", "count of Engine.Tests, other systems"],
             Parts(Plan("Engine.Kernel/Rational.cs")).Where(part => part.StartsWith("count of ", StringComparison.Ordinal)));
         var program = RepositoryFiles.Read("eng", "quick-check", "quick-check.js");
         Assert.Contains($"'{OneSystem.Filter}'", program, StringComparison.Ordinal);
+        // A change of the counts alone compares each project.
+        Assert.Equal(6, Parts(Plan("eng/test-floor.txt")).Count(part => part.StartsWith("count of ", StringComparison.Ordinal)));
     }
 
     // The quick check leaves out exactly the tests that need files of the owner. Each other skipped test is a fault for it.
@@ -87,11 +89,15 @@ public sealed class QuickCheckTests
     [InlineData("3DEngine.Android/PhoneHost.cs", "ThreeDEngine.ImageTests.PhoneLifecycleTests")]
     [InlineData("3DEngine.App/FaceArm.cs", "Engine.Tests.Governance.BuiltAssemblyReferenceTests")]
     [InlineData("Engine.Tests/Assembly/BookcaseCase.cs", "ThreeDEngine.ImageTests.SectionViewTests")]
+    [InlineData("3DEngine.ImageTests/SheetAddTests.cs", "Engine.Tests.Pipeline.QuickCheckTests")]
+    [InlineData("docs/adr/0008-command-query-event-triad.md", "Engine.Tests.Http.SchemaEndpointGateTests")]
+    [InlineData("eng/count-tests.js", "Engine.Tests.Governance.WriteSetJudgeTests")]
     public void A_Test_That_Reads_A_File_Runs_When_The_File_Changes(string file, string test)
         => Assert.Contains(test, Plan(file).GetProperty("projects").EnumerateArray().Where(one => one.TryGetProperty("only", out _))
             .SelectMany(one => one.GetProperty("only").EnumerateArray()).Select(one => one.GetString()));
 
-    // A new test that reads files of the repository is in one of the two lists, or in the folder Pipeline.
+    // A new test that reads files of the repository is in one of the two lists, or in the folder Pipeline. This test does not know if
+    // the line names each file that the class reads: write the paths with care.
     [Fact]
     public void Each_Test_That_Reads_The_Repository_Is_In_A_List()
     {
@@ -101,7 +107,8 @@ public sealed class QuickCheckTests
             // The program eng/repo-gates runs the gates at each change.
             .Where(file => !(RepositoryFiles.Relative(file).StartsWith("Engine.Tests/Governance/", StringComparison.Ordinal) && file.EndsWith("GateTests.cs", StringComparison.Ordinal))
                 && Path.GetFileName(file) != "DiagnosticsRegistryGateTests.cs")
-            .Where(file => File.ReadAllText(file) is var text && (Regex.IsMatch(text, @"RepositoryFiles\.(Read|Path|Root|Relative|TaskFiles|Tasks)\b") || text.Contains("\"3DEngine.sln\"", StringComparison.Ordinal)))
+            .Where(file => File.ReadAllText(file) is var text && (Regex.IsMatch(text, @"RepositoryFiles\.(Read|Path|Root|Relative|TaskFiles|Tasks)\b") || text.Contains("\"3DEngine.sln\"", StringComparison.Ordinal)
+                || (text.Contains("AppContext.BaseDirectory", StringComparison.Ordinal) && Regex.IsMatch(text, @"\.Parent\b"))))
             .Where(file => !Regex.IsMatch(lists, $@"^[\w.]+\.{Path.GetFileNameWithoutExtension(file)} \|", RegexOptions.Multiline))
             .Select(RepositoryFiles.Relative).ToList();
         Assert.True(missing.Count == 0, "These tests read files of the repository. Write them in eng/quick-check/readers.txt with the files that they read:\n" + string.Join("\n", missing));
@@ -123,8 +130,8 @@ public sealed class QuickCheckTests
         Assert.True(plan.GetProperty("all").GetBoolean());
         foreach (var project in plan.GetProperty("projects").EnumerateArray())
             Assert.Equal(0, project.GetProperty("without").GetArrayLength());
-        Assert.Equal([.. Gates, "3DEngine.ImageTests a", "3DEngine.ImageTests b", "count of 3DEngine.ImageTests, linux", "3DEngine.Tests", "count of 3DEngine.Tests, linux",
-            "3DEngine.VisionTests", "count of 3DEngine.VisionTests, linux", "Engine.Tests", "count of Engine.Tests, linux", "count of Engine.Tests, other systems"], Parts(plan));
+        Assert.Equal([.. Gates, "3DEngine.ImageTests a", "3DEngine.ImageTests b", "3DEngine.Tests", "3DEngine.VisionTests", "Engine.Tests"],
+            Parts(plan).Where(part => !part.StartsWith("count of ", StringComparison.Ordinal)));
     }
 
     // A slow test runs when the change touches what it proves, or the test itself. Another change leaves it to GitHub.
@@ -208,6 +215,7 @@ public sealed class QuickCheckTests
     [InlineData("{name:'a',file:'node',args:['-e','console.log(\"No test matches\")'],read:q.readTests}", false)]
     [InlineData("{name:'a',file:'no-such-program',args:[],read:q.readTests}", false)]
     [InlineData("{name:'a',file:'no-such-program',args:[]}", false)]
+    [InlineData("{...q.countPart({name:'3DEngine.ImageTests',file:'3DEngine.ImageTests/a.csproj'},'other systems'),name:'a',file:'node',args:['-e','for(let i=0;i<1300;i++)console.log(\"    ThreeDEngine.One\")']}", false)]
     [InlineData("{...q.countPart({name:'Engine.Tests',file:''},'linux'),name:'a',file:'node',args:['-e','console.log(\"    Engine.Tests.One\")']}", false)]
     public void A_Part_That_Fails_Or_Runs_Nothing_Is_Red(string part, bool passes)
     {

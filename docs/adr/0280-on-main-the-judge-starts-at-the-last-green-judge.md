@@ -30,12 +30,12 @@ The owner answered A on 2026-12-20 (TASK-0624).
 ## Decision
 
 1. On `main` the base of the range is the newest commit of `main`, at or before the tip before the push, whose job "Write set of
-   the governing task" passed. The step reads the last 30 completed runs of the workflow on `main` (event push) with the token of
+   the governing task" passed. The step reads the last 30 completed runs of the workflow on `main` (event push, not cancelled) with the token of
    the job, and the permission `actions: read`. The job keeps `contents: read`.
 2. The judge reads each commit after that base with the strict rules, as before. A commit that the judge refused stays in the
-   range of each later push, so each later run of `main` stays red until a task corrects the judge or the history.
-3. When the list of the runs cannot be read, or no run of the 30 passed with a commit before the tip, the base is the tip before
-   the push, as until TASK-0626. The step writes a warning when the list cannot be read.
+   range of each later push, so each later run of `main` stays red, for 30 runs at most (item 3).
+3. When no run of the 30 passed with a commit before the tip, the base is the tip before the push, as until TASK-0626. When the
+   list of the runs cannot be read, the step tries three times and then fails: a new attempt of the job reads it (ADR-0290).
 4. A run whose job of the write set passed and whose other jobs failed is a base: the other jobs do not judge the write set.
 
 ## Alternatives considered
@@ -46,7 +46,7 @@ The owner answered A on 2026-12-20 (TASK-0624).
 
 ## Consequences
 
-- A refused commit on `main` cannot be hidden by a later push. The cost is that `main` stays red until a task acts.
+- A refused commit on `main` cannot be hidden by a later push. The cost is that the job of the write set stays red for 30 runs.
 - The job calls the interface of GitHub two times or more on each push to `main`. The range is the push, or more pushes when a newer push
   took the place of a waiting run (ADR-0290).
 - `WriteSetJudgeTests.The_Workflow_Runs_The_Judge_Of_Main_On_Each_Commit` holds the lines of the step and the permission.
