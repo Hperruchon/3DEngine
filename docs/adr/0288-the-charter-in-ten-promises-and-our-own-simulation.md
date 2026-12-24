@@ -35,7 +35,8 @@ rounds of a part can meet in a square corner, with one radius for each step (que
 
 ## Decision
 
-1. **The charter.** `docs/CHARTER.md` holds the purpose, the present stage, ten promises, the choices of today and how to decide.
+1. **The charter.** `docs/CHARTER.md` holds the purpose, ten promises, the choices of today and how to decide.
+   The present stage left the charter on 2026-12-24, and the section "Order" of the roadmap holds it (TASK-0639).
    `docs/fr/charte.md` holds the text that the owner validated, and it wins if the two differ. Only the owner changes them, with
    a date and a reason.
 2. **The limits.** `docs/limits.md` holds each thing that the project does not do now, with its reason and the moment to read it

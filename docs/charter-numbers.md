@@ -18,8 +18,8 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 
 | Old number | Old text, in short | New place | State |
 |---|---|---|---|
-| 1 | A personal project, separate from work for an employer and from each 3D-printing application. | Charter, "Purpose" | Kept |
-| 2 | An extensible platform for engineering work and scientific work. | Charter, "Purpose": blocks for design, checks, simulation and making | Changed 2026-12-22: the stages say what comes first |
+| 1 | A personal project, separate from work for an employer and from each 3D-printing application. | None. Charter, "Purpose" says: an open-source project where a person can learn | Left 2026-12-24: a charter speaks of the project, and not of a person or a company |
+| 2 | An extensible platform for engineering work and scientific work. | Charter, "Purpose": blocks for design, checks, simulation and making | Changed 2026-12-22: the stages of the roadmap say what comes first |
 | 3 | The set of parts that a 3D application needs, and not one application. | Charter, "Purpose": blocks, and the Demyr window is a program that joins them | Kept |
 | 4 | Each domain keeps its own model. | [limits.md](limits.md), "The rules of construction" | Kept |
 | 5 | The first objective is a 3D engine with a Vulkan renderer that a person can understand. | None | Left 2026-12-22: reached at v0.74 |
@@ -27,12 +27,12 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 | 7 | Vulkan is a technical direction and a learning objective. | ADR-0017 | Left 2026-12-22: the choice is made |
 | 8 | Windows, Linux, macOS and Android each work, and each one is proved. | Promise 6, and limits.md, "The platforms" | Kept |
 | 9 | Each operation works by touch and by mouse. | Promise 8 | Changed 2026-12-22: what a screen shows works by finger and by mouse, and a list names each command with no place in the window |
-| 10 | Learning and usefulness are both objectives. | Charter, "Purpose": it must be useful, and it can also be a way to learn | Changed 2026-12-22: useful comes first |
+| 10 | Learning and usefulness are both objectives. | Charter, "Purpose": a person can learn there, and it must also be useful | Changed 2026-12-24: the two are equal |
 | 11 | Editable parametric CAD, with assemblies and the checks of their motion. The engine computes no force and no time. | Charter, "Purpose", promise 1 and "The choices of today" | Changed 2026-12-23: we write the calculation of motion |
 | 12 | Time is irregular. A milestone ends in one session, and a person can continue it after three weeks. | Charter, "The choices of today", last line | Kept |
 | 13 | Scenes become very large. | limits.md, "Limits that the owner reads again" | Left 2026-12-22: only if the owner needs it |
 | 14 | Materials, chemistry and DNA are directions. | Promise 1 for the material of a part; limits.md for chemistry and living things | Changed 2026-12-22: the material of a part is in the design |
-| 15 | Machine vision comes before materials, chemistry and DNA. | Charter, "The present stage" gives the order | Left 2026-12-22: phases V0 to V3 exist |
+| 15 | Machine vision comes before materials, chemistry and DNA. | Roadmap, "The stage" gives the order | Left 2026-12-22: phases V0 to V3 exist |
 | 16 | Simulation is a long-term ambition. The engine exports, and a free external program computes. | Charter, "The choices of today" | Changed 2026-12-23: we write the simulation, and a free program only checks it in our tests |
 | 17 | The command log, the event stream and replay determinism stay. | Promises 1 to 6 | Kept |
 | 18 | 2D drawing has a place in the roadmap. Electrical schematics have no date. | The sheets exist (track R); limits.md, "Opened since 2026-12-22" for electricity | Changed 2026-12-23: electricity is in the plan |
@@ -70,7 +70,7 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 | Mission: two kernels, never joined | Charter, "The choices of today", first line, and limits.md, "The rules of construction" | Kept. "Material" there meant the look on the screen; the material of a part is in the design |
 | Mission: the surface describes itself | limits.md, "The rules of construction" | Kept |
 | Mission: a backend changes by replay | None | Left 2026-12-22: it was not true, because a replay uses the recorded backend |
-| The long objective | Charter, "Purpose" and "The present stage" | Left 2026-12-22: the objectives said the same |
+| The long objective | Charter, "Purpose", and roadmap, "The stage" | Left 2026-12-22: the objectives said the same |
 | Target consumers | Promise 8, and limits.md, "The rules of construction" for `Engine.Cli`, the handlers and the hosts that draw; ADR-0019 for `Engine.Api.Http` | Kept |
 | What exists | `docs/CURRENT-STATE.md` | Left 2026-12-22: a copy of the ledger |
 | Direction: the tracks | `docs/roadmap.md` | Left 2026-12-22: a copy of the roadmap |

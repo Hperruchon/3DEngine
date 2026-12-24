@@ -2,7 +2,7 @@
 
 You work in a 3D Engine solution. This file gives your position and the rules that each session
 must know. `docs/INDEX.md` gives the purpose of each file. `docs/CHARTER.md` gives the purpose, the
-present stage, the ten promises and how to decide. `docs/limits.md` gives what the project does not do now.
+ten promises and how to decide. `docs/roadmap.md`, section "Order", gives the present stage. `docs/limits.md` gives what the project does not do now.
 
 ## Language
 

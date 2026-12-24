@@ -1,11 +1,10 @@
 # La charte
 
-Henri a validé ce texte le 22 décembre 2026. Cinq passages ont changé depuis, d’après ses réponses. Le tableau en bas les
-montre, et il peut encore corriger leurs mots.
+Ce texte est en vigueur depuis le 23 décembre 2026. Le tableau en bas montre les changements.
 
 Si ce texte et le texte anglais (`docs/CHARTER.md`) ne disent pas la même chose, c’est ce texte français qui compte.
 
-« L’auteur » veut dire Henri. Demyr est le nom choisi pour l’app ; dans le code, elle s’appelle encore 3DEngine. La liste
+« L’auteur » veut dire la personne qui dirige le projet. Demyr est le nom choisi pour l’app ; dans le code, elle s’appelle encore 3DEngine. La liste
 de ce qui manque aux promesses 5, 8 et 9 est dans `docs/limits.md`, en anglais.
 
 ## But
@@ -13,22 +12,10 @@ de ce qui manque aux promesses 5, 8 et 9 est dans `docs/limits.md`, en anglais.
 Le projet aide une personne à concevoir, vérifier, simuler et fabriquer ce qu’elle imagine, avec un agent. Cela peut être une
 boîte, un outil, une machine, un avion ou un bâtiment.
 
-C’est un projet personnel et open source, fait en dehors de tout travail pour une entreprise. Il est séparé de toute
-application d’impression 3D. Il doit être utile, et il peut aussi servir à apprendre.
+C’est un projet open source où on peut apprendre. Il doit aussi être utile.
 
 Nous ne construisons pas une application unique, mais des blocs : dessin, contrôles, simulation, fabrication. Un autre
 programme peut utiliser un bloc sans prendre les autres. La fenêtre Demyr est un programme qui les réunit.
-
-## Étape en cours
-
-De petits objets imprimés : des boîtes et des outils. L’étape finit quand un objet choisi se monte du premier coup, comme
-l’app l’avait prédit.
-
-En même temps, nous commençons notre propre calcul du mouvement. Si les deux ont besoin de la même chose, les objets passent
-d’abord.
-
-Les machines et les drones viennent ensuite, puis le mouvement du corps humain. Une étape future ne bloque jamais l’étape en
-cours.
 
 ## Dix promesses
 
@@ -92,8 +79,9 @@ Les changements depuis le 22 décembre 2026 :
 
 | Date | Changement | Raison |
 |---|---|---|
-| 22 décembre 2026 | « Comment décider », règle 4 : un outil qui manque n’est pas une idée de l’agent. | Ses réponses du 22 décembre au soir : l’agent cherche la cause et crée l’outil. |
-| 23 décembre 2026 | « Étape en cours » : notre propre calcul du mouvement commence en même temps. | Réponse B à la question 58 : deux travaux en même temps. |
-| 23 décembre 2026 | « Choix d’aujourd’hui » : nous écrivons nous-mêmes la simulation. | Réponse « oui » à la question 66. La raison est dans le texte. |
-| 23 décembre 2026 | « Choix d’aujourd’hui » : les arrondis peuvent se rejoindre dans un coin. | Réponse A à la question 74. Avant, une boîte gardait des coins vifs. |
-| 23 décembre 2026 | « Comment décider », règle 2 : une information ajoutée dans les fichiers. | Réponse A à la question 71 : l’agent continue seul si aucun ancien projet ne change. |
+| 22 décembre 2026 | « Comment décider », règle 4 : un outil qui manque n’est pas une idée de l’agent. | L’agent cherche la cause et crée l’outil, sans attendre une décision à chaque fois. |
+| 23 décembre 2026 | « Choix d’aujourd’hui » : nous écrivons nous-mêmes la simulation. | La raison est dans le texte. |
+| 23 décembre 2026 | « Choix d’aujourd’hui » : les arrondis peuvent se rejoindre dans un coin. | Avant, une boîte gardait des coins vifs. |
+| 23 décembre 2026 | « Comment décider », règle 2 : une information ajoutée dans les fichiers. | L’agent continue seul si aucun ancien projet ne change. |
+| 24 décembre 2026 | « But » : un projet open source où on peut apprendre. Le nom d’une personne et deux phrases sortent du texte. | Une charte parle du projet, pas d’une personne ni d’une entreprise. |
+| 24 décembre 2026 | La partie « Étape en cours » sort du texte. | Une charte dit ce qui dure. La page [« Où on en est »](ou-on-en-est.md) donne l’étape. |
