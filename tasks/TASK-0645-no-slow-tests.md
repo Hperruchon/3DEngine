@@ -1,11 +1,11 @@
 ---
 id: 0645
 title: The slow tests that the owner does not want are gone, and small tests hold their rules
-status: Active
+status: Done
 phase: P0.293
 opened: 2026-12-24
 depends-on: [0643, 0646]
-governed-by: [0143, 0147, 0155, 0164, 0165, 0173, 0180, 0182, 0183, 0185, 0187, 0188, 0191, 0193, 0195, 0196, 0200, 0206, 0220, 0225, 0239, 0244, 0245, 0247, 0248, 0256, 0262, 0264, 0267, 0273, 0275, 0283, 0289, 0290, 0291]
+governed-by: [0143, 0147, 0155, 0164, 0165, 0173, 0180, 0182, 0183, 0185, 0187, 0188, 0191, 0193, 0195, 0196, 0200, 0206, 0220, 0225, 0239, 0244, 0245, 0247, 0248, 0256, 0262, 0264, 0267, 0273, 0275, 0280, 0283, 0289, 0290, 0291]
 writes:
   create:
     - tasks/TASK-0645-no-slow-tests.md
@@ -179,3 +179,5 @@ Self-review: the diff was read as a whole after the five groups came together. I
 ## Progress
 
 - 2026-12-24: opened on the branch `p0293-no-slow-tests`.
+- 2026-12-25: another agent reviewed the whole change: 2 medium and 8 low findings. Each one is corrected, except the small margin of
+  `KernelWalkTests` on Windows: it is the real limit of the app (register entry R-0106). Done at v0.634.
