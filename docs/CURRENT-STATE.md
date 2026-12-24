@@ -19944,3 +19944,30 @@ The most important: a changed program in the unpacked folder still counted as th
 New tests: 12, with 16 cases in Node.js. The test list holds 4277 (2639 in `Engine.Tests`). 50 planted faults of 50 made a case fail.
 Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c`
 on main passed at its second attempt, because GitHub gave no macOS runner to the first one. Run 51680107455 of `654170fc` goes on, for the same reason.
+
+## v0.633 — A folder starts the desktop with a double click, with no .NET on the PC (P0.276, TASK-1600)
+
+The desktop started only from a console, with an installed .NET. Now `node eng/windows-folder/make-windows-folder.js` makes the folder
+`artifacts/3DEngine`, with a shortcut and the program. A person can copy the folder to each place on Windows x64.
+
+- The program of the folder has no console. `dotnet run` keeps its console.
+- With no console, a failed start shows its reason in a message box: the port is in use, the file does not open, or the PC has no
+  Vulkan. The box comes after the port and the file are free. A project that lost its last change says it before the window opens.
+- A script that reads the error output gets the text and no box.
+- The command downloads nothing. It refuses a 32-bit file, a cut file, an absent file, a console and the need of an installed .NET.
+- The folder holds the list of its files. A file that is not in the list stops the command, so it does not remove a file of a person.
+- No setting of Windows changes: no menu entry and no type for the `.3de` files.
+
+Proof on the PC of the owner: a copy outside the repository, with a space and an accent in its path, started through its shortcut with
+no `dotnet` on the path. It used its own .NET and opened a `.3de` file. No PC without .NET was tried. Only runs by hand prove
+the real message box, the check inside the command and the removal of the folder of work.
+
+For B16.4: a zip can remove the read-only mark of the shortcut, and a later copy can then start the program of the first folder.
+A `.3de` file that a person drops on the program is ignored with no word, because only `--file` opens one. `StartMessage.cs`
+exists already, and the script is in `eng/windows-folder/`. The texts of a failed start are in English until P0.278.
+
+A review by another agent found 2 high, 2 medium and 6 low findings, then 1 medium and 5 low ones on the corrections. The most
+important: the command could delete a file of a person in the old folder. New tests: 37 (30 in `Engine.Tests` and 7 in
+`3DEngine.ImageTests`). The test list holds 4314 (2669 in `Engine.Tests`). 35 planted faults of 35 made a test fail. Open entries:
+3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
+Run 51680107455 of `654170fc` goes on.

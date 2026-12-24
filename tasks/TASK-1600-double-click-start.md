@@ -1,7 +1,7 @@
 ---
 id: 1600
 title: A folder for Windows that starts with a double click
-status: Active
+status: Done
 phase: P0.276
 opened: 2026-12-24
 depends-on: []
@@ -62,16 +62,32 @@ beside an open one and the notices of a package. B16.3, B16.4 and P0.278 do them
 
 ## Acceptance criteria
 
-- [ ] A copy of the folder outside the repository starts with no `dotnet` on the path and opens a `.3de` file.
-- [ ] The start shows no console window.
-- [ ] A failed start shows a message when no program reads the error output.
-- [ ] The folder holds no 32-bit file, and the command fails when one is there.
-- [ ] The command downloads nothing.
+- [x] A copy of the folder outside the repository starts with no `dotnet` on the path and opens a `.3de` file.
+- [x] The start shows no console window.
+- [x] A failed start shows a message when no program reads the error output.
+- [x] The folder holds no 32-bit file, and the command fails when one is there.
+- [x] The command downloads nothing.
+
+## Outcome
+
+See the ledger entry v0.633.
+
+## Method
+
+Mechanical: the publish for win-x64, and the reading of the headers of the libraries.
+Judgement: the message box only when no program reads the errors, and the refusal of each file that the list does not hold.
+Weakest: no PC without .NET was tried. A run by hand is the only proof of the real message box, that `Run` gives `StartMessage.Show`
+to the sessions, that the command makes its list and its check, and that it removes its folder of work.
+
+Self-review: another agent reviewed the first commit, started the program and planted 16 faults, of which 13 made no test fail. It
+gave 2 high, 2 medium and 6 low findings. The same agent read the corrections and gave 1 medium and 5 low findings. Each fault of the
+change is corrected. Two notes stay for B16.4 in the ledger: the zip, and a `.3de` file that a person drops on the program.
+35 planted faults of 35 made a test fail.
 
 ## Progress
 
+- 2026-12-25: done at v0.633.
 - 2026-12-25: main taken at v0.632. The conflict was in `eng/test-floor.txt`: the counts of the two changes are added.
-
 - 2026-12-25: a file that arrives in the old folder during the publish is kept (finding A of the second review).
 - 2026-12-24: another agent reviewed the change. Its ten findings are corrected or named in the block "Method".
 - 2026-12-24: the program, the message, the command and its check work on the PC of the owner.
