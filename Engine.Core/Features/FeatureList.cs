@@ -330,6 +330,9 @@ public sealed class FeatureList
         _ => null,
     };
 
+    // P0.295: true when a SetBoxSize or a SetCylinderSize is in effect for the box or the cylinder.
+    public bool HasNewSize(Guid handle) => _sizes.TryGetValue(handle, out var stack) && stack.Count > 0;
+
     // ADR-0245 item 3: the creator with the size of the last SetBoxSize or SetCylinderSize in effect, or the creator as the
     // log holds it. The handler refuses a size of the other kind, so a box has only SetBoxSize steps.
     // ADR-0265 item 2: the last such step before the place.

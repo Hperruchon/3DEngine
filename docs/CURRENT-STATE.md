@@ -19905,3 +19905,20 @@ lists as one block, so lane B left its own preparations for later.
 New tests: 15. The test list holds 4260 (2622 in `Engine.Tests`). 20 planted faults of 20 made a test fail. Open entries: 0 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51671519496 of `943cfda1` and run 51672125688 of
 `354bd337` on main passed.
+
+## v0.631 — The triangles of a hole follow a new size of a box or of a cylinder (P0.295, TASK-0647)
+
+After `SetBoxSize` or `SetCylinderSize`, the triangles kept a hole at its old height, with no message. A blind hole on the top of a box
+could become a closed cavity in the window and in the STL file. A second fault: a box or a cylinder with a new size went back to its first
+size in the triangles, also with no message, when a later edit changed another part of the same body. The exact solid and `GetMassProperties` were correct. ADR-0198,
+item 6, already asked for the correct result, so the code changes and the decision does not.
+
+- The rebuild of a hole reads the new size of its body.
+- A box or a cylinder with a new size keeps this size in each later rebuild (ADR-0245, item 3).
+- An old project with one of these two faults opens with the correct triangles. `docs/fr/choix-faits-sans-toi.md` tells it to the owner.
+- Three findings that this change does not correct are in the register: R-0106 (the length of a chain), R-0107 (a bar in a hole) and
+  R-0108 (an independent copy in a Union).
+
+New tests: 5 (two tests, with three shapes and two shapes). The test list holds 4265 (2627 in `Engine.Tests`). Each of the five failed
+before the correction. The review by another agent found the second fault. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
+2 low. Run 51672125688 of `354bd337` on main passed. The run of `ba49a69c` goes on.
