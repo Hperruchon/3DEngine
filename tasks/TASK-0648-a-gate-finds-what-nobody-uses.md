@@ -5,7 +5,7 @@ status: Active
 phase: P0.284
 opened: 2026-12-25
 depends-on: [0640]
-governed-by: [0004, 0005, 0007, 0008, 0009, 0010, 0014, 0015, 0017, 0018, 0019, 0020, 0021, 0023, 0024, 0025, 0027, 0029, 0030, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0043, 0045, 0050, 0054, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0089, 0091, 0092, 0093, 0094, 0096, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0116, 0117, 0119, 0120, 0123, 0124, 0125, 0127, 0129, 0130, 0131, 0137, 0138, 0139, 0140, 0141, 0153, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0176, 0177, 0181, 0184, 0187, 0188, 0191, 0193, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0225, 0226, 0228, 0229, 0232, 0233, 0234, 0235, 0238, 0240, 0241, 0243, 0245, 0246, 0247, 0254, 0255, 0257, 0264, 0265, 0266, 0268, 0277, 0279, 0281, 0286, 0289, 0291, 0292]
+governed-by: [0004, 0005, 0007, 0008, 0009, 0010, 0014, 0015, 0017, 0018, 0019, 0020, 0021, 0023, 0024, 0025, 0027, 0029, 0030, 0032, 0033, 0034, 0035, 0036, 0037, 0038, 0039, 0041, 0043, 0045, 0050, 0054, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0089, 0091, 0092, 0093, 0094, 0096, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0116, 0117, 0119, 0120, 0123, 0124, 0125, 0127, 0129, 0130, 0131, 0137, 0138, 0139, 0140, 0141, 0153, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0176, 0177, 0181, 0184, 0187, 0188, 0191, 0193, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0225, 0226, 0228, 0229, 0232, 0233, 0234, 0235, 0238, 0240, 0241, 0243, 0245, 0246, 0247, 0254, 0255, 0257, 0264, 0265, 0266, 0268, 0277, 0279, 0281, 0286, 0289, 0291, 0292]
 writes:
   create:
     - tasks/TASK-0648-a-gate-finds-what-nobody-uses.md
@@ -21,6 +21,7 @@ writes:
     - 3DEngine.App/Ui/DesktopUi.Sheet.cs
     - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
     - 3DEngine.App/Ui/DesktopUi.cs
+    - 3DEngine.App/Ui/SketchText.cs
     - 3DEngine.App/WindowDispatch.cs
     - 3DEngine.Core/Abstractions/IResourceCatalog.cs
     - 3DEngine.Core/Abstractions/IThreeDEngine.cs
@@ -34,9 +35,12 @@ writes:
     - 3DEngine.Core/Models/Scene.cs
     - 3DEngine.Core/Models/TextureDefinition.cs
     - 3DEngine.Core/Services/ResourceCatalog.cs
+    - 3DEngine.Core/Sketching/SketchTool.cs
+    - 3DEngine.ImageTests/PendingChipTests.cs
     - 3DEngine.ImageTests/ShelfLoopWindowTests.cs
     - 3DEngine.Vulkan/ImageRenderer.cs
     - 3DEngine.Vulkan/Window.FileDialog.cs
+    - 3DEngine/Documentation/Architecture.md
     - CLAUDE.md
     - Engine.Api.Http/WebSockets/Subscriber.cs
     - Engine.Contracts/Document.cs
@@ -98,19 +102,19 @@ the texts that this task corrects. The repository has no XAML. The calls of refl
 
 | Project | What left |
 |---|---|
-| `3DEngine.Core` | `IResourceCatalog`, `ResourceCatalog`, `MeshDefinition`, `MaterialDefinition`, `TextureDefinition`, `IThreeDEngine`, `Light`, `LightType`, `Scene.Lights`, `Entity.MaterialId`, `Camera.UpAxis`, one method `Unit` of `TranslateGizmo.View` |
-| `3DEngine.App` | `PhoneFiles.Folder`; in the window `OpenImagesLabel`, `SketchLineLabel`, `CloseRemoveCard`, `CloseSheetPad`, `KeepAligned`, `SheetProposalShown` |
+| `3DEngine.Core` | `IResourceCatalog`, `ResourceCatalog`, `MeshDefinition`, `MaterialDefinition`, `TextureDefinition`, `IThreeDEngine`, `Light`, `LightType`, `Scene.Lights`, `Entity.MaterialId`, `Entity.Id`, `Camera.UpAxis`, `SketchPicture.Empty`, one method `Unit` of `TranslateGizmo.View` |
+| `3DEngine.App` | `PhoneFiles.Folder`; in the window `OpenImagesLabel`, `SketchLineLabel`, `CloseRemoveCard`, `CloseSheetPad`, `KeepAligned`, `SheetProposalShown`, `SketchText.Rows` |
 | `3DEngine.Vulkan` | `ImageRenderer.Holds`, `Window.OpenFile` with one filter |
 | `Engine.Contracts` | `Document.HasSketch` (internal), `RequirementReference.Kinds` (ADR-0292, item 8) |
 | `Engine.Core` | `LengthTolerance.ReferenceLength`, `Dependants.Kinds`, `RecordingBackend.Made`, `IdempotencyCache.Capacity`, `InMemoryEventSink.Capacity`, `FeatureGraph.Creates` |
 | `Engine.Api.Http`, `Engine.Geometry.Manifold` | `Subscriber.IsLagged`, the import `manifold_meshgl64_num_tri` |
-| Tests | `ShelfWindow.Propose`, `DiagnosticsScanner.CodeStart`, `RepositoryFiles.ParseTask` |
+| Tests | `ShelfWindow.Propose`, `DiagnosticsScanner.CodeStart`, `RepositoryFiles.ParseTask`, `PendingChipTests.Portrait` |
 
 `docs/design/registry.md` gives the removal of `IThreeDEngine` to P0.286. It leaves now, because nobody uses it.
 
 ## Outcome
 
-See the ledger entry v0.635.
+See the ledger entry v0.638.
 
 ## Method
 

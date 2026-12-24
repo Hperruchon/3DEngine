@@ -139,4 +139,4 @@ Mechanical enforcement of these rules is out of phase scope — the dependency-d
 - 2026-11-09 · TASK-0317 · The owner keeps §2 and §4 (R-0024, answer A): the projection is in the host library
   `3DEngine.App`, which reads `Engine.Core` and `Engine.Contracts`, and `3DEngine.Core` reads neither.
 - 2026-12-25 · TASK-0648 · The light, the materials, the catalogue of resources and `IThreeDEngine` left the project: no program
-  used them (ADR-0292). The section "Context" describes the day of the record.
+  used them (ADR-0292). The older texts of this record that name them describe the day of the record.

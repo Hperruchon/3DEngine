@@ -37,7 +37,7 @@ name in a comment, and it does not separate two methods with one name.
 5. **One exception.** The line "name : used by row X" permits code that an open row of the plan will use. The gate refuses the line
    when the row is Done.
 6. An item that not even a test uses is never a known case. It leaves in the task that finds it.
-7. **Each document has a row in `docs/INDEX.md`:** its own path, or its folder for a folder below `docs/` and for `tasks/`. The row of
+7. **Each document has a row in `docs/INDEX.md`.** A document is a Markdown file, or a `.txt` or `.html` file of `docs/`. The row gives its own path, or its folder for a folder below `docs/` and for `tasks/`. The row of
    a folder of code gives no row to a document in it.
 8. `RequirementReference.Kinds` leaves `Engine.Contracts`. No code read this list. No saved file and no message holds it, so
    each old project opens with the same design.
@@ -55,8 +55,9 @@ name in a comment, and it does not separate two methods with one name.
 **Good:** a task that replaces a thing cannot leave the old thing with no use. The list shows how much code exists only for a test.
 
 **Bad:** a test cannot read the inside of a class through a member that only this test uses. It reads the result that the program
-uses. The gate counts a name with no binding for each item with this name, so it can miss an unused item. It does not see a script, a constructor, an
-operator, an event, a value of an enumeration and a parameter of a record.
+uses. The gate reads no package. So a member with a common name, such as `Name`, can pass when its type has a user. The gate does
+not see a property that code only writes, a script, a constructor, an operator, an event, a value of an enumeration and a parameter
+of a record. It calls code unused that only reflection calls. A property that only JSON reads takes the attribute `[JsonInclude]`.
 
 **Next:** P0.286 changes names. It changes them in the list and in the copy of the gate, in the same commit. B2.15 removes the old
 window, and the last names of the window leave the list.

@@ -17,11 +17,13 @@ namespace Engine.Tests.Governance;
 // A test project and a tool of eng/ have the second walk only. What a dead item names stays dead, and a name of an item inside
 // itself does not count.
 //
-// The gate does not see: an item that only one name with no binding could mean (a type of a package gives no symbol, so such a
-// name counts for each item with this name), a constructor, an operator, an indexer, an event, a value of an enumeration, a
-// parameter of a record, a local function, a script, and code that only reflection calls (the gate calls it unused).
+// The gate reads no package. A name whose meaning depends on a package has no binding, and it counts for each member with this name
+// whose type has another user. So the gate can miss an unused member with a common name. It also does not see a property that code
+// only writes, a constructor, an operator, an indexer, an event, a value of an enumeration, a parameter of a record, a local
+// function and a script. It calls code unused that only reflection calls. A property that only JSON reads has [JsonInclude].
 //
-// Documents. Each document has a row in docs/INDEX.md: its own path, or its folder for a folder below docs/ and for tasks/.
+// Documents. A document is a Markdown file, or a .txt or .html file of docs/. Each one has a row in docs/INDEX.md: its own path, or
+// its folder for a folder below docs/ and for tasks/.
 public class UnusedGateTests
 {
     private const string ListPath = "Engine.Tests/Governance/unused-known-cases.txt";
@@ -32,6 +34,7 @@ public class UnusedGateTests
     [
         "Engine.Api.Http.AgentFork.LastReplay",
         "Engine.Api.Http.AgentFork.Replays",
+        "Engine.Core.CommandBus.Document",
         "Engine.Core.CommandRegistry.Registered",
         "Engine.Core.DocumentSession.SaveAs(string, System.Threading.CancellationToken)",
         "Engine.Core.Drawing.SectionCut.CutsOf(System.Guid)",
@@ -47,13 +50,15 @@ public class UnusedGateTests
         "Engine.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, Engine.Kernel.Brep Brep)>)",
         "Engine.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, string Name, Engine.Kernel.Brep Brep)>)",
         "Engine.Core.Features.FeatureList.InEffect",
+        "Engine.Core.Features.KernelProjection.BooleanStore.Contains((System.Guid Document, System.Guid Step))",
         "Engine.Core.Features.KernelProjection.BooleansKept",
         "Engine.Core.Features.KernelProjection.ForksOpen",
         "Engine.Core.Features.KernelProjection.IsBooleanKept(System.Guid, System.Guid)",
         "Engine.Core.Features.KernelProjection.IsKept(System.Guid, System.Guid)",
         "Engine.Core.Features.KernelProjection.SolidsKept",
-        "Engine.Core.Geometry.InProcessMeshBackend.BodyCount",
+        "Engine.Core.Geometry.InProcessMeshBackend",
         "Engine.Core.Persistence.DocumentJournal.ForTest(string, string, System.IO.Stream, System.Func<string, System.IO.FileMode, System.IO.Stream>, System.Action<string>)",
+        "Engine.Core.Proposing.Proposals.Accept(System.Guid, System.Threading.CancellationToken)",
         "Engine.Core.Proposing.Proposals.Behind",
         "Engine.Core.Proposing.Proposals.KeptPreviews",
         "Engine.Core.Proposing.Proposals.Stopped",
@@ -72,14 +77,15 @@ public class UnusedGateTests
         "Engine.Geometry.Manifold.ManifoldGeometryBackend.MergeLength(Engine.Contracts.BodyHandle)",
         "Engine.Geometry.Manifold.ManifoldGeometryBackend.Volume(Engine.Contracts.BodyHandle)",
         "Engine.Geometry.Manifold.Native.ManifoldNative.manifold_meshgl64_merge_length(nint)",
+        "Engine.Kernel.Brep.Holes",
         "Engine.Kernel.Bsp.ExactSignsOnThisThread",
         "Engine.Kernel.PlanarBoolean.BooleansOnThisThread",
         "Engine.Kernel.PlaneR.Through(Engine.Kernel.Vector3R, Engine.Kernel.Vector3R, Engine.Kernel.Vector3R)",
         "Engine.Kernel.Predicates",
-        "Engine.Kernel.Predicates.Orient3D(Engine.Kernel.Vector3R, Engine.Kernel.Vector3R, Engine.Kernel.Vector3R, Engine.Kernel.Vector3R)",
         "ThreeDEngine.Core.Gizmo.TranslateGizmo.Axis(ThreeDEngine.Core.Input.GizmoHandle)",
         "ThreeDEngine.Core.Gizmo.TranslateGizmo.Plane(ThreeDEngine.Core.Input.GizmoHandle)",
         "ThreeDEngine.Core.Gizmo.TranslateGizmo.View.Cross((double X, double Y, double Z), (double X, double Y, double Z))",
+        "ThreeDEngine.Desktop.ConstraintScene.Empty",
         "ThreeDEngine.Desktop.DesktopEngineHost.RunSessions(string[], System.Func<string[], string, (ThreeDEngine.Desktop.DesktopSurface Surface, int ExitCode, string Message)>, System.Action<ThreeDEngine.Desktop.DesktopSurface>)",
         "ThreeDEngine.Desktop.OverlapCheck.Overlaps(object, long, System.Func<System.Threading.Tasks.Task<int?>>)",
         "ThreeDEngine.Desktop.PreviewMeshes.Preparing",
@@ -94,11 +100,13 @@ public class UnusedGateTests
         "ThreeDEngine.Desktop.SheetCommandQueue.Drain()",
         "ThreeDEngine.Desktop.SketchOverlay.Cross((double X, double Y, double Z), (double X, double Y, double Z))",
         "ThreeDEngine.Desktop.SketchOverlay.Normal((double X, double Y, double Z))",
+        "ThreeDEngine.Desktop.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)",
         "ThreeDEngine.Desktop.TargetLines.IsEmpty",
         "ThreeDEngine.Desktop.TurnActions.Axis",
         "ThreeDEngine.Desktop.Ui.DesktopUi.Chips",
         "ThreeDEngine.Desktop.Ui.DesktopUi.ConstraintMarksOn",
         "ThreeDEngine.Desktop.Ui.DesktopUi.ControlHeight",
+        "ThreeDEngine.Desktop.Ui.DesktopUi.Density",
         "ThreeDEngine.Desktop.Ui.DesktopUi.DimensionLines",
         "ThreeDEngine.Desktop.Ui.DesktopUi.DimensionPlates",
         "ThreeDEngine.Desktop.Ui.DesktopUi.ExportOpen",
@@ -127,6 +135,7 @@ public class UnusedGateTests
         "ThreeDEngine.Desktop.Ui.DesktopUi.PagePlace",
         "ThreeDEngine.Desktop.Ui.DesktopUi.PageSection",
         "ThreeDEngine.Desktop.Ui.DesktopUi.PageView",
+        "ThreeDEngine.Desktop.Ui.DesktopUi.PanelRectangles",
         "ThreeDEngine.Desktop.Ui.DesktopUi.PartLevelOfFrame",
         "ThreeDEngine.Desktop.Ui.DesktopUi.PendingValue",
         "ThreeDEngine.Desktop.Ui.DesktopUi.PreviewTexts",
@@ -160,18 +169,19 @@ public class UnusedGateTests
         "ThreeDEngine.Desktop.Ui.DesktopUi.TitleParts(ThreeDEngine.Desktop.Ui.DocumentLine)",
         "ThreeDEngine.Desktop.Ui.DesktopUi.ViewCellNeed(string)",
         "ThreeDEngine.Desktop.Ui.DesktopUi.ViewsOpen",
-        "ThreeDEngine.Desktop.Ui.SketchText.Rows(Engine.Core.Queries.SketchInfo)",
         "ThreeDEngine.Desktop.Ui.Theme.GroundAt(int, int, int, int)",
         "ThreeDEngine.Vulkan.FileDialogState.Waiting",
         "ThreeDEngine.Vulkan.GraphicsDevice.ValidationMessageCount",
         "ThreeDEngine.Vulkan.GraphicsDevice.ValidationMessages",
+        "ThreeDEngine.Vulkan.OffscreenTarget",
         "ThreeDEngine.Vulkan.ShaderLibrary.Names",
     ];
 
     private static readonly Regex Entry = new(@"^(?<name>.+?)(?: : used by row (?<row>\S+))?$", RegexOptions.Compiled);
 
-    // The methods that the language calls with no name in the source: foreach, await, using and a deconstruction.
-    private static readonly HashSet<string> CalledByTheLanguage = new(StringComparer.Ordinal) { "GetEnumerator", "GetAwaiter", "Dispose", "DisposeAsync", "Deconstruct" };
+    // The members that the language calls with no name in the source: foreach, await, using, a deconstruction, fixed and a range.
+    private static readonly HashSet<string> CalledByTheLanguage = new(StringComparer.Ordinal)
+        { "GetEnumerator", "MoveNext", "Current", "GetAwaiter", "IsCompleted", "GetResult", "Dispose", "DisposeAsync", "Deconstruct", "GetPinnableReference", "Slice" };
 
     private static readonly SymbolDisplayFormat Format = new(
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
@@ -184,6 +194,9 @@ public class UnusedGateTests
 
     // An item is the file and the place of its declaration. The place -1 is the code of a file outside each item.
     private readonly record struct Item(string File, int Start);
+
+    // A use of an item. If is null, or the type that something else must use first.
+    private readonly record struct Use(Item From, Item To, Item? If = null);
 
     [Fact]
     public void Each_Item_Of_The_Code_Has_A_Program_That_Uses_It()
@@ -227,6 +240,11 @@ public class UnusedGateTests
     [InlineData("public class Base { public virtual void Planted() { } } public sealed class Real : Base { public override void Planted() { } }", "Core.Base b = new Core.Real(); b.Planted();", "", "used")]
     [InlineData("public static void Planted(System.Action a) { }", "System.Action<System.Action> a = Core.Planted;", "", "used")]
     [InlineData("public static void Planted() { }", "Unknown.Of(x => x.Planted());", "", "used")]
+    [InlineData("public sealed class Planted { public int Common => 1; }", "Unknown.Of(x => x.Common);", "", "nobody")]
+    [InlineData("public sealed class Known { public int Planted => 1; }", "_ = new Core.Known(); _ = Unknown.Planted;", "", "nobody")]
+    [InlineData("public interface IShape { void Planted(); } public class Base { public void Planted() { } } public sealed class Real : Base, IShape { }", "Core.IShape s = new Core.Real(); s.Planted();", "", "used")]
+    [InlineData("[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct Real { private int Planted; }", "_ = new Core.Real();", "", "used")]
+    [InlineData("public sealed class Real { [System.Text.Json.Serialization.JsonInclude] public int Planted => 1; }", "_ = new Core.Real();", "", "used")]
     [InlineData("public sealed class Planted : Unknown.Page { public void Planted2() { } }", "_ = new Core.Planted();", "", "used")]
     public void A_Planted_Item_Fails_When_No_Program_Uses_It(string member, string program, string test, string expected)
     {
@@ -375,24 +393,41 @@ public class UnusedGateTests
     {
         var models = ConstantStrings.Models(sources);
         var declared = models.AsParallel().AsOrdered().SelectMany(Declared).ToList();
-        var names = declared.ToLookup(item => item.Symbol.Name, item => item.Key, StringComparer.Ordinal);
+        var names = declared.ToLookup(item => item.Symbol.Name, item => (item.Key, item.Symbol), StringComparer.Ordinal);
         var uses = models.AsParallel().AsOrdered().SelectMany(model => Uses(model, names)).Concat(declared.AsParallel().AsOrdered().SelectMany(WithTheItem))
-            .ToLookup(use => use.From, use => use.To);
+            .Distinct().ToLookup(use => use.From);
 
         HashSet<Item> Reached(Func<string, bool> from)
         {
             var reached = declared.Where(item => item.IsStart && from(item.Key.File)).Select(item => item.Key)
                 .Concat(models.Select(model => new Item(model.SyntaxTree.FilePath, -1)).Where(file => from(file.File))).ToHashSet();
             var queue = new Queue<Item>(reached);
+            var waiting = new Dictionary<Item, List<Item>>();
+            void Reach(Item item)
+            {
+                if (reached.Add(item))
+                    queue.Enqueue(item);
+            }
             while (queue.TryDequeue(out var next))
-                foreach (var to in uses[next].Where(reached.Add))
-                    queue.Enqueue(to);
+            {
+                foreach (var use in uses[next])
+                {
+                    if (use.If is not { } type || reached.Contains(type))
+                        Reach(use.To);
+                    else
+                        (waiting.TryGetValue(type, out var list) ? list : waiting[type] = []).Add(use.To);
+                }
+                if (waiting.Remove(next, out var ready))
+                    ready.ForEach(Reach);
+            }
             return reached;
         }
 
         var byProgram = Reached(path => !IsTest(path));
         var byAny = Reached(_ => true);
-        return declared.Where(item => !(TestsAreUsers(item.Key.File) ? byAny : byProgram).Contains(item.Key))
+        bool HasUser(Item item) => (TestsAreUsers(item.File) ? byAny : byProgram).Contains(item);
+        // The members of an unused type leave with it, so the type stands for them.
+        return declared.Where(item => !HasUser(item.Key) && (item.Symbol.ContainingType is not { } type || Places(type).Any(HasUser)))
             .Select(item => new Unused(item.Symbol.ToDisplayString(Format), $"{item.Key.File}:{item.Line}", byAny.Contains(item.Key))).ToList();
     }
 
@@ -404,17 +439,17 @@ public class UnusedGateTests
             .Select(node => (Node: node, Symbol: model.GetDeclaredSymbol(node)!))
             .Select(item => (new Item(model.SyntaxTree.FilePath, item.Node.SpanStart), item.Symbol, item.Node.GetLocation().GetLineSpan().StartLinePosition.Line + 1, IsStart(item.Node, item.Symbol, IsTest(model.SyntaxTree.FilePath))));
 
-    // The start of a program: Main, and an activity of Android. The code outside each item starts too. A start of the tests: a test,
+    // The start of a program: Main, the class Program of the compiler, and an activity of Android. The code outside each item starts too. A start of the tests: a test,
     // and a collection of tests.
     private static bool IsStart(SyntaxNode node, ISymbol symbol, bool test)
-        => symbol is IMethodSymbol { Name: "Main", IsStatic: true }
+        => symbol is IMethodSymbol { Name: "Main", IsStatic: true } or INamedTypeSymbol { Name: "Program", ContainingType: null }
         || (node is MemberDeclarationSyntax member && member.AttributeLists.SelectMany(list => list.Attributes).Select(attribute => attribute.Name.ToString().Split('.')[^1])
             .Any(name => name == "Activity" || (test && (name.EndsWith("Fact", StringComparison.Ordinal) || name.EndsWith("Theory", StringComparison.Ordinal) || name == "CollectionDefinition"))));
 
     private static IEnumerable<Item> Places(ISymbol symbol) => symbol.DeclaringSyntaxReferences.Select(reference => new Item(reference.SyntaxTree.FilePath, reference.Span.Start));
 
     // Each name of a file that can mean an item, with the item that holds the name.
-    private static IEnumerable<(Item From, Item To)> Uses(SemanticModel model, ILookup<string, Item> names)
+    private static IEnumerable<Use> Uses(SemanticModel model, ILookup<string, (Item Key, ISymbol Symbol)> names)
     {
         foreach (var name in model.SyntaxTree.GetRoot().DescendantNodes(node => node is not UsingDirectiveSyntax { Alias: null }).OfType<SimpleNameSyntax>())
         {
@@ -428,12 +463,32 @@ public class UnusedGateTests
             // A class that implements an interface does not use it.
             if (symbols is [INamedTypeSymbol { TypeKind: TypeKind.Interface }] && name.FirstAncestorOrSelf<BaseTypeSyntax>() is { } list && list.Type.Span.End == name.Span.End)
                 continue;
-            // A type of a package gives no symbol, and then its members give none: the name counts for each item with this name.
-            foreach (var to in symbols.Length == 0 ? names[text] : symbols.SelectMany(Meant).SelectMany(Places))
-                yield return (from, to);
+            foreach (var to in symbols.SelectMany(Meant).SelectMany(Places))
+                yield return new Use(from, to);
+            // A name with no binding is no evidence for a type: it counts for a member only when something else uses its type.
+            if (symbols.Length == 0)
+                foreach (var (to, item) in names[text].Where(one => one.Symbol is IMethodSymbol { IsExtensionMethod: true } || !IsOfAPackage(model, name, names)))
+                    foreach (var type in item is not IMethodSymbol { IsExtensionMethod: true } && item.ContainingType is { } holder ? Places(holder).Take(1).Cast<Item?>() : [null])
+                        yield return new Use(from, to, type);
             foreach (var use in symbols.SelectMany(Implemented))
                 yield return use;
         }
+    }
+
+    // True for a member of a type of a package: the type has a name, and no item has this name.
+    private static bool IsOfAPackage(SemanticModel model, SimpleNameSyntax name, ILookup<string, (Item Key, ISymbol Symbol)> names)
+    {
+        var owner = name.Parent switch
+        {
+            MemberAccessExpressionSyntax access when access.Name == name => access.Expression,
+            AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax made } } set when set.Left == name => made,
+            _ => null,
+        };
+        if (owner is null)
+            return false;
+        var type = model.GetTypeInfo(owner).Type is { TypeKind: TypeKind.Error, Name: { Length: > 0 } known } ? known
+            : owner is SimpleNameSyntax simple && model.GetSymbolInfo(simple) is { Symbol: null, CandidateSymbols.Length: 0 } ? simple.Identifier.ValueText : "";
+        return type.Length > 1 && !names.Contains(type);
     }
 
     // The items that a name means: the item itself, and what it overrides.
@@ -447,14 +502,14 @@ public class UnusedGateTests
     }
 
     // A name of an implementation is a use of the member of the interface, if something uses the interface.
-    private static IEnumerable<(Item From, Item To)> Implemented(ISymbol symbol)
+    private static IEnumerable<Use> Implemented(ISymbol symbol)
         => symbol is IMethodSymbol or IPropertySymbol && symbol.ContainingType is { TypeKind: not TypeKind.Interface } type
-            ? type.AllInterfaces.SelectMany(one => one.GetMembers(symbol.Name)).SelectMany(member => Places(member.ContainingType.OriginalDefinition).SelectMany(from => Places(member.OriginalDefinition).Select(to => (from, to))))
+            ? type.AllInterfaces.SelectMany(one => one.GetMembers(symbol.Name)).SelectMany(member => Places(member.ContainingType.OriginalDefinition).SelectMany(from => Places(member.OriginalDefinition).Select(to => new Use(from, to))))
             : [];
 
     // What lives with an item and has no name in the source: the type that holds it, each part of a partial type, and the members
     // that a base type, an interface or the language calls.
-    private static IEnumerable<(Item From, Item To)> WithTheItem((Item Key, ISymbol Symbol, int Line, bool IsStart) item)
+    private static IEnumerable<Use> WithTheItem((Item Key, ISymbol Symbol, int Line, bool IsStart) item)
     {
         var with = item.Symbol.ContainingType is { } holder ? Places(holder) : [];
         if (item.Symbol is IMethodSymbol { PartialDefinitionPart: { } or null } method)
@@ -465,11 +520,15 @@ public class UnusedGateTests
             var hasUnknownBase = type.Interfaces.Append(type.BaseType).Any(one => one is { TypeKind: TypeKind.Error });
             // By name: a member whose type comes from a package does not match the member of its interface.
             var implemented = type.AllInterfaces.SelectMany(one => one.GetMembers()).Select(member => member.Name).ToHashSet(StringComparer.Ordinal);
+            var hasLayout = type.GetAttributes().Any(one => one.AttributeClass?.Name is "StructLayoutAttribute" or "InlineArrayAttribute");
+            for (var below = type.BaseType; below is not null; below = below.BaseType)
+                with = with.Concat(below.GetMembers().Where(member => implemented.Contains(member.Name)).SelectMany(Places));
             with = with.Concat(Places(type)).Concat(type.GetMembers()
-                .Where(member => member.IsOverride || member is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 } || implemented.Contains(member.Name) || CalledByTheLanguage.Contains(member.Name)
+                .Where(member => (hasLayout && member is IFieldSymbol) || member.GetAttributes().Any(one => one.AttributeClass?.Name == "JsonIncludeAttribute")
+                    || member.IsOverride || member is IMethodSymbol { ExplicitInterfaceImplementations.Length: > 0 } or IPropertySymbol { ExplicitInterfaceImplementations.Length: > 0 } || implemented.Contains(member.Name) || CalledByTheLanguage.Contains(member.Name)
                     || (hasUnknownBase && member is IMethodSymbol or IPropertySymbol && member.DeclaredAccessibility is Accessibility.Public or Accessibility.Protected))
                 .SelectMany(Places));
         }
-        return with.Select(to => (item.Key, to));
+        return with.Select(to => new Use(item.Key, to));
     }
 }

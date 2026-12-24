@@ -5,8 +5,6 @@ namespace ThreeDEngine.Core.Models;
 /// </summary>
 public class Entity
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
-
     public string Name { get; set; } = string.Empty;
 
     public Transform Transform { get; set; } = Transform.Identity;
