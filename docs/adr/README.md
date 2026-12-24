@@ -79,7 +79,7 @@ names. Do not read all of them.
 | [0071](0071-container-model.md) | The container model, a part or an assembly of references at a fixed version | Accepted | Contracts, persistence | 0012, 0015, 0030, 0031, 0060 | — |
 | [0072](0072-the-drawing-code-is-a-library.md) | The drawing code of a host is a library with no surface | Accepted | Rendering, clients, platform | 0027 | — |
 | [0073](0073-the-phone-cuts-and-keeps-its-document.md) | The person cuts a body in the panel, and the phone keeps its document through the background | Amended | Clients, platform | — | 0079, 0219 |
-| [0074](0074-the-probe-of-determinism-is-in-the-engine.md) | The probe of the determinism hash is a part of the engine, and the phone runs it | Accepted | Determinism, platform | — | — |
+| [0074](0074-the-probe-of-determinism-is-in-the-engine.md) | The probe of the determinism hash is a part of the engine, and the phone runs it | Amended | Determinism, platform | — | 0290 |
 | [0075](0075-a-second-tap-selects-the-face.md) | A second tap on the selected body selects the face under the point | Amended | Clients, selection | 0029 | 0077, 0100 |
 | [0076](0076-the-cylinder.md) | The cylinder is a primitive of plane facets | Amended | Geometry, kernel | 0032 | 0174 |
 | [0077](0077-a-tap-near-an-edge-selects-the-edge.md) | An edge is named by its two faces, and a tap near an edge of the selected face selects it | Amended | Clients, selection, kernel | 0075 | 0100 |
@@ -280,12 +280,12 @@ names. Do not read all of them.
 | [0272](0272-open-bands-in-the-step-file.md) | A band of a cylinder that a cut along the axis opened is one cylindrical face in the STEP file | Accepted | Export | 0270 | — |
 | [0273](0273-a-step-reader-of-another-vendor-in-the-pipeline.md) | A STEP reader of another vendor reads the sample files in the pipeline | Accepted | Export, pipeline | — | — |
 | [0274](0274-a-client-reads-the-origin-of-a-body-from-the-surface.md) | A client reads the origin of a body from GetBodyInfo, GetBodies and the snapshot | Accepted | Queries, events | 0227 | — |
-| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Accepted | Pipeline | — | — |
+| [0275](0275-some-tests-run-on-linux-only.md) | The gates of the repository and the slowest tests of the engine run on Linux only | Amended | Pipeline | — | 0290 |
 | [0276](0276-the-long-checks-run-after-the-serial-section.md) | The long checks run their long part after the serial section of the session | Accepted | Queries, session | — | — |
 | [0277](0277-a-failed-command-releases-its-solids.md) | A command that does not commit releases each solid that its handler made | Accepted | Geometry, command bus | — | — |
 | [0278](0278-a-query-result-is-a-reference-type.md) | The result of a query is a reference type, so a failed query gives no value | Accepted | Queries, contracts | — | — |
 | [0279](0279-a-read-of-the-session-gets-a-view.md) | A read of the session gets a view of the Document that the end of the section closes | Accepted | Document session, contracts | — | — |
-| [0280](0280-on-main-the-judge-starts-at-the-last-green-judge.md) | On main the judge of the write set starts at the last commit that it passed | Accepted | Pipeline | — | — |
+| [0280](0280-on-main-the-judge-starts-at-the-last-green-judge.md) | On main the judge of the write set starts at the last commit that it passed | Amended | Pipeline | — | 0290 |
 | [0281](0281-the-session-owns-its-command-bus.md) | The session owns its command bus, and the Document holds it with no static table | Accepted | Document session, contracts | — | — |
 | [0282](0282-the-reserved-boundary-capabilities-leave-the-contracts.md) | The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts | Accepted | Boundary, geometry, contracts | 0001, 0012 | — |
 | [0283](0283-a-prism-in-a-passage-before-the-sweeps.md) | The order of assembly decides a convex prism in a passage of another body before the sweeps of the features | Accepted | Kernel, queries, assembly | 0200 | — |
@@ -295,6 +295,7 @@ names. Do not read all of them.
 | [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Accepted | Contracts, clients | 0060 | — |
 | [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289 |
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Accepted | Process, run | 0288 | — |
+| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
 
 ## Topics
 

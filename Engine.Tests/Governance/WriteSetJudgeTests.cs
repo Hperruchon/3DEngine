@@ -275,7 +275,7 @@ public class WriteSetJudgeTests
     }
 
     // The other part of finding T37 (TASK-0620): the steps of the workflow that build and run the judge. The judge comes from
-    // main, or from the tip of main before the push; on main it judges with the strict rules each commit after the newest commit
+    // main, or from the base of the range; on main it judges with the strict rules each commit after the newest commit
     // of main whose job of the write set passed (finding T32, TASK-0626, ADR-0280), and on a branch each commit after the merge
     // base with main; the step exits with the code of the judge.
     [Fact]
@@ -286,15 +286,23 @@ public class WriteSetJudgeTests
         string[] steps =
         [
             "judge_ref=origin/main\n",
-            "judge_ref=\"$PUSH_BEFORE\"\n",
+            "judge_ref=\"$BASE\"\n",
             "git worktree add --detach \"$RUNNER_TEMP/judge\" \"$judge_ref\"\n",
             "dotnet build \"$RUNNER_TEMP/judge/eng/write-set-check/WriteSetCheck.csproj\" -c Release -o \"$RUNNER_TEMP/judge-bin\"\n",
             "judge=\"$RUNNER_TEMP/judge-bin/write-set-check.dll\"\n",
-            "base=\"$PUSH_BEFORE\"\n",
+            "before=\"${PUSH_BEFORE:-$(git rev-parse HEAD^1)}\"\n",
+            "select(.conclusion != \"cancelled\")][:30][]",
+            "the list of the runs of main cannot be read, so the first commit to judge is not known. Run this job again\"; exit 1; fi\n",
+            "base=\"$before\"\n",
             "select(.name == \"Write set of the governing task\") | .conclusion] | first",
-            "if [ \"$passed\" = success ] && git merge-base --is-ancestor \"$sha\" \"$PUSH_BEFORE\" 2>/dev/null; then\n",
+            "if [ \"$passed\" = success ] && git merge-base --is-ancestor \"$sha\" \"$before\" 2>/dev/null; then\n",
             "base=\"$sha\"\n",
-            "dotnet \"$judge\" --range \"$base\" --strict || status=$?\n",
+            "echo \"base=$base\" >> \"$GITHUB_OUTPUT\"\n",
+            "BASE: ${{ steps.range.outputs.base }}\n",
+            "dotnet \"$judge\" --range \"$BASE\" --strict || status=$?\n",
+            "--gate-sources \"$base\"",
+            // The step "Test" leaves the gates out on Linux, so they run also after a commit that the judge refused (TASK-0643).
+            "      - name: Run the repository gates\n        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}\n",
             "    name: Write set of the governing task\n",
             "      actions: read\n",
             "dotnet \"$judge\" --merge-base origin/main || status=$?\n",

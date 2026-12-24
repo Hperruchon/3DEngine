@@ -33,10 +33,31 @@ public class OneSystemListTests
         var end = workflow.IndexOf("\n      - name: ", start + 1, StringComparison.Ordinal);
         var step = workflow[start..(end < 0 ? workflow.Length : end)];
 
-        Assert.Contains("if [ \"$RUNNER_OS\" != \"Linux\" ]; then", step, StringComparison.Ordinal);
+        Assert.Contains($"filter=(--filter \"{OneSystem.LinuxFilter}\")\n          if [ \"$RUNNER_OS\" != \"Linux\" ]; then", step, StringComparison.Ordinal);
         Assert.Contains($"filter=(--filter \"{OneSystem.Filter}\")", step, StringComparison.Ordinal);
         Assert.Contains("dotnet test --no-build \"${filter[@]}\"", step, StringComparison.Ordinal);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(workflow, "--filter"));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(workflow, "--filter").Count);
+    }
+
+    // The filter on Linux leaves out the gates of the program repo-gates, and no other test (ADR-0290): each class that it
+    // leaves out is in a file that the program compiles, and each such file is there.
+    [Fact]
+    public void The_Filter_On_Linux_Leaves_Out_The_Gates_Of_The_Program_Only()
+    {
+        var project = RepositoryFiles.Read("eng", "repo-gates", "RepoGates.csproj");
+        Assert.Contains(@"Engine.Tests\Governance\*GateTests.cs", project, StringComparison.Ordinal);
+        Assert.Contains(@"Engine.Tests\Diagnostics\DiagnosticsRegistryGateTests.cs", project, StringComparison.Ordinal);
+
+        // The words of LinuxFilter, on the full name of each test method: "namespace.class.method".
+        var left = typeof(OneSystem).Assembly.GetTypes()
+            .Where(type => type.GetMethods().Any(method => method.IsDefined(typeof(FactAttribute), inherit: true)))
+            .Where(type => $"{type.FullName}.".Contains(".Governance.", StringComparison.Ordinal) && $"{type.FullName}.".Contains("GateTests.", StringComparison.Ordinal)
+                || $"{type.FullName}.".Contains(".DiagnosticsRegistryGateTests.", StringComparison.Ordinal))
+            .Select(type => type.Name).Order(StringComparer.Ordinal).ToList();
+        var compiled = Directory.EnumerateFiles(RepositoryFiles.Path("Engine.Tests", "Governance"), "*GateTests.cs")
+            .Append(RepositoryFiles.Path("Engine.Tests", "Diagnostics", "DiagnosticsRegistryGateTests.cs"))
+            .Select(file => Path.GetFileNameWithoutExtension(file)!).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(compiled, left);
     }
 
     private static bool Marked(MemberInfo member)

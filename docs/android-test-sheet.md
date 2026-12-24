@@ -4,7 +4,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 **Status: each step ran on the reference phone by 2026-12-21, except the pinch with two fingers of step 6** (v0.594, v0.595,
 v0.596, v0.606 and v0.621). Written 2026-11-06 by TASK-0227 as the first test of R14e (ADR-0061 items 2 and 9).
-Since TASK-0229 the pipeline starts it at each push on the emulator of Android 14 for x86-64, with Vulkan in software,
+Since TASK-0229 each run of the pipeline starts it on the emulator of Android 14 for x86-64, with Vulkan in software,
 up to its first frame, and since TASK-0233 it compares the determinism hash of the emulator with the desktop runners.
 No touch, no background and no other step of section 3 runs there, and the emulator runs no code of arm64.
 

@@ -1,13 +1,13 @@
 ---
 id: 0074
 title: The probe of the determinism hash is a part of the engine, and the phone runs it
-status: Accepted
+status: Amended
 topic: Determinism, platform
 date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0290']
 affects:
   - Engine.Core/Determinism/**
   - eng/compare-determinism.js
@@ -58,8 +58,8 @@ and a class of the gates for 140 lines. C gives two copies that can drift apart,
 
 ## Consequences
 
-**Good:** each push compares the bits of one replay on four platforms, and a difference stops the merge, as ADR-0061
-item 8 asks. One copy of the probe serves each platform.
+**Good:** each run of `main` compares the bits of one replay on four platforms, as ADR-0061 item 8 asks. A difference is a real
+fault, and no task merges before its repair (ADR-0290). One copy of the probe serves each platform.
 
 **Bad:** `Engine.Core` holds a fixed log that only the probe uses. The comparison waits for the emulator, about twenty
 minutes. The emulator is x86-64; the hash of arm64, the ABI of the phone, needs a device or an emulator of arm64.
@@ -70,3 +70,4 @@ minutes. The emulator is x86-64; the hash of arm64, the ABI of the phone, needs 
 
 - 2026-11-06 · TASK-0233 · The record, under the standing order of 2026-11-05.
 - 2026-11-08 · TASK-0299 · The log of the probe holds the cone, the sphere and the torus of ADR-0089 (phase K5f).
+- 2026-12-24 · TASK-0643 · Amended by ADR-0290: the comparison runs after the merge.

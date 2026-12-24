@@ -124,9 +124,9 @@ function held(p, lane, row) {
   if (has(p.open[otherLane(lane)], row.id)) return 'the other lane has it open';
   const others = p.open[otherLane(lane)], every = [...p.open.B, ...p.open.S];
   if (row.main) {
-    // No row merges while main is red, so the repair does not wait for a row. Each open row takes main before its merge.
+    // No row merges before the repair is on main, so the repair does not wait for a row. Each open row takes main before its merge.
     const other = [...p.open[lane], ...(alive(readLock(otherLane(lane))) ? others : [])].find(open => open.main);
-    return other ? `${other.id} repairs main already. Continue your own row, and do not merge before main is green` : null;
+    return other ? `${other.id} repairs main already. Continue your own row, and do not merge before this repair is on main` : null;
   }
   const left = p.left[row.id];
   if (left && left.lane !== lane) return `lane ${left.lane} left it in the branch ${left.branch}`;

@@ -315,6 +315,10 @@ upload or a download of an artifact (TASK-0435), `eng/lost-runner.js` starts one
 jobs; each other failed step or a second attempt stays red. Its log names each run and its attempt for the ledger
 (ADR-0173, TASK-0417). `LostRunnerTests` checks the choice with five saved runs.
 
+`QuickCheckTests` runs `eng/quick-check/quick-check.js` with `--plan` (ADR-0290, TASK-0643). It fails when a change does not run the
+tests of a project that uses the changed project, when a file that no rule knows leaves a test out, when `slow-tests.txt` names a
+test or a path that does not exist, or when a part that fails or runs no test gives a pass.
+
 `LaneToolTests` runs `eng/lane/lane.js` with its own folder of locks and its own time
 (ADR-0289, TASK-0640). It fails when two sessions can hold one lane or work in one folder, when a row starts before its needs are merged, before the visit of the owner at the stop
 row that it needs, or while the other lane holds its shared files, when the scheduled task gets a lane that is

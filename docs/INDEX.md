@@ -75,12 +75,16 @@ it is not correct and it must not be used.
 | `docs/proposals/` | Analyses that precede a decision. Not a rule. |
 | `docs/archive/` | Records that are not rules and must not be used as rules. Each file has a header that says so. |
 | `tasks/` | Sized work units. Read only the task that you advance. |
-| `.github/workflows/ci.yml` | Five jobs: the gate (build, test and two smoke tests on three operating systems), the comparison of the determinism hashes, the build of the APK, the Android emulator, and the write-set gate. |
+| `.github/workflows/ci.yml` | Five jobs: the gate (build, test and two smoke tests on three operating systems), the comparison of the determinism hashes, the build of the APK, the Android emulator, and the write-set gate. It runs on `main` and on a branch whose name starts with "ci/" (ADR-0290). |
 | `.github/PULL_REQUEST_TEMPLATE.md` and `.github/CODEOWNERS` | The pull request form, and the owner of each surface. |
 | `eng/write-set-cutoff.txt` | The commit after which the write-set gate applies. |
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |
 | `eng/lane/lane.js` | The tool of the lanes: it takes a lane with a lock in the common git folder, says if the lane is still yours, prints the next free row, and tells a scheduled task if a session is necessary (ADR-0289). `LaneToolTests` runs it. |
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
+| `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
+| `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
+| `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
+| `eng/quick-check/slow-tests.txt` | The slow tests, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
 | `eng/bookcase-compare/` | The program that compares the builder of the bookcase of K10a with the document file of the owner, which is not in the repository. The owner runs it with `dotnet run --project eng/bookcase-compare [-- <file.3de>]`; the pipeline builds it and does not run it (TASK-0431, finding T186). |
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |

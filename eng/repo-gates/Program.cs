@@ -13,12 +13,16 @@ using Xunit.Sdk;
 // of the codebase review of 2026-10-11). Here only the code of the build runs,
 // and the pipeline builds it from main.
 //
+// --part i/n runs one of n parts of the checks: the check at place k of the list is in part k mod n. The quick check of the PC
+// starts the n parts at the same time (ADR-0290), and each check is in exactly one part. The pipeline gives no part.
+//
 // Exit codes: 0 when each check passes, 1 when a check fails, 2 for a wrong
 // argument or when no check is found.
 
-if (args is not ["--root", var rootArgument])
+var (part, parts) = (1, 1);
+if (args is not ["--root", var rootArgument, .. var rest] || !(rest is [] || (rest is ["--part", var place] && IsPart(place, out part, out parts))))
 {
-    Console.Error.WriteLine("Usage: repo-gates --root <path of the checkout>");
+    Console.Error.WriteLine("Usage: repo-gates --root <path of the checkout> [--part <i>/<n>]");
     return 2;
 }
 
@@ -45,6 +49,7 @@ var checks = typeof(DiagnosticsScanner).Assembly.GetTypes()
         .Select(method => (Type: type, Method: method)))
     .OrderBy(check => check.Type.FullName, StringComparer.Ordinal)
     .ThenBy(check => check.Method.Name, StringComparer.Ordinal)
+    .Where((_, index) => index % parts == part - 1)
     .ToList();
 
 // An empty result is not evidence: a build with no gate passes nothing.
@@ -164,3 +169,11 @@ foreach (var (type, method) in checks)
 
 Console.WriteLine($"{runs} runs of {checks.Count} checks, {failures} failed, on {root}");
 return failures == 0 ? 0 : 1;
+
+static bool IsPart(string text, out int part, out int parts)
+{
+    part = parts = 1;
+    var numbers = text.Split('/');
+    return numbers.Length == 2 && int.TryParse(numbers[0], out part) && int.TryParse(numbers[1], out parts)
+        && part >= 1 && part <= parts;
+}

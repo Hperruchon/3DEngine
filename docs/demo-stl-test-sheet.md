@@ -5,7 +5,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 **Status: the first run of the owner.** Written 2026-11-07 by TASK-0266 (P9e), from the page of the demonstration
 (https://claude.ai/artifact/NJVBcQYiheLRCcRgx9YQad) and ADR-0083. The rows P9c, P9d and P9e of `docs/roadmap.md` close only
 after the owner does this run on the desktop and on the Galaxy S23 Ultra, as R14e does. No person ran these steps before
-this run. The pipeline already holds criterion 10: at each push, Windows, Linux, macOS and the emulator export and import
+this run. The pipeline already holds criterion 10: in each run, Windows, Linux, macOS and the emulator export and import
 the bracket and give one hash (TASK-0258).
 
 ## 1 Setup

@@ -47,6 +47,7 @@ public sealed class TestStepTests
         // of dotnet test, with its flags of the dumps, runs on each system.
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(test, "RUNNER_OS"));
         Assert.Contains("if [ \"$RUNNER_OS\" != \"Linux\" ]; then\n            filter=(--filter ", test, StringComparison.Ordinal);
+        Assert.Contains("dotnet test --no-build \"${filter[@]}\" ", test, StringComparison.Ordinal);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(test, "dotnet test "));
         Assert.DoesNotContain("runner.os", test, StringComparison.Ordinal);
         Assert.DoesNotContain("if:", test, StringComparison.Ordinal);
