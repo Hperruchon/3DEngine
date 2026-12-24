@@ -14,11 +14,14 @@ const fs = require('fs');
 const path = require('path');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
-const { PINS, readPins, places, sha256, powershell, versionOf, look } = require('./check.js');
+const { PINS, readPins, places, sha256, powershell, versionOf, faultOf, look } = require('./check.js');
 
-// A folder of a repository holds ".git" as a folder, and a second worktree holds it as a file.
+// A folder of a repository holds ".git" as a folder, and a second worktree holds it as a file. A link can lead into a repository, so
+// the search starts at the real place of the nearest folder that exists.
 function repositoryAbove(folder) {
-  for (let at = path.resolve(folder); ; at = path.dirname(at)) {
+  let start = path.resolve(folder);
+  while (!fs.existsSync(start) && path.dirname(start) !== start) start = path.dirname(start);
+  for (let at = fs.existsSync(start) ? fs.realpathSync.native(start) : start; ; at = path.dirname(at)) {
     if (fs.existsSync(path.join(at, '.git'))) return at;
     if (path.dirname(at) === at) return null;
   }
@@ -27,10 +30,18 @@ function repositoryAbove(folder) {
 // An address without encryption lets another computer change the file. 127.0.0.1 is the server of the cases.
 const safe = address => /^https:\/\/|^http:\/\/127\.0\.0\.1[:/]/.test(address);
 
+// A server can send the program to another address, and each address on the way must be safe.
+async function open(address, left = 5) {
+  if (!safe(address)) throw new Error(`the address does not start with https: ${address}`);
+  const answer = await fetch(address, { redirect: 'manual' });
+  const next = answer.status >= 300 && answer.status < 400 ? answer.headers.get('location') : null;
+  if (next && left > 0) { await answer.body?.cancel(); return open(new URL(next, address).href, left - 1); }
+  if (!answer.ok) throw new Error(`the server gave ${answer.status} at ${address}`);
+  return answer;
+}
+
 async function download(judge, part) {
-  if (!safe(judge.url)) throw new Error(`the address does not start with https: ${judge.url}`);
-  const answer = await fetch(judge.url);
-  if (!answer.ok || !safe(answer.url)) throw new Error(`the server gave ${answer.status} at ${answer.url}`);
+  const answer = await open(judge.url);
   const disk = fs.createWriteStream(part), closed = once(disk, 'close');
   let bytes = 0;
   try {
@@ -69,10 +80,10 @@ async function get(name, tools, { pins = PINS, read = { version: versionOf, sign
 
   const now = look(judge, tools, read.version);
   if (now.state === 'present') { say(`${name}: present, version ${judge.version}. Nothing to do`); return 0; }
-  const { file, folder } = places(judge, tools), part = `${file}.part`, open = `${folder}.part`;
+  const { file, folder } = places(judge, tools), part = `${file}.part`, unpacked = `${folder}.part`;
   if (fs.existsSync(folder)) return stop(`${now.state} (${now.why}), and the folder ${folder} exists. Delete this folder, then run again`);
 
-  if (!fs.existsSync(file) || (judge.sha256 && sha256(file) !== judge.sha256)) {
+  if (!fs.existsSync(file) || fs.statSync(file).size !== judge.bytes || (judge.sha256 && sha256(file) !== judge.sha256)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     say(`${name}: ${judge.bytes} bytes from ${judge.url}`);
     try {
@@ -98,16 +109,16 @@ async function get(name, tools, { pins = PINS, read = { version: versionOf, sign
   }
 
   // A wrong program or a stopped run never gets the name of the folder.
-  fs.rmSync(open, { recursive: true, force: true });
-  fs.mkdirSync(open);
-  let given;
-  try { unpack(file, open); given = read.version(judge, open); } catch (error) { given = error.message; }
-  if (given !== judge.version) {
-    fs.rmSync(open, { recursive: true, force: true });
-    return stop(`wrong version: the program gives "${given}", and the pin gives ${judge.version}`);
+  fs.rmSync(unpacked, { recursive: true, force: true });
+  fs.mkdirSync(unpacked);
+  let fault;
+  try { unpack(file, unpacked); fault = faultOf(judge, unpacked, read.version); } catch (error) { fault = { state: 'not unpacked', why: error.message }; }
+  if (fault) {
+    fs.rmSync(unpacked, { recursive: true, force: true });
+    return stop(`${fault.state}: ${fault.why}`);
   }
-  fs.renameSync(open, folder);
-  say(`${name}: present, version ${given}, in ${folder}`);
+  fs.renameSync(unpacked, folder);
+  say(`${name}: present, version ${judge.version}, in ${folder}`);
   return 0;
 }
 

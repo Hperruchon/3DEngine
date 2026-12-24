@@ -94,7 +94,7 @@ it is not correct and it must not be used.
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
 | `eng/judges/judges.json` | The pins of the three programs that check our numbers: MuJoCo, CalculiX and KiCad, each with its address, its size and its checksum (ADR-0600). |
 | `eng/judges/get.js` | Downloads one of these programs to the folder of the setting `ENGINE_JUDGE_TOOLS`, checks it and unpacks it. A person runs it with `node eng/judges/get.js mujoco` (ADR-0600). |
-| `eng/judges/check.js` | Says which of these programs is on the PC, with the pinned file and version. It uses no network (ADR-0600). |
+| `eng/judges/check.js` | Says which of these programs is on the PC, with the pinned download, the pinned program and the pinned version. It uses no network (ADR-0600). |
 | `eng/judges/cases/` | The cases of the programs that check our numbers. `eng/judges/cases/get-and-check.js` holds those of the download and the check, and `JudgeToolTests` runs them (ADR-0600). |
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |

@@ -30,11 +30,11 @@ one of them has no published checksum.
 
 1. **The three judges.** MuJoCo 4.2.0 checks the motion, CalculiX 2.24 the strength of a part, and KiCad 10.0.9 the electric board.
    `eng/judges/judges.json` holds the pin of each one: the address of its maker, the size, the SHA-256, where this checksum comes
-   from, the licence, and the way to ask the program for its version.
+   from, the licence, the SHA-256 of the unpacked program, and the way to ask it for its version.
 2. **A new version** needs a new pin, the permission of the owner, and a new run of each case of that judge.
 3. **A file that is not the pinned one is refused.** `eng/judges/get.js` compares the size, then the SHA-256, and only then it
-   unpacks. A refused file leaves the disk. The folder of the judge gets its name only when the program itself gives the pinned
-   version.
+   unpacks. A refused download leaves the disk. A file with a wrong signature or a wrong version stays, and each run refuses it again.
+   The folder of the judge gets its name only when its program has the pinned SHA-256 and gives the pinned version.
 4. **CalculiX has no published checksum.** The first download gives it: the program prints the value and stops, and a person or an
    agent writes it in the pin. This value proves that a later file is the same file. It does not prove the first one.
 5. **The solver of CalculiX is `ccx_i4_static.exe`.** The archive has three solvers. The two others need a library of Intel that is
@@ -42,7 +42,7 @@ one of them has no published checksum.
 6. **An installer is checked and not started.** KiCad also needs the valid signature of its maker. Row S9.15 adds its installation to
    `get.js`.
 7. **A judge stays outside each repository**, in the folder that the setting `ENGINE_JUDGE_TOOLS` names. `get.js` refuses a folder
-   inside a repository. No program, library or file of a judge is ever committed.
+   inside a repository, also behind a link. No program, library or file of a judge is ever committed.
 8. **A judge runs by hand, on the development PC only.** A program in `eng/` starts it; code of `Engine.*` starts no external program
    (ADR-0207 item 1). Its numbers go into the repository with the program, the version, the SHA-256, the date, the case and the
    tolerance. The usual tests compare our result with these numbers. No usual test starts a judge, and no test is skipped because
@@ -63,7 +63,8 @@ one of them has no published checksum.
 
 **Bad:** the first file of CalculiX has no proof but the encrypted address of its author. A program that calculates wrongly is found
 by the first case with a known formula, and a malicious one is not. A judge on one PC only means that no other computer can repeat
-the numbers without the same download. The way to ask KiCad for its version is not tried before S9.15.
+the numbers without the same download. `check.js` compares the program that gives the version, and not
+each other unpacked file. The way to ask KiCad for its version is not tried before S9.15, which also pins its program.
 
 **Next:** S2.7 and S8.13 use the judges that are on the PC. S9.15 installs KiCad.
 

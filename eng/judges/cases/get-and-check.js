@@ -14,7 +14,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { get, signature } = require('../get.js');
-const { PINS, readPins, look, places, versionOf } = require('../check.js');
+const { PINS, readPins, look, places, versionOf, codeOf } = require('../check.js');
 
 // An archive with one file, in the form that each tar reads: a head of 512 bytes, then the text, filled up to 512 bytes.
 function archive(name, text) {
@@ -31,8 +31,10 @@ function archive(name, text) {
 const FILE = archive('version.txt', '1.2.3');
 const sum = bytes => createHash('sha256').update(bytes).digest('hex');
 
-// The version of the small judge is the text of its only file.
+// The version of the small judge is the text of its only file. No unpacked judge has its last name before its check.
 const readVersion = (judge, folder) => fs.readFileSync(path.join(folder, 'version.txt'), 'utf8');
+// The program get.js itself, with an empty setting or an argument that it refuses, so it reaches no server.
+const program = (...words) => spawnSync(process.execPath, [path.join(__dirname, '..', 'get.js'), ...words], { env: { ...process.env, ENGINE_JUDGE_TOOLS: '' }, encoding: 'utf8' }).status;
 
 // One judge, one server that gives "sends", and an empty folder with a space and an accent. "run" starts get.js on it.
 async function scene(change, sends, work) {
@@ -49,13 +51,18 @@ async function scene(change, sends, work) {
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   const judge = {
     name: 'small', version: '1.2.3', url: `http://127.0.0.1:${server.address().port}/small.tar`, file: 'small.tar',
-    bytes: FILE.length, sha256: sum(FILE), sha256Origin: 'maker', folder: 'small-1.2.3', ...change,
+    bytes: FILE.length, sha256: sum(FILE), sha256Origin: 'maker', folder: 'small-1.2.3', asks: { program: 'version.txt', sha256: sum('1.2.3') }, ...change,
   };
   it.pin = more => { Object.assign(judge, more); fs.writeFileSync(pins, JSON.stringify([judge])); };
   it.pin({});
   it.run = async (folder = tools) => {
     const lines = [], before = it.asked;
-    const code = await get('small', folder, { pins, read: { version: readVersion, signature: () => it.signature }, say: line => lines.push(line) });
+    const code = await get('small', folder, {
+      pins, say: line => lines.push(line), read: {
+        signature: () => it.signature,
+        version: (one, at) => { if (at.endsWith('.part')) assert.ok(!fs.existsSync(path.join(folder, one.folder))); else assert.equal(at, path.join(folder, one.folder)); it.readAt = at; return readVersion(one, at); },
+      },
+    });
     return { code, text: lines.join('\n'), asked: it.asked - before };
   };
   it.look = () => look(judge, tools, readVersion).state;
@@ -86,6 +93,25 @@ const CASES = {
     const second = await it.run();
     assert.deepEqual([second.code, second.asked], [0, 0], second.text);
   }),
+  'JUD-1 a run that stopped in the middle leaves nothing in the next one': () => scene({}, FILE, async it => {
+    fs.mkdirSync(`${it.places.folder}.part`, { recursive: true });
+    fs.writeFileSync(path.join(`${it.places.folder}.part`, 'old.txt'), 'old');
+    const { code, text } = await it.run();
+    assert.equal(code, 0, text);
+    // The version was read before the folder got its last name.
+    assert.equal(it.readAt, `${it.places.folder}.part`);
+    assert.deepEqual(it.holds(), UNPACKED);
+  }),
+  'JUD-1 a program that is not the pinned one is refused': () => scene({}, FILE, async it => {
+    assert.equal((await it.run()).code, 0);
+    fs.writeFileSync(path.join(it.places.folder, 'version.txt'), '1.2.3 ');
+    assert.equal(it.look(), 'wrong checksum');
+    fs.rmSync(path.join(it.places.folder, 'version.txt'));
+    assert.equal(it.look(), 'wrong version');
+    fs.rmSync(it.places.folder, { recursive: true });
+    it.pin({ asks: { program: 'version.txt', sha256: '' } });
+    refused(await it.run(), it, /wrong checksum: the program .* has SHA-256 [0-9a-f]{64}/, ['downloads', 'downloads/small.tar']);
+  }),
   'JUD-1 another last character of the checksum is refused': () => scene({}, FILE, async it => {
     const right = sum(FILE);
     it.pin({ sha256: right.slice(0, -1) + (right.endsWith('0') ? '1' : '0') });
@@ -111,11 +137,18 @@ const CASES = {
     refused(await it.run(), it, /refused, nothing is unpacked/);
     it.sends = 'none';
     refused(await it.run(), it, /the server gave 404/);
-    it.pin({ url: 'http://127.0.0.1:1/small.tar' });
+    const gone = http.createServer();
+    await new Promise(done => gone.listen(0, '127.0.0.1', done));
+    const { port } = gone.address();
+    await new Promise(done => gone.close(done));
+    it.pin({ url: `http://127.0.0.1:${port}/small.tar` });
     refused(await it.run(), it, /refused, nothing is unpacked/);
   }),
   'JUD-3 with no published checksum the first run prints the value and stops': () => scene({ sha256: '', sha256Origin: 'first-download' }, FILE, async it => {
     const pins = fs.readFileSync(it.pins, 'utf8');
+    // A file of another size, already on the disk, is not the file that the person pins.
+    fs.mkdirSync(path.dirname(it.places.file), { recursive: true });
+    fs.writeFileSync(it.places.file, 'short');
     const first = await it.run();
     refused(first, it, /the maker gives no checksum/, ['downloads', 'downloads/small.tar']);
     assert.ok(first.text.includes(sum(FILE)), first.text);
@@ -142,6 +175,7 @@ const CASES = {
     }
     assert.equal(run('', 'kicad').stdout.trim().split(/\r?\n/).length, 1);
     assert.equal(run('', 'nobody').status, 2);
+    assert.deepEqual([codeOf(['present', 'present']), codeOf(['present', 'absent']), codeOf(['wrong version', 'present'])], [0, 1, 1]);
     assert.deepEqual(state(), before);
   },
   'JUD-5 a folder inside a repository is refused, also deep and in a second worktree': () => scene({}, FILE, async it => {
@@ -149,16 +183,21 @@ const CASES = {
     fs.mkdirSync(path.join(repository, '.git'), { recursive: true });
     fs.mkdirSync(worktree);
     fs.writeFileSync(path.join(worktree, '.git'), 'gitdir: elsewhere');
-    for (const folder of [repository, path.join(repository, 'a', 'b', 'tools'), path.join(worktree, 'tools')]) {
+    const link = path.join(it.root, 'link');
+    const deep = path.join(repository, 'src', 'deep');
+    fs.mkdirSync(deep, { recursive: true });
+    fs.symlinkSync(deep, link, 'junction');
+    for (const folder of [repository, path.join(repository, 'a', 'b', 'tools'), path.join(worktree, 'tools'), deep, link, path.join(link, 'tools')]) {
       const { code, text, asked } = await it.run(folder);
       assert.deepEqual([code, asked], [1, 0], text);
       assert.match(text, /is inside the repository/);
     }
-    assert.deepEqual([fs.readdirSync(repository), fs.readdirSync(worktree)], [['.git'], ['.git']]);
+    assert.deepEqual([fs.readdirSync(repository), fs.readdirSync(deep), fs.readdirSync(worktree)], [['.git', 'src'], [], ['.git']]);
     const empty = await it.run('');
     assert.deepEqual([empty.code, empty.asked], [1, 0], empty.text);
     assert.match(empty.text, /ENGINE_JUDGE_TOOLS is empty/);
     assert.equal(await get('nobody', it.tools, { pins: it.pins, say: () => { } }), 2);
+    assert.deepEqual([program(), program('mujoco', 'kicad'), program('nobody'), program('mujoco')], [2, 2, 2, 1]);
   }),
 
   'pins: the three programs that the owner permitted on 2026-12-24, and no other': () => {
@@ -166,11 +205,17 @@ const CASES = {
     const pins = readPins(PINS);
     assert.deepEqual(pins.map(judge => `${judge.name} ${judge.version}`), ['mujoco 4.2.0', 'calculix 2.24', 'kicad 10.0.9']);
     assert.equal(pins.reduce((all, judge) => all + judge.bytes, 0), 1_042_345_243);
+    // The pins a second time, so that a change of one place only is seen. KiCad has no installed program before S9.15.
+    assert.deepEqual(pins.map(judge => [judge.url, judge.bytes, judge.sha256, judge.sha256Origin, judge.signer, judge.asks.library ?? judge.asks.program, judge.asks.sha256]), [
+      ['https://github.com/google-deepmind/mujoco/releases/download/4.2.0/mujoco-4.2.0-windows-x86_64.zip', 21825434, '3e423ba77687a34cdca54d25db443542708c746a46373e7e0673006c699872ff',
+        'maker', undefined, 'bin/mujoco.dll', '33fddeef0d84783c146b66d1405af27e92a2e7417577eaa9ea9bf9f2c6167ff8'],
+      ['https://www.dhondt.de/calculix_2.24_4win.zip', 46507937, '8c22c627a2e134b988121a9028a4b0c20fa9aa834448c94040c5cefadee49905',
+        'first-download', undefined, 'calculix_2.24_4win/ccx_i4_static.exe', '169fd8aa08231db949e8e68ab7cbf84c3b6d477638bf154593ab085936270f71'],
+      ['https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.9/kicad-10.0.9-x86_64.exe', 974011872, '57fbbddd41a2a5b9d12d7c650bb159033d508396088582be2e79ac9c1286130a',
+        'release-page', 'KICAD SERVICES CORPORATION', 'bin/kicad-cli.exe', ''],
+    ]);
     for (const judge of pins) {
-      assert.match(judge.url, /^https:\/\/(github\.com|www\.dhondt\.de)\//);
       assert.ok(judge.url.endsWith(`/${judge.file}`), judge.url);
-      assert.match(judge.sha256, /^[0-9a-f]{64}$/);
-      assert.ok(['maker', 'release-page', 'first-download'].includes(judge.sha256Origin), judge.name);
       assert.equal(judge.folder, `${judge.name}-${judge.version}`);
       assert.ok(judge.licence && judge.date, judge.name);
     }
@@ -194,7 +239,7 @@ const CASES = {
     assert.throws(() => versionOf({ asks: { ...asks, prints: 'Version (\\S+)' } }, folder), /gave no version: exit code 0/);
     assert.throws(() => versionOf({ asks: { ...asks, program: 'no-such-program.exe' } }, folder), /gave no version: .*ENOENT/);
   },
-  'windows: the version of a library and the signature of a file, read by PowerShell': () => {
+  'windows: on Windows only, a library gives its version, a file its signature, and a zip opens': async () => {
     // The judges run on Windows only, so the other systems have nothing to read here.
     if (process.platform !== 'win32') return;
     const system = path.join(process.env.SystemRoot, 'System32'), library = name => versionOf({ asks: { library: 'kernel32.dll', function: name } }, system);
@@ -203,6 +248,14 @@ const CASES = {
     const signed = signature(path.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'));
     assert.deepEqual([signed.status, /Microsoft/.test(signed.signer)], ['Valid', true]);
     assert.notEqual(signature(PINS).status, 'Valid');
+    // The files of the makers are zip files, and the tar of Git does not open one.
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'judges-'));
+    fs.writeFileSync(path.join(folder, 'version.txt'), '1.2.3');
+    assert.equal(spawnSync(path.join(system, 'tar.exe'), ['-a', '-cf', 'small.zip', 'version.txt'], { cwd: folder }).status, 0);
+    const zip = fs.readFileSync(path.join(folder, 'small.zip'));
+    fs.rmSync(folder, { recursive: true });
+    assert.equal(zip.toString('latin1', 0, 2), 'PK');
+    await scene({ file: 'small.zip', bytes: zip.length, sha256: sum(zip) }, zip, async it => assert.equal((await it.run()).code, 0));
   },
   'installer: it needs the signature of its maker, and it is never unpacked or started': () => scene({ signer: 'THE MAKER' }, FILE, async it => {
     const checked = await it.run();
@@ -216,7 +269,7 @@ const CASES = {
     }
   }),
   'address: an address with no encryption is refused, also when the server sends the program there': () => scene({}, 'moved', async it => {
-    refused(await it.run(), it, /the server gave 200 at http:\/\/localhost/);
+    refused(await it.run(), it, /does not start with https: http:\/\/localhost/);
     it.pin({ url: 'http://example.invalid/small.tar' });
     refused(await it.run(), it, /does not start with https/);
   }),

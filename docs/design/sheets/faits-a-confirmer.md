@@ -64,7 +64,7 @@ The Windows file of CalculiX is on the site of the author. His page describes it
 ## 1.3 `eng/judges/`: pins and check
 
 Files (new, Node.js, no package):
-- `eng/judges/judges.json`: for each judge `name`, `version`, `date`, `url`, `file`, `bytes`, `sha256`, `sha256Origin` (`maker`, `release-page`, `first-download`), `folder`, `licence`, `signer` (an installer only) and `asks` (how the program gives its version).
+- `eng/judges/judges.json`: for each judge `name`, `version`, `date`, `url`, `file`, `bytes`, `sha256`, `sha256Origin` (`maker`, `release-page`, `first-download`), `folder`, `licence`, `signer` (an installer only) and `asks` (the program, its SHA-256 and how it gives its version).
 - `eng/judges/get.js <name>`: download, check, unpack. It refuses a name that is not in `judges.json`.
 - `eng/judges/check.js`: no network. One line for each judge: `present`, `absent`, `wrong checksum` or `wrong version`.
 
@@ -97,7 +97,7 @@ Edge cases: no network; a stopped download (the next run starts from zero); a fu
 
 ## 1.5 CalculiX
 
-- We use the solver `ccx` only. P0.282 opened the zip: it holds `ccx_i4_static.exe`, `ccx_i4.exe` and `ccx_i8.exe` in the folder `calculix_2.24_4win`. The two last need the library `mkl_rt.3.dll` of Intel, which is not in the zip and not in the go message. So the pin names `ccx_i4_static.exe`. It prints 2.24 with `-v` (ADR-0600 item 5).
+- We use the solver `ccx` only. P0.282 opened the zip: it holds `ccx_i4_static.exe`, `ccx_i4.exe` and `ccx_i8.exe` in the folder `calculix_2.24_4win`. The two last need the library `mkl_rt.3.dll` of Intel, which is not in the zip and not in the go message. So the pin names `ccx_i4_static.exe`. It prints 2.24 with `-v` and then gives the exit code 201, which is no error here (ADR-0600 item 5).
 - **Start with no window**: working folder = temporary folder of the case, command `ccx -i <job>`, input `<job>.inp`. Set `OMP_NUM_THREADS=1` [UNCONFIRMED for this version].
 - **The exit code is not sufficient.** The source shows 201 on an error (`stop.f`), but the main file also has paths that end with code 0. A run is correct only if all are true: code 0; `<job>.dat` and `<job>.frd` exist, are not empty and are newer than the start; no line of the output starts with `*ERROR`; the displacement of the named node is in the `.dat` file.
 - Input: 20-node bricks (`C3D20R`, second run with `C3D20`). Three grids. `*NODE PRINT` (U) and `*EL PRINT` (S, E). Units N, mm, MPa.

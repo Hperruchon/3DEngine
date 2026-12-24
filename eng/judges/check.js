@@ -16,7 +16,7 @@ const path = require('path');
 const PINS = path.join(__dirname, 'judges.json');
 const readPins = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-// The downloaded file is the proof of what is unpacked, so it stays on the disk.
+// The downloaded file stays on the disk: a later look compares it with its pin again.
 const places = (judge, tools) => ({ file: path.join(tools, 'downloads', judge.file), folder: path.join(tools, judge.folder) });
 
 function sha256(file) {
@@ -35,7 +35,8 @@ function powershell(script, file) {
   return run.stdout.trim();
 }
 
-// The version that the program itself gives. A library has no program with a window that prints it, so PowerShell calls its function.
+// The version that the program itself gives. We know no program of MuJoCo that prints it and opens no window, so PowerShell calls the
+// function of its library.
 const version = {
   library: (asks, folder) => powershell(`
     Add-Type -Namespace Judge -Name Library -MemberDefinition '
@@ -58,6 +59,17 @@ const version = {
 };
 const versionOf = (judge, folder) => (judge.asks.library ? version.library : version.program)(judge.asks, folder);
 
+// The fault of an unpacked judge, or null. Its program must be the pinned one before it starts, and then it must give the pinned version.
+function faultOf(judge, folder, readVersion) {
+  const program = path.join(folder, judge.asks.library ?? judge.asks.program);
+  if (!fs.existsSync(program)) return { state: 'wrong version', why: `no program ${program}` };
+  const sum = sha256(program);
+  if (sum !== judge.asks.sha256) return { state: 'wrong checksum', why: `the program ${program} has SHA-256 ${sum}, and "asks" in judges.json gives ${judge.asks.sha256 || 'none'}` };
+  let given;
+  try { given = readVersion(judge, folder); } catch (error) { given = error.message; }
+  return given === judge.version ? null : { state: 'wrong version', why: `the program gives "${given}", and the pin gives ${judge.version}` };
+}
+
 function look(judge, tools, readVersion = versionOf) {
   if (!tools) return { state: 'absent', why: 'the setting ENGINE_JUDGE_TOOLS is empty' };
   const { file, folder } = places(judge, tools);
@@ -66,10 +78,10 @@ function look(judge, tools, readVersion = versionOf) {
   const sum = sha256(file);
   if (sum !== judge.sha256) return { state: 'wrong checksum', why: `the file has ${sum}` };
   if (!fs.existsSync(folder)) return { state: 'absent', why: `the file has the pinned checksum, and it is not ${judge.signer ? 'installed' : 'unpacked'}` };
-  let given;
-  try { given = readVersion(judge, folder); } catch (error) { given = error.message; }
-  return given === judge.version ? { state: 'present', why: folder } : { state: 'wrong version', why: given };
+  return faultOf(judge, folder, readVersion) ?? { state: 'present', why: folder };
 }
+
+const codeOf = states => states.every(state => state === 'present') ? 0 : 1;
 
 function main(names) {
   const pins = readPins(PINS);
@@ -80,8 +92,8 @@ function main(names) {
     console.log(`${judge.name} ${judge.version}: ${state} (${why})`);
     return state;
   });
-  return states.every(state => state === 'present') ? 0 : 1;
+  return codeOf(states);
 }
 
-module.exports = { PINS, readPins, places, sha256, powershell, versionOf, look };
+module.exports = { PINS, readPins, places, sha256, powershell, versionOf, faultOf, look, codeOf };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
