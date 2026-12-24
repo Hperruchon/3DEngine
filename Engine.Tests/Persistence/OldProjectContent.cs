@@ -21,7 +21,7 @@ namespace Engine.Tests.Persistence;
 //
 // This file is also the program that makes a stored object. To add a project of an older version: extract that version, copy this
 // file into its Engine.Tests/Persistence/, call Read from a test there, and store what Text gives. Never store what the present
-// code reads.
+// code reads, except for a changed design that the owner accepted.
 internal static class OldProjectContent
 {
     private static readonly JsonSerializerOptions Options = new()

@@ -20,7 +20,8 @@ Rules:
 
 1. Never change a file here to make the test pass. A changed design is a decision of the owner (`CLAUDE.md`, section "Stop and ask").
 2. To add a project of another version, use the program of that version. The head of `OldProjectContent.cs` gives the steps.
-3. A project that its own version did not open has the stored design `{"KnownFailure": "<code>"}`. The test fails when it opens again.
+3. A project that its own version did not open has the stored design `{"KnownFailure": "<start of the message>"}`, with the
+   code and the step. The test fails when the project opens again.
 
 The setting `ENGINE_OLD_PROJECTS` names one more folder with the same form, for copies of private projects. Their images and meshes are in
 its folder `assets`. Nothing of that folder goes into the repository.

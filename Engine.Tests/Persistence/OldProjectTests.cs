@@ -17,7 +17,8 @@ public sealed class OldProjectTests : IDisposable
 {
     public const string FolderSetting = "ENGINE_OLD_PROJECTS";
 
-    // The member of a stored design that says: the version that wrote this project did not open it, and gave this code.
+    // The member of a stored design that says: the version that wrote this project did not open it, and its message starts so. The
+    // text holds the code and the version of the step, because almost each failure of an open has the same code.
     private const string KnownFailure = "KnownFailure";
 
     private static readonly string Repository = RepositoryFiles.Path("testdata", "projects");
@@ -72,6 +73,8 @@ public sealed class OldProjectTests : IDisposable
             return $"{name} has no stored design {Path.GetFileName(file)}. The head of OldProjectContent.cs says how to make it.";
         var stored = JsonNode.Parse(await File.ReadAllTextAsync(file))!.AsObject();
         var known = stored[KnownFailure]?.GetValue<string>();
+        if (string.IsNullOrEmpty(known) && !stored.ContainsKey("Version"))
+            return $"{Path.GetFileName(file)} holds no design and no {KnownFailure}.";
         var before = await File.ReadAllBytesAsync(original);
         var copy = Path.Combine(_folder, "copy-of-" + name);
         await File.WriteAllBytesAsync(copy, before);
@@ -81,9 +84,11 @@ public sealed class OldProjectTests : IDisposable
         {
             now = await OldProjectContent.Read(copy, assets);
         }
-        catch (DocumentFileException failure)
+        catch (Exception failure)
         {
-            return failure.Code == known ? null : $"{name} does not open: {failure.Message}";
+            return failure is DocumentFileException && known is not null && failure.Message.StartsWith(known, StringComparison.Ordinal)
+                ? null
+                : $"{name} does not open: {failure.Message}";
         }
 
         if (known is not null)
@@ -106,7 +111,7 @@ public sealed class OldProjectTests : IDisposable
         var project = await File.ReadAllTextAsync(Path.Combine(Repository, "part-references.3de"));
         var design = await File.ReadAllTextAsync(Path.Combine(Repository, "part-references.json"));
         var damaged = project.Replace("AddPartReference", "NoSuchCommand", StringComparison.Ordinal);
-        var failure = $$"""{"{{KnownFailure}}":"{{DiagnosticCodes.IoLoadFailed}}"}""";
+        var failure = $$"""{"{{KnownFailure}}":"{{DiagnosticCodes.IoLoadFailed}}: The entry of version 1 "}""";
         void Add(string name, string text, string? stored)
         {
             File.WriteAllText(Path.Combine(folder, name + ".3de"), text);
@@ -123,12 +128,16 @@ public sealed class OldProjectTests : IDisposable
         Add("d-changed", project, design.Replace("0.125", "0.25", StringComparison.Ordinal));
         Add("e-alone", project, null);
         Add("f-repaired", project, failure);
+        Add("g-later-step", damaged, failure.Replace("version 1", "version 2", StringComparison.Ordinal));
+        Add("h-empty", project, "{}");
         Assert.Collection(
             await Faults(folder),
             fault => Assert.Contains("c-damaged.3de does not open: E-IO-LOAD-FAILED: The entry of version 1 names the command NoSuchCommand", fault),
             fault => Assert.Contains("d-changed.3de opens with another design", fault),
             fault => Assert.Contains("e-alone.3de has no stored design", fault),
-            fault => Assert.Contains("f-repaired.3de opens, and its stored design says", fault));
+            fault => Assert.Contains("f-repaired.3de opens, and its stored design says", fault),
+            fault => Assert.Contains("g-later-step.3de does not open", fault),
+            fault => Assert.Contains("h-empty.json holds no design", fault));
     }
 
     // A stored design is what Text gives, so a new one that Text makes has the same form.
