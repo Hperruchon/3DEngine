@@ -5,61 +5,7 @@
   "Bodies": [
     {
       "Handle": {
-        "Id": "23a7ed87-0da2-444c-bd84-9a7b12f9ecc3"
-      },
-      "Kind": "Solid",
-      "Name": "Housing",
-      "Visible": true,
-      "Geometry": null,
-      "Fault": null,
-      "Placement": null,
-      "Role": null,
-      "Origin": {
-        "Id": "416bcdf0-e90f-40e7-82af-c722378ff885",
-        "Kind": "Box"
-      },
-      "Source": null,
-      "GeometryKey": "23a7ed87-0da2-444c-bd84-9a7b12f9ecc3"
-    },
-    {
-      "Handle": {
-        "Id": "7e46049f-a401-4925-92c3-5b6a2e46cbb4"
-      },
-      "Kind": "Solid",
-      "Name": "Bracket",
-      "Visible": true,
-      "Geometry": null,
-      "Fault": null,
-      "Placement": null,
-      "Role": null,
-      "Origin": {
-        "Id": "ce937659-a531-49df-9506-e0b683111bad",
-        "Kind": "Box"
-      },
-      "Source": null,
-      "GeometryKey": "7e46049f-a401-4925-92c3-5b6a2e46cbb4"
-    },
-    {
-      "Handle": {
-        "Id": "ba3d1e4e-51ed-4865-80fc-2ba706ec0181"
-      },
-      "Kind": "Solid",
-      "Name": "Cable",
-      "Visible": true,
-      "Geometry": null,
-      "Fault": null,
-      "Placement": null,
-      "Role": null,
-      "Origin": {
-        "Id": "7a4e629f-3409-4f08-a531-10a51a0b1e1f",
-        "Kind": "Cylinder"
-      },
-      "Source": null,
-      "GeometryKey": "ba3d1e4e-51ed-4865-80fc-2ba706ec0181"
-    },
-    {
-      "Handle": {
-        "Id": "cd6aeae8-771f-46f3-8381-4d09a20e2772"
+        "Id": "1e6e8c31-f864-4c64-9cc7-15df04903568"
       },
       "Kind": "Solid",
       "Name": "Crossbar",
@@ -69,15 +15,15 @@
       "Placement": null,
       "Role": null,
       "Origin": {
-        "Id": "b1abda3a-ab0c-4807-ba56-d4e0ad7d55d2",
+        "Id": "844ae75c-abe2-4f4a-8d18-2d70e441ecf3",
         "Kind": "Box"
       },
       "Source": null,
-      "GeometryKey": "cd6aeae8-771f-46f3-8381-4d09a20e2772"
+      "GeometryKey": "1e6e8c31-f864-4c64-9cc7-15df04903568"
     },
     {
       "Handle": {
-        "Id": "ddc4961a-ac8e-41da-9bb9-c5b6e8bdfce8"
+        "Id": "2f02f297-448b-4b6d-ba3b-a54a7ff31509"
       },
       "Kind": "Solid",
       "Name": "Arm",
@@ -87,33 +33,69 @@
       "Placement": null,
       "Role": null,
       "Origin": {
-        "Id": "24f70670-5e45-4498-ae18-01936070aa28",
+        "Id": "7040dae7-a2ee-437a-80d2-96f454127c0a",
         "Kind": "Box"
       },
       "Source": null,
-      "GeometryKey": "ddc4961a-ac8e-41da-9bb9-c5b6e8bdfce8"
+      "GeometryKey": "2f02f297-448b-4b6d-ba3b-a54a7ff31509"
     },
     {
       "Handle": {
-        "Id": "e79db9d3-bfa2-4b2d-abb4-11cc746a2984"
+        "Id": "666d43f2-a23a-4b36-9b75-5849e82f76f4"
       },
       "Kind": "Solid",
-      "Name": "Knob",
+      "Name": "Housing",
       "Visible": true,
       "Geometry": null,
       "Fault": null,
       "Placement": null,
       "Role": null,
       "Origin": {
-        "Id": "e81c4fc7-4c3b-4f75-8911-2057c7746949",
-        "Kind": "Cylinder"
+        "Id": "cda37202-db18-4535-8a44-9efa9924d67a",
+        "Kind": "Box"
       },
       "Source": null,
-      "GeometryKey": "e79db9d3-bfa2-4b2d-abb4-11cc746a2984"
+      "GeometryKey": "666d43f2-a23a-4b36-9b75-5849e82f76f4"
     },
     {
       "Handle": {
-        "Id": "f74e2f94-4cdd-478f-874c-a0007b3911ec"
+        "Id": "b63d9d09-b1ad-450a-9b37-d908003764f9"
+      },
+      "Kind": "Solid",
+      "Name": "Bracket",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "b7b47f67-b0f8-4083-a794-7ef81c89a3d5",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "b63d9d09-b1ad-450a-9b37-d908003764f9"
+    },
+    {
+      "Handle": {
+        "Id": "c9a6ea1b-9bda-4381-ad55-8eafeb25540e"
+      },
+      "Kind": "Solid",
+      "Name": "Cable",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "a8a0bc74-88a4-4d1a-8be2-abf4986f281d",
+        "Kind": "Cylinder"
+      },
+      "Source": null,
+      "GeometryKey": "c9a6ea1b-9bda-4381-ad55-8eafeb25540e"
+    },
+    {
+      "Handle": {
+        "Id": "f7433861-b1c6-45b8-adc4-047ead293de3"
       },
       "Kind": "Solid",
       "Name": "Lamp",
@@ -123,11 +105,29 @@
       "Placement": null,
       "Role": null,
       "Origin": {
-        "Id": "b6d810af-e688-4a28-841f-787deb3d138b",
+        "Id": "2cb74d6c-d2dc-4711-bf24-0ea17ca5e115",
         "Kind": "Cylinder"
       },
       "Source": null,
-      "GeometryKey": "f74e2f94-4cdd-478f-874c-a0007b3911ec"
+      "GeometryKey": "f7433861-b1c6-45b8-adc4-047ead293de3"
+    },
+    {
+      "Handle": {
+        "Id": "ff690d81-ffe8-43d3-9493-b73621db52e7"
+      },
+      "Kind": "Solid",
+      "Name": "Knob",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "9eb24d93-4824-4d4c-a8e3-39c8e7784dbe",
+        "Kind": "Cylinder"
+      },
+      "Source": null,
+      "GeometryKey": "ff690d81-ffe8-43d3-9493-b73621db52e7"
     }
   ],
   "Sketches": [],
@@ -141,76 +141,7 @@
   "IntendedContacts": [],
   "Screws": [],
   "Shapes": {
-    "23a7ed87-0da2-444c-bd84-9a7b12f9ecc3": {
-      "Box": {
-        "MinX": -20,
-        "MinY": -40,
-        "MinZ": 30,
-        "MaxX": 20,
-        "MaxY": 40,
-        "MaxZ": 55
-      },
-      "Mass": {
-        "Volume": 80000,
-        "Centre": {
-          "X": 0,
-          "Y": 0,
-          "Z": 42.5
-        },
-        "Facets": false
-      },
-      "Triangles": {
-        "Count": 12,
-        "Hash": "4c2f35831b583c62937fde199003543c448da75a4a978ef19e9e3cb327d90720"
-      }
-    },
-    "7e46049f-a401-4925-92c3-5b6a2e46cbb4": {
-      "Box": {
-        "MinX": -15,
-        "MinY": -30,
-        "MinZ": -30,
-        "MaxX": 25,
-        "MaxY": 30,
-        "MaxZ": 0
-      },
-      "Mass": {
-        "Volume": 11713.318621151018,
-        "Centre": {
-          "X": 3.8429351185239002,
-          "Y": -3.023124353759387,
-          "Z": -6.060329804597261
-        },
-        "Facets": false
-      },
-      "Triangles": {
-        "Count": 816,
-        "Hash": "22c73a2aacbc81bd366ed29268824f3b2b410bc72dc03847dea8f1aa5a1b205c"
-      }
-    },
-    "ba3d1e4e-51ed-4865-80fc-2ba706ec0181": {
-      "Box": {
-        "MinX": 20,
-        "MinY": -8.500000000000007,
-        "MinZ": 30,
-        "MaxX": 110,
-        "MaxY": -3.499999999999998,
-        "MaxZ": 35.00000000000001
-      },
-      "Mass": {
-        "Volume": 1767.1458676442587,
-        "Centre": {
-          "X": 65,
-          "Y": -6,
-          "Z": 32.5
-        },
-        "Facets": false
-      },
-      "Triangles": {
-        "Count": 252,
-        "Hash": "1e2bd6de7aa761c051da35d5bf788a9aad4b2d45d8d2fcb62c35340c0793a9ca"
-      }
-    },
-    "cd6aeae8-771f-46f3-8381-4d09a20e2772": {
+    "1e6e8c31-f864-4c64-9cc7-15df04903568": {
       "Box": {
         "MinX": -15,
         "MinY": -300,
@@ -233,7 +164,7 @@
         "Hash": "59c334735f53b537147e252b70337f1d449e4538502192114074d394f8d50ae8"
       }
     },
-    "ddc4961a-ac8e-41da-9bb9-c5b6e8bdfce8": {
+    "2f02f297-448b-4b6d-ba3b-a54a7ff31509": {
       "Box": {
         "MinX": 5,
         "MinY": -9,
@@ -256,30 +187,76 @@
         "Hash": "ebdf285619afc5b23326176fcda02d54184710cf027adf267beee69853d937a2"
       }
     },
-    "e79db9d3-bfa2-4b2d-abb4-11cc746a2984": {
+    "666d43f2-a23a-4b36-9b75-5849e82f76f4": {
       "Box": {
-        "MinX": 2.999999999999984,
-        "MinY": -15,
-        "MinZ": -32.00000000000002,
-        "MaxX": 27,
-        "MaxY": 9,
-        "MaxZ": -7.999999999999991
+        "MinX": -20,
+        "MinY": -40,
+        "MinZ": 30,
+        "MaxX": 20,
+        "MaxY": 40,
+        "MaxZ": 55
       },
       "Mass": {
-        "Volume": 4403.7140807265105,
+        "Volume": 80000,
         "Centre": {
-          "X": 15,
-          "Y": 3.3076923076923075,
-          "Z": -20.000000000000007
+          "X": 0,
+          "Y": 0,
+          "Z": 42.5
         },
-        "Facets": true
+        "Facets": false
       },
       "Triangles": {
-        "Count": 764,
-        "Hash": "77b5174ca49d99ab12ca6e01d44f8909f5e517950b649d71de62b1c72ccae6c8"
+        "Count": 12,
+        "Hash": "4c2f35831b583c62937fde199003543c448da75a4a978ef19e9e3cb327d90720"
       }
     },
-    "f74e2f94-4cdd-478f-874c-a0007b3911ec": {
+    "b63d9d09-b1ad-450a-9b37-d908003764f9": {
+      "Box": {
+        "MinX": -15,
+        "MinY": -30,
+        "MinZ": -30,
+        "MaxX": 25,
+        "MaxY": 30,
+        "MaxZ": 0
+      },
+      "Mass": {
+        "Volume": 11713.318621151018,
+        "Centre": {
+          "X": 3.8429351185239002,
+          "Y": -3.023124353759387,
+          "Z": -6.060329804597261
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 816,
+        "Hash": "22c73a2aacbc81bd366ed29268824f3b2b410bc72dc03847dea8f1aa5a1b205c"
+      }
+    },
+    "c9a6ea1b-9bda-4381-ad55-8eafeb25540e": {
+      "Box": {
+        "MinX": 20,
+        "MinY": -8.500000000000007,
+        "MinZ": 30,
+        "MaxX": 110,
+        "MaxY": -3.499999999999998,
+        "MaxZ": 35.00000000000001
+      },
+      "Mass": {
+        "Volume": 1767.1458676442587,
+        "Centre": {
+          "X": 65,
+          "Y": -6,
+          "Z": 32.5
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 252,
+        "Hash": "1e2bd6de7aa761c051da35d5bf788a9aad4b2d45d8d2fcb62c35340c0793a9ca"
+      }
+    },
+    "f7433861-b1c6-45b8-adc4-047ead293de3": {
       "Box": {
         "MinX": 85,
         "MinY": -41.00000000000009,
@@ -301,13 +278,153 @@
         "Count": 252,
         "Hash": "77ca752913e30c79e45b53d7c2db42c9e20b184ad1abf44c92f8fb123ae12a7b"
       }
+    },
+    "ff690d81-ffe8-43d3-9493-b73621db52e7": {
+      "Box": {
+        "MinX": 2.999999999999984,
+        "MinY": -15,
+        "MinZ": -32.00000000000002,
+        "MaxX": 27,
+        "MaxY": 9,
+        "MaxZ": -7.999999999999991
+      },
+      "Mass": {
+        "Volume": 4403.7140807265105,
+        "Centre": {
+          "X": 15,
+          "Y": 3.3076923076923075,
+          "Z": -20.000000000000007
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 764,
+        "Hash": "77b5174ca49d99ab12ca6e01d44f8909f5e517950b649d71de62b1c72ccae6c8"
+      }
     }
   },
   "SketchAnswers": {},
   "DatumAnswers": {},
   "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "1e6e8c31-f864-4c64-9cc7-15df04903568",
+        "Kind": "Solid",
+        "Name": "Crossbar",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "844ae75c-abe2-4f4a-8d18-2d70e441ecf3",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "b63d9d09-b1ad-450a-9b37-d908003764f9",
+        "Kind": "Solid",
+        "Name": "Bracket",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "b7b47f67-b0f8-4083-a794-7ef81c89a3d5",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "2f02f297-448b-4b6d-ba3b-a54a7ff31509",
+        "Kind": "Solid",
+        "Name": "Arm",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "7040dae7-a2ee-437a-80d2-96f454127c0a",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "ff690d81-ffe8-43d3-9493-b73621db52e7",
+        "Kind": "Solid",
+        "Name": "Knob",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "9eb24d93-4824-4d4c-a8e3-39c8e7784dbe",
+          "Kind": "Cylinder"
+        }
+      },
+      {
+        "BodyId": "f7433861-b1c6-45b8-adc4-047ead293de3",
+        "Kind": "Solid",
+        "Name": "Lamp",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "2cb74d6c-d2dc-4711-bf24-0ea17ca5e115",
+          "Kind": "Cylinder"
+        }
+      },
+      {
+        "BodyId": "666d43f2-a23a-4b36-9b75-5849e82f76f4",
+        "Kind": "Solid",
+        "Name": "Housing",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "cda37202-db18-4535-8a44-9efa9924d67a",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "c9a6ea1b-9bda-4381-ad55-8eafeb25540e",
+        "Kind": "Solid",
+        "Name": "Cable",
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "a8a0bc74-88a4-4d1a-8be2-abf4986f281d",
+          "Kind": "Cylinder"
+        }
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
   "JointAnswers": {
     "Joints": [],
     "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
   }
 }

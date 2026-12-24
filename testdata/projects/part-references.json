@@ -1,5 +1,5 @@
 {
-  "Version": 2,
+  "Version": 6,
   "Kind": "assembly",
   "LengthUnit": "mm",
   "Bodies": [],
@@ -8,7 +8,7 @@
   "Images": [],
   "References": [
     {
-      "Id": "17dea5da-3ed9-49eb-b6af-e49008810f90",
+      "Id": "8cb0846a-bfd5-4c3e-b60c-6687f0459bfd",
       "Part": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "Version": 7,
       "X": -2.5,
@@ -16,7 +16,7 @@
       "Z": 0.001
     },
     {
-      "Id": "d74987f5-63f4-4f33-931e-81debd1b443c",
+      "Id": "9f675a16-a20e-4930-9df6-421b6df485b7",
       "Part": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "Version": 1,
       "X": 40,
@@ -34,8 +34,26 @@
   "SketchAnswers": {},
   "DatumAnswers": {},
   "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": []
+  },
+  "SheetList": {
+    "Sheets": []
+  },
   "JointAnswers": {
     "Joints": [],
     "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": []
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": []
   }
 }

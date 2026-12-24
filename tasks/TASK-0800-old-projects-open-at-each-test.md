@@ -45,7 +45,7 @@ A test fails when a project of an older version does not open, or when its desig
 
 ## Scope (in)
 
-- Project files that the program of v0.622 wrote: the bookcase, the lamp, the modules with their joints, and a project with each other command.
+- Project files that the program of v0.622 wrote: the bookcase, the lamp, the modules, and projects with each other command, each undo and each fault.
 - The design that v0.622 read from each file, stored beside the file.
 - A test that opens a copy of each file and names each difference.
 - The setting `ENGINE_OLD_PROJECTS`: the same test on copies of the projects of the owner, on the PC only.
@@ -54,6 +54,7 @@ A test fails when a project of an older version does not open, or when its desig
 
 - The answers of the checks (screw, tool, gap). Milestone 1 changes them on purpose.
 - The projects of the owner. The folder has no name yet.
+- A form for an accepted change of an old design. The owner accepts such a change, and the version that makes it then stores the new design.
 
 ## Acceptance criteria
 
@@ -65,3 +66,4 @@ A test fails when a project of an older version does not open, or when its desig
 ## Progress
 
 - 2026-12-25: opened on the branch `p0273-old-projects`.
+- 2026-12-25: another agent reviewed the first form: 2 high, 4 medium and 4 low findings. The second form corrects each of them.

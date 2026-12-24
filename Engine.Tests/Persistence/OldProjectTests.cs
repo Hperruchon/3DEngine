@@ -17,43 +17,65 @@ public sealed class OldProjectTests : IDisposable
 {
     public const string FolderSetting = "ENGINE_OLD_PROJECTS";
 
+    // The member of a stored design that says: the version that wrote this project did not open it, and gave this code.
+    private const string KnownFailure = "KnownFailure";
+
     private static readonly string Repository = RepositoryFiles.Path("testdata", "projects");
 
     private readonly string _folder = Directory.CreateTempSubdirectory("old-projects-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    // The projects of the repository, then those of the folder of the setting. A setting of a folder that does not exist, or that
-    // holds no project, is a fault: a test that read nothing is not evidence.
-    internal static IReadOnlyList<string> Projects(string? folder)
-    {
-        string[] Of(string place) => [.. Directory.GetFiles(place, "*" + DocumentFile.Extension).Order(StringComparer.Ordinal)];
-        if (string.IsNullOrEmpty(folder))
-            return Of(Repository);
-        if (!Directory.Exists(folder) || Of(folder) is not { Length: > 0 } others)
-            throw new InvalidOperationException($"The setting {FolderSetting} names a folder with no project.");
-        return [.. Of(Repository), .. others];
-    }
+    private static string[] Projects(string folder) => [.. Directory.GetFiles(folder, "*" + DocumentFile.Extension).Order(StringComparer.Ordinal)];
 
-    public static TheoryData<string> Names() => [.. Projects(Environment.GetEnvironmentVariable(FolderSetting)).Select(Name)];
-
-    // A project of the repository by its file name, and another one by its whole path.
-    private static string Name(string path) => Path.GetDirectoryName(path) == Repository ? Path.GetFileName(path) : path;
+    public static TheoryData<string> Names() => [.. Projects(Repository).Select(path => Path.GetFileName(path))];
 
     [NativeManifoldTheory]
     [MemberData(nameof(Names))]
     public async Task A_Project_Of_An_Older_Version_Opens_With_The_Same_Design(string name)
     {
-        var original = Path.Combine(Repository, name);
-        var stored = Path.ChangeExtension(original, ".json");
-        Assert.True(File.Exists(stored), $"{name} has no stored design {Path.GetFileName(stored)}. The head of OldProjectContent.cs says how to make it.");
+        var fault = await Fault(Path.Combine(Repository, name), RepositoryFiles.Path("testdata", "stl"));
+        Assert.True(fault is null, fault);
+    }
+
+    // One test for the whole folder of the setting, so the count of the tests is the same on each computer. With no setting it reads
+    // nothing: a run on the projects of the owner is a local run, and the ledger names it.
+    [NativeManifoldFact]
+    public async Task Each_Project_Of_The_Folder_Of_The_Setting_Opens_With_The_Same_Design()
+    {
+        var faults = await Faults(Environment.GetEnvironmentVariable(FolderSetting));
+        Assert.True(faults.Count == 0, string.Join("\n", faults));
+    }
+
+    // Each project of the folder that does not open with its stored design. A folder that is absent or that holds no project is a
+    // fault, because a test that read nothing is not evidence.
+    private async Task<IReadOnlyList<string>> Faults(string? setting)
+    {
+        if (string.IsNullOrEmpty(setting))
+            return [];
+        var folder = Path.GetFullPath(setting);
+        if (!Directory.Exists(folder) || Projects(folder) is not { Length: > 0 } projects)
+            return [$"The setting {FolderSetting} names a folder with no project."];
+        var faults = new List<string>();
+        foreach (var project in projects)
+            if (await Fault(project, Path.Combine(folder, "assets")) is { } fault)
+                faults.Add(fault);
+        return faults;
+    }
+
+    // Opens a copy of the project, and gives null or what is not the same, with the name of the file and the step.
+    private async Task<string?> Fault(string original, string assets)
+    {
+        var name = Path.GetFileName(original);
+        var file = Path.ChangeExtension(original, ".json");
+        if (!File.Exists(file))
+            return $"{name} has no stored design {Path.GetFileName(file)}. The head of OldProjectContent.cs says how to make it.";
+        var stored = JsonNode.Parse(await File.ReadAllTextAsync(file))!.AsObject();
+        var known = stored[KnownFailure]?.GetValue<string>();
         var before = await File.ReadAllBytesAsync(original);
-        var copy = Path.Combine(_folder, Path.GetFileName(original));
+        var copy = Path.Combine(_folder, "copy-of-" + name);
         await File.WriteAllBytesAsync(copy, before);
 
-        var assets = Path.GetDirectoryName(original) == Repository
-            ? RepositoryFiles.Path("testdata", "stl")
-            : Path.Combine(Path.GetDirectoryName(original)!, "assets");
         JsonObject now;
         try
         {
@@ -61,14 +83,63 @@ public sealed class OldProjectTests : IDisposable
         }
         catch (DocumentFileException failure)
         {
-            Assert.Fail($"{name} does not open: {failure.Message}");
-            throw;
+            return failure.Code == known ? null : $"{name} does not open: {failure.Message}";
         }
 
-        var differences = OldProjectContent.Differences(JsonNode.Parse(await File.ReadAllTextAsync(stored)), now);
-        Assert.True(differences.Count == 0, $"{name} opens with another design, {differences.Count} differences:\n  {string.Join("\n  ", differences.Take(20))}");
-        var after = await File.ReadAllBytesAsync(copy);
-        Assert.True(before.AsSpan().SequenceEqual(after), $"The open of {name} changed its file.");
+        if (known is not null)
+            return $"{name} opens, and its stored design says {KnownFailure} {known}. Store its design now.";
+        var differences = OldProjectContent.Differences(stored, now);
+        if (differences.Count > 0)
+            return $"{name} opens with another design, {differences.Count} differences:\n  {string.Join("\n  ", differences.Take(20))}";
+        return before.AsSpan().SequenceEqual(File.ReadAllBytes(copy)) ? null : $"The open of {name} changed its file.";
+    }
+
+    // The folder of the setting: a good project and a known failure are no fault; each other form is one, with its name.
+    [NativeManifoldFact]
+    public async Task The_Folder_Of_The_Setting_Names_Each_Project_That_Is_Not_The_Same()
+    {
+        Assert.Empty(await Faults(null));
+        var folder = Directory.CreateDirectory(Path.Combine(_folder, "own")).FullName;
+        Assert.Contains("no project", Assert.Single(await Faults(folder)));
+        Assert.Contains("no project", Assert.Single(await Faults(Path.Combine(folder, "absent"))));
+
+        var project = await File.ReadAllTextAsync(Path.Combine(Repository, "part-references.3de"));
+        var design = await File.ReadAllTextAsync(Path.Combine(Repository, "part-references.json"));
+        var damaged = project.Replace("AddPartReference", "NoSuchCommand", StringComparison.Ordinal);
+        var failure = $$"""{"{{KnownFailure}}":"{{DiagnosticCodes.IoLoadFailed}}"}""";
+        void Add(string name, string text, string? stored)
+        {
+            File.WriteAllText(Path.Combine(folder, name + ".3de"), text);
+            if (stored is not null)
+                File.WriteAllText(Path.Combine(folder, name + ".json"), stored);
+        }
+
+        Add("a-good", project, design);
+        Add("b-known", damaged, failure);
+        Assert.Empty(await Faults(folder));
+        Assert.Empty(await Faults(Path.GetRelativePath(Environment.CurrentDirectory, folder)));
+
+        Add("c-damaged", damaged, design);
+        Add("d-changed", project, design.Replace("0.125", "0.25", StringComparison.Ordinal));
+        Add("e-alone", project, null);
+        Add("f-repaired", project, failure);
+        Assert.Collection(
+            await Faults(folder),
+            fault => Assert.Contains("c-damaged.3de does not open: E-IO-LOAD-FAILED: The entry of version 1 names the command NoSuchCommand", fault),
+            fault => Assert.Contains("d-changed.3de opens with another design", fault),
+            fault => Assert.Contains("e-alone.3de has no stored design", fault),
+            fault => Assert.Contains("f-repaired.3de opens, and its stored design says", fault));
+    }
+
+    // A stored design is what Text gives, so a new one that Text makes has the same form.
+    [Fact]
+    public void Text_Gives_The_Form_Of_Each_Stored_Design()
+    {
+        foreach (var project in Projects(Repository))
+        {
+            var stored = File.ReadAllText(Path.ChangeExtension(project, ".json"));
+            Assert.Equal(stored, OldProjectContent.Text(JsonNode.Parse(stored)!.AsObject()));
+        }
     }
 
     // The proof of the row: without the handler of one command, the open fails, and its message names the step and the command.
@@ -93,18 +164,6 @@ public sealed class OldProjectTests : IDisposable
         }
     }
 
-    [Fact]
-    public void The_Folder_Of_The_Setting_Adds_Its_Projects_And_A_Folder_With_None_Is_A_Fault()
-    {
-        var own = Projects(null);
-        Assert.NotEmpty(own);
-        Assert.Throws<InvalidOperationException>(() => Projects(_folder));
-        Assert.Throws<InvalidOperationException>(() => Projects(Path.Combine(_folder, "absent")));
-        var more = Path.Combine(_folder, "mine.3de");
-        File.WriteAllText(more, "");
-        Assert.Equal([.. own, more], Projects(_folder));
-    }
-
     // The comparison finds a changed value, a lost member, and a lost or a new item; it accepts new information and a new text of
     // a message.
     [Theory]
@@ -119,11 +178,15 @@ public sealed class OldProjectTests : IDisposable
     public void The_Comparison_Names_Each_Difference(string now, int count)
         => Assert.Equal(count, OldProjectContent.Differences(JsonNode.Parse("""{"a":1,"b":[1,2]}"""), JsonNode.Parse(now)).Count);
 
-    [Fact]
-    public void The_Text_Of_A_Message_Is_Not_The_Design_And_Its_Code_Is()
+    // A sentence for a person can change, but a fault that comes or that leaves is a difference, and so is another code.
+    [Theory]
+    [InlineData("""{"Fault":{"Code":"E-A","Message":"new"},"Reason":"new","Screw":{"Fault":"new"}}""", 0)]
+    [InlineData("""{"Fault":{"Code":"E-B","Message":"old"},"Reason":"old","Screw":{"Fault":"old"}}""", 1)]
+    [InlineData("""{"Fault":null,"Reason":"old","Screw":{"Fault":null}}""", 2)]
+    public void Only_The_Presence_And_The_Code_Of_A_Fault_Count(string now, int count)
     {
-        var stored = JsonNode.Parse("""{"Fault":{"Code":"E-A","Message":"old"}}""");
-        Assert.Empty(OldProjectContent.Differences(stored, JsonNode.Parse("""{"Fault":{"Code":"E-A","Message":"new"}}""")));
-        Assert.Equal(["/Fault/Code is \"E-B\", and it was \"E-A\""], OldProjectContent.Differences(stored, JsonNode.Parse("""{"Fault":{"Code":"E-B","Message":"old"}}""")));
+        var stored = JsonNode.Parse("""{"Fault":{"Code":"E-A","Message":"old"},"Reason":"old","Screw":{"Fault":"old"}}""");
+        Assert.Equal(count, OldProjectContent.Differences(stored, JsonNode.Parse(now)).Count);
+        Assert.NotEmpty(OldProjectContent.Differences(JsonNode.Parse("""{"Fault":null}"""), stored));
     }
 }
