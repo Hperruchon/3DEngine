@@ -43,7 +43,9 @@ async function scene(change, sends, work) {
   const server = http.createServer((question, answer) => {
     it.asked++;
     if (it.sends === 'moved' && question.url !== '/moved') { answer.writeHead(302, { Location: `http://localhost:${server.address().port}/moved` }); answer.end(); return; }
-    if (it.sends === 'moved') { answer.end(FILE); return; }
+    if (it.sends === 'near' && question.url !== '/near') { answer.writeHead(302, { Location: '/near' }); answer.end(); return; }
+    if (it.sends === 'loop') { answer.writeHead(302, { Location: '/again' }); answer.end(); return; }
+    if (it.sends === 'moved' || it.sends === 'near') { answer.end(FILE); return; }
     if (it.sends === 'cut') { answer.writeHead(200, { 'Content-Length': FILE.length }); answer.write(FILE.subarray(0, 700), () => answer.destroy()); return; }
     if (it.sends === 'none') { answer.writeHead(404); answer.end(); return; }
     answer.end(it.sends);
@@ -105,7 +107,10 @@ const CASES = {
   'JUD-1 a program that is not the pinned one is refused': () => scene({}, FILE, async it => {
     assert.equal((await it.run()).code, 0);
     fs.writeFileSync(path.join(it.places.folder, 'version.txt'), '1.2.3 ');
+    it.readAt = 'not started';
     assert.equal(it.look(), 'wrong checksum');
+    assert.equal((await it.run()).code, 1);
+    assert.equal(it.readAt, 'not started');
     fs.rmSync(path.join(it.places.folder, 'version.txt'));
     assert.equal(it.look(), 'wrong version');
     fs.rmSync(it.places.folder, { recursive: true });
@@ -270,8 +275,18 @@ const CASES = {
   }),
   'address: an address with no encryption is refused, also when the server sends the program there': () => scene({}, 'moved', async it => {
     refused(await it.run(), it, /does not start with https: http:\/\/localhost/);
+    it.sends = 'loop';
+    const loop = await it.run();
+    refused(loop, it, /the server gave 302/);
+    assert.equal(loop.asked, 6);
+    const { url } = readPins(it.pins)[0];
     it.pin({ url: 'http://example.invalid/small.tar' });
     refused(await it.run(), it, /does not start with https/);
+    // GitHub sends each download to another address: a safe one is followed.
+    it.pin({ url });
+    it.sends = 'near';
+    const near = await it.run();
+    assert.deepEqual([near.code, near.asked], [0, 2], near.text);
   }),
 };
 

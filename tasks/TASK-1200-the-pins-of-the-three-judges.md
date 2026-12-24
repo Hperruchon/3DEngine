@@ -80,3 +80,4 @@ A program downloads each judge from the address of its maker, and refuses a file
 - 2026-12-24: the pins, `get.js`, `check.js` and the 14 cases. MuJoCo and CalculiX are on the PC and print their pinned version. The file of
   KiCad has its checksum and the signature of its maker.
 - 2026-12-24: a review by another agent gave 13 findings, and each one is corrected. 47 planted faults of 47 make a case fail.
+- 2026-12-25: the second look of the same agent gave two more cases. 50 planted faults of 50 make a case fail.
