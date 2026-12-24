@@ -1,0 +1,42 @@
+[
+  {
+    "name": "mujoco",
+    "version": "4.2.0",
+    "date": "2026-12-16",
+    "url": "https://github.com/google-deepmind/mujoco/releases/download/4.2.0/mujoco-4.2.0-windows-x86_64.zip",
+    "file": "mujoco-4.2.0-windows-x86_64.zip",
+    "bytes": 21825434,
+    "sha256": "3e423ba77687a34cdca54d25db443542708c746a46373e7e0673006c699872ff",
+    "sha256Origin": "maker",
+    "folder": "mujoco-4.2.0",
+    "licence": "Apache-2.0",
+    "asks": { "library": "bin/mujoco.dll", "function": "mj_versionString", "sha256": "33fddeef0d84783c146b66d1405af27e92a2e7417577eaa9ea9bf9f2c6167ff8" }
+  },
+  {
+    "name": "calculix",
+    "version": "2.24",
+    "date": "2026-11-22",
+    "url": "https://www.dhondt.de/calculix_2.24_4win.zip",
+    "file": "calculix_2.24_4win.zip",
+    "bytes": 46507937,
+    "sha256": "8c22c627a2e134b988121a9028a4b0c20fa9aa834448c94040c5cefadee49905",
+    "sha256Origin": "first-download",
+    "folder": "calculix-2.24",
+    "licence": "GPL-2.0-or-later",
+    "asks": { "program": "calculix_2.24_4win/ccx_i4_static.exe", "words": ["-v"], "prints": "Version (\\S+)", "sha256": "169fd8aa08231db949e8e68ab7cbf84c3b6d477638bf154593ab085936270f71" }
+  },
+  {
+    "name": "kicad",
+    "version": "10.0.9",
+    "date": "2026-12-15",
+    "url": "https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.9/kicad-10.0.9-x86_64.exe",
+    "file": "kicad-10.0.9-x86_64.exe",
+    "bytes": 974011872,
+    "sha256": "57fbbddd41a2a5b9d12d7c650bb159033d508396088582be2e79ac9c1286130a",
+    "sha256Origin": "release-page",
+    "folder": "kicad-10.0.9",
+    "licence": "GPL-3.0-or-later",
+    "signer": "KICAD SERVICES CORPORATION",
+    "asks": { "program": "bin/kicad-cli.exe", "words": ["version"], "prints": "(\\S+)", "sha256": "" }
+  }
+]

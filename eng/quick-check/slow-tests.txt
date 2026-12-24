@@ -10,6 +10,7 @@
 @design | Engine.Kernel Engine.Geometry.Manifold Engine.Core Engine.Contracts
 
 # The tests of one tool.
+Engine.Tests.Pipeline.JudgeToolTests | eng/judges
 Engine.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
 Engine.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
 Engine.Tests.Governance.WriteSetRangeTests | eng/write-set-check

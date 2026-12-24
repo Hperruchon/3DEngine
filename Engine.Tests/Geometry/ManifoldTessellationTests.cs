@@ -104,7 +104,7 @@ public class ManifoldTessellationTests(ITestOutputHelper output)
 
     private static BodyHandle Handle() => new(Guid.NewGuid());
 
-    private static double SignedVolume(Tessellation mesh)
+    internal static double SignedVolume(Tessellation mesh)
     {
         var sum = 0.0;
         for (var t = 0; t < mesh.TriangleCount; t++)

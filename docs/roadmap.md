@@ -858,6 +858,8 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.292 — A merge waits for the quick check of the PC, and GitHub runs each test after the merge. v0.628, TASK-0643, ADR-0290.
 - P0.272 — The plan, its sheets and the accepted mock-up are in the repository. v0.629, TASK-0644.
 - P0.294 — Four lanes work at the same time, two for each list of rows. v0.630, TASK-0646, ADR-0291.
+- P0.295 — The triangles of a hole follow a new size of a box or of a cylinder. v0.631, TASK-0647.
+- P0.282 — The three programs that check our numbers have a pin and a checked download. v0.632, TASK-1200, ADR-0600.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1150,6 +1152,7 @@ This track removes each condition that blocks other work.
 | P0.292 | The quick check `eng/quick-check/quick-check.js`: it runs the gates and the tests that the change touches at the same time, in about one minute, and a task merges when it passes. GitHub runs each test after the merge, and a push to a branch starts no run, except a branch `ci/<name>` (the owner, 2026-12-24; ADR-0290). Track 0. Done at v0.628 (TASK-0643). | 1 |
 | P0.272 | The plan, its sheets and the accepted mock-up are in the repository (`docs/design/`), with each correction of the last review of the plan. An agent that reads only the repository finds its next row, its sheet and its stop rule. Track 0. Done at v0.629 (TASK-0644). | 1 |
 | P0.294 | Four lanes in place of two: the lanes B and B2 take the rows of the boxes, S and S2 those of the calculation (the owner, 2026-12-24; ADR-0291). Two lanes of one list take different rows, and a row of a block that no other lane has open goes first. The lanes B2 and S2 start in the evening of 2026-12-24. Track 0. Done at v0.630 (TASK-0646). | 1 |
+| P0.295 | The rebuild of a hole reads the new size of the box or of the cylinder. Before, the triangles kept the hole at its old height after `SetBoxSize` or `SetCylinderSize`, with no message, and a later edit of another part gave the body its first size again. Track 0. Done at v0.631 (TASK-0647). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1476,7 +1479,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. | preparation |
+| P0.282 | The judges: pins, download, check of the checksum. MuJoCo and CalculiX are installed here. KiCad has only its pin and its checked file here: S9.15 installs it. Track 0. Done at v0.632 (TASK-1200). | preparation |
 | P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. | preparation |
 | P0.285 | The old documents leave the repository. | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
@@ -1985,7 +1988,7 @@ the charter until 2026-12-24 (TASK-0639).
 Each line below cites its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`), or it says "Track 0".
 `ObjectiveReferenceGateTests` holds it (P0.219, ADR-0288 item 3).
 
-1. The preparations of the lanes: the rows P0.273 to P0.294. Track 0.
+1. The preparations of the lanes: the rows P0.273 to P0.295. Track 0.
 2. The lanes of the boxes: from a right verdict to box 1 and box 2, then the screws and the other functions. Promises 1 and 9.
 3. The lanes of the calculation: the bars, our own calculation of motion and strength, the electronics, the ground and the boards. Promises 1
    and 9.

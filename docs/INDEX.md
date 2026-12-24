@@ -92,6 +92,10 @@ it is not correct and it must not be used.
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |
 | `eng/lane/lane.js` | The tool of the lanes: it takes a lane with a lock in the common git folder, says if the lane is still yours, prints the next free row, and tells a scheduled task if a session is necessary (ADR-0289). `LaneToolTests` runs it. |
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
+| `eng/judges/judges.json` | The pins of the three programs that check our numbers: MuJoCo, CalculiX and KiCad, each with its address, its size and its checksum (ADR-0600). |
+| `eng/judges/get.js` | Downloads one of these programs to the folder of the setting `ENGINE_JUDGE_TOOLS`, checks it and unpacks it. A person runs it with `node eng/judges/get.js mujoco` (ADR-0600). |
+| `eng/judges/check.js` | Says which of these programs is on the PC, with the pinned download, the pinned program and the pinned version. It uses no network (ADR-0600). |
+| `eng/judges/cases/` | The cases of the programs that check our numbers. `eng/judges/cases/get-and-check.js` holds those of the download and the check, and `JudgeToolTests` runs them (ADR-0600). |
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
 | `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
