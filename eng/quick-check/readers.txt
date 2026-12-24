@@ -17,6 +17,7 @@ Engine.Tests.Hosting.DispatchSurfaceGateTests | 3DEngine 3DEngine.Android 3DEngi
 Engine.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
 Engine.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-triad.md
 Engine.Tests.Pipeline.QuickCheckTests | 3DEngine.ImageTests 3DEngine.Tests
+Engine.Tests.Pipeline.WindowsFolderTests | 3DEngine/3DEngine.csproj
 Engine.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Engine.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
 Engine.Tests.Import.StlImportTests | testdata/stl

@@ -34,18 +34,24 @@ internal static class DesktopEngineHost
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"The window did not open: {ex.Message}");
+                    Fail($"The window did not open: {ex.Message}");
                     return false;
                 }
 
                 return Show(window, surface, later);
-            });
+            }, StartMessage.Show);
         }
         finally
         {
             window?.Dispose();
             SDL_Quit();
         }
+    }
+
+    private static void Fail(string message)
+    {
+        Console.Error.WriteLine(message);
+        StartMessage.Show(message);
     }
 
     // A failure before the start of the surface, for example a configuration that
@@ -88,7 +94,8 @@ internal static class DesktopEngineHost
     internal static int RunSessions(
         string[] args,
         Func<string[], string?, (DesktopSurface? Surface, int ExitCode, string? Message)> start,
-        Func<DesktopSurface, bool> show)
+        Func<DesktopSurface, bool> show,
+        Action<string>? tell = null)
     {
         string? file = null;
         string? previous = null;
@@ -99,6 +106,9 @@ internal static class DesktopEngineHost
             if (surface is null)
             {
                 Console.Error.WriteLine(message);
+                // P0.276 (TASK-1600): a start with a double click has no console, so the person also gets the reason in a message
+                // box, for a first start that fails and for an open that gives the previous file again.
+                tell?.Invoke(message!);
                 if (first || again)
                     return exitCode;
                 Console.Error.WriteLine($"3DEngine opens {previous ?? "the document of the start"} again");
@@ -110,6 +120,8 @@ internal static class DesktopEngineHost
             }
 
             (first, again) = (false, false);
+            if (StartMessage.OfOpen(surface.Host.OpenWarnings) is { } lost)
+                tell?.Invoke(lost);
             string? requested;
             bool shown;
             var host = surface.Host;
@@ -269,7 +281,7 @@ internal static class DesktopEngineHost
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Fail($"3DEngine stopped: {ex.Message}");
             return false;
         }
 

@@ -5,7 +5,7 @@ status: Active
 phase: P0.276
 opened: 2026-12-24
 depends-on: []
-governed-by: [0007, 0017, 0019, 0025, 0029, 0030, 0061, 0102, 0163, 0223, 0275, 0284]
+governed-by: [0007, 0017, 0019, 0025, 0029, 0030, 0061, 0102, 0163, 0223, 0275, 0284, 0290]
 writes:
   create:
     - tasks/TASK-1600-double-click-start.md
@@ -25,7 +25,7 @@ writes:
     - Engine.Tests/Pipeline/WindowsFolderTests.cs
     - eng/windows-folder/make-windows-folder.js
     - eng/windows-folder/check-windows-folder.js
-    - eng/quick-check/slow-tests.txt
+    - eng/quick-check/readers.txt
     - eng/test-floor.txt
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -69,4 +69,5 @@ beside an open one and the notices of a package. B16.3, B16.4 and P0.278 do them
 
 ## Progress
 
+- 2026-12-24: the program, the message, the command and its check work on the PC of the owner. 21 planted faults of 21 are seen.
 - 2026-12-24: opened on the branch `p0276-double-click-start`, in the lane S2.
