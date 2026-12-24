@@ -21,7 +21,5 @@ public class Entity
 
     public string? MeshId { get; set; }
 
-    public string? MaterialId { get; set; }
-
     public IList<Entity> Children { get; } = new List<Entity>();
 }

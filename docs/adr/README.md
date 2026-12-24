@@ -296,6 +296,7 @@ names. Do not read all of them.
 | [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289 |
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Amended | Process, run | 0288 | 0291 |
 | [0291](0291-four-lanes-two-for-each-list.md) | Four lanes work at the same time, two for each list of rows | Accepted | Process, run | 0289 | — |
+| [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
 | [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
 
 ## Topics

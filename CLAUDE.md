@@ -191,6 +191,8 @@ Each rule here came from an error in an earlier session.
   topic in one commit. `docs/templates.md`, section 3, gives the form.
 - Do not do work outside the write set of the active task. Do not improve a thing that nobody asked
   you to improve; if you find a different problem, add a register entry.
+- Do not leave code or a document that nobody uses: remove it in the same task. `UnusedGateTests` also refuses code that only a
+  test uses (ADR-0292).
 - Do not add an abstraction for a requirement that does not exist, if a later change can add it at
   a low cost. Add a property now if a later change must rewrite the log, rewrite each command
   payload, or migrate each saved document. Give the reason in an ADR.

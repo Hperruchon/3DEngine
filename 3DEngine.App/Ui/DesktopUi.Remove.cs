@@ -42,8 +42,6 @@ internal sealed unsafe partial class DesktopUi
         _statusBody = null;
     }
 
-    internal void CloseRemoveCard() => _removeCard = null;
-
     // Item 9: the unresolved dependants of the Document, for the rows of the structure view.
     internal void ShowUnresolved(IReadOnlyList<UnresolvedRow>? rows) => _unresolved = rows ?? [];
 

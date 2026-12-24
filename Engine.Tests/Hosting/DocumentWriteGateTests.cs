@@ -45,7 +45,7 @@ public class DocumentWriteGateTests
 
     // The reads of the internal scope. Each other internal or public method of the Document is a write, so a new method is a
     // write until this list names it.
-    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "HasBody", "HasSketch" };
+    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "HasBody" };
 
     internal static HashSet<string> WriteMethods() => typeof(Document)
         .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)

@@ -172,8 +172,6 @@ public sealed unsafe class ImageRenderer : IDisposable
 
     public VkPipelineLayout Layout { get; }
 
-    public bool Holds(string imageId) => _images.ContainsKey(imageId);
-
     // ADR-0043 item 4: uploads an RGBA image of 8 bits for each channel under its identifier, one
     // time. An identifier names one content, so a second upload does nothing. The caller uploads
     // outside a frame.

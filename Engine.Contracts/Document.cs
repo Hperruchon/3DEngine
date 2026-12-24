@@ -149,8 +149,6 @@ public sealed class Document : IDocumentView
 
     internal void AddSketch(Sketch.SketchRecord sketch) => _sketches[sketch.Id] = sketch;
 
-    internal bool HasSketch(Guid id) => _sketches.ContainsKey(id);
-
     internal void RemoveSketch(Guid id) => _sketches.Remove(id);
 
     // ADR-0033 item 4: an edit gives a new record with the same identifier.

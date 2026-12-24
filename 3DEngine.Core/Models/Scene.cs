@@ -10,6 +10,4 @@ public sealed class Scene
     public IList<Entity> Entities { get; } = new List<Entity>();
 
     public IList<Camera> Cameras { get; } = new List<Camera>();
-
-    public IList<Light> Lights { get; } = new List<Light>();
 }

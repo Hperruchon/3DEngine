@@ -121,8 +121,7 @@ internal sealed unsafe partial class DesktopUi
         ImGui.End();
     }
 
-    // ADR-0172 item 4 (TASK-0418): the label of the button that opens the images and of the button that closes them.
-    public const string OpenImagesLabel = "Images...";
+    // ADR-0172 item 4 (TASK-0418): the label of the button that closes the images.
     public const string CloseImagesLabel = "Close##Images";
 
     // ADR-0172 item 4: true while the person keeps the images open; true while the host has images (an image panel).

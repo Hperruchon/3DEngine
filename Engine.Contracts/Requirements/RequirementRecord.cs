@@ -43,8 +43,6 @@ public sealed record RequirementReference(string Kind, Guid Id, string? Element,
     public const string Body = "body";
     public const string Joint = "joint";
     public const string Face = "face";
-
-    public static readonly IReadOnlyList<string> Kinds = [Body, Joint, Face];
 }
 
 // ADR-0226 item 4 (the answer of 2026-12-09, A): the physical test of a requirement. Date is the day of the test as
