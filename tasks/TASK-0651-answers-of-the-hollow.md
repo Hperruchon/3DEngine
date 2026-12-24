@@ -1,7 +1,7 @@
 ---
 id: 0651
 title: The expected answers of milestone 4, hollow a part
-status: Active
+status: Done
 phase: B4.0
 opened: 2026-12-25
 depends-on: [0647]
