@@ -19999,3 +19999,18 @@ These guards are weaker or gone now:
 
 Test list: 16 fewer tests, so it holds 4302 (2657 in `Engine.Tests`). The entry of v0.633 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51680107455 of `654170fc` on main goes on. The runs of `4b537a48` and of `86046833` go on.
+
+## v0.636 — Five rules make the run fast and stop work that is done two times (P0.296, TASK-0652)
+
+The owner asked on 2026-12-25 how to be fast, do much and make nothing two times. He accepted four rules and added a fifth one
+(`docs/design/order.md`, section 2, "Fast"; ADR-0291 item 6). No program of the app changes.
+
+- What opens the way goes first: P0.273, P0.284 and P0.285, because about 300 rows wait for the change of the names (P0.286).
+- No answers far in advance. `lane.js` refuses the answers row of a block that is not one of the first three of its list with work.
+- Checks by the risk. Two agents calculate only the answers on gaps, contacts and lids. One is enough where MuJoCo, CalculiX or a known
+  formula can judge the number.
+- Small rows that change the same files go in one branch, with one check, one review and one merge.
+- No task and no check that is not strictly necessary. The review by another agent before each merge stays.
+
+New tests: 1. The test list holds 4303 (2658 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.

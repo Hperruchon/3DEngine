@@ -52,7 +52,7 @@ Out: the review of each change by another agent before its merge. It stays.
 
 ## Outcome
 
-See the ledger entry v0.635.
+See the ledger entry v0.636.
 
 ## Method
 

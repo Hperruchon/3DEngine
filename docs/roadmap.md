@@ -862,6 +862,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - P0.282 — The three programs that check our numbers have a pin and a checked download. v0.632, TASK-1200, ADR-0600.
 - P0.276 — A folder starts the desktop with a double click, with no .NET on the PC. v0.633, TASK-1600.
 - P0.293 — The slow tests that the owner does not want are gone, and small tests hold their rules. v0.634, TASK-0645.
+- P0.296 — Five rules make the run fast and stop work that is done two times. v0.636, TASK-0652.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1156,6 +1157,7 @@ This track removes each condition that blocks other work.
 | P0.294 | Four lanes in place of two: the lanes B and B2 take the rows of the boxes, S and S2 those of the calculation (the owner, 2026-12-24; ADR-0291). Two lanes of one list take different rows, and a row of a block that no other lane has open goes first. The lanes B2 and S2 start in the evening of 2026-12-24. Track 0. Done at v0.630 (TASK-0646). | 1 |
 | P0.295 | The rebuild of a hole reads the new size of the box or of the cylinder. Before, the triangles kept the hole at its old height after `SetBoxSize` or `SetCylinderSize`, with no message, and a later edit of another part gave the body its first size again. Track 0. Done at v0.631 (TASK-0647). | 1 |
 | P0.293 | The slow tests of whole objects, of parallel load and of wide comparisons leave (the owner, 2026-12-24). A test of less than one second holds each rule that lost its last guard. Track 0. Done at v0.634 (TASK-0645). | 1 |
+| P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
 | P0.173 | A run of the pipeline is red only for a fault of the code, after four red runs of 2026-11-21 with no fault of the code (the order of the owner "Start P0.173"): no time decides a test (a count of the work, an order with 60 s against a wait for ever, or no limit), a crash of a test host gives a dump on each system and the report of the runtime as its cause, and a known fault of the artifact service in an upload or a download gets the one automatic re-run of ADR-0173. TASK-0435. | 1 |
 | P0.168 | A run of the pipeline is red only for a fault of the code: one automatic re-run of a job whose macOS runner GitHub did not give, and no time limit that decides the test of a report that blocks (the question of the owner of 2026-11-18 on the failed runs). It can come at any place in the order. TASK-0417. | 1 |
 | P0.169 | The layout of small windows and of each state (the review of the responsive layout of 2026-11-18 and the answers of the owner, Q1 to Q4 A): the rows beside the ring, the pad and the images as fixed parts of the layout, the rows and the ring of a sketch, the history arc and the home screen inside the display, ten states in the layout test, and the desktop window down to 360 by 560 (ADR-0172). TASK-0418. | 1–2 |
@@ -1991,7 +1993,7 @@ the charter until 2026-12-24 (TASK-0639).
 Each line below cites its promise (`docs/CHARTER.md`) or its old objective (`docs/charter-numbers.md`), or it says "Track 0".
 `ObjectiveReferenceGateTests` holds it (P0.219, ADR-0288 item 3).
 
-1. The preparations of the lanes: the rows P0.273 to P0.295. Track 0.
+1. The preparations of the lanes: the rows P0.273 to P0.296. Track 0.
 2. The lanes of the boxes: from a right verdict to box 1 and box 2, then the screws and the other functions. Promises 1 and 9.
 3. The lanes of the calculation: the bars, our own calculation of motion and strength, the electronics, the ground and the boards. Promises 1
    and 9.
