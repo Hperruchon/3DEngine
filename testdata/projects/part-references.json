@@ -1,0 +1,41 @@
+{
+  "Version": 2,
+  "Kind": "assembly",
+  "LengthUnit": "mm",
+  "Bodies": [],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [
+    {
+      "Id": "17dea5da-3ed9-49eb-b6af-e49008810f90",
+      "Part": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "Version": 7,
+      "X": -2.5,
+      "Y": 0.125,
+      "Z": 0.001
+    },
+    {
+      "Id": "d74987f5-63f4-4f33-931e-81debd1b443c",
+      "Part": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "Version": 1,
+      "X": 40,
+      "Y": 0,
+      "Z": 0
+    }
+  ],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Shapes": {},
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  }
+}

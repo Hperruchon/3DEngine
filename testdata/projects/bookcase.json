@@ -1,0 +1,805 @@
+{
+  "Version": 57,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "08a9ce34-ab35-41c9-887a-d854d8cf9089"
+      },
+      "Kind": "Solid",
+      "Name": "Module 2 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "8efaaeeb-48a3-41cc-bf2c-f85ffa14d431",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "08a9ce34-ab35-41c9-887a-d854d8cf9089"
+    },
+    {
+      "Handle": {
+        "Id": "0ae6a3ed-5589-4fbe-a60c-83ecc18b4bfe"
+      },
+      "Kind": "Solid",
+      "Name": "Fond",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "a65db536-2911-4841-a961-add9c3fe6207",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "0ae6a3ed-5589-4fbe-a60c-83ecc18b4bfe"
+    },
+    {
+      "Handle": {
+        "Id": "17e5fc1f-d4e1-4aec-8530-0458664b1fad"
+      },
+      "Kind": "Solid",
+      "Name": "Cote droit",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "1b8e403f-2b6d-40ee-8244-0a8acef2a895",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "17e5fc1f-d4e1-4aec-8530-0458664b1fad"
+    },
+    {
+      "Handle": {
+        "Id": "33a7100d-7e4a-4166-8165-98917b0d4d33"
+      },
+      "Kind": "Solid",
+      "Name": "Module 5 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "3354e0d2-abae-4305-87c2-32de42cfcb87",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "33a7100d-7e4a-4166-8165-98917b0d4d33"
+    },
+    {
+      "Handle": {
+        "Id": "38f19be7-7a76-459f-be84-24d3176b1bcd"
+      },
+      "Kind": "Solid",
+      "Name": "Module 10 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "3060cdb4-fc4f-4451-ab9a-a366acbd6fe7",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "38f19be7-7a76-459f-be84-24d3176b1bcd"
+    },
+    {
+      "Handle": {
+        "Id": "42ee100e-01f7-4ad7-8142-e30608aaa589"
+      },
+      "Kind": "Solid",
+      "Name": "Module 1 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "60fb66af-eb82-4645-b494-874c0140833e",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "42ee100e-01f7-4ad7-8142-e30608aaa589"
+    },
+    {
+      "Handle": {
+        "Id": "58a2f69e-d558-4ba7-a4bf-3653a18ac4b0"
+      },
+      "Kind": "Solid",
+      "Name": "Cote gauche",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "25769b1a-8923-4247-a6cd-134739a6362e",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "58a2f69e-d558-4ba7-a4bf-3653a18ac4b0"
+    },
+    {
+      "Handle": {
+        "Id": "5bd4abd9-4bb7-414e-bdb0-fa0466d73a85"
+      },
+      "Kind": "Solid",
+      "Name": "Module 15 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "094ac5fa-959f-4695-abf4-77e8bcab1809",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "5bd4abd9-4bb7-414e-bdb0-fa0466d73a85"
+    },
+    {
+      "Handle": {
+        "Id": "5ff1514e-375d-4c8c-8f19-d31dd5ba0d1a"
+      },
+      "Kind": "Solid",
+      "Name": "Module 8 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "7f2a25e9-bf37-41b8-9965-d061fb2946e0",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "5ff1514e-375d-4c8c-8f19-d31dd5ba0d1a"
+    },
+    {
+      "Handle": {
+        "Id": "74f73dc7-3a3a-425f-b1ab-aa196617ea37"
+      },
+      "Kind": "Solid",
+      "Name": "Module 7 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "37997b04-5af5-4c60-9011-af138c7238ce",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "74f73dc7-3a3a-425f-b1ab-aa196617ea37"
+    },
+    {
+      "Handle": {
+        "Id": "8a681915-3a8b-4bd0-9301-e48e643dd2eb"
+      },
+      "Kind": "Solid",
+      "Name": "Module 12 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "190e80aa-56f2-40a2-9fe4-073459b852f7",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "8a681915-3a8b-4bd0-9301-e48e643dd2eb"
+    },
+    {
+      "Handle": {
+        "Id": "8ddf7a8f-8867-4301-ac95-aae164eecf51"
+      },
+      "Kind": "Solid",
+      "Name": "Bas",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "6cc9e8a4-5b17-4117-a957-2ec4057cb6dc",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "8ddf7a8f-8867-4301-ac95-aae164eecf51"
+    },
+    {
+      "Handle": {
+        "Id": "a3de7e31-bb30-47d8-a060-15f642e7040b"
+      },
+      "Kind": "Solid",
+      "Name": "Module 6 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "22e93dff-049d-4294-a2b9-e23397cfebec",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "a3de7e31-bb30-47d8-a060-15f642e7040b"
+    },
+    {
+      "Handle": {
+        "Id": "a81e48a7-ca84-47f4-93c1-d5708d2e3782"
+      },
+      "Kind": "Solid",
+      "Name": "Module 14 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "6f00b625-8f1e-4771-a94a-05b3921cb028",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "a81e48a7-ca84-47f4-93c1-d5708d2e3782"
+    },
+    {
+      "Handle": {
+        "Id": "ae38aea4-9094-41fc-b29f-485129cd3ba3"
+      },
+      "Kind": "Solid",
+      "Name": "Module 3 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "242a1918-5f12-4b51-9fd5-14e5c8642913",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "ae38aea4-9094-41fc-b29f-485129cd3ba3"
+    },
+    {
+      "Handle": {
+        "Id": "cc52d369-bd53-45c3-8bbc-693f4f147dea"
+      },
+      "Kind": "Solid",
+      "Name": "Module 9 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "df63043a-ef8e-4b68-8821-ec5a02bdfe14",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "cc52d369-bd53-45c3-8bbc-693f4f147dea"
+    },
+    {
+      "Handle": {
+        "Id": "cd25e2ca-25b6-4edb-b637-24dcdb217fa4"
+      },
+      "Kind": "Solid",
+      "Name": "Module 11 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "9b858e5f-f880-4c92-a986-8b74d5153200",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "cd25e2ca-25b6-4edb-b637-24dcdb217fa4"
+    },
+    {
+      "Handle": {
+        "Id": "d902fbfe-1a15-4c5f-aa71-0111becb0bc5"
+      },
+      "Kind": "Solid",
+      "Name": "Haut",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "90e1fe29-2bdc-4d23-9a51-33dd5f10a938",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "d902fbfe-1a15-4c5f-aa71-0111becb0bc5"
+    },
+    {
+      "Handle": {
+        "Id": "dfad0e83-9f56-457c-88bc-1ecf674ff943"
+      },
+      "Kind": "Solid",
+      "Name": "Module 16 - volume indicatif",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "8b662ebc-cfef-4c3e-a312-1f442429223c",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "dfad0e83-9f56-457c-88bc-1ecf674ff943"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Shapes": {
+    "08a9ce34-ab35-41c9-887a-d854d8cf9089": {
+      "Box": {
+        "MinX": 900,
+        "MinY": -200,
+        "MinZ": 0,
+        "MaxX": 1700,
+        "MaxY": 200,
+        "MaxZ": 1000
+      },
+      "Mass": {
+        "Volume": 320000000,
+        "Centre": {
+          "X": 1300,
+          "Y": 0,
+          "Z": 500
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "7745f414525eccc657d8fb55f1cb747130838f6730501ace0d427de4c8fef1b1"
+      }
+    },
+    "0ae6a3ed-5589-4fbe-a60c-83ecc18b4bfe": {
+      "Box": {
+        "MinX": -282,
+        "MinY": 194,
+        "MinZ": 600,
+        "MaxX": 882,
+        "MaxY": 200,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 5587200,
+        "Centre": {
+          "X": 300,
+          "Y": 197,
+          "Z": 1000
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "c4236f56f12e3c00aa9521b685efc463b319f5c2eb9d9a9b9339afcb8afaab98"
+      }
+    },
+    "17e5fc1f-d4e1-4aec-8530-0458664b1fad": {
+      "Box": {
+        "MinX": 882,
+        "MinY": -200,
+        "MinZ": 600,
+        "MaxX": 900,
+        "MaxY": 200,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 5760000,
+        "Centre": {
+          "X": 891,
+          "Y": 0,
+          "Z": 1000
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "e5d3cb2c2b6a695efdc77a6858481f33ad898ae5674cf319db9c2c75e6ca2e95"
+      }
+    },
+    "33a7100d-7e4a-4166-8165-98917b0d4d33": {
+      "Box": {
+        "MinX": 1100,
+        "MinY": -200,
+        "MinZ": 1800,
+        "MaxX": 1500,
+        "MaxY": 200,
+        "MaxZ": 2350
+      },
+      "Mass": {
+        "Volume": 88000000,
+        "Centre": {
+          "X": 1300,
+          "Y": 0,
+          "Z": 2075
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "748dcece62497f93807daed05e0f52b14f1e00aac5021414cb6912c62bb2cf4d"
+      }
+    },
+    "38f19be7-7a76-459f-be84-24d3176b1bcd": {
+      "Box": {
+        "MinX": 500,
+        "MinY": -200,
+        "MinZ": 0,
+        "MaxX": 900,
+        "MaxY": 200,
+        "MaxZ": 600
+      },
+      "Mass": {
+        "Volume": 96000000,
+        "Centre": {
+          "X": 700,
+          "Y": 0,
+          "Z": 300
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "a59f546580b65e8f1ff8c590d934bdc63d7a1437cd454b302ab2078c9d04bedd"
+      }
+    },
+    "42ee100e-01f7-4ad7-8142-e30608aaa589": {
+      "Box": {
+        "MinX": -1700,
+        "MinY": -200,
+        "MinZ": 0,
+        "MaxX": -900,
+        "MaxY": 200,
+        "MaxZ": 1000
+      },
+      "Mass": {
+        "Volume": 320000000,
+        "Centre": {
+          "X": -1300,
+          "Y": 0,
+          "Z": 500
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "b930b8af7fb65672a900860c41fc07611cf94a9df63fe0e97b429149f4f4c5eb"
+      }
+    },
+    "58a2f69e-d558-4ba7-a4bf-3653a18ac4b0": {
+      "Box": {
+        "MinX": -300,
+        "MinY": -200,
+        "MinZ": 600,
+        "MaxX": -282,
+        "MaxY": 200,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 5760000,
+        "Centre": {
+          "X": -291,
+          "Y": 0,
+          "Z": 1000
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "3b6b6e0ef7e17b8d897092ec03dd49489f57c6059227acba0e26e9217d9b5032"
+      }
+    },
+    "5bd4abd9-4bb7-414e-bdb0-fa0466d73a85": {
+      "Box": {
+        "MinX": -1700,
+        "MinY": -200,
+        "MinZ": 1400,
+        "MaxX": -900,
+        "MaxY": 200,
+        "MaxZ": 2350
+      },
+      "Mass": {
+        "Volume": 304000000,
+        "Centre": {
+          "X": -1300,
+          "Y": 0,
+          "Z": 1875
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "5043f6b7489f2b0b6b26759ee3077087b2d661c28c714dcb738cb9c3dcfa645b"
+      }
+    },
+    "5ff1514e-375d-4c8c-8f19-d31dd5ba0d1a": {
+      "Box": {
+        "MinX": -900,
+        "MinY": -200,
+        "MinZ": 600,
+        "MaxX": -300,
+        "MaxY": 200,
+        "MaxZ": 1000
+      },
+      "Mass": {
+        "Volume": 96000000,
+        "Centre": {
+          "X": -600,
+          "Y": 0,
+          "Z": 800
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "dbd393a3de4937dc7d39bc40f19bea369e54c5c3789ba0228f03c2b597190619"
+      }
+    },
+    "74f73dc7-3a3a-425f-b1ab-aa196617ea37": {
+      "Box": {
+        "MinX": -1700,
+        "MinY": -200,
+        "MinZ": 1000,
+        "MaxX": -900,
+        "MaxY": 200,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 128000000,
+        "Centre": {
+          "X": -1300,
+          "Y": 0,
+          "Z": 1200
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "4c433b56e88e386867411d743aa653399b6f19a0ed048efa1642d18767e2f070"
+      }
+    },
+    "8a681915-3a8b-4bd0-9301-e48e643dd2eb": {
+      "Box": {
+        "MinX": -900,
+        "MinY": -200,
+        "MinZ": 1000,
+        "MaxX": -300,
+        "MaxY": 200,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 96000000,
+        "Centre": {
+          "X": -600,
+          "Y": 0,
+          "Z": 1200
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "3ebcd98809b8fb86dd130aeff7094831a4dbdc275fda00f8351bfc776445ad59"
+      }
+    },
+    "8ddf7a8f-8867-4301-ac95-aae164eecf51": {
+      "Box": {
+        "MinX": -282,
+        "MinY": -200,
+        "MinZ": 600,
+        "MaxX": 882,
+        "MaxY": 194,
+        "MaxZ": 618
+      },
+      "Mass": {
+        "Volume": 8255088,
+        "Centre": {
+          "X": 300,
+          "Y": -3,
+          "Z": 609
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "f03bf67e00a936a5ea4c7c430cd07b64c0814eb5c561945324b5b4de429228c2"
+      }
+    },
+    "a3de7e31-bb30-47d8-a060-15f642e7040b": {
+      "Box": {
+        "MinX": -100,
+        "MinY": -200,
+        "MinZ": 0,
+        "MaxX": 500,
+        "MaxY": 200,
+        "MaxZ": 600
+      },
+      "Mass": {
+        "Volume": 144000000,
+        "Centre": {
+          "X": 200,
+          "Y": 0,
+          "Z": 300
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "9c6bec2636fea71f8c44140f342613f7c63720ce21b2e31e33a25c793ec7bb11"
+      }
+    },
+    "a81e48a7-ca84-47f4-93c1-d5708d2e3782": {
+      "Box": {
+        "MinX": 300,
+        "MinY": -200,
+        "MinZ": 1400,
+        "MaxX": 1100,
+        "MaxY": 200,
+        "MaxZ": 2200
+      },
+      "Mass": {
+        "Volume": 256000000,
+        "Centre": {
+          "X": 700,
+          "Y": 0,
+          "Z": 1800
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "bfaf38fd0f2a4b0d573561c5c8228a14dabed6a52c4be87c558fa43d70e47e8d"
+      }
+    },
+    "ae38aea4-9094-41fc-b29f-485129cd3ba3": {
+      "Box": {
+        "MinX": -100,
+        "MinY": -200,
+        "MinZ": 1400,
+        "MaxX": 300,
+        "MaxY": 200,
+        "MaxZ": 2350
+      },
+      "Mass": {
+        "Volume": 152000000,
+        "Centre": {
+          "X": 100,
+          "Y": 0,
+          "Z": 1875
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "6c26ca1519cde04a35fb9fbc7f0b12d88fe12a70ba69a2726610007ab21d36c4"
+      }
+    },
+    "cc52d369-bd53-45c3-8bbc-693f4f147dea": {
+      "Box": {
+        "MinX": -900,
+        "MinY": -200,
+        "MinZ": 0,
+        "MaxX": -100,
+        "MaxY": 200,
+        "MaxZ": 600
+      },
+      "Mass": {
+        "Volume": 192000000,
+        "Centre": {
+          "X": -500,
+          "Y": 0,
+          "Z": 300
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "8d04495040954b928c87ae18163ea7ecf14502a95cfadf179c3f5c15c6e5b019"
+      }
+    },
+    "cd25e2ca-25b6-4edb-b637-24dcdb217fa4": {
+      "Box": {
+        "MinX": 1100,
+        "MinY": -200,
+        "MinZ": 1400,
+        "MaxX": 1500,
+        "MaxY": 200,
+        "MaxZ": 1800
+      },
+      "Mass": {
+        "Volume": 64000000,
+        "Centre": {
+          "X": 1300,
+          "Y": 0,
+          "Z": 1600
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "849322b86e2dd34fd30adb7c5b1e53e2327fc89dbf45bac9e6c4820713e58308"
+      }
+    },
+    "d902fbfe-1a15-4c5f-aa71-0111becb0bc5": {
+      "Box": {
+        "MinX": -282,
+        "MinY": -200,
+        "MinZ": 1382,
+        "MaxX": 882,
+        "MaxY": 194,
+        "MaxZ": 1400
+      },
+      "Mass": {
+        "Volume": 8255088,
+        "Centre": {
+          "X": 300,
+          "Y": -3,
+          "Z": 1391
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "70f9cbd6932de86b49005eebe567e076d5adf9bbf61c0d759c222b7e6b2e744c"
+      }
+    },
+    "dfad0e83-9f56-457c-88bc-1ecf674ff943": {
+      "Box": {
+        "MinX": -900,
+        "MinY": -200,
+        "MinZ": 1400,
+        "MaxX": -100,
+        "MaxY": 200,
+        "MaxZ": 2350
+      },
+      "Mass": {
+        "Volume": 304000000,
+        "Centre": {
+          "X": -500,
+          "Y": 0,
+          "Z": 1875
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "58c758b0819f5d5bb0c215a8a80b4cdc2b2d23db01ab60c187ca5b6f348a7257"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  }
+}

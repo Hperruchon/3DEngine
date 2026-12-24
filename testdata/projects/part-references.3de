@@ -1,0 +1,3 @@
+{"format":"3dengine-document","formatVersion":2,"lengthUnit":"mm","kind":"assembly"}
+{"version":1,"backend":{"name":"manifold","version":"3.5.2"},"command":{"name":"AddPartReference","schemaVersion":1,"commandId":"17dea5da-3ed9-49eb-b6af-e49008810f90","expectedDocumentVersion":null,"parameters":{"part":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","version":7,"x":-2.5,"y":0.125,"z":0.001}}}
+{"version":2,"backend":{"name":"manifold","version":"3.5.2"},"command":{"name":"AddPartReference","schemaVersion":1,"commandId":"d74987f5-63f4-4f33-931e-81debd1b443c","expectedDocumentVersion":null,"parameters":{"part":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","version":1,"x":40,"y":0,"z":0}}}

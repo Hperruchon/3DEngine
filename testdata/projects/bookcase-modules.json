@@ -1,0 +1,622 @@
+{
+  "Version": 16,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "2062179d-7738-570f-bb88-da33ba16873a"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "a1900dba-38ba-4fa1-9ceb-70d35026e75f",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1400,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "a1900dba-38ba-4fa1-9ceb-70d35026e75f",
+      "GeometryKey": "a1900dba-38ba-4fa1-9ceb-70d35026e75f"
+    },
+    {
+      "Handle": {
+        "Id": "4101a3fe-6529-5c68-9046-72a9edbf5d6f"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "f3ce93a9-4048-44dd-807a-5b264e2dde10",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 391,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "f3ce93a9-4048-44dd-807a-5b264e2dde10",
+      "GeometryKey": "f3ce93a9-4048-44dd-807a-5b264e2dde10"
+    },
+    {
+      "Handle": {
+        "Id": "44d06452-9f15-5d0f-b445-4543e1726fef"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "81550ddf-8158-4a8f-8852-fee8d62a66de",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 700,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "81550ddf-8158-4a8f-8852-fee8d62a66de",
+      "GeometryKey": "81550ddf-8158-4a8f-8852-fee8d62a66de"
+    },
+    {
+      "Handle": {
+        "Id": "6a354f1b-91ff-5e5a-baa2-112118cf055f"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "81550ddf-8158-4a8f-8852-fee8d62a66de",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1400,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "81550ddf-8158-4a8f-8852-fee8d62a66de",
+      "GeometryKey": "81550ddf-8158-4a8f-8852-fee8d62a66de"
+    },
+    {
+      "Handle": {
+        "Id": "81550ddf-8158-4a8f-8852-fee8d62a66de"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 0,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": {
+        "Id": "7fba2b7c-7ce4-4c2f-9599-ea49c87eeee0",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "81550ddf-8158-4a8f-8852-fee8d62a66de"
+    },
+    {
+      "Handle": {
+        "Id": "83795284-3384-5b1f-9ec4-84c2abc696fc"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a",
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1009,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a",
+      "GeometryKey": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a"
+    },
+    {
+      "Handle": {
+        "Id": "9e85b1f0-d55d-5faa-bc1d-445f896f3a01"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "f3ce93a9-4048-44dd-807a-5b264e2dde10",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1091,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "f3ce93a9-4048-44dd-807a-5b264e2dde10",
+      "GeometryKey": "f3ce93a9-4048-44dd-807a-5b264e2dde10"
+    },
+    {
+      "Handle": {
+        "Id": "a1900dba-38ba-4fa1-9ceb-70d35026e75f"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "73e076f2-1bcd-4110-a3a1-5f804b9b415c",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "a1900dba-38ba-4fa1-9ceb-70d35026e75f"
+    },
+    {
+      "Handle": {
+        "Id": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 309,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a"
+    },
+    {
+      "Handle": {
+        "Id": "f3ce93a9-4048-44dd-807a-5b264e2dde10"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": -309,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "f3ce93a9-4048-44dd-807a-5b264e2dde10"
+    },
+    {
+      "Handle": {
+        "Id": "f47304d7-4098-52e1-b06b-38d310b2fdaf"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "a1900dba-38ba-4fa1-9ceb-70d35026e75f",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 700,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "a1900dba-38ba-4fa1-9ceb-70d35026e75f",
+      "GeometryKey": "a1900dba-38ba-4fa1-9ceb-70d35026e75f"
+    },
+    {
+      "Handle": {
+        "Id": "ff0e2112-d3ec-5038-855e-8e28d34d5e22"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a",
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1709,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a",
+      "GeometryKey": "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [
+    {
+      "Id": "2d3323a3-7196-49b0-b303-9c37692907bc",
+      "Text": "Two panels that do not touch keep a gap",
+      "Value": 10,
+      "Unit": "mm",
+      "References": [],
+      "Status": "estimated",
+      "Verification": null,
+      "Kind": "requirement"
+    },
+    {
+      "Id": "bfa7b610-aaab-457a-bf99-ec68e3824f1a",
+      "Text": "One shelf carries its load",
+      "Value": 200,
+      "Unit": "N",
+      "References": [
+        {
+          "Kind": "body",
+          "Id": "a1900dba-38ba-4fa1-9ceb-70d35026e75f",
+          "Element": null,
+          "ItemId": null
+        }
+      ],
+      "Status": "to-verify",
+      "Verification": null,
+      "Kind": "requirement"
+    }
+  ],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [
+    {
+      "Id": "57f18113-9351-4d2c-a627-10e36ad769a4",
+      "Size": "M5",
+      "Length": 30,
+      "Head": "ISO 4762",
+      "BodyId": "7fba2b7c-7ce4-4c2f-9599-ea49c87eeee0",
+      "Hole": {
+        "FeatureId": "81550ddf-8158-4a8f-8852-fee8d62a66de",
+        "Element": "wall",
+        "ItemId": null
+      },
+      "Seat": {
+        "FeatureId": "7fba2b7c-7ce4-4c2f-9599-ea49c87eeee0",
+        "Element": "\u002By",
+        "ItemId": null
+      }
+    }
+  ],
+  "Shapes": {
+    "2062179d-7738-570f-bb88-da33ba16873a": {
+      "Box": {
+        "MinX": 1100,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 1700,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239585.034634701,
+        "Centre": {
+          "X": 1400,
+          "Y": -0.017292438295793255,
+          "Z": 7.303069179784003E-20
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "4cf7bd3ef0a74f13906130a5a5ca76a92185172ebb89af94a6fd00cf021395cf"
+      }
+    },
+    "4101a3fe-6529-5c68-9046-72a9edbf5d6f": {
+      "Box": {
+        "MinX": 382,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 400,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 391,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "6ca7ebbbb08fc5801509d1ffbe6609fe6ce07affa7bba29c80ef1d01cf0a8d31"
+      }
+    },
+    "44d06452-9f15-5d0f-b445-4543e1726fef": {
+      "Box": {
+        "MinX": 382,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 1018,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.6791122416,
+        "Centre": {
+          "X": 700,
+          "Y": 153,
+          "Z": 1.6008651500840853E-19
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "33747e1a1c8d03ffce844c43c7b118149ff6c25df978ce5698bac0d66e1a159b"
+      }
+    },
+    "6a354f1b-91ff-5e5a-baa2-112118cf055f": {
+      "Box": {
+        "MinX": 1082,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 1718,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.6791122416,
+        "Centre": {
+          "X": 1400,
+          "Y": 153,
+          "Z": 1.6008651500840853E-19
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "7bf21a74e168cf589817394ec81fa66f6cb3256976d5c18466dc8b3895c5af20"
+      }
+    },
+    "81550ddf-8158-4a8f-8852-fee8d62a66de": {
+      "Box": {
+        "MinX": -318,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 318,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.4502333435,
+        "Centre": {
+          "X": 0,
+          "Y": 152.99999999999997,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "b390fb8691810cd27310297f14f9060f09b3de34efbd0f81e285a89df3227e10"
+      }
+    },
+    "83795284-3384-5b1f-9ec4-84c2abc696fc": {
+      "Box": {
+        "MinX": 1000,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1018,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1009,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "4803c77ff6554638181c665aa99a1769afead1b0df9c123d4bcdce35bbdc9269"
+      }
+    },
+    "9e85b1f0-d55d-5faa-bc1d-445f896f3a01": {
+      "Box": {
+        "MinX": 1082,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1100,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1091,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "3c52843293d34490ce3e85ae785d7279474acd534987959f27d72d2de4080c47"
+      }
+    },
+    "a1900dba-38ba-4fa1-9ceb-70d35026e75f": {
+      "Box": {
+        "MinX": -300,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 300,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239584.36729193,
+        "Centre": {
+          "X": 0,
+          "Y": -0.01732025137420481,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "18d14679d85d45ad7bdd762f67443304cd4461fc19cc4a61333e89d72163106b"
+      }
+    },
+    "c6cc28a8-6d11-4d4f-9c40-11f719a81d3a": {
+      "Box": {
+        "MinX": 300,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 318,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 309,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "88a24d2809d9a9f4c13a277524e3f2bd70c48aca54f610882a1318cb982d20e0"
+      }
+    },
+    "f3ce93a9-4048-44dd-807a-5b264e2dde10": {
+      "Box": {
+        "MinX": -318,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": -300,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": -309,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "bbfd1aaa380f668a6807d5ea7b151a315d8c26807801f031508915e6a219f39a"
+      }
+    },
+    "f47304d7-4098-52e1-b06b-38d310b2fdaf": {
+      "Box": {
+        "MinX": 400,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 1000,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239585.034634701,
+        "Centre": {
+          "X": 700,
+          "Y": -0.017292438295793255,
+          "Z": 7.303069179784003E-20
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "e038dac8644aa367f01f4b9a9d6ea8e26ecc75b8336f73e92574d45fcb88273e"
+      }
+    },
+    "ff0e2112-d3ec-5038-855e-8e28d34d5e22": {
+      "Box": {
+        "MinX": 1700,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1718,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1709,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "0664118a36d21ae8b4a21a251a0f02caa715f3e5c63d27e183fed69b7241f467"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  }
+}

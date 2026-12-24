@@ -1,0 +1,437 @@
+{
+  "Version": 42,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "186a5b91-e404-4ed5-95bc-a8bba680b48e"
+      },
+      "Kind": "Cylinder",
+      "Name": null,
+      "Visible": false,
+      "Geometry": "9b191be6-7cac-5ac3-8d55-0a53e41f63ea",
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "9b191be6-7cac-5ac3-8d55-0a53e41f63ea"
+    },
+    {
+      "Handle": {
+        "Id": "547df4a0-406c-409e-926e-e7315260ed43"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "ce44d4aa-cf10-44c6-a069-5288795d8476",
+        "Kind": "Cylinder"
+      },
+      "Source": null,
+      "GeometryKey": "547df4a0-406c-409e-926e-e7315260ed43"
+    },
+    {
+      "Handle": {
+        "Id": "5e620b52-d9aa-48e1-9b8a-cc0718066ddc"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 0.5,
+        "Qx": 0.5,
+        "Qy": 0.5,
+        "Qz": 0.5,
+        "Dx": 60,
+        "Dy": 60,
+        "Dz": 0.3333333333333333
+      },
+      "Role": null,
+      "Origin": {
+        "Id": "d38d46b1-da32-40e5-9a4f-ac5c5c3615e2",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "5e620b52-d9aa-48e1-9b8a-cc0718066ddc"
+    },
+    {
+      "Handle": {
+        "Id": "96f3d06d-f719-4fb9-a86a-955124a309e2"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "f7a296be-7135-4ad9-a75c-5a59865c4edd",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "96f3d06d-f719-4fb9-a86a-955124a309e2"
+    },
+    {
+      "Handle": {
+        "Id": "a8f26a97-50e4-44aa-b5cc-95d59c2fd59a"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "6f3f6734-5527-4fab-a390-7d1014945bde",
+        "Kind": "Torus"
+      },
+      "Source": null,
+      "GeometryKey": "a8f26a97-50e4-44aa-b5cc-95d59c2fd59a"
+    },
+    {
+      "Handle": {
+        "Id": "b87f3085-b35e-45d9-a376-d0ddae758d03"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "e6bd641b-e377-49ad-a3b6-f1960885b1fa",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "b87f3085-b35e-45d9-a376-d0ddae758d03"
+    },
+    {
+      "Handle": {
+        "Id": "c39e64e6-a0b2-42ab-ad2b-ba26d3decaa9"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "ae1fc877-6353-4c0d-bc12-bc294bdc8e7f",
+        "Kind": "Sphere"
+      },
+      "Source": null,
+      "GeometryKey": "c39e64e6-a0b2-42ab-ad2b-ba26d3decaa9"
+    },
+    {
+      "Handle": {
+        "Id": "e4aa82df-dea5-45c6-a706-34699f27ff5f"
+      },
+      "Kind": "Mesh",
+      "Name": "bracket.stl",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 1,
+        "Dx": 0,
+        "Dy": 120,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "e4aa82df-dea5-45c6-a706-34699f27ff5f"
+    },
+    {
+      "Handle": {
+        "Id": "e9fd41c2-413d-4351-9b20-de32e42ead9c"
+      },
+      "Kind": "Solid",
+      "Name": "plate \u00E9 \uD834\uDD1E",
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": "context",
+      "Origin": {
+        "Id": "14b1df20-7ba0-4a7f-b7cd-4ae95f642e9d",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "e9fd41c2-413d-4351-9b20-de32e42ead9c"
+    },
+    {
+      "Handle": {
+        "Id": "f7594a39-943a-4e24-8796-1712f8edb271"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "90de0d72-795d-4610-8c8b-3a96903c3dcf",
+        "Kind": "Cone"
+      },
+      "Source": null,
+      "GeometryKey": "f7594a39-943a-4e24-8796-1712f8edb271"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [],
+  "Shapes": {
+    "186a5b91-e404-4ed5-95bc-a8bba680b48e": {
+      "Box": {
+        "MinX": -13.750000000000025,
+        "MinY": -13.750000000000037,
+        "MinZ": -3.75,
+        "MaxX": 13.75,
+        "MaxY": 13.750000000000012,
+        "MaxZ": 3.75
+      },
+      "Mass": {
+        "Volume": 4454.680208019902,
+        "Centre": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 252,
+        "Hash": "0d6a80dfe02fd54a0447f18984568df1ab5e21c084a031b901b4fec07e75e5d6"
+      }
+    },
+    "547df4a0-406c-409e-926e-e7315260ed43": {
+      "Box": {
+        "MinX": -0.7500000000000024,
+        "MinY": -1.0000000000000038,
+        "MinZ": -12.875,
+        "MaxX": 1.75,
+        "MaxY": 1.500000000000001,
+        "MaxZ": 17.125
+      },
+      "Mass": {
+        "Volume": 147.26215563702155,
+        "Centre": {
+          "X": 0.5,
+          "Y": 0.25,
+          "Z": 2.125
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 252,
+        "Hash": "5b8a535b20e73e52dd2c8419fd7f78853eb6f4aabb3e51e49a1a69ea623c54b4"
+      }
+    },
+    "5e620b52-d9aa-48e1-9b8a-cc0718066ddc": {
+      "Box": {
+        "MinX": 54,
+        "MinY": 50,
+        "MinZ": -9.666666666666666,
+        "MaxX": 66,
+        "MaxY": 70,
+        "MaxZ": 10.333333333333334
+      },
+      "Mass": {
+        "Volume": 4471.3206860952105,
+        "Centre": {
+          "X": 59.94872843974589,
+          "Y": 59.894246283157244,
+          "Z": 0.4541163077653914
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 528,
+        "Hash": "09242f0eb047ed0d39b98536377597ab4231c0df92737207b40042adb43239b1"
+      }
+    },
+    "96f3d06d-f719-4fb9-a86a-955124a309e2": {
+      "Box": {
+        "MinX": -4.25,
+        "MinY": 56.75,
+        "MinZ": -2.375,
+        "MaxX": 4.9375,
+        "MaxY": 66.25,
+        "MaxZ": 2.75
+      },
+      "Mass": {
+        "Volume": 330.841796875,
+        "Centre": {
+          "X": 0.6463579455224894,
+          "Y": 60.71741710008206,
+          "Z": 0.3121155344734962
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 36,
+        "Hash": "0497da1fdc54fbb72c58c91ab211b8dae6501f2ea2d2b3c16c484cec6ba3f31f"
+      }
+    },
+    "a8f26a97-50e4-44aa-b5cc-95d59c2fd59a": {
+      "Box": {
+        "MinX": 103.25,
+        "MinY": -6.750000000000013,
+        "MinZ": -0.9166666666666692,
+        "MaxX": 116.75,
+        "MaxY": 6.750000000000004,
+        "MaxZ": 1.5833333333333341
+      },
+      "Mass": {
+        "Volume": 169.63382564372336,
+        "Centre": {
+          "X": 110,
+          "Y": 0,
+          "Z": 0.3333333333333333
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 4096,
+        "Hash": "3a0534dc01ff3ba945c666ead8ceed6728de4ac00a3ca925c632234e4cd3ad35"
+      }
+    },
+    "b87f3085-b35e-45d9-a376-d0ddae758d03": {
+      "Box": {
+        "MinX": 26.375,
+        "MinY": 57.25,
+        "MinZ": 0.3125,
+        "MaxX": 30.625,
+        "MaxY": 62.75,
+        "MaxZ": 2.6875
+      },
+      "Mass": {
+        "Volume": 55.515625,
+        "Centre": {
+          "X": 28.5,
+          "Y": 60,
+          "Z": 1.5
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "14b6413699883d4e04f680af1a06065af7f3a16df8398716349d92bc63ecb5f0"
+      }
+    },
+    "c39e64e6-a0b2-42ab-ad2b-ba26d3decaa9": {
+      "Box": {
+        "MinX": 127.625,
+        "MinY": -2.375000000000005,
+        "MinZ": -2.375,
+        "MaxX": 132.375,
+        "MaxY": 2.3750000000000018,
+        "MaxZ": 2.375
+      },
+      "Mass": {
+        "Volume": 56.11506252857393,
+        "Centre": {
+          "X": 130,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 3968,
+        "Hash": "b85142b65e3069b364187a9b48bd4becddc86631a5aa82ffe364d8a8907362f6"
+      }
+    },
+    "e4aa82df-dea5-45c6-a706-34699f27ff5f": {
+      "Box": {
+        "MinX": -40,
+        "MinY": 120,
+        "MinZ": 0,
+        "MaxX": 0,
+        "MaxY": 180,
+        "MaxZ": 30
+      },
+      "Triangles": {
+        "Count": 540,
+        "Hash": "9acf0b159ffca4c3e87ef243512a5c704d5bb1e9f230b73c4b14d342eb406fdc"
+      }
+    },
+    "e9fd41c2-413d-4351-9b20-de32e42ead9c": {
+      "Box": {
+        "MinX": -21.758333333333333,
+        "MinY": -24.583333333333332,
+        "MinZ": -23.433333333333334,
+        "MaxX": 21.758333333333333,
+        "MaxY": 24.583333333333332,
+        "MaxZ": 23.433333333333334
+      },
+      "Mass": {
+        "Volume": 14080.781249999998,
+        "Centre": {
+          "X": 1.1472910216718266,
+          "Y": -0.9560758513931888,
+          "Z": -1.5297213622291022
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 32,
+        "Hash": "7e355bb7e57df654256248b78da94b3d49b90f4c41277efe2920a9580e7ef1c5"
+      }
+    },
+    "f7594a39-943a-4e24-8796-1712f8edb271": {
+      "Box": {
+        "MinX": 71.75,
+        "MinY": -8.250000000000012,
+        "MinZ": -8.25,
+        "MaxX": 88.25,
+        "MaxY": 8.250000000000002,
+        "MaxZ": 8.25
+      },
+      "Mass": {
+        "Volume": 1176.0355749172543,
+        "Centre": {
+          "X": 80,
+          "Y": 0,
+          "Z": -4.125
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 128,
+        "Hash": "17dc5f6abb1271e932e1ee73a475a57c99ee2239e0f088bf2739a682b3d77e3f"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  }
+}
