@@ -1,6 +1,6 @@
 # FACTS THAT THE PLAN NEEDS BEFORE THE GO: DEVELOPER SHEET
 
-Date: 2026-12-24, checked version. State: research finished, nothing built, no program downloaded, no repository changed.
+Date: 2026-12-24, checked version. State: research finished. P0.282 built section 1.3 and downloaded the three judges on 2026-12-24 (ADR-0600).
 
 **How to read this sheet**
 - [A] = technical decision of the agent. It is reversible. Write the reason if you change it.
@@ -45,7 +45,7 @@ Date: 2026-12-24, checked version. State: research finished, nothing built, no p
 | Newest stable version | 4.2.0, 2026-12-16 | 2.24, file of 2026-11-22 | 10.0.9, files of 2026-12-15 |
 | Exact file | `mujoco-4.2.0-windows-x86_64.zip` | `calculix_2.24_4win.zip` | `kicad-10.0.9-x86_64.exe` |
 | Size in bytes | 21,825,434 | 46,507,937 | 974,011,872 |
-| SHA-256 | `3e423ba77687a34cdca54d25db443542708c746a46373e7e0673006c699872ff`. The maker also gives a `.sha256` file | none published | `57fbbddd41a2a5b9d12d7c650bb159033d508396088582be2e79ac9c1286130a`, from the GitHub release page, not from the download page. The file also has a code signature |
+| SHA-256 | `3e423ba77687a34cdca54d25db443542708c746a46373e7e0673006c699872ff`. The maker also gives a `.sha256` file | none published. The first download of P0.282 gave `8c22c627a2e134b988121a9028a4b0c20fa9aa834448c94040c5cefadee49905` | `57fbbddd41a2a5b9d12d7c650bb159033d508396088582be2e79ac9c1286130a`, from the GitHub release page, not from the download page. The file also has a code signature |
 | Licence | Apache-2.0 | GPL 2 or later | GPL 3 or later. Libraries CC BY-SA 4.0 with an exception for designs |
 | Use in tests only | Permitted, no duty | Permitted. The GPL gives duties only when we distribute the program | Permitted, same reason |
 | Installation | Unzip, P0.282 | Unzip, P0.282 | Installer, current user, silent. First step of S9.15 |
@@ -64,7 +64,7 @@ The Windows file of CalculiX is on the site of the author. His page describes it
 ## 1.3 `eng/judges/`: pins and check
 
 Files (new, Node.js, no package):
-- `eng/judges/judges.json`: for each judge `name`, `version`, `date`, `url`, `file`, `bytes`, `sha256`, `sha256Origin` (`maker`, `release-page`, `first-download`), `folder`, `licence`.
+- `eng/judges/judges.json`: for each judge `name`, `version`, `date`, `url`, `file`, `bytes`, `sha256`, `sha256Origin` (`maker`, `release-page`, `first-download`), `folder`, `licence`, `signer` (an installer only) and `asks` (how the program gives its version).
 - `eng/judges/get.js <name>`: download, check, unpack. It refuses a name that is not in `judges.json`.
 - `eng/judges/check.js`: no network. One line for each judge: `present`, `absent`, `wrong checksum` or `wrong version`.
 
@@ -74,7 +74,7 @@ Steps of `get.js`:
 3. Compare the size. If it differs, delete the part file and stop.
 4. Calculate the SHA-256 with `node:crypto`. If it differs, delete the part file and stop. If `sha256` is empty and the origin is `first-download`: keep the file, print the value, and stop with "write this value in judges.json, then run again". Do not unpack.
 5. Rename the file. Unpack a zip with `tar -xf` of Windows into a new empty folder.
-6. KiCad only: PowerShell `Get-AuthenticodeSignature`. The status must be `Valid` and the signer must contain `KICAD SERVICES CORPORATION`. Do this before the installer starts. P0.282 stops here for KiCad. S9.15 installs it with `get.js kicad --install`.
+6. KiCad only: PowerShell `Get-AuthenticodeSignature`. The status must be `Valid` and the signer must contain `KICAD SERVICES CORPORATION`. Do this before the installer starts. P0.282 stops here for KiCad. S9.15 adds `get.js kicad --install` and installs it.
 7. Print the version that the program itself gives. It must equal the pin.
 
 Edge cases: no network; a stopped download (the next run starts from zero); a full disk; a folder with a space or an accent; a second run (present and correct: do nothing).
@@ -97,7 +97,7 @@ Edge cases: no network; a stopped download (the next run starts from zero); a fu
 
 ## 1.5 CalculiX
 
-- We use the solver `ccx` only. The zip was not opened, so the name of the program file is not known. The script looks for `ccx*.exe` and takes the one that prints 2.24. None or two: stop.
+- We use the solver `ccx` only. P0.282 opened the zip: it holds `ccx_i4_static.exe`, `ccx_i4.exe` and `ccx_i8.exe` in the folder `calculix_2.24_4win`. The two last need the library `mkl_rt.3.dll` of Intel, which is not in the zip and not in the go message. So the pin names `ccx_i4_static.exe`. It prints 2.24 with `-v` (ADR-0600 item 5).
 - **Start with no window**: working folder = temporary folder of the case, command `ccx -i <job>`, input `<job>.inp`. Set `OMP_NUM_THREADS=1` [UNCONFIRMED for this version].
 - **The exit code is not sufficient.** The source shows 201 on an error (`stop.f`), but the main file also has paths that end with code 0. A run is correct only if all are true: code 0; `<job>.dat` and `<job>.frd` exist, are not empty and are newer than the start; no line of the output starts with `*ERROR`; the displacement of the named node is in the `.dat` file.
 - Input: 20-node bricks (`C3D20R`, second run with `C3D20`). Three grids. `*NODE PRINT` (U) and `*EL PRINT` (S, E). Units N, mm, MPa.
@@ -416,9 +416,9 @@ All opened, unless the line says other. Facts only, no text or drawing copied.
 # 11. WHAT IS STILL WEAK
 
 - CalculiX has no checksum. The first download cannot be proved. The first run (JUD-9) finds a program that calculates wrongly, not a malicious file.
-- The CalculiX zip was not opened. Its program name and `OMP_NUM_THREADS` are not confirmed.
+- `OMP_NUM_THREADS` of CalculiX is not confirmed. P0.282 asked `ccx_i4_static.exe` for its version only: it solved no case.
 - KiCad writes in the registry of the user. After removal, small rests can stay.
-- The label `qfrc_bias` was not seen in a real output file of MuJoCo. AVX was not checked on the PC.
+- The label `qfrc_bias` was not seen in a real output file of MuJoCo. The processor of the PC has AVX (P0.282).
 - Friction of PLA on PLA: one study, summary only. If the real value is above 0.599, "s'ouvre à la main : bon" is false.
 - The bars of the maker sheets are full, dried and annealed. A normal print can be weaker. Box 1 has a large margin (1044 against 2360 MPa), other parts can have less.
 - The maker does not say what its ± means. If it is one deviation, the low sides of PLA and PETG are too high.
@@ -426,7 +426,7 @@ All opened, unless the line says other. Facts only, no text or drawing copied.
 - The servo sheet is a machine translation on a shop site. A used servo can have other protection settings.
 - The class IT9 to IT14 comes from a summary. The printer of the owner is not measured.
 - The gap table comes from the edition of 1988. The four other tables agree. The newest edition is sold and was not read.
-- The scripts of this sheet do not exist yet. Nothing was run in the repository.
+- The scripts of section 1.3 exist since P0.282. The programs that run a judge do not exist yet.
 
 # CASES
 - GENERAL. Names follow registry.md 14.4. JUD- is new (judges). FIT- and DAT- start at 101 here, so they do not clash with the cases of the other sheets. An agent writes them, a second one calculates them again.

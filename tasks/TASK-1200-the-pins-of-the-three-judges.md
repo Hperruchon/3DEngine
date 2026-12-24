@@ -77,3 +77,5 @@ A program downloads each judge from the address of its maker, and refuses a file
 ## Progress
 
 - 2026-12-24: opened on the branch `p0282-judges`.
+- 2026-12-24: the pins, `get.js`, `check.js` and the 14 cases. MuJoCo and CalculiX are on the PC and print their pinned version. The file of
+  KiCad has its checksum and the signature of its maker.
