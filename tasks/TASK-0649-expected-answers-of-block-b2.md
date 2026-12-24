@@ -1,7 +1,7 @@
 ---
 id: 0649
 title: The expected answers of block B2 exist before its code
-status: Active
+status: Done
 phase: B2.0
 opened: 2026-12-25
 depends-on: [0644]
