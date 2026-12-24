@@ -19792,3 +19792,12 @@ worktrees in `.claude/worktrees/`, because it reads their files. It passes in a 
 
 New tests: 37. The test list holds 4188 (2550 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51476469510 failed at attempts 1 and 2: GitHub gave no macOS runner.
+
+## v0.626 — The gate of the citations does not read the worktrees of other sessions (P0.290, TASK-0641)
+
+`AffectsCitationGateTests` read the worktrees in `.claude/worktrees/`, which Git ignores. In the root checkout it gave 1025
+offences, all of older commits. The gate now leaves `.claude/` out, as four other gates do. The two lanes can then use worktrees in
+that folder. No program changes.
+
+New tests: 1. The test list holds 4189 (2551 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51652191038 of `b61ff519` passed at attempt 1.

@@ -20,7 +20,8 @@ public class AffectsCitationGateTests
     // Finding T171 of the codebase review of 2026-11-07 (b) (TASK-0272): the shaders and the PowerShell files cite ADRs too.
     private static readonly string[] CodeExtensions = [".cs", ".csproj", ".js", ".sh", ".yml", ".props", ".targets", ".frag", ".vert", ".ps1"];
 
-    private static readonly string[] SkippedFolders = [".git", "bin", "obj", "node_modules", "docs", "tasks"];
+    // A worktree of another session under .claude/ is a copy of another commit, not a part of this checkout (TASK-0641).
+    private static readonly string[] SkippedFolders = [".git", ".claude", "bin", "obj", "node_modules", "docs", "tasks"];
 
     [Fact]
     public void Each_Code_File_That_Cites_An_Adr_From_0082_Matches_Its_Affects_Field()
@@ -57,6 +58,23 @@ public class AffectsCitationGateTests
         Assert.Equal(
             ["Engine.Core/Export/StepExport.cs cites ADR-0083, whose affects field does not match it", "3DEngine.Vulkan/Shaders/ui.frag cites ADR-0099, which has no file"],
             Offences(files, adrs));
+    }
+
+    // TASK-0641: the gate read the worktrees of other sessions, and it failed in the checkout that holds them.
+    [Fact]
+    public void A_File_In_A_Worktree_Of_Another_Session_Is_Not_Read()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"citations-{Guid.NewGuid():N}");
+        try
+        {
+            foreach (var folder in (string[])["Engine.Core", ".claude/worktrees/a/Engine.Core", "Engine.Core/bin"])
+                File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(root, folder)).FullName, "A.cs"), "// ADR-0083");
+            Assert.Equal([Path.Combine(root, "Engine.Core", "A.cs")], CodeFiles(root));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     internal static List<string> Offences(IEnumerable<(string Path, string Text)> files, IReadOnlyDictionary<string, IReadOnlyList<string>> adrs)
