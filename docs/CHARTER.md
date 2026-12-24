@@ -2,9 +2,8 @@
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
-The owner validated this charter in French on 2026-12-22. Five passages changed since then, from his answers, and the last table
-gives them. [fr/charte.md](fr/charte.md) holds the French text. If the two texts differ, the French text wins, because it is the
-text that he validated. "The owner" here is "l'auteur" there.
+This charter is in force since 2026-12-23. The last table gives its changes. [fr/charte.md](fr/charte.md) holds the French text.
+If the two texts differ, the French text wins. "The owner" here is "l'auteur" there: the person who directs the project.
 
 [limits.md](limits.md) holds the limits, and the list of what the promises do not hold yet.
 [charter-numbers.md](charter-numbers.md) gives the new place of each number of the old charter.
@@ -14,8 +13,7 @@ text that he validated. "The owner" here is "l'auteur" there.
 The project helps a person to design, check, simulate and make what the person imagines, together with an agent. This can be
 a box, a tool, a machine, an aircraft or a building.
 
-It is a personal and open-source project, made outside all work for a company. It is separate from each application for 3D
-printing. It must be useful, and it can also be a way to learn.
+It is an open-source project where a person can learn. It must also be useful.
 
 We do not build one single application. We build blocks: design, checks, simulation, making. Another program can use one
 block without the others. The Demyr window is a program that joins them.
@@ -87,8 +85,9 @@ Only the owner changes it, with a date and a reason. The changes since 2026-12-2
 
 | Date | Change | Reason |
 |---|---|---|
-| 2026-12-22 | "How to decide", rule 4: a tool that the present object lacks is not an idea of the agent. | His answers of 21:40Z and 21:44Z: the agent looks for the cause and creates the tool. |
-| 2026-12-23 | "The present stage": our own calculation of motion starts at the same time. | His answer B to question 58: two lanes at the same time. |
-| 2026-12-23 | "The choices of today": we write the simulation ourselves. | His answer "yes" to question 66. The text gives the reason. |
-| 2026-12-23 | "The choices of today": the rounds of a part can meet in a corner. | His answer A to question 74. Until then, a box kept sharp corners. |
-| 2026-12-23 | "How to decide", rule 2: information that is added to the files. | His answer A to question 71: the agent continues alone when no old project changes. |
+| 2026-12-22 | "How to decide", rule 4: a tool that the present object lacks is not an idea of the agent. | The agent looks for the cause and creates the tool, and does not wait for a decision each time. |
+| 2026-12-23 | "The present stage": our own calculation of motion starts at the same time. | The two lanes can go forward at the same time. |
+| 2026-12-23 | "The choices of today": we write the simulation ourselves. | The text gives the reason. |
+| 2026-12-23 | "The choices of today": the rounds of a part can meet in a corner. | Until then, a box kept sharp corners. |
+| 2026-12-23 | "How to decide", rule 2: information that is added to the files. | The agent continues alone when no old project changes. |
+| 2026-12-24 | "Purpose": an open-source project where a person can learn. The name of a person and two sentences leave the text. | A charter speaks of the project, and not of a person or a company. |

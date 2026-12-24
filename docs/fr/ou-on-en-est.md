@@ -1,13 +1,13 @@
 # Où on en est
 
-Mis à jour le 23 décembre 2026, à la version v0.623.
+Mis à jour le 24 décembre 2026, à la version v0.624.
 
 ## L'étape en cours : de petits objets imprimés
 
 Des boîtes et des outils, imprimés en PLA ou en PETG sur une Bambu Lab P1S. L'étape est finie quand un objet choisi se monte du
 premier coup, comme l'app l'avait prédit.
 
-**On prépare, et aucun code de l'app ne commence avant la fin du plan entier.** Le plan est détaillé jusqu'au bout, puis Henri dit
+**On prépare, et aucun code de l'app ne commence avant la fin du plan entier.** Le plan est détaillé jusqu'au bout, puis l'auteur dit
 oui.
 
 | Préparation | État |
@@ -16,11 +16,11 @@ oui.
 | La charte, en une page | Validée le 22 décembre, dans le projet depuis le 23 : [la lire](charte.md) |
 | Les documents | Première étape faite et relue, la suite attend la fin du plan |
 | Le plan entier | En cours : chaque étape reçoit son ordre, sa preuve et sa règle d'arrêt |
-| La maquette de la fenêtre, pour PC et téléphone | Faite, Henri l'essaie et on corrige |
+| La maquette de la fenêtre, pour PC et téléphone | Faite, l'auteur l'essaie et on corrige |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
 | Les cinq objets d'essai | Fiches écrites, il manque encore quelques tailles |
 
-Après le oui de Henri, deux travaux avancent en même temps :
+Après le oui de l'auteur, deux travaux avancent en même temps :
 
 1. **Les boîtes et les outils.** Le premier jalon corrige les contrôles, pour qu'un « bon » soit toujours vrai.
 2. **Notre propre calcul du mouvement.** Si les deux ont besoin de la même chose, les boîtes passent d'abord.
@@ -37,13 +37,13 @@ Après le oui de Henri, deux travaux avancent en même temps :
 - Nous écrivons nous-mêmes la simulation : le mouvement, le sol, les chocs et la résistance des pièces. Des programmes libres
   vérifient nos calculs, seulement dans nos tests.
 - L'électronique est dans le plan : les composants, les fils, la batterie et la carte.
-- Henri essaie la maquette avant le code.
+- L'auteur essaie la maquette avant le code.
 - Le jeu entre deux pièces dépend de ce qu'elles font ensemble. Il y a dix fonctions, par exemple poser, glisser, tourner ou serrer.
 - Les arrondis d'une pièce peuvent se rejoindre dans un coin, avec un seul rayon à la fois.
 - Le couvercle de la première boîte a un petit cran qui le retient. L'app calculera s'il tient ou s'il tombe.
 - D'autres personnes pourront installer l'app après la première machine.
 
-## Ce qui attend Henri
+## Ce qui attend l'auteur
 
 - Essayer la maquette, sur le PC et sur le téléphone.
 - Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.

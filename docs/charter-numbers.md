@@ -18,7 +18,7 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 
 | Old number | Old text, in short | New place | State |
 |---|---|---|---|
-| 1 | A personal project, separate from work for an employer and from each 3D-printing application. | Charter, "Purpose" | Kept |
+| 1 | A personal project, separate from work for an employer and from each 3D-printing application. | None. Charter, "Purpose" says: an open-source project where a person can learn | Left 2026-12-24: a charter speaks of the project, and not of a person or a company |
 | 2 | An extensible platform for engineering work and scientific work. | Charter, "Purpose": blocks for design, checks, simulation and making | Changed 2026-12-22: the stages say what comes first |
 | 3 | The set of parts that a 3D application needs, and not one application. | Charter, "Purpose": blocks, and the Demyr window is a program that joins them | Kept |
 | 4 | Each domain keeps its own model. | [limits.md](limits.md), "The rules of construction" | Kept |
@@ -27,7 +27,7 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 | 7 | Vulkan is a technical direction and a learning objective. | ADR-0017 | Left 2026-12-22: the choice is made |
 | 8 | Windows, Linux, macOS and Android each work, and each one is proved. | Promise 6, and limits.md, "The platforms" | Kept |
 | 9 | Each operation works by touch and by mouse. | Promise 8 | Changed 2026-12-22: what a screen shows works by finger and by mouse, and a list names each command with no place in the window |
-| 10 | Learning and usefulness are both objectives. | Charter, "Purpose": it must be useful, and it can also be a way to learn | Changed 2026-12-22: useful comes first |
+| 10 | Learning and usefulness are both objectives. | Charter, "Purpose": a person can learn there, and it must also be useful | Changed 2026-12-24: the two are equal |
 | 11 | Editable parametric CAD, with assemblies and the checks of their motion. The engine computes no force and no time. | Charter, "Purpose", promise 1 and "The choices of today" | Changed 2026-12-23: we write the calculation of motion |
 | 12 | Time is irregular. A milestone ends in one session, and a person can continue it after three weeks. | Charter, "The choices of today", last line | Kept |
 | 13 | Scenes become very large. | limits.md, "Limits that the owner reads again" | Left 2026-12-22: only if the owner needs it |

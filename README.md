@@ -7,7 +7,7 @@
 ## Français
 
 3DEngine est un outil de dessin 3D pour concevoir, vérifier et fabriquer de vrais objets, avec l'aide d'un agent. C'est un
-projet personnel et open source, en cours de travail. La fenêtre est en anglais pour l'instant.
+projet open source, en cours de travail. La fenêtre est en anglais pour l'instant.
 
 **À lire en premier**
 
@@ -34,7 +34,7 @@ dans [la feuille d'essai du téléphone](docs/android-test-sheet.md), en anglais
 
 ## English
 
-3DEngine is a 3D design tool to design, check and make real objects, with the help of an agent. It is a personal open-source
+3DEngine is a 3D design tool to design, check and make real objects, with the help of an agent. It is an open-source
 project, and work on it continues.
 
 **Run the app on a computer**

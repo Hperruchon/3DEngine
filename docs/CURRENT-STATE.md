@@ -19742,3 +19742,18 @@ comparison of the determinism hashes did not run in them. Run 51149333252 (`cdeb
 for the write set: TASK-0637 was Done before and after the commit, so it governed no change. Run 51177863191 of `0c825c8b` passed at
 attempt 1. A correction of the entry v0.621: run 50792744369 of the merge `b489d78b` failed at attempt 1, with no macOS runner, and
 passed at attempt 2.
+
+## v0.624 — The charter names no person and no company (P0.281, TASK-0639)
+
+The owner read the charter in `main` and corrected it on 2026-12-24. No program changes.
+
+- "Purpose" now says that this is an open-source project where a person can learn, and that it must also be useful. The sentences on
+  work for a company and on applications for 3D printing leave the text, so old objective 1 has the state "Left".
+- The name of a person leaves the French charter and the French state page. "L'auteur" is the person who directs the project. The
+  table of the changes no longer gives the numbers of the questions.
+- `README.md` says "open source" and no longer "personal".
+
+New tests: 0. The test list holds 4151 (2513 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Since the entry v0.623, run 51438539407 of `77f14c9c` failed at attempt 1 on the emulator:
+"after the picker: the engine drew no frame in 60 seconds". That commit changed no program. Run 51440570925 of the same commit
+passed, and run 51442622204 of the merge `084e8ec2` passed. The cause is not known.
