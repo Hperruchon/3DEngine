@@ -20102,3 +20102,24 @@ round meets the rim (HOL-W14). B4.3 decides these two.
 
 New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.640 — The expected answers of "Répéter" and "Miroir" exist before their code (B6.0, TASK-1201)
+
+The function "Répéter" will put ribs on a flat face. A programmer who also writes the expected numbers can put the same error in the
+two. So `Engine.Tests/Repeat/Cases/repeat.json` now holds 31 cases, each with its given values, its answer and the faults that must make
+it fail. No program of the app changes, and no test reads the file yet: the rows B6.1 to B6.8 do it.
+
+- REP-1 to REP-21 are the cases of the sheet `docs/design/sheets/nervures-fabrication.md`. No number of the sheet was wrong.
+- REP-22 to REP-31 are new. The sheet had rules with no case: the clearance beside a rib, the two margins of a rib, a copy that is left
+  out, an opening that is not a rectangle, a part above the face, the place of a mirrored copy, the limits and the names of the faces.
+- The sheet asked for a volume check with the typed sizes and no tolerance. This check refuses a correct part, because the sizes are doubles
+  and a turned axis is rounded. The check now compares with the exact volumes of the prisms themselves.
+- The sheet now also says which code the count mode gives, that the pieces count from 0, and which end is the low one on two opposite sides.
+
+A second agent calculated each number again from the sheet, with its own program: 301 comparisons, no difference. It also ran 30 wrong
+programs of the row and of the openings. The first file let 15 of them pass, and the merged file catches each one. Its findings on the texts
+(1 critical, 11 high, 19 medium and 10 low) are corrected, and it accepted the change. It also proposed most words of the two changed checks.
+
+New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+0 high, 0 medium and 2 low. Run 51683583383 of `86046833` on main passed. The runs of
+`4b537a48`, `ab8a2ca9` and `649dfa01` go on.

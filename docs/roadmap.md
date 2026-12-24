@@ -867,6 +867,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - B2.0 — The expected answers of block B2: the units, five bad data sheets and a thin wall. v0.637, TASK-0649.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
 - B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
+- B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
   more than 100 000 triangles finds its edges on the thread pool. v0.332, TASK-0345, ADR-0121.
@@ -1577,7 +1578,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B6.0 | Answers. | 6 |
+| B6.0 | Answers. Done at v0.640 (TASK-1201). | 6 |
 | B6.1 | Function of the row. | 6 |
 | B6.2 | `RepeatShape`, raised rib, speed. | 6 |
 | B6.3 | Change, remove, rebuild, undo. | 6 |
