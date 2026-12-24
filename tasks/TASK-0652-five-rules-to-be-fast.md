@@ -1,7 +1,7 @@
 ---
 id: 0652
 title: Five rules make the run fast and stop work that is done two times
-status: Active
+status: Done
 phase: P0.296
 opened: 2026-12-25
 depends-on: [0646]
