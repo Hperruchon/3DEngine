@@ -35,14 +35,14 @@ A session starts in this order:
 
 1. Read this file.
 2. Read the last entry in `docs/CURRENT-STATE.md`. It is the authority for "does X exist".
-3. Take your lane: `node eng/lane/lane.js take B` or `take S`. Then take the first row of your lane that
+3. Take your lane: `node eng/lane/lane.js take B`. The lanes are B, B2, S and S2. Then take the first row of your lane that
    `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes
    the first task in `docs/roadmap.md` order whose status is `Ready` and whose `depends-on` tasks are `Done`.
 4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
 5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
 
 The owner said on 2026-12-24 that the plan is finished, and he gave the go (ADR-0289). `docs/design/order.md` gives the
-order of the rows, the two lanes and the rules of the run. Two sessions never work in one lane: before each commit, each
+order of the rows, the four lanes and the rules of the run. Two sessions never work in one lane: before each commit, each
 push and each merge, run `node eng/lane/lane.js mine <lane> <session>`. If it fails, stop at once.
 
 The charter says if you can act. This file says where. The relevant ADR says how. The ledger says

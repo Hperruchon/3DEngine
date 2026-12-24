@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.629.
+Mis à jour le 24 décembre 2026, à la version v0.630.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -18,11 +18,11 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les documents | Première étape faite et relue, le ménage vient avec les premières tâches |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
-| Les règles du travail autonome | Faites : deux files de travail, leurs verrous et la relance automatique |
+| Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
-Depuis le oui de l'auteur, deux files de travail avancent en même temps :
+Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
 
 1. **Les boîtes et les outils.** Le premier jalon corrige les contrôles, pour qu'un « bon » soit toujours vrai.
 2. **Notre propre calcul du mouvement.** Si les deux ont besoin de la même chose, les boîtes passent d'abord.
@@ -32,8 +32,8 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 ## Le prochain rendez-vous
 
 Le premier grand arrêt des boîtes vient quand elles se ferment sans vis. L'auteur ouvre et ferme alors les deux premières boîtes,
-sur le PC et sur le téléphone. Deux arrêts des machines tombent presque au même moment : un premier moteur, puis la batterie et
-les capteurs. Les trois se font donc en un seul rendez-vous.
+sur le PC et sur le téléphone. Un arrêt des machines tombe presque au même moment : un premier moteur. Les deux se font donc en
+un seul rendez-vous.
 
 Il y a sept grands arrêts en tout, en quatre rendez-vous si tout va bien. Entre deux, le travail continue avec ce qui ne dépend
 pas de l'auteur.

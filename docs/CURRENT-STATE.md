@@ -19883,3 +19883,25 @@ and it named the next row of each lane and its stop rule. The numbers of the she
 
 New tests: 0. The test list holds 4245 (2607 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51668908048 of `478fe3be` on main passed. Run 51671519496 of `943cfda1` goes on.
+
+## v0.630 — Four lanes work at the same time, two for each list of rows (P0.294, TASK-0646)
+
+The owner asked for four lanes on 2026-12-24, because two sessions use a small part of the resources that he has (ADR-0291). The
+lanes B and B2 take the rows of the boxes, and S and S2 take those of the calculation. No program of the app changes.
+
+- The tool of the lanes sees the rows, the shared files, the folder and the repairs of each other lane.
+- A row of a block that no other lane has open goes first, because two rows of one block often change the same files.
+- A lane whose list has no row left for it helps the other list. A lane with an old tool must take `main` first.
+- Each lane has its own numbers of tasks, decisions, repairs and register entries (`docs/design/order.md`, section 4).
+- The play of the 338 rows needs 108 steps with four lanes, against 190 with two. A review of the code now takes a lane in this play.
+- A review of the code starts after 9 counted rows, not 12, because three other lanes merge rows while it runs. The limit stays at 15.
+
+The lanes B2 and S2 start in the evening of 2026-12-24. No session worked in them yet, and their two scheduled tasks do not exist: they
+need the permission of the owner. Without the tasks, a person starts these lanes.
+
+A review by another agent found 9 faults, and this change corrects each of them. The worst: the tool saw the preparations of the two
+lists as one block, so lane B left its own preparations for later.
+
+New tests: 15. The test list holds 4260 (2622 in `Engine.Tests`). 20 planted faults of 20 made a test fail. Open entries: 0 of 15.
+New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51671519496 of `943cfda1` and run 51672125688 of
+`354bd337` on main passed.

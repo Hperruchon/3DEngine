@@ -54,7 +54,7 @@ it is not correct and it must not be used.
 | `docs/fr/ce-que-l-app-sait-faire.md` | In French, for the owner: what the program can do today, in the window, through an agent or not at all (TASK-0637). |
 | `docs/fr/ou-on-en-est.md` | In French, for the owner: the present stage, the decisions, what waits for the owner and the known faults (TASK-0637). |
 | `docs/fr/choix-faits-sans-toi.md` | In French, for the owner: each choice that an agent made in his place during the run, and how to take it back (ADR-0289, TASK-0640). |
-| `docs/design/order.md` | The order of work after the go of the owner: the rows, the two lanes, the shared files, the stops and the rules of the run. `docs/design/lane/render.js` writes it. Do not change it by hand (ADR-0289). |
+| `docs/design/order.md` | The order of work after the go of the owner: the rows, the four lanes, the shared files, the stops and the rules of the run. `docs/design/lane/render.js` writes it. Do not change it by hand (ADR-0289). |
 | `docs/design/README.md` | The first page of the plan: what to read, in which order, and which text wins when two differ. |
 | `docs/design/plan.md` | In French, for the owner: the whole plan in stages, what the app says and what it refuses to say. |
 | `docs/design/pages/` and `docs/design/five/` | In French, for the owner: one page for each subject of the plan. The text files of `docs/design/five/` hold the values with their sources. |
@@ -66,7 +66,7 @@ it is not correct and it must not be used.
 | `docs/design/mock-up/index.html` and `docs/design/drawings/` | The accepted mock-up of the window, which opens in a browser, and the pictures of the screens that it does not draw. |
 | `docs/design/notes/` | Rules of the plan that somebody tried in the engine, with their result. |
 | `docs/design/review-2026-12-24.md` | The review of the plan by nine readers: each finding with its state. |
-| `docs/design/lane/` | The data of `docs/design/order.md`: the rows of each lane, the parked rows, the template, `docs/design/lane/check.js`, which plays the two lanes, `docs/design/lane/done.json`, which holds the rows that are Done, and `docs/design/lane/parked-rows.json`, which holds the rows that wait. Only `eng/lane/lane.js` changes the last two. |
+| `docs/design/lane/` | The data of `docs/design/order.md`: the rows of each lane, the parked rows, the template, `docs/design/lane/check.js`, which plays the four lanes, `docs/design/lane/done.json`, which holds the rows that are Done, and `docs/design/lane/parked-rows.json`, which holds the rows that wait. Only `eng/lane/lane.js` changes the last two. |
 | `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
 | `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
 | `.ignore` | The folders that a search with ripgrep does not read: the reviews, the tasks, the archive and the history map. A search that names one of these folders reads it (TASK-0637). |

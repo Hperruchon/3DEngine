@@ -1,4 +1,5 @@
-// The tool of the lanes (ADR-0289, TASK-0640). Two sessions work at the same time, one for each lane: B and S.
+// The tool of the lanes (ADR-0289, TASK-0640). Four sessions work at the same time, one for each lane: B and B2 for the boxes, S and
+// S2 for the calculation. The two lanes of one list take its rows in its order, each one the next free row.
 // The rules are in docs/design/order.md, sections 2, 5 and 7. The rows are in docs/design/lane/. store.js holds the files.
 //
 //   take   <lane> [session]                 takes the lane and prints the session number
@@ -16,7 +17,7 @@
 //                                           A repair has no "done" and no "park"
 //   done   <row>                            adds the row to done.json, in the branch of the row, before the merge
 //   merged <lane> <session> <row>           the row is on main: gives its shared files back
-//   leave  <lane> <session> <row> <branch>  the row stops here: gives its shared files back. The other lane does not take it, and
+//   leave  <lane> <session> <row> <branch>  the row stops here: gives its shared files back. Another lane does not take it, and
 //                                           "next" prints the branch. "none": no work is left in a branch
 //   park   <row> <reason>                   next does not give this row until "unpark"
 //   unpark <row>
@@ -47,21 +48,23 @@ const OLD_LOOK_MS = 90 * 60 * 1000;
 
 const doneFile = path.join(data, 'done.json');
 // The rows that wait for the owner are in the repository. The rows that failed two times are in the folder of the locks, so that
-// the two lanes see them at once. There, null is a row of the repository that does not wait any more.
+// each lane sees them at once. There, null is a row of the repository that does not wait any more.
 const ownerParkedFile = path.join(data, 'parked-rows.json');
 const parkedFile = path.join(locks, 'parked.json');
 const visitsFile = path.join(locks, 'visits.json');
 // The rows whose work waits in a branch: the lane and the name of the branch.
 const leftFile = path.join(locks, 'left.json');
-// The open rows of a lane, each with its letters and its block: the other worktree can have an older plan without this row.
+// The open rows of a lane, each with its letters and its block: another worktree can have an older plan without this row.
 const openFile = lane => path.join(locks, `open-${lane}.json`);
 const openRows = lane => read(openFile(lane), []);
 
 function stop(message) { throw new Error(message); }
 function need(value, text) { return value === undefined || value === '' ? stop('Missing argument: ' + text) : value; }
-function laneName(value) { return LANES.includes(value) ? value : stop('The lane must be B or S. For merge, review or plan: lock <name> <session>.'); }
+function laneName(value) { return LANES.includes(value) ? value : stop(`The lane must be ${LANES.join(', ')}. For merge, review or plan: lock <name> <session>.`); }
 function otherLock(value) { return OTHER_LOCKS.includes(value) ? value : stop('The lock must be merge, review or plan.'); }
-const otherLane = lane => (lane === 'B' ? 'S' : 'B');
+const listOf = lane => lane[0];
+const otherList = lane => (listOf(lane) === 'B' ? 'S' : 'B');
+const otherLanes = lane => LANES.filter(each => each !== lane);
 const names = rows => rows.map(row => row.id).join(', ');
 const has = (rows, id) => rows.some(row => row.id === id);
 
@@ -86,15 +89,15 @@ function take(name, session, moves) {
   if (LANES.includes(name)) writeFolder(name);
 }
 
-// The rows, their order in each lane, and what is true about them now.
+// The rows, their order in each list, and what is true about them now.
 function plan() {
   const all = {}, order = { B: [], S: [] };
-  for (const [lane, file] of [['B', 'packages-b.js'], ['S', 'packages-s.js']])
+  for (const [list, file] of [['B', 'packages-b.js'], ['S', 'packages-s.js']])
     for (const block of require(path.join(data, file)))
       for (const [id, name, , needs, letters] of block.rows) {
         // The owner tries the app at a stop row. check.js finds these rows in the same way.
-        all[id] = { id, lane, name, needs, letters: [...letters], block: block.id, sheet: block.sheet, stop: /^(BOXES|MACHINES) STOP \d/.test(name) };
-        order[lane].push(id);
+        all[id] = { id, name, needs, letters: [...letters], block: block.id, sheet: block.sheet, stop: /^(BOXES|MACHINES) STOP \d/.test(name) };
+        order[list].push(id);
       }
   return {
     all, order,
@@ -102,12 +105,12 @@ function plan() {
     parked: { ...read(ownerParkedFile, {}), ...read(parkedFile, {}) },
     left: read(leftFile, {}),
     visited: new Set(read(visitsFile, []).map(visit => visit.stop)),
-    open: { B: openRows('B'), S: openRows('S') },
+    open: Object.fromEntries(LANES.map(lane => [lane, openRows(lane)])),
   };
 }
 const known = (p, id) => (p.all[need(id, 'the row')] ? id : stop('Unknown row: ' + id));
 
-// The letter R stands for the rules. The two lanes change them in turn, so it holds nothing, as in check.js.
+// The letter R stands for the rules. The lanes change them in turn, so it holds nothing, as in check.js.
 const shared = (row, letters) => row.letters.filter(letter => letter !== 'R' && letters.includes(letter));
 
 // The reason why the needs of a row are not there, or null. A row that is Done in its branch only is not on main.
@@ -121,11 +124,12 @@ function lacks(p, row) {
 // The reason why this lane cannot start the row now, or null.
 function held(p, lane, row) {
   if (has(p.open[lane], row.id)) return 'this lane has it open';
-  if (has(p.open[otherLane(lane)], row.id)) return 'the other lane has it open';
-  const others = p.open[otherLane(lane)], every = [...p.open.B, ...p.open.S];
+  const holder = otherLanes(lane).find(other => has(p.open[other], row.id));
+  if (holder) return `lane ${holder} has it open`;
+  const every = LANES.flatMap(each => p.open[each]);
   if (row.main) {
     // No row merges before the repair is on main, so the repair does not wait for a row. Each open row takes main before its merge.
-    const other = [...p.open[lane], ...(alive(readLock(otherLane(lane))) ? others : [])].find(open => open.main);
+    const other = LANES.filter(each => each === lane || alive(readLock(each))).flatMap(each => p.open[each]).find(open => open.main);
     return other ? `${other.id} repairs main already. Continue your own row, and do not merge before this repair is on main` : null;
   }
   const left = p.left[row.id];
@@ -138,28 +142,36 @@ function held(p, lane, row) {
   if (ALONE.includes(row.id)) return every.length > 0 ? 'it runs alone, and these rows are open: ' + names(every) : null;
   const coming = row.repair ? undefined : ALONE.find(id => p.all[id] && !p.done.has(id) && !p.parked[id] && lacks(p, p.all[id]) === null);
   if (coming) return coming + ' is next, and it runs alone';
-  const taken = shared(row, others.flatMap(open => open.letters));
-  return taken.length > 0 ? `the other lane holds the shared files ${taken.join('')} (${names(others)})` : null;
+  const holders = otherLanes(lane).filter(other => shared(row, p.open[other].flatMap(open => open.letters)).length > 0);
+  return holders.map(other => `lane ${other} holds the shared files ${shared(row, p.open[other].flatMap(open => open.letters)).join('')} (${names(p.open[other])})`).join(', ') || null;
 }
 
-// The rows that the lane can take: its own, or those of the other lane when none of its own is left.
+// The rows that the lane can take: those of its list, or those of the other list when none of its own is left. Two rows of one block
+// often change the same files, so a row of a block that no other lane has open goes first.
 function choices(p, lane) {
   const left = rows => rows.filter(id => !p.done.has(id));
-  if (left(p.order[lane]).some(id => !p.parked[id] && !has(p.open[lane], id))) return left(p.order[lane]);
-  const busy = p.open[otherLane(lane)].map(open => open.block);
-  return left(p.order[otherLane(lane)]).filter(id => !busy.includes(p.all[id].block));
+  const busy = otherLanes(lane).flatMap(other => p.open[other]).map(open => open.block);
+  const apart = id => !busy.includes(p.all[id].block);
+  const own = left(p.order[listOf(lane)]);
+  const canCome = id => !p.parked[id] && !LANES.some(each => has(p.open[each], id)) && (p.left[id] ?? { lane }).lane === lane;
+  if (own.some(canCome)) return [...own.filter(apart), ...own.filter(id => !apart(id))];
+  return left(p.order[otherList(lane)]).filter(apart);
 }
 
-// If the two lanes want the same shared files, the boxes go first: lane S leaves them to the row that lane B takes next.
+// If a lane of each list wants the same shared files, the boxes go first: the lane of the calculation leaves them to the row that
+// each lane of the boxes with no open row takes next. These lanes take their rows one after the other, so they want different files.
 function yields(p, id) {
-  if (!alive(readLock('B')) || p.open.B.length > 0) return null;
-  const wanted = p.order.B.find(row => !p.done.has(row) && held(p, 'B', p.all[row]) === null);
-  if (!wanted || wanted === id) return null;
-  const same = shared(p.all[id], p.all[wanted].letters);
-  return same.length > 0 ? `the boxes go first: ${wanted} takes the shared files ${same.join('')}` : null;
+  const wanted = [];
+  for (const lane of LANES)
+    if (listOf(lane) === 'B' && alive(readLock(lane)) && p.open[lane].length === 0) {
+      const row = choices(p, lane).find(each => held(p, lane, p.all[each]) === null && !wanted.some(other => other === each || shared(p.all[each], p.all[other].letters).length > 0));
+      if (row && p.order.B.includes(row)) wanted.push(row);
+    }
+  const first = wanted.includes(id) ? undefined : wanted.find(row => shared(p.all[id], p.all[row].letters).length > 0);
+  return first ? `the boxes go first: ${first} takes the shared files ${shared(p.all[id], p.all[first].letters).join('')}` : null;
 }
 
-function reason(p, lane, id) { return held(p, lane, p.all[id]) ?? (lane === 'S' ? yields(p, id) : null); }
+function reason(p, lane, id) { return held(p, lane, p.all[id]) ?? (listOf(lane) === 'S' ? yields(p, id) : null); }
 
 // The next free row of the lane, and the reason of each row before it. The session cannot take the rows of "except": they need the
 // phone, a runner or a sheet that is not there.
@@ -173,7 +185,7 @@ function next(p, lane, except = []) {
   return { id: null, before };
 }
 
-function needPresentRows() { if (planMoved()) stop('Take main first, or start a new branch from origin/main: the rows changed on main.'); }
+function needPresentRows() { if (planMoved()) stop('Take main first, or start a new branch from origin/main: the rows or the tool changed on main.'); }
 
 // The worktree must hold the work that the row needs. done.json of the worktree says it.
 function takeMainFirst(p, id) {
@@ -256,7 +268,7 @@ const commands = {
       needPresentRows();
       if (letters !== '') stop(`The plan gives the shared files of the row ${id}. Give no letters.`);
       if (p.done.has(id)) stop(`The row ${id} is Done.`);
-      if (!choices(p, lane).includes(id)) stop(`The row ${id} belongs to the other lane, and this lane still has rows.`);
+      if (!choices(p, lane).includes(id)) stop(`The row ${id} belongs to the other list, and the list of this lane still has rows.`);
       why = reason(p, lane, id);
     } else {
       if (!REPAIR.test(id)) stop('Unknown row: ' + id);
@@ -283,7 +295,7 @@ const commands = {
     closeRow(lane, id);
     write(leftFile, { ...read(leftFile, {}), [id]: branch === 'none' ? undefined : { lane, branch } });
   },
-  // One row on one line, in the order of the plan. So the two lanes add their rows at two places of the file.
+  // One row on one line, in the order of the plan. So two lanes add their rows at two places of the file.
   done([id]) {
     const p = plan(), local = new Set([...read(doneFile, []), known(p, id)]);
     writeText(doneFile, '[\n' + [...p.order.B, ...p.order.S].filter(row => local.has(row)).map(row => `  "${row}"`).join(',\n') + '\n]\n');
