@@ -1,7 +1,7 @@
 ---
 id: 1201
 title: The expected answers of repeat and mirror exist before their code
-status: Active
+status: Done
 phase: B6.0
 opened: 2026-12-25
 depends-on: [0640]
@@ -53,9 +53,23 @@ One file holds each case of milestone 6, with its given values, its answer and t
 
 ## Acceptance criteria
 
-- [ ] A second agent calculates each number again from the sheet, with a program of its own.
-- [ ] Each case names at least one planted fault.
-- [ ] No code of the engine was read to write a number.
+- [x] A second agent calculates each number again from the sheet, with a program of its own.
+- [x] Each case names at least one planted fault.
+- [x] No code of the engine was read to write a number.
+
+## Outcome
+
+See the ledger entry v0.640.
+
+## Method
+
+Mechanical: the numbers, by a program with exact fractions that follows section 6.5 of the sheet.
+Judgement: the ten new cases, and the text of the volume check.
+Weakest: REP-15 and a part of REP-20, which have no number. Their rows B6.8 and B6.6 make them.
+
+Self-review: A second agent calculated each number again from the sheet, with its own program: 301 comparisons, no difference. It also ran 30 wrong
+programs of the row and of the openings. The first file let 15 of them pass, and the merged file catches each one. Its findings on the texts
+(1 critical, 11 high, 19 medium and 10 low) are corrected, and it accepted the change. It also proposed most words of the two changed checks.
 
 ## Progress
 
