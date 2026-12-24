@@ -1,0 +1,351 @@
+{
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "RND-21",
+      "row": "B3.3",
+      "title": "Two edges join in a mitre",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+x/+z"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 306.438146,
+        "removedFacets": 308.229285,
+        "volumeTrue": 179693.561854,
+        "volumeFacets": 179691.770715,
+        "faces": {
+          "flat": 6,
+          "cylinder": 2
+        }
+      },
+      "how": [
+        "straight length: 100 + 60 = 160",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "one mitre is counted twice in the length, so take it away one time: true r^3 (5/3 - pi/2) = 2.588499177; facets 2.613257918 (formula in conventions.json); 1 mitre(s)",
+        "removed true: 1.931416529 x 160 - 1 x 2.588499177 = 306.438145531",
+        "removed facets: 1.942765896 x 160 - 1 x 2.613257918 = 308.229285486",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "The corner is counted two times (true value).",
+        "wouldGive": 179690.973355
+      }
+    },
+    {
+      "id": "RND-22",
+      "row": "B3.3",
+      "title": "Three edges join in a ball",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+x/+z",
+            "+x/+y"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 362.449225,
+        "volumeTrue": 179637.550775,
+        "volumeInterval": [179635.394613, 179637.550775],
+        "removedInterval": [362.449225, 364.605387],
+        "faces": {
+          "flat": 6,
+          "cylinder": 3,
+          "ball": 1
+        }
+      },
+      "how": [
+        "straight length, without 3 mm at each end that has a ball: 97 + 57 + 27 = 181",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
+        "removed true: 1.931416529 x 181 + 1 x 12.862833059 = 362.449224884",
+        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 181 + 1 x 12.964760133 = 364.605387358",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "Three plain cylinder cuts and no ball. The corner loses r^3 (sqrt 2 - 1) = 11.183766 and not 12.862833 (true value). The value is above the interval.",
+        "wouldGive": 179639.229842
+      }
+    },
+    {
+      "id": "RND-23",
+      "row": "B3.3",
+      "title": "The outline of the top face, four mitres",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 607.699293,
+        "removedFacets": 611.232055,
+        "volumeTrue": 179392.300707,
+        "volumeFacets": 179388.767945,
+        "faces": {
+          "flat": 6,
+          "cylinder": 4
+        }
+      },
+      "how": [
+        "straight length: 2 x 100 + 2 x 60 = 320",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "one mitre is counted twice in the length, so take it away one time: true r^3 (5/3 - pi/2) = 2.588499177; facets 2.613257918 (formula in conventions.json); 4 mitre(s)",
+        "removed true: 1.931416529 x 320 - 4 x 2.588499177 = 607.699292709",
+        "removed facets: 1.942765896 x 320 - 4 x 2.613257918 = 611.232055136",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "The four corners are counted two times (true value).",
+        "wouldGive": 179381.946711
+      }
+    },
+    {
+      "id": "RND-24",
+      "row": "B3.3",
+      "title": "The whole box, 12 edges",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z",
+            "+x/+y",
+            "+x/-y",
+            "-x/+y",
+            "-x/-y",
+            "+x/-z",
+            "-x/-z",
+            "+y/-z",
+            "-y/-z"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 1431.717237,
+        "volumeTrue": 178568.282763,
+        "volumeInterval": [178559.658982, 178568.282763],
+        "removedInterval": [1431.717237, 1440.341018],
+        "faces": {
+          "flat": 6,
+          "cylinder": 12,
+          "ball": 8
+        },
+        "step": {
+          "cylinderSurfaces": 12,
+          "radius": 3
+        }
+      },
+      "how": [
+        "straight length, without 3 mm at each end that has a ball: 4 x (94 + 54 + 24) = 688",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
+        "removed true: 1.931416529 x 688 + 8 x 12.862833059 = 1431.717236714",
+        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 688 + 8 x 12.964760133 = 1440.341017699",
+        "volume: 180000 - removed",
+        "second way, true: core 94 x 54 x 24 = 121824; six plates 2 x 3 x (94 x 54 + 94 x 24 + 54 x 24) = 51768; quarter cylinders 9 pi x (94 + 54 + 24) = 4863.185303; one ball 4/3 pi 27 = 113.097336; sum 178568.28 (the proof of the sheet)",
+        "the sheet asks for a true cylinder in the STEP file for a straight round only; it says nothing about the ball"
+      ],
+      "plantedError": {
+        "what": "The 8 corners are three plain cylinder cuts and no ball (true value). The value is above the interval.",
+        "wouldGive": 178581.715298
+      }
+    },
+    {
+      "id": "RND-25",
+      "row": "B3.3",
+      "title": "Chamfer on the outline of the top face",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z"
+          ],
+          "size": 1
+        }
+      ],
+      "expected": {
+        "removed": 158.666667,
+        "volume": 179841.333333,
+        "faces": {
+          "flat": 10
+        }
+      },
+      "how": [
+        "length: 2 x 100 + 2 x 60 = 320; 1 x 1 / 2 x 320 = 160",
+        "the two cuts of a corner share a pyramid: s^3 / 3 = 0.333333; 4 corners: 1.333333",
+        "removed: 160 - 1.333333 = 158.666667"
+      ],
+      "reading": "The sheet names the mitre for rounded edges only. screens.md C27 gives the tool the switch Biseau and the button for the whole outline, so a chamfer needs this corner. Two flat cuts have one shape only.",
+      "plantedError": {
+        "what": "The four corners are counted two times.",
+        "wouldGive": 179840
+      }
+    },
+    {
+      "id": "RND-26",
+      "row": "B3.3",
+      "title": "The top outline and the four upright edges, four balls",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z",
+            "+x/+y",
+            "+x/-y",
+            "-x/+y",
+            "-x/-y"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 831.74361,
+        "volumeTrue": 179168.25639,
+        "volumeInterval": [179163.263537, 179168.25639],
+        "removedInterval": [831.74361, 836.736463],
+        "faces": {
+          "flat": 6,
+          "cylinder": 8,
+          "ball": 4
+        }
+      },
+      "how": [
+        "straight length, without 3 mm at each end that has a ball: 2 x 94 + 2 x 54 + 4 x 27 = 404",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
+        "removed true: 1.931416529 x 404 + 4 x 12.862833059 = 831.743610122",
+        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 404 + 4 x 12.964760133 = 836.736462626",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "The 4 corners are three plain cylinder cuts and no ball (true value). The value is above the interval.",
+        "wouldGive": 179174.972657
+      }
+    },
+    {
+      "id": "RND-27",
+      "row": "B3.3",
+      "title": "Another whole box, 40 x 30 x 20 with 2 mm",
+      "body": "CreateBox 40 x 30 x 20",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z",
+            "+x/+y",
+            "+x/-y",
+            "-x/+y",
+            "-x/-y",
+            "+x/-z",
+            "-x/-z",
+            "+y/-z",
+            "-y/-z"
+          ],
+          "radius": 2
+        }
+      ],
+      "expected": {
+        "removedTrue": 298.31277,
+        "volumeTrue": 23701.68723,
+        "volumeInterval": [23699.871846, 23701.68723],
+        "removedInterval": [298.31277, 300.128154]
+      },
+      "how": [
+        "straight length, without 2 mm at each end that has a ball: 4 x (36 + 26 + 16) = 312",
+        "true section: r^2 (1 - pi/4) = 0.858407346; facet section: r^2 (1 - 8 sin(pi/32)) = 0.863451509",
+        "removed at one ball: r^3 (1 - pi/6) = 3.811209795",
+        "removed true: 0.858407346 x 312 + 8 x 3.811209795 = 298.312770442",
+        "greatest removed: h = r (1 - cos(pi/64)) = 0.002409088; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 3.841410410; 0.863451509 x 312 + 8 x 3.841410410 = 300.128154228",
+        "volume: 24000 - removed"
+      ],
+      "plantedError": {
+        "what": "The balls are not subtracted: the corners keep their sharp cube of 2 mm (true value).",
+        "wouldGive": 23732.176908
+      }
+    },
+    {
+      "id": "RND-28",
+      "row": "B3.3",
+      "title": "The whole box follows a new size",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+z",
+            "-x/+z",
+            "+y/+z",
+            "-y/+z",
+            "+x/+y",
+            "+x/-y",
+            "-x/+y",
+            "-x/-y",
+            "+x/-z",
+            "-x/-z",
+            "+y/-z",
+            "-y/-z"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "SetBoxSize",
+          "size": [140, 60, 30]
+        }
+      ],
+      "expected": {
+        "removedTrue": 1740.743881,
+        "volumeTrue": 250259.256119,
+        "volumeInterval": [250248.816439, 250259.256119],
+        "removedInterval": [1740.743881, 1751.183561]
+      },
+      "how": [
+        "straight length, without 3 mm at each end that has a ball: 4 x (134 + 54 + 24) = 848",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed at one ball: r^3 (1 - pi/6) = 12.862833059",
+        "removed true: 1.931416529 x 848 + 8 x 12.862833059 = 1740.743881421",
+        "greatest removed: h = r (1 - cos(pi/64)) = 0.003613631; one ball of radius r - 2h: r^3 - pi/6 (r - 2h)^3 = 12.964760133; 1.942765896 x 848 + 8 x 12.964760133 = 1751.183561103",
+        "volume: 252000 - removed",
+        "140 x 60 x 30 = 252000"
+      ],
+      "plantedError": {
+        "what": "The rounds along x keep their old length of 94 mm (true value).",
+        "wouldGive": 250568.282763
+      }
+    }
+  ]
+}

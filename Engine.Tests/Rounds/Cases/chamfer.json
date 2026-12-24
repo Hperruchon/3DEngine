@@ -1,0 +1,156 @@
+{
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "RND-1",
+      "row": "B3.1",
+      "title": "Chamfer of 1 mm on an edge of 100 mm",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 1
+        }
+      ],
+      "expected": {
+        "removed": 50,
+        "volume": 179950,
+        "centre": [0, -0.00824303, -0.004075206],
+        "faces": {
+          "flat": 7
+        }
+      },
+      "how": [
+        "removed: 1 x 1 / 2 x 100 = 50 (the proof of the sheet)",
+        "volume: 180000 - 50 = 179950",
+        "the centre of the removed prism is 1/3 mm from each face: y = 30 - 1/3, z = 15 - 1/3",
+        "centre y: -50 x 29.666667 / 179950; centre z: -50 x 14.666667 / 179950",
+        "faces: 6 of the box and 1 of the cut"
+      ],
+      "plantedError": {
+        "what": "The cut removes a square of 1 x 1 and not a triangle.",
+        "wouldGive": 179900
+      }
+    },
+    {
+      "id": "RND-2",
+      "row": "B3.1",
+      "title": "Chamfer of 2 mm on an edge of 30 mm",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "size": 2
+        }
+      ],
+      "expected": {
+        "removed": 60,
+        "volume": 179940
+      },
+      "how": [
+        "removed: 2 x 2 / 2 x 30 = 60",
+        "volume: 180000 - 60 = 179940"
+      ],
+      "plantedError": {
+        "what": "The size is used one time and not squared: 2 / 2 x 30 = 30.",
+        "wouldGive": 179970
+      }
+    },
+    {
+      "id": "RND-3",
+      "row": "B3.1",
+      "title": "The chamfer follows a new size of the box",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 1
+        },
+        {
+          "command": "SetBoxSize",
+          "size": [140, 60, 30]
+        },
+        {
+          "action": "undo"
+        },
+        {
+          "action": "redo"
+        },
+        {
+          "action": "save and open"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removed": 50,
+            "volume": 179950
+          },
+          {
+            "removed": 70,
+            "volume": 251930
+          },
+          {
+            "removed": 50,
+            "volume": 179950
+          },
+          {
+            "removed": 70,
+            "volume": 251930
+          },
+          {
+            "removed": 70,
+            "volume": 251930
+          }
+        ]
+      },
+      "how": [
+        "after the new size: 1 x 1 / 2 x 140 = 70; 140 x 60 x 30 = 252000; 252000 - 70 = 251930",
+        "undo gives 179950 again; redo and open give 251930"
+      ],
+      "plantedError": {
+        "what": "The cut keeps its old length of 100 mm.",
+        "wouldGive": 251950
+      }
+    },
+    {
+      "id": "RND-4",
+      "row": "B3.1",
+      "title": "One step with two edges and no common corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z",
+            "-y/+z"
+          ],
+          "size": 1
+        }
+      ],
+      "expected": {
+        "removed": 100,
+        "volume": 179900,
+        "faces": {
+          "flat": 8
+        }
+      },
+      "how": [
+        "removed: 1 x 1 / 2 x (100 + 100) = 100"
+      ],
+      "plantedError": {
+        "what": "Only the first edge of the list is cut.",
+        "wouldGive": 179950
+      }
+    }
+  ]
+}

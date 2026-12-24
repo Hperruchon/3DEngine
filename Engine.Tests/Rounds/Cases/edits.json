@@ -1,0 +1,280 @@
+{
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "RND-31",
+      "row": "B3.4",
+      "title": "One tap adds one edge, a second tap on it takes it out",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "tap": "+x/+y",
+          "radius": 3
+        },
+        {
+          "tap": "+y/+z",
+          "radius": 3
+        },
+        {
+          "tap": "+x/+y"
+        }
+      ],
+      "expected": {
+        "countOfSteps": 1,
+        "afterEachStep": [
+          {
+            "edges": [
+              "+x/+y"
+            ],
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "edges": [
+              "+x/+y",
+              "+y/+z"
+            ],
+            "removedTrue": 248.49565,
+            "removedFacets": 249.946309,
+            "volumeTrue": 179751.50435,
+            "volumeFacets": 179750.053691
+          },
+          {
+            "edges": [
+              "+y/+z"
+            ],
+            "removedTrue": 193.141653,
+            "removedFacets": 194.27659,
+            "volumeTrue": 179806.858347,
+            "volumeFacets": 179805.72341
+          }
+        ]
+      },
+      "how": [
+        "first tap: RND-11",
+        "straight length: 30 + 100 = 130",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "one mitre is counted twice in the length, so take it away one time: true r^3 (5/3 - pi/2) = 2.588499177; facets 2.613257918 (formula in conventions.json); 1 mitre(s)",
+        "removed true: 1.931416529 x 130 - 1 x 2.588499177 = 248.495649648",
+        "removed facets: 1.942765896 x 130 - 1 x 2.613257918 = 249.946308598",
+        "volume: 180000 - removed",
+        "third tap: only +y/+z stays: true 1.931416529 x 100, facets 1.942765896 x 100",
+        "the three taps leave one step in the list (annex.md 7: a tap on an edge that touches the list extends the step)"
+      ],
+      "plantedError": {
+        "what": "The first tap rounds the outline of the face +z (RND-23, true value).",
+        "wouldGive": 179392.300707
+      }
+    },
+    {
+      "id": "RND-32",
+      "row": "B3.4",
+      "title": "SetRound changes the radius from 3 to 2",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "SetRound",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 2
+        },
+        {
+          "action": "undo"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "removedTrue": 25.75222,
+            "removedFacets": 25.903545,
+            "volumeTrue": 179974.24778,
+            "volumeFacets": 179974.096455
+          },
+          {
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          }
+        ]
+      },
+      "how": [
+        "straight length: 30",
+        "true section: r^2 (1 - pi/4) = 0.858407346; facet section: r^2 (1 - 8 sin(pi/32)) = 0.863451509",
+        "removed true: 0.858407346 x 30 = 25.752220392",
+        "removed facets: 0.863451509 x 30 = 25.903545284",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "The new round is cut in the old one, so the radius stays 3 (true value).",
+        "wouldGive": 179942.057504
+      }
+    },
+    {
+      "id": "RND-33",
+      "row": "B3.4",
+      "title": "SetChamfer changes the size from 1 to 2",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 1
+        },
+        {
+          "command": "SetChamfer",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 2
+        },
+        {
+          "action": "undo"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removed": 50,
+            "volume": 179950
+          },
+          {
+            "removed": 200,
+            "volume": 179800
+          },
+          {
+            "removed": 50,
+            "volume": 179950
+          }
+        ]
+      },
+      "how": [
+        "removed: 2 x 2 / 2 x 100 = 200"
+      ],
+      "plantedError": {
+        "what": "The removed volume grows with the size and not with its square: 100.",
+        "wouldGive": 179900
+      }
+    },
+    {
+      "id": "RND-34",
+      "row": "B3.4",
+      "title": "RemoveFeature takes the step out",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+x/+z",
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "RemoveFeature"
+        },
+        {
+          "action": "undo"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removedTrue": 362.449225,
+            "volumeTrue": 179637.550775,
+            "volumeInterval": [179635.394613, 179637.550775],
+            "removedInterval": [362.449225, 364.605387]
+          },
+          {
+            "volume": 180000
+          },
+          {
+            "removedTrue": 362.449225,
+            "volumeTrue": 179637.550775,
+            "volumeInterval": [179635.394613, 179637.550775],
+            "removedInterval": [362.449225, 364.605387]
+          }
+        ]
+      },
+      "how": [
+        "without the step the body is the plain box: 180000",
+        "undo gives RND-22 again"
+      ],
+      "plantedError": {
+        "what": "Only one edge of the step is taken out, so two rounds and a mitre stay (true value of RND-21).",
+        "wouldGive": 179693.561854
+      }
+    },
+    {
+      "id": "RND-35",
+      "row": "B3.4",
+      "title": "A new size leaves no room for the step",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+y/-z"
+          ],
+          "radius": 14
+        },
+        {
+          "command": "SetBoxSize",
+          "size": [100, 60, 20]
+        },
+        {
+          "action": "undo"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removedTrue": 8412.391995,
+            "removedFacets": 8461.824793,
+            "volumeTrue": 171587.608005,
+            "volumeFacets": 171538.175207
+          },
+          {
+            "fault": "E-EDGE-NO-ROOM",
+            "stepStaysInTheList": true
+          },
+          {
+            "removedTrue": 8412.391995,
+            "removedFacets": 8461.824793,
+            "volumeTrue": 171587.608005,
+            "volumeFacets": 171538.175207
+          }
+        ]
+      },
+      "how": [
+        "the face +y is then 20 high, and the two rounds need 14 + 14 = 28 mm",
+        "docs/limits.md, \"The rules of construction\": a failed step stays in the list"
+      ],
+      "reading": "The sheet does not say which shape the window draws while the step has a fault. This case asks only for the fault, for the step in the list, and for the undo.",
+      "plantedError": {
+        "what": "No fault, and a wrong or an open solid.",
+        "wouldGive": "no fault"
+      }
+    }
+  ]
+}

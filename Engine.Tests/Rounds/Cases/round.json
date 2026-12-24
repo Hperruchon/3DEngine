@@ -1,0 +1,262 @@
+{
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "RND-11",
+      "row": "B3.2",
+      "title": "Round of 3 mm on an edge of 30 mm",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 57.942496,
+        "removedFacets": 58.282977,
+        "volumeTrue": 179942.057504,
+        "volumeFacets": 179941.717023,
+        "centreTrue": [-0.015884543, -0.009444415, 0],
+        "centreFacets": [-0.015977118, -0.009499134, 0],
+        "edgeToSurface": 1.242641,
+        "faces": {
+          "flat": 6,
+          "cylinder": 1
+        }
+      },
+      "how": [
+        "straight length: 30",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed true: 1.931416529 x 30 = 57.942495883",
+        "removed facets: 1.942765896 x 30 = 58.282976888",
+        "volume: 180000 - removed",
+        "the centre of the removed part is d from each face: true d = r (10 - 3 pi)/(12 - 3 pi) = 0.670103817; facets d = 0.672561198 (centre of the polygon of 18 points: the corner and the 17 points of the chords)",
+        "centre x = -removed x (50 - d) / volume; centre y = -removed x (30 - d) / volume",
+        "old edge to the surface: r (sqrt 2 - 1); the facets give the same value, because the 9th of the 17 points is at 45 degrees"
+      ],
+      "plantedError": {
+        "what": "The quarter circle is on the wrong side: the cut keeps a hollow and removes pi/4 r^2.",
+        "wouldGive": 179787.942496
+      }
+    },
+    {
+      "id": "RND-12",
+      "row": "B3.2",
+      "title": "Round of 2 mm on an edge of 100 mm",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "radius": 2
+        }
+      ],
+      "expected": {
+        "removedTrue": 85.840735,
+        "removedFacets": 86.345151,
+        "volumeTrue": 179914.159265,
+        "volumeFacets": 179913.654849
+      },
+      "how": [
+        "straight length: 100",
+        "true section: r^2 (1 - pi/4) = 0.858407346; facet section: r^2 (1 - 8 sin(pi/32)) = 0.863451509",
+        "removed true: 0.858407346 x 100 = 85.840734641",
+        "removed facets: 0.863451509 x 100 = 86.345150945",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "32 chords for a full turn, so 8 for a quarter: 4 x (1 - 4 sin(pi/16)) x 100.",
+        "wouldGive": 179912.144515
+      }
+    },
+    {
+      "id": "RND-13",
+      "row": "B3.2",
+      "title": "The round follows a new size of the box",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "SetBoxSize",
+          "size": [100, 60, 45]
+        },
+        {
+          "action": "undo"
+        },
+        {
+          "action": "redo"
+        },
+        {
+          "action": "save and open"
+        }
+      ],
+      "expected": {
+        "afterEachStep": [
+          {
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "removedTrue": 86.913744,
+            "removedFacets": 87.424465,
+            "volumeTrue": 269913.086256,
+            "volumeFacets": 269912.575535
+          },
+          {
+            "removedTrue": 57.942496,
+            "removedFacets": 58.282977,
+            "volumeTrue": 179942.057504,
+            "volumeFacets": 179941.717023
+          },
+          {
+            "removedTrue": 86.913744,
+            "removedFacets": 87.424465,
+            "volumeTrue": 269913.086256,
+            "volumeFacets": 269912.575535
+          },
+          {
+            "removedTrue": 86.913744,
+            "removedFacets": 87.424465,
+            "volumeTrue": 269913.086256,
+            "volumeFacets": 269912.575535
+          }
+        ]
+      },
+      "how": [
+        "straight length: 45",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed true: 1.931416529 x 45 = 86.913743824",
+        "removed facets: 1.942765896 x 45 = 87.424465332",
+        "volume: 270000 - removed",
+        "100 x 60 x 45 = 270000",
+        "undo gives the values of RND-11 again; redo and open give the values of the height 45"
+      ],
+      "plantedError": {
+        "what": "The round keeps its old length of 30 mm (true value).",
+        "wouldGive": 269942.057504
+      }
+    },
+    {
+      "id": "RND-14",
+      "row": "B3.2",
+      "title": "The four upright edges, with no common corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y",
+            "+x/-y",
+            "-x/+y",
+            "-x/-y"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "removedTrue": 231.769984,
+        "removedFacets": 233.131908,
+        "volumeTrue": 179768.230016,
+        "volumeFacets": 179766.868092,
+        "faces": {
+          "flat": 6,
+          "cylinder": 4
+        }
+      },
+      "how": [
+        "straight length: 4 x 30 = 120",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed true: 1.931416529 x 120 = 231.769983531",
+        "removed facets: 1.942765896 x 120 = 233.131907553",
+        "volume: 180000 - removed"
+      ],
+      "plantedError": {
+        "what": "Only one edge of the four is round (true value).",
+        "wouldGive": 179942.057504
+      }
+    },
+    {
+      "id": "RND-15",
+      "row": "B3.2",
+      "title": "The STEP file holds a true cylinder",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "step": {
+          "cylinderSurfaces": 1,
+          "radius": 3,
+          "axisPoint": [47, 27],
+          "axisDirection": "z",
+          "flatFaces": 6,
+          "volumeTrue": 179942.057504
+        }
+      },
+      "how": [
+        "the axis is 3 mm inside the faces +x and +y: 50 - 3 = 47, 30 - 3 = 27",
+        "read the surfaces in the text of the file: a volume cannot show this fault, because 0.34 mm3 of 180000 is 0.0002 %",
+        "the third coordinate of the axis point is free"
+      ],
+      "plantedError": {
+        "what": "The file holds 16 flat strips and no cylinder.",
+        "wouldGiveFlatFaces": 22,
+        "wouldGiveCylinderSurfaces": 0
+      }
+    },
+    {
+      "id": "RND-16",
+      "row": "B3.2",
+      "title": "Two large rounds that leave 2 mm of the face between them",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+y/-z"
+          ],
+          "radius": 14
+        }
+      ],
+      "expected": {
+        "removedTrue": 8412.391995,
+        "removedFacets": 8461.824793,
+        "volumeTrue": 171587.608005,
+        "volumeFacets": 171538.175207
+      },
+      "how": [
+        "straight length: 2 x 100 = 200",
+        "true section: r^2 (1 - pi/4) = 42.061959974; facet section: r^2 (1 - 8 sin(pi/32)) = 42.309123963",
+        "removed true: 42.061959974 x 200 = 8412.391994820",
+        "removed facets: 42.309123963 x 200 = 8461.824792650",
+        "volume: 180000 - removed",
+        "the face +y is 30 high: 30 - 14 - 14 = 2 mm stay"
+      ],
+      "plantedError": {
+        "what": "The step is refused, although there is room.",
+        "wouldGive": "a refusal"
+      }
+    }
+  ]
+}

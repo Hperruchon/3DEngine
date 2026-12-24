@@ -1,0 +1,526 @@
+{
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "RND-41",
+      "row": "B3.3",
+      "title": "Another radius at the same corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "radius": 2
+        }
+      ],
+      "expected": {
+        "refusedStep": 2,
+        "code": "E-EDGE-CORNER",
+        "removedTrue": 57.942496,
+        "removedFacets": 58.282977,
+        "volumeTrue": 179942.057504,
+        "volumeFacets": 179941.717023
+      },
+      "how": [
+        "the two edges meet at the corner (+x, +y, +z), with 3 mm and 2 mm",
+        "the volume stays the value of RND-11"
+      ],
+      "plantedError": {
+        "what": "The second round is accepted.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-42",
+      "row": "B3.3",
+      "title": "A corner that is not square",
+      "body": "Extrude of the triangle (0,0), (40,0), (0,30), height 20 along z",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the upper edge from (0,0,20) to (40,0,20)"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-CORNER",
+        "volume": 12000
+      },
+      "how": [
+        "at (40,0) the two sides of the triangle make the angle atan(30/40) = 36.869898 degrees",
+        "40 x 30 / 2 x 20 = 12000"
+      ],
+      "reading": "The sheet refuses \"a corner that is not square\". It does not say if this needs two chosen edges at the corner. Taken: one chosen edge that ends at such a corner is refused.",
+      "plantedError": {
+        "what": "The round is accepted, and it ends in the oblique face.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-43",
+      "row": "B3.3",
+      "title": "An edge between two faces that are not square to each other",
+      "body": "As RND-42",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the edge along z at (40,0)"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-CORNER",
+        "volume": 12000,
+        "angleOfTheMatterDegrees": 36.869898
+      },
+      "how": [
+        "atan(30/40) = 36.869898 degrees; the edge at (0,30) has 53.130102 degrees and gives the same refusal"
+      ],
+      "reading": "The sheet names corners only. docs/limits.md says that the owner opened square corners only. Taken: refused.",
+      "plantedError": {
+        "what": "The formula of a square edge is used on this edge.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-44",
+      "row": "B3.3",
+      "title": "Control: the square edge of the same body is accepted",
+      "body": "As RND-42",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the edge along z at (0,0)"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refused": false,
+        "removedTrue": 38.628331,
+        "removedFacets": 38.855318,
+        "volumeTrue": 11961.371669,
+        "volumeFacets": 11961.144682
+      },
+      "how": [
+        "straight length: 20",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed true: 1.931416529 x 20 = 38.628330588",
+        "removed facets: 1.942765896 x 20 = 38.855317925",
+        "volume: 12000 - removed"
+      ],
+      "plantedError": {
+        "what": "Each edge of a body that is not a box is refused.",
+        "wouldGive": "a refusal"
+      }
+    },
+    {
+      "id": "RND-45",
+      "row": "B3.1",
+      "title": "An inside edge",
+      "body": "Extrude of the contour (0,0), (40,0), (40,20), (20,20), (20,40), (0,40), height 10 along z",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "the edge along z at (20,20)"
+          ],
+          "size": 3
+        }
+      ],
+      "also": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the edge along z at (20,20)"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-INVALID",
+        "volume": 12000
+      },
+      "how": [
+        "the matter fills 270 degrees around this edge",
+        "(40 x 20 + 20 x 20) x 10 = 12000",
+        "the field \"also\" is a second run on the same body, with the same answer (row B3.2)"
+      ],
+      "plantedError": {
+        "what": "The step removes matter on the wrong side, or adds matter.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-46",
+      "row": "B3.2",
+      "title": "Control: an outside edge of the same body is accepted",
+      "body": "As RND-45",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the edge along z at (40,20)"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refused": false,
+        "removedTrue": 19.314165,
+        "removedFacets": 19.427659,
+        "volumeTrue": 11980.685835,
+        "volumeFacets": 11980.572341
+      },
+      "how": [
+        "straight length: 10",
+        "true section: r^2 (1 - pi/4) = 1.931416529; facet section: r^2 (1 - 8 sin(pi/32)) = 1.942765896",
+        "removed true: 1.931416529 x 10 = 19.314165294",
+        "removed facets: 1.942765896 x 10 = 19.427658963",
+        "volume: 12000 - removed"
+      ],
+      "plantedError": {
+        "what": "A body with one inside edge is refused completely.",
+        "wouldGive": "a refusal"
+      }
+    },
+    {
+      "id": "RND-47",
+      "row": "B3.1",
+      "title": "An edge of a curved face",
+      "body": "CreateCylinder radius 10, height 20",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+z/side"
+          ],
+          "size": 1
+        }
+      ],
+      "also": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+z/side"
+          ],
+          "radius": 1
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-INVALID",
+        "bodyDoesNotChange": true
+      },
+      "how": [
+        "the side is a curved face; its 64 flat facets do not make it a flat face",
+        "the field \"also\" is a second run, with the same answer (row B3.2)"
+      ],
+      "plantedError": {
+        "what": "The 64 facets are read as flat faces, and one of them gets a chamfer.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-48",
+      "row": "B3.1",
+      "title": "A body from an STL file",
+      "body": "An STL file with the 12 triangles of a box 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "any edge"
+          ],
+          "size": 1
+        }
+      ],
+      "also": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "any edge"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-INVALID",
+        "volume": 180000
+      },
+      "how": [
+        "the sheet refuses an STL, also when its form is a box",
+        "the field \"also\" is a second run, with the same answer (row B3.2)"
+      ],
+      "plantedError": {
+        "what": "The flat triangles are accepted as faces.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-49",
+      "row": "B3.2",
+      "title": "A radius larger than the face",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "radius": 31
+        }
+      ],
+      "also": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 31
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-NO-ROOM",
+        "volume": 180000
+      },
+      "how": [
+        "the face +y is 30 high, and 31 is more than 30",
+        "the field \"also\" is a second run, with the same answer"
+      ],
+      "plantedError": {
+        "what": "The cut goes through the face -z.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-50",
+      "row": "B3.2",
+      "title": "Two rounds that need more than the face between them",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+y/-z"
+          ],
+          "radius": 16
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-NO-ROOM",
+        "volume": 180000
+      },
+      "how": [
+        "16 + 16 = 32 mm, and the face +y is 30 high",
+        "each round alone has room: 16 is less than 30"
+      ],
+      "plantedError": {
+        "what": "Each edge is tested alone.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-51",
+      "row": "B3.2",
+      "title": "Two rounds that take exactly the whole face",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+y/+z",
+            "+y/-z"
+          ],
+          "radius": 15
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-NO-ROOM",
+        "volume": 180000
+      },
+      "how": [
+        "15 + 15 = 30 mm: the face +y has no width left, and its name has no face"
+      ],
+      "reading": "The sheet does not speak of the equal case. Taken: refused.",
+      "plantedError": {
+        "what": "The test uses \"more than\" and not \"at least\".",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-52",
+      "row": "B3.3",
+      "title": "The curved edge at the end of a round",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "the arc between the face +z and the round face of step 1"
+          ],
+          "radius": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 2,
+        "code": "E-EDGE-INVALID",
+        "removedTrue": 57.942496,
+        "removedFacets": 58.282977,
+        "volumeTrue": 179942.057504,
+        "volumeFacets": 179941.717023
+      },
+      "how": [
+        "one of the two faces of the arc is the round face, so it is curved",
+        "the volume stays the value of RND-11"
+      ],
+      "reading": "annex.md 7 refuses an edge of a curved face. screens.md C27 says that a round follows the smooth line over a round corner. The two disagree. Taken: refused. To choose the straight edge +y/+z with 3 mm is another case: it extends the step (RND-31).",
+      "plantedError": {
+        "what": "A cut on 16 small flat edges.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-53",
+      "row": "B3.3",
+      "title": "Three chamfers at one corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z",
+            "+x/+z",
+            "+x/+y"
+          ],
+          "size": 1
+        }
+      ],
+      "expected": {
+        "refusedStep": 1,
+        "code": "E-EDGE-CORNER",
+        "volume": 180000
+      },
+      "how": [
+        "no number: the sheet gives the ball for three rounded edges and no shape for three chamfers"
+      ],
+      "reading": "Two shapes are possible: three plain cuts that meet in a point, or a small flat triangle. The sheet does not choose. Taken: refused, until the owner or the sheet chooses.",
+      "plantedError": {
+        "what": "One of the two shapes is made with no word to the person.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-54",
+      "row": "B3.3",
+      "title": "A chamfer and a round at one corner",
+      "body": "CreateBox 100 x 60 x 30",
+      "steps": [
+        {
+          "command": "RoundEdges",
+          "edges": [
+            "+x/+y"
+          ],
+          "radius": 3
+        },
+        {
+          "command": "ChamferEdges",
+          "edges": [
+            "+y/+z"
+          ],
+          "size": 3
+        }
+      ],
+      "expected": {
+        "refusedStep": 2,
+        "code": "E-EDGE-CORNER",
+        "removedTrue": 57.942496,
+        "removedFacets": 58.282977,
+        "volumeTrue": 179942.057504,
+        "volumeFacets": 179941.717023
+      },
+      "how": [
+        "the two edges meet at the corner (+x, +y, +z), and the sheet joins rounds of one radius only",
+        "the volume stays the value of RND-11"
+      ],
+      "reading": "The sheet does not name this pair. Taken: refused, as two different radii.",
+      "plantedError": {
+        "what": "The chamfer is accepted because both values are 3.",
+        "wouldGive": "no refusal"
+      }
+    },
+    {
+      "id": "RND-56",
+      "row": "B3.2",
+      "title": "A value that is not a length above zero, and two radii in one step",
+      "body": "CreateBox 100 x 60 x 30",
+      "runs": [
+        {
+          "radius": 0
+        },
+        {
+          "radius": -1
+        },
+        {
+          "radius": "NaN"
+        },
+        {
+          "radius": "3|4",
+          "edges": [
+            "+y/+z",
+            "-y/+z"
+          ]
+        },
+        {
+          "size": 0
+        },
+        {
+          "size": -1
+        }
+      ],
+      "expected": {
+        "refusedEachRun": true,
+        "code": "E-GEOM-INVALID-PARAM",
+        "codeOfTwoRadii": null,
+        "volume": 180000
+      },
+      "how": [
+        "docs/diagnostics.md: this code is for a parameter that is out of range",
+        "the sheet refuses a variable radius; the command has one field \"radius\", so two radii do not fit in it. The sheet gives no code for this run: only the refusal counts"
+      ],
+      "plantedError": {
+        "what": "The radius 0 gives a step that does nothing.",
+        "wouldGive": "no refusal"
+      }
+    }
+  ]
+}
