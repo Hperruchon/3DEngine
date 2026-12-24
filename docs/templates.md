@@ -318,7 +318,7 @@ jobs; each other failed step or a second attempt stays red. Its log names each r
 `LaneToolTests` runs `eng/lane/lane.js` with its own folder of locks and its own time
 (ADR-0289, TASK-0640). It fails when two sessions can hold one lane or work in one folder, when a row starts before its needs are merged, before the visit of the owner at the stop
 row that it needs, or while the other lane holds its shared files, when the scheduled task gets a lane that is
-alive or that waits, or when `docs/design/order.md` is not the output of its data.
+alive or that waits with no free row, when two worktrees of one clone do not see the same locks and the same main, or when `docs/design/order.md` is not the output of its data.
 
 The job `write-set-gate` then runs `eng/repo-gates` from the same checkout of `main` on the judged
 checkout (TASK-0064). When the judged commits change a source of that program, the job builds the

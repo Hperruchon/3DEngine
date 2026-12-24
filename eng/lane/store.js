@@ -1,7 +1,7 @@
 // The files of the locks for lane.js (ADR-0289, TASK-0640).
 // They are in the folder "lanes" of the common git folder, so that each worktree of one clone sees the same files.
-// A test sets LANE_DIR (this folder), LANE_DATA (the folder of the rows), LANE_FOLDER (the worktree) and LANE_NOW (the time in
-// milliseconds).
+// A test sets LANE_DIR (this folder), LANE_DATA (the folder of the rows), LANE_MAIN (the same folder on main), LANE_FOLDER (the
+// worktree) and LANE_NOW (the time in milliseconds).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -9,16 +9,13 @@ const { execFileSync } = require('child_process');
 
 const LANES = ['B', 'S'];
 const DEAD_AFTER_MS = 45 * 60 * 1000;
-// The clock of a PC can go back. A lock that comes from later than this is dead, so that a lane does not stay closed.
-const FUTURE_MS = 5 * 60 * 1000;
 const MUTEX_WAIT_MS = 10_000;
 const MUTEX_DEAD_MS = 30_000;
 
 const root = path.resolve(__dirname, '..', '..');
-const folder = process.env.LANE_FOLDER || root;
+const git = (...words) => execFileSync('git', words, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const now = process.env.LANE_NOW ? Number(process.env.LANE_NOW) : Date.now();
-const locks = process.env.LANE_DIR
-  || path.resolve(root, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: root, encoding: 'utf8' }).trim(), 'lanes');
+const locks = process.env.LANE_DIR || path.resolve(root, git('rev-parse', '--git-common-dir').trim(), 'lanes');
 const data = process.env.LANE_DATA || path.join(root, 'docs', 'design', 'lane');
 
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -34,17 +31,35 @@ function attempts(action) {
   }
 }
 
-// The value of a JSON file, or the fallback when the file is absent. A file that does not parse is an error: a program that
-// reads it as empty then writes over its content.
-function read(file, fallback) {
-  let text;
-  try { text = attempts(() => fs.readFileSync(file, 'utf8')); }
-  catch (error) { if (error.code === 'ENOENT') return fallback; throw error; }
+// The value of a JSON text. A text that does not parse is an error: a program that reads it as empty then writes over its content.
+function parse(file, text, fallback) {
   let value;
   try { value = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error(`${file} does not parse. Correct it by hand. Nothing was written.`); }
   if (value === null || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(fallback ?? {}))
     throw new Error(`${file} does not have its form. Correct it by hand. Nothing was written.`);
   return value;
+}
+
+// The value of a JSON file, or the fallback when the file is absent.
+function read(file, fallback) {
+  let text;
+  try { text = attempts(() => fs.readFileSync(file, 'utf8')); }
+  catch (error) { if (error.code === 'ENOENT') return fallback; throw error; }
+  return parse(file, text, fallback);
+}
+
+// The rows that are Done on main. The two worktrees share the name origin/main, and a push of main by one of them moves it. So the
+// two lanes read one list, and a merge that is taken back leaves it.
+function doneOnMain() {
+  if (process.env.LANE_MAIN) return read(path.join(process.env.LANE_MAIN, 'done.json'), []);
+  return parse('done.json of origin/main', git('show', 'origin/main:docs/design/lane/done.json'), []);
+}
+
+// Did main change the rows since this worktree took it? A lane cuts a row, or corrects the rows after a visit.
+function planMoved() {
+  if (process.env.LANE_MAIN) return false;
+  const rows = ['b', 's'].map(lane => `docs/design/lane/packages-${lane}.js`);
+  return git('diff', '--name-only', 'HEAD...origin/main', '--', ...rows).trim() !== '';
 }
 
 // A write to a second file and then a new name: a reader sees the old text or the new text, never a part. The text is on the disk
@@ -59,7 +74,8 @@ function writeText(file, text) {
 const write = (file, value) => writeText(file, JSON.stringify(value, null, 2) + '\n');
 const remove = file => attempts(() => fs.rmSync(file, { force: true }));
 
-// One program at a time reads and changes the locks. A folder is made by one program only, on each system.
+// One program at a time reads and changes the locks. A folder is made by one program only, on each system. A program that crashed
+// leaves the folder: it is old, or it comes from the future after a change of the clock.
 function exclusive(action) {
   const mutex = path.join(locks, 'mutex');
   fs.mkdirSync(locks, { recursive: true });
@@ -68,33 +84,59 @@ function exclusive(action) {
     try { fs.mkdirSync(mutex); break; }
     catch (error) {
       if (!['EEXIST', 'EPERM', 'EACCES'].includes(error.code)) throw error;
-      let age = 0;
-      try { age = Date.now() - fs.statSync(mutex).mtimeMs; } catch { /* the other program gave it back */ }
-      if (age > MUTEX_DEAD_MS) { try { fs.rmdirSync(mutex); } catch { /* another program removed it */ } continue; }
-      if (Date.now() - start > MUTEX_WAIT_MS) throw new Error('Another program holds the locks for more than 10 seconds. Run the command again.');
+      if (Date.now() - start > MUTEX_WAIT_MS) throw new Error(`Another program holds the locks for more than 10 seconds. Run the command again. The folder is ${mutex}.`);
+      try { if (Math.abs(Date.now() - fs.statSync(mutex).mtimeMs) > MUTEX_DEAD_MS) fs.rmSync(mutex, { recursive: true, force: true }); }
+      catch { /* the other program gave it back, or it cannot leave now */ }
       sleep(20);
     }
   }
   try { return action(); } finally { attempts(() => fs.rmSync(mutex, { recursive: true, force: true })); }
 }
 
-// A lock. A lock file that is not good JSON is a dead lock, so that a lane never stays closed for this reason.
+// A lock. A lock file that is not good JSON is a dead lock, so that a lane never stays closed for this reason. A file that another
+// program holds is not a dead lock: the command stops, and the session runs it again.
 const lockFile = name => path.join(locks, `${LANES.includes(name) ? 'lane' : 'lock'}-${name}.json`);
 function readLock(name) {
   try {
     const lock = read(lockFile(name), null);
     return lock !== null && typeof lock.time === 'number' && typeof lock.session === 'string' ? lock : null;
-  } catch { return null; }
+  } catch (error) {
+    if (error.code) throw new Error(`Another program holds ${lockFile(name)} (${error.code}). Run the command again.`);
+    return null;
+  }
 }
-const alive = lock => lock !== null && now - lock.time < DEAD_AFTER_MS && lock.time - now < FUTURE_MS;
+// The clock of a PC can change, so a time that is too far in the future is dead too.
+const alive = lock => lock !== null && Math.abs(now - lock.time) < DEAD_AFTER_MS;
 
-// The thing that a lane waits for. A file that is not good does not close the lane: the next session looks, and waits again.
+// The reason why a lane waits. A file that is not good does not close the lane: the next session looks, and waits again.
 const waitingFile = lane => path.join(locks, `waiting-${lane}.json`);
-function readWaiting(lane) {
-  try {
-    const waiting = read(waitingFile(lane), null);
-    return waiting !== null && typeof waiting.time === 'number' && Array.isArray(waiting.for) ? waiting : null;
-  } catch { return null; }
-}
+function readWaiting(lane) { try { return read(waitingFile(lane), null); } catch { return null; } }
 
-module.exports = { LANES, now, locks, data, folder, read, write, writeText, remove, exclusive, lockFile, readLock, alive, waitingFile, readWaiting };
+// The worktree of each lane. Two sessions in one folder change the same files, and no lock sees it.
+const foldersFile = path.join(locks, 'folders.json');
+function real(folder) {
+  let full = path.resolve(folder);
+  try { full = fs.realpathSync.native(full); } catch { /* it does not exist */ }
+  return process.platform === 'win32' ? full.toLowerCase() : full;
+}
+const here = process.env.LANE_FOLDER || root;
+// A folder that git does not list any more is no worktree, also when Windows could not delete it.
+function isWorktree(folder) {
+  if (!fs.existsSync(folder)) return false;
+  if (process.env.LANE_FOLDER) return true;
+  return git('worktree', 'list', '--porcelain').split(/\r?\n/).some(line => line.startsWith('worktree ') && real(line.slice(9)) === real(folder));
+}
+// A file that is not good is empty: the next session of each lane writes its folder again.
+function readFolders() { try { return read(foldersFile, {}); } catch { return {}; } }
+// "moves": the scheduled task names the worktree of its lane, so it brings the lane back from a wrong folder.
+function checkFolder(lane, moves = false) {
+  const folders = readFolders(), other = LANES.find(name => name !== lane);
+  if (folders[other] && real(folders[other]) === real(here) && isWorktree(folders[other])) throw new Error(`This folder is the worktree of lane ${other}. Go to the worktree of lane ${lane}.`);
+  if (!moves && folders[lane] && real(folders[lane]) !== real(here) && isWorktree(folders[lane])) throw new Error(`Lane ${lane} works in ${folders[lane]}. Go there.`);
+}
+const writeFolder = lane => write(foldersFile, { ...readFolders(), [lane]: here });
+
+module.exports = {
+  LANES, now, locks, data, read, write, writeText, remove, exclusive, doneOnMain, planMoved,
+  lockFile, readLock, alive, waitingFile, readWaiting, readFolders, checkFolder, writeFolder,
+};

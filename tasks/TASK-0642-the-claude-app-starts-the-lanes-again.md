@@ -1,7 +1,7 @@
 ---
 id: 0642
 title: Two scheduled tasks of the Claude app start the lanes again
-status: Active
+status: Done
 phase: P0.291
 opened: 2026-12-24
 depends-on: [0641]
@@ -57,7 +57,7 @@ Out: the two scheduled tasks. They are settings of the PC, and a session makes t
 ## Acceptance criteria
 
 - [x] `lane.js due` takes a lane with no live session. It takes no lane that is alive.
-- [x] A lane that waits gets one session each 24 hours, until the thing that it waits for arrives.
+- [x] A lane that waits gets one session each 24 hours, until a row is free or the owner answers.
 - [x] No file names `restart.js` as a program that exists.
 - [x] A row starts only when its needs are on main, and no row starts before P0.286 when P0.286 can start.
 - [x] A lane works in one folder only, and the two lanes never work in the same folder.
@@ -69,12 +69,15 @@ See the ledger entry v0.627.
 
 ## Method
 
-The session holds the lane when `due` ends, so two sessions that start at the same time cannot both work. A planted fault for each
+A test of the tool runs it in a small Git repository with linked worktrees. The session holds the lane when `due` ends, so two sessions that start at the same time cannot both work. A planted fault for each
 rule of the command made a test fail.
 
-Self-review: the diff was read line by line. The list `create` of TASK-0640 no longer names `restart.js`, because
+Self-review: the diff was read line by line, and three reviews by other agents gave 53 findings. The list `create` of TASK-0640 no longer names `restart.js`, because
 `WriteSetGateTests` looks for each file of a Done task.
 
 ## Progress
 
-- 2026-12-24: opened on the branch `p0290-old-worktrees`. Another agent gave 12 findings, and the task was active again for them.
+- 2026-12-24: opened on the branch `p0290-old-worktrees`. Another agent gave 12 findings, and the task was active again for them. Three
+  other agents gave 24 findings on the corrected tool, and three more tried to refute each one. The tool was written again. Two
+  other agents gave 17 findings on it, and two more tried to refute each one.
+- 2026-12-24: closed. Each finding is corrected, with one exception that the ledger names.
