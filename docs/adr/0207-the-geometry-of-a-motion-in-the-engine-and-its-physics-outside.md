@@ -7,7 +7,7 @@ date: 2026-12-04
 supersedes: []
 superseded-by: []
 amends: ['0126', '0157']
-amended-by: ['0288']
+amended-by: ['0288', '0600']
 affects:
   - docs/CHARTER.md
   - docs/proposals/2026-12-04-queue-motion-and-fem.md
@@ -68,9 +68,9 @@ The owner answered "Q1-Q13 all A" on 2026-12-04.
    the query `CheckPoses` only if the measure of step 1 shows that step 1 is too slow. Each result says that it checks the
    poses and not the path between two poses.
 7. **R24, P12 and P13 come after R37 (Q6 A).** The lamp case of K10b stays a regression test.
-8. **A free program checks our numbers, only in our tests (ADR-0288 item 4).** MuJoCo is the first candidate for motion (Q8 A). The
-   first package of each calculation names its program. A download needs the approval of the owner, with a pinned version and a
-   checksum.
+8. **A free program checks our numbers, only in our tests (ADR-0288 item 4).** MuJoCo checks the motion (Q8 A), CalculiX the
+   strength of a part, and KiCad the electric board. ADR-0600 gives their pinned versions, their checksums and the rules of a run. The
+   owner permitted these three versions on 2026-12-24. Another program or another version needs his approval.
 9. **An export file has the same bytes on each platform of the pipeline (Q9 A).** Each angle comes from
    `MeasureCurve.Angle` (+ − × ÷ and sqrt), never from `Math.Atan2` (determinism rule 1), and a test proves the bytes.
 10. **The static balance of a pose and the torque at a joint are open (ADR-0288 item 4).** Our own calculation of motion gives them.
@@ -112,3 +112,4 @@ robots) and K26.
 - 2026-12-04 · TASK-0511 · The owner answered "Q1-Q13 all A". The charter and the roadmap record the answers.
 - 2026-12-23 · TASK-0638 · ADR-0288 amends items 1, 8, 10 and 14: we write the physics ourselves, and a free program only checks
   our numbers in our tests (the answers of the owner to questions 50 and 66). The title changes with item 1.
+- 2026-12-24 · TASK-1200 · ADR-0600 amends item 8: it names the three programs and their pins.

@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- P0.276 (TASK-1600): the program for win-x64, which eng/windows-folder makes, opens no console. A build with no runtime
+         identifier, as "dotnet run" makes, keeps its console and its lines. -->
     <OutputType>Exe</OutputType>
+    <OutputType Condition="'$(RuntimeIdentifier)' == 'win-x64'">WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>ThreeDEngine.Desktop</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>

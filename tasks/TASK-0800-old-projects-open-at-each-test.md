@@ -67,3 +67,4 @@ A test fails when a project of an older version does not open, or when its desig
 
 - 2026-12-25: opened on the branch `p0273-old-projects`.
 - 2026-12-25: another agent reviewed the first form: 2 high, 4 medium and 4 low findings. The second form corrects each of them.
+- 2026-12-25: `main` at v0.633 taken in. The count of the tests was the only conflict.

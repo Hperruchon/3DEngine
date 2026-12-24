@@ -31,6 +31,24 @@ takes a free port. The variable `PORT` has no effect.
 dotnet run --project .\3DEngine\3DEngine.csproj -- --port 5181
 ```
 
+## Start With A Double Click
+On a PC of Windows x64, this command makes the folder `artifacts/3DEngine`:
+
+```powershell
+node eng/windows-folder/make-windows-folder.js
+```
+
+The folder holds the shortcut `3DEngine` and the folder `app`. Double-click the shortcut. No console opens, and the PC needs no
+.NET. You can copy the whole folder to each place. Do not send it in a zip file: the shortcut can then lose its read-only mark,
+and a later copy can start the program of the first folder. Give another folder as the argument to make it there. The command
+downloads nothing.
+
+To replace the folder, close the desktop first, then run the command again. The command stops when the folder
+holds a file that it did not make, so it does not remove a file of yours.
+
+With no console, a failed start shows its reason in a message box of the system. A script that reads the error output gets the
+same text and no box. A `.3de` file opens with "Open project...", or with `--file` and the program `app/3DEngine.exe`.
+
 ## The Document File
 Give `--file` to open a document file, or to make it when it does not exist (ADR-0030):
 

@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.630.
+Mis à jour le 25 décembre 2026, à la version v0.633.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -19,6 +19,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
 | Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir |
+| Les programmes qui vérifient nos calculs | Vérifiés sur le PC : MuJoCo et CalculiX sont prêts, KiCad est téléchargé et s'installe plus tard |
+| Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
