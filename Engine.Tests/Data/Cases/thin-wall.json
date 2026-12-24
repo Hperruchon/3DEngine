@@ -1,0 +1,22 @@
+{
+  "about": "Expected answers of B2.0 for B2.4: one part with a wall of 1.0 mm and a typed limit of 1.2 mm. Only TASK-0649, or a task that corrects an answer, changes this file.",
+  "shape": "A block minus a pocket that is open at the top. Each number is in mm, in the frame of the part, z up.",
+  "rule": "thickness and difference to 0.000001 mm. The point of the check: one of the two ends of the thinnest wall. Each of the two ends has the x below, and the two ends have the same y and the same z, inside the ranges. The mark in the window is at most 0.01 mm from one of the two ends that the check gives in this run.",
+  "cases": [
+    {"case":"DAT-21","block":{"from":[0,0,0],"to":[40,30,20]},"pocket":{"from":[3,3,4],"to":[39,27,20]},"limit":"1.2","limitState":"typed","walls":{"xLow":3,"xHigh":1,"yLow":3,"yHigh":3,"bottom":4},"thickness":1,"pointsX":[39,40],"pointsY":[3,27],"pointsZ":[4,20],"complete":true,"verdict":"refused","missing":0.2,"volume":10176,"calculation":"x low: 3 - 0 = 3. x high: 40 - 39 = 1. y low: 3 - 0 = 3. y high: 30 - 27 = 3. Bottom: 4 - 0 = 4. The smallest is 1. 1.2 - 1 = 0.2 mm is missing. Volume: 40 * 30 * 20 - 36 * 24 * 16 = 24000 - 13824 = 10176 mm3"},
+    {"case":"DAT-22","block":{"from":[0,0,0],"to":[40,30,20]},"pocket":{"from":[3,3,4],"to":[38.8,27,20]},"limit":"1.2","limitState":"typed","walls":{"xLow":3,"xHigh":1.2,"yLow":3,"yHigh":3,"bottom":4},"thickness":1.2,"pointsX":[38.8,40],"pointsY":[3,27],"pointsZ":[4,20],"complete":true,"verdict":"good","missing":0,"volume":10252.8,"calculation":"40 - 38.8 = 1.2, exactly on the limit, and a size on the limit is inside (registry.md 11.2 and 11.5). Volume: 24000 - 35.8 * 24 * 16 = 24000 - 13747.2 = 10252.8 mm3"},
+    {"case":"DAT-23","sameShapeAs":"DAT-21","limit":null,"thickness":1,"pointsX":[39,40],"pointsY":[3,27],"pointsZ":[4,20],"complete":true,"verdict":"not-verified","calculation":"No limit: the answer gives the measure 1 mm and the word \"pas vérifié\" (annex.md 6, \"With no value\")"}
+  ],
+  "readings": [
+    "A flat wall has the same thickness at each place, so the sheet does not fix one point. The answer is the line x and two ranges, and the mark follows the point that the check gives.",
+    "The ends of the ranges count as inside. Outside them, for example below z = 4, the thickness is not 1 mm.",
+    "The word is refused and not depends: the limit is typed and the size is exact, so nothing is uncertain in the drawing. The making has its own answer at B7.2."
+  ],
+  "plantedFaults": [
+    {"fault":"the mark on the wall of 3 mm at x 0 to 3","distance":36,"calculation":"nearest x of the wrong wall 3, of the right wall 39: 39 - 3"},
+    {"fault":"the mark at the centre of the box of the part, x 20","distance":19,"calculation":"39 - 20"},
+    {"fault":"the mark in the frame of the part while the part was moved by 10 mm in x","distance":10,"calculation":"the move"},
+    {"fault":"a wall on the limit is refused","gives":"DAT-22 refused","right":"good"},
+    {"fault":"no limit taken as a limit of 0","gives":"DAT-23 good, a false bon","right":"not-verified"}
+  ]
+}
