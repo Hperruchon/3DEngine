@@ -1,0 +1,942 @@
+{
+  "Version": 16,
+  "Kind": "part",
+  "LengthUnit": "mm",
+  "Bodies": [
+    {
+      "Handle": {
+        "Id": "0280014b-ced3-452a-8e40-be8560c11d62"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 309,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "0280014b-ced3-452a-8e40-be8560c11d62"
+    },
+    {
+      "Handle": {
+        "Id": "039706bf-3ec5-5327-a4ee-7e5c2d63b003"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "f2061cc8-d004-4900-8215-2d363be48d95",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1400,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "f2061cc8-d004-4900-8215-2d363be48d95",
+      "GeometryKey": "f2061cc8-d004-4900-8215-2d363be48d95"
+    },
+    {
+      "Handle": {
+        "Id": "081884bf-adce-460d-8a19-956fd72f7add"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": null,
+      "Role": null,
+      "Origin": {
+        "Id": "af3e1bd8-2a3e-4b51-872c-66e098b09d72",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "081884bf-adce-460d-8a19-956fd72f7add"
+    },
+    {
+      "Handle": {
+        "Id": "16dbdc6b-490b-5603-b63c-d66087a457c9"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "081884bf-adce-460d-8a19-956fd72f7add",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 700,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "081884bf-adce-460d-8a19-956fd72f7add",
+      "GeometryKey": "081884bf-adce-460d-8a19-956fd72f7add"
+    },
+    {
+      "Handle": {
+        "Id": "95344b6c-73f6-55ac-b2de-5b0153682edd"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "0280014b-ced3-452a-8e40-be8560c11d62",
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1009,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "0280014b-ced3-452a-8e40-be8560c11d62",
+      "GeometryKey": "0280014b-ced3-452a-8e40-be8560c11d62"
+    },
+    {
+      "Handle": {
+        "Id": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d"
+      },
+      "Kind": "Box",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": -309,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": null,
+      "GeometryKey": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d"
+    },
+    {
+      "Handle": {
+        "Id": "9b0b629a-336d-57f7-93ee-c3aec36d4967"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 391,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+      "GeometryKey": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d"
+    },
+    {
+      "Handle": {
+        "Id": "dd184677-6d8b-59bb-afa9-98e5c39d092b"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "f2061cc8-d004-4900-8215-2d363be48d95",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 700,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "f2061cc8-d004-4900-8215-2d363be48d95",
+      "GeometryKey": "f2061cc8-d004-4900-8215-2d363be48d95"
+    },
+    {
+      "Handle": {
+        "Id": "e44249d2-ff71-56a5-aa70-03360bf47c73"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "0280014b-ced3-452a-8e40-be8560c11d62",
+      "Fault": null,
+      "Placement": {
+        "Qw": -1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1709,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "0280014b-ced3-452a-8e40-be8560c11d62",
+      "GeometryKey": "0280014b-ced3-452a-8e40-be8560c11d62"
+    },
+    {
+      "Handle": {
+        "Id": "f2061cc8-d004-4900-8215-2d363be48d95"
+      },
+      "Kind": "Solid",
+      "Name": null,
+      "Visible": true,
+      "Geometry": null,
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 0,
+        "Dy": 153,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": {
+        "Id": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+        "Kind": "Box"
+      },
+      "Source": null,
+      "GeometryKey": "f2061cc8-d004-4900-8215-2d363be48d95"
+    },
+    {
+      "Handle": {
+        "Id": "f272fc55-94b5-5bf1-8f95-81385f0ab892"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1091,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+      "GeometryKey": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d"
+    },
+    {
+      "Handle": {
+        "Id": "fabdefc3-9e66-5f17-8e35-2f021b69eb79"
+      },
+      "Kind": "Instance",
+      "Name": null,
+      "Visible": true,
+      "Geometry": "081884bf-adce-460d-8a19-956fd72f7add",
+      "Fault": null,
+      "Placement": {
+        "Qw": 1,
+        "Qx": 0,
+        "Qy": 0,
+        "Qz": 0,
+        "Dx": 1400,
+        "Dy": 0,
+        "Dz": 0
+      },
+      "Role": null,
+      "Origin": null,
+      "Source": "081884bf-adce-460d-8a19-956fd72f7add",
+      "GeometryKey": "081884bf-adce-460d-8a19-956fd72f7add"
+    }
+  ],
+  "Sketches": [],
+  "Datums": [],
+  "Images": [],
+  "References": [],
+  "Sheets": [],
+  "Joints": [],
+  "Requirements": [
+    {
+      "Id": "f94463fd-2c96-4165-a2a9-4e418fd0b9ea",
+      "Text": "Two panels that do not touch keep a gap",
+      "Value": 10,
+      "Unit": "mm",
+      "References": [],
+      "Status": "estimated",
+      "Verification": null,
+      "Kind": "requirement"
+    },
+    {
+      "Id": "fd1d9bfc-42c9-453a-b8f2-f1f566d114db",
+      "Text": "One shelf carries its load",
+      "Value": 200,
+      "Unit": "N",
+      "References": [
+        {
+          "Kind": "body",
+          "Id": "081884bf-adce-460d-8a19-956fd72f7add",
+          "Element": null,
+          "ItemId": null
+        }
+      ],
+      "Status": "to-verify",
+      "Verification": null,
+      "Kind": "requirement"
+    }
+  ],
+  "Groups": [],
+  "IntendedContacts": [],
+  "Screws": [
+    {
+      "Id": "33298fbb-127f-40d4-8e5b-8a7730f47731",
+      "Size": "M5",
+      "Length": 30,
+      "Head": "ISO 4762",
+      "BodyId": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+      "Hole": {
+        "FeatureId": "f2061cc8-d004-4900-8215-2d363be48d95",
+        "Element": "wall",
+        "ItemId": null
+      },
+      "Seat": {
+        "FeatureId": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+        "Element": "\u002By",
+        "ItemId": null
+      }
+    }
+  ],
+  "Shapes": {
+    "0280014b-ced3-452a-8e40-be8560c11d62": {
+      "Box": {
+        "MinX": 300,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 318,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 309,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "88a24d2809d9a9f4c13a277524e3f2bd70c48aca54f610882a1318cb982d20e0"
+      }
+    },
+    "039706bf-3ec5-5327-a4ee-7e5c2d63b003": {
+      "Box": {
+        "MinX": 1082,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 1718,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.6791122416,
+        "Centre": {
+          "X": 1400,
+          "Y": 153,
+          "Z": 1.6008651500840853E-19
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "7bf21a74e168cf589817394ec81fa66f6cb3256976d5c18466dc8b3895c5af20"
+      }
+    },
+    "081884bf-adce-460d-8a19-956fd72f7add": {
+      "Box": {
+        "MinX": -300,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 300,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239584.36729193,
+        "Centre": {
+          "X": 0,
+          "Y": -0.01732025137420481,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "18d14679d85d45ad7bdd762f67443304cd4461fc19cc4a61333e89d72163106b"
+      }
+    },
+    "16dbdc6b-490b-5603-b63c-d66087a457c9": {
+      "Box": {
+        "MinX": 400,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 1000,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239585.034634701,
+        "Centre": {
+          "X": 700,
+          "Y": -0.017292438295793255,
+          "Z": 7.303069179784003E-20
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "e038dac8644aa367f01f4b9a9d6ea8e26ecc75b8336f73e92574d45fcb88273e"
+      }
+    },
+    "95344b6c-73f6-55ac-b2de-5b0153682edd": {
+      "Box": {
+        "MinX": 1000,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1018,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1009,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "4803c77ff6554638181c665aa99a1769afead1b0df9c123d4bcdce35bbdc9269"
+      }
+    },
+    "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d": {
+      "Box": {
+        "MinX": -318,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": -300,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": -309,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "bbfd1aaa380f668a6807d5ea7b151a315d8c26807801f031508915e6a219f39a"
+      }
+    },
+    "9b0b629a-336d-57f7-93ee-c3aec36d4967": {
+      "Box": {
+        "MinX": 382,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 400,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 391,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "6ca7ebbbb08fc5801509d1ffbe6609fe6ce07affa7bba29c80ef1d01cf0a8d31"
+      }
+    },
+    "dd184677-6d8b-59bb-afa9-98e5c39d092b": {
+      "Box": {
+        "MinX": 382,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 1018,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.6791122416,
+        "Centre": {
+          "X": 700,
+          "Y": 153,
+          "Z": 1.6008651500840853E-19
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "33747e1a1c8d03ffce844c43c7b118149ff6c25df978ce5698bac0d66e1a159b"
+      }
+    },
+    "e44249d2-ff71-56a5-aa70-03360bf47c73": {
+      "Box": {
+        "MinX": 1700,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1718,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1709,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "0664118a36d21ae8b4a21a251a0f02caa715f3e5c63d27e183fed69b7241f467"
+      }
+    },
+    "f2061cc8-d004-4900-8215-2d363be48d95": {
+      "Box": {
+        "MinX": -318,
+        "MinY": 150,
+        "MinZ": -350,
+        "MaxX": 318,
+        "MaxY": 156,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 2671057.4502333435,
+        "Centre": {
+          "X": 0,
+          "Y": 152.99999999999997,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 272,
+        "Hash": "b390fb8691810cd27310297f14f9060f09b3de34efbd0f81e285a89df3227e10"
+      }
+    },
+    "f272fc55-94b5-5bf1-8f95-81385f0ab892": {
+      "Box": {
+        "MinX": 1082,
+        "MinY": -150,
+        "MinZ": -350,
+        "MaxX": 1100,
+        "MaxY": 150,
+        "MaxZ": 350
+      },
+      "Mass": {
+        "Volume": 3780000,
+        "Centre": {
+          "X": 1091,
+          "Y": 0,
+          "Z": 0
+        },
+        "Facets": false
+      },
+      "Triangles": {
+        "Count": 12,
+        "Hash": "3c52843293d34490ce3e85ae785d7279474acd534987959f27d72d2de4080c47"
+      }
+    },
+    "fabdefc3-9e66-5f17-8e35-2f021b69eb79": {
+      "Box": {
+        "MinX": 1100,
+        "MinY": -150,
+        "MinZ": -9,
+        "MaxX": 1700,
+        "MaxY": 150,
+        "MaxZ": 9
+      },
+      "Mass": {
+        "Volume": 3239585.034634701,
+        "Centre": {
+          "X": 1400,
+          "Y": -0.017292438295793255,
+          "Z": 7.303069179784003E-20
+        },
+        "Facets": true
+      },
+      "Triangles": {
+        "Count": 268,
+        "Hash": "4cf7bd3ef0a74f13906130a5a5ca76a92185172ebb89af94a6fd00cf021395cf"
+      }
+    }
+  },
+  "SketchAnswers": {},
+  "DatumAnswers": {},
+  "SheetAnswers": {},
+  "BodyList": {
+    "Bodies": [
+      {
+        "BodyId": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": -309,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null
+      },
+      {
+        "BodyId": "0280014b-ced3-452a-8e40-be8560c11d62",
+        "Kind": "Box",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": -1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 309,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": null
+      },
+      {
+        "BodyId": "f2061cc8-d004-4900-8215-2d363be48d95",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 0,
+          "Dy": 153,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "081884bf-adce-460d-8a19-956fd72f7add",
+        "Kind": "Solid",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": null,
+        "Role": "print",
+        "Source": null,
+        "Origin": {
+          "Id": "af3e1bd8-2a3e-4b51-872c-66e098b09d72",
+          "Kind": "Box"
+        }
+      },
+      {
+        "BodyId": "039706bf-3ec5-5327-a4ee-7e5c2d63b003",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 1400,
+          "Dy": 153,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "f2061cc8-d004-4900-8215-2d363be48d95",
+        "Origin": null
+      },
+      {
+        "BodyId": "16dbdc6b-490b-5603-b63c-d66087a457c9",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 700,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "081884bf-adce-460d-8a19-956fd72f7add",
+        "Origin": null
+      },
+      {
+        "BodyId": "95344b6c-73f6-55ac-b2de-5b0153682edd",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": -1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 1009,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "0280014b-ced3-452a-8e40-be8560c11d62",
+        "Origin": null
+      },
+      {
+        "BodyId": "9b0b629a-336d-57f7-93ee-c3aec36d4967",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 391,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+        "Origin": null
+      },
+      {
+        "BodyId": "dd184677-6d8b-59bb-afa9-98e5c39d092b",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 700,
+          "Dy": 153,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "f2061cc8-d004-4900-8215-2d363be48d95",
+        "Origin": null
+      },
+      {
+        "BodyId": "e44249d2-ff71-56a5-aa70-03360bf47c73",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": -1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 1709,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "0280014b-ced3-452a-8e40-be8560c11d62",
+        "Origin": null
+      },
+      {
+        "BodyId": "f272fc55-94b5-5bf1-8f95-81385f0ab892",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 1091,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "96cb9d3e-832a-4ddf-8612-b5f0c27eeb3d",
+        "Origin": null
+      },
+      {
+        "BodyId": "fabdefc3-9e66-5f17-8e35-2f021b69eb79",
+        "Kind": "Instance",
+        "Name": null,
+        "Visible": true,
+        "Distance": null,
+        "Placement": {
+          "Qw": 1,
+          "Qx": 0,
+          "Qy": 0,
+          "Qz": 0,
+          "Dx": 1400,
+          "Dy": 0,
+          "Dz": 0
+        },
+        "Role": "print",
+        "Source": "081884bf-adce-460d-8a19-956fd72f7add",
+        "Origin": null
+      }
+    ]
+  },
+  "SheetList": {
+    "Sheets": []
+  },
+  "JointAnswers": {
+    "Joints": [],
+    "Unresolved": []
+  },
+  "RequirementAnswers": {
+    "Requirements": [
+      {
+        "Id": "f94463fd-2c96-4165-a2a9-4e418fd0b9ea",
+        "Text": "Two panels that do not touch keep a gap",
+        "Value": 10,
+        "Unit": "mm",
+        "References": [],
+        "Status": "estimated",
+        "Verification": null,
+        "Kind": "requirement"
+      },
+      {
+        "Id": "fd1d9bfc-42c9-453a-b8f2-f1f566d114db",
+        "Text": "One shelf carries its load",
+        "Value": 200,
+        "Unit": "N",
+        "References": [
+          {
+            "Kind": "body",
+            "Id": "081884bf-adce-460d-8a19-956fd72f7add",
+            "Element": null,
+            "ItemId": null
+          }
+        ],
+        "Status": "to-verify",
+        "Verification": null,
+        "Kind": "requirement"
+      }
+    ]
+  },
+  "GroupAnswers": {
+    "Groups": []
+  },
+  "ContactAnswers": {
+    "Contacts": []
+  },
+  "ScrewAnswers": {
+    "Screws": [
+      {
+        "Id": "33298fbb-127f-40d4-8e5b-8a7730f47731",
+        "Size": "M5",
+        "Length": 30,
+        "Head": "ISO 4762",
+        "BodyId": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+        "Hole": {
+          "FeatureId": "f2061cc8-d004-4900-8215-2d363be48d95",
+          "Element": "wall",
+          "ItemId": null
+        },
+        "Seat": {
+          "FeatureId": "d4138fcb-4569-4c7b-a44c-f28fd050e142",
+          "Element": "\u002By",
+          "ItemId": null
+        },
+        "Body": "f2061cc8-d004-4900-8215-2d363be48d95",
+        "Diameter": 5,
+        "Pitch": 0.8,
+        "HeadDiameter": 8.5,
+        "HeadHeight": 5,
+        "Frame": {
+          "Origin": {
+            "X": 0,
+            "Y": 156,
+            "Z": 0
+          },
+          "U": {
+            "X": 1,
+            "Y": 0,
+            "Z": 0
+          },
+          "V": {
+            "X": 0,
+            "Y": 0,
+            "Z": 1
+          },
+          "Normal": {
+            "X": -0,
+            "Y": -1,
+            "Z": -0
+          }
+        },
+        "HoleDiameter": 5.5,
+        "Fault": null
+      }
+    ]
+  }
+}

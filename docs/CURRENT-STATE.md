@@ -19971,3 +19971,30 @@ important: the command could delete a file of a person in the old folder. New te
 `3DEngine.ImageTests`). The test list holds 4314 (2669 in `Engine.Tests`). 35 planted faults of 35 made a test fail. Open entries:
 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
 Run 51680107455 of `654170fc` goes on.
+
+## v0.634 — Projects that v0.622 wrote open at each test with the same design (P0.273, TASK-0800)
+
+No test opened a file that an older version wrote. So a removed command, or a changed result, stayed silent. No program of the app
+changes.
+
+- `testdata/projects/` holds eight projects that the program of v0.622 wrote (`d617d28f`), each with the design that v0.622 read from it.
+  They hold each of the 69 commands of v0.622, an undo and a redo of each kind of record, a group of commands, and four real faults.
+- `OldProjectTests` opens a copy of each project and compares the records, the boxes, the volumes, the triangles, the joints, the screws
+  and the lines of the sheets, bit for bit. New information is no difference, and neither is the text of a sentence.
+- Without the handler of a command, the test names the file and the step: "shapes.3de does not open: E-IO-LOAD-FAILED: The entry of
+  version 32 names the command Hole@1, which this engine does not have."
+- The setting `ENGINE_OLD_PROJECTS` names one more folder, for copies of the projects of the owner. The folder has no name yet, so no
+  project of the owner was opened.
+- The test holds no answer of a check (screw, tool, gap), because milestone 1 makes the checks stricter.
+
+All eight projects gave the design of v0.622 at v0.633. The correction of v0.631 changes a design that no file holds: a hole in a box
+or in a cylinder that gets a new size after the hole. `HoleCommandTests` holds that case.
+
+A review by another agent found 2 high, 4 medium and 4 low findings, then 6 low ones on the corrections. The most important: a screw at
+another place was not seen, and the setting changed the count of the tests on the PC of the owner. Each high and medium finding is
+corrected. Two low ones stay: no stored screw has a fault, and no file has the undo of a group that failed (ADR-0190).
+
+New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine.Tests`). 6 planted faults of 6 made the test fail. Open
+entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
+first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
+main passed at attempt 2.
