@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-0640-rules-and-tools-of-the-run.md
     - eng/lane/lane.js
-    - eng/lane/restart.js
     - eng/lane/store.js
     - Engine.Tests/Pipeline/LaneToolTests.cs
     - docs/design/order.md

@@ -19792,3 +19792,46 @@ worktrees in `.claude/worktrees/`, because it reads their files. It passes in a 
 
 New tests: 37. The test list holds 4188 (2550 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51476469510 failed at attempts 1 and 2: GitHub gave no macOS runner.
+
+## v0.626 — The gate of the citations does not read the worktrees of other sessions (P0.290, TASK-0641)
+
+`AffectsCitationGateTests` read the worktrees in `.claude/worktrees/`, which Git ignores. In the root checkout it gave 1025
+offences, all of older commits. The gate now leaves `.claude/` out, as four other gates do. The two lanes can then use worktrees in
+that folder. No program changes.
+
+New tests: 1. The test list holds 4189 (2551 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51652191038 of `b61ff519` passed at attempt 1.
+
+## v0.627 — Two scheduled tasks of the Claude app start the lanes again (P0.291, TASK-0642)
+
+A scheduled task of Windows could not start a session: the program of Claude on the PC is not signed in, and the name of its folder
+changes at each update of the app. The owner said yes to two scheduled tasks of the Claude app on 2026-12-24 (Q82; ADR-0289
+item 6). No program of the app changes.
+
+- `lane.js due` is the first command of a session that such a task starts. It takes the lane and prints the session number. It
+  exits with 2 when no session is necessary: a session holds the lane, or the lane waits and no row is free. A lane that waits
+  gets one session each 24 hours all the same. It exits with 1 at an error, and the lane is not taken.
+- `eng/lane/restart.js`, which v0.625 added, and its tests leave.
+- Three reviews by other agents examined the tool of v0.625 and this change. The first one had 12 findings, two of them high. The
+  second one had 24, one of them high: `docs/design/order.md` did not tell a session to run `lane.js done`, so no row could close.
+  The third one had 17 on the corrected tool, two of them high: a row that a session could not take, such as a proof with no
+  phone, hid each free row after it, and a `take` in a wrong worktree or a damaged file closed a lane for ever. Each one is
+  corrected, except the case of two programs that remove one old folder `mutex` in the same instant.
+- The tool now reads `done.json` of `origin/main`. Before, a row started when its need was Done in a branch only, a merge that was
+  taken back held its row for ever, and an older worktree took a row two times.
+- The tool keeps the folder of each lane and refuses another one. A repair, which is not in the plan, names its shared files, and
+  a repair of a red main waits for no row. No row starts before P0.286 when P0.286 can start.
+- `next` and `wait` take the rows that the session cannot take now. `leave` keeps the name of the branch, and the other lane does
+  not make this row again. When main changed the rows, an older worktree takes main first.
+- The rule on a cut row changed: the old number keeps the rest. Before, the rows that need it started without the rest.
+
+The real tool played the real rows from the first to the last in a copy of the data, four times: with no
+failure, with rows that fail, and with visits of the owner that come 120 to 300 hours late. It broke no rule, and each row that was
+left had a parked row before it. 98 planted faults of 98 made a test of `LaneToolTests` fail, and the copies with no fault passed.
+No real scheduled session is shown.
+
+New tests: 25, and 8 leave. The test list holds 4206 (2568 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low. Run 51654552394 of `8f63beb2` failed on Windows: a test of `restart.js` could not
+delete a folder that its program still used, and this test left. GitHub gave no macOS runner to this run. Run 51655133029 of
+`5f2c6d7c` failed: the download of the Android tools stopped before its end. Run 51654063420 of `f112630f` on main passed at
+attempt 2, after a first attempt with no macOS runner.

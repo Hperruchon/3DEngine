@@ -15,7 +15,7 @@ Aucun pour le moment.
 
 | Date | Tâche | Le choix | Pourquoi | Pour revenir en arrière |
 |---|---|---|---|---|
-| 24 décembre 2026 | P0.271 | Une séance qui ne donne plus signe de vie pendant 45 minutes perd sa place, et une autre peut la prendre. | Une séance arrêtée par une limite d'usage ne doit pas bloquer le travail. | Changer la durée dans `eng/lane/lane.js` et dans `eng/lane/restart.js`. |
-| 24 décembre 2026 | P0.271 | Les verrous et le réglage de la relance sont dans le dossier Git du PC, pas dans le projet public. | Ils contiennent des chemins de ton PC, et deux dossiers de travail doivent voir les mêmes verrous. | Rien à défaire : supprimer le dossier `lanes` enlève tout. |
-| 24 décembre 2026 | P0.271 | Quand une file attend ta réponse, la relance regarde quand même une fois par 24 heures. | Pour voir ta réponse, une date limite ou une panne, sans tourner pour rien. | Changer la durée dans `eng/lane/restart.js`. |
+| 24 décembre 2026 | P0.271 | Une séance qui ne donne plus signe de vie pendant 45 minutes perd sa place, et une autre peut la prendre. | Une séance arrêtée par une limite d'usage ne doit pas bloquer le travail. | Changer la durée dans `eng/lane/store.js`. |
+| 24 décembre 2026 | P0.271 | Les verrous sont dans le dossier Git du PC, pas dans le projet public. | Les deux dossiers de travail doivent voir les mêmes verrous tout de suite. | Rien à défaire : supprimer le dossier `lanes` enlève tout. |
+| 24 décembre 2026 | P0.271 | Quand une file attend ta réponse, la relance regarde quand même une fois par 24 heures. | Pour voir ta réponse, une date limite ou une panne, sans tourner pour rien. | Changer la durée dans `eng/lane/lane.js`. |
 | 24 décembre 2026 | P0.271 | Une revue complète du code commence après 12 tâches comptées. La limite qui bloque reste à 15. | Les deux files ajoutent des tâches pendant que la revue se fait. | Changer le nombre dans `docs/design/order.md`, section 6. |
