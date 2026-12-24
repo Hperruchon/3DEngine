@@ -1,7 +1,7 @@
 ---
 id: 0652
 title: Five rules make the run fast and stop work that is done two times
-status: Done
+status: Active
 phase: P0.296
 opened: 2026-12-25
 depends-on: [0646]
@@ -57,9 +57,9 @@ See the ledger entry v0.636.
 
 ## Method
 
-- Self-review: another agent reviewed the change one time and played the real rows. 1 high, 2 medium and 1 low finding, all corrected:
-  blocks that cannot move kept the three near places, two steps disagreed with rule 5, some answers were in no group, and answers
-  that wait in a branch were refused.
+Self-review: another agent reviewed the change one time and played the real rows. 1 high, 2 medium and 1 low finding, all corrected:
+blocks that cannot move kept the three near places, two steps disagreed with rule 5, some answers were in no group, and answers
+that wait in a branch were refused.
 
 ## Progress
 
