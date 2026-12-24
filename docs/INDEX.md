@@ -111,6 +111,7 @@ it is not correct and it must not be used.
 | `eng/manifold-native/` | The packaging project for the native Manifold payload. |
 | `eng/android/check-apk.sh` | The check of the APK of the phone: the ABIs `arm64-v8a` and `x86_64` only, and the native libraries of SDL, cimgui and Manifold with the checksums of `THIRD-PARTY-NOTICES.md`, and the assemblies of the program (TASK-0229). The job "Build the APK of the phone" runs it (TASK-0228). |
 | `eng/android/smoke-emulator.sh` | The smoke test of the APK on the x86-64 emulator: it installs and starts the program and reads the log of Android for the lines of `PhoneHost`. The job "Start the APK on the emulator" runs it (TASK-0229). |
+| `eng/android/picker-loop.sh` | It repeats the start, the picker and Back on a phone or an emulator, and says for each run if a new engine came or the same engine drew on (P0.283). |
 | `eng/manifold-native/manifold-ref.txt` | The pin of the native build: the Manifold reference and the package version. A push that changes it starts `.github/workflows/build-manifold-native.yml`, which pushes the package to the branch native-package/<version> (TASK-0048). |
 | `nuget/` | The local package feed for the native payload: Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.1 (register entry R-0007, TASK-0226). `THIRD-PARTY-NOTICES.md` gives the checksum of each file. |
 | `THIRD-PARTY-NOTICES.md` | Each third-party component, its licence and its checksum. `NativePackageGateTests` reads the checksums. |

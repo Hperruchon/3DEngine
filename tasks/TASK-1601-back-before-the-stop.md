@@ -1,0 +1,63 @@
+---
+id: 1601
+title: The test of the emulator waits for the stop of the activity before Back
+status: Active
+phase: P0.283
+opened: 2026-12-25
+depends-on: []
+governed-by: [0074, 0173, 0208, 0219, 0221, 0275, 0289, 0291]
+writes:
+  create:
+    - tasks/TASK-1601-back-before-the-stop.md
+    - eng/android/picker-loop.sh
+  modify:
+    - tasks/TASK-1601-back-before-the-stop.md
+    - Engine.Tests/Pipeline/EmulatorLifeCycleTests.cs
+    - eng/android/picker-loop.sh
+    - eng/android/smoke-emulator.sh
+    - eng/test-floor.txt
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/roadmap.md
+    - docs/register.md
+    - docs/design/lane/done.json
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+  forbid:
+    - Engine.Core/**
+    - Engine.Contracts/**
+---
+
+# TASK-1601 — The test of the emulator waits for the stop of the activity before Back
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+Row P0.283 of `docs/design/order.md`. Run 51438539407 failed at attempt 1 on the emulator: "after the picker: the engine drew no
+frame in 60 seconds". That commit changed no program, and the cause was not known (ledger entry v0.624). The full log needs a sign-in.
+The public report shows that the program wrote no line after the picker: no lost surface, no background and no error.
+
+The idea to test: the script pressed Back before Android stopped the activity. SDL pauses only at the stop, so the same engine
+drew on. The script waits for the line of a new engine, which then never comes. The Home key had the same fault (TASK-0531).
+
+## Goal
+
+The cause is known from the lines of a log, and the test does not fail for this cause again.
+
+## Scope
+
+In: a loop that repeats the start, the picker and Back, the wait for the stop, and the lines that the next failure needs.
+
+Out: the program, if the loop shows that it is right.
+
+## Acceptance criteria
+
+- [ ] At least 20 starts with Back at once, and 20 with Back after the stop, ran on the emulator of the pipeline.
+- [ ] The lines of a run show the cause.
+- [ ] After the correction, 20 starts of 20 draw document 1 with a new engine.
+- [ ] The smoke test does not call the loop on main.
+
+## Progress
+
+- 2026-12-25: opened on the branch `p0283-emulator-start`, in the lane S2. The loop and the wait for the stop are written.
