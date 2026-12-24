@@ -1,9 +1,9 @@
 {
   "about": "Expected answers of B2.0 for B2.1: five bad data sheets and their two good controls. The texts are in the folder sheets. Only TASK-0649, or a task that corrects an answer, changes this file.",
-  "rule": "The command AddDataSheet gets the text of the file. A refused sheet leaves the document as it was: no sheet, no entry in the log, no event of a new sheet. The message names the line and the key. Line 1 is the first line of the file. Each value has one line, so the line does not depend on the member that the reader looks at.",
+  "rule": "The command AddDataSheet gets the text of the file. A refused sheet leaves the document as it was: no sheet, no entry in the log, no event of a new sheet. The message names the line and the key. A text that is too large has only its code. Line 1 is the first line of the file. Each value has one line, so the line does not depend on the member that the reader looks at.",
   "calculation": "The line of the first value is 8: one line for each of \"{\", format, family, key, version, name and \"values\": [. So density is on line 8, stiffnessBending on 9, softening on 10, strainMany on 11.",
   "cases": [
-    {"case":"DAT-10","file":"sheets/DAT-10.json","accepted":true,"why":"The good control. Each other file differs from it in one place."},
+    {"case":"DAT-10","file":"sheets/DAT-10.json","accepted":true,"why":"The good control. DAT-11 to DAT-14 differ from it in one value, which is one line."},
     {"case":"DAT-11","file":"sheets/DAT-11.json","accepted":false,"code":"E-DATA-SHEET-INVALID","line":9,"key":"stiffnessBending","fault":"low is above high","calculation":"2910 - 2360 = 550 MPa above","source":"registry.md 3.1; vis-montage 4.1, min <= max","danger":"The low side of the stiffness is too high by 550 MPa, so a force is too large by 2910 / 2360 = 1.233."},
     {"case":"DAT-12","file":"sheets/DAT-12.json","accepted":false,"code":"E-DATA-SHEET-INVALID","line":8,"key":"density","fault":"the unit g/cm^3 is not in the table: the text is g/cm3","calculation":"compare with units.json: 0 equal texts","source":"registry.md 3.1 and 10.2","danger":"1.24 read as kg/m3 gives a mass 1240 / 1.24 = 1000 times too small."},
     {"case":"DAT-13","file":"sheets/DAT-13.json","accepted":false,"code":"E-DATA-SHEET-INVALID","line":10,"key":"softening","fault":"the state guess is not one of the nine states: the old word guess is now supposed","calculation":"compare with standard, sheet, published, measured, typed, chosen, supposed, unconfirmed, unknown: 0 equal texts","source":"registry.md 3.2","danger":"A guess that is taken as a state that can prove gives a false bon."},
@@ -16,7 +16,8 @@
     "The members of a value have the names of registry.md 3.1 with a small first letter, as the parameters of SetDataValue.",
     "format and version are JSON numbers. Each number of a value is a decimal text (registry.md 1, rule 5).",
     "The size is counted in bytes of UTF-8. The base is one line with sorted members and no space, so the given text and the canonical text have the same size. When they differ, the larger one decides: that refuses more.",
-    "A list of errors can hold more than one line. Here each file has one fault, so the list has one line."
+    "A list of errors can hold more than one line. Here each file has one fault, so the list has one line.",
+    "registry.md 9 also has E-DATA-VALUE-INVALID. It is the code of SetDataValue. A bad value inside a sheet makes the sheet bad: electronique 2 and pieces-reliees 6 give E-DATA-SHEET-INVALID."
   ],
   "notHere": [
     "A mean as the low side is DAT-105, of the row S1.0. A filling as typed is DAT-111. The rules of a screw (corners, head, lengths) are the five sheets of B11.2."

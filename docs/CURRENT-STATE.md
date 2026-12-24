@@ -19922,3 +19922,25 @@ item 6, already asked for the correct result, so the code changes and the decisi
 New tests: 5 (two tests, with three shapes and two shapes). The test list holds 4265 (2627 in `Engine.Tests`). Each of the five failed
 before the correction. The review by another agent found the second fault. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
 2 low. Run 51672125688 of `354bd337` on main passed. The run of `ba49a69c` goes on.
+
+## v0.636 — The expected answers of block B2 exist before its code (B2.0, TASK-0649)
+
+The rows B2.1 and B2.4 get their answers from `Engine.Tests/Data/Cases/`. Their programmer must not change them. No program of the app
+changes, and no test reads these files yet.
+
+- `units.json`: the 44 units of `docs/design/registry.md` 10.2 with their exact factors, 13 conversions, and the dimension of each
+  key of a data sheet. A unit of another dimension is refused. Six units were absent and join the table: mH, deg/s, deg/m, K/W, N.m/A and mT.
+- `bad-data-sheets.json`: five bad sheets with their code, and two good controls. Four have their line and their key too.
+  The plan did not name the five faults: a low side above the high side, a unit, a state and a member that do not exist, and a text of 65,537 bytes.
+- `thin-wall.json`: a wall of 1.0 mm for a limit of 1.2 mm is refused, and 0.2 mm is missing. A wall of 1.2 mm is good. A wall with no
+  limit is not verified.
+
+A second agent calculated each answer again from the plan and did not see the first numbers. Each number, code, line and word agreed, with
+one difference: the first list had five absent units, and the second had mT too (the magnet of the sensor AS5600, 30 to 90 mT). A third
+agent also added mT, so the file has it. The third agent alone also added kg.cm, kg.cm/A, mohm, um and bit/s. The file gives the reason
+why they stay out: the first four are finite decimals in the units of the table, and the last one is no value of a data sheet. A review
+by a fourth agent asked for the refusal of another dimension. The second agent calculated these cases too. It gave a text value the unit 1,
+and the file takes this stricter reading.
+
+New tests: 0. The test list holds 4265 (2627 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low.
