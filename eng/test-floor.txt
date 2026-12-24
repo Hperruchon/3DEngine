@@ -4,9 +4,9 @@
 # macos). A task that adds or removes tests sets the new count in the same commit.
 # This file is a gate file.
 # On Linux the step "Test" leaves out the gates that the job of the write set runs (ADR-0290).
-Engine.Tests 1958 linux=2074
+Engine.Tests 1988 linux=2104
 3DEngine.Tests 405
 # The verification spike of the vision library (ADR-0042, TASK-0145).
 3DEngine.VisionTests 3
 # The image test runs on Ubuntu only (ADR-0025 item 4, R-0040).
-3DEngine.ImageTests 1150 linux=1230
+3DEngine.ImageTests 1157 linux=1237
