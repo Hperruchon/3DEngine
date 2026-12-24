@@ -19809,9 +19809,19 @@ changes at each update of the app. The owner said yes to two scheduled tasks of 
 item 6). No program of the app changes.
 
 - `lane.js due` is the first command of a session that such a task starts. It takes the lane and prints the session number, or it
-  exits with 2: a session holds the lane, or the lane waits and a session looked less than 24 hours ago.
+  exits with 2: a session holds the lane, or the lane waits for less than 24 hours. With 1, it had an error and
+  the lane is not taken.
 - `eng/lane/restart.js`, which v0.625 added, and its tests leave.
+- Another agent reviewed the two tasks and the tool of v0.625: 12 findings, two of them high. Each one is corrected. A row started
+  when its need was Done in a branch and not on main. Thirteen other rows started before P0.286, which must run alone and before
+  new files come; now no row starts when P0.286 can start.
+- The tool also keeps the folder of each lane, and it refuses a second folder. It keeps the rows on main, so an older worktree does
+  not take a row two times. An open row keeps its shared files in its file. A repair, which is not in the plan, names its files.
+- A waiting file that is not good, and a lock from the future after a change of the clock, do not close a lane any more.
 - The two tasks are settings of the PC of the owner. A session makes them after the merge, and this entry does not prove them.
 
-New tests: 5, and 8 leave. The test list holds 4186 (2548 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
+The real tool played the real rows from the first to the last in a copy of the data: 331 rows closed, and the five parked rows stay.
+No real scheduled session is shown.
+
+New tests: 16, and 8 leave. The test list holds 4197 (2559 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low.

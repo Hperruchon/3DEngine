@@ -5,8 +5,9 @@ using Engine.Tests.Governance;
 
 namespace Engine.Tests.Pipeline;
 
-// ADR-0289 (TASK-0640): the tool of the lanes, eng/lane/lane.js, and the data of the rows, docs/design/lane/. Each test has its own folder of locks, its own rows and its own time, so it reads no
-// lock of a real session. Only the tests of the last part read the real rows.
+// ADR-0289 (TASK-0640, TASK-0642): the tool of the lanes, eng/lane/lane.js, and the data of the rows, docs/design/lane/. Each test
+// has its own folder of locks, its own rows, its own worktrees and its own time, so it reads no lock of a real session. Only the
+// tests of the last part read the real rows.
 public sealed class LaneToolTests : IDisposable
 {
     private const long Minute = 60_000;
@@ -25,6 +26,8 @@ public sealed class LaneToolTests : IDisposable
     {
         Directory.CreateDirectory(Locks);
         Directory.CreateDirectory(Data);
+        Directory.CreateDirectory(Path.Combine(_root, "B"));
+        Directory.CreateDirectory(Path.Combine(_root, "S"));
         File.WriteAllText(Path.Combine(Data, "packages-b.js"), Rows("B",
             Row("B1.1", "", "D"), Row("B1.2", "", "U"), Row("B1.3", "'S3.12'", ""), Row("B2.1", "'B1.1'", "R"), Row("P0.286", "'B2.1'", "")));
         File.WriteAllText(Path.Combine(Data, "packages-s.js"), Rows("S",
@@ -39,7 +42,11 @@ public sealed class LaneToolTests : IDisposable
     private static string Rows(string lane, params string[] rows)
         => $"module.exports=[{{id:'{lane}1',lane:'{lane}',sheet:'a sheet',rows:[{string.Join(',', rows)}]}}];";
 
+    // A command for a lane runs in the worktree of this lane.
     private Process Begin(string script, long time, string data, params string[] arguments)
+        => BeginIn(Path.Combine(_root, arguments.FirstOrDefault(argument => argument is "B" or "S") ?? "B"), script, time, data, arguments);
+
+    private Process BeginIn(string worktree, string script, long time, string data, params string[] arguments)
     {
         var start = new ProcessStartInfo("node") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         start.ArgumentList.Add(script);
@@ -47,6 +54,7 @@ public sealed class LaneToolTests : IDisposable
             start.ArgumentList.Add(argument);
         start.Environment["LANE_DIR"] = Locks;
         start.Environment["LANE_DATA"] = data;
+        start.Environment["LANE_FOLDER"] = worktree;
         start.Environment["LANE_NOW"] = time.ToString(CultureInfo.InvariantCulture);
         return Process.Start(start)!;
     }
@@ -82,6 +90,7 @@ public sealed class LaneToolTests : IDisposable
 
     private string Next(string lane, long time = Start) => Accepted(time, "next", lane).Split('\n').First(line => line.Contains(" | ", StringComparison.Ordinal)).Split(' ')[0];
 
+    // The rows that are Done in the worktree of the test.
     private void Done(params string[] rows) => File.WriteAllText(Path.Combine(Data, "done.json"), JsonSerializer.Serialize(rows));
 
     private void Lock(string name, string text) => File.WriteAllText(Path.Combine(Locks, name), text);
@@ -93,7 +102,7 @@ public sealed class LaneToolTests : IDisposable
     {
         var first = Accepted(Start, "take", "B");
         Assert.Matches(@"^\d{9}$", first);
-        Refused("It is alive", Start + 44 * Minute, "take", "B");
+        Refused("It is alive. If \"due\" or \"take\" gave you this number, the lock is yours", Start + 44 * Minute, "take", "B");
         Accepted(Start + 44 * Minute, "mine", "B", first);
 
         // "mine" wrote the time again, so the lock is alive 45 minutes more.
@@ -117,11 +126,13 @@ public sealed class LaneToolTests : IDisposable
         Accepted(Start, "lock", name, "two");
     }
 
-    [Fact]
-    public void One_Of_Many_Sessions_That_Take_A_Dead_Lane_At_The_Same_Time_Gets_It()
+    [Theory]
+    [InlineData("take")]
+    [InlineData("due")]
+    public void One_Of_Many_Sessions_That_Take_A_Dead_Lane_At_The_Same_Time_Gets_It(string command)
     {
         Accepted(Start, "take", "B", "old");
-        var results = Enumerable.Range(0, 8).Select(_ => Begin(Tool("lane.js"), Start + Hour, Data, "take", "B")).ToArray().Select(End).ToArray();
+        var results = Enumerable.Range(0, 8).Select(_ => Begin(Tool("lane.js"), Start + Hour, Data, command, "B")).ToArray().Select(End).ToArray();
         var winner = Assert.Single(results, result => result.Exit == 0);
         Accepted(Start + Hour, "mine", "B", winner.Output);
     }
@@ -151,6 +162,38 @@ public sealed class LaneToolTests : IDisposable
         Accepted(Start, "mine", "B", session);
     }
 
+    // The clock of the PC went back: the time of the lock is later than now.
+    [Fact]
+    public void A_Lock_That_Comes_From_The_Future_Is_A_Dead_Lock()
+    {
+        Accepted(Start + 4 * Minute, "take", "B", "later");
+        Refused("It is alive", Start, "take", "B", "b");
+        Accepted(Start + 100 * Hour, "take", "S", "later");
+        Accepted(Start, "take", "S", "s");
+    }
+
+    // Two sessions in one folder change the same files, and no lock sees it.
+    [Fact]
+    public void A_Lane_Works_In_Its_Own_Worktree_Only()
+    {
+        (int Exit, string Output) In(string folder, params string[] arguments) => End(BeginIn(Path.Combine(_root, folder), Tool("lane.js"), Start, Data, arguments));
+
+        Accepted(Start, "take", "B", "b");
+        foreach (var command in (string[][])[["take", "B", "b"], ["mine", "B", "b"], ["start", "B", "b", "B1.1"], ["due", "B"]])
+        {
+            var (exit, output) = In("data", command);
+            Assert.True(exit is 1 or 2, output);
+        }
+
+        Assert.Contains($"Lane B works in {Path.Combine(_root, "B")}", In("data", "mine", "B", "b").Output, StringComparison.Ordinal);
+        Assert.Contains("This folder is the worktree of lane B", In("B", "due", "S").Output, StringComparison.Ordinal);
+        Assert.Equal(1, In("B", "take", "S").Exit);
+
+        // A lane whose worktree does not exist any more takes the folder of its next session.
+        Directory.Delete(Path.Combine(_root, "B"));
+        Assert.Equal(0, In("data", "mine", "B", "b").Exit);
+    }
+
     // ---- The next row
 
     [Fact]
@@ -163,8 +206,58 @@ public sealed class LaneToolTests : IDisposable
         Assert.Equal(2, exit);
         Assert.Contains("B2.1: it needs B1.1", output, StringComparison.Ordinal);
         Refused("it needs B1.1", Start, "start", "B", "b", "B2.1");
+
+        // The row is Done in its branch. Its branch is not on main: the row that needs it still waits.
         Done("B1.1", "B1.2");
+        Refused("it needs B1.1", Start, "start", "B", "b", "B2.1");
+        Accepted(Start, "merged", "B", "b", "B1.1");
         Assert.Equal("B2.1", Next("B"));
+    }
+
+    // The other worktree, or an older branch, does not have the row in its done.json before it takes main.
+    [Fact]
+    public void A_Merged_Row_Is_Not_Given_Again_In_A_Worktree_That_Is_Older_Than_The_Merge()
+    {
+        Accepted(Start, "take", "B", "b");
+        Accepted(Start, "start", "B", "b", "B1.1");
+        Refused("done.json of this worktree does not hold the row B1.1", Start, "merged", "B", "b", "B1.1");
+        Done("B1.1");
+        Accepted(Start, "merged", "B", "b", "B1.1");
+        Refused("does not have the row B1.1 open", Start, "merged", "B", "b", "B1.1");
+
+        Done();
+        Assert.Equal("B1.2", Next("B"));
+        Refused("is Done", Start, "start", "B", "b", "B1.1");
+        Refused("Take main first", Start, "start", "B", "b", "B2.1");
+    }
+
+    // A lane cuts a row and adds a number. The other worktree does not have this row in its plan yet.
+    [Fact]
+    public void An_Open_Row_That_This_Worktree_Does_Not_Know_Holds_Its_Shared_Files()
+    {
+        Done("S3.12");
+        Lock("open-B.json", "[{\"id\":\"B1.99\",\"letters\":[\"D\"],\"block\":\"B1\"}]");
+        Assert.Contains("S3.13: the other lane holds the shared files D (B1.99)", Accepted(Start, "next", "S"), StringComparison.Ordinal);
+        Assert.Equal("S3.14", Next("S"));
+    }
+
+    [Fact]
+    public void A_Repair_That_Is_Not_In_The_Plan_Holds_The_Shared_Files_That_It_Names()
+    {
+        Done("S3.12");
+        Accepted(Start, "take", "B", "b");
+        Accepted(Start, "take", "S", "s");
+        Refused("Unknown row: B1.99", Start, "start", "B", "b", "B1.99");
+        Refused("capital letters", Start, "start", "B", "b", "P0.290", "d");
+        Refused("Give no letters", Start, "start", "B", "b", "B1.1", "D");
+        Accepted(Start, "start", "B", "b", "P0.290", "D");
+        Refused("holds the shared files D (P0.290)", Start, "start", "S", "s", "S3.13");
+        Refused("holds the shared files D (P0.290)", Start, "start", "S", "s", "P0.500", "D");
+        Accepted(Start, "start", "S", "s", "P0.500");
+        Accepted(Start, "merged", "B", "b", "P0.290");
+        Refused("is Done", Start, "start", "B", "b", "P0.290", "D");
+        Accepted(Start, "give", "B", "b");
+        Accepted(Start, "start", "S", "s", "S3.13");
     }
 
     [Fact]
@@ -194,6 +287,7 @@ public sealed class LaneToolTests : IDisposable
         // A second open row keeps the files of the first one, and a dead session keeps the files of its branches.
         Accepted(Start, "start", "B", "b", "B1.2");
         Assert.Equal("S3.15", Next("S", Start + 2 * Hour));
+        Done("S3.12", "B1.1");
         Accepted(Start, "merged", "B", "b", "B1.1");
         Accepted(Start, "leave", "B", "b", "B1.2");
         Accepted(Start, "start", "B", "b", "B1.2");
@@ -224,14 +318,26 @@ public sealed class LaneToolTests : IDisposable
     [Fact]
     public void The_Row_That_Changes_Each_File_Runs_Alone()
     {
-        Done("B1.1", "B1.2", "B1.3", "B2.1", "S3.12");
+        Done("B1.1", "B1.2", "B1.3", "S3.12");
         Accepted(Start, "take", "S", "s");
         Accepted(Start, "take", "B", "b");
         Accepted(Start, "start", "S", "s", "S3.13");
+        Done("B1.1", "B1.2", "B1.3", "B2.1", "S3.12");
         Refused("it runs alone, and these rows are open: S3.13", Start, "start", "B", "b", "P0.286");
+
+        // Its needs are Done, so no other row starts before it. A repair of main starts.
+        Refused("P0.286 is next, and it runs alone", Start, "start", "S", "s", "S3.14");
+        Accepted(Start, "start", "S", "s", "P0.500");
+        Accepted(Start, "merged", "S", "s", "P0.500");
+        Done("B1.1", "B1.2", "B1.3", "B2.1", "S3.12", "S3.13");
         Accepted(Start, "merged", "S", "s", "S3.13");
         Accepted(Start, "start", "B", "b", "P0.286");
         Refused("P0.286 runs alone", Start, "start", "S", "s", "S3.14");
+        Refused("P0.286 runs alone", Start, "start", "S", "s", "P0.501");
+        Accepted(Start, "leave", "B", "b", "P0.286");
+        Assert.Contains("P0.286 is next", Lane(Start, "next", "S").Output, StringComparison.Ordinal);
+        Accepted(Start, "park", "P0.286", "two", "failures");
+        Accepted(Start, "start", "S", "s", "S3.14");
     }
 
     [Fact]
@@ -311,21 +417,28 @@ public sealed class LaneToolTests : IDisposable
     [Fact]
     public void A_Lane_That_Waits_Gets_One_Session_Each_24_Hours_Until_The_Thing_Arrives()
     {
+        void Wait(long time, string session)
+        {
+            Accepted(time, "wait", "S", session, "an answer, B1.1", "no", "row", "is", "free");
+            Accepted(time, "give", "S", session);
+        }
+
         Accepted(Start, "take", "S", "s");
-        Accepted(Start, "wait", "S", "s", "B1.1,an answer", "no", "row", "is", "free");
-        Accepted(Start, "give", "S", "s");
+        Wait(Start, "s");
         Assert.Equal("B", Due(Start + 23 * Hour));
         Assert.Equal("BS", Due(Start + 25 * Hour));
 
-        // The look of this day is written: the next one comes 24 hours after it.
-        Accepted(Start + 25 * Hour, "give", "S", Accepted(Start + 25 * Hour, "due", "S"));
+        // A session that looked and found nothing waits again. A session that stopped during its look has a next one.
+        var look = Accepted(Start + 25 * Hour, "due", "S");
+        Assert.Equal("BS", Due(Start + 26 * Hour));
+        Wait(Start + 25 * Hour, look);
         Assert.Equal("B", Due(Start + 48 * Hour));
         Assert.Equal("BS", Due(Start + 50 * Hour));
 
         // The other lane merges the row that the file names.
+        Done("B1.1", "B1.2");
         Accepted(Start, "take", "B", "b");
-        Accepted(Start, "start", "B", "b", "B1.2");
-        Accepted(Start, "start", "B", "b", "B1.1");
+        Lock("open-B.json", "[{\"id\":\"B1.1\",\"letters\":[\"D\"],\"block\":\"B1\"},{\"id\":\"B1.2\",\"letters\":[\"U\"],\"block\":\"B1\"}]");
         Accepted(Start, "merged", "B", "b", "B1.2");
         Accepted(Start, "give", "B", "b");
         Assert.Equal("B", Due(Start + 30 * Hour));
@@ -333,6 +446,38 @@ public sealed class LaneToolTests : IDisposable
         Accepted(Start, "merged", "B", "b", "B1.1");
         Accepted(Start, "give", "B", "b");
         Assert.Equal("BS", Due(Start + 30 * Hour));
+
+        // The row is on main, so there is nothing to wait for.
+        Accepted(Start, "take", "S", "s");
+        Refused("These rows are on main: B1.1", Start, "wait", "S", "s", "B1.1", "reason");
+        Refused("Missing argument", Start, "wait", "S", "s", " , ", "reason");
+    }
+
+    // A file that is not good must not close the lane for ever.
+    [Theory]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("{\"time\":1800000000000,\"for\":\"B1.1\"}")]
+    public void A_Waiting_File_That_Is_Not_Good_Does_Not_Close_The_Lane(string text)
+    {
+        Lock("waiting-B.json", text);
+        Accepted(Start, "status");
+        Accepted(Start, "due", "B");
+        Assert.False(File.Exists(Path.Combine(Locks, "waiting-B.json")));
+    }
+
+    // The branch that held the shared files is left: the lane that waits for this row can start now.
+    [Fact]
+    public void The_Wait_Ends_When_The_Other_Lane_Leaves_The_Row()
+    {
+        Accepted(Start, "take", "B", "b");
+        Accepted(Start, "start", "B", "b", "B1.1");
+        Accepted(Start, "take", "S", "s");
+        Accepted(Start, "wait", "S", "s", "B1.1", "reason");
+        Assert.True(File.Exists(Path.Combine(Locks, "waiting-S.json")));
+        Accepted(Start, "leave", "B", "b", "B1.1");
+        Assert.False(File.Exists(Path.Combine(Locks, "waiting-S.json")));
     }
 
     [Theory]

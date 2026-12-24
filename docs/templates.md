@@ -316,7 +316,7 @@ jobs; each other failed step or a second attempt stays red. Its log names each r
 (ADR-0173, TASK-0417). `LostRunnerTests` checks the choice with five saved runs.
 
 `LaneToolTests` runs `eng/lane/lane.js` with its own folder of locks and its own time
-(ADR-0289, TASK-0640). It fails when two sessions can hold one lane, when a row starts before its needs, before the visit of the owner at the stop
+(ADR-0289, TASK-0640). It fails when two sessions can hold one lane or work in one folder, when a row starts before its needs are merged, before the visit of the owner at the stop
 row that it needs, or while the other lane holds its shared files, when the scheduled task gets a lane that is
 alive or that waits, or when `docs/design/order.md` is not the output of its data.
 

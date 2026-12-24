@@ -5,7 +5,7 @@ status: Done
 phase: P0.290
 opened: 2026-12-24
 depends-on: [0640]
-governed-by: []
+governed-by: [0275]
 writes:
   create:
     - tasks/TASK-0641-a-gate-does-not-read-other-worktrees.md

@@ -1,17 +1,18 @@
 ---
 id: 0642
 title: Two scheduled tasks of the Claude app start the lanes again
-status: Done
+status: Active
 phase: P0.291
 opened: 2026-12-24
 depends-on: [0641]
-governed-by: []
+governed-by: [0173, 0275, 0289]
 writes:
   create:
     - tasks/TASK-0642-the-claude-app-starts-the-lanes-again.md
   modify:
     - tasks/TASK-0642-the-claude-app-starts-the-lanes-again.md
     - tasks/TASK-0640-rules-and-tools-of-the-run.md
+    - tasks/TASK-0641-a-gate-does-not-read-other-worktrees.md
     - Engine.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -48,7 +49,8 @@ A session that a scheduled task starts knows with one command if it must work, a
 
 ## Scope
 
-In: the command `lane.js due`, the removal of `eng/lane/restart.js` and of its tests, and the texts on the restart.
+In: the command `lane.js due`, the removal of `eng/lane/restart.js` and of its tests, the texts on the restart, and the findings of
+the review of another agent on the tool.
 
 Out: the two scheduled tasks. They are settings of the PC, and a session makes them after the merge.
 
@@ -57,6 +59,9 @@ Out: the two scheduled tasks. They are settings of the PC, and a session makes t
 - [x] `lane.js due` takes a lane with no live session. It takes no lane that is alive.
 - [x] A lane that waits gets one session each 24 hours, until the thing that it waits for arrives.
 - [x] No file names `restart.js` as a program that exists.
+- [x] A row starts only when its needs are on main, and no row starts before P0.286 when P0.286 can start.
+- [x] A lane works in one folder only, and the two lanes never work in the same folder.
+- [x] The real tool plays the real rows to the end.
 
 ## Outcome
 
@@ -72,4 +77,4 @@ Self-review: the diff was read line by line. The list `create` of TASK-0640 no l
 
 ## Progress
 
-- 2026-12-24: opened and closed at v0.627 on the branch `p0290-old-worktrees`.
+- 2026-12-24: opened on the branch `p0290-old-worktrees`. Another agent gave 12 findings, and the task was active again for them.

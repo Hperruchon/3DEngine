@@ -49,7 +49,7 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 
 ## Ce qui attend l'auteur
 
-- Laisser l'app Claude ouverte et le PC allumé : deux tâches planifiées de l'app relancent le travail.
+- Laisser l'app Claude ouverte et le PC allumé : deux tâches planifiées de l'app, une par file, doivent relancer le travail.
 - Venir essayer l'app aux grands arrêts : la page de chaque arrêt dit quoi essayer.
 - Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.
 - Dire quels anciens projets peuvent servir de test public.

@@ -13,7 +13,7 @@ affects:
   - docs/design/order.md
   - docs/design/lane/**
 enforced-by: Engine.Tests/Pipeline/LaneToolTests.cs
-notes: Phase P0.271, TASK-0640; item 6 of P0.291, TASK-0642. The owner gave the go on 2026-12-24. Governance only.
+notes: Phase P0.271, TASK-0640; items 2, 3, 4 and 6 of P0.291, TASK-0642. The owner gave the go on 2026-12-24. Governance only.
 ---
 
 # ADR-0289 — The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run
@@ -38,25 +38,29 @@ folder is the one place that each worktree of one clone shares.
 1. **The go.** The code of the app can start (amends ADR-0288 item 10). `docs/design/order.md` is the order of work: the rows,
    their needs, the shared files, the stops and the rules of the run. Its section 3 holds the text that the owner accepted.
 2. **Two lanes.** Lane B holds the rows of the boxes, and lane S holds the rows of the calculation. One lane has one worktree
-   and one live session. If the two lanes need the same shared files, lane B goes first.
+   and one live session. The tool keeps the folder of each lane and refuses a session in another folder. If the two lanes need the same shared files, lane B goes first.
 3. **Locks.** `eng/lane/lane.js` keeps the locks in the folder `lanes` of the common git folder. A session takes its lane and
-   gets a session number. It writes the time again at least each 20 minutes. A lock older than 45 minutes is dead, and another
-   session can take it. A session whose number is not in the lock stops at once and changes nothing. The locks `merge`,
+   gets a session number. It writes the time again at least each 20 minutes. A lock older than 45 minutes, or more than 5 minutes in
+   the future, is dead, and another session can take it. A session whose number is not in the lock stops at once and changes nothing. The locks `merge`,
    `review` and `plan` follow the same rule. Each command reads and writes the files of the locks alone, so two sessions
    cannot take one lock at the same time.
 4. **The next row.** `lane.js next` gives the first row of the lane that is not Done, not open and not parked, whose needs are
-   Done, and whose shared files the other lane does not hold. `lane.js start` opens the row, and it checks the same rule again.
+   on main, and whose shared files the other lane does not hold. The file `merged.json` in the folder of the locks holds the rows
+   on main, so a worktree that is older than a merge does not take a row two times. `lane.js start` opens the row, and it checks the same rule again.
    An open row holds its shared files until `merged` or `leave`, also when its session stopped: its branch still exists. A lane
-   with no row left takes a row of the other lane. Row P0.286 changes each file, so it runs alone. `docs/design/lane/done.json` holds the rows that are Done. A task adds its row to this
+   with no row left takes a row of the other lane. Row P0.286 changes each file, so it runs alone, and no other row starts when its needs are Done.
+   A repair has no line in the order: `lane.js start` takes its number and the letters of its shared files. `docs/design/lane/done.json` holds the rows that are Done. A task adds its row to this
    file when it closes. `docs/design/lane/parked-rows.json` holds the rows that wait for the key of the owner, for his own wish,
    or for another way after two failures.
 5. **A stop row and the visit of the owner are two facts.** A stop row is Done when its page is merged. A row that needs a stop
    row waits until the file `visits.json` in the folder of the locks names that stop. The session that gets the answer of the
    owner writes it, with the date and his words.
 6. **The restart.** Each lane has a scheduled task in the Claude app of the PC, which starts a session each 30 minutes. The
-   session runs `lane.js due` first. This command takes the lane and prints a session number, or it says that no session is
-   necessary: a session holds the lane, or the lane waits and a session looked less than 24 hours ago. The owner permitted the
-   two tasks on 2026-12-24 (Q82), and he can switch them off or delete them. No task puts the PC to sleep or wakes it.
+   session goes to the worktree of its lane and runs `lane.js due` first. This command takes the lane and prints a session number,
+   or it says that no session is necessary: a session holds the lane, or the lane waits for less than 24 hours. A session that
+   looks and finds nothing writes again that the lane waits. The tasks are settings of the app and not files of the repository. The owner permitted the
+   two tasks on 2026-12-24 (Q82), and he can switch them off or delete
+   them. No task puts the PC to sleep or wakes it.
 7. **Decisions during the run.** Another agent accepts a new or changed decision, on three conditions: it breaks no promise of
    the charter, each old project opens with the same design, and it adds no external component. The owner alone still decides
    when the form of the saved files, the result of an old design or the role of the agent changes, except the three changes
@@ -96,4 +100,5 @@ projects, which item 7 needs for a decision that adds saved data.
 
 - 2026-12-24 · TASK-0640 · Accepted, from the go of the owner of 2026-12-24.
 - 2026-12-24 · TASK-0642 · Item 6: two scheduled tasks of the Claude app and `lane.js due` replace a scheduled task of Windows and
-  its program, with the yes of the owner (Q82).
+  its program, with the yes of the owner (Q82). Items 2, 3 and 4: the folder of a lane, the rows on main, the rows before P0.286 and
+  the repairs, after the review of another agent.
