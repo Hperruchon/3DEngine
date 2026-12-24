@@ -19922,3 +19922,25 @@ item 6, already asked for the correct result, so the code changes and the decisi
 New tests: 5 (two tests, with three shapes and two shapes). The test list holds 4265 (2627 in `Engine.Tests`). Each of the five failed
 before the correction. The review by another agent found the second fault. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
 2 low. Run 51672125688 of `354bd337` on main passed. The run of `ba49a69c` goes on.
+
+## v0.632 — The three programs that check our numbers have a pin and a checked download (P0.282, TASK-1200)
+
+We write our own calculation of motion, strength and electric boards, and free programs check it, only in our tests. A program of
+another version gives other numbers. So `eng/judges/` now holds the pin of each one, and it refuses each other file (ADR-0600, which
+amends ADR-0207 item 8). No program of the app changes.
+
+- `eng/judges/get.js` downloads MuJoCo 4.2.0, CalculiX 2.24 or KiCad 10.0.9 from its maker, compares the size and the SHA-256, and only
+  then unpacks. The unpacked program must have its own pinned SHA-256 and print the pinned version.
+- `eng/judges/check.js` says what is on the PC, with no network. A program that is absent never counts as a pass.
+- On the PC of the owner, MuJoCo prints 4.2.0 and CalculiX prints 2.24. The file of KiCad has its checksum and the valid signature of
+  its maker. It is not installed: S9.15 does it.
+- CalculiX has no published checksum. Its pin comes from the first download, so nothing proves that first file. Of its three solvers, only
+  `ccx_i4_static.exe` needs no library of Intel.
+- No judge solved a case yet: the rows S2.7, S8.13 and S9.15 do it.
+
+A review by another agent found no critical and no high fault. It gave 4 medium and 9 low findings, and this change corrects each one.
+The most important: a changed program in the unpacked folder still counted as the pinned one.
+
+New tests: 12, with 16 cases in Node.js. The test list holds 4277 (2639 in `Engine.Tests`). 50 planted faults of 50 made a case fail.
+Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c`
+on main passed at its second attempt, because GitHub gave no macOS runner to the first one. Run 51680107455 of `654170fc` goes on, for the same reason.

@@ -319,6 +319,10 @@ jobs; each other failed step or a second attempt stays red. Its log names each r
 tests of a project that uses the changed project, when a file that no rule knows leaves a test out, when `slow-tests.txt` names a
 test or a path that does not exist, or when a part that fails or runs no test gives a pass.
 
+`JudgeToolTests` runs `eng/judges/cases/get-and-check.js` with a small file and a server of its own (ADR-0600, TASK-1200). It fails when
+a file with another size, checksum, signature or version is accepted, when a file of a judge goes into a repository, when an absent
+judge counts as a pass, or when a pin differs from the three programs that the owner permitted. No test starts a real judge.
+
 `LaneToolTests` runs `eng/lane/lane.js` with its own folder of locks and its own time
 (ADR-0289, TASK-0640). It fails when two sessions can hold one lane or work in one folder, when a row starts before its needs are merged, before the visit of the owner at the stop
 row that it needs, or while another lane holds its shared files, when two lanes of one list take one row, when the scheduled task gets a lane that is
