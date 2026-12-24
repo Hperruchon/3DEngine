@@ -1,7 +1,7 @@
 ---
 id: 0646
 title: Four lanes work at the same time, two for each list of rows
-status: Active
+status: Done
 phase: P0.294
 opened: 2026-12-24
 depends-on: [0642, 0644]
