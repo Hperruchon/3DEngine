@@ -79,7 +79,9 @@ a Ready task implements is the one exception, until that task closes.
 2. The owner accepts each change to a section "Decision", as the owner accepts an ADR. A change to
    "Context", "Consequences", "History" or the front matter needs no acceptance. `docs/CHARTER.md`,
    section "How to decide", rule 2, gives the one exception: information that is only added to the
-   saved files. `CLAUDE.md`, section "Stop and ask", gives its conditions.
+   saved files. `CLAUDE.md`, section "Stop and ask", gives its conditions. For the time of the run of
+   `docs/design/order.md`, ADR-0289 gives a second exception: another agent accepts a new or changed decision that
+   breaks no promise of the charter, opens each old project with the same design and adds no external component.
 3. Write a separate ADR when a decision is new, or when the change needs its own context. It then
    supersedes the old record, or it amends the old record and the old text changes in the same
    commit. "Amended" means: the amending ADR holds the why, and the base ADR holds the current what.
@@ -312,6 +314,11 @@ run failed only because GitHub gave a job no runner, or because a known fault of
 upload or a download of an artifact (TASK-0435), `eng/lost-runner.js` starts one re-run of the failed
 jobs; each other failed step or a second attempt stays red. Its log names each run and its attempt for the ledger
 (ADR-0173, TASK-0417). `LostRunnerTests` checks the choice with five saved runs.
+
+`LaneToolTests` runs `eng/lane/lane.js` and `eng/lane/restart.js` with its own folder of locks and its own time
+(ADR-0289, TASK-0640). It fails when two sessions can hold one lane, when a row starts before its needs, before the visit of the owner at the stop
+row that it needs, or while the other lane holds its shared files, when the scheduled task starts a session for a lane that is
+alive or that waits, or when `docs/design/order.md` is not the output of its data.
 
 The job `write-set-gate` then runs `eng/repo-gates` from the same checkout of `main` on the judged
 checkout (TASK-0064). When the judged commits change a source of that program, the job builds the

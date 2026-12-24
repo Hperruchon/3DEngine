@@ -19759,3 +19759,36 @@ New tests: 0. The test list holds 4151 (2513 in `Engine.Tests`). Open entries: 1
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.623, run 51438539407 of `77f14c9c` failed at attempt 1 on the emulator:
 "after the picker: the engine drew no frame in 60 seconds". That commit changed no program. Run 51440570925 of the same commit
 passed, and run 51442622204 of the merge `084e8ec2` passed. The cause is not known.
+
+## v0.625 — The owner gave the go, and the order of work and the tool of the two lanes are in the repository (P0.271, TASK-0640)
+
+The owner said on 2026-12-24 that the plan is finished, and he gave the go (ADR-0289, which amends ADR-0288 item 10). The code of
+the app can start. No program of the app changes in this entry.
+
+- `docs/design/order.md` is the order of work: 338 rows in two lanes, their needs, the shared files, the seven stops and the rules
+  of the run. `docs/design/lane/` holds its data, and `render.js` there writes the file. Row P0.272 adds the sheets that the rows
+  name.
+- `eng/lane/lane.js` keeps one lock for each lane in the folder `lanes` of the common git folder. A second session cannot take a
+  live lane. A lock is dead after 45 minutes, and the old session then fails at `lane.js mine`. `lane.js next B` prints the next
+  free row, and `lane.js start` opens it. A row waits for its needs, for the shared files that an open row of the other lane holds,
+  and for the visit of the owner at the stop row that it needs. `parked-rows.json` holds the five rows that wait for the key of
+  the owner or for a print of his own wish.
+- `eng/lane/restart.js` is the program of a scheduled task of the PC. It starts no session for a lane that is alive or that waits,
+  and it still starts the other lane. The scheduled task itself does not exist yet: the owner makes it with a session.
+- The review gate counts a row of the order as a product milestone: `B1.1` counts, and `B1.0` does not.
+- `CLAUDE.md` gives the date of the go and the file of the order. It says that another agent accepts a decision during the run on
+  three conditions, and that a ledger entry is permanent with two exceptions: the rename of P0.286 and a cleaning row.
+  `docs/fr/choix-faits-sans-toi.md` lists each choice that an agent makes for the owner.
+- A correction: `CLAUDE.md` said that a new command changes no file outside `Engine.Core/Commands/` and `HandlerCatalog.cs`.
+  The gate that it named fails only when a host names a command or a query. The sentence now says so.
+
+The first form of the tool had 22 findings from another agent: three high. A list `done.json` that did not parse was read as empty
+and lost its rows, `next` gave only one row, and a test became red when the owner was absent. The tool was written again. Then 41
+planted faults in copies of the tool, of the restart program and of the order each made a test of `LaneToolTests` fail, and 15
+copies with no fault passed. `[BS]\d+\.\d+` in the expression of the gate made 3 cases fail.
+
+Not shown: no real session was started by `restart.js`. The gate `AffectsCitationGateTests` fails in a checkout that holds old
+worktrees in `.claude/worktrees/`, because it reads their files. It passes in a clean checkout.
+
+New tests: 37. The test list holds 4188 (2550 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+0 critical, 0 high, 0 medium and 2 low. Run 51476469510 failed at attempts 1 and 2: GitHub gave no macOS runner.

@@ -406,8 +406,10 @@ public class CodebaseReviewGateTests
 
     // A phase of track R, K, P or V; a phase of track 0 starts with P0. A slice is a letter with an optional number
     // (R14e1, P8b1) or a point and a number (finding T147, TASK-0231).
+    // ADR-0289 (TASK-0640): a row of the order of work counts too, for example B1.1 or S10.9. A row that ends in ".0" holds
+    // the expected answers of its block, and it does not count.
     private static readonly Regex ProductPhase = new(
-        @"^(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?$", RegexOptions.Compiled);
+        @"^(?:(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?|[BS]\d+\.[1-9]\d*)$", RegexOptions.Compiled);
 
     internal static bool IsProductPhase(string phase) => ProductPhase.IsMatch(phase);
 
@@ -424,6 +426,13 @@ public class CodebaseReviewGateTests
     [InlineData("P0.85", false)]
     [InlineData("P0.91", false)]
     [InlineData("governance", false)]
+    [InlineData("B1.1", true)]
+    [InlineData("S10.9", true)]
+    [InlineData("B11.22", true)]
+    [InlineData("B1.0", false)]
+    [InlineData("S7.0", false)]
+    [InlineData("B1", false)]
+    [InlineData("B1.01", false)]
     public void A_Product_Phase_Is_A_Track_A_Number_And_An_Optional_Slice(string phase, bool product)
         => Assert.Equal(product, IsProductPhase(phase));
 

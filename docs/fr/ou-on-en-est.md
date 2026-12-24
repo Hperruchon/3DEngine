@@ -1,26 +1,28 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.624.
+Mis à jour le 24 décembre 2026, à la version v0.625.
 
 ## L'étape en cours : de petits objets imprimés
 
 Des boîtes et des outils, imprimés en PLA ou en PETG sur une Bambu Lab P1S. L'étape est finie quand un objet choisi se monte du
 premier coup, comme l'app l'avait prédit.
 
-**On prépare, et aucun code de l'app ne commence avant la fin du plan entier.** Le plan est détaillé jusqu'au bout, puis l'auteur dit
-oui.
+**Le plan est fini et l'auteur a donné le feu vert le 24 décembre 2026.** Le code de l'app commence, dans l'ordre du plan.
+L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait à la place de l'auteur sont sur la page
+[Choix faits sans toi](choix-faits-sans-toi.md).
 
 | Préparation | État |
 |---|---|
 | Le but | Validé le 22 décembre |
 | La charte, en une page | Validée le 22 décembre, dans le projet depuis le 23 : [la lire](charte.md) |
-| Les documents | Première étape faite et relue, la suite attend la fin du plan |
-| Le plan entier | En cours : chaque étape reçoit son ordre, sa preuve et sa règle d'arrêt |
-| La maquette de la fenêtre, pour PC et téléphone | Faite, l'auteur l'essaie et on corrige |
+| Les documents | Première étape faite et relue, le ménage vient avec les premières tâches |
+| Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
+| La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
+| Les règles du travail autonome | Faites : deux files de travail, leurs verrous et la relance automatique |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
 | Les cinq objets d'essai | Fiches écrites, il manque encore quelques tailles |
 
-Après le oui de l'auteur, deux travaux avancent en même temps :
+Depuis le oui de l'auteur, deux travaux avancent en même temps :
 
 1. **Les boîtes et les outils.** Le premier jalon corrige les contrôles, pour qu'un « bon » soit toujours vrai.
 2. **Notre propre calcul du mouvement.** Si les deux ont besoin de la même chose, les boîtes passent d'abord.
@@ -47,7 +49,8 @@ Ensuite viennent les machines et les drones, puis le mouvement du corps humain. 
 
 ## Ce qui attend l'auteur
 
-- Essayer la maquette, sur le PC et sur le téléphone.
+- Créer avec l'agent la tâche planifiée de Windows qui relance le travail.
+- Venir essayer l'app aux grands arrêts : la page de chaque arrêt dit quoi essayer.
 - Donner quelques photos de ses outils et de son stock : vis, inserts, filaments.
 - Dire quels anciens projets peuvent servir de test public.
 
