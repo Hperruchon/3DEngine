@@ -1,7 +1,7 @@
 ---
 id: 0650
 title: The expected answers of the rounds and the chamfers
-status: Active
+status: Done
 phase: B3.0
 opened: 2026-12-25
 depends-on: [0644]
