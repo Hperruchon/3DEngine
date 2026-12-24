@@ -19847,9 +19847,17 @@ the run of its branch on GitHub: about 7 minutes, and more than 15 when GitHub g
   change touches these files. A file that no rule knows runs each test.
 - `eng/repo-gates` takes `--part i/n`. Four parts at the same time take about 26 seconds, against 75 seconds for one.
 - A push starts the pipeline on `main` and on a branch `ci/<name>` only. While one run goes on, only the newest push waits.
-- On Linux the step "Test" leaves out the gates that the job of the write set runs in the same run.
+- On Linux the step "Test" leaves out the gates that the job of the write set runs in the same run. That job runs them also when its
+  judge refused a commit.
+- `eng/quick-check/readers.txt` lists the tests that read files of the repository as text. Such a test runs when one of its files
+  changes.
+- The quick check compares the number of tests with `eng/test-floor.txt`, and a skipped test is a fault. The tests that need files
+  of the owner do not run in it.
+- On `main` the judge, the range and the gates start at the same commit, the last one that the judge passed (amends ADR-0280).
 
-The first run of the quick check found a fault of this change: three files cited ADR-0290 before the record existed.
+The first run of the quick check found a fault of this change: three files cited ADR-0290 before the record existed. The trial run
+51667566065 on a branch `ci/p0292` found a second one: the counts held the four tests that need files of the owner. The review of
+another agent gave 12 findings, and this change corrects each of them.
 
-New tests: 25. The test list holds 4231 (2593 in `Engine.Tests`). 17 planted faults of 17 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 35. The test list holds 4241 (2603 in `Engine.Tests`). 27 planted faults of 27 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51664561231 of `5dd887bf` and run 51664845361 of `478fe3be` on main passed.

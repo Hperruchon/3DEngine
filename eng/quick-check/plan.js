@@ -3,6 +3,8 @@
 //
 // - A changed file of a project runs each test project that references this project, directly or through another project.
 // - A test of the list slow-tests.txt runs only when the change touches one of its paths, or its own source file.
+// - A test of the list readers.txt reads files of the repository as text. It runs when one of these files changes, also when the
+//   change touches no project of its own.
 // - A change of documents only runs the gates of the repository only.
 // - A file that no rule knows runs each test, with the slow ones. A doubt never removes a test.
 //
@@ -42,29 +44,40 @@ function projects(root) {
   return found;
 }
 
+// A path of a list is a file, a folder with all that it holds, or a pattern with "*".
 function matches(pattern, file) {
-  if (!pattern.includes('*')) return pattern === file;
+  if (!pattern.includes('*')) return pattern === file || file.startsWith(pattern.endsWith('/') ? pattern : `${pattern}/`);
   const expression = pattern.split('**').map(part => part.split('*')
     .map(text => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('.*');
   return new RegExp(`^${expression}$`).test(file);
 }
 
-function slowTests(root) {
+const projectOf = name => name.startsWith('ThreeDEngine.ImageTests.') ? '3DEngine.ImageTests' : name.startsWith('ThreeDEngine.') ? '3DEngine.Tests' : 'Engine.Tests';
+
+function readList(root, file) {
   const groups = {}, tests = [];
-  for (const raw of fs.readFileSync(path.join(root, 'eng/quick-check/slow-tests.txt'), 'utf8').split(/\r?\n/)) {
+  for (const raw of fs.readFileSync(path.join(root, 'eng/quick-check', file), 'utf8').split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim();
     if (!line) continue;
     const [name, paths] = line.split('|').map(part => part.trim());
-    if (!paths) throw new Error(`slow-tests.txt: no path in "${line}"`);
+    if (!paths) throw new Error(`${file}: no path in "${line}"`);
     const list = paths.split(/\s+/).flatMap(one => {
       if (!one.startsWith('@')) return [one];
-      if (!groups[one]) throw new Error(`slow-tests.txt: the group ${one} is not written before its use`);
+      if (!groups[one]) throw new Error(`${file}: the group ${one} is not written before its use`);
       return groups[one];
     });
     if (name.startsWith('@')) groups[name] = list;
-    else tests.push({ name, paths: list, project: name.startsWith('ThreeDEngine.ImageTests.') ? '3DEngine.ImageTests' : 'Engine.Tests' });
+    else tests.push({ name, paths: list, project: projectOf(name) });
   }
   return tests;
+}
+
+const slowTests = root => readList(root, 'slow-tests.txt');
+
+// Does one of the changed files belong to this test of a list: a path of its line, or its own source file?
+function near(test, changed) {
+  const own = `/${test.name.split('.').reverse().find(part => /^[A-Z][A-Za-z0-9]*Tests$/.test(part))}.cs`;
+  return changed.some(file => file.endsWith(own) || test.paths.some(one => matches(one, file)));
 }
 
 // "changed" holds paths from the root, with "/". The result: { all, projects: [{ name, without: [test] }], notes }.
@@ -77,7 +90,8 @@ function plan(root, changed) {
     const own = byFolder.find(p => file.startsWith(`${p.folder}/`));
     const linked = byFolder.filter(p => p !== own && p.links.some(link => matches(link, file)));
     for (const project of linked) touched.add(project.name);
-    if (own) { touched.add(own.name); code.push(file); }
+    // The tests of the scripts read files of the programs of eng/ too.
+    if (own) { touched.add(own.name); code.push(file); scripts ||= SCRIPTS.some(rule => rule.test(file)); }
     else if (DOCUMENTS.some(rule => rule.test(file))) continue;
     else if (SCRIPTS.some(rule => rule.test(file))) scripts = true;
     else { all = true; if (file !== '*') notes.push(`${file}: no rule knows this file, so each test runs`); }
@@ -89,23 +103,23 @@ function plan(root, changed) {
       if (!touched.has(project.name) && project.references.some(reference => touched.has(reference))) { touched.add(project.name); grew = true; }
   }
 
-  const slow = slowTests(root);
-  const near = test => all || changed.some(file => test.paths.some(one => file === one || file.startsWith(one.endsWith('/') ? one : `${one}/`))
-    || file.endsWith(`/${test.name.split('.').slice(-2).find(part => part.endsWith('Tests'))}.cs`));
+  const slow = slowTests(root), readers = readList(root, 'readers.txt');
+  const runs = test => all || near(test, changed);
   const chosen = [];
   for (const project of [...graph.values()].filter(p => p.test).sort((a, b) => a.name.localeCompare(b.name))) {
     const name = path.posix.basename(project.name, '.csproj');
     const mine = slow.filter(test => test.project === name);
-    const needed = mine.filter(near).map(test => test.name);
-    if (all || touched.has(project.name)) chosen.push({ name, file: project.name, without: mine.filter(test => !near(test)).map(test => test.name), with: needed });
-    // No code of the project changed: only the tests that read the changed scripts or documents.
-    else if (name === 'Engine.Tests' && (scripts || needed.length))
-      chosen.push({ name, file: project.name, only: [...(scripts ? ['Engine.Tests.Pipeline.'] : []), ...needed], without: mine.filter(test => !near(test)).map(test => test.name), with: needed });
+    const needed = mine.filter(runs).map(test => test.name), without = mine.filter(test => !runs(test)).map(test => test.name);
+    // No code of the project changed: only the tests that read the changed files.
+    const only = [...(scripts && name === 'Engine.Tests' ? ['Engine.Tests.Pipeline.'] : []), ...needed,
+      ...readers.filter(test => test.project === name && runs(test)).map(test => test.name)];
+    if (all || touched.has(project.name)) chosen.push({ name, file: project.name, without, with: needed });
+    else if (only.length) chosen.push({ name, file: project.name, only, without, with: needed });
   }
 
-  const phone = code.filter(file => /^3DEngine\.Android\//.test(file));
-  if (phone.length) notes.push('the change touches the phone, and no test of the PC covers it: read the job "Start the APK on the emulator" after the merge');
+  if ([...touched].some(project => project.startsWith('3DEngine.Android/')))
+    notes.push('the program of the phone holds this change, and no test of the PC starts it: read the job "Start the APK on the emulator" after the merge');
   return { all, projects: chosen, notes };
 }
 
-module.exports = { plan, projects, slowTests, matches };
+module.exports = { plan, projects, slowTests, readList, near, matches };

@@ -6,7 +6,7 @@ topic: Pipeline, run
 date: 2026-12-24
 supersedes: []
 superseded-by: []
-amends: ['0275']
+amends: ['0074', '0275', '0280']
 amended-by: []
 affects:
   - .github/workflows/ci.yml
@@ -37,9 +37,11 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
 1. **The condition of a merge.** A task merges to `main` when the quick check passed on the PC with the newest `main` taken in, when
    the write-set check passed, and when another agent reviewed the change. It does not wait for GitHub.
 2. **The quick check.** `node eng/quick-check/quick-check.js` builds, then it runs these parts at the same time: the gates of the
-   repository in four parts, and each test project that the change touches. A test project is touched when it references a changed
-   project, directly or through another project. A change of documents runs the gates only. A file that no rule knows runs each
-   test. A part that ran no test fails.
+   repository in four parts, each test project that the change touches, and a comparison of the number of tests with
+   `eng/test-floor.txt`. A test project is touched when it references a changed project, directly or through another project. A test
+   that reads files of the repository as text runs when one of these files changes (`eng/quick-check/readers.txt`). A change of
+   other documents runs the gates only. A file that no rule knows runs each test. A part that ran no test fails, and so does a part
+   with a skipped test, except the tests that need files of the owner.
 3. **The slow tests.** `eng/quick-check/slow-tests.txt` lists each test above about 3 seconds, and the tests of one tool, with the
    files that each one proves. The quick check runs such a test only when the change touches these files or the test itself.
 4. **GitHub.** A push to `main` runs each test on each system. While one run goes on, only the newest push waits. A push to another
@@ -47,7 +49,10 @@ of 28: the program of the gates (75 s) and the tests of the window (94 s).
 5. **A red run of `main`.** A real fault is repaired before the next merge, or the merge that made it is taken back.
 6. **The version that the owner tries** at a stop is a commit of `main` whose complete run is green in each job.
 7. **No gate runs two times in one run.** On Linux the step "Test" leaves out the gates that the job "Write set of the governing
-   task" runs (amends ADR-0275 item 1).
+   task" runs (amends ADR-0275 item 1). That job runs them also when its judge refused a commit.
+8. **One base.** On `main` the judge, the range of the commits and the gates start at the same commit: the newest one whose job of
+   the write set passed (amends ADR-0280). Before, the judge came from the tip before the push. A waiting run that a newer push
+   replaced then let a new judge judge itself.
 
 ## Alternatives considered
 

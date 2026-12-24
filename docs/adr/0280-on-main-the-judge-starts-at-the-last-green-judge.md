@@ -1,13 +1,13 @@
 ---
 id: 0280
 title: On main the judge of the write set starts at the last commit that it passed
-status: Accepted
+status: Amended
 topic: Pipeline
 date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0290']
 affects:
   - .github/workflows/ci.yml
   - Engine.Tests/Governance/WriteSetJudgeTests.cs
@@ -47,10 +47,11 @@ The owner answered A on 2026-12-20 (TASK-0624).
 ## Consequences
 
 - A refused commit on `main` cannot be hidden by a later push. The cost is that `main` stays red until a task acts.
-- The job calls the interface of GitHub two times or more on each push to `main`. A push that the merge procedure made has a
-  green run before it in the normal case, so the range is the push.
+- The job calls the interface of GitHub two times or more on each push to `main`. The range is the push, or more pushes when a newer push
+  took the place of a waiting run (ADR-0290).
 - `WriteSetJudgeTests.The_Workflow_Runs_The_Judge_Of_Main_On_Each_Commit` holds the lines of the step and the permission.
 
 ## History
 
 - 2026-12-20 · TASK-0626 · Created.
+- 2026-12-24 · TASK-0643 · Amended by ADR-0290: the judge and the gates also come from the base of the range.

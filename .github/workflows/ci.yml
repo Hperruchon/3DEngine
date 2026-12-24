@@ -31,8 +31,9 @@ on:
 # On one branch, one run goes on and only the newest push waits. A waiting run that a
 # newer push replaces is cancelled before its start: the newer run tests its commits too,
 # and the judge of the write set starts at the last commit that it passed (ADR-0280).
+# A second attempt of a run has a group of its own, so it cannot take the place of the newest push.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.run_attempt }}
   cancel-in-progress: false
 
 # The token of each job reads the repository and nothing else, and no checkout keeps
@@ -268,7 +269,7 @@ jobs:
       - name: Compare the hashes
         run: node eng/compare-determinism.js "$RUNNER_TEMP/determinism" "${{ needs.android-emulator.result }}"
 
-  # Phase R14f1 (ADR-0061 item 9, TASK-0228): the APK of the phone at each push. The solution does not hold
+  # Phase R14f1 (ADR-0061 item 9, TASK-0228): the APK of the phone at each run. The solution does not hold
   # 3DEngine.Android, because the gate on three runners has no workload of .NET for Android, so this job installs the
   # workload and the Android dependencies on Ubuntu, builds the APK, and checks its native libraries with
   # eng/android/check-apk.sh. No emulator runs it yet; a later slice of R14f adds that job and the hash of Android.
@@ -407,8 +408,8 @@ jobs:
     # reported skipped on each run, and the gate of v0.22 never ran. Since
     # TASK-0057 it also holds the contract rule, which the job
     # "Contract-touched-needs-ADR" checked on a range of commits until then. For a
-    # pull request the judge reads the commits after the merge base with main;
-    # the push of the branch judges each of them.
+    # pull request, and for a branch ci/<name>, the judge reads the commits after the
+    # merge base with main. The push to main judges each commit (ADR-0290).
     # Finding T32 (TASK-0626, ADR-0280): on main the judge starts at the last commit whose
     # job of the write set passed, so it reads the list of the runs of this workflow.
     permissions:
@@ -430,25 +431,63 @@ jobs:
         with:
           global-json-file: global.json
 
-      # The judge comes from main, and not from the commit that it judges
-      # (TASK-0053). A push to main uses the judge of the tip before the push. The
-      # job fails when that tip is not known, for example after a force push, or
-      # when the base holds no judge (TASK-0057, finding T28 of the codebase review
-      # of 2026-10-09). Until TASK-0057 the job then ran the judge of the judged
-      # commit.
-      - name: Build the judge from main
+      # The first commit of the range. The judge, the range and the gates all start at
+      # this one commit (TASK-0643): a waiting run that a newer push replaced leaves its
+      # commits to the run of that push, and the tip before that push can hold a judge
+      # that nobody judged yet. The step fails when the tip of main before the push is
+      # not known, for example after a force push. A run that a person starts has no such
+      # tip, and it takes the parent of the newest commit.
+      - name: Find the base of the range
+        id: range
         env:
           REF: ${{ github.ref }}
           PUSH_BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          if [ "$REF" != refs/heads/main ]; then
+            base=$(git merge-base origin/main HEAD) || exit 1
+          else
+            before="${PUSH_BEFORE:-$(git rev-parse HEAD^1)}"
+            if ! git cat-file -e "$before^{commit}" 2>/dev/null; then
+              echo "::error title=Write set::the tip of main before this push, '$before', is not known, so no judge can be built from it"
+              exit 1
+            fi
+            # Finding T32 (TASK-0626, ADR-0280): the base is the newest commit of main, at or
+            # before the tip before this push, whose job of the write set passed. A commit that
+            # the judge refused stays in the range of each later push, so a green later push
+            # cannot hide it. With no such run in the last 30, or when the list cannot be read,
+            # the base is the tip before the push, as until TASK-0626.
+            base="$before"
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30" \
+              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') || { echo "::warning title=Write set::the list of the runs of main cannot be read"; runs=""; }
+            while read -r id sha; do
+              [ -n "$id" ] || continue
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
+                --jq '[.jobs[] | select(.name == "Write set of the governing task") | .conclusion] | first') || passed=""
+              if [ "$passed" = success ] && git merge-base --is-ancestor "$sha" "$before" 2>/dev/null; then
+                base="$sha"
+                break
+              fi
+            done <<< "$runs"
+          fi
+          echo "base of the range: $base"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      # The judge comes from main, and not from a commit that it judges (TASK-0053). On
+      # main it comes from the base of the range. The job fails when the base holds no
+      # judge (TASK-0057, finding T28 of the codebase review of 2026-10-09). Until
+      # TASK-0057 the job then ran the judge of the judged commit.
+      - name: Build the judge from main
+        id: judge
+        env:
+          REF: ${{ github.ref }}
+          BASE: ${{ steps.range.outputs.base }}
         run: |
           set -euo pipefail
           judge_ref=origin/main
           if [ "$REF" = refs/heads/main ]; then
-            if [ -z "$PUSH_BEFORE" ] || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
-              echo "::error title=Write set::the tip of main before this push, '$PUSH_BEFORE', is not known, so no judge can be built from it"
-              exit 1
-            fi
-            judge_ref="$PUSH_BEFORE"
+            judge_ref="$BASE"
           fi
           git worktree add --detach "$RUNNER_TEMP/judge" "$judge_ref"
           if [ ! -f "$RUNNER_TEMP/judge/eng/write-set-check/WriteSetCheck.csproj" ]; then
@@ -482,8 +521,7 @@ jobs:
       - name: Check each commit against the write set of its task
         env:
           REF: ${{ github.ref }}
-          PUSH_BEFORE: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.range.outputs.base }}
         run: |
           # The shell of a step stops at the first failed command (bash -e), so each
           # exit code is caught with `|| status=$?` and read after the command.
@@ -491,25 +529,7 @@ jobs:
           judge="$RUNNER_TEMP/judge-bin/write-set-check.dll"
           status=0
           if [ "$REF" = refs/heads/main ]; then
-            # Finding T32 (TASK-0626, ADR-0280): the base is the newest commit of main, at or
-            # before the tip before this push, whose job of the write set passed. A commit that
-            # the judge refused stays in the range of each later push, so a green later push
-            # cannot hide it. With no such run in the last 30, or when the list cannot be read,
-            # the base is the tip before the push, as until TASK-0626.
-            base="$PUSH_BEFORE"
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=30" \
-              --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') || { echo "::warning title=Write set::the list of the runs of main cannot be read"; runs=""; }
-            while read -r id sha; do
-              [ -n "$id" ] || continue
-              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-                --jq '[.jobs[] | select(.name == "Write set of the governing task") | .conclusion] | first') || passed=""
-              if [ "$passed" = success ] && git merge-base --is-ancestor "$sha" "$PUSH_BEFORE" 2>/dev/null; then
-                base="$sha"
-                break
-              fi
-            done <<< "$runs"
-            echo "base of the range: $base (the tip before the push: $PUSH_BEFORE)"
-            dotnet "$judge" --range "$base" --strict || status=$?
+            dotnet "$judge" --range "$BASE" --strict || status=$?
           else
             dotnet "$judge" --merge-base origin/main || status=$?
           fi
@@ -534,17 +554,15 @@ jobs:
       # judge of a base up to 29ed267, the tip of main before TASK-0066, does not
       # know the question; only for such a base do the gates come from the judged
       # commit with no answer.
+      #
+      # The gates run also after a commit that the judge refused: the step "Test" leaves
+      # them out on Linux (ADR-0290), so no other step would find a broken gate.
       - name: Run the repository gates
+        if: ${{ !cancelled() && steps.judge.outcome == 'success' }}
         env:
-          REF: ${{ github.ref }}
-          PUSH_BEFORE: ${{ github.event.before }}
+          base: ${{ steps.range.outputs.base }}
         run: |
           set -euo pipefail
-          if [ "$REF" = refs/heads/main ]; then
-            base="$PUSH_BEFORE"
-          else
-            base=$(git merge-base origin/main HEAD)
-          fi
           status=0
           answer=$(dotnet "$RUNNER_TEMP/judge-bin/write-set-check.dll" --gate-sources "$base") || status=$?
           if [ "$status" -eq 2 ] && git merge-base --is-ancestor "$base" 29ed267144f622af792b16147e2bd60cbfe8c671; then

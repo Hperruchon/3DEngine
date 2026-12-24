@@ -83,6 +83,7 @@ it is not correct and it must not be used.
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
+| `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
 | `eng/quick-check/slow-tests.txt` | The slow tests, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
 | `eng/bookcase-compare/` | The program that compares the builder of the bookcase of K10a with the document file of the owner, which is not in the repository. The owner runs it with `dotnet run --project eng/bookcase-compare [-- <file.3de>]`; the pipeline builds it and does not run it (TASK-0431, finding T186). |

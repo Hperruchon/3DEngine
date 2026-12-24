@@ -1,0 +1,30 @@
+# The tests that read files of the repository as text (ADR-0290). The quick check of the PC runs a test of this list when one of
+# its files changes, also when the change touches no project that the test references.
+#
+# Each line: the full name of the test class, "|", then the files or folders that it reads. "*" and "**" are allowed.
+# Engine.Tests/Pipeline/QuickCheckTests.cs fails when a class reads files of the repository and is not in this list, not in
+# slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
+
+Engine.Tests.EventSinkContractTests | eng 3DEngine.Android **.csproj
+Engine.Tests.Governance.BuiltAssemblyReferenceTests | 3DEngine.Core 3DEngine.Vulkan 3DEngine.App **.csproj
+Engine.Tests.Governance.NativeCrashPatternTests | eng/android
+Engine.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
+# It reads the patterns of the task files too, but no text of a task changes its answer.
+Engine.Tests.Governance.PathPatternWorkTests | Engine.Tests/Governance
+Engine.Tests.Guides.AgentGuideExamplesTests | docs/guides/agent-loop.md
+Engine.Tests.Hosting.BackendSelectionTests | **.cs **.csproj
+Engine.Tests.Hosting.DispatchSurfaceGateTests | 3DEngine 3DEngine.Android 3DEngine.App eng **.csproj
+Engine.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
+Engine.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
+Engine.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
+Engine.Tests.Import.StlImportTests | testdata/stl
+Engine.Tests.Queries.MeshCrossingsTests | testdata/stl
+Engine.Tests.Queries.CheckInterferenceQueryTests | Engine.Core/Queries
+Engine.Tests.Hosting.DocumentWriteGateTests | Engine.Core Engine.Api.Http Engine.Cli
+ThreeDEngine.ImageTests.BuildOutputRuntimeTests | 3DEngine
+ThreeDEngine.ImageTests.FlatViewLinesTests | 3DEngine.App
+ThreeDEngine.ImageTests.HomeStateCollectionTests | 3DEngine.ImageTests
+ThreeDEngine.ImageTests.PhoneLifecycleTests | 3DEngine.Android 3DEngine.Vulkan
+ThreeDEngine.ImageTests.SectionViewTests | Engine.Tests/Assembly/BookcaseCase.cs
+ThreeDEngine.ImageTests.SheetAddTests | 3DEngine.App
+ThreeDEngine.Tests.ShaderSourceTests | 3DEngine.Vulkan/Shaders
