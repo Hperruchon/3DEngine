@@ -5,7 +5,7 @@ status: Active
 phase: S8.2
 opened: 2026-12-25
 depends-on: [0813]
-governed-by: [0275, 0288, 0289, 0290, 0291, 0292, 0801]
+governed-by: [0007, 0019, 0025, 0029, 0072, 0275, 0288, 0289, 0290, 0291, 0292, 0800, 0801]
 writes:
   create:
     - tasks/TASK-0814-supports-loads-and-refusals-of-a-solid-part.md
@@ -70,3 +70,4 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
 ## Progress
 
 - 2026-12-25: opened.
+- 2026-12-25: the supports are springs now, also in the tests of row S8.1, and its hash is new. The supports that only push have a search with 20 steps at most.

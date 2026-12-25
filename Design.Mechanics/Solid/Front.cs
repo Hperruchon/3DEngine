@@ -45,16 +45,16 @@ internal sealed class Front
             half.around = this;
     }
 
-    // The fronts of a grid. Each one comes after its two halves, and the last one has the whole grid. A held movement is in none.
-    public static List<Front> Of(Grid grid, bool[] held)
+    // The fronts of a grid. Each one comes after its two halves, and the last one has the whole grid.
+    public static List<Front> Of(Grid grid)
     {
         var fronts = new List<Front>();
-        Of(grid, held, [0, 0, 0], [grid.Bricks(0), grid.Bricks(1), grid.Bricks(2)], fronts);
+        Of(grid, [0, 0, 0], [grid.Bricks(0), grid.Bricks(1), grid.Bricks(2)], fronts);
         return fronts;
     }
 
     // The front of the bricks from `from` up to `to`, or null when each one is empty.
-    private static Front? Of(Grid grid, bool[] held, int[] from, int[] to, List<Front> fronts)
+    private static Front? Of(Grid grid, int[] from, int[] to, List<Front> fronts)
     {
         var longest = 0;
         for (var direction = 1; direction < 3; direction++)
@@ -68,13 +68,13 @@ internal sealed class Front
         {
             if (!grid.IsFull(brick))
                 return null;
-            all = grid.NodesOf(brick).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 }).Where(movement => !held[movement]);
+            all = grid.NodesOf(brick).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 });
         }
         else
         {
             int[] middleTo = [.. to], middleFrom = [.. from];
             middleTo[longest] = middleFrom[longest] = (from[longest] + to[longest]) / 2;
-            var (first, second) = (Of(grid, held, from, middleTo, fronts), Of(grid, held, middleFrom, to, fronts));
+            var (first, second) = (Of(grid, from, middleTo, fronts), Of(grid, middleFrom, to, fronts));
             if (first is null || second is null)
                 return first ?? second;
             halves = [first, second];
@@ -167,7 +167,7 @@ internal sealed class Front
             Array.Copy(front, (leaving + row) * size + leaving + row, left, row * rest + row, rest - row);
     }
 
-    // Adds the upper half of a matrix. its: the movement of each row of the matrix. A held movement is in no front.
+    // Adds the upper half of a matrix. its: the movement of each row of the matrix.
     private void Add(double[] front, double[] matrix, int[] its)
     {
         var size = movements.Length;
@@ -175,8 +175,7 @@ internal sealed class Front
             : Array.BinarySearch(movements, leaving, size - leaving, movement));
         for (var row = 0; row < places.Length; row++)
             for (var column = row; column < places.Length; column++)
-                if (places[row] >= 0 && places[column] >= 0)
-                    front[Math.Min(places[row], places[column]) * size + Math.Max(places[row], places[column])] += matrix[row * places.Length + column];
+                front[Math.Min(places[row], places[column]) * size + Math.Max(places[row], places[column])] += matrix[row * places.Length + column];
     }
 
     // Takes from one row of the front, from its diagonal on, its part of each row from `from` up to `to`.

@@ -1,5 +1,8 @@
 namespace Design.Mechanics.Solid;
 
+// A small piece of the surface of a part: its brick, its place, the direction out of the material, of length 1, and its area.
+public readonly record struct SurfacePoint(int Brick, Vector3D PlaceMm, Vector3D Outward, double AreaMm2);
+
 // A solid part as bricks between straight lines in its own frame (docs/design/sheets/resistance.md, section B3). A brick is full or empty. Each
 // brick has 27 nodes: its corners, the middles of its edges and faces, and its centre. Two bricks that touch share their nodes.
 public sealed class Grid
@@ -7,6 +10,9 @@ public sealed class Grid
     // Outside these lengths, the squares and the products of the solver can leave the range of the numbers.
     private const double ThinnestBrickMm = 1e-6;
     private const double FarthestLineMm = 1e6;
+
+    // A point on the face of a brick can be outside it by the rounding of its place, as a part of the brick.
+    private const double Outside = 1e-9;
 
     private readonly double[][] lines;
     private readonly bool[] full;
@@ -71,6 +77,46 @@ public sealed class Grid
         return nodes;
     }
 
+    // The points of each face of a full brick that no other full brick covers, where isThere says so for the middle of the face and its direction out of
+    // the material. A face has nine points with 1, 4 and 1 sixths each way, thus the sums of a load that changes evenly over the face are exact.
+    public SurfacePoint[] Surface(Func<Vector3D, Vector3D, bool> isThere)
+    {
+        var points = new List<SurfacePoint>();
+        foreach (var brick in Enumerable.Range(0, BrickCount).Where(IsFull))
+            for (var face = 0; face < 6; face++)
+            {
+                var (direction, side) = (face / 2, face % 2);
+                int[] next = [.. Along(PlaceOfBrick(brick))];
+                next[direction] += 2 * side - 1;
+                var isCovered = next[direction] >= 0 && next[direction] < Bricks(direction) && IsFull(Brick(next[0], next[1], next[2]));
+                double[] axis = [0, 0, 0];
+                axis[direction] = 2 * side - 1;
+                var outward = new Vector3D(axis[0], axis[1], axis[2]);
+                var nodes = NodesOf(brick).Where((_, node) => Along((node % 3, node / 3 % 3, node / 9))[direction] == 2 * side).ToArray();
+                if (isCovered || !isThere(PlaceMm(nodes[4]), outward))
+                    continue;
+                var (first, last) = (PlaceMm(nodes[0]), PlaceMm(nodes[8]));
+                double[] sizes = [last.X - first.X, last.Y - first.Y, last.Z - first.Z];
+                var area = sizes[(direction + 1) % 3] * sizes[(direction + 2) % 3];
+                for (var node = 0; node < nodes.Length; node++)
+                    points.Add(new(brick, PlaceMm(nodes[node]), outward, area * (node % 2 == 1 ? 4 : node == 4 ? 16 : 1) / 36));
+            }
+        return [.. points];
+    }
+
+    // The part of the movement of each node of the brick in the movement of the point.
+    internal double[] Parts(SurfacePoint point)
+    {
+        if (point.Brick < 0 || point.Brick >= BrickCount || !IsFull(point.Brick))
+            throw new ArgumentException("The point is in no full brick.", nameof(point));
+        var from = PlaceMm(NodesOf(point.Brick)[0]);
+        var (at, size) = (point.PlaceMm - from, SizeMm(point.Brick));
+        var place = new Vector3D(at.X / size.X, at.Y / size.Y, at.Z / size.Z);
+        if (!(place.X >= -Outside && place.X <= 1 + Outside && place.Y >= -Outside && place.Y <= 1 + Outside && place.Z >= -Outside && place.Z <= 1 + Outside))
+            throw new ArgumentException("The point is outside its brick.", nameof(point));
+        return Element27.Parts(place);
+    }
+
     // The full bricks that have this node: one to eight places.
     internal IEnumerable<int> FullBricksAround(int node)
     {
@@ -117,6 +163,8 @@ public sealed class Grid
         }
         return reached;
     }
+
+    private static int[] Along((int I, int J, int K) place) => [place.I, place.J, place.K];
 
     private (int I, int J, int K) Along(int node) => (node % Nodes(0), node / Nodes(0) % Nodes(1), node / Nodes(0) / Nodes(1));
 

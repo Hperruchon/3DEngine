@@ -10,13 +10,13 @@ namespace Design.Tests.Mechanics.Solids;
 // The movement of a held solid (row S8.1) against the cases SOL-23, SOL-24, SOL-34 and SOL-39, against a second calculation, and against exact movements.
 public sealed class HeldSolidTests
 {
-    private static JsonElement Answer(string name, string answer)
+    internal static JsonElement Answer(string name, string answer)
     {
         using var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Mechanics", "Cases", "Solid", name + ".json"));
         return file.RootElement.GetProperty("answers").EnumerateArray().Single(one => one.GetProperty("name").GetString() == answer).Clone();
     }
 
-    private static void Holds(string name, string answer, double number)
+    internal static void Holds(string name, string answer, double number)
     {
         var expected = Answer(name, answer);
         if (expected.TryGetProperty("atMost", out var most))
@@ -63,7 +63,7 @@ public sealed class HeldSolidTests
                 its.Hold(place => place.X == 0);
             var material = Enumerable.Range(0, its.Grid.NodeCount).Where(its.Grid.HasMaterial).ToArray();
             for (var support = 0; support < 7; support++)
-                its.Held[3 * material[random.Next(material.Length)] + random.Next(3)] = true;
+                its.Hold(material[random.Next(material.Length)], random.Next(3));
             foreach (var node in material)
                 for (var direction = 0; direction < 3; direction++)
                     its.Loads[3 * node + direction] = random.NextDouble() - 0.5;
@@ -75,7 +75,7 @@ public sealed class HeldSolidTests
             if (solid is null)
             {
                 // The second way has no refusal: the movements of a loose part are larger than the ones of a held part by many powers of ten.
-                Assert.Equal(SolidFault.NotHeld, fault);
+                Assert.Equal(SolidFault.CanStillMove, fault);
                 Assert.True(!(second.Max(Math.Abs) < 1e6), $"part {part} is held");
                 refused++;
                 continue;
@@ -130,15 +130,27 @@ public sealed class HeldSolidTests
     }
 
     [Fact]
+    public void A_sharp_inside_corner_has_the_published_energy()
+    {
+        foreach (var (name, bricks) in new[] { ("25", 4), ("12.5", 8) })
+        {
+            var plate = new BrickPart(BrickPart.Lines(100, bricks), BrickPart.Lines(100, bricks), [0, 10], 2000, 0.3, (i, j, _) => 2 * i < bricks || 2 * j < bricks)
+                .Hold(place => place.X == 0, 0).Hold(place => place.Y == 0, 1).Hold(place => place.Z == 0, 2).Press(0, true, new(1, 0, 0));
+            var movements = plate.Move().MovementsMm;
+            Holds("SOL-33", $"energy, {name} mm", plate.Loads.Select((load, at) => load == 0 ? 0 : load * movements[at] / 2).Sum());
+        }
+    }
+
+    [Fact]
     public void A_cube_that_is_held_nowhere_or_too_little_has_no_number()
     {
         var points = new[] { new Vector3D(0, 0, 0), new Vector3D(20, 0, 0) };
         foreach (var (answer, count) in new[] { ("free movements, no support", 0), ("free movements, one corner point", 1), ("free movements, two ends of one edge", 2) })
         {
             var cube = Cube().Hold(place => points.Take(count).Contains(place));
-            Holds("SOL-34", answer, HeldSolid.FreeMovements(cube.Grid, cube.Held));
+            Holds("SOL-34", answer, HeldSolid.FreeMovements(cube.Grid, cube.Springs));
             Assert.Null(cube.Solid(out var fault));
-            Assert.Equal(SolidFault.NotHeld, fault);
+            Assert.Equal(count == 0 ? SolidFault.NotHeld : SolidFault.CanStillMove, fault);
         }
     }
 
@@ -152,25 +164,23 @@ public sealed class HeldSolidTests
         var movement = cube.Move();
         Holds("SOL-34", "error of the balance between supports and loads, when the program gives an answer", movement.BalanceError);
         var (forces, moments) = (new Vector3D(0, 0, 0), new Vector3D(0, 0, 0));
-        foreach (var node in cube.NodesWhere(place => place.Z == 0))
+        foreach (var (spring, size) in cube.Springs.Zip(movement.SpringsN))
         {
-            var force = new Vector3D(movement.SupportsN[3 * node], movement.SupportsN[3 * node + 1], movement.SupportsN[3 * node + 2]);
-            forces += force;
-            moments += cube.Grid.PlaceMm(node).Cross(force);
+            forces += spring.Direction * size;
+            moments += spring.Point.PlaceMm.Cross(spring.Direction * size);
         }
         // 10 N along x at the middle of the upper face, 20 mm above the supports.
         Assert.True((forces - new Vector3D(-10, 0, 0)).Length() < 1e-9, $"{forces}");
         Assert.True((moments - new Vector3D(0, -200, 100)).Length() < 1e-7, $"{moments}");
-        Assert.All(cube.NodesWhere(place => place.Z != 0), node => Assert.Equal(0, movement.SupportsN[3 * node] + movement.SupportsN[3 * node + 1] + movement.SupportsN[3 * node + 2]));
     }
 
     [Fact]
     public void Each_piece_of_a_part_must_be_held()
     {
         var pieces = new BrickPart([0, 1, 2, 3], [0, 1], [0, 1], 1000, 0.3, (i, _, _) => i != 1).Hold(place => place.X == 0);
-        Assert.Equal(6, HeldSolid.FreeMovements(pieces.Grid, pieces.Held));
+        Assert.Equal(6, HeldSolid.FreeMovements(pieces.Grid, pieces.Springs));
         Assert.Null(pieces.Solid(out var fault));
-        Assert.Equal(SolidFault.NotHeld, fault);
+        Assert.Equal(SolidFault.CanStillMove, fault);
 
         // Held at both ends, the two pieces have an answer, and the place between them has none.
         pieces.Hold(place => place.X == 3).Press(0, true, new(0, 0, 1));
@@ -197,7 +207,7 @@ public sealed class HeldSolidTests
         Assert.Null(Bar(100, 0.01).Solid(out var fault));
         Assert.Equal(SolidFault.NotAccurate, fault);
 
-        foreach (var bar in new[] { Bar(150, 1).Press(0, true, new(0, 0, 1)), Bar(150, 0.05).Press(0, true, new(1, 0, 0)) })
+        foreach (var bar in new[] { Bar(150, 1).Press(0, true, new(0, 0, 1)), Strip().Press(0, true, new(1, 0, 0)) })
         {
             Assert.Null(bar.Solid(out fault)!.Move(bar.Loads, out fault));
             Assert.Equal(SolidFault.NotAccurate, fault);
@@ -208,13 +218,15 @@ public sealed class HeldSolidTests
     [Fact]
     public void A_large_movement_of_one_piece_does_not_hide_the_rounding_of_another_one()
     {
-        var two = new BrickPart(BrickPart.Lines(300, 300), [0, 0.2, 10, 15], [0, 0.2, 4.7], 1000, 0, (_, j, k) => j == 2 || j == 0 && k == 0)
+        var two = new BrickPart(BrickPart.Lines(20, 200), [0, 0.05, 1, 1.3], [0, 0.05, 0.35], 1000, 0.49, (_, j, k) => j == 2 || j == 0 && k == 0)
             .Hold(place => place.X == 0).Press(0, true, new(1, 0, 0));
-        foreach (var node in two.NodesWhere(place => place.X == 300 && place.Y > 9))
-            two.Loads[3 * node + 1] = 10;
+        foreach (var node in two.NodesWhere(place => place.X == 20 && place.Y > 0.9))
+            two.Loads[3 * node + 1] = 0.01;
         Assert.Null(two.Solid(out var fault)!.Move(two.Loads, out fault));
         Assert.Equal(SolidFault.NotAccurate, fault);
     }
+
+    private static BrickPart Strip() => new BrickPart(BrickPart.Lines(20, 200), [0, 0.05], [0, 0.05], 1000, 0.49).Hold(place => place.X == 0);
 
     private static BrickPart Bar(int bricks, double side) => new BrickPart(BrickPart.Lines(bricks, bricks), [0, side], [0, side], 1000, 0.3).Hold(place => place.X == 0);
 
@@ -229,26 +241,27 @@ public sealed class HeldSolidTests
         Assert.Throws<ArgumentException>(() => new Grid([0, 1], [0, 1], [0, 1], (_, _, _) => false));
 
         var grid = new Grid([0, 1, 2], [0, 1], [0, 1], (i, _, _) => i == 0);
-        var held = Enumerable.Repeat(true, 9).Concat(new bool[3 * grid.NodeCount - 9]).ToArray();
-        Assert.Throws<ArgumentException>(() => HeldSolid.Of(grid, [true], 1000, 0.3, 1, out _));
+        var held = new[] { new Vector3D(1, 0, 0), new(0, 1, 0), new(0, 0, 1) }
+            .SelectMany(direction => grid.Surface((_, outward) => outward.X == -1).Select(point => new Spring(point, direction, 1e7))).ToArray();
+        foreach (var spring in new[] { held[0] with { StiffnessNPerMm = -1 }, held[0] with { StiffnessNPerMm = double.NaN }, held[0] with { Direction = new(1, 1, 0) } })
+            Assert.Throws<ArgumentException>(() => HeldSolid.Of(grid, [.. held, spring], 1000, 0.3, 1, out _));
+        foreach (var point in new[] { held[0].Point with { Brick = 1 }, held[0].Point with { Brick = 2 }, held[0].Point with { PlaceMm = new(1.5, 0, 0) }, held[0].Point with { PlaceMm = new(double.NaN, 0, 0) } })
+            Assert.Throws<ArgumentException>(() => HeldSolid.Of(grid, [.. held, held[0] with { Point = point }], 1000, 0.3, 1, out _));
         foreach (var stiffness in new[] { 0, -1, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => HeldSolid.Of(grid, held, stiffness, 0.3, 1, out _));
         foreach (var contraction in new[] { -0.1, 0.5, double.NaN })
             Assert.Throws<ArgumentOutOfRangeException>(() => HeldSolid.Of(grid, held, 1000, contraction, 1, out _));
         Assert.Throws<ArgumentOutOfRangeException>(() => HeldSolid.Of(grid, held, 1000, 0.3, 0, out _));
 
-        for (var node = 0; node < grid.NodeCount; node++)
-            for (var direction = 0; direction < 3; direction++)
-                held[3 * node + direction] = grid.PlaceMm(node).X == 0;
         var solid = HeldSolid.Of(grid, held, 1000, 0.3, 1, out _)!;
         Assert.Throws<ArgumentException>(() => solid.Move([1], out _));
         foreach (var (node, force) in new[] { (0, double.NaN), (0, double.PositiveInfinity), (4, 1.0) })
         {
-            var loads = new double[held.Length];
+            var loads = new double[3 * grid.NodeCount];
             loads[3 * node] = force;
             Assert.Throws<ArgumentException>(() => solid.Move(loads, out _));
         }
-        Assert.All(solid.Move(new double[held.Length], out _)!.MovementsMm.Where((_, at) => grid.HasMaterial(at / 3)), movement => Assert.Equal(0, movement));
+        Assert.All(solid.Move(new double[3 * grid.NodeCount], out _)!.MovementsMm.Where((_, at) => grid.HasMaterial(at / 3)), movement => Assert.Equal(0, movement));
     }
 
     [Fact]
@@ -256,8 +269,8 @@ public sealed class HeldSolidTests
     {
         var brick = new BrickPart([0, 1], [0, 1], [0, 1], 1000, 0.3).Hold(_ => true).Press(0, true, new(3, 0, 0));
         var movement = brick.Move();
-        Assert.All(movement.MovementsMm, number => Assert.Equal(0, number));
-        Assert.Equal(-3, movement.SupportsN.Sum(), 1e-12);
+        Assert.All(movement.MovementsMm, number => Assert.Equal(0, number, 1e-6));
+        Assert.Equal(-3, movement.SpringsN.Sum(), 1e-9);
     }
 
     // SOL-39 on the beam of SOL-23. GitHub runs this test on the three systems of the pipeline, thus the hash is the same there. The bytes go low end first.
@@ -278,7 +291,7 @@ public sealed class HeldSolidTests
                     hash.AppendData(number);
                 }
             }
-            Assert.Equal("6d1fbd959867495ba03226decdb8e0a034d00f8286275b144db9f256468b9aa5", Convert.ToHexStringLower(hash.GetHashAndReset()));
+            Assert.Equal("bfdc9762ba727236dba2abf53c40cae24e093096d2391e8b0d2d64791f3415b1", Convert.ToHexStringLower(hash.GetHashAndReset()));
         }
     }
 }

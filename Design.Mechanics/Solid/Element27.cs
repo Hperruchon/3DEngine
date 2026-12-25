@@ -35,6 +35,15 @@ internal static class Element27
             }
     }
 
+    // The part of the movement of each node in the movement of one place of the brick. place: 0 to 1 along each direction.
+    public static double[] Parts(Vector3D place)
+    {
+        double[] x = Along(place.X), y = Along(place.Y), z = Along(place.Z);
+        return [.. Enumerable.Range(0, Nodes).Select(node => x[node % 3] * y[node / 3 % 3] * z[node / 9])];
+
+        static double[] Along(double at) => [(2 * at - 1) * (at - 1), 4 * at * (1 - at), at * (2 * at - 1)];
+    }
+
     // At 3 x i + j: the integral over the brick of the slope of node a along i, times the slope of node b along j.
     private static void SlopeProducts(int a, int b, ReadOnlySpan<double> size, Span<double> products)
     {

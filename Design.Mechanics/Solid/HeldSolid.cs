@@ -3,22 +3,39 @@ namespace Design.Mechanics.Solid;
 // Why a part has no number.
 public enum SolidFault
 {
-    // The part, or a piece of it, can move with no effort. The person must say where the part is held.
+    // Nothing holds the part. The person must say where it is held.
     NotHeld,
+
+    // The supports stop some movements only, or one piece of the part has no support.
+    CanStillMove,
 
     // Two bricks touch at an edge or at a corner only. One node for the two would make the part too stiff. Row S8.4 gives each one its own node.
     TouchesAtAnEdgeOnly,
+
+    // A support or a load on one point, or along one line. The movement and the stress there have no limit when the bricks get smaller.
+    OnOnePoint,
+
+    // The support "axis" is not on a round face.
+    NotRound,
+
+    // The supports that only push do not find a place where the part stays: it lifts or it falls over, or the search did not end.
+    LiftsOff,
+
+    // The stress beside a face that is held in the three directions goes up with no limit when the bricks get smaller.
+    BesideAHeldFace,
 
     // The part is held, but the rounding of the numbers is too large beside the answer. A very thin part does this.
     NotAccurate,
 }
 
-// MovementsMm: at 3 x node + direction, the movement of each node, not a number where the grid has no material. SupportsN: the force of the support on
-// each held movement, and 0 on each other. BalanceError: what the supports and the loads
-// leave, as a part of the loads, for the worst piece.
-public sealed record SolidMovement(double[] MovementsMm, double[] SupportsN, double BalanceError);
+// A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.
+public readonly record struct Spring(SurfacePoint Point, Vector3D Direction, double StiffnessNPerMm);
 
-// A solid part that is held at some nodes, ready for its loads (docs/design/sheets/resistance.md, sections B3 and B4). Small movements, one material that is
+// MovementsMm: at 3 x node + direction, the movement of each node, not a number where the grid has no material. SpringsN: the force of each spring on
+// the part, along its direction. BalanceError: what the springs and the loads leave, as a part of the loads, for the worst piece.
+public sealed record SolidMovement(double[] MovementsMm, double[] SpringsN, double BalanceError);
+
+// A solid part that springs hold, ready for its loads (docs/design/sheets/resistance.md, sections B3 and B4). Small movements, one material that is
 // the same in each direction. The factor is made one time, and each load is then a cheap solution. No number comes out when the part is not held.
 public sealed class HeldSolid
 {
@@ -31,7 +48,11 @@ public sealed class HeldSolid
     private const double LargestCorrection = 1e-6;
 
     private readonly Grid grid;
-    private readonly bool[] held;
+    private readonly Spring[] springs;
+
+    // The parts of the 81 movements of its brick in the movement of each spring, along the direction of the spring.
+    private readonly double[][] partsOfSprings;
+    private readonly ILookup<int, int> springsOfBrick;
     private readonly double stiffnessMPa;
     private readonly double sideContraction;
     private readonly List<Front> fronts;
@@ -39,28 +60,32 @@ public sealed class HeldSolid
     // The nodes of each piece of the part. A large movement of one piece must not hide the rounding of another one, thus the limits judge each piece.
     private readonly int[][] pieces;
 
-    private HeldSolid(Grid grid, bool[] held, double stiffnessMPa, double sideContraction)
+    private HeldSolid(Grid grid, Spring[] springs, double[][] partsOfSprings, double stiffnessMPa, double sideContraction)
     {
-        (this.grid, this.held, this.stiffnessMPa, this.sideContraction) = (grid, held, stiffnessMPa, sideContraction);
-        fronts = Front.Of(grid, held);
+        (this.grid, this.springs, this.partsOfSprings, this.stiffnessMPa, this.sideContraction) = (grid, springs, partsOfSprings, stiffnessMPa, sideContraction);
+        springsOfBrick = Enumerable.Range(0, springs.Length).ToLookup(spring => springs[spring].Point.Brick);
+        fronts = Front.Of(grid);
         pieces = NodesOfPieces(grid);
     }
 
-    // held: at 3 x node + direction, true where the part cannot move. The answer has the same bits for each number of threads.
-    public static HeldSolid? Of(Grid grid, bool[] held, double stiffnessMPa, double sideContraction, int threads, out SolidFault? fault)
+    // The answer has the same bits for each number of threads.
+    public static HeldSolid? Of(Grid grid, IReadOnlyList<Spring> springs, double stiffnessMPa, double sideContraction, int threads, out SolidFault? fault)
     {
-        if (held.Length != 3 * grid.NodeCount)
-            throw new ArgumentException("The supports do not have the size of the grid.", nameof(held));
+        if (!springs.All(spring => spring.StiffnessNPerMm >= 0 && double.IsFinite(spring.StiffnessNPerMm) && Math.Abs(spring.Direction.Length() - 1) < 1e-9))
+            throw new ArgumentException("A spring has a stiffness of 0 or more and a direction of length 1.", nameof(springs));
         if (!(stiffnessMPa > 0 && double.IsFinite(stiffnessMPa)))
             throw new ArgumentOutOfRangeException(nameof(stiffnessMPa), "The stiffness of a material is above 0.");
         if (!(sideContraction >= 0 && sideContraction < 0.5))
             throw new ArgumentOutOfRangeException(nameof(sideContraction), "The side contraction is from 0 to less than 0.5.");
         ArgumentOutOfRangeException.ThrowIfLessThan(threads, 1);
+        double[][] parts = [.. springs.Select(spring => grid.Parts(spring.Point)
+            .SelectMany(part => new[] { part * spring.Direction.X, part * spring.Direction.Y, part * spring.Direction.Z }).ToArray())];
 
-        fault = grid.TouchesAtAnEdgeOnly() ? SolidFault.TouchesAtAnEdgeOnly : FreeMovements(grid, held) > 0 ? SolidFault.NotHeld : null;
+        fault = grid.TouchesAtAnEdgeOnly() ? SolidFault.TouchesAtAnEdgeOnly : FreeMovements(grid, springs) == 0 ? null
+            : springs.Any(spring => spring.StiffnessNPerMm > 0) ? SolidFault.CanStillMove : SolidFault.NotHeld;
         if (fault is not null)
             return null;
-        var solid = new HeldSolid(grid, [.. held], stiffnessMPa, sideContraction);
+        var solid = new HeldSolid(grid, [.. springs], parts, stiffnessMPa, sideContraction);
         Front.Remove(solid.fronts, threads, solid.StiffnessOf);
 
         if (solid.PivotRatio > SmallestPivot)
@@ -75,39 +100,45 @@ public sealed class HeldSolid
     {
         var matrix = new double[Element27.Movements * Element27.Movements];
         Element27.Stiffness(grid.SizeMm(brick), stiffnessMPa, sideContraction, matrix);
+        foreach (var spring in springsOfBrick[brick])
+            for (var row = 0; row < Element27.Movements; row++)
+                for (var column = 0; column < Element27.Movements; column++)
+                    matrix[row * Element27.Movements + column] += springs[spring].StiffnessNPerMm * (partsOfSprings[spring][row] * partsOfSprings[spring][column]);
         return ([.. grid.NodesOf(brick).SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 })], matrix);
     }
 
     // Of the six movements of a stiff body, three moves and three turns, the count of those that the supports do not stop. Two pieces of the part that
     // share no face move each on its own: the answer is the count of the piece that is the most free.
-    public static int FreeMovements(Grid grid, bool[] held) => NodesOfPieces(grid).Max(nodes => FreeMovements(grid, held, nodes));
-
-    private static int[][] NodesOfPieces(Grid grid) => [.. grid.Pieces().Select(piece => piece.SelectMany(grid.NodesOf).Distinct().Order().ToArray())];
-
-    private static int FreeMovements(Grid grid, bool[] held, int[] nodes)
-    {
-        var (centre, half) = Extent(grid, nodes);
-        // Each held movement stops one line of the six movements. The sum of the squares of the lines has the same free movements.
-        var stops = new double[6, 6];
-        foreach (var movement in nodes.SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 }).Where(movement => held[movement]))
+    public static int FreeMovements(Grid grid, IReadOnlyList<Spring> springs)
+        => grid.Pieces().Max(piece =>
         {
-            var arm = (grid.PlaceMm(movement / 3) - centre) * (1 / half);
-            double[] line = (movement % 3) switch
-            {
-                0 => [1, 0, 0, 0, arm.Z, -arm.Y],
-                1 => [0, 1, 0, -arm.Z, 0, arm.X],
-                _ => [0, 0, 1, arm.Y, -arm.X, 0],
-            };
+            var (middle, half) = Extent(grid, NodesOf(grid, piece));
+            var bricks = piece.ToHashSet();
+            return FreeMovements(springs.Where(spring => bricks.Contains(spring.Point.Brick)), middle, half);
+        });
+
+    private static int[][] NodesOfPieces(Grid grid) => [.. grid.Pieces().Select(piece => NodesOf(grid, piece))];
+
+    private static int[] NodesOf(Grid grid, List<int> bricks) => [.. bricks.SelectMany(grid.NodesOf).Distinct().Order()];
+
+    internal static int FreeMovements(IEnumerable<Spring> springs, Vector3D centre, double half)
+    {
+        // Each spring stops one line of the six movements. The sum of the squares of the lines has the same free movements.
+        var stops = new double[6, 6];
+        foreach (var spring in springs.Where(spring => spring.StiffnessNPerMm > 0))
+        {
+            var (along, turn) = (spring.Direction, ((spring.Point.PlaceMm - centre) * (1 / half)).Cross(spring.Direction));
+            double[] line = [along.X, along.Y, along.Z, turn.X, turn.Y, turn.Z];
             for (var row = 0; row < 6; row++)
                 for (var column = 0; column < 6; column++)
                     stops[row, column] += line[row] * line[column];
         }
-        return 6 - Rank(stops);
+        return 6 - Rank(stops, 1e-12);
     }
 
-    // The largest number that is left on the diagonal goes first. A number below 1e-12 of the first one is a rounding, or supports on less than a
-    // millionth of the part.
-    private static int Rank(double[,] matrix)
+    // The largest number that is left on the diagonal goes first. A number below the smallest part of the first one does not count. For
+    // the free movements, 1e-12 is a rounding, or supports on less than a millionth of the part.
+    internal static int Rank(double[,] matrix, double smallest)
     {
         var first = 0.0;
         var open = Enumerable.Range(0, matrix.GetLength(0)).ToList();
@@ -116,7 +147,7 @@ public sealed class HeldSolid
             var pivot = open.MaxBy(row => matrix[row, row]);
             var number = matrix[pivot, pivot];
             first = Math.Max(first, number);
-            if (!(number > 1e-12 * first))
+            if (!(number > smallest * first))
                 break;
             open.Remove(pivot);
             foreach (var row in open)
@@ -126,10 +157,10 @@ public sealed class HeldSolid
         return matrix.GetLength(0) - open.Count;
     }
 
-    // loadsN: at 3 x node + direction, the force on each node. The force on a held movement goes to its support.
+    // loadsN: at 3 x node + direction, the force on each node.
     public SolidMovement? Move(double[] loadsN, out SolidFault? fault)
     {
-        if (loadsN.Length != held.Length)
+        if (loadsN.Length != 3 * grid.NodeCount)
             throw new ArgumentException("The loads do not have the size of the grid.", nameof(loadsN));
         for (var movement = 0; movement < loadsN.Length; movement++)
             if (!double.IsFinite(loadsN[movement]) || loadsN[movement] != 0 && !grid.HasMaterial(movement / 3))
@@ -137,12 +168,9 @@ public sealed class HeldSolid
 
         var movements = Solve(loadsN);
         var left = Left(loadsN, movements);
-        var supports = new double[held.Length];
-        for (var movement = 0; movement < held.Length; movement++)
-            if (held[movement])
-                (supports[movement], left[movement]) = (-left[movement], 0);
+        double[] forces = [.. springs.Select((spring, number) => -spring.StiffnessNPerMm * MovementOf(number, movements))];
         var correction = Solve(left);
-        var balance = Largest([.. pieces.Select(nodes => BalanceError(loadsN, supports, nodes))]);
+        var balance = Largest([.. pieces.Select(nodes => BalanceError(loadsN, forces, nodes))]);
         var isExact = pieces.All(nodes => Largest(Of(correction, nodes)) <= LargestCorrection * Largest(Of(movements, nodes)));
         fault = balance <= LargestBalanceError && isExact ? null : SolidFault.NotAccurate;
         if (fault is not null)
@@ -150,14 +178,21 @@ public sealed class HeldSolid
         for (var node = 0; node < grid.NodeCount; node++)
             if (!grid.HasMaterial(node))
                 movements.AsSpan(3 * node, 3).Fill(double.NaN);
-        return new(movements, supports, balance);
+        return new(movements, forces, balance);
+    }
+
+    // The movement of the point of a spring along the direction of the spring.
+    private double MovementOf(int spring, double[] movements)
+    {
+        var (sum, nodes) = (0.0, grid.NodesOf(springs[spring].Point.Brick));
+        for (var movement = 0; movement < Element27.Movements; movement++)
+            sum += partsOfSprings[spring][movement] * movements[3 * nodes[movement / 3] + movement % 3];
+        return sum;
     }
 
     private double[] Solve(double[] loads)
     {
-        var answer = new double[loads.Length];
-        for (var movement = 0; movement < loads.Length; movement++)
-            answer[movement] = held[movement] ? 0 : loads[movement];
+        double[] answer = [.. loads];
         foreach (var front in fronts)
             front.Forward(answer);
         foreach (var front in Enumerable.Reverse(fronts))
@@ -165,7 +200,7 @@ public sealed class HeldSolid
         return answer;
     }
 
-    // The loads less the forces of the bricks, one brick after the other. On a held movement, this is what the support must take.
+    // The loads less the forces of the bricks and their springs, one brick after the other.
     private double[] Left(double[] loads, double[] movements)
     {
         double[] left = [.. loads];
@@ -183,23 +218,30 @@ public sealed class HeldSolid
 
     // The three sums of the forces on a piece, and the three sums of the moments about its middle. The largest one, as a part of the sum of the sizes of
     // the loads. A moment counts for the half of the longest diagonal.
-    private double BalanceError(double[] loads, double[] supports, int[] nodes)
+    private double BalanceError(double[] loads, double[] forcesOfSprings, int[] nodes)
     {
         var (centre, half) = Extent(grid, nodes);
         var (forces, moments, all) = (new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), 0.0);
         foreach (var node in nodes)
         {
             var load = new Vector3D(loads[3 * node], loads[3 * node + 1], loads[3 * node + 2]);
-            var force = load + new Vector3D(supports[3 * node], supports[3 * node + 1], supports[3 * node + 2]);
-            forces += force;
-            moments += (grid.PlaceMm(node) - centre).Cross(force);
+            forces += load;
+            moments += (grid.PlaceMm(node) - centre).Cross(load);
             all += load.Length();
+        }
+        for (var spring = 0; spring < springs.Length; spring++)
+        {
+            if (Array.BinarySearch(nodes, grid.NodesOf(springs[spring].Point.Brick)[0]) < 0)
+                continue;
+            var force = springs[spring].Direction * forcesOfSprings[spring];
+            forces += force;
+            moments += (springs[spring].Point.PlaceMm - centre).Cross(force);
         }
         return all == 0 ? 0 : Math.Max(Largest([forces.X, forces.Y, forces.Z]), Largest([moments.X, moments.Y, moments.Z]) / half) / all;
     }
 
     // The middle of the box around a piece, and the half of the longest diagonal of this box.
-    private static (Vector3D Centre, double Half) Extent(Grid grid, int[] nodes)
+    internal static (Vector3D Centre, double Half) Extent(Grid grid, int[] nodes)
     {
         var places = nodes.Select(grid.PlaceMm).ToList();
         var least = new Vector3D(places.Min(place => place.X), places.Min(place => place.Y), places.Min(place => place.Z));

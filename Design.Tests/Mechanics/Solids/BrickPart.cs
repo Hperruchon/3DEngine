@@ -19,7 +19,10 @@ internal sealed class BrickPart
 
     public Grid Grid { get; }
 
-    public bool[] Held { get; }
+    // At 3 x node + direction, the stiffness of the spring that holds it, or 0.
+    public double[] Held { get; }
+
+    public List<Spring> Springs { get; } = [];
 
     public double[] Loads { get; private set; }
 
@@ -27,19 +30,43 @@ internal sealed class BrickPart
     {
         (lines, this.stiffness, this.contraction, this.isFull) = ([x, y, z], stiffness, contraction, isFull ?? ((_, _, _) => true));
         Grid = new(x, y, z, isFull);
-        (Held, Loads) = (new bool[3 * Grid.NodeCount], new double[3 * Grid.NodeCount]);
+        (Held, Loads) = (new double[3 * Grid.NodeCount], new double[3 * Grid.NodeCount]);
     }
 
     public static double[] Lines(double length, int bricks) => [.. Enumerable.Range(0, bricks + 1).Select(line => length * line / bricks)];
 
     public IEnumerable<int> NodesWhere(Func<Vector3D, bool> isThere) => Enumerable.Range(0, Grid.NodeCount).Where(node => isThere(Grid.PlaceMm(node)));
 
+    // A spring at each node, 10000 times as stiff as a cube of the smallest side of the bricks.
     public BrickPart Hold(Func<Vector3D, bool> isThere, params int[] directions)
     {
-        foreach (var node in NodesWhere(isThere))
+        foreach (var node in NodesWhere(isThere).Where(Grid.HasMaterial))
             foreach (var direction in directions.Length == 0 ? [0, 1, 2] : directions)
-                Held[3 * node + direction] = true;
+                Hold(node, direction);
         return this;
+    }
+
+    public void Hold(int node, int direction)
+    {
+        if (Held[3 * node + direction] > 0)
+            return;
+        var smallest = lines.Min(along => along.Zip(along.Skip(1)).Min(pair => pair.Second - pair.First));
+        Held[3 * node + direction] = 10000 * stiffness * smallest;
+        var directions = new Vector3D[] { new(1, 0, 0), new(0, 1, 0), new(0, 0, 1) };
+        Springs.Add(new(new(BrickOf(node), Grid.PlaceMm(node), directions[direction], 1), directions[direction], Held[3 * node + direction]));
+    }
+
+    // A full brick that has the node.
+    private int BrickOf(int node)
+    {
+        var place = Grid.PlaceMm(node);
+        double[] along = [place.X, place.Y, place.Z];
+        int[] bricks = [.. lines.Select(line => line.Length - 1)];
+        return Enumerable.Range(0, bricks[0] * bricks[1] * bricks[2]).First(brick =>
+        {
+            int[] its = [brick % bricks[0], brick / bricks[0] % bricks[1], brick / bricks[0] / bricks[1]];
+            return isFull(its[0], its[1], its[2]) && Enumerable.Range(0, 3).All(axis => along[axis] >= lines[axis][its[axis]] && along[axis] <= lines[axis][its[axis] + 1]);
+        });
     }
 
     // An even pressure in N/mm2, in any direction, on the last or the first face along x, y or z. A flat face of 9 nodes takes 1, 4 and 1 sixths each way.
@@ -68,7 +95,7 @@ internal sealed class BrickPart
         return this;
     }
 
-    public HeldSolid? Solid(out SolidFault? fault, int threads = 1) => HeldSolid.Of(Grid, Held, stiffness, contraction, threads, out fault);
+    public HeldSolid? Solid(out SolidFault? fault, int threads = 1) => HeldSolid.Of(Grid, Springs, stiffness, contraction, threads, out fault);
 
     public SolidMovement Move(int threads = 1)
     {
@@ -106,11 +133,8 @@ internal sealed class BrickPart
         for (var row = 0; row < size; row++)
         {
             matrix[row, size] = Loads[row];
-            if (!Held[row] && matrix[row, row] != 0)
-                continue;
-            for (var column = 0; column <= size; column++)
-                matrix[row, column] = 0;
-            matrix[row, row] = 1;
+            // An empty place moves by 0.
+            matrix[row, row] += matrix[row, row] == 0 ? 1 : Held[row];
         }
 
         for (var step = 0; step < size; step++)

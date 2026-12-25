@@ -35,6 +35,7 @@ Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
 Client.App.ISessionHost.Listeners : used by row B2.13
+Client.App.SolidTexts : used by row S8.11
 Client.App.StepTexts.Undo : used by row B2.18
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
@@ -237,8 +238,17 @@ Design.Mechanics.Solid.Element27 : used by row S8.10
 Design.Mechanics.Solid.Front : used by row S8.10
 Design.Mechanics.Solid.Grid : used by row S8.10
 Design.Mechanics.Solid.HeldSolid : used by row S8.10
+Design.Mechanics.Solid.PressureLoad : used by row S8.10
+Design.Mechanics.Solid.SolidAnswer : used by row S8.10
 Design.Mechanics.Solid.SolidFault : used by row S8.10
+Design.Mechanics.Solid.SolidLoad : used by row S8.10
 Design.Mechanics.Solid.SolidMovement : used by row S8.10
+Design.Mechanics.Solid.SolidQuestion : used by row S8.10
+Design.Mechanics.Solid.SolidSupport : used by row S8.10
+Design.Mechanics.Solid.SpreadLoad : used by row S8.10
+Design.Mechanics.Solid.Spring : used by row S8.10
+Design.Mechanics.Solid.SupportKind : used by row S8.10
+Design.Mechanics.Solid.SurfacePoint : used by row S8.10
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
 Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12
