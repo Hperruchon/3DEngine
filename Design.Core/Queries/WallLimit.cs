@@ -12,8 +12,8 @@ namespace Design.Core.Queries;
 internal static class WallLimit
 {
     // One limit in mm. Bodies is null when the query names the requirement: it is then the limit of each body of the query. Guess is true when
-    // nobody confirmed the value, so a wall never passes by it.
-    internal sealed record Rule(Guid Id, double Limit, string? Source, bool Guess, IReadOnlySet<Guid>? Bodies)
+    // nobody confirmed the value, so a wall never passes by it. Measured is false for an older requirement with no measure, whose query names it.
+    internal sealed record Rule(Guid Id, double Limit, string? Source, bool Measured, bool Guess, IReadOnlySet<Guid>? Bodies)
     {
         public bool Covers(Guid body) => Bodies is null || Bodies.Contains(body);
     }
@@ -38,7 +38,7 @@ internal static class WallLimit
     }
 
     private static Rule RuleOf(RequirementRecord requirement, IReadOnlySet<Guid>? bodies)
-        => new(requirement.Id, requirement.Value!.Value, requirement.Source, requirement.Measure is not null && !Confirmed(requirement), bodies);
+        => new(requirement.Id, requirement.Value!.Value, requirement.Source, requirement.Measure is not null, requirement.Measure is not null && !Confirmed(requirement), bodies);
 
     // A value that a person or a test gave. An assumption, an estimate, a value that waits for its test and a value whose test failed are none.
     private static bool Confirmed(RequirementRecord requirement) => requirement.Kind == RequirementRecord.Requirement
@@ -56,7 +56,8 @@ internal static class WallLimit
                 word = LimitCheck.Undecided;
         }
 
-        return word == LimitCheck.Pass && rule.Guess ? LimitCheck.Undecided : word;
+        // A body of triangles has no curves: nobody knows which of its faces is round.
+        return word == LimitCheck.Pass && (rule.Guess || (rule.Measured && curves is null)) ? LimitCheck.Undecided : word;
     }
 
     // How much thicker the true wall can be at the two ends of the drawn one.

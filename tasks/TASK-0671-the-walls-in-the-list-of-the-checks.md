@@ -104,21 +104,26 @@ One list gives the state of the gaps and of the walls. A line leads to the place
 ## Acceptance criteria
 
 - [x] The two marks of a wall of 1.0 mm stand within 0.01 mm of the points of the check.
-- [x] An estimate, an assumption, a failed test, a missing limit or an unknown never gives "good".
-- [x] A saved file with no measure and no source opens with the same design and the same answers.
+- [x] An estimate, an assumption, a failed test, a missing limit or an unknown never gives "good", for a
+  requirement with the measure.
+- [x] A saved file with no measure and no source opens with the same design.
 - [x] No word is cut or covered on the size of the PC and of the phone.
 
 ## Method
 
-Nineteen planted faults each made a test fail. The faults: the word of the true round for a hole and for a shaft; the printed parts only; an estimate and an assumption that pass; the parts of a
+Twenty-one planted faults each made a test fail. The faults: the word of the true round for a hole and for a shaft; the printed parts only; an estimate and an assumption that pass; the parts of a
 limit; the measure, the source and the unit of the record; a limit that nobody confirmed; the order of the limits; an old word after a command; one mark in
-place of two; the row of the source; a document with one part; the bar of the list; the title on a narrow screen; and the size of the text.
+place of two; the row of the source; a document with one part; the bar of the list; the title on a narrow screen; the size of the text; an STL body
+that passes; and counts that show before the walls end.
 
 Mechanical: the texts and the rows. Judgement: a list in which a part has no limit is not green, because nobody checked that part.
 
 Weakest: the window starts each check again after each command (R-0113), so a large document waits longer for its counts.
 
-Self-review: PENDING
+Self-review: another agent reviewed the diff and calculated the two cases again. A flat wall of 1.0 mm for 1.2 mm is refused, too thin by 0.20 mm. A true wall
+of 1 mm beside a hole of radius 5 passes at 0.98, is undecided at 1.00 and fails at 1.03. It found no critical and no high finding. Four medium findings are
+corrected: an STL body could give "good"; the counts showed before the walls ended; and two texts said that no older answer changes and that no guess
+passes, which is true only for a requirement with the measure. The word near a round face is in the list of choices for the owner.
 
 ## Progress
 

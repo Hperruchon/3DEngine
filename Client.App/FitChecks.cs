@@ -259,7 +259,8 @@ internal sealed class FitChecks
 
     private CheckList.State ListOf(bool ended, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
     {
-        if (!ended)
+        // The walls are in the counts too, so no count shows before they end.
+        if (!ended || !Walls.Ended)
             return new(false, false, []);
         var walls = Walls.Rows(bodies, texts);
         if (_info is not { } info)

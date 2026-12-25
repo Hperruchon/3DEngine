@@ -62,9 +62,9 @@ internal sealed class WallChecks
 
     public bool Has(Guid body) => _lines?.Any(line => line.Body == body) == true;
 
-    // The lines of the list. A running check and a check that stopped have one line that is not good.
+    // The lines of the list, after the end. A check that stopped has one line that is not good.
     public IReadOnlyList<CheckList.Row> Rows(IReadOnlyList<LiveBody> bodies, WindowTexts texts)
-        => _lines is not { } lines ? [new(CheckList.Sign.NotVerified, texts.Get(Ended ? "walls.stopped" : "walls.running"), null)]
+        => _lines is not { } lines ? [new(CheckList.Sign.NotVerified, texts.Get("walls.stopped"), null)]
             : [.. lines.Select(line => new CheckList.Row(SignOf(line),
                 string.Join(" ", new[] { $"{Title(line.Body, bodies, texts)}.", Sentence(line, texts) }.Concat(Numbers(line, texts))),
                 bodies.Any(body => body.Id == line.Body && body.Visible) ? new OpenWallAction(line.Body) : null))];

@@ -570,7 +570,6 @@
   "walls.least": "Il faut au moins {0} mm.",
   "walls.no-source": "La limite n’a pas de source.",
   "walls.of": "Parois, {0}",
-  "walls.running": "Parois : calcul en cours.",
   "walls.source": "Source de la limite : {0}",
   "walls.stopped": "Parois. Pas vérifié. Le contrôle ne s’est pas terminé.",
   "walls.thickness": "Paroi la plus mince : {0} mm.",
@@ -578,7 +577,7 @@
   "walls.why-guess": "L’épaisseur minimum n’est pas confirmée.",
   "walls.why-no-limit": "Personne n’a donné l’épaisseur minimum.",
   "walls.why-none": "L’app n’a trouvé aucune paroi à mesurer.",
-  "walls.why-round": "Une face ronde est trop près de la limite.",
+  "walls.why-round": "Une face ronde ou un maillage ne permet pas de conclure.",
   "walls.why-stopped": "L’app n’a pas pu mesurer cette pièce.",
   "walls.why-work": "Une paroi plus mince peut exister."
 }

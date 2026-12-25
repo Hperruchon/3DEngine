@@ -83,7 +83,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
   it can be in the way (ADR-0401).
 - The gap of a round part is the gap of its 64 flat faces. The word of its limit holds for the true part (ADR-0403), but the number can differ by
   0.0012 x the radius of a cylinder and 0.0024 x the radius of a ball, for each of the two parts. When this decides, the word is "undecided".
-- An STL model does not say which of its faces is round, so the word of its gap is for its triangles. A torus that a cut makes very small can have a gap
+- An STL model does not say which of its faces is round, so the word of its gap is for its triangles, and its wall never says "good" (ADR-0307). A torus that a cut makes very small can have a gap
   smaller than its word says.
 - The check of a gap does not see a round surface that comes out of a flat face by less than the error of its drawing (ADR-0403). An example is a bar of
   radius 100 in a block with its face at 99.9. The drawing is all inside the block, so another block at 100 passes with a true gap of zero.

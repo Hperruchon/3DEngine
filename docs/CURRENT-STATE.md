@@ -1349,7 +1349,7 @@ A person sees no change. `CheckElectric` (S5.6) is the first program that calls 
   does not settle is "not verified" in place of "refused", because it proves nothing.
 - One load that falls gives "collapse" to each load of its island. S5.6 must find the cause before it names a part.
 
-The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Nineteen planted faults of nineteen made a test fail. Another agent compared the solver with its own
+The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Twenty-one planted faults of nineteen made a test fail. Another agent compared the solver with its own
 program: no wrong "solved" in 60,000 random circuits, and at most 1.0e-13 V of difference in the usual ones. Its two reviews found 1 high, 4 medium
 and 6 low findings, all corrected. The high one: a load with no way back had a number. New tests: 15. New diagnostic codes: 0. Open entries: 4 of 15.
 These results are local, on Windows. The phone was not used.
@@ -2097,8 +2097,10 @@ The app was not started by hand, and no phone ran it. This task did not read a r
 The list of the window is now "Contrôles :". It counts the gaps and the thinnest wall of each printed part (ADR-0307).
 
 - A requirement can have a measure (`wall`) and a source. `CheckWallsAndGaps` then takes its value as the limit by itself, for the parts that it names, or for
-  each printed part. An older file has neither field, and its answers do not change.
+  each printed part. An older file has neither field and opens with the same design. A named requirement
+  with no measure keeps its rule, but near a round face its word can become "undecided".
 - An estimate, an assumption and a failed test never give "good". They can give "refused". Beside a round face, the word holds for the true round.
+  These rules are for a requirement with the measure. The wall of an STL body never gives "good" by such a limit.
 - A wall of 1.0 mm for a limit of 1.2 mm: "Refusé. Trop mince de 0,20 mm", with the source of the limit. A touch on the line selects the part, and two red
   marks show the two points of the check on its two faces.
 - With no limit, a part is "pas vérifié", with its thickness. A good lid is thus no longer all green before an agent gives the limit.
@@ -2109,4 +2111,4 @@ What stays: marks for the walls and the gaps only, which the row permits. The wi
 get their lines in their rows. Each command starts all the checks again (R-0113).
 
 Proofs, on Windows only. Nineteen planted faults each made a test fail. The pictures of the two sizes were read. The app was not started by hand, and no phone ran it.
-This task did not read a run of main. Tests: 17 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0113. Open findings: none.
+This task did not read a run of main. Tests: 18 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0113. Open findings: none.

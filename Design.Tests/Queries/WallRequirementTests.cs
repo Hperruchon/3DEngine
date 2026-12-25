@@ -167,6 +167,19 @@ public sealed class WallRequirementTests
         Assert.Equal([LimitCheck.Pass, LimitCheck.Undecided, LimitCheck.Fail], [await Word(tube, 0.95), await Word(tube, 1), await Word(tube, 1.05)]);
     }
 
+    // Item 3: nobody knows if a face of an STL file is round, so its wall can fail but never pass. A requirement with no measure keeps its word.
+    [NativeManifoldFact]
+    public async Task A_Wall_Of_Triangles_Never_Passes()
+    {
+        using var objects = new PlantedObjects();
+        await objects.MeshCube(0, 0, 0, 4);
+        var ids = new[] { await objects.Made(Wall(3), "requirementId"), await objects.Made(Wall(5), "requirementId") };
+        var limits = (await objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery())).Limits;
+        Assert.Equal([LimitCheck.Undecided, LimitCheck.Fail], ids.Select(id => limits.Single(check => check.RequirementId == id).Outcome));
+        var plain = await objects.Limit(3);
+        Assert.Equal(LimitCheck.Pass, Assert.Single((await objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { WallRequirementId = plain })).Limits).Outcome);
+    }
+
     // The word against a second way: the smallest of the five walls of a box with a pocket, on random sizes with a fixed start.
     [NativeManifoldFact]
     public async Task The_Word_Agrees_With_The_Sizes_Of_A_Box()

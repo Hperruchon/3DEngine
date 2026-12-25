@@ -570,7 +570,6 @@
   "walls.least": "At least {0} mm is necessary.",
   "walls.no-source": "The limit has no source.",
   "walls.of": "Walls, {0}",
-  "walls.running": "Walls: calculating.",
   "walls.source": "Source of the limit: {0}",
   "walls.stopped": "Walls. Not verified. The check did not end.",
   "walls.thickness": "Thinnest wall: {0} mm.",
@@ -578,7 +577,7 @@
   "walls.why-guess": "The least thickness is not confirmed.",
   "walls.why-no-limit": "No person gave the least thickness.",
   "walls.why-none": "The app found no wall to measure.",
-  "walls.why-round": "A round face is too near the limit.",
+  "walls.why-round": "A round face or a mesh does not let the app decide.",
   "walls.why-stopped": "The app could not measure this part.",
   "walls.why-work": "A thinner wall can exist."
 }

@@ -42,17 +42,19 @@ asks for two optional fields and for one list of all the checks. It asks for "no
 
 1. **The record (amends ADR-0226 item 1).** A requirement gains `measure` and `source`, each optional. `measure` is `wall`: the value is the least
    thickness, in mm and above zero, and the references name bodies only. A gap has no measure, because its function gives its limits (ADR-0298).
-   `source` has 1 to 200 characters and says where the value comes from. An older file has neither, and its answers do not change.
+   `source` has 1 to 200 characters and says where the value comes from. An older file has neither, and it opens with the same design.
 2. **The engine selects the limits (amends ADR-0252 items 1 and 2).** With no named requirement, `CheckWallsAndGaps` uses each requirement with the measure
    `wall`. With no reference, it is for each printed body. With references, it is for these bodies and for the bodies that steps make from them. Each limit
    has its check, with its source. A limit of a wall is no limit of a gap.
 3. **What can say "good".** An assumption, an estimate, a value that waits for its test and a value whose test failed are guesses. A wall never passes by a
    guess, but it can fail by one. Beside a round face, a wall passes only when the true round also passes, and fails only when the true
-   round also fails (extends ADR-0403 item 1). Else it is "undecided".
+   round also fails (extends ADR-0403 item 1). Else it is "undecided". An STL body does not say which of its faces is round, so its wall never passes.
+   A requirement with no measure, which a query names, keeps its older rule: its estimate can pass, and an STL body can pass. Only the rule of the round
+   face is new for it, so a word "pass" or "fail" near the limit can become "undecided".
 4. **One list (amends ADR-0306 item 2).** The title is "Contrôles :". The list holds the gaps and one line for each printed part, thus also for a
    project with one part. The refused lines come first, then those not verified, then the good ones. "Autres contrôles : pas lancés" stays.
    A screen that is too narrow for the title and the three words loses the title, and no word is cut.
-5. **The line of a part.** The window asks one query for each printed part, off the thread of the frame, after the gaps. It decides no word. With more than one
+5. **The line of a part.** The window asks one query for each printed part, off the thread of the frame, after the gaps. No count shows before the two end. It decides no word. With more than one
    limit, the line shows a refused one, else one with no answer, else the largest. With no limit it says "not verified" and gives the thickness.
 6. **The card.** A touch on the line selects the part. The card gives the word, the wall, the limit and its source. The text of each card has 17 pixels.
 7. **The marks.** The two points of the check, one on each face of the wall, show on the part. They are red when the wall is refused.
