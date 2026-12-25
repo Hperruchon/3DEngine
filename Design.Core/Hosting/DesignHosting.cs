@@ -33,7 +33,8 @@ public static class DesignHosting
     // ADR-0015 item 8: a host that opens a document file makes the Document with the
     // length unit of its header, and since ADR-0071 item 4 with its kind.
     // ADR-0083 item 2 (TASK-0258): assets is the store of the assets of the host, for the import of an STL file.
-    public static DesignKit CreateDefault(IGeometryBackend backend, string lengthUnit = Document.Millimetre, string kind = Document.Part, IAssetSource? assets = null)
+    // ADR-0296: app is the version of the app that each step of the document file records. Null writes nothing.
+    public static DesignKit CreateDefault(IGeometryBackend backend, string lengthUnit = Document.Millimetre, string kind = Document.Part, IAssetSource? assets = null, string? app = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
 
@@ -42,7 +43,7 @@ public static class DesignHosting
         var queries = new QueryRegistry();
         HandlerCatalog.RegisterAll(commands, queries, assets);
 
-        return new DesignKit(document, commands, queries, new InMemoryEventSink(), backend);
+        return new DesignKit(document, commands, queries, new InMemoryEventSink(), backend, app);
     }
 }
 
@@ -57,7 +58,8 @@ public sealed record DesignKit(
     CommandRegistry CommandRegistry,
     QueryRegistry QueryRegistry,
     InMemoryEventSink Events,
-    IGeometryBackend Backend)
+    IGeometryBackend Backend,
+    string? App = null)
 {
     // The sink parameter is the decorated sink when a host decorates one, and
     // Events when a host does not. Finding E24 part 2 (TASK-0628, ADR-0281): the
@@ -65,7 +67,7 @@ public sealed record DesignKit(
     internal CommandBus CreateCommandBus(IEventSink sink)
     {
         ArgumentNullException.ThrowIfNull(sink);
-        return new CommandBus(Document, CommandRegistry, sink, Backend);
+        return new CommandBus(Document, CommandRegistry, sink, Backend, app: App);
     }
 
     internal CommandBus CreateCommandBus() => CreateCommandBus(Events);

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Design.Api.Http.WebSockets;
 using Design.Contracts;
 using Design.Contracts.Geometry;
@@ -52,6 +53,9 @@ public sealed class DesignHost : IDisposable
         _unsavedFolder = file?.UnsavedFolder is { } unsaved ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(unsaved)) : null;
         var opens = file?.Path is { } existing && File.Exists(existing);
         DesignKit kit;
+
+        // ADR-0296: each step of the project records the version of the app, which the build writes into this assembly.
+        var app = typeof(DesignHost).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
         try
         {
             // ADR-0071 item 4: a file gives the kind of its header; a new document gets the kind of the options.
@@ -60,7 +64,7 @@ public sealed class DesignHost : IDisposable
             var kind = opens ? DocumentFile.ReadKind(file!.Path!) : file?.Kind ?? Document.Part;
             if (opens && file!.Kind is { } other && other != kind)
                 throw new DocumentFileException(DiagnosticCodes.IoLoadFailed, $"The file {file.Path} is a document of the kind {kind}, and the host was asked for a {other} (ADR-0071 item 4).");
-            kit = DesignHosting.CreateDefault(Backend, opens ? DocumentFile.ReadLengthUnit(file!.Path!) : Document.Millimetre, kind, assets);
+            kit = DesignHosting.CreateDefault(Backend, opens ? DocumentFile.ReadLengthUnit(file!.Path!) : Document.Millimetre, kind, assets, app);
         }
         catch
         {

@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0010', '0012']
-amended-by: ['0071', '0188']
+amended-by: ['0071', '0188', '0296']
 affects:
   - Design.Contracts/Document.cs
   - Design.Contracts/LogEntry.cs
@@ -61,6 +61,7 @@ answered its questions Q1 to Q8 on 2026-10-28, with option A for each.
    `version` is `Document.Version` after the command, so the entries count 1, 2, 3 with no gap. The parameters
    have the names and the types of the declaration of the handler (ADR-0013). ADR-0188 item 2: the entry of a command with a
    group holds `"groupId":"…"` after `expectedDocumentVersion`; the entry of a command with no group has no such member.
+   ADR-0296: the entry that a host writes holds `"app":"…"`, the version of the app, after `backend`.
    A number is a JSON number in the
    shortest form that reads back to the same double, and -0 keeps its sign. A rejected or cancelled command
    writes no entry (ADR-0020 item 1).
@@ -178,3 +179,5 @@ Register entry R-0025 closes with P8a.
   that file (finding E168 of the codebase review of 2026-11-07).
 - 2026-11-24 · TASK-0463 · ADR-0188 amends item 3: the entry of a command with a group holds the member `groupId`, and an
   entry with no group keeps its bytes.
+- 2026-12-25 · TASK-0656 · ADR-0296 amends item 3: the entry that a host writes holds the member `app`, the version of the app, and an
+  entry of a session with no host keeps its bytes.

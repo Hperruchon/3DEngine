@@ -173,7 +173,7 @@ public sealed class DocumentFileTests : IDisposable
             Assert.True(handler is ICommandEncoder, $"The handler of {handler.CommandName} has no encoder (ADR-0015 item 11).");
             Assert.True(Samples.TryGetValue(handler.CommandName, out var sample), $"The test has no sample command of {handler.CommandName}.");
 
-            var line = EntryCodec.Entry(7, new BackendIdentity("managed", "1"), sample, ((ICommandEncoder)handler).Encode(sample), out var refusal);
+            var line = EntryCodec.Entry(7, new BackendIdentity("managed", "1"), sample, ((ICommandEncoder)handler).Encode(sample), null, out var refusal);
             Assert.True(line is not null, refusal);
             var entry = EntryCodec.ReadEntry(line, registry);
 
@@ -197,7 +197,7 @@ public sealed class DocumentFileTests : IDisposable
         registry.Register(handler);
         var command = new TranslateCommand { BodyId = Guid.NewGuid(), Dx = value, Dy = value, Dz = value };
 
-        var line = EntryCodec.Entry(1, new BackendIdentity("managed", "1"), command, handler.Encode(command), out _)!;
+        var line = EntryCodec.Entry(1, new BackendIdentity("managed", "1"), command, handler.Encode(command), null, out _)!;
         var read = (TranslateCommand)EntryCodec.ReadEntry(line, registry).Command;
 
         Assert.Equal(BitConverter.DoubleToInt64Bits(value), BitConverter.DoubleToInt64Bits(read.Dx));

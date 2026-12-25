@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Design.Contracts;
 using Design.Contracts.Geometry;
@@ -44,6 +45,7 @@ public static class EntryCodec
         BackendIdentity backend,
         Command command,
         IReadOnlyDictionary<string, object?> parameters,
+        string? app,
         out string? refusal)
     {
         foreach (var (name, value) in parameters)
@@ -67,6 +69,10 @@ public static class EntryCodec
             writer.WriteString("name", backend.Name);
             writer.WriteString("version", backend.Version);
             writer.WriteEndObject();
+            // ADR-0296 (row P0.274): the version of the app only when a host gave it, so a session with no host writes the same
+            // bytes as before. No reader uses this member, as no older engine does. The encoder keeps the sign + readable.
+            if (app is not null)
+                writer.WriteString("app", JsonEncodedText.Encode(app, JavaScriptEncoder.UnsafeRelaxedJsonEscaping));
             writer.WriteStartObject("command");
             writer.WriteString("name", command.Name);
             writer.WriteNumber("schemaVersion", command.SchemaVersion);
