@@ -5,6 +5,7 @@ using Client.Core.Picking;
 using Client.Core.Sketching;
 using Client.App.Ui;
 using Client.Vulkan;
+using Design.Core.Commands;
 using Vortice.Vulkan;
 
 namespace Client.App;
@@ -148,6 +149,19 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         FaceArm.End();
         Bending.End();
         _line.Text = null;
+    }
+
+    private string? ReportAgain(ReportAgainAction pair)
+    {
+        var group = Guid.NewGuid();
+        var commands = Fits.Report(pair.BodyA, pair.BodyB, group);
+        if (commands.Count == 0)
+            return null;
+        _steps.ExpectGroup([.. commands.Select(command => command.CommandId)], group, WindowTexts.Say("step.remove-intended-contact"));
+        if (_actions.SendGroup(commands) is not { } refused)
+            return null;
+        _steps.Forget();
+        return refused;
     }
 
     // Row B1.6: "rest" for each contact of the list, as one step of Undo.
@@ -411,6 +425,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     if (_device is not null)
                         _device.OpenLists = keep.Lists;
                     break;
+                // Row B2.8 (TASK-0673): the choices of the bar, of the ring and of the contact are a setting of the device.
+                case KeepChoicesAction keep:
+                    if (_device is not null)
+                        _device.WindowChoices = keep.Choices;
+                    break;
                 // ADR-0137 item 4 (phase R21a, TASK-0369): a flat view, or the return to the view with perspective.
                 case FlatViewAction { View: { } view }:
                     Camera.ShowFlat(view);
@@ -542,6 +561,18 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     if (Fits.OpenWall(wall.Body))
                         _actions.Select(wall.Body);
                     break;
+                // ADR-0309 item 5: « C'est voulu » and « Signaler de nouveau » are one step of Undo each.
+                case OpenKeptPairAction kept:
+                    EndArms();
+                    if (Fits.OpenKept(kept.BodyA, kept.BodyB, live) is { } keptBody)
+                        _actions.Select(keptBody);
+                    break;
+                case KeepContactAction keep:
+                    _line.Text = _actions.Send(new AddIntendedContactCommand { CommandId = Guid.NewGuid(), BodyIdA = keep.BodyA, BodyIdB = keep.BodyB, Note = "" });
+                    break;
+                case ReportAgainAction again:
+                    _line.Text = ReportAgain(again);
+                    break;
                 case ListContactsAction:
                     EndArms();
                     Fits.ListContacts();
@@ -649,7 +680,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         }
 
         var joints = BodyActions.JointsOf(dependants, _actions.GroupJoints()).Count > 0;
-        _ui.ShowRemoveCard(body, [.. dependants.Select(DependantTexts.Of)], joints);
+        _ui.Pieces.AnswerCard.Close();
+        _ui.Pieces.RemoveCard.Ask(body, [.. dependants.Select(DependantTexts.Of)], joints);
     }
 
     private void SendSize(string text, Func<Guid, string?> send)

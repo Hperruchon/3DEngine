@@ -30,7 +30,11 @@ internal sealed class FitChecks
         OppositeB,
         Contacts,
         Wall,
+        Kept,
     }
+
+    // More outlines than this only cover the picture.
+    private const int MostOutlines = 32;
 
     private Step _step;
 
@@ -59,11 +63,14 @@ internal sealed class FitChecks
 
     // The session and its count of changes at the last read.
     private (object Session, long Changes)? _key;
-    private Task<QueryResult<FitsCheckInfo>>? _reading;
+    private Task<(QueryResult<FitsCheckInfo> Lines, IReadOnlyList<ContactEntry>? Kept)>? _reading;
     private long _restUntil;
 
     // The answer for the document of this frame, or null while it is calculated or when it stopped.
     private FitsCheckInfo? _info;
+
+    // The pairs that a person keeps, and null when the app did not read them (ADR-0309 item 5).
+    private IReadOnlyList<ContactEntry>? _kept;
 
     // The walls of the parts, which have their lines in the same list (ADR-0307).
     internal WallChecks Walls { get; } = new();
@@ -107,6 +114,29 @@ internal sealed class FitChecks
         (_step, _started, _body) = (Step.Wall, true, body);
         return true;
     }
+
+    // The answer of a pair that a person keeps. It gives the body to select, or null when the pair is gone.
+    public Guid? OpenKept(Guid a, Guid b, IReadOnlyList<LiveBody> bodies)
+    {
+        if (!Keeps(a, b) || new[] { a, b }.FirstOrDefault(id => bodies.Any(live => live.Id == id && live.Visible)) is var body && body == default)
+            return null;
+        End();
+        (_step, _started, _body, _shown) = (Step.Kept, true, body, (null, a, b));
+        return body;
+    }
+
+    // The commands that report a pair again: each contact that a person kept for these two parts goes away.
+    public IReadOnlyList<Command> Report(Guid a, Guid b, Guid group)
+        => [.. (_kept ?? []).Where(contact => Same(contact, a, b)).Select(contact => new RemoveIntendedContactCommand { CommandId = Guid.NewGuid(), GroupId = group, ContactId = contact.Id })];
+
+    // The parts that go one into the other, for their red outline. No part of an older document is in it.
+    public IReadOnlyList<ProposalTarget> Collided(IReadOnlyList<LiveBody> bodies)
+        => [.. (_info?.Lines ?? []).Where(FitCard.Collides).SelectMany(line => new[] { line.BodyIdA!.Value, line.BodyIdB!.Value }).Distinct()
+            .Where(id => bodies.Any(body => body.Id == id && body.Visible)).Take(MostOutlines).Select(id => new ProposalTarget(id, null, null))];
+
+    private bool Keeps(Guid a, Guid b) => _kept?.Any(contact => Same(contact, a, b)) == true;
+
+    private static bool Same(ContactEntry contact, Guid a, Guid b) => (contact.BodyIdA, contact.BodyIdB) == (a, b) || (contact.BodyIdA, contact.BodyIdB) == (b, a);
 
     public void ListContacts()
     {
@@ -213,7 +243,7 @@ internal sealed class FitChecks
         if (_body is { } asked && (selected != asked || (_card == asked && pieces.AnswerCard.Body != asked)))
             End();
         var line = Line();
-        if (ended && ((_step == Step.Answer && line is null) || (_step == Step.Contacts && Contacts().Count == 0) || (_step == Step.Wall && Walls.Ended && !Walls.Has(_body!.Value))))
+        if (ended && ((_step == Step.Answer && line is null) || (_step == Step.Contacts && Contacts().Count == 0) || (_step == Step.Wall && Walls.Ended && !Walls.Has(_body!.Value)) || (_step == Step.Kept && !Keeps(_shown.BodyA!.Value, _shown.BodyB!.Value))))
             End();
         var sheet = SheetOf(line, session, bodies, texts);
         if (_body is { } body && sheet is null)
@@ -245,14 +275,15 @@ internal sealed class FitChecks
             {
                 var time = Stopwatch.StartNew();
                 var answer = await session.Query<FitsCheckInfo>(new CheckFitsQuery()).ConfigureAwait(false);
+                var kept = await session.Query<IntendedContactsInfo>(new GetIntendedContactsQuery()).ConfigureAwait(false);
                 Interlocked.Exchange(ref _restUntil, Environment.TickCount64 + Math.Min(time.ElapsedMilliseconds, 5000));
-                return answer;
+                return (answer, kept.Result?.Contacts);
             });
             Computed++;
         }
 
         var ended = _key == (session, changes) && _reading is { IsCompleted: true };
-        _info = ended && _reading!.IsCompletedSuccessfully ? _reading.Result.Result : null;
+        (_info, _kept) = ended && _reading!.IsCompletedSuccessfully ? (_reading.Result.Lines.Result, _reading.Result.Kept) : (null, null);
         _ = ended ? _reading!.Exception : null;
         return ended;
     }
@@ -269,8 +300,13 @@ internal sealed class FitChecks
             line.Verdict == Verdicts.Token(Verdict.Good) ? CheckList.Sign.Good : line.Verdict == Verdicts.Token(Verdict.Refused) ? CheckList.Sign.Refused : CheckList.Sign.NotVerified,
             FitCard.Row(line, bodies, texts),
             line.Contacts is not null ? new ListContactsAction() : BodyOf(line, bodies) is null ? null : new OpenFitLineAction(index));
+        // A pair that a person keeps stays in the list, so nothing goes away in silence. A line of the check says more, so it takes the place.
+        var kept = (_kept ?? []).Where(contact => contact is { BodyIdA: not null, BodyIdB: not null } && !info.Lines.Any(line => line is { FitId: null, Reason: FitReason.DeclaredOverlap, BodyIdA: { } a, BodyIdB: { } b } && Same(contact, a, b)))
+            .DistinctBy(contact => contact.BodyIdA!.Value.CompareTo(contact.BodyIdB!.Value) < 0 ? (contact.BodyIdA, contact.BodyIdB) : (contact.BodyIdB, contact.BodyIdA))
+            .Select(contact => (A: contact.BodyIdA!.Value, B: contact.BodyIdB!.Value, Answer: FitCard.Kept(contact.BodyIdA!.Value, contact.BodyIdB!.Value, bodies, texts)))
+            .Select(pair => new CheckList.Row(CheckList.Sign.NotVerified, $"{pair.Answer.Title}. {pair.Answer.Sentence}", new OpenKeptPairAction(pair.A, pair.B)));
         // A refused line first, then what the app does not know, then the good ones.
-        return new(true, true, [.. info.Lines.Select(RowOf).Concat(walls).OrderBy(row => row.Sign switch { CheckList.Sign.Refused => 0, CheckList.Sign.NotVerified => 1, _ => 2 })]);
+        return new(true, true, [.. info.Lines.Select(RowOf).Concat(kept).Concat(walls).OrderBy(row => row.Sign switch { CheckList.Sign.Refused => 0, CheckList.Sign.NotVerified => 1, _ => 2 })]);
     }
 
     private static Guid? BodyOf(FitLine line, IReadOnlyList<LiveBody> bodies)
@@ -288,10 +324,18 @@ internal sealed class FitChecks
         {
             Step.First => new(texts.Get("fit.open"), Of("fit.first", _body), []),
             Step.Second => new(texts.Get("fit.open"), Of("fit.second", _body), []),
+            Step.Kept => FitCard.Kept(_shown.BodyA!.Value, _shown.BodyB!.Value, bodies, texts) with { Does = Again(_shown.BodyA!.Value, _shown.BodyB!.Value) },
             Step.Wall => Walls.CardOf(_body!.Value, bodies, texts),
             Step.OppositeA or Step.OppositeB => new(texts.Get("fit.open"), Of("fit.opposite", _body), []),
-            _ => line is null ? new(texts.Get("fit.open"), texts.Get(_info is null && _reading is { IsCompleted: true } ? "gaps.stopped" : "strength.running"), []) : FitCard.Of(line, bodies, texts),
+            _ => line is null ? new(texts.Get("fit.open"), texts.Get(_info is null && _reading is { IsCompleted: true } ? "gaps.stopped" : "strength.running"), []) : FitCard.Of(line, bodies, texts) with
+            {
+                // Only a person says that two parts go one into the other on purpose, and each pair can come back.
+                Does = FitCard.Collides(line) ? (texts.Get("collision.keep"), new KeepContactAction(line.BodyIdA!.Value, line.BodyIdB!.Value))
+                    : line is { FitId: null, Reason: FitReason.DeclaredOverlap, BodyIdA: { } a, BodyIdB: { } b } ? Again(a, b) : null,
+            },
         };
+
+        (string, WindowAction)? Again(Guid a, Guid b) => (texts.Get("collision.again"), new ReportAgainAction(a, b));
     }
 
     private FunctionTool.Sheet? SheetOf(FitLine? line, DocumentSession session, IReadOnlyList<LiveBody> bodies, WindowTexts texts)

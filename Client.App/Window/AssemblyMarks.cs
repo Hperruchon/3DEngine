@@ -15,15 +15,29 @@ internal sealed class AssemblyMarks
     // The number of lines of screws that the last frame drew, for a test.
     internal int ScrewLinesDrawn { get; private set; }
 
+    // The lines of the outlines of the parts that go one into the other (ADR-0309 item 5).
+    private const float CollisionWidth = 2f;
+
+    private IReadOnlyList<(Vector2 A, Vector2 B)> _collisions = [];
+
+    // The number of lines of collisions that the last frame drew, for a test.
+    internal int CollisionLinesDrawn { get; private set; }
+
+    public void ShowCollisions(IReadOnlyList<(Vector2 A, Vector2 B)>? lines) => _collisions = lines ?? [];
+
     public void ShowScrews(IReadOnlyList<(Vector2 A, Vector2 B)>? lines) => _screwLines = lines ?? [];
 
     // The ink of a screw is the ink of the marks of the constraints: the accent.
     public void Draw(bool shown)
     {
         ScrewLinesDrawn = 0;
+        var list = ImGui.GetBackgroundDrawList();
+        // A collision is an answer and not a mark, so the switch does not hide it.
+        foreach (var (a, b) in _collisions)
+            Theme.Cased(list, a, b, Theme.Refused, CollisionWidth);
+        CollisionLinesDrawn = _collisions.Count;
         if (!shown)
             return;
-        var list = ImGui.GetBackgroundDrawList();
         foreach (var (a, b) in _screwLines)
             Theme.Cased(list, a, b, Theme.Accent, ScrewWidth);
         ScrewLinesDrawn = _screwLines.Count;

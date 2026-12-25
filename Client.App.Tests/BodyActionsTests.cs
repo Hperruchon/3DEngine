@@ -70,15 +70,16 @@ public class BodyActionsTests
     private static PointerSample Mouse(double x, double y, PointerButtons buttons, PointerPhase phase, ulong ms)
         => new(DeviceKind.Mouse, 1, 0, x, y, 1, buttons, KeyModifiers.None, phase, ms * Ms);
 
-    // Promise 8 of docs/CHARTER.md: select A, hide B at its point, hide the
-    // selection, then show all; by touch and by mouse and keyboard.
+    // Promise 8 of docs/CHARTER.md: select A and hide it, select B and hide it, then
+    // show all; by touch and by mouse and keyboard. Row B2.8 (ADR-0309 item 1): a press of the right button opens the ring and hides nothing.
     [Fact]
     public async Task A_Touch_Script_And_A_Mouse_Script_Give_The_Same_Command_Log()
     {
         InputSample[][] touch =
         [
             [Touch(1, 100, 100, PointerPhase.Down, 0)], [Touch(1, 100, 100, PointerPhase.Up, 100)],
-            [Touch(1, 300, 100, PointerPhase.Down, 1000)], [Touch(1, 300, 100, PointerPhase.Up, 1700)],
+            [new KeySample(InputKey.H, true, KeyModifiers.None, 500 * Ms)],
+            [Touch(1, 300, 100, PointerPhase.Down, 1000)], [Touch(1, 300, 100, PointerPhase.Up, 1100)],
             [new KeySample(InputKey.H, true, KeyModifiers.None, 2000 * Ms)],
             [Touch(1, 500, 500, PointerPhase.Down, 3000), Touch(2, 600, 500, PointerPhase.Down, 3000)],
             [Touch(1, 500, 500, PointerPhase.Up, 3100), Touch(2, 600, 500, PointerPhase.Up, 3100)],
@@ -86,7 +87,8 @@ public class BodyActionsTests
         InputSample[][] mouse =
         [
             [Mouse(100, 100, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(100, 100, PointerButtons.Left, PointerPhase.Up, 100)],
-            [Mouse(300, 100, PointerButtons.Right, PointerPhase.Down, 1000)], [Mouse(300, 100, PointerButtons.Right, PointerPhase.Up, 1100)],
+            [new KeySample(InputKey.H, true, KeyModifiers.None, 500 * Ms)],
+            [Mouse(300, 100, PointerButtons.Left, PointerPhase.Down, 1000)], [Mouse(300, 100, PointerButtons.Left, PointerPhase.Up, 1100)],
             [new KeySample(InputKey.H, true, KeyModifiers.None, 2000 * Ms)],
             [new KeySample(InputKey.H, true, KeyModifiers.Shift, 3000 * Ms)],
         ];
@@ -95,7 +97,7 @@ public class BodyActionsTests
         var fromMouse = await Log(mouse);
 
         Assert.Equal(
-            [$"SetBodyVisibility {B} False", $"SetBodyVisibility {A} False", $"SetBodyVisibility {A} True", $"SetBodyVisibility {B} True"],
+            [$"SetBodyVisibility {A} False", $"SetBodyVisibility {B} False", $"SetBodyVisibility {A} True", $"SetBodyVisibility {B} True"],
             fromTouch);
         Assert.Equal(fromTouch, fromMouse);
     }

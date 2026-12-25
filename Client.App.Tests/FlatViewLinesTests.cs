@@ -155,34 +155,6 @@ public sealed class FlatViewLinesTests
 
     private static Vector4 Shown(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
 
-    // Item 3: L changes the switch; L with Control, L while the command line takes the keys, and L on the home screen do not.
-    [Fact]
-    public void The_Key_L_Changes_The_Switch_Unless_A_Field_Takes_The_Keys()
-    {
-        var display = new Vector2(1280, 720);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Frame(ui, display);
-        KeySample Key(InputKey key, KeyModifiers modifiers = KeyModifiers.None) => new(key, true, modifiers, 0);
-
-        Frame(ui, display, Key(InputKey.L), new KeySample(InputKey.L, false, KeyModifiers.None, 1));
-        Assert.True(ui.LinesOn);
-        Frame(ui, display, Key(InputKey.L, KeyModifiers.Control));
-        Assert.True(ui.LinesOn);
-        Frame(ui, display, Key(InputKey.L));
-        Assert.False(ui.LinesOn);
-
-        Frame(ui, display, Key(InputKey.K, KeyModifiers.Control), Key(InputKey.L));
-        Frame(ui, display, Key(InputKey.L));
-        Frame(ui, display);
-        Frame(ui, display, Key(InputKey.L), new TextSample("l", 2));
-        Assert.False(ui.LinesOn);
-
-        using var home = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        home.ShowHome(["plate"]);
-        Frame(home, display, Key(InputKey.L));
-        Assert.False(home.LinesOn);
-    }
-
     // Item 3: with lines, the paper lies on the free part of the scene of the last frame, right of the panel and above the
     // anchors, and the outline of a sketch does not show; with no lines there is no paper and the sketch shows. ADR-0174 item 3
     // (TASK-0419): the folded structure view is one row under the top bar, so the paper lies under it.

@@ -37,7 +37,7 @@ public class DimensionOverlayTests
     private static void StepWith(WindowUi ui, Guid? selection, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, Portrait, Vector2.One, Bodies, selection, size: Size, ringCentre: Portrait / 2f, ringBody: 120f);
+        ui.Frame(1f / 60f, Portrait, Vector2.One, Bodies, selection, size: Size);
     }
 
     private static WindowUi Opened(Guid? selection = null)
@@ -90,7 +90,6 @@ public class DimensionOverlayTests
         Step(ui);
         Step(ui);
         Assert.Null(ui.ItemRectangle(WindowUi.HiddenTooItem));
-        Assert.DoesNotContain(WindowUi.DimensionsLabel, ui.RingLabels);
         ToggleDimensions(ui, kind);
         Assert.True(ui.ShowDimensions);
         Step(ui);

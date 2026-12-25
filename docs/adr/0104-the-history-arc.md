@@ -7,9 +7,8 @@ date: 2026-11-09
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0116', '0119', '0123', '0130', '0172']
+amended-by: ['0116', '0119', '0123', '0130', '0172', '0309']
 affects:
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/HistorySteps.cs
   - Client.App/SessionScreen.cs
@@ -100,3 +99,5 @@ The owner chose the slice and its merge after green CI; the recommendations answ
   above the newest node.
 - 2026-11-18 · TASK-0418 · ADR-0172 item 3 amends item 3: the caption goes over the upper end when it has no room under
   the lower end, and a text on a fixed control goes to the right of its node.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends item 2: the arc of the steps is gone with the ring. The steps come back in row B2.18. `HistorySteps` stays for the row "Made from".

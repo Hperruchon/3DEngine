@@ -80,25 +80,19 @@ public sealed class PhoneTargetTests
         Assert.True(faults.Count == 0, string.Join(Environment.NewLine, faults));
     }
 
-    // ADR-0221 item 2 (the acceptance of row R47): each control of the home screen, each target of a tool of the ring and each
+    // ADR-0221 item 2 (the acceptance of row R47): each control of the home screen, each
     // field and key of the pad is at least 48 units wide and high on a phone.
     [Theory]
     [MemberData(nameof(Sizes))]
-    public void Each_Target_Of_The_Home_Screen_The_Ring_And_The_Pad_Is_At_Least_48_Units(int width, int height)
+    public void Each_Target_Of_The_Home_Screen_And_The_Pad_Is_At_Least_48_Units(int width, int height)
     {
         var small = new List<string>();
         var counts = new Dictionary<ResponsiveLayoutTests.State, int>();
-        foreach (var state in new[] { ResponsiveLayoutTests.State.Home, ResponsiveLayoutTests.State.Nothing, ResponsiveLayoutTests.State.Body, ResponsiveLayoutTests.State.Face, ResponsiveLayoutTests.State.Pad })
+        foreach (var state in new[] { ResponsiveLayoutTests.State.Home, ResponsiveLayoutTests.State.Pad })
         {
             _ = ResponsiveLayoutTests.Faults(width, height, state, phone: true, inspect: ui =>
             {
                 var targets = ui.ItemRectangles.Where(item => Target(item.Key)).Select(item => (item.Key, item.Value)).ToList();
-                foreach (var label in ui.RingLabels.Where(label => !ui.HiddenTools.Contains(label)))
-                {
-                    if (ui.RingTarget(label) is { } ring)
-                        targets.Add(($"ring {label}", ring));
-                }
-
                 counts[state] = targets.Count;
                 foreach (var (name, r) in targets)
                 {
@@ -108,9 +102,8 @@ public sealed class PhoneTargetTests
             });
         }
 
-        // Each state shows targets of its kind: the home screen its entries, the pad its keys, and a body its ring. Row B2.7 (TASK-0672): with
-        // nothing selected no ring shows, and the controls are in the bars.
-        Assert.All(counts.Where(count => count.Key != ResponsiveLayoutTests.State.Nothing), count => Assert.True(count.Value >= 3, $"{width}x{height} {count.Key}: {count.Value} targets."));
+        // Each state shows targets of its kind: the home screen its entries, and the pad its keys. ToolRingTests looks at the ring.
+        Assert.All(counts, count => Assert.True(count.Value >= 3, $"{width}x{height} {count.Key}: {count.Value} targets."));
         Assert.True(small.Count == 0, string.Join(Environment.NewLine, small));
     }
 

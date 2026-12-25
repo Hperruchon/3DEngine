@@ -10,8 +10,6 @@ amends: ['0124']
 amended-by: ['0308']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/WindowUi.Orbit.cs
-  - Client.App/Ui/WindowUi.Part.cs
   - Client.App.Tests/ShowHiddenTests.cs
 enforced-by: Client.App.Tests/SpaceBarTests.cs
 ---
@@ -81,3 +79,4 @@ of the hidden bodies, and keeps one ring with nothing selected. The owner can co
 - 2026-11-25 · TASK-0465 · Item 2: the part leaves the path line where the room cannot hold it with the file name at its floor
   (R-0072, Q3 A of the owner of 2026-11-25).
 - 2026-12-25 · TASK-0672 · Amended by ADR-0308: "Show hidden" is "Tout afficher" in "Plus" of Assembler, and the path line leaves.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

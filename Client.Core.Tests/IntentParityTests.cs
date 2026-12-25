@@ -32,11 +32,20 @@ public class IntentParityTests
         [typeof(SelectIntent)] = (
             [[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 100)]],
             [[Mouse(120, 80, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(120, 80, PointerButtons.Left, PointerPhase.Up, 100)]]),
-        // ADR-0029 item 4: a long press and a right click hide the body at the point; a tap of two
-        // fingers, and Shift and H on the keyboard, show each hidden body.
-        [typeof(HideIntent)] = (
+        // Row B2.8 (ADR-0309 items 1 and 4): a long press and a right click open the ring, and a second tap isolates.
+        [typeof(IsolateIntent)] = (
+            [[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 80)], [Touch(1, 121, 80, PointerPhase.Down, 200)], [Touch(1, 121, 80, PointerPhase.Up, 280)]],
+            [[Mouse(120, 80, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(120, 80, PointerButtons.Left, PointerPhase.Up, 80)], [Mouse(121, 80, PointerButtons.Left, PointerPhase.Down, 200)], [Mouse(121, 80, PointerButtons.Left, PointerPhase.Up, 280)]]),
+        // ADR-0029 item 4: a tap of two fingers, and Shift and H on the keyboard, show each hidden body.
+        [typeof(RingAimIntent)] = (
+            [[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 180, 80, PointerPhase.Move, 300)], [Touch(1, 180, 80, PointerPhase.Up, 400)]],
+            [[Mouse(120, 80, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(180, 80, PointerButtons.Left, PointerPhase.Move, 300)], [Mouse(180, 80, PointerButtons.Left, PointerPhase.Up, 400)]]),
+        [typeof(RingEndIntent)] = (
+            [[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 180, 80, PointerPhase.Move, 300)], [Touch(1, 180, 80, PointerPhase.Up, 400)]],
+            [[Mouse(120, 80, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(180, 80, PointerButtons.Left, PointerPhase.Move, 300)], [Mouse(180, 80, PointerButtons.Left, PointerPhase.Up, 400)]]),
+        [typeof(RingIntent)] = (
             [[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 600)]],
-            [[Mouse(120, 80, PointerButtons.Right, PointerPhase.Down, 0)], [Mouse(120, 80, PointerButtons.Right, PointerPhase.Up, 100)]]),
+            [[Mouse(120, 80, PointerButtons.Left, PointerPhase.Down, 0)], [Mouse(120, 80, PointerButtons.Left, PointerPhase.Up, 600)]]),
         [typeof(ShowAllIntent)] = (
             [[Touch(1, 100, 100, PointerPhase.Down, 0), Touch(2, 200, 100, PointerPhase.Down, 0)], [Touch(1, 100, 100, PointerPhase.Up, 120), Touch(2, 200, 100, PointerPhase.Up, 120)]],
             [[new KeySample(InputKey.H, true, KeyModifiers.Shift, 10 * Ms)]]),
@@ -94,7 +103,10 @@ public class IntentParityTests
     [InlineData(nameof(PanIntent))]
     [InlineData(nameof(ZoomIntent))]
     [InlineData(nameof(SelectIntent))]
-    [InlineData(nameof(HideIntent))]
+    [InlineData(nameof(IsolateIntent))]
+    [InlineData(nameof(RingIntent))]
+    [InlineData(nameof(RingAimIntent))]
+    [InlineData(nameof(RingEndIntent))]
     [InlineData(nameof(ShowAllIntent))]
     [InlineData(nameof(CancelIntent))]
     [InlineData(nameof(UndoIntent))]
@@ -124,7 +136,9 @@ public class IntentParityTests
     [Fact]
     public void Each_Kind_Of_Intent_Has_A_Touch_Script_And_A_Mouse_Script()
     {
-        var kinds = typeof(Intent).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Intent)) && !type.IsAbstract).ToList();
+        var kinds = typeof(Intent).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(Intent)) && !type.IsAbstract)
+            // Row B2.8 (ADR-0309 item 1): on a touch screen, "Cacher" is a tool of the ring and no gesture of its own.
+            .Where(type => type != typeof(HideIntent)).ToList();
 
         Assert.NotEmpty(kinds);
         Assert.All(kinds, kind => Assert.True(
@@ -199,8 +213,8 @@ public class IntentParityTests
     {
         foreach (var steps in new[]
         {
-            (Down: Mouse(100, 100, PointerButtons.Left, PointerPhase.Down, 0), Move: Mouse(140, 100, PointerButtons.Left, PointerPhase.Move, 10 * Ms), Up: Mouse(140, 100, PointerButtons.Left, PointerPhase.Up, 20 * Ms)),
-            (Down: Touch(1, 100, 100, PointerPhase.Down, 0), Move: Touch(1, 140, 100, PointerPhase.Move, 10 * Ms), Up: Touch(1, 140, 100, PointerPhase.Up, 20 * Ms)),
+            (Down: Mouse(100, 100, PointerButtons.Left, PointerPhase.Down, 0), Move: Mouse(140, 100, PointerButtons.Left, PointerPhase.Move, 10), Up: Mouse(140, 100, PointerButtons.Left, PointerPhase.Up, 20)),
+            (Down: Touch(1, 100, 100, PointerPhase.Down, 0), Move: Touch(1, 140, 100, PointerPhase.Move, 10), Up: Touch(1, 140, 100, PointerPhase.Up, 20)),
         })
         {
             var machine = new IntentMachine { HitTest = (_, _) => GizmoHandle.Body };
@@ -250,17 +264,83 @@ public class IntentParityTests
         Assert.All(intents, intent => Assert.IsType<PanIntent>(intent));
     }
 
-    // ADR-0029 item 4: a press between a tap and a long press gives nothing, and a long press
-    // that moved is a drag and not a hide.
+    // Row B2.8 (ADR-0309 item 1): the release that opens the ring chooses nothing, and a long press that moved is a drag.
     [Fact]
-    public void A_Press_That_Is_Neither_A_Tap_Nor_A_Long_Press_Gives_No_Point_Intent()
+    public void A_Long_Press_Opens_The_Ring_And_A_Drag_Does_Not()
     {
-        var middle = Run([[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 400)]]);
+        var late = Run([[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 280)]]);
+        var early = Run([[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 120, 80, PointerPhase.Up, 279)]]);
         var moved = Run([[Touch(1, 120, 80, PointerPhase.Down, 0)], [Touch(1, 140, 80, PointerPhase.Move, 100)], [Touch(1, 140, 80, PointerPhase.Up, 700)]]);
 
-        Assert.Empty(middle);
-        Assert.DoesNotContain(moved, intent => intent is HideIntent or SelectIntent);
+        Assert.Equal([new RingIntent(120, 80), new RingEndIntent(120, 80)], late);
+        Assert.IsType<SelectIntent>(Assert.Single(early));
+        Assert.DoesNotContain(moved, intent => intent is RingIntent or SelectIntent);
         Assert.Contains(moved, intent => intent is OrbitIntent);
+    }
+
+    // Row B2.8 (ADR-0309 item 1): the ring opens under a still finger, with no release; a slide of the same press aims, turns no
+    // camera, and the release ends it. The mouse gives the same.
+    [Fact]
+    public void The_Ring_Opens_During_The_Press_And_A_Slide_Aims()
+    {
+        foreach (var mouse in new[] { false, true })
+        {
+            InputSample At(double x, PointerPhase phase, ulong ms) => mouse ? Mouse(x, 80, PointerButtons.Left, phase, ms) : Touch(1, x, 80, phase, ms);
+            var machine = new IntentMachine();
+            Assert.Empty(machine.Step([At(120, PointerPhase.Down, 0)], 100 * Ms));
+            Assert.Empty(machine.Step([], 279 * Ms));
+            Assert.Equal([new RingIntent(120, 80)], machine.Step([], 280 * Ms));
+            Assert.Empty(machine.Step([], 400 * Ms));
+            Assert.Equal([new RingAimIntent(190, 80)], machine.Step([At(190, PointerPhase.Move, 450)], 451 * Ms));
+            Assert.Equal([new RingEndIntent(190, 80)], machine.Step([At(190, PointerPhase.Up, 500)], 501 * Ms));
+
+            // The next press starts from nothing.
+            Assert.Contains(machine.Step([At(120, PointerPhase.Down, 900), At(120, PointerPhase.Up, 950)]), intent => intent is SelectIntent);
+        }
+    }
+
+    // Row B2.8 (ADR-0309 item 1): a press on an arrow of the gizmo never opens the ring, and a press on the body that a joint
+    // holds opens it and drags nothing after.
+    [Fact]
+    public void A_Press_On_An_Arrow_Of_The_Gizmo_Opens_No_Ring()
+    {
+        var arrow = new IntentMachine { HitTest = (_, _) => GizmoHandle.X };
+        arrow.Step([Touch(1, 120, 80, PointerPhase.Down, 0)]);
+        Assert.Empty(arrow.Step([], 600 * Ms));
+        Assert.IsType<GizmoStartIntent>(arrow.Step([Touch(1, 160, 80, PointerPhase.Move, 700)])[0]);
+
+        var body = new IntentMachine { HitTest = (_, _) => GizmoHandle.Body };
+        body.Step([Touch(1, 120, 80, PointerPhase.Down, 0)]);
+        Assert.IsType<RingIntent>(Assert.Single(body.Step([], 600 * Ms)));
+        Assert.IsType<RingAimIntent>(Assert.Single(body.Step([Touch(1, 160, 80, PointerPhase.Move, 700)])));
+        Assert.IsType<RingEndIntent>(Assert.Single(body.Step([Touch(1, 160, 80, PointerPhase.Up, 800)])));
+    }
+
+    // Row B2.8: a second finger ends the slide, and the pair moves the camera and gives no choice.
+    [Fact]
+    public void A_Second_Finger_Ends_The_Slide_Of_The_Ring()
+    {
+        var machine = new IntentMachine();
+        machine.Step([Touch(1, 120, 80, PointerPhase.Down, 0)], 300 * Ms);
+        machine.Step([Touch(2, 220, 80, PointerPhase.Down, 320)]);
+        var pair = machine.Step([Touch(1, 130, 100, PointerPhase.Move, 340), Touch(2, 230, 100, PointerPhase.Move, 340)]);
+        var up = machine.Step([Touch(1, 130, 100, PointerPhase.Up, 700), Touch(2, 230, 100, PointerPhase.Up, 700)]);
+
+        Assert.IsType<PanIntent>(Assert.Single(pair));
+        Assert.Empty(up);
+    }
+
+    // Row B2.8 (ADR-0309 item 4): two taps far apart, or slow, are two taps; a third fast tap is a first one again.
+    [Fact]
+    public void Only_A_Fast_Second_Tap_At_The_Same_Place_Isolates()
+    {
+        InputSample[][] Taps(double second, ulong at) => [[Touch(1, 120, 80, PointerPhase.Down, 0), Touch(1, 120, 80, PointerPhase.Up, 50)],
+            [Touch(1, second, 80, PointerPhase.Down, at), Touch(1, second, 80, PointerPhase.Up, at + 50)], [Touch(1, second, 80, PointerPhase.Down, at + 100), Touch(1, second, 80, PointerPhase.Up, at + 150)]];
+
+        Assert.Equal([typeof(SelectIntent), typeof(IsolateIntent), typeof(SelectIntent)], Run(Taps(140, 200)).Select(intent => intent.GetType()));
+        Assert.Equal([typeof(SelectIntent), typeof(SelectIntent), typeof(IsolateIntent)], Run(Taps(150, 200)).Select(intent => intent.GetType()));
+        Assert.Equal([typeof(SelectIntent), typeof(SelectIntent), typeof(IsolateIntent)], Run(Taps(120, 351)).Select(intent => intent.GetType()));
+        Assert.DoesNotContain(Run(Taps(120, 200), mode: IntentMode.Sketch), intent => intent is IsolateIntent);
     }
 
     // V36 of the second codebase review of 2026-10-28: a tap counts the most contacts down at one
@@ -332,23 +412,23 @@ public class IntentParityTests
         var map = new Dictionary<Gesture, IntentAction>(IntentSettings.Default.Map) { [Gesture.LongPress] = IntentAction.Select };
         var settings = new IntentSettings { Map = map }.Validated();
 
-        Assert.IsType<SelectIntent>(Assert.Single(Run(Scripts[typeof(HideIntent)].Touch, settings)));
+        Assert.IsType<SelectIntent>(Assert.Single(Run(Scripts[typeof(RingIntent)].Touch, settings)));
 
         var wrong = new Dictionary<Gesture, IntentAction>(IntentSettings.Default.Map) { [Gesture.RightClick] = IntentAction.ShowAll };
         Assert.Throws<ArgumentException>(() => new IntentSettings { Map = wrong }.Validated());
     }
 
     // ADR-0034 item 1: in the mode Sketch a tap or a click gives a point of the sketch and no
-    // selection; a long press, a right click, a tap of two fingers, H and Shift and H give
-    // nothing; the drags, the wheel and the keys of undo still work.
+    // selection; a tap of two fingers, H and Shift and H give nothing; a long press and a right click open the ring of the
+    // sheet (ADR-0309 item 1); the drags, the wheel and the keys of undo still work.
     [Fact]
     public void The_Mode_Sketch_Gives_Points_And_No_Hide()
     {
         // The mark of a snap (R11b) is not a gesture of this test.
         static List<Intent> InSketch(InputSample[][] script) => [.. Run(script, mode: IntentMode.Sketch).Where(intent => intent is not SketchHoverIntent)];
 
-        Assert.Empty(InSketch(Scripts[typeof(HideIntent)].Touch));
-        Assert.Empty(InSketch(Scripts[typeof(HideIntent)].Mouse));
+        Assert.IsType<RingIntent>(InSketch(Scripts[typeof(RingIntent)].Touch)[0]);
+        Assert.Equal([new RingIntent(120, 80)], InSketch([[Mouse(120, 80, PointerButtons.Right, PointerPhase.Down, 0)], [Mouse(120, 80, PointerButtons.Right, PointerPhase.Up, 100)]]));
         Assert.Empty(InSketch(Scripts[typeof(ShowAllIntent)].Touch));
         Assert.Empty(InSketch(Scripts[typeof(ShowAllIntent)].Mouse));
         Assert.Empty(InSketch([[new KeySample(InputKey.H, true, KeyModifiers.None, 0)]]));
@@ -379,7 +459,7 @@ public class IntentParityTests
         var map = new Dictionary<Gesture, IntentAction>(IntentSettings.Default.SketchMap) { [Gesture.LongPress] = IntentAction.SketchPoint };
         var settings = new IntentSettings { SketchMap = map }.Validated();
 
-        Assert.IsType<SketchPointIntent>(Assert.Single(Run(Scripts[typeof(HideIntent)].Touch, settings, IntentMode.Sketch), intent => intent is not SketchHoverIntent));
+        Assert.IsType<SketchPointIntent>(Assert.Single(Run(Scripts[typeof(RingIntent)].Touch, settings, IntentMode.Sketch), intent => intent is not SketchHoverIntent));
 
         var wrong = new Dictionary<Gesture, IntentAction>(IntentSettings.Default.SketchMap) { [Gesture.HKey] = IntentAction.SketchPoint };
         Assert.Throws<ArgumentException>(() => new IntentSettings { SketchMap = wrong }.Validated());
@@ -391,7 +471,10 @@ public class IntentParityTests
         (PanIntent x, PanIntent y) => Near(x.DxPixels, y.DxPixels) && Near(x.DyPixels, y.DyPixels),
         (ZoomIntent x, ZoomIntent y) => Near(x.Factor, y.Factor),
         (SelectIntent x, SelectIntent y) => Near(x.X, y.X) && Near(x.Y, y.Y),
-        (HideIntent x, HideIntent y) => x.X.HasValue == y.X.HasValue && Near(x.X ?? 0, y.X ?? 0) && Near(x.Y ?? 0, y.Y ?? 0),
+        (IsolateIntent x, IsolateIntent y) => Near(x.X, y.X) && Near(x.Y, y.Y),
+        (RingIntent x, RingIntent y) => Near(x.X, y.X) && Near(x.Y, y.Y),
+        (RingAimIntent x, RingAimIntent y) => Near(x.X, y.X) && Near(x.Y, y.Y),
+        (RingEndIntent x, RingEndIntent y) => Near(x.X, y.X) && Near(x.Y, y.Y),
         (ShowAllIntent, ShowAllIntent) => true,
         (CancelIntent, CancelIntent) => true,
         (UndoIntent, UndoIntent) => true,

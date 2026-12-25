@@ -12,7 +12,6 @@ affects:
   - Client.App/DimensionOverlay.cs
   - Client.App/Ui/WindowUi.Overlay.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/WindowUi.History.cs
   - Client.App.Tests/DimensionLabelsTests.cs
   - Client.App.Tests/DimensionOverlayTests.cs
   - Client.App.Tests/DimensionImageTests.cs
@@ -113,3 +112,4 @@ session, not a rule of the trade. No person used the change in the window.
   accent, the colour of its edges then.
 - 2026-12-12 · TASK-0546 · ADR-0234 item 1 amends item 2: a plate of the whole has no word "Overall"; the kind word and its
   grey colour mark it.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

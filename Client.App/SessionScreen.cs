@@ -224,6 +224,7 @@ public sealed class SessionScreen : IDisposable
         {
             _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
             _ui.Pieces.RestoreLists(device.OpenLists);
+            _ui.Pieces.RestoreChoices(device.WindowChoices);
         }
 
         var (width, height, rgba) = _ui.FontAtlas();
@@ -399,6 +400,36 @@ public sealed class SessionScreen : IDisposable
         _input.Translate(sdlEvent, size.width, size.height, _window.UiScale);
     }
 
+    // The ring opens around the finger, follows it, and gives its tool at the release. While it shows, a tap beside it only closes it, and a
+    // turn of the view closes it. True: the intent is used.
+    private bool TakeRing(WindowFrame pieces, Intent intent)
+    {
+        switch (intent)
+        {
+            case RingIntent ring:
+                if (!pieces.RingMay)
+                    return true;
+                if (_intents.Mode == IntentMode.Scene)
+                    _actions?.TakeForRing(Pick(ring.X, ring.Y)?.Id);
+                pieces.ToolRing.Open(ring.X, ring.Y);
+                return true;
+            case RingAimIntent aim:
+                pieces.ToolRing.Aim(aim.X, aim.Y);
+                return true;
+            case RingEndIntent end:
+                pieces.ToolRing.End(end.X, end.Y);
+                return true;
+            case SelectIntent or SketchPointIntent or IsolateIntent when pieces.ToolRing.Shown:
+                pieces.ToolRing.Close();
+                return true;
+            case OrbitIntent or PanIntent or ZoomIntent:
+                pieces.ToolRing.Close();
+                return false;
+            default:
+                return false;
+        }
+    }
+
     // The intents of the samples of one frame, applied to the camera and the selection.
     private void ApplyIntents()
     {
@@ -438,7 +469,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0111 item 3 (TASK-0331): while an accept runs, an intent that changes the Document is held, and the end of a drag
         // of the gizmo is a cancel (finding V163). ADR-0114 item 4 (finding T181): AcceptHold.Pass makes the decision.
         var held = _dispatch?.ProposalAccept is not null;
-        var intents = _intents.Step(_ui is null ? frame : _ui.Route(frame));
+        var intents = _intents.Step(_ui is null ? frame : _ui.Route(frame), SDL3.SDL_GetTicksNS());
         // ADR-0116 item 2 (phase R20a, TASK-0341): the ring and the history arc fade while an orbit, a pan or a zoom runs.
         _gesture.Step(intents, _delta.TotalSeconds);
         if (_ui is not null)
@@ -482,6 +513,10 @@ public sealed class SessionScreen : IDisposable
                 continue;
             }
 
+            // Row B2.8 (TASK-0673, ADR-0309 item 1): the ring around the finger, before a tool or a tap.
+            if (_ui is not null && TakeRing(_ui.Pieces, intent))
+                continue;
+
             // ADR-0046 item 4: during a calibration a tap of the scene is a point of the image, in each mode.
             if (_imageActions is not null && _images is not null
                 && _imageActions.Tap(intent, Camera, window.width, window.height, _images.Live))
@@ -490,6 +525,10 @@ public sealed class SessionScreen : IDisposable
             // ADR-0238 item 3 (phase P0.221, TASK-0551): the armed taps go to the dispatch of the window.
             if (_dispatch is not null && _dispatch.TakeTap(intent, held))
                 continue;
+
+            // ADR-0309 item 4: two taps show one part alone, and two more give the others back. The first of them already took the part.
+            if (intent is IsolateIntent alone && _dispatch?.TakeTap(new SelectIntent(alone.X, alone.Y), held) != true)
+                _actions?.Isolate(Pick(alone.X, alone.Y)?.Id);
 
             // A select, a hide and a show all go to the selection and to the session (ADR-0029). ADR-0077 item 3: near an
             // edge of the selected face, a select gives the edge.
@@ -659,6 +698,9 @@ public sealed class SessionScreen : IDisposable
     // travel of the joint, read off the frame thread one time for each version of the Document.
     private JointShown? JointOfSelection(long version)
     {
+        // ADR-0309 item 5 (row B2.8, TASK-0673): with « Arrêter au contact », a pull by hand stops at the contact that the travel knows.
+        if (_turn is not null)
+            _turn.Contact = null;
         if (_renderer is null || _joints is null || Selection is not { } body
             || TurnHandle.HolderOf(_joints.Live, _renderer.LiveBodies, body) is not { } joint)
             return null;
@@ -680,6 +722,8 @@ public sealed class SessionScreen : IDisposable
             (travel, state, refusal) = TurnHandle.StateOf(answer, pending);
         }
 
+        if (_turn is not null && _ui is { Pieces.StopAtContact: true } && state == TurnHandle.Travel.Contact)
+            _turn.Contact = travel?.Contact;
         var window = _window.Extent;
         var picture = TurnHandle.Layout(Camera, window.width, window.height, shown.Axis, value, joint.Limits, travel);
         return new JointShown(body, joint.Id, joint.Kind, value, picture, state, TurnHandle.Note(state, travel, refusal, _renderer.LiveBodies), dragging, moveText, moveAt);
@@ -902,34 +946,6 @@ public sealed class SessionScreen : IDisposable
                 faceArrow is { } shownArrow ? (shownArrow.Foot, shownArrow.Tip) : null, arrowText);
         }
 
-        // ADR-0081 (TASK-0253): the centre of the box of the selected body on the screen, for the tool ring. ADR-0086 item 1
-        // (TASK-0275): while a sketch is active, the centre of its points as the person sees them, or the middle of the
-        // window for a sketch with no point.
-        Vector2? ringCentre = null;
-        var ringSize = 0f;
-        if (_sketchActions?.Active is { } ringSketch && _sketches?.Live.FirstOrDefault(live => live.SketchId == ringSketch) is { } ringRecord)
-        {
-            var seen = _sketchActions.Lift?.Apply(ringRecord) ?? ringRecord;
-            var pixels = seen.Points.Select(point => SketchOverlay.Pixel(seen, Camera, window.width, window.height, (point.X, point.Y))).OfType<Vector2>().ToList();
-            if (pixels.Count == 0)
-                ringCentre = new Vector2(window.width / 2f, window.height / 2f);
-            else
-            {
-                var (low, high) = (pixels.Aggregate(Vector2.Min), pixels.Aggregate(Vector2.Max));
-                ringCentre = (low + high) / 2f;
-                ringSize = Vector2.Distance(low, high) / 2f;
-            }
-        }
-        // ADR-0174 item 1 (phase R31a, TASK-0419): with no selection, the box of the visible live bodies, for the ring of the part.
-        else if ((Selection is { } ringBody ? _renderer.BoxOf(ringBody) : _renderer.Union(hiddenToo: false)) is { } ringBox)
-        {
-            var middle = ((ringBox.Min.X + ringBox.Max.X) / 2, (ringBox.Min.Y + ringBox.Max.Y) / 2, (ringBox.Min.Z + ringBox.Max.Z) / 2);
-            ringCentre = SketchOverlay.Segment(Camera, window.width, window.height, middle, middle)?.A;
-            // The half of the diagonal of the box on the screen, so the ring stays outside the body.
-            if (SketchOverlay.Segment(Camera, window.width, window.height, ringBox.Min, ringBox.Max) is { } diagonal)
-                ringSize = Vector2.Distance(diagonal.A, diagonal.B) / 2f;
-        }
-
         // ADR-0082 (TASK-0254): the values of the selected extrude on its edges, with no drag of the gizmo and no fault.
         IReadOnlyList<EdgeValues.Value>? values = null;
         if (_actions is not null && _gizmo.Active is null && Selection is { } valueBody
@@ -1062,7 +1078,7 @@ public sealed class SessionScreen : IDisposable
         // ADR-0199 (phase R23, TASK-0497): the joint of the selected body, its turn handle and its travel.
         _joints?.Apply();
         // Finding V242 (TASK-0553): the travel is read again only after a change of a shape, a place or a joint.
-        _ui.ShowJoint(JointOfSelection(_shapes.Count));
+        _ui.Pieces.JointControls.Show(JointOfSelection(_shapes.Count));
         // ADR-0232 items 2 and 4 (phase R38a, TASK-0544): the tree of the structure view and the marks of the constraints. The
         // scene comes off the frame thread one time for each version of the bodies and of the joints.
         if (_joints is { } sessionJoints)
@@ -1089,6 +1105,10 @@ public sealed class SessionScreen : IDisposable
         // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
         // that changes a shape, a place or a function. ADR-0307: the walls too.
         _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
+        // ADR-0309 item 5: each part of a refused collision has a red outline, never a red fill.
+        var collided = _dispatch!.Fits.Collided(_renderer.LiveBodies);
+        _ui.Pieces.AssemblyMarks.ShowCollisions(collided.Count == 0 ? null
+            : TargetOverlay.Of(collided, _targetFaces.Of, _renderer.BoxOf, Camera, window.width, window.height)?.Body);
         // ADR-0257 items 1 to 3 (row R51, TASK-0573): the lines of the screws, from a read off the frame thread.
         // Finding V242, answer 8 of 2026-12-20 (TASK-0627): the read starts again only after an event that changes a shape, a place,
         // a joint or a screw. Until TASK-0627 its key held the count of the log too, so a hide, a rename, a sheet, a requirement and
@@ -1097,9 +1117,8 @@ public sealed class SessionScreen : IDisposable
         _ui.Pieces.AssemblyMarks.ShowScrews(ScrewMarks.Layout(Camera, window.width, window.height,
             _screws.Read($"{_shapes.Count}", () => Task.Run(() => ScrewMarks.Read(screwSession)))));
         // ADR-0202 item 2 (phase R27, TASK-0503): the axis of the pad "Turn" of a body.
-        _ui.ShowViewAxis(BodyTurn.ViewAxis(Camera));
         // ADR-0212 item 5 (phase R36, TASK-0520): the child of the arm of "Joint" after its sixth tap, for the choice of the kind.
-        _ui.ShowJointChoice(_dispatch!.JointArm.Ready ? _dispatch!.JointArm.Child : null);
+        _ui.Pieces.PlaceControls.Show(BodyTurn.ViewAxis(Camera), _dispatch!.JointArm.Ready ? _dispatch!.JointArm.Child : null);
         // ADR-0229 item 3 (phase R49, TASK-0541): the count of the overlaps after each change of the bodies.
         var session = _host.Session;
         // Finding V242 (TASK-0553): a hide, a rename, a sheet, a requirement and a group start no new check.
@@ -1107,7 +1126,7 @@ public sealed class SessionScreen : IDisposable
         var overlaps = _overlaps.Check(session, _shapes.Count, () => Task.Run(async () =>
             OverlapCheck.FaultPairs(await session.Query<Design.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
         // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants of the removed bodies, for the structure view.
-        _ui.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
+        _ui.Pieces.RemoveCard.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), overlaps)
         {
             Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
@@ -1115,8 +1134,8 @@ public sealed class SessionScreen : IDisposable
         _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.
         var panel = pageShown
-            ? _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, null, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), null, null, null, null, null, null, null, 0f, Inset(_window.SafeInsets), null, null, proposals, null)
-            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, ringCentre, ringSize, Inset(_window.SafeInsets), values, history, proposals, sketchValues, targets);
+            ? _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, null, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), null, null, null, null, null, null, Inset(_window.SafeInsets), null, null, proposals, null)
+            : _ui.Frame((float)_delta.TotalSeconds, display, scale, _renderer.LiveBodies, Selection, LineOf(_document, _host.FileName, _line.Text, Path.GetDirectoryName(_host.Session.FilePath), _host.Session.Kind), sketches, sketchPanel, imagePanel, dimensions, size, faceLine, Inset(_window.SafeInsets), values, history, proposals, sketchValues, targets);
         ApplyPanel(_renderer.LiveBodies);
         // ADR-0101 item 2: a focus that an action of this frame started or ended shows in this frame.
         _renderer.Focus = _actions?.Focus;

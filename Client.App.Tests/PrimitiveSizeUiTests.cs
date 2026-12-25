@@ -23,7 +23,7 @@ public sealed class PrimitiveSizeUiTests
     private static void Step(WindowUi ui, FaceLine? face, params InputSample[] frame)
     {
         ui.Route(frame);
-        ui.Frame(1f / 60f, Display, Vector2.One, [Knob], Knob.Id, new DocumentLine("lamp.3de", null), face: face, ringCentre: Display / 2f, ringBody: 80f);
+        ui.Frame(1f / 60f, Display, Vector2.One, [Knob], Knob.Id, new DocumentLine("lamp.3de", null), face: face);
     }
 
     private static WindowUi Opened(FaceLine? face)
@@ -43,23 +43,16 @@ public sealed class PrimitiveSizeUiTests
         Step(ui, face);
     }
 
-    // Item 7: the ring has "Set size", with the short text "Size", only when the selected face comes from a box or a cylinder; a tap
-    // asks the host for the pad of that feature, which is not the body of the ring.
+    // Item 7: a body has "Set size" only when the selected face comes from a box or a cylinder; it asks the host for the
+    // pad of that feature, which is not the selected body.
     [Fact]
     public void Set_Size_Shows_Only_For_A_Face_Of_A_Box_Or_A_Cylinder()
     {
         using var plain = Opened(Plain);
-        Assert.Null(plain.ItemRectangle(WindowUi.RingItem(WindowUi.SetSizeLabel)));
         using var none = Opened(null);
-        Assert.Null(none.ItemRectangle(WindowUi.RingItem(WindowUi.SetSizeLabel)));
+        Assert.DoesNotContain(WindowUi.SetSizeLabel, none.Names([Knob], Knob.Id));
 
         using var ui = Opened(OfCollar);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RingItem(WindowUi.SetSizeLabel)));
-        Assert.Equal("Size", WindowUi.RingText(WindowUi.SetSizeLabel));
-        Tap(ui, OfCollar, WindowUi.RingItem(WindowUi.SetSizeLabel));
-        Assert.Equal([new EditSizeAction(Collar)], ui.TakeActions());
-
-        // The command line has the same command, with the same face.
         Assert.DoesNotContain(plain.Commands([Knob], Knob.Id), command => command.Name == WindowUi.SetSizeLabel);
         var (_, run) = Assert.Single(ui.Commands([Knob], Knob.Id), command => command.Name == WindowUi.SetSizeLabel);
         run();

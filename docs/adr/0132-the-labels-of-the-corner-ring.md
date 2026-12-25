@@ -1,17 +1,18 @@
 ---
 id: 0132
 title: A label of the corner ring is drawn smaller until it lies on no other label and fits inside the display
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0081']
-amended-by: []
+amended-by: ['0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App.Tests/CornerRingLabelsTests.cs
-enforced-by: Client.App.Tests/CornerRingLabelsTests.cs
+  - Client.App.Tests/ToolRingTests.cs
+  - Client.App/Window/ToolRing.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0132 — A label of the corner ring is drawn smaller until it lies on no other label and fits inside the display
@@ -66,3 +67,4 @@ its icon. No person read it on the S23.
 - 2026-11-26 · TASK-0469 · Item 2, on the answer A of the owner of 2026-11-26 (phase R32b): the labels of a landscape ring
   that moved away from the windows get smaller by item 1, with the height of the icon in the test of a neighbour. At 640 by
   360 the labels of the ring of the part are 0.50 to 0.73 of the size of the font, and "New" keeps the size of the font.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 2 amends it: a name of the ring is complete at each place, and the ring moves away from the edge.

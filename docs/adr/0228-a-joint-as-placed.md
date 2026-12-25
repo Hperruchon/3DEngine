@@ -20,7 +20,6 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/WindowUi.Place.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Design.Tests/Commands/JointAsPlacedTests.cs
@@ -28,7 +27,6 @@ affects:
   - Design.Tests/Commands/MeshConnectorTests.cs
   - Client.App.Tests/MeshToolTests.cs
   - Client.App.Tests/RingToolsTests.cs
-  - Client.App.Tests/RingImageTests.cs
   - Client.App.Tests/ProposalArcTests.cs
 enforced-by: Design.Tests/Commands/JointAsPlacedTests.cs
 notes: P11c1. Q2 A and C1 A of 2026-12-05, G5 A of 2026-12-06 and Q6 A of the review of the phone give the row; the owner took the recommended option of four questions on 2026-12-10.
@@ -136,3 +134,4 @@ segment is narrower. The hash of the probe changes, and the proof on the phone w
   choice of the kind.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

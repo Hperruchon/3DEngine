@@ -31,8 +31,7 @@ public sealed class ProposalArcTests
     {
         var size = display ?? Display;
         ui.Route(samples);
-        return ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], selection, new DocumentLine("bracket", null),
-            ringCentre: selection is null ? null : centre ?? Low, proposals: cards);
+        return ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], selection, new DocumentLine("bracket", null), proposals: cards);
     }
 
     // Two frames, so that the windows and the items of the last frame are in their places.
@@ -58,7 +57,7 @@ public sealed class ProposalArcTests
         var (pointer, buttons) = kind == DeviceKind.Mouse ? (0UL, PointerButtons.Left) : (3UL, PointerButtons.None);
         var size = display ?? Display;
         Assert.Empty(ui.Route([new PointerSample(kind, 1, pointer, from.X, from.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0)]));
-        ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), ringCentre: Low, proposals: cards);
+        ui.Frame(1f / 60f, size, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), proposals: cards);
         Frame(ui, cards, Bracket, size, null, new PointerSample(kind, 1, pointer, to.X, to.Y, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0));
         Frame(ui, cards, Bracket, size);
     }
@@ -73,15 +72,12 @@ public sealed class ProposalArcTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frames(ui, [Card()], Bracket);
 
-        // ADR-0101 item 3 (TASK-0315): an extrude has Move, Distance, Hide and Focus; ADR-0119 item 1 (TASK-0346): and Rename.
-        // ADR-0122 item 1 (TASK-0348): and Dimensions. Phase R27 (TASK-0503): and "Turn". ADR-0228 item 4 (TASK-0540): and "Joint".
-        // ADR-0233 item 1 (TASK-0545): and "Fix here"; this ring has no room for "Face on face", which leaves first.
         // Row B2.7 (TASK-0672): the ring stays between the bars of the window.
         var bars = ui.Pieces.Reserve(default, Display, home: false, waits: false);
-        var ring = WindowUi.Layout(Display, Low, 9, 0f, bars, Display.Y - 16f - bars.W);
-        Assert.Contains(WindowUi.FixHereLabel, ui.RingLabels);
-        Assert.DoesNotContain(WindowUi.FaceOnFaceLabel, ui.RingLabels);
+        var ring = WindowUi.Layout(Display, ui.ProposalRing?.Centre.X ?? 0f, bars, Display.Y - 16f - bars.W);
         Assert.Equal(ring, ui.ProposalRing);
+        // Row B2.8 (ADR-0309): the arc is in the middle of the room between the list of the parts and the right edge.
+        Assert.InRange(ring.Centre.X, Display.X / 2f, Display.X * 0.65f);
         var band = ring.Inner + (WindowUi.RingBand / 2f);
         foreach (var (item, least, most) in new[] { (WindowUi.ProposalRejectItem, 235.0, 235.0), (WindowUi.ProposalAcceptItem, 255.0, 305.0) })
         {
@@ -96,11 +92,6 @@ public sealed class ProposalArcTests
         }
 
         Assert.True(Middle(Item(ui, WindowUi.ProposalRejectItem)).X < Middle(Item(ui, WindowUi.ProposalAcceptItem)).X, "Reject is not at the left end.");
-        var tools = new[] { WindowUi.EditSketchLabel, WindowUi.MoveLabel, WindowUi.TurnLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel, WindowUi.FocusLabel, WindowUi.DimensionsLabel, WindowUi.RenameLabel }
-            .Select(ui.RingTarget).Where(target => target is not null).Select(target => target!.Value).ToList();
-        Assert.NotEmpty(tools);
-        foreach (var end in new[] { Item(ui, WindowUi.ProposalAcceptItem), ui.ProposalWords[1] })
-            Assert.DoesNotContain(tools, tool => end.X < tool.Z && tool.X < end.Z && end.Y < tool.W && tool.Y < end.W);
 
         // The caption is on the band of the arc, between its two ends, and says AGENT and the summary (ADR-0133 item 1, phase
         // R18m, TASK-0364; until TASK-0364 it was above the outer edge of the arc); the lines are inside the ring.
@@ -118,15 +109,15 @@ public sealed class ProposalArcTests
         Assert.False(ui.OverPanel(top.X, top.Y));
     }
 
-    // Item 7: when the room above the arc is under the top bar, the caption is the first line inside the ring.
+    // Item 7: when the arc is too small for the caption, the whole caption is the first line inside the ring.
     [Fact]
     public void A_Ring_At_The_Top_Has_Its_Caption_Inside()
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        Frames(ui, [Card()], Bracket, centre: new Vector2(720, 0));
+        Frames(ui, [Card()], Bracket, Small);
 
         var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
-        var caption = Item(ui, WindowUi.ProposalCaptionItem);
+        var caption = Item(ui, WindowUi.ProposalWholeCaptionItem);
         Assert.True(caption.Y > Item(ui, WindowUi.ProposalAcceptItem).W && caption.W < Item(ui, WindowUi.ProposalLineItem(0)).Y + 0.5f,
             $"The caption {caption} is not the first line inside the ring {ring}.");
     }
@@ -143,7 +134,7 @@ public sealed class ProposalArcTests
         var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
         var panel = ui.Pieces.Reserve(default, Display, home: false, waits: false).X;
         Assert.Equal((panel + 16f + Display.X - 16f) / 2f, ring.Centre.X, 0.01f);
-        Assert.Equal(WindowUi.Layout(Display, Display / 2f, 3, 0f, ui.Pieces.Reserve(default, Display, home: false, waits: false), ui.Pieces.SpaceBar.Current == Space.Draw ? Display.Y - 16f - SpaceBar.WideTools : 0f).Inner, ring.Inner);
+        Assert.Equal(WindowUi.Layout(Display, Display.X / 2f, ui.Pieces.Reserve(default, Display, home: false, waits: false), ui.Pieces.SpaceBar.Current == Space.Draw ? Display.Y - 16f - SpaceBar.WideTools : 0f).Inner, ring.Inner);
         var accept = Middle(Item(ui, WindowUi.ProposalAcceptItem));
         Assert.True(Math.Abs(Degrees(accept, ring.Centre) - 305) < 0.5);
     }
@@ -180,7 +171,7 @@ public sealed class ProposalArcTests
 
             Assert.DoesNotContain(ui.PanelRectangles, panel => panel.X >= display.X / 2f);
             var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
-            Assert.InRange(ring.Inner, WindowUi.ProposalInnerMinimum, WindowUi.Layout(display, display / 2f, 3).Inner);
+            Assert.InRange(ring.Inner, WindowUi.ProposalInnerMinimum, WindowUi.Layout(display, display.X / 2f).Inner);
             foreach (var part in ui.ProposalWords.Append(Item(ui, WindowUi.ProposalRejectItem)).Append(Item(ui, WindowUi.ProposalAcceptItem)))
             {
                 foreach (var panel in ui.PanelRectangles)
@@ -263,7 +254,7 @@ public sealed class ProposalArcTests
     [Theory]
     [InlineData(DeviceKind.Touch)]
     [InlineData(DeviceKind.Mouse)]
-    public void A_Tap_On_An_End_Uses_No_Tool_Of_The_Ring(DeviceKind kind)
+    public void A_Tap_On_An_End_Gives_Its_Action_Only(DeviceKind kind)
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var card = Card();
@@ -274,15 +265,12 @@ public sealed class ProposalArcTests
         void Step(params InputSample[] samples)
         {
             ui.Route(samples);
-            ui.Frame(1f / 60f, Small, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), face: face, ringCentre: Small / 2f, proposals: [card]);
+            ui.Frame(1f / 60f, Small, Vector2.One, [BracketBody], Bracket, new DocumentLine("bracket", null), face: face, proposals: [card]);
         }
 
         Step();
         Step();
         var ring = ui.ProposalRing ?? throw new InvalidOperationException("No ring.");
-        // Finding V186 (TASK-0373): at 640 by 360 no angle frees an end, so the tools under the ends hide.
-        Assert.NotEmpty(ui.HiddenTools);
-        var onTools = 0;
         var words = ui.ProposalWords;
         // ADR-0217 item 2 (phase P26, TASK-0526): a tap on Reject gives no action and opens the reasons, which a second tap closes.
         foreach (var (item, word, expected) in new[] { (WindowUi.ProposalRejectItem, words[0], (WindowAction?)null), (WindowUi.ProposalAcceptItem, words[1], new AcceptProposalAction(card.Id)) })
@@ -296,12 +284,11 @@ public sealed class ProposalArcTests
                 static bool Inside(Vector4 box, Vector2 point) => point.X >= box.X && point.X < box.Z && point.Y >= box.Y && point.Y < box.W;
                 if (ui.PanelRectangles.Concat(ui.FixedRectangles).Concat(ui.RowsArea is { } rows ? [rows] : Array.Empty<Vector4>()).Any(box => Inside(box, at)))
                     continue;
-                if (ring.At([WindowUi.MoveLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel, WindowUi.SketchOnFaceButtonLabel], at) is not null)
-                    onTools++;
                 Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Down, 0));
                 Step(new PointerSample(kind, 1, pointer, at.X, at.Y, 1, buttons, KeyModifiers.None, PointerPhase.Up, 0));
                 Step();
-                Assert.Equal(expected is null ? [] : [expected], ui.TakeActions());
+                var taken = ui.TakeActions();
+                Assert.True(taken.SequenceEqual(expected is null ? [] : [expected]), $"{item} at {at} of {word}: {string.Join(",", taken)} reasons {ui.ItemRectangle(WindowUi.ProposalReasonsItem)}");
                 Assert.Null(ui.Pad);
                 Assert.Equal(expected is null, ui.ReasonsOpen);
                 if (expected is not null)
@@ -314,10 +301,6 @@ public sealed class ProposalArcTests
                 Assert.False(ui.ReasonsOpen);
             }
         }
-
-        // The control: some points are on a tool of the ring. Finding V187 of the codebase review of 2026-11-14 (d) (TASK-0373):
-        // since ADR-0136 no end lies on a tool at 1440 by 900, so the scene is a display of 640 by 360, where no angle frees an end.
-        Assert.True(onTools >= 1, "No point is on a tool of the ring.");
     }
 
     // Items 3 to 6: the four command lines and "and N more", the count and the step of undo, "1 of 3" when more proposals
@@ -391,24 +374,6 @@ public sealed class ProposalArcTests
         Assert.True(line.W <= Display.Y - SpaceBar.WideTools && line.Y > Display.Y / 2f, $"The outcome {line} is not above the bar of the tools.");
     }
 
-    // Item 7: the tools of the ring stay, but dim, while a proposal waits: the label of each segment has a third of its alpha.
-    [Fact]
-    public void The_Tools_Of_The_Ring_Dim_While_A_Proposal_Waits()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        byte Alpha(UiDrawData data)
-        {
-            var label = Item(ui, WindowUi.RingTextItem(WindowUi.MoveLabel));
-            return data.Vertices.Where(vertex => vertex.Position.X >= label.X && vertex.Position.X <= label.Z && vertex.Position.Y >= label.Y && vertex.Position.Y <= label.W)
-                .Select(vertex => (byte)(vertex.Colour >> 24)).DefaultIfEmpty().Max();
-        }
-
-        Assert.Equal(255, Alpha(Frames(ui, [], Bracket)));
-        var dim = Alpha(Frames(ui, [Card()], Bracket));
-        Assert.True(dim is > 0 and < 128, $"The label of Move has the alpha {dim} while a proposal waits.");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.RingItem(WindowUi.MoveLabel)));
-    }
-
     // ADR-0135 item 2: the sheet of a portrait display is the smallest panel that holds the top left of its first text.
     private static Vector4 Sheet(WindowUi ui)
     {
@@ -480,7 +445,7 @@ public sealed class ProposalArcTests
     [InlineData(412, 915)]
     [InlineData(393, 873)]
     [InlineData(360, 640)]
-    public void A_Portrait_Proposal_Leaves_The_Tools_Of_The_Ring_Free(int width, int height)
+    public void A_Portrait_Proposal_Leaves_The_Tools_Free(int width, int height)
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         var portrait = new Vector2(width, height);
@@ -490,17 +455,11 @@ public sealed class ProposalArcTests
 
         var sheet = Sheet(ui);
         var covers = new[] { sheet, Item(ui, WindowUi.ProposalRejectItem), Item(ui, WindowUi.ProposalAcceptItem), Item(ui, WindowUi.ProposalCaptionItem) };
-        var top = ui.RingTop() ?? throw new InvalidOperationException("No ring.");
-        Assert.All(covers, cover => Assert.True(cover.W <= top, $"{width}x{height}: {cover} is not above the ring, whose top is {top}."));
-        foreach (var label in new[] { WindowUi.MoveLabel, WindowUi.SetDistanceLabel, WindowUi.HideLabel })
-        {
-            var tool = Middle(Item(ui, WindowUi.RingItem(label)));
-            Assert.DoesNotContain(covers, cover => tool.X >= cover.X && tool.X < cover.Z && tool.Y >= cover.Y && tool.Y < cover.W);
-        }
+        Assert.All(covers, cover => Assert.True(cover.Y >= 0f && cover.W <= height, $"{width}x{height}: {cover} is out of the display."));
 
-        // A tap on Move opens its pad, as with no proposal; the proposal stays.
-        var move = Middle(Item(ui, WindowUi.RingItem(WindowUi.MoveLabel)));
-        Tap(ui, [card], move, move, DeviceKind.Touch, portrait);
+        // "Move" opens its pad, as with no proposal; the proposal stays.
+        ui.Run([BracketBody], Bracket, WindowUi.MoveLabel);
+        Frames(ui, [card], Bracket, portrait);
         Assert.DoesNotContain(ui.TakeActions(), action => action is AcceptProposalAction or RejectProposalAction);
         Assert.NotNull(ui.Pad);
     }

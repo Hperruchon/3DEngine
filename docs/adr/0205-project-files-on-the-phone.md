@@ -19,7 +19,6 @@ affects:
   - Client.App/Window/SaveNotice.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/WindowUi.Part.cs
   - Client.Android/PhoneHost.cs
   - Client.Android/MainActivity.cs
   - Client.App/StlOpening.cs
@@ -134,3 +133,4 @@ file, which is Java code in `MainActivity`: a later row, if the owner asks for i
 - 2026-12-21 · TASK-0508 · The affects field names `MainActivity.cs`, `StlOpening.cs` and `WindowDispatch.cs` (ADR-0238). Items 9 and 10, from the merge onto `main` after ADR-0219 and the run of the phone of 2026-12-21. Item 11, from the same run.
 - 2026-12-25 · TASK-1206 · ADR-0605 item 6 amends item 4: the results of the calculations are in another private folder, which the start keeps.
 - 2026-12-25 · TASK-0665 · Findings V251, V252 and V253 of the codebase review of 2026-12-25. Items 2 to 5 and 10 change, and item 12 is new. Before, a failure was only in the log, the pause wrote each time with no comparison, and the start deleted the working files.
+- 2026-12-25 · TASK-0673 · No decision changes. The affects field follows the pieces of the window of ADR-0309.

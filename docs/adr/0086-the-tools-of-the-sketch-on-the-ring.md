@@ -7,7 +7,7 @@ date: 2026-11-07
 supersedes: []
 superseded-by: []
 amends: ['0081']
-amended-by: ['0087', '0095', '0097', '0120']
+amended-by: ['0087', '0095', '0097', '0120', '0309']
 affects:
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs
@@ -97,3 +97,4 @@ the ring yet. On a small portrait display the window of the sketch can cover the
   are at the left.
 - 2026-11-11 · TASK-0347 · ADR-0120 items 3 and 4 amend items 1 and 2: the ring holds "Next point" and "Extrude", in the span
   of a body ring, and its inner radius grows for them.
+- 2026-12-25 · TASK-0673 · ADR-0309 item 1 amends it: a sketch has its tools in the bar, and no ring.

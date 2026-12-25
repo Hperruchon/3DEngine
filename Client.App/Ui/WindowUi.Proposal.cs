@@ -22,9 +22,6 @@ internal sealed unsafe partial class WindowUi
     // Item 7: the diameter of Reject and of Accept, the size of an anchor, at least the 44 pixels of ADR-0027 item 6.
     public const float ProposalButton = AnchorSize;
 
-    // Item 7: the alpha of the tools of the ring while a proposal waits.
-    internal const float ProposalDim = 0.35f;
-
     // Item 5: at most four command lines, then "and N more".
     public const int ProposalLines = 4;
 
@@ -234,9 +231,6 @@ internal sealed unsafe partial class WindowUi
     // ADR-0152 (phase P0.157, TASK-0388): the rectangles of the arc of this frame, for a test.
     internal IReadOnlyList<Vector4> ProposalCovers => _proposalCovers;
 
-    // ADR-0152 item 1: the smallest inner radius of a ring of the arc right of the rows, in pixels.
-    internal const float SmallestArcInner = 90f;
-
     // ADR-0107 (TASK-0330): the rectangles of the words Reject and Accept of the arc of this frame, for a test.
     internal IReadOnlyList<Vector4> ProposalWords => [.. _proposalTargets.Select(target => target.Word)];
 
@@ -295,15 +289,6 @@ internal sealed unsafe partial class WindowUi
         _sheetBox = null;
         ProposalRing = null;
         ProposalGlowRectangle = null;
-    }
-
-    // Item 7: the tools of the ring dim while a proposal waits; they still take a tap.
-    private bool DimRing()
-    {
-        if (_proposals.Count == 0)
-            return false;
-        ImGui.PushStyleVar(ImGuiStyleVar.Alpha, ProposalDim);
-        return true;
     }
 
     // Items 5 to 7: the proposal of this frame, the word in the top bar and the outcome in the status line.
@@ -391,13 +376,13 @@ internal sealed unsafe partial class WindowUi
         }
 
         var right = displaySize.X - 16f - _inset.Z;
-        // The layout gives the height and the radius of a ring of a body. The arc draws only the top of the ring, so its centre
-        // stays at the middle of the room, where the layout would move it to keep the whole ring in the display.
-        var ring = Layout(displaySize, new Vector2((left + right) / 2f, displaySize.Y / 2f), 1, 0f, _inset, _anchorsTop, TargetSize);
+        if (_rowsArea is { } rows)
+            left = Math.Max(left, rows.Z + 16f);
+        var ring = Layout(displaySize, (left + right) / 2f, _inset, _anchorsTop);
         var word = Math.Max(ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(_acceptWord).X);
         var room = ((right - left) / 2f) - (ProposalButton / 2f) - 8f - word;
         var fit = (room / MathF.Cos(ProposalTo)) - (RingBand / 2f);
-        return ring with { Centre = new Vector2((left + right) / 2f, ring.Centre.Y), Inner = Math.Clamp(fit, ProposalInnerMinimum, ring.Inner) };
+        return ring with { Inner = Math.Clamp(fit, ProposalInnerMinimum, ring.Inner) };
     }
 
     // ADR-0135 item 1 (phase R18o, TASK-0368): the ring of the arc on a portrait display. Its centre is at the middle of the safe
@@ -416,32 +401,7 @@ internal sealed unsafe partial class WindowUi
                 top = Math.Max(top, box.W);
         }
 
-        return new RingLayout(new Vector2((left + right) / 2f, top + 8f + inner + RingBand), inner, 0f, 1f);
-    }
-
-    // Finding V184 of the codebase review of 2026-11-14 (c) (TASK-0367): the end of the arc, from 305 degrees down to 255
-    // degrees one degree at a time, at the first angle where Accept and its word lie on no target of a tool of the ring of this
-    // frame. The tools dim while a proposal waits, but they still take a tap, so no end of the arc covers one. With no such
-    // angle the arc ends at 305 degrees. Until TASK-0367 Accept lay on the target of "Edit sketch" at most landscape sizes.
-    // Finding V186 of the codebase review of 2026-11-14 (d) (TASK-0373): the same for Reject and its word, from 235 degrees up,
-    // while the arc keeps at least 40 degrees. With no such angle the arc starts at 235 degrees. Until TASK-0373 Reject was not
-    // tested, and lay on Move or Set distance on a small landscape display.
-    // ADR-0218 item 1 (phase R43, TASK-0527; amends ADR-0136 item 1): the end of the arc also comes earlier when the label of
-    // Accept passes the right edge of the safe area less 16 pixels; the lines of the counts make the label wider than the word.
-    private (float From, float To) ArcEnds(Vector2 centre, float radius, float right)
-    {
-        var to = ArcEnd(centre, radius, right);
-        if (_ringTargets is not { Count: > 0 } targets)
-            return (ProposalFrom, to);
-        for (var degrees = 235; degrees * MathF.PI / 180f <= to - (40f * MathF.PI / 180f); degrees++)
-        {
-            var angle = degrees * MathF.PI / 180f;
-            var (circle, label) = EndBoxes(centre, radius, angle, accept: false);
-            if (!targets.Values.Any(target => Meets(target, circle) || label.Any(part => Meets(target, part))))
-                return (angle, to);
-        }
-
-        return (ProposalFrom, to);
+        return new RingLayout(new Vector2((left + right) / 2f, top + 8f + inner + RingBand), inner);
     }
 
     // The box of the circle of an end of the arc at an angle, and the box of its word: Reject at the left, Accept at the right.
@@ -467,7 +427,7 @@ internal sealed unsafe partial class WindowUi
     private float ArcEnd(Vector2 centre, float radius, float right)
     {
         var windows = _panels.Concat(_lastPanels).Concat(_fixed).Concat(_lastFixed).Where(window => window != _pageRectangle);
-        var targets = (_ringTargets?.Values ?? Enumerable.Empty<Vector4>()).Concat(windows).ToList();
+        var targets = windows.ToList();
         foreach (var under in new[] { false, true })
         {
             for (var degrees = 305; degrees >= 255; degrees--)
@@ -484,44 +444,6 @@ internal sealed unsafe partial class WindowUi
 
         _acceptUnder = false;
         return ProposalTo;
-    }
-
-    // ADR-0134 item 1 (phase R18n, TASK-0365): when the arc on the ring of the selected body, with its two circles and their
-    // words, lies on the rows of the body, the ring of the arc moves right, at its height and with its radius, until the word
-    // Reject ends 16 pixels right of the rows. When the word Accept then passes the right edge of the safe area less 16
-    // pixels, as at 900 by 600, the arc stays on the ring of the body: a smaller ring there put the caption and the lines on
-    // the tools of the ring. Until TASK-0365 the arc and Reject lay on the rows "Made from" and "Distance" at 1024 by 768
-    // (gap H2).
-    private RingLayout RightOfRows(RingLayout ring, Vector2 displaySize)
-    {
-        if (_rowsArea is not { } rows)
-            return ring;
-        var (half, rejectWidth, acceptWidth) = (ProposalButton / 2f, ImGui.CalcTextSize(RejectLabel).X, ImGui.CalcTextSize(_acceptWord).X);
-        var reach = MathF.Cos(ProposalTo);
-        float Left(RingLayout layout) => layout.Centre.X - (reach * (layout.Inner + (RingBand / 2f))) - half - 8f - rejectWidth;
-        float Right(RingLayout layout) => layout.Centre.X + (reach * (layout.Inner + (RingBand / 2f))) + half + 8f + acceptWidth;
-        // The box of the arc: from the top of the band down to the bottom of the circles, from the word Reject to the word Accept.
-        var lowest = ring.Centre.Y + (MathF.Sin(ProposalTo) * (ring.Inner + (RingBand / 2f))) + half;
-        var arc = new Vector4(Left(ring), ring.Centre.Y - ring.Outer, Right(ring), lowest);
-        if (!Meets(arc, rows))
-            return ring;
-        var edge = rows.Z + 16f;
-        var limit = displaySize.X - 16f - _inset.Z;
-        var moved = ring with { Centre = ring.Centre with { X = ring.Centre.X + (edge - Left(ring)) } };
-        if (Right(moved) <= limit)
-            return moved;
-
-        // ADR-0152 item 1 (phase P0.157, TASK-0388): when the ring of the body does not fit right of the rows, a smaller ring
-        // with the same centre height does, from the word Reject 16 pixels right of the rows to the word Accept 16 pixels
-        // inside the right edge, with an inner radius of at least SmallestArcInner. Until TASK-0388 the arc stayed on the ring
-        // of the body at 800 by 600 and 900 by 600, and lay on the rows (R-0066).
-        var words = (2f * (half + 8f)) + rejectWidth + acceptWidth;
-        var inner = ((limit - edge - words) / (2f * reach)) - (RingBand / 2f);
-        if (inner < SmallestArcInner)
-            return ring;
-        var smaller = ring with { Inner = Math.Min(inner, ring.Inner) };
-        smaller = smaller with { Centre = smaller.Centre with { X = smaller.Centre.X + (edge - Left(smaller)) } };
-        return Right(smaller) <= limit + 0.5f ? smaller : ring;
     }
 
     // ADR-0110 item 3 (Q3 A, TASK-0334): the line of a command whose value the frame names is the name of the value and its
@@ -651,19 +573,13 @@ internal sealed unsafe partial class WindowUi
     // Item 7: the arc on a landscape display.
     private void ProposalArc(Vector2 displaySize, LiveBody? body, ProposalCard card, List<(string Item, string Text, bool Amber)> lines)
     {
-        // The ring of the selected body, or with no body ring the ring of FreeRing. ADR-0135 item 1 (phase R18o, TASK-0368): on a
-        // portrait display the ring of PortraitRing, at the top.
+        // ADR-0135 item 1 (phase R18o, TASK-0368): on a portrait display the ring of PortraitRing, at the top.
         var portrait = displaySize.X < displaySize.Y;
-        var ring = portrait
-            ? PortraitRing(displaySize)
-            : body is not null && !_sketchActive && _ring is { } bodyRing
-                ? RightOfRows(bodyRing, displaySize)
-                : FreeRing(displaySize);
+        var ring = portrait ? PortraitRing(displaySize) : FreeRing(displaySize);
         ProposalRing = ring;
         var radius = ring.Inner + (RingBand / 2f);
         Vector2 At(float angle, float distance) => ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance);
-        // Finding V184 of the codebase review of 2026-11-14 (c) (TASK-0367): the arc ends before each tool of the ring.
-        var (from, to) = ArcEnds(ring.Centre, radius, displaySize.X - 16f - _inset.Z);
+        var (from, to) = (ProposalFrom, ArcEnd(ring.Centre, radius, displaySize.X - 16f - _inset.Z));
         var (reject, accept) = (At(from, radius), At(to, radius));
 
         // ADR-0152 item 3 (phase P0.157, TASK-0388): the box of the band of the arc, from the end of Reject to the end of Accept,
@@ -857,7 +773,7 @@ internal sealed unsafe partial class WindowUi
         // has its middle nearer to the tools. At each height the block first has its middle at the centre of the ring; when it
         // lies on an obstacle, it moves left until it ends 8 pixels left of each obstacle that it meets, while it stays inside the
         // inner circle and right of the rows.
-        var obstacles = _chips.Select(chip => chip.Rectangle).Concat(_ringTargets?.Values ?? Enumerable.Empty<Vector4>()).ToList();
+        var obstacles = _chips.Select(chip => chip.Rectangle).ToList();
         var block = Block(start);
         for (var y = start; ; y += step)
         {
@@ -898,27 +814,6 @@ internal sealed unsafe partial class WindowUi
     // ADR-0135 item 4: the box of the sheet of this frame and of the last frame, or null with no sheet.
     private Vector4? _sheetBox;
     private Vector4? _lastSheetBox;
-
-    // ADR-0111 item 4 (TASK-0331): the highest point of the band of the ring of this frame, or null with no ring. The top of a
-    // segment is at an end of its arc, or at the top of the circle when the segment holds that angle.
-    internal float? RingTop()
-    {
-        if (_ring is not { } ring || _ringLabels.Count == 0)
-            return null;
-        var top = float.MaxValue;
-        foreach (var segment in ring.Segments(_ringLabels))
-        {
-            var angles = new List<float> { segment.From, segment.To };
-            angles.AddRange(new[] { -MathF.PI / 2f, 3f * MathF.PI / 2f }.Where(up => up >= segment.From && up <= segment.To));
-            foreach (var angle in angles)
-            {
-                foreach (var radius in new[] { ring.Inner, ring.Outer })
-                    top = Math.Min(top, ring.Centre.Y + (radius * MathF.Sin(angle)));
-            }
-        }
-
-        return top;
-    }
 
     // ADR-0135 item 3: the least height of the sheet, one line and its padding.
     internal const float ProposalSheetLeast = 40f;
@@ -1111,7 +1006,12 @@ internal sealed unsafe partial class WindowUi
         var (below, above) = (reject.Y + half + 8f, reject.Y - half - 8f - size.Y);
         var y = below + size.Y <= bottom ? below : above >= top ? above : Math.Max(top, bottom - size.Y);
         var beside = y < reject.Y + half && y + size.Y > reject.Y - half; // Row B2.7: never over Reject, whose second tap closes the list.
-        var x = Math.Clamp(beside ? reject.X + half + 8f : reject.X - half, 16f + _inset.X, Math.Max(16f + _inset.X, displaySize.X - 16f - _inset.Z - size.X));
+        var (least, most) = (16f + _inset.X, Math.Max(16f + _inset.X, displaySize.X - 16f - _inset.Z - size.X));
+        var x = Math.Clamp(beside ? reject.X + half + 8f : reject.X - half, least, most);
+        // With no room at the right of Reject, the list goes to the left of its word.
+        var left = reject.X - half - 16f - ImGui.CalcTextSize(RejectLabel).X - size.X;
+        if (beside && reject.X + half + 8f > most && left >= least)
+            x = left;
         // The list has its size in its first frame, so a tap in the frame after the tap on Reject reaches its reason.
         ImGui.SetNextWindowPos(new Vector2(x, y), ImGuiCond.Always);
         ImGui.SetNextWindowSize(size, ImGuiCond.Always);

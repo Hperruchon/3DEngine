@@ -40,7 +40,7 @@ public sealed class ProposalWindowTests
     private static void Frame(WindowUi ui, IReadOnlyList<ProposalCard>? cards, Vector2? display = null, params InputSample[] samples)
     {
         ui.Route(samples);
-        ui.Frame(1f / 60f, display ?? Display, Vector2.One, [Body], Bracket, null, ringCentre: Centre, values: Values, history: Steps, proposals: cards);
+        ui.Frame(1f / 60f, display ?? Display, Vector2.One, [Body], Bracket, null, values: Values, history: Steps, proposals: cards);
     }
 
     // Item 1: while the proposal shows, the row of C1 gives its value now and the proposed value; the row of the distance,
@@ -58,25 +58,6 @@ public sealed class ProposalWindowTests
 
         Frame(ui, null);
         Assert.Empty(ui.RowProposals);
-    }
-
-    // Item 2: the pending node is one step above the newest node of the arc, with the text of the first named value, and it goes
-    // with the proposal.
-    [Fact]
-    public void The_History_Arc_Has_A_Pending_Node()
-    {
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        Frame(ui, [Card]);
-        Frame(ui, [Card]);
-
-        Assert.Equal("C1 to 75 ?", ui.ProposalTexts[WindowUi.HistoryPendingItem]);
-        var pending = ui.ItemRectangle(WindowUi.HistoryPendingItem) ?? throw new InvalidOperationException("No pending node.");
-        var newest = ui.ItemRectangle(WindowUi.HistoryItem(Bracket)) ?? throw new InvalidOperationException("No node of the bracket.");
-        var (at, after) = (new Vector2((pending.X + pending.Z) / 2f, (pending.Y + pending.W) / 2f), new Vector2((newest.X + newest.Z) / 2f, (newest.Y + newest.W) / 2f));
-        Assert.True(at.Y < after.Y && Vector2.Distance(at, after) >= WindowUi.HistoryNode, $"The pending node {pending} is not above the newest node {newest}, one node apart.");
-
-        Frame(ui, null);
-        Assert.Null(ui.ItemRectangle(WindowUi.HistoryPendingItem));
     }
 
     // Item 3: a glow along the edges of the free part while a proposal waits, on a landscape and a portrait display.

@@ -35,7 +35,7 @@ public sealed class ProposalCaptionTests
         for (var frame = 0; frame < 3; frame++)
         {
             ui.Route([]);
-            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, ringCentre: centre, values: values, history: Steps, proposals: [card]);
+            ui.Frame(1f / 60f, display, Vector2.One, [Body], Bracket, null, values: values, history: Steps, proposals: [card]);
         }
 
         return ui;
@@ -133,7 +133,6 @@ public sealed class ProposalCaptionTests
                     continue;
                 chips++;
                 var covers = new List<(string Item, Vector4 Box)> { ("chip", chip) };
-                covers.AddRange(Steps.Select(step => WindowUi.HistoryItem(step.Id)).Where(item => ui.ItemRectangle(item) is not null).Select(item => (item, ui.ItemRectangle(item)!.Value)));
                 var lines = ui.ProposalTexts.Keys.Where(item => item.StartsWith("Proposal:", StringComparison.Ordinal) && item != WindowUi.ProposalCaptionItem && item != WindowUi.ProposalWaitingItem)
                     .Select(item => (Item: item, Box: Item(ui, item)));
                 under.AddRange(lines.SelectMany(line => covers.Where(cover => Meets(line.Box, cover.Box)).Select(cover => $"chip at {at}: {line.Item} {line.Box} on {cover.Item} {cover.Box}")));

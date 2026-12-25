@@ -7,7 +7,7 @@ date: 2026-10-27
 supersedes: []
 superseded-by: []
 amends: ['0023']
-amended-by: ['0027', '0029', '0032', '0034', '0038', '0041', '0241']
+amended-by: ['0027', '0029', '0032', '0034', '0038', '0041', '0241', '0309']
 affects:
   - Client.Core/Input/**
 enforced-by: Client.Core.Tests/IntentParityTests.cs (TASK-0082 creates it)
@@ -92,3 +92,4 @@ command, and the comparison of logs of anti-objective 7 starts with R8.
   `IntentMachine`.
 - 2026-12-14 · TASK-0554 · ADR-0241 amends item 3: a drag of one finger or of the left button that starts on the selected body
   that a joint holds moves the body and does not orbit.
+- 2026-12-25 · TASK-0673 · ADR-0309 items 1, 3 and 4 amend item 3: a long press or a right click opens the ring, two taps isolate, and the digits go to the value field.

@@ -23,6 +23,17 @@ public sealed record HideIntent(double? X, double? Y) : Intent;
 // Show each hidden body (ADR-0029 items 4 and 5).
 public sealed record ShowAllIntent : Intent;
 
+// Row B2.8 (TASK-0673, ADR-0309 item 1): a long press opens the ring of tools at this point, a slide of the same press aims at a
+// direction, and its release ends the slide. A right click gives the first only.
+public sealed record RingIntent(double X, double Y) : Intent;
+
+public sealed record RingAimIntent(double X, double Y) : Intent;
+
+public sealed record RingEndIntent(double X, double Y) : Intent;
+
+// Row B2.8 (ADR-0309 item 4): show only the body at this point, or go back to each body.
+public sealed record IsolateIntent(double X, double Y) : Intent;
+
 // Stop the gesture in progress: a pointer was lost, or the key Escape came with no press on a handle of the gizmo.
 // Finding V108 of the codebase review of 2026-11-06 (d) (TASK-0243): ByKey is true for the key Escape only, so a lost
 // pointer does not go back from a selected face (ADR-0075 item 2).
@@ -117,6 +128,10 @@ public enum Gesture
     ControlZKey,
     ControlYKey,
     ControlShiftZKey,
+
+    // Row B2.8 (ADR-0309 item 4): a second tap, or a second click, at the place of the first.
+    DoubleTap,
+    DoubleClick,
 }
 
 // The action that a gesture gives.
@@ -134,6 +149,10 @@ public enum IntentAction
 
     // ADR-0034 item 1: a point of the active sketch.
     SketchPoint,
+
+    // Row B2.8 (ADR-0309 items 1 and 4).
+    Ring,
+    Isolate,
 }
 
 // The settings of the intent layer: the map from each gesture to an action, and the
@@ -163,8 +182,10 @@ public sealed record IntentSettings
         [Gesture.PlusMinusKeys] = IntentAction.Zoom,
         [Gesture.Tap] = IntentAction.Select,
         [Gesture.Click] = IntentAction.Select,
-        [Gesture.LongPress] = IntentAction.Hide,
-        [Gesture.RightClick] = IntentAction.Hide,
+        [Gesture.DoubleTap] = IntentAction.Isolate,
+        [Gesture.DoubleClick] = IntentAction.Isolate,
+        [Gesture.LongPress] = IntentAction.Ring,
+        [Gesture.RightClick] = IntentAction.Ring,
         [Gesture.HKey] = IntentAction.Hide,
         [Gesture.TwoFingerTap] = IntentAction.ShowAll,
         [Gesture.ShiftHKey] = IntentAction.ShowAll,
@@ -182,8 +203,10 @@ public sealed record IntentSettings
     {
         [Gesture.Tap] = IntentAction.SketchPoint,
         [Gesture.Click] = IntentAction.SketchPoint,
-        [Gesture.LongPress] = IntentAction.None,
-        [Gesture.RightClick] = IntentAction.None,
+        [Gesture.DoubleTap] = IntentAction.None,
+        [Gesture.DoubleClick] = IntentAction.None,
+        [Gesture.LongPress] = IntentAction.Ring,
+        [Gesture.RightClick] = IntentAction.Ring,
         [Gesture.TwoFingerTap] = IntentAction.None,
         [Gesture.HKey] = IntentAction.None,
         [Gesture.ShiftHKey] = IntentAction.None,
@@ -207,9 +230,14 @@ public sealed record IntentSettings
     // A tap or a click: shorter than this time, and with less motion than the slop.
     public ulong TapMaxNanoseconds { get; init; } = 300_000_000;
 
-    // A long press: at least this time, and with less motion than the slop. The state machine
-    // decides it at the release (ADR-0029 item 4).
-    public ulong LongPressNanoseconds { get; init; } = 500_000_000;
+    // A long press: at least this time, and with less motion than the slop. The state machine decides it during the press, when
+    // the host gives the time of the frame, or at the next sample (ADR-0309 item 1).
+    public ulong LongPressNanoseconds { get; init; } = 280_000_000;
+
+    // Row B2.8 (ADR-0309 item 4): the most time from the end of a tap to the start of the second, and the most distance.
+    public ulong DoubleTapNanoseconds { get; init; } = 300_000_000;
+
+    public double DoubleTapPixels { get; init; } = 24;
 
     public IntentAction ActionOf(Gesture gesture) => Map.TryGetValue(gesture, out var action) ? action : IntentAction.None;
 
@@ -226,7 +254,8 @@ public sealed record IntentSettings
             {
                 Gesture.Pinch or Gesture.Wheel or Gesture.PlusMinusKeys => action is IntentAction.None or IntentAction.Zoom,
                 Gesture.Tap or Gesture.Click or Gesture.LongPress or Gesture.RightClick
-                    => action is IntentAction.None or IntentAction.Select or IntentAction.Hide or IntentAction.SketchPoint,
+                    => action is IntentAction.None or IntentAction.Select or IntentAction.Hide or IntentAction.SketchPoint or IntentAction.Ring,
+                Gesture.DoubleTap or Gesture.DoubleClick => action is IntentAction.None or IntentAction.Isolate,
                 Gesture.TwoFingerTap or Gesture.HKey or Gesture.ShiftHKey or Gesture.ThreeFingerTap or Gesture.FourFingerTap
                     or Gesture.ControlZKey or Gesture.ControlYKey or Gesture.ControlShiftZKey
                     => action is IntentAction.None or IntentAction.Hide or IntentAction.ShowAll or IntentAction.Undo or IntentAction.Redo,

@@ -43,8 +43,10 @@ Rows of `docs/design/order.md` give a place to some of them: B2.5 (`Hole`, `Unio
 `RoundEdges`), B4.4 (`HollowBody`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
-A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. On a phone, the rows and the ring of a
-selected body can lie over the part. Rows B2.8 to B2.15 replace them.
+A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. Rows B2.9 to B2.15 replace them.
+
+"Arrêter au contact" stops only a pull of a pivot (ADR-0309). A slider and a free pull go through, and the app warns. A pair with an STL part stays "pas vérifié". The
+window does not show the steps of a body until row B2.18. Nobody has tried the ring and its times on a phone.
 
 The preview of a proposal does not show a change of a material, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.

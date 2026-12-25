@@ -41,6 +41,12 @@ internal sealed class FitScreen : IDisposable
 
         public void Remove(Guid body) => parts.RemoveAll(part => part.Body.Id == body);
 
+        public void Show(Guid body, bool visible)
+        {
+            var at = parts.FindIndex(part => part.Body.Id == body);
+            parts[at] = (parts[at].Body with { Visible = visible }, parts[at].Shape);
+        }
+
         public IEnumerable<PickBody> PickBodies => parts.Select(part => new PickBody(part.Body.Id, part.Shape.Positions, part.Shape.Indices, true));
 
         public BodyPlacement PlacementOf(Guid bodyId) => BodyPlacement.Identity;
@@ -203,6 +209,22 @@ internal sealed class FitScreen : IDisposable
         Frame();
     }
 
+    // The part as the scene has it after its command: shown or hidden.
+    public void Show(Guid body, bool visible)
+    {
+        _parts.Show(body, visible);
+        Frame();
+    }
+
+    // Two taps on a part, or beside each part.
+    public void Isolate(Guid? body)
+    {
+        _actions.Isolate(body);
+        Frame();
+    }
+
+    public IReadOnlyList<LiveBody> Bodies => _parts.LiveBodies;
+
     public void Look(double yaw, double pitch)
     {
         (Camera.YawDegrees, Camera.PitchDegrees) = (yaw, pitch);
@@ -218,9 +240,8 @@ internal sealed class FitScreen : IDisposable
         Ui.Route(samples);
         Vector4? Part(Guid body) => _parts.BoxOf(body) is { } solid ? SessionScreen.ScreenBox(Camera, _width, _height, solid) : null;
         Fits.Show(Ui.Pieces, _host.Session, _changes.Count, _parts.LiveBodies, Selection, Camera, _width, _height, Part);
-        var box = Selection is { } selected ? Part(selected) : null;
-        _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null),
-            ringCentre: box is { } on ? new Vector2(on.X + on.Z, on.Y + on.W) / 2f : null, ringBody: box is { } of ? Vector2.Distance(new(of.X, of.Y), new(of.Z, of.W)) / 2f : 0f);
+        Ui.Focus = _actions.Focus;
+        _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null));
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
     }
 
@@ -255,13 +276,20 @@ internal sealed class FitScreen : IDisposable
         Press(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
 
-    // "Fonction" on the ring, which turns when it has no room.
+    // A control of the card of an answer.
+    public void PressCard(string item)
+    {
+        var box = Ui.Pieces.AnswerCard.ItemRectangles[item];
+        Press(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
+    }
+
+    // The tool "Fonction" of the selected part.
     public void Ask()
     {
-        for (var i = 0; i < Ui.RingTools.Count && !Ui.RingLabels.Contains(Label); i++)
-            TurnRing();
-        var at = Ui.RingTarget(Label) ?? throw new InvalidOperationException("The ring has no tool.");
-        Press(new Vector2(at.X + at.Z, at.Y + at.W) / 2f);
+        Ui.Run(_parts.LiveBodies, Selection, Label);
+        // A new window takes its size and its place in its first frames.
+        for (var i = 0; i < 4; i++)
+            Frame();
     }
 
     // The choice with this first word.
@@ -270,18 +298,6 @@ internal sealed class FitScreen : IDisposable
         var index = Ui.Pieces.FunctionTool.Choices.ToList().FindIndex(label => label.StartsWith(start, StringComparison.Ordinal));
         Assert.True(index >= 0, $"No choice {start}.");
         Press(FunctionTool.Item(index));
-    }
-
-    private void TurnRing()
-    {
-        var (ring, start) = (Ui.RingLayoutOfFrame!, Ui.RingTarget(Ui.RingLabels[1])!.Value);
-        var from = new Vector2(start.X + start.Z, start.Y + start.W) / 2f;
-        var angle = MathF.Atan2(from.Y - ring.Centre.Y, from.X - ring.Centre.X) - (ring.Segment + 0.04f);
-        var to = ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * Vector2.Distance(from, ring.Centre));
-        foreach (var (at, phase) in new[] { (from, PointerPhase.Down), (Vector2.Lerp(from, to, 0.5f), PointerPhase.Move), (to, PointerPhase.Up) })
-            Frame(new PointerSample(DeviceKind.Touch, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, (_time += 50) * 1_000_000));
-        Frame();
-        Frame();
     }
 
     // A tap on a place of a part. A picture of the window shows if the place is hidden: then the tap takes the part in front.
