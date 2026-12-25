@@ -1,7 +1,7 @@
 ---
 id: 0653
 title: The old documents leave the repository
-status: Active
+status: Done
 phase: P0.285
 opened: 2026-12-25
 depends-on: [0644, 0648]
@@ -82,6 +82,10 @@ Out: the code of the app, the charter, and a decision that is still in force.
 TASK-0019 had the status `Deferred`. P8a (TASK-0091) did its work, so it left too. The two low findings that are open (V29, V249) went to
 `docs/fr/ou-on-en-est.md`.
 
+## Outcome
+
+Status: Done · v0.645. See the ledger entry v0.645.
+
 ## Method
 
 Mechanical: scripts removed the files, the entries and the rows, and they changed the citations.
@@ -105,3 +109,4 @@ that depends on no task, a task with no front matter, a citation of an objective
 - 2026-12-25: six tests of the judge read two old task files. They now hold their own example, and a planted fault in the judge makes one fail.
 - 2026-12-25: ADR-0280 governs the tests of the judge.
 - 2026-12-25: `main` at v0.644 is in the branch, and the conflict in three lists is corrected. The version is v0.645.
+- 2026-12-25: the task is done.
