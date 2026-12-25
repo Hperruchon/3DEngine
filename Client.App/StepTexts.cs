@@ -203,6 +203,7 @@ internal sealed class StepTexts
         "RemoveDataValue" => "step.remove-data-value",
         "SetBodyMaterial" => "step.set-body-material",
         "SetBodyMass" => "step.set-body-mass",
+        "SetBodyProcess" => "step.set-body-process",
         "RemoveGroup" => "step.remove-group",
         "RemoveIntendedContact" => "step.remove-intended-contact",
         "RemoveJoint" => "step.remove-joint",

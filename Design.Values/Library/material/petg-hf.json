@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "family": "material",
+  "key": "petg-hf",
+  "version": 1,
+  "name": "PETG HF",
+  "maker": "Bambu Lab",
+  "reference": "PETG HF V1.0",
+  "values": [
+    {"key":"density","value":"1280","high":"1280","unit":"kg/m3","condition":"full","state":"chosen","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. 1.28 g/cm3. High side: our choice, because a print has holes and is not denser than the full plastic. No low side.","date":"2026-12-25"},
+    {"key":"stiffnessInPlane","low":"1620","value":"1810","high":"2000","unit":"MPa","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Tension test: 1810 ± 190.","date":"2026-12-25"},
+    {"key":"stiffnessAcross","low":"1410","value":"1540","high":"1670","unit":"MPa","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Tension test: 1540 ± 130.","date":"2026-12-25"},
+    {"key":"stiffnessBending","low":"1410","value":"2050","high":"2170","unit":"MPa","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Bending test: 2050 ± 120 in the plane, 1810 ± 140 across the layers. The low side is the one of the tension test across the layers, 1540 - 130, because it is smaller.","date":"2026-12-25"},
+    {"key":"strengthInPlane","low":"30","value":"34","high":"38","unit":"MPa","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Tension test: 34 ± 4.","date":"2026-12-25"},
+    {"key":"strengthAcross","low":"19","value":"23","high":"27","unit":"MPa","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Tension test: 23 ± 4.","date":"2026-12-25"},
+    {"key":"strainMany","low":"0.63","unit":"%","condition":"full","state":"chosen","source":"Our choice: 0.42 x the smallest strength in the plane, 30 MPa, / the largest stiffness, 2000 MPa. The factor 0.42 is the one of the PLA study.","date":"2026-12-25"},
+    {"key":"strainBreak","high":"3.472","unit":"%","condition":"full","state":"chosen","source":"Our choice: the largest strength of the bending test, 67 MPa, / its smallest stiffness in the plane, 1930 MPa, rounded up.","date":"2026-12-25"},
+    {"key":"softening","low":"62","high":"69","unit":"C","condition":"full","state":"sheet","source":"PETG HF V1.0, sheet of the maker. Its bars are full, dried and annealed, and it does not say what its ± means. Heat deflection temperature: 62 at 1.8 MPa, 69 at 0.45 MPa.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"PETG HF V1.0, sheet of the maker","date":"2026-12-25","licence":"No open licence: numbers only, no text"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "family": "process",
+  "key": "desktop-print",
+  "version": 1,
+  "name": "Impression de bureau, sans mesure",
+  "values": [
+    {"key":"gradeBestInside","value":"9","unit":"1","state":"chosen","source":"Our choice: the range IT9 to IT14 that a study of PLA prints reached.","date":"2026-12-25"},
+    {"key":"gradeBestOutside","value":"9","unit":"1","state":"chosen","source":"Our choice: the range IT9 to IT14 that a study of PLA prints reached.","date":"2026-12-25"},
+    {"key":"gradeWorstInside","value":"14","unit":"1","state":"chosen","source":"Our choice: the range IT9 to IT14 that a study of PLA prints reached. A printer that is worse than IT14 is not in this range.","date":"2026-12-25"},
+    {"key":"gradeWorstOutside","value":"14","unit":"1","state":"chosen","source":"Our choice: the range IT9 to IT14 that a study of PLA prints reached. A printer that is worse than IT14 is not in this range.","date":"2026-12-25"},
+    {"key":"firstLayer","value":"0.2","unit":"mm","state":"chosen","source":"Our choice: the first layer of the usual profile with a nozzle of 0.4.","date":"2026-12-25"},
+    {"key":"minWall","value":"1.2","unit":"mm","state":"chosen","source":"Our choice: three lines of a nozzle of 0.4.","date":"2026-12-25"},
+    {"key":"plateX","value":"256","unit":"mm","condition":"Bambu Lab P1S, nozzle 0.4","state":"sheet","source":"Public profile of the printer.","date":"2026-12-25"},
+    {"key":"plateY","value":"256","unit":"mm","condition":"Bambu Lab P1S, nozzle 0.4","state":"sheet","source":"Public profile of the printer.","date":"2026-12-25"},
+    {"key":"plateZ","value":"250","unit":"mm","condition":"Bambu Lab P1S, nozzle 0.4","state":"sheet","source":"Public profile of the printer.","date":"2026-12-25"},
+    {"key":"cornerX","value":"18","unit":"mm","condition":"Bambu Lab P1S, nozzle 0.4","state":"sheet","source":"Public profile of the printer. Closed corner.","date":"2026-12-25"},
+    {"key":"cornerY","value":"28","unit":"mm","condition":"Bambu Lab P1S, nozzle 0.4","state":"sheet","source":"Public profile of the printer. Closed corner.","date":"2026-12-25"},
+    {"key":"plateX","value":"180","unit":"mm","condition":"Bambu Lab A1 mini, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"},
+    {"key":"plateY","value":"180","unit":"mm","condition":"Bambu Lab A1 mini, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"},
+    {"key":"plateZ","value":"180","unit":"mm","condition":"Bambu Lab A1 mini, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"},
+    {"key":"plateX","value":"250","unit":"mm","condition":"Prusa MK4, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"},
+    {"key":"plateY","value":"210","unit":"mm","condition":"Prusa MK4, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"},
+    {"key":"plateZ","value":"220","unit":"mm","condition":"Prusa MK4, nozzle 0.4","state":"sheet","source":"Public profile of the printer. It has no closed corner.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Abstract of the study of ISO 286 grades of PLA prints, 2026","link":"https://doi.org/10.1155/mdp2/7177386","date":"2026-12-25","licence":"Numbers only, no text"},
+    {"title":"Public profiles of the Bambu Lab printers","link":"https://github.com/bambulab/BambuStudio/tree/master/resources/profiles/BBL/machine","date":"2026-12-25","licence":"AGPL-3.0: numbers only, no copy of a file"},
+    {"title":"Public profile of the Prusa MK4","link":"https://github.com/SoftFever/OrcaSlicer/tree/main/resources/profiles/Prusa/machine","date":"2026-12-25","licence":"AGPL-3.0: numbers only, no copy of a file"}
+  ]
+}

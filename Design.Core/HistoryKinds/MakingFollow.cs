@@ -1,7 +1,9 @@
 using Design.Contracts;
 using Design.Contracts.Making;
 using Design.Core.Commands;
+using Design.Core.Features;
 using Design.Core.ShapeSteps;
+using Design.Core.Sketch;
 
 namespace Design.Core.HistoryKinds;
 
@@ -33,13 +35,40 @@ internal static class MakingFollow
                 Add(body, first);
             else if (step is { Operands.Count: 2, Removal: null })
                 // The matter of the two bodies is in the result.
-                Add(body, Common(first, MakingResults.Of(document, consumed[1]).Making));
-            else if (step?.Move is not null && consumed[0].OwnFault() is null)
+                Add(body, Common(first, In(1, MakingResults.Of(document, consumed[1]).Making)));
+            else if (step?.Move is not null)
+                Follow(0, consumed[0]);
+
+            // An instance follows its source, which is now in the frame of the result.
+            var graph = FeatureGraph.Of(document);
+            foreach (var instance in document.Bodies.Where(item => item.Source is not null))
+                if (consumed.FindIndex(body => body.Handle.Id == KernelProjection.Source(graph, instance.Source!.Value)) is >= 0 and var place)
+                    Follow(place, instance);
+
+            void Follow(int place, BodyRecord owner)
+            {
+                if (document.FindRecord(typeof(MakingRecord), MakingResults.OriginOf(owner)) is not MakingRecord own)
+                    return;
                 // ADR-0805 item 2 (row S3.1, TASK-1622): a move gives a new key to the same shape, so a typed mass is still the one of the body.
                 // An instance follows its source to the new key. A body with a fault shows its last good shape, so its mass gets no new key.
-                foreach (var owner in document.Bodies.Where(item => item == consumed[0] || (item.Source is not null && item.GeometryKey == consumed[0].GeometryKey)))
-                    if (document.FindRecord(typeof(MakingRecord), MakingResults.OriginOf(owner)) is MakingRecord own && own.MassGeometry == consumed[0].GeometryKey)
-                        Add(own.BodyId, own with { MassGeometry = made!.GeometryKey });
+                var stays = step?.Move is not null && consumed[0].OwnFault() is null && own.MassGeometry == consumed[0].GeometryKey;
+                Add(own.BodyId, In(place, own)! with { MassGeometry = stays ? made!.GeometryKey : own.MassGeometry });
+            }
+
+            // ADR-0610 item 5 (row B7.1, TASK-1216): the direction down in the frame of the result. A move makes the shape again in the frame of the
+            // project, so the place of the body turns the direction before the move does. Each other step has the frame of its first body.
+            MakingRecord? In(int place, MakingRecord? making)
+            {
+                if (making?.Down is not { } down || step is null || (step.Move is null && place == 0))
+                    return making;
+                var placement = Placements.Of(consumed[place]);
+                if (step.Move is null)
+                    placement = Placements.Relative(Placements.Of(consumed[0]), placement);
+                var (x, y, z) = Placements.Direction(placement, down.X, down.Y, down.Z);
+                if (step.Move is { } move)
+                    (x, y, z) = move.Direction(x, y, z);
+                return making with { Down = new BodyDirection(x, y, z) };
+            }
         }
 
         return result;
@@ -62,5 +91,14 @@ internal static class MakingFollow
             Filling = MakingResults.Number(first.Filling) == MakingResults.Number(second.Filling) ? first.Filling : null,
             Mass = null,
             MassGeometry = null,
+            ProcessId = first.ProcessId == second.ProcessId ? first.ProcessId : null,
+            Down = SameWay(first.Down, second.Down) ? first.Down : null,
         };
+
+    // Two directions that are equal in the numbers of the two, whatever their lengths. A very small difference is a difference, so the direction is
+    // then not known.
+    private static bool SameWay(BodyDirection? a, BodyDirection? b)
+        => a is not null && b is not null
+            && a.X * b.Y == a.Y * b.X && a.Y * b.Z == a.Z * b.Y && a.Z * b.X == a.X * b.Z
+            && (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z) > 0;
 }

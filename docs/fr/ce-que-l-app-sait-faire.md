@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 86 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
+L'app compte 87 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -48,7 +48,8 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Pièce à ne pas imprimer | Agent |
 | Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |
 | Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
-| Fiche du PLA fournie avec l'app, et frottement de PLA sur PLA | Agent |
+| Fiches fournies avec l'app : PLA, deux PETG, aluminium 6082, acier S235, bois C24, et frottement de PLA sur PLA | Agent |
+| Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier

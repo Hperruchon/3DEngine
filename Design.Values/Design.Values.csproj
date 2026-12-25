@@ -17,6 +17,7 @@
   <!-- The data sheets of the app (row B5.4, TASK-1207). SheetLibrary reads them by these names. -->
   <ItemGroup>
     <EmbeddedResource Include="Library\material\*.json" LogicalName="material/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Library\process\*.json" LogicalName="process/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Library\surface-pair\*.json" LogicalName="surface-pair/%(Filename)%(Extension)" />
   </ItemGroup>
 

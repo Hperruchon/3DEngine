@@ -15,18 +15,23 @@ internal static class DataSheetText
     public const int MaxBytes = 64 * 1024;
 
     // The content of a sheet that is right.
-    internal sealed record Content(string Family, string Key, int Version, string Name, string Hash, IReadOnlyList<DataValue> Values);
+    internal sealed record Content(string Family, string Key, int Version, string Name, string Hash, IReadOnlyList<DataValue> Values, IReadOnlyList<SizeError> Errors);
 
     private static readonly string[] SheetTexts = ["family", "kind", "key", "name", "maker", "reference", "standard", "edition"];
 
     private static readonly string[] SheetMembers = [.. SheetTexts, "format", "version", "values", "sources"];
+
+    // ADR-0610 item 4 (row B7.1, TASK-1216): only a process has the list "errors".
+    private static readonly string[] ProcessMembers = [.. SheetMembers, "errors"];
+
+    private static readonly string[] ErrorMembers = ["feature", "sizeFrom", "sizeTo", "low", "high", "unit", "state", "source", "date"];
 
     private static readonly string[] ValueMembers = ["key", "value", "low", "high", "text", "unit", "condition", "state", "source", "date"];
 
     private static readonly string[] SourceMembers = ["title", "link", "date", "sha256", "licence", "readerA", "readerB"];
 
     // Two sheets with the same canonical text are one sheet, so two texts of one number give one text here.
-    private static readonly string[] NumberMembers = ["value", "low", "high"];
+    private static readonly string[] NumberMembers = ["value", "low", "high", "sizeFrom", "sizeTo"];
 
     // A part of the text that is wrong.
     private sealed class FaultException(string message) : Exception(message);
@@ -41,7 +46,7 @@ internal static class DataSheetText
         try
         {
             using var parsed = JsonDocument.Parse(text, new JsonDocumentOptions { AllowDuplicateProperties = false });
-            var sheet = Sheet(parsed.RootElement, Lines(Encoding.UTF8.GetBytes(text)));
+            var sheet = Sheet(parsed.RootElement, name => Lines(Encoding.UTF8.GetBytes(text), name));
             var canonical = new StringBuilder();
             Canonical(parsed.RootElement, null, canonical);
             var bytes = Encoding.UTF8.GetBytes(canonical.ToString());
@@ -61,9 +66,9 @@ internal static class DataSheetText
         static (Content?, string?, string?) TooLarge() => (null, DiagnosticCodes.DataSheetTooLarge, $"A data sheet has at most {MaxBytes} bytes.");
     }
 
-    private static Content Sheet(JsonElement root, IReadOnlyList<int> lines)
+    private static Content Sheet(JsonElement root, Func<string, IReadOnlyList<int>> lines)
     {
-        Members(root, SheetMembers, "The sheet");
+        Members(root, root.ValueKind == JsonValueKind.Object && Text(root, "family", "The sheet") == DataSheetRecord.Process ? ProcessMembers : SheetMembers, "The sheet");
         if (Whole(root, "format") != 1)
             throw new FaultException("The member 'format' must be 1.");
         var texts = SheetTexts.ToDictionary(name => name, name => Text(root, name, "The sheet"));
@@ -78,7 +83,41 @@ internal static class DataSheetText
         if (string.IsNullOrWhiteSpace(texts["name"]))
             throw new FaultException("The sheet has no name.");
         Sources(root);
-        return new Content(family, key, version, texts["name"]!, string.Empty, Values(root, family, lines));
+        return new Content(family, key, version, texts["name"]!, string.Empty, Values(root, family, lines("values")), Errors(root, lines("errors")));
+    }
+
+    private static List<SizeError> Errors(JsonElement root, IReadOnlyList<int> lines)
+    {
+        var errors = new List<SizeError>();
+        foreach (var item in List(root, "errors") ?? [])
+        {
+            var place = $"Line {lines[errors.Count].ToString(CultureInfo.InvariantCulture)}, the error {errors.Count + 1}";
+            Members(item, ErrorMembers, place);
+            string? Of(string name) => Text(item, name, place);
+            if (DataKeys.Feature(Of("feature")) is not { } rule)
+                throw new FaultException($"{place}: the feature '{Of("feature")}' is not in the list: {string.Join(", ", DataKeys.FeatureNames)}.");
+            var error = new SizeError(Of("sizeFrom"), Of("sizeTo"), new DataValue(Of("feature")!, null, Of("low"), Of("high"), null, Of("unit") ?? string.Empty,
+                null, Of("state") ?? string.Empty, Of("source") ?? string.Empty, Of("date")));
+            if (DataValues.Fault(rule, error.Error) is { } fault)
+                throw new FaultException($"{place}: {fault}.");
+            var (from, to) = (End(error.SizeFrom, place), End(error.SizeTo, place));
+            if (from is not null && to is not null && !to.IsAbove(from))
+                throw new FaultException($"{place}: 'sizeTo' must be above 'sizeFrom'.");
+            // Two lines for one size would give two errors, and nothing says which one is right.
+            if (errors.Any(other => other.Error.Key == error.Error.Key && IsBelow(from, End(other.SizeTo, place)) && IsBelow(End(other.SizeFrom, place), to)))
+                throw new FaultException($"{place}: two lines of this feature are for the same size.");
+            errors.Add(error);
+        }
+
+        return errors;
+
+        // An absent end has no limit.
+        static bool IsBelow(DecimalText? low, DecimalText? high) => low is null || high is null || high.IsAbove(low);
+
+        static DecimalText? End(string? text, string place)
+            => text is null ? null
+                : DecimalText.Read(text) is { } size && !DecimalText.Read("0")!.IsAbove(size) ? size
+                : throw new FaultException($"{place}: the size '{text}' is not a decimal number of 0 or more, in mm.");
     }
 
     private static List<DataValue> Values(JsonElement root, string family, IReadOnlyList<int> lines)
@@ -143,17 +182,17 @@ internal static class DataSheetText
         return list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : throw new FaultException($"The member '{name}' is not a list.");
     }
 
-    // The line of each item of the list "values" of the sheet. Line 1 is the first line.
-    private static List<int> Lines(byte[] bytes)
+    // The line of each item of one list of the sheet. Line 1 is the first line.
+    private static List<int> Lines(byte[] bytes, string list)
     {
         var lines = new List<int>();
         var reader = new Utf8JsonReader(bytes);
-        var (line, at, inValues) = (1, 0, false);
+        var (line, at, inList) = (1, 0, false);
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1)
-                inValues = reader.ValueTextEquals("values");
-            if (!inValues || reader.CurrentDepth != 2 || reader.TokenType is JsonTokenType.EndObject or JsonTokenType.EndArray)
+                inList = reader.ValueTextEquals(list);
+            if (!inList || reader.CurrentDepth != 2 || reader.TokenType is JsonTokenType.EndObject or JsonTokenType.EndArray)
                 continue;
             for (; at < reader.TokenStartIndex; at++)
                 line += bytes[at] == '\n' ? 1 : 0;

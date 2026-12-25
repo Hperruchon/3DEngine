@@ -12,7 +12,7 @@ internal sealed class MakingKind : RecordKind<MakingRecord>
 
     public override bool OneForEachThing => true;
 
-    public override string Decisions => "ADR-0604 item 6, ADR-0805 item 1";
+    public override string Decisions => "ADR-0604 item 6, ADR-0610 item 1, ADR-0805 item 1";
 
     protected override Dictionary<string, object?> CreatedFields(MakingRecord making) => new()
     {
@@ -21,5 +21,7 @@ internal sealed class MakingKind : RecordKind<MakingRecord>
         ["filling"] = making.Filling,
         ["mass"] = making.Mass, // ADR-0805 item 1, TASK-1622
         ["massGeometry"] = making.MassGeometry, // ADR-0805 item 2, TASK-1622
+        ["processId"] = making.ProcessId, // ADR-0610 item 1, TASK-1216
+        ["down"] = making.Down, // ADR-0610 item 1, TASK-1216
     };
 }

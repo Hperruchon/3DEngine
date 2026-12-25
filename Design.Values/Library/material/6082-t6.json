@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "family": "material",
+  "key": "6082-t6",
+  "version": 1,
+  "name": "Aluminium 6082 T6, open profile up to 25 mm thick",
+  "maker": "Hydro",
+  "reference": "EN AW-6082, revision 4, March 2023",
+  "values": [
+    {"key":"density","value":"2710","unit":"kg/m3","state":"sheet","source":"Hydro EN AW-6082, revision 4 of March 2023. Typical value, 2.71 g/cm3. No low and no high.","date":"2026-12-25"},
+    {"key":"stiffnessInPlane","value":"70000","unit":"MPa","state":"sheet","source":"Hydro EN AW-6082, revision 4 of March 2023. Typical value, 70 GPa. No low and no high.","date":"2026-12-25"},
+    {"key":"stiffnessBending","value":"70000","unit":"MPa","state":"sheet","source":"Hydro EN AW-6082, revision 4 of March 2023. Typical value, 70 GPa. No low and no high.","date":"2026-12-25"},
+    {"key":"strengthInPlane","low":"250","unit":"MPa","state":"sheet","source":"Hydro EN AW-6082, revision 4 of March 2023. Smallest yield strength (0.2 %) of an open profile: 250 up to 5 mm thick, 260 above 5 and up to 25 mm. The smaller one is here. A plate, a tube or a weld can be weaker.","date":"2026-12-25"},
+    {"key":"expansion","value":"0.0000231","unit":"1/K","state":"sheet","source":"Hydro EN AW-6082, revision 4 of March 2023. Typical value at 20 C, 23.1 per million. No low and no high.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Hydro, EN AW-6082","link":"https://hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf","date":"2026-12-25","licence":"No open licence: numbers only, no text"}
+  ]
+}

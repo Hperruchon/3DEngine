@@ -333,6 +333,9 @@ public static class DiagnosticCodes
     // ADR-0805 item 1 (row S3.1, TASK-1622): the mass of a body that is not a value in grams.
     public const string MakingMassInvalid = "E-MAKING-MASS-INVALID";
 
+    // ADR-0610 item 2 (row B7.1, TASK-1216): a direction down with no length, or with a part of its three numbers.
+    public const string MakingDownInvalid = "E-MAKING-DOWN-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

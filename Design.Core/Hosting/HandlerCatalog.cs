@@ -117,6 +117,7 @@ public static class HandlerCatalog
         new RemoveDataSheetCommandHandler(), // ADR-0604 item 3, TASK-1205
         new SetBodyMaterialCommandHandler(), // ADR-0604 item 6, TASK-1205
         new SetBodyMassCommandHandler(), // ADR-0805 item 1, TASK-1622
+        new SetBodyProcessCommandHandler(), // ADR-0610 item 2, TASK-1216
         new RemoveBodyCommandHandler(), // ADR-0246 item 1, TASK-0559
         new PlaceByConnectorsCommandHandler(),
     ];

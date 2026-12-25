@@ -70,11 +70,12 @@ public sealed class SetBodyMaterialCommandHandler : ICommandHandler, ICommandEnc
 
         // ADR-0805 item 2 (row S3.1, TASK-1622): a typed mass stays. It is the mass of a part with the material and the filling of that time, so a
         // change of a known one says that the mass can be the one of another part.
-        // An instance with no record of its own takes the mass that it uses now: its new record replaces the one of its source.
+        // An instance with no record of its own takes the mass, the process and the direction that it uses now: its new record replaces the one of
+        // its source (ADR-0610 item 2).
         var used = before is null && (set.MaterialId is not null || filling is not null) ? MakingResults.Of(document, body).Making : before;
         var isOther = (used?.MaterialId is { } material && material != set.MaterialId)
             || (used?.Filling is { } old && MakingResults.Number(old) != MakingResults.Number(filling));
-        var after = MakingResults.Stored(new MakingRecord(origin, set.MaterialId, filling, used?.Mass, isOther ? null : used?.MassGeometry));
+        var after = MakingResults.Stored(new MakingRecord(origin, set.MaterialId, filling, used?.Mass, isOther ? null : used?.MassGeometry, used?.ProcessId, used?.Down));
         if (before == after)
             return DataSheetResults.Failure(DiagnosticCodes.DataValueInvalid, $"The body '{set.BodyId}' already has these values of its own, so the command changes nothing. An instance with no values of its own uses those of its source.");
         return CommandHandlerResult.Success(new Outputs(new Dictionary<string, object?> { ["bodyId"] = set.BodyId }), changes: [MakingResults.Change(origin, before, after)]);

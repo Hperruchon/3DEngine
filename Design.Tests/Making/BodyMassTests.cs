@@ -216,8 +216,21 @@ public sealed class BodyMassTests
         Assert.Equal("typed 50", await Mass(session, moved));
         await Applied(session, new RedoCommand());
         Assert.Equal("typed 50 ?", await Mass(session, drilled));
+    }
 
-        // The same mass typed again is the mass of the new shape. With no typed mass, the material gives one.
+    // Item 2: the same mass typed again is the mass of the new shape. With no typed mass, the material gives one.
+    [NativeManifoldFact]
+    public async Task A_Mass_Typed_Again_Is_The_Mass_Of_The_New_Shape()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var box = await Box(session);
+        var sheet = await Applied(session, new AddDataSheetCommand { Sheet = Material("1240 1240 1240") });
+        await Applied(session, new SetBodyMaterialCommand { BodyId = box, MaterialId = sheet, Filling = "full" });
+        await Applied(session, Weighed(box));
+        var drilled = await Applied(session, new HoleCommand { BodyId = box, FeatureId = box, Element = "+z", X = 4, Y = 4, Z = 20, Diameter = 3 });
+        Assert.Equal("typed 50 ?", await Mass(session, drilled));
+
         await Applied(session, Weighed(drilled));
         Assert.Equal("typed 50", await Mass(session, drilled));
         await Applied(session, new SetBodyMassCommand { BodyId = drilled });

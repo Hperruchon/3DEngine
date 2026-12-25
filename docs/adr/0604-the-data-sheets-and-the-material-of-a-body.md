@@ -7,7 +7,7 @@ date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
-amended-by: ['0805']
+amended-by: ['0610', '0805']
 affects:
   - Design.Contracts/Data/**
   - Design.Contracts/Making/**
@@ -137,3 +137,4 @@ material or of a sheet, as for a function of a gap. An instance whose source is 
   `docs/limits.md` names the gap of the preview.
 - 2026-12-25 · TASK-1207 · Item 9 has the library in place of its wait. Items 10 to 12 are new, and item 4 has a second family. Another agent
   accepted them on three conditions, which are met: the limit of a filling that is not known, a sheet with no value for a filling, and the study with no mean.
+- 2026-12-25 · TASK-1216 · Amended by ADR-0610: the family `process`, its list `errors`, and the fields `ProcessId` and `Down`.

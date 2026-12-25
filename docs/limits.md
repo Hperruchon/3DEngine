@@ -27,15 +27,15 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 86 commands and 17 of the 41 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 39 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 87 commands and 17 of the 41 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 40 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
-- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`;
+- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
@@ -46,8 +46,10 @@ Animer has no tool yet.
 A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. On a phone, the rows and the ring of a
 selected body can lie over the part. Rows B2.8 to B2.15 replace them.
 
-The preview of a proposal does not show a change of a material, of a filling or of a data sheet (ADR-0604). For example, a union of two
+The preview of a proposal does not show a change of a material, of a filling, of a process or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.
+
+The app has no `sideContraction` of a PETG, because its maker gives none. A check that needs it answers `not-verified` (ADR-0610).
 
 A person who copies only the project file does not copy the results of its calculations, which are in the folder beside it (ADR-0605).
 
