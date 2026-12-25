@@ -22,7 +22,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0288 item 11 puts the components, the wires, the battery and the circuit board in the plan. It leaves open the module of the calculation
 and the form of the drawing, also if the app draws a schematic. The rows S5.2 to S5.4 of `docs/design/order.md` write the calculation, and the
-rows S5.6, S5.8, S5.16 and S9 use the drawing. ADR-0118 says that this package decides.
+rows S5.8, S5.16 and S9 draw. ADR-0288 says that this package decides.
 
 The person builds a machine from bought parts. A wrong wire can burn a part, and the worst fault of the tool is a false "good".
 
@@ -33,21 +33,21 @@ The person builds a machine from bought parts. A wrong wire can burn a part, and
    the screen.
 2. **Its references.** It references `Design.Values` only, and no package. `Design.Core` references it (ADR-0295 item 2). It does not
    reference `Design.Mechanics`. `Design.Core` passes the torque, the speed and the voltage of a motor between the two as numbers.
-3. **The units.** V, A, ohm, W and s (`docs/design/registry.md`, section 10.3). The caller changes the units of a data sheet.
+3. **The units.** V, A, ohm, W, s, m, °C, N.m and rad/s (`docs/design/registry.md`, section 10.3). The caller changes the units of a data sheet.
 4. **An answer with no number.** A circuit can have no voltage that solves it, or no source, or a calculation that does not settle. The module
    then gives a state that says it, and no number. It never gives the last number of a loop as an answer. The caller cannot make "good" from such a state.
-5. **The list of connections is the one truth.** A connection joins a pin of a component to a pin of another component. The project saves the
-   connections. The pins that have the same voltage are calculated from them, and no file holds them.
-6. **The wiring of a machine has no schematic.** The person connects the real parts, on the machine in the window. The wiring picture is made
+5. **The list of connections is the one truth.** A connection joins two pins. The project saves the connections. The groups of connected pins
+   are calculated from them, and the project does not save the groups.
+6. **The wiring of a machine has no schematic.** The person connects the components in the 3D view or in the list. The wiring picture is made
    from the list and shows the real connectors. The app has no drawing with symbols for it.
-7. **The circuit board has a diagram, made from the same list (amends ADR-0118 item 1).** The view "Schéma" of the rows S9 shows the
-   components of the board as symbols. A person can move a symbol. A move of a symbol changes no connection, and a new connection enters the list. The sheet of
-   a part has no electrical schematic, as before (ADR-0118 item 7, ADR-0162).
+7. **The circuit board has a schematic, made from the same list (amends ADR-0118 items 1 and 7).** The view "Schéma" of the rows S9 shows the
+   components of the board as symbols. A person can move a symbol, and this changes no connection. A new connection enters the list. The sheet
+   of a part has no electrical schematic, as before (ADR-0162).
 
 ## Alternatives considered
 
-- **A schematic for the wiring of a machine.** It is the custom of electronics. A person who does not read symbols must then turn each symbol into
-  a real plug, and a plug that is turned around does not show. The wiring picture shows the plug itself.
+- **A schematic for the wiring of a machine.** It is the custom of electronics. But a person who does not read symbols must then find the real plug
+  of each symbol. A schematic also does not show a plug that is turned around. The wiring picture shows the plug.
 - **The schematic as the truth, and the wires made from it.** The project then holds the same connection two times, and the two can disagree.
 - **The calculation in `Design.Mechanics`.** A motor belongs to the two subjects. But a circuit has no body and no place, and each block must stay
   usable alone.

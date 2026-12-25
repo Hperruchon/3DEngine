@@ -67,3 +67,4 @@ The empty module `Design.Electric` is in each list of projects, and ADR-0400 say
 
 - 2026-12-25: the project is in each list, and ADR-0400 is written.
 - 2026-12-25: three planted faults of three made their gate fail: `Math.Pow`, a package, and a reference to `Design.Mechanics`.
+- 2026-12-25: the review of another agent accepted ADR-0400 with corrections. The units, the list of connections and the schematic of the board are corrected.

@@ -611,7 +611,7 @@ The project keeps the unit that the person typed. The screen can show another un
 
 - `Design.Mechanics/Motion`, `Ground` and `Air`: m, kg, s, N, N.m.
 - `Design.Mechanics/Bars` and `Solid`: mm, N, MPa. A parameter there ends with its unit (`lengthMm`, `stiffnessMPa`).
-- `Design.Making`: mm. `Design.Electric`: V, A, ohm, s. `Design.Boards`: whole half-nanometres.
+- `Design.Making`: mm. `Design.Electric`: V, A, ohm, W, s, m, °C, N.m, rad/s. `Design.Boards`: whole half-nanometres.
 - One converter: `Design.Values/Units.cs`. No other file holds a factor.
 - g = 9.81 m/s2, one constant in `Design.Mechanics`. All sheets use this value.
 
