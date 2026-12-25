@@ -159,7 +159,10 @@ Design.Electric.Source : used by row S5.6
 Design.Electric.Wire : used by row S5.6
 Design.Mechanics.Bars.Bar : used by row S4.1
 Design.Mechanics.Bars.BarSection : used by row S4.1
+Design.Mechanics.Bars.Catch : used by row B5.6
+Design.Mechanics.Bars.Clip : used by row B5.10
 Design.Mechanics.Bars.EndBend : used by row S4.1
+Design.Mechanics.Bars.SideArms : used by row B5.6
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
