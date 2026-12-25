@@ -1,7 +1,7 @@
 ---
 id: 1627
 title: A project keeps its motions and their orders
-status: Active
+status: Done
 phase: S3.3
 opened: 2026-12-25
 depends-on: [1624, 1626]
@@ -53,7 +53,6 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
-    - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
@@ -99,7 +98,7 @@ A project keeps the motions that a person wants, with each number as it was type
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.722
 
 ## Method
 
