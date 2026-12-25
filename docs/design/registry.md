@@ -310,7 +310,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddRequirement` [REPO] | gains measure?, source? | B2.4 |
 | `SetConeSize`, `SetSphereSize` | the fields of `SetCylinderSize` [REPO] with the sizes of `CreateCone` and of `CreateSphere` | B2.16 |
 | `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
-| `ChamferEdges` [RESERVED] | bodyId, edges, size | B3.1 |
+| `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` [RESERVED] | bodyId, edges, radius | B3.2 |
 | `SetChamfer` [RESERVED] | chamferId, edges, size | B3.4 |
 | `SetRound` [RESERVED] | roundId, edges, radius | B3.4 |

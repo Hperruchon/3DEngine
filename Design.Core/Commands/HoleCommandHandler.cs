@@ -127,7 +127,7 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.GeomNativeOp, $"Geometry backend failed to make the hole: {ex.Message}");
         }
 
-        var (datums, warnings) = GoneFaces(document, operand, handle.Id, result);
+        var (datums, warnings) = Sketch.FaceGone.After(document, operand, handle.Id, result);
         return Task.FromResult(CommandHandlerResult.Success(
             new Outputs(new Dictionary<string, object?> { ["bodyId"] = handle.Id }),
             diagnostics: warnings,
@@ -136,27 +136,6 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
             createdBodies: [new BodyRecord(handle, "Solid", operand.Name, operand.Visible, Placement: operand.Placement, Role: operand.Role)],
             consumedBodies: [new BodyHandle(hole.BodyId)],
             changedDatums: datums));
-    }
-
-    // Item 5: a datum on a face of the body that the hole removes gets a fault, as after a Subtract (ADR-0059 item 3).
-    private static (IReadOnlyList<Design.Contracts.Sketch.DatumRecord> Datums, IReadOnlyList<Diagnostic> Warnings) GoneFaces(
-        Document document, BodyRecord operand, Guid body, KernelSolid result)
-    {
-        var graph = Sketch.FeatureGraph.Of(document);
-        var tags = Features.KernelProjection.Tags(result);
-        var changed = new List<Design.Contracts.Sketch.DatumRecord>();
-        var warnings = new List<Diagnostic>();
-        foreach (var datum in document.Datums.OrderBy(datum => graph.Order(datum.Id)))
-        {
-            var end = Features.KernelProjection.End(graph, datum.Reference.FeatureId).End;
-            if (datum.Fault is not null || end != operand.Handle.Id || Sketch.FaceGone.Holds(tags, datum.Reference))
-                continue;
-            var fault = Sketch.FaceGone.Fault(datum, body);
-            changed.Add(datum with { Fault = fault });
-            warnings.Add(Sketch.FaceGone.Warning(datum, fault));
-        }
-
-        return (changed, warnings);
     }
 
     private static Task<CommandHandlerResult> Failure(string code, string message)
@@ -302,7 +281,7 @@ internal static class HoleTool
     }
 
     // True when the point p of the plane of the convex piece is in it or on its border.
-    private static bool Inside(KernelPolygon piece, Vector3R p)
+    internal static bool Inside(KernelPolygon piece, Vector3R p)
     {
         var (positive, negative) = (false, false);
         var vertices = piece.Vertices;

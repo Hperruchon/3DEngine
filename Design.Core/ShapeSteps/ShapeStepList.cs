@@ -25,6 +25,7 @@ internal static class ShapeStepList
         Of<UnionCommand>(union => new UnionStep(union)),
         Of<IntersectCommand>(intersect => new IntersectStep(intersect)),
         Of<HoleCommand>(hole => new HoleStep(hole)),
+        Of<ChamferEdgesCommand>(chamfer => new ChamferStep(chamfer)),
         Of<AddInstanceCommand>(add => new InstanceStep(add)),
         Of<AddPatternCommand>(pattern => new PatternStep(pattern)),
         Of<MakeIndependentCommand>(make => new IndependentStep(make)),

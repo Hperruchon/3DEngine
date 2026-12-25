@@ -2,7 +2,7 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 77 commandes, qui changent le dessin, et 38 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+L'app compte 78 commandes, qui changent le dessin, et 38 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
 commandes et 13 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -21,6 +21,7 @@ commandes et 13 questions. Le reste passe par l'agent.
 | Annuler et refaire, même après avoir rouvert le projet | Fenêtre |
 | Trou en un geste, fusion de deux pièces, partie commune | Agent |
 | Copies liées d'une pièce, copies en ligne ou en cercle | Agent |
+| Chanfrein plat sur des arêtes droites et d'équerre | Agent |
 | Arrondi, pièce creuse | Non |
 
 ## Assembler

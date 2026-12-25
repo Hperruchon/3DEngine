@@ -3,6 +3,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 using Design.Core.Sketch;
 
 namespace Design.Tests.Features;
@@ -37,11 +38,11 @@ public sealed class KernelWalkTests
             () => error = Record.Exception(() =>
             {
                 var top = Address();
-                KernelProjection.Local(Guid.NewGuid(), FeatureGraph.Of(log), step.CommandId, _ =>
+                KernelProjection.Solid(new KernelWalk(Guid.NewGuid(), FeatureGraph.Of(log), _ =>
                 {
                     used = top - Address();
                     return new DatumResolver.ExtrudeState(null, 1);
-                }, _ => null);
+                }, _ => null), step.CommandId);
             }),
             16 * 1024 * 1024);
         walk.Start();

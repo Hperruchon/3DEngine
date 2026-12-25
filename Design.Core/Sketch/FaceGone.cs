@@ -31,6 +31,18 @@ internal static class FaceGone
     public static bool Holds(IReadOnlySet<FaceTag> tags, DatumReference reference)
         => tags.Contains(new FaceTag(reference.FeatureId, reference.Element, reference.ItemId));
 
+    // ADR-0198 item 5 and ADR-0301 item 7: the datums on a face of the operand that a step on this one body removes, each with its fault, and
+    // their warnings. Body is the body of the result.
+    public static (IReadOnlyList<DatumRecord> Datums, IReadOnlyList<Diagnostic> Warnings) After(Document document, BodyRecord operand, Guid body, KernelSolid result)
+    {
+        var graph = FeatureGraph.Of(document);
+        var tags = KernelProjection.Tags(result);
+        var changed = document.Datums.OrderBy(datum => graph.Order(datum.Id))
+            .Where(datum => datum.Fault is null && KernelProjection.End(graph, datum.Reference.FeatureId).End == operand.Handle.Id && !Holds(tags, datum.Reference))
+            .Select(datum => datum with { Fault = Fault(datum, body) }).ToList();
+        return (changed, [.. changed.Select(datum => Warning(datum, datum.Fault!))]);
+    }
+
     // The datums after a check: a datum with no fault whose chain holds a Subtract, and whose face is not a face of the
     // body at the end of the chain, gets the fault. TagsOf gives the names of the faces of a live end, or null when the
     // kernel cannot build it; then a datum keeps its face-gone fault from the state before (E139, E148), and another
