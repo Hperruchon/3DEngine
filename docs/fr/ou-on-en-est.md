@@ -21,7 +21,6 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Le contrôle des jeux entre faces plates est le premier à lire ses mots et ses limites. Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Il donne un avis pour chaque moteur et chaque fil, avec la batterie pleine ou vide et un ou plusieurs moteurs bloqués. Il vérifie aussi le fusible, la chaleur d'un fil, la durée de la batterie et les signaux. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Le sol, les chocs et la marche | Les réponses justes sont écrites avant le programme : tenir debout, glisser, basculer, rebondir et marcher à six pattes. Deux agents les ont calculées chacun de son côté, et ils sont d'accord. Le premier morceau du calcul est prêt : il trouve les forces entre toutes les pièces qui se touchent, et il dit quand il n'a pas de réponse. Rien ne se voit encore dans l'app |
-| Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Les petits calculs de base sont prêts : tourner une pièce, et résoudre les équations de plusieurs articulations à la fois. Le calcul connaît aussi le centre d'une pièce et sa résistance à la rotation, pour une pièce dessinée ou un fichier STL. Un fichier STL troué, ou qui se traverse lui-même, reçoit sa raison et aucun chiffre. Aucune machine ne bouge encore |
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Les petits calculs de base sont prêts : tourner une pièce, et résoudre les équations de plusieurs articulations à la fois. Le calcul connaît aussi le centre d'une pièce et sa résistance à la rotation, pour une pièce dessinée ou un fichier STL. Un fichier STL troué, ou qui se traverse lui-même, reçoit sa raison et aucun chiffre. Quand on lui donne un mouvement voulu, il trouve l'effort de chaque moteur et la force dans chaque articulation. Aucune machine ne bouge encore |
 | Notre calcul des pièces minces | Deux morceaux sont prêts : une tige qui plie, et le cran du couvercle. Le calcul dit si le couvercle tombe, si tu l'ouvres à la main et si les bras tiennent. Rien ne se voit encore dans l'app : il faut d'abord dessiner le cran (B5.5) |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
@@ -35,7 +34,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le travail sur le téléphone | Corrigé : un travail pas enregistré reste, et l'écran de départ le propose. Un enregistrement qui échoue se voit, avec sa raison. Le téléphone n'écrase plus tout seul un fichier que le PC a changé. À essayer sur le vrai téléphone |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | Les parois d'une pièce creuse | Par l'agent, l'app donne la paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place. Une boîte dont une paroi fait 2,3 mm au lieu de 2 est trouvée. Creuser une pièce arrive avec B4.1 |
-| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app ne fournit pas encore de fiche : celle du PLA arrive avec B5.4 |
+| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app fournit la fiche du PLA, avec la source de chaque chiffre : une pour une pièce pleine, une pour un remplissage de 25 % ou plus. En dessous, elle dit qu'il manque une mesure. Aucun contrôle ne s'en sert encore |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. L'app nomme aussi les pièces qui se touchent ou se frôlent sans fonction, et l'agent peut proposer « poser » pour les contacts. La fenêtre arrive plus tard |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
 | Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau une ou plusieurs arêtes droites et d'équerre. Le biseau suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Les arrondis suivent (B3.2), et la fenêtre plus tard (B3.4) |
@@ -91,13 +90,15 @@ Le premier jalon les corrige ou les change en « pas vérifié ». Le calcul tro
 viennent plus tard.
 
 - Corrigé : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
-  traversent. Le même saut reste dans le contrôle des collisions, jusqu'à B1.4.
+  traversent. Le contrôle des collisions répond maintenant la même chose.
 - Corrigé : une pièce en défaut garde sa marque après chaque étape. Les contrôles des vis et du tournevis disent « pas vérifié » quand ils ne peuvent
   pas lire une pièce, et ils la nomment. Le contrôle des parois aussi, quand il n'a pas fini de chercher. L'impression refuse une pièce en défaut.
-- **À corriger tout de suite, trouvé par la relecture du code du 25 décembre :**
-  - Sur le téléphone, un enregistrement raté ne se voit pas : l'écran dit « saved ». Le travail peut disparaître au démarrage suivant.
-  - Le téléphone peut remplacer un fichier plus récent, modifié entre-temps sur le PC.
-  traversent. Le contrôle des collisions répond maintenant la même chose.
+- Corrigé, à essayer sur le vrai téléphone : un enregistrement raté se voit, le travail reste, et le téléphone ne remplace plus tout seul un
+  fichier que le PC a changé.
+- **À corriger en premier, trouvé par la deuxième relecture du code du 25 décembre :** le contrôle « jeu minimum » peut dire « bon » pour une grosse pièce
+  ronde qui touche une autre pièce. L'app dessine un rond avec 64 petites faces plates, et ce contrôle mesure ces faces. L'erreur est de 0,12 mm pour
+  un rayon de 100 mm. Le contrôle des fonctions, lui, dit bien « pas vérifié ».
+- Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas. Un message arrive.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.

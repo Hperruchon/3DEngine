@@ -5,7 +5,7 @@ status: Active
 phase: P0.503
 opened: 2026-12-25
 depends-on: []
-governed-by: []
+governed-by: [0288]
 writes:
   create:
     - tasks/TASK-0810-codebase-review-of-2026-12-25-b.md
@@ -13,6 +13,7 @@ writes:
   modify:
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/limits.md
     - docs/register.md
@@ -52,7 +53,8 @@ followed v0.667 when this task started, and five more are open in the other lane
 
 ## Progress
 
-- 2026-12-25: four readers examine `fd40f981`.
+- 2026-12-25: four readers examined `fd40f981`. The session read the lines of the high finding and of each medium one again.
+- 2026-12-25: the list of the choices for the owner had three old rows beside their new ones (T221), so this file is in `writes`.
 
 ## Method
 Mechanical: the measures, with the methods of the last review.
