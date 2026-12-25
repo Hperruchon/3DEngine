@@ -1299,3 +1299,21 @@ six old projects take between 5.4 % less and 0.2 % more.
 
 Nine planted faults of nine made a test fail. A review by another agent found no critical, no high, 2 medium and 5 low findings. All are corrected, and
 it accepts ADR-0297. The app was not started by hand. New tests: 19. New diagnostic codes: 0.
+
+## v0.657 — A bar has its laws, with a low side, a high side and a word (S1.2, TASK-1613)
+
+The app looks and works as before. No program uses the laws yet: `CheckBending` (S4.1) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Bars/Bar.cs` gives how far a held bar bends and shears, its largest stress, how much a pull makes it longer, the longer
+  length and the corner factor of a real held end, and the word of an effect below a limit.
+- Outside the range of a law the answer has no number: a length below 3 times the thickness, a load `F L^2 / (E I)` above 0.4, a shoulder, a thin
+  body behind the held end, a force that can push the other way. A corner radius outside 0.5 to 1 thickness has no high side.
+- Only a rectangle can make a section today. S4.1 adds the others, checks a wide flange (sheet A7) and looks for a neck between two sections.
+- `LowHigh` has a square root. No bar law needs it. Only the judge of the large bend in the tests uses it today, and S1.3 needs it for the sudden stop.
+- The sheet `resistance` is corrected. A5: the factor 1.3 is for a radius from 0.5 h to h. A6: the factor 1.2 of the shear is for a rectangle only.
+  A7: a shoulder has no number.
+
+The cases STR-13 and STR-17 to STR-20 pass. The large bend (loads 1 and 2 of STR-18) is calculated in the test and not in the module, because the app
+gives no number above 0.4. Twenty-three planted faults of twenty-three made a test fail. New tests: 34. The test list holds 4497 (2852 in `Design.Tests`).
+Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. These results are local, on Windows. The pipeline
+compares the fixed hash on the three systems after the merge.

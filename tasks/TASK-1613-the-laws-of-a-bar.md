@@ -1,7 +1,7 @@
 ---
 id: 1613
 title: A bar has its laws, with a low side, a high side and a word
-status: Active
+status: Done
 phase: S1.2
 opened: 2026-12-25
 depends-on: [0655, 1610, 1612]
@@ -65,7 +65,7 @@ The row S1.2 of `docs/design/order.md`. The rows S1.3, S4.1 and S8.1 wait for it
 - 2026-12-25: the task is done.
 
 ## Outcome
-Status: Done · commits 0dba1e68, 2d3e623d, 40ed0958 and the commit that closes this task · v0.656
+Status: Done · commits 05cb5991, 2b5fb136, 0252b976, 28951bb4 and the commit that closes this task · v0.657
 
 ## Method
 Mechanical: the lists, the roadmap, the ledger, the square root of `LowHigh`.
