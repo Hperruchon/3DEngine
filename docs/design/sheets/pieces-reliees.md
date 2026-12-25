@@ -124,7 +124,7 @@ Reason: a free fall is exact, a spring keeps its energy, and a stiff spring does
 - **Between the two ends of a part (S2.5):** an effort can pass the hold value and come back, or a speed can go through 0 two times. The two ends do not show it, and the error would not be small. So the step compares the slopes at the two ends. If the two tangents meet beyond the limit, it searches the lowest place, at most 6 trials, and cuts there. Each slope moves the places and the speeds together.
 - **What a cut cannot see (S2.5):** a curve with some bends inside one step, and a joint that passes its stop and comes back inside one step. The smaller steps see them.
 - **Almost on the limit (S2.5):** a peak within 1e-4 of the hold value, or a speed that almost comes to 0, can give the number of the other side. The first runs then agree, although a small step gives another answer. Nobody knows a friction so well. So the query (S3.6) must calculate with the two limits of the friction, and it never says "bon" with one value.
-- **Hits that come faster and faster (S2.5):** when two joints hit their stops again and again, in a shorter and shorter time, the module gives no number: pas vérifié.
+- **Hits that come faster and faster (S2.5):** when two joints hit their stops again and again, in a shorter and shorter time, the module gives no number: pas vérifié. It is not rare (section 8.1, R-0702).
 - **Solving P(u):** suppose for each joint that it stays or that it moves, solve directly, and check. Then change the first joint of the list that does not fit, and solve again, at most 2,000 times. Each answer is a direct solve, so a joint that stays has the speed 0 exactly. No fit: pas vérifié (S2.5). The solver of the contacts (`ContactSolver`, S7.1) has another aim: its speeds are near 0 and not 0, and it has one friction value. The tests use it as a judge.
 - **Solving with a motor (S2.6):** the loss of a transmission depends on the sense of the load, so the equations are not symmetric. When a machine has a motor, another search does the same work: each joint has a list of pieces (brakes, reaches its aim, is at its limit), and each piece has two senses of the load. A list of all the states gives the same answer on 9,000 random machines (case 41).
 - **Comparisons** use a tolerance relative to the largest effort of the step. In my trial an absolute tolerance failed when the step became very small.
@@ -375,13 +375,72 @@ A source gets the time, the places and the speeds of the bodies, at the middle o
 
 **Stop rules.**
 
-- A level opens only if all its cases pass on Windows, Linux and macOS with the same hash, in a unit test (the macOS of the pipeline is arm64). Android is shown at S3.12, S6.8 and S7.17: these rows put the cases 6, 12, 19, 21 and 25 and the sine into the probe. Until then the ledger writes « Android : pas encore vérifié ».
+- A level opens only if all its cases pass on Windows, Linux and macOS with the same hash, in a unit test (the macOS of the pipeline is arm64). Section 8.2 says what goes into the hash. Android is shown at S3.12, S6.8 and S7.17: these rows put the cases 6, 12, 19, 21 and 25 and the sine into the probe. Until then the ledger writes « Android : pas encore vérifié ».
 - One planted fault that gets bon: do not merge.
 - After two failed sessions on M6 or M7: ship the needed effort only (3.5), with the word pas vérifié for the motion.
 - If loss fails: use constant friction with low and high.
 - If the inertia of an STL fails: typed mass, and the inertia of its box as high value.
 
 **If the owner or the phone is absent at the big stop:** continue M20 and M21 in the module and in tests. Do not open milestone 14 in the window.
+
+### 8.1 What the outside judge can say (S2.7)
+
+MuJoCo 4.2.0 gives the same motions and efforts as our module, from the same file of the machine. A person runs `eng/mujoco-judge` on the PC. It writes
+`eng/judges/cases/motion/results.json`, and `OutsideJudgeTests` compares our code with these numbers. The margin is 0.1 % for an effort and 1 % for a motion, of the
+largest number of the joint in the case.
+
+| Case | Largest difference, in parts of the margin |
+|---|---|
+| JUD-6, JUD-7, the efforts of case 25 and of six joints that turn and slide fast | below 0.0001 |
+| Swing (6), two pendulums (19), a servo that lets go (24) | 0.02 to 0.03 |
+| Three, five, six and eighteen joints, with springs and dampers, at up to 35 rad/s | 0.01 to 0.03 |
+| Leg on two motors with their ratio, rotor and friction | 0.04 |
+| Leg that swings with friction | 0.11 |
+| Arm on a stop (22) | 0.17 |
+| Leg on its motors and its stops, with friction | 0.17 |
+| Leg on its stops, with friction | 0.42 |
+
+**Where MuJoCo is another machine.**
+
+- Its friction is a very stiff damper. A joint that holds creeps. So it cannot judge that a joint holds: JUD-8 has the mark "formula only", and the formula gives 0.
+- Its stop is a very stiff spring with a damper. A joint enters the stop a little, and its speed there comes back to 0 slowly. Ours is exactly 0. The instant of a shock and the speeds of the other joints can be compared. The rows of a case are not just after a shock.
+- It has no loss in a transmission. Case 12 has only our own judges.
+- Its cases have the step `h` and `h/2`. If they differ by more than a third of the margin, the word is "not decided", and the test fails.
+
+**A search by hand.** 200 random machines of one to five joints, with springs, dampers, stops, friction and motors with a ratio, had 0.2 s of motion. This table is from
+a trial with 200 cuts in a step, and not 8.
+
+| Answer | Machines |
+|---|---|
+| Our numbers agree | 144 |
+| They differ by more than the margin | 53 |
+| The judge does not settle | 3 |
+
+The 19 largest differences and the 3 machines that do not settle ran again with a stop that is 8 times stiffer. 17 agree, 3 differ less than before, and 2 do not
+settle. Three of these five were read number by number: a joint rests on its stop, with a speed of 0 with us and almost 0 with MuJoCo. The other two were not read. The other 34 machines
+that differ were not run again. No fault of our code was found.
+
+With the 8 cuts, 8 of the first 100 machines have no number: two joints hit their stops in turn, each time more weakly. With 200 cuts, all 8 settle and agree with
+MuJoCo. This is R-0702.
+
+### 8.2 What goes into the hash of case 34 (S2.7)
+
+The cases 6, 12, 19, 21 and 25 run with fixed steps, in `SameBitsTests`. For each part of each step, the hash takes the time at its end. Then it takes the place and the
+speed of each joint, the effort of each joint, the push of its friction or of its motor, and the effort of its motor. Each number gives its eight bytes, the lowest one first. The hash is
+SHA-256, and the test keeps its first 32 characters. The same expected text is in the test for the three systems. Android : pas encore vérifié (S3.12).
+
+### 8.3 The speed (S2.7)
+
+Measured on 2026-12-25 on the PC, in C#, Release. Pas essayé sur le téléphone : S3.12 le mesure.
+
+| Joints | Our step, in microseconds | A step of MuJoCo | Our answer for 3 s of motion on motors, in s |
+|---|---|---|---|
+| 1 | 12 | 3 | 0.02 |
+| 2, with friction | 45 | 2 | 0.04 |
+| 18 | 88 | 13 | 2.7 |
+
+The answer has all its runs: smaller and smaller steps until the numbers settle. With 18 joints, the aim of 10 s on the phone holds only if the phone is less than four times
+slower than the PC.
 
 ## 9. First big stop (M19)
 

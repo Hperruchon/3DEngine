@@ -10,7 +10,7 @@ namespace Design.Tests.Mechanics;
 // AIR-09, a second calculation on random trees, and each reason for no number.
 public class MotionInTimeTests
 {
-    private const double Gravity = 9.81;
+    internal const double Gravity = 9.81;
     private static readonly Vector3D Down = new(0, -Gravity, 0);
     internal static readonly UnitQuaternion NoTurn = new(1, 0, 0, 0);
     internal static readonly UnitQuaternion AlongX = UnitQuaternion.About(new(0, 1, 0), Math.PI / 2);
@@ -29,7 +29,7 @@ public class MotionInTimeTests
     internal static LinkedParts Sliding(double mass, double gravity = 0) => Row(new(gravity, 0, 0), (JointKind.Slider, new(default, AlongX), Point(mass, default)));
 
     // Points of 1 kg that hang at 1 m from each other. The angles are 0 when they hang down.
-    private static LinkedParts Pendulum(int count, double gravity = Gravity) => Row(new(0, -gravity, 0),
+    internal static LinkedParts Pendulum(int count, double gravity = Gravity) => Row(new(0, -gravity, 0),
         [.. Enumerable.Range(0, count).Select(i => (JointKind.Pivot, At(0, i == 0 ? 0 : -1), Point(1, new(0, -1, 0))))]);
 
     internal static JointSpring Spring(double stiffness, double damping = 0, int joint = 0) => new(joint, stiffness, 0, damping, ValueState.Typed);

@@ -1433,7 +1433,8 @@ public class DependencyDirectionGateTests
     // builds it from main, alone (TASK-0053). eng/repo-gates runs the gates that
     // read only files of the repository, also from a build of main (TASK-0064).
     // ADR-0402 item 9 (row S7.0, TASK-0808): eng/long-cases runs the long cases of our own calculation on the PC.
-    private static readonly string[] Judges = ["WriteSetCheck", "RepoGates", "LongCases"];
+    // ADR-0600 (row S2.7, TASK-1624): eng/mujoco-judge asks an outside judge on the PC, and writes the numbers that the tests compare with.
+    private static readonly string[] Judges = ["WriteSetCheck", "RepoGates", "LongCases", "MujocoJudge"];
 
     // The verification spike of the vision library (phase V0, ADR-0042 item 4, TASK-0145).
     private static readonly string[] VisionVerifiers = ["Client.OpenCv.Tests"];

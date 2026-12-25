@@ -259,11 +259,13 @@ public class UnusedGateTests
         Assert.Equal(found.Select(item => item.Name).Distinct().Count(), CodeProblems(found, "", [], [], []).Count);
     }
 
-    // The program of the long cases judges the code, as a test does. So it keeps no code alive.
-    [Fact]
-    public void An_Item_That_Only_The_Long_Cases_Use_Fails()
+    // The program of the long cases and the one of the outside judge judge the code, as a test does. So they keep no code alive.
+    [Theory]
+    [InlineData("eng/long-cases/Probe.cs")]
+    [InlineData("eng/mujoco-judge/Probe.cs")]
+    public void An_Item_That_Only_A_Judge_Uses_Fails(string judge)
     {
-        var found = Find([("Design.Core/Probe.cs", "namespace Design.Core; public static class Planted { public static void Run() { } }"), ("eng/long-cases/Probe.cs", "Design.Core.Planted.Run();")]);
+        var found = Find([("Design.Core/Probe.cs", "namespace Design.Core; public static class Planted { public static void Run() { } }"), (judge, "Design.Core.Planted.Run();")]);
 
         Assert.Equal("Design.Core.Planted", Assert.Single(found).Name);
     }
@@ -396,7 +398,8 @@ public class UnusedGateTests
     // A test project, and a tool of eng/, whose user can be a gate or a test.
     private static bool IsTest(string path) => path.Split('/')[0].EndsWith("Tests", StringComparison.Ordinal);
 
-    private static bool IsLongCases(string path) => path.StartsWith("eng/long-cases/", StringComparison.Ordinal);
+    // The programs that judge the code, as a test does.
+    private static bool IsJudge(string path) => path.StartsWith("eng/long-cases/", StringComparison.Ordinal) || path.StartsWith("eng/mujoco-judge/", StringComparison.Ordinal);
 
     private static bool TestsAreUsers(string path) => IsTest(path) || path.StartsWith("eng/", StringComparison.Ordinal);
 
@@ -434,7 +437,7 @@ public class UnusedGateTests
             return reached;
         }
 
-        var byProgram = Reached(path => !IsTest(path) && !IsLongCases(path));
+        var byProgram = Reached(path => !IsTest(path) && !IsJudge(path));
         var byAny = Reached(_ => true);
         bool HasUser(Item item) => (TestsAreUsers(item.File) ? byAny : byProgram).Contains(item);
         // The members of an unused type leave with it, so the type stands for them.

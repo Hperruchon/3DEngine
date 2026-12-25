@@ -1,0 +1,19 @@
+[
+  { "case": "JUD-6 free fall", "model": "free-fall", "values": [0], "speeds": [0], "seconds": 1, "rows": 4, "tolerance": 0.01 },
+  { "case": "JUD-7 level arm", "model": "arm", "motions": [[[0, 0, 0]], [[0, 0, 1]], [[0.7, 3, -20]]], "tolerance": 0.001 },
+  { "case": "JUD-8 block that holds", "model": "block-on-slope", "values": [0], "speeds": [0], "seconds": 10, "rows": 1, "tolerance": 0.01, "formulaOnly": "MuJoCo turns a friction into a very stiff damper. A block that holds creeps there." },
+  { "case": "MOT-06 swing", "model": "arm", "values": [-0.5], "speeds": [0], "seconds": 1, "rows": 4, "tolerance": 0.01 },
+  { "case": "MOT-19 double pendulum", "model": "double-pendulum", "values": [2, 0], "speeds": [0, 0], "seconds": 2, "rows": 8, "tolerance": 0.01 },
+  { "case": "MOT-22 fall on a stop", "model": "arm-on-stop", "values": [0], "speeds": [0], "seconds": 0.6, "rows": 6, "tolerance": 0.01 },
+  { "case": "MOT-24 released servo", "model": "arm-released", "values": [1.5], "speeds": [0], "seconds": 1.2, "rows": 6, "tolerance": 0.01 },
+  { "case": "MOT-25 efforts of a leg", "model": "leg", "motions": [[[-1.6580627893946132, 0, 100], [-0.5235987755982988, 0, -150]], [[-1.3, 9, 0], [-0.9, -12, 40]], [[-0.9599310885968813, 0, -120], [-1.2217304763960306, 0, 200]], [[-1.2, 25, -60], [-0.6, 30, 300]]], "tolerance": 0.001 },
+  { "case": "leg that swings with friction", "model": "leg-with-friction", "values": [-0.5707963267948966, 0.5], "speeds": [0, 0], "seconds": 1, "rows": 8, "tolerance": 0.01 },
+  { "case": "leg on its stops", "model": "leg-with-stops", "values": [0.6, -0.5], "speeds": [6, 10], "seconds": 0.3, "rows": 12, "tolerance": 0.01 },
+  { "case": "leg on its motors", "model": "leg-with-motors", "values": [-1.3, -0.9], "speeds": [0, 0], "seconds": 0.4, "rows": 8, "tolerance": 0.01 },
+  { "case": "leg on its motors and its stops", "model": "leg-motors-on-stops", "values": [0.6, -0.5], "speeds": [6, 10], "seconds": 0.3, "rows": 6, "tolerance": 0.01 },
+  { "case": "three turns in space", "model": "three-turns", "values": [0.4, -0.6, 0.9], "speeds": [18, -25, 30], "seconds": 0.2, "rows": 2, "tolerance": 0.01 },
+  { "case": "two arms on one body", "model": "two-arms", "values": [0.3, 0.02, -0.8, 0.5, 1.1], "speeds": [15, 0.5, -20, 12, 35], "seconds": 0.3, "rows": 3, "tolerance": 0.01 },
+  { "case": "six joints that turn fast", "model": "six-joints", "values": [0.2, -0.4, 0.01, 0.6, -0.02, 0.8], "speeds": [12, -15, 0.8, 20, -1, 30], "seconds": 0.4, "rows": 4, "tolerance": 0.01 },
+  { "case": "eighteen joints", "model": "eighteen-joints", "values": [0.02, 0.3, -0.2, 0.4, 0.1, -0.5, 0.6, 0.2, -0.3, 0.1, 0.5, -0.4, 0.2, 0.3, -0.1, 0.4, -0.6, 0.2], "speeds": [0.5, 8, -10, 12, 6, -9, 14, -7, 11, 5, -12, 10, 8, -6, 9, -14, 7, 10], "seconds": 0.05, "rows": 2, "tolerance": 0.01 },
+  { "case": "efforts of six joints", "model": "six-joints", "motions": [[[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], [[0.7, 20, 100], [-1.2, -30, 200], [0.03, 1.5, -10], [2, 25, -300], [-0.04, -2, 20], [-2.5, 40, 500]]], "tolerance": 0.001 }
+]

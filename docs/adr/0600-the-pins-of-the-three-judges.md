@@ -10,6 +10,7 @@ amends: ['0207']
 amended-by: []
 affects:
   - eng/judges/**
+  - eng/mujoco-judge/**
 enforced-by: Design.Tests/Pipeline/JudgeToolTests.cs
 notes: Phase P0.282, TASK-1200. The owner permitted the three downloads in the go of 2026-12-24.
 ---
@@ -71,3 +72,4 @@ each other unpacked file. The way to ask KiCad for its version is not tried befo
 ## History
 
 - 2026-12-24 · TASK-1200 · Accepted by another agent, on the conditions of ADR-0289 item 7. The owner permitted the downloads.
+- 2026-12-25 · TASK-1624 · `affects`: the program `eng/mujoco-judge` that runs the judge of S2.7. No decision changed.

@@ -1,0 +1,14 @@
+<mujoco model="double-pendulum">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" boundmass="0" boundinertia="0"/>
+  <option integrator="RK4" timestep="0.0005" gravity="0 0 -9.81" cone="elliptic" impratio="1" solver="Newton" iterations="100" tolerance="1e-14"/>
+  <worldbody>
+    <body name="first">
+      <inertial pos="0 0 -1" mass="1" diaginertia="1e-9 1e-9 1e-9"/>
+      <joint name="first" type="hinge" axis="0 -1 0"/>
+      <body name="second" pos="0 0 -1">
+        <inertial pos="0 0 -1" mass="1" diaginertia="1e-9 1e-9 1e-9"/>
+        <joint name="second" type="hinge" axis="0 -1 0"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
