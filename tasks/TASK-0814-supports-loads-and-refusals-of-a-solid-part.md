@@ -71,3 +71,5 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
 
 - 2026-12-25: opened.
 - 2026-12-25: the supports are springs now, also in the tests of row S8.1, and its hash is new. The supports that only push have a search with 20 steps at most.
+- 2026-12-25: a line search in the search of the points that push missed 7 of 400 random questions, and full steps answered all of them. The line search left.
+- 2026-12-25: the branch `s8-2-supports` has a commit with no progress line, and the write-set check refuses it. This branch starts before it.
