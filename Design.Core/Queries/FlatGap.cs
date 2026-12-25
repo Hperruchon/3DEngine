@@ -35,6 +35,8 @@ internal sealed class FlatGap
 
         public Point Cross(Point b) => new((Y * b.Z) - (Z * b.Y), (Z * b.X) - (X * b.Z), (X * b.Y) - (Y * b.X));
 
+        public Point Less(Point b) => new(X - b.X, Y - b.Y, Z - b.Z);
+
         public static Point operator -(Point a) => new(-a.X, -a.Y, -a.Z);
     }
 

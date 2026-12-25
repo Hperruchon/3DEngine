@@ -137,11 +137,16 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
             }
         }
 
-        // ADR-0253 items 2 and 3: each pair that is Apart, against the value of the requirement.
+        // ADR-0253 items 2 and 3: each pair against the value of the requirement. ADR-0303 item 5: the function of a contact decides, and
+        // CheckFits reads it, so a contact is undecided, also for a joint, a group or an intended pair.
         var gaps = gapRule is { } rule
             ? CheckWallsAndGapsQueryHandler.Verdict(rule.Id, LimitCheck.Gap, rule.Limit, [.. pairs
-                .Where(pair => pair.Class == PairClass.Apart)
-                .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass, pair.MeshOnly))])
+                .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair switch
+                {
+                    { Class: PairClass.Apart } => pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass,
+                    { Fault: true } => LimitCheck.Fail,
+                    _ => LimitCheck.Undecided,
+                }, pair.MeshOnly))])
             : null;
 
         return QueryHandlerResult.Success(new InterferenceInfo(pairs) { Work = work.Used, Gaps = gaps });

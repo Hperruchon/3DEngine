@@ -306,10 +306,11 @@ names. Do not read all of them.
 | [0401](0401-one-rule-for-a-body-with-a-fault.md) | One rule for a body with a fault, and a check that did not look does not pass | Accepted | Queries, geometry | 0037, 0048, 0197, 0252, 0253, 0256, 0264 | — |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
-| [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Accepted | Geometry, assembly, calculation | 0250, 0252 | — |
+| [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Amended | Geometry, assembly, calculation | 0250, 0252 | 0303 |
 | [0302](0302-the-thinnest-and-the-thickest-flat-wall.md) | The thinnest and the thickest flat wall of a body | Accepted | Geometry, agent | — | — |
 | [0301](0301-the-flat-chamfer-of-an-edge.md) | The flat chamfer of an edge, and the name of an edge in a command | Accepted | Geometry, commands | — | — |
 | [0402](0402-the-method-of-the-ground.md) | The ground is a hard contact, and it says when it has no answer | Accepted | Calculation, motion | — | — |
+| [0303](0303-the-parts-with-no-function.md) | The parts that overlap, touch or are near with no function | Accepted | Geometry, assembly, calculation | 0253, 0299 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

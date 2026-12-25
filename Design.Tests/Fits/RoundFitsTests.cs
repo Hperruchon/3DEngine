@@ -163,7 +163,7 @@ public sealed class RoundFitsTests
             shaft = await objects.Joined(shaft, await objects.Block(10, 14.995, -0.1, 0.1, -5, 5));
         await Fit(objects, FitRecord.TurnFine, side, wall);
 
-        var line = Assert.Single((await Check(objects)).Lines);
+        var line = (await Check(objects)).Lines[0];
 
         Is(line, "not-verified", what is "rib" or "hidden" or "tool" ? FitReason.HiddenPart : FitReason.NearerPlace);
         Assert.Equal(0.03, Math.Round(line.TotalGap!.Value, 9));
@@ -202,7 +202,8 @@ public sealed class RoundFitsTests
             shaft = await Turned(objects, shaft, 1, 1, 0, 0);
         await Fit(objects, FitRecord.TurnFine, what == "flat" ? await Face(objects, shaft, 'x', 1, 5) : await Round(objects, shaft), await Round(objects, block));
 
-        var line = Assert.Single((await Check(objects)).Lines);
+        // A pair that also touches in the drawing gets the line of the contacts after this one.
+        var line = (await Check(objects)).Lines[0];
 
         Is(line, "not-verified", reason);
         Assert.Null(line.TotalGap);
@@ -328,7 +329,7 @@ public sealed class RoundFitsTests
 
         await Fit(objects, FitRecord.TurnFine, side, wall);
 
-        Is(Assert.Single((await Check(objects)).Lines), "not-verified", reason);
+        Is((await Check(objects)).Lines[0], "not-verified", reason);
     }
 
     // Half of a block with the half of a hole of 200, from one sketch.
@@ -407,6 +408,9 @@ public sealed class RoundFitsTests
         await Fit(objects, FitRecord.Center, await Round(objects, right), walls[1]);
         await objects.Joined(await objects.Block(-20, 20, -20, 20, 10, 15), left, right);
 
-        Assert.Equal([("good", null), ("good", null)], (await Check(objects)).Lines.Select(line => (line.Verdict, line.Reason)));
+        // The lid also rests on the block, and no function names it (ADR-0303 item 3).
+        var lines = (await Check(objects)).Lines;
+        Assert.Equal([("good", null), ("good", null), ("not-verified", FitReason.Contact)], lines.Select(line => (line.Verdict, line.Reason)));
+        Assert.Single(lines[2].Contacts!);
     }
 }

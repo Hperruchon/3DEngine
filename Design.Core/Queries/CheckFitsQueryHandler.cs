@@ -16,6 +16,7 @@ namespace Design.Core.Queries;
 
 // ADR-0299 items 3 to 8 (rows B1.2 and B1.3): the gap and the word of each function. A word is "good" only when each
 // test ended: the faces, the range, an overlap of the two bodies, a round face and a nearer place. Each other line says its reason.
+// ADR-0303 (row B1.4): then the bodies with no function that overlap, touch or are near. No line of them is "good".
 public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     public string QueryName => "CheckFits";
@@ -35,9 +36,53 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private sealed record Job(FitRecord Fit, Guid BodyA, Guid BodyB, FitLine? Stopped);
 
     // A body with the round faces of its design. A cut can leave one facet of a round face, which looks flat, so the design says what is round.
-    private sealed record Shape(CheckInterferenceQueryHandler.Part Part, IReadOnlyDictionary<FaceTag, SideCurve> Curves)
+    private sealed class Shape(CheckInterferenceQueryHandler.Part part, IReadOnlyDictionary<FaceTag, SideCurve> curves)
     {
-        public KernelSolid Solid => Part.Solid!;
+        private readonly Lazy<(Vector3R Low, Vector3R High)> _box = new(() => part.Solid is { } solid ? CheckInterferenceQueryHandler.BoxOf(solid) : BoxOf(part.Mesh!));
+        private double? _depth;
+
+        public CheckInterferenceQueryHandler.Part Part => part;
+
+        public IReadOnlyDictionary<FaceTag, SideCurve> Curves => curves;
+
+        public KernelSolid Solid => part.Solid!;
+
+        public bool IsMesh => part.Mesh is not null;
+
+        public (Vector3R Low, Vector3R High) Box => _box.Value;
+
+        // The body with its pieces, for the exact tests. It is made one time for all the pairs of the body, and only when a pair needs it.
+        public CheckInterferenceQueryHandler.Body? Body { get; private set; }
+
+        public int Reads { get; private set; }
+
+        public CheckInterferenceQueryHandler.Body? Pieces(CancellationToken ct)
+        {
+            if (Reads == 0)
+                (Body, Reads) = (CheckInterferenceQueryHandler.Resolve(part, ct).Body, Reads + 1);
+            return Body;
+        }
+
+        private DrawnPieces? _drawn;
+
+        public DrawnPieces Drawn => _drawn ??= new DrawnPieces(Body!);
+
+        // More than the depth of the facets under a true surface of the body, and 0 for a body with flat faces only. A file of triangles does
+        // not say its true faces, so it has the depth of a round face with no curve.
+        public double Depth => _depth ??= IsMesh ? 0.01 * Diagonal(Box)
+            : Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => IsRound(group.Key))
+                .Select(group => RoundGap.FacetDepth(Curves.GetValueOrDefault(group.Key), [.. group.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]))
+                .DefaultIfEmpty(0).Max();
+
+        private static double Diagonal((Vector3R Low, Vector3R High) box) => Math.Sqrt((box.High - box.Low).Dot(box.High - box.Low).ToDouble());
+
+        private static (Vector3R Low, Vector3R High) BoxOf(Tessellation mesh)
+        {
+            var (low, high) = (new[] { double.MaxValue, double.MaxValue, double.MaxValue }, new[] { double.MinValue, double.MinValue, double.MinValue });
+            for (var i = 0; i < mesh.Positions.Length; i++)
+                (low[i % 3], high[i % 3]) = (Math.Min(low[i % 3], mesh.Positions[i]), Math.Max(high[i % 3], mesh.Positions[i]));
+            return (Vector3R.FromDoubles(low[0], low[1], low[2]), Vector3R.FromDoubles(high[0], high[1], high[2]));
+        }
 
         // Item 8.6: for each wall of a hole on the axis of a function, the steps that can hide a part behind it.
         public Dictionary<FaceTag, List<HiddenParts.Meet>> Meets { get; } = [];
@@ -73,24 +118,27 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             jobs.Add(job);
         }
 
-        // Item 7: a pair of bodies with no function. The row B1.4 gives its distance, and leaves out the bodies that are far.
-        var live = LogOrder.Bodies(document).Where(body => body.Role != BodyRecord.Excluded).ToList();
-        var known = jobs.Where(job => job.BodyA != default).Select(job => CheckInterferenceQueryHandler.Key(job.BodyA, job.BodyB)).ToHashSet();
-        var others = new List<FitLine>();
-        for (var i = 0; i < live.Count; i++)
+        // ADR-0303: each other body too. A name of a face on two live bodies does not say which body it means, so AddFit refuses it.
+        var live = new List<Guid>();
+        var names = new Dictionary<FaceTag, Guid>();
+        var twice = new HashSet<FaceTag>();
+        foreach (var body in LogOrder.Bodies(document))
         {
-            for (var j = i + 1; j < live.Count; j++)
+            ct.ThrowIfCancellationRequested();
+            var id = body.Handle.Id;
+            if (!parts.ContainsKey(id) && (body.Role != BodyRecord.Excluded || body.Kind != ImportStlCommandHandler.MeshKind) && CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is { } part)
+                parts.Add(id, new Shape(part, part.Mesh is null ? KernelProjection.Curves(document, id) : new Dictionary<FaceTag, SideCurve>()));
+            if (body.Role != BodyRecord.Excluded)
+                live.Add(id);
+            foreach (var tag in parts.GetValueOrDefault(id)?.Part.Solid?.Polygons.Select(polygon => polygon.Tag).Distinct() ?? [])
             {
-                var (a, b) = (live[i], live[j]);
-                if (known.Contains(CheckInterferenceQueryHandler.Key(a.Handle.Id, b.Handle.Id)))
-                    continue;
-                var mesh = a.Kind == ImportStlCommandHandler.MeshKind || b.Kind == ImportStlCommandHandler.MeshKind;
-                others.Add(Unknown(mesh ? FitReason.MeshBody : FitReason.NoFunction) with { BodyIdA = a.Handle.Id, BodyIdB = b.Handle.Id });
+                if (!names.TryAdd(tag, id))
+                    twice.Add(tag);
             }
         }
 
         var declared = ContactResults.Pairs(document, [.. parts.Keys]);
-        return token => Rest(jobs, parts, declared, others, token);
+        return token => Rest(jobs, parts, declared, live, twice, token);
     }
 
     // Item 8.6: for each wall of a hole on the axis of the function, the steps that can hide a part behind its facets.
@@ -139,8 +187,10 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     private static FaceTag Tag(DatumReference face) => new(face.FeatureId, face.Element, face.ItemId);
 
     // ADR-0276 item 4: the part after the section. It reads no Document and no backend.
-    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, List<FitLine> others, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Job> jobs, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, List<Guid> live, HashSet<FaceTag> twice, CancellationToken ct)
     {
+        var (others, contacts) = (new List<FitLine>(), new List<FitContact>());
+        var work = 0L;
         var rounds = new RoundGap?[jobs.Count];
         var lines = jobs.Select((job, i) => job.Stopped ?? Measure(job.Fit, parts[job.BodyA], parts[job.BodyB], out rounds[i]) with { BodyIdA = job.BodyA, BodyIdB = job.BodyB }).ToList();
 
@@ -149,9 +199,6 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         foreach (var pair in Enumerable.Range(0, jobs.Count).Where(i => jobs[i].Stopped is null).GroupBy(i => CheckInterferenceQueryHandler.Key(jobs[i].BodyA, jobs[i].BodyB)).ToList())
         {
             ct.ThrowIfCancellationRequested();
-            if (pair.All(i => lines[i].Verdict != good))
-                continue;
-
             var layers = pair.SelectMany(i => Layers(jobs[i].Fit, lines[i], parts[jobs[i].BodyA].Solid, parts[jobs[i].BodyB].Solid)).ToList();
             var round = pair.Where(i => rounds[i] is not null).Select(i => rounds[i]!).ToList();
             foreach (var gap in round)
@@ -160,13 +207,131 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             foreach (var i in pair.Where(i => lines[i].Verdict == good))
             {
                 if (test.Fault(jobs[i].Fit, lines[i], rounds[i]) is { } fault)
-                    lines[i] = lines[i] with { Verdict = fault.Verdict, Reason = fault.Reason, NotCounted = null, OverlapPlace = fault.OverlapPlace };
+                    lines[i] = lines[i] with { Verdict = fault.Verdict, Reason = fault.Reason, NotCounted = null, OverlapPlace = fault.OverlapPlace, OverlapVolume = fault.OverlapVolume };
+            }
+
+            // ADR-0303 item 3: the two bodies also touch or overlap in a place with no function. No line of the pair is good when Shared gives a line.
+            var known = pair.SelectMany(i => Known(jobs[i].Fit, lines[i], rounds[i], jobs[i].BodyA == pair.Key.Item1, parts[pair.Key.Item1], parts[pair.Key.Item2])).ToList();
+            if (test.Shared() is { } overlap)
+            {
+                if (overlap.Verdict == Verdicts.Token(Verdict.Refused) && pair.All(i => lines[i].OverlapPlace is null))
+                    others.Add(overlap with { BodyIdA = pair.Key.Item1, BodyIdB = pair.Key.Item2 });
+            }
+            else if (test.Places(known) is { } places)
+                contacts.AddRange(places.Select(place => Contact(pair.Key, parts, place, twice)));
+            else
+                others.Add(Unknown(FitReason.WorkLimit) with { BodyIdA = pair.Key.Item1, BodyIdB = pair.Key.Item2 });
+            work += test.Work;
+        }
+
+        // ADR-0303 item 1: each pair of bodies with no function. A function whose faces are lost leaves its bodies with no function.
+        var pairs = jobs.Where(job => job.BodyA != default).Select(job => CheckInterferenceQueryHandler.Key(job.BodyA, job.BodyB)).ToHashSet();
+        for (var i = 0; i < live.Count; i++)
+        {
+            for (var j = i + 1; j < live.Count; j++)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (pairs.Contains(CheckInterferenceQueryHandler.Key(live[i], live[j])))
+                    continue;
+                var line = WithNoFunction((live[i], live[j]), parts, declared, twice, contacts, ref work, ct);
+                if (line is not null)
+                    others.Add(line with { BodyIdA = live[i], BodyIdB = live[j] });
             }
         }
 
         lines.AddRange(others);
+        if (contacts.Count > 0)
+            lines.Add(Unknown(FitReason.Contact) with { NearestDistance = contacts.Min(contact => contact.Gap), Contacts = contacts });
         var worst = Verdicts.Worst([.. lines.Select(line => Verdicts.Of(line.Verdict))]);
-        return QueryHandlerResult.Success(new FitsCheckInfo(Verdicts.Token(worst), lines));
+        return QueryHandlerResult.Success(new FitsCheckInfo(Verdicts.Token(worst), lines) { BodiesRead = parts.Values.Sum(shape => shape.Reads), Work = work });
+    }
+
+    // ADR-0303 item 1: the line of two bodies with no function, or null when they are far, or when they touch: the contacts then go in the
+    // list. The boxes come first, so two bodies that are far need no exact test.
+    private static FitLine? WithNoFunction((Guid A, Guid B) pair, Dictionary<Guid, Shape> parts, HashSet<(Guid, Guid)> declared, HashSet<FaceTag> twice, List<FitContact> contacts, ref long work, CancellationToken ct)
+    {
+        if (parts.GetValueOrDefault(pair.A) is not { } a || parts.GetValueOrDefault(pair.B) is not { } b)
+            return Unknown(FitReason.BodyFault);
+
+        // The true surface of a round face is outside its facets, so two bodies can be nearer than their drawings.
+        var near = FitTable.NearDistance(SizeOf(a, b));
+        var reach = near + FitTable.OnLimit + a.Depth + b.Depth;
+        if (NearestPoints.Gap(a.Box.Low, a.Box.High, b.Box.Low, b.Box.High) > Rational.FromDouble(reach) * Rational.FromDouble(reach))
+            return null;
+
+        var test = new BodyTest(a, b, declared.Contains(CheckInterferenceQueryHandler.Key(pair.A, pair.B)), [], [], ct);
+        var line = Unknown(FitReason.NoFunction) with { NearDistance = near };
+        try
+        {
+            // A file of triangles does not say its true faces, so nothing more than "near" is known.
+            if (a.IsMesh || b.IsMesh)
+                return test.MeshDistance() is { } gap ? gap > reach ? null : line with { Reason = FitReason.MeshBody, NearestDistance = gap } : line with { Reason = FitReason.MeshBody };
+            if (test.Shared() is { } fault)
+                return fault;
+            if (test.Distance() is not { } nearest)
+                return line with { Reason = FitReason.WorkLimit };
+            if (nearest > reach)
+                return null;
+            line = line with { NearestDistance = nearest };
+            if (nearest > LengthTolerance.Length)
+                return line;
+            if (test.Places([]) is not { Count: > 0 } places)
+                return line with { Reason = test.Over ? FitReason.WorkLimit : FitReason.Contact };
+            contacts.AddRange(places.Select(place => Contact(pair, parts, place, twice)));
+            return null;
+        }
+        finally
+        {
+            work += test.Work;
+        }
+    }
+
+    // The largest side of the box of the smaller body. The smaller body has the box with the smaller volume.
+    private static double SizeOf(Shape a, Shape b)
+    {
+        static (Rational Volume, double Side) Of(Shape shape)
+        {
+            var size = shape.Box.High - shape.Box.Low;
+            return (size.X * size.Y * size.Z, Math.Max(size.X.ToDouble(), Math.Max(size.Y.ToDouble(), size.Z.ToDouble())));
+        }
+
+        var (first, second) = (Of(a), Of(b));
+        return first.Volume == second.Volume ? Math.Max(first.Side, second.Side) : first.Volume < second.Volume ? first.Side : second.Side;
+    }
+
+    // ADR-0303 item 2: a contact as the person or the agent gives it to AddFit. "rest" takes two flat faces, each one on one live body.
+    private static FitContact Contact((Guid A, Guid B) pair, Dictionary<Guid, Shape> parts, ContactPlaces.Place place, HashSet<FaceTag> twice)
+    {
+        var reason = place.A is not { } a || place.B is not { } b ? FitReason.EdgeOrPoint
+            : parts[pair.A].IsRound(a) || parts[pair.B].IsRound(b) ? FitReason.RoundFace
+            : twice.Contains(a) || twice.Contains(b) ? FitReason.FaceOnTwoBodies
+            : null;
+        return new FitContact(pair.A, pair.B, place.Gap, new DatumPoint(place.At.X, place.At.Y, place.At.Z), reason is null ? $"face:{place.A},face:{place.B}" : null, reason);
+    }
+
+    // The faces of a function that can touch, in the order of the two bodies of the test. When a hole and its shaft are good, their test also
+    // proved that no other place around the axis has a gap below a value. With a value above the gap of a contact, the facets of such a place can
+    // touch in the drawing only.
+    private static IEnumerable<ContactPlaces.Known> Known(FitRecord fit, FitLine line, RoundGap? round, bool inOrder, Shape first, Shape second)
+    {
+        if (round is not null && line.Verdict == Verdicts.Token(Verdict.Good) && (fit.Function == FitRecord.NeverTouch ? fit.Minimum!.Value : round.Total / 2) > LengthTolerance.Length)
+        {
+            // The gap of two cones along their normal is smaller than their gap away from the axis, so only a cylinder counts.
+            IEnumerable<FaceTag> Walls(Shape body) => body.Curves.Where(pair => pair.Value.Kind == SideCurveKind.Cylinder && round.OnAxis(body.Solid, pair.Key)).Select(pair => pair.Key);
+            foreach (var a in Walls(first))
+            {
+                foreach (var b in Walls(second))
+                    yield return new ContactPlaces.Known(a, b, RoundGap.FacetDepth(first.Curves[a], []) + RoundGap.FacetDepth(second.Curves[b], []));
+            }
+        }
+
+        var faces = Faces(fit).Select(Tag).ToList();
+        for (var i = 0; i < faces.Count; i += 2)
+        {
+            var side = line.SideGaps?.ElementAtOrDefault(i / 2) ?? 0;
+            var extra = round is null ? Math.Max(0, -side) : Math.Max(0, -round.Total) + RoundGap.FacetDepth(round.Hole.Curve, []) + RoundGap.FacetDepth(round.Shaft.Curve, []);
+            yield return inOrder ? new ContactPlaces.Known(faces[i], faces[i + 1], extra) : new ContactPlaces.Known(faces[i + 1], faces[i], extra);
+        }
     }
 
     // The layer between two faces of a function that are in each other. This overlap is the fault of this function, and not of the others.
@@ -394,15 +559,16 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         private FitLine? _shared;
         private bool _ready;
 
+        public long Work => _work.Used;
+
+        public bool Over => _work.Over;
+
         public FitLine? Fault(FitRecord fit, FitLine line, RoundGap? round)
         {
-            if (!_ready)
-            {
-                (_shared, _ready) = (Shared(), true);
-            }
-
-            if (_shared is not null)
-                return _shared;
+            if (Shared() is { } shared)
+                return shared;
+            if (first.Part.Pieces * second.Part.Pieces > PlaceLimit)
+                return Unknown(FitReason.WorkLimit);
 
             // A round pin is larger than its facets, so its true surface can be nearer than what decides. A round hole is not.
             var decides = fit.Function != FitRecord.NeverTouch ? line.SideGaps?.Max() ?? round!.Total / 2 : Math.Max(line.SideGaps?.Max() ?? 0, fit.Minimum!.Value);
@@ -413,7 +579,10 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 return Unknown(FitReason.HiddenPart);
             if (round?.Nearer(decides, fit.Function == FitRecord.NeverTouch, _work, ct) == true)
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.NearerPlace);
-            if (RoundNear(first, _b!, false, decides, anywhere) || RoundNear(second, _a!, false, decides, anywhere))
+
+            // ADR-0303 item 3: a round face whose true surface touches the other body is a contact that the drawing does not show.
+            var close = rounds.Count == 0 ? Math.Max(decides, LengthTolerance.Length) : decides;
+            if (RoundNear(first, _b!, false, close, anywhere) || RoundNear(second, _a!, false, close, anywhere))
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.RoundFaceNear);
             if (round is null && Nearer(fit, line))
                 return Unknown(FitReason.NearerPlace);
@@ -427,12 +596,34 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         // What is the same for each function of the pair: an overlap of the bodies in a place that no function shows.
-        private FitLine? Shared()
+        public FitLine? Shared()
         {
-            var (partA, partB) = (first.Part, second.Part);
-            if (partA.Pieces + partB.Pieces > CheckInterferenceQueryHandler.PieceLimit || partA.Pieces * partB.Pieces > PlaceLimit)
+            if (!_ready)
+                (_shared, _ready) = (Overlap(), true);
+            return _shared;
+        }
+
+        // The smallest distance of the two bodies, or null when the work passed its limit. The caller read Shared first.
+        public double? Distance() => DrawnPieces.Nearest(first.Drawn, second.Drawn, _work, ct)?.Distance;
+
+        // The distance of a pair with a body of an STL file, 0 for an overlap, or null when the triangles or the limit of the work do not give it.
+        public double? MeshDistance()
+        {
+            if (first.Part.Pieces + second.Part.Pieces > CheckInterferenceQueryHandler.PieceLimit || first.Pieces(ct) is not { } a || second.Pieces(ct) is not { } b
+                || CheckInterferenceQueryHandler.Crossing(a, _work, ct) is not null || CheckInterferenceQueryHandler.Crossing(b, _work, ct) is not null)
+                return null;
+            return CheckInterferenceQueryHandler.Check(a, b, intended: false, joined: false, _work, ct)?.Gap;
+        }
+
+        // ADR-0303 item 2: the places where the two bodies touch and that are on no known contact, or null when the work passed its limit.
+        public List<ContactPlaces.Place>? Places(IReadOnlyList<ContactPlaces.Known> known)
+            => Shared() is not null ? null : ContactPlaces.Of(first.Drawn, second.Drawn, known, _work, ct);
+
+        private FitLine? Overlap()
+        {
+            if (first.Part.Pieces + second.Part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
                 return Unknown(FitReason.WorkLimit);
-            (_a, _b) = (CheckInterferenceQueryHandler.Resolve(partA, ct).Body, CheckInterferenceQueryHandler.Resolve(partB, ct).Body);
+            (_a, _b) = (first.Pieces(ct), second.Pieces(ct));
             if (_a is null || _b is null)
                 return Unknown(FitReason.BodyFault);
             if (!CheckInterferenceQueryHandler.ShareVolume(_a.Low, _a.High, _b.Low, _b.High))
@@ -450,6 +641,11 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             if (depth <= 1e-12)
                 return null;
 
+            // ADR-0303 item 1: with no function, an overlap that is not deeper than the limit of a length is a contact.
+            var alone = layers.Count == 0 && rounds.Count == 0;
+            if (alone && depth <= FitTable.OnLimit)
+                return null;
+
             // A face of the overlap that is not in the layer of one function shows an overlap in another place.
             var faces = overlap.Polygons.Where(polygon => !layers.Any(layer => layer.Holds(FlatGap.Face.Of([polygon]))) && !rounds.Any(round => round.Holds(polygon))).ToList();
             if (faces.Count == 0)
@@ -457,13 +653,18 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             var box = new NearestPoints.Tree([.. faces.Select(face => new NearestPoints.Piece(face.Vertices))]).Nodes[0];
             var ((x0, y0, z0), (x1, y1, z1)) = (box.Low.ToDoubles(), box.High.ToDoubles());
             var place = new Aabb(x0, y0, z0, x1, y1, z1);
-            if (RoundNear(first, _b, true, 0, false) || RoundNear(second, _a, true, 0, false))
-                return Unknown(FitReason.RoundFaceNear) with { OverlapPlace = place };
+            var volume = overlap.Volume().ToDouble();
+
+            // The part of a body between its facets and its true surface is a layer. An overlap that is in two such layers only has a mean depth of at
+            // most their two depths, so a deeper one is an overlap of the true bodies.
+            var proved = alone && depth > first.Depth + second.Depth;
+            if (!proved && (RoundNear(first, _b, true, 0, false) || RoundNear(second, _a, true, 0, false)))
+                return Unknown(FitReason.RoundFaceNear) with { OverlapPlace = place, OverlapVolume = volume };
             if (declared)
-                return Unknown(FitReason.DeclaredOverlap) with { OverlapPlace = place };
+                return Unknown(FitReason.DeclaredOverlap) with { OverlapPlace = place, OverlapVolume = volume };
             if (layers.Count > 0 || rounds.Count > 0)
                 depth = Math.Min(x1 - x0, Math.Min(y1 - y0, z1 - z0));
-            return new FitLine(Verdicts.Token(depth > FitTable.OnLimit ? Verdict.Refused : Verdict.NotVerified), FitReason.Overlap) { OverlapPlace = place };
+            return new FitLine(Verdicts.Token(depth > FitTable.OnLimit ? Verdict.Refused : Verdict.NotVerified), FitReason.Overlap) { OverlapPlace = place, OverlapVolume = volume };
         }
 
         // True when a round face can be nearer to the other body than a length, or when the work passed its limit.

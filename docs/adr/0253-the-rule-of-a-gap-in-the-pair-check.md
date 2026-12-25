@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0182']
-amended-by: ['0401']
+amended-by: ['0303', '0401']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -40,13 +40,14 @@ for each choice below and records the other options.
    `gapRequirementId`. The requirement has the rule of ADR-0252 item 2: it is in the Document, its unit is `mm` and its value is
    a finite length above zero. Else the query gives `E-REQUIREMENT-NOT-FOUND` or `E-CHECK-LIMIT-INVALID`, before it reads the
    geometry. A check with no requirement gives the answer of ADR-0182, and a preview of a proposal gives no requirement.
-2. **Each pair that is apart (choice C2, option A).** The answer gives `gaps`, a check of ADR-0252 item 5 with the measure
-   `gap`: one item for each pair of the class Apart, in the order of the pairs, with its two bodies, its gap and `meshOnly`. A gap
+2. **Each pair (choice C2, option A; amended by ADR-0303 item 5).** The answer gives `gaps`, a check of ADR-0252 item 5 with the
+   measure `gap`: one item for each pair, in the order of the pairs, with its two bodies, its gap and `meshOnly`. A gap
    below the value fails; else it passes. An intended pair and the pair of a joint are judged too, because the value is a
-   gap of the process, not of the design. A pair that touches or overlaps gets no item: the field `fault` of the pair judges
-   an overlap (ADR-0182 item 5), as in ADR-0252 item 4.
-3. **The class and the outcome.** The check has the class `DependsOnData`, and its outcome is `fail` when an item fails,
-   `undecided` when it has no item (ADR-0401 item 6), else `pass`. The pairs, their classes and their faults do not change.
+   gap of the process, not of the design. A pair that has the field `fault` fails. Each other pair that touches or overlaps
+   is undecided.
+3. **The class and the outcome (amended by ADR-0303 item 5 and ADR-0401 item 6).** The check has the class `DependsOnData`, and its outcome is `fail` when
+   an item fails, else `undecided` when an item is undecided or when
+   it has no item, else `pass`. The pairs, their classes and their faults do not change.
 
 ## Alternatives considered
 
@@ -71,3 +72,4 @@ contract changes. The rule reuses the check of ADR-0252, so the two answers have
 - 2026-12-18 · TASK-0569 · Accepted: the recommended option for C1 and C2, under the autonomous order of the owner of
   2026-12-18. Amends ADR-0182 items 1 and 5.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends item 3: a check with no item is undecided.
+- 2026-12-25 · TASK-0664 · Amended by ADR-0303: items 2 and 3. A contact is undecided, and an overlap fails.

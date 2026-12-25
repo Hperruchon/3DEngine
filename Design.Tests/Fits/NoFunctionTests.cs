@@ -1,0 +1,360 @@
+using Design.Contracts;
+using Design.Contracts.Fits;
+using Design.Contracts.Joints;
+using Design.Contracts.Sketch;
+using Design.Core.Commands;
+using Design.Core.Queries;
+using Design.Kernel;
+using Design.Tests.Geometry;
+using Design.Tests.Queries.PlantedFaults;
+using Design.Values;
+using static Design.Tests.Fits.CheckFitsTests;
+
+namespace Design.Tests.Fits;
+
+// ADR-0303 (row B1.4, TASK-0664): the bodies with no function that overlap, touch or are near. ADR-0303 names this file in enforced-by. The
+// expected answers of FIT-65 and FIT-104 are in Design.Tests/Fits/Cases, written before the code.
+public sealed class NoFunctionTests
+{
+    private static async Task<FitLine> Only(PlantedObjects objects) => Assert.Single((await Check(objects)).Lines);
+
+    private static async Task Join(PlantedObjects objects, Guid a, Guid b, double x)
+    {
+        var face = (await Face(objects, a, 'x', 1, x)).Split(':');
+        await objects.Made(new AddJointCommand { Kind = JointRecord.Fixed, ParentBodyId = a, ParentFeatureId = Guid.Parse(face[1]), ParentElement = face[2], ChildBodyId = b, AsPlaced = true }, "jointId");
+    }
+
+    // The action "Poser": the function "rest" for each contact that can take it.
+    private static async Task RestAll(PlantedObjects objects)
+    {
+        foreach (var contact in (await Check(objects)).Lines.Single(line => line.Contacts is not null).Contacts!.Where(contact => contact.Faces is not null))
+            await Fit(objects, FitRecord.Rest, contact.Faces!);
+    }
+
+    [NativeManifoldFact]
+    public async Task Two_Near_Parts_Above_250_Have_The_Answer_Of_Their_Case()
+    {
+        using var objects = new PlantedObjects();
+        var a = await objects.Block(0, 257, 0, 20, 0, 20);
+        var b = await objects.Block(0, 257, 20.9, 40.9, 0, 20);
+
+        var line = await Only(objects);
+
+        Agrees(Case("table.json", "FIT-104"), line);
+        Assert.Equal((FitReason.NoFunction, 0.9, a, b), (line.Reason, Math.Round(line.NearestDistance!.Value, 9), line.BodyIdA, line.BodyIdB));
+    }
+
+    // Section 2.4 of faits-a-confirmer.md, and FIT-105 above 500 mm.
+    [Theory]
+    [InlineData(104.8, 0.62)]
+    [InlineData(250, 0.86)]
+    [InlineData(250.001, 0.94)]
+    [InlineData(280, 0.94)]
+    [InlineData(315, 0.97)]
+    [InlineData(355, 1.08)]
+    [InlineData(400, 1.12)]
+    [InlineData(450, 1.24)]
+    [InlineData(500, 1.28)]
+    [InlineData(501, 1.28)]
+    [InlineData(5000, 1.28)]
+    public void The_Distance_Comes_From_The_Table(double size, double distance) => Assert.Equal(distance, FitTable.NearDistance(size));
+
+    // The size is the largest side of the smaller body: 0.62 for a bar of 105 beside a plate of 400. A distance on the limit is near.
+    [NativeManifoldTheory]
+    [InlineData(0.62, true)]
+    [InlineData(0.621, false)]
+    public async Task The_Smaller_Body_Gives_The_Size(double gap, bool near)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Block(0, 400, 0, 400, -10, 0);
+        await objects.Block(0, 105, 0, 5, gap, gap + 5);
+
+        var lines = (await Check(objects)).Lines;
+
+        Assert.Equal(near ? [0.62] : [], lines.Select(line => line.NearDistance!.Value));
+    }
+
+    // The box of a corner piece holds the block, and the two bodies are 2 mm apart: the distance of the bodies decides, and not the boxes.
+    [NativeManifoldFact]
+    public async Task Two_Bodies_Whose_Boxes_Meet_Can_Be_Far()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Profile(10, (0, 0), (20, 0), (20, 5), (5, 5), (5, 20), (0, 20));
+        await objects.Block(7, 17, 7, 17, 0, 10);
+
+        var info = await Check(objects);
+
+        Assert.Equal((0, 2), (info.Lines.Count, info.BodiesRead));
+    }
+
+    // FIT-65: the lid of 63.20 touches the two walls of its groove. One action gives "rest" to the two contacts.
+    [NativeManifoldFact]
+    public async Task A_Contact_With_No_Function_Is_Not_Verified_And_Takes_Rest()
+    {
+        using var objects = new PlantedObjects();
+        var box = await objects.Box1();
+        var lid = await objects.Moved(await objects.Lid1(63.2), 1, 0, 0.06);
+
+        var line = await Only(objects);
+
+        Agrees(Case("lids.json", "FIT-65"), line);
+        Assert.Equal([$"{await Face(objects, box, 'y', 1, 1.6)},{await Face(objects, lid, 'y', -1, 1.6)}", $"{await Face(objects, box, 'y', -1, 64.8)},{await Face(objects, lid, 'y', 1, 64.8)}"], line.Contacts!.Select(contact => contact.Faces));
+        await RestAll(objects);
+        var info = await Check(objects);
+        Assert.Equal((2, "good"), (info.Lines.Count, info.Verdict));
+    }
+
+    // A joint, a group and an intended contact say that two bodies hold together, and not that the contact is right.
+    [NativeManifoldTheory]
+    [InlineData("nothing")]
+    [InlineData("joint")]
+    [InlineData("group")]
+    [InlineData("intended")]
+    public async Task A_Contact_Is_Not_Verified_Also_In_A_Joint_Or_A_Group(string how)
+    {
+        using var objects = new PlantedObjects();
+        var (a, b) = (await objects.Block(0, 10, 0, 10, 0, 10), await objects.Block(10, 20, 0, 10, 0, 10));
+        if (how == "joint")
+            await Join(objects, a, b, 10);
+        else if (how == "group")
+            await objects.Made(new AddGroupCommand { GroupName = "Pair", MemberIds = $"{a},{b}" }, "groupId");
+        else if (how == "intended")
+            await objects.Made(new AddIntendedContactCommand { BodyIdA = a, BodyIdB = b }, "contactId");
+
+        var info = await Check(objects);
+        var gaps = (await objects.Asked<InterferenceInfo>(new CheckInterferenceQuery { GapRequirementId = await objects.Limit(0.07) })).Gaps!;
+
+        Assert.Equal(("not-verified", FitReason.Contact), (info.Verdict, Assert.Single(info.Lines).Reason));
+        Assert.Equal((LimitCheck.Undecided, 0.0), (gaps.Outcome, Assert.Single(gaps.Items).Value));
+        await RestAll(objects);
+        Assert.Equal("good", (await Check(objects)).Verdict);
+    }
+
+    // The sides of the lid have a good function, and its low face rests on the floor of the groove with no function.
+    [NativeManifoldFact]
+    public async Task A_Contact_Beside_A_Good_Function_Is_Seen()
+    {
+        using var objects = new PlantedObjects();
+        var box = await objects.Box1();
+        var lid = await objects.Moved(await objects.Lid1(62.87), 1, 0, 0);
+        await Fit(objects, FitRecord.SlideWide, await Face(objects, lid, 'y', -1, 1.765), await Face(objects, box, 'y', 1, 1.6), await Face(objects, lid, 'y', 1, 64.635), await Face(objects, box, 'y', -1, 64.8));
+
+        var info = await Check(objects);
+
+        Assert.Equal([("good", null), ("not-verified", FitReason.Contact)], info.Lines.Select(line => (line.Verdict, line.Reason)));
+        Assert.Equal("not-verified", info.Verdict);
+        Assert.Equal(new[] { await Face(objects, box, 'z', 1, 32.4), await Face(objects, lid, 'z', -1, 32.4) }.Order(), Assert.Single(info.Lines[1].Contacts!).Faces!.Split(',').Order());
+        await RestAll(objects);
+        Assert.Equal("good", (await Check(objects)).Verdict);
+    }
+
+    // An overlap with no function. Only a declared one is not a fault. A pin of the diameter of its hole, turned by a half of a facet, overlaps
+    // in the drawing only. A pin in a plate with no hole overlaps by more than its facets.
+    [NativeManifoldTheory]
+    [InlineData("nothing", "refused", FitReason.Overlap, 100.0)]
+    [InlineData("joint", "refused", FitReason.Overlap, 100.0)]
+    [InlineData("intended", "not-verified", FitReason.DeclaredOverlap, 100.0)]
+    [InlineData("thin", "refused", FitReason.Overlap, 0.5)]
+    [InlineData("inside", "refused", FitReason.Overlap, 8.0)]
+    [InlineData("pin", "refused", FitReason.Overlap, 282.289)]
+    [InlineData("facets", "not-verified", FitReason.RoundFaceNear, null)]
+    public async Task An_Overlap_With_No_Function_Is_Refused(string what, string verdict, string reason, double? volume)
+    {
+        using var objects = new PlantedObjects();
+        var a = await objects.Block(0, 10, 0, 10, 0, 10);
+        Guid b;
+        if (what == "facets")
+        {
+            await objects.Cut(a, await objects.Bar(6, 5, 5, -1, 11));
+            b = await objects.Made(new CreateCylinderCommand { Radius = 3, Height = 14 });
+            b = await objects.Made(new RotateCommand { BodyId = b, Qw = Math.Cos(Math.PI / 128), Qx = 0, Qy = 0, Qz = Math.Sin(Math.PI / 128) });
+            await objects.Moved(b, 5, 5, 5);
+        }
+        else
+        {
+            b = what == "pin" ? await objects.Bar(6, 5, 5, -1, 11) : what == "inside" ? await objects.Block(4, 6, 4, 6, 4, 6) : await objects.Block(what == "thin" ? 9.995 : 9, 20, 0, 10, 0, 10);
+        }
+
+        if (what == "joint")
+            await Join(objects, a, b, 10);
+        if (what == "intended")
+            await objects.Made(new AddIntendedContactCommand { BodyIdA = a, BodyIdB = b }, "contactId");
+
+        var line = await Only(objects);
+
+        Assert.Equal((verdict, reason), (line.Verdict, line.Reason));
+        Assert.True(volume is null || Math.Abs(volume.Value - line.OverlapVolume!.Value) < 0.001, $"{line.OverlapVolume}");
+    }
+
+    // The pair has a function that is not good, and the two bodies overlap in another place: the line of the overlap refuses.
+    [NativeManifoldFact]
+    public async Task An_Overlap_Beside_A_Function_That_Is_Not_Good_Is_Refused()
+    {
+        using var objects = new PlantedObjects();
+        var slot = await objects.Cut(await objects.Block(0, 20, 0, 20, 0, 10), await objects.Block(-1, 21, 5, 15, 5, 11));
+        slot = await objects.Joined(slot, await objects.Block(8, 10, 9, 11, 4, 6.5));
+        var bar = await objects.Block(1, 19, 5, 15, 6, 9);
+        await Fit(objects, FitRecord.Press, await Face(objects, bar, 'y', -1, 5), await Face(objects, slot, 'y', 1, 5), await Face(objects, bar, 'y', 1, 15), await Face(objects, slot, 'y', -1, 15));
+
+        var info = await Check(objects);
+
+        Assert.Equal([("not-verified", FitReason.HoldNotCalculated), ("refused", FitReason.Overlap)], info.Lines.Select(line => (line.Verdict, line.Reason)));
+        Assert.Equal(2, Math.Round(info.Lines[1].OverlapVolume!.Value, 9));
+    }
+
+    // A contact that "rest" cannot take: an edge on a face, two round faces, and a face whose name is on two bodies.
+    [NativeManifoldTheory]
+    [InlineData("edge", FitReason.EdgeOrPoint)]
+    [InlineData("round", FitReason.RoundFace)]
+    [InlineData("copy", FitReason.FaceOnTwoBodies)]
+    public async Task A_Contact_That_Rest_Cannot_Take_Says_Why(string what, string reason)
+    {
+        using var objects = new PlantedObjects();
+        var plate = await objects.Block(0, 40, 0, 40, -10, 0);
+        if (what == "edge")
+            await objects.Moved(await objects.Profile(20, (0, 0), (5, 5), (-5, 5)), 20, 0, 10);
+        else if (what == "copy")
+            await objects.Made(new AddInstanceCommand { SourceId = plate, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 10 });
+        else
+            await objects.Bar(6, 20, 20, -10, 5);
+        if (what == "edge")
+            await objects.Moved(plate, 0, -40, 15);
+        if (what == "round")
+            await objects.Cut(plate, await objects.Bar(6, 20, 20, -11, 1));
+
+        var line = await Only(objects);
+
+        Assert.All(line.Contacts!, contact => Assert.Equal((null, reason), (contact.Faces, contact.Reason)));
+        Assert.NotEmpty(line.Contacts!);
+    }
+
+    // A foot whose edge is a round of small facets rests on a table. The facets beside the edge are at most 0.01 above the table, and they are
+    // the same contact. A second foot, 0.004 above the table on its edge only, is another one.
+    [NativeManifoldTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_Edge_Of_A_Known_Contact_Is_The_Same_Contact(bool second)
+    {
+        using var objects = new PlantedObjects();
+        var table = await objects.Block(-50, 50, -10, 0, 0, 20);
+        var foot = await objects.Profile(20, (0, 0), (10, 0), (10.2, 0.0098), (10.4, 0.0393), (12, 5), (0, 5));
+        if (second)
+            foot = await objects.Joined(foot, await objects.Profile(20, (12, 5), (0, 5), (0, 4.9), (20, 4.9), (25, 0.004), (30, 5), (30, 8), (0, 8)));
+        await Fit(objects, FitRecord.Rest, await Face(objects, foot, 'y', -1, 0, 0.0001), await Face(objects, table, 'y', 1, 0));
+
+        var info = await Check(objects);
+
+        Assert.Equal(second ? ["good", "not-verified"] : ["good"], info.Lines.Select(line => line.Verdict));
+        if (second)
+            Assert.Equal((25, 0.004), (Math.Round(info.Lines[1].Contacts![0].Point.X, 3), Math.Round(info.Lines[1].Contacts![0].Gap, 9)));
+    }
+
+    // The two feet rest on the table with their function. The sharp edge between them also touches it, and its two ends are on the feet.
+    [NativeManifoldFact]
+    public async Task An_Edge_Between_Two_Known_Contacts_Is_Another_Contact()
+    {
+        using var objects = new PlantedObjects();
+        var table = await objects.Block(0, 40, -10, 0, 0, 20);
+        var feet = await objects.Cut(await objects.Block(0, 40, 0, 10, 0, 20), await objects.Block(10, 30, -1, 9, -1, 21));
+        var blade = await objects.Made(new RotateCommand { BodyId = await objects.Profile(20, (0, 0), (5, 5), (-5, 5)), Qw = 1 / Math.Sqrt(2), Qx = 0, Qy = 1 / Math.Sqrt(2), Qz = 0 });
+        var foot = await objects.Joined(feet, await objects.Moved(blade, 10, 0, 10));
+        await Fit(objects, FitRecord.Rest, await Face(objects, foot, 'y', -1, 0), await Face(objects, table, 'y', 1, 0));
+
+        var info = await Check(objects);
+
+        Assert.Equal(("good", FitReason.Contact), (info.Lines[0].Verdict, info.Lines[1].Reason));
+        Assert.Equal(FitReason.EdgeOrPoint, Assert.Single(info.Lines[1].Contacts!).Reason);
+    }
+
+    // The true surface of a round pin is nearer than its facets: 0.66 in the drawing and 0.60 in truth, for a distance of 0.62.
+    [NativeManifoldFact]
+    public async Task The_Facets_Of_A_Round_Part_Do_Not_Hide_That_It_Is_Near()
+    {
+        using var objects = new PlantedObjects();
+        var pin = await objects.Made(new CreateCylinderCommand { Radius = 50, Height = 20 });
+        await objects.Made(new RotateCommand { BodyId = pin, Qw = Math.Cos(Math.PI / 128), Qx = 0, Qy = 0, Qz = Math.Sin(Math.PI / 128) });
+        await objects.Block(50.6, 80, -60, 60, -10, 10);
+
+        var line = await Only(objects);
+
+        Assert.True(line.NearestDistance > line.NearDistance, $"{line.NearestDistance}");
+        Assert.Equal(("not-verified", FitReason.NoFunction), (line.Verdict, line.Reason));
+    }
+
+    // An STL cube in a block, near it and far from it. A cube of 2 is near up to 0.18, and 1 % of its diagonal is 0.035 more. An excluded body is in no pair.
+    [NativeManifoldTheory]
+    [InlineData(2, 0.0)]
+    [InlineData(10.1, 0.1)]
+    [InlineData(10.2, 0.2)]
+    [InlineData(15, null)]
+    public async Task An_Stl_Body_That_Is_Near_Is_Not_Verified(double x, double? distance)
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Block(0, 10, 0, 10, 0, 10);
+        await objects.MeshCube((float)x, 4, 4, 2);
+
+        var lines = (await Check(objects)).Lines;
+
+        Assert.Equal(distance is null ? [] : [(FitReason.MeshBody, distance)], lines.Select(line => (line.Reason, (double?)Math.Round(line.NearestDistance!.Value, 6))));
+        await objects.Session.Apply(new SetBodyRoleCommand { CommandId = Guid.NewGuid(), BodyId = block, Role = BodyRecord.Excluded });
+        Assert.Empty((await Check(objects)).Lines);
+    }
+
+    // The count of the work: the middle block is read one time for its two neighbours, and a body that is far is not read.
+    [NativeManifoldFact]
+    public async Task The_Work_Is_Done_One_Time_For_Each_Body()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Block(0, 10, 0, 10, 0, 10);
+        await objects.Block(10.1, 20, 0, 10, 0, 10);
+        await objects.Block(-10, -0.1, 0, 10, 0, 10);
+        await objects.Block(0, 10, 0, 10, 50, 60);
+
+        var info = await Check(objects);
+        Assert.Equal((2, 3), (info.Lines.Count, info.BodiesRead));
+        Assert.InRange(info.Work, 1, 200);
+    }
+
+    // The search in doubles gives the distance of the exact search: a face over a face, an edge over an edge, a corner over a face, and two
+    // bodies that are in each other.
+    [Theory]
+    [InlineData(1, 0, 0, 0, 14, 3, 1, 4)]
+    [InlineData(4, 1, 2, 3, 17, 3, 1, null)]
+    [InlineData(4, 1, 2, 3, 13, 13, 0, null)]
+    [InlineData(5, 2, 0, 3, 12, 11, 13, null)]
+    [InlineData(5, -3, 2, 1, 1, 2, -19, null)]
+    [InlineData(5, 2, 0, 3, 7, 4, 1, 0)]
+    [InlineData(1, 0, 0, 0, 0, 0, 9, 0)]
+    public void The_Distance_In_Doubles_Is_The_Exact_One(int w, int x, int y, int z, int dx, int dy, int dz, int? known)
+    {
+        // A turn by a quaternion of whole numbers has exact numbers.
+        var n = (Rational)((w * w) + (x * x) + (y * y) + (z * z));
+        Vector3R Turned(int a, int b, int c) => new((Rational)a / n, (Rational)b / n, (Rational)c / n);
+        var (u, v, up) = (Turned((w * w) + (x * x) - (y * y) - (z * z), 2 * ((x * y) + (w * z)), 2 * ((x * z) - (w * y))),
+            Turned(2 * ((x * y) - (w * z)), (w * w) - (x * x) + (y * y) - (z * z), 2 * ((y * z) + (w * x))),
+            Turned(2 * ((x * z) + (w * y)), 2 * ((y * z) - (w * x)), (w * w) - (x * x) - (y * y) + (z * z)));
+        ProfileVertex[] corners = [new(-5, -5, Guid.NewGuid()), new(5, -5, Guid.NewGuid()), new(5, 5, Guid.NewGuid()), new(-5, 5, Guid.NewGuid())];
+        var plate = PlanarBoolean.Subtract(KernelSolid.Box(Guid.NewGuid(), 10, 10, 10), KernelSolid.Cylinder(Guid.NewGuid(), [(3, 0), (1, 2), (-2, 2), (-3, -1), (1, -3)], 12))!;
+        var other = KernelSolid.Extrude(Guid.NewGuid(), corners, new Vector3R(dx, dy, dz) - (up * (Rational)5), u, v, up, 10);
+        var bodies = new[] { plate, other }.Select(solid => CheckInterferenceQueryHandler.Resolve(new(Guid.NewGuid(), null!, solid, null, 0)).Body!).ToList();
+        var work = new NearestPoints.WorkCount(1_000_000);
+
+        var exact = Math.Sqrt(NearestPoints.Nearest(bodies[0].Tree, bodies[1].Tree, work, default)!.Value.Squared.ToDouble());
+
+        Assert.Equal(exact, DrawnPieces.Nearest(new DrawnPieces(bodies[0]), new DrawnPieces(bodies[1]), work, default)!.Value.Distance, 1e-9);
+        Assert.True(known is null || exact == known, $"{exact}");
+    }
+
+    // A search that passes its limit gives no distance and no list, so the line says "work limit".
+    [NativeManifoldFact]
+    public void A_Search_That_Passes_Its_Limit_Gives_Nothing()
+    {
+        var solid = KernelSolid.Box(Guid.NewGuid(), 10, 10, 10);
+        var body = CheckInterferenceQueryHandler.Resolve(new(Guid.NewGuid(), null!, solid, null, 6)).Body!;
+        var drawn = new DrawnPieces(body);
+
+        Assert.Null(DrawnPieces.Nearest(drawn, drawn, new NearestPoints.WorkCount(3), default));
+        Assert.Null(ContactPlaces.Of(drawn, drawn, [], new NearestPoints.WorkCount(3), default));
+        Assert.Equal(0, DrawnPieces.Nearest(drawn, drawn, new NearestPoints.WorkCount(1000), default)!.Value.Distance);
+    }
+}

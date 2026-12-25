@@ -42,10 +42,10 @@ public sealed class GapRuleTests
         return result.Result!;
     }
 
-    // Items 2 and 3: each pair that is Apart gets one item, in the order of the pairs; the pair that touches gets none. The gap of
-    // 3 fails 4 and the gap of 13 passes it, so the rule fails, with the class DependsOnData. The pairs do not change.
+    // Items 2 and 3: each pair gets one item, in the order of the pairs. The gap of 3 fails 4, the gap of 13 passes it, and the pair that
+    // touches is undecided. So the rule fails, with the class DependsOnData. The pairs do not change.
     [NativeManifoldFact]
-    public async Task Each_Apart_Pair_Is_Judged_And_A_Contact_Is_Not()
+    public async Task Each_Pair_Is_Judged_And_A_Contact_Is_Undecided()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = new DocumentSession(DesignHosting.CreateDefault(backend));
@@ -57,7 +57,7 @@ public sealed class GapRuleTests
         var gaps = info.Gaps!;
         Assert.Equal((rule, LimitCheck.Gap, 4.0, LimitCheck.Fail, CheckBasis.DependsOnData), (gaps.RequirementId, gaps.Measure, gaps.Limit, gaps.Outcome, gaps.Basis));
         Assert.Equal(
-            [(a, (Guid?)b, (double?)3.0, LimitCheck.Fail), (a, c, 13.0, LimitCheck.Pass)],
+            [(a, (Guid?)b, (double?)3.0, LimitCheck.Fail), (a, c, 13.0, LimitCheck.Pass), (b, c, 0.0, LimitCheck.Undecided)],
             gaps.Items.Select(item => (item.BodyId, item.BodyIdB, item.Value, item.Outcome)));
         Assert.Equal(3, info.Pairs.Count);
         Assert.All(info.Pairs, pair => Assert.False(pair.Fault));
@@ -77,6 +77,21 @@ public sealed class GapRuleTests
         Assert.Equal(LimitCheck.Fail, (await Check(session, wide, $"{a}:{b}")).Gaps!.Outcome);
         Assert.Equal(LimitCheck.Pass, (await Check(session, narrow)).Gaps!.Outcome);
         Assert.Null((await Check(session, null)).Gaps);
+    }
+
+    // Item 2: with no pair below the value, a contact is undecided and an overlap fails. A declared overlap is undecided.
+    [NativeManifoldFact]
+    public async Task A_Contact_Does_Not_Pass_And_An_Overlap_Fails()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(DesignHosting.CreateDefault(backend));
+        var (a, b) = (await Box(session, 0), await Box(session, 10));
+        var rule = await Requirement(session, 2);
+
+        Assert.Equal(LimitCheck.Undecided, (await Check(session, rule)).Gaps!.Outcome);
+        b = await Made(session, new TranslateCommand { BodyId = b, Dx = -1, Dy = 0, Dz = 0 }, "bodyId");
+        Assert.Equal(LimitCheck.Fail, (await Check(session, rule)).Gaps!.Outcome);
+        Assert.Equal(LimitCheck.Undecided, (await Check(session, rule, $"{a}:{b}")).Gaps!.Outcome);
     }
 
     // Item 1: the requirement has the rule of ADR-0252 item 2.

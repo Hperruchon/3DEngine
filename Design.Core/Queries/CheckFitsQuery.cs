@@ -4,8 +4,8 @@ using Design.Contracts.Sketch;
 
 namespace Design.Core.Queries;
 
-// ADR-0299 items 3 to 8 (rows B1.2 and B1.3): the gap of each function of the Document (ADR-0298), and the word of it. The answer is for the
-// drawn place of the bodies.
+// ADR-0299 items 3 to 8 (rows B1.2 and B1.3): the gap of each function of the Document (ADR-0298), and the word of it. ADR-0303 (row B1.4):
+// the bodies with no function that overlap, touch or are near. The answer is for the drawn place of the bodies.
 public sealed record CheckFitsQuery : Query
 {
     public override string Name => "CheckFits";
@@ -13,13 +13,21 @@ public sealed record CheckFitsQuery : Query
 }
 
 // Verdict is the word of the worst line (docs/design/registry.md, section 11.4), and "not-verified" when no line exists. Lines holds one
-// line for each function, in the order of GetFits, then one line for each pair of bodies with no function.
-public sealed record FitsCheckInfo(string Verdict, IReadOnlyList<FitLine> Lines);
+// line for each function, in the order of GetFits, then one line for each pair of bodies with no function that overlaps or is near, in the
+// order of the bodies, then one line for all the contacts with no function. Two bodies that are far have no line.
+public sealed record FitsCheckInfo(string Verdict, IReadOnlyList<FitLine> Lines)
+{
+    // How many times the check read the pieces of a body, and the count of its tests that the limit of the work counts. Internal, so the answer of the
+    // query to a client does not hold them: a test proves with them that no work is done two times.
+    internal int BodiesRead { get; init; }
+
+    internal long Work { get; init; }
+}
 
 // One line. Verdict is "good", "refused" or "not-verified". Each length is in mm, and it is null when it was not measured.
 public sealed record FitLine(string Verdict, string? Reason)
 {
-    // The function, or null for a pair of bodies with no function. The bodies are null when a face is on no body, or on two.
+    // The function, or null for bodies with no function. The bodies are null when a face is on no body, or on two, and in the line of the contacts.
     public Guid? FitId { get; init; }
     public string? Function { get; init; }
     public Guid? BodyIdA { get; init; }
@@ -47,8 +55,16 @@ public sealed record FitLine(string Verdict, string? Reason)
     public double? TooWideBy { get; init; }
     public double? Overlap { get; init; }
 
-    // The box of an overlap of the two bodies in another place than the faces of a function.
+    // The box and the volume in mm3 of an overlap of the two bodies in another place than the faces of a function.
     public Aabb? OverlapPlace { get; init; }
+    public double? OverlapVolume { get; init; }
+
+    // For bodies with no function: the smallest distance of the drawn bodies, and the distance below which they are near.
+    public double? NearestDistance { get; init; }
+    public double? NearDistance { get; init; }
+
+    // The contacts with no function, all in one line, so one action can give "rest" to all of them.
+    public IReadOnlyList<FitContact>? Contacts { get; init; }
 
     // For "rest": true when the two faces are at most 0.01 mm apart.
     public bool? Touch { get; init; }
@@ -65,6 +81,10 @@ public sealed record FitLine(string Verdict, string? Reason)
 
 public sealed record OppositeFaces(DatumReference FaceA, DatumReference FaceB, double WidthA, double WidthB);
 
+// One contact of two bodies with no function: its gap in mm and one of its points. Faces is the text of the field "faces" of AddFit for the
+// function "rest". It is null when AddFit cannot take this contact, and Reason then says why.
+public sealed record FitContact(Guid BodyIdA, Guid BodyIdB, double Gap, DatumPoint Point, string? Faces, string? Reason);
+
 // The reasons of a line that is not good.
 public static class FitReason
 {
@@ -72,6 +92,8 @@ public static class FitReason
     public const string TooWide = "too wide";
     public const string Overlap = "overlap";
     public const string NoFunction = "no function";
+    public const string Contact = "contact with no function";
+    public const string EdgeOrPoint = "contact on an edge or a point";
     public const string MeshBody = "imported STL";
     public const string LostFace = "lost face";
     public const string FaceOnTwoBodies = "face on two bodies";

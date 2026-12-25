@@ -1,0 +1,83 @@
+---
+id: 0303
+title: The parts that overlap, touch or are near with no function
+status: Accepted
+topic: Geometry, assembly, calculation
+date: 2026-12-25
+supersedes: []
+superseded-by: []
+amends: ['0253', '0299']
+amended-by: []
+affects:
+  - Design.Core/Queries/CheckFitsQuery.cs
+  - Design.Core/Queries/CheckFitsQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/ContactPlaces.cs
+  - Design.Core/Queries/DrawnPieces.cs
+  - Design.Values/FitTable.cs
+  - Design.Tests/Fits/NoFunctionTests.cs
+enforced-by: Design.Tests/Fits/NoFunctionTests.cs
+notes: Row B1.4, TASK-0664. GapRuleTests holds item 5. Another agent reviewed it (ADR-0289).
+---
+
+# ADR-0303 — The parts that overlap, touch or are near with no function
+
+This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+`CheckFits` gives the word of each function (ADR-0299). A person can forget a function, and then no line shows it. The rule of a gap of
+`CheckInterference` gave no item to two bodies that touch (ADR-0253 item 2), so a check with contacts only passed. A joint and a group say that
+two bodies hold together. They do not say that the contact is correct.
+
+## Decision
+
+1. **Two bodies with no function (amends ADR-0299 item 7).** The answer depends on the drawn bodies. No line of them is "good".
+
+   | The bodies | The line |
+   |---|---|
+   | overlap | refused, "overlap", with its volume and its box |
+   | overlap, and the Document declares it (ADR-0254) | not verified, "declared overlap" |
+   | overlap by at most the depth of the facets of their round faces | not verified, "round face near the other body" |
+   | touch: a gap of at most 0.01 mm | in the line of the contacts (item 2) |
+   | are near | not verified, "no function", with the two distances |
+   | are far | no line |
+
+   Two bodies are near up to the largest gap of H11/c11. The size is the largest side of the box of the smaller body, which has the box with
+   the smaller volume. Above 500 mm the value of 500 applies, which is 1.28 mm. The limit itself is near. The depth of the facets of each body
+   increases this distance, because a true round face is outside its facets.
+   A body of an STL file does not say its true faces. Its depth is 1 % of the diagonal of its box, and its line is "imported STL".
+   A body with a fault and a limit of the work give "not verified" too. An excluded body has no line.
+2. **One line for all the contacts.** It has a list. Each contact has its two bodies, its gap, one of its points, and the text `faces`
+   that `AddFit` takes with the function `rest`. The action "Poser" is one proposal with one `AddFit` for each text. No text exists
+   for a contact on an edge or a point, on a round face, or on a face that two bodies have. The contact then says why, and it stays "not verified".
+3. **Two bodies that have a function and touch in another place** are in the same list for this place. An edge or a point on a known contact is the
+   same contact. Two round faces on the axis of a good hole and its shaft do not count when that test proves a gap above 0.01 mm. An
+   overlap in another place has a line "refused" when no line of the two bodies shows it. When no hole and shaft
+   of the two bodies have a function, a round face at most 0.01 mm from the other body, plus the depth of its facets, now stops the word "good".
+4. **A joint, a group and an intended contact change nothing here.** A function is the only record that says why two bodies touch.
+5. **The rule of a gap in `CheckInterference` (amends ADR-0253 items 2 and 3).** Each pair has one item. A fault fails. Each other pair
+   that touches or overlaps is undecided, also when it is intended or in a joint.
+6. **The work.** The pieces of a body are read one time for all its pairs. The boxes come first, so a far pair reads nothing. An overlap uses the exact
+   solids. The distance and the places use doubles, whose rounding is far below 0.000001 mm. A distance at a limit gives a line.
+
+## Alternatives considered
+
+- **A line for each contact.** Three modules of a bookcase then give 15 lines, and the useful line is lost.
+- **A contact in a joint is good.** The word "good" then comes from no measurement.
+- **`rest` for each contact, with no question.** The app cannot know if a contact is wanted. A lid that touches its groove is an example.
+- **The exact search for the distance.** It needs 27 seconds for a plate with ten holes and ten pins in a debug build, and the search in doubles
+  needs 0.3 seconds. A test compares the two.
+
+## Consequences
+
+**Good:** a forgotten function is visible. A whole answer "good" now says that no two bodies touch or are near with no function.
+
+**Bad:** a contact on an edge or on a round face can have no function `rest`, so the answer of such a project stays "not verified". Two bodies that
+have a function and are near in another place, and do not touch there, have no line. `CheckInterference` keeps the exact search of the gap,
+which is slow for a plate with many holes.
+
+## History
+
+- 2026-12-25 · TASK-0664 · Written.
