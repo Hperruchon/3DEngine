@@ -119,6 +119,7 @@ row that left is never used again.
 - B1.7 — Three kept lids go from the scenario to the words on the screen, on the two sizes. v0.694, TASK-0670.
 - B4.2 — A drawn contour becomes hollow with its rounds, and a sharp corner is said. v0.695, TASK-1211, ADR-0608.
 - B2.4 — The walls stand in the one list of the checks, with a limit that has a measure and a source. v0.696, TASK-0671, ADR-0307.
+- P0.505 — More rows can start while the window is made: a new row B3.5, fewer needs, and answers for four blocks. v0.697, TASK-1212, ADR-0291.
 
 ## Track 0 — Foundations
 
@@ -165,6 +166,7 @@ This track removes each condition that blocks other work.
 | P0.502 | The phone keeps each working file that its origin does not hold completely, and the start screen offers it. "Saved" comes only after a complete write, a failure shows its reason, and an automatic write never replaces a change of another program (findings V251, V252 and V253 of the codebase review of 2026-12-25; ADR-0205). Track 0. Done at v0.675 (TASK-0665). | 1 |
 | P0.503 | The second codebase review of 2026-12-25 examines `fd40f981` at v0.682. It gives the state of the 31 findings that were open, and 10 new ones: 1 high, 6 medium and 3 low. Track 0. Done at v0.685 (TASK-0810). | 1 |
 | P0.504 | The gap limit counts the true round faces, with one function for the two checks. The findings E290, E282 and E283, and a test for E292. Track 0. Done at v0.692 (TASK-0811). | 1 |
+| P0.505 | More rows can start while the window is made: the answers of four blocks in place of three, seven far answers that the owner freed, the new row B3.5, and fewer needs for B6.3 and S3.1. Track 0. Done at v0.697 (TASK-1212). | 1 |
 
 ## Track P — The platform
 
@@ -287,6 +289,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
 | B3.2 | Round of one edge. Done at v0.683 (TASK-0666). | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. Done at v0.690 (TASK-0668). | 3 |
+| B3.5 | Change and remove a chamfer and a round, by command. | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
 
 ### B4 — Hollow a part (first lane)
