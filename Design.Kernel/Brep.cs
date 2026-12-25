@@ -340,6 +340,9 @@ public sealed class Brep
                 return null;
         }
 
+        // A blind hole or a pin with no size leaves a corner that no face uses.
+        if (used.Count != Enumerable.Range(0, points.Length).Count(v => to[v] == v))
+            return null;
         var shells = Shells.Select(shell => (IReadOnlyList<int>)[.. shell.Where(faceTo.ContainsKey).Select(f => faceTo[f])]).ToList();
         if (shells.Any(shell => shell.Count == 0) || Turns(Vertices.Count, Edges.Count, Faces) != Turns(used.Count, edges.Count, faces))
             return null;

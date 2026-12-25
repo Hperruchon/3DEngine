@@ -86,8 +86,8 @@ code (`Design.Tests/Rounds/Cases/`).
       side. So when one of the two faces stays planes, the other one stays planes too.
     - **A turned body in the file.** The rounding of its planes leaves corners at a corner of rounds that are one point of a double. The file joins the corners that
       are nearer than sixteen steps of a double at the largest coordinate, and the edges and faces with no size go away. It does so only when two corners are
-      one double. The solid of the engine does not change. The file stays refused when a hole or a shell would go away, when the solid would touch
-      itself, or when a wall would have no thickness. This is also true for `ChamferEdges`.
+      one double. The solid of the engine does not change. The file stays refused when a hole, a pin or a shell would go away, when the solid would touch
+      itself, or when a wall whose two sides have the same corners would have no thickness. This is also true for `ChamferEdges`.
 
 ## Alternatives considered
 

@@ -307,6 +307,19 @@ public sealed class StepExportTests : IDisposable
         Assert.Equal((16, 12, 18, 8), (brep.Vertices.Count, file.Count("VERTEX_POINT"), file.Count("EDGE_CURVE"), file.Count("ADVANCED_FACE")));
     }
 
+    // A blind hole changes no count of handles. Two gaps at a corner and one needle hole change it in opposite directions.
+    [Fact]
+    public void A_Blind_Hole_With_No_Size_And_Two_Errors_That_Cancel_Are_Refused()
+    {
+        var (t, far) = (Tiny(60), 4 + Tiny(60));
+        var blind = PlanarBoolean.Subtract(Box(10, 10, 10), Box(t, t, 8).Translate(new Vector3R(1, 1, 2)))!;
+        var needle = PlanarBoolean.Subtract(Box(4, 4, 4), Box(t, t, 20).Translate(new Vector3R(1, 1, 0)))!;
+        var three = PlanarBoolean.Union(PlanarBoolean.Union(needle, Box(4, 4, 4).Translate(new Vector3R(far, far, far)))!, Box(4, 4, 4).Translate(new Vector3R(-far, -far, -far)))!;
+
+        Assert.Equal(3, Brep.Of(three).Shells.Count);
+        Assert.All(new[] { blind, three }, solid => Refused(Brep.Of(solid), "two vertices of its B-Rep round to one point of a double, so the file would hold an edge of no length."));
+    }
+
     // A hollow ring has the count of corners, edges and faces of nothing, so only its shell shows that it goes away.
     [Fact]
     public void A_Hollow_Ring_With_No_Size_Is_Refused()

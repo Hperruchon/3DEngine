@@ -83,13 +83,14 @@ square corner, with one radius.
 ## Method
 
 The cases were written before the code, and no case changed. The true volume has a second judge, which adds columns of matter in random boxes. The ball that the
-kernel puts in place is compared with the ball of a boolean, digit for digit. Twenty-four planted faults of twenty-four make a test fail. Four passed first, and each one
+kernel puts in place is compared with the ball of a boolean, digit for digit. Twenty-five planted faults of twenty-five make a test fail. Four passed first, and each one
 got its test. Ninety turned rectangles with random angles, places and sizes went to a file with a closed shell. This run is not in the tests.
 
 Weakest: the STEP file on a turned body, where the rounding of a double decides if a curve is a true one.
 
 Self-review: another agent read the diff and found one high finding: a turned body with two or three edges at a corner gave no STEP file. The file now joins the
-corners that are one point of a double. The same agent reads this correction before the close.
+corners that are one point of a double. A second look at this correction found one medium finding, a lost blind hole, and one low
+finding in ADR-0304. Both are corrected.
 
 ## Progress
 
@@ -97,3 +98,4 @@ corners that are one point of a double. The same agent reads this correction bef
 - 2026-12-25: a test found an open shell in the STEP file of a turned body with a ball. The fast way for the ball is now for exact directions only.
 - 2026-12-25: the finding of the review is corrected. `ChamferEdges` had the same fault since v0.672.
 - 2026-12-25: the count of the tests is corrected: 32 more, not 33.
+- 2026-12-25: the second look found that the file still accepted a body that lost a blind hole of no size. It is refused now, with a test.
