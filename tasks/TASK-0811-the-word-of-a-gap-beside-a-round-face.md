@@ -86,6 +86,7 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
   floor is the sum.
 - 2026-12-25: the quick check found that the second part of the two checks kept the Document (ADR-0276 item 4). `GapLimit.Curves` now reads all
   bodies in the first part.
+- 2026-12-25: the comment of `GapLimit.Curves` names the test of this rule and not the ADR, whose list does not hold the file.
 
 ## Outcome
 Status: Active

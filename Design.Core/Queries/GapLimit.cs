@@ -28,7 +28,7 @@ internal static class GapLimit
     }
 
     // The curves of each body for its side, or null for a file of triangles. It reads the Document, so a query calls it in its first part. The
-    // loop is here and not in the query: a lambda there would keep the Document for the second part (ADR-0276 item 4).
+    // loop is here and not in the query: a lambda there would keep the Document for the second part (SplitQueryTests).
     public static Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> Curves(Document document, IEnumerable<CheckInterferenceQueryHandler.Part> parts)
         => parts.ToDictionary(part => part.Id, part => part.Mesh is null ? KernelProjection.Curves(document, part.Id) : null);
 
