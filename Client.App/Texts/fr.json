@@ -400,7 +400,7 @@
   "step.union": "Réunir les pièces",
   "strength.bar": "Partie trouvée : {0} mm de long, {1} × {2} mm.",
   "strength.bend": "Plie de {0} à {1} mm, pour une charge courte.",
-  "strength.depends-corner": "Ça dépend des coins à son pied. Arrondis-les tous, avec un rayon de {0} à {1} mm.",
+  "strength.depends-corner": "Ça dépend des coins à son pied. Arrondis-les tous à la même hauteur, avec un rayon de {0} à {1} mm.",
   "strength.depends-corner-thin": "Ça dépend des coins à son pied, et elle est trop fine pour un bon arrondi.",
   "strength.depends-filling": "Ça dépend du remplissage. Dis comment tu imprimes.",
   "strength.depends-holder": "Ça dépend de ce qui tient son bout. Dessine-le avec la pièce.",

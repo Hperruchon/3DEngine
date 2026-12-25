@@ -183,6 +183,11 @@ public sealed class CheckBendingTests
     [InlineData("one sharp corner", HeldBar.Corner)]
     [InlineData("chamfer", HeldBar.Corner)]
     [InlineData("body that is wider", HeldBar.Corner)]
+    [InlineData("body that is wider under its top", HeldBar.Corner)]
+    [InlineData("step 0.01 under the top", HeldBar.Corner)]
+    [InlineData("step 2.9 under the top", HeldBar.Corner)]
+    [InlineData("step 3.1 under the top", null)]
+    [InlineData("slope under the top", HeldBar.Corner)]
     [InlineData("small round", HeldBar.Corner)]
     [InlineData("large round", HeldBar.Corner)]
     public async Task Only_A_Good_Round_On_Each_Side_Gives_The_Word_Good(string shape, string? decides)
@@ -194,9 +199,16 @@ public sealed class CheckBendingTests
             var out1 = Math.Sqrt(4 - (up * up));
             return Outline(objects, 10, (0, 0), (40, 0), (40, 12), new Corner(23 - out1, 12, (23, 12 + up)), (21, 12 + up), (21, 46), (18, 46), new Corner(18, 12 + up, (16, 12 + up)), (16 + out1, 12), (0, 12));
         }
+        // The left side has a good round. The right side goes on straight, and the body starts there below its top.
+        Task<Guid> Step(double down, double far) => Outline(objects, 10, (0, 0), (40, 0), (40, far), (21, 12 - down), (21, 46), (18, 46), new Corner(18, 14, (16, 14)), (16, 12), (0, 12));
         var body = shape switch
         {
             "round" => await Clip(objects),
+            "step 0.01 under the top" => await Step(0.01, 11.99),
+            "step 2.9 under the top" => await Step(2.9, 9.1),
+            "step 3.1 under the top" => await Step(3.1, 8.9),
+            "slope under the top" => await Step(1, 2),
+            "body that is wider under its top" => await objects.Joined(await Clip(objects), await objects.Block(0, 40, 0, 11, -10, 20)),
             "one side of the body" => await Outline(objects, 10, (18, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (21, 14), (21, 46), (18, 46)),
             "round that meets the body at an angle" => await Angle(1),
             "round that nearly lies on the body" => await Angle(1.99),
@@ -218,7 +230,7 @@ public sealed class CheckBendingTests
         Assert.Equal((1.625, 2.875, decides is null), (info.CornerFrom, info.CornerTo, info.StrainHigh is not null));
 
         // With one corner only, the stretch there is larger (ADR-0803 item 7).
-        if (shape == "one side of the body")
+        if (shape is "one side of the body" or "step 3.1 under the top")
             Assert.Equal(1.4 / 1.3, info.StrainHigh!.Value / (await Clipped()).StrainHigh!.Value, 1e-6);
         async Task<BendingInfo> Clipped()
         {
@@ -238,12 +250,16 @@ public sealed class CheckBendingTests
     [InlineData("density", ",\"high\":\"1240\"")]
     [InlineData("sideContraction", ",\"high\":\"0.43\"")]
     [InlineData("strainMany", null)]
-    public async Task A_Missing_Side_Of_A_Value_Is_Not_Verified(string key, string? part)
+    [InlineData("stiffnessAcross", "\"low\":\"1890\",", "25")]
+    public async Task A_Missing_Side_Of_A_Value_Is_Not_Verified(string key, string? part, string filling = "full")
     {
         using var objects = new PlantedObjects();
         var clip = await Clip(objects);
         var lines = Pla.Split('\n').ToList();
         var at = lines.FindIndex(line => line.Contains($"\"{key}\"", StringComparison.Ordinal) && line.Contains("\"condition\":\"full\"", StringComparison.Ordinal));
+        // The sheet of the PLA has no line across the layers for a part of the filling. A sheet that has one must also have its low side.
+        if (filling != "full")
+            lines[at] = lines[at].Replace("\"condition\":\"full\"", "\"condition\":\"part\"", StringComparison.Ordinal);
         if (part is null)
             lines.RemoveAt(at);
         else
@@ -251,7 +267,7 @@ public sealed class CheckBendingTests
             Assert.Contains(part, lines[at]);
             lines[at] = lines[at].Replace(part, string.Empty, StringComparison.Ordinal);
         }
-        await Printed(objects, clip, "full", string.Join('\n', lines));
+        await Printed(objects, clip, filling, string.Join('\n', lines));
 
         var info = await Held(objects, clip, Push);
 

@@ -416,7 +416,7 @@ public sealed class BendingToolTests
         screen.Look(-65, -35);
         Assert.True(screen.Tap(30, -5, 0));
         await screen.Wait();
-        Assert.StartsWith("Ça dépend des coins à son pied. Arrondis-les tous, avec un rayon de 1,63 à 2,87 mm.", screen.Card.Sentence);
+        Assert.StartsWith("Ça dépend des coins à son pied. Arrondis-les tous à la même hauteur, avec un rayon de 1,63 à 2,87 mm.", screen.Card.Sentence);
         Assert.Equal(2, screen.Bending.Computed);
         Assert.False(screen.Tap(30, -5, 0));
     }
@@ -441,7 +441,7 @@ public sealed class BendingToolTests
         foreach (var (force, text) in new[] { (1.8999, "1,8"), (0.02399, "0,023"), (2.0, "2"), (0.5, "0,5") })
             Assert.Contains($"Sûr jusqu’à {text} N, pour une charge courte.", Of(known with { Verdict = Verdicts.Token(Verdict.Refused), GoodForce = force }).Rows.Select(row => row.Text));
         var corner = known with { Verdict = Verdicts.Token(Verdict.Depends), Decides = Design.Mechanics.Bars.HeldBar.Corner };
-        Assert.Equal("Ça dépend des coins à son pied. Arrondis-les tous, avec un rayon de 1,63 à 2,87 mm.", Of(corner).Sentence);
+        Assert.Equal("Ça dépend des coins à son pied. Arrondis-les tous à la même hauteur, avec un rayon de 1,63 à 2,87 mm.", Of(corner).Sentence);
         Assert.Equal("Ça dépend des coins à son pied, et elle est trop fine pour un bon arrondi.", Of(corner with { CornerFrom = null, CornerTo = null }).Sentence);
         var refused = Of(known with { Verdict = Verdicts.Token(Verdict.Refused) });
         Assert.Equal("Refusé. À 3 N, elle casse.", refused.Sentence);

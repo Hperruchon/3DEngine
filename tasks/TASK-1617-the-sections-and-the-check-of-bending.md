@@ -105,4 +105,6 @@ A person touches a thin part and types a force, and the app says how far the par
 - 2026-12-25: the review of another agent found three ways to a false "good": a bar that shifts to one side, a round that meets the body at an angle, and
   a stiffness across the layers with no low side. They are corrected with their tests, and also the high, medium and low findings.
 - 2026-12-25: the full run of the tests found two lists that did not know the new query: the scene of `DocumentWriteGateTests` and `readers.txt`.
-- 2026-12-25: eleven of the twelve pictures had no part. The test gave a new scene to a renderer that knows one scene. The test now looks for the part.
+- 2026-12-25: ten of the twelve pictures had no part. The test gave a new scene to a renderer that knows one scene. The test now looks for the part.
+- 2026-12-25: the second look of the review found one more way to a false "good": a sharp corner a little under the top of the body. It is corrected with
+  five shapes in the test, and seven planted faults of seven make a test fail.

@@ -400,7 +400,7 @@
   "step.union": "Union",
   "strength.bar": "Part found: {0} mm long, {1} × {2} mm.",
   "strength.bend": "Bends by {0} to {1} mm, for a short load.",
-  "strength.depends-corner": "It depends on the corners at its foot. Round all of them, with a radius from {0} to {1} mm.",
+  "strength.depends-corner": "It depends on the corners at its foot. Round all of them at the same height, with a radius from {0} to {1} mm.",
   "strength.depends-corner-thin": "It depends on the corners at its foot, and it is too thin for a good round.",
   "strength.depends-filling": "It depends on the filling. Say how you print.",
   "strength.depends-holder": "It depends on what holds its end. Draw it with the part.",

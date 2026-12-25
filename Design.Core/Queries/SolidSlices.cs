@@ -349,6 +349,11 @@ internal sealed class SolidSlices
         return true;
     }
 
+    // True when the solid grows faster than a slope toward the held end, in a box that starts under a station.
+    public bool Grows(double slope, (double S, double U, double V) least, (double S, double U, double V) most)
+        => Enumerable.Range(0, _faces.Length).Any(face => _growth[face] > slope && _stations[_faces[face].Low] < most.S - (Near / 1000) && _stations[_faces[face].High] > least.S
+            && AreaOn([face], new(least.U, least.V), new(most.U, most.V)) > Near);
+
     // The area of some faces across the line, in a box.
     public double AreaOn(IEnumerable<int> faces, SectionPoint least, SectionPoint most)
         => faces.Sum(face => Math.Abs(_brep.Faces[face].Loops.Sum(loop => AreaIn([.. loop.Vertices.Select(vertex => new SectionPoint(_places[vertex].U, _places[vertex].V))], least, most))));

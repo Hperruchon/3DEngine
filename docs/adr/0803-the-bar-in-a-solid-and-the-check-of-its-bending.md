@@ -54,7 +54,9 @@ their own cases.
    most 1.19 times the stretch at 0.1 mm from a kink, and the root has 1.3. A tooth stays "not verified", as the sheet says.
 4. **The held end.** The bar ends where its cut becomes two times as large within one thickness. The round corners there have one radius or two, and the
    smallest one and the largest one go to the law. A round is good only if it touches the bar and lies along the body where it ends. A corner of
-   another form has no radius, and then the word is at most "depends". A face that is itself the end of the bar shows no body that holds it.
+   another form has no radius, and then the word is at most "depends". A side of the bar can also go straight on along the body. When the body grows on
+   this side within one thickness under its top, there is a sharp corner too. Our calculation gives 1.57 times the stretch for a step 0.1 mm under the
+   top of a bar of 3 mm, and 0.95 for a step of 2 mm. A face that is itself the end of the bar shows no body that holds it.
    Then the word is at most "depends".
 5. **The body behind.** The laws of the sheet need a body two thicknesses deep. The app also needs a full block that goes one thickness past the
    bar on its two sides, or two past one side. The held face must cover the end of this block. The block between
