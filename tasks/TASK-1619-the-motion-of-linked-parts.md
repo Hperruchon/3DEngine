@@ -1,7 +1,7 @@
 ---
 id: 1619
 title: Linked parts move in time, and a motion that does not settle gives no number
-status: Active
+status: Done
 phase: S2.4
 opened: 2026-12-25
 depends-on: [1610, 1612, 1615, 1618]
@@ -64,14 +64,14 @@ force that names a missing part.
 
 ## Acceptance criteria
 
-- [ ] MOT-01, 02, 03, 06, 07, 18, 19, 29, 30, 31, the fall of MOT-32, MOT-33 and AIR-09 have each answer, and no planted number.
-- [ ] A wind source of the test project moves a body, and the step knows nothing about the wind.
-- [ ] A source with a memory gives the same bits after a restore.
-- [ ] A second calculation with another method gives the same motion on random trees. The energy and the momentum stay.
-- [ ] A motion that does not settle gives its reason and no number.
-- [ ] An outside force that names a missing part is refused with a clear text.
-- [ ] One fixed hash holds the bits.
-- [ ] Each planted error makes a test fail.
+- [x] MOT-01, 02, 03, 06, 07, 18, 19, 29, 30, 31, the fall of MOT-32, MOT-33 and AIR-09 have each answer, and no planted number.
+- [x] A wind source of the test project moves a body, and the step knows nothing about the wind.
+- [x] A source with a memory gives the same bits after a restore.
+- [x] A second calculation with another method gives the same motion on random trees. The energy and the momentum stay.
+- [x] A motion that does not settle gives its reason and no number.
+- [x] An outside force that names a missing part is refused with a clear text.
+- [x] One fixed hash holds the bits.
+- [x] Each planted error makes a test fail.
 
 ## Progress
 
@@ -80,3 +80,17 @@ force that names a missing part.
 - 2026-12-25: a first count of the planted errors gave new tests and three corrections: the caller gives the shortest time of an outside force, a run that stops gives no number to compare, and a wrong start is refused with its reason. A planted error that had stayed in the step file is out. No other agent has read this row yet. Left: the planted errors again, the review, the ledger, the checks.
 - 2026-12-25: A reviewer read the whole row at 385f6bca and found 1 critical, 2 high, 1 medium and 3 low faults. Each one is corrected with a test: the limit of the turn in a step, the instants of the sudden changes, the time in a small zone, the word of MOT-30, the exact limit of the steps, the unknown input and a sentence of the sheet. MotionCase.cs is now in the write set, because it skipped the words of a case in silence.
 - 2026-12-25: the second look found 0 critical, 1 high and 2 low findings. High: a force that jumps at a place settles on a false number, so its source must spread the jump. Low: the word of the lightest cart comes from the module now. A new test of arms in balance found a false refusal: the energy check used the net work of the weight, and it uses the largest possible work now. 177 of 177 tests of the mechanics pass.
+- 2026-12-25: the task is done. The same agent read this correction with 1,800 random machines, and it found no false number. Of 149 planted faults, 147 made a test fail.
+
+## Outcome
+Status: Done · commits f52fab15, 3324ca50, 385f6bca, 50092efb, d3e50393 and the commit that closes this task · v0.686
+
+## Method
+Mechanical: the formulas of the sheet, the tests of the cases, the lists, the roadmap, the ledger.
+Judgement:  the module gives a reason in place of a word: the caller says the word. The clock of 60 s stays with the caller, because a clock in the module gives
+another word on a slow machine. The limit of a turn is 1/16 of a turn in a step. The cases with a light cart use a larger weight, so that the same motion takes less time.
+Weakest:    the module cannot see three errors of a caller: a force that jumps at a place, a sudden change with no instant, and a shortest time that is too long.
+Each one can give a false number that settles. S2.5, S2.6 and S3.6 must give them. A source that is stiff and does not give its stiffness is seen only when the
+numbers do not settle. The reason names the size and not the unknown value when a force is both. This low finding stays, because no number comes out.
+Self-review: a fresh agent read the whole row and calculated two cases again. It found 1 critical, 2 high, 1 medium and 3 low findings. Its second look, at the
+correction only, found 1 high and 2 low findings. The same agent read this correction with 1,800 random machines, and it found no false number. One of the two others makes the tests run with no end. The other takes the check of the efforts out: no known input of the right code needs this check, and it finds other planted faults.

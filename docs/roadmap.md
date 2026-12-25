@@ -108,7 +108,7 @@ row that left is never used again.
 - B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.683, TASK-0666, ADR-0304.
 - S4.1 — A person touches a thin part and types a force, and the app says if the part holds. v0.684, TASK-1617, ADR-0803.
 - P0.503 — The second codebase review of 2026-12-25 is a record. v0.685, TASK-0810.
-- S2.4 — Linked parts move in time, and a motion that does not settle gives its reason and no number. v0.681, TASK-1619.
+- S2.4 — Linked parts move in time, and a motion that does not settle gives its reason and no number. v0.686, TASK-1619.
 
 ## Track 0 — Foundations
 
@@ -532,7 +532,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. Done at v0.667 (TASK-1615). | 13 |
 | S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. Done at v0.678 (TASK-1616). | 13 |
 | S2.3 | Tree, needed effort, joint forces. Done at v0.680 (TASK-1618). | 13 |
-| S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.681 (TASK-1619). | 13 |
+| S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.686 (TASK-1619). | 13 |
 | S2.5 | Friction, stops, solver. | 13 |
 | S2.6 | Motor, ratio, protection, low and high runs. | 13 |
 | S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. | 13 |

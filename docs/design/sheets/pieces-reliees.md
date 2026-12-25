@@ -204,7 +204,7 @@ An order has a duration or a speed, never both. The order ends when the real par
 Four checks, for each result:
 
 1. the change becomes smaller as above;
-2. energy: work of motors and outside efforts = change of energy + losses, within 1 % of the largest term;
+2. energy: work of motors and outside efforts = change of energy + losses, within 1 % of the largest term. The term of the weight is the largest work that it can give at this speed: the net work is almost 0 for arms in balance (S2.4);
 3. from the found motion, calculate the efforts again: equal to 1e-9. In a cut step, compare effort times time, to 1e-9 of the largest value of a full step;
 4. each number is finite.
 
