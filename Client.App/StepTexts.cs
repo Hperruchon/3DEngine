@@ -171,6 +171,7 @@ internal sealed class StepTexts
         "AddSketchReference" => "step.add-sketch-reference",
         "CalibrateImage" => "step.calibrate-image",
         "ChamferEdges" => "step.chamfer-edges",
+        "RepeatShape" => "step.repeat-shape",
         "CreateBox" => "step.create-box",
         "CreateCone" => "step.create-cone",
         "CreateCylinder" => "step.create-cylinder",

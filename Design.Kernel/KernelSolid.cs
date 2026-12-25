@@ -317,6 +317,13 @@ public sealed class KernelSolid
         return kept.Count >= 3 ? kept : null;
     }
 
+    // Row B6.2 (ADR-0606): solids that share no volume and do not touch, as one solid with a shell for each.
+    public static KernelSolid Apart(IEnumerable<KernelSolid> solids)
+    {
+        ArgumentNullException.ThrowIfNull(solids);
+        return new([.. solids.SelectMany(solid => solid.Polygons)]);
+    }
+
     // The solid moved by an exact offset; each tag stays.
     public KernelSolid Translate(Vector3R offset) => new([.. Polygons.Select(p => p.Moved(offset))]);
 
@@ -410,7 +417,7 @@ public sealed class KernelSolid
     // The faces of a new solid: each one with its plane and its tag, cut into convex pieces, and all of them turned when
     // the volume is negative, so that each normal points out for each sign of the distance and each turn of the profile.
     // Finding E187 of the codebase review of 2026-11-08 (TASK-0296): TASK-0288 put Cone between this comment and its method.
-    private static KernelSolid Closed(Guid feature, IEnumerable<(string Element, Guid? Item, IReadOnlyList<Vector3R> Vertices)> faces)
+    public static KernelSolid Closed(Guid feature, IEnumerable<(string Element, Guid? Item, IReadOnlyList<Vector3R> Vertices)> faces)
     {
         var polygons = new List<KernelPolygon>();
         foreach (var (element, item, vertices) in faces)

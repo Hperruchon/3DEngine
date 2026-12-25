@@ -132,6 +132,12 @@ public sealed class DocumentFileTests : IDisposable
         ["ChamferEdges"] = new ChamferEdgesCommand { BodyId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+y,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}|face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+z", Size = 0.1 + 0.2 },
         // ADR-0304 item 1 (TASK-0666).
         ["RoundEdges"] = new RoundEdgesCommand { BodyId = Guid.NewGuid(), Edges = $"face:{Guid.NewGuid()}:+y,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}|face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:+z", Radius = 0.1 + 0.2 },
+        // ADR-0606 item 1 (TASK-1209).
+        ["RepeatShape"] = new RepeatShapeCommand
+        {
+            BodyId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), Shape = "rib", Section = "rectangle", Width = 1.2, Height = 0.8,
+            DirectionX = 0.1 + 0.2, DirectionY = -2, DirectionZ = 3.5, Mode = "fixed", Pitch = 4.8, Count = 7, Margin = 3.2, MarginLow = 0.5, MarginHigh = 0.25, Clearance = 1.5,
+        },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },
         ["Undo"] = new UndoCommand { ExpectedDocumentVersion = 4 },

@@ -332,7 +332,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddStrengthCheck` | name, kind, bodyId, otherBodyId?, stepId?, heldFaces?, forces?, ends?, contentsMass? | B5.6 |
 | `SetStrengthCheck` | strengthCheckId, and the same fields | B5.6 |
 | `RemoveStrengthCheck` | strengthCheckId | B5.6 |
-| `RepeatShape` | nervures §6.4. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
+| `RepeatShape` | nervures §6.4 and ADR-0606: the rib of B6.2 is there. `skip` is `2,5` or `2:3,4:1`. The count starts at 0, as `i` in the formula of nervures §6.5. Each copy can be left out, but not all | B6.2 rib, B6.5 groove, hole, grid, B6.7 outline |
 | `SetRepeat` | repeatId, and the values of `RepeatShape` | B6.3 |
 | `MirrorBody` | bodyId, mode (`new`, `joined`), plane | B6.6 |
 | `SetMirror` | mirrorId, plane | B6.6 |

@@ -1904,3 +1904,25 @@ One fixed hash is in a unit test, and the pipeline compares it on three systems 
 hand. This task did not read a run of main. New tests: 37. New diagnostic codes: 0. Open entries: 8 of 15.
 Open findings: 0 critical, 0 high, 0 medium and 1 low: when a force has no known value and is also too large or too stiff, the reason names the size and not the unknown value.
 No number comes out in the two cases.
+
+## v0.687 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole (B6.2, TASK-1209)
+
+The command `RepeatShape` exists for the agent and for the command line. The window has no button for it: this is row B6.4.
+
+- The row follows the size of the body, an undo and an open. Its three modes are a largest pitch, a count, and a fixed pitch with a count.
+- A rib stops before an opening of the face. `W-REPEAT-CUT` names the ribs that an opening cuts and those that a sloped edge makes short.
+- The step is refused when a rib goes into another shape of the body, touches one with its top, or touches a wall with an edge only. The message names
+  the ribs and gives a place.
+- No command changes a row after it is made (B6.3). The groove, a second direction and `skip` come with B6.5.
+
+Proofs, on Windows only. REP-3, 6, 16, 18, 19, 24 to 28 and 31, and the first four answers of REP-30, give their answers. A second calculation agrees on
+21,000 random plates. Forty-three planted faults of forty-three make a test fail.
+
+Another agent reviewed the row two times. The first review led to exact common planes for a rib and its wall, and to the refusal of a contact on an edge only.
+The second one calculated REP-6 and REP-28 again, and its own program agreed on 1162 random bodies. It found no false acceptance, 2 medium and 2 low
+findings. Two are corrected: the checks calculate each face one time, and a rib lower than 0.003 mm can end on a wall. A part of the first one stays: on a plate
+with ten round holes, 23 ribs take 3 s and 60 ribs take 5 s, because the exact numbers of 10,000 small faces are slow. The target of 1 s is not met there.
+Nobody else read these last corrections.
+
+The phone was not measured, and the app was not started by hand. This task did not read a run of main. New tests: 28. New diagnostic codes: 7. Open entries: none.
+Open findings: 0 critical, 0 high, 2 medium and 1 low, in the task and in `docs/limits.md`.
