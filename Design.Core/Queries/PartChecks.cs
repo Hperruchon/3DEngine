@@ -71,13 +71,10 @@ internal static class PartChecks
         var position = new PlatePosition((down.X, down.Y, down.Z));
         var faces = new RoundFaces(body.Solid, job.Curves);
         List<(double X, double Y, double Z)> points = [], around = [];
-        var moving = new HashSet<(double X, double Y, double Z)>();
         foreach (var polygon in body.Solid.Polygons)
         {
             var corners = polygon.Vertices.Select(FlatGap.Point.Of).Select(point => (point.X, point.Y, point.Z)).ToList();
             points.AddRange(corners);
-            if (faces.Behind(polygon) > 0)
-                moving.UnionWith(corners);
             if (faces.Out(polygon) is > 0 and var reach)
             {
                 // A round wall that stands on the plate has its true height, because its faces look only to the sides. A slanted cut across it moves its
@@ -92,10 +89,6 @@ internal static class PartChecks
         var small = position.Placed([.. points.Distinct()]);
         var large = around.Count == 0 ? small : position.Placed([.. points.Concat(around).Distinct()]);
         var height = small.Max(point => point.Z);
-
-        // Only the points that the true body has can prove a refusal. A round cut can remove the points at its edge. One point alone proves nothing.
-        var sure = points.Distinct().Where(point => !moving.Contains(point)).ToList();
-        var kept = position.Placed(sure.Count > 0 ? sure : [(0, 0, 0)]);
         if (x is null || y is null || z is null)
         {
             var sides = new PrinterPlate(0, 0, height, 0, 0).Word(Seen(small), height);
@@ -105,8 +98,14 @@ internal static class PartChecks
         // The corner that is not known can only take a word "good" away, so it is first counted as open.
         var least = new PrinterPlate(x.Low!.Value, y.Low!.Value, z.Low!.Value, cornerX?.High ?? 0, cornerY?.High ?? 0).Word(Seen(large), large.Max(point => point.Z));
         var largest = new PrinterPlate(x.High!.Value, y.High!.Value, z.High!.Value, cornerX?.Low ?? 0, cornerY?.Low ?? 0);
-        var most = largest.Word(Seen(kept), kept.Max(point => point.Z));
         var drawn = largest.Word(Seen(small), height);
+        var most = drawn;
+        if (drawn.Word != Verdict.Good)
+        {
+            var kept = position.Placed(Sure(body.Solid, faces, points));
+            most = largest.Word(Seen(kept), kept.Max(point => point.Z));
+        }
+
         var state = new[] { x, y, z, cornerX, cornerY }.OfType<LowHigh>().Min(value => value.State);
         var (word, reason) = most.Word == Verdict.Refused ? (most.Word, Text(most.Reason))
             : least.Word != most.Word ? (Verdict.NotVerified, MakingReason.NearLimit)
@@ -115,8 +114,31 @@ internal static class PartChecks
         (word, reason) = Trusted(word, reason, state);
         return new PlateLine(Verdicts.Token(word), reason)
         {
-            Length = drawn.Length, Width = drawn.Width, Height = height, Missing = reason == MakingReason.ValueMissing || word == Verdict.Depends ? open : [],
+            Length = drawn.Length, Width = drawn.Width, Height = height, Missing = word == Verdict.Refused ? [] : open,
         };
+    }
+
+    // Only the points that the true body has can prove a refusal. A round cut can remove each point that is as near as its true surface can be behind its
+    // facets. One point alone proves nothing.
+    private static IReadOnlyCollection<(double X, double Y, double Z)> Sure(KernelSolid solid, RoundFaces faces, IEnumerable<(double X, double Y, double Z)> points)
+    {
+        var cuts = solid.Polygons.Where(polygon => faces.Behind(polygon) > 0).Select(polygon => (Face: FlatGap.Face.Of([polygon]), Reach: faces.Behind(polygon) + FitTable.OnLimit)).ToList();
+        var left = points.ToHashSet();
+        foreach (var (face, _) in cuts)
+            left.ExceptWith(face.Pieces[0].Select(at => (at.X, at.Y, at.Z)));
+
+        // A point outside of the box of a facet, grown by the reach, is farther than the reach.
+        foreach (var (face, reach) in cuts)
+        {
+            var piece = face.Pieces[0];
+            var (lowX, highX) = (piece.Min(at => at.X) - reach, piece.Max(at => at.X) + reach);
+            var (lowY, highY) = (piece.Min(at => at.Y) - reach, piece.Max(at => at.Y) + reach);
+            var (lowZ, highZ) = (piece.Min(at => at.Z) - reach, piece.Max(at => at.Z) + reach);
+            left.RemoveWhere(at => at.X >= lowX && at.X <= highX && at.Y >= lowY && at.Y <= highY && at.Z >= lowZ && at.Z <= highZ
+                && DrawnPieces.FromPiece(new(at.X, at.Y, at.Z), face).Distance <= reach);
+        }
+
+        return left.Count > 0 ? left : [(0, 0, 0)];
     }
 
     private static IEnumerable<(double X, double Y)> Seen(IReadOnlyList<(double X, double Y, double Z)> placed) => placed.Select(point => (point.X, point.Y));

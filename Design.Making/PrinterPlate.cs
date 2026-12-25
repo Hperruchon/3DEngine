@@ -137,6 +137,8 @@ public sealed record PrinterPlate(double X, double Y, double Z, double CornerX, 
     private static List<(double X, double Y)> Hull(IEnumerable<(double X, double Y)> outline)
     {
         var points = outline.Distinct().OrderBy(point => point.X).ThenBy(point => point.Y).ToList();
+        if (points.Count < 2)
+            return points;
         var hull = new List<(double X, double Y)>();
         foreach (var side in new[] { points, Enumerable.Reverse(points) })
         {

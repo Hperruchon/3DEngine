@@ -107,10 +107,13 @@ public sealed class PlateAndWallTests
         using var objects = new PlantedObjects();
         var printer = await Printer(objects, [.. Plate, Value("cornerX", 0), Value("cornerY", 0)]);
         Assert.Equal("good", (await OnPlate(objects, printer, await objects.Bar(100, 0, 0, 0, 250))).Verdict);
-        var near = await OnPlate(objects, printer, await objects.Bar(256, 0, 0, 0, 10));
+        var disc = await objects.Bar(256, 0, 0, 0, 10);
+        var near = await OnPlate(objects, printer, disc);
         Assert.Equal(("not-verified", MakingReason.NearLimit), (near.Verdict, near.Reason));
         var lying = await Asked(objects, await Printed(objects, await objects.Bar(250, 0, 0, 0, 10), printer, (1, 0, 0)));
         Assert.Equal(("not-verified", MakingReason.NearLimit), (lying.Plate.Verdict, lying.Plate.Reason));
+        var open = await OnPlate(objects, await Printer(objects, Plate), disc);
+        Assert.Equal(("not-verified", "cornerX cornerY"), (open.Verdict, string.Join(' ', open.Missing.Select(item => item.Key))));
     }
 
     // Found by the review. The drawn top of a slanted bar is at 249.98 and the true one at 250.1. The drawn tip beside a round cut is above 256 and the true one is at 255.9.
@@ -131,6 +134,11 @@ public sealed class PlateAndWallTests
         var beside = (await Asked(objects, await Printed(objects, tip, await Printer(objects, [.. plate, Value("plateZ", 255.95)]), (-1, 0, 0)))).Plate;
         Assert.True(beside.Height > 255.95, $"{beside.Height}");
         Assert.Equal(("not-verified", MakingReason.NearLimit), (beside.Verdict, beside.Reason));
+
+        // The end of the block is at 256.02, and the true cut removes all of it. The drawn corner touches no facet of the cut.
+        var end = await objects.Cut(await objects.Block(0, 256.02, 0, 50, 0, 20), await objects.Bar(200, 315.9, 80, -10, 30));
+        var corner = (await Asked(objects, await Printed(objects, end, await Printer(objects, [.. plate, Value("plateZ", 256)]), (-1, 0, 0)))).Plate;
+        Assert.Equal(("not-verified", MakingReason.NearLimit), (corner.Verdict, corner.Reason));
     }
 
     // Each value that is absent, guessed or not confirmed takes the word "good" away, and the line names what is missing.

@@ -75,6 +75,8 @@ A person or an agent sees before the print if a part is too large for the printe
 - 2026-12-25: the code, the tests, the decision and the documents exist. The review is next.
 - 2026-12-25: the review found four errors, and each one is corrected with a test. A slanted top of a round bar gave a false `good` (high). A tip beside a round
   cut gave a false `refused` (medium). ADR-0615 item 7 now agrees with ADR-0307 (medium). A line that is `depends` names the absent corner (low).
+- 2026-12-25: the second look found that a torus stopped the query (high, from the correction), and that a corner near a round cut still gave a false `refused`
+  (medium). Both are corrected with a test.
 
 ## Outcome
 

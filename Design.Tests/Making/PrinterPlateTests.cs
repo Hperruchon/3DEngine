@@ -50,6 +50,9 @@ public sealed class PrinterPlateTests
     [Fact]
     public void The_Closed_Corner_Agrees_With_Each_Place_Of_The_Part()
     {
+        // No point of a torus is sure, so one point alone is its proof. It refuses nothing (found by the review: it stopped the query).
+        Assert.Equal(Verdict.Good, new PrinterPlate(10, 10, 10, 0, 0).Word([(0, 0)], 0).Word);
+
         foreach (var (x, y) in new[] { (8, 10), (10, 8), (9, 9) })
         foreach (var cx in new[] { 0, 2, 3 })
         foreach (var cy in new[] { 0, 1, 3 })

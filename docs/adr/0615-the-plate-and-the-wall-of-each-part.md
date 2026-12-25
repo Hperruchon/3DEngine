@@ -43,7 +43,7 @@ the process gives the plate and the least wall. `docs/design/sheets/nervures-fab
    tried. When none is found, the word is `depends`, with the reason "no turn found".
 4. **The size only.** `good` says nothing about a border, a support or how the part holds on the plate. The line says it in `notCounted`.
 5. **A round face.** The drawn facets of a body are inside or outside of its true surface. `good` needs the largest outline and the largest
-   height. `refused` needs a proof from the drawn points that the true body has: a round cut can remove the points at its edge. Between them the word is `not-verified`, with the reason "too near the limit". A mesh is made as it is drawn, so it has no such margin.
+   height. `refused` needs a proof from the drawn points that the true body has: a round cut can remove the points near its facets. Between them the word is `not-verified`, with the reason "too near the limit". A mesh is made as it is drawn, so it has no such margin.
 6. **The wall.** The thinnest wall is the one of `CheckWallsAndGaps`. A requirement of the person comes before the value `minWall` of the process. When no wall is found, the
    word is `not-verified`, and never `good`.
 7. **What is not known.** The rules of ADR-0613 stay. A value that is absent, or one that nobody confirmed, gives `not-verified`. A guess of the process gives `depends`. A
