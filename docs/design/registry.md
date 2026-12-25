@@ -160,7 +160,7 @@ A project and a namespace never have the name `Window`: `3DEngine.Vulkan` has a 
 | `Low`, `High` | decimal text or empty | the two sides. Guaranteed minimum = `Low`. Guaranteed maximum = `High` |
 | `Text` | text or empty | a value that is not a number |
 | `Unit` | text | from the list of section 10.2. "1" for a ratio |
-| `Condition` | text or empty | example: `25 % filling`, `7.4 V`, `20 C` |
+| `Condition` | text or empty | example: `full`, `part`, `7.4 V`, `20 C` |
 | `State` | text | one word of 3.2 |
 | `Source` | text | address, page, or the reason |
 | `Date` | text | yyyy-mm-dd |
@@ -215,13 +215,13 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 | `component` | `connectors[]`, `pins[]`, `links[]`, at most 120 pins | electronique §2.1 | electronique, `five/moteurs.txt` | `sts3215-7v4` and `sts3215-12v`, then the rest of the 15 of S5.7, with `sts3215-c046` and `xl330-m288` | S3.2 for a motor, S5.7 for the rest, S9.5 for the parts of a board |
 | `spring` | none | stiffness, damping, free length, largest force | pieces-reliees | "Autre" | S3.2 |
 | `transmission` | none | eta, etaBack, play | pieces-reliees | "Autre" | S3.2 |
-| `surface-pair` | none | frictionLow..High as one value `friction`, one value `bounce` | sol | PLA on PLA, and the pairs of sol §7 | S7.5 |
+| `surface-pair` | none | frictionLow..High as one value `friction`, one value `bounce` | sol | PLA on PLA at B5.4, then the pairs of sol §7 | B5.4, then S7.5 |
 | `footprint` | `pads[]` | circuit-imprime §4 | circuit-imprime | first set of circuit-imprime §5 | S9.3 |
 | `board-maker` | none | circuit-imprime §6 | circuit-imprime | two makers of circuit-imprime §6 | S9.7 |
 | `propeller` | none | table speed, thrust, torque | autres | one 254 mm propeller of the cases | later |
 
 - **A motor has one sheet** for mechanics and electricity: family `component`, kind `motor`, `servo` or `stepper`. The sheet of pieces-reliees and the sheet of electronique had two forms for one STS3215.
-- **Never a mean in `Low`.** A value from a study with a deviation has `Value` = mean, `Low` and `High` = mean minus and plus k x deviation, with k for 95 % of the parts and 95 % confidence (n = 5: 4.203). `Condition` holds n and the deviation. One test of the library calculates `Low` again and refuses `Low` = `Value`. (`faits-a-confirmer` 3.2 A.)
+- **Never a mean in `Low`.** A value from a study with a deviation has `Value` = mean, `Low` and `High` = mean minus and plus k x deviation, with k for 95 % of the parts and 95 % confidence (n = 5: 4.203). `Source` holds n and the deviation, because `Condition` is `full` or `part` for a print (ADR-0604 item 12). One test of the library calculates `Low` again and refuses `Low` = `Value`. (`faits-a-confirmer` 3.2 A.)
 - "PETG" is not a data sheet: two products of one maker differ by up to 1.8 in stiffness. A servo, an insert, a fuse and a coil have a maker and a model.
 - A motor sheet is good for its voltage only. The voltage is in `Condition`. Another voltage makes the values `supposed`.
 - The kinds of a component are the list of `electronique` 2.1. S9.5 adds four: `resistor` (ohm, tolerance, wattsMax), `led` (voltsLow, voltsHigh, ampsMax), `capacitor` (farad, voltsMax) and `header` (pins only). Before S9.5 they are refused.
@@ -718,12 +718,16 @@ Keys of the family `material`: `density`, `stiffnessInPlane`, `stiffnessAcross`,
 | stiffness for a bend, filling not known (25 % or more) | 893 | 1245 | 2910 | MPa |
 | strength in the plane, full | 31 | 35 | 39 | MPa |
 | strength across the layers, full | 28 | 31 | 34 | MPa |
+| slip between the layers, full | 14.3 | | | MPa |
 | strength in the plane, across, slip; part (25 % or more) or not known | 23.0, 14.8, 10.6 | | | MPa |
 | factor on a low strength until he measures | 0.66 | | | 1 |
 | strain, many bends | 0.465 | | | % |
-| strain at break | | | 3.127 | % |
+| strain at break | | | 3.128 | % |
+| side contraction (two directions, `resistance` B5) | 0.37 | | 0.43 | 1 |
 | softening | 54 | | 57 | C |
 | the calculation is valid up to | | | 40 | C |
+
+The sheet is `Design.Values/Library/material/pla-basic.json` (B5.4). It does not have the factor 0.66, because the study of the ABS parts was not read (`faits-a-confirmer` 3.3) and no key is for it: the row that calculates a strength multiplies the low strength by it. It has no `stiffnessInPlane` and no `stiffnessAcross` for `part`: `resistance` B5 uses 893 in all directions, but no study gives a number across the layers. S8 decides it.
 
 The high side of the density is our choice (state `chosen`): it is the value of the sheet, because a print has holes and is not denser than the full plastic. It has no low side. A check that needs the low weight takes the filling times 1240 (`pieces-reliees`, "Which mass"), else « ça dépend ». The same rule goes for each product of the store that has one density only.
 

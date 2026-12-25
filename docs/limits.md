@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 38 queries
+**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 39 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 33 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;

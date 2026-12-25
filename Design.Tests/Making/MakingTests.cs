@@ -60,7 +60,7 @@ public sealed class MakingTests
             var session = Session();
             DocumentFile.Create(session, path);
             var body = await Box(session);
-            Assert.Equal([new BodyMaking(body, null, null, null)], (await Making(session)).Bodies);
+            Assert.Equal([new BodyMaking(body, null, null, null, null, MakingMissing.NoMaterial)], (await Making(session)).Bodies);
 
             var sheet = await Applied(session, new AddDataSheetCommand { Sheet = Material });
             string[] fillings = ["15", "25", "25.0", "0", "100", "full"];
@@ -249,7 +249,7 @@ public sealed class MakingTests
         AddInstanceCommand Copy(double dx) => new() { SourceId = source, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = 0, Dz = 0 };
         var (one, two) = (await Applied(session, Copy(50)), await Applied(session, Copy(100)));
         await Applied(session, new SetBodyMaterialCommand { BodyId = source, Filling = "15" });
-        Assert.Equal([new BodyMaking(source, null, "15", source), new BodyMaking(one, null, "15", source), new BodyMaking(two, null, "15", source)], (await Making(session)).Bodies);
+        Assert.Equal(new[] { source, one, two }.Select(body => new BodyMaking(body, null, "15", source, null, MakingMissing.NoMaterial)), (await Making(session)).Bodies);
 
         await Applied(session, new SetBodyMaterialCommand { BodyId = one, Filling = "full" });
         var moved = await Applied(session, new TranslateCommand { BodyId = source, Dx = 1, Dy = 0, Dz = 0 });

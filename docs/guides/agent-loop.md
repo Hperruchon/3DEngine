@@ -126,11 +126,16 @@ refused, or an answer does not have its shape, the test fails.
 - **Read the walls of a hollow part.** `GetWallRange` takes a `bodyId` and gives the `thinnest` and the `thickest` flat wall, each with its `thickness`,
   a point on each face and the names of the two faces. When `complete` is false, an absent wall is not known. It does not see the thin place at
   a round: ask `CheckWallsAndGaps` too (ADR-0302).
-- **Give a body its material and its filling.** `AddDataSheet` copies a data sheet into the project: `sheet` is its JSON text, with `format` 1,
+- **Give a body its material and its filling.** `GetLibrary` gives the data sheets of the app, such as `pla-basic`, each one with its `text`.
+  `AddDataSheet` copies a data sheet into the project: `sheet` is this text, or your own JSON text, with `format` 1,
   `family` `material`, `key`, `version`, `name` and `values`. A value has `key`, `unit`, `state`, `source`, and `value`, `low` or `high` as decimal
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent
   field is not known. `SetDataValue` gives a value that a person typed or measured, and `RemoveDataValue` removes it. `GetMaking` gives each
-  body with the values in effect. Do not invent a value: a value that is not in the list is not known (ADR-0604).
+  body with the values in effect. Its field `condition` is `full` or `part`: use the
+  values of the sheet with this condition, or with none. Its field `missing` says why a value is absent, for example no material, or a filling
+  below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
+  before the factor 0.66.
+  Do not invent a value: a value that is not in the list is not known (ADR-0604).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
   result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).
