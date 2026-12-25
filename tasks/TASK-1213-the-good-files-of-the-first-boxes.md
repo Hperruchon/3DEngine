@@ -97,3 +97,4 @@ Self-review: WAITS
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-0-answers`. The three files, their tests and the five cases of the catch are written.
+- 2026-12-25: rebased on v0.700. Six planted errors in the files each made a test fail. The lists and the ledger entry are written.

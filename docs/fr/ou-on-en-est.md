@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.700.
+Mis à jour le 25 décembre 2026, à la version v0.701.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -109,6 +109,9 @@ est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la b
 - Une vis à tête conique dans un trou simple est encore dite « bonne », alors que sa tête dépasse.
 - Les contrôles refusent encore de bons objets : le cran et la fente de la première boîte sont vus comme des parois trop fines.
   La boîte est aussi trop longue à calculer pour l'ordre de montage.
+- La boîte à couvercle glissant et la boîte à charnière existent maintenant comme fichiers d'essai, avec leurs bonnes réponses. L'app ne dit pas
+  encore « bon » pour elles : elle dit « pas vérifié », et une liste dit quelle tâche enlève chaque réponse.
+- Une goupille serrée peut être « refusée » à tort selon le sens dans lequel le rond est dessiné. La cause n'est pas encore connue.
 - L'ordre de montage met les vis à la fin. Si une vis est cachée par une autre pièce, il dit « pas vérifié ».
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
 - La flèche qui déplace une face et la fenêtre « Export STEP... » n'ont jamais été essayées dans l'app ouverte. Leurs calculs ont

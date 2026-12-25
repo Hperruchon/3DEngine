@@ -46,7 +46,7 @@ public sealed class ObjectFileTests
     // A fault has the lines of its good file, and the lines of today.json that are its own.
     [NativeManifoldTheory]
     [MemberData(nameof(Faults))]
-    public async Task A_Planted_Fault_Is_Never_Good(string name, string fault)
+    public async Task A_Planted_Fault_Gets_Its_Word_Or_Waits_For_A_Row(string name, string fault)
     {
         using var file = await ObjectFile.Made(name, fault);
         var entry = Entry(name, fault);
