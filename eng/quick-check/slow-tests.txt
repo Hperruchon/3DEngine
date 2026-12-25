@@ -17,6 +17,9 @@ Design.Tests.Governance.WriteSetRangeTests | eng/write-set-check
 # The same design again from its commands: one hash on each system (promise 6 of the charter).
 Design.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geometry_And_Solved_Sketches_Gives_One_Hash | @design
 
+# The walls of the good lid and of a pin (row B1.2).
+Design.Tests.Fits.WallCaseTests.The_Good_Lid_And_A_Pin_Have_Their_Wall_And_A_Complete_Answer | Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs Design.Core/Queries/NearestPlaces.cs Design.Core/Queries/NearestPoints.cs
+
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
 Client.App.Tests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | Client.App

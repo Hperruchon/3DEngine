@@ -255,9 +255,9 @@ names. Do not read all of them.
 | [0247](0247-the-shelf-with-the-person-and-the-agent.md) | The shelf with the person and the agent - four window tests, the run of the owner, and the two gaps they found | Accepted | Window, agent, surface | 0185, 0187, 0246 | — |
 | [0248](0248-the-targets-of-the-review-of-a-fork.md) | The targets of the review of a fork | Accepted | Agent, surface | 0220, 0242 | — |
 | [0249](0249-a-change-of-the-limits-of-a-joint.md) | A change of the limits of a joint keeps the joint, its identifier and its value | Accepted | Contracts, assembly, agent | 0185, 0187, 0193 | — |
-| [0250](0250-the-print-measures-of-the-geometry.md) | The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies | Amended | Geometry, assembly, agent | — | 0252 |
+| [0250](0250-the-print-measures-of-the-geometry.md) | The print measures of the geometry - the thinnest wall of a body and the smallest gap between two bodies | Amended | Geometry, assembly, agent | — | 0252, 0299 |
 | [0251](0251-the-proposal-queue-in-the-session-layer.md) | The queue of the proposals is in the session layer, so a host with no surface shows a proposal | Accepted | Agent, clients | 0092 | — |
-| [0252](0252-the-limits-of-the-print-measures.md) | The limits of the print measures - a wall and a gap against the value of a requirement | Accepted | Geometry, assembly, agent | 0250 | — |
+| [0252](0252-the-limits-of-the-print-measures.md) | The limits of the print measures - a wall and a gap against the value of a requirement | Amended | Geometry, assembly, agent | 0250 | 0299 |
 | [0253](0253-the-rule-of-a-gap-in-the-pair-check.md) | The rule of a gap in the pair check - each pair that is apart against the value of a requirement | Accepted | Geometry, assembly, agent | 0182 | — |
 | [0254](0254-assumptions-and-intended-contacts.md) | An assumption is a requirement of its kind, and an intended contact that no joint declares is a record of the Document | Accepted | Contracts, assembly, agent | 0182, 0226 | — |
 | [0255](0255-a-screw-as-data.md) | A screw is data of the Document on the axis of a hole and the plane of its seat, with a table of ISO metric sizes and heads | Accepted | Contracts, assembly | — | — |
@@ -305,6 +305,7 @@ names. Do not read all of them.
 | [0400](0400-the-calculation-of-electricity-and-the-form-of-its-drawing.md) | The calculation of electricity has one module, and the wiring has no schematic | Accepted | Calculation, electricity | 0118 | — |
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Accepted | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | — |
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
+| [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Accepted | Geometry, assembly, calculation | 0250, 0252 | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

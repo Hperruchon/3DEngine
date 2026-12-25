@@ -19,7 +19,7 @@ affects:
   - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
   - Design.Core/Queries/GetDistanceQueryHandler.cs
   - Design.Core/Queries/GetAngleQueryHandler.cs
-  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Tests/Http/SchemaEndpointGateTests.cs
 enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 notes: Phase P0.267, TASK-0635. Register entry R-0053; the owner chose this exit on 2026-11-09 (TASK-0317).
@@ -45,7 +45,7 @@ exit "an ADR gives the units of results and outputs", with the change of `Design
    `Each_Number_Of_An_Output_Or_A_Result_Declares_One_Unit_Of_The_Vocabulary` holds it.
 3. **The units of today.** 19 fields get a unit: `CalibrateImage.scale` scale; the six fields of `GetBoundingBox`,
    `GetBodyInfo.distance` and `GetDistance.distance` length; `GetTessellation.vertexCount`, `triangleCount`,
-   `GetSketch.freedom` and `CheckPrintMeasures.contacts` count; `GetMassProperties.volume` volume; `GetAngle.cosine` and `sine`
+   `GetSketch.freedom` and `CheckWallsAndGaps.contacts` count; `GetMassProperties.volume` volume; `GetAngle.cosine` and `sine`
    cosine and sine; `GetSheet.width` and `height` length, in millimetres of the paper, as the parameters `x` and `y` of a view
    on a sheet already declare.
 4. **Out of this record.** A number inside an object or an array of a result, as the areas of `GetFaces`. It needs the nested

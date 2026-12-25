@@ -139,7 +139,8 @@ public static class HandlerCatalog
         new CheckPosesQueryHandler(), // ADR-0215, TASK-0524
         new CheckEnvelopeQueryHandler(), // ADR-0201, TASK-0500
         new CheckAssemblyOrderQueryHandler(), // ADR-0200, TASK-0499
-        new CheckPrintMeasuresQueryHandler(), // ADR-0250, TASK-0565
+        new CheckWallsAndGapsQueryHandler(), // ADR-0250, TASK-0565
+        new CheckFitsQueryHandler(), // ADR-0299, TASK-0660
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
     ];

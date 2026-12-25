@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 72 commands and 13 of the 34 queries
+**Promise 8, the same commands for all.** The window sends 45 of the 72 commands and 13 of the 35 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 27 commands have no place in the window:
 
 - bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -42,7 +42,9 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
 
 **Promise 9, nothing in silence.**
 
-- The check of a gap does not judge two bodies that touch or overlap, and it can still pass (ADR-0252 item 4, ADR-0253 item 2).
+- `CheckFits` gives a word for a gap between flat faces only. Round faces and an STL body are "not verified" (ADR-0299). The word is for the drawn place.
+  When two bodies have a function and also touch in another place, the word does not say it before the row B1.4.
+- The gap rule of `CheckInterference` does not judge two bodies that touch or overlap, and it can still pass (ADR-0253 item 2).
 - The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
 - The check of a screw and the check of its tool skip an imported mesh, and they do not say so.
 - The check of the order of assembly does not know the screws.

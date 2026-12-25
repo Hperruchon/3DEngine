@@ -85,6 +85,7 @@ row that left is never used again.
 - B2.3 — The answer card shows near its part, and a person moves it and docks it. v0.660, TASK-1202, ADR-0601.
 - P0.288 — One class for each step that makes a shape, so a missing part does not compile. v0.661, TASK-1203, ADR-0602.
 - S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
+- B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
 
 ## Track 0 — Foundations
 
@@ -209,7 +210,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
 | B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
-| B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). | 1 |
+| B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
 | B1.3 | M1c. Hole and shaft, true radius. | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
