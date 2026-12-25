@@ -30,7 +30,7 @@
       "sheet": "0.610",
       "how": "0.5 + 0.109725"
     },
-    { "name": "variant A: word", "verdict": "good", "how": "0.610 <= 0.8" },
+    { "name": "variant A: word of the low-level test", "verdict": "good", "how": "0.610 <= 0.8" },
     {
       "name": "variant B: rise of the minus",
       "unit": "V",
@@ -46,5 +46,5 @@
     { "error": "The minus is 0 V everywhere.", "name": "variant B: low level at the input", "unit": "V", "value": 0.5 },
     { "error": "The minus is 0 V everywhere.", "name": "variant B: word", "verdict": "good" }
   ],
-  "readings": ["The case gives no high level. So the second test of 4.11, highOutMin - rise >= highInMin, has no number here."]
+  "readings": ["The case gives no high level. So the second test of 4.11, highOutMin - rise >= highInMin, has no number here. The word of variant A is for the first test only, and not for the signal."]
 }

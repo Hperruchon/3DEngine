@@ -63,13 +63,14 @@ known formula can check needs one calculation only.
 - 2026-12-25: opened on the branch `s5-0-answers`.
 - 2026-12-25: the first calculation of the 43 cases.
 - 2026-12-25: each file says how its answers were checked. The 24 networks of ELE-16 were solved again with a second program.
+- 2026-12-25: the four findings of the review are corrected.
 
 ## Outcome
 
 Text for the ledger:
 
 - `Engine.Tests/Electric/Cases/` has 43 files: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and `DAT-119`. They hold
-  176 numbers, 73 words, 15 properties, 24 networks with their lowest and highest voltage, and 56 planted errors. No code reads them yet.
+  176 numbers, 72 words, 16 lists and properties, 24 networks with their lowest and highest voltage, and 56 planted errors. No code reads them yet.
 - The proof "Two sets of numbers agree" is there for 152 numbers: the number of the sheet, and the calculation of this task, which did not use
   the programs of the sheet. 24 numbers have one set, because the sheet does not give them. They are one line of arithmetic each.
 - ELE-16 has one set, from one agent. The sign rule and a search of all choices agree, and a second program solved the same networks again
@@ -100,4 +101,6 @@ Mechanical: the arithmetic of 4.2 to 4.12, and the form of the files.
 Judgement:  the choices of the list above, and the definition of the networks of ELE-16 and of the machine of ELE-35.
 Weakest:    ELE-16 has one agent and no program from outside. A person or another agent can solve one network of the file by hand.
 Self-review: the author compared each number with the sheet by a script, evaluated the written formulas by a second script, and solved the
-networks of ELE-16 again. This changed the text of ELE-16 and ELE-31. The review by another agent is not done yet.
+networks of ELE-16 again. This changed the text of ELE-16 and ELE-31. One review by another agent found no wrong number, 2 medium and 2 low
+findings, all corrected: a word "good" in ELE-22 and in ELE-26 that the inputs do not prove, and a planted error in ELE-18 and in ELE-06 that
+could not fail. A script now shows that each planted error names an answer of its file and differs from it.

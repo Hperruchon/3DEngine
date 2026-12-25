@@ -66,7 +66,6 @@
       "sheet": "45.4",
       "how": "A = 1.32875 W/m * 13.96271 K.m/W = 18.55294. rise = A*1.01965/(1 - 0.00393*A) = 20.4053 K, + 25"
     },
-    { "name": "5 A: word", "verdict": "good", "how": "45.4 C is below 54 C." },
     {
       "name": "5 A: published correlation, surface of the wire",
       "unit": "C",
@@ -85,6 +84,7 @@
     { "error": "The inside of the wire is forgotten on the high side.", "name": "5 A: high temperature", "unit": "C", "value": 43.4792697621 }
   ],
   "readings": [
+    "5 A has no word here. These numbers are for one wire alone, and a supply has two wires. Two wires together at 5 A reach 68 C on the high side, so a circuit with this current is not \"good\".",
     "The sheet does not give the emissivity or the values of the air for its correlation. With an emissivity of 0.9 and the values of dry air, the surface has the four numbers of the sheet within 1 % of the rise. The tolerance is 3 % of the rise. This number is a check from outside: the app never holds it."
   ]
 }

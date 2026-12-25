@@ -97,7 +97,7 @@
   "plantedErrors": [
     {
       "error": "The free current is left out of the needed voltage. The table then gives this speed with no load at 7.4 V.",
-      "name": "free speed",
+      "name": "speed of the sheet line at 0 % of the blocked torque",
       "unit": "deg/s",
       "value": 332.446808511
     }
