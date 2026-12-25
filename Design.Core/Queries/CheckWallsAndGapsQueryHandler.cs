@@ -4,6 +4,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Kernel;
+using Design.Values;
 
 namespace Design.Core.Queries;
 
@@ -154,7 +155,7 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         if (gapLimit is { } gapRequirement)
             limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, gap is null
                 ? contacts
-                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, gap.Gap < gapRequirement.Limit ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly), .. contacts]));
+                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, IsBelow(gap.Gap, gapRequirement.Limit) ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly), .. contacts]));
 
         return QueryHandlerResult.Success(new WallsAndGapsInfo(ids, walls, gap, contacts.Count, CheckBasis.Guaranteed, limits));
     }
@@ -175,20 +176,22 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
     }
 
     // ADR-0252 item 3: a wall below the limit fails, even when the search is not complete, because the wall exists. A wall at or
-    // above the limit passes when the search is complete, and is undecided when it is not, because a thinner wall can exist. A
-    // body with no wall passes.
-    internal static string WallOutcome(WallMeasure wall, double limit) => wall.Thickness switch
-    {
-        null => LimitCheck.Pass,
-        { } thickness when thickness < limit => LimitCheck.Fail,
-        _ => wall.Complete ? LimitCheck.Pass : LimitCheck.Undecided,
-    };
+    // above the limit passes when the search is complete, and is undecided when it is not, because a thinner wall can exist. ADR-0401
+    // item 4: so a body with no wall passes only when the search is complete.
+    internal static string WallOutcome(WallMeasure wall, double limit)
+        => wall.Thickness is { } thickness && IsBelow(thickness, limit) ? LimitCheck.Fail
+            : wall.Complete ? LimitCheck.Pass
+            : LimitCheck.Undecided;
 
-    // ADR-0252 item 4: the outcome of the check is the worst outcome of its items, with fail before undecided before pass.
+    // ADR-0401 item 5: a length on a limit counts as inside, as for a gap of CheckFits.
+    private static bool IsBelow(double length, double limit) => length < limit - FitTable.OnLimit;
+
+    // ADR-0252 item 4: the outcome of the check is the worst outcome of its items, with fail before undecided before pass. ADR-0401
+    // item 6: a check that measured nothing is undecided.
     internal static LimitCheck Verdict(Guid id, string measure, double limit, IReadOnlyList<LimitItem> items)
     {
         var outcome = items.Any(item => item.Outcome == LimitCheck.Fail) ? LimitCheck.Fail
-            : items.Any(item => item.Outcome == LimitCheck.Undecided) ? LimitCheck.Undecided
+            : items.Count == 0 || items.Any(item => item.Outcome == LimitCheck.Undecided) ? LimitCheck.Undecided
             : LimitCheck.Pass;
         return new LimitCheck(id, measure, limit, outcome, items, CheckBasis.DependsOnData);
     }
@@ -436,12 +439,12 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         return [.. Enumerable.Range(0, v.Count).Select(k => new NearestPoints.Piece([v[k], v[(k + 1) % v.Count], centre]))];
     }
 
-    // Item 2: the bodies of the measures. With no text, each live body in the order of the log (ADR-0250 item 2); else one identifier
-    // or more, separated by commas, each of a live body and each once.
+    // Item 2: the bodies of the measures. With no text, each live body in the order of the log (ADR-0250 item 2) that the person did not
+    // exclude (ADR-0401 item 7); else one identifier or more, separated by commas, each of a live body and each once.
     internal static (List<Guid>? Ids, ErrorDetail? Error) BodyList(Document document, string? text)
     {
         if (text is null)
-            return ([.. LogOrder.Bodies(document).Select(body => body.Handle.Id)], null);
+            return ([.. LogOrder.Bodies(document).Where(body => body.RoleOrPrint != BodyRecord.Excluded).Select(body => body.Handle.Id)], null);
 
         var ids = new List<Guid>();
         foreach (var item in text.Split(','))

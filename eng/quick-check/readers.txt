@@ -7,6 +7,7 @@
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
 Design.Tests.Data.DataSheetTests | Design.Tests/Data/Cases
+Design.Tests.Data.SheetLibraryTests | Design.Tests/Data/Cases/units.json Design.Tests/Mechanics/Cases Design.Values/Library
 Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases

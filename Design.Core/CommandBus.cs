@@ -289,7 +289,7 @@ public sealed class CommandBus
             if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
                 return refused;
 
-            edits = Follow.WithMakings(command, StepFollow.WithOrigins(edits));
+            edits = Follow.WithMakings(command, StepFollow.WithFaults(StepFollow.WithOrigins(edits)));
             Follow.Remember(command, edits);
             kept = true;
             var (result, events) = Commit(command, [edits], reversal: false, handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);

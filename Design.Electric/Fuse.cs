@@ -11,8 +11,11 @@ public readonly record struct FuseInAir(double Celsius, double Amps);
 // A fuse of one model. Rows go from the smallest percent to the largest one, and InAir from the coldest air to the hottest one.
 public sealed record FuseModel(double Amps, double MostVolts, double BreakingAmps, IReadOnlyList<FuseRow> Rows, IReadOnlyList<FuseInAir> InAir)
 {
-    // The largest current of the table that each fuse of this model supports for this time. The first row never opens it.
-    public double SafeAmps(double seconds) => Rows.LastOrDefault(row => row.ShortestSeconds >= seconds, Rows[0]).Percent / 100 * Amps;
+    // A row of the table with this time, 100 hours, or a longer one holds for ever.
+    private const double ForEver = 360000;
+
+    // The largest current that each fuse of this model supports for this time. With no row for it, the rating: a fuse always holds it.
+    public double SafeAmps(double seconds) => Rows.LastOrDefault(row => row.ShortestSeconds >= Math.Min(seconds, ForEver), new FuseRow(100, ForEver, ForEver)).Percent / 100 * Amps;
 
     // The time of the last row that the current reaches. Infinite: the fuse never opens.
     public double LongestSeconds(double amps) => LastRow(amps)?.LongestSeconds ?? double.PositiveInfinity;
@@ -71,7 +74,10 @@ public static class FuseCheck
     // "Refused": one row of the table says that the fuse opens during a peak. Warm air takes the same part from each current of the table.
     public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyList<CurrentPart> cycle, double air)
     {
-        CurrentPart[] parts = [.. cycle.Where(part => part.Seconds > 0)];
+        if (cycle.Any(part => !(part.Seconds >= 0 && double.IsFinite(part.Seconds) && double.IsFinite(part.Amps))) || cycle.Sum(part => part.Seconds) <= 0)
+            throw new ArgumentException("Each part of a cycle has a time and a current, and the cycle has a time above 0.");
+        // A motor that brakes gives its current back, and the fuse gets the same heat.
+        CurrentPart[] parts = [.. cycle.Where(part => part.Seconds > 0).Select(part => part with { Amps = Math.Abs(part.Amps) })];
         return EachModel(models, fuse => InAir(fuse, air) is not { } limit ? Verdict.NotVerified
             : parts.Any(part => StaysCold(fuse with { Amps = limit.Low }, parts, part.Amps)) ? Verdict.Good
             : fuse.Rows.Any(row => Peaks(parts, amps => CircuitChecks.AtMost(row.Percent, amps / fuse.Amps * 100)).Any(peak => peak.Seconds > row.LongestSeconds)) ? Verdict.Refused

@@ -45,7 +45,7 @@ public sealed class MakeIndependentCommandHandler : ICommandHandler, ICommandEnc
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No live body has the id '{make.BodyId}'. MakeIndependent names a live instance (ADR-0265 item 1).");
         if (instance.Source is null)
             return Failure(DiagnosticCodes.InstanceExpected, $"The body '{make.BodyId}' is not an instance, so it has a shape of its own already (ADR-0265 item 1).");
-        if (instance.Fault is { } fault)
+        if (instance.OwnFault() is { } fault)
             return Failure(fault.Code == DiagnosticCodes.InstanceSourceGone ? DiagnosticCodes.InstanceSourceGone : DiagnosticCodes.GeomBodyFaulted,
                 $"The instance '{make.BodyId}' has the fault {fault.Code}, so it has no shape to keep (ADR-0265 item 1).");
 

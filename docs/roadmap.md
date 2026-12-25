@@ -95,6 +95,8 @@ row that left is never used again.
 - P0.500 — The codebase review of 2026-12-25 is a record. v0.670, TASK-0806.
 - B4.3 — An agent can read the thinnest and the thickest flat wall of a part. v0.671, TASK-0663, ADR-0302.
 - B3.1 — A command makes a flat chamfer on the square edges of a body, and refuses each other edge with its reason. v0.672, TASK-0662, ADR-0301.
+- B5.4 — The app has the data sheet of the PLA with the source of each number, and a body uses only the values of its filling. v0.673, TASK-1207, ADR-0604.
+- P0.501 — A step, a check and an export have one rule for a body with a fault. v0.674, TASK-0807, ADR-0401.
 
 ## Track 0 — Foundations
 
@@ -137,6 +139,7 @@ This track removes each condition that blocks other work.
 | P0.293 | The slow tests of whole objects, of parallel load and of wide comparisons leave (the owner, 2026-12-24). A test of less than one second holds each rule that lost its last guard. Track 0. Done at v0.635 (TASK-0645). | 1 |
 | P0.296 | Five rules make the run fast (the owner, 2026-12-25; ADR-0291 item 6): what opens the way first, no answers far in advance, checks by the risk, small rows together, and no task or check that is not strictly necessary. The tool of the lanes holds the second one. Track 0. Done at v0.636 (TASK-0652). | 1 |
 | P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
+| P0.501 | One rule for a body with a fault, and a check that did not look does not pass. The findings E277 to E280, and E282, E283 and E286 in the check of the walls. Track 0. Done at v0.674 (TASK-0807). | 1 |
 
 ## Track P — The platform
 
@@ -279,7 +282,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
 | B5.2 | 5b. The lid made from the box, and the slide. | 5 |
 | B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |
-| B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". | 5 |
+| B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". Done at v0.673 (TASK-1207). | 5 |
 | B5.5 | S22. Shape of the catch in the lid step. | 5 |
 | B5.6 | S23. `CheckCatch`, saved question, result. | 5 |
 | B5.7 | S24. Card of the catch, slider "Pencher la boîte". | 5 |

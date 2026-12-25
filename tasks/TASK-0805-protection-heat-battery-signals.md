@@ -95,3 +95,6 @@ a signal can still be wrong.
     the source has the same current.
   - A wire between two motors in series had "0 A at most". It has no known limit now. 9,268,019 more circuits gave no current outside of the limits.
   - Warm air counts for the peaks, and the worst insulation is looked at in nine places.
+- 2026-12-25: `main` at v0.674 is in the branch. The reviewer found 1 high, 2 medium and 1 low finding in this correction. All are corrected: a table that starts
+  above 110 % proves only the rating, a braking motor heats the fuse too, a damaged number is refused, and a circuit with a load anywhere else than between
+  its two sides has the wide limit of all sources. 18,611,323 circuits and 856,484 good cycles gave no false answer.

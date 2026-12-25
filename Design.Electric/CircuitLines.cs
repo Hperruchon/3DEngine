@@ -104,19 +104,21 @@ public sealed class CircuitLines(CircuitRange range)
         Conductor touch = new(a, b, 0);
         var fault = Fault(touch);
         var joined = CircuitGraph.Groups(range.Nets, fault.Conductors.Select(wire => (wire.A, wire.B)).Concat(fault.Sources.Select(source => (source.Plus, source.Minus))));
-        var sources = Enumerable.Range(0, range.Sources.Count).Where(i => joined[range.Sources[i].Plus] == joined[range.Conductors[conductor].A]).ToArray();
-        // A motor that turns gives its current back into the fault. Each other load only takes current. So no conductor has more than all sources in a
-        // short circuit at their own pins, and these motors.
+        var sides = CircuitGraph.Groups(range.Nets, range.Conductors.Select(wire => (wire.A, wire.B)));
+        bool IsHere(int net) => joined[net] == joined[range.Conductors[conductor].A];
+        var sources = Enumerable.Range(0, range.Sources.Count).Where(i => IsHere(range.Sources[i].Plus)).ToArray();
+        bool IsBetween(Load load, SourceRange source) => sides[load.Plus] == sides[source.Plus] && sides[load.Minus] == sides[source.Minus];
+        // A motor that turns gives its current back into the fault. Each other load only takes current, as a resistance does. So no conductor of any
+        // circuit has more than all sources in a short circuit at their own pins, and these motors.
         double Back(Load load) => load.Kind == LoadKind.Ohm ? load.BackVolts / load.Amount : 0;
         double? Limited(double? amps, SourceRange source) => amps is null && double.IsInfinity(source.HighLimitAmps) ? null : Math.Min(amps ?? double.PositiveInfinity, source.HighLimitAmps);
         var turning = range.Loads.Sum(load => Back(load.Most));
-        // Loads hold the conductor on its two sides, for example a wire between two motors in series.
-        if (sources.Length == 0)
-            return new(0, null);
-        if (sources is not [var only])
+        // The limits below hold for one source, with each load from its plus side to its minus side. Two motors in series, a load beside a wire and a
+        // second source have the wide limit.
+        if (sources is not [var only] || full.Loads.Any(load => (IsHere(load.Plus) || IsHere(load.Minus)) && !IsBetween(load, range.Sources[only])))
         {
             double? all = turning;
-            foreach (var one in sources.Select(i => range.Sources[i]))
+            foreach (var one in range.Sources)
                 all += Limited(one.LowOhm > 0 ? one.HighVolts / one.LowOhm : null, one);
             return new(0, all);
         }
@@ -130,18 +132,10 @@ public sealed class CircuitLines(CircuitRange range)
         var top = source.HighVolts + range.Loads.Sum(load => load.Most.BackVolts);
         double? Most(Load load) => load.Kind switch { LoadKind.Ohm => top / load.Amount, LoadKind.Amps => load.Amount, _ => null };
         var sum = isInFault ? SourceAmps(fault) : 0;
-        var isOn = CircuitGraph.InALoopWithASource(fault with { Loads = full.Loads }).Loads;
-        for (var i = 0; i < isOn.Length; i++)
-        {
-            var (loads, conductors) = CircuitGraph.InALoopWithASource(fault with { Loads = [full.Loads[i]] });
-            // Two loads in series have a current only together, so the current of each one alone does not count it.
-            if (isOn[i] && !loads[0])
-                sum = null;
-            if (conductors[conductor])
-                sum += Most(full.Loads[i]);
-        }
+        foreach (var load in full.Loads)
+            if (CircuitGraph.InALoopWithASource(fault with { Loads = [load] }).Conductors[conductor])
+                sum += Most(load);
         // Second: what is behind the conductor takes at most the current of a short circuit from its far end to the other side of the source.
-        var sides = CircuitGraph.Groups(range.Nets, range.Conductors.Select(wire => (wire.A, wire.B)));
         var isOneSide = sides[a] == sides[b];
         var near = CircuitGraph.Groups(range.Nets, range.Conductors.Where((_, i) => i != conductor).Select(wire => (wire.A, wire.B)).Concat(isOneSide ? [(a, b)] : []));
         var (first, second) = (range.Conductors[conductor].A, range.Conductors[conductor].B);

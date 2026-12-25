@@ -1,13 +1,13 @@
 ---
 id: 0253
 title: The rule of a gap in the pair check - each pair that is apart against the value of a requirement
-status: Accepted
+status: Amended
 topic: Geometry, assembly, agent
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0182']
-amended-by: []
+amended-by: ['0401']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -45,8 +45,8 @@ for each choice below and records the other options.
    below the value fails; else it passes. An intended pair and the pair of a joint are judged too, because the value is a
    gap of the process, not of the design. A pair that touches or overlaps gets no item: the field `fault` of the pair judges
    an overlap (ADR-0182 item 5), as in ADR-0252 item 4.
-3. **The class and the outcome.** The check has the class `DependsOnData`, and its outcome is `fail` when an item fails, else
-   `pass`. The pairs, their classes and their faults do not change.
+3. **The class and the outcome.** The check has the class `DependsOnData`, and its outcome is `fail` when an item fails,
+   `undecided` when it has no item (ADR-0401 item 6), else `pass`. The pairs, their classes and their faults do not change.
 
 ## Alternatives considered
 
@@ -70,3 +70,4 @@ contract changes. The rule reuses the check of ADR-0252, so the two answers have
 
 - 2026-12-18 · TASK-0569 · Accepted: the recommended option for C1 and C2, under the autonomous order of the owner of
   2026-12-18. Amends ADR-0182 items 1 and 5.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 3: a check with no item is undecided.

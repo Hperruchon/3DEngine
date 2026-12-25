@@ -53,7 +53,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0109 |
-| R-0300 to R-0499 | S | none |
+| R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
 
@@ -161,6 +161,17 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 "ça dépend" and not the expected "bon" (B5.5, B5.6). A clip with a tooth on its arm has no law, so B5.10 gets "pas vérifié". The case STR-15 says
 "refused" for the clip with the undercut 1.5, and our exact bar gives 17.6 N for a tooth, below the 22.2 N of the hand.
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
+
+### R-0300 · A copy can lose its exact solid with no fault
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Commands/InstanceFollow.cs`, `Design.Core/Commands/AddInstanceCommandHandler.cs`, TASK-0807
+A copy that a person made from another copy reads that copy. When that other copy becomes independent or leaves, the owned kernel says "the source is gone",
+and the copy has no fault, so the window says "correct". The checks refuse or say "undecided", so no answer is false. A review saw 12 such bodies in
+700 random projects on 2026-12-25. The finding E281 of the review of 2026-12-25 is in the same place.
+Exit: the copy reads the live end of the chain of its source, or it has a fault that says why.
 
 ## Accepted compromises
 

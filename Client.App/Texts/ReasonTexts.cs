@@ -37,6 +37,7 @@ internal static class ReasonTexts
         Codes.GeomNativeOp => "reason.shape-failed",
         Codes.GeomBackendInit => "reason.backend",
         Codes.GeomBodyFaulted => "reason.body-faulted",
+        Codes.GeomOperandFaulted => "reason.made-from-faulted",
         Codes.GeomFacesFailed => "reason.faces-failed",
         Codes.ValBodyNameInvalid or Codes.SketchNameInvalid or Codes.DatumNameInvalid or Codes.SheetTitleInvalid => "reason.name-invalid",
         Codes.ValBodyRoleInvalid => "reason.role-invalid",

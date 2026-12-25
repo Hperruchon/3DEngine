@@ -32,6 +32,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.GeomBodyNotFound,      "Error",   "GEOM"),
         new(DiagnosticCodes.GeomNativeOp,          "Error",   "GEOM"),
         new(DiagnosticCodes.GeomBodyFaulted,       "Error",   "GEOM"), // ADR-0058 item 3, TASK-0184
+        new(DiagnosticCodes.GeomOperandFaulted,    "Warning", "GEOM"), // ADR-0401 item 1, TASK-0807
         new(DiagnosticCodes.GeomFacesFailed,       "Error",   "GEOM"), // ADR-0058 item 3, TASK-0184
         new(DiagnosticCodes.GeomBackendInit,       "Error",   "GEOM"),
         new(DiagnosticCodes.GeomQuaternionTooSmall, "Error",  "GEOM"),

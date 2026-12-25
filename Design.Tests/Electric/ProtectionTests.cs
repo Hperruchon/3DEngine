@@ -183,6 +183,14 @@ public class ProtectionTests
         // 60 s of 6 A in steps of 0.1 s are 60 s, also over the end of the cycle and with some steps of 7 A. A cycle with no pause has no end.
         CurrentPart[] steps = [.. Enumerable.Repeat(new CurrentPart(0.1, 6), 30), new(100, 1), .. Enumerable.Repeat(new CurrentPart(0.1, 7), 30)];
         Assert.Equal([Verdict.Refused, Verdict.Refused, Verdict.Refused, Verdict.Depends], [Of(steps), Of(new CurrentPart(0.01, 6)), Of(new(3, 6), new(0, 0), new(3, 6), rest), Of(new(5, 6), rest)]);
+        // A table that starts at 135 % says nothing about 134 %, so only the rating holds for ever. A motor that brakes heats the fuse too.
+        var late = fuse with { Rows = [.. fuse.Rows.Skip(1)] };
+        CurrentPart[] long134 = [new(9.5, 4.04), new(480, 0.5)];
+        Assert.Equal([Verdict.Depends, Verdict.Good, Verdict.Depends], [FuseCheck.Peaks([late], long134, 25), FuseCheck.Peaks([late], [new(1000, 2.9)], 25), FuseCheck.Peaks([late], [new(1000, 3.1)], 25)]);
+        Assert.Equal(Verdict.Refused, Of(new(6, -6), new(100, 1)));
+        Assert.Throws<ArgumentException>(() => Of());
+        Assert.Throws<ArgumentException>(() => Of(new(double.NaN, 19), rest));
+        Assert.Throws<ArgumentException>(() => Of(new(-1, 19), rest));
         // In air of 60 °C the fuse has 2.4 / 3 of each current, and at 40 °C nobody knows more. Above the last row of the sheet, nobody knows a number.
         Assert.Equal(Verdict.Depends, FuseCheck.Peaks([fuse], [peak, rest], 40));
         Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.NotVerified], [FuseCheck.Peaks([fuse], [new(0.14, 4.3), new(9, 0.8)], 60), FuseCheck.Peaks([fuse], [peak, rest], 60), FuseCheck.Peaks([fuse], [rest], 61)]);
@@ -300,12 +308,15 @@ public class ProtectionTests
         Assert.True(Math.Abs(most) > 8.4 / 0.22);
         Assert.True(new CircuitLines(new(5, [new(0, 2, 0.2, 0.2), new(1, 3, 0.2, 0.2), new(2, 4, 0.06, 0.06)], [strong], [.. back.Select(load => new LoadRange(load))])).ShortCircuit(2, 3, 4, 1, 2).Highest >= Math.Abs(most));
         // A wire between two motors in series: 8.4 V through 0.1 and 4 ohm, beside a fault with 0.1 ohm. The current of each motor alone is not there.
+        // No limit of one current holds there, so the answer is the one of the battery at its own pins: 8.4 / 0.1.
         var series = new CircuitLines(new(5, [new(1, 2, 0.1, 0.1), new(3, 4, 0, 0)], [battery], [new(new Load(1, 3, LoadKind.Ohm, 2)), new(new Load(4, 0, LoadKind.Ohm, 2))])).ShortCircuit(1, 2, 0);
-        Assert.Null(series.Highest);
-        // The same two motors, with a wire that a motor alone uses too.
-        ConductorRange[] three = [new(1, 2, 0.1, 0.1), new(3, 0, 0.1, 0.1)];
-        LoadRange[] stacked = [new(new Load(1, 4, LoadKind.Ohm, 2)), new(new Load(4, 3, LoadKind.Ohm, 2))];
-        Assert.True(new CircuitLines(new(5, three, [battery], stacked)).ShortCircuit(1, 2, 0).Highest is null or >= 8.4 / 4.2);
+        Assert.Equal(84, series.Highest!.Value, 1e-9);
+        // A heater beside a wire of its own side takes a part of the current around the wire: 8.4 V through 0.1, then 1.2 and 1 ohm side by side, and 0.01 ohm.
+        var around = new CircuitLines(new(4, [new(1, 2, 1.2, 1.2), new(2, 3, 0.01, 0.01)], [battery], [new(new Load(1, 2, LoadKind.Ohm, 1))])).ShortCircuit(1, 3, 0);
+        Assert.True(around.Highest >= 8.4 / (0.11 + 1.2 / 2.2));
+        // A second battery that only a motor joins to the first one.
+        CircuitRange two = new(5, [new(1, 2, 1, 1)], [battery, battery with { Plus = 3, Minus = 4 }], [new(new Load(3, 2, LoadKind.Ohm, 1)), new(new Load(2, 4, LoadKind.Ohm, 1))]);
+        Assert.Equal(168, new CircuitLines(two).ShortCircuit(0, 2, 0).Highest!.Value, 1e-9);
         // A motor that turns has 7.5 V and 0.1 ohm. When the pins of the battery touch, it sends 7.5 / 0.12 A back through its wire.
         var generator = new CircuitLines(new(3, [new(1, 2, 0.02, 0.02)], [battery with { LowOhm = 0.16 }], [new(new Load(2, 0, LoadKind.Ohm, 0.1, 7.5))])).ShortCircuit(0, 1, 0);
         Assert.True(generator.Highest >= 7.5 / 0.12);

@@ -328,9 +328,9 @@ None of these values gives a "bon" in boxes 1 and 2.
 # 4. DATA AND COMMANDS
 
 - No new command, no new record, no new diagnostic code. The values use `DataValue` and the data sheets of `registry.md` 3 (B2.1) in `Design.Values/Library/<family>/<key>.json`.
-- **Never put a mean in `Low`.** In the library, a value from a study with a deviation has `Value` = mean, `Low` and `High` from 3.2 A, state `published`, and `Condition` with n and the deviation. Example: `25 % filling, 2 walls, n 5, deviation 83.79`.
-- One test of the library reads each such condition and calculates `Low` again. It refuses `Low` equal to `Value`.
-- `Condition` is obligatory for friction ("smooth steel, dry, 30 to 70 N"), a servo ("7.4 V"), a fuse ("65 C") and a print ("full" or "25 % filling").
+- **Never put a mean in `Low`.** In the library, a value from a study with a deviation has `Value` = mean, `Low` and `High` from 3.2 A, state `published`, and `Source` with n and the deviation. Example: `25 % filling, 2 walls, layer 0.2, n 5, deviation 83.79`. `Condition` is `part` (B5.4: `registry.md` 12.1 and this line did not agree).
+- One test of the library reads each such source and calculates `Low` again. It refuses `Low` equal to `Value`.
+- `Condition` is obligatory for friction ("smooth steel, dry, 30 to 70 N"), a servo ("7.4 V"), a fuse ("65 C") and a print (`full` or `part`).
 - Outside its condition, a value is `supposed`.
 - Two versions of a servo are two sheets with two keys: `sts3215-7v4`, `sts3215-12v`, `sts3215-c046`.
 
