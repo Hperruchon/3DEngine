@@ -70,7 +70,7 @@ A5. BAR, CLIP, RIB: THE HELD END
 - The held end is never a perfect clamp. Our flat calculation on a body at least 2 h thick gives an extra length of 0.35 to 0.38 h.
 - Soft side: length L + 0.5 h and force x 0.9. Stiff side: length L and factor 1 / (1 - nu^2).
 - Body behind the root thinner than 2 h: use the law of the side arms if the arm lies in the plane of the plate and in the checked range. A tongue that bends out of the plate, and all the rest: "pas vérifié".
-- Strain factor at the root, bar between two round inner corners: 1.3 for each radius of at least 0.5 h. Calculated from L/h 5 to 40: 1.09 to 1.25 for radius 0.5 h, and 1.08 to 1.15 for radius h. So a larger radius gets no smaller factor. Smaller radius: "ça dépend", "Arrondis ce coin".
+- Strain factor at the root, bar between two round inner corners: 1.3 for a radius from 0.5 h to h. Calculated from L/h 5 to 40: 1.09 to 1.25 for radius 0.5 h, and 1.08 to 1.15 for radius h. So a larger radius gets no smaller factor. Smaller radius: "ça dépend", "Arrondis ce coin". Larger radius: "ça dépend" too, because nobody calculated one before S1.2. The review of S1.2 found a factor of 1.37 for radius 3 h at L/h 10: the round makes the part that bends shorter.
 - Undercut of a clip: low and high = undercut -/+ 0.25 (two printed sizes).
 - **Errors of the other sizes of a clip**, print not known: e = half of the width IT14 of this size. For 10 x 2 x 34: b 0.18, h 0.125, L 0.31. With a known making: the made sizes. Low force: b - e, h - e, L + e, then the 0.5 h with the drawn h. High force and high stretch: b + e, h + e, **L - e**.
 - **Stretch of a clip (high)** = 1.3 x 1.5 x h x undercut / L^2 x s, with the high sizes and the push of the closing `s` of `objects.md` 3.3, item 7. The closing force is the opening force divided by (1 - 1.5 a) of the same item.
@@ -82,11 +82,13 @@ A6. HOW THE APP FINDS LENGTH, WIDTH AND THICKNESS
    - Cut each exact polygon of KernelSolid by the plane. Keep the oriented segments, and join them by their exact end points. Keep the loop that touches the last one. Do not build the cap with PlanarBoolean.Cut: its cost grows with the square of the edges.
    - Compute area, center, second moments and farthest fibre from the segments. Use + - x / and sqrt only.
    - The root is the first section whose area is twice the last one, or the held face.
-   - Bend = sum of M m / (E I) plus 1.2 V v / (G A). This covers a taper, a T and a tube.
+   - Bend = sum of M m / (E I) plus V v / (G x shear area). This covers a taper, a T and a tube. The shear area of a rectangle is A / 1.2. A T or a tube has less: S4.1 calculates it. A neck between two planes is not in the sum: S4.1 looks for it.
 3. Automatic list: pairs of parallel opposite faces with material between them. One held edge = tongue. Two opposite = bridge. Three = wall of an open box. Four = panel. CheckPrintMeasures gives only the thinnest wall of a body: use it as a test of this list.
 
 A7. LIMITS
 - L/h at least 5: bar with its shear part. 3 to 5: same, with "large marge". Below 3: "pas vérifié", propose level 5.
+- The thickness and the width change by at most 1 for each 6 of the length. Above, at a shoulder: "pas vérifié". The corners of the thick part carry nothing, so the bar is softer than the sum of its sections: 2 to 17 % in eight cases of the review of S1.2. A bar that changes needs 41 sections, and its high side has 4 % more.
+- A flange of a T is at most L/10 wide. Above: "pas vérifié". S4.1 checks it, because a wide thin flange does not carry on its full width: a flange 100 wide on a bar of 200 bends 14.5 % more than the sum. The end of a thin flange counts as a shoulder. L/10 is a choice between L/50 with no error and L/5.
 - P L^2 / (E I) at most 0.4: the simple formula is at most 1.8 % too large. Above: "pas vérifié".
 - Centers of the sections not on a line within L/20; a hole larger than half of a section; a force beside an open section; more than one piece: "pas vérifié".
 - If the person does not know "posé" or "tenu", use both. They differ by 5 for a spread load and by 4 for a middle load.

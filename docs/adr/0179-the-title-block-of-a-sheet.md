@@ -26,6 +26,7 @@ affects:
   - Client.App/SheetPlacement.cs
   - Client.App/SessionSheets.cs
   - Design.Tests/Drawing/SheetTitleTests.cs
+  - Design.Core/HistoryKinds/SheetKind.cs
 enforced-by: Design.Tests/Drawing/SheetTitleTests.cs
 notes: R30i. The answers Q4 A to Q7 A of the codebase review of 2026-11-20, by the standing order of the owner of 2026-11-20.
 ---
@@ -179,3 +180,4 @@ The answers Q4 to Q7 do not decide these points. The session took the smallest o
   character with no width the width of "@" and says that a view goes over the block (E229); item 7 writes "%" as "%%%" in DXF
   (E228) and clips each text of the page to its cell (V224); "Bad" names the font of the DXF file (E228); `affects` names
   `Client.App/SessionSheets.cs`, whose copy of a sheet reads the block of the event (V223).
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

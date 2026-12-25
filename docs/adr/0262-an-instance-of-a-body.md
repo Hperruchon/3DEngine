@@ -23,6 +23,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Tests/Commands/InstanceTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/InstanceTests.cs
 notes: Row P20, first part P20a, TASK-0578. The owner answered Q0 to Q4 with "all a" on 2026-12-18. The session split the row in P20a and P20b.
 ---
@@ -94,3 +95,4 @@ The owner answered five questions on 2026-12-18 with "all a":
 ## History
 
 - 2026-12-18 · TASK-0578 · Accepted.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

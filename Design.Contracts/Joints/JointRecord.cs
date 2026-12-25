@@ -24,7 +24,7 @@ public sealed record JointRecord(
     JointLimits? Limits,
     string State = "tight",
     string Alignment = "opposite",
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AsPlaced = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AsPlaced = false) : IDesignRecord
 {
     // ADR-0194 item 1: a tight joint gives the placement of its child; a loose joint keeps its record, its connectors, its value
     // and its intended pair, and gives no placement.

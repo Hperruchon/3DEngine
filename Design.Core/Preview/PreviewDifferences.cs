@@ -141,8 +141,8 @@ internal sealed class PreviewPlan
     public static PreviewPlan Of(
         IReadOnlyCollection<BodyRecord> bodiesBefore,
         IReadOnlyCollection<BodyRecord> bodiesAfter,
-        IReadOnlyCollection<SketchRecord> sketchesBefore,
-        IReadOnlyCollection<SketchRecord> sketchesAfter)
+        IReadOnlyList<Guid> addedSketches,
+        IReadOnlyList<Guid> changedSketches)
     {
         var was = bodiesBefore.ToDictionary(body => body.Handle.Id);
         var now = bodiesAfter.ToDictionary(body => body.Handle.Id);
@@ -172,17 +172,10 @@ internal sealed class PreviewPlan
                 pairs.Add(Order(x, y));
         }
 
-        var sketchWas = sketchesBefore.ToDictionary(sketch => sketch.Id);
-        var sketches = sketchesAfter
-            .Where(sketch => !sketchWas.TryGetValue(sketch.Id, out var old) || !SketchContent.Same(old, sketch))
-            .Select(sketch => sketch.Id)
-            .OrderBy(id => id)
-            .ToList();
-
         return new PreviewPlan
         {
-            Sketches = sketches,
-            SketchesBefore = sketches.Where(sketchWas.ContainsKey).ToHashSet(),
+            Sketches = [.. addedSketches.Concat(changedSketches).OrderBy(id => id)],
+            SketchesBefore = changedSketches.ToHashSet(),
             Measured = [.. added.Concat(changed.Select(body => body.Handle.Id)).OrderBy(id => id)],
             MeasuredBefore = newSolid,
             SameSolid = same,
@@ -349,14 +342,11 @@ internal static class SketchContent
 // joint that the commands add or remove is not a change of limits. The list is in the order of the joint identifiers.
 public sealed record LimitChange(Guid JointId, string Kind, Guid ChildBodyId, JointLimits? Before, JointLimits? After)
 {
-    public static IReadOnlyList<LimitChange> Of(IReadOnlyCollection<JointRecord> before, IReadOnlyCollection<JointRecord> after)
-    {
-        ArgumentNullException.ThrowIfNull(before);
-        ArgumentNullException.ThrowIfNull(after);
-        var was = before.ToDictionary(joint => joint.Id);
-        return [.. after
-            .Where(joint => was.TryGetValue(joint.Id, out var old) && !Equals(old.Limits, joint.Limits))
-            .OrderBy(joint => joint.Id)
-            .Select(joint => new LimitChange(joint.Id, joint.Kind, joint.ChildBodyId, was[joint.Id].Limits, joint.Limits))];
-    }
+    // The changed joints come in the order of their identifiers.
+    public static IReadOnlyList<LimitChange> Of(IReadOnlyList<(JointRecord Before, JointRecord After)> changed) =>
+    [
+        .. changed
+            .Where(pair => !Equals(pair.Before.Limits, pair.After.Limits))
+            .Select(pair => new LimitChange(pair.After.Id, pair.After.Kind, pair.After.ChildBodyId, pair.Before.Limits, pair.After.Limits)),
+    ];
 }

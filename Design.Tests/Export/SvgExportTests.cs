@@ -206,8 +206,8 @@ public sealed class SvgExportTests : IDisposable
         var mesh = new BodyHandle(Guid.NewGuid());
         var sheet = new SheetRecord(Guid.NewGuid(), "Sheet 1", "A3", false, false, [new SheetView(Guid.NewGuid(), Front, 1, 1, 100, 200)], []);
         var document = new Document();
-        document.AddBody(new BodyRecord(mesh, ImportStlCommandHandler.MeshKind));
-        document.AddSheet(sheet);
+        document.AddRecord(new BodyRecord(mesh, ImportStlCommandHandler.MeshKind));
+        document.AddRecord(sheet);
 
         var (content, skipped, error) = SvgExport.Write(document, sheet.Id);
         var (none, _, missing) = SvgExport.Write(document, Guid.NewGuid());

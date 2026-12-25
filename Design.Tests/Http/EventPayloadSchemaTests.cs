@@ -119,6 +119,18 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         foreach (var step in new Command[] { new RemoveGroupCommand { BodyGroupId = group }, new UndoCommand(), new RedoCommand() })
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
+        // A function with typed limits and one with none, a change, a removal, then an undo and a redo, so that each event of a fit
+        // comes with each optional field once as null (ADR-0298 item 1, TASK-0659).
+        var fitted = await host.Session.Apply(new AddFitCommand { Function = "slide-wide", Faces = $"face:{cube}:+x,face:{pair}:-x,face:{cube}:-x,face:{pair}:+x", Minimum = 0.1, Maximum = 0.2, Source = "S" });
+        Assert.True(fitted.Outputs.TryGet<Guid>("fitId", out var fit));
+        foreach (var step in new Command[]
+        {
+            new SetFitCommand { FitId = fit, Function = "rest", Faces = $"face:{cube}:+z,face:{pair}:-z" },
+            new RemoveFitCommand { FitId = fit },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
         // Finding T217 of the codebase review of 2026-12-18 (b) (TASK-0601): a slider as placed, its limits, a value, a move of
         // its parent that the child follows, its removal, then an undo and a redo, so that each joint event comes with "limits"
         // once absent and once present (ADR-0193 item 6, ADR-0231 item 1, ADR-0232 item 1).
@@ -144,7 +156,7 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(
             ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
-                "datum.changed", "datum.created", "datum.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed",
+                "datum.changed", "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed",
                 "requirement.changed", "requirement.created", "requirement.removed",
                 "sketch.changed", "sketch.created", "sketch.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));

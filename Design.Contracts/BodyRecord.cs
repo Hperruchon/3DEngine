@@ -35,8 +35,11 @@ public sealed record BodyRecord(
     BodyPlacement? Placement = null,
     string? Role = null,
     BodyOrigin? Origin = null,
-    Guid? Source = null)
+    Guid? Source = null) : IDesignRecord
 {
+    // ADR-0297 item 1. Explicit, so the JSON of a body does not change.
+    Guid IDesignRecord.Id => Handle.Id;
+
     // The key of the solid in the backend (ADR-0037 item 2): each read of a solid uses it.
     public Guid GeometryKey => Geometry ?? Handle.Id;
 

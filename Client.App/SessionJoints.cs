@@ -7,7 +7,7 @@ namespace Client.App;
 
 // ADR-0199 item 1 (phase R23, TASK-0497): the joints of the session in the window, as SessionSheets holds the sheets. One read gives
 // the joints and the subscription, so no joint is missed. The events joint.created and joint.changed carry the whole record
-// (CommandBus.JointFields), so the window needs no query: the action of the subscription runs inside the commit and only puts the
+// (JointKind of Design.Core), so the window needs no query: the action of the subscription runs inside the commit and only puts the
 // record in a queue, and the render loop calls Apply.
 internal sealed class SessionJoints : IDisposable
 {
@@ -38,7 +38,7 @@ internal sealed class SessionJoints : IDisposable
     {
         if (record.Payload is not IReadOnlyDictionary<string, object?> payload)
             return;
-        // ADR-0235 item 9: group.created carries the whole record (CommandBus.GroupFields), and a record never changes.
+        // ADR-0235 item 9: group.created carries the whole record (GroupKind of Design.Core), and a record never changes.
         if (payload.GetValueOrDefault("groupId") is Guid group)
         {
             if (record.Kind == "group.created")
@@ -62,7 +62,7 @@ internal sealed class SessionJoints : IDisposable
         }
     }
 
-    // The record of the fields of the event (CommandBus.JointFields).
+    // The record of the fields of the event (JointKind of Design.Core).
     private static JointRecord Record(Guid id, IReadOnlyDictionary<string, object?> payload) => new(
         id,
         (string)payload["kind"]!,

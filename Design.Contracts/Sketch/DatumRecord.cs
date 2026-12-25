@@ -21,4 +21,4 @@ public sealed record DatumFault(string Code, string Message);
 // ADR-0051 item 4: the record of one datum in effect. A record never changes: a change
 // gives a new record with the same identifier. The frame is a projection of the log, and
 // Fault is null when the last resolution succeeded. Name is null until a name is given.
-public sealed record DatumRecord(Guid Id, string? Name, DatumReference Reference, DatumFrame Frame, DatumFault? Fault);
+public sealed record DatumRecord(Guid Id, string? Name, DatumReference Reference, DatumFrame Frame, DatumFault? Fault) : IDesignRecord;

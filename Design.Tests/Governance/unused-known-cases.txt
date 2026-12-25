@@ -157,6 +157,9 @@ Design.Electric.Load : used by row S5.6
 Design.Electric.LoadKind : used by row S5.6
 Design.Electric.Source : used by row S5.6
 Design.Electric.Wire : used by row S5.6
+Design.Mechanics.Bars.Bar : used by row S4.1
+Design.Mechanics.Bars.BarSection : used by row S4.1
+Design.Mechanics.Bars.EndBend : used by row S4.1
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6
@@ -166,6 +169,14 @@ Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.DecimalText : used by row B2.1
+Design.Values.FitRange : used by row B1.2
+Design.Values.FitTable.Below(int?, int?) : used by row B1.2
+Design.Values.FitTable.Grades : used by row B1.2
+Design.Values.FitTable.Hole(int?) : used by row B1.2
+Design.Values.FitTable.Limits(string, double) : used by row B1.2
+Design.Values.FitTable.OnLimit : used by row B1.2
+Design.Values.FitTable.Range(string, double) : used by row B1.2
+Design.Values.FitTable.WideDeviations : used by row B1.2
 Design.Values.LowHigh : used by row B1.2
 Design.Values.Units : used by row B2.1
 Design.Values.ValueState : used by row B1.2

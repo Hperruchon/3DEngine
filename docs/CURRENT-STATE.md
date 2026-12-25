@@ -1280,3 +1280,57 @@ A person sees no change in the app, and the form of a saved file does not change
 Three planted faults of three made their gate fail: `Math.Pow`, a package, and a reference to `Design.Mechanics`. A review by another agent found
 3 medium and 5 low findings. Seven are corrected, and the task gives the reason for the other one. It accepted ADR-0400. New tests: 0 (two gates
 read one more project). New diagnostic codes: 0. These results are local, on Windows.
+
+## v0.656 — One description for each kind of record (P0.287, TASK-0657)
+
+A person sees no change in the app, and no byte of a saved project changes (ADR-0297).
+
+- A result of a command gives one list of changed records, in place of 25 lists. The Document holds each kind in one form.
+- `Design.Core/HistoryKinds/` has one description for each of the eleven kinds, and `RecordKinds.All` lists them. The command bus, the
+  history, the fork and the differences of a preview read them. The document file holds commands only, so it did not change.
+- `CommandBus.cs` names no kind: 609 lines in place of 1,559. What follows in a step (instances, joints) is in `StepFollow.cs`.
+- `RecordKindsTests` adds a kind that exists only in the tests, with one file and one line: undo, redo, save, open, fork and preview work.
+  A kind with no line in the list fails a test, and so does an event with no line in `/schema/events`.
+
+Proofs, on Windows only. The eight old projects give the same events, byte for byte, at the open, at each undo and at each redo as v0.649. The
+determinism hash is the one of v0.649. The time of a command, v0.649 then now, in microseconds, median of 8 alternate runs: `NoOp` 3.5 and 2.2;
+add, undo and redo of a requirement 2.7 and 2.1; a point of a sketch 10.1 and 9.7; a placement among 100 boxes 22.1 and 21.1. The opens of
+six old projects take between 5.4 % less and 0.2 % more.
+
+Nine planted faults of nine made a test fail. A review by another agent found no critical, no high, 2 medium and 5 low findings. All are corrected, and
+it accepts ADR-0297. The app was not started by hand. New tests: 19. New diagnostic codes: 0.
+
+## v0.657 — A bar has its laws, with a low side, a high side and a word (S1.2, TASK-1613)
+
+The app looks and works as before. No program uses the laws yet: `CheckBending` (S4.1) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Bars/Bar.cs` gives how far a held bar bends and shears, its largest stress, how much a pull makes it longer, the longer
+  length and the corner factor of a real held end, and the word of an effect below a limit.
+- Outside the range of a law the answer has no number: a length below 3 times the thickness, a load `F L^2 / (E I)` above 0.4, a shoulder, a thin
+  body behind the held end, a force that can push the other way. A corner radius outside 0.5 to 1 thickness has no high side.
+- Only a rectangle can make a section today. S4.1 adds the others, checks a wide flange (sheet A7) and looks for a neck between two sections.
+- `LowHigh` has a square root. No bar law needs it. Only the judge of the large bend in the tests uses it today, and S1.3 needs it for the sudden stop.
+- The sheet `resistance` is corrected. A5: the factor 1.3 is for a radius from 0.5 h to h. A6: the factor 1.2 of the shear is for a rectangle only.
+  A7: a shoulder has no number.
+
+The cases STR-13 and STR-17 to STR-20 pass. The large bend (loads 1 and 2 of STR-18) is calculated in the test and not in the module, because the app
+gives no number above 0.4. Twenty-three planted faults of twenty-three made a test fail. New tests: 34. The test list holds 4497 (2852 in `Design.Tests`).
+Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. These results are local, on Windows. The pipeline
+compares the fixed hash on the three systems after the merge.
+
+## v0.658 — The function of a gap is saved, and one table gives its range (B1.1, TASK-0659)
+
+The window shows no change. An agent and a script can say what the gap between two faces is for (ADR-0298). No check reads it yet.
+
+- `AddFit`, `SetFit` and `RemoveFit` write the record `FitRecord`: one of ten functions, two faces, two optional opposite faces, and optional
+  typed limits. `GetFits` gives each record and its class of the standard, for example H11/c11.
+- `FitTable` in `Design.Values` holds the cells of the standard. A test compares each cell with the file that was read before the code. A size
+  above the table has no range: the answer is "not verified". Only tests use the table now; `CheckFits` (B1.2) is its first program.
+- A face that is on a body and on its copy is refused, because the name does not say which body. A copy that comes after the function
+  makes the name double: `CheckFits` must answer "not verified".
+
+Proofs, on Windows only. FIT-101, 102, 103, 105 and 107 give their answers. Fourteen planted faults of fourteen made a test fail, with one for
+each planted error of the five cases. The function survives undo, redo, save and open, and the eight old projects open with the same
+design. A review by another agent found no critical, no high, 2 medium and 4 low findings. All are corrected, and it accepts ADR-0298. The app
+was not started by hand. This task did not read a run of main. New tests: 54. New diagnostic codes: 3 (`E-FIT-INVALID`, `E-FIT-NOT-FOUND`,
+`E-FIT-ID-IN-USE`).

@@ -47,7 +47,7 @@ public class DocumentWriteGateTests
 
     // The reads of the internal scope. Each other internal or public method of the Document is a write, so a new method is a
     // write until this list names it.
-    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "HasBody" };
+    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "FindRecord" };
 
     internal static HashSet<string> WriteMethods() => typeof(Document)
         .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
@@ -60,8 +60,8 @@ public class DocumentWriteGateTests
     {
         var methods = WriteMethods();
         Assert.Contains("AppendCommand", methods);
-        Assert.Contains("AddBody", methods);
-        Assert.DoesNotContain("HasBody", methods);
+        Assert.Contains("AddRecord", methods);
+        Assert.DoesNotContain("FindRecord", methods);
     }
 
     [Fact]
@@ -91,15 +91,15 @@ public class DocumentWriteGateTests
 
     // The scanner on its own cases, so that a pass of the gate above is evidence.
     [Theory]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { d.AddBody(null!); } }", true)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { d.AddRecord(null!); } }", true)]
     [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { d?.AppendCommand(null!); } }", true)]
-    [InlineData("Design.Core/Features/Regeneration.cs", "class H { void F(Document d) => d.ReplaceBody(null!); }", true)]
-    [InlineData("Design.Core/CommandBus.cs", "class H { void F(Document d) { d.AddBody(null!); } }", false)]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { // d.AddBody(x);\n void F() { } }", false)]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { var b = d.HasBody(default); } }", false)]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d, List<BodyRecord> r) { r.ForEach(d.AddBody); } }", true)]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { Action<BodyRecord> a = d.AddBody; } }", true)]
-    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { string F() => nameof(Document.AddBody); }", false)]
+    [InlineData("Design.Core/Features/Regeneration.cs", "class H { void F(Document d) => d.ReplaceRecord(null!); }", true)]
+    [InlineData("Design.Core/CommandBus.cs", "class H { void F(Document d) { d.AddRecord(null!); } }", false)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { // d.AddRecord(x);\n void F() { } }", false)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { var b = d.FindRecord(null!, default); } }", false)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d, List<BodyRecord> r) { r.ForEach(d.AddRecord); } }", true)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { void F(Document d) { Action<BodyRecord> a = d.AddRecord; } }", true)]
+    [InlineData("Design.Core/Queries/GetBodiesQueryHandler.cs", "class H { string F() => nameof(Document.AddRecord); }", false)]
     public void The_Scan_Finds_A_Call_Of_A_Write_Method_Outside_The_CommandBus(string path, string source, bool offence)
     {
         var offences = Offences([(path, source)], WriteMethods());
@@ -114,7 +114,7 @@ public class DocumentWriteGateTests
             if (path == Bus || path == "Design.Contracts/Document.cs")
                 continue;
 
-            // Each member name, in a call or as a method group (`list.ForEach(d.AddBody)`), but not in `nameof`.
+            // Each member name, in a call or as a method group (`list.ForEach(d.AddRecord)`), but not in `nameof`.
             var tree = CSharpSyntaxTree.ParseText(source, path: path);
             foreach (var node in tree.GetRoot().DescendantNodes())
             {

@@ -7,7 +7,7 @@ date: 2026-09-25
 supersedes: []
 superseded-by: []
 amends: ['0012']
-amended-by: ['0028', '0031', '0033', '0037']
+amended-by: ['0028', '0031', '0033', '0037', '0297']
 affects:
   - Design.Contracts/Document.cs
   - Design.Contracts/Handlers/ICommandHandler.cs
@@ -95,3 +95,4 @@ of the reference direction between the render projection and `Design.Contracts` 
 - 2026-10-28 · TASK-0100 · ADR-0033 amends item 5: the sketch events of a commit come after its body events.
 - 2026-10-29 · TASK-0108 · ADR-0037 amends the consequence of the render state: a live handle can point at a new solid after a
   rebuild, so a client keys a mesh by the geometry key of the body.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 2: a consumed body is a removal in the list `CommandHandlerResult.Changes`, in place of `ConsumedBodies`. The rule does not change.

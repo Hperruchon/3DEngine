@@ -1,6 +1,9 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
+using Design.Contracts.Joints;
+using Design.Contracts.Sketch;
 using Design.Core.Assets;
+using Design.Core.HistoryKinds;
 using Design.Core.Hosting;
 
 namespace Design.Core.Preview;
@@ -38,7 +41,8 @@ public static class DocumentFork
         => Run(source, commands, backends, assets, ct, shapes, PreviewWork.Most);
 
     // ADR-0188 item 8 (phase P16, TASK-0463): checkWork is the bound of the sum of the work of the checks of the preview. The
-    // host gives PreviewWork.Most; a test gives a smaller bound, so a few small bodies pass it.
+    // host gives PreviewWork.Most; a test gives a smaller bound, so a few small bodies pass it. kits makes the parts of the session of
+    // the fork, or null for the default engine; a test gives a kit with one more kind of record (ADR-0297 item 5).
     internal static async Task<ForkResult> Run(
         ForkSource source,
         IReadOnlyList<Command> commands,
@@ -46,7 +50,8 @@ public static class DocumentFork
         IAssetSource? assets,
         CancellationToken ct,
         int shapes,
-        long checkWork)
+        long checkWork,
+        Func<IGeometryBackend, DesignKit>? kits = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(commands);
@@ -55,22 +60,21 @@ public static class DocumentFork
         var results = new List<CommandResult>(commands.Count);
         int? failedIndex = null;
         string? failedCode = null;
-        BodyDifferences bodies;
         PreviewPlan plan;
         PreviewValues after;
+        RecordDifferences records;
         (IReadOnlyList<PreviewShape> Shapes, int LeftOut)? drawn = null;
         IReadOnlyList<Features.DependantEntry> dependants = [];
-        IReadOnlyList<LimitChange> limits = [];
         // ADR-0188 item 8 (phase P16, TASK-0463): one bound of the work of the checks for the two sides of the preview.
         var work = new PreviewWork(checkWork);
 
         var backend = backends();
         try
         {
-            var session = await Replay(source, backend, assets, ct).ConfigureAwait(false);
+            var session = await Replay(source, backend, assets, kits, ct).ConfigureAwait(false);
             try
             {
-                var (bodiesBefore, sketchesBefore, jointsBefore) = await session.Read(Records, ct).ConfigureAwait(false);
+                var before = await session.Read((document, _) => RecordDifferences.Copy(session.Kinds, document), ct).ConfigureAwait(false);
 
                 for (var i = 0; i < commands.Count; i++)
                 {
@@ -95,18 +99,16 @@ public static class DocumentFork
                     }
                 }
 
-                var (bodiesAfter, sketchesAfter, jointsAfter) = await session.Read(Records, ct).ConfigureAwait(false);
-                // ADR-0249 item 4 (phase K31, TASK-0564): the joints whose limits the commands change.
-                limits = LimitChange.Of(jointsBefore, jointsAfter);
-                bodies = BodyDifferences.Of(bodiesBefore, bodiesAfter);
-                plan = PreviewPlan.Of(bodiesBefore, bodiesAfter, sketchesBefore, sketchesAfter);
+                records = new RecordDifferences(session.Kinds, before, await session.Read((document, _) => RecordDifferences.Copy(session.Kinds, document), ct).ConfigureAwait(false));
+                var sketched = records.Of<SketchRecord>();
+                plan = PreviewPlan.Of(records.Before<BodyRecord>(), records.After<BodyRecord>(), [.. sketched.Added.Select(sketch => sketch.Id)], [.. sketched.Changed.Select(pair => pair.After.Id)]);
                 // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed, after
                 // the commands, so a joint that the same commands remove is not one.
-                var gone = bodies.Removed.Select(body => body.Handle.Id).ToList();
+                var gone = records.Of<BodyRecord>().Removed.Select(body => body.Handle.Id).ToList();
                 dependants = await session.Read((document, _) => Dependants(document, gone), ct).ConfigureAwait(false);
                 after = await PreviewValues.Read(session, plan, after: true, work, ct).ConfigureAwait(false);
                 if (shapes > 0)
-                    drawn = await PreviewShape.Read(session, plan, bodiesAfter, shapes, ct).ConfigureAwait(false);
+                    drawn = await PreviewShape.Read(session, plan, records.After<BodyRecord>(), shapes, ct).ConfigureAwait(false);
             }
             finally
             {
@@ -120,16 +122,16 @@ public static class DocumentFork
 
         // Item 10: the base, the fork before the first command of the proposal. It equals the first Document at its version by
         // the replay rule (ADR-0012), so the first Document is not read again and its serial lock is not taken.
-        PreviewValues? before = null;
+        PreviewValues? valuesBefore = null;
         if (plan.NeedsBase)
         {
             var baseBackend = backends();
             try
             {
-                var session = await Replay(source, baseBackend, assets, ct).ConfigureAwait(false);
+                var session = await Replay(source, baseBackend, assets, kits, ct).ConfigureAwait(false);
                 try
                 {
-                    before = await PreviewValues.Read(session, plan, after: false, work, ct).ConfigureAwait(false);
+                    valuesBefore = await PreviewValues.Read(session, plan, after: false, work, ct).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -142,11 +144,11 @@ public static class DocumentFork
             }
         }
 
-        var (sketches, measures, checks) = PreviewValues.Differences(plan, after, before);
-        return new ForkResult(source.Version, results, failedIndex, failedCode, bodies, sketches, measures, checks, drawn?.Shapes, drawn?.LeftOut ?? 0)
+        var (sketches, measures, checks) = PreviewValues.Differences(plan, after, valuesBefore);
+        return new ForkResult(source.Version, results, failedIndex, failedCode, sketches, measures, checks, drawn?.Shapes, drawn?.LeftOut ?? 0)
         {
             Dependants = dependants,
-            Limits = limits,
+            Records = records,
         };
     }
 
@@ -157,8 +159,6 @@ public static class DocumentFork
         return [.. removed.Where(body => list.Consumer(body) is Commands.RemoveBodyCommand).SelectMany(body => Features.Dependants.Of(document, body))];
     }
 
-    // The bodies, the sketches and the joints of the Document, as arrays: the function of a read must not keep a reference to
-    // the Document.
     // ADR-0220 item 2 (phase P27, TASK-0529): the fork of an agent stays open. Open replays the copy of the log on the backend,
     // as Run does, and gives the session of the fork; the caller applies its commands and queries to it, and calls Close at the
     // end. The caller owns the backend and frees it after Close. A copy that does not replay throws, as in Run, and closes its
@@ -167,7 +167,7 @@ public static class DocumentFork
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(backend);
-        return Replay(source, backend, assets, ct);
+        return Replay(source, backend, assets, kits: null, ct);
     }
 
     // ADR-0220 item 2: the end of a session that Open gave.
@@ -177,18 +177,15 @@ public static class DocumentFork
         CloseSession(session);
     }
 
-    private static (BodyRecord[] Bodies, Design.Contracts.Sketch.SketchRecord[] Sketches, Design.Contracts.Joints.JointRecord[] Joints) Records(IDocumentView document, IEventLog events)
-        => ([.. document.Bodies], [.. document.Sketches], [.. document.Joints]);
-
     // The replay of the copy in a new session on the backend. It applies each entry one time, with no look-up in the
     // idempotency cache, as an open of a document file does (ADR-0015 item 8). Each result still goes into the cache, as in the
     // first session. A replay that throws closes its session.
     // ADR-0185 item 11, amended by TASK-0461 (finding E239 of the codebase review of 2026-11-23): until Close the new Document is a
     // fork of the source Document for the kept booleans of the projection, so the replay takes the kept result of each boolean
     // of the log, and the new results of the fork leave with it.
-    private static async Task<DocumentSession> Replay(ForkSource source, IGeometryBackend backend, IAssetSource? assets, CancellationToken ct)
+    private static async Task<DocumentSession> Replay(ForkSource source, IGeometryBackend backend, IAssetSource? assets, Func<IGeometryBackend, DesignKit>? kits, CancellationToken ct)
     {
-        var session = new DocumentSession(DesignHosting.CreateDefault(backend, source.LengthUnit, source.Kind, assets));
+        var session = new DocumentSession(kits?.Invoke(backend) ?? DesignHosting.CreateDefault(backend, source.LengthUnit, source.Kind, assets));
         Features.KernelProjection.BeginFork(session.DocumentId, source.DocumentId);
         try
         {
@@ -261,7 +258,6 @@ public sealed record ForkResult(
     IReadOnlyList<CommandResult> Results,
     int? FailedIndex,
     string? FailedCode,
-    BodyDifferences Bodies,
     IReadOnlyList<SketchChange> Sketches,
     IReadOnlyList<MeasureChange> Measures,
     IReadOnlyList<PairChange> Checks,
@@ -271,8 +267,21 @@ public sealed record ForkResult(
     // ADR-0246 item 6 (phase P25, TASK-0559): the dependants of each body that a RemoveBody of the commands removed.
     public IReadOnlyList<Features.DependantEntry> Dependants { get; init; } = [];
 
+    // ADR-0297 item 6 (P0.287, TASK-0657): the records of each kind before the commands and after them.
+    public required RecordDifferences Records { get; init; }
+
+    // Item 4 (Q5 A): the bodies that the commands add, remove and change.
+    public BodyDifferences Bodies
+    {
+        get
+        {
+            var (added, removed, changed) = Records.Of<BodyRecord>();
+            return new BodyDifferences(added, removed, [.. changed.Select(pair => new BodyChange(pair.Before, pair.After))]);
+        }
+    }
+
     // ADR-0249 item 4 (phase K31, TASK-0564): each joint whose limits the commands change.
-    public IReadOnlyList<LimitChange> Limits { get; init; } = [];
+    public IReadOnlyList<LimitChange> Limits => LimitChange.Of(Records.Of<JointRecord>().Changed);
 }
 
 // Item 4 (Q5 A): the bodies that the commands add, remove and change, each list in the order of the body identifiers. A body
@@ -281,24 +290,7 @@ public sealed record ForkResult(
 public sealed record BodyDifferences(
     IReadOnlyList<BodyRecord> Added,
     IReadOnlyList<BodyRecord> Removed,
-    IReadOnlyList<BodyChange> Changed)
-{
-    public static BodyDifferences Of(IReadOnlyCollection<BodyRecord> before, IReadOnlyCollection<BodyRecord> after)
-    {
-        ArgumentNullException.ThrowIfNull(before);
-        ArgumentNullException.ThrowIfNull(after);
-
-        var was = before.ToDictionary(body => body.Handle.Id);
-        var now = after.ToDictionary(body => body.Handle.Id);
-        return new BodyDifferences(
-            [.. after.Where(body => !was.ContainsKey(body.Handle.Id)).OrderBy(body => body.Handle.Id)],
-            [.. before.Where(body => !now.ContainsKey(body.Handle.Id)).OrderBy(body => body.Handle.Id)],
-            [.. after
-                .Where(body => was.TryGetValue(body.Handle.Id, out var old) && !old.Equals(body))
-                .OrderBy(body => body.Handle.Id)
-                .Select(body => new BodyChange(was[body.Handle.Id], body))]);
-    }
-}
+    IReadOnlyList<BodyChange> Changed);
 
 // Item 4: one changed body, its record before the commands and after them. The handle is the same.
 public sealed record BodyChange(BodyRecord Before, BodyRecord After);

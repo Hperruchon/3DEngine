@@ -28,6 +28,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Tests/Commands/ScrewTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/HistoryKinds/ScrewKind.cs
 enforced-by: Design.Tests/Commands/ScrewTests.cs
 notes: Row P19, TASK-0571. The owner took the recommended option A of Q3, Q4 and Q5 on 2026-12-18 ("All a"); ADR-0254 gives the questions.
 ---
@@ -102,3 +103,4 @@ and the moves of a body. `GetConnectors` gives a cylinder axis only for a body o
 ## History
 
 - 2026-12-18 · TASK-0571 · Accepted with the answers "All a" of the owner of 2026-12-18 (Q3 to Q5).
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

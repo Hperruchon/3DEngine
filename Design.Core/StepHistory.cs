@@ -1,47 +1,11 @@
-using Design.Contracts;
+using Design.Core.HistoryKinds;
 
 namespace Design.Core;
 
-// ADR-0031 item 3: the effect of one step on the live body set. Created holds each
-// record that the step made, Consumed each record that it removed, as it was before
-// the step, and Changed each record that it replaced, before and after. ADR-0033 item 10:
-// CreatedSketches and ChangedSketches do the same for the sketches of the step. ADR-0045
-// item 9: CreatedImages and ChangedImages do the same for the images of the step. ADR-0051
-// item 4: CreatedDatums and ChangedDatums do the same for the datums of the step. ADR-0071 item 5: CreatedReferences
-// does the same for the references of an assembly; a reference never changes. ADR-0188 item 3 (phase P16, TASK-0463):
+// ADR-0031 item 3 and ADR-0297 item 4: one step with each change that it made to a record of the Document, of each kind. An edit holds
+// the record before the step and after it, so an Undo and a Redo need nothing else. ADR-0188 item 3 (phase P16, TASK-0463):
 // GroupId is the group of the command of the step, or null.
-internal sealed record Step(
-    Guid CommandId,
-    Guid? GroupId,
-    IReadOnlyList<BodyRecord> Created,
-    IReadOnlyList<BodyRecord> Consumed,
-    IReadOnlyList<(BodyRecord Before, BodyRecord After)> Changed,
-    IReadOnlyList<Design.Contracts.Sketch.SketchRecord> CreatedSketches,
-    IReadOnlyList<(Design.Contracts.Sketch.SketchRecord Before, Design.Contracts.Sketch.SketchRecord After)> ChangedSketches,
-    IReadOnlyList<Design.Contracts.Images.ImageRecord> CreatedImages,
-    IReadOnlyList<(Design.Contracts.Images.ImageRecord Before, Design.Contracts.Images.ImageRecord After)> ChangedImages,
-    IReadOnlyList<Design.Contracts.Sketch.DatumRecord> CreatedDatums,
-    IReadOnlyList<(Design.Contracts.Sketch.DatumRecord Before, Design.Contracts.Sketch.DatumRecord After)> ChangedDatums,
-    IReadOnlyList<Design.Contracts.Assembly.PartReference> CreatedReferences,
-    IReadOnlyList<Design.Contracts.Drawing.SheetRecord> CreatedSheets,
-    IReadOnlyList<(Design.Contracts.Drawing.SheetRecord Before, Design.Contracts.Drawing.SheetRecord After)> ChangedSheets,
-    IReadOnlyList<Design.Contracts.Drawing.SheetRecord> RemovedSheets,
-    IReadOnlyList<Design.Contracts.Joints.JointRecord> CreatedJoints,
-    IReadOnlyList<(Design.Contracts.Joints.JointRecord Before, Design.Contracts.Joints.JointRecord After)> ChangedJoints,
-    IReadOnlyList<Design.Contracts.Joints.JointRecord> RemovedJoints,
-    // ADR-0226 item 5 (phase P13a, TASK-0538): the requirements of the step, as for the joints.
-    IReadOnlyList<Design.Contracts.Requirements.RequirementRecord> CreatedRequirements,
-    IReadOnlyList<(Design.Contracts.Requirements.RequirementRecord Before, Design.Contracts.Requirements.RequirementRecord After)> ChangedRequirements,
-    IReadOnlyList<Design.Contracts.Requirements.RequirementRecord> RemovedRequirements,
-    // ADR-0235 item 5 (phase P18, TASK-0547): the groups of bodies of the step, as for the requirements, with no change.
-    IReadOnlyList<Design.Contracts.Groups.GroupRecord> CreatedGroups,
-    IReadOnlyList<Design.Contracts.Groups.GroupRecord> RemovedGroups,
-    // ADR-0254 item 3 (row P13b, TASK-0570): the intended contacts of the step, as for the groups.
-    IReadOnlyList<Design.Contracts.Requirements.IntendedContactRecord> CreatedContacts,
-    IReadOnlyList<Design.Contracts.Requirements.IntendedContactRecord> RemovedContacts,
-    // ADR-0255 item 2 (row P19, TASK-0571): the screws of the step, as for the contacts.
-    IReadOnlyList<Design.Contracts.Fasteners.ScrewRecord> CreatedScrews,
-    IReadOnlyList<Design.Contracts.Fasteners.ScrewRecord> RemovedScrews);
+internal sealed record Step(Guid CommandId, Guid? GroupId, IReadOnlyList<RecordEdit> Edits);
 
 // ADR-0031 item 2: one history for the Document. The command bus owns it and changes
 // it only in its commit, so a rejected Undo or Redo leaves it as it was. The history

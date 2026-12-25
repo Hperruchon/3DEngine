@@ -22,6 +22,7 @@ affects:
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App.Tests/ConstraintViewTests.cs
+  - Design.Core/HistoryKinds/JointKind.cs
 enforced-by: Client.App.Tests/ConstraintViewTests.cs
 notes: R38a. ADR-0213 item 13, the review of the owner on the PC (items 1 and 2) and G12 item 4 A of 2026-12-06 give the row; the owner took the recommended option of four questions on 2026-12-11.
 ---
@@ -100,3 +101,4 @@ marks of many joints can cover small bodies until the person turns them off.
 - 2026-12-12 · TASK-0547 · Amended by ADR-0235 item 9: a group of bodies is a row of the tree with its members under it.
 - 2026-12-14 · TASK-0553 · ADR-0240 amends item 4: the marks are read again after a change of a shape, a place or a joint
   (V242).
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

@@ -198,7 +198,7 @@ public sealed class SheetDimensionTests : IDisposable
         var sheet = new SheetRecord(Guid.NewGuid(), "Sheet 1", "A4", true, false, [new SheetView(view, Front, 1, 1, 80, 120)],
             [new SheetDimension(Guid.NewGuid(), view, Guid.NewGuid(), "distance", 90, 130), new SheetDimension(Guid.NewGuid(), view, Guid.NewGuid(), "constraint", 90, 60)]);
         var document = new Document();
-        document.AddSheet(sheet);
+        document.AddRecord(sheet);
 
         var result = await new GetSheetQueryHandler().Handle(new GetSheetQuery { SheetId = sheet.Id }, document, new InProcessMeshBackend(), CancellationToken.None);
 
