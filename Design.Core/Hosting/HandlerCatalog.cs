@@ -148,6 +148,7 @@ public static class HandlerCatalog
         new CheckAssemblyOrderQueryHandler(), // ADR-0200, TASK-0499
         new CheckWallsAndGapsQueryHandler(), // ADR-0250, TASK-0565
         new CheckFitsQueryHandler(), // ADR-0299, TASK-0660
+        new GetWallRangeQueryHandler(), // ADR-0302, TASK-0663
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
     ];
