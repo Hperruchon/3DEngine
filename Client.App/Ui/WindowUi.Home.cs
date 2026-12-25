@@ -203,21 +203,6 @@ internal sealed unsafe partial class WindowUi
         return "...";
     }
 
-    // "Frame" and "Start" after Redo, in the window of the anchors (see FixedControls), each as high as an anchor. ADR-0127
-    // item 4 (phase R18g, TASK-0354): on a portrait display only, which has no command line.
-    private void ViewButtons()
-    {
-        var size = new Vector2(0f, AnchorSize);
-        ImGui.SameLine(0f, 16f);
-        if (ImGui.Button(FrameLabel, size))
-            _actions.Add(new FrameAction());
-        Item(FrameLabel);
-        ImGui.SameLine();
-        if (ImGui.Button(StartLabel, size))
-            _actions.Add(new HomeAction());
-        Item(StartLabel);
-    }
-
     private void AddPanelRectangle()
     {
         var (position, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());

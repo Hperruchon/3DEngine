@@ -62,15 +62,6 @@ public sealed class CommandLineTests
         Assert.Null(ui.ItemRectangle(WindowUi.CommandKeyItem));
     }
 
-    // ADR-0108 item 5: the status line gives its state in its colour; the count of the failed bodies goes with the word.
-    [Fact]
-    public void The_State_Of_The_Status_Line_Has_Its_Colour()
-    {
-        // ADR-0306 item 1: no text of the line is a good word, so nothing in it is green.
-        Assert.Equal(new (string, uint?)[] { ("log 3 · 127.0.0.1:5180", null) }, WindowUi.StatusParts("log 3 · 127.0.0.1:5180"));
-        Assert.Equal(new (string, uint?)[] { ("3 bodies · ", null), ("2 failed", WindowUi.FailedColour), (string.Empty, null) }, WindowUi.StatusParts("3 bodies · 2 failed"));
-    }
-
     // Items 1 and 3: Control and K give the field the keys; a text lists the commands whose name holds it, and Enter runs the
     // first one, as its button does.
     [Fact]
@@ -80,7 +71,7 @@ public sealed class CommandLineTests
         Frame(ui, Display);
         Frame(ui, Display);
         var field = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
-        Assert.Equal((Display.X - 16f, 16f), (field.Z, field.Y));
+        Assert.Equal((Display.X - 16f, 16f + TopBar.WideRoom), (field.Z, field.Y));
 
         Type(ui, "und", null, InputKey.Enter);
 
@@ -177,7 +168,7 @@ public sealed class CommandLineTests
         var field = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
         var window = ui.SketchWindowRectangle ?? throw new InvalidOperationException("No window of the live sketches.");
         Assert.True(window.Y >= field.W, $"The window of the live sketches at {window} covers the command line at {field}.");
-        Assert.True(window.Z <= Display.X - 16f + 0.5f && window.W <= Display.Y - 16f - WindowUi.AnchorRow + 0.5f, $"The window at {window} is outside its room in {Display}.");
+        Assert.True(window.Z <= Display.X - 16f + 0.5f && window.W <= Display.Y - 16f - SpaceBar.WideTools + 0.5f, $"The window at {window} is outside its room in {Display}.");
 
         var centre = new Vector2((field.X + field.Z) / 2, (field.Y + field.W) / 2);
         Step(Mouse(centre, PointerPhase.Move));

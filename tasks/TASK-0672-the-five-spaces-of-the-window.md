@@ -200,3 +200,4 @@ Self-review: the pictures of the four sizes were read at a low scale. The review
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-7-spaces`, from main at v0.696.
+- 2026-12-25: the pieces of the spaces, the bars and the lists, with their tests and ADR-0308.

@@ -7,13 +7,13 @@ date: 2026-11-08
 supersedes: []
 superseded-by: []
 amends: ['0080']
-amended-by: ['0099', '0100', '0113', '0124', '0127', '0174', '0229']
+amended-by: ['0099', '0100', '0113', '0124', '0127', '0174', '0229', '0308']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.cs
-enforced-by: Client.App.Tests/FixedControlsTests.cs
+enforced-by: Client.App.Tests/TopBarTests.cs
 ---
 
 # ADR-0093 — The layout of the mix has a top bar, a panel with no chrome and a status line at the lower right
@@ -100,3 +100,4 @@ ground of the theme. The person can no longer move the panel out of the way. The
 - 2026-11-19 · TASK-0419 · ADR-0174 item 3 amends item 2: the panel is the structure view, with the ground of a window.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 1 amends item 3: the state of the status line counts the pairs of bodies that
   overlap with no joint between them (phase R49).
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the top bar and the panel are `TopBar.cs` and `PartsList.cs`, and the status line leaves.

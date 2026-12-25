@@ -61,7 +61,6 @@ public sealed class ResponsiveLayoutTests
         ViewsOpen,
         Hidden,
         Section,
-        SixSegments,
         MeshBody,
         JointChoice,
     }
@@ -141,7 +140,7 @@ public sealed class ResponsiveLayoutTests
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(360, 640)]
-    public void The_Images_Take_The_Place_Of_The_Panel_Until_Close(int width, int height)
+    public void The_Images_Stay_In_The_Display_Until_Close(int width, int height)
     {
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
         var images = new ImagePanel([], null, 0, null);
@@ -166,16 +165,14 @@ public sealed class ResponsiveLayoutTests
         Step();
         Step();
         Assert.Null(ui.ImagesRectangle);
-        var panel = ui.PanelRectangles[0];
-        Tap(WindowUi.RingTextItem(WindowUi.PartImagesLabel));
+        ui.OpenImages();
+        Step();
+        Step();
         var open = ui.ImagesRectangle ?? throw new InvalidOperationException($"{width}x{height}: the images did not open.");
-        Assert.Equal(panel.X, open.X, 0.5f);
-        Assert.Equal(panel.Y, open.Y, 0.5f);
-        Assert.Null(ui.ItemRectangle(WindowUi.DocumentRowItem));
+        Assert.True(open.X >= 0f && open.Z <= width && open.Y >= 0f && open.W <= height, $"{width}x{height}: the images {open} are out of the display.");
         Assert.NotNull(ui.ItemRectangle(WindowUi.ImageFileLabel));
         Tap(WindowUi.CloseImagesLabel);
         Assert.Null(ui.ImagesRectangle);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.DocumentRowItem));
     }
 
     // ADR-0172 item 2 (TASK-0418): each field and each key of an open pad shows inside the pad, with no scroll, on the phones,
@@ -258,7 +255,7 @@ public sealed class ResponsiveLayoutTests
         Interlocked.Increment(ref _layouts);
         using var ui = new WindowUi(string.Empty, Document.Millimetre, phone);
         var display = new Vector2(width, height);
-        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.StructureForTouch or State.FileMenu or State.ViewsOpen or State.Section or State.SixSegments ? null : A;
+        Guid? selection = state is State.Nothing or State.Hidden or State.Images or State.StructureOpen or State.StructureForTouch or State.FileMenu or State.ViewsOpen or State.Section ? null : A;
         var face = state == State.Face ? new FaceLine("Face +z: 100 square mm", true, [], null, null, "Face +z", null) : null;
         IReadOnlyList<ProposalCard>? cards = state == State.Proposal
             ? [new ProposalCard(Guid.NewGuid(), "Widen the plate to 75 mm", ["SetExtrudeDistance 1", "SetExtrudeDistance 2"])]
@@ -275,8 +272,8 @@ public sealed class ResponsiveLayoutTests
         IReadOnlyList<HistoryStep>? history = state == State.History
             ? [new HistoryStep(A, "Extrude", "Plate", "correct", null, HistoryTap.SelectBody), new HistoryStep(B, "CreateSketch", "Plate on XY", "correct", null, HistoryTap.EditSketch, MadeFrom: true)]
             : null;
-        var images = state is State.Images or State.ImagesOpen or State.SixSegments ? new ImagePanel([], null, 0, null) : null;
-        IReadOnlyList<LiveBody> bodies = state is State.Hidden or State.SixSegments ? [Plate, Rib, Back]
+        var images = state is State.Images or State.ImagesOpen ? new ImagePanel([], null, 0, null) : null;
+        IReadOnlyList<LiveBody> bodies = state is State.Hidden ? [Plate, Rib, Back]
             : state is State.MeshBody or State.JointChoice ? [Bracket, Rib]
             : [Plate, Rib];
         if (state == State.JointChoice)
@@ -288,25 +285,26 @@ public sealed class ResponsiveLayoutTests
             if (state == State.ImagesOpen && i == 1)
                 ui.OpenImages();
             if (state is State.StructureOpen or State.StructureForTouch && i == 1)
-                ui.OpenStructure();
+                ui.Pieces.PartsList.Open = true;
             if (state == State.StructureForTouch && i == 0)
                 ui.Density = WindowUi.RowDensity.ForTouch;
-            if (state == State.FileMenu && i == 1)
-                ui.OpenFileMenu();
             // A box of the bodies with a long offset of the plane, so the segment of the offset has its widest text.
             if (state == State.Section && i == 1)
             {
                 ui.SectionBox = ((-1000, -12345.5, 0), (1000, 0, 300));
                 ui.StartSection();
             }
-            // The structure view is open too, so the state holds that the net takes its place.
-            if (state == State.ViewsOpen && i == 0)
-            {
-                ui.OpenStructure();
-                ui.OpenViews();
-            }
-            ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, ringCentre: selection is null && sketchPanel is null && state is not (State.StructureOpen or State.StructureForTouch) ? null : new Vector2(width / 2f, height * 0.55f), ringBody: 120f, history: history, proposals: cards);
+            if (state is State.FileMenu or State.ViewsOpen && i == 1)
+                BarHand.Press(ui, state == State.FileMenu ? TopBar.NameItem : ui.ItemRectangle(ViewControls.ViewsItem) is null ? ViewControls.MoreItem : ViewControls.ViewsItem, samples =>
+                {
+                    ui.Route(samples);
+                    Draw();
+                });
+            Draw();
         }
+
+        void Draw() =>
+            ui.Frame(1f / 60f, display, Vector2.One, bodies, selection, Shelf, sketchPanel: sketchPanel, imagePanel: images, face: face, ringCentre: selection is null && sketchPanel is null && state is not (State.StructureOpen or State.StructureForTouch) ? null : new Vector2(width / 2f, height * 0.55f), ringBody: 120f, history: history, proposals: cards);
 
         inspect?.Invoke(ui);
         var panels = ui.PanelRectangles.ToList();
@@ -318,12 +316,9 @@ public sealed class ResponsiveLayoutTests
         // ring. ADR-0131 item 1 (phase R18k, TASK-0360): at 360 by 640 the sheet does not fit. Until TASK-0360 the panel of
         // the selected body showed there, and its rule of the scrolled controls hid the tools of the ring under the sheet.
         var sheetOnRing = sheet is { } covering && ui.RingTop() is { } ringTop && covering.W > ringTop - 8f + 0.5f;
-        // ADR-0174 item 4 (TASK-0419): the open file menu is over each window and takes each tap, as an open list, so a control
-        // under it is no fault, and its own entries are under no window.
-        var menu = ui.ItemRectangle(WindowUi.FileMenuItem);
+        // Row B2.7 (TASK-0672): an open menu, and the list of the parts on a small display, lie over each window and take each tap.
+        var menu = state is State.FileMenu or State.ViewsOpen || (state is State.StructureOpen or State.StructureForTouch && Theme.Small(display));
         var faults = new List<string>();
-        if (state == State.SixSegments && ui.RingLabels.Count != 6)
-            faults.Add($"the ring of the part has {ui.RingLabels.Count} segments ({string.Join(", ", ui.RingLabels)}), not six");
         if (state == State.MeshBody && ui.RingLabels.Contains(WindowUi.MoveLabel))
             faults.Add($"the ring of the mesh body has {string.Join(", ", ui.RingLabels)}, which holds Move");
         if (state == State.JointChoice && ui.RingLabels.Count != 3)
@@ -338,12 +333,14 @@ public sealed class ResponsiveLayoutTests
                 continue;
             if (r.X < -0.5f || r.Y < -0.5f || r.Z > width + 0.5f || r.W > height + 0.5f)
                 faults.Add($"{name} {Text(r)} goes out of the display");
-            if (menu is { } open && Holds(open, r))
-                continue;
             var middle = new Vector2((r.X + r.Z) / 2f, (r.Y + r.W) / 2f);
+            if (menu)
+                continue;
+            if (!BarHand.Holds(name) && ui.Pieces.Covers(middle.X, middle.Y))
+                faults.Add($"{name} {Text(r)} is under a bar");
             foreach (var window in windows)
             {
-                if (!Inside(window, middle) || window == menu)
+                if (!Inside(window, middle) )
                     continue;
                 if (Own(window, r))
                 {
@@ -376,15 +373,17 @@ public sealed class ResponsiveLayoutTests
 
             if (target.X < -0.5f || target.Y < -0.5f || target.Z > width + 0.5f || target.W > height + 0.5f)
                 faults.Add($"the target of {label} {Text(target)} goes out of the display");
-            if (menu is { } open && Holds(open, target))
+            if (menu)
                 continue;
+            if (ui.Pieces.Covers((target.X + target.Z) / 2f, (target.Y + target.W) / 2f))
+                faults.Add($"the target of {label} {Text(target)} is under a bar");
             // ADR-0131 item 1 (phase R18k, TASK-0360): the rows take each tap on them (finding V169), and they are no window,
             // so a tool of the ring on the rows is a fault too.
             if (ui.RowsArea is { } rows && Overlap(rows, target))
                 faults.Add($"the target of {label} {Text(target)} is under the rows {Text(rows)}");
             foreach (var window in windows)
             {
-                if (window == menu || (window == sheet && sheetOnRing) || !Overlap(window, target))
+                if ((window == sheet && sheetOnRing) || !Overlap(window, target))
                     continue;
                 faults.Add($"the target of {label} {Text(target)} is under the window {Text(window)}");
             }
@@ -397,13 +396,11 @@ public sealed class ResponsiveLayoutTests
         {
             for (var j = i + 1; j < windows.Count; j++)
             {
-                if (windows[i] != sheet && windows[j] != sheet && windows[i] != menu && windows[j] != menu && Overlap(windows[i], windows[j]))
+                if (windows[i] != sheet && windows[j] != sheet && Overlap(windows[i], windows[j]))
                     faults.Add($"the window {Text(windows[i])} overlaps the window {Text(windows[j])}");
             }
         }
 
-        // Register entry R-0076 (TASK-0449) gave the state SixSegments an exception at 640 by 360: "New" went under the windows of
-        // the top left. TASK-0469 (phase R32b) moves the ring away from them (ADR-0113 item 5), so no state has an exception.
         return faults;
     }
 
@@ -419,32 +416,25 @@ public sealed class ResponsiveLayoutTests
     // with six. At 640 by 360 it turns 0.52 and 0.77; until TASK-0510 each window above the centre counted for each target, and it
     // turned 0.94 to 1.30 (ADR-0113, History). The least and the most turn of each case hold these values with a margin.
     [Theory]
-    [InlineData(640, 360, State.SixSegments, 0.5f, 0.9f)]
-    [InlineData(640, 360, State.Hidden, 0.5f, 0.7f)]
-    [InlineData(844, 390, State.SixSegments, 0.005f, 0.3f)]
-    [InlineData(844, 390, State.Hidden, 0.005f, 0.05f)]
-    public void The_Ring_Of_The_Part_Moves_Away_From_The_Windows_Of_The_Top_Left(int width, int height, State state, float least, float most)
+    [InlineData(640, 360)]
+    [InlineData(844, 390)]
+    public void The_Ring_Of_A_Section_Meets_No_Window_On_A_Phone_On_Its_Side(int width, int height)
     {
         using var ui = new WindowUi(string.Empty, Document.Millimetre);
         var display = new Vector2(width, height);
-        var images = state == State.SixSegments ? new ImagePanel([], null, 0, null) : null;
+        ui.SectionBox = ((-1000, -12345.5, 0), (1000, 0, 300));
+        ui.StartSection();
         for (var i = 0; i < 3; i++)
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib, Back], null, Shelf, imagePanel: images, ringBody: 120f);
+            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Rib, Back], null, Shelf, ringBody: 120f);
 
-        var ring = ui.RingLayoutOfFrame ?? throw new InvalidOperationException($"{width}x{height}: no ring.");
-        var count = state == State.SixSegments ? 6 : 5;
-        Assert.Equal(count, ui.RingLabels.Count);
-        Assert.Equal(100f, ring.Inner);
-        Assert.Equal(WindowUi.RingSegment, ring.Segment);
-        var start = -((count * WindowUi.RingSegment) + ((count - 1) * 0.04f)) / 2f;
-        Assert.True(ring.Moved && ring.Start > start + least && ring.Start < start + most, $"{width}x{height} {state}: the span starts at {ring.Start}, and Layout gives {start}.");
+        Assert.Equal(4, ui.RingLabels.Count);
 
         var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).ToList();
         foreach (var label in ui.RingLabels)
         {
             var target = ui.RingTarget(label) ?? throw new InvalidOperationException($"{width}x{height}: no target of {label}.");
-            Assert.True(target.X >= 0f && target.Y >= 0f && target.Z <= width && target.W <= height, $"{width}x{height} {state}: the target of {label} at {Text(target)} goes out of the display.");
-            Assert.False(windows.Any(window => Overlap(window, target)), $"{width}x{height} {state}: the target of {label} at {Text(target)} meets the window {Text(windows.FirstOrDefault(window => Overlap(window, target)))}.");
+            Assert.True(target.X >= 0f && target.Y >= 0f && target.Z <= width && target.W <= height, $"{width}x{height}: the target of {label} at {Text(target)} goes out of the display.");
+            Assert.False(windows.Any(window => Overlap(window, target)), $"{width}x{height}: the target of {label} at {Text(target)} meets the window {Text(windows.FirstOrDefault(window => Overlap(window, target)))}.");
         }
 
         // The face of each tool of a moved ring: its label and its icon.
@@ -457,7 +447,7 @@ public sealed class ResponsiveLayoutTests
         for (var i = 0; i < faces.Count; i++)
         {
             for (var j = i + 1; j < faces.Count; j++)
-                Assert.False(Overlap(faces[i].Box, faces[j].Box), $"{width}x{height} {state}: {faces[i].Label} at {Text(faces[i].Box)} meets {faces[j].Label} at {Text(faces[j].Box)}.");
+                Assert.False(Overlap(faces[i].Box, faces[j].Box), $"{width}x{height}: {faces[i].Label} at {Text(faces[i].Box)} meets {faces[j].Label} at {Text(faces[j].Box)}.");
         }
     }
 

@@ -1,19 +1,19 @@
 ---
 id: 0178
 title: "Show hidden" is on the ring of the part, and the count of the hidden bodies goes on the path line where the status line has no room
-status: Accepted
+status: Amended
 topic: Clients, rendering
 date: 2026-11-20
 supersedes: []
 superseded-by: []
 amends: ['0124']
-amended-by: []
+amended-by: ['0308']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Part.cs
   - Client.App.Tests/ShowHiddenTests.cs
-enforced-by: Client.App.Tests/ShowHiddenTests.cs
+enforced-by: Client.App.Tests/SpaceBarTests.cs
 ---
 
 # ADR-0178 — "Show hidden" is on the ring of the part, and the count of the hidden bodies goes on the path line where the status line has no room
@@ -80,3 +80,4 @@ of the hidden bodies, and keeps one ring with nothing selected. The owner can co
   codebase review of 2026-11-21).
 - 2026-11-25 · TASK-0465 · Item 2: the part leaves the path line where the room cannot hold it with the file name at its floor
   (R-0072, Q3 A of the owner of 2026-11-25).
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: "Show hidden" is "Tout afficher" in "Plus" of Assembler, and the path line leaves.

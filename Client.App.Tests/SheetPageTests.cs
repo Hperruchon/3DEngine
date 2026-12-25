@@ -264,16 +264,16 @@ public sealed class SheetPageTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, null, null);
         Frame(ui, display, null, null);
-        Assert.Null(ui.ItemRectangle(WindowUi.SheetLabel));
+        Assert.Null(ui.ItemRectangle(SpaceBar.ToolItem("sheet-page")));
 
         Frame(ui, display, sheet, record);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SheetLabel)));
+        BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
         Assert.True(ui.PageOpen);
         var paper = ui.PagePaper ?? throw new InvalidOperationException("No paper.");
         var free = ui.FreePart();
         Assert.True(paper.Rectangle.X >= (free.X0 + 1) / 2 * display.X && paper.Rectangle.Z <= (free.X1 + 1) / 2 * display.X, $"The paper {paper.Rectangle} leaves the free part {free}.");
 
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SheetLabel)));
+        BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
         Assert.False(ui.PageOpen);
         Assert.Null(ui.PagePaper);
     }
@@ -666,7 +666,7 @@ public sealed class SheetPageTests
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display, sheet, record);
         Frame(ui, display, sheet, record);
-        Tap(ui, display, sheet, record, Middle(Item(ui, WindowUi.SheetLabel)));
+        BarHand.Tool(ui, Space.Make, "sheet-page", samples => Frame(ui, display, sheet, record, samples));
         Frame(ui, display, sheet, record);
 
         Assert.True(ui.PageOpen);

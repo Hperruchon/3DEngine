@@ -106,7 +106,7 @@ public sealed class PrimitiveSizeUiTests
         Assert.Equal("Size set · 1 overlap gone", SizeNote.Of([ab, ac], [ab], Name));
         Assert.Equal("Size set · 3 new overlaps: B1 and B3, B2 and B3, 1 more · 1 overlap gone", SizeNote.Of([ab], [ac, bc, cd], Name));
         Assert.Equal("Size set · 1 new overlap: B1 and B2", SizeNote.Of(null, [ab], Name));
-        Assert.Equal($"Size set · {WindowUi.NotCheckedText}", SizeNote.Of([ab], null, Name));
+        Assert.Equal($"Size set · overlaps not checked", SizeNote.Of([ab], null, Name));
     }
 
     // Item 8: the note waits for the first check that starts after the edit, compares it with the last check that ended before the
@@ -147,16 +147,5 @@ public sealed class PrimitiveSizeUiTests
         check.Check(session, 4, () => Task.FromResult<IReadOnlyList<OverlapPair>?>([OverlapPair.Of(a, b)]));
         check.Check(session, 4, () => throw new InvalidOperationException("the same version"));
         Assert.Null(note.Text(Name));
-    }
-
-    // Item 8: the status line gives the note after the state.
-    [Fact]
-    public void The_Status_Line_Gives_The_Note_After_The_State()
-    {
-        using var ui = Opened(null);
-        ui.ShowStatus(new SessionStatus(12, false, null, null, 1) { Change = "Size set · 1 new overlap: Knob and Bracket" });
-        Assert.Equal("log 12 · 1 overlap · Size set · 1 new overlap: Knob and Bracket", ui.StatusText([Knob], address: false));
-        ui.ShowStatus(new SessionStatus(12, false, null, null, 1));
-        Assert.Equal("log 12 · 1 overlap", ui.StatusText([Knob], address: false));
     }
 }

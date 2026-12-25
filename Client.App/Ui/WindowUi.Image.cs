@@ -28,7 +28,7 @@ internal sealed unsafe partial class WindowUi
         var width = Math.Min(PanelWidth, Math.Max(displaySize.X - 32f - _inset.X - _inset.Z, 160f));
         if (!_portrait)
             width = Math.Min(width, Math.Max(CommandLeft(displaySize) - 12f - 16f - _inset.X, 160f));
-        var bottom = displaySize.Y - 16f - AnchorRow - _inset.W;
+        var bottom = displaySize.Y - 16f - _inset.W;
         if (_portrait && RingTop() is { } ringTop && ringTop - 8f - top >= LeastControlHeight)
             bottom = Math.Min(bottom, ringTop - 8f);
         // TASK-0510 (phase P0.207, register entry R-0079): on a landscape display the images end 12 pixels left of each tool of the

@@ -125,7 +125,7 @@ public sealed class CutUiTests
         LiveBody[] bodies = [Plate, Tool];
         Guid? selection = list == "Cut" ? Plate.Id : null;
         using var ui = Opened(selection, bodies);
-        var (box, entry) = list == "Cut" ? (WindowUi.CutLabel, WindowUi.CutItem(Tool.Id)) : (WindowUi.PathSegmentItem(PathLevel.Document), WindowUi.SaveAsLabel);
+        var (box, entry) = list == "Cut" ? (WindowUi.CutLabel, WindowUi.CutItem(Tool.Id)) : (TopBar.NameItem, TopBar.LineItem("save-as"));
         Tap(ui, box, selection, bodies);
         Assert.NotNull(ui.ItemRectangle(entry));
 
@@ -133,7 +133,7 @@ public sealed class CutUiTests
         var scene = new List<InputSample>();
         foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
         {
-            scene.AddRange(ui.Route([new PointerSample(kind, 1, pointer, 900, 400, 1, buttons, KeyModifiers.None, phase, 0)]));
+            scene.AddRange(ui.Route([new PointerSample(kind, 1, pointer, 600, 400, 1, buttons, KeyModifiers.None, phase, 0)]));
             ui.Frame(1f / 60f, Display, Vector2.One, bodies, selection, File);
         }
         Step(ui, selection, bodies);

@@ -111,7 +111,7 @@ internal sealed unsafe partial class WindowUi
         if (!Portrait(displaySize) && RingLeftBeside(left, top, top + TargetSize + ImGui.GetTextLineHeight()) is { } ringLeft)
             _rowsWidth = MathF.Floor(Math.Clamp(ringLeft - 12f - left, RowsLeast, _rowsWidth));
         var right = left + _rowsWidth;
-        var bottom = displaySize.Y - 32f - _inset.W - AnchorSize;
+        var bottom = displaySize.Y - 16f - _inset.W;
 
         // ADR-0131 item 1 (phase R18k, TASK-0360): on a portrait display the rows are under the part, at the full width, with
         // their last row 8 pixels above the ring of the last frame (or above the anchors), as the render at 768 by 1024. They

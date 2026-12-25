@@ -7,14 +7,14 @@ date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: ['0030', '0031']
-amended-by: ['0093']
+amended-by: ['0093', '0308']
 affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/SessionScreen.cs
   - Client.Vulkan/Window.cs
-enforced-by: Client.App.Tests/FixedControlsTests.cs
+enforced-by: Client.App.Tests/TopBarTests.cs
 ---
 
 # ADR-0080 — The title of the document, Undo, Redo and the status line are fixed controls of the redesign
@@ -87,3 +87,4 @@ The standing order of 2026-11-05 gives A for each question.
   anchor; the status line follows them.
 - 2026-11-08 · TASK-0304 · Amended by ADR-0093: the title of the document is a top bar at the upper left, and the status
   line is at the lower right.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: items on the title, Undo, Redo and the status: `TopBar.cs` draws them, and the status shows only what does not hold or is not known.

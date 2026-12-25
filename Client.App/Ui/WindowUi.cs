@@ -64,9 +64,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const int MinimumWindowWidth = 360;
     public const int MinimumWindowHeight = 560;
 
-    public const string PanelName = "Document";
-    public const string FilterLabel = "Filter";
-    public const string ClearLabel = "Clear";
     public const string RenameLabel = "Rename";
     // ADR-0119 item 1 (phase R18e, TASK-0346): the segment of the ring and the command that open the sketch of the body.
     public const string EditSketchLabel = "Edit sketch";
@@ -90,9 +87,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public const string DocumentMessageLabel = "Document message";
     public const string UndoLabel = "Undo";
     public const string RedoLabel = "Redo";
-    // Phase K5b (ADR-0076 item 7, TASK-0244): the list "New" holds one entry for each primitive. The key of an entry is
+    // Phase K5b (ADR-0076 item 7, TASK-0244): the list "New" has one entry for each primitive. The key of an entry is
     // the title of its pad.
-    public const string NewLabel = "New";
     public const string NewBoxLabel = "New box";
     public const string NewCylinderLabel = "New cylinder";
     // Phase K5e (ADR-0089 item 5, TASK-0298): the cone, the sphere and the torus.
@@ -220,9 +216,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // so the plates of the dimensions see the list of the hidden bodies, which comes after them in the frame.
     private readonly List<Vector4> _lastFixed = new();
     private readonly Dictionary<string, Vector4> _items = new(StringComparer.Ordinal);
-    private readonly List<string> _shown = new();
     private readonly (uint Width, uint Height, byte[] Rgba) _atlas;
-    private string _filter = string.Empty;
     private readonly List<WindowAction> _actions = new();
 
     // The text of the name field of the rows (ADR-0099 item 2). ADR-0131 item 1 (phase R18k, TASK-0360): until TASK-0360 the
@@ -313,9 +307,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
             // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
             _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, TitleSize, font);
-            // Phase R31b (TASK-0420): Instrument Sans again for the compact rows of the structure view.
-            _listFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, ListSize, font);
-            Pieces.AnswerCard.LoadFont(io, _fontData[0], font);
+            WindowFrame.LoadFonts(io, _fontData[0], font, Pieces.AnswerCard);
 
             // The atlas is built here, while the ranges are pinned: NewFrame refuses a font atlas that is not built, and the
             // native library stops the process on a failed check (TASK-0084).
@@ -355,9 +347,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
         var style = ImGui.GetStyle();
         return (style.FramePadding, style.WindowRounding, style.FrameRounding);
     }
-
-    // The filter of the panel, as the person typed it.
-    public string Filter => _filter;
 
     // ADR-0056 items 2 and 3: the toggles of the dimension overlay, a state of the client, off at each start.
     private bool _dimensions;
@@ -445,9 +434,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
         static string Exact(double value) => value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    // The rows of bodies that the last frame showed, in their order.
-    public IReadOnlyList<string> ShownBodies => _shown;
-
     // The height of one control: the font size plus two times the frame padding.
     public float ControlHeight
     {
@@ -475,9 +461,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // belongs to the panel, so a press outside the list goes to the library, which closes the list, and the tap does not
     // reach the scene, as a list of a desktop program does. Until TASK-0252 the press went to the scene, and the list
     // stayed open.
-    // Phase R31a (TASK-0419): the open file menu acts as an open list. Until TASK-0419 the list "New" did.
+    // Row B2.7 (TASK-0672): an open menu of the bars acts as an open list.
     public bool OverPanel(double x, double y)
-        => _cutList is not null || _fileMenuOpen
+        => _cutList is not null || Pieces.Covers(x, y)
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W) || OverRing(x, y)
             || Pieces.AnswerCard.Covers(x, y) || Pieces.CheckList.Covers(x, y) || Pieces.FunctionTool.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
 
@@ -511,11 +497,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
             _dropFocus = true;
         }
 
-        // ADR-0124 item 3 (phase R20b2, TASK-0351): a release outside the list of the hidden bodies and the part of the status
-        // line closes the list. A release on the scene does not reach the library, so the check is here.
-        if (_hiddenOpen && samples.Any(sample => sample is PointerSample { Phase: PointerPhase.Up } release && !OverHidden(release.X, release.Y)))
-            _hiddenOpen = false;
-
         // ADR-0098 item 1 (the redesign, slice o, TASK-0312): Control and K give the command line the keys; an open pad keeps them.
         if (_pad is null)
             WatchCommandKey(samples);
@@ -525,16 +506,17 @@ internal sealed unsafe partial class WindowUi : IDisposable
         // sheet page hold the keys of the frame in which they show, also the Escape that closes them, so it reaches no intent.
         // ADR-0217 item 2 (phase P26, TASK-0526): while the reasons of a reject show, the keys go to the window, so Escape closes
         // them and reaches no intent.
-        var holdKeys = _textActive || _pad is not null || _sheetPad is not null || PageOpen || ReasonsOpen;
+        var menu = Pieces.TakeEscape(samples, _frameDisplay); // Row B2.7: an open menu of the bars holds the keys, and Escape closes it.
+        var holdKeys = menu || _textActive || _pad is not null || _sheetPad is not null || PageOpen || ReasonsOpen;
         // Finding V203 of the codebase review of 2026-11-18 (b) (TASK-0416): a field or a pad that holds the keys at the start of
         // the frame keeps them for the whole frame, so the Escape that closes the pad of a sheet or cancels a numeric pad does
         // not also reach the page. Until TASK-0416 the page read the pads after WatchSheetPadKeys had closed its pad, and it did
         // not read the numeric pad.
-        var padHolds = _textActive || _pad is not null || _sheetPad is not null;
+        var padHolds = menu || _textActive || _pad is not null || _sheetPad is not null;
         WatchSheetPadKeys(samples);
         // ADR-0168 item 6: the keys of the sheet page; the keys of the views and F rest while it shows.
         WatchPageKeys(samples, padHolds);
-        if (_pad is null && _sheetPad is null && !_textActive && _home is null && !PageOpen)
+        if (!menu && _pad is null && _sheetPad is null && !_textActive && _home is null && !PageOpen)
         {
             WatchFrameKey(samples);
             // ADR-0138 (phase R21b, TASK-0370): the keys of the flat views, under the same guard. The review of the branch found
@@ -579,9 +561,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
                         _ => ImGuiMouseSource.Mouse,
                     });
                     io.AddMousePosEvent((float)pointer.X, (float)pointer.Y);
-                    // Finding V213 (TASK-0426): a tap outside the open file menu closes it and reaches no control.
-                    if (!FileMenuTakes(pointer))
-                        Buttons(io, pointer);
+                    Buttons(io, pointer);
                     break;
 
                 case WheelSample wheel:
@@ -637,7 +617,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // "hidden" for a hidden body (ADR-0029 item 7), and the word "fault" for a body whose last
     // rebuild failed (ADR-0037 item 6, K0c).
     public static string RowText(LiveBody body)
-        => (body.Name ?? $"{body.ShownKind}  {body.ShownId.ToString()[..8]}") + (body.Visible ? string.Empty : "  (hidden)")
+        => body.Label + (body.Visible ? string.Empty : "  (hidden)")
         + (body.Fault is null ? string.Empty : "  (fault)");
 
     // ADR-0166 item 3 (TASK-0406): true when this frame drew the sketches, for a test.
@@ -648,7 +628,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         ArgumentNullException.ThrowIfNull(bodies);
         _size = size;
         _targets = targets ?? TargetLines.None;
-        _inset = safeInsets;
+        _inset = Pieces.Reserve(safeInsets, displaySize, _home is not null, WindowFrame.Waits(displaySize, _pad is not null, proposals is { Count: > 0 }));
         _portrait = Portrait(displaySize);
         _face = face;
         _files = document is { Files: true };
@@ -673,9 +653,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         _fixed.Clear();
         _anchorsTop = float.MaxValue;
         _cutList = null;
-        _menuTookRelease = false;
         _items.Clear();
-        _shown.Clear();
         FollowSelection(bodies, selection, sketchPanel);
         // ADR-0184 item 6 (phase R26, TASK-0447): no live body and the home screen end a section.
         FollowSection(bodies);
@@ -734,6 +712,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (_home is { } recent)
         {
             Home(displaySize, recent);
+            Pieces.DrawBars(null, _actions, _items);
             // Finding V157 of the codebase review of 2026-11-09 (TASK-0324): the home screen has no command line, so a request
             // of its focus does not wait for the document. Until TASK-0324 the field took the keys after the home screen.
             _focusCommand = false;
@@ -751,23 +730,28 @@ internal sealed unsafe partial class WindowUi : IDisposable
             // TASK-0418: an open pad, and open images, take the place of the panel and of the rows.
             _imagesAvailable = imagePanel is not null;
             _imagesShown = _imagesAvailable && _imagesOpen && sketchPanel?.Active is null && _pad is null && !(page && _portrait);
-            // Phase R31a (TASK-0419): a selection, a sketch or a pad takes the ring of the part back to its first
-            // level.
-            if (selectedBody is not null || sketchPanel?.Active is not null || _pad is not null)
-                _partLevel = PartLevel.Tools;
-            // Phase R31a (TASK-0419): the open net of the views takes the place of the structure view, which it covered on a
-            // portrait display.
-            if (sketchPanel?.Active is null && !RowsShow(displaySize, selectedBody) && !(page && _portrait) && _pad is null && !_imagesShown && !_viewsOpen)
-                Panel(bodies, displaySize, document);
             PlacePad(displaySize);
-            FixedControls(displaySize, bodies, document, selectedBody);
-            _anchorsTop = Pieces.AnswerCard.Above(_anchorsTop == float.MaxValue ? displaySize.Y - 16f - _inset.W : _anchorsTop); // ADR-0601
-            FileMenu(document, selectedBody);
+            // Row B2.7 (TASK-0672): the bars of the spaces, of the file and of the view. A phone has no room for them over a pad.
+            var idle = selectedBody is null && !_sketchActive && _pad is null && _sheetPad is null && !page && !_imagesShown && _section is null && _proposals.Count == 0 && _message is null && !_question;
+            var bars = new List<(string Name, Action Run)>(Commands(bodies, selection));
+            if (_face is not null && !_sketchActive)
+                bars.Add(("Circle here", () => _actions.Add(new SketchOnSelectedFaceAction())));
+            if (Focus is not null && selectedBody is null)
+                bars.Add((FocusLabel, () => _actions.Add(new EndFocusAction())));
+            if (_view is not null)
+                bars.Add(("Lines", () => _lines = !_lines));
+            if (bodies.Count > 0 && !_sketchActive)
+                bars.AddRange([("Section", () => { if (_section is null) StartSection(); else _section = null; }), ("Joints", () => _constraintMarks = !_constraintMarks)]);
+            if (_sheet is not null || _sheetProposal is not null)
+                bars.Add(("Sheet page", () => { if (page) ClosePage(); else OpenPage(); }));
+            if (!Theme.Small(displaySize))
+                bars.AddRange([("Compact rows", () => _density = RowDensity.Compact), ("Touch rows", () => _density = RowDensity.ForTouch)]);
+            string?[] on = [_dimensions ? DimensionsLabel : null, _hiddenToo ? HiddenTooLabel : null, _constraintMarks ? "Joints" : null, _lines ? "Lines" : null, _section is null ? null : "Section", page ? "Sheet page" : null, Focus is null ? null : FocusLabel,
+                _density == RowDensity.Compact ? "Compact rows" : "Touch rows", FlatViews.First(flat => flat.View == _view).Label, _sketchTool is { } tool ? SketchRingTools.FirstOrDefault(entry => entry.Kind == tool).Label : null];
+            Pieces.DrawBars(WindowFrame.Waits(displaySize, _pad is not null, _proposals.Count > 0) ? null : new BarsState(displaySize, safeInsets, page, idle, _sketchActive, document, _status, bodies, TreeRows(bodies), selection, bars, [.. on.OfType<string>()], _unresolved), _actions, _items);
+            _anchorsTop = Pieces.AnswerCard.Above(displaySize.Y - 16f - _inset.W); // ADR-0601
             // ADR-0098 (TASK-0312): the command line.
             CommandLine(displaySize, bodies, selection);
-            // ADR-0138 (phase R21b, TASK-0370): the net of the flat views, under the command line, before the rows, the ring and
-            // the chips, so that they read its rectangle.
-            Views(displaySize);
             // ADR-0084 (TASK-0267): the rows of the selected body come first, so that the ring and the chips read them.
             PlaceRows(displaySize, selectedBody, selection is null ? null : values, bodies, document, history);
             // ADR-0081 (TASK-0253): the tool ring of the selected body, around the centre of its box on the screen.
@@ -813,8 +797,6 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 ImageWindow(imagePanel, displaySize);
             else
                 _imagesBox = null;
-            // ADR-0124 item 3 (phase R20b2, TASK-0351): the list of the hidden bodies, over the ring, the rows and the windows.
-            HiddenList(displaySize, bodies);
             Pieces.AnswerCard.Keep(selectedBody is not null && (Held(selectedBody) || Pieces.BendingTool.Body == selectedBody.Id || Pieces.FunctionTool.Body == selectedBody.Id) ? selectedBody.Id : null);
             if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. _items.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value), .. Pieces.CheckList.Head is { } head ? [head] : Array.Empty<Vector4>()], [.. _panels, .. _fixed], Phone, CameraGesture), _actions) is { } card) _items[nameof(AnswerCard)] = card;
             foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) _items[$"{nameof(AnswerCard)} {item}"] = box;

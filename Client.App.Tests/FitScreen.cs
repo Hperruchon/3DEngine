@@ -162,6 +162,8 @@ internal sealed class FitScreen : IDisposable
         _dispatch = new WindowDispatch(new WindowParts(_host, _parts, new Port(Camera, _width, _height), Ui, _actions, Line, Steps,
             new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
             new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null)));
+        // The list of the checks is in its own space (row B2.7).
+        Ui.Pieces.SpaceBar.Go(Space.Check);
         Look(-50, 35);
     }
 
@@ -222,6 +224,13 @@ internal sealed class FitScreen : IDisposable
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
     }
 
+    // The colours that the last frame drew inside a control.
+    public IReadOnlySet<uint> Colours(string item)
+    {
+        var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"The window has no control {item}.");
+        return _data.Vertices.Where(at => at.Position.X >= box.X && at.Position.X <= box.Z && at.Position.Y >= box.Y && at.Position.Y <= box.W).Select(at => at.Colour).ToHashSet();
+    }
+
     public void Do(WindowAction action)
     {
         _dispatch.Apply([action], _parts.LiveBodies);
@@ -240,7 +249,9 @@ internal sealed class FitScreen : IDisposable
     public void Press(string item)
     {
         var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
-        Assert.True(box.Y >= 0 && box.W <= _height && box.X >= 0 && box.Z <= _width && box.W - box.Y >= Ui.LeastControlHeight - 1, $"{item} at {box} is not a place for a finger.");
+        // A mouse needs less room than a finger on the bars: 30 pixels (`screens.md`, C42).
+        var least = !_phone && BarHand.Holds(item) ? 30f : Ui.LeastControlHeight - 1;
+        Assert.True(box.Y >= 0 && box.W <= _height && box.X >= 0 && box.Z <= _width && box.W - box.Y >= least, $"{item} at {box} is not a place for a finger.");
         Press(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
     }
 

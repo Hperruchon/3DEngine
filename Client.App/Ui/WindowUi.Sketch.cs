@@ -37,7 +37,7 @@ internal sealed unsafe partial class WindowUi
         // Finding T176 of the codebase review of 2026-11-08 (TASK-0296): the window is at most as wide as the display less
         // its margins. Until TASK-0296 it was 480 wide on a display of 390, and Arc was outside the display.
         var width = Math.Min(SketchWidth, Math.Max(displaySize.X - 32f - _inset.X - _inset.Z, 160f));
-        var room = Math.Max(displaySize.Y - top - 16f - AnchorRow - _inset.W, 0f);
+        var room = Math.Max(displaySize.Y - top - 16f - _inset.W, 0f);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, room));
         ImGui.SetNextWindowSize(new Vector2(width, Math.Min(Math.Clamp(displaySize.Y - 32f, 200f, 700f), room)), ImGuiCond.FirstUseEver);
         if (ImGui.Begin(SketchName, ImGuiWindowFlags.NoMove))
@@ -72,7 +72,7 @@ internal sealed unsafe partial class WindowUi
                 width = Math.Min(width, Math.Max(MathF.Floor(bandLeft - 12f - 16f - _inset.X), 160f));
             }
         }
-        var room = Math.Max(displaySize.Y - PanelTop - 16f - AnchorRow - _inset.W, 0f);
+        var room = Math.Max(displaySize.Y - PanelTop - 16f - _inset.W, 0f);
         if (_portrait && RingTop() is { } ringTop && ringTop - 8f - PanelTop >= LeastControlHeight)
             room = Math.Min(room, ringTop - 8f - PanelTop);
         ImGui.SetNextWindowSizeConstraints(Vector2.Zero, new Vector2(width, room));

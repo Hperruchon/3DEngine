@@ -73,14 +73,20 @@ public sealed class SketchWindowUiTests
         return ui.TakeActions();
     }
 
-    // ADR-0034 item 6: the panel has a button of a new sketch on each origin plane. ADR-0174 item 2 (TASK-0419): "Sketch" of the
-    // ring of the part opens the planes, and a tap on a plane makes the sketch.
+    // ADR-0034 item 6: the panel has a button of a new sketch on each origin plane. Row B2.7 (TASK-0672): the space "Dessiner"
+    // has one tool for each plane.
     [Theory]
     [InlineData(DeviceKind.Mouse)]
     [InlineData(DeviceKind.Touch)]
-    public void The_Panel_Makes_A_Sketch_On_Each_Origin_Plane(DeviceKind kind)
+    public void The_Tools_Make_A_Sketch_On_Each_Origin_Plane(DeviceKind kind)
     {
-        var actions = Taps(kind, null, [.. WindowUi.NewSketchButtons.SelectMany(button => new[] { WindowUi.RingTextItem(WindowUi.PartSketchLabel), WindowUi.RingTextItem(button.Label) })]);
+        var planes = new[] { "xy", "xz", "yz" };
+        var actions = planes.SelectMany(plane =>
+        {
+            using var ui = Opened(null);
+            BarHand.Tool(ui, Space.Draw, "sketch-" + plane, samples => Step(ui, null, samples), kind);
+            return ui.TakeActions();
+        });
 
         Assert.Equal(Datums.All.Select(datum => (WindowAction)new NewSketchAction(datum.Id)), actions);
     }
@@ -96,7 +102,7 @@ public sealed class SketchWindowUiTests
         Assert.Equal([new EditSketchAction(SketchId)], Taps(DeviceKind.Touch, idle, edit));
         using var empty = Opened(new SketchPanel([], null, SketchToolKind.Line, false, [], null));
         Assert.Null(empty.ItemRectangle(WindowUi.SketchItem(WindowUi.FinishLabel)));
-        Assert.Single(empty.PanelRectangles);
+        Assert.Empty(empty.PanelRectangles);
     }
 
     // ADR-0035 item 8: the line under the title says if the sketch is solved, with its free degrees.

@@ -67,7 +67,7 @@ internal sealed unsafe partial class WindowUi
         _historyArcCovers = [];
         HistoryArc = null;
         HistoryAlphaOfFrame = ImGui.GetStyle().Alpha;
-        if (body is null || steps is not { Count: > 0 } || _ring is not { } ring || _sketchActive || _pad is not null || Portrait(displaySize))
+        if (body is null || steps is not { Count: > 0 } || _ring is not { } ring || _sketchActive || _pad is not null || Portrait(displaySize) || Theme.Low(displaySize))
             return;
 
         // The nodes are on the band of the ring, between its two guide circles, from the lower left down to the bottom, as in

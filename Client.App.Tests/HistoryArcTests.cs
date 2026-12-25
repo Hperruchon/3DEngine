@@ -14,7 +14,7 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class HistoryArcTests
 {
-    private static readonly Vector2 Display = new(1280, 720);
+    private static readonly Vector2 Display = new(1440, 900);
     private static readonly Vector2 Centre = new(640, 360);
 
     private static readonly Guid Sketch = Guid.Parse("71000000-0000-0000-0000-000000000001");
@@ -287,7 +287,7 @@ public sealed class HistoryArcTests
         Frame(ui, [BracketBody], Bracket, steps, Display);
         Frame(ui, [BracketBody], Bracket, steps, Display);
 
-        var ring = WindowUi.Layout(Display, Centre, 3);
+        var ring = ui.RingLayoutOfFrame ?? throw new InvalidOperationException("No ring.");
         var nodes = steps.Select(step => ui.ItemRectangle(WindowUi.HistoryItem(step.Id)) ?? throw new InvalidOperationException($"No node of {step.Text}.")).ToList();
         foreach (var node in nodes)
         {

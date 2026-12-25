@@ -88,7 +88,7 @@ public sealed class RingToolsTests
     // ADR-0228 item 4 (phase P11c1, TASK-0540): and "Joint" there.
     [Theory]
     [InlineData(1440, 900, 9)]
-    [InlineData(1280, 720, 7)]
+    [InlineData(1280, 720, 6)]
     [InlineData(915, 412, 4)]
     [InlineData(844, 390, 4)]
     [InlineData(640, 360, 4)]

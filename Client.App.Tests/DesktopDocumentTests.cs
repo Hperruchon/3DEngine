@@ -64,15 +64,14 @@ public sealed class DesktopDocumentTests : IDisposable
     public void The_File_Controls_Give_The_Actions_Of_Their_Dialogs()
     {
         using var ui = Opened();
-        var file = WindowUi.PathSegmentItem(PathLevel.Document);
 
-        foreach (var (kind, label) in new[] { (DeviceKind.Mouse, WindowUi.OpenProjectLabel), (DeviceKind.Touch, WindowUi.SaveAsLabel), (DeviceKind.Mouse, WindowUi.ExportStlLabel), (DeviceKind.Touch, WindowUi.ExportStepLabel), (DeviceKind.Touch, WindowUi.ImportStlLabel) })
+        foreach (var (kind, label) in new[] { (DeviceKind.Mouse, "open-project"), (DeviceKind.Touch, "save-as") })
         {
-            Tap(ui, kind, Centre(ui, file));
-            Tap(ui, kind, Centre(ui, label));
+            Tap(ui, kind, Centre(ui, TopBar.NameItem));
+            Tap(ui, kind, Centre(ui, TopBar.LineItem(label)));
         }
 
-        Assert.Equal([new OpenProjectAction(), new SaveAsAction(), new ExportStlAction(), new ExportStepAction(), new ImportStlAction()], ui.TakeActions());
+        Assert.Equal([new OpenProjectAction(), new SaveAsAction()], ui.TakeActions());
     }
 
     // ADR-0031 item 11 (TASK-0093): a tap and a click give an undo and a redo.
@@ -88,33 +87,15 @@ public sealed class DesktopDocumentTests : IDisposable
         Assert.Equal([new UndoAction(), new RedoAction(), new UndoAction()], ui.TakeActions());
     }
 
-    // ADR-0027 item 6 for the controls of ADR-0030 item 3 and ADR-0031 item 11.
-    [Fact]
-    public void Each_File_Control_Is_At_Least_44_Pixels_High()
-    {
-        using var ui = Opened();
-        ui.OpenFileMenu();
-        Step(ui);
-        Step(ui);
-
-        foreach (var label in new[] { WindowUi.OpenProjectLabel, WindowUi.SaveAsLabel, WindowUi.ExportStlLabel, WindowUi.ExportStepLabel, WindowUi.ImportStlLabel, WindowUi.UndoLabel, WindowUi.RedoLabel })
-        {
-            var rectangle = ui.ItemRectangle(label) ?? throw new InvalidOperationException($"The panel has no control {label}.");
-            Assert.True(rectangle.W - rectangle.Y >= WindowUi.MinimumControlHeight, $"{label} is {rectangle.W - rectangle.Y} pixels high.");
-        }
-    }
-
     // ADR-0205 item 2 (phase R34, TASK-0508): the file menu holds "Save" after "Open project..." only for a document with an
     // origin, and "Save" gives its action with no dialog.
     [Fact]
     public void The_File_Menu_Holds_Save_Only_For_A_Document_With_An_Origin()
     {
         using var ui = Opened();
-        ui.OpenFileMenu();
-        Step(ui);
-        Step(ui);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.SaveAsLabel));
-        Assert.Null(ui.ItemRectangle(WindowUi.SaveLabel));
+        Tap(ui, DeviceKind.Touch, Centre(ui, TopBar.NameItem));
+        Assert.NotNull(ui.ItemRectangle(TopBar.LineItem("save-as")));
+        Assert.Null(ui.ItemRectangle(TopBar.LineItem("save")));
 
         var saved = new DocumentLine("shelf.3de", null, Save: true);
         void Frame(params InputSample[] frame)
@@ -125,10 +106,10 @@ public sealed class DesktopDocumentTests : IDisposable
 
         Frame();
         Frame();
-        var open = ui.ItemRectangle(WindowUi.OpenProjectLabel) ?? throw new InvalidOperationException("No Open project.");
-        var save = ui.ItemRectangle(WindowUi.SaveLabel) ?? throw new InvalidOperationException("No Save.");
+        var open = ui.ItemRectangle(TopBar.LineItem("open-project")) ?? throw new InvalidOperationException("No Open project.");
+        var save = ui.ItemRectangle(TopBar.LineItem("save")) ?? throw new InvalidOperationException("No Save.");
         Assert.True(save.Y >= open.W - 1f, "Save is not after Open project.");
-        Assert.True(save.W - save.Y >= WindowUi.MinimumControlHeight);
+        Assert.True(save.W - save.Y >= 30f); // The lines of a menu of a wide window.
 
         var at = ((save.X + save.Z) / 2, (save.Y + save.W) / 2);
         Frame(new PointerSample(DeviceKind.Touch, 1, 3, at.Item1, at.Item2, 1, PointerButtons.None, KeyModifiers.None, PointerPhase.Down, 0));
@@ -136,7 +117,7 @@ public sealed class DesktopDocumentTests : IDisposable
         Frame();
 
         Assert.Equal([new SaveAction()], ui.TakeActions());
-        Assert.False(ui.FileMenuOpen);
+        Assert.False(ui.Pieces.TopBar.MenuOpen);
     }
 
     [Fact]

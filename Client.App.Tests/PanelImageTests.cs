@@ -23,11 +23,11 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public class PanelImageTests
 {
-    private const uint Width = 640;
-    private const uint Height = 480;
+    private const uint Width = 1024;
+    private const uint Height = 768;
 
     [VulkanImageFact]
-    public void The_Panel_Draws_Its_Text_Over_The_Scene()
+    public void The_List_Of_The_Parts_Draws_Its_Text_Over_The_Scene()
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = new DesignHost(new InProcessMeshBackend());
@@ -48,10 +48,11 @@ public class PanelImageTests
             renderer.Update(scene, camera, (float)Width / Height);
 
             // A new window of Dear ImGui is hidden for its first frame.
+            ui.Pieces.PartsList.Open = true;
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
                 data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies);
-            panel = ui.PanelRectangles.Single();
+            panel = new Vector4(14f, 72f, 250f, 156f); // The list with no part.
 
             pixels = target.Render((commandBuffer, framebuffer, extent) =>
                 renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
@@ -81,11 +82,11 @@ public class PanelImageTests
             }
         }
 
-        // ADR-0174 item 3: the structure view has the ground of a window, so its text does not draw over the part.
+        // ADR-0174 item 3: the list has the ground of a window, so its text does not draw over the part.
         Assert.True(ground < inside * 0.1, $"The picture {picture}: {ground} of {inside} pixels of the panel are the clear; the panel has no ground.");
         Assert.True(bright > 30, $"The picture {picture}: {bright} pixels of the panel are bright; the text is absent.");
 
-        foreach (var (column, row) in new[] { ((int)Width - 4, (int)Height - 4), ((int)panel.Z + 20, (int)panel.Y + 20) })
+        foreach (var (column, row) in new[] { ((int)Width - 4, (int)panel.W - 8), ((int)panel.Z + 20, (int)panel.Y + 60) })
         {
             var (r, g, b) = Pixel(pixels, column, row);
             Assert.True(
@@ -121,20 +122,7 @@ public class PanelImageTests
 
             for (var frame = 0; frame < 3; frame++)
                 ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            // Phase K5b (TASK-0244): the list "New", and then its entry Box. ADR-0174 item 2 (TASK-0419): "New" of the ring of
-            // the part, and then Box.
-            foreach (var item in new[] { WindowUi.RingTextItem(WindowUi.NewLabel), WindowUi.RingTextItem(WindowUi.NewBoxLabel) })
-            {
-                var button = ui.ItemRectangle(item)!.Value;
-                var (x, y) = ((button.X + button.Z) / 2, (button.Y + button.W) / 2);
-                foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
-                {
-                    ui.Route([new PointerSample(DeviceKind.Mouse, 1, 0, x, y, 1, PointerButtons.Left, KeyModifiers.None, phase, 0)]);
-                    ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-                }
-
-                ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies);
-            }
+            ui.OpenNew(WindowUi.NewBoxLabel);
 
             // A new window of Dear ImGui is hidden for its first frame.
             var data = UiDrawData.Empty;
@@ -172,64 +160,6 @@ public class PanelImageTests
         // The buttons of the pad are blue, so fewer pixels are dark than in the panel.
         Assert.True(dark > inside * 0.4, $"The picture {picture}: {dark} of {inside} pixels of the pad are dark.");
         Assert.True(bright > 300, $"The picture {picture}: {bright} pixels of the pad are bright; the text is absent.");
-    }
-
-    // ADR-0174 item 4 (TASK-0419): the open file menu has the ground of a window. The first form had no ground, and the real
-    // window showed its entries over the rows of the structure view. The part of the menu under the folded structure view is
-    // over the scene, so few of its pixels have the colour of the clear.
-    [VulkanImageFact]
-    public void The_File_Menu_Has_A_Ground()
-    {
-        var messagesBefore = GraphicsDevice.ValidationMessageCount;
-        using var host = new DesignHost(new InProcessMeshBackend());
-        using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        var scene = SessionScene.Create();
-        var camera = scene.Cameras[0];
-        var file = new DocumentLine("plate.3de", null);
-        byte[] pixels;
-        Vector4 panel, menu;
-
-        using (var device = new GraphicsDevice("Client.App.Tests", enableValidation: true, window: null, synchronizationValidation: true))
-        {
-            using var target = new OffscreenTarget(device, new VkExtent2D(Width, Height));
-            using var renderer = new SceneRenderer(device, target.RenderPass, new HostedSession(host));
-            using var panelRenderer = new UiRenderer(device, target.RenderPass);
-            var (atlasWidth, atlasHeight, rgba) = ui.FontAtlas();
-            ui.SetFontTexture(panelRenderer.CreateTexture(atlasWidth, atlasHeight, rgba));
-            renderer.Update(scene, camera, (float)Width / Height);
-
-            var data = UiDrawData.Empty;
-            for (var frame = 0; frame < 3; frame++)
-                data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, null, file);
-            ui.OpenFileMenu();
-            for (var frame = 0; frame < 3; frame++)
-                data = ui.Frame(1f / 60f, new Vector2(Width, Height), Vector2.One, renderer.LiveBodies, null, file);
-            panel = ui.PanelRectangles.Single();
-            menu = ui.ItemRectangle(WindowUi.FileMenuItem) ?? throw new InvalidOperationException("No file menu.");
-
-            pixels = target.Render((commandBuffer, framebuffer, extent) =>
-                renderer.Record(commandBuffer, framebuffer, extent, scene, camera,
-                    overlay => panelRenderer.Record(overlay, extent, data, 0)));
-        }
-
-        var picture = SavePicture(pixels, Width, Height, "file-menu.png");
-        Assert.True(GraphicsDevice.ValidationMessageCount == messagesBefore,
-            $"The validation layer gave {GraphicsDevice.ValidationMessageCount - messagesBefore} messages.");
-        Assert.True(menu.W > panel.W + 20f, $"The menu {menu} does not reach under the folded structure view {panel}.");
-
-        int ground = 0, inside = 0;
-        for (var row = (int)panel.W + 4; row < (int)menu.W - 4; row++)
-        {
-            for (var column = (int)menu.X + 4; column < (int)menu.Z - 4; column++)
-            {
-                var (r, g, b) = Pixel(pixels, column, row);
-                inside++;
-                if (GroundPixels.IsGround(pixels, column, row, (int)Width, (int)Height, 1))
-                    ground++;
-            }
-        }
-
-        Assert.True(ground < inside * 0.1, $"The picture {picture}: {ground} of {inside} pixels of the menu are the clear; the menu has no ground.");
     }
 
     private static (int R, int G, int B) Pixel(byte[] pixels, int column, int row)

@@ -47,7 +47,7 @@ public sealed class WaitingWordTests
     {
         var word = ui.ItemRectangle(WindowUi.ProposalWaitingItem) ?? throw new InvalidOperationException("The word is not shown.");
         Assert.True(word.X >= 0f && word.Z <= display.X && word.Y >= 0f && word.W <= display.Y, $"The word {word} is out of the display {display}.");
-        foreach (var item in new[] { WindowUi.TitleItem, WindowUi.TitleFolderItem, WindowUi.PathItem, WindowUi.CommandItem })
+        foreach (var item in BarHand.Items.Append(WindowUi.CommandItem))
         {
             if (ui.ItemRectangle(item) is { } box)
                 Assert.False(Meets(word, box), $"The word {word} lies on the item {item} {box}.");
@@ -73,10 +73,8 @@ public sealed class WaitingWordTests
         if (width >= 1024)
         {
             var word = ui.ItemRectangle(WindowUi.ProposalWaitingItem)!.Value;
-            var command = ui.ItemRectangle(WindowUi.CommandItem) ?? throw new InvalidOperationException("No command line.");
-            Assert.True(Math.Abs(command.X - 12f - word.Z) < 1f, $"The word {word} does not end 12 pixels left of the command line {command}.");
-            var folder = ui.ItemRectangle(WindowUi.TitleFolderItem) ?? throw new InvalidOperationException("The folder is not shown.");
-            Assert.True(folder.Z + 16f <= word.X, $"The folder {folder} ends less than 16 pixels left of the word {word}.");
+            var command = display.X - 16f - WindowUi.CommandLineWidth(display);
+            Assert.True(Math.Abs(command - 12f - word.Z) < 1f, $"The word {word} does not end 12 pixels left of the place of the command line, {command}.");
         }
     }
 

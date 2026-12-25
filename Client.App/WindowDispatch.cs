@@ -249,10 +249,6 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case SelectBodyAction select:
                     _actions.Select(select.Body);
                     break;
-                // ADR-0100 item 2 (phase R17a, TASK-0314): a tap on a segment of the path line selects that level.
-                case PathAction path:
-                    _actions.Up(path.Level);
-                    break;
                 // ADR-0101 items 3 and 5 (phase R17b, TASK-0315): a focus is a state of the client, so it gives no command.
                 case FocusAction:
                     _actions.ToggleFocus();
@@ -409,6 +405,11 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case KeepAnswerPlaceAction keep:
                     if (_device is not null)
                         _device.AnswerCard = (keep.Place, keep.Folded);
+                    break;
+                // Row B2.7 (TASK-0672): the open lists are a setting of the device.
+                case KeepListsAction keep:
+                    if (_device is not null)
+                        _device.OpenLists = keep.Lists;
                     break;
                 // ADR-0137 item 4 (phase R21a, TASK-0369): a flat view, or the return to the view with perspective.
                 case FlatViewAction { View: { } view }:

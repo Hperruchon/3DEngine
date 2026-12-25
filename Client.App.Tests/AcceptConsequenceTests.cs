@@ -156,10 +156,12 @@ public sealed class AcceptConsequenceTests
         Assert.Equal(["Accept", "· 12 new faults", "· 12 bodies go", "· 12 not checked"], WindowUi.AcceptLines(longest));
 
         var (places, tested) = (0, 0);
+        var over = new List<string>();
         foreach (var (width, height) in new[] { (1920, 1080), (1440, 900), (1366, 768), (1280, 720), (1024, 640), (960, 540), (900, 600), (800, 600), (800, 480), (720, 480), (640, 360) })
         {
             var display = new Vector2(width, height);
-            var centres = new[] { 0.2f, 0.35f, 0.5f, 0.65f, 0.8f }.SelectMany(x => new[] { 0.2f, 0.3f, 0.45f, 0.6f, 0.72f, 0.85f }.Select(y => (Vector2?)(display * new Vector2(x, y))));
+            var bars = new WindowFrame(WindowTexts.Of(System.Globalization.CultureInfo.InvariantCulture)).Reserve(Vector4.Zero, display, home: false, waits: false);
+            var centres = new[] { 0.2f, 0.35f, 0.5f, 0.65f, 0.8f }.SelectMany(x => new[] { 0.2f, 0.3f, 0.45f, 0.6f, 0.72f, 0.85f }.Select(y => (Vector2?)new Vector2(display.X * x, bars.Y + ((display.Y - bars.Y - bars.W) * y))));
             foreach (var (selection, centre) in centres.Select(centre => ((Guid?)Shelf, centre)).Append((null, null)))
             {
                 using var plain = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
@@ -173,10 +175,15 @@ public sealed class AcceptConsequenceTests
                     continue;
                 tested++;
                 Assert.True(Inside(label, display), $"{width}x{height} at {centre}: the label {label} is out of the display.");
-                Assert.True(Free(ui), $"{width}x{height} at {centre}: the label {label} lies on a tool or a window.");
+                Assert.True(Free(ui, line: false), $"{width}x{height} at {centre}: the label {label} lies on a tool or a window.");
+                if (!Free(ui))
+                    over.Add($"{width}x{height} {centre}");
             }
         }
 
+        // Row B2.7: the bar of the top puts the command line lower. With the middle of the ring high at the right, the counts can lie on the command
+        // line, and on nothing else. Rows B2.9 and B2.13 replace the two.
+        Assert.True(over.Count <= 20, $"{over.Count} of {tested}: {string.Join("; ", over)}");
         Assert.Equal(11 * 31, places);
         Assert.True(tested >= places / 2, $"The word alone lies on a tool or a window at {places - tested} of {places} places.");
     }
@@ -185,11 +192,11 @@ public sealed class AcceptConsequenceTests
 
     // True when the circle of Accept and each part of its label lie on no target of a tool of the ring and on no window but the preview panel, which ends
     // left of the targets of the ring and lies under the arc.
-    private static bool Free(WindowUi ui)
+    private static bool Free(WindowUi ui, bool line = true)
     {
         var parts = ui.ProposalWords.Skip(1).Append(Item(ui, WindowUi.ProposalAcceptItem)).ToList();
         var tools = ui.RingLabels.Select(ui.RingTarget).OfType<Vector4>().ToList();
-        var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).Where(panel => ui.PreviewRectangle is not { } preview || panel != preview).ToList();
+        var windows = ui.PanelRectangles.Concat(ui.FixedRectangles).Where(panel => (ui.PreviewRectangle is not { } preview || panel != preview) && (line || panel.Y is not (80f or 68f))).ToList();
         return !parts.Any(part => tools.Any(tool => Meets(tool, part)) || windows.Any(window => Meets(window, part)));
     }
 

@@ -7,13 +7,13 @@ date: 2026-11-20
 supersedes: []
 superseded-by: []
 amends: ['0027', '0091', '0174']
-amended-by: ['0221']
+amended-by: ['0221', '0308']
 affects:
   - Client.App/Ui/WindowUi.Density.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App.Tests/RowDensityTests.cs
-enforced-by: Client.App.Tests/RowDensityTests.cs
+enforced-by: Client.App.Tests/PartsListTests.cs
 ---
 
 # ADR-0175 — Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch"
@@ -82,3 +82,4 @@ the structure view (ADR-0174) use the same densities.
 - 2026-11-20 · TASK-0420 · The record, from the choice of the owner of 2026-11-18 (density B, 30 pixels) and the order "start
   R31b" of 2026-11-20.
 - 2026-12-06 · TASK-0531 · ADR-0221 item 4 amends item 1: on a phone each control and a row "For touch" are 48 units.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: `PartsList.cs` has rows of 30 pixels on a PC and of 48 for a finger.

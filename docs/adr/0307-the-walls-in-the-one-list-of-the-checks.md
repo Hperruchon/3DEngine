@@ -1,13 +1,13 @@
 ---
 id: 0307
 title: The walls stand in the one list of the checks, with a limit that has a measure and a source
-status: Accepted
+status: Amended
 topic: Window, checks
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0084', '0100', '0108', '0117', '0226', '0252', '0306', '0403']
-amended-by: []
+amended-by: ['0308']
 affects:
   - Design.Contracts/Requirements/RequirementRecord.cs
   - Design.Core/Commands/AddRequirementCommand.cs
@@ -76,3 +76,4 @@ asks for two optional fields and for one list of all the checks. It asks for "no
 ## History
 
 - 2026-12-25 · TASK-0671 · Accepted: row B2.4. Shipped at v0.696.
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the list of the checks shows in Vérifier only.

@@ -12,6 +12,7 @@ internal sealed class DeviceSettings(string file)
     public const string FileName = "settings.json";
 
     private const string Card = "answerCard";
+    private const string Lists = "openLists";
 
     // The place of the answer card, and true for a folded card.
     public (AnswerPlace Place, bool Folded) AnswerCard
@@ -32,21 +33,47 @@ internal sealed class DeviceSettings(string file)
 
         set
         {
-            // A file that does not open now keeps its settings.
-            if (Read() is not { } all)
-                return;
-            all[Card] = new JsonObject { ["place"] = value.Place.ToString(), ["folded"] = value.Folded };
+            Write(Card, new JsonObject { ["place"] = value.Place.ToString(), ["folded"] = value.Folded });
+        }
+    }
+
+    // Row B2.7 (TASK-0672, screens.md 2.1): the lists that the person left open. A device with no setting opens the parts of
+    // « Fabriquer » and the checks of « Vérifier », and no list elsewhere.
+    public OpenLists OpenLists
+    {
+        get
+        {
             try
             {
-                if (Path.GetDirectoryName(file) is { Length: > 0 } folder)
-                    Directory.CreateDirectory(folder);
-                File.WriteAllText(file + ".new", all.ToJsonString());
-                File.Move(file + ".new", file, overwrite: true);
+                return Read()?[Lists] is JsonObject lists
+                    ? new((bool?)lists["parts"] ?? false, (bool?)lists["make"] ?? true, (bool?)lists["checks"] ?? true)
+                    : new(false, true, true);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException)
             {
-                // The file keeps its old settings.
+                return new(false, true, true);
             }
+        }
+
+        set => Write(Lists, new JsonObject { ["parts"] = value.Parts, ["make"] = value.Make, ["checks"] = value.Checks });
+    }
+
+    private void Write(string name, JsonObject value)
+    {
+        // A file that does not open now keeps its settings.
+        if (Read() is not { } all)
+            return;
+        all[name] = value;
+        try
+        {
+            if (Path.GetDirectoryName(file) is { Length: > 0 } folder)
+                Directory.CreateDirectory(folder);
+            File.WriteAllText(file + ".new", all.ToJsonString());
+            File.Move(file + ".new", file, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The file keeps its old settings.
         }
     }
 

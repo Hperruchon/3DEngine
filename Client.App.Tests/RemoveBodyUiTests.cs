@@ -15,6 +15,8 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class RemoveBodyUiTests
 {
+    public RemoveBodyUiTests() => System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+
     private static readonly Vector2 Display = new(1600, 1000);
     private static readonly LiveBody Back = new(Guid.Parse("88000000-0000-0000-0000-000000000001"), "Box", "Back panel", true);
     private static readonly DependantEntry ToLeft = new(Dependants.Joint, Guid.Parse("88000000-0000-0000-0000-000000000011"), "J1", Back.Id);
@@ -72,7 +74,7 @@ public sealed class RemoveBodyUiTests
     {
         using var ui = Opened();
         var lines = new[] { ToLeft, Front, Spacing }.Select(DependantTexts.Of).ToList();
-        Assert.Equal(["Joint J1", "Datum Front", DependantTexts.DimensionText], lines);
+        Assert.Equal(["Joint J1", "Datum Front", "Dimension on a sheet"], lines);
 
         ui.ShowRemoveCard(Back.Id, lines, joints: true);
         Step(ui, Back.Id);
@@ -110,7 +112,7 @@ public sealed class RemoveBodyUiTests
     public void The_Structure_View_Lists_The_Unresolved_Dependants()
     {
         using var ui = Opened(None);
-        ui.OpenStructure();
+        ui.Pieces.PartsList.Restore(true);
         var grouped = new DependantEntry(Dependants.Joint, Guid.Parse("88000000-0000-0000-0000-000000000015"), "J2", Back.Id);
         var rows = DependantTexts.Rows([ToLeft, grouped, Front, Spacing], new HashSet<Guid> { grouped.Id });
         Assert.Equal([true, false, false, true], rows.Select(row => row.Removable));
@@ -118,19 +120,15 @@ public sealed class RemoveBodyUiTests
         Step(ui, None);
         Step(ui, None);
 
-        Assert.NotNull(ui.ItemRectangle(WindowUi.UnresolvedTitle));
         for (var i = 0; i < rows.Count; i++)
-        {
-            Assert.NotNull(ui.ItemRectangle(WindowUi.UnresolvedRowItem(i)));
-            Assert.Equal(rows[i].Removable, ui.ItemRectangle(WindowUi.UnresolvedRemoveItem(i)) is not null);
-        }
+            Assert.Equal(rows[i].Removable, ui.ItemRectangle(PartsList.RemoveItem(i)) is not null);
 
-        Tap(ui, WindowUi.UnresolvedRemoveItem(3), None);
+        Tap(ui, PartsList.RemoveItem(3), None);
         Assert.Equal([new RemoveDependantAction(Spacing)], ui.TakeActions());
 
         ui.ShowUnresolved([]);
         Step(ui, None);
-        Assert.Null(ui.ItemRectangle(WindowUi.UnresolvedTitle));
+        Assert.Null(ui.ItemRectangle(PartsList.RemoveItem(3)));
     }
 
     // Item 6: the panel of a preview lists the dependants of a removal in amber, and Accept counts them after the bodies that go.
@@ -150,7 +148,7 @@ public sealed class RemoveBodyUiTests
 
         var lines = WindowUi.PreviewLinesOf(card, new ProposalCard(proposal, "Remove the back panel", ["RemoveBody"]), [Back], "mm");
         Assert.Equal(WindowUi.BecomeUnresolvedText, Assert.Single(lines, line => line.Item == "Preview:unresolved").Text);
-        Assert.Equal(["Joint J1", DependantTexts.DimensionText],
+        Assert.Equal(["Joint J1", "Dimension on a sheet"],
             lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)).Select(line => line.Text));
         Assert.All(lines.Where(line => line.Item.StartsWith("Preview:unresolved:", StringComparison.Ordinal)), line => Assert.True(line.Amber));
     }

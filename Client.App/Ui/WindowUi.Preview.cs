@@ -250,7 +250,7 @@ internal sealed unsafe partial class WindowUi
         const float step = size + 6f;
         var width = CommandLineWidth(displaySize);
         var right = displaySize.X - 16f - _inset.Z;
-        var bottom = (_items.TryGetValue(StatusLabel, out var status) ? status.Y : displaySize.Y - 16f - _inset.W - AnchorSize) - 6f;
+        var bottom = displaySize.Y - 22f - _inset.W;
         // ADR-0188 item 9 (phase P16, TASK-0463): the line of the outcome of an accept or a reject draws first in the frame, above
         // the status line; the panel then ends 6 pixels above that line, so the two never lie on each other. An accept whose
         // result changed keeps the proposal open, so its line and the panel show together.
@@ -258,7 +258,7 @@ internal sealed unsafe partial class WindowUi
             bottom = Math.Min(bottom, (_proposalUndo && _items.TryGetValue(ProposalUndoItem, out var undo) ? Math.Min(outcome.Y, undo.Y) : outcome.Y) - 6f);
         // The panel starts at least 8 pixels under the top bar and the command line, so the lines that do not fit go,
         // and the last line says how many.
-        var least = 16f + _inset.Y + Math.Max(TopBarHeight, ImGui.GetFrameHeight()) + 8f;
+        var least = 16f + _inset.Y + ImGui.GetFrameHeight() + 8f;
         // ADR-0218 item 2 (TASK-0527): the lines of what the preview never checks, wrapped at its spaces to the width of the
         // panel, under the title. When the panel gets narrower beside a tool of the ring, the lines wrap again at the new width,
         // and the panel grows up by each added line.

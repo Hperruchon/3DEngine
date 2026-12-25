@@ -92,7 +92,7 @@ internal sealed unsafe partial class WindowUi
     {
         var portrait = Portrait(displaySize);
         var (left, top, width) = PadPlace(displaySize, _padCompact);
-        var bottom = displaySize.Y - 16f - (_padLow ? 0f : AnchorRow) - _inset.W;
+        var bottom = displaySize.Y - 16f - _inset.W;
         var rows = PadLines(portrait);
         var height = Math.Max(Math.Min(PadNeed(pad, rows.Length, width, _padCompact), bottom - top), LeastControlHeight);
         ImGui.SetNextWindowPos(new Vector2(left, top), ImGuiCond.Always);
@@ -267,19 +267,16 @@ internal sealed unsafe partial class WindowUi
     // anchors and the status line do not show while it is open, and it goes down to the bottom margin. Until TASK-0418 a pad
     // with three fields scrolled its keys out of view at 360 by 560, and the pad covered the anchors on a landscape phone.
     private bool _padCompact;
-    private bool _padLow;
 
     // ADR-0172 item 2: the state of the pad of this frame, before the anchors read it.
     private void PlacePad(Vector2 displaySize)
     {
-        (_padCompact, _padLow) = (false, false);
+        _padCompact = false;
         if (_pad is not { } pad)
             return;
-        var above = displaySize.Y - 16f - AnchorRow - _inset.W;
+        var above = displaySize.Y - 16f - _inset.W;
         // Finding V212 (TASK-0426): each state from the top where the pad opens in that state.
         _padCompact = PadPlace(displaySize, compact: false).Top + PadNeed(pad, PadRows.Length, PadPlace(displaySize, compact: false).Width) > above;
-        if (_padCompact)
-            _padLow = PadPlace(displaySize, compact: true).Top + PadNeed(pad, PadLines(Portrait(displaySize)).Length, PadPlace(displaySize, compact: true).Width, true) > above;
     }
 
     // A button of the pad: an edit, an apply, a cancel, or the text of its label.

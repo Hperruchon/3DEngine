@@ -7,7 +7,7 @@ date: 2026-11-14
 supersedes: []
 superseded-by: []
 amends: ['0100', '0127', '0137']
-amended-by: ['0166', '0167', '0168', '0222', '0232']
+amended-by: ['0166', '0167', '0168', '0222', '0232', '0308']
 affects:
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.Fixed.cs
@@ -82,3 +82,4 @@ is closed.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 2 amends item 1: the cell "3D" gives the home view and says "Home" (phase R48).
 - 2026-12-11 · TASK-0544 · ADR-0232 item 5 amends item 1: the switch "Constraints" is in a fifth row of a portrait net and in a
   fifth column of a landscape net (phase R38a).
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: "Views" is a control beside the top bar, and on a phone a line of a menu. The net and its keys stay.

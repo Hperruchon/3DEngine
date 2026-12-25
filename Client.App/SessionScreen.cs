@@ -221,7 +221,11 @@ public sealed class SessionScreen : IDisposable
         // display.
         _ui = new WindowUi(_address, _host.Session.LengthUnit, OperatingSystem.IsAndroid(), _window.UiScale);
         if (_device is { } device)
+        {
             _ui.Pieces.AnswerCard.Restore(device.AnswerCard);
+            _ui.Pieces.RestoreLists(device.OpenLists);
+        }
+
         var (width, height, rgba) = _ui.FontAtlas();
         _ui.SetFontTexture(_uiRenderer.CreateTexture(width, height, rgba));
         _actions = new BodyActions(_host.Session);
@@ -1104,7 +1108,7 @@ public sealed class SessionScreen : IDisposable
             OverlapCheck.FaultPairs(await session.Query<Design.Core.Queries.InterferenceInfo>(OverlapCheck.Query).ConfigureAwait(false))));
         // ADR-0246 item 9 (phase P25, TASK-0559): the unresolved dependants of the removed bodies, for the structure view.
         _ui.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
-        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), overlaps)
+        _ui.ShowStatus(new SessionStatus(_steps.LogCount, _projects is null ? null : _document!.Saved(_host.FileName, _steps.LogCount), overlaps)
         {
             Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
         });

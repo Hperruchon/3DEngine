@@ -7,7 +7,7 @@ date: 2026-11-12
 supersedes: []
 superseded-by: []
 amends: ['0029', '0093']
-amended-by: ['0129', '0178', '0229']
+amended-by: ['0129', '0178', '0229', '0308']
 affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
@@ -84,3 +84,4 @@ phone of 390 pixels does not show the part, so there the way back is still the p
   "N hidden · Show" goes on the path line where the status line has no room (the answer of the owner to R-0064).
 - 2026-12-10 · TASK-0541 · ADR-0229 item 4 keeps the order of the fit of item 2; the state is longer, so a narrow room drops
   it sooner (phase R49).
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the list of the parts gives the hidden bodies, and "Tout afficher" is a tool of Assembler. The status line has no count of them.

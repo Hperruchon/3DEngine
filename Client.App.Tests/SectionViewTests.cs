@@ -63,33 +63,36 @@ public sealed class SectionViewTests
         return ui;
     }
 
-    // Started, and a tap on "Section".
+    // Started, and a section of the menu of the views.
     private static WindowUi Sectioned(Vector2 display)
     {
         var ui = Started(display);
-        Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionLabel)));
+        ui.StartSection();
+        Step(ui, display);
+        Step(ui, display);
         Assert.NotNull(ui.Section);
         return ui;
     }
 
     private static readonly string[] SectionTools = [WindowUi.SectionLabel, WindowUi.SectionPlaneLabel, WindowUi.SectionOffsetLabel, WindowUi.SectionFlipLabel];
 
-    // Item 1: the ring of the part has "Section" after "Bodies" while the part has a live body. A tap starts a section on XZ through
+    // Item 1: "Section" of the menu of the views starts a section on XZ through
     // the middle of the visible bodies, rounded to a whole millimetre, with the side of +y going; the ring of the part then holds
     // "Section", "Plane", "Offset" and "Flip", with "Section" in the colour of a tool in use, the name of the plane and the
-    // offset on their segments. The tap gives no action.
+    // offset on their segments. The start gives no action.
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(390, 844)]
-    public void A_Tap_On_Section_Starts_A_Section_On_XZ_Through_The_Middle_Of_The_Bodies(int width, int height)
+    public void The_Command_Section_Starts_A_Section_On_XZ_Through_The_Middle_Of_The_Bodies(int width, int height)
     {
         var display = new Vector2(width, height);
         using var ui = Started(display);
         Assert.Null(ui.Section);
-        Assert.Equal(WindowUi.SectionLabel, ui.RingLabels[ui.RingLabels.ToList().IndexOf(WindowUi.BodiesLabel) + 1]);
 
-        Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionLabel)));
-        var section = ui.Section ?? throw new InvalidOperationException("The tap started no section.");
+        ui.StartSection();
+        Step(ui, display);
+        Step(ui, display);
+        var section = ui.Section ?? throw new InvalidOperationException("The window started no section.");
         Assert.Equal(new SectionState(WindowUi.DefaultSectionPlane, 15, false), section);
         Assert.Equal("XZ", section.Plane.Name);
         Assert.Equal(new SectionCut((0, 15, 0), (0, 1, 0)), section.Cut);
@@ -106,7 +109,7 @@ public sealed class SectionViewTests
         // The plane and the offset show on their segments: "XZ" is narrower than "Plane", and "15 mm" than "Offset".
         Assert.True(Width(ui, WindowUi.SectionPlaneLabel) < Width(ui, WindowUi.SectionOffsetLabel));
 
-        // With no live body the ring of the part has no "Section", and a section ends.
+        // With no live body a section ends.
         ui.Route([]);
         ui.Frame(1f / 60f, display, Vector2.One, [], null, File);
         Assert.Null(ui.Section);
@@ -264,8 +267,7 @@ public sealed class SectionViewTests
         Assert.Equal(SectionTools, ui.RingLabels);
         Assert.Empty(Tap(ui, display, WindowUi.RingTextItem(WindowUi.SectionLabel)));
         Assert.Null(ui.Section);
-        Assert.Contains(WindowUi.NewLabel, ui.RingLabels);
-        Assert.Contains(WindowUi.SectionLabel, ui.RingLabels);
+        Assert.Empty(ui.RingLabels);
     }
 
     // Item 3: a box of 40 by 24 by 10 mm cut at its middle on x keeps half of its volume, closed by one cap of 24 by 10 mm on the
@@ -686,7 +688,7 @@ public sealed class SectionViewTests
                 renderer.Update(scene, camera, (float)width / height);
                 whole = target.Render((commandBuffer, framebuffer, extent) => renderer.Record(commandBuffer, framebuffer, extent, scene, camera));
 
-                // The window starts the section from the ring of the part, as a person does.
+                // The window starts the section, as « Couper » of the views does.
                 ui.SectionBox = renderer.Union(hiddenToo: false);
                 // The bookcase is 400 mm deep with its middle at y = 0 (each module from -200 to 200), so the middle offset of XZ
                 // is 0, from the box and not from a missing box.
@@ -700,14 +702,11 @@ public sealed class SectionViewTests
 
                 for (var i = 0; i < 3; i++)
                     Frame();
-                var at = Mid(ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.SectionLabel)) ?? throw new InvalidOperationException("No Section."));
-                Frame(Pointer(at, PointerPhase.Down, 0));
-                Frame(Pointer(at, PointerPhase.Up, 50));
-                // The pointer leaves the ring, so no segment of the picture has the fill of a hover.
-                Frame(Pointer(new Vector2(8f, height / 2f), PointerPhase.Move, 100));
+                ui.StartSection();
+                Frame();
                 Frame();
                 Assert.Empty(ui.TakeActions());
-                var section = ui.Section ?? throw new InvalidOperationException("The tap started no section.");
+                var section = ui.Section ?? throw new InvalidOperationException("The window started no section.");
                 Assert.Equal(("XZ", 0d), (section.Plane.Name, section.Offset));
 
                 renderer.Section = section.Cut;

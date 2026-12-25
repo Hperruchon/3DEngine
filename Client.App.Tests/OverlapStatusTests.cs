@@ -13,8 +13,6 @@ namespace Client.App.Tests;
 [Collection(DearImGui.Collection)]
 public sealed class OverlapStatusTests
 {
-    private const string Address = "http://127.0.0.1:5180";
-
     private static async Task<Guid> Applied(DesignHost host, Command command)
     {
         var result = await host.Session.Apply(command with { CommandId = Guid.NewGuid() });
@@ -86,37 +84,5 @@ public sealed class OverlapStatusTests
         Assert.Equal(3, check.Overlaps(second, 2, () => Task.FromResult<int?>(null)));
         Assert.Equal(3, check.Computed);
         Assert.Null(check.Overlaps(second, 2, () => throw new InvalidOperationException("the same session and version")));
-    }
-
-    // Items 1 and 2: one state in the status line and in the first row of the panel; no text with no failed feature and no
-    // overlap (ADR-0306 item 1), each count in red, and the text of a check that did not end in the quiet colour.
-    [Fact]
-    public void The_Status_Line_And_The_Panel_Give_One_State()
-    {
-        using var ui = new WindowUi(Address, Document.Millimetre);
-        LiveBody[] failed = [new(Guid.NewGuid(), "Box", null, true, new BodyFault("E-TEST", "a fault")), new(Guid.NewGuid(), "Box", null, true)];
-
-        ui.ShowStatus(new SessionStatus(7, false, null, null, 0));
-        Assert.Equal($"log 7 · {Address}", ui.StatusText([]));
-        Assert.Equal([("mm · 0 bodies", false)], ui.DocumentState([]));
-
-        ui.ShowStatus(new SessionStatus(7, false, null, null, 3));
-        Assert.Equal($"log 7 · 3 overlaps · {Address}", ui.StatusText([]));
-        Assert.Equal([("mm · 2 bodies · ", false), ("1 failed", true), (" · ", false), ("3 overlaps", true)], ui.DocumentState(failed));
-        Assert.Equal($"log 7 · 1 failed · 3 overlaps · {Address}", ui.StatusText(failed));
-        Assert.Equal(
-            new (string, uint?)[] { ("log 7 · ", null), ("1 failed", WindowUi.FailedColour), (" · ", null), ("3 overlaps", WindowUi.FailedColour), ($" · {Address}", null) },
-            WindowUi.StatusParts(ui.StatusText(failed)));
-
-        ui.ShowStatus(new SessionStatus(7, false, null, null, 1));
-        Assert.Equal("log 7 · 1 overlap", ui.StatusText([], address: false));
-        Assert.Equal(new (string, uint?)[] { ("log 7 · ", null), ("1 overlap", WindowUi.FailedColour), (string.Empty, null) }, WindowUi.StatusParts("log 7 · 1 overlap"));
-
-        ui.ShowStatus(new SessionStatus(7, false, null, null, null));
-        Assert.Equal($"log 7 · overlaps not checked · {Address}", ui.StatusText([]));
-        Assert.Equal([("mm · 2 bodies · ", false), ("1 failed", true), (" · ", false), ("overlaps not checked", false)], ui.DocumentState(failed));
-        Assert.Equal(
-            new (string, uint?)[] { ("log 7 · ", null), ("overlaps not checked", Theme.Quiet), ($" · {Address}", null) },
-            WindowUi.StatusParts(ui.StatusText([])));
     }
 }

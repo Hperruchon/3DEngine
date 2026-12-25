@@ -87,8 +87,8 @@ public sealed class ProposalCaptionTests
         Assert.Equal($"AGENT · {summary}", cut.ProposalTexts[WindowUi.ProposalWholeCaptionItem]);
         Assert.True(Item(cut, WindowUi.ProposalWholeCaptionItem).Y < Item(cut, WindowUi.ProposalLineItem(0)).Y, "The whole caption is not the first line.");
 
-        using var whole = Shown(display, centre, Card());
-        Assert.Equal("AGENT · Widen the bracket to 75 mm", whole.ProposalTexts[WindowUi.ProposalCaptionItem]);
+        using var whole = Shown(display, centre, Card("Widen it"));
+        Assert.Equal("AGENT · Widen it", whole.ProposalTexts[WindowUi.ProposalCaptionItem]);
         Assert.False(whole.ProposalTexts.ContainsKey(WindowUi.ProposalWholeCaptionItem));
     }
 

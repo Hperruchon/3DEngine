@@ -434,10 +434,10 @@ public sealed class ProposedSheetTests
         var proposal = NewSheetProposal(Guid.NewGuid());
         Step(ui, [], null, null);
         Step(ui, [], null, null);
-        Assert.Null(ui.ItemRectangle(WindowUi.SheetLabel));
+        Assert.Null(ui.ItemRectangle(SpaceBar.ToolItem("sheet-page")));
 
         Step(ui, [], proposal, null);
-        Tap(ui, [], proposal, null, Middle(ui.ItemRectangle(WindowUi.SheetLabel) ?? throw new InvalidOperationException("No button Sheet.")));
+        BarHand.Tool(ui, Space.Make, "sheet-page", samples => Step(ui, [], proposal, null, samples));
         Assert.True(ui.PageOpen);
         Assert.True(ui.PageProposedNew);
         Assert.Equal(Sheet, ui.PageSheetId);

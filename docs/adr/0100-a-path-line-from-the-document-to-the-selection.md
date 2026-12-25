@@ -7,7 +7,7 @@ date: 2026-11-09
 supersedes: []
 superseded-by: []
 amends: ['0075', '0077', '0093', '0099', '0102']
-amended-by: ['0101', '0138', '0174', '0229', '0307']
+amended-by: ['0101', '0138', '0174', '0229', '0307', '0308']
 affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
@@ -122,3 +122,4 @@ line in this window yet.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-25 · TASK-0671 · ADR-0307 item 8: a row of the panel gives no word "correct".
+- 2026-12-25 · TASK-0672 · Amended by ADR-0308: the path line and the rows of the document leave. The menu of the name and the list of the parts take their place.

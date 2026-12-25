@@ -37,7 +37,25 @@ internal sealed class CheckList(WindowTexts texts)
     private const float Gap = 12f;
 
     private State? _state;
-    private bool _open, _front;
+    private bool _open, _front, _changed;
+
+    // Row B2.7: the open lines, which the frame opens with « Vérifier » and which the device keeps.
+    public bool Open
+    {
+        get => _open;
+        set => _open = value;
+    }
+
+    // The refused lines of the present check, for the state in the top bar.
+    public int Refused => _state is { Current: true } state ? state.Count(Sign.Refused) : 0;
+
+    // True one time after the person opened or closed the lines.
+    public bool TakeChange()
+    {
+        var changed = _changed;
+        _changed = false;
+        return changed;
+    }
 
     public Vector4? Rectangle { get; private set; }
 
@@ -113,7 +131,7 @@ internal sealed class CheckList(WindowTexts texts)
         var named = Title() + Cells() <= width;
         var height = Math.Max((3f * line) + 10f, least);
         if (ImGui.InvisibleButton(CountsItem, new Vector2(width, height)))
-            _open = !_open;
+            (_open, _changed) = (!_open, true);
         items[CountsItem] = new Vector4(start.X, start.Y, start.X + width, start.Y + height);
         var ink = ImGui.GetColorU32(ImGuiCol.Text);
         if (named)

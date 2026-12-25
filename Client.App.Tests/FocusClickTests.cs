@@ -29,6 +29,7 @@ public class FocusClickTests
     private static WindowUi Opened()
     {
         var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
+        ui.Pieces.PartsList.Open = true;
         ui.Route([]);
         ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
         ui.Route([]);
@@ -71,7 +72,7 @@ public class FocusClickTests
         var machine = new IntentMachine();
         var intents = new List<Intent>();
         var presses = new List<PointerSample>();
-        var before = ui.PanelRectangles[0];
+        var before = PartsBox(ui);
 
         SDL_Event[] press = warped
             ? [Motion(click.X, click.Y, held: false), Button(true, click.X, click.Y)]
@@ -95,12 +96,19 @@ public class FocusClickTests
             ui.Frame(1f / 60f, Display, Vector2.One, Bodies);
         }
 
-        return (before, ui.PanelRectangles[0], intents, presses);
+        return (before, PartsBox(ui), intents, presses);
     }
 
     // A place of the scene with no control. ADR-0174 item 1 (TASK-0419): the ring of the part has "Bodies" at (900, 500), the place
     // of the scene of these tests until TASK-0419.
     private static readonly (float X, float Y) Viewport = (1050, 600);
+
+    // The list « Pièces » of a wide window is beside the part and it does not move.
+    private static Vector4 PartsBox(WindowUi ui)
+    {
+        Assert.NotNull(ui.ItemRectangle(PartsList.CloseItem));
+        return new Vector4(0f, TopBar.WideRoom, PartsList.Room, Display.Y - SpaceBar.WideTools);
+    }
 
     private static (float X, float Y) TitleOf(Vector4 panel) => ((panel.X + panel.Z) / 2, panel.Y + 6);
 
@@ -111,7 +119,7 @@ public class FocusClickTests
     {
         Vector4 panel;
         using (var ui = Opened())
-            panel = ui.PanelRectangles[0];
+            panel = PartsBox(ui);
         var title = TitleOf(panel);
         (float X, float Y) viewport = Viewport;
         Assert.False(panel.X <= viewport.X && viewport.X < panel.Z && panel.Y <= viewport.Y && viewport.Y < panel.W);
@@ -131,7 +139,7 @@ public class FocusClickTests
     {
         Vector4 panel;
         using (var ui = Opened())
-            panel = ui.PanelRectangles[0];
+            panel = PartsBox(ui);
         // ADR-0174 item 3 (TASK-0419): the middle of the folded structure view is its first row, which opens it, so the press is on
         // the margin at the top of the panel, which holds no control.
         var inside = TitleOf(panel);

@@ -142,7 +142,8 @@ public sealed unsafe class SdlInput
             SDL_Scancode.SDL_SCANCODE_HOME => InputKey.Home,
             SDL_Scancode.SDL_SCANCODE_END => InputKey.End,
             SDL_Scancode.SDL_SCANCODE_RETURN or SDL_Scancode.SDL_SCANCODE_KP_ENTER => InputKey.Enter,
-            SDL_Scancode.SDL_SCANCODE_ESCAPE => InputKey.Escape,
+            // Row B2.7 (TASK-0672): Back of a phone closes the front thing, as Escape does.
+            SDL_Scancode.SDL_SCANCODE_ESCAPE or SDL_Scancode.SDL_SCANCODE_AC_BACK => InputKey.Escape,
             SDL_Scancode.SDL_SCANCODE_TAB => InputKey.Tab,
             SDL_Scancode.SDL_SCANCODE_H => InputKey.H,
             // ADR-0138 (phase R21b, TASK-0370): the digits of the views by the place of the key, on the top row and on the pad.

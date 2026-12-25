@@ -161,14 +161,11 @@ public sealed class ConstraintViewTests
         var bodies = Live(scene);
         var display = new Vector2(1280, 720);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.OpenStructure();
+        ui.Pieces.PartsList.Open = true;
         ui.ShowConstraints(ConstraintTree.Of(await Joints(scene.Host.Session), bodies), null);
         for (var i = 0; i < 3; i++)
             ui.Frame(1f / 60f, display, Vector2.One, bodies, null, null);
-        Assert.Equal([(scene.Side, 0, (string?)null), (scene.Board, 1, "planar · 2 moves, 1 turn"), (scene.Block, 2, "fixed, as placed · 2 moves, 1 turn")], ui.StructureRows);
-        // One step of indent for each level.
-        var lefts = ui.StructureLefts;
-        Assert.True(lefts[1] - lefts[0] > 8f && Math.Abs((lefts[2] - lefts[1]) - (lefts[1] - lefts[0])) < 0.5f, $"The names start at {string.Join(", ", lefts)}.");
+        Assert.Equal([(scene.Side, 0), (scene.Board, 1), (scene.Block, 2)], ui.Pieces.PartsList.Shown);
     }
 
     // Item 4: each held body gets the symbol of its kind at its child connector, hollow for a joint as placed; each parent face
@@ -275,25 +272,9 @@ public sealed class ConstraintViewTests
             Step();
         Assert.True(ui.ConstraintMarksOn);
         Assert.True(ui.ConstraintMarksDrawn);
-        ui.OpenViews();
-        Step();
-        Step();
-        var cell = ui.ItemRectangle(WindowUi.ConstraintsItem) ?? throw new InvalidOperationException("No switch Constraints.");
-        var lines = ui.ItemRectangle(WindowUi.LinesItem) ?? throw new InvalidOperationException("No switch Lines.");
-        if (width < height)
-            Assert.True(cell.Y > lines.W, $"The switch at {cell} is not under the row of Lines at {lines}.");
-        else
-            Assert.True(cell.X > lines.Z && Math.Abs(cell.Y - lines.Y) < 0.5f, $"The switch at {cell} is not at the right of Lines at {lines}.");
-        Assert.True(cell.X >= 0f && cell.Z <= display.X && cell.Y >= 0f && cell.W <= display.Y, $"The switch at {cell} is outside the display {display}.");
-        Assert.True(ui.ViewCellNeed(WindowUi.ConstraintsLabel) <= cell.Z - cell.X, $"Constraints needs {ui.ViewCellNeed(WindowUi.ConstraintsLabel)} in a cell of {cell.Z - cell.X}.");
-
-        var at = new Vector2((cell.X + cell.Z) / 2f, (cell.Y + cell.W) / 2f);
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 50_000_000));
-        Step();
+        BarHand.View(ui, "Joints", Step);
         Assert.False(ui.ConstraintMarksOn);
         Assert.False(ui.ConstraintMarksDrawn);
-        Assert.False(ui.ViewsOpen);
     }
 
     // Item 4: the scene is read one time for each key, and the last scene stays while a new read runs.

@@ -17,7 +17,6 @@ namespace Client.App.Tests;
 public sealed class FixedStatusTests
 {
     private static readonly Vector2 Desktop = new(1280, 720);
-    private static readonly Vector2 Phone = new(390, 844);
     private const string Address = "http://127.0.0.1:5180";
 
     private static void Step(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody>? bodies = null, params InputSample[] frame)
@@ -114,89 +113,6 @@ public sealed class FixedStatusTests
         ], CommandIds: ids);
         Assert.Equal([(ids[0], "C3 = 75"), (ids[2], "distance = 30")], StepTexts.ProposalTexts(card).ToList());
         Assert.Empty(StepTexts.ProposalTexts(card with { CommandIds = null }));
-    }
-
-    // Items 1 and 3: the status line gives the log, the state, the agent while a client listens, and the address; a narrow room
-    // drops the address first, then the agent, then the line.
-    [Fact]
-    public void The_Status_Line_Gives_The_Log_The_State_And_The_Agent()
-    {
-        using var ui = new WindowUi(Address, Document.Millimetre);
-        ui.ShowStatus(new SessionStatus(7, true, null, null));
-        Step(ui, Desktop);
-
-        Assert.Equal($"log 7 · agent connected · {Address}", ui.StatusText([]));
-        LiveBody[] failed = [new(Guid.NewGuid(), "Box", null, true, new BodyFault("E-TEST", "a fault"))];
-        Assert.Equal($"log 7 · 1 failed · agent connected · {Address}", ui.StatusText(failed));
-        ui.ShowStatus(new SessionStatus(7, false, null, null));
-        Assert.Equal($"log 7 · {Address}", ui.StatusText([]));
-
-        ui.ShowStatus(new SessionStatus(7, true, null, null));
-        var shown = new List<string?>();
-        for (var width = 1280; width >= 200; width -= 4)
-        {
-            Step(ui, new Vector2(width, 200));
-            if (shown.Count == 0 || shown[^1] != ui.StatusShown)
-                shown.Add(ui.StatusShown);
-        }
-
-        Assert.Equal([$"log 7 · agent connected · {Address}", "log 7 · agent connected", "log 7", null], shown);
-    }
-
-    // Item 5: the top bar gives "saved" when the document has its own file, "not saved" in the folder of the unsaved
-    // documents, and the unit alone for a host with no folder of documents.
-    [Fact]
-    public void The_Top_Bar_Says_Saved_Or_Not_Saved()
-    {
-        using var ui = new WindowUi(Address, Document.Millimetre);
-        Assert.Equal("mm", ui.UnitText);
-        ui.ShowStatus(new SessionStatus(1, false, null, true));
-        Assert.Equal("mm · saved", ui.UnitText);
-        ui.ShowStatus(new SessionStatus(1, false, null, false));
-        Assert.Equal("mm · not saved", ui.UnitText);
-
-        // The longer unit takes its room in the top bar of each display, so the path stays left of the command line.
-        foreach (var display in new[] { Desktop, Phone })
-        {
-            Step(ui, display);
-            Step(ui, display);
-            Assert.NotNull(ui.ItemRectangle(WindowUi.TitleItem));
-        }
-    }
-
-    // Items 2 and 4: a landscape display has Undo, Redo and the step of Undo on the row, and no Frame and no Home; the status
-    // line follows the step. A portrait display keeps Frame and Home there, and has no room for the step.
-    [Fact]
-    public void A_Landscape_Row_Holds_The_Step_And_A_Portrait_Row_Holds_Frame_And_Home()
-    {
-        using var ui = new WindowUi(Address, Document.Millimetre);
-        ui.ShowStatus(new SessionStatus(3, false, "C3 = 75", true));
-        Step(ui, Desktop);
-        Step(ui, Desktop);
-
-        var (redo, step, status) = (ui.ItemRectangle(WindowUi.RedoLabel)!.Value, ui.ItemRectangle(WindowUi.UndoStepItem), ui.ItemRectangle(WindowUi.StatusLabel)!.Value);
-        Assert.Null(ui.ItemRectangle(WindowUi.FrameLabel));
-        Assert.Null(ui.ItemRectangle(WindowUi.StartLabel));
-        var text = step ?? throw new InvalidOperationException("No step of Undo on the landscape row.");
-        Assert.True(text.X >= redo.Z + 16f && text.Y >= redo.Y && text.W <= redo.W, $"The step at {text} is not right of Redo at {redo}.");
-        Assert.True(status.X >= text.Z + 12f, $"The status line at {status} covers the step at {text}.");
-
-        // A long step keeps its start and a quarter of the width of the display.
-        ui.ShowStatus(new SessionStatus(3, false, new string('x', 400), true));
-        Step(ui, Desktop);
-        var long_ = ui.ItemRectangle(WindowUi.UndoStepItem)!.Value;
-        Assert.True(long_.Z - long_.X <= Desktop.X * WindowUi.UndoStepShare + 1f, $"The step at {long_} is wider than a quarter of the display.");
-
-        ui.ShowStatus(new SessionStatus(3, false, null, true));
-        Step(ui, Desktop);
-        Assert.Null(ui.ItemRectangle(WindowUi.UndoStepItem));
-
-        ui.ShowStatus(new SessionStatus(3, false, "C3 = 75", true));
-        Step(ui, Phone);
-        Step(ui, Phone);
-        Assert.NotNull(ui.ItemRectangle(WindowUi.FrameLabel));
-        Assert.NotNull(ui.ItemRectangle(WindowUi.StartLabel));
-        Assert.Null(ui.ItemRectangle(WindowUi.UndoStepItem));
     }
 
     // Item 4: F frames, as the command Frame does; F with Control does not, and a field that takes the keys keeps F.

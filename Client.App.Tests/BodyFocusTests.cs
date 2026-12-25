@@ -105,9 +105,9 @@ public sealed class BodyFocusTests
         actions.Apply(new SelectIntent(0, 0), (_, _) => null, []);
         Assert.Equal(((Guid?)A, (DatumReference?)null, (Guid?)A), (actions.Selection, actions.Face, actions.Focus));
 
-        actions.Up(PathLevel.Body);
+        actions.Select(A);
         Assert.Equal(A, actions.Focus);
-        actions.Up(PathLevel.Document);
+        actions.Select(null);
         Assert.Equal(((Guid?)null, (Guid?)null), (actions.Selection, actions.Focus));
     }
 
@@ -221,50 +221,10 @@ public sealed class BodyFocusTests
         Assert.Equal([new FocusAction()], ui.TakeActions());
     }
 
-    // Item 4: while a focus lasts, the path line shows "Focus" before the name of the body and a close mark of 44 by 44 pixels
-    // at its end; a tap on the close mark gives the end of the focus. With no focus neither one shows.
-    [Theory]
-    [InlineData(1440, 900)]
-    [InlineData(390, 844)]
-    public void The_Path_Line_Shows_The_Focus_And_A_Close_Mark(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        void Step(params InputSample[] frame)
-        {
-            ui.Route(frame);
-            ui.Frame(1f / 60f, display, Vector2.One, [Plate, Post], A, Bracket);
-        }
-
-        Step();
-        Step();
-        Assert.Null(ui.ItemRectangle(WindowUi.FocusMarkItem));
-        Assert.Null(ui.ItemRectangle(WindowUi.FocusCloseItem));
-
-        ui.Focus = A;
-        Step();
-        Step();
-        var mark = Rectangle(ui, WindowUi.FocusMarkItem);
-        var body = Rectangle(ui, WindowUi.PathSegmentItem(PathLevel.Body));
-        var close = Rectangle(ui, WindowUi.FocusCloseItem);
-        Assert.True(mark.Z <= body.X + 0.5f, $"\"Focus\" at {mark} is not before the body at {body}.");
-        Assert.True(close.X >= body.Z - 0.5f, $"The close mark at {close} is not after the body at {body}.");
-        Assert.True(close.Z - close.X >= WindowUi.MinimumControlHeight - 0.5f && close.W - close.Y >= WindowUi.MinimumControlHeight - 0.5f,
-            $"The close mark at {close} is smaller than 44 by 44 pixels.");
-        Assert.True(close.Z <= display.X - 16f + 0.5f, $"The close mark at {close} goes past the right margin.");
-
-        ui.TakeActions();
-        var (x, y) = ((close.X + close.Z) / 2, (close.Y + close.W) / 2);
-        Step(Mouse(x, y, PointerPhase.Move, 0));
-        Step(Mouse(x, y, PointerPhase.Down, 10));
-        Step(Mouse(x, y, PointerPhase.Up, 20));
-        Assert.Equal([new EndFocusAction()], ui.TakeActions());
-    }
-
     // Items 2 and 4: the picture for the owner at 1440 by 900. With the focus on the plate, the post is not drawn, so fewer
     // pixels differ from the clear than with no focus; the path line shows "Focus" and the close mark.
     [VulkanImageFact]
-    public async Task The_Picture_Shows_One_Body_And_The_Focus_In_The_Path_Line()
+    public async Task The_Picture_Shows_One_Body_And_The_Control_Of_The_Focus()
     {
         var messagesBefore = GraphicsDevice.ValidationMessageCount;
         using var host = await TwoBoxes(apart: true);
@@ -298,8 +258,7 @@ public sealed class BodyFocusTests
 
                 if (focused)
                 {
-                    Assert.NotNull(ui.ItemRectangle(WindowUi.FocusMarkItem));
-                    Assert.NotNull(ui.ItemRectangle(WindowUi.FocusCloseItem));
+                    Assert.NotNull(ui.ItemRectangle("Focus"));
                 }
 
                 pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>

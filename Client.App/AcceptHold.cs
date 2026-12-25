@@ -15,11 +15,11 @@ internal static class AcceptHold
     public static string Text => WindowTexts.Say("accept.busy");
 
     // The actions of the panel that change nothing of the Document. ADR-0114 item 3 (finding V165 of the codebase review of
-    // 2026-11-10, TASK-0339): a tap on the path line selects a level, and a focus shows one body; neither writes to the log.
+    // 2026-11-10, TASK-0339): a focus shows one body, which does not write to the log.
     public static bool Holds(WindowAction action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return action is not (SelectBodyAction or PathAction or FocusAction or EndFocusAction or FrameAction or HomeAction
+        return action is not (SelectBodyAction or FocusAction or EndFocusAction or FrameAction or HomeAction
             or HomeViewAction or CloseHomeAction
             or EditDistanceAction or SketchToolAction or ToggleSketchItemAction or SketchOnFaceAction or CancelCalibrationAction
             or AcceptProposalAction or RejectProposalAction);

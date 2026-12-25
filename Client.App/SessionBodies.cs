@@ -22,6 +22,9 @@ internal sealed record LiveBody(Guid Id, string Kind, string? Name, bool Visible
     public string ShownKind => Origin?.Kind ?? Kind;
 
     public Guid ShownId => Origin?.Id ?? Id;
+
+    // The name of the body for a person, or its kind and the start of its identifier.
+    public string Label => Name ?? $"{ShownKind}  {ShownId.ToString()[..8]}";
 }
 
 // The projection of the live bodies of the session into the scene of the desktop

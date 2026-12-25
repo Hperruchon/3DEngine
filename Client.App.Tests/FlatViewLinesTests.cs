@@ -128,27 +128,32 @@ public sealed class FlatViewLinesTests
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(390, 844)]
-    public void The_Net_Has_The_Switch_Lines(int width, int height)
+    public void The_Menu_Of_The_Views_Has_The_Switch_Lines(int width, int height)
     {
         var display = new Vector2(width, height);
         using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
         Frame(ui, display);
         Frame(ui, display);
         Assert.False(ui.LinesOn);
+        ui.ShowView(FlatView.Front);
+        Frame(ui, display);
 
         foreach (var expected in new[] { true, false })
         {
-            Tap(ui, display, ui.ItemRectangle(WindowUi.ViewsLabel) ?? throw new InvalidOperationException("No Views."));
-            var cell = ui.ItemRectangle(WindowUi.LinesItem) ?? throw new InvalidOperationException("No switch Lines.");
-            var front = ui.ItemRectangle(WindowUi.ViewItem(FlatView.Front)) ?? throw new InvalidOperationException("No Front.");
-            Assert.True(cell.X >= 0f && cell.Z <= width && cell.Y >= 0f && cell.W <= height, $"{width}x{height}: Lines {cell} is out of the display.");
-            Assert.Equal(front.W - front.Y, cell.W - cell.Y, 1);
-            Assert.True(cell.X > front.Z && cell.Y > front.W, $"Lines {cell} is not at the lower right of Front {front}.");
-            Tap(ui, display, cell);
+            if (Theme.Small(display))
+                Tap(ui, display, Shown(ui, ViewControls.MoreItem));
+            Tap(ui, display, Theme.Small(display) ? Shown(ui, ViewControls.LineItem("views")) : Shown(ui, width < 1240 ? ViewControls.MoreItem : ViewControls.ViewsItem));
+            if (!Theme.Small(display) && width < 1240)
+                Tap(ui, display, Shown(ui, ViewControls.LineItem("views")));
+            var line = Shown(ui, ViewControls.LineItem("lines"));
+            Assert.True(line.X >= 0f && line.Z <= width && line.Y >= 0f && line.W <= height, $"{width}x{height}: Lines {line} is out of the display.");
+            Tap(ui, display, line);
             Assert.Equal(expected, ui.LinesOn);
-            Assert.False(ui.ViewsOpen, "The net stays open after the switch.");
+            Assert.False(ui.Pieces.ViewControls.MenuOpen, "The menu stays open after the switch.");
         }
     }
+
+    private static Vector4 Shown(WindowUi ui, string item) => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No control {item}.");
 
     // Item 3: L changes the switch; L with Control, L while the command line takes the keys, and L on the home screen do not.
     [Fact]
@@ -201,8 +206,7 @@ public sealed class FlatViewLinesTests
         Assert.Equal((free.X1 + 1) / 2 * Width, paper.Z, 1);
         Assert.Equal((1 - free.Y1) / 2 * Height, paper.Y, 1);
         Assert.Equal((1 - free.Y0) / 2 * Height, paper.W, 1);
-        var folded = ui.PanelRectangles[0];
-        Assert.True(paper.Y >= folded.W && paper.W <= Height - 64f, $"The paper {paper} is not under the folded structure view {folded} and above the anchors.");
+        Assert.True(paper.Y >= TopBar.WideRoom && paper.W <= Height - SpaceBar.WideTools, $"The paper {paper} is not between the top bar and the bar of the tools.");
         Assert.False(ui.SketchesShown, "The outline of a sketch shows over the lines.");
 
         ui.ShowLines(null);

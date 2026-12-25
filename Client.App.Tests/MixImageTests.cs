@@ -6,6 +6,7 @@ using Design.Core.Queries;
 using Client.App;
 using Client.Desktop;
 using Client.App.Ui;
+using Client.Core.Input;
 using Client.Vulkan;
 using Vortice.Vulkan;
 
@@ -142,8 +143,6 @@ public class MixImageTests
             if (flat is { } view)
                 camera.ShowFlat(view);
             ui.ShowView(camera.Flat);
-            if (views)
-                ui.OpenViews();
             renderer.Update(scene, camera, (float)frameWidth / frameHeight);
 
             var extent = renderer.BoxOf(body) ?? throw new InvalidOperationException("The body has no mesh.");
@@ -179,8 +178,23 @@ public class MixImageTests
 
             var data = UiDrawData.Empty;
             for (var frame = 0; frame < 3; frame++)
+            {
+                if (views && frame == 1)
+                {
+                    BarHand.Press(ui, ui.ItemRectangle(ViewControls.ViewsItem) is null ? ViewControls.MoreItem : ViewControls.ViewsItem, Step);
+                    if (ui.ItemRectangle(ViewControls.LineItem("views")) is not null)
+                        BarHand.Press(ui, ViewControls.LineItem("views"), Step);
+                }
+
+                void Step(InputSample[] samples)
+                {
+                    ui.Route(samples);
+                    ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, body);
+                }
+
                 data = ui.Frame(1f / 60f, display, Vector2.One, renderer.LiveBodies, body, new DocumentLine("bracket", null), sketches: strokes, sketchPanel: sketchPanel,
                     ringCentre: centre, ringBody: size, values: values, history: history, proposals: proposals, sketchValues: sketchValues);
+            }
 
             pixels = target.Render((commandBuffer, framebuffer, frameExtent) =>
                 renderer.Record(commandBuffer, framebuffer, frameExtent, scene, camera,

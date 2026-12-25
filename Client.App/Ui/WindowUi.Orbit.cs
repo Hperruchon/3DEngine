@@ -62,7 +62,7 @@ internal sealed unsafe partial class WindowUi
 
     // The labels that RingIcon draws an icon for. A kind of a constraint has none, so it keeps the plate of a wide label.
     private static readonly HashSet<string> RingIconLabels =
-        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, SetSizeLabel, HideLabel, ShowLabel, RemoveBodyLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel, NewLabel, PartSketchLabel, BodiesLabel, PartImagesLabel, ShowHiddenLabel,
+        [EditSketchLabel, RenameLabel, DimensionsLabel, NextPointLabel, ExtrudeLabel, MoveLabel, SetDistanceLabel, SetSizeLabel, HideLabel, ShowLabel, RemoveBodyLabel, SketchOnFaceButtonLabel, LineToolLabel, SelectToolLabel, CircleToolLabel, ArcToolLabel, ConstrainLabel, FinishLabel, BackLabel,
          // ADR-0184 item 1 (phase R26, TASK-0447): the tools of the section.
          SectionLabel, SectionPlaneLabel, SectionOffsetLabel, SectionFlipLabel,
          // ADR-0199 item 2 (phase R23, TASK-0497): the tool of a pivot.
@@ -110,8 +110,6 @@ internal sealed unsafe partial class WindowUi
                 return true;
             case HideLabel:
             case ShowLabel:
-            // ADR-0178 item 1 (phase R20e, TASK-0424): the open eye of "Show" for "Show hidden" of the ring of the part.
-            case ShowHiddenLabel:
                 list.PathArcTo(c + new Vector2(0f, h * 1.1f), h * 1.5f, -MathF.PI * 0.8f, -MathF.PI * 0.2f);
                 list.PathArcTo(c - new Vector2(0f, h * 1.1f), h * 1.5f, MathF.PI * 0.2f, MathF.PI * 0.8f);
                 list.PathStroke(ink, ImDrawFlags.Closed, w);
@@ -184,25 +182,6 @@ internal sealed unsafe partial class WindowUi
                 list.AddLine(c + new Vector2(h, 0f), c - new Vector2(h, 0f), ink, w);
                 list.AddLine(c - new Vector2(h, 0f), c + new Vector2(-h * 0.3f, -h * 0.6f), ink, w);
                 list.AddLine(c - new Vector2(h, 0f), c + new Vector2(-h * 0.3f, h * 0.6f), ink, w);
-                return true;
-            // ADR-0174 item 1 (phase R31a, TASK-0419): the tools of the part: a plus, a pencil, three rows and a picture.
-            case NewLabel:
-                list.AddLine(c - new Vector2(h, 0f), c + new Vector2(h, 0f), ink, w);
-                list.AddLine(c - new Vector2(0f, h), c + new Vector2(0f, h), ink, w);
-                return true;
-            case PartSketchLabel:
-                list.AddLine(c + new Vector2(-h, h), c + new Vector2(h * 0.6f, -h * 0.6f), ink, w);
-                list.AddLine(c + new Vector2(h * 0.6f, -h * 0.6f), c + new Vector2(h, -h * 0.2f), ink, w);
-                list.AddLine(c + new Vector2(-h, h), c + new Vector2(-h * 0.6f, h * 0.2f), ink, w);
-                return true;
-            case BodiesLabel:
-                foreach (var y in new[] { -h * 0.7f, 0f, h * 0.7f })
-                    list.AddLine(c + new Vector2(-h, y), c + new Vector2(h, y), ink, w);
-                return true;
-            case PartImagesLabel:
-                list.AddRect(c - new Vector2(h, h * 0.8f), c + new Vector2(h, h * 0.8f), ink, 2f, ImDrawFlags.None, w);
-                list.AddLine(c + new Vector2(-h, h * 0.6f), c + new Vector2(-h * 0.2f, -h * 0.1f), ink, w);
-                list.AddLine(c + new Vector2(-h * 0.2f, -h * 0.1f), c + new Vector2(h, h * 0.6f), ink, w);
                 return true;
             // ADR-0184 item 1: the icons of the section. ADR-0199 item 2 (phase R23, TASK-0497): the icon of "Turn". ADR-0212 item 5
             // (phase R36, TASK-0520): the icons of "Joint" and of its three kinds.

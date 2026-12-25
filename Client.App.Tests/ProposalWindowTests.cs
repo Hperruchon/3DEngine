@@ -79,7 +79,7 @@ public sealed class ProposalWindowTests
         Assert.Null(ui.ItemRectangle(WindowUi.HistoryPendingItem));
     }
 
-    // Item 3: a glow along the edges of the display while a proposal waits, on a landscape and a portrait display.
+    // Item 3: a glow along the edges of the free part while a proposal waits, on a landscape and a portrait display.
     [Fact]
     public void A_Glow_Marks_The_Edges_While_A_Proposal_Waits()
     {
@@ -88,7 +88,9 @@ public sealed class ProposalWindowTests
         {
             Frame(ui, [Card], display);
             Frame(ui, [Card], display);
-            Assert.Equal(new Vector4(0, 0, display.X, display.Y), ui.ProposalGlowRectangle);
+            // The bars of the window have a ground of their own, so the glow is around the free part.
+            var bars = ui.Pieces.Reserve(Vector4.Zero, display, home: false, waits: false);
+            Assert.Equal(new Vector4(bars.X, bars.Y, display.X - bars.Z, display.Y - bars.W), ui.ProposalGlowRectangle);
         }
 
         Frame(ui, null);
@@ -109,7 +111,7 @@ public sealed class ProposalWindowTests
         Assert.Equal("Applied · 2 commands", outcome.AppliedText(null, removed: true));
 
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        ui.ShowStatus(new SessionStatus(7, false, "C1 = 75", true));
+        ui.ShowStatus(new SessionStatus(7, true));
         ui.ShowProposalOutcome(outcome.AppliedText("Bracket"), undoAt: 7);
         Frame(ui, null);
         Frame(ui, null);
@@ -142,19 +144,19 @@ public sealed class ProposalWindowTests
     public void A_Step_After_An_Accept_Takes_Undo_Away(int later)
     {
         using var ui = new WindowUi("http://127.0.0.1:5180", Design.Contracts.Document.Millimetre);
-        ui.ShowStatus(new SessionStatus(7, false, "C1 = 75", true));
+        ui.ShowStatus(new SessionStatus(7, true));
         ui.ShowProposalOutcome(new ProposalOutcome("accepted", 1, 1).AppliedText("Bracket"), undoAt: 7);
         Frame(ui, null);
         Frame(ui, null);
         Assert.NotNull(ui.ItemRectangle(WindowUi.ProposalUndoItem));
 
-        ui.ShowStatus(new SessionStatus(later, false, "Move", true));
+        ui.ShowStatus(new SessionStatus(later, true));
         Frame(ui, null);
         Frame(ui, null);
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalUndoItem));
         Assert.Equal("Applied · Bracket rebuilt", ui.ProposalTexts[WindowUi.ProposalOutcomeItem]);
 
-        ui.ShowStatus(new SessionStatus(7, false, "C1 = 75", true));
+        ui.ShowStatus(new SessionStatus(7, true));
         Frame(ui, null);
         Frame(ui, null);
         Assert.Null(ui.ItemRectangle(WindowUi.ProposalUndoItem));
