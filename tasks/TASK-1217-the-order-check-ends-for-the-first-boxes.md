@@ -35,6 +35,7 @@ writes:
     - docs/diagnostics.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
+    - docs/limits.md
     - docs/roadmap.md
     - eng/quick-check/slow-tests.txt
     - eng/test-floor.txt
@@ -91,3 +92,4 @@ Self-review: the work of the reviewer is in "Progress".
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-1-order`. The search, its limits and its tests are written. Each planted fault that changes an answer makes a test fail.
+- 2026-12-25: rebased on v0.710. The lists and the ledger entry are written.
