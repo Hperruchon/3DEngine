@@ -1706,3 +1706,29 @@ Forty-one planted faults of forty-one make a test fail. The review of another ag
 with its own program: no real difference. It found 2 medium and 7 low findings, with no critical or high one. 1000 copies on a face with 644 edges
 take 0.2 s on the PC. The phone was not measured. This task did not read a run of main. Tests: 31 more. New diagnostic codes: 0. Open entries: none.
 Open findings: none.
+
+## v0.678 — A shape has its volume, its centre and its inertia, and a mesh that is not one solid gives its reason (S2.2, TASK-1616)
+
+The app looks and works as before. No program uses this code yet: `GetInertia` (S3.1) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Core/Queries/ShapeMoments.cs` gives the volume, the centre and the inertia of a body, before its placement. The sums are exact, and each
+  number has one rounding. A body with a round face counts as its facets: S3.1 must say so, or choose another way.
+- `Design.Mechanics/BodyMass.cs` turns a mass, moves it, gives its inertia about a point, and adds two masses.
+- `Design.Core/Queries/MeshSolidCheck.cs` refuses a mesh with a hole, a shell that crosses itself, two shells that share a volume, and a shell that is
+  turned inside out. Each refusal gives its reason and no number.
+- Some good files are refused too: a corner in the middle of an edge, two bodies that share an edge, a disc of 1,000 sides whose flat faces are fans
+  from the rim, and round shells that touch each other.
+- The pair check does not have these tests, and it still takes a mesh whose shell crosses itself (ADR-0182).
+
+Proofs, on Windows only. MOT-15 and MOT-15b have each answer. The review by another agent calculated the two cases again with whole numbers, and its
+numbers agree. It found 1 critical, 1 high, 3 medium and 6 low findings: a closed STL file could get a false inertia with no reason, and a negative one.
+Its second look tried 74,000 random meshes and found no false number. It found 4 medium and 5 low ones: good files with a round hollow were refused, some
+reasons were false, and one test was missing. The high and medium ones are corrected, except the corner in the middle of an edge, which the reason now
+names. Nobody else read this last correction. A judge of 6,000 random groups of boxes found no false number after it. Of 83 faults planted in the code,
+81 made a test fail, and the other two change only the time.
+
+`ENGINE_ROBOT_FILES` names no folder on this PC: pas essayé sur son robot. A file of 39,600 triangles needs about 19 s in a debug build. One fixed hash is
+in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by hand.
+This task did not read a run of main. Five double rows left `docs/INDEX.md`, and three left the page of the owner: the commit b64ec701 says three for
+the index. Its sentence about a part far from the origin is true for a shape of the kernel only: an STL file rounds its points. New tests: 27.
+New diagnostic codes: 0. Open entries: 6 of 15. Open findings: 0 critical, 0 high, 0 medium and 4 low, in the task.
