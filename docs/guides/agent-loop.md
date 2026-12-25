@@ -198,6 +198,7 @@ refused, or an answer does not have its shape, the test fails.
 - **Read if a part can be printed.** The list `parts` of `CheckMaking` has one line for each made part. `plate` says if it goes on the printer, with its sides on the plate
   and its height in mm. "turn the part on the plate" says that it enters only at an angle. `wall` compares the thinnest wall with a requirement, or with the value `minWall`.
   Type the plate of the printer with `SetDataValue` (`plateX`, `plateY`, `plateZ`, `cornerX`, `cornerY`). A corner of 0 says that no corner is closed (ADR-0615).
+  `inAir` gives the area in mm2 that hangs in the air, and its faces. It is information and changes no word. It is absent when the layers or the direction down is not known.
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

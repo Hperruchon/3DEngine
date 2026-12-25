@@ -1,7 +1,7 @@
 ---
 id: 1228
 title: CheckMaking gives the surfaces in the air of each printed part
-status: Active
+status: Done
 phase: B7.10
 opened: 2026-12-26
 depends-on: [1224]
@@ -22,7 +22,6 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
-    - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
     - Design.Tests/Making/Cases/**
@@ -62,7 +61,7 @@ An agent sees which faces of a printed part hang in the air, and how large they 
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.729
 
 ## Method
 Mechanical: the documents.
