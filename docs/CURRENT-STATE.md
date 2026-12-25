@@ -493,3 +493,23 @@ A test of P0.501 made its body with a fault from the old error of `MakeIndepende
 
 The eight old projects open with the same design. This task did not read a run of main. New tests: 35. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
 Open entries: none new. Open findings: none.
+
+## v0.703 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
+
+The new window shows for the first time (ADR-0308). The pieces are `SpaceBar.cs`, `SpaceTools.cs`, `TopBar.cs`, `PartsList.cs` and `ViewControls.cs`.
+
+- Dessiner, Assembler, Animer, Vérifier and Fabriquer. A PC has them in the top bar, and a phone along the bottom. Vérifier opens the list of the checks, and
+  Fabriquer the list of the parts. The device keeps which lists are open.
+- One bar gives the tools of the space: 8 places on a PC, 5 on a phone. "Plus" gives each other tool, with a field that looks in the five spaces.
+- Each command of the window has one home, and a test holds it. A tool that does not exist is not drawn. A tool that waits is quiet and says for what.
+- Back of Android and Escape close one thing at a time, then go to Dessiner. On the start screen, Back does not close the app.
+- The ring of a part with no selection, the path line, the old panel and the four lines of the state left. The top bar says only what does not hold or is not known.
+- The gate of the texts refused a correct piece when it did not know the type of one value. It now follows the values of that call only.
+- The line that says what depends on a part is now in the two languages.
+
+What stays: the ring, the gestures, the keys of the spaces and the eye of each line are row B2.8. A selected body, a sketch, a sheet, a section, an image and a
+proposal still show the older parts, in English. On a phone they can lie over the part. Animer has no tool yet.
+
+Proofs, on Windows only. Nine planted faults each made a test fail. The pictures of the four sizes were read. The app was not started by hand, and no phone ran it.
+This task did not read a run of main. Tests of the window: 1323, which is 69 fewer, because the older parts left with their tests. New diagnostic codes: none.
+Open entries: none. Open findings: none.

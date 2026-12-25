@@ -39,12 +39,19 @@ adds it.
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
 
+Rows of `docs/design/order.md` give a place to some of them: B2.5 (`Hole`, `Union`, `Intersect`), B2.6 (`RepeatShape`), B3.4 (`ChamferEdges`,
+`RoundEdges`), B4.4 (`HollowBody`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
+Animer has no tool yet.
+
+A selected body, a sketch, a sheet, a section, an image and a proposal still show the older parts of the window, in English. On a phone, the rows and the ring of a
+selected body can lie over the part. Rows B2.8 to B2.15 replace them.
+
 The preview of a proposal does not show a change of a material, of a filling or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.
 
 A person who copies only the project file does not copy the results of its calculations, which are in the folder beside it (ADR-0605).
 
-The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
+The phone has no agent, and no command line on its side. Nobody has tried the five spaces and Back on a phone. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
 
 `ChamferEdges` takes a straight outside edge between two flat square faces, with a square corner at each end, and refuses each other edge with
 its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too. An edge that goes on along a second
