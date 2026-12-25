@@ -1,7 +1,7 @@
 ---
 id: 1210
 title: A command makes a box or a cylinder hollow
-status: Active
+status: Done
 phase: B4.1
 opened: 2026-12-25
 depends-on: [0651, 0666, 1203]
@@ -80,11 +80,12 @@ One command makes a box or a cylinder hollow. The walls keep their thickness aft
 - [x] The cases of row B4.1 in `hollow.json` and `refusals.json` give their answers. No case changed.
 - [x] A second calculation, with cells and no solid, judges random boxes.
 - [x] One planted fault for each rule makes a test fail.
-- [ ] Another agent reviews the diff and calculates two cases again.
+- [x] Another agent reviews the diff and calculates two cases again.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b4-1-hollow`, from main at v0.687. The command, its step, its tests and ADR-0607.
+- 2026-12-25: the review: 0 critical, 0 high, 0 medium and 4 low findings, all corrected. Seventeen planted faults of seventeen make a test fail. Done at v0.688.
 
 ## Method
 

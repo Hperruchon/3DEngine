@@ -45,12 +45,14 @@ contour, and row B4.4 adds the window and the change of a hollow.
    by the thickness. So no face of the two solids is on the plane of an opening.
 3. **The names of the faces.** The faces of the body keep their names on the side that the person chose with `keep`. The other side has the
    identifier of the hollow, with the same element. With `inside`, the rim is a face of the hollow. So the name of an open face goes away, and a datum
-   on it gets its fault.
-4. **The form.** Only a `CreateBox` or a `CreateCylinder`, with moves after it and no other step, can become hollow. Each other body gives
+   on it gets its fault. A new datum or sketch cannot go on a face of the hollow (`E-DATUM-REFERENCE-INVALID`), as on the bottom of a `Hole`.
+4. **The form.** Only a `CreateBox` or a `CreateCylinder`, with moves after it and no other step, can become hollow. An independent
+   copy of such a body (`MakeIndependent`) can too. Each other body gives
    `E-HOLLOW-FORM`, and so does the open side of a cylinder. The form is judged before the values. A hollow body cannot become hollow again.
 5. **The values.** `E-HOLLOW-INVALID` refuses a closed space, a body with no wall, an unknown name, a name given two times, an unknown value of `keep` and a
    thickness that is not a finite number above zero. A box with only two opposite faces closed would be two parts, so it is refused. A wall and a space must
-   have 0.001 mm at least, and 1 part in 1,000,000,000 of the largest size of the body.
+   have 0.001 mm at least, and 1 part in 1,000,000,000 of the largest size of the body and of
+   its distance from the origin. The numbers of the mesh cannot hold a smaller wall.
 6. **The backend.** The two solids become two meshes from the numbers of the owned kernel, and one subtract makes the body.
 7. **A new size.** `SetBoxSize` and `SetCylinderSize` make the two solids again with the same thickness, and with each check of item 5. An impossible size
    is applied. The body keeps its last good shape and gets the fault `W-FEATURE-SIZE-REBUILD-FAILED` with the reason. A check of a body with this fault gives

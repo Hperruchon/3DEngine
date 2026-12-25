@@ -17,7 +17,8 @@ internal sealed record HollowShape(KernelSolid Outer, KernelSolid Cutter, Hollow
     // The curves of the two sides on their real length: from the inner to the outer face of an end wall for the space, and the whole height for the outside.
     internal sealed record Circles(FaceTag OuterTag, SideCurve Outer, FaceTag InnerTag, SideCurve Inner);
 
-    // Item 5: a wall and a space under this length, in millimetres, are not made. A length under one part of 1e9 of the body is not made either.
+    // Item 5: a wall and a space under this length, in millimetres, are not made. A length under one part of 1e9 of the body, or of its
+    // distance from the origin, is not made either: the numbers of the mesh cannot hold it.
     private const double Smallest = 0.001;
     private const double SmallestPart = 1e-9;
 
@@ -33,7 +34,7 @@ internal sealed record HollowShape(KernelSolid Outer, KernelSolid Cutter, Hollow
         var names = hollow.OpenFaces.Split('|', StringSplitOptions.TrimEntries);
         if (radius is not null && names.Contains("side"))
             return (null, DiagnosticCodes.HollowForm, "The side of a cylinder cannot be open: only its ends '+z' and '-z' can.");
-        if (ValueFault(hollow, names, sizes, radius) is { } wrong)
+        if (ValueFault(hollow, names, sizes, radius, placed.Offset.ToDoubles()) is { } wrong)
             return (null, DiagnosticCodes.HollowInvalid, wrong);
 
         var inside = hollow.Keep == HollowBodyCommand.Inside;
@@ -115,7 +116,7 @@ internal sealed record HollowShape(KernelSolid Outer, KernelSolid Cutter, Hollow
     };
 
     // Item 5: the reason that the values give no hollow body, or null.
-    private static string? ValueFault(HollowBodyCommand hollow, string[] names, Rational[] sizes, double? radius)
+    private static string? ValueFault(HollowBodyCommand hollow, string[] names, Rational[] sizes, double? radius, (double X, double Y, double Z) at)
     {
         if (!(double.IsFinite(hollow.Thickness) && hollow.Thickness > 0))
             return "The thickness must be a finite number of millimetres greater than zero.";
@@ -134,7 +135,8 @@ internal sealed record HollowShape(KernelSolid Outer, KernelSolid Cutter, Hollow
         if (radius is null && closed.Count == 2 && closed[0][1] == closed[1][1])
             return $"Only the faces {closed[0]} and {closed[1]} are closed, so two walls stay with nothing between them: this is two parts and not one body.";
 
-        var least = Math.Max(Smallest, SmallestPart * sizes.Max(size => size.ToDouble()));
+        var largest = new[] { sizes.Max(size => size.ToDouble()), Math.Abs(at.X), Math.Abs(at.Y), Math.Abs(at.Z) }.Max();
+        var least = Math.Max(Smallest, SmallestPart * largest);
         if (hollow.Thickness < least)
             return Invariant($"The thickness {hollow.Thickness} mm is under the smallest wall of {least} mm.");
         if (hollow.Keep == HollowBodyCommand.Inside)

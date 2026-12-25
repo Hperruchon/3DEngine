@@ -215,6 +215,10 @@ public sealed class HollowBodyTests
         ];
         foreach (var (command, text) in wrong)
             Assert.Contains(text, await Refused(objects, command with { CommandId = Guid.NewGuid() }, DiagnosticCodes.HollowInvalid), StringComparison.Ordinal);
+
+        // Far from the origin, the numbers of the mesh cannot hold a thin wall.
+        var far = await objects.Made(new TranslateCommand { BodyId = await objects.Made(Box(1000, 1000, 1000)), Dx = 0, Dy = -1e10, Dz = 0 });
+        Assert.Contains("smallest wall of 10 mm", await Refused(objects, good with { CommandId = Guid.NewGuid(), BodyId = far, Thickness = 0.001 }, DiagnosticCodes.HollowInvalid), StringComparison.Ordinal);
         Assert.Equal(DiagnosticCodes.GeomBodyNotFound, (await objects.Session.Apply(good with { BodyId = Guid.NewGuid() })).Error?.Code);
 
         // Two spaces around the name of a face change nothing, and one closed face gives one plate.
