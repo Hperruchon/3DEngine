@@ -64,3 +64,4 @@ Two calculations for each number, because no other program judges a gap (rule 3 
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-0-answers`. The table of the standard is read.
+- 2026-12-25: the ten lids are written.
