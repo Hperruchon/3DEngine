@@ -152,6 +152,8 @@ public class WindowTextGateTests
     [InlineData("void F() { ImGui.TextUnformatted(\"Save\"u8); }", "Save")]
     [InlineData("void F() { ImGui.TextUnformatted(\"##Save\"); }", "##Save")]
     [InlineData("void F() { Action<string> draw = ImGui.TextUnformatted; }", "another name of the library")]
+    [InlineData("void F(Dictionary<string, string> all) { ImGui.Button(all.GetValueOrDefault(\"Hidden\", \"Save\")); }", "Save")]
+    [InlineData("void F(Dictionary<string, string> all) { ImGui.Button(all.GetValueOrDefault(\"Hidden\")); }", null)]
     [InlineData("void F(string typed) { ImGui.Button(typed.Replace(\"_\", \" \", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]); }", null)]
     [InlineData("enum Saving { Save } void F(Saving how, Dictionary<Saving, string> names) { ImGui.Button(names.GetValueOrDefault(how, \"-\")); ImGui.Button($\"{(int)how}/3\"); }", null)]
     [InlineData("void F() { ImGui.Button(\"##Hidden\"); ImGui.PushID(\"Hidden\"); ImGui.Button($\"{1:0.0}##Hidden\"); ImGui.Button(\"X\"); }", null)]
@@ -597,7 +599,8 @@ public class WindowTextGateTests
                         Collect(invocation.Instance, part);
                         if (invocation.TargetMethod.Name != "ToString")
                         {
-                            foreach (var argument in invocation.Arguments.Where(argument => !IsEnum(argument.Value) || Joins.Contains(invocation.TargetMethod.Name)))
+                            // The key of a dictionary finds a value, and nobody draws the key (TASK-1202).
+                            foreach (var argument in invocation.Arguments.Where(argument => (invocation.TargetMethod.Name != "GetValueOrDefault" || argument.Parameter?.Name != "key") && (!IsEnum(argument.Value) || Joins.Contains(invocation.TargetMethod.Name))))
                                 Collect(argument.Value, part);
                         }
 

@@ -416,15 +416,11 @@ public sealed class JointGizmoTests
         var (joints, motions) = await session.Read((document, _) => (document.Joints.ToList(), GetFreeMotionsQueryHandler.Of(document)));
         IReadOnlyList<LiveBody> bodies = [new(left, "Box", "Left", true), new(right, "Box", "Right", true), new(board, "Box", "Board", true)];
 
-        Assert.Equal(
-            [
-                new ConstraintCard.Line("partly fixed: 1 move", false),
-                new ConstraintCard.Line("slider on Left: places", false),
-                new ConstraintCard.Line("planar on Right: fails, -3 mm from its face, 0° off", true),
-            ],
-            ConstraintCard.Of(board, joints, bodies, motions, Document.Millimetre));
-        Assert.Equal([new ConstraintCard.Line(ConstraintCard.ReadingText, false)], ConstraintCard.Of(board, joints, bodies, null, Document.Millimetre));
-        Assert.Equal([new ConstraintCard.Line("free", false)], ConstraintCard.Of(left, joints, bodies, motions, Document.Millimetre));
+        var card = ConstraintCard.Of(board, joints, bodies, motions, Document.Millimetre, English);
+        Assert.Equal(("Status of Board", "Free motions: 1 move."), (card.Title, card.Sentence));
+        Assert.Equal([new("Slider on Left: places the part", false), new("Planar on Right: fails, -3\u00A0mm from its face, 0° off", true)], card.Rows);
+        Assert.Equal("Reading the joints…", ConstraintCard.Of(board, joints, bodies, null, Document.Millimetre, English).Sentence);
+        Assert.Equal("The part is free.", ConstraintCard.Of(left, joints, bodies, motions, Document.Millimetre, English).Sentence);
     }
 
     // Finding V242 (TASK-0553): the reads that hold the session start again after a change of a shape, a place or a joint, and not
@@ -450,70 +446,7 @@ public sealed class JointGizmoTests
         Assert.Equal(7, shapes.Count);
     }
 
-    private static readonly LiveBody Base = new(Guid.Parse("85300000-0000-0000-0000-000000000001"), "Box", "Base", true);
-    private static readonly LiveBody Arm = new(Guid.Parse("85300000-0000-0000-0000-000000000002"), "Box", "Arm", true);
-    private static readonly Guid SliderId = Guid.Parse("85300000-0000-0000-0000-000000000003");
-    private static readonly IReadOnlyList<LiveBody> Bodies = [Base, Arm];
-
-    private static void Step(WindowUi ui, Vector2 display, Guid? selection, params InputSample[] frame)
-    {
-        ui.Route(frame);
-        ui.Frame(1f / 60f, display, Vector2.One, Bodies, selection, new DocumentLine("lamp.3de", null), ringCentre: selection is null ? null : display / 2f, ringBody: 80f);
-    }
-
-    private static PointerSample Pointer(Vector2 at, PointerPhase phase, ulong ms)
-        => new(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, ms * 1_000_000);
-
-    // Item 5: "Status" is on the ring and in the command line of a body that a joint holds, and not of a body that no joint holds. A
-    // tap opens the card with the lines of the host, the line of a constraint that fails is in it, and a second tap closes the card.
-    // A change of the selection closes it too.
-    [Theory]
-    [InlineData(1280, 720)]
-    [InlineData(390, 844)]
-    public void Status_Opens_The_Card_Of_A_Held_Body(int width, int height)
-    {
-        var display = new Vector2(width, height);
-        using (var free = new WindowUi("http://127.0.0.1:5180", Document.Millimetre))
-        {
-            Step(free, display, Arm.Id);
-            Assert.DoesNotContain(WindowUi.BodyStatusLabel, free.RingLabels);
-            Assert.DoesNotContain(WindowUi.BodyStatusLabel, free.Commands(Bodies, Arm.Id).Select(command => command.Name));
-        }
-
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        ui.ShowJoint(new JointShown(Arm.Id, SliderId, JointRecord.Slider, JointValue.None));
-        for (var i = 0; i < 3; i++)
-            Step(ui, display, Arm.Id);
-        Assert.Contains(WindowUi.BodyStatusLabel, ui.RingLabels);
-        Assert.Contains(WindowUi.BodyStatusLabel, ui.Commands(Bodies, Arm.Id).Select(command => command.Name));
-        Assert.Null(ui.StatusBody);
-
-        var box = ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.BodyStatusLabel)) ?? throw new InvalidOperationException("No Status on the ring.");
-        var at = new Vector2((box.X + box.Z) / 2f, (box.Y + box.W) / 2f);
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Down, 0));
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Up, 50));
-        Assert.Equal(Arm.Id, ui.StatusBody);
-        ui.ShowStatusCard([new ConstraintCard.Line("partly fixed: 1 move", false), new ConstraintCard.Line("planar on Base: fails, 2 mm from its face, 0° off", true)]);
-        // A new window of ImGui takes its size in its first frame and its place in the next one.
-        Step(ui, display, Arm.Id);
-        Step(ui, display, Arm.Id);
-        var card = ui.ItemRectangle(WindowUi.StatusCardItem) ?? throw new InvalidOperationException("No card.");
-        Assert.True(card.X >= 0 && card.Z <= width && card.Y >= 0 && card.W <= height, $"The card {card} is not inside the display.");
-        var status = ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.BodyStatusLabel))!.Value;
-        Assert.False(card.X < status.Z && status.X < card.Z && card.Y < status.W && status.Y < card.W, $"The card {card} covers Status {status}.");
-        Assert.NotNull(ui.ItemRectangle(WindowUi.StatusCardLineItem(1)));
-
-        var again = ui.ItemRectangle(WindowUi.RingTextItem(WindowUi.BodyStatusLabel)) ?? throw new InvalidOperationException("No Status on the ring.");
-        at = new Vector2((again.X + again.Z) / 2f, (again.Y + again.W) / 2f);
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Down, 1000));
-        Step(ui, display, Arm.Id, Pointer(at, PointerPhase.Up, 1050));
-        Assert.True(ui.StatusBody is null, $"card {card}, Status {again}, display {width} x {height}");
-
-        ui.Commands(Bodies, Arm.Id).Single(command => command.Name == WindowUi.BodyStatusLabel).Run();
-        Assert.Equal(Arm.Id, ui.StatusBody);
-        Step(ui, display, Base.Id);
-        Assert.Null(ui.StatusBody);
-    }
+    private static readonly WindowTexts English = WindowTexts.Of(System.Globalization.CultureInfo.GetCultureInfo("en"));
 
     private static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
 }

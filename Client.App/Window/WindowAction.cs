@@ -36,6 +36,10 @@ internal sealed record OpenProjectAction : WindowAction;
 
 internal sealed record OpenRecentAction(string Path) : WindowAction;
 
+// ADR-0601 (row B2.3, TASK-1202): the places of the answer card, and the choice of the person, which the device keeps.
+internal enum AnswerPlace { Near, Right, Bottom }
+internal sealed record KeepAnswerPlaceAction(AnswerPlace Place, bool Folded) : WindowAction;
+
 internal sealed record SaveAsAction : WindowAction;
 
 // ADR-0205 item 2 (phase R34, TASK-0508): "Save" writes the document of the phone to its content address, with no dialog.

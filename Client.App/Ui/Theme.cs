@@ -69,6 +69,9 @@ internal static class Theme
     internal const uint Accent = 0xFFFFEA30;        // #30eaff
     internal const uint Correct = 0xFFBFF48C;       // #8cf4bf
 
+    // ADR-0601: the sign of an answer that is refused, or of a line that fails, #ff8d84 of the accepted mock-up.
+    internal const uint Refused = 0xFF848DFF;
+
     // ADR-0229 item 1 (phase R49, TASK-0541): the quiet colour of a part of the state, chrome-text-disabled #8a939f of Chrome.
     internal const uint Quiet = 0xFF9F938A;
 

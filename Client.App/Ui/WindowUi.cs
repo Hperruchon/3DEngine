@@ -199,9 +199,8 @@ internal sealed unsafe partial class WindowUi : IDisposable
     private readonly IntPtr _context;
     private readonly string _address;
 
-    // ADR-0800: the texts of the language of the person.
     private readonly WindowTexts _texts;
-    internal WindowFrame Pieces { get; } = new(); // ADR-0802 item 4
+    internal WindowFrame Pieces { get; } = new(WindowTexts.Of(System.Globalization.CultureInfo.CurrentUICulture)); // ADR-0802 item 4
 
     // ADR-0015 item 7 and ADR-0032 item 7: the length unit of the document, which the pad shows beside
     // each field. The host gives the unit of its session, which the header of the file gave (P8e,
@@ -286,7 +285,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             throw new InvalidOperationException("The vertex of Dear ImGui does not have the layout of UiVertex.");
 
         _address = address;
-        _texts = WindowTexts.Of(System.Globalization.CultureInfo.CurrentUICulture);
+        _texts = Pieces.Texts;
         _unit = lengthUnit;
         Phone = phone;
         _density = phone ? RowDensity.ForTouch : DeviceDensity;
@@ -314,9 +313,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
             _monoFont = io.Fonts.AddFontFromMemoryTTF(_fontData[1].Pointer, _fontData[1].Length, FontSize, font);
             // ADR-0117 item 1 (phase R18d, TASK-0342): Instrument Sans again at the size of the name of a body, for its first row.
             _titleFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, TitleSize, font);
-            // Phase R31b (TASK-0420): Instrument Sans again at the size of the text of a list, for the compact rows of the
-            // structure view.
+            // Phase R31b (TASK-0420): Instrument Sans again for the compact rows of the structure view.
             _listFont = io.Fonts.AddFontFromMemoryTTF(_fontData[0].Pointer, _fontData[0].Length, ListSize, font);
+            Pieces.AnswerCard.LoadFont(io, _fontData[0], font);
 
             // The atlas is built here, while the ranges are pinned: NewFrame refuses a font atlas that is not built, and the
             // native library stops the process on a failed check (TASK-0084).
@@ -480,7 +479,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     public bool OverPanel(double x, double y)
         => _cutList is not null || _fileMenuOpen
             || _panels.Concat(_fixed).Any(panel => x >= panel.X && x < panel.Z && y >= panel.Y && y < panel.W) || OverRing(x, y)
-            || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
+            || Pieces.AnswerCard.Covers(x, y) || OverValue(x, y) || OverRows(x, y) || OverHistory(x, y) || OverProposal(x, y) || OverPage(x, y);
 
     // The font atlas as RGBA pixels, for the renderer to upload. It is built once.
     public (uint Width, uint Height, byte[] Rgba) FontAtlas() => _atlas;
@@ -762,7 +761,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 Panel(bodies, displaySize, document);
             PlacePad(displaySize);
             FixedControls(displaySize, bodies, document, selectedBody);
-            // Phase R31a (TASK-0419): the file menu under the file name of the path line.
+            _anchorsTop = Pieces.AnswerCard.Above(_anchorsTop == float.MaxValue ? displaySize.Y - 16f - _inset.W : _anchorsTop); // ADR-0601
             FileMenu(document, selectedBody);
             // ADR-0098 (TASK-0312): the command line.
             CommandLine(displaySize, bodies, selection);
@@ -816,8 +815,9 @@ internal sealed unsafe partial class WindowUi : IDisposable
                 _imagesBox = null;
             // ADR-0124 item 3 (phase R20b2, TASK-0351): the list of the hidden bodies, over the ring, the rows and the windows.
             HiddenList(displaySize, bodies);
-            // ADR-0240 item 5 (phase R38b1, TASK-0553): the card "Status" of a held body, above the status line.
-            StatusCard(displaySize, selection, bodies);
+            Pieces.AnswerCard.Keep(selectedBody is not null && Held(selectedBody) ? selectedBody.Id : null);
+            if (Pieces.AnswerCard.Draw(new(displaySize, _inset, FreePixels(_lastPanels.Concat(_lastFixed)) ?? new(8f, 8f, displaySize.X - 8f, displaySize.Y - 8f), [.. _items.Where(item => item.Key.StartsWith("Ring", StringComparison.Ordinal)).Select(item => item.Value)], [.. _panels, .. _fixed], Phone, CameraGesture), _actions) is { } card) _items[nameof(AnswerCard)] = card;
+            foreach (var (item, box) in Pieces.AnswerCard.ItemRectangles) _items[$"{nameof(AnswerCard)} {item}"] = box;
             // ADR-0246 item 8 (phase P25, TASK-0559): the card of a removal, in the same place; only one of the two opens at a time.
             RemoveCardWindow(displaySize, selection, bodies);
         }

@@ -229,7 +229,6 @@ To hold a lock for a short time, put new window code in a new piece `Client.App/
 | Old file | What takes its place in `Window/` | Row that deletes it |
 |---|---|---|
 | `WindowUi.cs` | WindowFrame | B2.15 |
-| `WindowUi.Card.cs` | AnswerCard | B2.3 |
 | `WindowUi.Command.cs` | CommandField | B2.9 |
 | `WindowUi.Constraints.cs` | AssemblyMarks | B2.18 |
 | `WindowUi.Density.cs` | nothing: 30 on the PC, 48 on the phone | B2.15 |

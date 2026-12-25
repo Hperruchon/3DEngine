@@ -1,64 +1,79 @@
+using System.Globalization;
+using Client.App.Ui;
 using Design.Contracts.Joints;
 using Design.Core.Queries;
 
 namespace Client.App;
 
-// ADR-0240 item 5 (phase R38b1, TASK-0553, the answer of the owner of 2026-12-14): the lines of the card "Status" of a body, from the
-// joints, the bodies and the free motions of the query GetFreeMotions. The first line gives the state of the body and its free
-// motions; each next line gives one parent constraint and its state, and a planar constraint that fails gives how far its face is.
-// The card is presentation (ADR-0007): it reads and sends nothing, and it shows the angle in degrees.
+// ADR-0240 item 5 (phase R38b1, TASK-0553, the answer of the owner of 2026-12-14): the answer "Status" of a body, from the joints, the
+// bodies and the free motions of the query GetFreeMotions. The sentence gives the state of the body and its free motions; each line gives
+// one parent constraint and its state, and a planar constraint that fails gives how far its face is. The answer is presentation
+// (ADR-0007): it reads and sends nothing, and it shows the angle in degrees. ADR-0601: AnswerCard draws it, in the language of the person.
 internal static class ConstraintCard
 {
-    // One line of the card, and true for a constraint that fails, which the card shows in the colour of a contact.
-    public sealed record Line(string Text, bool Fails);
+    // The name of the tool on the ring and in the command line.
+    public static string Label(WindowTexts texts) => texts.Get("status.open");
 
-    // Item 5: the text before the free motions are read.
-    public const string ReadingText = "Reading the constraints";
-
-    // Item 5: the lines of the card of the body. "free" for a body with no parent joint; else "fixed" or "partly fixed" with the
-    // count of its moves and of its turns, then one line for each parent joint in the order of the query.
-    public static IReadOnlyList<Line> Of(Guid body, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, FreeMotionsInfo? motions, string unit)
+    // Item 5: the answer of the body, with one line for each parent joint in the order of the query.
+    public static AnswerCard.Answer Of(Guid body, IReadOnlyList<JointRecord> joints, IReadOnlyList<LiveBody> bodies, FreeMotionsInfo? motions, string unit, WindowTexts texts)
     {
         ArgumentNullException.ThrowIfNull(joints);
         ArgumentNullException.ThrowIfNull(bodies);
         ArgumentNullException.ThrowIfNull(unit);
+        ArgumentNullException.ThrowIfNull(texts);
+        var title = With(texts.Get("status.title"), Name(body, bodies, texts));
         if (motions?.Bodies.FirstOrDefault(item => item.BodyId == body) is not { } known)
-            return [new Line(ReadingText, false)];
+            return new AnswerCard.Answer(title, texts.Get("status.reading"), []);
 
-        var lines = new List<Line> { new(State(known), false) };
+        var rows = new List<AnswerCard.Row>();
         foreach (var constraint in known.Constraints)
         {
             if (joints.FirstOrDefault(joint => joint.Id == constraint.JointId) is not { } joint)
                 continue;
-            var parent = bodies.FirstOrDefault(item => item.Id == joint.ParentBodyId) is { } found ? Name(found) : "a removed body";
-            var text = $"{joint.Kind} on {parent}: {constraint.State}";
+            var kind = texts.Get(joint.Kind switch
+            {
+                JointRecord.Pivot => "status.pivot",
+                JointRecord.Slider => "status.slider",
+                JointRecord.Planar => "status.planar",
+                _ => "status.fixed-joint",
+            });
+            var state = texts.Get(constraint.State switch
+            {
+                ConstraintStates.Fails => "status.fails",
+                ConstraintStates.Holds => "status.holds",
+                _ => "status.places",
+            });
+            var text = With(texts.Get("status.joint"), kind, Name(joint.ParentBodyId, bodies, texts), state);
             if (constraint.Miss is { } miss)
-                text += $", {Number(miss.Gap)} {unit} from its face, {Number(Math.Atan2(miss.Sin, miss.Cos) * 180 / Math.PI)}° off";
-            lines.Add(new Line(text, constraint.State == ConstraintStates.Fails));
+                text += With(texts.Get("status.miss"), Number(miss.Gap), unit, Number(Math.Atan2(miss.Sin, miss.Cos) * 180 / Math.PI));
+            rows.Add(new AnswerCard.Row(text, constraint.State == ConstraintStates.Fails));
         }
 
-        return lines;
+        return new AnswerCard.Answer(title, State(known, texts), rows);
     }
 
-    // Item 5: the state of the body with its free motions, as "partly fixed: 2 moves, 1 turn".
-    private static string State(BodyMotions body)
+    // Item 5: the state of the body with its free motions, as "Partly fixed: 2 moves, 1 turn."
+    private static string State(BodyMotions body, WindowTexts texts)
     {
         if (body.State != BodyMotions.PartlyFixed)
-            return body.State;
+            return texts.Get(body.State == BodyMotions.Fixed ? "status.fixed" : "status.free");
         var moves = body.Motions.Count(motion => motion.Motion == FreeMotion.Move);
         var turns = body.Motions.Count(motion => motion.Motion == FreeMotion.Turn);
         var parts = new List<string>(2);
         if (moves > 0)
-            parts.Add(moves == 1 ? "1 move" : $"{moves} moves");
+            parts.Add(With(texts.Get(moves == 1 ? "status.move" : "status.moves"), moves));
         if (turns > 0)
-            parts.Add(turns == 1 ? "1 turn" : $"{turns} turns");
-        return $"{body.State}: {string.Join(", ", parts)}";
+            parts.Add(With(texts.Get(turns == 1 ? "status.turn" : "status.turns"), turns));
+        return With(texts.Get("status.partly"), string.Join(", ", parts));
     }
 
     // The name of a body, as the list of the hidden bodies gives it.
-    private static string Name(LiveBody body) => body.Name ?? $"{body.ShownKind} {body.ShownId.ToString()[..8]}";
+    private static string Name(Guid id, IReadOnlyList<LiveBody> bodies, WindowTexts texts)
+        => bodies.FirstOrDefault(item => item.Id == id) is { } body ? body.Name ?? $"{body.ShownKind} {body.ShownId.ToString()[..8]}" : texts.Get("status.removed-body");
 
-    // A number with at most two decimals; -0 shows as 0.
+    private static string With(string text, params object[] values) => string.Format(CultureInfo.CurrentUICulture, text, values);
+
+    // A number with at most two decimals, in the form of the language; -0 shows as 0.
     private static string Number(double x)
-        => (Math.Round(x, 2, MidpointRounding.AwayFromZero) + 0.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        => (Math.Round(x, 2, MidpointRounding.AwayFromZero) + 0.0).ToString("0.##", CultureInfo.CurrentUICulture);
 }
