@@ -14,7 +14,8 @@ public enum SolidFault
 }
 
 // MovementsMm: at 3 x node + direction, the movement of each node, not a number where the grid has no material. SupportsN: the force of the support on
-// each held movement, and 0 on each other. BalanceError: what the supports and the loads leave, as a part of the loads.
+// each held movement, and 0 on each other. BalanceError: what the supports and the loads
+// leave, as a part of the loads, for the worst piece.
 public sealed record SolidMovement(double[] MovementsMm, double[] SupportsN, double BalanceError);
 
 // A solid part that is held at some nodes, ready for its loads (docs/design/sheets/resistance.md, sections B3 and B4). Small movements, one material that is
@@ -25,7 +26,7 @@ public sealed class HeldSolid
     private const double SmallestPivot = 1e-12;
     private const double LargestBalanceError = 1e-6;
 
-    // The solver solves again for what its answer leaves of the load. The result shows the size of the error, as a part of the largest movement. On bars of
+    // The solver solves again for what its answer leaves of the load. The result shows the size of the error, as a part of the largest movement of the piece. On bars of
     // 10 to 1000 bricks with an exact answer, the true error was at most nine times this result.
     private const double LargestCorrection = 1e-6;
 
@@ -35,10 +36,14 @@ public sealed class HeldSolid
     private readonly double sideContraction;
     private readonly List<Front> fronts;
 
+    // The nodes of each piece of the part. A large movement of one piece must not hide the rounding of another one, thus the limits judge each piece.
+    private readonly int[][] pieces;
+
     private HeldSolid(Grid grid, bool[] held, double stiffnessMPa, double sideContraction)
     {
         (this.grid, this.held, this.stiffnessMPa, this.sideContraction) = (grid, held, stiffnessMPa, sideContraction);
         fronts = Front.Of(grid, held);
+        pieces = NodesOfPieces(grid);
     }
 
     // held: at 3 x node + direction, true where the part cannot move. The answer has the same bits for each number of threads.
@@ -75,13 +80,13 @@ public sealed class HeldSolid
 
     // Of the six movements of a stiff body, three moves and three turns, the count of those that the supports do not stop. Two pieces of the part that
     // share no face move each on its own: the answer is the count of the piece that is the most free.
-    public static int FreeMovements(Grid grid, bool[] held) => grid.Pieces().Max(piece => FreeMovements(grid, held, [.. piece.SelectMany(grid.NodesOf).Distinct()]));
+    public static int FreeMovements(Grid grid, bool[] held) => NodesOfPieces(grid).Max(nodes => FreeMovements(grid, held, nodes));
+
+    private static int[][] NodesOfPieces(Grid grid) => [.. grid.Pieces().Select(piece => piece.SelectMany(grid.NodesOf).Distinct().Order().ToArray())];
 
     private static int FreeMovements(Grid grid, bool[] held, int[] nodes)
     {
-        var places = nodes.Select(grid.PlaceMm).ToList();
-        var (centre, half) = Extent(new(places.Min(place => place.X), places.Min(place => place.Y), places.Min(place => place.Z)),
-            new(places.Max(place => place.X), places.Max(place => place.Y), places.Max(place => place.Z)));
+        var (centre, half) = Extent(grid, nodes);
         // Each held movement stops one line of the six movements. The sum of the squares of the lines has the same free movements.
         var stops = new double[6, 6];
         foreach (var movement in nodes.SelectMany(node => new[] { 3 * node, 3 * node + 1, 3 * node + 2 }).Where(movement => held[movement]))
@@ -137,8 +142,9 @@ public sealed class HeldSolid
             if (held[movement])
                 (supports[movement], left[movement]) = (-left[movement], 0);
         var correction = Solve(left);
-        var balance = BalanceError(loadsN, supports);
-        fault = balance <= LargestBalanceError && Largest(correction) <= LargestCorrection * Largest(movements) ? null : SolidFault.NotAccurate;
+        var balance = Largest([.. pieces.Select(nodes => BalanceError(loadsN, supports, nodes))]);
+        var isExact = pieces.All(nodes => Largest(Of(correction, nodes)) <= LargestCorrection * Largest(Of(movements, nodes)));
+        fault = balance <= LargestBalanceError && isExact ? null : SolidFault.NotAccurate;
         if (fault is not null)
             return null;
         for (var node = 0; node < grid.NodeCount; node++)
@@ -175,13 +181,13 @@ public sealed class HeldSolid
         return left;
     }
 
-    // The three sums of the forces and the three sums of the moments about the middle of the part. The largest one, as a part of the sum of the sizes of
+    // The three sums of the forces on a piece, and the three sums of the moments about its middle. The largest one, as a part of the sum of the sizes of
     // the loads. A moment counts for the half of the longest diagonal.
-    private double BalanceError(double[] loads, double[] supports)
+    private double BalanceError(double[] loads, double[] supports, int[] nodes)
     {
-        var (centre, half) = Extent(grid.PlaceMm(0), grid.PlaceMm(grid.NodeCount - 1));
+        var (centre, half) = Extent(grid, nodes);
         var (forces, moments, all) = (new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), 0.0);
-        for (var node = 0; node < grid.NodeCount; node++)
+        foreach (var node in nodes)
         {
             var load = new Vector3D(loads[3 * node], loads[3 * node + 1], loads[3 * node + 2]);
             var force = load + new Vector3D(supports[3 * node], supports[3 * node + 1], supports[3 * node + 2]);
@@ -192,8 +198,16 @@ public sealed class HeldSolid
         return all == 0 ? 0 : Math.Max(Largest([forces.X, forces.Y, forces.Z]), Largest([moments.X, moments.Y, moments.Z]) / half) / all;
     }
 
-    // The middle of a box, and the half of its longest diagonal.
-    private static (Vector3D Centre, double Half) Extent(Vector3D least, Vector3D most) => (least + (most - least) * 0.5, ((most - least) * 0.5).Length());
+    // The middle of the box around a piece, and the half of the longest diagonal of this box.
+    private static (Vector3D Centre, double Half) Extent(Grid grid, int[] nodes)
+    {
+        var places = nodes.Select(grid.PlaceMm).ToList();
+        var least = new Vector3D(places.Min(place => place.X), places.Min(place => place.Y), places.Min(place => place.Z));
+        var most = new Vector3D(places.Max(place => place.X), places.Max(place => place.Y), places.Max(place => place.Z));
+        return (least + (most - least) * 0.5, ((most - least) * 0.5).Length());
+    }
+
+    private static double[] Of(double[] numbers, int[] nodes) => [.. nodes.SelectMany(node => new[] { numbers[3 * node], numbers[3 * node + 1], numbers[3 * node + 2] })];
 
     // Not a number when one of the numbers is not a number.
     private static double Largest(double[] numbers) => numbers.Aggregate(0.0, (largest, number) => Math.Max(largest, Math.Abs(number)));

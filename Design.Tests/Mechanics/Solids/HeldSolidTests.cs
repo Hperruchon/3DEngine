@@ -204,6 +204,18 @@ public sealed class HeldSolidTests
         }
     }
 
+    // The thin bar has no number alone. Beside it, a thick bar moves a thousand times more, and it must not hide the rounding of the thin one.
+    [Fact]
+    public void A_large_movement_of_one_piece_does_not_hide_the_rounding_of_another_one()
+    {
+        var two = new BrickPart(BrickPart.Lines(300, 300), [0, 0.2, 10, 15], [0, 0.2, 4.7], 1000, 0, (_, j, k) => j == 2 || j == 0 && k == 0)
+            .Hold(place => place.X == 0).Press(0, true, new(1, 0, 0));
+        foreach (var node in two.NodesWhere(place => place.X == 300 && place.Y > 9))
+            two.Loads[3 * node + 1] = 10;
+        Assert.Null(two.Solid(out var fault)!.Move(two.Loads, out fault));
+        Assert.Equal(SolidFault.NotAccurate, fault);
+    }
+
     private static BrickPart Bar(int bricks, double side) => new BrickPart(BrickPart.Lines(bricks, bricks), [0, side], [0, side], 1000, 0.3).Hold(place => place.X == 0);
 
     [Fact]
@@ -212,6 +224,8 @@ public sealed class HeldSolidTests
         Assert.Throws<ArgumentException>(() => new Grid([0, 1, 1], [0, 1], [0, 1]));
         Assert.Throws<ArgumentException>(() => new Grid([0], [0, 1], [0, 1]));
         Assert.Throws<ArgumentException>(() => new Grid([0, double.NaN], [0, 1], [0, 1]));
+        Assert.Throws<ArgumentException>(() => new Grid([0, 1e-7], [0, 1], [0, 1]));
+        Assert.Throws<ArgumentException>(() => new Grid([0, 2e6], [0, 1], [0, 1]));
         Assert.Throws<ArgumentException>(() => new Grid([0, 1], [0, 1], [0, 1], (_, _, _) => false));
 
         var grid = new Grid([0, 1, 2], [0, 1], [0, 1], (i, _, _) => i == 0);

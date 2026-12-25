@@ -4,16 +4,21 @@ namespace Design.Mechanics.Solid;
 // brick has 27 nodes: its corners, the middles of its edges and faces, and its centre. Two bricks that touch share their nodes.
 public sealed class Grid
 {
+    // Outside these lengths, the squares and the products of the solver can leave the range of the numbers.
+    private const double ThinnestBrickMm = 1e-6;
+    private const double FarthestLineMm = 1e6;
+
     private readonly double[][] lines;
     private readonly bool[] full;
 
-    // Lengths in mm. The lines of each direction go up. The part is full where isFull says so, for the numbers of a brick along x, y and z.
+    // Lengths in mm. The lines of each direction go up, by a millionth of a mm or more, and none is more than 1 km from 0. The part is full where isFull says so, for the numbers of a brick along x, y and z.
     public Grid(double[] x, double[] y, double[] z, Func<int, int, int, bool>? isFull = null)
     {
         lines = [[.. x], [.. y], [.. z]];
         foreach (var direction in lines)
-            if (direction.Length < 2 || !direction.All(double.IsFinite) || direction.Zip(direction.Skip(1)).Any(pair => !(pair.First < pair.Second)))
-                throw new ArgumentException("The lines of a grid are two or more, and they go up.");
+            if (direction.Length < 2 || !direction.All(line => Math.Abs(line) <= FarthestLineMm)
+                || direction.Zip(direction.Skip(1)).Any(pair => !(pair.Second - pair.First >= ThinnestBrickMm)))
+                throw new ArgumentException("The lines of a grid are two or more, they go up, and they are less than 1 km from 0.");
         full = new bool[checked(Bricks(0) * Bricks(1) * Bricks(2))];
         for (var brick = 0; brick < full.Length; brick++)
         {

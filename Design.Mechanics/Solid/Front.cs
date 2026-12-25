@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
@@ -93,6 +94,7 @@ internal sealed class Front
         using var ready = new BlockingCollection<Front>(new ConcurrentStack<Front>());
         foreach (var front in Enumerable.Reverse(fronts).Where(front => front.halves.Length == 0))
             ready.Add(front);
+        ExceptionDispatchInfo? cause = null;
 
         void Work()
         {
@@ -107,23 +109,18 @@ internal sealed class Front
                         ready.Add(front.around);
                 }
             }
-            catch
+            catch (Exception exception)
             {
-                // The other threads stop too. The exception goes to the caller.
+                // The other threads stop too: the closed list makes them fail here. The first exception is the cause, and it alone goes to the caller.
+                Interlocked.CompareExchange(ref cause, ExceptionDispatchInfo.Capture(exception), null);
                 ready.CompleteAdding();
-                throw;
             }
         }
 
         var others = Enumerable.Range(1, threads - 1).Select(_ => Task.Factory.StartNew(Work, TaskCreationOptions.LongRunning)).ToArray();
-        try
-        {
-            Work();
-        }
-        finally
-        {
-            Task.WaitAll(others);
-        }
+        Work();
+        Task.WaitAll(others);
+        cause?.Throw();
     }
 
     private void Remove(Func<int, (int[] Movements, double[] Matrix)> stiffnessOfBrick)

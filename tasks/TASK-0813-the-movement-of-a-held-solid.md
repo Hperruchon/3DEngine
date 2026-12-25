@@ -63,3 +63,4 @@ stop button (S8.9). No program calls the solver yet.
 
 - 2026-12-25: opened.
 - 2026-12-25: the solver and its 14 tests. A second way agrees on random parts, and fourteen planted faults each made a test fail.
+- 2026-12-25: another agent reviewed the code. One medium finding and three low ones are corrected.
