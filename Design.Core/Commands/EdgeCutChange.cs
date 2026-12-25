@@ -33,6 +33,10 @@ internal static class EdgeCutChange
                 return Failure(code!, message!);
             if (EdgeCut.Calls(backend, edges, section) is { Run: null, Missing: var missing })
                 return Failure(DiagnosticCodes.GeomCapMissing, $"Cannot make the change of the {kind}: {missing}.");
+            // ADR-0609 item 4: a record that names the face of an edge that leaves the list would point at nothing. A later step gets its fault.
+            var kept = edges.Select(edge => edge.Name.Item).Concat(BallCorner.Of(edges).Select(corner => corner.Item)).ToHashSet();
+            if (FaceReaders.Record(document, face => face.FeatureId == target && !(face.ItemId is { } item && kept.Contains(item))) is { } reader)
+                return Failure(DiagnosticCodes.FeatureNotRemovable, $"{reader} names a face of the {kind} '{target}' that the new list of edges takes out. Change it or remove it first.");
         }
 
         return Task.FromResult(PrimitiveSize.Apply(command, document, backend, target, kind, output, PrimitiveSize.Feature));

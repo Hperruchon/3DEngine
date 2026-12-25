@@ -270,7 +270,7 @@ names. Do not read all of them.
 | [0262](0262-an-instance-of-a-body.md) | An instance of a body has the shape of its source at its own placement, and follows each change of that shape | Accepted | Contracts, assembly | — | — |
 | [0263](0263-a-pattern-of-a-body.md) | A linear, a grid and a radial pattern of a body give instances of the body in one step | Accepted | Assembly | — | — |
 | [0264](0264-the-access-of-a-tool.md) | A query checks that a cylinder of a tool on the axis of a screw is free of each body | Amended | Assembly | — | 0401, 0305 |
-| [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Amended | Assembly | — | 0286 |
+| [0265](0265-an-instance-becomes-independent.md) | MakeIndependent gives an instance the shape of its source at the step, which the owned kernel builds from the steps before it | Amended | Assembly | — | 0286, 0609 |
 | [0266](0266-drag-a-face-to-change-its-value.md) | A drag of the arrow of a selected face changes the size of its box or cylinder, or the distance of its extrude | Accepted | Window | — | — |
 | [0267](0267-the-bookcase-scenario.md) | An agent script builds three modules of a bookcase by connectors, checks them, and proposes a wider module | Accepted | Assembly | — | — |
 | [0268](0268-export-step-from-the-window.md) | The window exports the live bodies as one STEP file with "Export STEP..." | Accepted | Window, clients | — | — |
@@ -324,7 +324,7 @@ names. Do not read all of them.
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608 |
 | [0608](0608-a-hollow-contour-with-its-rounds.md) | A hollow contour with its rounds | Accepted | Geometry, commands | 0607 | — |
-| [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245 | — |
+| [0609](0609-change-and-remove-a-step.md) | Change a chamfer or a round, and remove a step | Accepted | Geometry, commands | 0054, 0245, 0265 | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

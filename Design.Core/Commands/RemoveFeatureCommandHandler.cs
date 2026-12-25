@@ -1,7 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
-using Design.Contracts.Requirements;
 using Design.Contracts.Schema;
 using Design.Core.Features;
 using Design.Core.Persistence;
@@ -61,15 +60,7 @@ public sealed class RemoveFeatureCommandHandler : ICommandHandler, ICommandEncod
     {
         if (list.Steps.FirstOrDefault(command => list.Step(command.CommandId)?.Names.Contains(id) == true) is { } step)
             return $"The {step.Name} '{step.CommandId}'";
-        if (document.Joints.FirstOrDefault(joint => joint.Parent.Face?.FeatureId == id || joint.Child.Face?.FeatureId == id) is { } joint)
-            return $"The joint '{joint.Id}'";
-        if (document.Screws.FirstOrDefault(screw => screw.Hole.FeatureId == id || screw.Seat.FeatureId == id) is { } screw)
-            return $"The screw '{screw.Id}'";
-        if (FitResults.All(document).FirstOrDefault(fit => new[] { fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB }.Any(face => face?.FeatureId == id)) is { } fit)
-            return $"The fit '{fit.Id}'";
-        return document.Requirements.FirstOrDefault(item => item.References.Any(reference => reference.Kind == RequirementReference.Face && reference.Id == id)) is { } requirement
-            ? $"The requirement '{requirement.Id}'"
-            : null;
+        return FaceReaders.Record(document, face => face.FeatureId == id);
     }
 
     private static Task<CommandHandlerResult> Refused(string message)

@@ -478,6 +478,8 @@ An agent changes the edges and the size of a chamfer or of a round, and takes a 
 - `RemoveFeature` takes out a `Hole`, a `ChamferEdges`, a `RoundEdges`, a `RepeatShape` or a `HollowBody`. The step stays in the history with the state
   `removed`, and the body keeps its identifier. B6.3 uses the same command for a repeat.
 - `E-FEATURE-NOT-REMOVABLE` refuses a step whose face has a reader: a later step, a joint, a screw, a fit or a requirement. The message names the reader.
+  An edge stays in the list of a chamfer or of a round when a joint, a screw, a fit or a requirement names its face.
+- A step on a body of `MakeIndependent` changes and leaves too. Before, each edit after such a body gave a fault. The rebuild now makes the kept shape again.
 - When a later step cannot follow, the change applies and the body gets its fault, as for the size of a box.
 - `GetFeatures` gives the size and the edges in effect of a chamfer and of a round.
 
@@ -485,7 +487,8 @@ What stays: the window has no place for the three commands (B3.4), and its list 
 refused. A person cannot put a removed step back, except with an undo.
 
 Proofs, on Windows only. RND-31 to RND-35 and RND-57 to RND-60 give their answers. A second project without the step agrees with each removal, for the volume, the
-box, the centre and the flag of the true circles. Nineteen planted faults each made a test fail.
+box, the centre and the flag of the true circles. Twenty-nine planted faults each made a test
+fail. The review found that each change after a `MakeIndependent` gave a fault, and that an edge could leave under a joint with no word. The two are corrected.
 
-The eight old projects open with the same design. This task did not read a run of main. New tests: 27. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
+The eight old projects open with the same design. This task did not read a run of main. New tests: 32. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
 Open entries: none new. Open findings: none.

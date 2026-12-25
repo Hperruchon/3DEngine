@@ -247,7 +247,7 @@
   "reason.face-not-found": "Cette face ou cette arête n’existe plus.",
   "reason.faces-failed": "Les faces de cette pièce ne se calculent pas.",
   "reason.feature-not-found": "Cette forme n’existe plus.",
-  "reason.feature-not-removable": "Cette étape ne peut pas partir seule. Détail : {0}",
+  "reason.feature-not-removable": "Cette étape ou cette arête ne peut pas partir seule. Détail : {0}",
   "reason.field-missing": "Il manque une valeur.",
   "reason.fit-invalid": "Cette fonction n’est pas possible pour ces faces.",
   "reason.fit-not-found": "Cette fonction n’existe plus.",

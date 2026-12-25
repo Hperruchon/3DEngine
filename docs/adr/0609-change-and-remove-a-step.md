@@ -6,10 +6,11 @@ topic: Geometry, commands
 date: 2026-12-25
 supersedes: []
 superseded-by: []
-amends: ['0054', '0245']
+amends: ['0054', '0245', '0265']
 amended-by: []
 affects:
   - Design.Core/Commands/EdgeCutChange.cs
+  - Design.Core/Commands/FaceReaders.cs
   - Design.Core/Commands/PrimitiveSize.cs
   - Design.Core/Commands/RemoveFeatureCommand.cs
   - Design.Core/Commands/RemoveFeatureCommandHandler.cs
@@ -19,12 +20,14 @@ affects:
   - Design.Core/Commands/SetRoundCommandHandler.cs
   - Design.Core/DiagnosticCodes.cs
   - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/Regeneration.cs
   - Design.Core/Hosting/HandlerCatalog.cs
   - Design.Core/Queries/CutMass.cs
   - Design.Core/Queries/GetFeaturesQuery.cs
   - Design.Core/Queries/GetFeaturesQueryHandler.cs
   - Design.Core/Queries/HiddenParts.cs
   - Design.Core/ShapeSteps/**
+  - Design.Core/Sketch/FeatureGraph.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
   - Design.Tests/Features/ShapeStepTests.cs
   - Design.Tests/Rounds/EditTests.cs
@@ -58,12 +61,18 @@ step away. The window of B3.4 adds or takes out one edge with one tap. A repeat 
    - a joint, a screw, a fit or a requirement names a face of the feature.
 
    Without the refusal, the reader would point at nothing. The same code refuses a step that makes a body (`RemoveBody` does this work), a move, a step of two
-   bodies and a copy. A later step that reads no face of the feature does not stop the removal.
+   bodies and a copy. A later step that reads no face of the feature does not stop the removal. The refusal looks at the name only. So it also stops for a reader
+   on a body of `MakeIndependent`, which keeps its own copy of the face.
+   `SetChamfer` and `SetRound` obey the same rule for one edge. When a joint, a screw, a fit or a requirement names the face of an edge that leaves the list, or the ball of
+   a corner that opens, the change is refused with the same code. A record has no fault that says that its face is gone. A later step has one, so item 5 applies to it.
 5. **A later step that cannot follow (extends ADR-0245 items 3 and 5).** The three commands use the rebuild of `SetBoxSize`. When a later step fails, the command applies, the body
    keeps its last solid and gets its fault. So no removal hides a fault, and no word of a check comes from an old form. The codes are those of `SetExtrudeDistance`:
    `E-FEATURE-ID-IN-USE`, `E-FEATURE-NOT-FOUND` and `W-FEATURE-REBUILD-FAILED`, because the codes of the family `FEATURE-SIZE` name a box and a cylinder.
 6. **The repair.** A step that a new size made impossible accepts a smaller size, fewer edges, or its removal. When an earlier step has the fault and the
    body before the step does not exist, `SetChamfer` and `SetRound` refuse with `E-GEOM-FACES-FAILED`, and the message says to repair the earlier step first. `RemoveFeature` still applies.
+7. **A step after `MakeIndependent` (extends ADR-0265 item 2).** Before this decision, no edit could rebuild a body after a `MakeIndependent` step: the body got a fault. Now
+   the rebuild makes the solid of the state before that step again: the sketches, the frames, the distances, the sizes and the removed steps of that time. An edit of the
+   source does not change this solid. So a chamfer on such a body changes and leaves as on each other body, and `SetBoxSize` of a tool on it works too.
 
 ## Alternatives rejected
 

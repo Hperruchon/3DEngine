@@ -223,6 +223,121 @@ public sealed class EditTests
         Assert.True(before < 179990);
     }
 
+    // A block of 100 x 60 x 32 with one round edge of 4 mm, from sizes that changed one time, its copy in the same place, and the copy made independent.
+    private static async Task<(Guid First, Guid Round, Guid Alone)> Alone(PlantedObjects objects, string kind)
+    {
+        var first = kind == "CreateBox" ? await Box(objects) : await objects.Profile(30, (0, 0), (100, 0), (100, 60), (0, 60));
+        var edge = await Upright(objects, first, -1, -1);
+        var round = await objects.Made(new RoundEdgesCommand { BodyId = first, Edges = edge, Radius = 3 });
+        await Applied(objects.Session, new SetRoundCommand { RoundId = round, Edges = edge, Radius = 4 });
+        await Applied(objects.Session, kind == "CreateBox"
+            ? new SetBoxSizeCommand { BoxId = first, SizeX = 100, SizeY = 60, SizeZ = 32 }
+            : new SetExtrudeDistanceCommand { ExtrudeId = first, Distance = 32 });
+        var copy = await objects.Made(new AddInstanceCommand { SourceId = round, Dx = 0, Dy = 0, Dz = 0, Qw = 1, Qx = 0, Qy = 0, Qz = 0 });
+        return (first, round, await objects.Made(new MakeIndependentCommand { BodyId = copy }));
+    }
+
+    // Each input of the source has a new value.
+    private static async Task Changed(PlantedObjects objects, string kind, Guid first, Guid round)
+    {
+        await Applied(objects.Session, new RemoveFeatureCommand { FeatureId = round });
+        if (kind == "CreateBox")
+        {
+            await Applied(objects.Session, new SetBoxSizeCommand { BoxId = first, SizeX = 90, SizeY = 50, SizeZ = 20 });
+            return;
+        }
+
+        await Applied(objects.Session, new SetExtrudeDistanceCommand { ExtrudeId = first, Distance = 20 });
+        var sketch = await objects.Session.Read((document, _) => document.Sketches.Single());
+        await Applied(objects.Session, new MoveSketchPointCommand { SketchId = sketch.Id, PointId = sketch.Points.Single(point => point is { X: 0, Y: 60 }).Id, X = 0, Y = 70 });
+    }
+
+    // The name of the edge along z between the two faces of the first solid with these directions along x and y.
+    private static async Task<string> Upright(PlantedObjects objects, Guid body, int x, int y)
+    {
+        var faces = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces;
+        string Name(double nx, double ny) => faces.Single(face => face.Normal is { } n && n.X == nx && n.Y == ny).Reference is var face ? Face(face.FeatureId, face.Element, face.ItemId) : "";
+        return $"{Name(x, 0)},{Name(0, y)}";
+    }
+
+    // ADR-0609 item 7: a step after a MakeIndependent changes and leaves on the shape that the body kept, also when each input of the source
+    // has a new value. The second way is a project whose source does not change and whose steps have the last values from the start.
+    [NativeManifoldTheory]
+    [InlineData("CreateBox")]
+    [InlineData("Extrude")]
+    public async Task A_Step_After_MakeIndependent_Works_On_The_Kept_Shape(string kind)
+    {
+        using var objects = new PlantedObjects();
+        using var other = new PlantedObjects();
+        var (first, source, alone) = await Alone(objects, kind);
+        var (_, _, plain) = await Alone(other, kind);
+        var kept = await Form(other, plain);
+        var (nearPlain, farPlain) = (await Upright(other, plain, 1, 1), await Upright(other, plain, 1, -1));
+        var (near, far) = (await Upright(objects, alone, 1, 1), await Upright(objects, alone, 1, -1));
+        var chamfer = await objects.Made(new ChamferEdgesCommand { BodyId = alone, Edges = near, Size = 2 });
+        var round = await objects.Made(new RoundEdgesCommand { BodyId = chamfer, Edges = far, Radius = 1 });
+        await Changed(objects, kind, first, source);
+
+        await Applied(objects.Session, new SetChamferCommand { ChamferId = chamfer, Edges = near, Size = 4 });
+        await Applied(objects.Session, new SetRoundCommand { RoundId = round, Edges = far, Radius = 5 });
+        var expected = await other.Made(new ChamferEdgesCommand { BodyId = plain, Edges = nearPlain, Size = 4 });
+        expected = await other.Made(new RoundEdgesCommand { BodyId = expected, Edges = farPlain, Radius = 5 });
+        Assert.Equal(await Form(other, expected), await Form(objects, round));
+
+        await Applied(objects.Session, new RemoveFeatureCommand { FeatureId = chamfer });
+        await Applied(objects.Session, new RemoveFeatureCommand { FeatureId = round });
+        Assert.Equal(kept, await Form(objects, round));
+    }
+
+    // ADR-0609 item 7: the body that a source and its independent copy make together. An edit of the source runs the chain of both, and the part of
+    // the copy keeps its shape: 100 x 60 x 32 with its round, beside the block of the source.
+    [NativeManifoldTheory]
+    [InlineData("CreateBox")]
+    [InlineData("Extrude")]
+    public async Task An_Edit_Of_The_Source_Does_Not_Change_The_Kept_Shape_In_A_Body_Of_Both(string kind)
+    {
+        using var objects = new PlantedObjects();
+        var (first, source, alone) = await Alone(objects, kind);
+        var rounded = await Volume(objects.Session, alone);
+        var both = await objects.Made(new UnionCommand { FirstBodyId = alone, SecondBodyId = await objects.Moved(source, 500, 0, 0) });
+        Assert.Equal(2 * rounded, await Volume(objects.Session, both), 6);
+
+        await Changed(objects, kind, first, source);
+
+        Assert.Null((await objects.Session.Read((document, _) => document.Bodies.Single())).Fault);
+        Assert.Equal(rounded + (kind == "CreateBox" ? 90 * 50 * 20 : 100 * 65 * 20), await Volume(objects.Session, both), 6);
+    }
+
+    // ADR-0609 item 4: a record that names the face of an edge keeps this edge in the list, and the other edges and the size can change. The ball at
+    // a corner of three edges leaves with each one of them.
+    [NativeManifoldFact]
+    public async Task An_Edge_Whose_Face_Has_A_Reader_Does_Not_Leave_The_List()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        string Edge(string a, string b) => $"{Face(box, a)},{Face(box, b)}";
+        var (one, two) = (Edge("+x", "+y"), Edge("-x", "-y"));
+        var chamfer = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = $"{one}|{two}", Size = 2 });
+        var cut = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = chamfer })).Faces.Single(face => face.Reference.FeatureId == chamfer && face.Normal is { X: > 0 }).Reference;
+        var joint = await objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Fixed, ParentBodyId = chamfer, ParentFeatureId = chamfer, ParentElement = cut.Element, ParentItemId = cut.ItemId, ChildBodyId = await objects.Moved(await Box(objects), 0, 0, 200), AsPlaced = true,
+        }, "jointId");
+        var message = (await Refused(objects, new SetChamferCommand { ChamferId = chamfer, Edges = two, Size = 2 }, DiagnosticCodes.FeatureNotRemovable)).Message;
+        Assert.StartsWith($"The joint '{joint}' names a face of the ChamferEdges '{chamfer}' that the new list of edges takes out", message, StringComparison.Ordinal);
+        await Applied(objects.Session, new SetChamferCommand { ChamferId = chamfer, Edges = one, Size = 3 });
+        Assert.Equal(180000 - (4.5 * 30), await Volume(objects.Session, chamfer), 6);
+
+        var solid = await Box(objects);
+        string[] corner = [$"{Face(solid, "+x")},{Face(solid, "+y")}", $"{Face(solid, "+x")},{Face(solid, "+z")}", $"{Face(solid, "+y")},{Face(solid, "+z")}"];
+        var round = await objects.Made(new RoundEdgesCommand { BodyId = solid, Edges = string.Join('|', corner), Radius = 4 });
+        var sides = corner.Select(edge => Face(round, "round", EdgeName.Read(edge).Edges[0].Item)).ToList();
+        var ball = (await objects.Solid(round)).Polygons.Select(polygon => polygon.Tag).First(tag => tag.Feature == round && !sides.Contains($"face:{tag}"));
+        var requirement = await objects.Made(new AddRequirementCommand { Text = "R", References = $"face:{ball}", Status = "to-verify" }, "requirementId");
+        Assert.StartsWith($"The requirement '{requirement}'", (await Refused(objects, new SetRoundCommand { RoundId = round, Edges = string.Join('|', corner[..2]), Radius = 4 }, DiagnosticCodes.FeatureNotRemovable)).Message, StringComparison.Ordinal);
+        await Applied(objects.Session, new SetRoundCommand { RoundId = round, Edges = string.Join('|', corner), Radius = 5 });
+    }
+
     // ADR-0609 item 3: a hole that is out cuts nothing from the wall of a cylinder, so the check of a fit has no step that it cannot read.
     [NativeManifoldFact]
     public async Task A_Removed_Hole_Meets_No_Wall()

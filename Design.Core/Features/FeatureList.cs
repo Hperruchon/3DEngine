@@ -292,8 +292,8 @@ public sealed class FeatureList
     // The identifier of each copy that the command makes beside its own body.
     private static IEnumerable<Guid> Copies(Command command) => ShapeStepList.Of(command)?.Copies ?? [];
 
-    // P0.295: true when a step in effect changes the size of the step, as a SetBoxSize does for a box.
-    public bool HasNewSize(Guid handle) => _edits.TryGetValue(handle, out var stack) && stack.Count > 0;
+    // P0.295: true when a step in effect before the place changes the size of the step, as a SetBoxSize does for a box.
+    public bool HasNewSize(Guid handle, int place) => _edits.TryGetValue(handle, out var stack) && stack.Any(step => Order(step.CommandId) < place);
 
     // ADR-0245 item 3: the creator with the size of the last edit in effect, or the creator as the log holds it. The handler refuses an edit of
     // another kind, so a box has only SetBoxSize steps. ADR-0609 item 1: each edit holds the whole new state of the step, so the last one

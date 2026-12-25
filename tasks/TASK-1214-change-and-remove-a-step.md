@@ -5,10 +5,11 @@ status: Active
 phase: B3.5
 opened: 2026-12-25
 depends-on: []
-governed-by: [0004, 0007, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0032, 0033, 0037, 0054, 0060, 0072, 0073, 0075, 0076, 0077, 0082, 0083, 0089, 0100, 0101, 0112, 0114, 0124, 0127, 0129, 0143, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0180, 0181, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0202, 0203, 0211, 0212, 0215, 0220, 0223, 0226, 0227, 0228, 0231, 0233, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0266, 0275, 0279, 0286, 0288, 0290, 0298, 0299, 0301, 0302, 0304, 0401, 0602, 0604, 0605, 0606, 0607, 0608, 0609, 0800]
+governed-by: [0004, 0007, 0012, 0013, 0016, 0018, 0019, 0021, 0028, 0029, 0031, 0032, 0033, 0035, 0037, 0039, 0054, 0055, 0059, 0060, 0072, 0073, 0075, 0076, 0077, 0082, 0083, 0089, 0100, 0101, 0112, 0114, 0124, 0127, 0129, 0143, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0180, 0181, 0188, 0190, 0191, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0202, 0203, 0211, 0212, 0215, 0220, 0223, 0226, 0227, 0228, 0231, 0233, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0266, 0275, 0279, 0286, 0288, 0290, 0298, 0299, 0301, 0302, 0304, 0401, 0602, 0604, 0605, 0606, 0607, 0608, 0609, 0800]
 writes:
   create:
     - Design.Core/Commands/EdgeCutChange.cs
+    - Design.Core/Commands/FaceReaders.cs
     - Design.Core/Commands/RemoveFeatureCommand.cs
     - Design.Core/Commands/RemoveFeatureCommandHandler.cs
     - Design.Core/Commands/SetChamferCommand.cs
@@ -29,6 +30,7 @@ writes:
     - Design.Core/Commands/PrimitiveSize.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/Features/FeatureList.cs
+    - Design.Core/Features/Regeneration.cs
     - Design.Core/Hosting/HandlerCatalog.cs
     - Design.Core/Queries/CutMass.cs
     - Design.Core/Queries/GetFeaturesQuery.cs
@@ -49,11 +51,13 @@ writes:
     - Design.Core/ShapeSteps/ShapeStep.cs
     - Design.Core/ShapeSteps/ShapeStepList.cs
     - Design.Core/ShapeSteps/SharedShapeStep.cs
+    - Design.Core/Sketch/FeatureGraph.cs
     - Design.Tests/Features/ShapeStepTests.cs
     - Design.Tests/Persistence/DocumentFileTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0054-ordered-feature-list.md
     - docs/adr/0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
+    - docs/adr/0265-an-instance-becomes-independent.md
     - docs/adr/README.md
     - docs/design/registry.md
     - docs/diagnostics.md
@@ -98,6 +102,7 @@ An agent changes the edges and the size of a chamfer or of a round, and removes 
 
 - [x] The cases RND-31 to RND-35 and RND-57 to RND-60 of `edits.json` pass, and no case file changes.
 - [x] Each removable kind of step gives, after the removal, the body of a project that never had the step.
+- [x] A step on a body of `MakeIndependent` changes and leaves, and an edit of the source does not change the kept shape.
 - [x] Undo, redo, save, open and the replay of the log keep the state.
 - [x] Each refusal has its reason, and the step or the body does not change.
 - [x] The old project files open with the same design.
@@ -109,10 +114,11 @@ An agent changes the edges and the size of a chamfer or of a round, and removes 
 - Two choices came during the work. A step that others read is refused and not removed with its readers. The code of the change is in its own class,
   because a gate counts each command that uses `EdgeCutHandler` as a command that cuts first.
 
-Self-review: PENDING
+Self-review: the diff was read before the merge. The first version had no test of a step after a `MakeIndependent`, and the reviewer found the fault there.
 
 ## Progress
 
 - 2026-12-25 · The three commands, the query and the tests.
 - 2026-12-25 · Nineteen planted faults, one for each rule. Each one makes a test of `EditTests` fail. The first run showed four rules with no test, and they have one now.
 - 2026-12-25 · Rebased on v0.699. The ledger, the roadmap and the count of the tests are at v0.700.
+- 2026-12-25 · Review: one high, one medium and one low finding. The three are corrected, with five more tests and ten more planted faults.

@@ -130,7 +130,8 @@ internal static class Regeneration
     // ADR-0055 item 1, walk 2: the solids. A live extrude is the end of its own chain; a consumed extrude follows its
     // chain of Translate and Subtract to the live body at its end (ADR-0039 items 2 to 7).
     internal sealed class Solids(
-        Document document, IGeometryBackend backend, FeatureList list, FeatureGraph graph, Edit edit, Func<Guid, DatumFrame?> before, Func<Guid, DatumFrame?> after)
+        Document document, IGeometryBackend backend, FeatureList list, FeatureGraph graph, Edit edit, Func<Guid, DatumFrame?> before, Func<Guid, DatumFrame?> after,
+        int place = int.MaxValue)
     {
         public IGeometryBackend Backend => backend;
 
@@ -235,7 +236,7 @@ internal static class Regeneration
         // takes one time.
         public (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle)
         {
-            var step = edit.Primitive is { } sized && sized.CommandId == handle ? ShapeStepList.Of(sized) : list.Step(handle);
+            var step = edit.Primitive is { } sized && sized.CommandId == handle ? ShapeStepList.Of(sized) : ShapeStepList.Of(list.CreatorBefore(handle, place));
             return step?.Rebuild(this, handle, GeometryKeys.Derive(edit.Id, handle)) ?? (handle, false, $"no command in effect creates the body '{handle}'");
         }
 
@@ -256,7 +257,16 @@ internal static class Regeneration
         public BodyPlacement PlacementAt(Guid operand, Command step) => list.BodyPlacement(operand, list.Order(step.CommandId));
 
         // P0.295 and ADR-0245 item 3: true when the box or the cylinder has a new size, from this edit or from an earlier one.
-        public bool HasNewSize(Guid handle) => edit.Primitive?.CommandId == handle || list.HasNewSize(handle);
+        public bool HasNewSize(Guid handle) => edit.Primitive?.CommandId == handle || list.HasNewSize(handle, place);
+
+        // ADR-0609 item 7: the rebuild in the state before a MakeIndependent step. The record of the body that the step made can be consumed, so
+        // its solid is made again, under keys of this edit and this step.
+        public Solids Frozen(Guid key, Command step, KernelWalk state)
+        {
+            Regeneration.ExtrudeInput Kept(ExtrudeCommand extrude) => state.State(extrude) is var kept ? new(extrude.SketchId, kept.Sketch, kept.Distance) : default;
+            var nothing = edit with { Id = key, Targets = _ => false, Before = Kept, After = Kept, Other = Kept, Primitive = null };
+            return new Solids(document, backend, list, state.Graph, nothing, state.FrameOf, state.FrameOf, list.Order(step.CommandId));
+        }
 
         // The sketch and the distance of an extrude in the state after the edit.
         private DatumResolver.ExtrudeState StateAfter(ExtrudeCommand extrude)
