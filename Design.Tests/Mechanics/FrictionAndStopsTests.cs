@@ -231,13 +231,13 @@ public class FrictionAndStopsTests
         return inverse;
     }
 
-    // A push along x that grows: Rate x time.
-    private sealed class TimedPush(Func<double, double> force) : IForceSource
+    // A push along x that changes with the time.
+    private sealed class TimedPush(Func<double, double> force, int body = 1) : IForceSource
     {
         public int StateSize => 0;
 
         public void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces) =>
-            forces.Add(new(1, null, default, new(force(time), 0, 0), default, null, null, null, "timed push", ValueState.Typed));
+            forces.Add(new(body, null, default, new(force(time), 0, 0), default, null, null, null, "timed push", ValueState.Typed));
 
         public void Advance(double time, double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state)
         {
@@ -246,6 +246,7 @@ public class FrictionAndStopsTests
 
     // The stop holds 1 kg against 3 N until the push of 10 N/s is larger, at 0.3 s. A stop that pulls would hold it for ever. The one step sees the instant.
     [Theory]
+    [InlineData(1)]
     [InlineData(-1)]
     public void A_Stop_Lets_Go_At_The_Instant_When_It_Has_Nothing_To_Push(int side)
     {
@@ -257,7 +258,6 @@ public class FrictionAndStopsTests
         Assert.Equal(side * 5 * 0.7 * 0.7, parts[1].End.Speeds[0], 1e-9);
     }
 
-    // The friction holds 3 N, and it is 2 N in motion: the acceleration jumps from 0 to 1 m/s2 at 0.3 s.
     // The push goes from -10 N to 10 N. The stop holds it at first, and then the friction of 3 N.
     [Theory]
     [InlineData(1)]
@@ -269,6 +269,19 @@ public class FrictionAndStopsTests
         Assert.Equal(1.3, parts[0].End.Time, 1e-5);
         Assert.Equal(side * (5 * 0.7 * 0.7 + 0.7), parts[1].End.Speeds[0], 1e-5);
         Assert.Equal(-2 * side, parts[1].Pushes[0]);
+    }
+
+    // A block of 1 kg rests on the stop of its cart of 1 kg. With the friction at rest of the two, the block leaves its stop. With the friction in motion, the
+    // cart is faster and its stop pushes the block: 9 N for 2 kg. The stop must push more than the friction in motion.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Cart_That_Starts_Takes_The_Block_On_Its_Stop(int side)
+    {
+        var carts = Row(default, (JointKind.Slider, new(default, AlongX), Point(1, default)), (JointKind.Slider, new(default, AlongX), Point(1, default)));
+        var part = Assert.Single(Parts(new(carts, [], [new TimedPush(_ => 6 * side), new TimedPush(_ => 3 * side, 2)], null, [Friction(5, 0), Friction(0.5, 0.5, 1)],
+            [side > 0 ? Range(0, joint: 1) : Range(double.NegativeInfinity, 0, 1)]), Start([0, 0]), 1, 1));
+        Assert.Equal((4.5 * side, 0, 1.5 * side), (part.End.Speeds[0], part.End.Speeds[1], part.Pushes[1]));
     }
 
     // The two ends of the step hold. The peak is above the hold value by one part in 10,000, and the friction is then two times smaller.
@@ -287,6 +300,42 @@ public class FrictionAndStopsTests
         var place = 0.75 * (Math.Cos(2 * early) - Math.Cos(2 * late)) - 1.5 * Math.Sin(2 * early) * time - Hold / 4 * time * time;
         Assert.True(settled.Numbers is not null && place > 0.05, $"{settled.Fault} {place}");
         Assert.Equal(side * place, settled.Numbers[0], 1e-3);
+    }
+
+    // Two blocks in one step. The friction holds the first one also at the peak of its push. The second one starts 10 ms before the peak of its push.
+    // With the last peak, the push changes its sign in the step. The one step sees each peak: it has a cut, or it says that it does not find the instant.
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(0.55)]
+    [InlineData(0.9)]
+    public void One_Step_Sees_The_Peak_Of_A_Push(double peak)
+    {
+        TimedPush Push(int body, double top) => new(time => 3 - 3 * (time - top) * (time - top) * (1 - 0.3 * (time - top)), body);
+        MotionStep Held(double hold) => new(Beside(2), [], [Push(1, 0.6), Push(2, peak)], null, [Friction(3.0001, 1), Friction(hold, 1, 1)]);
+        Assert.True(HasACut(Held(2.9997), 1.2));
+        Assert.False(HasACut(Held(3.0001), 1.2));
+        var parts = Parts(Held(2.9997), Start([0, 0]), 1.2, 256);
+        Assert.Equal(peak - 0.01, parts.First(part => part.End.Speeds[1] > 0).Start.Time, 1e-4);
+    }
+
+    private static bool HasACut(MotionStep motion, double step)
+    {
+        var parts = motion.Next(Start([0, 0]), step, out var fault);
+        Assert.True(fault is null or MotionFault.Limits);
+        return parts is not { Count: 1 };
+    }
+
+    // The speed of the block on the cart is near 4 t (1 - t). Its damper pulls the cart with 0.5 N at 0.5 s, and with almost nothing at the two ends.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Damper_With_A_Peak_Inside_A_Step_Starts_The_Cart(int side)
+    {
+        var carts = Row(default, (JointKind.Slider, new(default, AlongX), Point(1, default)), (JointKind.Slider, new(default, AlongX), Point(1, default)));
+        var push = new TimedPush(time => side * (4 - 8 * time + 2 * time * (1 - time)), 2);
+        MotionStep Held(double hold) => new(carts, [new(1, 0, 0, 0.5, ValueState.Typed)], [push], null, [Friction(hold, hold)]);
+        Assert.True(HasACut(Held(0.4), 1));
+        Assert.False(HasACut(Held(0.7), 1));
     }
 
     // The speed is 1 - 8.5 t + 17 t^2, and it is the same at the two ends of the step. It comes to 0 two times, but the friction at rest holds from the first.
@@ -377,7 +426,7 @@ public class FrictionAndStopsTests
     }
 
     private static LinkedParts Beside(int count) => new([Base, .. Enumerable.Range(0, count).Select(_ => Point(1, default))],
-        [.. Enumerable.Range(0, count).Select(i => new LinkedJoint($"mass {i}", JointKind.Slider, 0, i + 1, At(0), At(0)))], 0, At(0), default);
+        [.. Enumerable.Range(0, count).Select(i => new LinkedJoint($"mass {i}", JointKind.Slider, 0, i + 1, new(default, AlongX), At(0)))], 0, At(0), default);
 
     // A mass goes up and comes back in one step. Its highest place is 1 nm above the stop, or 1 nm below it.
     [Fact]

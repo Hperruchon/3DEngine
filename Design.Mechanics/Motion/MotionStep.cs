@@ -285,8 +285,8 @@ public sealed class MotionStep
         return null;
     }
 
-    // The accelerations at one instant with the state of each joint, and how far each held joint is from its start.
-    private sealed record Look(double[] Accelerations, double[] Rooms, double[] Slack);
+    // The accelerations at one instant with the state of each joint, and what holds each held joint.
+    private sealed record Look(double[] Accelerations, double[] Pushes, double[] Slack);
 
     private Look LookAt(MotionState state, double[] accelerations, double later, JointGrip grip)
     {
@@ -295,18 +295,15 @@ public sealed class MotionStep
         double[] none = [.. efforts.Select(_ => double.NaN)];
         if (SymmetricSolver.Of(BoundedPushes.Without(matrix, grip.Held))?.Solve(free) is not { } moves)
             return new(none, none, slack);
-        double[] rooms = [.. none.Select((_, joint) => grip.Held[joint]
-            ? RoomToHold(state.Values[joint], joint, moves.Select((move, column) => matrix[joint, column] * move).Sum() - efforts[joint], slack[joint])
-            : double.NaN)];
-        return new(moves, rooms, slack);
+        return new(moves, [.. efforts.Select((effort, joint) => moves.Select((move, column) => matrix[joint, column] * move).Sum() - effort)], slack);
     }
 
     private Look LookAtEnd(Part part, JointGrip grip) =>
         LookAt(part.End, [.. part.End.Speeds.Zip(part.Start.Speeds, (after, before) => (after - before) / part.Size)], -Inside * part.Size, grip);
 
-    // The room of each joint near one end of a part, and its rate: for a held joint, the room to its start, and for a joint that moves, its speed. Side is
-    // the time to the other end: it is negative at the end of a part.
-    private (double[] Rooms, double[] Rates) RatesOf(MotionState state, double side, JointGrip grip)
+    // One number for each joint near one end of a part, and its rate: for a held joint, the effort that holds it, and for a joint that moves, its speed in its
+    // direction. Side is the time to the other end: it is negative at the end of a part.
+    private (double[] Numbers, double[] Rates) RatesOf(MotionState state, double side, JointGrip grip)
     {
         var first = LookAt(state, new double[state.Values.Length], Inside * side, grip);
         var second = first;
@@ -315,12 +312,13 @@ public sealed class MotionStep
             first = LookAt(state, first.Accelerations, Inside * side, grip);
             second = LookAt(state, first.Accelerations, Near * side, grip);
         }
-        return ([.. first.Rooms.Select((room, joint) => grip.Held[joint] ? room : grip.Direction[joint] * state.Speeds[joint])],
-            [.. first.Rooms.Select((room, joint) => grip.Held[joint] ? (second.Rooms[joint] - room) / ((Near - Inside) * side) : grip.Direction[joint] * first.Accelerations[joint])]);
+        return ([.. first.Pushes.Select((push, joint) => grip.Held[joint] ? push : grip.Direction[joint] * state.Speeds[joint])],
+            [.. first.Pushes.Select((push, joint) => grip.Held[joint] ? (second.Pushes[joint] - push) / ((Near - Inside) * side) : grip.Direction[joint] * first.Accelerations[joint])]);
     }
 
     // The two ends of a part keep each rule, and a joint can break one between them: its effort goes above the hold and comes back, or its speed goes through 0
-    // two times. Its room then falls at the start and rises at the end. The two tangents give the smallest room that a curve with one bend can have. While it
+    // two times. Its room to a limit then falls at the start and rises at the end. A held joint has two limits, and
+    // each one has its room: an effort can change its sign in the part. The two tangents give the smallest room that a curve with one bend can have. While it
     // is less than nothing, the search goes nearer to the lowest place. The answer is a part that ends where a rule is broken, or null.
     private Part? Dip(Part part, JointGrip grip, out MotionFault? fault)
     {
@@ -328,14 +326,24 @@ public sealed class MotionStep
         if (limits.Joints.Count == 0)
             return null;
         var end = RatesOf(part.End, -part.Size, grip);
-        int[] rises = [.. limits.Joints.Where(joint => end.Rates[joint] > 0 && (grip.Held[joint] || part.Start.Speeds[joint] != 0))];
-        if (rises.Length == 0)
+        var rises = new List<(int Joint, double Side, double Limit)>();
+        foreach (var joint in limits.Joints)
+        {
+            var range = limits.Pushes(joint, part.Start.Values[joint], 0);
+            if (grip.Held[joint])
+                rises.AddRange([(joint, 1, range.Low - grip.Slack[joint]), (joint, -1, range.High + grip.Slack[joint])]);
+            else if (part.Start.Speeds[joint] != 0)
+                rises.Add((joint, 1, 0));
+        }
+        rises.RemoveAll(rise => !double.IsFinite(rise.Limit) || !(rise.Side * end.Rates[rise.Joint] > 0));
+        if (rises.Count == 0)
             return null;
         var start = RatesOf(part.Start, part.Size, grip);
-        foreach (var joint in rises)
+        foreach (var (joint, side, limit) in rises)
         {
-            var (low, room, rate) = (0.0, start.Rooms[joint], start.Rates[joint]);
-            var (high, lastRoom, lastRate) = (part.Size, end.Rooms[joint], end.Rates[joint]);
+            (double Room, double Rate) Of((double[] Numbers, double[] Rates) at) => (side * (at.Numbers[joint] - limit), side * at.Rates[joint]);
+            var (low, (room, rate)) = (0.0, Of(start));
+            var (high, (lastRoom, lastRate)) = (part.Size, Of(end));
             for (var trial = 0; trial < MostTrials && rate < 0 && lastRate > 0; trial++)
             {
                 var meeting = (lastRoom - room - lastRate * (high - low)) / (rate - lastRate);
@@ -345,11 +353,11 @@ public sealed class MotionStep
                 var nearer = PartOf(part.Start, middle, part.Whole, grip, out fault);
                 if (nearer is null || Broken(nearer, grip) is not null)
                     return nearer;
-                var (rooms, rates) = RatesOf(nearer.End, -middle, grip);
-                if (rates[joint] < 0)
-                    (low, room, rate) = (middle, rooms[joint], rates[joint]);
+                var (nextRoom, nextRate) = Of(RatesOf(nearer.End, -middle, grip));
+                if (nextRate < 0)
+                    (low, room, rate) = (middle, nextRoom, nextRate);
                 else
-                    (high, lastRoom, lastRate) = (middle, rooms[joint], rates[joint]);
+                    (high, lastRoom, lastRate) = (middle, nextRoom, nextRate);
             }
         }
         return null;
@@ -373,7 +381,7 @@ public sealed class MotionStep
             default:
                 look ??= LookAtEnd(part, grip);
                 error = CutError / HoldError * look.Slack[joint];
-                return look.Rooms[joint];
+                return RoomToHold(part.End.Values[joint], joint, look.Pushes[joint], look.Slack[joint]);
         }
     }
 

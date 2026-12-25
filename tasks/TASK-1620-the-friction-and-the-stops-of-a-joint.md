@@ -72,6 +72,7 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 - 2026-12-25: the task is open. The step, its cuts, the pushes, the shocks, the seven cases and the judge exist. 700 random machines agree with the judge. In one of them the judge had too long steps, and with short ones it agrees too. One other gave no number. Left: the planted errors, the review, the lists, the checks.
 - 2026-12-25: the list of code that waits for S3.6 has the limits of a joint.
 - 2026-12-25: the review found two false numbers and one drift of the time. The rate of an effort did not move the speeds, a peak between the two ends of a part was not seen, and the time of the steps added up. The three are corrected with their tests. The comparison program of the reviewer runs again: 600 carts, 1,800 peaks and 1,600 machines give no false number.
+- 2026-12-25: a test of one step with two blocks found a peak that this step did not see: the effort changed its sign, and the search used the nearest limit only. Each limit of a held joint now has its own search.
 
 ## Outcome
 Status: Active
