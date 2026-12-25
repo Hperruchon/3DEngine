@@ -183,7 +183,11 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
 
     // True when the step rounds an edge of an open face.
     private static bool Rim(RoundEdgesCommand round, Body body, string[] open)
-        => EdgeName.Read(round.Edges).Edges.Any(edge => new[] { edge.First, edge.Second }.Any(face => face.Feature == body.Placed.Creator.CommandId && open.Any(name => body.Element(name) == face.Element)));
+        => EdgeName.Read(round.Edges).Edges.Any(edge => Opens(edge, body, open));
+
+    // An edge of an open face has no corner on the other side of the wall.
+    private static bool Opens(EdgeName edge, Body body, string[] open)
+        => new[] { edge.First, edge.Second }.Any(face => face.Feature == body.Placed.Creator.CommandId && open.Any(name => body.Element(name) == face.Element));
 
     // One solid: each closed face at a distance outside the face of the body, and each open face at another one. Each radius of the body is larger by the
     // distance of the closed faces. Lost has the radius of the body for each round and each arc that is gone.
@@ -272,7 +276,8 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
             var size = more == 0 ? round.Radius : round.Radius + more;
             if (size <= least * 1e-6)
             {
-                lost.Add(round.Radius);
+                if (EdgeName.Read(round.Edges).Edges.Any(edge => !Opens(edge, body, names)))
+                    lost.Add(round.Radius);
                 continue;
             }
 

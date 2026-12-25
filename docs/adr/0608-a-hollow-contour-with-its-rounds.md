@@ -46,6 +46,7 @@ before the code (`Design.Tests/Hollow/Cases/`).
    open face is accepted only when the outside stays and the rim keeps a flat part. Else the step refuses with `E-HOLLOW-FORM`.
 5. **A sharp corner is said.** `W-HOLLOW-SHARP-CORNER` gives the radii that have no round on the other side. The step is applied, because the walls are not thinner
    there: the material is thicker. The data has `radii` and `thickness`.
+   A round on edges of an open face only gives no warning: there is no corner on the other side.
 6. **The true values.** The faces of the two sides have their true cylinders and balls, so the STEP file holds them. The volume and the centre come from
    the lines, the arcs and the balls and not from facets. A cylinder keeps the way of ADR-0607 item 8.
 7. **A new size.** A change of the sketch, of the distance or of a size makes the two solids again, with each check. An impossible size keeps the last good shape
@@ -61,7 +62,8 @@ before the code (`Design.Tests/Hollow/Cases/`).
 
 **Good:** the walls of a rounded box have one thickness around each corner. The app says where the corner is sharp.
 
-**Bad:** a hollow of a box with twelve rounds takes one to two seconds, because the corners are cut on the two sides. A `Hole` after a hollow with rounds or arcs has a volume from the
+**Bad:** a hollow of a box with twelve rounds takes one to three seconds, because the corners are cut on the two sides. A box that is turned before the hollow takes up to
+30 seconds; turn it after the hollow. The check of the walls stops at its work limit for a box with eight rounds. A `Hole` after a hollow with rounds or arcs has a volume from the
 facets. A new size that makes a corner sharp does not repeat the warning.
 
 ## History

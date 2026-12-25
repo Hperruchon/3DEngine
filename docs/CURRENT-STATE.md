@@ -2086,7 +2086,8 @@ Tests: 12 more, and one of them needs a Vulkan device. New diagnostic codes: non
 - A new size that makes the step impossible keeps the last good shape with a fault. Then the checks give no word "good".
 
 What stays: a chamfer, a hole, a second body and a copy of an extrude are refused. An arc must touch its two neighbours with no corner. A new size that makes a corner sharp gives no new
-warning. A box with twelve rounds takes one to two seconds. The window comes with B4.4.
+warning. A box with twelve rounds takes one to three seconds, and up to 30 when it is turned before the hollow.
+`CheckWallsAndGaps` stops at its work limit for a box with eight rounds, and gives no verdict. The window comes with B4.4.
 
-Proofs, on Windows only. A second calculation, with distances and no contour, judged 556 random contours. 20 planted faults of the code each made a test fail.
-The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 40 more. New diagnostic codes: `W-HOLLOW-SHARP-CORNER`.
+Proofs, on Windows only. A second calculation, with distances and no contour, judged 556 random contours. 21 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 42 more. Another agent accepts ADR-0608; its four low findings are corrected. New diagnostic codes: `W-HOLLOW-SHARP-CORNER`.

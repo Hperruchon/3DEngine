@@ -1,7 +1,7 @@
 ---
 id: 1211
 title: The hollow command accepts a drawn contour and rounds
-status: Active
+status: Done
 phase: B4.2
 opened: 2026-12-25
 depends-on: [0668, 1210]
@@ -80,12 +80,14 @@ The command says when a corner is sharp.
 - [x] The cases of row B4.2 in `hollow.json`, `refusals.json` and `walls.json` give their answers. No case changed.
 - [x] A second calculation, with distances and no contour, judges random contours.
 - [x] One planted fault for each rule makes a test fail.
-- [ ] Another agent reviews the diff and calculates two cases again.
+- [x] Another agent reviews the diff and calculates two cases again.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b4-2-contour`, from main at v0.690. The contour, the rounds, the tests and ADR-0608.
 - 2026-12-25: the documents, on main at v0.692. The review comes next.
+- 2026-12-25: the review calculated HOL-H15 and HOL-H16 again and found four low faults. All are corrected. Done.
+- 2026-12-25: rebased on main at v0.694. This row is v0.695.
 
 ## Method
 

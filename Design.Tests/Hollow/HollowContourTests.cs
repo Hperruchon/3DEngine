@@ -330,6 +330,18 @@ public sealed class HollowContourTests
         Assert.Contains("is not solved", why, StringComparison.Ordinal);
     }
 
+    // ADR-0608 item 5: a round on the open rim only has no corner on the other side of the wall. With one more edge it has.
+    [NativeManifoldTheory]
+    [InlineData(0, "+x/+z")]
+    [InlineData(1, "+x/+z", "-x/-z")]
+    public async Task A_Round_On_The_Open_Rim_Has_No_Sharp_Corner(int said, params string[] edges)
+    {
+        using var objects = new PlantedObjects();
+        var result = await objects.Session.Apply(Hollow(await RoundBox(objects, 104, 64, 32, 1, edges), 2, "+z", "outside"));
+        Assert.True(result.Status == CommandStatus.Applied, result.Error?.Message);
+        Assert.Equal(said, result.Diagnostics.Count(diagnostic => diagnostic.Code == DiagnosticCodes.HollowSharpCorner));
+    }
+
     // The end '+z' of an extrude is at its end for a height above zero, and at the plane of its sketch below zero.
     [NativeManifoldTheory]
     [InlineData(20, "+z", "end")]
