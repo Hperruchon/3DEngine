@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Design.Contracts;
+using Design.Contracts.Geometry;
 using Design.Core;
 using Design.Core.Assets;
 using Design.Core.Commands;
@@ -36,6 +37,22 @@ public class InertiaTests
         return [.. triangles.SelectMany(corner => corners[corner])];
     }
 
+    private static float[] TurnedOver(float[] floats) => [.. floats.Chunk(9).SelectMany(t => (float[])[.. t[..3], .. t[6..], .. t[3..6]])];
+
+    // The prism of height 10 on a loop of points with whole coordinates, counterclockwise, with a fan of triangles from its first point.
+    private static float[] Prism(params (float X, float Y)[] loop)
+    {
+        var floats = new List<float>();
+        for (var i = 0; i < loop.Length; i++)
+        {
+            var (a, b) = (loop[i], loop[(i + 1) % loop.Length]);
+            floats.AddRange([a.X, a.Y, 0, b.X, b.Y, 0, b.X, b.Y, 10, a.X, a.Y, 0, b.X, b.Y, 10, a.X, a.Y, 10]);
+            if (i > 0 && i < loop.Length - 1)
+                floats.AddRange([loop[0].X, loop[0].Y, 10, a.X, a.Y, 10, b.X, b.Y, 10, loop[0].X, loop[0].Y, 0, b.X, b.Y, 0, a.X, a.Y, 0]);
+        }
+        return [.. floats];
+    }
+
     private static byte[] Stl(float[] floats)
     {
         var bytes = new byte[84 + 50 * (floats.Length / 9)];
@@ -55,10 +72,20 @@ public class InertiaTests
         return await session.Read((document, _) => ShapeMoments.Of(SectionView.Live(document), backend, document.Bodies.Single()));
     }
 
-    private static Task<(ShapeMoments? Moments, ErrorDetail? Error)> Imported(float[] floats)
+    private static Task<(ShapeMoments? Moments, ErrorDetail? Error)> Imported(float[] floats, Func<Guid, Command>? next = null)
     {
         var assets = new AssetBytes();
-        return InProject(assets, new ImportStlCommand { Asset = assets.Add(Stl(floats)) });
+        var import = new ImportStlCommand { Asset = assets.Add(Stl(floats)) };
+        return InProject(assets, [import, .. next is null ? Array.Empty<Command>() : [next(import.CommandId)]]);
+    }
+
+    private static async Task Refused(float[] floats, string reason, string code = DiagnosticCodes.MeshUnsupported)
+    {
+        var (moments, error) = await Imported(floats);
+        Assert.Null(moments);
+        Assert.Equal(code, error?.Code);
+        Assert.Contains("is not calculated. ", error!.Message, StringComparison.Ordinal);
+        Assert.True(error.Message.Contains(reason, StringComparison.Ordinal), $"{error.Message} in place of: {reason}");
     }
 
     // Each answer of the case with a number is in results, and no planted number is.
@@ -127,39 +154,123 @@ public class InertiaTests
             ["yz about the centre"] = moments.Inertia.YZ,
         });
 
-        var open = await Imported(Bracket()[9..]);
-        Assert.Null(open.Moments);
-        Assert.Equal(DiagnosticCodes.MeshUnsupported, open.Error?.Code);
-        Assert.Contains("is not calculated. The triangles of the mesh body", open.Error!.Message, StringComparison.Ordinal);
-        Assert.Contains("do not close a solid", open.Error.Message, StringComparison.Ordinal);
+        await Refused(Bracket()[9..], "do not close a solid: the edge from (0, 0, 0) to (0, 4, 4) is in one triangle only.");
     }
 
-    // The volume that two shells share would count two times. Two shells apart are one body, and a shape with too many triangles stops before its sums.
+    // Each of these files closes, and its sums give a number. The number is false: a volume counts two times, or it is taken away from nothing.
     [NativeManifoldFact]
-    public async Task Shells_That_Share_A_Volume_And_Too_Many_Triangles_Give_Their_Reason()
+    public async Task A_Closed_Mesh_That_Is_Not_One_Solid_Gives_Its_Reason()
     {
-        var crossing = await Imported([.. Cube(0, 10), .. Cube(5, 15)]);
-        Assert.Null(crossing.Moments);
-        Assert.Equal(DiagnosticCodes.MeshUnsupported, crossing.Error?.Code);
-        Assert.Contains("share a volume", crossing.Error!.Message, StringComparison.Ordinal);
-
-        var apart = (await Imported([.. Cube(0, 10), .. Cube(20, 30)])).Moments!;
-        Assert.Equal((2000, new Vector3D(15, 15, 15)), (apart.Volume, apart.Centre));
-        // Two cubes: 2 (1000 x 200 / 12 + 1000 x 200) about an axis, and -2 x 1000 x 10 x 10 at the side.
-        Assert.Equal(new(1300000.0 / 3, 1300000.0 / 3, 1300000.0 / 3, -200000, -200000, -200000), apart.Inertia);
-
-        var large = await Imported([.. Enumerable.Repeat(Cube(0, 10), 3334).SelectMany(cube => cube)]);
-        Assert.Null(large.Moments);
-        Assert.Equal(DiagnosticCodes.CheckWorkLimit, large.Error?.Code);
-        Assert.Contains("40008 pieces", large.Error!.Message, StringComparison.Ordinal);
+        var shells = "share a volume, or a shell is turned inside out";
+        await Refused([.. Cube(0, 10), .. Cube(5, 15)], shells);
+        await Refused([.. Cube(0, 10), .. TurnedOver(Cube(20, 25))], shells);
+        await Refused([.. Cube(0, 10), .. TurnedOver(Cube(8, 13))], shells);
+        await Refused([.. Cube(0, 20), .. TurnedOver(Cube(2, 8)), .. TurnedOver(Cube(4, 10))], shells);
+        var folds = "crosses itself or folds on itself";
+        await Refused(Prism((0, 0), (20, 0), (20, 10), (5, -5), (0, 10)), folds);
+        await Refused([.. Cube(-30, 50), .. TurnedOver(Prism((0, 0), (20, 0), (20, 10), (5, -5), (0, 10)))], folds);
+        // The two walls cross at a corner of each one, and the walls of the other loop have twice the height.
+        await Refused(Prism((0, 0), (10, 10), (20, 20), (20, 0), (10, 10), (0, 20)), "in more than two triangles");
+        // The top and the bottom of an L fold in their planes when the fan starts at this corner.
+        await Refused(Prism((20, 0), (20, 10), (10, 10), (10, 30), (0, 30), (0, 0)), folds);
+        await Refused([.. Cube(0, 10)[9..], .. TurnedOver(Cube(0, 10)[..9])], "in more than two triangles, or a triangle beside it is turned over");
+        await Refused([.. Enumerable.Repeat(Cube(0, 10), 3334).SelectMany(cube => cube)], "40008 pieces", DiagnosticCodes.CheckWorkLimit);
     }
 
-    [NativeManifoldFact]
-    public async Task A_Body_Of_The_Project_Has_Its_Inertia_At_Its_Place()
+    // The first triangle has the corners (0, 0, 0), (4, 0, 0) and (0, 4, 0). The two take each order of their corners, each place in the shell and each axis.
+    [Theory]
+    [InlineData(true, 1, 1, -1, 1, 1, 1, 2, 2, 1)] // It goes through the inside.
+    [InlineData(true, 1, 1, 0, 2, 1, 0, 1, 1, 3)] // An edge lies inside.
+    [InlineData(true, 1, 0, 0, 2, 0, 0, 1, 0, 3)] // An edge lies on a part of an edge.
+    [InlineData(true, 0, 0, 0, 4, 0, 0, 1, 1, 0)] // They fold on their common edge.
+    [InlineData(true, 1, 1, 0, 2, 1, 0, 1, 2, 0)]
+    [InlineData(true, 0, 0, 0, 4, 0, 0, 0, 4, 0)]
+    [InlineData(false, 0, 0, 0, 4, 0, 0, 0, 0, 4)] // The common edge of two planes, then of one plane.
+    [InlineData(false, 0, 0, 0, 4, 0, 0, 0, -4, 0)]
+    [InlineData(false, 1, 1, 0, 1, 1, 3, 2, 1, 3)] // A corner touches the inside.
+    [InlineData(false, 0, 0, 0, -4, 0, 0, 0, -4, 0)] // One common corner.
+    [InlineData(false, 4, 4, 0, 4, 1, 0, 1, 4, 0)] // Beside the long edge, in the plane, then through the plane.
+    [InlineData(false, 3, 3, -1, 3, 3, 1, 4, 4, 1)]
+    public void Two_Triangles_Of_A_Shell_Meet_At_Points_And_Along_Their_Common_Edge_Only(bool refused, params int[] second)
     {
+        int[][] orders = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+        int[] first = [0, 0, 0, 4, 0, 0, 0, 4, 0];
+        for (var axis = 0; axis < 3; axis++)
+        {
+            Vector3R[] Triangle(int[] numbers, int[] order) => [.. order.Select(i => new Vector3R(numbers[3 * i + axis], numbers[3 * i + (axis + 1) % 3], numbers[3 * i + (axis + 2) % 3]))];
+            foreach (var (p, q) in orders.SelectMany(p => orders.Select(q => (Triangle(first, p), Triangle(second, q)))))
+            {
+                Assert.Equal(refused, MeshSolidCheck.Contacts([[p, q]], 100, default) is not null);
+                Assert.Equal(refused, MeshSolidCheck.Contacts([[q, p]], 100, default) is not null);
+            }
+        }
+    }
+
+    // Twelve triangles apart, in three leaves or more of the tree, and one more that crosses one of them.
+    [Fact]
+    public void The_Search_Finds_One_Crossing_Among_The_Triangles_And_Stops_At_Its_Limit()
+    {
+        static IReadOnlyList<Vector3R> Triangle(int place, int height) => [new(10 * place, 0, 0), new(10 * place + 4, 0, height), new(10 * place, 4, height)];
+        var apart = Enumerable.Range(0, 12).Select(place => Triangle(place, 0)).ToArray();
+        Assert.Null(MeshSolidCheck.Contacts([apart, apart], 1000, default));
+        for (var place = 0; place < 12; place++)
+        {
+            IReadOnlyList<Vector3R> crossing = [new(10 * place + 1, 1, -1), new(10 * place + 1, 1, 1), new(10 * place + 2, 2, 1)];
+            for (var at = 0; at <= 12; at++)
+                Assert.Equal(DiagnosticCodes.MeshUnsupported, MeshSolidCheck.Contacts([apart, [.. apart[..at], crossing, .. apart[at..]]], 1000, default)?.Code);
+        }
+
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, MeshSolidCheck.Contacts([apart], 5, default)?.Code);
+        Assert.Throws<OperationCanceledException>(() => MeshSolidCheck.Contacts([apart], 1000, new CancellationToken(true)));
+
+        float[] cubes = [.. Cube(0, 10), .. Cube(5, 15)];
+        var mesh = new Tessellation([.. cubes.Select(number => (double)number)], [.. Enumerable.Range(0, cubes.Length / 3).Select(i => (uint)i)]);
+        var record = new BodyRecord(new BodyHandle(Guid.NewGuid()), "Mesh", null);
+        var (body, _) = CheckInterferenceQueryHandler.Resolve(new(record.Handle.Id, record, null, mesh, cubes.Length / 9));
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, MeshSolidCheck.Volumes(body!, 0, default)?.Code);
+        Assert.Equal(DiagnosticCodes.MeshUnsupported, MeshSolidCheck.Volumes(body!, 1000, default)?.Code);
+    }
+
+    // Two cubes apart: 2 (1000 x 200 / 12 + 1000 x 200) about an axis, and -2 x 1000 x 10 x 10 at the side. A cube of 30 with a hollow of 20 and a cube
+    // of 10 in it: (30^5 - 20^5 + 10^5) / 6 about an axis. An L has its inertia from its two boxes.
+    [NativeManifoldFact]
+    public async Task A_Mesh_Of_Some_Shells_Or_With_A_Corner_That_Goes_In_Has_Its_Inertia()
+    {
+        var apart = (await Imported([.. Cube(0, 10), .. Cube(20, 30)])).Moments;
+        Assert.Equal(new(2000, new(15, 15, 15), new(1300000.0 / 3, 1300000.0 / 3, 1300000.0 / 3, -200000, -200000, -200000)), apart);
+        var hollow = (await Imported([.. Cube(-15, 15), .. TurnedOver(Cube(-10, 10)), .. Cube(-5, 5)])).Moments;
+        Assert.Equal(new(20000, default, new(21200000.0 / 6, 21200000.0 / 6, 21200000.0 / 6, 0, 0, 0)), hollow);
+        // A file can write 0 as -0.
+        var cube = Cube(0, 10);
+        Assert.Equal((await Imported(cube)).Moments, (await Imported([.. cube[..9].Select(number => number == 0 ? -0f : number), .. cube[9..]])).Moments);
+        // Each triangle of the hollow cube turned over: the file has its inside outside, and the sums have the other sign.
+        Assert.Equal(hollow, (await Imported(TurnedOver([.. Cube(-15, 15), .. TurnedOver(Cube(-10, 10)), .. Cube(-5, 5)]))).Moments);
+
+        var bend = (await Imported(Prism((0, 0), (20, 0), (20, 10), (10, 10), (10, 30), (0, 30)))).Moments!.WithMass(4);
+        var parts = ShapeMoments.Of(Box(20, 10, 10).Translate(new(10, 5, 5))).WithMass(2) + ShapeMoments.Of(Box(10, 20, 10).Translate(new(5, 20, 5))).WithMass(2);
+        Same(parts, bend);
+    }
+
+    // A placement turns and moves the body, and the numbers stay those of the shape, with the same bits.
+    [NativeManifoldFact]
+    public async Task A_Placed_Body_Has_The_Numbers_Of_Its_Shape()
+    {
+        Command Placed(Guid body) => new PlaceBodyCommand { BodyId = body, Dx = 7, Dy = -3, Dz = 0.1, Qw = 0.8, Qx = 0.1, Qy = 0.5, Qz = 0.3 };
+        var bend = Prism((0, 0), (20, 0), (20, 10), (10, 10), (10, 30), (0, 30));
+        Assert.Equal((await Imported(bend)).Moments, (await Imported(bend, Placed)).Moments);
         var create = new CreateBoxCommand { SizeX = 10, SizeY = 20, SizeZ = 40 };
-        var (moments, _) = await InProject(null, create, new TranslateCommand { BodyId = create.CommandId, Dx = 1, Dy = -2, Dz = 0.5 });
-        Assert.Equal(new(8000, new(1, -2, 0.5), new(4000000.0 / 3, 3400000.0 / 3, 1000000.0 / 3, 0, 0, 0)), moments);
+        var box = new ShapeMoments(8000, default, new(4000000.0 / 3, 3400000.0 / 3, 1000000.0 / 3, 0, 0, 0));
+        Assert.Equal((box, null), await InProject(null, create, Placed(create.CommandId)));
+    }
+
+    // The facets of a cylinder make a prism of 64 sides: n r^2 h sin(2 pi / n) / 2, and m r^2 (1 - 2 sin^2(pi / n) / 3) / 2 about its axis.
+    [NativeManifoldFact]
+    public async Task A_Round_Body_Counts_As_Its_Facets()
+    {
+        var moments = (await InProject(null, new CreateCylinderCommand { Radius = 5, Height = 20 })).Moments!;
+        var volume = 32 * 25 * 20 * Math.Sin(Math.PI / 32);
+        Assert.Equal(volume, moments.Volume, 1e-9);
+        Assert.Equal(volume * 25 * (1 - 2 * Math.Pow(Math.Sin(Math.PI / 64), 2) / 3) / 2, moments.Inertia.ZZ, 1e-8);
     }
 
     // For the legs a, b and c: V = abc / 6, the centre at a quarter of each leg, 3 V (b^2 + c^2) / 80 about an axis, and V a b / 80 at the side.
@@ -217,6 +328,10 @@ public class InertiaTests
         foreach (var wrong in new[] { -1e-9, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => shape.WithMass(wrong));
     }
+
+    [Fact]
+    public void A_Cancel_Stops_The_Sums() =>
+        Assert.Throws<OperationCanceledException>(() => ShapeMoments.Of(Tetrahedron(), new CancellationToken(true)));
 
     // The same bits on each system: the pipeline runs this test on three of them, and its macOS is arm64 (ADR-0801 item 1).
     [Fact]

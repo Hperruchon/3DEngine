@@ -34,6 +34,7 @@ Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
 Design.Core.QueryRegistry.Registered
+Design.Core.Queries.MeshSolidCheck : used by row S3.1
 Design.Core.Queries.ShapeMoments : used by row S3.1
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)

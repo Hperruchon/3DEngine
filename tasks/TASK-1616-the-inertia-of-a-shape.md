@@ -9,6 +9,7 @@ governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0275, 0289, 0290, 0291, 
 writes:
   create:
     - tasks/TASK-1616-the-inertia-of-a-shape.md
+    - Design.Core/Queries/MeshSolidCheck.cs
     - Design.Core/Queries/ShapeMoments.cs
     - Design.Mechanics/BodyMass.cs
     - Design.Tests/Mechanics/InertiaTests.cs
@@ -18,6 +19,7 @@ writes:
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
+    - docs/diagnostics.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
@@ -41,25 +43,31 @@ The row S2.2 of `docs/design/order.md`. The row S2.3 waits for it: the effort of
 ## Scope (in)
 
 - The sums of `docs/design/sheets/pieces-reliees.md`, section 3.4, for a solid of the kernel and for a closed STL file.
-- The reason when a body has no inertia: an open mesh, shells that share a volume, or too many triangles.
+- The reason when a body has no inertia: an open mesh, a mesh that is closed and is not one solid, or too many triangles.
 - The mass in kg, given by the caller: it scales the inertia.
 - In the module: another frame, another point, and two bodies as one.
 - One fixed hash of the results in a unit test.
+- The closed files of his robots, when `ENGINE_ROBOT_FILES` names their folder. It names none on this PC: pas essayé sur son robot.
 
 ## Scope (out)
 
 - The query `GetInertia`, the typed mass, the density, and the low and the high value: S3.1.
 - The tree and the needed effort: S2.3. The numbers of a whole project: S3.4.
+- The pair check: it still takes a mesh whose shell crosses itself (ADR-0182, "Bad").
 
 ## Acceptance criteria
 
 - [x] MOT-15 and MOT-15b have each answer, and no planted number.
 - [x] A tetrahedron has its exact numbers, near the origin and far from it.
 - [x] The bracket without its first triangle has no inertia, with the reason.
+- [x] A closed mesh that counts a volume two times, or takes a volume away from nothing, has no inertia, with the reason.
 - [x] The mass of a shape that moved is the mass of the shape, moved by the module.
 - [x] One fixed hash holds the bits.
-- [ ] Each planted error makes a test fail.
+- [x] Each planted error makes a test fail.
 
 ## Progress
 
 - 2026-12-25: the sums, the module part and their tests exist. Left: the planted errors, the review, the lists, the checks.
+- 2026-12-25: the review found closed STL files with a false inertia and no reason. `MeshSolidCheck` now refuses them. The numbers are those of the
+  shape before its placement. Of 68 faults planted in the code, 67 made a test fail. The other one changes only the time.
+  Left: the second look at this correction, the lists, the checks.

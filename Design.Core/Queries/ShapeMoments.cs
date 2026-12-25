@@ -5,25 +5,29 @@ using Design.Mechanics;
 
 namespace Design.Core.Queries;
 
-// Row S2.2 (docs/design/sheets/pieces-reliees.md, section 3.4): the volume in mm3, the centre in mm, and the inertia in mm5 of the solid of a body
-// for a density of 1, about the centre and along the axes of the Document. A round face counts as its facets. Each sum is exact, and each number
-// leaves as a double with one rounding.
+// Row S2.2 (docs/design/sheets/pieces-reliees.md, section 3.4): the volume in mm3, the centre in mm, and the inertia in mm5 for a density of 1.
+// The inertia is about the centre. The frame is that of the shape, before the placement of the body: BodyMass.MovedBy gives the mass at a place. A
+// round face counts as its facets. Each sum is exact, and each number leaves as a double with one rounding.
 internal sealed record ShapeMoments(double Volume, Vector3D Centre, SymmetricMatrix Inertia)
 {
-    // The moments of a body, or the reason that it has none. The solid is the one of the pair check, with its two limits of work, so an open mesh and a
-    // mesh whose shells share a volume have no mass.
+    // The moments of a body, or the reason that it has none. The solid is the one of the pair check. A mesh passes MeshSolidCheck too.
     public static (ShapeMoments? Moments, ErrorDetail? Error) Of(Document document, IGeometryBackend backend, BodyRecord record, CancellationToken ct = default)
     {
-        var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
+        ArgumentNullException.ThrowIfNull(record);
+        // The points of a mesh are rounded when a placement turns them, and the check of the edges needs the points of the file.
+        var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record with { Placement = null });
         if (part is null)
             return None(error!);
         if (part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
             return None(new ErrorDetail(DiagnosticCodes.CheckWorkLimit, $"It holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit}."));
+        if (part.Mesh is { } mesh && MeshSolidCheck.Holes(mesh) is { } hole)
+            return None(hole);
         (var body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
         if (body is null)
             return None(error!);
-        var work = new NearestPoints.WorkCount(CheckInterferenceQueryHandler.WorkLimit);
-        return CheckInterferenceQueryHandler.Crossing(body, work, ct) is { } crossing ? None(crossing) : (Of(body.Solid, ct), null);
+        if (part.Mesh is { } triangles && MeshSolidCheck.Fault(body, triangles, ct) is { } fault)
+            return None(fault);
+        return (Of(body.Solid, ct), null);
 
         (ShapeMoments?, ErrorDetail?) None(ErrorDetail reason) => (null, reason with { Message = $"The inertia of the body '{record.Handle.Id}' is not calculated. {reason.Message}" });
     }
