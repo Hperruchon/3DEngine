@@ -5,7 +5,7 @@ status: Active
 phase: P0.285
 opened: 2026-12-25
 depends-on: [0644, 0648]
-governed-by: [0025, 0135, 0137, 0138, 0157, 0162, 0206, 0213, 0214, 0244, 0247, 0267, 0275, 0288, 0289, 0291, 0293]
+governed-by: [0025, 0135, 0137, 0138, 0157, 0162, 0206, 0213, 0214, 0244, 0247, 0267, 0275, 0280, 0288, 0289, 0291, 0293]
 writes:
   create:
     - tasks/TASK-0653-the-old-documents-leave.md
@@ -102,3 +102,4 @@ that depends on no task, a task with no front matter, a citation of an objective
 - 2026-12-25: the old files left, the gates and the citations agree.
 - 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: six tests of the judge read two old task files. They now hold their own example, and a planted fault in the judge makes one fail.
+- 2026-12-25: ADR-0280 governs the tests of the judge.
