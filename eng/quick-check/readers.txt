@@ -72,6 +72,7 @@ Design.Tests.Mechanics.GearedPushesTests | Design.Tests/Mechanics/Cases/MOT-41.j
 Design.Tests.Mechanics.MotionInTimeTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Repeat.SetRepeatTests | Design.Tests/Repeat/Cases
+Design.Tests.Mechanics.Solids.HeldSolidTests | Design.Tests/Mechanics/Cases/Solid/SOL-*.json
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl
 Design.Tests.Rounds.CornerTests | Design.Tests/Rounds/Cases
 Design.Tests.Rounds.RoundTests | Design.Tests/Rounds/Cases

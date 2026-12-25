@@ -233,6 +233,12 @@ Design.Mechanics.Motors.ShortEffort : used by row S3.6
 Design.Mechanics.Motors.SpeedLine : used by row S3.6
 Design.Mechanics.Motors.TimedLimit : used by row S3.6
 Design.Mechanics.Motors.Transmission : used by row S3.6
+Design.Mechanics.Solid.Element27 : used by row S8.10
+Design.Mechanics.Solid.Front : used by row S8.10
+Design.Mechanics.Solid.Grid : used by row S8.10
+Design.Mechanics.Solid.HeldSolid : used by row S8.10
+Design.Mechanics.Solid.SolidFault : used by row S8.10
+Design.Mechanics.Solid.SolidMovement : used by row S8.10
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
 Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12

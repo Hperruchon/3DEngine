@@ -5,7 +5,7 @@ status: Active
 phase: S8.1
 opened: 2026-12-25
 depends-on: [0812]
-governed-by: [0244, 0275, 0289, 0290, 0292, 0294, 0801]
+governed-by: [0275, 0288, 0289, 0290, 0291, 0292, 0801]
 writes:
   create:
     - tasks/TASK-0813-the-movement-of-a-held-solid.md
@@ -62,3 +62,4 @@ stop button (S8.9). No program calls the solver yet.
 ## Progress
 
 - 2026-12-25: opened.
+- 2026-12-25: the solver and its 14 tests. A second way agrees on random parts, and fourteen planted faults each made a test fail.
