@@ -293,12 +293,12 @@ names. Do not read all of them.
 | [0285](0285-a-gate-follows-each-value-to-a-code.md) | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string | Accepted | Diagnostics, governance | — | — |
 | [0286](0286-a-frozen-body-reads-the-sketch-at-its-step.md) | The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step | Accepted | Assembly | 0265 | — |
 | [0287](0287-units-of-outputs-and-results.md) | Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume | Amended | Contracts, clients | 0060 | 0604 |
-| [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289, 0295 |
+| [0288](0288-the-charter-in-ten-promises-and-our-own-simulation.md) | The charter is one page with ten promises, the limits have their own page, and we write our own simulation | Amended | Charter, simulation | 0058, 0118, 0126, 0157, 0207, 0208 | 0289, 0295, 0614 |
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Amended | Process, run | 0288 | 0291 |
 | [0291](0291-four-lanes-two-for-each-list.md) | Four lanes work at the same time, two for each list of rows | Accepted | Process, run | 0289 | — |
 | [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
 | [0293](0293-the-old-documents-leave.md) | The old documents leave the repository, and git keeps them | Accepted | Process | — | — |
-| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
+| [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Amended | Pipeline, run | 0074, 0275, 0280 | 0614 |
 | [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | 0030, 0044 | — |
 | [0295](0295-the-shared-values-and-the-names-of-the-register.md) | The calculations share one project of values, and a gate holds the names of the register | Accepted | Calculation, process | 0058, 0288 | — |
 | [0296](0296-each-step-records-the-version-of-the-app.md) | Each step of a saved project records the version of the app | Accepted | Persistence | 0015 | — |
@@ -363,3 +363,4 @@ A withdrawn or superseded record leaves the repository (ADR-0293). Its number is
 `AdrGateTests` reads this line. `docs/INDEX.md` gives the commit that holds the records.
 
 Removed numbers: 0003, 0011.
+| [0614](0614-fewer-documents-and-lighter-rules.md) | The plan has fewer documents, and only a few changes need another agent or a planted fault | Accepted | Process, run | 0288, 0290 | — |

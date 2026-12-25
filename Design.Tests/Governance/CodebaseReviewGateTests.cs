@@ -261,9 +261,9 @@ public class CodebaseReviewGateTests
 
     // The decision of the owner of 2026-10-27 (TASK-0083): until TASK-0509 a review was due when more
     // than four product milestones, or more than twelve entries of any kind, followed the ledger
-    // version of the last review. A product milestone is an entry whose task the row of a
-    // phase of track R, K, P or V in docs/roadmap.md names. Until TASK-0098 the phase came
-    // from the task file, and the row had to name the same task (finding T73).
+    // version of the last review. A product milestone is an entry of track R, K, P or V.
+    // Until TASK-1223 the row of the roadmap gave the phase of its task; the roadmap left the repository (ADR-0614),
+    // and the heading of the entry gives the phase.
     // Until TASK-0083 each entry counted, with a limit of six, and the review and the record
     // of the answers of the owner used two of the six.
     // The decision of the owner of 2026-12-04 (Q1 A, TASK-0509): a review is due when more than fifteen product
@@ -282,8 +282,7 @@ public class CodebaseReviewGateTests
 
         var (product, entries) = MilestonesAfter(
             reviewed!.Value,
-            RepositoryFiles.Read("docs", "CURRENT-STATE.md"),
-            RepositoryFiles.Read("docs", "roadmap.md"));
+            RepositoryFiles.Read("docs", "CURRENT-STATE.md"));
 
         Assert.True(
             product <= ProductMilestoneLimit,
@@ -349,11 +348,8 @@ public class CodebaseReviewGateTests
         Assert.Empty(TasksBoundBySelfReview("# Ledger\n"));
     }
 
-    // The cases of the method of the decision of 2026-10-27. The ledger starts at the
-    // reviewed version v0.10; TASK-0001 is governance, TASK-0002 is R7 and its row names
-    // it, TASK-0003 is R8 and its row names another task, TASK-0004 is P0.33 (track 0).
-    // Since TASK-0107 a heading that names a product phase counts (finding T84), and
-    // UnnamedProductTasks refuses the row that does not name its task.
+    // The cases of the method of the decision of 2026-10-27. The ledger starts at the reviewed version v0.10. The count
+    // reads the phase of each heading (ADR-0614).
     [Theory]
     // TASK-0509: the limit is fifteen product milestones, and entries of track 0, of governance or with no task never
     // make a review due.
@@ -361,8 +357,8 @@ public class CodebaseReviewGateTests
     [InlineData("fifteen product entries", false)]
     [InlineData("sixteen product entries", true)]
     [InlineData("forty track 0 entries", false)]
-    [InlineData("sixteen product entries under governance headings", true)]
-    [InlineData("sixteen entries of a phase whose row names another task", true)]
+    [InlineData("sixteen entries of a row of the order", true)]
+    [InlineData("sixteen entries of a row of expected answers", false)]
     [InlineData("forty entries with no task", false)]
     public void A_Review_Follows_The_Product_Milestones(string scenario, bool overdue)
     {
@@ -372,15 +368,15 @@ public class CodebaseReviewGateTests
             "fifteen product entries" => (15, "(R7, TASK-0002)"),
             "sixteen product entries" => (16, "(R7, TASK-0002)"),
             "forty track 0 entries" => (40, "(P0.33, TASK-0004)"),
-            "sixteen product entries under governance headings" => (16, "(governance, TASK-0002)"),
-            "sixteen entries of a phase whose row names another task" => (16, "(R8, TASK-0003)"),
+            "sixteen entries of a row of the order" => (16, "(B1.2, TASK-0003)"),
+            "sixteen entries of a row of expected answers" => (16, "(B1.0, TASK-0003)"),
             "forty entries with no task" => (40, "(governance)"),
             _ => throw new ArgumentException(scenario),
         };
 
         var ledger = "# Ledger\n\n## v0.9 — Before\n\n## v0.10 — The review (governance, TASK-0001)\n"
             + string.Concat(Enumerable.Range(11, count).Select(minor => $"\n## v0.{minor} — An entry {heading}\n"));
-        var (product, _) = MilestonesAfter((0, 10), ledger, Rows);
+        var (product, _) = MilestonesAfter((0, 10), ledger);
 
         Assert.Equal(overdue, product > ProductMilestoneLimit);
     }
@@ -424,12 +420,9 @@ public class CodebaseReviewGateTests
 
     // The count of product milestones and the count of entries after the reviewed version.
     // Finding T73 of the second codebase review of 2026-10-28 (TASK-0098): the counter
-    // skipped a repeated version, took the last task of a heading only, and took the phase
-    // from the task file, which is not a gate file. It now counts each heading, and an entry
-    // is a product milestone when the row of a product phase in docs/roadmap.md names one of
-    // its tasks. HeadingProblems refuses a repeated version and a heading with two tasks, and
-    // UnnamedProductTasks refuses a task file whose phase is not the phase of its row.
-    private static (int Product, int Entries) MilestonesAfter((int Major, int Minor) reviewed, string ledger, string roadmap)
+    // skipped a repeated version and took the last task of a heading only. It now counts each
+    // heading, and HeadingProblems refuses a repeated version and a heading with two tasks.
+    private static (int Product, int Entries) MilestonesAfter((int Major, int Minor) reviewed, string ledger)
     {
         var (product, entries) = (0, 0);
 
@@ -440,8 +433,7 @@ public class CodebaseReviewGateTests
                 continue;
 
             entries++;
-            if ((HeadingPhase(entry.Groups["rest"].Value) is { } phase && ProductPhase.IsMatch(phase))
-                || Regex.Matches(entry.Groups["rest"].Value, @"TASK-(\d{4})").Any(task => ProductRowPhase(roadmap, task.Groups[1].Value) is not null))
+            if (HeadingPhase(entry.Groups["rest"].Value) is { } phase && ProductPhase.IsMatch(phase))
                 product++;
         }
 
@@ -449,18 +441,11 @@ public class CodebaseReviewGateTests
     }
 
     // Finding T84 of the codebase review of 2026-10-29 (TASK-0107): the phase of a heading, for
-    // example K0a in "(K0a, TASK-0103)", or null. The counter took the phase from the roadmap
-    // row only, so a task whose row and file lost the product phase was an entry only, while
-    // its heading still named K0a.
+    // example K0a in "(K0a, TASK-0103)", or null. The counter took the phase from a row of
+    // the roadmap only, so a task whose row and file lost the product phase was an entry only,
+    // while its heading still named K0a.
     private static string? HeadingPhase(string rest)
         => Regex.Match(rest, @"\((?<phase>[^(),]+), TASK-\d{4}\)\s*$") is { Success: true } match ? match.Groups["phase"].Value.Trim() : null;
-
-    // The product phase whose row in docs/roadmap.md names the task, or null.
-    private static string? ProductRowPhase(string roadmap, string task)
-        => roadmap.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n')
-            .Where(row => row.StartsWith("| ", StringComparison.Ordinal) && row.Contains($"TASK-{task}", StringComparison.Ordinal))
-            .Select(row => row[2..].Split(" |")[0])
-            .FirstOrDefault(ProductPhase.IsMatch);
 
     // Finding T96 of the codebase review of 2026-10-30 (b) (TASK-0123): a line that Markdown shows
     // as a heading of a version, but with two spaces, a space before it, a tab, a "V" or another
@@ -544,26 +529,22 @@ public class CodebaseReviewGateTests
         Assert.True(problems.Count == 0, "The review counter reads each heading of the ledger (finding T73):\n  " + string.Join("\n  ", problems));
     }
 
-    // The three forms of finding T73. Each one passed the gate of main.
-    private static readonly string Rows = "| R7 | The intent layer. TASK-0002. | 5–7 |\n| R8 | Name and visibility. TASK-0009. | 4–6 |\n| P0.33 | The review rule. TASK-0004. | 1 |\n";
-
+    // The forms of finding T73. Each one passed the gate of main.
     [Fact]
-    public void A_Heading_That_Names_A_Second_Task_Last_Counts_Its_Product_Task_And_Is_A_Problem()
+    public void A_Heading_That_Names_A_Second_Task_Last_Is_A_Problem()
     {
         var ledger = "## v0.10 — The review (governance, TASK-0001)\n\n## v0.11 — An entry (R7, TASK-0002, TASK-0001)\n";
 
-        Assert.Equal(1, MilestonesAfter((0, 10), ledger, Rows).Product);
         Assert.Contains(HeadingProblems((0, 10), ledger), problem => problem.Contains("names 2 tasks", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void A_Product_Task_With_Another_Phase_In_Its_File_Counts_And_Is_A_Problem()
+    public void A_Product_Task_Under_A_Heading_Of_Track_0_Is_A_Problem()
     {
         var ledger = "## v0.10 — The review (governance, TASK-0001)\n\n## v0.11 — An entry (P0.99, TASK-0002)\n";
-        var phases = new Dictionary<string, string> { ["0001"] = "governance", ["0002"] = "P0.99" };
+        var phases = new Dictionary<string, string> { ["0001"] = "governance", ["0002"] = "R7" };
 
-        Assert.Equal(1, MilestonesAfter((0, 10), ledger, Rows).Product);
-        Assert.Contains(UnnamedProductTasks((0, 10), ledger, id => phases.GetValueOrDefault(id), Rows), problem => problem.Contains("P0.99", StringComparison.Ordinal));
+        Assert.Contains(PhaseProblems((0, 10), ledger, id => phases.GetValueOrDefault(id)), problem => problem.Contains("P0.99", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -571,82 +552,51 @@ public class CodebaseReviewGateTests
     {
         var ledger = "## v0.10 — The review (governance, TASK-0001)\n\n## v0.11 — An entry (R7, TASK-0002)\n\n## v0.11 — An entry (R7, TASK-0002)\n";
 
-        Assert.Equal((2, 2), MilestonesAfter((0, 10), ledger, Rows));
+        Assert.Equal((2, 2), MilestonesAfter((0, 10), ledger));
         Assert.Contains(HeadingProblems((0, 10), ledger), problem => problem.Contains("follows v0.11", StringComparison.Ordinal));
     }
 
-    // Finding T66 of the codebase review of 2026-10-28 (TASK-0089): the counter counts a
-    // product task only when its roadmap row names it (D3 of TASK-0083), so a row with no
-    // name of its task made a milestone an entry only, with no change to a gate file. The
-    // rule of D3 stays, and a product task after the last review whose row does not name it
-    // is a problem.
-    internal static IEnumerable<string> UnnamedProductTasks(
-        (int Major, int Minor) reviewed, string ledger, Func<string, string?> phaseOfTask, string roadmap)
+    // Findings T66, T73 and T84: the count reads the phase of the heading, so the heading and the
+    // task file give one phase. A heading that does not end with a phase is a problem of HeadingProblems.
+    internal static IEnumerable<string> PhaseProblems(
+        (int Major, int Minor) reviewed, string ledger, Func<string, string?> phaseOfTask)
     {
-        roadmap = roadmap.Replace("\r", string.Empty, StringComparison.Ordinal);
         foreach (Match entry in LedgerEntry.Matches(ledger.Replace("\r", string.Empty, StringComparison.Ordinal)))
         {
             var version = (int.Parse(entry.Groups[1].Value, CultureInfo.InvariantCulture), int.Parse(entry.Groups[2].Value, CultureInfo.InvariantCulture));
-            if (version.CompareTo(reviewed) <= 0)
+            if (version.CompareTo(reviewed) <= 0 || HeadingPhase(entry.Groups["rest"].Value) is not { } headingPhase)
                 continue;
 
-            foreach (Match match in Regex.Matches(entry.Groups["rest"].Value, @"TASK-(\d{4})"))
-            {
-                var task = match.Groups[1].Value;
-                var phase = phaseOfTask(task);
-                var rowPhase = ProductRowPhase(roadmap, task);
-                if (phase is not null && ProductPhase.IsMatch(phase)
-                    && !roadmap.Split('\n').Any(row => row.StartsWith($"| {phase} |", StringComparison.Ordinal) && row.Contains($"TASK-{task}", StringComparison.Ordinal)))
-                    yield return $"v{version.Item1}.{version.Item2:00}: TASK-{task} has the product phase {phase}, and the row of {phase} in docs/roadmap.md does not name it, so the review counter does not count it";
-                // Finding T73 (TASK-0098): a task file is not a gate file, so its phase must be
-                // the phase of the product row that names it.
-                else if (rowPhase is not null && phase != rowPhase)
-                    yield return $"v{version.Item1}.{version.Item2:00}: the row of {rowPhase} in docs/roadmap.md names TASK-{task}, and its task file gives the phase {phase ?? "none"}";
-                // Finding T84 (TASK-0107): the heading, the task file and the row give one phase.
-                else if (HeadingPhase(entry.Groups["rest"].Value) is { } headingPhase && headingPhase != phase)
-                    yield return $"v{version.Item1}.{version.Item2:00}: the heading gives the phase {headingPhase}, and the task file of TASK-{task} gives {phase ?? "none"}";
-            }
+            var task = Regex.Match(entry.Groups["rest"].Value, @"TASK-(\d{4})\)\s*$").Groups[1].Value;
+            var phase = phaseOfTask(task);
+            if (headingPhase != phase)
+                yield return $"v{version.Item1}.{version.Item2:00}: the heading gives the phase {headingPhase}, and the task file of TASK-{task} gives {phase ?? "none"}";
         }
     }
 
     [Fact]
-    public void Each_Product_Task_After_The_Last_Review_Is_Named_By_Its_Roadmap_Row()
+    public void Each_Heading_After_The_Last_Review_Gives_The_Phase_Of_Its_Task()
     {
         var latest = Reviews().OrderBy(r => ParseVersion(r.Fields.GetValueOrDefault("ledger", string.Empty)) ?? (0, 0)).Last();
-        var problems = UnnamedProductTasks(
+        var problems = PhaseProblems(
             ParseVersion(latest.Fields["ledger"])!.Value,
             RepositoryFiles.Read("docs", "CURRENT-STATE.md"),
-            PhaseOfTask,
-            RepositoryFiles.Read("docs", "roadmap.md")).ToList();
+            PhaseOfTask).ToList();
 
-        Assert.True(problems.Count == 0, "Name each product task in the row of its phase (finding T66):\n  " + string.Join("\n  ", problems));
+        Assert.True(problems.Count == 0, "The review counter reads the phase of the heading (finding T84):\n  " + string.Join("\n  ", problems));
     }
 
-    [Fact]
-    public void A_Product_Task_Whose_Row_Names_Another_Task_Is_A_Problem()
-    {
-        var ledger = "## v0.10 — The review (governance, TASK-0001)\n\n## v0.11 — An entry (R8, TASK-0003)\n\n## v0.12 — An entry (R7, TASK-0002)\n";
-        var phases = new Dictionary<string, string> { ["0001"] = "governance", ["0002"] = "R7", ["0003"] = "R8" };
-        var roadmap = "| R7 | The intent layer. TASK-0002. | 5–7 |\n| R8 | Name and visibility. TASK-0009. | 4–6 |\n";
-
-        var problems = UnnamedProductTasks((0, 10), ledger, id => phases.GetValueOrDefault(id), roadmap).ToList();
-
-        Assert.Equal("TASK-0003", Regex.Match(Assert.Single(problems), @"TASK-\d{4}").Value);
-    }
-
-    // The form of finding T84: the heading of v0.105 still said K0a, and the task file and the
-    // row of TASK-0103 lost the phase. Each one passed the gate of main.
+    // The form of finding T84: the heading of v0.105 still said K0a, and the task file lost the phase.
     [Fact]
     public void A_Heading_That_Names_A_Product_Phase_Counts_And_Must_Agree_With_Its_Task()
     {
         var ledger = "## v0.10 — The review (governance, TASK-0001)\n"
             + string.Concat(Enumerable.Range(11, 5).Select(minor => $"\n## v0.{minor} — An entry (K0a, TASK-0003)\n"));
         var phases = new Dictionary<string, string> { ["0001"] = "governance", ["0003"] = "P0.41" };
-        var roadmap = "| K0a | Extrude. ADR-0036. | 3–5 |\n| P0.41 | The output path. | 1 |\n";
 
-        Assert.Equal((5, 5), MilestonesAfter((0, 10), ledger, roadmap));
-        Assert.Contains(UnnamedProductTasks((0, 10), ledger, id => phases.GetValueOrDefault(id), roadmap), problem => problem.Contains("the heading gives the phase K0a", StringComparison.Ordinal));
-        Assert.Empty(UnnamedProductTasks((0, 10), ledger.Replace("K0a", "P0.41", StringComparison.Ordinal), id => phases.GetValueOrDefault(id), roadmap));
+        Assert.Equal((5, 5), MilestonesAfter((0, 10), ledger));
+        Assert.Contains(PhaseProblems((0, 10), ledger, id => phases.GetValueOrDefault(id)), problem => problem.Contains("the heading gives the phase K0a", StringComparison.Ordinal));
+        Assert.Empty(PhaseProblems((0, 10), ledger.Replace("K0a", "P0.41", StringComparison.Ordinal), id => phases.GetValueOrDefault(id)));
     }
 
     // The forms of finding T93: a third item in the parenthesis, a point after it, and no space.

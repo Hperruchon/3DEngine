@@ -711,7 +711,6 @@ Done on 2026-12-24. History.
 
 ## 8. Texts for the owner page (French, ready to paste)
 
-These lines are for `plan.md`, page « Les deux outils de simulation à l'écran ». They replaced the text on the old band there on 2026-12-24. If the two differ, this file wins.
 
 > **Où tu lis la réponse.** Elle s'ouvre près de la pièce en cause, reliée par un trait fin. Elle ne cache jamais cette pièce. Tu peux la déplacer, la ranger à droite ou en bas, ou la réduire à une ligne. Chaque appareil se souvient de ton choix.
 >

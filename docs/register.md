@@ -277,7 +277,7 @@ changes little, but the count of work grows. An assembled robot has many contact
 Exit: R37 measures the check of the assembled SIXpack, and a task changes the count or the order of the walk, or the owner
 accepts the cost.
 Progress 2026-12-06: R37 (TASK-0525) checked the five poses of the walk of the SIXpack, and no pair passed the limit of work
-(ADR-0216). The owner accepts the cost, or a task changes the count (`docs/roadmap.md`, "Waiting for the owner"; TASK-0523).
+(ADR-0216). The owner accepts the cost, or a task changes the count (TASK-0523).
 Accepted 2026-12-06 · TASK-0523 · the owner answered "A for R-0092 and R-0095". R37 checked the five poses of the walk of the
 SIXpack, and no pair passed the limit of 150,000 tests (ADR-0216). The count of work grows, but the time changes little, so
 the walk of the contact stays as it is.

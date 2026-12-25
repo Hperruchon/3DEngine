@@ -86,7 +86,7 @@ observation of a change, and it appears only in the event stream.
 | **design truth** | The authoritative, ordered, replayable command log (the `Document`) that every other piece of state is downstream of. Owned by `Design.*`. | concept · [CHARTER.md](CHARTER.md) promises 1 and 2 · ADR-0004 |
 | **promise** | A rule of the charter that no change can break. There are ten, and each one has a number. Only the owner changes one. | [CHARTER.md](CHARTER.md) "Ten promises" · ADR-0288 |
 | **limit** | A thing that the project does not do now, with its reason and the moment to read it again. Only the owner opens one. | [limits.md](limits.md) · ADR-0288 |
-| **objective**, **anti-objective** | A numbered rule of the charter of 2026-09-20. The number stays valid in an old text, and a new text cites a promise or a limit. | [charter-numbers.md](charter-numbers.md) · ADR-0288 |
+| **objective**, **anti-objective** | A numbered rule of the charter of 2026-09-20. The number stays valid in an old text, and a new text cites a promise or a limit. | [INDEX.md](INDEX.md), "The old documents" · ADR-0288 |
 | **Demyr** | The name of the program since 2026-12-21. The window, the data folders and the exported files keep "3DEngine" until the owner orders the change. The projects have no name of the app (ADR-0294). | [fr/charte.md](fr/charte.md) |
 | **client** | A program or a window that a person or an agent uses to read and to change the Document. | ADR-0294 |
 | **host** | A program that owns a document session. A headless host has no window. | ADR-0019, ADR-0294 |

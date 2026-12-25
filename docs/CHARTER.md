@@ -6,7 +6,7 @@ This charter is in force since 2026-12-23. The last table gives its changes. [fr
 If the two texts differ, the French text wins. "The owner" here is "l'auteur" there: the person who directs the project.
 
 [limits.md](limits.md) holds the limits, and the list of what the promises do not hold yet.
-[charter-numbers.md](charter-numbers.md) gives the new place of each number of the old charter.
+[INDEX.md](INDEX.md), section "The old documents", gives the commit of the table of the old numbers.
 
 ## Purpose
 
@@ -81,4 +81,4 @@ Only the owner changes it, with a date and a reason. The changes since 2026-12-2
 | 2026-12-23 | "The choices of today": the rounds of a part can meet in a corner. | Until then, a box kept sharp corners. |
 | 2026-12-23 | "How to decide", rule 2: information that is added to the files. | The agent continues alone when no old project changes. |
 | 2026-12-24 | "Purpose": an open-source project where a person can learn. The name of a person and two sentences leave the text. | A charter speaks of the project, and not of a person or a company. |
-| 2026-12-24 | The part "The present stage" leaves the text. | A charter says what lasts. [roadmap.md](roadmap.md), section "Order", gives the stage. |
+| 2026-12-24 | The part "The present stage" leaves the text. | A charter says what lasts. [fr/ou-on-en-est.md](fr/ou-on-en-est.md) gives the stage. |

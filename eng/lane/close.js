@@ -1,7 +1,7 @@
 // Writes the closing lines of a row in all its documents (P0.507, TASK-1222).
 //   node eng/lane/close.js <row> <TASK-nnnn> <text file>
-// The text file has: the title of the ledger entry, one sentence for the roadmap, optionally one line "| name | state |" for the
-// table of docs/fr/ou-on-en-est.md, then the text of the entry. Run it again after a rebase: it replaces its own lines and gives
+// The text file has: the title of the ledger entry, optionally one line "| name | state |" for the table of
+// docs/fr/ou-on-en-est.md, then the text of the entry. Run it again after a rebase: it replaces its own lines and gives
 // the new version. Nothing is written when a place is missing. A test sets LANE_FOLDER, LANE_MAIN and LANE_DATA (see store.js).
 'use strict';
 const fs = require('fs');
@@ -20,7 +20,6 @@ if (!/^[A-Z]\d+\.\d+$/.test(row) || !/^TASK-\d{4}$/.test(task) || !textFile) sto
 const lines = fs.readFileSync(textFile, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim().split('\n');
 const next = () => { while (lines.length && !lines[0].trim()) lines.shift(); return lines.shift(); };
 const title = need(next(), 'the title in the text file');
-const sentence = need(next(), 'the sentence for the roadmap in the text file').trim().replace(/\.?$/, '.');
 while (lines.length && !lines[0].trim()) lines.shift();
 const french = lines[0]?.startsWith('|') ? lines.shift() : undefined;
 const body = need(lines.join('\n').trim(), 'the text of the entry in the text file');
@@ -56,21 +55,6 @@ change(ledgerFile, text => {
     return !own.test(heading) || onMain.includes(heading);
   });
   return `${kept.join('').trimEnd()}\n\n## ${version} — ${title} (${row}, ${task})\n\n${body}\n`;
-});
-
-change('docs/roadmap.md', text => {
-  const parts = text.split(/^(?=## )/m);
-  const at = parts.findIndex(part => part.startsWith('## Shipped\n'));
-  need(at >= 0, 'the section "Shipped" of docs/roadmap.md');
-  const shipped = parts[at].replace(new RegExp(`^- ${literal(row)} — .*\\b${task}\\b.*\n`, 'gm'), '').trimEnd();
-  parts[at] = `${shipped}\n- ${row} — ${sentence} ${version}, ${task}.\n\n`;
-  let result = parts.join('');
-  const mark = `Done at ${version} (${task}).`;
-  const cells = new RegExp(`^(\\| ${literal(row)} \\|.*?)(?: Done at v\\d+\\.\\d+ \\(${task}\\)\\.)? (\\|[^|\n]*\\|)$`, 'm');
-  // A repair has no line in the plan: its line goes after the last repair of Track 0.
-  if (!cells.test(result) && row.startsWith('P0.'))
-    result = replace(result, /^## Track 0 (?:(?!^## )[\s\S])*^\| P0\.\d+ \|.*\n/m, found => `${found}| ${row} | ${sentence} Track 0. | 1 |\n`, 'the table of Track 0 in docs/roadmap.md');
-  return replace(result, cells, (_, start, end) => `${start} ${mark} ${end}`, `the row ${row} in a table of docs/roadmap.md`);
 });
 
 change('docs/fr/ou-on-en-est.md', text => {
