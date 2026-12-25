@@ -52,6 +52,10 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
         return [.. edits.Select(edit => edit is { Before: null, After: BodyRecord { Origin: null } body } ? edit with { After = body with { Origin = origin } } : edit)];
     }
 
+    // ADR-0604 item 6 (row B2.1, TASK-1205): what the step does to the making of its bodies.
+    public IReadOnlyList<RecordEdit> WithMakings(Command command, IReadOnlyList<RecordEdit> edits)
+        => MakingFollow.With(document, kinds, command, edits);
+
     // The tables of the step, before the log holds its command. The Document still has the state before the step.
     public void Remember(Command command, IReadOnlyList<RecordEdit> edits)
     {

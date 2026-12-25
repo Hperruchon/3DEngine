@@ -1,13 +1,13 @@
 ---
 id: 0287
 title: Each number of the outputs of a command and of the result of a query declares its unit, and the vocabulary gets volume
-status: Accepted
+status: Amended
 topic: Contracts, clients
 date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: ['0060']
-amended-by: []
+amended-by: ['0604']
 affects:
   - Design.Contracts/Schema/FieldSchema.cs
   - Design.Core/Commands/CalibrateImageCommandHandler.cs
@@ -66,3 +66,4 @@ exit "an ADR gives the units of results and outputs", with the change of `Design
 ## History
 
 - 2026-12-20 · TASK-0635 · Accepted.
+- 2026-12-25 · TASK-1205 · Amended by ADR-0604: item 7 there adds 17 kinds to the vocabulary of item 1.

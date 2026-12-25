@@ -7,7 +7,7 @@ date: 2026-11-05
 supersedes: []
 superseded-by: []
 amends: ['0013']
-amended-by: ['0071', '0112', '0226', '0287']
+amended-by: ['0071', '0112', '0226', '0287', '0604']
 affects:
   - Design.Contracts/Schema/**
   - Design.Core/Commands/**
@@ -59,8 +59,8 @@ same date the owner chose `constraint-value` for `SetSketchConstraintValue`, `sc
      command as one turn (ADR-0112 item 2).
    - `requirement-value`: the value of a requirement, in the unit that its parameter `unit` gives (ADR-0226 item 3).
 
-   The draft of this record had `ratio`, a number with no unit. No parameter uses it, and a later change can add a
-   unit at a low cost (`CLAUDE.md`, "Method"), so the vocabulary does not hold it.
+   ADR-0287 item 1 adds `volume`. ADR-0604 item 7 adds 17 kinds with their unit, for the calculations. One of them is `ratio`, a
+   number with no unit.
 3. **A unit that follows a kind.** `UnitBy` names a `string` parameter of the same command and gives the unit for
    each of its values. `AddSketchConstraint.value`: distance, radius and fixed give `length`; tangent gives `sign`;
    angle gives `cosine`. `AddSketchConstraint.secondValue`: fixed gives `length`; angle gives `sine`. A kind that is
@@ -102,3 +102,4 @@ same date the owner chose `constraint-value` for `SetSketchConstraintValue`, `sc
 - 2026-12-09 · TASK-0538 · ADR-0226 item 3 amends item 2: the vocabulary adds `requirement-value` for the value of
   `AddRequirement`.
 - 2026-12-20 · TASK-0635 · Amended by ADR-0287: item 2 gets volume, and item 7 is replaced: outputs and results declare units (R-0053).
+- 2026-12-25 · TASK-1205 · ADR-0604 item 7 amends item 2: the vocabulary adds 17 kinds, from `mass` to `power`.

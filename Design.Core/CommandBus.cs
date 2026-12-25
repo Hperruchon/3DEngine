@@ -289,7 +289,7 @@ public sealed class CommandBus
             if (Journal is { } journal && Write(journal, command, handler, handlerResult, stopwatch) is { } refused)
                 return refused;
 
-            edits = StepFollow.WithOrigins(edits);
+            edits = Follow.WithMakings(command, StepFollow.WithOrigins(edits));
             Follow.Remember(command, edits);
             kept = true;
             var (result, events) = Commit(command, [edits], reversal: false, handlerResult.Outputs, handlerResult.Diagnostics, stopwatch);
@@ -325,6 +325,7 @@ public sealed class CommandBus
             var fault = change.Action switch
             {
                 _ when !seen.Add((change.Kind, change.Id)) => "which is in its changes two times",
+                RecordAction.Created when kind.OneForEachThing => _document.FindRecord(change.Kind, change.Id) is null ? null : "which is live",
                 RecordAction.Created => _created.Contains((change.Kind, change.Id)) ? "which this bus created before" : null,
                 _ when live is null => "which is not live",
                 RecordAction.Removed => kind.CommandRemoves ? null : "and only an Undo removes a record of this kind",
@@ -501,13 +502,13 @@ public sealed class CommandBus
             if (after is null)
             {
                 _document.RemoveRecord(kind.Record, id);
-                events.Add(Event(seq++, command, reversal ? kind.Name + ".removed" : kind.RemovedByCommand, new Dictionary<string, object?> { [kind.Name + "Id"] = id }));
+                events.Add(Event(seq++, command, reversal ? kind.Name + ".removed" : kind.RemovedByCommand, new Dictionary<string, object?> { [kind.IdField] = id }));
             }
             else if (before is null)
             {
                 _document.AddRecord(after);
                 _created.Add((kind.Record, id));
-                events.Add(Event(seq++, command, kind.Name + ".created", kind.Fields(RecordAction.Created, after)));
+                events.Add(Event(seq++, command, kind.CreatedEvent, kind.Fields(RecordAction.Created, after)));
             }
             else
             {

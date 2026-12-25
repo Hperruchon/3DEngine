@@ -4,8 +4,10 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
+using Design.Contracts.Making;
 using Design.Core;
 using Design.Core.Assets;
 using Design.Core.Hosting;
@@ -82,6 +84,8 @@ internal static class OldProjectContent
             IntendedContacts = document.IntendedContacts.OrderBy(contact => contact.Id).ToList(),
             Screws = document.Screws.OrderBy(screw => screw.Id).ToList(),
             Fits = document.Records<FitRecord>().OrderBy(fit => fit.Id).ToList(),
+            DataSheets = document.Records<DataSheetRecord>().OrderBy(sheet => sheet.Id).ToList(),
+            Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();
 
@@ -119,6 +123,8 @@ internal static class OldProjectContent
         await Add(content, "ContactAnswers", new GetIntendedContactsQuery());
         await Add(content, "ScrewAnswers", new GetScrewsQuery());
         await Add(content, "FitAnswers", new GetFitsQuery());
+        await Add(content, "DataSheetAnswers", new GetDataSheetsQuery());
+        await Add(content, "MakingAnswers", new GetMakingQuery());
         return content;
 
         async Task<JsonObject> Each(IEnumerable<Guid> ids, Func<Guid, Query> query)

@@ -111,6 +111,10 @@ internal static class SchemaEventsEndpoint
         ["source"] = new FieldSchema("string", Required: false),
     };
 
+    // ADR-0604 item 2 (row B2.1, TASK-1205): the record of a data sheet without its text, which GetDataSheets gives.
+    private static readonly IReadOnlyDictionary<string, FieldSchema> DataSheetFields = Fields(
+        ("sheetId", "guid"), ("family", "string"), ("key", "string"), ("version", "integer"), ("name", "string"), ("hash", "string"), ("changes", "array"));
+
     // ADR-0051 item 9: a datum can have no name, so the name can be null.
     private static readonly IReadOnlyDictionary<string, FieldSchema> DatumCreatedFields = new Dictionary<string, FieldSchema>(Fields(("datumId", "guid")), StringComparer.Ordinal)
     {
@@ -166,6 +170,15 @@ internal static class SchemaEventsEndpoint
         new("fit.created", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.changed", FitFields), // ADR-0298 item 1, TASK-0659
         new("fit.removed", Fields(("fitId", "guid"))), // ADR-0298 item 1, TASK-0659
+        new("data-sheet.created", DataSheetFields), // ADR-0604 item 2, TASK-1205
+        new("data-sheet.changed", DataSheetFields), // ADR-0604 item 2, TASK-1205
+        new("data-sheet.removed", Fields(("sheetId", "guid"))), // ADR-0604 item 2, TASK-1205
+        new("making.changed", new Dictionary<string, FieldSchema>(Fields(("bodyId", "guid")), StringComparer.Ordinal)
+        {
+            ["materialId"] = new FieldSchema("guid", Required: false),
+            ["filling"] = new FieldSchema("string", Required: false),
+        }), // ADR-0604 item 6, TASK-1205
+        new("making.removed", Fields(("bodyId", "guid"))), // ADR-0604 item 6, TASK-1205
         new("requirement.removed", Fields(("requirementId", "guid"))), // ADR-0226 item 5, TASK-0538
     };
 

@@ -1,0 +1,223 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Design.Contracts.Data;
+using Design.Core.Persistence;
+using Design.Values;
+
+namespace Design.Core.Data;
+
+// ADR-0604 item 4 (row B2.1, TASK-1205): the reader of the text of a data sheet. It refuses each thing that it does not know, so no part of a
+// sheet is lost in silence. A refusal names the line of the value and its key.
+internal static class DataSheetText
+{
+    public const int MaxBytes = 64 * 1024;
+
+    // The content of a sheet that is right.
+    internal sealed record Content(string Family, string Key, int Version, string Name, string Hash, IReadOnlyList<DataValue> Values);
+
+    private static readonly string[] SheetTexts = ["family", "kind", "key", "name", "maker", "reference", "standard", "edition"];
+
+    private static readonly string[] SheetMembers = [.. SheetTexts, "format", "version", "values", "sources"];
+
+    private static readonly string[] ValueMembers = ["key", "value", "low", "high", "text", "unit", "condition", "state", "source", "date"];
+
+    private static readonly string[] SourceMembers = ["title", "link", "date", "sha256", "licence", "readerA", "readerB"];
+
+    // Two sheets with the same canonical text are one sheet, so two texts of one number give one text here.
+    private static readonly string[] NumberMembers = ["value", "low", "high"];
+
+    // A part of the text that is wrong.
+    private sealed class FaultException(string message) : Exception(message);
+
+    // The content, or the code and the reason of the refusal.
+    public static (Content? Sheet, string? Code, string? Fault) Read(string text)
+    {
+        if (Encoding.UTF8.GetByteCount(text) > MaxBytes)
+            return TooLarge();
+        if (!EntryCodec.IsWellFormed(text))
+            return (null, DiagnosticCodes.DataSheetInvalid, "The text is not well-formed UTF-16.");
+        try
+        {
+            using var parsed = JsonDocument.Parse(text, new JsonDocumentOptions { AllowDuplicateProperties = false });
+            var sheet = Sheet(parsed.RootElement, Lines(Encoding.UTF8.GetBytes(text)));
+            var canonical = new StringBuilder();
+            Canonical(parsed.RootElement, null, canonical);
+            var bytes = Encoding.UTF8.GetBytes(canonical.ToString());
+            return bytes.Length > MaxBytes ? TooLarge() : (sheet with { Hash = Convert.ToHexStringLower(SHA256.HashData(bytes)) }, null, null);
+        }
+        catch (FaultException fault)
+        {
+            return (null, DiagnosticCodes.DataSheetInvalid, fault.Message);
+        }
+        // JsonElement gives the second exception for a text with one half of a surrogate pair.
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        {
+            var line = (error as JsonException)?.LineNumber is { } number ? $"Line {(number + 1).ToString(CultureInfo.InvariantCulture)}: " : string.Empty;
+            return (null, DiagnosticCodes.DataSheetInvalid, $"{line}the text is not JSON, or it has one member two times. {error.Message}");
+        }
+
+        static (Content?, string?, string?) TooLarge() => (null, DiagnosticCodes.DataSheetTooLarge, $"A data sheet has at most {MaxBytes} bytes.");
+    }
+
+    private static Content Sheet(JsonElement root, IReadOnlyList<int> lines)
+    {
+        Members(root, SheetMembers, "The sheet");
+        if (Whole(root, "format") != 1)
+            throw new FaultException("The member 'format' must be 1.");
+        var texts = SheetTexts.ToDictionary(name => name, name => Text(root, name, "The sheet"));
+        var family = texts["family"];
+        if (family is null || !DataKeys.FamilyNames.Contains(family))
+            throw new FaultException($"The family '{family}' is not in the list: {string.Join(", ", DataKeys.FamilyNames)}.");
+        var key = texts["key"];
+        if (key is null || key.Length > 100 || !key.All(letter => char.IsAsciiLetterLower(letter) || char.IsAsciiDigit(letter) || letter is '-' or '.' or '+'))
+            throw new FaultException("The key of a sheet has 1 to 100 small letters, digits and the signs '-', '.' and '+'.");
+        if (Whole(root, "version") is not { } version || version < 1)
+            throw new FaultException("The member 'version' must be a whole number of 1 or more.");
+        if (string.IsNullOrWhiteSpace(texts["name"]))
+            throw new FaultException("The sheet has no name.");
+        Sources(root);
+        return new Content(family, key, version, texts["name"]!, string.Empty, Values(root, family, lines));
+    }
+
+    private static List<DataValue> Values(JsonElement root, string family, IReadOnlyList<int> lines)
+    {
+        var values = new List<DataValue>();
+        foreach (var item in List(root, "values") ?? throw new FaultException("The sheet has no list 'values'."))
+        {
+            var place = $"Line {lines[values.Count].ToString(CultureInfo.InvariantCulture)}, the value {values.Count + 1}";
+            if (item.ValueKind == JsonValueKind.Object && item.TryGetProperty("key", out var named) && named.ValueKind == JsonValueKind.String)
+                place = $"Line {lines[values.Count].ToString(CultureInfo.InvariantCulture)}, the key '{named.GetString()}'";
+            Members(item, ValueMembers, place);
+            string? Of(string name) => Text(item, name, place);
+            var value = new DataValue(Of("key") ?? string.Empty, Of("value"), Of("low"), Of("high"), Of("text"), Of("unit") ?? string.Empty,
+                Of("condition"), Of("state") ?? string.Empty, Of("source") ?? string.Empty, Of("date"));
+            if (DataValues.Fault(family, value) is { } fault)
+                throw new FaultException($"{place}: {fault}.");
+            if (values.Any(other => DataValues.SamePlace(other, value)))
+                throw new FaultException($"{place}: the sheet has this key two times with the same condition.");
+            values.Add(value);
+        }
+
+        return values;
+    }
+
+    private static void Sources(JsonElement root)
+    {
+        foreach (var source in List(root, "sources") ?? [])
+        {
+            Members(source, SourceMembers, "A source");
+            var texts = SourceMembers.ToDictionary(name => name, name => Text(source, name, "A source"));
+            if (string.IsNullOrWhiteSpace(texts["title"]))
+                throw new FaultException("A source has no title.");
+            if (texts["date"] is { } date && !DataValues.IsDate(date))
+                throw new FaultException($"The date '{date}' of a source is not a day in the form yyyy-mm-dd.");
+        }
+    }
+
+    private static void Members(JsonElement item, string[] known, string place)
+    {
+        if (item.ValueKind != JsonValueKind.Object)
+            throw new FaultException($"{place}: it is not a JSON object.");
+        if (item.EnumerateObject().Select(member => member.Name).FirstOrDefault(name => !known.Contains(name)) is { } other)
+            throw new FaultException($"{place}: the member '{other}' is not known. The members are {string.Join(", ", known)}.");
+    }
+
+    private static string? Text(JsonElement item, string name, string place)
+    {
+        if (!item.TryGetProperty(name, out var value))
+            return null;
+        return value.ValueKind == JsonValueKind.String
+            ? DataValues.Known(value.GetString())
+            : throw new FaultException($"{place}: the member '{name}' is not a text. A number is a text too, such as \"0.25\".");
+    }
+
+    private static int? Whole(JsonElement root, string name)
+        => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) ? number : null;
+
+    private static IEnumerable<JsonElement>? List(JsonElement root, string name)
+    {
+        if (!root.TryGetProperty(name, out var list))
+            return null;
+        return list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : throw new FaultException($"The member '{name}' is not a list.");
+    }
+
+    // The line of each item of the list "values" of the sheet. Line 1 is the first line.
+    private static List<int> Lines(byte[] bytes)
+    {
+        var lines = new List<int>();
+        var reader = new Utf8JsonReader(bytes);
+        var (line, at, inValues) = (1, 0, false);
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1)
+                inValues = reader.ValueTextEquals("values");
+            if (!inValues || reader.CurrentDepth != 2 || reader.TokenType is JsonTokenType.EndObject or JsonTokenType.EndArray)
+                continue;
+            for (; at < reader.TokenStartIndex; at++)
+                line += bytes[at] == '\n' ? 1 : 0;
+            lines.Add(line);
+        }
+
+        return lines;
+    }
+
+    // The canonical text: the members in the order of their names, no space, no empty text, and the shortest text of each number. This class
+    // writes it itself, because the escapes of a library can change with its version, and then the hash of an old sheet changes.
+    private static void Canonical(JsonElement item, string? member, StringBuilder text)
+    {
+        switch (item.ValueKind)
+        {
+            case JsonValueKind.Object:
+                var members = item.EnumerateObject().Where(other => other.Value.ValueKind != JsonValueKind.String || other.Value.GetString()!.Length > 0);
+                Join('{', members.OrderBy(other => other.Name, StringComparer.Ordinal), other =>
+                {
+                    Quoted(other.Name, text);
+                    text.Append(':');
+                    Canonical(other.Value, other.Name, text);
+                }, '}');
+                break;
+            case JsonValueKind.Array:
+                Join('[', item.EnumerateArray(), other => Canonical(other, null, text), ']');
+                break;
+            case JsonValueKind.String:
+                Quoted(NumberMembers.Contains(member) ? DecimalText.Read(item.GetString()!)!.Shortest : item.GetString()!, text);
+                break;
+            default:
+                text.Append(item.GetInt32().ToString(CultureInfo.InvariantCulture));
+                break;
+        }
+
+        void Join<T>(char open, IEnumerable<T> items, Action<T> write, char close)
+        {
+            text.Append(open);
+            var first = true;
+            foreach (var part in items)
+            {
+                if (!first)
+                    text.Append(',');
+                first = false;
+                write(part);
+            }
+
+            text.Append(close);
+        }
+    }
+
+    private static void Quoted(string value, StringBuilder text)
+    {
+        text.Append('"');
+        foreach (var letter in value)
+        {
+            if (letter is '"' or '\\')
+                text.Append('\\').Append(letter);
+            else if (letter < ' ')
+                text.Append("\\u").Append(((int)letter).ToString("x4", CultureInfo.InvariantCulture));
+            else
+                text.Append(letter);
+        }
+
+        text.Append('"');
+    }
+}

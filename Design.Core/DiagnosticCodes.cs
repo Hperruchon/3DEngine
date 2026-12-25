@@ -312,6 +312,15 @@ public static class DiagnosticCodes
     public const string FitNotFound = "E-FIT-NOT-FOUND";
     public const string FitInvalid = "E-FIT-INVALID";
 
+    // ADR-0604 items 3 to 6 (row B2.1, TASK-1205): the data sheets of the project, and the making of a body.
+    public const string DataIdInUse = "E-DATA-ID-IN-USE";
+    public const string DataNotFound = "E-DATA-NOT-FOUND";
+    public const string DataInUse = "E-DATA-IN-USE";
+    public const string DataValueInvalid = "E-DATA-VALUE-INVALID";
+    public const string DataSheetInvalid = "E-DATA-SHEET-INVALID";
+    public const string DataSheetTooLarge = "E-DATA-SHEET-TOO-LARGE";
+    public const string MakingBodyNotFound = "E-MAKING-BODY-NOT-FOUND";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";

@@ -108,6 +108,12 @@ public sealed class DocumentFileTests : IDisposable
         ["AddFit"] = new AddFitCommand { Function = "press", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}", Minimum = -0.1 - 0.2, Maximum = 0.1 + 0.2, Source = "a \"sheet\" é 𝄞" },
         ["SetFit"] = new SetFitCommand { FitId = Guid.NewGuid(), Function = "slide-wide", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:-x", Minimum = 0.14, Maximum = 0.52, Source = "s" },
         ["RemoveFit"] = new RemoveFitCommand { FitId = Guid.NewGuid() },
+        // ADR-0604 items 3 and 6 (TASK-1205).
+        ["AddDataSheet"] = new AddDataSheetCommand { Sheet = "{\n  \"name\": \"é \\u0001 𝄞\"\r\n}" },
+        ["SetDataValue"] = new SetDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Value = "1.10", Low = "1.00", High = "1.20", Text = "t", Unit = "g/cm3", Condition = "full", State = "typed", Source = "s", Date = "2026-12-25" },
+        ["RemoveDataValue"] = new RemoveDataValueCommand { SheetId = Guid.NewGuid(), Key = "density", Condition = "full" },
+        ["RemoveDataSheet"] = new RemoveDataSheetCommand { SheetId = Guid.NewGuid() },
+        ["SetBodyMaterial"] = new SetBodyMaterialCommand { BodyId = Guid.NewGuid(), MaterialId = Guid.NewGuid(), Filling = "15" },
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand

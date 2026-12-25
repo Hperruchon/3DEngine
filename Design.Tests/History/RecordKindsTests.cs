@@ -52,7 +52,7 @@ public class RecordKindsTests
     public void Each_Event_Of_Each_Kind_Is_In_The_Schema()
     {
         var schema = SchemaEventsEndpoint.Kinds.Select(entry => entry.Kind).ToHashSet();
-        var events = RecordKinds.All.List.SelectMany(kind => new[] { kind.Name + ".created", kind.Name + ".removed", kind.RemovedByCommand }
+        var events = RecordKinds.All.List.SelectMany(kind => new[] { kind.CreatedEvent, kind.Name + ".removed", kind.RemovedByCommand }
             .Concat(kind.CommandChanges ? [kind.Name + ".changed"] : []));
         Assert.All(events, name => Assert.Contains(name, schema));
     }
