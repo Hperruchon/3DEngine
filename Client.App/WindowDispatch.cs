@@ -177,7 +177,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     }
 
     // ADR-0238 item 1: the actions of the controls of the panel, as commands or as a change of the selection.
-    public void Apply(IReadOnlyList<PanelAction> actions, IReadOnlyList<LiveBody> live)
+    public void Apply(IReadOnlyList<WindowAction> actions, IReadOnlyList<LiveBody> live)
     {
         ArgumentNullException.ThrowIfNull(actions);
         foreach (var action in actions)
@@ -712,7 +712,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     }
 
     // ADR-0034 items 4 to 8: the actions of the window of the sketch and of its pads.
-    private void ApplySketch(PanelAction action)
+    private void ApplySketch(WindowAction action)
     {
         var sketch = _sketchActions;
         switch (action)

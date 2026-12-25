@@ -5,16 +5,13 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Geometry.Manifold;
-using Client.Core.Input;
 using Client.Core.Models;
 using Client.App;
-using Client.App.Ui;
 
 namespace Client.App.Tests;
 
-// ADR-0257 (row R51, TASK-0573): the window draws each screw of GetScrews as lines. ADR-0257 names this file in its enforced-by
+// ADR-0257 (row R51, TASK-0573): the lines of each screw of GetScrews; AssemblyMarksTests draws them. ADR-0257 names this file in its enforced-by
 // field. The scene: a plate of 40 x 40 x 10 about the origin with a hole of 5.5 on the z axis and a screw M5 x 16 on its face +z.
-[Collection(DearImGui.Collection)]
 public sealed class ScrewMarksTests
 {
     private static async Task<CommandResult> Applied(Design.Core.DocumentSession session, Command command)
@@ -27,7 +24,7 @@ public sealed class ScrewMarksTests
     private static Guid Output(CommandResult result, string key = "bodyId")
         => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
 
-    private static async Task<ScrewsInfo> Screws(string head)
+    internal static async Task<ScrewsInfo> Screws(string head)
     {
         using var host = new LocalSessionHost(new ManifoldGeometryBackend());
         var session = host.Session;
@@ -37,7 +34,7 @@ public sealed class ScrewMarksTests
         return await ScrewMarks.Read(session) ?? throw new InvalidOperationException("No screws.");
     }
 
-    private static Camera Seen()
+    internal static Camera Seen()
     {
         var camera = new Camera { ZUp = true, YawDegrees = 30, PitchDegrees = 25, FarPlane = 5000f };
         camera.Frame((-20, -20, -12), (20, 20, 12), 1280f / 720f);
@@ -66,41 +63,11 @@ public sealed class ScrewMarksTests
         Assert.Empty(ScrewMarks.Layout(Seen(), 1280, 720, new ScrewsInfo([screws.Screws[0] with { Frame = null, Fault = "gone" }])));
     }
 
-    // Items 2 and 3: the window draws the lines with the marks of the constraints, and a read runs one time for each key.
+    // Item 3: a read runs one time for each key.
     [Fact]
-    public async Task The_Window_Draws_The_Lines_Of_The_Screws()
+    public async Task A_Read_Of_The_Screws_Runs_One_Time_For_Each_Key()
     {
         var screws = await Screws(ScrewRecord.ButtonHead);
-        using var ui = new WindowUi("http://127.0.0.1:5180", Document.Millimetre);
-        var lines = ScrewMarks.Layout(Seen(), 1280, 720, screws);
-        for (var i = 0; i < 3; i++)
-        {
-            ui.ShowScrews(lines);
-            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, [], null, null);
-        }
-
-        Assert.True(ui.ConstraintMarksOn);
-        Assert.Equal(lines.Count, ui.ScrewLinesDrawn);
-
-        // Item 2: the switch "Constraints" hides the lines.
-        void Step(params InputSample[] frame)
-        {
-            ui.Route(frame);
-            ui.ShowScrews(lines);
-            ui.Frame(1f / 60f, new Vector2(1280, 720), Vector2.One, [], null, null);
-        }
-
-        ui.OpenViews();
-        Step();
-        Step();
-        var cell = ui.ItemRectangle(WindowUi.ConstraintsItem) ?? throw new InvalidOperationException("No switch Constraints.");
-        var at = new Vector2((cell.X + cell.Z) / 2f, (cell.Y + cell.W) / 2f);
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Down, 0));
-        Step(new PointerSample(DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, PointerPhase.Up, 50_000_000));
-        Step();
-        Assert.False(ui.ConstraintMarksOn);
-        Assert.Equal(0, ui.ScrewLinesDrawn);
-
         var cache = new ScrewsCache();
         var source = new TaskCompletionSource<ScrewsInfo?>();
         Assert.Null(cache.Read("1:4", () => source.Task));

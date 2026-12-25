@@ -37,7 +37,7 @@ public sealed class ShowHiddenTests
         => ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item} at {display}.");
 
     // A tap at a point, and a frame after it; the actions of the tap.
-    private static IReadOnlyList<PanelAction> TapAt(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, Vector2 at)
+    private static IReadOnlyList<WindowAction> TapAt(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, Vector2 at)
     {
         ui.TakeActions();
         Step(ui, display, bodies, Pointer(at, PointerPhase.Down, 0));
@@ -46,7 +46,7 @@ public sealed class ShowHiddenTests
         return ui.TakeActions();
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, string item)
         => TapAt(ui, display, bodies, Mid(Box(ui, item, display)));
 
     // The first frame sizes the structure view at its whole room, so the ring of the part takes its place from the third frame.

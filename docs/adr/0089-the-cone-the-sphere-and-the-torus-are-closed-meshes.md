@@ -26,7 +26,7 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Design.Core/Determinism/CrossPlatformProbe.cs
 enforced-by: Design.Tests/Commands/CreateConeCommandTests.cs
 ---

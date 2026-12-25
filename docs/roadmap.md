@@ -75,6 +75,7 @@ row that left is never used again.
 - P0.277 — The texts of the window have one file for each language, and the first screen is in French and in English. v0.650, TASK-1603, ADR-0800.
 - P0.275 — Each false answer of the present checks has a test that names it. v0.651, TASK-0801.
 - S1.1 — Our own calculation has its module, and each force has one form. v0.652, TASK-1612, ADR-0801.
+- P0.289 — The new window has a frame and its first piece, and a gate stops the growth of the old window. v0.653, TASK-1604, ADR-0802.
 
 ## Track 0 — Foundations
 
@@ -474,7 +475,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
-| P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. | preparation |
+| P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. Track 0. Done at v0.653 (TASK-1604). | preparation |
 | P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
 | P0.279 | W5c. English, one time, on the new window. | preparation |
 

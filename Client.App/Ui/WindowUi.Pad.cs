@@ -42,7 +42,7 @@ internal sealed unsafe partial class WindowUi
 
     // Finding V119 of the codebase review of 2026-11-07 (TASK-0264): a new pad ends the pending state of a chip; the pad of
     // a chip and the pad of the distance set it again after the open (ADR-0082 items 1 and 4).
-    private void OpenPad(NumericPad pad, Func<double[], PanelAction> apply, bool bySketch = false, PadScope scope = PadScope.None, string? key = null)
+    private void OpenPad(NumericPad pad, Func<double[], WindowAction> apply, bool bySketch = false, PadScope scope = PadScope.None, string? key = null)
     {
         (_pad, _padApply, _padBySketch, _padApplied, _padLocal) = (pad, apply, bySketch, false, null);
         // ADR-0167 item 5 (TASK-0407): one pad at a time.

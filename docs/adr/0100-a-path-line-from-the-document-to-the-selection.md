@@ -15,7 +15,7 @@ affects:
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Panel.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App.Tests/DocumentPathTests.cs
   - Client.App.Tests/BodyActionsTests.cs
 enforced-by: Client.App.Tests/DocumentPathTests.cs

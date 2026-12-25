@@ -33,7 +33,7 @@ affects:
   - Client.App/PhoneFiles.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Fixed.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - eng/android/check-apk.sh
   - Design.Api.Http/DesignHost.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs

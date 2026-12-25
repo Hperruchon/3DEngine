@@ -34,17 +34,17 @@ internal sealed unsafe partial class WindowUi
     {
         var list = ImGui.GetBackgroundDrawList();
         foreach (var (a, b) in face.Outline)
-            Cased(list, a, b, SelectedColour, SelectedLineWidth);
+            Theme.Cased(list, a, b, SelectedColour, SelectedLineWidth);
 
         // ADR-0077 item 4 (phase R12b, TASK-0245): the selected edge over the outline, wider.
         foreach (var (a, b) in face.Edge ?? [])
-            Cased(list, a, b, SelectedColour, SelectedEdgeWidth);
+            Theme.Cased(list, a, b, SelectedColour, SelectedEdgeWidth);
 
         // ADR-0266 item 2 (phase R29, TASK-0582): the arrow of the face in the colour of a selected item, with its knob, and the
         // value during a drag beside the knob.
         if (face.Arrow is { } arrow)
         {
-            Cased(list, arrow.Foot, arrow.Tip, SelectedColour, SelectedLineWidth);
+            Theme.Cased(list, arrow.Foot, arrow.Tip, SelectedColour, SelectedLineWidth);
             list.AddCircleFilled(arrow.Tip, FaceDrag.KnobPoints + Theme.CasingWidth, Theme.Casing);
             list.AddCircleFilled(arrow.Tip, FaceDrag.KnobPoints, SelectedColour);
             if (face.ArrowText is { } text)
@@ -54,14 +54,6 @@ internal sealed unsafe partial class WindowUi
                 list.AddText(at, SelectedColour, text);
             }
         }
-    }
-
-    // ADR-0078 item 2 (TASK-0246): a mark of the viewport over a dark casing of 2 pixels on each side, so that it holds
-    // its contrast on each face and on the clear.
-    private static void Cased(ImDrawListPtr list, Vector2 a, Vector2 b, uint colour, float width)
-    {
-        list.AddLine(a, b, Theme.Casing, width + (2 * Theme.CasingWidth));
-        list.AddLine(a, b, colour, width);
     }
 
     private const float SelectedEdgeWidth = 8f;
@@ -92,7 +84,7 @@ internal sealed unsafe partial class WindowUi
         {
             foreach (var (a, b) in lines)
             {
-                Cased(list, a, b, DimensionColour, width);
+                Theme.Cased(list, a, b, DimensionColour, width);
                 TargetStrokes++;
             }
         }
@@ -156,7 +148,7 @@ internal sealed unsafe partial class WindowUi
     {
         var list = ImGui.GetBackgroundDrawList();
         foreach (var line in sketches.Lines)
-            Cased(list, line.A, line.B, Colour(line.Mark), line.Mark == SketchOverlay.Mark.Selected ? SelectedLineWidth : SketchLineWidth);
+            Theme.Cased(list, line.A, line.B, Colour(line.Mark), line.Mark == SketchOverlay.Mark.Selected ? SelectedLineWidth : SketchLineWidth);
         foreach (var point in sketches.Points)
         {
             var radius = point.Mark == SketchOverlay.Mark.Selected ? SelectedPointRadius : SketchPointRadius;
@@ -308,15 +300,15 @@ internal sealed unsafe partial class WindowUi
             if (line.Leader)
             {
                 (from, to) = (line.A + (line.Normal * ExtensionGap), middle);
-                Cased(list, from, to, colour, DimensionLineWidth);
+                Theme.Cased(list, from, to, colour, DimensionLineWidth);
             }
             else
             {
                 var shift = Vector2.Dot(middle - ((line.A + line.B) / 2f), line.Normal);
                 (from, to) = (line.A + (line.Normal * shift), line.B + (line.Normal * shift));
-                Cased(list, line.A + (line.Normal * ExtensionGap), from + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
-                Cased(list, line.B + (line.Normal * ExtensionGap), to + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
-                Cased(list, from, to, colour, DimensionLineWidth);
+                Theme.Cased(list, line.A + (line.Normal * ExtensionGap), from + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
+                Theme.Cased(list, line.B + (line.Normal * ExtensionGap), to + (line.Normal * ExtensionPast), colour, DimensionLineWidth);
+                Theme.Cased(list, from, to, colour, DimensionLineWidth);
                 var along = to - from;
                 if (along.Length() > 2 * ArrowLength)
                 {

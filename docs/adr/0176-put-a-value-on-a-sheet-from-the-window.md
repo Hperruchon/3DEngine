@@ -15,7 +15,7 @@ affects:
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
   - Client.App/Ui/WindowUi.Pad.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App.Tests/SheetValueTests.cs
 enforced-by: Client.App.Tests/SheetValueTests.cs
 ---

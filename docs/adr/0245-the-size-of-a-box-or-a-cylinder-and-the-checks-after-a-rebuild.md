@@ -35,7 +35,7 @@ affects:
   - Client.App/Ui/WindowUi.Orbit.cs
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Design.Tests/Commands/PrimitiveSizeTests.cs
   - Client.App.Tests/PrimitiveSizeUiTests.cs
 enforced-by: Design.Tests/Commands/PrimitiveSizeTests.cs

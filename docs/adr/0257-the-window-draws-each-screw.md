@@ -10,10 +10,11 @@ amends: []
 amended-by: []
 affects:
   - Client.App/ScrewMarks.cs
-  - Client.App/Ui/WindowUi.Screws.cs
+  - Client.App/Window/AssemblyMarks.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/SessionScreen.cs
   - Client.App.Tests/ScrewMarksTests.cs
+  - Client.App.Tests/AssemblyMarksTests.cs
 enforced-by: Client.App.Tests/ScrewMarksTests.cs
 notes: Row R51, TASK-0573. Q5 A of the owner of 2026-12-18 (ADR-0255 item 6). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
@@ -57,3 +58,4 @@ holds the drawing. `GetScrews` gives each screw with its frame, the nominal diam
 ## History
 
 - 2026-12-18 · TASK-0573 · Accepted.
+- 2026-12-25 · TASK-1604 · The drawing of the lines moves to the piece `Client.App/Window/AssemblyMarks.cs` (ADR-0802). The decision does not change.

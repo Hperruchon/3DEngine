@@ -1223,3 +1223,20 @@ The test list holds 4463 (2818 in `Design.Tests`). Three planted faults of three
 package. A review by another agent found 4 medium and 5 low findings, and all are corrected. It accepted ADR-0801. Open entries: 4 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
 These results are local, on Windows.
+
+## v0.653 — The new window has a frame and its first piece, and the old window can only become shorter (P0.289, TASK-1604)
+
+A person sees no difference. The rows of milestone 2 now replace the old window piece by piece (ADR-0802).
+
+- `Client.App/Window/WindowFrame.cs` holds the pieces. The first one, `AssemblyMarks`, draws the lines of the screws, and
+  `WindowUi.Screws.cs` is gone.
+- `Ui/PanelAction.cs` is now `Window/WindowAction.cs`.
+- `WindowPiecesGateTests` refuses a longer file or a new member of the class `WindowUi`, a new file in `Client.App/Ui/`, and a piece that
+  uses another piece, the frame or the old window. `UiLibraryGateTests` permits Dear ImGui in `Client.App/Window/` also.
+- A new picture test shows the lines of a screw. No picture showed them before.
+
+The old window still has 27 files and 10,524 lines. The desktop started and showed its start page. The phone was not started by hand.
+
+A review by another agent found 0 high, 5 medium and 7 low findings. All are corrected, except one low finding that the task names.
+The test list holds 4491 (2836 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
+0 medium and 2 low.

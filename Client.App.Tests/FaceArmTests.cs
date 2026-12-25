@@ -79,7 +79,7 @@ public class FaceArmTests
     }
 
     // V77: Face, then a new sketch, an edit, an accept of a contour or a calibration, and Finish: the next tap selects.
-    private static readonly PanelAction[] Starts =
+    private static readonly WindowAction[] Starts =
     [
         new NewSketchAction(Guid.NewGuid()),
         new EditSketchAction(Guid.NewGuid()),

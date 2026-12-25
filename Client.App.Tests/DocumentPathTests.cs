@@ -43,7 +43,7 @@ public sealed class DocumentPathTests
         => new(DeviceKind.Mouse, 1, 0, x, y, 1, phase == PointerPhase.Move ? PointerButtons.None : PointerButtons.Left, KeyModifiers.None, phase, ms * 1_000_000);
 
     // A press and a release in the middle of an item, in two frames, and the actions that they gave.
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, Guid? selection, DocumentLine? document, FaceLine? face, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, Guid? selection, DocumentLine? document, FaceLine? face, string item)
     {
         ui.TakeActions();
         var at = Rectangle(ui, item);
