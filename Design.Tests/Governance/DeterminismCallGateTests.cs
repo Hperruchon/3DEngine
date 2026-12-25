@@ -41,6 +41,8 @@ public class DeterminismCallGateTests
     private static readonly string[] LogPathProjects =
         ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Geometry.Manifold", "Design.Kernel", "Design.Mechanics", "Design.Values"];
 
+    private const string LibraryReader = "Design.Values/Library/SheetLibrary.cs";
+
     // Rule 1: each transcendental function, and each function whose result is an
     // estimate or is not one correctly rounded result. Rule 3: FusedMultiplyAdd.
     // Rule 4: the five functions whose guarantee covers one process only.
@@ -139,6 +141,27 @@ public class DeterminismCallGateTests
         Assert.False(IsCompiled("Design.Core", "Design.Core/bin/Trig.cs"));
     }
 
+    // The one exception for reflection (row B5.4, TASK-1207): the library reads an embedded file. The same call in another file, and each other
+    // use of reflection in the file of the library, stay offences.
+    [Theory]
+    [InlineData(LibraryReader, "GetManifestResourceStream(\"a\")", null)]
+    [InlineData("Design.Values/Library/Other.cs", "GetManifestResourceStream(\"a\")", "Assembly.GetManifestResourceStream, which is reflection")]
+    [InlineData("Design.Core/Library/SheetLibrary.cs", "GetManifestResourceStream(\"a\")", "Assembly.GetManifestResourceStream, which is reflection")]
+    [InlineData(LibraryReader, "GetManifestResourceNames()", "Assembly.GetManifestResourceNames, which is reflection")]
+    [InlineData(LibraryReader, "CreateInstance(\"System.Math\")", "Assembly.CreateInstance, which is reflection")]
+    [InlineData(LibraryReader, "EntryPoint", "Assembly.EntryPoint, which is reflection")]
+    [InlineData(LibraryReader, "GetType(\"System.Math\")!.GetMethod(\"Sin\")", "calls System.Type.GetMethod")]
+    [InlineData(LibraryReader, "GetHashCode() + Math.Sin(1)", "calls System.Math.Sin")]
+    public void Only_The_Library_Reads_An_Embedded_File(string path, string call, string? expected)
+    {
+        var offences = CallOffences([(path, $"internal static class L {{ internal static object? F() => typeof(L).Assembly.{call}; }}")]);
+
+        if (expected is null)
+            Assert.Empty(offences);
+        else
+            Assert.True(offences.Any(o => o.Contains(expected, StringComparison.Ordinal)), $"Expected an offence with '{expected}'. Offences:\n  " + string.Join("\n  ", offences));
+    }
+
     private static bool IsCompiled(string project, string relative)
         => !relative.StartsWith($"{project}/obj/", StringComparison.Ordinal)
         && !relative.StartsWith($"{project}/bin/", StringComparison.Ordinal);
@@ -226,6 +249,10 @@ public class DeterminismCallGateTests
                     offences.Add($"{tree.FilePath}:{line} calls {owner}, whose result can differ between processes");
                 else if (PlatformIntrinsics.Any(prefix => space == prefix || space.StartsWith(prefix + ".", StringComparison.Ordinal)))
                     offences.Add($"{tree.FilePath}:{line} uses {owner}, an intrinsic of one platform");
+                // The library of the data sheets reads its embedded files (ADR-0604 item 9). This one method gives bytes and calls no code, so
+                // it is permitted in this one file.
+                else if (tree.FilePath == LibraryReader && used is IMethodSymbol && owner == "System.Reflection.Assembly.GetManifestResourceStream")
+                    continue;
                 // The name of a type or of a member calls no code, so it stays permitted.
                 else if ((space == "System.Reflection" || space.StartsWith("System.Reflection.", StringComparison.Ordinal))
                     && used is not IPropertySymbol { Name: "Name" or "FullName" or "Namespace" })

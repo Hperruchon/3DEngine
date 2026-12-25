@@ -12,7 +12,20 @@ public sealed record GetMakingQuery : Query
 
 // One live body. A field that is not known is null. FromBodyId is the body that gives the two fields: the body itself, or the source of an
 // instance that has no making of its own. It is null when no body gives them.
-public sealed record BodyMaking(Guid BodyId, Guid? MaterialId, string? Filling, Guid? FromBodyId);
+//
+// Some values of a sheet have the condition "full", and some have "part", which is a filling of 25 % or more. Condition is the one of the two
+// that is for this body, or null when the sheet has no such value. It is "part" for a filling that is not known. A calculation uses the values
+// with this condition or with none, and a value with another condition is only a guess here. Missing says why a value is absent, with one
+// word of MakingMissing. No other value takes its place.
+public sealed record BodyMaking(Guid BodyId, Guid? MaterialId, string? Filling, Guid? FromBodyId, string? Condition, string? Missing);
+
+public static class MakingMissing
+{
+    public const string NoMaterial = "no material";
+    public const string EmptySheet = "no value in the sheet";
+    public const string OtherFilling = "no value for this filling";
+    public const string LowFilling = "no value for a filling below 25 %";
+}
 
 // One data sheet that a body has as its material, with its values in effect.
 public sealed record MaterialValues(Guid SheetId, string Key, int Version, string Name, IReadOnlyList<DataValue> Values);

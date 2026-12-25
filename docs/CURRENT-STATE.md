@@ -1595,3 +1595,23 @@ medium and seven low findings. Its second look found that the first correction l
 their tests. The third look made 2,726 cuts on random bodies and found no wrong one. The agent accepts ADR-0301.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 26 more. New diagnostic codes: 3.
 A false line of `docs/limits.md` about the old projects is corrected. Open entries: none. Open findings: none.
+
+## v0.673 — The app has the data sheet of the PLA, and a body uses only the values of its filling (B5.4, TASK-1207)
+
+The window shows no change. No check uses these numbers yet: the first one is B5.6 (ADR-0604, items 9 to 12).
+
+- `GetLibrary` gives the sheets that come with the app: the PLA, an empty sheet « Autre », and the friction of PLA on PLA. `AddDataSheet` takes their text.
+- Each number of the PLA has its state and its source, for a full print and for a filling of 25 % or more. A mean is never a low side.
+- `GetMaking` says which values are for a body. With no material, with a filling below 25 % or with no value for a filling, it says what is missing.
+- Two numbers of the plan were rounded to the wrong side: the slip between layers is 14.3 MPa and not 14.4, and the strain at break is 3.128 % and not 3.127.
+- The gate of the determinism permits one method of reflection in one file, because the library reads its embedded files.
+
+Not in the sheet: the factor 0.66 on a low strength, whose study nobody read, and a stiffness in tension for a print that is not full.
+`docs/design/registry.md`, section 12.1, says who decides them. A filling that is not known can be below 25 %, so the row of each check must
+refuse "good" for a part thicker than 2.4 mm.
+
+This task also removed five double rows of `docs/INDEX.md` and an old row of `docs/fr/ou-on-en-est.md`, which merges had left.
+
+Proofs, on Windows only. DAT-105 and the part of DAT-111 for this row give their answers. Twenty-four planted faults of twenty-four made a test fail. The review of another agent compared each number with its line in
+the plan. It found 5 medium and 7 low findings, with no critical or high one, and it accepts the items of ADR-0604 on three conditions, which are met. The app
+was not started by hand. This task did not read a run of main. Tests: 35 more, and 8 of them are in a gate. New diagnostic codes: 0. Open entries: none. Open findings: none.
