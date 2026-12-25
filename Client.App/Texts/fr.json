@@ -113,7 +113,7 @@
   "reason.dimension-invalid": "Cette cote ne peut pas aller sur la feuille.",
   "reason.dimension-not-found": "Cette cote n’existe plus.",
   "reason.edge-corner": "Pour cette coupe, les faces autour de l’arête et à ses deux bouts doivent être d’équerre.",
-  "reason.edge-invalid": "Cette arête ne convient pas : il faut une arête droite, vers l’extérieur, entre deux faces plates.",
+  "reason.edge-invalid": "Cette arête ne convient pas : il faut une arête droite, d’un seul morceau, vers l’extérieur, entre deux faces plates.",
   "reason.edge-no-room": "Il n’y a pas assez de place autour de l’arête pour cette taille.",
   "reason.export-body": "Une pièce ne peut pas aller dans le fichier STEP. Détail : {0}",
   "reason.export-degenerate": "La pièce a un détail trop petit pour un fichier STL.",

@@ -1,9 +1,13 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Export;
 using Design.Core.Features;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
@@ -133,6 +137,8 @@ public sealed class ChamferTests
         foreach (var size in sizes)
             await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}", size, (string)Case(id)["expected"]!["code"]!);
 
+        await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}", 0.0009, DiagnosticCodes.GeomInvalidParam);
+
         // The larger cut has room when the face stays wider than it by a little. Two cuts share the face between them.
         await Refused(objects, box, $"{Face(box, "+y")},{Face(box, "+z")}|{Face(box, "+y")},{Face(box, "-z")}", 15, DiagnosticCodes.EdgeNoRoom);
         Assert.Equal(180000 - (2 * 14.999 * 14.999 / 2 * 100), await Volume(objects.Session, await objects.Made(new ChamferEdgesCommand
@@ -195,6 +201,13 @@ public sealed class ChamferTests
         var (bracket, walls) = await Extruded(objects, Bracket, 10, -1);
         cut = await objects.Made(new ChamferEdgesCommand { BodyId = bracket, Edges = $"{Face(bracket, "side", walls[1])},{Face(bracket, "side", walls[2])}", Size = 3 });
         Assert.Equal(12000 - (4.5 * 10), await Volume(objects.Session, cut), 6);
+
+        // A rectangle turned by 35 degrees: the rounding of its corners makes the faces at the ends of an edge not exactly square to it.
+        var (c, s) = (0.8191520442889918, 0.573576436351046);
+        (double X, double Y) Turned(double x, double y) => ((x * c) - (y * s), (x * s) + (y * c));
+        var (turned, faces) = await Extruded(objects, [Turned(0, 0), Turned(43.7, 0), Turned(43.7, 21.3), Turned(0, 21.3)], 10, -1);
+        cut = await objects.Made(new ChamferEdgesCommand { BodyId = turned, Edges = $"{Face(turned, "side", faces[0])},{Face(turned, "end")}", Size = 3 });
+        Assert.Equal((43.7 * 21.3 * 10) - (4.5 * 43.7), await Volume(objects.Session, cut), 6);
     }
 
     private static async Task<(Guid Body, Guid[] Sides)> Extruded(PlantedObjects objects, (double X, double Y)[] corners, double height, int arc, double centreX = 35, double centreY = 25)
@@ -274,6 +287,72 @@ public sealed class ChamferTests
         Assert.Equal(180000 + 1000 - 200, await Volume(objects.Session, await objects.Made(new ChamferEdgesCommand { BodyId = tower, Edges = Edge(far), Size = 2 })), 6);
     }
 
+    // ADR-0301 item 5: a hollow whose corner or face touches the cut leaves a wall of no thickness, and no volume shows it. The good cut of the
+    // same body goes to a STEP file.
+    [NativeManifoldFact]
+    public async Task A_Hollow_That_Touches_The_Cut_Is_Refused()
+    {
+        using var objects = new PlantedObjects();
+        string Edge(Guid body, string a, string b) => $"{Face(body, a)},{Face(body, b)}";
+        var box = await Box(objects);
+        var inner = await objects.Made(new CreateBoxCommand { SizeX = 90, SizeY = 50, SizeZ = 20 });
+        var hollow = await objects.Cut(box, inner);
+        var cut = await objects.Made(new ChamferEdgesCommand { BodyId = hollow, Edges = Edge(box, "+y", "+z"), Size = 4 });
+        Assert.Equal(90000 - 800, await Volume(objects.Session, cut), 6);
+        Assert.Null((await objects.Session.Read((document, _) => StepExport.Write(document))).Error);
+
+        // A new size of the hollow, with walls of 2: its corner is on the plane of the cut.
+        await objects.Session.Apply(new SetBoxSizeCommand { BoxId = inner, SizeX = 96, SizeY = 56, SizeZ = 26 });
+        Assert.Equal(DiagnosticCodes.FeatureSizeRebuildFailed, await objects.Session.Read((document, _) => document.Bodies.Single().Fault?.Code));
+
+        var second = await Box(objects);
+        var thin = await objects.Cut(second, await objects.Block(-48, 48, -28, 28, -13, 13));
+        foreach (var size in new[] { 3.999, 4, 4.001 })
+            await Refused(objects, thin, Edge(second, "+y", "+z"), size, DiagnosticCodes.EdgeNoRoom);
+        await objects.Made(new ChamferEdgesCommand { BodyId = thin, Edges = Edge(second, "+y", "+z"), Size = 3.9 });
+
+        // One face of a closed hollow is on the plane of the cut.
+        var cube = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 40 });
+        var wedge = await objects.Moved(await objects.Profile(20, (10, 10), (18, 12), (12, 18)), 0, 0, -10);
+        await Refused(objects, await objects.Cut(cube, wedge), Edge(cube, "+x", "+y"), 10, DiagnosticCodes.EdgeNoRoom);
+
+        // A hollow of 0.04 mm inside a cut of 25 mm on 1000 mm.
+        var bar = await objects.Made(new CreateBoxCommand { SizeX = 1000, SizeY = 60, SizeZ = 60 });
+        await Refused(objects, await objects.Cut(bar, await objects.Block(0, 0.04, 25, 25.04, 25, 25.04)), Edge(bar, "+y", "+z"), 25, DiagnosticCodes.EdgeNoRoom);
+    }
+
+    // ADR-0301 item 4: two blocks side by side have two names on each plane, and one name gives a part of the edge only.
+    [NativeManifoldFact]
+    public async Task An_Edge_That_Goes_On_Under_Another_Name_Is_Refused_With_That_Reason()
+    {
+        using var objects = new PlantedObjects();
+        var first = await objects.Made(new CreateBoxCommand { SizeX = 50, SizeY = 20, SizeZ = 20 });
+        var second = await objects.Made(new CreateBoxCommand { SizeX = 50, SizeY = 20, SizeZ = 20 });
+        var both = await objects.Joined(first, await objects.Moved(second, 50, 0, 0));
+        foreach (var box in new[] { first, second })
+        {
+            var edge = $"{Face(box, "+y")},{Face(box, "+z")}";
+            await Refused(objects, both, edge, 2, DiagnosticCodes.EdgeInvalid);
+            var result = await objects.Session.Apply(new ChamferEdgesCommand { BodyId = both, Edges = edge, Size = 2 });
+            Assert.Contains("other names", result.Error!.Message, StringComparison.Ordinal);
+        }
+
+        // The way of docs/limits.md: each block takes its cut before the union.
+        Guid[] cuts = [await objects.Made(new CreateBoxCommand { SizeX = 50, SizeY = 20, SizeZ = 20 }), await objects.Made(new CreateBoxCommand { SizeX = 50, SizeY = 20, SizeZ = 20 })];
+        for (var i = 0; i < 2; i++)
+            cuts[i] = await objects.Made(new ChamferEdgesCommand { BodyId = cuts[i], Edges = $"{Face(cuts[i], "+y")},{Face(cuts[i], "+z")}", Size = 2 });
+        Assert.Equal(40000 - 200, await Volume(objects.Session, await objects.Joined(cuts[0], await objects.Moved(cuts[1], 50, 0, 0))), 6);
+    }
+
+    // ADR-0301 item 4: a torus gives no curve, and one flat facet of it is still a curved face.
+    [NativeManifoldFact]
+    public async Task The_Face_Of_A_Torus_Is_Curved()
+    {
+        using var objects = new PlantedObjects();
+        var torus = await objects.Made(new CreateTorusCommand { Radius = 30, TubeRadius = 10 });
+        Assert.True(await objects.Session.Read((document, _) => FlatCut.Curved(KernelWalk.Of(SectionView.Live(document)), torus)(new FaceTag(torus, "surface"))));
+    }
+
     // The faces of a turned sketch are not exact numbers. The cut has its volume, on a placed body too, and the body keeps its name.
     [NativeManifoldFact]
     public async Task A_Turned_And_Placed_Body_Takes_The_Cut()
@@ -288,6 +367,10 @@ public sealed class ChamferTests
         var cut = await objects.Made(new ChamferEdgesCommand { BodyId = body, Edges = $"{Face(body, "side", sides[0])},{Face(body, "end")}|{Face(body, "side", sides[0])},{Face(body, "side", sides[1])}", Size = 1.5 });
 
         Assert.Equal((800 * 7.3) - (1.125 * 47.3) + (1.5 * 1.5 * 1.5 / 3), await Volume(objects.Session, cut), 6);
+        // The exact corners are the same on each system (order.md, group H: a hash inside a unit test until the next change of the probe).
+        var corner = await objects.Session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), cut).Solid!.Polygons.SelectMany(piece => piece.Vertices)
+            .Select(vertex => vertex.ToDoubles()).Select(p => FormattableString.Invariant($"{p.X:R} {p.Y:R} {p.Z:R}")).Distinct().Order(StringComparer.Ordinal).ToList());
+        Assert.Equal("541C81CB08CF1A80", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', corner))))[..16]);
         Assert.Equal("Bar", await objects.Session.Read((document, _) => document.Bodies.Single().Name));
     }
 
@@ -295,22 +378,24 @@ public sealed class ChamferTests
     [NativeManifoldFact]
     public async Task A_New_Size_With_No_Room_Keeps_The_Last_Solid()
     {
+        // The message enters the Document, so it has the same digits on each computer.
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
         using var objects = new PlantedObjects();
         var box = await Box(objects);
-        var body = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = $"{Face(box, "+y")},{Face(box, "+z")}", Size = 20 });
+        var body = await objects.Made(new ChamferEdgesCommand { BodyId = box, Edges = $"{Face(box, "+y")},{Face(box, "+z")}", Size = 19.5 });
 
-        var result = await objects.Session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 100, SizeY = 60, SizeZ = 20 });
+        var result = await objects.Session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 100, SizeY = 60, SizeZ = 19.5 });
 
         Assert.Equal(CommandStatus.Applied, result.Status);
         var fault = await objects.Session.Read((document, _) => document.Bodies.Single().Fault);
         Assert.Equal(DiagnosticCodes.FeatureSizeRebuildFailed, fault?.Code);
-        Assert.Contains("does not have more than 20 mm", fault!.Message, StringComparison.Ordinal);
+        Assert.Contains("does not have more than 19.5 mm", fault!.Message, StringComparison.Ordinal);
         var mesh = await objects.Asked<Tessellation>(new GetTessellationQuery { BodyId = body });
-        Assert.Equal(160000, ManifoldTessellationTests.SignedVolume(mesh), 6);
+        Assert.Equal(180000 - 19012.5, ManifoldTessellationTests.SignedVolume(mesh), 6);
 
         await objects.Session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 100, SizeY = 60, SizeZ = 25 });
         Assert.Null(await objects.Session.Read((document, _) => document.Bodies.Single().Fault));
-        Assert.Equal(150000 - 20000, await Volume(objects.Session, body), 6);
+        Assert.Equal(150000 - 19012.5, await Volume(objects.Session, body), 6);
     }
 
     // ADR-0301 item 7: two names can share one plane. The cut then removes the whole face of one name, and a datum on it gets a fault.

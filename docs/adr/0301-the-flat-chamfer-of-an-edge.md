@@ -46,15 +46,19 @@ command names an edge of a body: a reference of ADR-0052 names an edge of a box 
 3. **The name of the new face.** It has the feature of the step, the element `chamfer`, and an item that comes from the name of the edge only
    (version 5 of RFC 9562). So the face keeps its name when a later command changes the size or the list of the step.
 4. **The edge.** The two faces are flat and meet on one straight part. No such edge, a curved face, or two parts give `E-EDGE-INVALID`. One name cannot
-   say which part the person means.
+   say which part the person means. The face of a sphere or of a torus is curved, also when one flat facet of it is left.
 5. **The law.** The step makes a cut only when each point below is true for the body before the step:
-   1. the edge is an outside edge, and no curved face is at the edge or at its ends, else `E-EDGE-INVALID`. A body of an STL file gives this code too;
+   1. the edge is an outside edge, no curved face is at the edge or at its ends, and the edge does not go on between faces with other names, else
+      `E-EDGE-INVALID`. A body of an STL file gives this code too;
    2. the two faces are square to each other, and each end is one outside corner of three square faces, else `E-EDGE-CORNER`;
    3. each of the two faces has more than the size beside the whole edge, and two cuts with no common corner stay apart, else `E-EDGE-NO-ROOM`. A cut that
       takes exactly the whole face is refused;
-   4. the matter of the cut is all there, and nothing else is within 1/64 of the size outside it, else `E-EDGE-NO-ROOM`.
+   4. no other face of the body is in the cut or within 1/64 of the size around it, on the side of the cut too, else `E-EDGE-NO-ROOM`. So a hollow never
+      touches the cut, and the wall between them has a thickness. The test reads the faces and not a volume, because a corner that touches the cut
+      changes no volume;
+   5. the size is at least 0.001 mm, else `E-GEOM-INVALID-PARAM`. The backend and a STEP file cannot keep the corners of a smaller cut apart.
 
-   A test of a direction, an area or a volume accepts a relative error of 1e-9, because the faces of a turned sketch come from doubles.
+   A test of a direction or of an area accepts a relative error of 1e-9, because the faces of a turned sketch come from doubles.
 6. **The cut.** The tool of an edge is a prism with a triangle as its section. It goes 1/64 of the size outside the body, so none of its faces is on a face
    of the body. The owned kernel joins the tools and subtracts them one time, with rational numbers. The backend subtracts them one by one. Two or three
    chosen edges can meet at a corner: each cut goes to the end of its edge, and the common part leaves one time.
@@ -68,6 +72,8 @@ command names an edge of a body: a reference of ADR-0052 names an edge of a box 
 - **The edges of ADR-0051, as `+x-z`.** They name an edge of one box or one extrude. An edge between two features, as after a cut, has no such name.
 - **An index of an edge.** It changes when the body changes.
 - **Accept a corner that is not square.** The case RND-42 refuses it, and `docs/limits.md` opens square corners only.
+- **Take the whole edge when two features have a face on one plane**, as after a union of two blocks side by side. One name then changes an edge of
+  another feature too. It is refused with its reason, and row B3.4 can decide with the window.
 - **Accept the two parts of an edge that a slot cuts.** One tap must change one edge (`screens.md` C27). A later version can add a point to the name.
 
 ## Consequences
@@ -75,7 +81,8 @@ command names an edge of a body: a reference of ADR-0052 names an edge of a box 
 **Good:** one form of an edge for the chamfer, the round and the rows after them. A cut is right, or it is refused with its reason. An old project does not
 change.
 
-**Bad:** a version of the app before this row refuses a file that holds `ChamferEdges`. A second chamfer step at a corner that a first step cut is
+**Bad:** a version of the app before this row refuses a file that holds `ChamferEdges`. An edge along two features with their faces on one plane
+is refused. A second chamfer step at a corner that a first step cut is
 refused: the two edges must be in one step. A body with a round hole gives the volume of its facets after a chamfer, and `GetMassProperties` says so.
 
 ## History

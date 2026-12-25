@@ -33,6 +33,7 @@ writes:
     - Design.Core/ShapeSteps/EdgeName.cs
     - Design.Core/ShapeSteps/SquareEdge.cs
     - Design.Core/ShapeSteps/ShapeStepList.cs
+    - Design.Core/ShapeSteps/SurfaceStep.cs
     - Design.Core/Sketch/FaceGone.cs
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Design.Tests/Rounds/ChamferTests.cs
@@ -97,3 +98,4 @@ One command cuts straight square edges of a body with a flat chamfer, and refuse
 ## Progress
 
 - 2026-12-25: opened on the branch `b3-1-chamfer`, from main at v0.666. The command, its step, ADR-0301 and the cases.
+- 2026-12-25: the review found one critical fault: a hollow that touches the cut was accepted. It is corrected with its tests, and so are its other findings.

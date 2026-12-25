@@ -47,7 +47,9 @@ A person who copies only the project file does not copy the results of its calcu
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
 
 `ChamferEdges` takes a straight outside edge between two flat square faces, with a square corner at each end, and refuses each other edge with
-its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too (ADR-0301).
+its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too. An edge that goes on along a second
+feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
+union. The smallest size is 0.001 mm (ADR-0301).
 
 **Promise 9, nothing in silence.**
 

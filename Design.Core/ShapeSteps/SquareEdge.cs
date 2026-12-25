@@ -1,3 +1,4 @@
+using static System.FormattableString;
 using Design.Contracts.Geometry;
 using Design.Core.Commands;
 using Design.Core.Queries;
@@ -102,17 +103,15 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             for (var j = i + 1; j < edges.Count; j++)
             {
                 if (!edges[i].Meets(edges[j]) && PlanarBoolean.Intersect(edges[i].Prism(wide, Rational.Zero), edges[j].Prism(wide, Rational.Zero)) is not null)
-                    return (DiagnosticCodes.EdgeNoRoom, $"The cuts of {size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them.");
+                    return (DiagnosticCodes.EdgeNoRoom, Invariant($"The cuts of {size} mm on the edges '{edges[i].Name}' and '{edges[j].Name}' need more than the body has between them."));
             }
         }
 
-        // The cut takes exactly the matter of its own prisms: all of it is there, and the margin of the tool touches no other part of the body.
+        // No other face of the body comes into the cut or its margin, so the tool takes exactly the matter between the two faces.
         foreach (var edge in edges)
         {
-            var (inside, tool) = (edge.Prism(Rational.FromDouble(size), Rational.Zero), edge.Prism(Rational.FromDouble(size), Margin(size)));
-            var whole = inside.Volume();
-            if (!Near(PlanarBoolean.Intersect(solid, inside)?.Volume(), whole) || !Near(PlanarBoolean.Intersect(solid, tool)?.Volume(), whole))
-                return (DiagnosticCodes.EdgeNoRoom, $"Another part of the body, or a hollow, is in the way of a cut of {size} mm on the edge '{edge.Name}'.");
+            if (edge.OtherFace(solid, size))
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {size} mm on the edge '{edge.Name}'."));
         }
 
         return null;
@@ -162,13 +161,17 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
     {
         var pieces = solid.Polygons.Where(piece => piece.Plane.Side(point) == 0 && HoleTool.Inside(piece, point)).ToList();
         var (x, y, z) = point.ToDoubles();
-        var at = $"At the end ({x}, {y}, {z}) of the edge '{Name}'";
+        var at = Invariant($"At the end ({x}, {y}, {z}) of the edge '{Name}'");
         if (pieces.FirstOrDefault(piece => curved(piece.Tag) || MeasureTarget.IsCurved(solid, piece.Tag)) is { } arc)
             return (DiagnosticCodes.EdgeInvalid, $"{at}, the body goes on with the curved face '{arc.Tag}'.");
+        if (GoesOn(First, In1) && GoesOn(Second, In2))
+            return (DiagnosticCodes.EdgeInvalid, $"{at}, the edge goes on between faces with other names, because two features have a face on one plane. One name gives a part of the edge only.");
         Vector3R[] normals = [First.Normal, Second.Normal, outward];
         return pieces.All(piece => normals.Any(normal => Same(piece.Plane.Normal, normal)) && piece.Vertices.All(vertex => normals.All(normal => Behind(vertex - point, normal))))
             ? null
             : (DiagnosticCodes.EdgeCorner, $"{at}, the corner is not one outside corner of three square faces.");
+
+        bool GoesOn(PlaneR plane, Vector3R inward) => pieces.Any(piece => piece.Plane == plane && piece.Vertices.Any(vertex => (vertex - point).Dot(outward).Sign > 0) && piece.Vertices.All(vertex => Behind(vertex - point, -inward)));
     }
 
     // Each of the two faces has more than the size beside the whole edge. Two faces with two names on one plane count as one.
@@ -191,10 +194,40 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             }
 
             if (!Near(area, strip.Sign < 0 ? -strip : strip))
-                return (DiagnosticCodes.EdgeNoRoom, $"The face '{tag}' does not have more than {size} mm beside the whole edge '{Name}'.");
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"The face '{tag}' does not have more than {size} mm beside the whole edge '{Name}'."));
         }
 
         return null;
+    }
+
+    // True when a face of the body, other than the two faces and the faces across the two ends, comes into the cut or into the margin on any side
+    // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum.
+    private bool OtherFace(KernelSolid solid, double size)
+    {
+        var (margin, wide, along) = (Margin(size), Rational.FromDouble(size) * Room, End - Start);
+        var (length, squared1, squared2) = (along.Dot(along), In1.Dot(In1), In2.Dot(In2));
+        var beyond = margin * Along.Dot(along);
+        var deep = Rational.FromDouble(size) + margin;
+        Rational X(Vector3R p) => (p - Start).Dot(In1) / squared1;
+        Rational Y(Vector3R p) => (p - Start).Dot(In2) / squared2;
+        var sides = new Func<Vector3R, Rational>[]
+        {
+            p => X(p) + margin, p => Y(p) + margin, p => wide - X(p), p => wide - Y(p), p => deep - X(p) - Y(p),
+            p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along),
+        };
+        return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && Comes(piece));
+
+        bool Comes(KernelPolygon piece)
+        {
+            IReadOnlyList<Vector3R>? part = piece.Vertices;
+            foreach (var side in sides)
+                part = part is null ? null : CurvedDistance.Clip(part, side)?.Vertices;
+            return part is { Count: > 2 };
+        }
+
+        // The faces across an end have the rounding of a turned body.
+        bool Across(KernelPolygon piece, Vector3R end, Vector3R outward)
+            => Same(piece.Plane.Normal, outward) && piece.Vertices.All(vertex => (vertex - end).Dot(along) is var gap && gap * gap <= Tolerance * Tolerance * length * length);
     }
 
     private bool Meets(SquareEdge other) => Start == other.Start || Start == other.End || End == other.Start || End == other.End;

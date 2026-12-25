@@ -54,8 +54,8 @@ public sealed class ChamferEdgesCommandHandler : ICommandHandler, ICommandEncode
     public Task<CommandHandlerResult> Handle(Command command, Document document, IGeometryBackend backend, CancellationToken ct)
     {
         var chamfer = (ChamferEdgesCommand)command;
-        if (!(double.IsFinite(chamfer.Size) && chamfer.Size > 0))
-            return Failure(DiagnosticCodes.GeomInvalidParam, "ChamferEdges requires a size that is finite and greater than zero.");
+        if (!(double.IsFinite(chamfer.Size) && chamfer.Size >= FlatCut.LeastSize))
+            return Failure(DiagnosticCodes.GeomInvalidParam, "ChamferEdges requires a size that is finite and at least 0.001 mm.");
         if (EdgeName.Read(chamfer.Edges).Fault is { } fault)
             return Failure(DiagnosticCodes.GeomInvalidParam, fault);
 
@@ -70,7 +70,7 @@ public sealed class ChamferEdgesCommandHandler : ICommandHandler, ICommandEncode
         if (local is null)
             return Failure(DiagnosticCodes.GeomFacesFailed, $"The owned kernel cannot build the body '{operand.Handle.Id}': {reason}");
 
-        var (edges, code, message) = FlatCut.Edges(chamfer, local, KernelProjection.CurvesOf(KernelWalk.Of(document), chamfer.BodyId).ContainsKey);
+        var (edges, code, message) = FlatCut.Edges(chamfer, local, FlatCut.Curved(KernelWalk.Of(document), chamfer.BodyId));
         if (edges is null)
             return Failure(code!, message!);
 

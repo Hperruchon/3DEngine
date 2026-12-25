@@ -44,7 +44,7 @@ internal sealed class ChamferStep(ChamferEdgesCommand chamfer) : LaterStep(chamf
         var (body, reason) = run.Kernel(chamfer.BodyId);
         if (body is null)
             return (handle, false, $"the ChamferEdges '{handle}': {reason}");
-        var (edges, _, message) = FlatCut.Edges(chamfer, body, KernelProjection.CurvesOf(run.After, chamfer.BodyId).ContainsKey);
+        var (edges, _, message) = FlatCut.Edges(chamfer, body, FlatCut.Curved(run.After, chamfer.BodyId));
         return edges is null
             ? (handle, false, $"the ChamferEdges '{handle}': {message}")
             : Regeneration.Solids.Call(handle, key, () => FlatCut.Run(extrude, boolean, source, key, edges, chamfer.Size));
