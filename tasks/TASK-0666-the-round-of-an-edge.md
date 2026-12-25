@@ -1,7 +1,7 @@
 ---
 id: 0666
 title: A command makes a round on the edges of a body
-status: Active
+status: Done
 phase: B3.2
 opened: 2026-12-25
 depends-on: [0662]
@@ -102,12 +102,29 @@ One command rounds straight square edges of a body with one radius, and refuses 
 
 ## Acceptance criteria
 
-- [ ] 3 mm on an edge of 30 mm removes 57.942 mm³ true, and 58.283 mm³ with facets.
-- [ ] The STEP file holds one true cylinder, on a turned body too.
-- [ ] A new size of the box, undo, redo, and a save with an open give the values of RND-13.
-- [ ] Each refusal of the cases gives its code, and the Document does not change.
-- [ ] No check gives a word "good" from the face of a round.
-- [ ] Each old project opens with the same design, and the determinism hash does not change.
+- [x] 3 mm on an edge of 30 mm removes 57.942 mm³ true, and 58.283 mm³ with facets.
+- [x] The STEP file holds one true cylinder, on a turned body too.
+- [x] A new size of the box, undo, redo, and a save with an open give the values of RND-13.
+- [x] Each refusal of the cases gives its code, and the Document does not change.
+- [x] No check gives a word "good" from the face of a round.
+- [x] Each old project opens with the same design, and the determinism hash does not change.
+
+## Outcome
+
+`RoundEdges` rounds straight square edges, and each other edge is refused with its reason. The author of the project sees four choices in
+`docs/fr/choix-faits-sans-toi.md`.
+
+## Method
+
+The cases were written before the code, and no case changed. Each part of the law and each reader of a radius had a planted fault, and each one makes a test fail. Two
+passed first: one showed a line of code that nobody needed, and it is removed. The other one got its test.
+
+Weakest: the STEP file where two cylinders meet. One of them stays planes there. The room around a cut is the second one: its proof is by cases and by random bodies.
+
+Self-review: another agent read the diff and calculated RND-11 and RND-64 again by itself, with the same values. It found two high and three low findings. Its
+second look found one critical, one medium and one low finding in the correction. The third look was by a new agent, because a restart of the PC stopped the first one. It found
+one medium and two low findings: the room did not count the true circle of a groove in the end face or in a wall. It also opened 1,208 files with chamfers that the
+code of v0.672 wrote, and each one gave the same body. Each finding is corrected or is in R-0110. The agent accepts ADR-0304 with this correction and its test.
 
 ## Progress
 
@@ -118,3 +135,5 @@ One command rounds straight square edges of a body with one radius, and refuses 
   of a turned body were refused. Each one is corrected with its test.
 - 2026-12-25: the second look found one critical and one medium finding in the correction. A stricter law of the chamfer stopped the open of a file since
   v0.672, so only the round counts the true circle of a hole. The distance is larger now where a circle meets a face at a small angle.
+- 2026-12-25: a restart of the PC stopped the work. The working copy held a planted fault that nobody had restored, and a test showed it. It is restored.
+- 2026-12-25: the third look found that a shallow groove in the end face or in a wall was not counted. It is corrected with its tests. The task is closed.

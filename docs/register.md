@@ -141,7 +141,7 @@ Exit: another agent or the owner accepts the new binaries, a task follows the st
 adds a length of thread that does not exist. The body must also have no matter on the axis there, so the case is rare. An arc of an
 extrude has had this fault since ADR-0256. TASK-0807 changed this file at the same time, so TASK-0666 did not correct it.
 The true circle of a hole goes past its facets by 0.0012 of the radius, and more at a shallow groove. When an edge or the slope of a chamfer is
-nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case, but a file can hold a chamfer there,
+nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case beside its cut, but a file can hold a chamfer there,
 and a hole can come after the cut.
 Exit: `Holes` reads only a face that turns inward, with a test of a round on the axis of a screw. The STEP export keeps the facets of a hole whose circle
 crosses another edge, with a test of a chamfer beside a hole.

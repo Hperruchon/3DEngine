@@ -256,18 +256,19 @@ public sealed class RoundTests
 
     // ADR-0304 item 4: the facets of this hole stop 0.004 before the end of the cut, and its true circle goes 0.02 past it. A hole that is turned by
     // half a chord has the middle of a facet there. A groove of 0.1 in the face +y has facets that stop 0.16 before the end of the cut, and its true
-    // circle goes 0.1 past it. A little farther away, the round is good. The last groove ends on a facet that is almost parallel to the face, where the
-    // circle is less than one chord away.
+    // circle goes 0.1 past it. A little farther away, the round is good. The last two grooves end on a facet that is almost parallel to the face, where
+    // the circle is less than one chord away: with a radius of 400, almost one full chord.
     [NativeManifoldTheory]
     [InlineData(27.02, 30, Math.PI / 64, false)]
     [InlineData(26.97, 30, Math.PI / 64, true)]
     [InlineData(45.1025, 49.9, 0.0375, false)]
     [InlineData(44.6, 49.9, 0.0375, true)]
     [InlineData(44.5, 49.97591, 0.0543234, true)]
-    public async Task The_True_Circle_Of_A_Hole_Counts(double x, double y, double turn, bool good)
+    [InlineData(27.475726082456635, 429.5183198217689, 0.04909438521234052, false, 400)]
+    public async Task The_True_Circle_Of_A_Hole_Counts(double x, double y, double turn, bool good, double radius = 20)
     {
         using var objects = new PlantedObjects();
-        var tool = await objects.Made(new CreateCylinderCommand { Radius = 20, Height = 40 });
+        var tool = await objects.Made(new CreateCylinderCommand { Radius = radius, Height = 40 });
         tool = await objects.Moved(await objects.Made(new RotateCommand { BodyId = tool, Qw = Math.Cos(turn / 2), Qx = 0, Qy = 0, Qz = Math.Sin(turn / 2) }), x, y, 0);
         var box = await Box(objects);
         var body = await objects.Cut(box, tool);
@@ -279,6 +280,40 @@ public sealed class RoundTests
         // Behind the round too: the margin of a radius of 1 ends at 1/64, and this point is 0.02 from the round.
         var (near, more) = (new Rational(1, 1) - (Rational.FromDouble(0.98) * Rational.FromDouble(Math.Sqrt(0.5))), new Rational(1, 100));
         Assert.Equal((false, true), (new RoundSection(1).Takes(near, near, Rational.Zero), new RoundSection(1).Takes(near, near, more)));
+    }
+
+    // ADR-0304 item 4: a shallow groove in another flat face than the two of the edge. The first two are in the face across the end of the edge: the
+    // facets stop 0.16 before the end of the cut, and the true circle goes 0.1 past it or stays 0.4 before it. The third one is in the wall of a pocket
+    // that starts 0.001 after the cut, and its true circle goes 0.02 into it.
+    [NativeManifoldTheory]
+    [InlineData(false, 25.1025, false)]
+    [InlineData(false, 24.6, true)]
+    [InlineData(true, 30, false)]
+    public async Task The_True_Circle_Of_A_Groove_In_Another_Face_Counts(bool wall, double y, bool good)
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        var body = box;
+        var chord = Math.PI / 32;
+        var turn = wall ? 0.0005 - (chord / 2) : 0.0375;
+        var tool = await objects.Made(new CreateCylinderCommand { Radius = 20, Height = 200 });
+        tool = await objects.Made(new RotateCommand { BodyId = tool, Qw = Math.Cos(turn / 2), Qx = 0, Qy = 0, Qz = Math.Sin(turn / 2) });
+        if (wall)
+        {
+            body = await objects.Cut(box, await objects.Moved(await objects.Made(new CreateBoxCommand { SizeX = 20, SizeY = 40, SizeZ = 100 }), 36.999, 25, 0));
+            var deep = (20 * (1 - Math.Cos((chord / 2) - 0.0005))) + 0.00001;
+            tool = await objects.Moved(tool, 26.999 + deep, y, 0);
+        }
+        else
+        {
+            tool = await objects.Moved(await objects.Made(new RotateCommand { BodyId = tool, Qw = 0.5, Qx = 0.5, Qy = 0.5, Qz = 0.5 }), 0, y, 34.9);
+        }
+
+        body = await objects.Cut(body, tool);
+
+        var result = await objects.Session.Apply(new RoundEdgesCommand { BodyId = body, Edges = Edge(box, "+x", "+y"), Radius = 3 });
+
+        Assert.Equal(good ? null : DiagnosticCodes.EdgeNoRoom, result.Error?.Code);
     }
 
     // ADR-0301 item 5: a turn leaves the last digits of a double in each face, and each edge of the box stays an edge of the law.

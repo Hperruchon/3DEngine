@@ -105,7 +105,7 @@ row that left is never used again.
 - S2.3 — A wanted motion of linked parts gives the effort of each motor and the force in each joint. v0.680, TASK-1618.
 - S7.1 — One solver finds the pushes of all contacts, stops and motors at one instant. v0.681, TASK-0809.
 - B1.4 — The app names the parts that touch or are near with no function. v0.682, TASK-0664, ADR-0303.
-- B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.675, TASK-0666, ADR-0304.
+- B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.683, TASK-0666, ADR-0304.
 
 ## Track 0 — Foundations
 
@@ -270,7 +270,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B3.0 | Answers of milestone 3. Done at v0.638 (TASK-0650). | 3 |
 | B3.1 | Chamfer of one edge. Done at v0.672 (TASK-0662). | 3 |
-| B3.2 | Round of one edge. Done at v0.675 (TASK-0666). | 3 |
+| B3.2 | Round of one edge. Done at v0.683 (TASK-0666). | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
 

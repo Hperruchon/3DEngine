@@ -16,8 +16,8 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
     // The largest part of a length, an area, a volume or a direction that the rounding of a turned body can change.
     private static readonly Rational Tolerance = new(1, 1_000_000_000);
 
-    // The sine of the smallest angle that Past uses: the bulge of a chord of 1/64 turn divided by this sine is the chord.
-    private static readonly Rational LeastSine = new(1, 81);
+    // The sine of the smallest angle that Past uses: the bulge of a chord of 1/64 turn divided by this sine is a little more than the chord.
+    private static readonly Rational LeastSine = new(1, 82);
 
     public double Length => Root(End - Start);
 
@@ -224,6 +224,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         var beyond = section.Margin * Along.Dot(along);
         Rational X(Vector3R p) => (p - Start).Dot(In1) / squared1;
         Rational Y(Vector3R p) => (p - Start).Dot(In2) / squared2;
+        IReadOnlyList<PlaneR> flats = section.CountsCircles ? [.. solid.Polygons.Where(piece => curved(piece.Tag) is null).Select(piece => piece.Plane).Distinct()] : [];
         return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && section.Regions.Any(region => Comes(piece, region)));
 
         bool Comes(KernelPolygon piece, IReadOnlyList<(Rational A, Rational B, Rational C)> region)
@@ -236,12 +237,13 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
             return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p), more));
         }
 
-        // How far the true circle can go past the facet. Where the facet ends on one of the two faces with a small angle, as at a shallow groove, the
-        // circle meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord.
+        // How far the true circle can go past the facet. Where the facet ends on a flat face with a small angle, as at a shallow groove, the circle
+        // meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord. The face can be any flat face of the
+        // body: one of the two faces, a face across an end, or a wall beside the cut.
         Rational Past(KernelPolygon piece, Rational bulge)
         {
             var past = bulge;
-            foreach (var face in new[] { First, Second }.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
+            foreach (var face in flats.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
             {
                 var sine = Rational.FromDouble(Root(Unit(piece.Plane.Normal).Cross(Unit(face.Normal))));
                 past = new[] { past, bulge / (sine > LeastSine ? sine : LeastSine) }.Max();
