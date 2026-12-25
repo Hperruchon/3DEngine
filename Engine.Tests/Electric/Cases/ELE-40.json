@@ -1,0 +1,122 @@
+{
+  "case": "ELE-40",
+  "title": "Bend of a free wire",
+  "source": "electronique, case 40; 4.15",
+  "rows": ["S6.3"],
+  "checked": "two calculations with separate programs, which agree to the last digit written here. One minimised the bending energy in up to 1600 parts, the other shot the differential equation",
+  "notes": [
+    "The sheet writes 12.65 mm for the natural shape of layout 1. Two methods give 12.642.",
+    "The sheet writes 118.814 mm for layout 3. That gives 33.999868 mm, which is below 34, so the exact length is used here.",
+    "The sheet gives 1.65 as the largest ratio and does not write its set of shapes. A set of 600 general shapes gives 1.718, and a search gives 1.769 (length 2.0172 times the distance, clamps at -84.98 and -129.71 degrees). There, two natural shapes with another number of turns have almost the same energy (22.7936 and 22.7949). With the same number of turns in the two shapes, the largest ratio found is 1.655. A search proves no maximum, so S6.3 tests the limit 2 on its own shapes."
+  ],
+  "given": [
+    { "name": "bend radius of AWG 22", "value": 17, "unit": "mm" },
+    { "name": "clamps up and down", "value": "both clamps have the same direction, at right angles to the line between them: the wire goes up at one and comes down at the other" },
+    { "name": "clamps in line", "value": "both clamps have the direction of the line between them" },
+    { "name": "layout 1", "value": "up and down, 60 mm apart, wire of 79.407 mm" },
+    { "name": "layout 2", "value": "up and down, 60 mm apart, wire of 94.248 mm" },
+    { "name": "layout 3", "value": "up and down, 80 mm apart, wire of 12 + 34*pi = 118.81415022205297 mm" },
+    { "name": "layout 4", "value": "in line, 60 mm apart, wire of 75 mm" },
+    { "name": "layout 5", "value": "up and down, 80 mm apart, wire of 118.8 mm" }
+  ],
+  "answers": [
+    {
+      "name": "layout 1: radius of the arcs",
+      "unit": "mm",
+      "value": 16.999933942,
+      "tolerance": 0.000001,
+      "sheet": "17",
+      "how": "(L - d)/(pi - 2), at most d/2 = (79.407 - 60)/1.141592654"
+    },
+    {
+      "name": "layout 1: smallest radius of the natural shape",
+      "unit": "mm",
+      "value": 12.642187,
+      "tolerance": 0.001,
+      "sheet": "12.65",
+      "how": "the elastica; only the test script of S6.3 calculates it, never the app"
+    },
+    { "name": "layout 1: word", "verdict": "depends", "how": "The arcs are below 17, and the clamps are nearer than 4*17 = 68 mm, so no rule proves \"refused\"." },
+    {
+      "name": "layout 2: radius of the arcs",
+      "unit": "mm",
+      "value": 30,
+      "tolerance": 0.000001,
+      "sheet": "30",
+      "how": "d/2 is the limit: 94.248 - 60 = 34.248, and 34.248/1.141592654 = 30.0002"
+    },
+    {
+      "name": "layout 2: smallest radius of the natural shape",
+      "unit": "mm",
+      "value": 29.9999,
+      "tolerance": 0.001,
+      "how": "the elastica"
+    },
+    { "name": "layout 2: word", "verdict": "depends", "how": "30 is between 17 and 34." },
+    {
+      "name": "layout 3: radius of the arcs",
+      "unit": "mm",
+      "value": 34,
+      "tolerance": 0.000001,
+      "sheet": "34",
+      "how": "(12 + 34*pi - 80)/(pi - 2) = 34*(pi - 2)/(pi - 2)"
+    },
+    {
+      "name": "layout 3: smallest radius of the natural shape",
+      "unit": "mm",
+      "value": 29.993446,
+      "tolerance": 0.001,
+      "how": "the elastica"
+    },
+    { "name": "layout 3: word", "verdict": "good", "how": "34 is at least 2*17. Equal to the limit is permitted, with the comparison of 4.4." },
+    {
+      "name": "layout 4: radius of the three arcs",
+      "unit": "mm",
+      "value": 16.576746,
+      "tolerance": 0.00001,
+      "sheet": "16.6",
+      "how": "sin(a)/a = 60/75 gives a = 1.131103 rad, then r = 75/(4a)"
+    },
+    {
+      "name": "layout 4: smallest radius of the natural shape",
+      "unit": "mm",
+      "value": 12.821441,
+      "tolerance": 0.001,
+      "sheet": "12.8",
+      "how": "the elastica"
+    },
+    { "name": "layout 4: word", "verdict": "depends", "how": "No shape of radius 17, and the clamps are nearer than 68 mm." },
+    {
+      "name": "layout 5: radius of the arcs",
+      "unit": "mm",
+      "value": 33.987605,
+      "tolerance": 0.00001,
+      "how": "(118.8 - 80)/(pi - 2)"
+    },
+    { "name": "layout 5: word", "verdict": "depends", "how": "The radius is just below 34." },
+    {
+      "name": "property: radius of the best arcs divided by the smallest radius of the natural shape, for each shape in the plane",
+      "unit": "1",
+      "atMost": 2,
+      "sheet": "at most 1.65",
+      "how": "The factor 2 of the rule \"bon\" rests on it. See the notes."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "A length above the shortest path of radius 17 gives \"good\".",
+      "name": "layout 2: word",
+      "verdict": "good"
+    },
+    {
+      "error": "The same.",
+      "name": "layout 4: word",
+      "verdict": "good"
+    },
+    {
+      "error": "The comparison is strict (above 34).",
+      "name": "layout 3: word",
+      "verdict": "depends"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "case": "ELE-37",
+  "title": "Distance of two clamps on each side of a joint",
+  "source": "electronique, case 37; 4.15",
+  "rows": ["S6.3"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "distance of each clamp to the axis", "value": 20, "unit": "mm" }
+  ],
+  "answers": [
+    {
+      "name": "straight distance at 60 degrees",
+      "unit": "mm",
+      "value": 20,
+      "tolerance": 0.001,
+      "sheet": "20.000",
+      "how": "2 * 20 * sin(60/2 degrees)"
+    },
+    {
+      "name": "straight distance at 90 degrees",
+      "unit": "mm",
+      "value": 28.284271247,
+      "tolerance": 0.001,
+      "sheet": "28.284",
+      "how": "2 * 20 * sin(90/2 degrees)"
+    },
+    {
+      "name": "straight distance at 180 degrees",
+      "unit": "mm",
+      "value": 40,
+      "tolerance": 0.001,
+      "sheet": "40.000",
+      "how": "2 * 20 * sin(180/2 degrees)"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The arc is used in place of the straight distance.",
+      "name": "straight distance at 90 degrees",
+      "unit": "mm",
+      "value": 31.415926536
+    }
+  ]
+}

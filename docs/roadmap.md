@@ -868,6 +868,8 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
 - B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
 - B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
+- S6.0 — The expected answers of a moving wire and of the power of a motion exist before their code. v0.644, TASK-1602.
+- P0.283 — The test of the emulator waits before Back, so Android does not lose the key. v0.643, TASK-1601.
 - S5.0 — The expected answers of parts, wires and box exist before their code. v0.642, TASK-1611.
 - P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
@@ -1779,7 +1781,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.273 | W1. Old projects open at each test. Track 0. Done at v0.634 (TASK-0800), with generated files only: the folder of the owner has no name yet. | preparation |
 | P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. | preparation |
 | P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
-| P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. | preparation |
+| P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. | preparation |
 | P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. | preparation |
 | P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
@@ -1858,7 +1860,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. | step 7, control |
+| S6.0 | Answers of E5 to E7: cases 36 to 44 and 50. Done at v0.644 (TASK-1602). | step 7, control |
 | S6.1 | Column "Programmer": the four folded lines under the list (Scène, Capteurs, Conditions, Essais), and the full list: group, repeat, wait with a maximum, output. The line Scène is absent until S7.13 brings the floor. | step 7, control |
 | S6.2 | Sensors with names, in the orders. | step 7, control |
 | S6.3 | Wire through a joint, calculation. | step 7, control |

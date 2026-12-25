@@ -20166,3 +20166,42 @@ A review by another agent found no wrong number, 2 medium and 2 low findings. Al
 
 New tests: 0. The test list holds 4376 (2731 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. Run 51704032180 of `e4ded768` on main waits for a machine.
+
+## v0.643 — The test of the emulator waits before Back, so Android does not lose the key (P0.283, TASK-1601)
+
+Run 51438539407 failed at attempt 1 on the emulator: "after the picker: the engine drew no frame in 60 seconds" (entry v0.624). The
+fault was in the test, not in the program. The picker is the activity in front some seconds before its window takes the keys. The
+script pressed Back in that time, and Android lost the key. The picker stayed in front, and no engine came.
+
+- `eng/android/picker-loop.sh` repeats the start, the picker and Back. Run 51703982982 ran it on the emulator of the pipeline.
+- With Back as soon as the picker is in front: 19 of 20 starts gave a new engine, and 1 failed as the old run did. The log of that start
+  says "Dropping KEY event because there is no focused window".
+- With Back after the stop of the activity: 20 of 20 starts gave a new engine. The smoke test after them passed too.
+- The smoke test now waits for the stop of the activity before Back. Android stops the program after the picker is drawn.
+- A failure of the life cycle also gives the activity in front and the life cycle of SDL.
+
+The log of run 51438539407 needs a sign-in, and nobody read it. Its public lines agree with this cause and do not prove it. In the bad run
+of the loop, a second Back after 20 seconds did not bring the program back, and the cause of that is not known. No program changes.
+
+New tests: 1. The test list holds 4377 (2732 in `Engine.Tests`). Two planted faults of two made it fail. A review by another agent of this
+row and of S6.0 found 2 high, 2 medium and 4 low findings. Each one is corrected. Open entries: 3 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low. Run 51686681385 of `c3914885` on main passed.
+
+## v0.644 — The expected answers of a moving wire and of the power of a motion exist before their code (S6.0, TASK-1602)
+
+`Engine.Tests/Electric/Cases/` gets ten files for the rows S6.2, S6.3 and S6.5: `ELE-36` to `ELE-44` and `ELE-50`. Their programmer must
+not change them. No program of the app changes, and no test reads these files yet. Two agents calculated cases 37 to 44 and 50 with
+separate programs, and the numbers agree.
+
+- Below 6 V the STS3215 uses the line of its 6 V row, so cases 42 to 44 have the two lines. With the 6 V line, the chain at 0.8 s has
+  +0.020 V left. With the 7.4 V line, it lacks 0.151 V.
+- The words of case 42 use the weak and the strong motor. At 7.4 V, 0.6 s and 0.5 s are both "ça dépend". The sheet speaks of the
+  motor with no spread.
+- Case 40: the natural shape has a radius of 12.642 mm, and the sheet says 12.65. A wire of 118.814 mm gives 33.99987 mm, below the
+  limit of 34 mm, so the file uses the exact length.
+- The sheet says that the arcs are at most 1.65 times larger than the natural shape. A search found 1.769. The factor 2 of the rule
+  holds in each shape that was tried, and nothing proves it. S6.3 tests it.
+
+New tests: 0. The test list holds 4377 (2732 in `Engine.Tests`). The review is the one of v0.643: it found that two words of case 42 did not
+use the spread, and this is corrected. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
+2 low. Run 51686681385 of `c3914885` on main passed.

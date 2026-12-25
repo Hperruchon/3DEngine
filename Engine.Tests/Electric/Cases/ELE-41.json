@@ -1,0 +1,87 @@
+{
+  "case": "ELE-41",
+  "title": "One servo lifts 200 g",
+  "source": "electronique, case 41; 4.13",
+  "rows": ["S6.5"],
+  "checked": "two calculations with separate programs, which agree to the last digit written here",
+  "given": [
+    { "name": "row of 7.4 V", "value": "2.5 A blocked, 1.9123 N.m, 0.15 A free, 312.5 deg/s" },
+    { "name": "load", "value": "a point of 200 g at 150 mm from the axis, with its inertia m*r*r" },
+    { "name": "g", "value": 9.81, "unit": "m/s2" },
+    { "name": "motion", "value": "a quarter turn from level to vertical: one third speeds up, one third is steady, one third slows down" },
+    { "name": "time", "value": 1, "unit": "s" },
+    { "name": "voltage", "value": 7.4, "unit": "V" }
+  ],
+  "answers": [
+    {
+      "name": "largest torque",
+      "unit": "N.m",
+      "value": 0.326109,
+      "tolerance": 0.0005,
+      "sheet": "0.3261",
+      "how": "at the start: 0.2*9.81*0.15 + 0.2*0.15*0.15*7.068583"
+    },
+    {
+      "name": "high current, peak",
+      "unit": "A",
+      "value": 0.550751,
+      "tolerance": 0.0005,
+      "sheet": "0.5508",
+      "how": "I = I0 + size of T / K, with the constants of case 6"
+    },
+    {
+      "name": "low current, peak",
+      "unit": "A",
+      "value": 0.321973,
+      "tolerance": 0.0005,
+      "sheet": "0.3220",
+      "how": "I * duty, duty = needed voltage / 7.4, from 0 to 1. The need uses the sign of T"
+    },
+    {
+      "name": "high current, mean",
+      "unit": "A",
+      "value": 0.376504,
+      "tolerance": 0.0005,
+      "sheet": "0.3765",
+      "how": "I = I0 + size of T / K, with the constants of case 6"
+    },
+    {
+      "name": "low current, mean",
+      "unit": "A",
+      "value": 0.168978,
+      "tolerance": 0.0005,
+      "sheet": "0.1690",
+      "how": "I * duty, duty = needed voltage / 7.4, from 0 to 1. The need uses the sign of T"
+    },
+    {
+      "name": "high current, root mean square",
+      "unit": "A",
+      "value": 0.406115,
+      "tolerance": 0.0005,
+      "sheet": "0.4062",
+      "how": "I = I0 + size of T / K, with the constants of case 6"
+    },
+    {
+      "name": "low current, root mean square",
+      "unit": "A",
+      "value": 0.193921,
+      "tolerance": 0.0005,
+      "sheet": "0.1940",
+      "how": "I * duty, duty = needed voltage / 7.4, from 0 to 1. The need uses the sign of T"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The inertia of the load is forgotten.",
+      "name": "largest torque",
+      "unit": "N.m",
+      "value": 0.2943
+    },
+    {
+      "error": "The mean is used in place of the root mean square.",
+      "name": "high current, root mean square",
+      "unit": "A",
+      "value": 0.376504
+    }
+  ]
+}
