@@ -35,6 +35,7 @@ Design.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-tr
 Design.Tests.Pipeline.QuickCheckTests | Client.App.Tests Client.Core.Tests
 Design.Tests.Pipeline.WindowsFolderTests | Client.Desktop/Client.Desktop.csproj
 Design.Tests.Mechanics.GroundCaseTests | Design.Tests/Mechanics/Cases/Ground
+Design.Tests.Mechanics.SolidCaseTests | Design.Tests/Mechanics/Cases/Solid
 Design.Tests.Mechanics.Ground.ContactSolverTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run

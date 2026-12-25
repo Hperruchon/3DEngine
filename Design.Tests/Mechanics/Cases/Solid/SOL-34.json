@@ -1,0 +1,63 @@
+{
+  "case": "SOL-34",
+  "title": "Cube with a force and no support",
+  "source": "resistance, case 34; B4",
+  "rows": ["S8.1", "S8.2"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    { "name": "cube", "value": "20 x 20 x 20", "unit": "mm" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "load", "value": "10 N along x, spread evenly on the upper face" },
+    {
+      "name": "held",
+      "value": "nothing. Second case: one corner point in the three directions. Third case: the two ends of one edge in the three directions"
+    },
+    { "name": "count of the free movements", "value": "of the movements of a stiff body, those that the supports do not stop" }
+  ],
+  "answers": [
+    { "name": "cube with no support", "verdict": "refused", "kind": "rule", "how": "the calculation stops" },
+    { "name": "text for the person", "property": "Cette pièce n’est tenue nulle part", "kind": "rule", "how": "the sheet gives the text" },
+    { "name": "cube held at one corner point", "verdict": "refused", "kind": "rule", "how": "it can still turn" },
+    { "name": "cube held at the two ends of one edge", "verdict": "refused", "kind": "rule", "how": "it can still turn round this edge" },
+    { "name": "free movements, no support", "unit": "1", "value": 6, "tolerance": 0, "kind": "formula", "how": "three moves and three turns" },
+    { "name": "free movements, one corner point", "unit": "1", "value": 3, "tolerance": 0, "kind": "formula", "how": "three turns" },
+    { "name": "free movements, two ends of one edge", "unit": "1", "value": 1, "tolerance": 0, "kind": "formula", "how": "one turn" },
+    {
+      "name": "smallest pivot over the largest one, when the program stops",
+      "unit": "1",
+      "atMost": 1e-12,
+      "kind": "rule",
+      "sheet": "pivot below 1e-12 of the largest, or not above 0",
+      "how": "B4. The prototype had -8.9e-10; rounding can also give a small pivot above 0"
+    },
+    {
+      "name": "error of the balance between supports and loads, when the program gives an answer",
+      "unit": "1",
+      "atMost": 0.000001,
+      "kind": "rule",
+      "sheet": "1e-6",
+      "how": "B4, third check"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The program only refuses a pivot that is not above 0. Rounding gives a very small pivot above 0, and it goes on.",
+      "name": "cube with no support",
+      "verdict": "good"
+    },
+    { "error": "The program counts the three moves and forgets the turns.", "name": "free movements, no support", "value": 3, "unit": "1" },
+    { "error": "A point that is held counts as a part that is held.", "name": "cube held at one corner point", "verdict": "good" },
+    {
+      "error": "The supports give no force, and the program does not compare them with the load of 10 N.",
+      "name": "error of the balance between supports and loads, when the program gives an answer",
+      "value": 1,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "The sheet gives no size. The size changes nothing in the words.",
+    "B4 has three checks: a pivot that is not above 0, a pivot below 1e-12 of the largest one, supports that do not balance the loads within 1e-6. One is sufficient to refuse.",
+    "The second and the third case are not in the sheet. They follow from the same rule."
+  ]
+}

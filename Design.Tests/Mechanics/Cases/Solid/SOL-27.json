@@ -1,0 +1,73 @@
+{
+  "case": "SOL-27",
+  "title": "Tongue of the same plate: the largest strain at the hole",
+  "source": "resistance, case 27; A3",
+  "rows": ["S8.6", "S8.13"],
+  "checked": "three agents calculated the free lid and two agents the held lid, each one with its own programs. They agree inside each tolerance. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
+  "given": [
+    {
+      "name": "plate",
+      "value": "x 0 to 104.8, y -31.435 to 31.435, z 0 to 2.4. Two round holes of radius 2 go through it, with their axes at x 71.2, y 12.5 and y -12.5. Two slits go through it from each hole to the end x 104.8: y 12 to 13 and y -13 to -12. The tongue is the material between the slits, y -12 to 12. Its length for the formula is 35.6, from the end of the hole at x 69.2 to x 104.8",
+      "unit": "mm"
+    },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.35, "unit": "1" },
+    {
+      "name": "held, free lid",
+      "value": "the lower face, z 0, on two strips along the sides: y -31.435 to -29.835 and y 29.835 to 31.435, for each x. No movement in the three directions"
+    },
+    {
+      "name": "held, 1 mm behind the root",
+      "value": "the lower face, z 0, on all x 0 to 68.2, for each y. No movement in the three directions. In this second case nothing else is held"
+    },
+    { "name": "load", "value": "1 N in all, along +z, spread evenly on the end face of the tongue: x 104.8, y -12 to 12, z 0 to 2.4" },
+    {
+      "name": "reading",
+      "value": "largest size (absolute value) of a principal strain on the rim of the hole at y 12.5, on the edge with the upper face z 2.4 or with the lower face z 0. Divide it by 1.5 h u / L^2: h = 2.4, L = 35.6, u = mean movement of the loaded end face along z"
+    }
+  ],
+  "answers": [
+    {
+      "name": "peak factor, free lid",
+      "unit": "1",
+      "value": 1.042,
+      "tolerance": 0.0521,
+      "kind": "own-calculation",
+      "sheet": "1.164 and 1.146 on two grids",
+      "how": "three agents, each one with its own program: 1.042, 1.031 and 1.030. The place is x 71.0, y 10.5"
+    },
+    {
+      "name": "peak factor, held 1 mm behind the root",
+      "unit": "1",
+      "value": 1.543,
+      "tolerance": 0.0772,
+      "kind": "own-calculation",
+      "sheet": "1.594 and 1.573 on two grids",
+      "how": "finite elements: 1.535 to 1.564 on five grids, on the upper edge. The second agent: 1.525"
+    },
+    {
+      "name": "peak factor of the law, on the safe side",
+      "unit": "1",
+      "atLeast": 1.7,
+      "kind": "rule",
+      "sheet": "1.7",
+      "how": "the law must stay above each calculated number, and above the numbers of the sheet"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The law takes the factor 1.3 of the round corners of case 20.",
+      "name": "peak factor of the law, on the safe side",
+      "value": 1.3,
+      "unit": "1"
+    },
+    { "error": "No peak: the strain of the formula itself.", "name": "peak factor, held 1 mm behind the root", "value": 1, "unit": "1" }
+  ],
+  "readings": [
+    "THE SHEET DIFFERS HERE. Its 1.146 for the free lid is 10 % above three independent calculations, outside 5 %. The sheet does not say where it reads the strain or how it holds the lid. It says itself that the number still went down on its last grid. Its 1.573 for the held lid agrees.",
+    "The law of 1.7 stays above all these numbers, so the difference changes no word.",
+    "The sheet does not say \"largest size\". The held lid has 1.41 in pull on the lower edge and 1.54 in push on the upper edge. Only the second one agrees with the sheet.",
+    "Each peak is divided by the movement u of its own calculation. The strain is the principal value of the strain tensor.",
+    "It is a test of the program only. It is not the support of a real lid."
+  ]
+}

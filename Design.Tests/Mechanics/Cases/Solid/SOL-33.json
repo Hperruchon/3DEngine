@@ -1,0 +1,109 @@
+{
+  "case": "SOL-33",
+  "title": "Sharp inside corner: no stress exists",
+  "source": "resistance, case 33; B6; S52. Williams 1952 for the power of the stress at a corner",
+  "rows": ["S8.2", "S8.3", "S8.6"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "plate",
+      "value": "x 0 to 100, y 0 to 100, z 0 to 10, without the part x above 50 and y above 50. Sharp inside corner at x 50, y 50",
+      "unit": "mm"
+    },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement along x. Face y 0: none along y. Face z 0: none along z" },
+    { "name": "load", "value": "pull of 1 MPa, outward (+x), on the face x 100, y 0 to 50" },
+    {
+      "name": "grids",
+      "value": "equal bricks of 25, 12.5, 6.25 and 3.125 mm in x and y, one brick in z. 27 nodes for each brick, full integration with 27 points"
+    },
+    { "name": "energy", "value": "half of the work of the load" },
+    { "name": "reading of the peak", "value": "largest von Mises stress of all the integration points of the whole part" }
+  ],
+  "answers": [
+    {
+      "name": "largest stress at the corner",
+      "verdict": "not-verified",
+      "kind": "rule",
+      "how": "no value exists: the app shows no stress number and says that it is not verified"
+    },
+    { "name": "largest stress at the edge of a face that is held in the three directions", "verdict": "not-verified", "kind": "rule", "how": "same rule" },
+    { "name": "largest stress under a force on one point", "verdict": "not-verified", "kind": "rule", "how": "same rule" },
+    {
+      "name": "energy, 25 mm",
+      "unit": "N·mm",
+      "value": 11.5666,
+      "tolerance": 0.012,
+      "kind": "own-calculation",
+      "sheet": "11.5666",
+      "how": "finite elements"
+    },
+    { "name": "energy, 12.5 mm", "unit": "N·mm", "value": 11.6124, "tolerance": 0.012, "kind": "own-calculation", "sheet": "11.6124", "how": "same" },
+    { "name": "energy, 6.25 mm", "unit": "N·mm", "value": 11.6323, "tolerance": 0.012, "kind": "own-calculation", "sheet": "11.6323", "how": "same" },
+    {
+      "name": "energy, 3.125 mm",
+      "unit": "N·mm",
+      "value": 11.6412,
+      "tolerance": 0.012,
+      "kind": "own-calculation",
+      "sheet": "11.6412",
+      "how": "same: the energy settles"
+    },
+    { "name": "peak, 25 mm", "unit": "MPa", "value": 1.398, "tolerance": 0.014, "kind": "own-calculation", "sheet": "1.394", "how": "same" },
+    { "name": "peak, 12.5 mm", "unit": "MPa", "value": 1.684, "tolerance": 0.014, "kind": "own-calculation", "sheet": "1.684", "how": "same" },
+    { "name": "peak, 6.25 mm", "unit": "MPa", "value": 2.073, "tolerance": 0.02, "kind": "own-calculation", "sheet": "2.073", "how": "same" },
+    {
+      "name": "peak, 3.125 mm",
+      "unit": "MPa",
+      "value": 2.6,
+      "tolerance": 0.026,
+      "kind": "own-calculation",
+      "sheet": "2.600",
+      "how": "same: the peak does not settle"
+    },
+    {
+      "name": "growth of the peak when the bricks become two times smaller, very small bricks",
+      "unit": "1",
+      "value": 1.3713,
+      "tolerance": 0.005,
+      "kind": "formula",
+      "sheet": "1.371",
+      "how": "2^(1 - q). q is the smallest positive solution of sin(q x 270 degrees) = q: 0.54448"
+    },
+    {
+      "name": "growth of the peak at the last step",
+      "unit": "1",
+      "atLeast": 1.2,
+      "kind": "rule",
+      "sheet": "more than 20 % is a sharp corner",
+      "how": "2.600 / 2.073 = 1.254"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The program accepts the third grid and shows 2.07 MPa.", "name": "largest stress at the corner", "verdict": "good" },
+    {
+      "error": "The program accepts the edge of the held face.",
+      "name": "largest stress at the edge of a face that is held in the three directions",
+      "verdict": "good"
+    },
+    { "error": "The program accepts the place of the force.", "name": "largest stress under a force on one point", "verdict": "good" },
+    {
+      "error": "The power of a crack, 0.5, in place of the power of the corner.",
+      "name": "growth of the peak when the bricks become two times smaller, very small bricks",
+      "value": 1.41421,
+      "unit": "1"
+    },
+    {
+      "error": "The program compares the third grid with a better one that it never made, and says that the peak settles.",
+      "name": "growth of the peak at the last step",
+      "value": 1,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "The sheet gives no thickness, no support and no reading. 10 mm, the three held faces and the von Mises stress at the integration points give its numbers. Only the first peak differs: 1.398 and not 1.394.",
+    "The peak in the energy test is not a result for a person. It is there to show that it grows.",
+    "Another reading, at the corner itself, gives other numbers that grow in the same way."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "case": "SOL-26",
+  "title": "Tongue of a plate that is glued on two strips: how soft it is",
+  "source": "resistance, case 26; B3",
+  "rows": ["S8.4", "S8.13"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
+  "given": [
+    {
+      "name": "plate",
+      "value": "x 0 to 104.8, y -31.435 to 31.435, z 0 to 2.4. Two round holes of radius 2 go through it, with their axes at x 71.2, y 12.5 and y -12.5. Two slits go through it from each hole to the end x 104.8: y 12 to 13 and y -13 to -12. The tongue is the material between the slits, y -12 to 12. Its length for the formula is 35.6, from the end of the hole at x 69.2 to x 104.8",
+      "unit": "mm"
+    },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.35, "unit": "1" },
+    {
+      "name": "held",
+      "value": "the lower face, z 0, on two strips along the sides: y -31.435 to -29.835 and y 29.835 to 31.435, for each x. No movement in the three directions. Nothing else is held"
+    },
+    { "name": "load", "value": "1 N in all, along +z, spread evenly on the end face of the tongue: x 104.8, y -12 to 12, z 0 to 2.4" },
+    {
+      "name": "reading",
+      "value": "mean movement of the loaded end face along z, divided by 4 P L^3 / (E b h^3) with P = 1 N, L = 35.6, b = 24, h = 2.4 mm"
+    }
+  ],
+  "answers": [
+    {
+      "name": "softness against the clamp formula",
+      "unit": "1",
+      "value": 2.081,
+      "tolerance": 0.0416,
+      "kind": "own-calculation",
+      "sheet": "2.06; 2.057, 2.073 and 2.076 on three grids",
+      "how": "finite elements, three grids and two orders: 2.079 to 2.085. The second agent, with finer grids: 2.091"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "One value for each node place: the two sides of each slit and of each hole move together. The sheet gives 0.143 on its coarse grid. This number is for the plate with no hole and no slit.",
+      "name": "softness against the clamp formula",
+      "value": 0.12,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "The sheet does not give the length of the lid, the strip, the place of the holes or the Poisson number. The length 104.8, the strip 1.6 and the holes come from the old lid of box 1 in objects 3. They give 2.08 to 2.09, inside 2 % of each number of the sheet.",
+    "The Poisson number moves the answer: 2.063 for 0.3 and 2.100 for 0.43.",
+    "It is a test of the program only. It is not the support of a real lid, and it does not say how much a lid holds.",
+    "The sheet asks for a coarse grid with a line in the middle of the slit. This is the case where a program with one value for each place joins the two sides."
+  ]
+}

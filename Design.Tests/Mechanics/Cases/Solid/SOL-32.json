@@ -1,0 +1,67 @@
+{
+  "case": "SOL-32",
+  "title": "Pulled strip with a round hole",
+  "source": "resistance, case 32; B3, B6. Published fit: Peterson, Stress Concentration Factors, hole in a strip of finite width",
+  "rows": ["S8.6", "S8.13"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
+  "given": [
+    { "name": "strip", "value": "x -100 to 100, y -25 to 25, z -5 to 5. Round hole of diameter 20 through it along z, axis at x 0, y 0", "unit": "mm" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "load", "value": "pull of 20 MPa, outward, on the two end faces x -100 and x 100" },
+    { "name": "supports", "value": "six movements only, or the three planes of symmetry" },
+    { "name": "flat strip", "value": "the same strip in plane stress: no stress along z" },
+    { "name": "published fit", "value": "peak = (3.00 - 3.14 r + 3.667 r^2 - 1.527 r^3) x the pull on the 30 mm that stay beside the hole. r = 20 / 50" },
+    { "name": "place", "value": "edge of the hole at x 0, y 10. \"Middle\" is z 0, \"face\" is z 5" },
+    { "name": "reading", "value": "normal stress along x" }
+  ],
+  "answers": [
+    {
+      "name": "peak of the published fit",
+      "unit": "MPa",
+      "value": 74.4333,
+      "tolerance": 1.49,
+      "kind": "published",
+      "sheet": "74.43",
+      "how": "(3.00 - 3.14 r + 3.667 r^2 - 1.527 r^3) x 20 x 50 / 30, with r = 20 / 50. The factor is 2.23300"
+    },
+    {
+      "name": "peak, flat strip",
+      "unit": "MPa",
+      "value": 74.943,
+      "tolerance": 1.5,
+      "kind": "own-calculation",
+      "sheet": "75.08; 79.03, 76.30, 75.28, 75.11 on four grids",
+      "how": "plane finite elements: 74.944 and 74.943 on two grids"
+    },
+    {
+      "name": "peak, thick strip, middle",
+      "unit": "MPa",
+      "value": 77.19,
+      "tolerance": 1.55,
+      "kind": "own-calculation",
+      "sheet": "77.6",
+      "how": "finite elements: 77.34, 77.22, 77.19"
+    },
+    {
+      "name": "peak, thick strip, face",
+      "unit": "MPa",
+      "value": 70.8,
+      "tolerance": 1.42,
+      "kind": "own-calculation",
+      "sheet": "71.9",
+      "how": "finite elements: 70.77, 70.78, 70.80"
+    },
+    { "name": "what the card gives", "property": "a range from the face to the middle, with its place", "kind": "rule", "how": "the sheet: give a range" }
+  ],
+  "plantedErrors": [
+    { "error": "The program reads only the face of the thick strip.", "name": "peak, thick strip, middle", "value": 70.8, "unit": "MPa" },
+    { "error": "The peak is taken on the whole width, not on the 30 mm that stay.", "name": "peak of the published fit", "value": 44.66, "unit": "MPa" },
+    { "error": "One number only.", "name": "what the card gives", "property": "one number, read at the face" }
+  ],
+  "readings": [
+    "The sheet does not give the length. The length moves the answer: 76.93 for 80 mm, 75.23 for 100, 74.97 for 120, 74.94 for 150 and more. Its 75.08 is between 100 and 120. This file takes 200, where the length has no more effect.",
+    "The sheet does not give the Poisson number of the flat strip. It has no effect there.",
+    "The numbers 77.6 and 71.9 of the sheet are inside 2 % of those of this file."
+  ]
+}

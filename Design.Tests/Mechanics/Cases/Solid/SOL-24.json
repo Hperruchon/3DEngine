@@ -1,0 +1,47 @@
+{
+  "case": "SOL-24",
+  "title": "Bar with one or more bricks in its thickness",
+  "source": "resistance, case 24; B2",
+  "rows": ["S8.1"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    { "name": "bar", "value": "x 0 to 20, y 0 to 1, z 0 to 1", "unit": "mm" },
+    { "name": "E", "value": 1000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement in the three directions" },
+    { "name": "load", "value": "1 N in all, along z, spread evenly on the end face x 20. Small movements: the calculation stays linear" },
+    { "name": "formula", "value": "P L^3 / (3 E I) + 6 P L / (5 G A), with the shear" },
+    { "name": "reading", "value": "mean movement of the end face along z" },
+    { "name": "elements", "value": "cubes. k of them in the thickness, k in the width, 20 k along the bar. Full integration" }
+  ],
+  "answers": [
+    {
+      "name": "end movement",
+      "unit": "mm",
+      "value": 32.0624,
+      "tolerance": 0.32,
+      "kind": "formula",
+      "sheet": "the formula",
+      "how": "P L^3 / (3 E I) + 6 P L / (5 G A) = 32 + 0.0624"
+    },
+    {
+      "name": "27 nodes, k = 1: movement over the formula",
+      "unit": "1",
+      "value": 0.99311,
+      "tolerance": 0.003,
+      "kind": "own-calculation",
+      "sheet": "0.993",
+      "how": "finite elements, divided by 32.0624"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Bricks of 8 nodes, k = 1: 0.646 of the formula.", "name": "end movement", "value": 20.7236, "unit": "mm" },
+    { "error": "Bricks of 8 nodes, k = 2: 0.875.", "name": "end movement", "value": 28.0608, "unit": "mm" },
+    { "error": "Bricks of 8 nodes, k = 3: 0.938.", "name": "end movement", "value": 30.0743, "unit": "mm" },
+    { "error": "Bricks of 8 nodes, k = 4: 0.962. The error is 3.8 %, and the limit is 1 %.", "name": "end movement", "value": 30.8573, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet gives no Poisson number and no length of the bricks. Poisson 0.3 and cubes give its five numbers within 0.001.",
+    "\"The formula\" is the formula with shear. Without shear the number is 32, and the difference is 0.2 %."
+  ]
+}

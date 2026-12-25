@@ -1,0 +1,59 @@
+{
+  "case": "SOL-30",
+  "title": "Thick sphere with pressure inside",
+  "source": "resistance, case 30; B3. Formula of Lame",
+  "rows": ["S8.5", "S8.1"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance. The number for 64 sides comes from the sheet only.",
+  "given": [
+    { "name": "sphere", "value": "radius 20 inside, 30 outside, centre at the origin", "unit": "mm" },
+    { "name": "part to calculate", "value": "one eighth, x, y and z positive" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement along x. Face y 0: none along y. Face z 0: none along z. These are the planes of symmetry" },
+    { "name": "load", "value": "pressure of 1 MPa on the inside face, outward" },
+    { "name": "faces of the solid", "value": "a file of triangles has flat faces. Use 128 sides or more on a great circle" },
+    { "name": "reading", "value": "hoop stress on the inside face; growth of the radius on the two faces" }
+  ],
+  "answers": [
+    {
+      "name": "hoop stress on the inside face",
+      "unit": "MPa",
+      "value": 1.13157894737,
+      "tolerance": 0.0226,
+      "kind": "formula",
+      "sheet": "1.1316; 1.118 to 1.137",
+      "how": "p a^3 / (b^3 - a^3) x (1 + b^3 / (2 r^3)) at r = a"
+    },
+    {
+      "name": "growth of the inside radius",
+      "unit": "mm",
+      "value": 0.0109210526316,
+      "tolerance": 0.0000327,
+      "kind": "formula",
+      "sheet": "0.010921; 0.010907",
+      "how": "r / E x ((1 - nu) hoop - nu radial), radial = -1 at r = a"
+    },
+    {
+      "name": "growth of the outside radius",
+      "unit": "mm",
+      "value": 0.00663157894737,
+      "tolerance": 0.0000198,
+      "kind": "formula",
+      "sheet": "0.006632; 0.006630",
+      "how": "same at r = b: hoop 0.631579, radial 0"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only 64 sides: the flat faces make the sphere another solid. Number of the sheet, no second calculation.",
+      "name": "growth of the inside radius",
+      "value": 0.010863,
+      "unit": "mm"
+    },
+    { "error": "Formula of the thin sphere, p a / (2 t).", "name": "hoop stress on the inside face", "value": 1, "unit": "MPa" }
+  ],
+  "readings": [
+    "The sheet does not say how the sphere is held. The three planes of symmetry hold it and change nothing.",
+    "The sheet gives 128 sides for its prototype. The number of sides is a part of the answer: 64 sides miss the limit of 0.3 %."
+  ]
+}

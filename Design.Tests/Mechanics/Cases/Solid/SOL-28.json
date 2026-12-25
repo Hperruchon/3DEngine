@@ -1,0 +1,52 @@
+{
+  "case": "SOL-28",
+  "title": "Two leaves with a gap inside one brick",
+  "source": "resistance, case 28; B3",
+  "rows": ["S8.4"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "two leaves",
+      "value": "each one 60 along x, 10 along y, 1 thick along z. Lower leaf z 0 to 1, upper leaf z 1.4 to 2.4. The gap of 0.4 has no material. The leaves do not touch",
+      "unit": "mm"
+    },
+    { "name": "grid", "value": "one brick contains the two leaves in its height: bricks of 2.4 mm or more" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0, "unit": "1" },
+    { "name": "held", "value": "face x 0 of the two leaves: no movement in the three directions" },
+    { "name": "load", "value": "0.1 N in all, along +z, spread evenly on the end face x 60 of the upper leaf only" },
+    { "name": "reading", "value": "mean movement of each end face along z" }
+  ],
+  "answers": [
+    {
+      "name": "end movement of the upper leaf",
+      "unit": "mm",
+      "value": 4.32,
+      "tolerance": 0.0216,
+      "kind": "formula",
+      "sheet": "4.320; prototype 4.315",
+      "how": "4 P L^3 / (E b h^3) = 4 x 0.1 x 216000 / (2000 x 10). The shear adds 0.0007"
+    },
+    {
+      "name": "end movement of the lower leaf",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.000001,
+      "kind": "formula",
+      "sheet": "0",
+      "how": "no load and no contact"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "One shared brick joins the two leaves: they bend as one section, I = 10 x (2.4^3 - 0.4^3) / 12.",
+      "name": "end movement of the upper leaf",
+      "value": 0.31395,
+      "unit": "mm"
+    },
+    { "error": "Same error: the lower leaf follows the upper one.", "name": "end movement of the lower leaf", "value": 0.31395, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet does not give the Poisson number. The clamped end makes the leaf stiffer when it is not zero: 4.252 for 0.3 and 4.226 for 0.35, outside 0.5 %. The case is a test of the gap, so this file takes 0."
+  ]
+}

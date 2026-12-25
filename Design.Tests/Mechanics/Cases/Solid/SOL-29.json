@@ -1,0 +1,84 @@
+{
+  "case": "SOL-29",
+  "title": "Bent bar, turned in the grid",
+  "source": "resistance, case 29; B3",
+  "rows": ["S8.4", "S8.5"],
+  "checked": "two agents calculated the straight bar and the formula. Nobody calculated the turned bar in a grid again: its limits come from the sheet.",
+  "given": [
+    { "name": "bar", "value": "100 along its own axis 1, 10 along axis 2, 10 along axis 3", "unit": "mm" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "the end face 0 of axis 1: no movement in the three directions" },
+    { "name": "load", "value": "10 N in all, along axis 3 of the bar, spread evenly on the other end face" },
+    {
+      "name": "turns in the plane",
+      "value": "0, 10, 30 and 45 degrees round axis 2, so that axis 1 and axis 3 both turn in the grid. Cosine and sine: (1, 0), (0.984807753, 0.173648178), (0.866025404, 0.5), (0.707106781, 0.707106781)"
+    },
+    {
+      "name": "turn in three directions",
+      "value": "rows (13, -26, 26)/39, (34, 19, 2)/39, (-14, 22, 29)/39. Column 1 is the direction of the length, column 2 of the width, column 3 of the thickness. No angle is used"
+    },
+    {
+      "name": "grid",
+      "value": "cubes of 5 mm with faces at the multiples of 5 mm. The grid does not turn, and it cuts the bar. Centre of the held face at the origin. Bricks of 27 nodes"
+    },
+    { "name": "reading", "value": "mean movement of the loaded end face along axis 3" }
+  ],
+  "answers": [
+    {
+      "name": "end movement, each turn in the plane",
+      "unit": "mm",
+      "value": 2.0156,
+      "tolerance": 0.0302,
+      "kind": "formula",
+      "sheet": "2.0156; 1.9946 to 1.9970",
+      "how": "4 P L^3 / (E b h^3) = 2, plus the shear 6 P L / (5 G A) = 0.0156"
+    },
+    {
+      "name": "end movement, turn in three directions",
+      "unit": "mm",
+      "value": 2.0156,
+      "tolerance": 0.0302,
+      "kind": "formula",
+      "sheet": "1.954, 1.979 and 1.992 for bricks of 12, 8 and 6 mm",
+      "how": "same formula"
+    },
+    {
+      "name": "end movement with no grid error",
+      "unit": "mm",
+      "value": 2.0018,
+      "tolerance": 0.004,
+      "kind": "own-calculation",
+      "how": "finite elements in the axes of the bar, small bricks at the held end. It is 0.7 % below the formula, because the held face stops the sides"
+    },
+    {
+      "name": "largest difference between two turns in the plane, over the straight bar",
+      "unit": "1",
+      "atMost": 0.002,
+      "kind": "rule",
+      "sheet": "0.2 %",
+      "how": "the sheet has 1.9946 to 1.9970: 0.12 %"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The load stays along the grid when the bar is turned 45 degrees: only its part across the bar bends it.",
+      "name": "end movement, each turn in the plane",
+      "value": 1.42524,
+      "unit": "mm"
+    },
+    {
+      "error": "Same error: the difference between 45 degrees and 0.",
+      "name": "largest difference between two turns in the plane, over the straight bar",
+      "value": 0.2929,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "The sheet does not give the angles of its turn in three directions. This file gives a turn with exact fractions.",
+    "The sheet uses bricks of 12, 8 and 6 mm for this turn, and and only the smallest one is inside 1.5 %. The limit of 1.5 % is for bricks of 5 mm.",
+    "The bar turns in the plane where it bends.",
+    "No second calculation of a turned bar in a grid that cuts it exists. The formula and the straight bar are calculated two times.",
+    "The held face is the true end of the bar, not a face of the grid. The row S8.4 or S8.5 says how it holds a face that crosses a brick."
+  ]
+}
