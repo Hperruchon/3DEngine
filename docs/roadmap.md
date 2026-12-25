@@ -76,6 +76,7 @@ row that left is never used again.
 - P0.275 — Each false answer of the present checks has a test that names it. v0.651, TASK-0801.
 - S1.1 — Our own calculation has its module, and each force has one form. v0.652, TASK-1612, ADR-0801.
 - P0.289 — The new window has a frame and its first piece, and a gate stops the growth of the old window. v0.653, TASK-1604, ADR-0802.
+- B1.0 — The expected answers of the gaps, and the table of ranges read in the standard. v0.654, TASK-0658.
 
 ## Track 0 — Foundations
 
@@ -198,7 +199,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). | 1 |
+| B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
 | B1.1 | M1a. Record of the function and its commands. | 1 |
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). | 1 |
 | B1.3 | M1c. Hole and shaft, true radius. | 1 |

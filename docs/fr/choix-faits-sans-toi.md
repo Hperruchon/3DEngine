@@ -12,6 +12,10 @@ rendez-vous.
 | Date | Tâche | Le choix | Pourquoi | Pour revenir en arrière |
 |---|---|---|---|---|
 | 24 décembre 2026 | P0.272 | Le cran du couvercle de la boîte 1 : l'app dit « bon » pour les bras qui plient, avec une petite marge. Le plastique s'étire de 0,453 % au plus, pour une limite de 0,465 %. | Le calcul additionne déjà les pires valeurs, et une seule d'entre elles ajoute au moins 30 %. La limite est déjà réduite, elle aussi. Le mot change si le frottement dépasse 0,49. La seule étude trouvée donne 0,38 au plus. | Dis « ça dépend » au prochain rendez-vous. L'app garde alors ce mot jusqu'à ce qu'une deuxième source donne le frottement. On change `docs/design/objects.md`, section 3.4, et les réponses attendues. |
+| 25 décembre 2026 | B1.0 | Un axe dessiné à côté du centre de son trou donne « pas vérifié », même s'il y tient. Un couvercle poussé contre un bord reste « bon ». | Le plan demande des axes en ligne pour un trou, et accepte un couvercle décalé. Entre deux lectures, je prends celle qui dit moins souvent « bon ». | Changer le cas `FIT-18` dans `Design.Tests/Fits/Cases/round.json`. |
+| 25 décembre 2026 | B1.0 | Deux faces à peine de travers donnent « pas vérifié », même si l'écart est seulement de 0,005 mm d'un bout à l'autre. | Le plan ne donne pas de seuil. Un seuil plus large dirait plus souvent « bon » sans calcul. | Changer le cas `FIT-33` dans `Design.Tests/Fits/Cases/not-verified.json`. |
+| 25 décembre 2026 | B1.0 | Le premier « bon » d'un jeu vaut pour la place dessinée, pas pour tout le trajet. L'app doit le dire à côté du mot. | Le plan dit « bon » pour ces couvercles, mais le contrôle du trajet arrive plus tard (B5). | Dis si tu préfères « pas vérifié » jusque-là. |
+| 25 décembre 2026 | B1.0 | Pour la boîte à charnière, une goupille achetée du type m6 donne « ça dépend », pas « refusé ». | Le plan se contredit : la fiche dit « ça dépend », une règle générale dit « refusé ». Aucune des deux ne dit « bon ». | Changer le cas `FIT-107` dans `Design.Tests/Fits/Cases/table.json`. |
 
 ## Autres choix
 
