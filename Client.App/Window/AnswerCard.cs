@@ -45,6 +45,9 @@ internal sealed class AnswerCard(WindowTexts texts)
     private AnswerPlace _place;
     private bool _folded, _menu, _fresh;
 
+    // The frames that a new answer waits before it docks: the other windows get their place two frames after a selection (row B1.7).
+    private int _wait;
+
     // The place near the part, the place that the person gave, and the display of the last frame.
     private Vector2? _near, _moved;
     private Vector2 _display;
@@ -139,7 +142,13 @@ internal sealed class AnswerCard(WindowTexts texts)
         ImGui.PushFont(_font);
         Start(around);
         var size = SizeOf(answer, around, Place);
-        var box = PlaceCard(size, answer, around);
+        if (PlaceCard(size, answer, around) is not { } box)
+        {
+            ImGui.PopFont();
+            (Rectangle, _docked) = (null, null);
+            return null;
+        }
+
         Rectangle = box;
         _docked = _moved is null && Place != AnswerPlace.Near ? box : null;
         // The host frames the scene again when a docked card comes over the part or its tools, and not while the person holds the card. A view
@@ -195,7 +204,7 @@ internal sealed class AnswerCard(WindowTexts texts)
             (_fresh, _near, _display) = (_fresh || _moved is null, null, around.Display);
         if (_fresh)
         {
-            (_place, _folded, _near, _fresh) = (_choice.Place, _choice.Folded, null, false);
+            (_place, _folded, _near, _fresh, _wait) = (_choice.Place, _choice.Folded, null, false, 2);
             if (!Offered(AnswerPlace.Right, around) && around.Display.Y < LeastForOpen && Offered(AnswerPlace.Bottom, around))
                 (_place, _folded) = (AnswerPlace.Bottom, true);
             // screens.md 5.3, item 6: the place that the person gave stays for the next answer only when it does not hide its part.
@@ -249,8 +258,11 @@ internal sealed class AnswerCard(WindowTexts texts)
             : shown;
     }
 
-    private Vector4 PlaceCard(Vector2 size, Answer answer, Around around)
+    // Null for a card that waits for the place of the other windows.
+    private Vector4? PlaceCard(Vector2 size, Answer answer, Around around)
     {
+        var waits = _wait > 0;
+        _wait = Math.Max(0, _wait - 1);
         if (_moved is { } moved)
             return Box((_moved = Inside(moved, size, around)).Value, size);
         if (Place == AnswerPlace.Near)
@@ -262,6 +274,8 @@ internal sealed class AnswerCard(WindowTexts texts)
                 _near = Search(size, around);
             if (_near is { } near)
                 return Box(near, size);
+            if (waits && !seen)
+                return null;
             // Item 3: no place beside the part, so the card docks for this answer.
             _pushed = seen;
             Place = _place = Offered(AnswerPlace.Bottom, around) ? AnswerPlace.Bottom : AnswerPlace.Right;

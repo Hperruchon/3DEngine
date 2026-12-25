@@ -71,7 +71,11 @@ public sealed class KeptLidTests
         // The card of the answer hides neither the counts nor the line under them.
         Assert.Equal(functions, screen.Ui.Pieces.AnswerCard.Rectangle is not null);
         var head = screen.Ui.Pieces.CheckList.Head!.Value;
-        Assert.False(screen.Ui.Pieces.AnswerCard.Rectangle is { } card && card.X < head.Z && head.X < card.Z && card.Y < head.W && head.Y < card.W, $"The card hides {head}.");
+        foreach (var box in new[] { screen.Ui.Pieces.AnswerCard.Rectangle, screen.Ui.Pieces.FunctionTool.Rectangle })
+            Assert.False(box is { } card && card.X < head.Z && head.X < card.Z && card.Y < head.W && head.Y < card.W, $"The card {box} hides {head}.");
+        // The touch selects the part, and the counts then move. The card of the lid that rubs has room beside the part, so it does not dock.
+        if (name == "rubs")
+            Assert.Equal(AnswerPlace.Near, screen.Ui.Pieces.AnswerCard.Place);
         if (pictures is not null)
             screen.Picture(pictures, $"lid-{name}-touch");
     }

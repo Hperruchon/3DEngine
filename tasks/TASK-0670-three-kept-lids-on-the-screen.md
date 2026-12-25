@@ -1,7 +1,7 @@
 ---
 id: 0670
 title: Three kept lids go from the scenario to the words on the screen
-status: Active
+status: Done
 phase: B1.7
 opened: 2026-12-25
 depends-on: [0669]
@@ -13,6 +13,7 @@ writes:
     - Design.Tests/Assembly/LidCase.cs
   modify:
     - Client.App/Ui/WindowUi.cs
+    - Client.App/Window/AnswerCard.cs
     - Client.App/Window/CheckList.cs
     - Client.App.Tests/FaceArmTests.cs
     - Client.App.Tests/FitScreen.cs
@@ -65,11 +66,11 @@ A good lid, a lid that rubs and a pair with no function each give their word, fr
 
 - [x] The three scenarios pass in the harness, and each wrong line fails.
 - [x] The window gives the exact French words of each lid on the two sizes.
-- [x] No card covers the counts.
+- [x] On the two sizes, no card covers the counts.
 
 ## Method
 
-Seven planted faults each made a test fail: the free place of the counts, the end of the question at "Ça tient ?", three parts of the criterion,
+Eight planted faults each made a test fail: the wait of a new card, the free place of the counts, the end of the question at "Ça tient ?", three parts of the criterion,
 the width of the lid that rubs, and one French word.
 
 Mechanical: the builders of the lid. Judgement: the free place is the counts only, because the open lines close at a touch.
@@ -77,6 +78,11 @@ Mechanical: the builders of the lid. Judgement: the free place is the counts onl
 Weakest: the lid has two builders, one for the harness and one for the window, because two gates refuse a shared file. Each side holds the gaps 0.33 and
 0.10 mm, so a change of one side only makes one of its tests fail. Also, the tests press the true window code with no person and no phone.
 
+Self-review: another agent reviewed the diff and calculated the two cases again. A lid of 62.87 mm has a gap of 0.33 mm, good. A lid of 63.10 mm has
+0.10 mm, too tight by 0.04 mm. It found no false "good", no critical and no high finding. One medium and three low findings are corrected: a new card
+docked because it read the old place of the counts; two limits of small and lying phones are now in the ledger; and ADR-0244 has the right number of fixtures.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-7-pictures`, from main at v0.693. No phone was on the cable.
+- 2026-12-25: the review by another agent, and its corrections. Done at v0.694.

@@ -2066,10 +2066,11 @@ three lids. A gate refuses one file for two test projects, so the lid has two bu
 
 The scenario harness has a new kind of criterion, `FitsAre`, and three fixtures: "lid-good", "lid-rubs" and "lid-no-function" (ADR-0244).
 The tests hold each French text of the list, on 1440 × 900 and on 384 × 823. The pictures showed one fault: on the phone, the card of a lid covered
-the line "Autres contrôles : pas lancés". The card now leaves the counts free, and a test holds it.
+the line "Autres contrôles : pas lancés". The card now leaves the counts free on these two sizes, and a test holds it.
+On a smaller phone (360 × 740), the card docks and the counts do not show while it is open. On a phone on its side, the question of a contact covers them.
 
 What stays: the words "Extrude · correct" stand in green above a lid that is refused (R-0112), and the old parts of the window are still in English.
 **Not tried on the phone** ("Pas essayé sur le téléphone"): no phone was on the cable. Step 19 of `docs/android-test-sheet.md` gives the test.
 
-Proofs, on Windows only. Seven planted faults each made a test fail. The app was not started by hand. This task did not read a run of main.
+Proofs, on Windows only. Eight planted faults each made a test fail. The app was not started by hand. This task did not read a run of main.
 Tests: 12 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0112. Open findings: none.
