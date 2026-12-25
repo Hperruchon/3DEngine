@@ -111,7 +111,7 @@ public class ProjectNamesGateTests
 
     private static IEnumerable<string> OldNames(string file, string text)
     {
-        var plan = file.StartsWith("docs/design/", StringComparison.Ordinal) || file == "docs/roadmap.md";
+        var plan = file.StartsWith("docs/design/", StringComparison.Ordinal);
         var table = false;
         var number = 0;
         foreach (var line in text.Split('\n'))
@@ -119,8 +119,6 @@ public class ProjectNamesGateTests
             number++;
             if (file == "docs/design/registry.md" && line.StartsWith('#'))
                 table = line.StartsWith("### 2.1 ", StringComparison.Ordinal);
-            if (file == "docs/design/review-2026-12-24.md" && line.StartsWith('#'))
-                table = Regex.IsMatch(line, @"P0\.286|[Ss]ection 2\.1|trap 1");
             if (!table && !(plan && line.Contains("P0.286", StringComparison.Ordinal) && !OtherRow.IsMatch(line)) && Old.Match(PermittedPackage.Replace(line, "")) is { Success: true } match)
                 yield return $"{file}:{number}: {match.Value}";
         }

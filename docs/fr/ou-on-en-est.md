@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.714.
+Mis à jour le 25 décembre 2026, à la version v0.715.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -88,6 +88,7 @@ pas de l'auteur.
 - Au prochain rendez-vous, une question : quand tu coupes ou perces une face qui porte une pièce attachée, cette pièce doit-elle rester à sa place ?
   Aujourd'hui elle suit le milieu de la face. Le changer modifierait d'anciens dessins.
 - Plus tard, créer la clé qui signe l'app Android.
+- Les fichiers STL en miroir d'un de ses robots : une question ancienne, qui attend toujours.
 
 ## Les défauts connus
 

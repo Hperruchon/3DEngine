@@ -2,7 +2,7 @@
 
 You work in a 3D Engine solution. This file gives your position and the rules that each session
 must know. `docs/INDEX.md` gives the purpose of each file. `docs/CHARTER.md` gives the purpose, the
-ten promises and how to decide. `docs/roadmap.md`, section "Order", gives the present stage. `docs/limits.md` gives what the project does not do now.
+ten promises and how to decide. `docs/fr/ou-on-en-est.md` gives the present stage. `docs/limits.md` gives what the project does not do now.
 
 ## Language
 
@@ -36,8 +36,8 @@ A session starts in this order:
 1. Read this file.
 2. Read the last entry in `docs/CURRENT-STATE.md`. It is the authority for "does X exist".
 3. Take your lane: `node eng/lane/lane.js take B`. The lanes are B, B2, S and S2. Then take the first row of your lane that
-   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes
-   the first task in `docs/roadmap.md` order whose status is `Ready` and whose `depends-on` tasks are `Done`.
+   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes a
+   free lane first: `node eng/lane/lane.js take <lane>`. If no lane is free, it takes no row.
 4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
 5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
 
@@ -64,9 +64,10 @@ A codebase review is due when more than fifteen product milestones (tracks R, K,
 asks for one. The build fails when it is late. A medium or low finding gets no task of its own. The section "Findings of the previous review" of the last review lists each open finding. A task
 that changes the file of an open finding corrects it. `docs/templates.md`, section 7, gives the form and the
 order of its findings. When evidence shows that the charter, a limit or
-the roadmap needs a change, report it to the owner. Do not change the charter or a limit without the owner.
+the plan needs a change, report it to the owner. Do not change the charter or a limit without the owner.
 
-An old record cites an objective or an anti-objective by its number. `docs/charter-numbers.md` gives its new place.
+An old record cites an objective or an anti-objective by its number. `docs/INDEX.md`, section "The old documents",
+gives the commit of the table of their new places.
 
 ## Authority diagram
 
@@ -177,10 +178,16 @@ Each rule here came from an error in an earlier session.
 
   The first command judges the staged change against the write set of the task, and `&&` stops the
   block at its failure. The second command builds, then it runs each gate and the tests that the change touches, at the same time.
-  Merge when both pass and another agent reviewed the change. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
+  Another agent reviews a change of a calculation, of a gap or a clearance, or of the form of the saved projects
+  (ADR-0614). Another change needs no such review. Merge when both commands pass, and after the review if the change
+  needs one. Do not wait for GitHub (the owner, 2026-12-24; ADR-0290).
   GitHub runs each test on three operating systems and on the emulator after each merge. `.github/workflows/ci.yml` lists
   its jobs. This run is the proof on the other systems: read the last complete run before the next merge, and repair a real fault
   first. Report a local result as local.
+- For each row, the minimum is a short task file and a short ledger entry. Write an ADR only for a real choice
+  (ADR-0614).
+- For a calculation, plant faults and watch a test fail, at most five in a row. Another change needs no planted
+  fault. A change of a gate is the exception: a later item of this list gives its rule.
 - Run a command chain with `set -o pipefail`. A chain that ends in `tail` reports the exit code of
   `tail`.
 - Count warnings with a clean build: `dotnet build 3DEngine.sln --no-incremental`.

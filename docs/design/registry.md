@@ -893,7 +893,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 
 ### 14.4 Names of cases
 
-A case has a prefix that is not a phase. Two sheets both use "M1", three use "C1", and "K1" is a real row of the roadmap.
+A case has a prefix that is not a phase. Two sheets both use "M1", three use "C1", and "K1" is also a real row.
 
 | Prefix | Sheet, old label | Area folder |
 |---|---|---|
@@ -930,10 +930,10 @@ Each place with a line number was read at d617d28f. `CLAUDE.md`, `docs/templates
 
 | Package | Lines |
 |---|---|
-| P0.270 (W0a) | **Done in `main` (v0.623, corrected in v0.624).** The old numbers of objectives and lines are only in `docs/charter-numbers.md`. A sheet names a part of `docs/CHARTER.md` or `docs/limits.md`, never a line. The table of old numbers, the page of limits, `ObjectiveReferenceGateTests.cs`, and `SupportedPlatformsGateTests.cs`, which reads item 16 of the charter |
+| P0.270 (W0a) | **Done in `main` (v0.623, corrected in v0.624).** The table of the old numbers of objectives and lines left the repository (ADR-0614). A sheet names a part of `docs/CHARTER.md` or `docs/limits.md`, never a line. The table of old numbers, the page of limits, `ObjectiveReferenceGateTests.cs`, and `SupportedPlatformsGateTests.cs`, which reads item 16 of the charter |
 | P0.271 (W0b) | **Done in `main` (v0.625, ADR-0289).** These texts are in `CLAUDE.md`, `docs/templates.md` and `docs/adr/README.md`: the date of the go; who accepts an addition and each other decision; two decisions that disagree, or a decision and the code; the files that a command also changes. The last one is one sentence for all, so no later package writes its own exception as ADR-0076 item 6 and ADR-0245 item 4 did. **Not done:** the sentence "The computer of the owner has no Python" in `CLAUDE.md`, section "Method". P0.280 corrects it, because it also changes `CLAUDE.md`. Scripts stay in Node.js |
 | P0.272 (W0c) | `docs/roadmap.md`: a row for each milestone and level; :1170, :1196-1197, :1429, :1462, :1496 and the list of the order; the rows P22b, K22 and K29. `docs/INDEX.md`. The finding on `docs/CURRENT-STATE.md:9768-9769` goes in a new entry |
-| The present stage | It is not in the charter. It is in `docs/roadmap.md`, section "Order", "The stage", and in `docs/fr/ou-on-en-est.md`. A row that changes the stage changes these two files |
+| The present stage | It is not in the charter. It is in `docs/fr/ou-on-en-est.md`. A row that changes the stage changes this file |
 | P0.282 (new) | ADR-0207 item 8: the agent runs the judges after the go, not the owner. Item 1 does not change |
 | P0.280 (new) | ADR-0058 item 1 (:43): "`Design.Core` references `Design.Contracts`, `Design.Kernel`, `Design.Values` and the calculation blocks. The gate holds the exact list." The new text also replaces the sentence of v0.623 that starts with "Later, `Design.Core` can also reference the module". The same ADR amends ADR-0288 item 6: the module of our own calculation references `Design.Values`. `CLAUDE.md`, section "Authority diagram", the paragraph that starts with "`Design.Kernel` is the owned kernel of identity": the same in one sentence. The Python sentence that P0.271 left. `docs/templates.md` section 5: the row of `RegistryNamesGateTests` |
 

@@ -4,7 +4,7 @@ Date: 2026-12-24. For each agent that develops alone, and for each person who wa
 This folder is the complete plan of the app. The owner gave the go on 2026-12-24 (ADR-0289), so the code follows this plan. Older planning texts outside this folder are history: do not work from them.
 
 The names on this page are relative to `docs/design/`. `CLAUDE.md` and each name that starts with `docs/` or `eng/` are relative to the root of the repository.
-`plan.md`, `pages/` and the pages `five/*.page.md` are in French, because the owner reads them. The other files are in English, and they give the texts of the window in French.
+`pages/` and the pages `five/*.page.md` are in French, because the owner reads them. The other files are in English, and they give the texts of the window in French.
 
 ## Read in this order
 
@@ -29,9 +29,8 @@ The names on this page are relative to `docs/design/`. `CLAUDE.md` and each name
 | What did he decide? What are milestones 1 to 5 and 8? The gap table | `annex.md` |
 | Which method, formula, case and planted error? | `sheets/` |
 | Was a rule tried in the real engine? | `notes/` |
-| What was promised to him, in French? | `plan.md` and `pages/` |
+| What was promised to him, in French? | `pages/` |
 | Where do the values of materials, motors, orders and screens come from? | `five/` |
-| What did the review of the plan find, and what is corrected? | `review-2026-12-24.md`: 171 findings, each one with its state |
 | The rows as data, and the test of their order | `lane/`, with `node docs/design/lane/check.js`. `node docs/design/lane/render.js` makes `order.md` from `lane/order.template.md` and the data. Change the data or the template, never `order.md` by hand |
 
 This table is a summary. The column "Source" of the row in `order.md` decides which sheet you read.
@@ -55,20 +54,21 @@ This table is a summary. The column "Source" of the row in `order.md` decides wh
 ## Which text wins when two differ
 
 1. The newest words of the owner.
-2. `review-2026-12-24.md` is a record. Each of its findings is applied or closed, so it wins over no text.
-3. The file that owns the subject (for a value of its table 3.1, `sheets/faits-a-confirmer.md`):
+2. The file that owns the subject (for a value of its table 3.1, `sheets/faits-a-confirmer.md`):
    - objects, sizes, their right answers and faults: `objects.md`
    - names, data, units, rules of the words: `registry.md`
    - window, gestures, colours, texts, the card: `screens.md`
    - numbers of the rows, order, lanes, locks, stops: `order.md`
-4. The sheet, for its method, formulas, cases and proofs.
-5. `annex.md`.
-6. `plan.md`, `pages/`, `five/`.
+3. The sheet, for its method, formulas, cases and proofs.
+4. `annex.md`.
+5. `pages/`, `five/`.
 
 **A name in a sheet that `registry.md` does not hold is dead.** Use `registry.md` sections 14 and 17.
 
 The charter of the repository, `docs/CHARTER.md`, stays above all of this for what the app is and is not. `docs/limits.md` holds the limits.
-**The present stage is not in the charter.** It is in `docs/roadmap.md`, section "Order", "The stage", and in `docs/fr/ou-on-en-est.md`. A row that changes the stage changes these two files, never the charter.
+**The present stage is not in the charter.** It is in `docs/fr/ou-on-en-est.md`. A row that changes the stage changes this file, never the charter.
+
+**Old names.** A sheet, the annex or a table of `screens.md` can name `docs/roadmap.md`, `plan.md`, `charter-numbers.md` or the review of the plan. These files left the repository (ADR-0614, `docs/INDEX.md`, "The old documents"). Do not write them again, and do not add a row for a roadmap.
 If you find a difference, correct the losing text in the same commit and say it in the ledger entry. `order.md` section 5 names the files that the lock `plan` protects.
 
 ## Facts to know before the first row

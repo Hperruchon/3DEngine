@@ -2,7 +2,7 @@
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
-**Status: written 2026-12-16 by TASK-0560.** The row R45 of `docs/roadmap.md` closed at v0.547, after
+**Status: written 2026-12-16 by TASK-0560.** The row R45 of the order of that time closed at v0.547, after
 the owner accepted the run (ADR-0247 item 1, TASK-0563). The four examples come from items 1 to 4 of `e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`.
 `Client.App.Tests/ShelfLoopWindowTests.cs` runs the same four examples with a scripted agent, on the window of the desktop
 host with no screen. That test is not the proof: this run is.

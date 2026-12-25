@@ -16,6 +16,8 @@ convention.
 
 ## 1 Architecture Decision Record (ADR)
 
+Write an ADR only for a real choice (ADR-0614).
+
 This form has four sections and two fields. The form is short by design. Ask this question: will
 you write ADR number 15 at 22:40 on a Tuesday?
 
@@ -98,6 +100,8 @@ old documents (`docs/INDEX.md`). Do not propose a decision that the project refu
 
 ## 2 Task
 
+A short task file is enough (ADR-0614).
+
 ```markdown
 ---
 id: 0014
@@ -140,7 +144,7 @@ writes:
 | Field | Rule |
 |---|---|
 | `status` | Use one value: `Ready`, `Active`, `Done` or `Deferred`. The task file is the authority for the question "did this phase ship". |
-| `depends-on` | Give task identifiers. `TaskGovernanceGateTests` fails when an identifier of an open task names no task. Do not name a task that left the repository: it is Done. A session takes the first Ready task in roadmap order whose dependencies are Done. |
+| `depends-on` | Give task identifiers. `TaskGovernanceGateTests` fails when an identifier of an open task names no task. Do not name a task that left the repository: it is Done. A session takes the row that `node eng/lane/lane.js next` prints. |
 | `governed-by` | Give ADR identifiers. This list must equal the set of ADRs in force whose `affects` patterns intersect `writes`. `TaskGovernanceGateTests` verifies it for a Ready or Active task. Therefore an absent ADR causes an error and not an assumption. |
 | `writes` | This field is the write set. The judge `eng/write-set-check` reads it for each commit, and the pipeline builds that judge from `main`, so a branch cannot change its own judge (TASK-0053). The judge fails if a changed path is outside the set. `Design.Tests/Governance/WriteSetGateTests.cs` checks the form of each write set. A gate file must be named exactly; a pattern does not permit it. A gate file is a file under `Design.Tests/Governance/`, under `Design.Tests/Diagnostics/` or under `eng/write-set-check/`, a file with a name that ends in `GateTests.cs`, the project file of each test project (TASK-0097), an input of a build (`global.json`, a NuGet configuration, a file under `nuget/`, a `Directory.Build`, `Directory.Packages` or `Directory.Solution` file, a solution file, a file `*.sln.targets` or a `.user` file), `eng/write-set-cutoff.txt`, `eng/count-tests.js`, `eng/test-floor.txt`, `eng/compare-determinism.js` and `eng/android/smoke-emulator.sh` (TASK-0512), a file under `eng/repo-gates/`, or a workflow. |
 | `forbid` | Give the paths that this task must not touch. This field is inexpensive, and it stops the most frequent increase of scope. A forbid binds the task that declares it. |
@@ -255,6 +259,9 @@ A search for `ADR-0012` then finds each site that the record binds.
 
 ---
 
+A change of the probe of the determinism hash ends with step 10 of `docs/android-test-sheet.md` on the phone. The ledger
+records the hash (the owner, 2026-12-06).
+
 ## 5 What each gate reads
 
 A gate is a test class whose name ends in `GateTests`. `DocumentPathGateTests` fails when a gate
@@ -292,8 +299,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `DiagnosticsRegistryGateTests` | each `Design.*` source and `docs/diagnostics.md` | a code in the source is absent from the registry |
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than one code is reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
-| `ObjectiveReferenceGateTests` | `docs/charter-numbers.md`, `docs/CHARTER.md`, `docs/fr/charte.md`, each document, and the list "Next" of `docs/roadmap.md` | the table does not give a new place and a state ("Kept", or "Changed" or "Left" with a date) to each old objective from 1 to 21 and each old anti-objective from 1 to 16, one of the two texts of the charter does not hold ten promises in order (TASK-0638), a citation (also in the plural, as "Objectives 9 and 11") names an objective or a promise that does not exist, or a line of the list "Next" cites no promise and no objective and does not say "Track 0" (TASK-0534) |
-| `ShippedGateTests` | the tables of phases and the section "Shipped" of `docs/roadmap.md`, and the `status` and `phase` of each task | a row says "Done at", or a Done task names it as its phase, and no line of "Shipped" names it; or a line of "Shipped" has no label "- <row> — " (TASK-0535) |
+| `ObjectiveReferenceGateTests` | `docs/CHARTER.md`, `docs/fr/charte.md` and each document | one of the two texts of the charter does not hold ten promises in order (TASK-0638), or a citation (also in the plural, as "Objectives 9 and 11") names an objective, an anti-objective or a promise that does not exist |
 | `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a task that a ledger heading names has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
@@ -356,7 +362,7 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
    rule.
 5. Each codebase review repeats three measures: the lines in the rule files, the sentences with "must" and the sentences with "do not".
    The rule files are `CLAUDE.md`, `docs/CHARTER.md`, `docs/templates.md`, `docs/INDEX.md`, `docs/glossary.md`, `docs/register.md`,
-   `docs/diagnostics.md`, `docs/roadmap.md`, `docs/adr/README.md` and `.github/PULL_REQUEST_TEMPLATE.md`. The method is `wc -l` for
+   `docs/diagnostics.md`, `docs/adr/README.md` and `.github/PULL_REQUEST_TEMPLATE.md`. The method is `wc -l` for
    the lines, `grep -o -w -i must <file> | wc -l`, and `grep -o -i -E '\bdo not\b' <file> | wc -l`. The cleaning of TASK-0653 made
    these files much shorter, so compare a new value only with a value after that task. So growth is visible. `CodebaseReviewGateTests` requires the three rows in each review after
    TASK-0098 (the owner, 2026-10-28). The inventory of the rules is a separate review when the owner asks for it.
@@ -375,10 +381,8 @@ review examined, or when the owner asks for one (the owner, 2026-12-04, Q1 A, TA
 limit was four product milestones or twelve ledger entries of any kind (the owner, 2026-10-27, TASK-0083): in
 2026-11 that rule gave 40 reviews, and the last 12 of them found 2 high findings. A product
 milestone is a ledger entry whose task has a phase of track R, K, P or V, for example R7, K0, P8a or V1; a
-phase of track 0 (P0.nn) and a governance entry do not count. The gate counts an entry as a product milestone
-when the row of a product phase in `docs/roadmap.md` names its task, and the task file must give the phase of
-that row (TASK-0098). It also counts an entry whose heading names a product phase, and the heading must give the
-phase of the task file (TASK-0107). Each ledger version is greater than the one before it, and each heading after the last
+phase of track 0 (P0.nn) and a governance entry do not count. The gate reads the phase in the heading
+of each ledger entry, and the task file must give the same phase (TASK-0107, ADR-0614). Each ledger version is greater than the one before it, and each heading after the last
 review names one task. An entry with no task is not a product milestone. The gate counts ledger entries in
 `docs/CURRENT-STATE.md`, not days, because the time of the owner is irregular (old objective 12).
 
