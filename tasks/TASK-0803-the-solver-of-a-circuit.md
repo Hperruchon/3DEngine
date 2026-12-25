@@ -64,3 +64,4 @@ The row S5.2 of `docs/design/order.md`. The rows S5.3 and S5.4 put the motors, t
 ## Progress
 
 - 2026-12-25: the solver passes the eight cases, and six planted faults of six make a test fail.
+- 2026-12-25: the review of another agent gave 1 high, 2 medium and 4 low findings. All are corrected. Fifteen planted faults of fifteen make a test fail.

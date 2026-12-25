@@ -6,8 +6,8 @@ internal sealed class CircuitIsland
 {
     private const int MostTurns = 60;
 
-    // The loop stops when no load moves by more than this part of the first voltage.
-    private const double SettledPart = 1e-12;
+    // The loop stops when no load moves by more than this part of the first voltage. Each turn squares the error, so the answer is much nearer.
+    private const double SettledPart = 1e-10;
 
     // At the largest possible power, a load takes away the whole stiffness of its line, and the smallest error decides if it holds. An
     // answer needs at least this part of the stiffness that the circuit has with no load of constant power.
@@ -95,7 +95,7 @@ internal sealed class CircuitIsland
                 return CircuitState.Collapse;
             var groups = GroupVolts(now, side);
             double Of(Load load) => groups[group[load.Plus]] + step[load.Plus] - groups[group[load.Minus]] - step[load.Minus];
-            if (loads.Select(i => circuit.Loads[i]).Any(load => load is { Kind: not LoadKind.Ohm, Amount: > 0 } && !(Of(load) > 0)))
+            if (powers.Any(load => !(Of(load) > 0)))
                 return CircuitState.Collapse;
             var settled = true;
             for (var i = 0; i < powers.Length; i++)
@@ -105,6 +105,9 @@ internal sealed class CircuitIsland
             }
             if (!settled)
                 continue;
+            // A card cannot draw its current with no voltage, or with its two pins exchanged.
+            if (loads.Select(i => circuit.Loads[i]).Any(load => load is { Kind: LoadKind.Amps, Amount: > 0 } && !(Of(load) > 0)))
+                return CircuitState.Collapse;
             foreach (var net in wires.SelectMany(i => new[] { circuit.Conductors[i].A, circuit.Conductors[i].B })
                 .Concat(sources.SelectMany(i => new[] { circuit.Sources[i].Plus, circuit.Sources[i].Minus }))
                 .Concat(loads.SelectMany(i => new[] { circuit.Loads[i].Plus, circuit.Loads[i].Minus })))

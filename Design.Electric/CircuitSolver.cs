@@ -20,14 +20,18 @@ public static class CircuitSolver
             .Concat(circuit.Sources.Select(source => (source.Plus, source.Minus)))
             .Concat(circuit.Loads.Where((_, i) => inLoop[i]).Select(load => (load.Plus, load.Minus))));
         var (volts, wireAmps, sourceAmps) = (new double?[circuit.Nets], new double?[circuit.Conductors.Count], new double?[circuit.Sources.Count]);
+        var sources = new CircuitState[circuit.Sources.Count];
         foreach (var island in circuit.Sources.Select(source => islands[source.Plus]).Distinct())
         {
             var state = new CircuitIsland(circuit, island, islands, inLoop).Solve(volts, wireAmps, sourceAmps);
             for (var i = 0; i < states.Length; i++)
                 if (inLoop[i] && islands[circuit.Loads[i].Plus] == island)
                     states[i] = state;
+            for (var i = 0; i < sources.Length; i++)
+                if (islands[circuit.Sources[i].Plus] == island)
+                    sources[i] = state;
         }
-        return new(volts, states, wireAmps, sourceAmps);
+        return new(volts, states, [.. circuit.Loads.Select((load, i) => states[i] == CircuitState.Solved ? volts[load.Plus] - volts[load.Minus] : null)], sources, wireAmps, sourceAmps);
     }
 
     // A number that is not possible is an error of the caller, not a fault of the circuit.

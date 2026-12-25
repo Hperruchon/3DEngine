@@ -47,7 +47,7 @@ public class CircuitSolverTests
     private static Circuit Line(double volts, double battery, double plusWire, double minusWire, params Load[] loads)
         => new(4, [new(1, 2, plusWire), new(3, 0, minusWire)], [new(1, 0, volts, battery)], loads);
 
-    private static double At(Circuit circuit) => CircuitSolver.Solve(circuit).VoltsOf(circuit.Loads[0])!.Value;
+    private static double At(Circuit circuit) => CircuitSolver.Solve(circuit).LoadVolts[0]!.Value;
 
     private static Dictionary<string, object> Results(string name)
     {
@@ -55,7 +55,7 @@ public class CircuitSolverTests
         Verdict Accepts(Circuit circuit, double lowest, double highest)
         {
             var solution = CircuitSolver.Solve(circuit);
-            return CircuitChecks.Voltage(solution.Loads[0], solution.VoltsOf(circuit.Loads[0]), lowest, highest);
+            return CircuitChecks.Voltage(solution.Loads[0], solution.LoadVolts[0], lowest, highest);
         }
         switch (name)
         {
@@ -128,6 +128,36 @@ public class CircuitSolverTests
         // A load between the plus of one battery and the minus of another one, with no common minus.
         Circuit twoPacks = new(4, [], [new(1, 0, 6, 0.1), new(3, 2, 6, 0.1)], [new(1, 2, LoadKind.Amps, 1), new(3, 2, LoadKind.Amps, 1)]);
         Assert.Equal([CircuitState.NoReturn, CircuitState.Solved], CircuitSolver.Solve(twoPacks).Loads);
+        Assert.Equal([null, 5.9], CircuitSolver.Solve(twoPacks).LoadVolts);
+    }
+
+    // The words that no case gives: a voltage below the lowest one, a loop that did not settle, a card with its pins exchanged, and two sources
+    // that a wire joins.
+    [Fact]
+    public void Each_State_And_Each_Side_Has_Its_Word()
+    {
+        Assert.Equal(Verdict.Good, CircuitChecks.Voltage(CircuitState.Solved, 4, 4, 6));
+        Assert.Equal(Verdict.Refused, CircuitChecks.Voltage(CircuitState.Solved, 3.9, 4, 6));
+        Assert.Equal(Verdict.NotVerified, CircuitChecks.Voltage(CircuitState.NotSettled, null, 4, 6));
+        Assert.Equal(CircuitState.Collapse, CircuitSolver.Solve(new(2, [], [new(1, 0, 6, 0.1)], [new(0, 1, LoadKind.Amps, 1)])).Loads[0]);
+        Circuit joined = new(3, [new(1, 2, 0.1)], [new(1, 0, 5, 0.1), new(2, 0, 5, 0.1)], []);
+        Assert.Equal([Verdict.Refused, Verdict.Refused], CircuitChecks.PlusNets(joined));
+        Assert.Equal([Verdict.Good, Verdict.Good], CircuitChecks.PlusNets(joined with { Conductors = [] }));
+        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Nets = 2 }));
+        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Loads = [new(1, 0, LoadKind.Ohm, 0)] }));
+        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Sources = [new(1, 0, double.NaN, 0)] }));
+    }
+
+    // Found by the review: the loop of a good circuit must settle when a contact has 1E-5 ohm.
+    [Fact]
+    public void A_Very_Small_Resistance_Does_Not_Stop_The_Loop()
+    {
+        for (var i = 0; i < 300; i++)
+        {
+            Circuit circuit = new(5, [new(1, 2, 1e-6 * (i + 1)), new(2, 3, 0.05), new(4, 0, 1e-6 * (2 * i + 1))], [new(1, 0, 7.4, 0.1)],
+                [new(2, 4, LoadKind.Watts, 3 + i * 0.01), new(3, 4, LoadKind.Watts, 5), new(3, 0, LoadKind.Ohm, 3)]);
+            Assert.All(CircuitSolver.Solve(circuit).Loads, state => Assert.Equal(CircuitState.Solved, state));
+        }
     }
 
     // At the largest power, only the rounding decides if the loop settles. So the answer must not depend on it, for each line.
@@ -152,10 +182,11 @@ public class CircuitSolverTests
         var sideBySide = CircuitSolver.Solve(new(3, [new(1, 2, 0), new(1, 2, 0)], [new(1, 0, 6, 0)], [new(2, 0, LoadKind.Amps, 2)]));
         Assert.Equal([null, null], sideBySide.ConductorAmps);
         Assert.Equal([2], sideBySide.SourceAmps);
-        Assert.Equal(6, sideBySide.VoltsOf(new(2, 0, LoadKind.Amps, 2)));
+        Assert.Equal([6], sideBySide.LoadVolts);
         var shortCircuit = CircuitSolver.Solve(new(2, [new(1, 0, 0)], [new(1, 0, 6, 0)], [new(1, 0, LoadKind.Ohm, 3)]));
         Assert.Equal([CircuitState.Collapse], shortCircuit.Loads);
         Assert.Equal([null, null], shortCircuit.Volts);
+        Assert.Equal([CircuitState.Collapse], shortCircuit.Sources);
     }
 
     // Each solved circuit keeps its currents: what goes to a net leaves it. A load of constant power takes P/V. And with a little more
@@ -187,16 +218,16 @@ public class CircuitSolverTests
             for (var i = 0; i < conductors.Length; i++)
                 Flow(conductors[i].A, conductors[i].B, solution.ConductorAmps[i]!.Value);
             Flow(0, 1, solution.SourceAmps[0]!.Value);
-            foreach (var load in loads)
+            foreach (var (i, load) in loads.Index())
             {
-                var volts = solution.VoltsOf(load)!.Value;
+                var volts = solution.LoadVolts[i]!.Value;
                 Flow(load.Plus, load.Minus, load.Kind switch { LoadKind.Ohm => volts / load.Amount, LoadKind.Amps => load.Amount, _ => load.Amount / volts });
             }
             Assert.All(leaving, rest => Assert.Equal(0, rest, 1e-9));
 
             var more = CircuitSolver.Solve(circuit with { Loads = [.. loads.Select(load => load.Kind == LoadKind.Watts ? load with { Amount = load.Amount * 1.0001 } : load)] });
-            foreach (var load in loads.Where(load => load.Kind == LoadKind.Watts && more.Volts[1] is not null))
-                Assert.True(more.VoltsOf(load) < solution.VoltsOf(load));
+            foreach (var (i, _) in loads.Index().Where(one => one.Item.Kind == LoadKind.Watts && more.LoadVolts[one.Index] is not null))
+                Assert.True(more.LoadVolts[i] < solution.LoadVolts[i]);
         }
         Assert.InRange(solved, 100, 300);
     }

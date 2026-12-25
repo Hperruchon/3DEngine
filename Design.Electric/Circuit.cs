@@ -26,10 +26,11 @@ public enum CircuitState
     // The plus pin of the load reaches no source.
     NoSource,
 
-    // The plus pin reaches a source, and the current has no way back to it: a wire is absent.
+    // The plus pin reaches a source, and the current has no way back to it: a wire is absent, or the two pins are on one net.
     NoReturn,
 
-    // No voltage solves the circuit, or the voltage has no margin: the smallest error makes it fall.
+    // No voltage solves the circuit, or the voltage has no margin: the smallest error makes it fall. It is the state of all loads and all
+    // sources that hold together. One of them is the cause, and this state does not say which one.
     Collapse,
 
     // The loop did not settle. This proves nothing.
@@ -41,14 +42,15 @@ public enum CircuitState
 // Volts          the voltage of each net. 0 V is the minus pin of the first source of its island, so compare two nets of one island only.
 //                Null: the net has no source, or its island is not solved.
 // Loads          the state of each load.
+// LoadVolts      the voltage from the plus pin to the minus pin of each load. Null: the load is not solved.
+// Sources        the state of each source. Collapse is also the state of a short circuit with no resistance.
 // ConductorAmps  the current of each conductor from A to B. Null: not solved, or a loop of conductors of 0 ohm shares it in a way that
 //                nobody knows.
 // SourceAmps     the current that leaves the plus pin of each source. Null: the same.
 public sealed record CircuitSolution(
     IReadOnlyList<double?> Volts,
     IReadOnlyList<CircuitState> Loads,
+    IReadOnlyList<double?> LoadVolts,
+    IReadOnlyList<CircuitState> Sources,
     IReadOnlyList<double?> ConductorAmps,
-    IReadOnlyList<double?> SourceAmps)
-{
-    public double? VoltsOf(Load load) => Volts[load.Plus] - Volts[load.Minus];
-}
+    IReadOnlyList<double?> SourceAmps);
