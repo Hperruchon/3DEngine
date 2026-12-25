@@ -34,6 +34,7 @@ commandes et 13 questions. Le reste passe par l'agent.
 | Vis : taille, tête, longueur et place | Agent |
 | Pièce à ne pas imprimer | Agent |
 | Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |
+| Fiche du PLA fournie avec l'app, et frottement de PLA sur PLA | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier

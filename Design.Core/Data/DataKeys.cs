@@ -45,6 +45,12 @@ internal static class DataKeys
             ["expansion"] = new("1/K", Range.Each),
             ["colour"] = new(null),
         },
+        // Row B5.4 (TASK-1207): the catch needs the friction before the ground of S7.5.
+        [DataSheetRecord.SurfacePair] = new(StringComparer.Ordinal)
+        {
+            ["friction"] = new("1", Range.ZeroOrMore),
+            ["bounce"] = new("1", Range.ZeroOrMore),
+        },
     };
 
     public static IEnumerable<string> FamilyNames => Families.Keys;

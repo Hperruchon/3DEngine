@@ -139,6 +139,7 @@ public static class HandlerCatalog
         new GetScrewsQueryHandler(), // ADR-0255 item 5, TASK-0571
         new GetFitsQueryHandler(), // ADR-0298 item 4, TASK-0659
         new GetDataSheetsQueryHandler(), // ADR-0604 item 3, TASK-1205
+        new GetLibraryQueryHandler(), // ADR-0604 item 9, TASK-1207
         new GetMakingQueryHandler(), // ADR-0604 item 6, TASK-1205
         new CheckScrewsQueryHandler(), // ADR-0256, TASK-0572
         new CheckToolAccessQueryHandler(), // ADR-0264, TASK-0580

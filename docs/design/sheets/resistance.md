@@ -184,9 +184,9 @@ B5. LAYERS OF A PRINT
 - Low strengths in MPa, before the 0.66 of B6:
 | | in the plane | across | slip between layers |
 |---|---|---|---|
-| full, sheet | 31 | 28 | 14.4 |
+| full, sheet | 31 | 28 | 14.3 |
 | hollow (25 % or more) or not known | 23.0 | 14.8 | 10.6 |
-  Reasons: 31 = 35 - 4 and 28 = 31 - 3 (sheet); 23.0 = 26.24 - 4.203 x 0.77, five bars at 25 % filling; across 0.644 and slip 0.463 of the plane are the ratios of the study.
+  Reasons: 31 = 35 - 4 and 28 = 31 - 3 (sheet); 23.0 = 26.24 - 4.203 x 0.77, five bars at 25 % filling; across 0.644 and slip 0.463 of the plane are the ratios of the study. 0.463 x 31 = 14.35, and a low side is rounded down (B5.4 corrected 14.4).
 - A hollow part is a solid with low values. The skin and the filling are not separate. The card says it.
 
 B6. ERROR AND THE WORD "BON"

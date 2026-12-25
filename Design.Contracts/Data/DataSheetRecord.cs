@@ -8,4 +8,7 @@ public sealed record DataSheetRecord(
 {
     // The family of the sheets that a body can have as its material.
     public const string Material = "material";
+
+    // The family of the sheets of two surfaces that touch, for example the friction of PLA on PLA. It is no material of a body.
+    public const string SurfacePair = "surface-pair";
 }
