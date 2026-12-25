@@ -111,6 +111,7 @@ row that left is never used again.
 - S2.4 — Linked parts move in time, and a motion that does not settle gives its reason and no number. v0.686, TASK-1619.
 - B6.2 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole. v0.687, TASK-1209, ADR-0606.
 - B4.1 — A command makes a box or a cylinder hollow, and the walls keep their thickness. v0.688, TASK-1210, ADR-0607.
+- S2.5 — A joint holds, slides and comes to its stop at the true instant. v0.689, TASK-1620.
 
 ## Track 0 — Foundations
 
@@ -535,7 +536,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. Done at v0.678 (TASK-1616). | 13 |
 | S2.3 | Tree, needed effort, joint forces. Done at v0.680 (TASK-1618). | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.686 (TASK-1619). | 13 |
-| S2.5 | Friction, stops, solver. | 13 |
+| S2.5 | Friction, stops, solver. Done at v0.689 (TASK-1620). | 13 |
 | S2.6 | Motor, ratio, protection, low and high runs. | 13 |
 | S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. | 13 |
 

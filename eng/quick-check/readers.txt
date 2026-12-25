@@ -56,6 +56,7 @@ Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.js
 Design.Tests.Mechanics.SmallMathsTests | Design.Tests/Mechanics/Cases/MOT-15.json
 Design.Tests.Rounds.ChamferTests | Design.Tests/Rounds/Cases
 Design.Tests.Mechanics.LinkedPartsTests | Design.Tests/Mechanics/Cases/MOT-16.json Design.Tests/Mechanics/Cases/MOT-25.json Design.Tests/Mechanics/Cases/MOT-27.json Design.Tests/Mechanics/Cases/MOT-43.json
+Design.Tests.Mechanics.FrictionAndStopsTests | Design.Tests/Mechanics/Cases/MOT-*.json
 Design.Tests.Mechanics.MotionInTimeTests | Design.Tests/Mechanics/Cases/MOT-*.json Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Repeat.RepeatShapeTests | Design.Tests/Repeat/Cases
 Design.Tests.Mechanics.InertiaTests | Design.Tests/Mechanics/Cases/MOT-15.json Design.Tests/Mechanics/Cases/MOT-15b.json testdata/stl/bracket.stl

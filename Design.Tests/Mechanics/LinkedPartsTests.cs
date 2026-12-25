@@ -24,14 +24,14 @@ public class LinkedPartsTests
     private static JointFrame Turned(double angle) => new(default, UnitQuaternion.About(new(0, 0, 1), angle));
 
     // A bar of 100 mm along x from the origin of its frame, in the plane x, y. Its height gives it a little more inertia.
-    private static BodyMass Bar(double mass, double height = 0)
+    internal static BodyMass Bar(double mass, double height = 0)
     {
         var across = mass * (0.1 * 0.1 + height * height) / 12;
         return new(mass, new(0.05, 0, 0), new(0, across, across, 0, 0, 0));
     }
 
     // Two parts in a row, that turn in the plane x, y: the hip of the held part and the knee at 100 mm.
-    private static LinkedParts Leg(BodyMass first, BodyMass second) => new(
+    internal static LinkedParts Leg(BodyMass first, BodyMass second) => new(
         [Base, new(first, ValueState.Typed), new(second, ValueState.Typed)],
         [new("hip", JointKind.Pivot, 0, 1, At(0), At(0)), new("knee", JointKind.Pivot, 1, 2, At(0.1), At(0))], 0, At(0), Down);
 
