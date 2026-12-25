@@ -2012,3 +2012,27 @@ The gap of two round parts (E290) is the next task of lane S.
 
 Proofs, on Windows only. Seven judges compare the rules with a second method on random objects. 50 planted faults of the code each made a test fail.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 56 more. New diagnostic codes: none.
+
+## v0.692 — The word of a gap holds for the true round faces (P0.504, TASK-0811)
+
+`CheckInterference` and `CheckWallsAndGaps` no longer say "pass" for two round parts that touch (E290, ADR-0403). The app draws a round face with 64 flat faces, and the
+two checks compared the limit with the gap of these faces. For a shaft of radius 100 the error is 0.12 mm.
+
+- One function, `GapLimit`, gives the word of a gap for the two checks. "Pass" needs a true gap at the limit or above it, "fail" needs one below it, and each other pair is
+  "undecided".
+- The error goes with the face that is near. Two flat faces keep their word beside a large round face. The axis or the centre of a round face decides when it can.
+- The error is larger at the sharp edge of a cut round part, and where a round comes out of a flat face at a small angle. The checks count it there (`CutRoundEdge`).
+- A thin wall or a corner that the true hole removes gives "undecided", and not "fail".
+- The item of `CheckWallsAndGaps` is now the pair with the worst word, and not the pair with the smallest drawn gap.
+- A gap on its limit passes in `CheckInterference` too (E282).
+- An excluded body has no gap check, and a function that names it does not count in `CheckFits` (E283). An overlap with it stays in the list of `CheckInterference`.
+- A wall of 0.01 mm or less does not pass (E292). The row B1.5 corrected it, and a test now holds it.
+
+What stays: the number of the gap is still the gap of the drawing, and an STL model has the word of its triangles. One false "pass" stays, and `docs/limits.md` names it:
+a round surface that comes out of a flat face by less than its error, where the drawing is all inside. The wall limit beside a round hole still uses the drawn facets.
+
+Proofs, on Windows only. Another agent looked at the row four times and found five false words, and all are corrected. It accepts ADR-0403. Its judge compared the last code with
+about 7,400 random parts: one false "pass", which is the named one, and no false "fail". Only 12 of these parts were balls. Cones and tori had no random test.
+One rule has no test of its own: at an inner edge, the rule of the corner gives the same distance in each case that we tried.
+The app was not started by hand, and no phone ran it. The run of main at v0.689 is green on the three systems. Tests: 43 more. New diagnostic codes: none. Open entries: none new.
+Open findings of `docs/reviews/2026-12-25-b-codebase-review.md` that this row closes: E290, E282, E283 and E292.

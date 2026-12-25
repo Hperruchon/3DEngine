@@ -1,7 +1,7 @@
 ---
 id: 0811
 title: The word of a gap holds for the true round faces
-status: Active
+status: Done
 phase: P0.504
 opened: 2026-12-25
 depends-on: [0807]
@@ -98,12 +98,13 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 - 2026-12-25: a test with three cases for E292. The row B1.5 made the word "undecided".
 - 2026-12-25: a last review compared about 6,900 random cases. It accepts ADR-0403, with a more exact text for the round that goes on over a lower face.
   It found a false "fail" at a corner that the true hole removes, and `CutRoundEdge.Thin` now counts this corner.
+- 2026-12-25: the judge ran again with the last code. Its one false "pass" is the named one. The row is closed at v0.692.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.692
 
 ## Method
 Mechanical: a test gives each pair to the two checks and demands the same word.
 Judgement:  the depth goes with the face that is near and not with the whole body, so a good flat pair keeps its "pass".
 Weakest:    the word is "undecided" for a true gap that is within the depth of the limit, when neither the axis nor the centre decides.
-Self-review: a judge with its own geometry compared the words of random round parts before the first commit.
+Self-review: a judge with its own geometry compared the words of random round parts before the first commit, and the judge of the reviewer did it with the last code.
