@@ -131,16 +131,20 @@ newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux ca
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
-### R-0110 · The check of the screws takes the round of an edge on the axis of a screw as a hole
+### R-0110 · Two readers of a true cylinder can be wrong: the check of the screws, and the STEP file of a hole beside an edge
 - class: debt
 - opened: 2026-12-25
 - due: 2027-06-23
 - extended: no
-- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Holes`), TASK-0666, ADR-0304 item 7
+- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Holes`), `Design.Core/Export/StepRings.cs` (`Part`), TASK-0666, ADR-0304 items 4 and 7
 `Holes` reads each cylinder of the body on the axis of the screw, also a round or an arc that turns outward. A round with the diameter of a tapped hole then
 adds a length of thread that does not exist. The body must also have no matter on the axis there, so the case is rare. An arc of an
 extrude has had this fault since ADR-0256. TASK-0807 changed this file at the same time, so TASK-0666 did not correct it.
-Exit: `Holes` reads only a face that turns inward, with a test of a round on the axis of a screw.
+The true circle of a hole goes past its facets by 0.0012 of the radius, and more at a shallow groove. When an edge or the slope of a chamfer is
+nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case, but a file can hold a chamfer there,
+and a hole can come after the cut.
+Exit: `Holes` reads only a face that turns inward, with a test of a round on the axis of a screw. The STEP export keeps the facets of a hole whose circle
+crosses another edge, with a test of a chamfer beside a hole.
 
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 - class: debt

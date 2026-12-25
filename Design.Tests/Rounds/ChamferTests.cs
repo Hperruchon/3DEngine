@@ -236,6 +236,21 @@ public sealed class ChamferTests
         Assert.Equal(180000 + 1000 - 200, await Volume(objects.Session, await objects.Made(new ChamferEdgesCommand { BodyId = tower, Edges = Edge(far), Size = 2 })), 6);
     }
 
+    // ADR-0304 item 4: a file since v0.672 can hold a chamfer 0.01 from the true circle of a hole. An open applies the command again, so this body stays
+    // accepted. A round, which no file held, counts the true circle.
+    [NativeManifoldFact]
+    public async Task A_Chamfer_Just_Beside_A_Hole_Stays_Accepted()
+    {
+        using var objects = new PlantedObjects();
+        var box = await Box(objects);
+        var body = await objects.Cut(box, await objects.Bar(40, 26.99, 30, -20, 20));
+        var edge = $"{Face(box, "+x")},{Face(box, "+y")}";
+
+        var round = await objects.Session.Apply(new RoundEdgesCommand { BodyId = body, Edges = edge, Radius = 3 });
+        Assert.Equal(DiagnosticCodes.EdgeNoRoom, round.Error?.Code);
+        await objects.Made(new ChamferEdgesCommand { BodyId = body, Edges = edge, Size = 3 });
+    }
+
     // ADR-0301 item 5: a hollow whose corner or face touches the cut leaves a wall of no thickness, and no volume shows it. The good cut of the
     // same body goes to a STEP file.
     [NativeManifoldFact]

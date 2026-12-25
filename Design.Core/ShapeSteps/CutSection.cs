@@ -34,6 +34,10 @@ internal abstract class CutSection(double size, string element)
     // True when two cuts of one step can meet at a common corner.
     public abstract bool Joins { get; }
 
+    // True when the room of the cut counts the true circle of a hole and not its facets. An open applies each step again, so the law of a step that
+    // files hold never becomes stricter.
+    public abstract bool CountsCircles { get; }
+
     // The corners of the tool, counter-clockwise, with the margin outside the body.
     public abstract IReadOnlyList<ProfileVertex> Tool { get; }
 
@@ -55,6 +59,9 @@ internal sealed class FlatSection(double size) : CutSection(size, "chamfer")
     private readonly Rational _size = Rational.FromDouble(size);
 
     public override bool Joins => true;
+
+    // The files since v0.672 hold chamfers beside a hole that the test of the circle refuses.
+    public override bool CountsCircles => false;
 
     public override IReadOnlyList<ProfileVertex> Tool => [Corner(-Margin, -Margin), new(_size + Margin, -Margin, Cut), Corner(-Margin, _size + Margin)];
 
@@ -91,6 +98,8 @@ internal sealed class RoundSection : CutSection
 
     // The corner between two rounds is a row of its own (B3.3).
     public override bool Joins => false;
+
+    public override bool CountsCircles => true;
 
     // The tool ends at the radius outside the body too, so a wall on the face after the round keeps its foot.
     public override IReadOnlyList<ProfileVertex> Tool =>

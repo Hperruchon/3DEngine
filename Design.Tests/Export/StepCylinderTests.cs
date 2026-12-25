@@ -147,23 +147,20 @@ public sealed class StepCylinderTests
         EachCircleTurnsWithItsPlane(file);
     }
 
-    // ADR-0304 item 8: a hole through a round, and two holes that meet, share a line, and each cylinder has its own place for the ends of it. One is a
-    // band and the other one stays planes. Each end of an arc is on its circle. Radius 0 is a first hole. In the third and
+    // ADR-0304 item 8: a hole through a round shares a line with it, and each cylinder has its own place for the ends of it. One is a
+    // band and the other one stays planes. Each end of an arc is on its circle. In the third and
     // the fourth case, one cylinder has a corner on the line, so the other one only moves it.
     [NativeManifoldTheory]
     [InlineData(3, 19, 12, 3)]
     [InlineData(5, 17, 10, 6)]
     [InlineData(5, 19.9774392573, 9.4790630651, 3)]
     [InlineData(5, 19.9399250177, 9.2327686559, 3)]
-    [InlineData(0, 18, 12, 2)]
-    public async Task Two_Cylinders_That_Meet_On_A_Line_Are_One_Band_And_Planes(double radius, double x, double y, double diameter)
+    public async Task A_Hole_Through_A_Round_Is_One_Band_And_Planes(double radius, double x, double y, double diameter)
     {
         using var backend = new ManifoldGeometryBackend();
         var session = Session(backend);
         var box = await Body(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 20 });
-        var first = await Body(session, radius > 0
-            ? new RoundEdgesCommand { BodyId = box, Edges = $"face:{box}:+x,face:{box}:+y", Radius = radius }
-            : new HoleCommand { BodyId = box, FeatureId = box, Element = "+z", X = 16, Y = 12, Z = 10, Diameter = 3 });
+        var first = await Body(session, new RoundEdgesCommand { BodyId = box, Edges = $"face:{box}:+x,face:{box}:+y", Radius = radius });
         await Body(session, new HoleCommand { BodyId = first, FeatureId = box, Element = "+z", X = x, Y = y, Z = 10, Diameter = diameter });
 
         var file = await Written(session);

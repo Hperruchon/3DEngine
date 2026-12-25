@@ -51,7 +51,9 @@ code (`Design.Tests/Rounds/Cases/`).
    wall on the face just after the round keeps its foot.
 4. **The room.** No other face of the body comes into the cut, or nearer to its circle than 1/64 of the radius on the side of the matter, else
    `E-EDGE-NO-ROOM`. A face can start just after the end of the cut on one of the two faces, because the tool stops there. The true circle of a hole goes past
-   its facets, so the test of its side adds this distance, for a chamfer too.
+   its facets, so the test of its side adds this distance, divided by the sine of the angle at which a facet meets one of the two faces. A round near a very
+   large hole can then be refused up to one chord too early, which is safe. A chamfer reads the facets only: a file since v0.672 can hold a chamfer
+   there, an open applies the command again, and a stricter law would stop the open.
 5. **The face.** It has the feature of the step, the element `round`, and the item of ADR-0301 item 3. Its curve is a cylinder with the radius of the record,
    along the edge, at the radius from the two faces.
 6. **The true volume.** `GetMassProperties` takes away `r² (1 - π / 4)` times the length for each round, and moves the centre. It needs a body with flat faces

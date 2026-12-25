@@ -255,16 +255,20 @@ public sealed class RoundTests
     }
 
     // ADR-0304 item 4: the facets of this hole stop 0.004 before the end of the cut, and its true circle goes 0.02 past it. A hole that is turned by
-    // half a chord has the middle of a facet there. A little farther away, the round is good.
+    // half a chord has the middle of a facet there. A groove of 0.1 in the face +y has facets that stop 0.16 before the end of the cut, and its true
+    // circle goes 0.1 past it. A little farther away, the round is good. The last groove ends on a facet that is almost parallel to the face, where the
+    // circle is less than one chord away.
     [NativeManifoldTheory]
-    [InlineData(27.02, false)]
-    [InlineData(26.97, true)]
-    public async Task The_True_Circle_Of_A_Hole_Counts(double x, bool good)
+    [InlineData(27.02, 30, Math.PI / 64, false)]
+    [InlineData(26.97, 30, Math.PI / 64, true)]
+    [InlineData(45.1025, 49.9, 0.0375, false)]
+    [InlineData(44.6, 49.9, 0.0375, true)]
+    [InlineData(44.5, 49.97591, 0.0543234, true)]
+    public async Task The_True_Circle_Of_A_Hole_Counts(double x, double y, double turn, bool good)
     {
         using var objects = new PlantedObjects();
         var tool = await objects.Made(new CreateCylinderCommand { Radius = 20, Height = 40 });
-        var half = Math.PI / 128;
-        tool = await objects.Moved(await objects.Made(new RotateCommand { BodyId = tool, Qw = Math.Cos(half), Qx = 0, Qy = 0, Qz = Math.Sin(half) }), x, 30, 0);
+        tool = await objects.Moved(await objects.Made(new RotateCommand { BodyId = tool, Qw = Math.Cos(turn / 2), Qx = 0, Qy = 0, Qz = Math.Sin(turn / 2) }), x, y, 0);
         var box = await Box(objects);
         var body = await objects.Cut(box, tool);
 

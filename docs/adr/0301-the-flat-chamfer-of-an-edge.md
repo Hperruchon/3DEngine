@@ -93,4 +93,4 @@ refused: the two edges must be in one step. A body with a round hole gives the v
 - 2026-12-25 · TASK-0662 · Written.
 - 2026-12-25 · TASK-0666 · `RoundEdges` (ADR-0304) uses the same law, tool and rebuild, so `FlatCut.cs` is `EdgeCut.cs` now, and the triangle is in `CutSection.cs`. A corner with
   an earlier round gives `E-EDGE-CORNER` for a chamfer too. Item 5: the test of an edge that goes on has the tolerance of the other tests, because it refused good
-  edges of a turned body. The test of the room adds the distance between the facets of a hole and its true circle.
+  edges of a turned body. It accepts more edges only, so each file still opens.

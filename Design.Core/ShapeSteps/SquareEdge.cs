@@ -16,6 +16,9 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
     // The largest part of a length, an area, a volume or a direction that the rounding of a turned body can change.
     private static readonly Rational Tolerance = new(1, 1_000_000_000);
 
+    // The sine of the smallest angle that Past uses: the bulge of a chord of 1/64 turn divided by this sine is the chord.
+    private static readonly Rational LeastSine = new(1, 81);
+
     public double Length => Root(End - Start);
 
     // Item 4: the edge of the name in the solid, or the reason that the solid has no such edge. A face of more than one plane is curved. The
@@ -113,7 +116,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         foreach (var edge in edges)
         {
             if (edge.OtherFace(solid, section, curved))
-                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {section.Size} mm on the edge '{edge.Name}'."));
+                return (DiagnosticCodes.EdgeNoRoom, Invariant($"Another part of the body, or a hollow, is in the way of a cut of {section.Size} mm on the edge '{edge.Name}', or too near it."));
         }
 
         return null;
@@ -213,7 +216,7 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
 
     // True when a face of the body, other than the two faces and the faces across the two ends, comes into the cut or into the margin on any side
     // of it. A volume cannot say this: a hollow that touches the cut, or a very small one inside it, changes no digit of the sum. The true circle
-    // of a hole goes a little past its facets, so the test of such a face has this distance more.
+    // of a hole goes a little past its facets, so for a round the test of such a face has this distance more.
     private bool OtherFace(KernelSolid solid, CutSection section, Func<FaceTag, Rational?> curved)
     {
         var along = End - Start;
@@ -226,11 +229,25 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         bool Comes(KernelPolygon piece, IReadOnlyList<(Rational A, Rational B, Rational C)> region)
         {
             IReadOnlyList<Vector3R>? part = piece.Vertices;
-            var more = curved(piece.Tag) ?? Rational.Zero;
+            var more = section.CountsCircles && curved(piece.Tag) is { } bulge ? Past(piece, bulge) : Rational.Zero;
             Func<Vector3R, Rational>[] ends = [p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
             foreach (var side in region.Select(half => (Func<Vector3R, Rational>)(p => half.A + more + (half.B * X(p)) + (half.C * Y(p)))).Concat(ends))
                 part = part is null ? null : CurvedDistance.Clip(part, side)?.Vertices;
             return part is { Count: > 2 } && part.Any(p => section.Takes(X(p), Y(p), more));
+        }
+
+        // How far the true circle can go past the facet. Where the facet ends on one of the two faces with a small angle, as at a shallow groove, the
+        // circle meets the face farther away: the bulge divided by the sine of the angle, and never more than one chord.
+        Rational Past(KernelPolygon piece, Rational bulge)
+        {
+            var past = bulge;
+            foreach (var face in new[] { First, Second }.Where(face => piece.Vertices.Any(vertex => face.Side(vertex) == 0)))
+            {
+                var sine = Rational.FromDouble(Root(Unit(piece.Plane.Normal).Cross(Unit(face.Normal))));
+                past = new[] { past, bulge / (sine > LeastSine ? sine : LeastSine) }.Max();
+            }
+
+            return past;
         }
     }
 

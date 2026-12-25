@@ -116,3 +116,5 @@ One command rounds straight square edges of a body with one radius, and refuses 
   documents, and a picture of a box with four rounds.
 - 2026-12-25: the review by another agent found two high and three low findings. The STEP export stopped at two cylinders that meet on a line, and good edges
   of a turned body were refused. Each one is corrected with its test.
+- 2026-12-25: the second look found one critical and one medium finding in the correction. A stricter law of the chamfer stopped the open of a file since
+  v0.672, so only the round counts the true circle of a hole. The distance is larger now where a circle meets a face at a small angle.
