@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using System.Text.Json;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core;
@@ -88,26 +87,6 @@ public class InertiaTests
         Assert.True(error.Message.Contains(reason, StringComparison.Ordinal), $"{error.Message} in place of: {reason}");
     }
 
-    // Each answer of the case with a number is in results, and no planted number is.
-    private static void Judge(string name, Dictionary<string, double> results)
-    {
-        var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Mechanics", "Cases", name)).RootElement;
-        double Tolerance(string answer) => file.GetProperty("answers").EnumerateArray()
-            .Single(item => item.GetProperty("name").GetString() == answer).GetProperty("tolerance").GetDouble();
-        var answers = file.GetProperty("answers").EnumerateArray().Where(answer => answer.TryGetProperty("value", out _)).ToList();
-        Assert.Equal(answers.Select(answer => answer.GetProperty("name").GetString()!).Order(), results.Keys.Order());
-        Assert.All(answers, answer =>
-        {
-            var key = answer.GetProperty("name").GetString()!;
-            Assert.Equal(answer.GetProperty("value").GetDouble(), results[key], Tolerance(key));
-        });
-        Assert.All(file.GetProperty("plantedErrors").EnumerateArray().Where(error => error.TryGetProperty("value", out _)), error =>
-        {
-            var key = error.GetProperty("name").GetString()!;
-            Assert.NotEqual(error.GetProperty("value").GetDouble(), results[key], Tolerance(key));
-        });
-    }
-
     private static void Same(BodyMass expected, BodyMass actual, double tolerance = 1e-14)
     {
         double[] Numbers(BodyMass body) => [body.Mass, body.Centre.X, body.Centre.Y, body.Centre.Z, body.Inertia.XX, body.Inertia.YY, body.Inertia.ZZ, body.Inertia.XY, body.Inertia.XZ, body.Inertia.YZ];
@@ -119,7 +98,7 @@ public class InertiaTests
     {
         var box = ShapeMoments.Of(Box(100, 60, 40)).WithMass(0.2976);
         var turned = box.MovedBy(UnitQuaternion.About(new(0, 0, 1), 45 * SineCosine.Degree), new(1, 2, 3));
-        Judge("MOT-15.json", new()
+        MotionCase.Judge("MOT-15.json", new()
         {
             ["about the 100 mm axis"] = box.Inertia.XX * 1e6,
             ["about the 60 mm axis"] = box.Inertia.YY * 1e6,
@@ -140,7 +119,7 @@ public class InertiaTests
     {
         var (moments, error) = await Imported(Bracket());
         Assert.Null(error);
-        Judge("MOT-15b.json", new()
+        MotionCase.Judge("MOT-15b.json", new()
         {
             ["volume"] = moments!.Volume,
             ["centre x"] = moments.Centre.X,

@@ -1751,3 +1751,31 @@ margin, and the decision said nothing about a shock with several right answers. 
 Four doubled lines of the page of the owner left again: a merge of two lanes keeps both lines (T221).
 
 New tests: 1. New diagnostic codes: 0. Open entries: none. No code of the ground exists on the day of this entry.
+
+## v0.680 — A wanted motion of linked parts gives the effort of each motor and the force in each joint (S2.3, TASK-1618)
+
+The app looks and works as before. No program uses this code yet: `CheckMotion` (S3.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Motion/LinkedParts.cs` holds the parts and their fixed joints, pivots and sliders. Any part can be the held one. It gives where each part
+  is and how it moves, the effort of each joint, and the force that holds its two parts together. The weight and the outside forces are in it. A loop of
+  joints, a part with no link and a fixed joint that moves are refused.
+- A force has the weakest state of the parts that its joint carries and of the outside forces on them.
+- `Design.Mechanics/Motion/MotorAtJoint.cs` adds the rotor and the friction in motion. The loss of a gear and the ratio come with S2.6. A joint that stands still
+  gets no help from its friction.
+- The gravity comes from the caller. The one constant of the module is still inside `Bars/Catch.cs`: S3.4 must take it out of there.
+
+The sheet `pieces-reliees` changes in two places. The two bodies of a fixed joint stay apart, so its force is known (3.2). The friction makes the effort
+larger at the start and at the end of a motion (3.5).
+
+Proofs, on Windows only. MOT-16, MOT-27, MOT-43 and the two peaks of MOT-25 have each answer. A judge in the tests calculates the same numbers with points in place
+of bodies, and with the virtual work. 32,000 random trees, 2,000 of them with up to 29 parts, agree with it to 1e-14 of the size of their forces. The test keeps 100 trees.
+The review by another agent calculated MOT-16 and the peaks of MOT-25 again, with a third method, and its numbers agree. It found 1 high, 2 medium and 5 low
+findings, and no false number in the tree. The high one was a citation that a gate refuses. A medium one gave a needed effort that was too small at the end of a lift.
+The first seven are corrected. An outside force that names a missing part still gives a general error of the system.
+A second look, at the correction only, found 2 low findings: a part of two points was refused because of the rounding, and one sentence of the page of the owner
+was too narrow. The two are corrected.
+Of 86 faults planted in the code, 86 made a test fail. One of them, a friction that a constant speed forgets, needed a new test.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. Two double rows left the page of the owner. New tests: 13. New diagnostic codes: 0. Open entries: 8 of 15.
+Open findings: 0 critical, 0 high, 0 medium and 1 low, in the task.

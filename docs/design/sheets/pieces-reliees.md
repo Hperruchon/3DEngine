@@ -43,7 +43,7 @@ The reader in `Design.Core/Mechanics` converts mm to m and degrees to radians. O
 
 One number for each free joint: an angle in rad with its full turns, or a length in m. Reason: a joint cannot come apart by a calculation error, and a leg has 2 numbers and not 12.
 
-- A fixed joint merges its two bodies.
+- A fixed joint adds no unknown, and its two bodies move as one. They stay two bodies in the tree, so the force in the joint is known (S2.3).
 - Pivot: `R = R_parent * R0 * Turn(axis, q)`. Slider: `p = p_parent + R_parent * r + axis * q`.
 - The axis is the normal of the connector of the parent. Use the sign, the frames and the half turn of `Flip` in `JointTree.cs`.
 - Each joint is a list of 0, 1 or 6 motion columns. The 6 columns are the place kept for a free body.
@@ -89,7 +89,7 @@ A round solid uses its facets for the inertia. A closed STL uses the exact solid
 
 ### 3.5 Needed effort
 
-From a wanted motion, calculate the effort of each joint, from the tips to the root (recursive Newton-Euler). The base accelerates at minus g, so the weight enters one time. Add `J * a` for the rotor of each motor. `J = N^2 * J_rotor`, where N is the ratio. The turning effect of a spinning rotor on its support is not counted, and the list says so.
+From a wanted motion, calculate the effort of each joint, from the tips to the root (recursive Newton-Euler). The base accelerates at minus g, so the weight enters one time. Add `J * a` for the rotor of each motor. `J = N^2 * J_rotor`, where N is the ratio. The turning effect of a spinning rotor on its support is not counted, and the list says so. The friction in motion is against the speed. At the speed 0 with an acceleration, a motion starts or ends, so the friction makes the effort larger. A joint that stands still gets no help from its friction.
 
 This part alone gives "a motor of at least X N.m at Y turns a minute". It is the smaller scope if the rest fails.
 

@@ -1,0 +1,199 @@
+using Design.Values;
+
+namespace Design.Mechanics.Motion;
+
+// The mass of a part, in the frame of the part, and the weakest state of its numbers (ADR-0801 item 4).
+public readonly record struct LinkedPart(BodyMass Mass, ValueState Status);
+
+// Fixed: the two parts move as one. Pivot: a turn about the axis z of the joint. Slider: a move along this axis.
+public enum JointKind { Fixed, Pivot, Slider }
+
+// A place and a turn in the frame of a part, or in the world.
+public readonly record struct JointFrame(Vector3D Position, UnitQuaternion Turn);
+
+// A joint between two parts, which are numbers in the list of parts. With the value 0, InParent and InChild are one place and one turn. The child
+// then turns or moves along the axis z of InParent. The caller puts the half turn "Flip" of the drawing in InChild. Id names the joint in a result.
+public readonly record struct LinkedJoint(string Id, JointKind Kind, int Parent, int Child, JointFrame InParent, JointFrame InChild);
+
+// The value of a joint, its speed and its acceleration, in rad or in m. An angle keeps its full turns. A fixed joint has 0, 0, 0.
+public readonly record struct JointMotion(double Value, double Speed, double Acceleration);
+
+// What passes through a joint at one instant, from the parent to the child.
+//
+// Effort      along the axis of the joint, in N.m for a pivot and in N for a slider. A positive effort pushes the value up.
+// Drive       this effort as a force: what the motor, the spring, the friction and the stop of the joint give together. It takes the place of
+//             their own records (ADR-0801 item 3), so nobody adds it to them.
+// Reaction    what holds the two parts together, without Drive. A fixed joint has this force only.
+//
+// The two forces have one status: the weakest state of the parts that the joint carries and of the outside forces on them. It is "unknown" too
+// when a number is not finite, or when its square is not. Effort then proves nothing.
+public readonly record struct JointForce(double Effort, ForceRecord Drive, ForceRecord Reaction);
+
+// Parts that joints link to one part that something holds still (docs/design/sheets/pieces-reliees.md, sections 3.2 and 3.5). The links have no loop.
+public sealed class LinkedParts
+{
+    private static readonly Vector3D Axis = new(0, 0, 1);
+
+    private readonly LinkedPart[] parts;
+    private readonly LinkedJoint[] joints;
+    private readonly int held;
+    private readonly JointFrame place;
+    private readonly Vector3D gravity;
+
+    // The joints from the held part to the tips, with the part on each side: Near is on the side of the held part.
+    private readonly List<(int Joint, int Near, int Far)> order = [];
+
+    // The held part is any part of the list, and place is its place in the world. Gravity is the acceleration of a free fall, in m/s2.
+    public LinkedParts(IReadOnlyList<LinkedPart> parts, IReadOnlyList<LinkedJoint> joints, int held, JointFrame place, Vector3D gravity)
+    {
+        (this.parts, this.joints, this.held, this.place, this.gravity) = ([.. parts], [.. joints], held, place, gravity);
+        bool Exists(int part) => part >= 0 && part < parts.Count;
+        if (!Exists(held) || joints.Any(joint => !Exists(joint.Parent) || !Exists(joint.Child)))
+            throw new ArgumentException("A joint or the holder names a part that is not in the list.");
+        if (!parts.All(part => HasMass(part.Mass)))
+            throw new ArgumentException("A mass or an inertia is negative or is not a number.", nameof(parts));
+
+        var reached = new HashSet<int> { held };
+        var next = new Queue<int>(reached);
+        while (next.TryDequeue(out var near))
+        {
+            for (var joint = 0; joint < joints.Count; joint++)
+            {
+                if (joints[joint].Parent != near && joints[joint].Child != near)
+                    continue;
+                var far = joints[joint].Parent == near ? joints[joint].Child : joints[joint].Parent;
+                if (!reached.Add(far))
+                    continue;
+                order.Add((joint, near, far));
+                next.Enqueue(far);
+            }
+        }
+        if (reached.Count != parts.Count)
+            throw new ArgumentException("No joint links a part to the held part.", nameof(joints));
+        if (order.Count != joints.Count)
+            throw new ArgumentException("The joints make a loop.", nameof(joints));
+    }
+
+    // A mass and an inertia of 0 or more. Two points in one part have no inertia about their line, and a turn can round this 0 to a little less.
+    private static bool HasMass(BodyMass body)
+    {
+        var (xx, yy, zz) = (body.Inertia.XX, body.Inertia.YY, body.Inertia.ZZ);
+        var least = (xx + yy + zz) * -1e-12;
+        return body.Mass >= 0 && xx >= least && yy >= least && zz >= least;
+    }
+
+    // Where each part is and how it moves, one motion for each joint. The held part does not move.
+    public BodyMotion[] Bodies(ReadOnlySpan<JointMotion> motions) => [.. Move(motions).Select(part => part.Motion)];
+
+    // The force in each joint, when the parts move with the given motions (3.5). It goes from the tips to the held part. The weight is in it, so the
+    // outside forces do not hold the weight. They hold no motor, spring or friction of a joint either: Effort is what these must give.
+    public JointForce[] Forces(ReadOnlySpan<JointMotion> motions, IReadOnlyList<ForceRecord> outside)
+    {
+        var moving = Move(motions);
+
+        // What a part, with the parts that it carries, must get from the joint on its near side: a force, and a moment about the origin of the part.
+        var needs = new (Vector3D Force, Vector3D Moment)[parts.Length];
+        var states = new ValueState[parts.Length];
+        for (var part = 0; part < parts.Length; part++)
+        {
+            var (motion, acceleration, turnAcceleration) = moving[part];
+            var mass = parts[part].Mass;
+            var centre = motion.Turn * mass.Centre;
+            var inertia = mass.Inertia.TurnedBy(motion.Turn);
+            var force = (acceleration + turnAcceleration.Cross(centre) + motion.TurnRate.Cross(motion.TurnRate.Cross(centre))) * mass.Mass;
+            needs[part] = (force, centre.Cross(force) + inertia * turnAcceleration + motion.TurnRate.Cross(inertia * motion.TurnRate));
+            states[part] = parts[part].Status;
+        }
+        foreach (var record in outside)
+        {
+            var arm = moving[record.Body].Motion.Turn * record.Point;
+            Take(record.Body, arm, record.Force, record.Moment, record.Status);
+            if (record.Against is { } against)
+                Take(against, moving[record.Body].Motion.Position + arm - moving[against].Motion.Position, -record.Force, -record.Moment, record.Status);
+        }
+
+        var results = new JointForce[joints.Length];
+        for (var i = order.Count - 1; i >= 0; i--)
+        {
+            var (index, near, far) = order[i];
+            var joint = joints[index];
+            var (force, moment) = needs[far];
+            Take(near, moving[far].Motion.Position - moving[near].Motion.Position, -force, -moment, states[far]);
+
+            // The force on the child, at the joint. When the child is the near part, it gets the opposite of what the parent gets.
+            var child = moving[joint.Child].Motion;
+            moment += (moving[far].Motion.Position - child.Position - child.Turn * joint.InChild.Position).Cross(force);
+            if (far != joint.Child)
+                (force, moment) = (-force, -moment);
+
+            var axis = moving[joint.Parent].Motion.Turn * (joint.InParent.Turn * Axis);
+            var effort = joint.Kind switch { JointKind.Pivot => axis.Dot(moment), JointKind.Slider => axis.Dot(force), _ => 0 };
+            var push = joint.Kind == JointKind.Slider ? axis * effort : default;
+            var turn = joint.Kind == JointKind.Pivot ? axis * effort : default;
+            var status = double.IsFinite(force.Dot(force) + moment.Dot(moment)) ? states[far] : ValueState.Unknown;
+            ForceRecord Record(Vector3D recordForce, Vector3D recordMoment) =>
+                new(joint.Child, joint.Parent, joint.InChild.Position, recordForce, recordMoment, null, null, null, joint.Id, status);
+            results[index] = new(effort, Record(push, turn), Record(force - push, moment - turn));
+        }
+        return results;
+
+        // A part gets a force from another cause than the joint on its near side, so this joint gives less.
+        void Take(int part, Vector3D arm, Vector3D force, Vector3D moment, ValueState status)
+        {
+            needs[part] = (needs[part].Force - force, needs[part].Moment - moment - arm.Cross(force));
+            states[part] = status < states[part] ? status : states[part];
+        }
+    }
+
+    // The acceleration is that of the origin of the frame, less the free fall: a part that stands still pushes on its holder as one that goes up. So
+    // the weight enters one time.
+    private readonly record struct MovingPart(BodyMotion Motion, Vector3D Acceleration, Vector3D TurnAcceleration);
+
+    // From the held part to the tips.
+    private MovingPart[] Move(ReadOnlySpan<JointMotion> motions)
+    {
+        if (motions.Length != joints.Length)
+            throw new ArgumentException("Each joint needs one motion.", nameof(motions));
+
+        var moving = new MovingPart[parts.Length];
+        moving[held] = new(new(place.Position, place.Turn, default, default), -gravity, default);
+        foreach (var (index, near, far) in order)
+        {
+            var joint = joints[index];
+            var (motion, acceleration, turnAcceleration) = moving[near];
+
+            // A joint whose child is on the side of the held part goes the other way: the two frames change places, and the value has the other sign.
+            var (value, speed, change) = motions[index];
+            var (first, second) = (joint.InParent, joint.InChild);
+            if (far != joint.Child)
+                (value, speed, change, first, second) = (-value, -speed, -change, second, first);
+            var (slide, turn) = joint.Kind switch
+            {
+                JointKind.Pivot => (default, new JointMotion(value, speed, change)),
+                JointKind.Slider => (new JointMotion(value, speed, change), default),
+                JointKind.Fixed when motions[index] == default => (default(JointMotion), default(JointMotion)),
+                _ => throw new ArgumentException($"The joint {joint.Id} is fixed or has no known kind, so it has no motion.", nameof(motions)),
+            };
+
+            // To the joint, as a point that slides on the near part.
+            var frame = motion.Turn * first.Turn;
+            var axis = frame * Axis;
+            var arm = motion.Turn * first.Position + axis * slide.Value;
+            var position = motion.Position + arm;
+            var velocity = motion.Velocity + motion.TurnRate.Cross(arm) + axis * slide.Speed;
+            acceleration += turnAcceleration.Cross(arm) + motion.TurnRate.Cross(motion.TurnRate.Cross(arm))
+                + axis * slide.Acceleration + motion.TurnRate.Cross(axis) * (2 * slide.Speed);
+
+            // The turn, then back from the joint to the origin of the far part.
+            turnAcceleration += axis * turn.Acceleration + motion.TurnRate.Cross(axis) * turn.Speed;
+            var turnRate = motion.TurnRate + axis * turn.Speed;
+            var farTurn = frame * UnitQuaternion.About(Axis, turn.Value) * second.Turn.Inverse();
+            var back = -(farTurn * second.Position);
+            moving[far] = new(
+                new(position + back, farTurn, velocity + turnRate.Cross(back), turnRate),
+                acceleration + turnAcceleration.Cross(back) + turnRate.Cross(turnRate.Cross(back)),
+                turnAcceleration);
+        }
+        return moving;
+    }
+}
