@@ -41,7 +41,7 @@ The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md]
 ## The old documents
 
 The commit `e4ded768` (v0.641) is the last one that holds the old documents. They left on 2026-12-25 (ADR-0293): the old tasks, the
-old codebase reviews, the proposals, the archive, two withdrawn decisions, the map of the commit ids of 2026-11-26, the ledger before
+old codebase reviews, the proposals, the archive, one withdrawn and one superseded decision, the map of the commit ids of 2026-11-26, the ledger before
 v0.598, the closed entries of the register and the old rows of the roadmap. If a text names one of these files and the file is not
 there, that commit has it. A citation that starts with `e4ded768:` is the name that git takes.
 

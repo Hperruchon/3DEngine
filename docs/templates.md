@@ -354,7 +354,7 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
    The rule files are `CLAUDE.md`, `docs/CHARTER.md`, `docs/templates.md`, `docs/INDEX.md`, `docs/glossary.md`, `docs/register.md`,
    `docs/diagnostics.md`, `docs/roadmap.md`, `docs/adr/README.md` and `.github/PULL_REQUEST_TEMPLATE.md`. The method is `wc -l` for
    the lines, `grep -o -w -i must <file> | wc -l`, and `grep -o -i -E '\bdo not\b' <file> | wc -l`. The cleaning of TASK-0653 made
-   these files much shorter, so compare a new value with a value after v0.642. So growth is visible. `CodebaseReviewGateTests` requires the three rows in each review after
+   these files much shorter, so compare a new value only with a value after that task. So growth is visible. `CodebaseReviewGateTests` requires the three rows in each review after
    TASK-0098 (the owner, 2026-10-28). The inventory of the rules is a separate review when the owner asks for it.
 
 ---

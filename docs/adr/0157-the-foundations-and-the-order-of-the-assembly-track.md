@@ -93,7 +93,18 @@ for A2. The owner accepted the order of the features of the Plasticity file.
     the mechanism. The bookcase `Bibliotheque120` of the owner is the case of the furniture, and of the multi-level assembly
     as modules. The owner gives the sizes. The hexapod robot SIXpack, and then the Spiderbot V6, are the cases of a mechanism
     with many joints and of a mesh body in an assembly (ADR-0207). Each end-to-end row (R24, R28) uses the criteria C1 to
-    C11 of section 13 of the design file. R37 uses them where they fit.
+    C11. R37 uses them where they fit. A case passes when a test proves the line:
+    - C1: the agent builds the case from a text brief with the commands only.
+    - C2: a replay is the same on each platform.
+    - C3: after a change of a size, each joint, connector and requirement resolves, or it says "lost".
+    - C4: a planted defect is found, and a clean case has no finding.
+    - C5: each result states its class: guaranteed, dependent on data, or physical.
+    - C6: the hash of the preview is the hash after the accept.
+    - C7: a proposal that is not current asks again only when its result differs.
+    - C8: each number that the window shows comes from a query.
+    - C9: the time of a full check and the growth of the log for each move stay small.
+    - C10: a person places a part exactly with few taps, and one undo takes back one proposal.
+    - C11: the physical test has its own record, a requirement "to verify physically" with its result.
 13. **The agent (A13, A15).** The first picture for an agent is the SVG of a view (P10a), which each host can give. A
     rendered picture on the desktop host can follow. A guide for an agent comes first (P17); a server of the Model Context
     Protocol (MCP) that wraps the HTTP surface can follow.
@@ -115,7 +126,7 @@ family. One fork serves the preview, the accept, the travel and the order search
 K10 measures it, so the estimate of P11 can change. The estimates of the new rows come from a read of the code and of the
 documentation of other tools, not from a measure.
 
-**A limit:** the field `affects` names the design file only. `AffectsCitationGateTests` refuses a code file that cites this
+**A limit:** the field `affects` names this record only. `AffectsCitationGateTests` refuses a code file that cites this
 record and is not in that field. So the code of a later phase cites the ADR of its phase, or its task adds the path to
 `affects` with a line of history.
 
@@ -137,3 +148,5 @@ record and is not in that field. So the code of a later phase cites the ADR of i
   two bodies is no fault, and their overlap is a fault (row P11e).
 - 2026-12-23 · TASK-0638 · ADR-0288 amends items 3 and 15: the calculation of motion is our own, apart from the placement by the
   joints, and the rounds are open.
+- 2026-12-25 · TASK-0653 · Item 12 holds the text of the criteria C1 to C11, because the design file left (ADR-0293). Their meaning does
+  not change.

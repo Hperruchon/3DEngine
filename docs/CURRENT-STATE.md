@@ -1000,7 +1000,7 @@ New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. 
 
 The owner said on 2026-12-24 that the old documents leave. The app does not change (ADR-0293).
 
-- 698 files left: 594 tasks, 65 reviews, 33 proposals, the archive, the two withdrawn decisions and the map of the old commit ids.
+- 698 files left: 594 tasks, 65 reviews, 33 proposals, the archive, one withdrawn and one superseded decision and the map of the old commit ids.
 - The ledger starts at v0.598, the version that the last review examined. The closed entries of the register and 494 rows of the
   roadmap left. The head of the register gives the highest used number of each block.
 - `docs/INDEX.md` gives the commit `e4ded768` and the commands that open an old file. A citation of an old file in a decision or in
@@ -1011,4 +1011,8 @@ The owner said on 2026-12-24 that the old documents leave. The app does not chan
 
 The section "History of the order" of the roadmap stays: the row does not name it.
 
-@@TESTS
+A review by another agent found 2 medium and 4 low findings. ADR-0157 pointed to a proposal for its criteria C1 to C11, and it now holds
+them. The other findings are corrected.
+
+The test list holds 13 fewer tests: they held only the archive of the decisions. Open entries: 3 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low.

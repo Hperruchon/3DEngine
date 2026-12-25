@@ -81,7 +81,22 @@ Out: the code of the app, the charter, and a decision that is still in force.
 TASK-0019 had the status `Deferred`. P8a (TASK-0091) did its work, so it left too. The two low findings that are open (V29, V249) went to
 `docs/fr/ou-on-en-est.md`.
 
+## Method
+
+Mechanical: scripts removed the files, the entries and the rows, and they changed the citations.
+Judgement: the coordinator decided that a citation of a source is not a need, so all the proposals leave.
+Weakest: a decision can still point to a proposal for a rule. The review read six decisions and found one, ADR-0157.
+Self-review: a fresh agent read the change one time. It found 2 medium and 4 low findings, all corrected except one: the coordinator gives
+the free version number at the merge. The agent opened one old task and one old review with `docs/INDEX.md` only.
+
+## Planted faults
+
+Each fault made the old gate fail at `e4ded768` and the new gate fail on this branch: a task with no line "Self-review:", an open task
+that depends on no task, a task with no front matter, a citation of an objective that no table holds, a superseded record, a plan with the number 0003, a
+`supersedes` that names no record, and a record 0011 that comes back. A README with no line "Removed numbers" fails too.
+
 ## Progress
 
 - 2026-12-25: the task is open.
 - 2026-12-25: the old files left, the gates and the citations agree.
+- 2026-12-25: the findings of the review are corrected.

@@ -108,7 +108,7 @@ named a section of `CLAUDE.md` that does not exist (finding E57 of the review of
   and 8 hold the parts of ADR-0011 that stayed in force: embedded mode and the command line (its §2 and
   §5), and engine code that knows nothing about topology (its §3). Item 5 no longer names ADR-0011.
   `affects` gains `Engine.Cli/**` from ADR-0011.
-- 2026-12-25 · TASK-0653 · ADR-0011 left the repository (ADR-0293), so the field `supersedes` is empty.
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 2: on the desktop each command of an agent from the surface goes to the
   fork of the agent, and only the accept of the person changes the Document. Each consumer keeps the same commands, queries
   and events (ADR-0223 item 5).
+- 2026-12-25 · TASK-0653 · ADR-0011 left the repository (ADR-0293), so the field `supersedes` is empty.

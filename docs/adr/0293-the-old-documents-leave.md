@@ -37,7 +37,7 @@ needed the old files: a review names the review before it, a withdrawn decision 
 3. **A proposal leaves**, because each decision holds its own rule. A citation of a source is not a need: it becomes
    `e4ded768:<path>`, which `git show` opens. The records that stay (the ledger, the review and the closed tasks) keep their text.
 4. **A withdrawn or superseded decision is deleted.** No folder holds it. The line "Removed numbers" of `docs/adr/README.md` keeps
-   its number, and `AdrGateTests` refuses a record, a row or a plan with this number.
+   its number, and `AdrGateTests` refuses a record, a row or a plan with this number. It cannot see a deletion that forgets this line: the review of the task looks.
 5. **The review that stays has `previous: none`.** Its section on the earlier findings stays complete.
 6. **`depends-on` is checked for an open task only.** A closed task is a record, and the tasks that it names can leave.
 7. **The line "Self-review:"** is necessary in the task of each ledger heading. No entry is older than this rule now.
