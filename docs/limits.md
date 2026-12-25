@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 87 commands and 17 of the 41 queries
+**Promise 8, the same commands for all.** The window sends 47 of the 87 commands and 17 of the 42 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 40 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -86,6 +86,8 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
   The word is for the drawn place.
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
+- `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A gap along the direction down of a print, a tilted gap and
+  the function `press` are "not verified". The sag of a lip in the air has a line, but no number. The errors of a print are those of a table, before the person measures the printer.
 - The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
   countersunk head stands out of a hole with no countersink (R-0111).
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
@@ -101,6 +103,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 - The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298). A hollow that keeps the inside moves it by three times the
   thickness of the wall in one example (E299).
+- The order of assembly supposes that no part bends. So it says that a lid with a catch, or a pin that is pressed in, is stuck (rows B5.5 and B5.8).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).
 - The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes

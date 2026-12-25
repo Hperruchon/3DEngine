@@ -1,0 +1,39 @@
+{
+  "case": "C39",
+  "title": "An arm in two steps, then one loop goes",
+  "source": "docs/design/sheets/forme-libre.md, case C39",
+  "rows": ["B9.9"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "cube of 60 with 3 x 3 x 3 cells, its 12 edges with crease 255" },
+    { "name": "act 1", "value": "pull the middle face of the +x side out by 20 along x, two times" },
+    { "name": "act 2", "value": "remove the four edges of the loop at x = 50" }
+  ],
+  "answers": [
+    { "name": "start: points", "unit": "count", "value": 56, "tolerance": 0, "sheet": "56", "how": "4 x 4 x 4 - 2 x 2 x 2" },
+    { "name": "start: faces", "unit": "count", "value": 54, "tolerance": 0, "sheet": "54", "how": "6 x 9" },
+    { "name": "start: cage edges with crease 255", "unit": "count", "value": 36, "tolerance": 0, "sheet": "36", "how": "12 x 3" },
+    { "name": "after act 1: points", "unit": "count", "value": 64, "tolerance": 0, "sheet": "64", "how": "56 + 2 x 4" },
+    { "name": "after act 1: faces", "unit": "count", "value": 62, "tolerance": 0, "sheet": "62", "how": "54 + 2 x 4" },
+    { "name": "after act 1: cage edges with crease 255", "unit": "count", "value": 36, "tolerance": 0, "how": "a new edge has crease 0" },
+    { "name": "after act 1: largest number of edges at a point", "unit": "count", "value": 5, "tolerance": 0, "sheet": "5", "how": "at the 4 corners of the pulled face" },
+    { "name": "after act 1: x of the points 56 to 59", "unit": "mm", "value": 50, "tolerance": 1e-9, "sheet": "50", "how": "30 + 20" },
+    { "name": "after act 1: x of the points 60 to 63", "unit": "mm", "value": 70, "tolerance": 1e-9, "sheet": "70", "how": "30 + 40" },
+    { "name": "after act 1: largest x of the skin", "unit": "mm", "value": 68.395062, "tolerance": 0.000001, "sheet": "68.395", "how": "limit of the middle of the end face" },
+    { "name": "after act 1: level", "unit": "level", "value": 4, "tolerance": 0, "sheet": "4", "how": "last level with at most 100,000 triangles; level 5 has 126,976" },
+    { "name": "after act 1: triangles", "unit": "count", "value": 31744, "tolerance": 0, "sheet": "31,744", "how": "2 x 248 x 4^3" },
+    { "name": "after act 1: e", "unit": "mm", "value": 0.119806, "tolerance": 0.0001, "sheet": "0.120", "how": "2.25 x dev(4)" },
+    { "name": "after act 1: volume of the mesh", "unit": "mm3", "value": 228129.301, "tolerance": 0.1, "sheet": "228,129.30", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" },
+    { "name": "after act 2: points", "unit": "count", "value": 60, "tolerance": 0, "how": "64 - 4" },
+    { "name": "after act 2: faces", "unit": "count", "value": 58, "tolerance": 0, "how": "62 - 4" },
+    { "name": "after act 2: triangles", "unit": "count", "value": 29696, "tolerance": 0, "sheet": "29,696", "how": "2 x 232 x 4^3" },
+    { "name": "after act 2: x of the points 60 to 63", "unit": "mm", "value": 70, "tolerance": 1e-9, "how": "they keep their numbers" },
+    { "name": "after act 2: volume of the mesh", "unit": "mm3", "value": 229361.491, "tolerance": 0.1, "sheet": "229,361.49", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" },
+    { "name": "after act 2: number of the next new point", "unit": "index", "value": 64, "tolerance": 0, "sheet": "64", "how": "a number is never used again" }
+  ],
+  "plantedErrors": [
+    { "error": "the points 60 to 63 get the numbers 56 to 59", "name": "after act 2: number of the next new point", "value": 60, "unit": "index" },
+    { "error": "a new edge gets crease 255", "name": "after act 1: cage edges with crease 255", "value": 52, "unit": "count" },
+    { "error": "a new edge gets crease 255", "name": "after act 1: volume of the mesh", "value": 234028.903, "unit": "mm3" }
+  ]
+}

@@ -40,15 +40,16 @@ public sealed class CalculationLimitTests
         await NotChecked<PosesInfo>(objects, new CheckPosesQuery { Poses = poses }, DiagnosticCodes.CheckPoseInvalid, "limit of 20 ");
     }
 
-    // Sweep: a pin in a knuckle that is closed at its two ends (fault 2-F) can never leave.
+    // Sweep: a pin in a knuckle that is closed at its two ends (fault 2-F) can never leave. It was above the limit before ADR-0611. OrderSweepTests has
+    // the limits of the order.
     [NativeManifoldFact]
-    public async Task A_Closed_Pin_Above_The_Limit_Of_The_Sweep_Is_Not_Checked()
+    public async Task A_Closed_Pin_Is_Stuck()
     {
         using var objects = new PlantedObjects();
         await objects.Cut(await objects.Bar(7, 0, 0, -1, 31), await objects.Bar(3.113, 0, 0, 0, 30));
         await objects.Bar(3, 0, 0, 0.1, 29.9);
 
-        await NotChecked<AssemblyOrderInfo>(objects, new CheckAssemblyOrderQuery(), DiagnosticCodes.CheckWorkLimit, "tests of the features of the bodies, above the limit of 100000 ");
+        await Stuck(objects);
     }
 
     // Contact: a block touches a wall, so its gap is closed. The limit of a check is 150,000 tests. This case gives a limit of one test,
@@ -73,9 +74,9 @@ public sealed class CalculationLimitTests
         await NotChecked<WallsAndGapsInfo>(objects, new CheckWallsAndGapsQuery(), DiagnosticCodes.CheckWorkLimit, "40001 pieces of their bodies, above the limit of 40000 ");
     }
 
-    // Exact cuts: a block in a closed void can never leave. A good pin in its hole, before it in the list, takes all the cuts.
+    // Exact cuts: a block in a closed void can never leave. A good pin in its hole, before it in the list, took all the cuts before ADR-0611.
     [NativeManifoldFact]
-    public async Task A_Closed_Block_Above_The_Limit_Of_The_Exact_Cuts_Is_Not_Checked()
+    public async Task A_Closed_Block_Is_Stuck()
     {
         using var objects = new PlantedObjects();
         await objects.Cut(await objects.Bar(7, 0, 0, 0, 13.795), await objects.Bar(3.113, 0, 0, -1, 15));
@@ -83,6 +84,15 @@ public sealed class CalculationLimitTests
         await objects.Cut(await objects.Block(10, 20, 0, 10, 0, 10), await objects.Block(12, 18, 2, 8, 2, 8));
         await objects.Block(13, 17, 3, 7, 3, 7);
 
-        await NotChecked<AssemblyOrderInfo>(objects, new CheckAssemblyOrderQuery(), DiagnosticCodes.CheckWorkLimit, "products of the polygons of the bodies, above the limit of 100000 ");
+        await Stuck(objects);
+    }
+
+    // The last two bodies close each other in, and all the others leave.
+    private static async Task Stuck(PlantedObjects objects)
+    {
+        var info = await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
+        Assert.False(info.Complete);
+        Assert.Equal(2, info.Stuck.Count);
+        Assert.All(info.Stuck, part => Assert.Equal(6, part.Blocks.Select(block => block.Direction).Distinct().Count()));
     }
 }

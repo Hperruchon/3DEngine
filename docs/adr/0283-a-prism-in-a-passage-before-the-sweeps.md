@@ -7,7 +7,7 @@ date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: ['0200']
-amended-by: ['0305']
+amended-by: ['0305', '0611']
 affects:
   - Design.Core/Queries/PrismPassage.cs
   - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -46,7 +46,7 @@ the features.
    reaches q stops at the distance 0, as the sweep of item 4 also finds. A round pin of radius 3 in a hole of diameter 6 is such
    a pair: its facets go past the facets of the hole. When the column shares a volume with q and p does not, the rule does not
    apply, and the sweeps decide the pair as before (a blind hole, for example).
-5. Each intersection of the rule counts its products of polygons in the work of item 5.
+5. Each intersection of the rule counts its products of polygons in the work of item 5. Since ADR-0611 item 4 the rule has a count and a limit of its own.
 
 Each test uses + - * / and comparisons on exact rationals, and the intersections of the kernel (ADR-0181). The rule changes no
 result of the order: it gives the same stops as the sweeps, with fewer tests.
@@ -69,3 +69,4 @@ result of the order: it gives the same stops as the sweeps, with fewer tests.
 - 2026-12-20 · TASK-0630 · Created.
 - 2026-12-24 · TASK-0645 · The test of the round pin is gone (ADR-0290 item 3). Small tests hold the direction, the refusal and the five intersections.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends the decision: a layer that only the rounding makes is no shared volume.
+- 2026-12-25 · TASK-1217 · ADR-0611 amends item 5: the rule has its own count, and it stops before an intersection when it cannot apply.

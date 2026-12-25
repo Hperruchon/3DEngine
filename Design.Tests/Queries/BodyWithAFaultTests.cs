@@ -180,6 +180,7 @@ public sealed class BodyWithAFaultTests : IDisposable
             ["CheckEnvelope"] = (async () => { var face = await First(plate); return await Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = face, Element = "+x" }, _ => Answer); }, DiagnosticCodes.GeomBodyFaulted),
             ["CheckFits"] = (() => Asked<FitsCheckInfo>(new CheckFitsQuery(), info => info.Lines[0].Reason ?? Answer), FitReason.BodyFault),
             ["CheckInterference"] = (() => Asked<InterferenceInfo>(new CheckInterferenceQuery { BodyIds = $"{parent},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
+            ["CheckMaking"] = (() => Asked<MakingCheckInfo>(new CheckMakingQuery(), info => info.Lines[0].Verdict + info.Lines[0].DrawnReason), "not-verified" + FitReason.BodyFault),
             ["CheckPoses"] = (() => Asked<PosesInfo>(new CheckPosesQuery { Poses = $"{joint}:6", BodyIds = $"{child},{part.Body}" }, _ => Answer), DiagnosticCodes.GeomBodyFaulted),
             ["CheckScrews"] = (() => Asked<ScrewChecksInfo>(new CheckScrewsQuery(), info => info.Screws[0].Outcome + info.Screws[0].Fault), CheckScrewsQueryHandler.Undecided),
             ["CheckToolAccess"] = (() => Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 }, info => info.Outcome + info.Fault), CheckScrewsQueryHandler.Undecided),

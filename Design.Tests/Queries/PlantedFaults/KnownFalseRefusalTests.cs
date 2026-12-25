@@ -1,4 +1,3 @@
-using Design.Core;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Tests.Geometry;
@@ -12,31 +11,7 @@ public sealed class KnownFalseRefusalTests
 {
     private const string Mark = "KnownFalseRefusal";
 
-    // The good lid of box 1 leaves its box along +x. The order needs 158,976 tests for the box with no catch, and its limit is 100,000.
-    [NativeManifoldFact]
-    [Trait(Mark, "B5.1")]
-    public async Task The_Good_Box_1_Has_No_Order()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Box1();
-        await objects.Lid1(62.87);
-
-        await NoOrder(objects);
-    }
-
-    // The pin of 3.000 of the hinge box leaves the knuckle of the lid, with its hole of 3.113, along its axis. The order needs more than
-    // 100,000 products for this pair alone.
-    [NativeManifoldFact]
-    [Trait(Mark, "B5.1")]
-    public async Task The_Pin_Of_The_Hinge_Box_In_The_Knuckle_Of_The_Lid_Has_No_Order()
-    {
-        using var objects = new PlantedObjects();
-        await Knuckle(objects, 13.795, 3.113);
-
-        await NoOrder(objects);
-    }
-
-    // The same pin in one knuckle of the base, 8 long, with its hole of 2.989: the tightening of 0.011 is in the range of "serrer"
+    // The pin of 3.000 of the hinge box in one knuckle of the base, 8 long, with its hole of 2.989: the tightening of 0.011 is in the range of "serrer"
     // (section 5.2), so a push along the axis puts the pin in. The order says that the pin is blocked at once in each direction.
     // No function exists today. Row B5.8 frees only a pair with the function "press": it gives this pair the function, and then the test fails.
     [NativeManifoldFact]
@@ -62,7 +37,4 @@ public sealed class KnownFalseRefusalTests
         Assert.False(info.Complete);
         Assert.All(info.Stuck.SelectMany(part => part.Blocks), block => Assert.Equal(0, block.Distance));
     }
-
-    private static async Task NoOrder(PlantedObjects objects)
-        => Assert.Equal(DiagnosticCodes.CheckWorkLimit, (await objects.Session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Error?.Code);
 }

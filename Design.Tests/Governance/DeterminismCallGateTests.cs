@@ -39,7 +39,7 @@ public class DeterminismCallGateTests
     // The projects whose code writes to the log or computes what the log
     // records. The render side is presentation and may use an angle.
     private static readonly string[] LogPathProjects =
-        ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Geometry.Manifold", "Design.Kernel", "Design.Mechanics", "Design.Values"];
+        ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Geometry.Manifold", "Design.Kernel", "Design.Making", "Design.Mechanics", "Design.Values"];
 
     private const string LibraryReader = "Design.Values/Library/SheetLibrary.cs";
 

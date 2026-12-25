@@ -1,0 +1,29 @@
+{
+  "case": "C6",
+  "title": "A freed cylinder",
+  "source": "docs/design/sheets/forme-libre.md, case C6",
+  "rows": ["B9.2"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "diameter 40, length 120, 16 points around, 7 rings, ends of 4 x 4 cells, the two rims with crease 255, control radius 20 / 0.9745952" },
+    { "name": "8 points around", "value": "control radius 20 / 0.9018493, ends of 2 x 2 cells" }
+  ],
+  "answers": [
+    { "name": "16 points: points of the cage", "unit": "count", "value": 130, "tolerance": 0, "how": "7 x 16 + 2 x 9" },
+    { "name": "16 points: faces", "unit": "count", "value": 128, "tolerance": 0, "sheet": "128", "how": "6 x 16 + 2 x 16" },
+    { "name": "16 points: largest number of edges at a point", "unit": "count", "value": 4, "tolerance": 0, "sheet": "4", "how": "count" },
+    { "name": "16 points: control radius", "unit": "mm", "value": 20.5213, "tolerance": 0.0001, "sheet": "20.5213", "how": "20 / 0.9745952" },
+    { "name": "16 points: largest radius error of the limit points", "unit": "mm", "value": 0.000644, "tolerance": 0.00001, "sheet": "0.00064", "how": "limit points of levels 3 to 5" },
+    { "name": "16 points: level", "unit": "level", "value": 3, "tolerance": 0, "sheet": "3", "how": "rule R1" },
+    { "name": "16 points: triangles", "unit": "count", "value": 16384, "tolerance": 0, "sheet": "16,384", "how": "2 x 512 x 4^2" },
+    { "name": "16 points: e", "unit": "mm", "value": 0.009112, "tolerance": 0.00001, "sheet": "0.009", "how": "1.5 x dev(3)" },
+    { "name": "16 points: volume of the mesh", "unit": "mm3", "value": 150735.255, "tolerance": 0.1, "sheet": "150,735.25", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" },
+    { "name": "8 points: points of the cage", "unit": "count", "value": 58, "tolerance": 0, "how": "7 x 8 + 2 x 1" },
+    { "name": "8 points: faces", "unit": "count", "value": 56, "tolerance": 0, "sheet": "56", "how": "6 x 8 + 2 x 4" },
+    { "name": "8 points: largest radius error of the limit points", "unit": "mm", "value": 0.011524, "tolerance": 0.00001, "sheet": "0.0115", "how": "limit points of levels 3 to 5" }
+  ],
+  "plantedErrors": [
+    { "error": "control radius 20 in place of 20.5213", "name": "16 points: volume of the mesh", "value": 143173.742, "unit": "mm3" },
+    { "error": "the volume of the ideal surface", "name": "16 points: volume of the mesh", "value": 150795.804, "unit": "mm3" }
+  ]
+}

@@ -1209,6 +1209,7 @@ public class DependencyDirectionGateTests
     // ADR-0295 item 2 and ADR-0801 item 2: a calculation block gets numbers and gives numbers. It does not know the engine and no other
     // block. The row that adds a block adds its line here.
     [Theory]
+    [InlineData("Design.Making", new[] { "Design.Values" })]
     [InlineData("Design.Mechanics", new[] { "Design.Values" })]
     [InlineData("Design.Electric", new[] { "Design.Values" })]
     public void A_Calculation_Block_References_Only_The_Projects_Of_Its_Line(string block, string[] permitted)
@@ -1227,6 +1228,7 @@ public class DependencyDirectionGateTests
     [InlineData("Design.Core")]
     [InlineData("Design.Contracts")]
     [InlineData("Design.Values")]
+    [InlineData("Design.Making")]
     [InlineData("Design.Mechanics")]
     [InlineData("Design.Electric")]
     public void A_Project_Of_The_Path_Of_The_Log_References_No_Package(string project)
@@ -1241,7 +1243,7 @@ public class DependencyDirectionGateTests
     public void Design_Core_References_Only_The_Projects_Of_This_List()
     {
         var graph = Graph();
-        Assert.Equal(["Design.Contracts", "Design.Kernel", "Design.Values", "Design.Mechanics", "Design.Electric"], graph["Design.Core"]);
+        Assert.Equal(["Design.Contracts", "Design.Kernel", "Design.Values", "Design.Mechanics", "Design.Electric", "Design.Making"], graph["Design.Core"]);
     }
 
     [Fact]
@@ -1286,7 +1288,7 @@ public class DependencyDirectionGateTests
     // before TASK-0027.
     // ADR-0057 item 1 (phase K4a, TASK-0183): the owned kernel of identity is in the class of the kernel. ADR-0295 (row
     // P0.280): the shared values too. ADR-0801 (row S1.1) and ADR-0400 (row S5.1): the calculation blocks too.
-    private static readonly string[] Kernel = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Geometry.Manifold", "Design.Kernel", "Design.Mechanics", "Design.Values"];
+    private static readonly string[] Kernel = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Geometry.Manifold", "Design.Kernel", "Design.Making", "Design.Mechanics", "Design.Values"];
 
     private static readonly string[] RenderSide = ["Client.Core", "Client.Vulkan"];
 

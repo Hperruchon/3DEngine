@@ -1,0 +1,24 @@
+{
+  "case": "C11",
+  "title": "Two pushes near the limit of 1.2",
+  "source": "docs/design/sheets/forme-libre.md, case C11",
+  "rows": ["B9.5"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by -2.30, then by -2.32 mm along y" },
+    { "name": "smallest wall that the person asks", "value": "1.2 mm" }
+  ],
+  "answers": [
+    { "name": "push -2.30: wall behind the slot", "unit": "mm", "value": 1.2019292, "tolerance": 0.0002, "sheet": "1.2019", "how": "shortest distance between the edge y = 31.6, z = 32.4 of the groove and the triangles of the skin" },
+    { "name": "push -2.30: answer", "verdict": "good", "how": "1.2019 for at least 1.2" },
+    { "name": "push -2.32: wall behind the slot", "unit": "mm", "value": 1.1984478, "tolerance": 0.0002, "sheet": "1.1984", "how": "shortest distance between the edge y = 31.6, z = 32.4 of the groove and the triangles of the skin" },
+    { "name": "push -2.32: answer", "verdict": "refused", "how": "1.1984 for at least 1.2" },
+    { "name": "push -2.32: the text shows two numbers that are not equal", "property": "yes", "how": "with two decimals the wall is 1.20, so the text shows more digits, up to six" }
+  ],
+  "plantedErrors": [
+    { "error": "the wall is rounded to two decimals before the comparison", "name": "push -2.32: answer", "value": "good" },
+    { "error": "the text keeps two decimals", "name": "push -2.32: the text shows two numbers that are not equal", "value": "no" }
+  ]
+}

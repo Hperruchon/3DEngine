@@ -629,6 +629,7 @@ Field `verdict` of each new line and each new result:
 | `depends` | ça dépend | the answer changes inside the range, or a guess decides. The answer names the value that decides |
 | `not-verified` | pas vérifié | no calculation, a case outside its limits, a missing value, or a run that did not end |
 
+- One exception for a gap: with both ends outside its range, the word is `refused`, also when a gap between the two ends is inside (11.2, item 2).
 - Two marks beside the word: `stale` (périmé) and `measured` (mesuré: a real object was measured).
 - "pas choisie" is not a verdict. It is the state of the making with no process. In the data: `verdict` = `not-verified` and `missing` = `process`.
 - « tient », « tombe », « s'ouvre », « glisse », « moteur trop faible » are causes in the sentence. They are not verdicts.
@@ -782,7 +783,7 @@ The cases M7-23, M7-25, C20, C32, K44 and K45 have their new numbers in the shee
 | Size of a data sheet | 8 KB, 64 KiB | 64 KiB |
 | Cancel | 0.2 s, 0.5 s | 0.5 s for each run, 0.2 s for a motion |
 | Copies of a repeat | 1000 | 1000 = `PatternSteps.MostCopies` [REPO] |
-| Work limit of the exact sweep | 100,000 [REPO, `ExactSweep.cs:15`]; the sharp box 1 needs 59,714,976 on v0.624 | B5.1 makes the search faster (73,834 by script), then changes the limit one time if it must. B11.1 only measures again |
+| Work limit of the exact sweep | The travel of a slider: 100,000 [REPO, `ExactSweep.SweepLimit`]. The order of assembly: three counts, 100,000 for the prism, 200,000 for the search and 100,000 for the intersections [REPO, ADR-0611 item 4]. The hinge box needs 10,348, 81,843 and 1,938 | B5.1 made the search faster and set these limits. B11.1 only measures again |
 | Work limit of a turn | 4,096 positions [REPO], 100,000 cells | B5.11: 100,000 cells and 1,000,000 distances. The hinge box needs 103 and 8,840 (by script) |
 | Files of a complete project | 16 MiB each, 256 MiB in all | the same for STL and KiCad files |
 | Hand width | 91 mm | 91 mm, a setting of the device |

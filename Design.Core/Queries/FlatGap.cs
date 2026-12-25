@@ -13,6 +13,8 @@ internal sealed class FlatGap
 
     private readonly Point _n, _u, _v;
 
+    public Point Normal => _n;
+
     public FlatGap(Point normal)
     {
         _n = normal;

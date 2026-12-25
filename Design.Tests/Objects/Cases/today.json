@@ -3,7 +3,8 @@
   "good": {
     "box-1": [
       { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
-      { "line": "order | E-CHECK-WORK-LIMIT", "why": "the check stops at its limit of 100,000 pairs of triangles: this move needs 88,380,576", "removedBy": "B5.1" },
+      { "line": "order | fail | box | +x lid 0, -x lid 0.565, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
+      { "line": "order | fail | lid | +x box 0.565, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
       { "line": "travel | contact at 0.9981 mm", "why": "the hooks touch the bumps, and no answer says yet that this overlap is right", "removedBy": "B5.5" }
     ],
     "hinge-box": [
@@ -16,7 +17,10 @@
       { "line": "gap | base and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "gap | base and pin | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "gap | base and bits | undecided | 0 | 10 times", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
-      { "line": "order | E-CHECK-WORK-LIMIT", "why": "the check stops at its limit of 100,000 pairs of triangles: this move needs 130,812 at least", "removedBy": "B5.1" },
+      { "line": "order | fail | base | +x pin 0, -x pin 0, +y pin 0, -y pin 0, +z lid 0, -z pin 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
+      { "line": "order | fail | lid | +x base 0.1025, -x base 0.1025, +y pin 0.0565, -y pin 0.0565, +z pin 0.0565, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
+      { "line": "order | fail | pin | +x base 0, -x base 0, +y base 0, -y base 0, +z base 0, -z base 0", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
+      { "line": "order | fail | bits | +x base 0.07, -x base 0.07, +y base 0.0808, -y base 0.0808, +z lid 2, -z base 0 | 10 times", "why": "the pin is pressed in the base, and no answer says yet that this overlap is right. The fault 2-F has the same lines until this row", "removedBy": "B5.8" },
       { "line": "travel | contact at 0 degrees", "why": "the rim of the lid lies on the base when the box is closed, and the check counts this touch as a contact", "removedBy": "B5.11" }
     ]
   },
@@ -25,11 +29,10 @@
       "slide: way out": "B5.5",
       "slide: overlap of a hook and its bump": "B5.5",
       "slide: way before a hook touches": "B5.2",
-      "order": "B5.1",
+      "order": "B5.5",
       "catch, falls": "B5.6",
       "catch, opens": "B5.6",
       "catch, breaks": "B5.6",
-      "sag of the lips": "B7.2",
       "both parts on a plate of 256 x 256": "B7.4"
     },
     "hinge-box": {
@@ -59,8 +62,13 @@
         "fit | sides | refused | too wide | 0.8"
       ], "later": {} },
       "1-C": { "lines": [
-        "fit | no function | not-verified | contact with no function | 2 contacts"
-      ], "later": { "order": "B5.1" } },
+        "fit | no function | not-verified | contact with no function | 2 contacts",
+        "order | fail | box | +x lid 0, -x lid 0, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12",
+        "order | fail | lid | +x box 0, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0"
+      ], "gone": [
+        "order | fail | box | +x lid 0, -x lid 0.565, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12",
+        "order | fail | lid | +x box 0.565, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0"
+      ], "later": {} },
       "1-D": { "lines": [
         "wall | box | fail | 0.4"
       ], "later": {} },
@@ -107,7 +115,7 @@
         "wall | base | fail | 1"
       ], "gone": [
         "fit | no function | not-verified | contact with no function | 2 contacts"
-      ], "later": { "order": "B5.8" } }
+      ], "later": {} }
     }
   }
 }

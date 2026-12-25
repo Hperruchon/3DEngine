@@ -1,0 +1,26 @@
+{
+  "case": "C2",
+  "title": "Volumes of a smooth cube, level by level",
+  "source": "docs/design/sheets/forme-libre.md, case C2",
+  "rows": ["B9.2"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "cage", "value": "the 8 corners of the cube from -1 to 1, 6 faces of four corners" },
+    { "name": "crease of each edge", "value": 0 },
+    { "name": "places of the vertices", "value": "limit places of each level" }
+  ],
+  "answers": [
+    { "name": "volume, level 1", "unit": "", "value": 2.046944, "tolerance": 0.000001, "sheet": "2.046944", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 2", "unit": "", "value": 2.452582, "tolerance": 0.000001, "sheet": "2.452582", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 3", "unit": "", "value": 2.576957, "tolerance": 0.000001, "sheet": "2.576957", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 4", "unit": "", "value": 2.609473, "tolerance": 0.000001, "sheet": "2.609473", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 5", "unit": "", "value": 2.617678, "tolerance": 0.000001, "sheet": "2.617678", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 6", "unit": "", "value": 2.619733, "tolerance": 0.000001, "sheet": "2.619733", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, level 7", "unit": "", "value": 2.620248, "tolerance": 0.000001, "sheet": "2.620248", "how": "signed sum of the triangles of the level" },
+    { "name": "volume, extrapolated", "unit": "", "value": 2.620419, "tolerance": 0.00001, "sheet": "2.62042", "how": "level 7 + (level 7 - level 6) / 3" }
+  ],
+  "plantedErrors": [
+    { "error": "the weights for 4 edges at a corner with 3 edges, in the refinement", "name": "volume, level 2", "value": 3.105609 },
+    { "error": "the weights for 4 edges at a corner with 3 edges, in the refinement", "name": "volume, level 7", "value": 3.307665 }
+  ]
+}

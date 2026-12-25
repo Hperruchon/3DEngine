@@ -16,22 +16,25 @@ public static class FitTable
     // A length past a limit by this value or less, in mm, is on the limit (docs/design/registry.md, section 11.5).
     public const double OnLimit = 0.000001;
 
-    // The widths of the grades 6, 7, 8 and 11 and the deviations f, g and p. Above 250 mm only the grade 11 was read.
-    private static readonly (int UpTo, int? It6, int? It7, int? It8, int It11, int? F, int? G, int? P)[] Grades =
+    // Above this size the range of a class was read for H11/c11 only.
+    private const int LargestClassSize = 250;
+
+    // The widths of the grades 6 to 14, then the deviations f, g and p (row B7.2, TASK-1221: the 117 widths of the case FIT-106).
+    private static readonly (int UpTo, int[] Widths, int? F, int? G, int? P)[] Grades =
     [
-        (3, 6, 10, 14, 60, -6, -2, 6),
-        (6, 8, 12, 18, 75, -10, -4, 12),
-        (10, 9, 15, 22, 90, -13, -5, 15),
-        (18, 11, 18, 27, 110, -16, -6, 18),
-        (30, 13, 21, 33, 130, -20, -7, 22),
-        (50, 16, 25, 39, 160, -25, -9, 26),
-        (80, 19, 30, 46, 190, -30, -10, 32),
-        (120, 22, 35, 54, 220, -36, -12, 37),
-        (180, 25, 40, 63, 250, -43, -14, 43),
-        (250, 29, 46, 72, 290, -50, -15, 50),
-        (315, null, null, null, 320, null, null, null),
-        (400, null, null, null, 360, null, null, null),
-        (500, null, null, null, 400, null, null, null),
+        (3, [6, 10, 14, 25, 40, 60, 100, 140, 250], -6, -2, 6),
+        (6, [8, 12, 18, 30, 48, 75, 120, 180, 300], -10, -4, 12),
+        (10, [9, 15, 22, 36, 58, 90, 150, 220, 360], -13, -5, 15),
+        (18, [11, 18, 27, 43, 70, 110, 180, 270, 430], -16, -6, 18),
+        (30, [13, 21, 33, 52, 84, 130, 210, 330, 520], -20, -7, 22),
+        (50, [16, 25, 39, 62, 100, 160, 250, 390, 620], -25, -9, 26),
+        (80, [19, 30, 46, 74, 120, 190, 300, 460, 740], -30, -10, 32),
+        (120, [22, 35, 54, 87, 140, 220, 350, 540, 870], -36, -12, 37),
+        (180, [25, 40, 63, 100, 160, 250, 400, 630, 1000], -43, -14, 43),
+        (250, [29, 46, 72, 115, 185, 290, 460, 720, 1150], -50, -15, 50),
+        (315, [32, 52, 81, 130, 210, 320, 520, 810, 1300], null, null, null),
+        (400, [36, 57, 89, 140, 230, 360, 570, 890, 1400], null, null, null),
+        (500, [40, 63, 97, 155, 250, 400, 630, 970, 1550], null, null, null),
     ];
 
     // The deviation c has smaller ranges.
@@ -59,6 +62,16 @@ public static class FitTable
     // holds. This distance only adds a message: it never proves that a gap is good.
     public static double NearDistance(double size) => (Range(Wide, size) ?? Range(Wide, Grades[^1].UpTo)!).Maximum;
 
+    // The width of a grade for a size in mm, or null when the standard has no value: a size above 500 mm, and the grade 14 for a size of 1 mm or less
+    // (note 3 of its table 1). A person can type another grade than 6 to 14, and it has no width here.
+    public static double? Width(int grade, double size)
+    {
+        if (!double.IsFinite(size) || size <= 0 || grade is < 6 or > 14 || (grade == 14 && size <= 1 + OnLimit))
+            return null;
+        var row = Grades.FirstOrDefault(range => size <= range.UpTo + OnLimit);
+        return row.UpTo == 0 ? null : row.Widths[grade - 6] / 1000.0;
+    }
+
     // The limits of one part, in micrometres from the size, for example c11 at 8 mm: -170 to -80. Null when the table has no value.
     public static (int Lower, int Upper)? Limits(string part, double size)
     {
@@ -66,34 +79,32 @@ public static class FitTable
             throw new ArgumentOutOfRangeException(nameof(size), size, "The size of a fit is not above 0.");
 
         var row = Grades.FirstOrDefault(range => size <= range.UpTo + OnLimit);
-        if (row.UpTo == 0)
+        if (row.UpTo == 0 || (row.UpTo > LargestClassSize && part is not ("H11" or "c11")))
             return null;
         return part switch
         {
-            "H7" => Hole(row.It7),
-            "H8" => Hole(row.It8),
-            "H11" => Hole(row.It11),
-            "h6" => Below(0, row.It6),
-            "g6" => Below(row.G, row.It6),
-            "f7" => Below(row.F, row.It7),
-            "c11" => Below(WideDeviations.First(range => size <= range.UpTo + OnLimit).C, row.It11),
+            "H7" => (0, row.Widths[1]),
+            "H8" => (0, row.Widths[2]),
+            "H11" => (0, row.Widths[5]),
+            "h6" => Below(0, row.Widths[0]),
+            "g6" => Below(row.G, row.Widths[0]),
+            "f7" => Below(row.F, row.Widths[1]),
+            "c11" => Below(WideDeviations.First(range => size <= range.UpTo + OnLimit).C, row.Widths[5]),
             // The deviation p is the lower limit of the shaft, because the shaft is larger than its size.
-            "p6" => row.P is { } lower && row.It6 is { } width ? (lower, lower + width) : null,
+            "p6" => row.P is { } lower ? (lower, lower + row.Widths[0]) : null,
             _ => throw new ArgumentException($"'{part}' is not in the table.", nameof(part)),
         };
     }
 
-    private static (int Lower, int Upper)? Hole(int? width) => width is { } known ? (0, known) : null;
-
-    private static (int Lower, int Upper)? Below(int? upper, int? width) => upper is { } top && width is { } known ? (top - known, top) : null;
+    private static (int Lower, int Upper)? Below(int? upper, int width) => upper is { } top ? (top - width, top) : null;
 }
 
 // The smallest and the largest total gap that a function permits, in mm. A negative gap is a tightening.
 public sealed record FitRange(double Minimum, double Maximum)
 {
     // The word for a gap with a low and a high side, when the two parts have the limits of the drawing or of a catalogue
-    // (docs/design/registry.md, section 11.2, item 2, and case FIT-107). A drawn gap has two equal sides. A making with classes has
-    // another rule, which its row writes (B7.2).
+    // (docs/design/registry.md, section 11.2, item 2, and case FIT-107). A drawn gap has two equal sides. A making with
+    // classes has another rule (MadeGap of Design.Making, ADR-0613).
     //
     // The word is for the range only. The caller looks for an overlap in one place, and a "press" in its range is "not verified" as long
     // as no calculation gives its hold (annex.md, section 4).

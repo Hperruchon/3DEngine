@@ -1,0 +1,29 @@
+{
+  "case": "C40",
+  "title": "A loop changes a pulled skin",
+  "source": "docs/design/sheets/forme-libre.md, case C40",
+  "rows": ["B9.9"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "note": "After the loop the limit of the pulled point is at x = 4.433. The largest change of the skin along y is 1.343 mm, near x = -6.9: this row calculated it alone, so it is no answer.",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "loop", "value": "at 0.5 of the cage edges from the side -x to the middle: x = -26.6" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" }
+  ],
+  "answers": [
+    { "name": "no pull: points", "unit": "count", "value": 34, "tolerance": 0, "sheet": "34", "how": "26 + 8" },
+    { "name": "no pull: faces", "unit": "count", "value": 32, "tolerance": 0, "sheet": "32", "how": "24 + 8" },
+    { "name": "no pull: volume", "unit": "mm3", "value": 263664.3072, "tolerance": 0.000001, "sheet": "263,664.3072", "how": "106.4 x 66.4 x 37.32" },
+    { "name": "after C7: level", "unit": "level", "value": 5, "tolerance": 0, "sheet": "5", "how": "rule R1" },
+    { "name": "after C7: triangles", "unit": "count", "value": 65536, "tolerance": 0, "sheet": "65,536", "how": "2 x 128 x 4^4" },
+    { "name": "after C7: added volume", "unit": "mm3", "value": 13645.913, "tolerance": 0.1, "sheet": "13,645.91", "how": "volume of the mesh less 263,664.3072" },
+    { "name": "after C7: movement of the skin at the point, before the loop", "unit": "mm", "value": 8, "tolerance": 1e-9, "sheet": "8.000", "how": "4/9 x 18" },
+    { "name": "after C7: movement of the skin at the point, after the loop", "unit": "mm", "value": 9, "tolerance": 1e-9, "sheet": "9.000", "how": "1/2 x 18: the cells beside the point have lengths 1 and 2" },
+    { "name": "after C7: the app shows the largest change before the person accepts", "property": "yes" }
+  ],
+  "plantedErrors": [
+    { "error": "the loop is added with no word on the change", "name": "after C7: the app shows the largest change before the person accepts", "value": "no" },
+    { "error": "the volume of C7 is kept", "name": "after C7: added volume", "value": 12404.055, "unit": "mm3" }
+  ]
+}

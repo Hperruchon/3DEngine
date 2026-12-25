@@ -51,7 +51,7 @@ public sealed class CheckAssemblyOrderTests
     private static double? Stop(CheckAssemblyOrderQueryHandler.Part a, CheckAssemblyOrderQueryHandler.Part q, string direction)
     {
         var index = Array.FindIndex(CheckAssemblyOrderQueryHandler.Directions, d => d.Name == direction);
-        var (distance, within) = CheckAssemblyOrderQueryHandler.Stop(a, q, index, new CheckAssemblyOrderQueryHandler.Work(long.MaxValue), CancellationToken.None);
+        var (distance, within) = CheckAssemblyOrderQueryHandler.Stop(a, q, index, false, new CheckAssemblyOrderQueryHandler.Work(long.MaxValue), new CheckAssemblyOrderQueryHandler.Work(long.MaxValue), CancellationToken.None);
         Assert.True(within);
         return distance?.ToDouble();
     }
@@ -223,10 +223,10 @@ public sealed class CheckAssemblyOrderTests
         var prism = new PrismPassage.Prism(2, -5, 5, [(-1, -1), (1, -1), (1, 1), (-1, 1)]);
         var work = new CheckAssemblyOrderQueryHandler.Work(long.MaxValue);
 
-        var (passage, _) = PrismPassage.Of(prism, plate, _ => 50, work, CancellationToken.None);
+        var (passage, _) = PrismPassage.Of(prism, CheckAssemblyOrderQueryHandler.Part.Of(Guid.NewGuid(), plate), _ => 50, work, CancellationToken.None);
 
         Assert.Equal([true, true, true, true, false, false], passage!.Blocked);
-        Assert.InRange(work.Intersections, 1, 5 * 6 * plate.Polygons.Count);
+        Assert.InRange(work.Count, 1, 5 * 6 * plate.Polygons.Count);
     }
 
     // ADR-0283 item 4: the corners of a peg of 4.25 are at 3.005 from the axis, so they go into the material around the hole by a few

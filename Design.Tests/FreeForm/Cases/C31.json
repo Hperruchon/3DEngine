@@ -1,0 +1,19 @@
+{
+  "case": "C31",
+  "title": "The end of a freed cylinder is pulled",
+  "source": "docs/design/sheets/forme-libre.md, case C31",
+  "rows": ["B9.3"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "diameter 40, length 120, 16 points around, 7 rings, ends of 4 x 4 cells, the two rims with crease 255, control radius 20 / 0.9745952" },
+    { "name": "pull", "value": "middle point of the end x = 120 by 9 mm along x" }
+  ],
+  "answers": [
+    { "name": "movement of the skin at the point", "unit": "mm", "value": 4, "tolerance": 1e-9, "sheet": "4.000", "how": "4/9 x 9" },
+    { "name": "largest movement of the rim", "unit": "mm", "value": 0, "tolerance": 0, "sheet": "0", "how": "the rim has crease 255 and reads only its own points" },
+    { "name": "points of the cage", "unit": "count", "value": 130, "tolerance": 0, "how": "7 x 16 + 2 x 9" }
+  ],
+  "plantedErrors": [
+    { "error": "one face with 16 sides on each end: there is no point to pull", "name": "points of the cage", "value": 112, "unit": "count" }
+  ]
+}

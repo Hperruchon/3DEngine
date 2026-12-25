@@ -49,6 +49,10 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B6.3 — An agent changes a row of ribs, and the row leaves or follows a new size. v0.708, TASK-1219.
 - B7.1 — A body has a process and a direction down, and the data sheets of six processes and of five more materials come with the app. v0.709, TASK-1216, ADR-0610.
 - S8.1 — The movement of a held solid comes from bricks with 27 nodes and our own direct solver. v0.710, TASK-0813.
+- B9.0 — The expected answers of "pull the shape" are written, before their code. v0.711, TASK-1220.
+- B5.1 — The order check gives its answer for box 1 and for the hinge box, in a few seconds. v0.712, TASK-1217, ADR-0611.
+- P0.507 — One script writes the closing lines of a row in all its documents, and a second run after a rebase replaces them. v0.713, TASK-1222.
+- B7.2 — The gap between made parts has its word, from the errors of the process of each part (ADR-0613). v0.714, TASK-1221.
 
 ## Track 0 — Foundations
 
@@ -60,6 +64,7 @@ This track removes each condition that blocks other work.
 | P0.504 | The gap limit counts the true round faces, with one function for the two checks. The findings E290, E282 and E283, and a test for E292. Track 0. Done at v0.692 (TASK-0811). | 1 |
 | P0.505 | More rows can start while the window is made: the answers of four blocks in place of three, seven far answers that the owner freed, the new row B3.5, and fewer needs for B6.3 and S3.1. Track 0. Done at v0.697 (TASK-1212). | 1 |
 | P0.506 | The third codebase review of 2026-12-25 examines `c22b41cf` at v0.702. It gives the state of the 32 findings that were open, and 6 new ones: 5 medium and 1 low. It removes the records before v0.682. Track 0. Done at v0.703 (TASK-1218). | 1 |
+| P0.507 | One script writes the closing lines of a row in all its documents, and a second run after a rebase replaces them. Track 0. Done at v0.713 (TASK-1222). | 1 |
 
 ## Track P — The platform
 
@@ -179,7 +184,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B5.0 | Answers, and the good files of box 1 and of the hinge box, with the first set of faults. All sizes, answers and faults from `objects.md`. The good files use the commands of today, `AddFit` and `SetBodyMaterial`. Done at v0.701 (TASK-1213). | 5 |
-| B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. | 5 |
+| B5.1 | 5a. The order check is fast enough for box 1, sharp and rounded, and for the hinge box. Measured on v0.624: 59,714,976 tests for the sharp box 1, limit 100,000. Done at v0.712 (TASK-1217). | 5 |
 | B5.2 | 5b. The lid made from the box, and the slide. | 5 |
 | B5.3 | Window of 5b: choose the closing, open and close on the screen. | 5 |
 | B5.4 | COMMON. Data sheet of the PLA: density, stiffness, strain limit, strength, friction, one row "full" and one row "25 % filling or more", each low and high with its source. "Il manque la matière". Done at v0.673 (TASK-1207). | 5 |
@@ -211,7 +216,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. Done at v0.699 (TASK-1215). | 7 |
 | B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. Done at v0.709 (TASK-1216). | 7 |
-| B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Design.Making` starts here. | 7 |
+| B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Design.Making` starts here. Done at v0.714 (TASK-1221). | 7 |
 | B7.3 | Layers, start face, catch, line of the lip of box 1. | 7 |
 | B7.4 | Plate, position, walls. | 7 |
 | B7.5 | "Bloquer la rotation" and the bit handle. | 7 |
@@ -238,7 +243,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| B9.0 | Answers C1 to C19, C28 to C33, C35, C37 to C40. | 9 |
+| B9.0 | Answers C1 to C19, C28 to C33, C35, C37 to C40. Done at v0.711 (TASK-1220). | 9 |
 | B9.1 | Measure Manifold, decision D1. | 9 |
 | B9.2 | Smooth surface. | 9 |
 | B9.3 | Free, pull, crease. | 9 |

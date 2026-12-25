@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0195']
-amended-by: ['0206', '0239']
+amended-by: ['0206', '0239', '0611']
 affects:
   - Design.Core/Queries/CheckTravelQueryHandler.cs
   - Design.Core/Queries/ExactSweep.cs
@@ -70,3 +70,4 @@ straight line, and the first contact is an exact value.
   tiles; the test of a contact at the lower limit counts its tests as the pair check does.
 - 2026-12-14 · TASK-0552 · ADR-0239 amends items 1 and 3: a joint pair is no longer exempt. It is tested for an overlap at
   samples at most 1 mm apart up to the first contact of the sweep, and `samples` gives their count (row P11e).
+- 2026-12-25 · TASK-1217 · ADR-0611 amends item 3 for the order of assembly only: the order has its own search and its own three limits. The travel keeps this item.

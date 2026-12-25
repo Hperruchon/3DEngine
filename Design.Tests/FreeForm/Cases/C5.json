@@ -1,0 +1,31 @@
+{
+  "case": "C5",
+  "title": "Cube with crease 1, 2, 3 and 4",
+  "source": "docs/design/sheets/forme-libre.md, case C5",
+  "rows": ["B9.2"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "note": "\"The point on the diagonal\" of the sheet is the middle of an edge: it is on the diagonal of the square section. The corner is one more answer of this row.",
+  "given": [
+    { "name": "cage", "value": "the 8 corners of the cube from -1 to 1, 6 faces of four corners" },
+    { "name": "crease", "value": "the same value on the 12 edges" }
+  ],
+  "answers": [
+    { "name": "crease 1: middle of an edge, each of its two coordinates, distance from 0", "unit": "", "value": 0.8333333333333334, "tolerance": 1e-12, "sheet": "5/6", "how": "1 - 1 / (6 x 2^0)" },
+    { "name": "crease 1: corner, each coordinate, distance from 0", "unit": "", "value": 0.75, "tolerance": 1e-12, "how": "1 - 1 / 2^2" },
+    { "name": "crease 1: volume, extrapolated", "unit": "", "value": 6.294844, "tolerance": 0.0001, "sheet": "6.29484", "how": "level 7 + (level 7 - level 6) / 3" },
+    { "name": "crease 2: middle of an edge, each of its two coordinates, distance from 0", "unit": "", "value": 0.9166666666666666, "tolerance": 1e-12, "sheet": "11/12", "how": "1 - 1 / (6 x 2^1)" },
+    { "name": "crease 2: corner, each coordinate, distance from 0", "unit": "", "value": 0.875, "tolerance": 1e-12, "how": "1 - 1 / 2^3" },
+    { "name": "crease 2: volume, extrapolated", "unit": "", "value": 7.536855, "tolerance": 0.0001, "sheet": "7.53686", "how": "level 7 + (level 7 - level 6) / 3" },
+    { "name": "crease 3: middle of an edge, each of its two coordinates, distance from 0", "unit": "", "value": 0.9583333333333334, "tolerance": 1e-12, "sheet": "23/24", "how": "1 - 1 / (6 x 2^2)" },
+    { "name": "crease 3: corner, each coordinate, distance from 0", "unit": "", "value": 0.9375, "tolerance": 1e-12, "how": "1 - 1 / 2^4" },
+    { "name": "crease 3: volume, extrapolated", "unit": "", "value": 7.879607, "tolerance": 0.0001, "sheet": "7.87961", "how": "level 7 + (level 7 - level 6) / 3" },
+    { "name": "crease 4: middle of an edge, each of its two coordinates, distance from 0", "unit": "", "value": 0.9791666666666666, "tolerance": 1e-12, "sheet": "47/48", "how": "1 - 1 / (6 x 2^3)" },
+    { "name": "crease 4: corner, each coordinate, distance from 0", "unit": "", "value": 0.96875, "tolerance": 1e-12, "how": "1 - 1 / 2^5" },
+    { "name": "crease 4: volume, extrapolated", "unit": "", "value": 7.969325, "tolerance": 0.0001, "sheet": "7.96933", "how": "level 7 + (level 7 - level 6) / 3" },
+    { "name": "crease 4, level 2: largest distance between a limit taken at level 2 and the right limit", "unit": "", "value": 0.054127, "tolerance": 0.000001, "sheet": "0.054", "how": "at a corner: sqrt(3) / 32" }
+  ],
+  "plantedErrors": [
+    { "error": "the limit is taken at level 2, before the crease is used", "name": "crease 4: middle of an edge, each of its two coordinates, distance from 0", "value": 1 },
+    { "error": "the limit is taken at level 2, before the crease is used", "name": "crease 4: corner, each coordinate, distance from 0", "value": 1 }
+  ]
+}

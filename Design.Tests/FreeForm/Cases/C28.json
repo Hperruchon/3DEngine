@@ -1,0 +1,22 @@
+{
+  "case": "C28",
+  "title": "The same bits on each system",
+  "source": "docs/design/sheets/forme-libre.md, case C28",
+  "rows": ["B9.10"],
+  "checked": "one agent: a property, with no number to calculate",
+  "note": "This row calculates no hash: the first code gives it. A system that did not run says \"not-verified\". The hashes of C20 and C24 come with B10.1 and B10.4. The real phone is seen at B10.6.",
+  "given": [
+    { "name": "hashes", "value": "C7, C10, C16, C17 and C33" },
+    { "name": "systems", "value": "Windows, Linux, macOS and the emulator" }
+  ],
+  "answers": [
+    { "name": "hash of C7: equal on the four systems", "property": "yes", "how": "the code uses + - x / and square root only" },
+    { "name": "hash of C10: equal on the four systems", "property": "yes", "how": "the code uses + - x / and square root only" },
+    { "name": "hash of C16: equal on the four systems", "property": "yes", "how": "the code uses + - x / and square root only" },
+    { "name": "hash of C17: equal on the four systems", "property": "yes", "how": "the code uses + - x / and square root only" },
+    { "name": "hash of C33: equal on the four systems", "property": "yes", "how": "the code uses + - x / and square root only" }
+  ],
+  "plantedErrors": [
+    { "error": "one call of a fused multiply and add", "name": "hash of C7: equal on the four systems", "value": "no" }
+  ]
+}
