@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 99 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 50
+L'app compte 99 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -34,7 +34,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
 | Changer la taille ou les arêtes d'un chanfrein ou d'un arrondi | Agent |
 | Enlever un trou, un chanfrein, un arrondi, des nervures ou le creux, sans défaire la suite | Agent |
-| Rangée de nervures en relief sur une face plate | Agent |
+| Rangée de nervures en relief sur une face plate, dans le sens de son plus grand côté (« Répéter ») | Fenêtre |
 | Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
@@ -81,10 +81,10 @@ montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 
 | Fonction | Où |
 |---|---|
-| Toutes les pièces dans un seul fichier STL ou STEP | Fenêtre |
+| Toutes les pièces dans un seul fichier STEP | Fenêtre |
 | Plans cotés en PDF, SVG ou DXF, avec vues et coupes | Fenêtre |
 | Ouvrir un modèle STL | Fenêtre |
-| Un fichier STL par pièce à imprimer | Agent |
+| Un fichier STL par pièce à imprimer | Fenêtre |
 | Un robot au format URDF, pour un simulateur | Agent |
 | Fichier 3MF, notice de montage, ouvrir un fichier STEP | Non |
 

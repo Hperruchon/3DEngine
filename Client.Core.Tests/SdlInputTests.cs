@@ -283,7 +283,7 @@ public unsafe class SdlInputTests
         var input = new SdlInput();
 
         input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_SEMICOLON, SDLK_F), 800, 600);
-        input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_F, SDLK_G), 800, 600);
+        input.Translate(Letter(SDL_Scancode.SDL_SCANCODE_F, SDLK_M), 800, 600);
 
         Assert.Collection(
             input.TakeFrame(),

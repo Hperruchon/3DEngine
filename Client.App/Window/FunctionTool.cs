@@ -10,7 +10,13 @@ internal sealed class FunctionTool
     // One button. Present is true for the function that the two faces have now.
     public sealed record Choice(string Label, WindowAction Action, bool Present = false);
 
-    public sealed record Sheet(string Sentence, IReadOnlyList<string> Lines, IReadOnlyList<Choice> Choices);
+    public sealed record Sheet(string Sentence, IReadOnlyList<string> Lines, IReadOnlyList<Choice> Choices)
+    {
+        // Row B2.6: a sheet with a cross is a small card over the bar: its sentence, then its choices side by side.
+        public WindowAction? Cross { get; init; }
+    }
+
+    public const string CrossItem = "FunctionTool cross";
 
     // A place on the display. Fails is true for the place of an overlap.
     public readonly record struct Mark(Vector2 At, bool Fails);
@@ -75,6 +81,12 @@ internal sealed class FunctionTool
             return;
         }
 
+        if (sheet.Cross is { } cross)
+        {
+            DrawSmall(sheet, cross, display, inset, least, actions, items);
+            return;
+        }
+
         var tall = display.X < display.Y;
         var columns = display.Y < 600f ? 2 : 1;
         var width = Math.Min(columns * 380f, display.X - inset.X - inset.Z - 16f);
@@ -99,17 +111,9 @@ internal sealed class FunctionTool
             Choices = [.. sheet.Choices.Select(choice => choice.Label)];
             for (var i = 0; i < Choices.Count; i++)
             {
-                var choice = sheet.Choices[i];
                 if (i % columns > 0)
                     ImGui.SameLine();
-                if (choice.Present)
-                    ImGui.PushStyleColor(ImGuiCol.Text, Theme.Accent);
-                if (ImGui.Button($"{choice.Label}##{Item(i)}", button))
-                    actions.Add(choice.Action);
-                if (choice.Present)
-                    ImGui.PopStyleColor();
-                var (low, high) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
-                items[Item(i)] = new Vector4(low.X, low.Y, high.X, high.Y);
+                Press(sheet.Choices[i], i, button, actions, items);
             }
 
             var (corner, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
@@ -118,5 +122,77 @@ internal sealed class FunctionTool
 
         ImGui.End();
         ImGui.PopStyleColor();
+    }
+
+    private void DrawSmall(Sheet sheet, WindowAction cross, Vector2 display, Vector4 inset, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var width = Math.Min(440f, display.X - inset.X - inset.Z - 16f);
+        ImGui.SetNextWindowPos(new Vector2((display.X + inset.X - inset.Z) / 2f, display.Y - inset.W - 4f), ImGuiCond.Always, new Vector2(0.5f, 1f));
+        ImGui.SetNextWindowSize(new Vector2(width, 0f));
+        if (_fresh)
+            ImGui.SetNextWindowFocus();
+        _fresh = false;
+        ImGui.SetNextWindowBgAlpha(1f);
+        ImGui.PushStyleColor(ImGuiCol.Border, Theme.Accent);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(8f, 8f));
+        if (ImGui.Begin("###FunctionTool", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize))
+        {
+            var (gap, start) = (ImGui.GetStyle().ItemSpacing.X, ImGui.GetCursorPos());
+            var inner = width - 16f;
+            ImGui.SetCursorPosY(start.Y + ((least - ImGui.GetTextLineHeight()) / 2f));
+            ImGui.TextUnformatted(sheet.Sentence);
+            ImGui.SetCursorPos(start + new Vector2(inner - least, 0f));
+            if (ImGui.Button($"x##{CrossItem}", new Vector2(least, least)))
+                actions.Add(cross);
+            Keep(CrossItem, items);
+
+            // Each button has the width of its word, and they share the room that is left. When the words are too wide for one row,
+            // the widest label takes two lines, so that no word is cut.
+            Choices = [.. sheet.Choices.Select(choice => choice.Label)];
+            var labels = Choices.ToArray();
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(4f, 2f));
+            var room = inner - ((labels.Length - 1) * gap) - (labels.Length * 8f);
+            if (labels.Sum(label => ImGui.CalcTextSize(label).X) > room)
+            {
+                var widest = Array.IndexOf(labels, labels.MaxBy(label => ImGui.CalcTextSize(label).X));
+                if (labels[widest].LastIndexOf(' ') is var space and > 0)
+                    labels[widest] = labels[widest][..space] + "\n" + labels[widest][(space + 1)..];
+            }
+
+            var more = (inner - labels.Sum(label => ImGui.CalcTextSize(label).X) - ((labels.Length - 1) * gap)) / Math.Max(1, labels.Length);
+            var height = Math.Max(least, labels.Max(label => ImGui.CalcTextSize(label).Y) + 4f);
+            for (var i = 0; i < labels.Length; i++)
+            {
+                if (i > 0)
+                    ImGui.SameLine();
+                Press(sheet.Choices[i] with { Label = labels[i] }, i, new Vector2(ImGui.CalcTextSize(labels[i]).X + more, height), actions, items);
+            }
+
+            ImGui.PopStyleVar();
+
+            var (corner, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
+            Rectangle = new Vector4(corner.X, corner.Y, corner.X + size.X, corner.Y + size.Y);
+        }
+
+        ImGui.End();
+        ImGui.PopStyleVar();
+        ImGui.PopStyleColor();
+    }
+
+    private static void Press(Choice choice, int index, Vector2 size, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        if (choice.Present)
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.Accent);
+        if (ImGui.Button($"{choice.Label}##{Item(index)}", size))
+            actions.Add(choice.Action);
+        if (choice.Present)
+            ImGui.PopStyleColor();
+        Keep(Item(index), items);
+    }
+
+    private static void Keep(string item, IDictionary<string, Vector4> items)
+    {
+        var (low, high) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        items[item] = new Vector4(low.X, low.Y, high.X, high.Y);
     }
 }

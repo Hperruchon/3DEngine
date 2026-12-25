@@ -285,6 +285,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                     _line.Text = null;
                 JoinArm.End();
                 HoleArm.End();
+                // A number pad that is open would send its command during the sketch.
+                _ui.EndPad(null);
             }
 
             if (AcceptHold.Held(action, ProposalAccept))
@@ -547,12 +549,20 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 case HoleAction drill:
                     EndArms();
                     _actions.Select(drill.Body);
-                    HoleArm.Arm(drill.Body);
-                    _line.Text = WindowTexts.Say("hole.armed");
+                    HoleArm.Arm(drill.Body, drill.Ribs);
+                    _line.Text = WindowTexts.Say(drill.Ribs ? "repeat.armed" : "hole.armed");
                     break;
                 case DrillAction hole:
                     _ui.EndPad(_scene.PlacementOf(hole.Body) != hole.At ? WindowTexts.Say("hole.moved")
                         : _actions.Hole(hole.Body, hole.Face, hole.Point, hole.Diameter, hole.Depth));
+                    break;
+                case RibsAction ribs:
+                    // A refusal stays in the pad with its three values (ADR-0032 item 8).
+                    var (refused, made) = _scene.PlacementOf(ribs.Body) != ribs.At ? (WindowTexts.Say("hole.moved"), null)
+                        : _actions.Ribs(ribs.Body, ribs.Face, ribs.At, ribs.Width, ribs.Height, ribs.Pitch);
+                    _ui.EndPad(refused);
+                    if (refused is null)
+                        _line.Text = made;
                     break;
                 case SketchOnSelectedFaceAction:
                     _line.Text = SketchOnSelectedFace();
@@ -743,6 +753,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return WindowTexts.Say("hole.not-face");
         // The face and the point are in the coordinates of the world at this placement. The apply compares it (DrillAction).
         var (placement, point) = (_scene.PlacementOf(body), hit.Point);
+        if (HoleArm.Ribs)
+        {
+            _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.repeat"), _host.Session.LengthUnit, new(WindowTexts.Say("repeat.width"), "2"), new(WindowTexts.Say("repeat.height"), "2"),
+                new(WindowTexts.Say("repeat.pitch"), "10")), values => new RibsAction(body, face, values[0], values[1], values[2], placement), scope: WindowUi.PadScope.Body);
+            return null;
+        }
+
         _ui.OpenPad(new NumericPad(WindowTexts.Say("tool.hole"), _host.Session.LengthUnit, new(WindowTexts.Say("hole.diameter"), "5"), new(WindowTexts.Say("hole.depth"), "0")),
             values => new DrillAction(body, face, point, values[0], values[1], placement), scope: WindowUi.PadScope.Body);
         return null;
@@ -751,7 +768,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // Row B2.5: each arm ends with its part, and the card of « Réunir » shows while its arm waits.
     public void ShowJoin(FunctionTool card)
     {
-        if (HoleArm.Body is { } holed && Selection != holed)
+        if (HoleArm.Body is { } holed && (Selection != holed || !_scene.LiveBodies.Any(live => live.Id == holed && live.Visible)))
         {
             HoleArm.End();
             _line.Text = null;
@@ -762,7 +779,7 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         if (Selection != body || _scene.LiveBodies.FirstOrDefault(live => live.Id == body) is not { } part)
             JoinArm.End();
         else
-            card.Show(body, JoinArm.Sheet(part.Label), []);
+            card.Show(body, JoinArm.Sheet(), []);
     }
 
     // ADR-0245 items 7 and 8 (phase P12, TASK-0558): a new size from the pad, with the text of its step. An applied edit starts
@@ -948,6 +965,8 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return WindowTexts.Say("face-arm.no-body");
         if (_sketchActions.CreateOnFace(hit.Id, hit.Point, hit.Normal) is not { } created)
             return _sketchActions.Message;
+        // The touch of a face starts a sketch with no sketch action, so a number pad that is open ends here.
+        _ui.EndPad(null);
         Face(created.Frame);
         return null;
     }

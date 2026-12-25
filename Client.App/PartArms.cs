@@ -18,7 +18,10 @@ internal class PartArm
     // The part in the hand when the arm started, or null when no arm is active.
     public Guid? Body { get; private set; }
 
-    public void Arm(Guid body) => Body = body;
+    // Row B2.6: « Répéter » takes the same tap of a face as « Trou », and then it asks the values of its ribs.
+    public bool Ribs { get; private set; }
+
+    public void Arm(Guid body, bool ribs = false) => (Body, Ribs) = (body, ribs);
 
     public void End() => Body = null;
 
@@ -39,16 +42,12 @@ internal sealed class JoinArm : PartArm
 {
     public JoinMode Mode { get; set; }
 
-    public FunctionTool.Sheet Sheet(string name)
+    public FunctionTool.Sheet Sheet()
     {
-        var (sentence, key) = Mode switch
+        FunctionTool.Choice Way(JoinMode mode, string label) => new(WindowTexts.Say(label), new JoinModeAction(mode), mode == Mode);
+        return new(WindowTexts.Say("join.touch"), [], [Way(JoinMode.Union, "join.union"), Way(JoinMode.Cut, "join.cut"), Way(JoinMode.Common, "join.common")])
         {
-            JoinMode.Cut => ("join.cut-says", "join.cut"),
-            JoinMode.Common => ("join.common-says", "join.common"),
-            _ => ("join.union-says", "join.union"),
+            Cross = new CloseJoinAction(),
         };
-        FunctionTool.Choice Way(JoinMode mode, string label) => new(WindowTexts.Say(label), new JoinModeAction(mode), label == key);
-        return new(WindowTexts.Say(sentence, name), [WindowTexts.Say("join.touch")],
-            [Way(JoinMode.Union, "join.union"), Way(JoinMode.Cut, "join.cut"), Way(JoinMode.Common, "join.common"), new(WindowTexts.Say("join.cancel"), new CloseJoinAction())]);
     }
 }

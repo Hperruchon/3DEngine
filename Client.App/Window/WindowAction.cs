@@ -80,8 +80,9 @@ internal sealed record MoveBodyAction(Guid Body, double Dx, double Dy, double Dz
 internal sealed record JoinAction(Guid Body) : WindowAction;
 internal sealed record JoinModeAction(JoinMode Mode) : WindowAction;
 internal sealed record CloseJoinAction : WindowAction;
-internal sealed record HoleAction(Guid Body) : WindowAction;
+internal sealed record HoleAction(Guid Body, bool Ribs = false) : WindowAction;
 internal sealed record DrillAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, (double X, double Y, double Z) Point, double Diameter, double Depth, Design.Contracts.BodyPlacement At) : WindowAction;
+internal sealed record RibsAction(Guid Body, Design.Contracts.Sketch.DatumReference Face, double Width, double Height, double Pitch, Design.Contracts.BodyPlacement At) : WindowAction;
 
 // ADR-0049 item 8: the button Distance of a selected extrude, which asks the host for the pad with
 // the distance in effect, and the new distance of an apply of that pad.

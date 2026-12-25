@@ -857,3 +857,12 @@ Proofs, on Windows only: seven cases of GND, and a judge that draws divisions of
 The last three corrections had no third look. Nobody opened the app.
 
 New tests: 23. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.725 — « Repeat » is in the new window, and each printed part has its STL file (B2.6, TASK-0675)
+
+- « Repeat » (key G): one touch on a plane face, then the width, the height and the pitch. It makes raised ribs along the longest side of the face, with no margin. It sends `RepeatShapeCommand`.
+- The STL export writes one file for each printed part. A part with another role has no file. The phone opens one dialog for each part.
+- The card of « Join » is small: one line, the three ways in one row and a cross.
+- A review by another agent found a wrong rib direction for a turn that is not of length one, two faults of the export lines and a pad that stayed at a sketch. All are corrected.
+- Open: the number pad can lie over the part. On a round face the direction is arbitrary. No test ran the export dialogs of a phone.
+- Open: `Ribs` is slow on a plate with many round holes: 4 to 5 s for 9 holes and 16 s for 16 (Debug build, loaded PC). This fault is not of this row.
