@@ -182,6 +182,7 @@ Design.Mechanics.IForceSource : used by row S3.6
 Design.Mechanics.IMedium : used by row S3.6
 Design.Mechanics.MediumAtPoint : used by row S3.6
 Design.Mechanics.SymmetricMatrix : used by row S3.6
+Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6
 Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.SineCosine : used by row B5.6
