@@ -207,17 +207,18 @@ internal sealed record SquareEdge(EdgeName Name, PlaneR First, PlaneR Second, Ve
         var (margin, wide, along) = (Margin(size), Rational.FromDouble(size) * Room, End - Start);
         var (length, squared1, squared2) = (along.Dot(along), In1.Dot(In1), In2.Dot(In2));
         var beyond = margin * Along.Dot(along);
-        var deep = Rational.FromDouble(size) + margin;
+        var exact = Rational.FromDouble(size);
         Rational X(Vector3R p) => (p - Start).Dot(In1) / squared1;
         Rational Y(Vector3R p) => (p - Start).Dot(In2) / squared2;
-        var sides = new Func<Vector3R, Rational>[]
-        {
-            p => X(p) + margin, p => Y(p) + margin, p => wide - X(p), p => wide - Y(p), p => deep - X(p) - Y(p),
-            p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along),
-        };
-        return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && Comes(piece));
+        Func<Vector3R, Rational>[] around = [p => X(p) + margin, p => Y(p) + margin, p => (p - Start).Dot(along) + beyond, p => length + beyond - (p - Start).Dot(along)];
 
-        bool Comes(KernelPolygon piece)
+        // The tool itself, whose slope goes on outside the two faces, and the margin behind the cut, between the two faces only: a face can end just
+        // after the size.
+        Func<Vector3R, Rational>[] tool = [.. around, p => exact - X(p) - Y(p)];
+        Func<Vector3R, Rational>[] behind = [.. around, p => wide - X(p), p => wide - Y(p), p => exact + margin - X(p) - Y(p)];
+        return solid.Polygons.Any(piece => piece.Plane != First && piece.Plane != Second && !Across(piece, End, Along) && !Across(piece, Start, -Along) && (Comes(piece, tool) || Comes(piece, behind)));
+
+        bool Comes(KernelPolygon piece, Func<Vector3R, Rational>[] sides)
         {
             IReadOnlyList<Vector3R>? part = piece.Vertices;
             foreach (var side in sides)

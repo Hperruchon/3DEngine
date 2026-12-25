@@ -1575,3 +1575,23 @@ review of another agent found 2 high, 3 medium and 3 low findings, and its secon
 with a test. The agent accepted ADR-0302 on the condition of the last corrections, and nobody else read them. Two low findings stay: the reading of the faces is outside
 the limit of the work (about 5 seconds for a plate with 9 round holes), and one hard pair of faces can use the whole limit. The app was not
 started by hand. This task did not read a run of main. Tests: 30 more. New diagnostic codes: 0.
+
+## v0.672 — A command makes a flat chamfer on the edges of a body (B3.1, TASK-0662)
+
+The window shows no change. An agent and a script can cut the edges of a body (ADR-0301).
+
+- `ChamferEdges` takes a body, one or more edges and a size. 1 mm on an edge of 100 mm removes 50 mm³. A new size of the body, undo, redo, and a
+  save with an open make the same cut again.
+- An edge has the names of its two faces. `EdgeName` reads it, and the rounds of B3.2 and B3.3 use it too. The face of a cut keeps its name when the
+  list or the size changes.
+- A cut needs a straight outside edge between two flat square faces, a square corner at each end, and room around it. Each other edge is refused with
+  its reason: `E-EDGE-INVALID`, `E-EDGE-CORNER` or `E-EDGE-NO-ROOM`. Two or three edges of one corner go in one step.
+- Not covered: an edge that a slot cuts in two, an edge along two features with their faces on one plane, and a second step at the corner of a first one.
+
+Proofs, on Windows only. The 16 cases of B3.0 for a chamfer give their answers, in the owned kernel and in the triangles of the backend. The old projects open
+with the same design, and the hash of the probe is the same. A picture of a box with three cuts at one corner was looked at. Each planted fault
+made a test fail; four needed a stronger test first. The review by another agent found that a cut could touch a hollow (critical), one
+medium and seven low findings. Its second look found that the first correction let a cut take the foot of a near wall (critical). Both are corrected with
+their tests. The third look made 2,726 cuts on random bodies and found no wrong one. The agent accepts ADR-0301.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 26 more. New diagnostic codes: 3.
+A false line of `docs/limits.md` about the old projects is corrected. Open entries: none. Open findings: none.

@@ -321,6 +321,37 @@ public sealed class ChamferTests
         await Refused(objects, await objects.Cut(bar, await objects.Block(0, 0.04, 25, 25.04, 25, 25.04)), Edge(bar, "+y", "+z"), 25, DiagnosticCodes.EdgeNoRoom);
     }
 
+    // ADR-0301 item 5: the tool goes a little outside the two faces, so a wall on the face just after the cut would lose its foot. The wall stands
+    // on a box, or in one sketch turned by 35 degrees.
+    [NativeManifoldFact]
+    public async Task A_Wall_Just_After_The_Cut_Is_Refused()
+    {
+        using var objects = new PlantedObjects();
+        foreach (var gap in new[] { 0.001, 0.1, 0.15 })
+        {
+            var box = await Box(objects);
+            var walled = await objects.Joined(box, await objects.Block(-50, 50, 0, 20 - gap, 15, 35));
+            await Refused(objects, walled, $"{Face(box, "+y")},{Face(box, "+z")}", 10, DiagnosticCodes.EdgeNoRoom);
+        }
+
+        var free = await Box(objects);
+        var good = await objects.Joined(free, await objects.Block(-50, 50, 0, 19.8, 15, 35));
+        good = await objects.Made(new ChamferEdgesCommand { BodyId = good, Edges = $"{Face(free, "+y")},{Face(free, "+z")}", Size = 10 });
+        Assert.Equal(180000 + (100 * 19.8 * 20) - 5000, await Volume(objects.Session, good), 6);
+
+        var (c, s) = (0.8191520442889918, 0.573576436351046);
+        (double X, double Y) Turned(double x, double y) => ((x * c) - (y * s), (x * s) + (y * c));
+        foreach (var (foot, accepted) in new[] { (10.05, false), (10.2, true) })
+        {
+            var (body, sides) = await Extruded(objects, [Turned(0, 0), Turned(40, 0), Turned(40, 40), Turned(foot, 40), Turned(foot, 20), Turned(0, 20)], 30, -1);
+            var edge = $"{Face(body, "side", sides[4])},{Face(body, "side", sides[5])}";
+            if (accepted)
+                Assert.Equal((800 + ((40 - foot) * 20) - 50) * 30, await Volume(objects.Session, await objects.Made(new ChamferEdgesCommand { BodyId = body, Edges = edge, Size = 10 })), 6);
+            else
+                await Refused(objects, body, edge, 10, DiagnosticCodes.EdgeNoRoom);
+        }
+    }
+
     // ADR-0301 item 4: two blocks side by side have two names on each plane, and one name gives a part of the edge only.
     [NativeManifoldFact]
     public async Task An_Edge_That_Goes_On_Under_Another_Name_Is_Refused_With_That_Reason()

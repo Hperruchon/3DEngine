@@ -1,7 +1,7 @@
 ---
 id: 0662
 title: A command makes a flat chamfer on the edges of a body
-status: Active
+status: Done
 phase: B3.1
 opened: 2026-12-25
 depends-on: [0650, 1203]
@@ -93,9 +93,28 @@ One command cuts straight square edges of a body with a flat chamfer, and refuse
 - [x] A new size of the box, undo, redo, and a save with an open give the values of RND-3.
 - [x] Each refusal of the cases gives its code, and the Document does not change.
 - [x] Each planted error of these cases fails a test.
-- [ ] Each old project opens with the same design, and the determinism hash does not change.
+- [x] Each old project opens with the same design, and the determinism hash does not change.
+
+## Outcome
+
+`ChamferEdges` cuts straight square edges, and each other edge is refused with its reason. The author of the project sees four choices in
+`docs/fr/choix-faits-sans-toi.md`.
+
+## Method
+
+The cases were written before the code, and no case changed. The planted errors of the cases, and each part of the law that was taken out, made a test
+fail. Four of them passed first, and a stronger test or a simpler law followed.
+
+Weakest: the law of the room around a cut. It reads each face of the body near the cut, with exact numbers, and its proof is by cases and by the random bodies of
+the review.
+
+Self-review: another agent read the diff, calculated RND-53 and RND-1 with RND-3 from the geometry, and the numbers agree. It found 1 critical, 1 medium and 7 low
+findings. A second look at the correction found one more critical finding, which the correction made: a wall just after the cut lost its foot. Each one
+is corrected with a test, except the probe of the systems: a hash inside a unit test holds the cut until the next stop row. The third look, at the last correction
+only, found no wrong cut in 2,726 cuts, and it accepts ADR-0301.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b3-1-chamfer`, from main at v0.666. The command, its step, ADR-0301 and the cases.
 - 2026-12-25: the review found one critical fault: a hollow that touches the cut was accepted. It is corrected with its tests, and so are its other findings.
+- 2026-12-25: the second look is done. The ledger, the roadmap and the pages of the owner. Done at v0.672.
