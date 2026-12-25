@@ -107,6 +107,7 @@ row that left is never used again.
 - B1.4 — The app names the parts that touch or are near with no function. v0.682, TASK-0664, ADR-0303.
 - B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.683, TASK-0666, ADR-0304.
 - S4.1 — A person touches a thin part and types a force, and the app says if the part holds. v0.684, TASK-1617, ADR-0803.
+- P0.503 — The second codebase review of 2026-12-25 is a record. v0.685, TASK-0810.
 
 ## Track 0 — Foundations
 
@@ -151,6 +152,7 @@ This track removes each condition that blocks other work.
 | P0.500 | The codebase review of 2026-12-25 examines `b096d4e7` at v0.667. It gives the state of the 26 findings that were open, and 29 new ones: 5 high, 12 medium and 12 low. Track 0. Done at v0.670 (TASK-0806). | 1 |
 | P0.501 | One rule for a body with a fault, and a check that did not look does not pass. The findings E277 to E280, and E282, E283 and E286 in the check of the walls. Track 0. Done at v0.674 (TASK-0807). | 1 |
 | P0.502 | The phone keeps each working file that its origin does not hold completely, and the start screen offers it. "Saved" comes only after a complete write, a failure shows its reason, and an automatic write never replaces a change of another program (findings V251, V252 and V253 of the codebase review of 2026-12-25; ADR-0205). Track 0. Done at v0.675 (TASK-0665). | 1 |
+| P0.503 | The second codebase review of 2026-12-25 examines `fd40f981` at v0.682. It gives the state of the 31 findings that were open, and 10 new ones: 1 high, 6 medium and 3 low. Track 0. Done at v0.685 (TASK-0810). | 1 |
 
 ## Track P — The platform
 
