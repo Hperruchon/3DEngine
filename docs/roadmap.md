@@ -51,6 +51,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - S8.1 — The movement of a held solid comes from bricks with 27 nodes and our own direct solver. v0.710, TASK-0813.
 - B9.0 — The expected answers of "pull the shape" are written, before their code. v0.711, TASK-1220.
 - B5.1 — The order check gives its answer for box 1 and for the hinge box, in a few seconds. v0.712, TASK-1217, ADR-0611.
+- P0.507 — One script writes the closing lines of a row in all its documents, and a second run after a rebase replaces them. v0.713, TASK-1222.
 
 ## Track 0 — Foundations
 
@@ -62,6 +63,7 @@ This track removes each condition that blocks other work.
 | P0.504 | The gap limit counts the true round faces, with one function for the two checks. The findings E290, E282 and E283, and a test for E292. Track 0. Done at v0.692 (TASK-0811). | 1 |
 | P0.505 | More rows can start while the window is made: the answers of four blocks in place of three, seven far answers that the owner freed, the new row B3.5, and fewer needs for B6.3 and S3.1. Track 0. Done at v0.697 (TASK-1212). | 1 |
 | P0.506 | The third codebase review of 2026-12-25 examines `c22b41cf` at v0.702. It gives the state of the 32 findings that were open, and 6 new ones: 5 medium and 1 low. It removes the records before v0.682. Track 0. Done at v0.703 (TASK-1218). | 1 |
+| P0.507 | One script writes the closing lines of a row in all its documents, and a second run after a rebase replaces them. Track 0. Done at v0.713 (TASK-1222). | 1 |
 
 ## Track P — The platform
 

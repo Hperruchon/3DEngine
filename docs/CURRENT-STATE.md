@@ -672,3 +672,12 @@ Another agent accepts ADR-0611. It compared 48,480 stops with its own exact way 
 an overlap of bodies above 1e77 mm was "a rounding", also before this task, and two sentences of the ADR were too strong.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 26. New diagnostic codes: none.
 Open entries: none new. R-0114 stays for B5.8. Open findings: none.
+
+## v0.713 — One script writes the closing lines of a row (P0.507, TASK-1222)
+
+`eng/lane/close.js <row> <TASK-nnnn> <text file>` takes the next free version after the last entry of `origin/main`. It writes the entry of the ledger, the two
+lines of `docs/roadmap.md`, the version of `docs/fr/ou-on-en-est.md`, the status of the task and, for a row of the plan, `done.json`. A second run replaces
+the lines of the same task. When a place is missing, no file changes. `docs/design/order.md`, step 14, names the script.
+
+Proofs, on Windows only: four tests, and three planted faults, each found by a test. The script closed this row again after a real rebase. New tests: 4. New diagnostic codes: none.
+Open entries: none. Open findings: none.
