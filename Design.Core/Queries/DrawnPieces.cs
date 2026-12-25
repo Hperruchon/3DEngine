@@ -40,6 +40,13 @@ internal sealed class DrawnPieces
     // True when a point is on a face of the body, or at most a distance from it.
     public bool Holds(FaceTag tag, FlatGap.Point point, double distance) => _named[tag].Any(i => FromPiece(point, Face(i)).Distance <= distance);
 
+    // True when each corner of a piece is on a flat face of the body or behind its plane.
+    public bool Bounds(FaceTag tag, FlatGap.Face piece, double distance)
+    {
+        var face = Face(_named[tag].First());
+        return piece.Pieces[0].All(corner => face.Normal.Dot(corner.Less(face.Pieces[0][0])) < -distance || Holds(tag, corner, distance));
+    }
+
     // The smallest distance of the boundaries of two bodies, or null when the work passed its limit.
     public static Pair? Nearest(DrawnPieces a, DrawnPieces b, NearestPoints.WorkCount work, CancellationToken ct)
     {

@@ -339,7 +339,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
                 {
                     // This function has no gap, so its line is never good. The facets around its two faces are a part of the same fault.
                     own.Add((a, b));
-                    flat.Add(new ContactPlaces.Known(a, b, first.Outward.GetValueOrDefault(a) + second.Outward.GetValueOrDefault(b)));
+                    flat.Add(new ContactPlaces.Known(a, b, first.Outward.GetValueOrDefault(a) + second.Outward.GetValueOrDefault(b), Flat: false));
                 }
                 else
                     flat.Add(new ContactPlaces.Known(a, b, Math.Max(0, -(line.SideGaps?.ElementAtOrDefault(i / 2) ?? 0))));

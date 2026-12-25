@@ -91,3 +91,5 @@ The cases were written before the code, and no case changed.
   that touches alone on a part of its length. Each one has its correction and its test. The search in doubles now knows a piece with no area.
 - 2026-12-25: the second look found three more ways: a second pin, a narrow arm on a large rim, and an oblique post. One rule corrects them: the two
   whole pieces decide, with their true circles, and not their nearest drawn points.
+- 2026-12-25: the third look found two more: a square hole above the hole of the function, and a sharp edge beside a known contact of a collar. The
+  function now speaks only at the heights of its wall, and a known contact must bound the whole piece beside a round face.

@@ -410,12 +410,15 @@ public sealed class NoFunctionTests
     // The second look of the review, with the facet of a collar of 200 across the x axis, 99.88 from the centre. "second pin": the axis of another good
     // pin does not say where the true collar is. "oblique": the drawn collar is nearest to a corner of a post that is out of the true circle, and
     // the middle of the edge is in it. "slope": the drawn collar is nearest to the edge of the table under it, and its true edge goes into
-    // the slope that starts there. "table" has no slope, and it is good.
+    // the slope that starts there. "table" and "wide" have no slope, and they are good. "blade": a sharp edge
+    // starts at the end of the table, and the true edge of the collar rests on it too.
     [NativeManifoldTheory]
     [InlineData("second pin")]
     [InlineData("oblique")]
     [InlineData("slope")]
     [InlineData("table")]
+    [InlineData("wide")]
+    [InlineData("blade")]
     public async Task The_True_Edge_Is_Not_At_The_Nearest_Drawn_Point(string what)
     {
         using var objects = new PlantedObjects();
@@ -443,10 +446,16 @@ public sealed class NoFunctionTests
         else
         {
             // The table ends in a wall that leans by 45 degrees, or it has no wall.
-            (double, double)[] outline = what == "slope" ? [(80, -10), (105, -10), (105, 15.07), (99.93, 10), (80, 10)] : [(80, -10), (99.93, -10), (99.93, 10), (80, 10)];
+            (double, double)[] outline = what == "slope" ? [(80, -10), (105, -10), (105, 15.07), (99.93, 10), (80, 10)] : what == "wide" ? [(80, -10), (104, -10), (104, 10), (80, 10)] : [(80, -10), (99.93, -10), (99.93, 10), (80, 10)];
             var half = 1 / Math.Sqrt(2);
             var table = await objects.Made(new RotateCommand { BodyId = await objects.Profile(6, outline), Qw = half, Qx = half, Qy = 0, Qz = 0 });
             block = await objects.Joined(block, await objects.Moved(table, 0, 3, 0));
+            if (what == "blade")
+            {
+                var blade = await objects.Made(new RotateCommand { BodyId = await objects.Profile(8, (0, 0), (-1, -3), (1, -3)), Qw = 0.5, Qx = 0.5, Qy = 0.5, Qz = 0.5 });
+                block = await objects.Joined(block, await objects.Moved(blade, 99.93, 0, 10));
+            }
+
             await Fit(objects, FitRecord.Rest, await Face(objects, pin, 'z', -1, 10), await Face(objects, block, 'z', 1, 10));
         }
 
@@ -456,7 +465,44 @@ public sealed class NoFunctionTests
             Assert.Equal(FitReason.RoundFaceNear, info.Lines[1].Reason);
         else
             Assert.Equal("good", info.Lines[0].Verdict);
-        Assert.True(info.Verdict == (what == "table" ? "good" : "not-verified"), string.Join("; ", info.Lines));
+        Assert.True(info.Verdict == (what is "table" or "wide" ? "good" : "not-verified"), string.Join("; ", info.Lines));
+    }
+
+    // The third look of the review: the pin has the round hole of its function, and it touches the four walls of a square hole above it. "ledge": the
+    // pin stands on a ledge at the end of its hole. A cone at the end of the hole is no other contact.
+    [NativeManifoldTheory]
+    [InlineData(FitRecord.Center, 30, "square")]
+    [InlineData(FitRecord.SlideFine, 29.99, "square")]
+    [InlineData(FitRecord.SlideFine, 29.99, "ledge")]
+    [InlineData(FitRecord.SlideFine, 29.99, "cone")]
+    public async Task Only_The_Wall_Of_A_Function_Is_Its_Contact(string function, double size, string what)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -10, 5);
+        var wall = await Round(objects, tool);
+        var block = await objects.Cut(await objects.Block(-20, 20, -20, 20, -10, 5), tool);
+        if (what == "ledge")
+        {
+            await objects.Joined(block, await objects.Cut(await objects.Block(-20, 20, -20, 20, -14, -10), await objects.Block(-10, 10, -10, 10, -15, -9)));
+        }
+        else if (what == "square")
+        {
+            var plate = await objects.Cut(await objects.Block(-20, 20, -20, 20, 20, 30), await objects.Block(-15, 15, -15, 15, 19, 31));
+            await objects.Joined(block, plate, await objects.Block(17, 20, -20, 20, 5, 20));
+        }
+        else
+        {
+            // The cone has its point down, and its radius is 15 at z = 4.
+            var cone = await objects.Made(new CreateConeCommand { Radius = 18, Height = 18 });
+            cone = await objects.Made(new RotateCommand { BodyId = cone, Qw = 0, Qx = 1, Qy = 0, Qz = 0 });
+            await objects.Cut(block, await objects.Moved(cone, 0, 0, -2));
+        }
+
+        await Fit(objects, function, await Round(objects, await objects.Bar(size, 0, 0, -10, 40)), wall);
+
+        var info = await Check(objects);
+
+        Assert.True(info.Verdict == (what == "cone" ? "good" : "not-verified") && info.Lines[0].Verdict == "good", string.Join("; ", info.Lines));
     }
 
     // The nose of the pin touches a sharp edge in the smaller hole under the hole of its function. Each part of the pin is in the circle of the pin.

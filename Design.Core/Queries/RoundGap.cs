@@ -231,9 +231,17 @@ internal sealed class RoundGap
     public bool Explains(KernelPolygon onHole, KernelPolygon onShaft)
     {
         static (double Low, double High) Real(Side side, Part part) => side.Real(part, part.All, part.Low, part.High);
-        var (shaft, hole) = (Real(_shaft, _shaft.PartOf(onShaft)), Real(_hole, _hole.PartOf(onHole)));
-        return Far(shaft, hole, LengthTolerance.Length + (2 * FitTable.OnLimit))
-            || (Clean && shaft.High <= Shaft.Radius + FitTable.OnLimit && hole.Low >= Hole.Radius - FitTable.OnLimit);
+        var (p, q, least) = (_shaft.PartOf(onShaft), _hole.PartOf(onHole), LengthTolerance.Length + (2 * FitTable.OnLimit));
+        var (shaft, hole) = (Real(_shaft, p), Real(_hole, q));
+        if (Far(shaft, hole, least))
+            return true;
+        if (!Clean || shaft.High > Shaft.Radius + FitTable.OnLimit || hole.Low < Hole.Radius - FitTable.OnLimit)
+            return false;
+
+        // This function says nothing of the heights where its wall is not. There the piece of the hole must be far from the shaft.
+        var (one, other) = (Math.Max(p.Low, q.Low), Math.Min(p.High, q.High));
+        return _hole.Walls.Where(wall => wall.Face.Tag == Hole.Tag).Any(wall => wall.Without(Math.Min(one, other), Math.Max(one, other), LengthTolerance.Length)
+            .All(open => Far(shaft, q.Span(Math.Clamp(open.Low, q.Low, q.High), Math.Clamp(open.High, q.Low, q.High)), least)));
     }
 
     // True when a solid is the body of the hole.
@@ -308,6 +316,22 @@ internal sealed class RoundGap
         }
 
         public RoundFace Face { get; }
+
+        // The parts of some heights that are more than a length from each height of this wall.
+        public IEnumerable<(double Low, double High)> Without(double low, double high, double length)
+        {
+            foreach (var run in _heights)
+            {
+                if (low > high)
+                    yield break;
+                if (run.Low - length > low)
+                    yield return (low, Math.Min(high, run.Low - length));
+                low = Math.Max(low, run.High + length);
+            }
+
+            if (low <= high)
+                yield return (low, high);
+        }
 
         public bool Has(double low, double high) => _heights.Any(run => low >= run.Low - FitTable.OnLimit && high <= run.High + FitTable.OnLimit);
     }

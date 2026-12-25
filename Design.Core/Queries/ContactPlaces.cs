@@ -8,8 +8,8 @@ namespace Design.Core.Queries;
 internal static class ContactPlaces
 {
     // Two faces whose contact is known, because they have a function. Extra is the depth of an overlap of this function, or of the facets when
-    // this function has no gap.
-    internal sealed record Known(FaceTag A, FaceTag B, double Extra);
+    // this function has no gap. Flat is false for such a round face.
+    internal sealed record Known(FaceTag A, FaceTag B, double Extra, bool Flat = true);
 
     // What the caller knows of the two bodies. Own gives the two round faces of a function. Depth gives how far the true surface of a round face can be out of
     // its facets. Explains says that two pieces are near only because of the facets of a hole and its shaft.
@@ -62,8 +62,11 @@ internal static class ContactPlaces
         // the next face can start at their other edge. Only the two pieces of such a place are a known contact, and not their whole faces.
         known.AddRange(places.Keys.Select(pair => new Known(pair.Item1, pair.Item2, 0)));
         var leaning = new List<(FlatGap.Face P, FlatGap.Face Q)>();
-        bool Covered((FlatGap.Point A, FlatGap.Point B) at)
-            => known.Any(pair => (4 * Rounding) + pair.Extra is var most && a.Holds(pair.A, at.A, most) && b.Holds(pair.B, at.B, most))
+
+        // The true surface of a round face goes farther than its nearest drawn place, so all the piece beside a known contact must be bounded by it.
+        bool Covered(FlatGap.Face p, FlatGap.Face q, (FlatGap.Point A, FlatGap.Point B) at)
+            => known.Any(pair => (4 * Rounding) + pair.Extra is var most && a.Holds(pair.A, at.A, most) && b.Holds(pair.B, at.B, most)
+                    && (!pair.Flat || facts.Depth(p.Tag, q.Tag) <= 0 || (a.Bounds(pair.A, p, most) && b.Bounds(pair.B, q, most))))
                 || leaning.Any(pair => DrawnPieces.FromPiece(at.A, pair.P).Distance <= 4 * Rounding && DrawnPieces.FromPiece(at.B, pair.Q).Distance <= 4 * Rounding);
 
         Place? edge = null;
@@ -72,7 +75,7 @@ internal static class ContactPlaces
             ct.ThrowIfCancellationRequested();
             if (places.ContainsKey((p.Tag, q.Tag)) || (edge is not null && !area))
                 continue;
-            if (Ends(p, q, pair).All(Covered))
+            if (Ends(p, q, pair).All(at => Covered(p, q, at)))
             {
                 if (area)
                     leaning.Add((p, q));
