@@ -43,12 +43,14 @@ on the ring and for three counts. It leaves open how a person gives four faces, 
    each count is "…". When it stops with no answer, each count is "?". After a check, the next one waits as long as the last one took, at most 5 seconds.
 4. **The words.** The window decides no word. It shows the word of the check, one sentence, and its numbers. A reason that the window does not know
    says "not verified", and that the app cannot say why. What the check did not count also shows.
-5. **The numbers.** A length has 0.001 mm. A refused length goes to the side of its fault, so it never shows as its limit.
+5. **The numbers.** A length has 0.001 mm. A refused length goes to the side of its fault, and its limit to the other side,
+   so they never show as one number. "Never touch" shows the smaller side, because its minimum is for each side.
 6. **The two touches.** The person touches a face of the selected part, then a face of another part, then one of eight functions. "Lock the rotation"
    and "never touch" need numbers, so they stay with the agent, and the window says it. The window sends one `AddFit`, or one `SetFit` when
    the two faces have a function. The same function again sends nothing.
 7. **Four faces, and all the contacts.** A slide needs the opposite face of each part. The app shows the pair that the check found, with the width of
-   each part, and the person accepts it or touches the two faces. "Poser" for all the contacts shows the pairs first. One touch then sends one
+   each part, and the person accepts it or touches the two faces. "Poser" for all the contacts shows the first pairs, the
+   number of the others and a mark on each place. One touch then sends one
    group of `AddFit`, and one Undo removes it. A contact that takes no function says why. The window colours no part from a gap: marks show the places.
 8. **The ring.** With no selected face, a ring with no room loses "Fonction" right after "Ça tient ?", and the ring of a PC does not turn for it. The
    command line has it. With a selected face, "Fonction" leaves last, because the person can be at work on a gap. On the phone, a turn of the ring reaches each tool.

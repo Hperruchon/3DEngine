@@ -69,7 +69,7 @@ internal static class FitCard
         var rows = new List<AnswerCard.Row>();
         if (Numbers(line, texts) is { Length: > 0 } numbers)
             rows.Add(new(numbers, line.Verdict == Verdicts.Token(Verdict.Refused)));
-        if (line.SideGaps is [var one, var two] && line.Verdict == Verdicts.Token(Verdict.Good))
+        if (line.SideGaps is [var one, var two] && (line.Verdict == Verdicts.Token(Verdict.Good) || line.Reason == FitReason.Overlap))
             rows.Add(new(With(texts.Get("fit.sides"), Gap(one, line), Gap(two, line)), false));
         if (NotCounted(line, texts) is { } not)
             rows.Add(new(not, false));
@@ -152,7 +152,10 @@ internal static class FitCard
     private static string Numbers(FitLine line, WindowTexts texts)
     {
         var parts = new List<string>();
-        if (line.TotalGap is { } gap && !(line.Function == FitRecord.Rest && line.Verdict == Verdicts.Token(Verdict.Good)))
+        // "Never touch" has its minimum on each side, so the smaller side shows and not the total.
+        if (line is { Function: FitRecord.NeverTouch, TotalGap: { } both })
+            parts.Add(With(texts.Get("fit.nearest"), Gap(line.SideGaps?.Min() ?? both / 2, line)));
+        else if (line.TotalGap is { } gap && !(line.Function == FitRecord.Rest && line.Verdict == Verdicts.Token(Verdict.Good)))
             parts.Add(With(texts.Get("fit.gap"), Gap(gap, line)));
         else if (line.NearestDistance is { } near)
             parts.Add(With(texts.Get("fit.nearest"), Length(near)));
@@ -161,7 +164,7 @@ internal static class FitCard
         if (line is { GapFrom: { } from, GapTo: { } to })
             parts.Add(With(texts.Get("fit.gap-range"), Length(from), Length(to)));
         if (line.Function != FitRecord.Rest && line.Minimum is { } low)
-            parts.Add(line.Maximum is { } high ? With(texts.Get("fit.range"), Length(low), Length(high)) : With(texts.Get("fit.least"), Length(low)));
+            parts.Add(line.Maximum is { } high ? With(texts.Get("fit.range"), Least(low, line), line.Reason == FitReason.TooWide ? Down(high) : Length(high)) : With(texts.Get("fit.least"), Least(low, line)));
         return string.Join(" ", parts);
     }
 
@@ -175,13 +178,17 @@ internal static class FitCard
         var other => With(texts.Get("fit.not-counted"), other),
     };
 
-    // A refused gap never rounds to its limit.
+    private static string Least(double low, FitLine line) => line.Reason == FitReason.TooTight ? Up(low) : Length(low);
+
+    // A refused gap never rounds to its limit, and the limit never rounds to the gap.
     private static string Gap(double gap, FitLine line) => line.Reason switch
     {
-        FitReason.TooTight or FitReason.Overlap => Shown(Math.Floor(Clean(gap) * 1000) / 1000),
+        FitReason.TooTight or FitReason.Overlap => Down(gap),
         FitReason.TooWide => Up(gap),
         _ => Length(gap),
     };
+
+    private static string Down(double value) => Shown(Math.Floor(Clean(value) * 1000) / 1000);
 
     private static string Up(double value) => Shown(Math.Ceiling(Clean(value) * 1000) / 1000);
 

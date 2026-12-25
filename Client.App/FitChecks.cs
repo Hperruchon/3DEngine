@@ -337,7 +337,9 @@ internal sealed class FitChecks
     private static IEnumerable<FitRecord> Fits(DocumentSession session)
         => session.Query<FitsInfo>(new GetFitsQuery()).GetAwaiter().GetResult().Result?.Fits.Select(entry => entry.Fit) ?? [];
 
-    private static bool Same(FitRecord fit, DatumReference a, DatumReference b) => (fit.FaceA == a && fit.FaceB == b) || (fit.FaceA == b && fit.FaceB == a);
+    // One of the two pairs of the function, in each order.
+    private static bool Same(FitRecord fit, DatumReference a, DatumReference b)
+        => (fit.FaceA == a && fit.FaceB == b) || (fit.FaceA == b && fit.FaceB == a) || (fit.OppositeA == a && fit.OppositeB == b) || (fit.OppositeA == b && fit.OppositeB == a);
 
     // The field "faces" of the two commands.
     private static string Names(params DatumReference?[] faces)

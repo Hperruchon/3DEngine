@@ -1,7 +1,7 @@
 ---
 id: 0669
 title: The window gives the function of a gap and shows three counts for the gaps
-status: Active
+status: Done
 phase: B1.6
 opened: 2026-12-25
 depends-on: [0661, 0664, 0667]
@@ -19,6 +19,7 @@ writes:
     - Client.App/Window/FunctionTool.cs
     - docs/adr/0306-the-function-of-a-gap-in-the-window.md
   modify:
+    - Client.App/FaceArm.cs
     - tasks/TASK-0669-the-function-of-a-gap-in-the-window.md
     - Client.App.Tests/CommandLineTests.cs
     - Client.App.Tests/DocumentPathTests.cs
@@ -99,8 +100,9 @@ A person gives the function of a gap by touch or by mouse, with the command of t
 
 ## Method
 
-Thirteen planted faults of the code each made a test fail. They cover the green count (three), an old count (two), an unknown reason, a rounded limit, a
-touch on the wrong part, a second `AddFit`, the group of "Poser", the key Escape and the ring (two).
+Twenty planted faults of the code each made a test fail. They cover the green count (three), an old count (two), an unknown reason, a rounded limit, a
+touch on the wrong part, a second `AddFit`, the group of "Poser", the key Escape, the ring (two),
+and the seven corrections of the review.
 
 Mechanical: the ring, the list, the texts. Judgement: what shows while a check runs, who chooses the opposite faces, and which tool leaves a full ring (ADR-0306).
 
@@ -108,8 +110,13 @@ The window calculates no word and no gap. It rounds the numbers of the check, an
 
 Weakest: `FitChecks`, which holds the steps of the question. The tests use the true window code with a camera, and no person tried it by hand.
 
-Self-review: a review by another agent comes before the end of this task.
+Self-review: another agent reviewed the diff and calculated the two cases again: a lid of 62.87 mm gives a gap of 0.33 mm, good, and 63.10 mm gives
+0.10 mm, too tight by 0.04 mm. It found no false "good", no critical and no high finding. It gave two medium and five low findings, and all are corrected:
+"never touch" showed the total and not the side that decides; a sketch on a face kept the next tap; a part in one side did not show its sides; a limit
+rounded to the gap that it refused; the two other faces of a function did not name it; "Face on face" did not end the question; and ADR-0306 now says
+that "Poser" shows the first pairs and the number of the others.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-6-window`, from main at v0.691. The code, the tests, the pictures and ADR-0306.
+- 2026-12-25: the review by another agent, and its seven corrections. Done at v0.693.

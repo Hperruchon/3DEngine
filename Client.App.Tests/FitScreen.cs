@@ -185,6 +185,12 @@ internal sealed class FitScreen : IDisposable
         _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
     }
 
+    public void Do(WindowAction action)
+    {
+        _dispatch.Apply([action], _parts.LiveBodies);
+        Frame();
+    }
+
     private void Press(Vector2 at)
     {
         foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })

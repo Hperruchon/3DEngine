@@ -2051,6 +2051,6 @@ A person can now give the function of a gap in the window and read the answer of
 The window now sends 47 of the 81 commands and 16 of the 40 queries. "Lock the rotation", "never touch" and the removal of a function stay with the agent.
 On a PC, a ring with no room does not show "Fonction" with no selected face. The command line has it.
 
-Proofs, on Windows only. Thirteen planted faults of the code each made a test fail. Eighteen pictures, nine on each size, were looked at on a low scale.
-The app was not started by hand, and no phone ran it: row B1.7 does this. This task did not read a run of main. Tests: 57 more, and one of them needs a
+Proofs, on Windows only. Twenty planted faults of the code each made a test fail. Eighteen pictures, nine on each size, were looked at on a low scale.
+The app was not started by hand, and no phone ran it: row B1.7 does this. This task did not read a run of main. Tests: 65 more, and one of them needs a
 Vulkan device. New diagnostic codes: none. Open entries: none new. Open findings: none.

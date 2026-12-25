@@ -28,7 +28,8 @@ internal sealed class FaceArm
             case SketchOnFaceAction:
                 Armed = !sketchActive;
                 return Armed ? ArmedMessage : ActiveMessage;
-            case NewSketchAction or EditSketchAction or AcceptContourAction or StartCalibrationAction or SketchOnSelectedFaceAction:
+            case NewSketchAction or EditSketchAction or AcceptContourAction or StartCalibrationAction or SketchOnSelectedFaceAction
+                or StartFunctionAction or OpenFitLineAction or ListContactsAction or AskBendingAction:
                 Armed = false;
                 return null;
             default:

@@ -60,6 +60,30 @@ public sealed class FitCardTests
         Assert.True(Assert.Single(FitCard.Of(line, Bodies, _texts).Rows).Fails);
     }
 
+    // A limit of an agent can have more digits than the card shows: the limit goes away from the gap that it refuses.
+    [Theory]
+    [InlineData(FitReason.TooTight, 0.1402, "Jeu 0,14 mm. Il faut 0,141 à 0,501 mm.")]
+    [InlineData(FitReason.TooWide, 0.5008, "Jeu 0,501 mm. Il faut 0,14 à 0,50 mm.")]
+    public void A_Limit_Never_Rounds_To_The_Gap_That_It_Refuses(string reason, double gap, string shown)
+        => Assert.Equal(shown, FitCard.Of(Line("refused", reason) with { TotalGap = gap, Minimum = 0.1404, Maximum = 0.5006, TooTightBy = 0.0002, TooWideBy = 0.0001 }, Bodies, _texts).Rows[0].Text);
+
+    // "Never touch" has its minimum on each side: the card shows the smaller side, and the half of the total for a shaft in its hole.
+    [Theory]
+    [InlineData(0.165, 0.165)]
+    [InlineData(0.13, 0.2)]
+    [InlineData(null, 0.165)]
+    public void Never_Touch_Shows_The_Side_That_Decides(double? one, double other)
+    {
+        var least = one ?? other;
+        var line = Line("refused", FitReason.TooTight, FitRecord.NeverTouch) with { TotalGap = least + other, SideGaps = one is { } side ? [side, other] : null, Minimum = 0.2, TooTightBy = 0.2 - least };
+        Assert.Equal($"L’endroit le plus proche est à {FitCard.Length(least)} mm. Il faut 0,20 mm ou plus.", FitCard.Of(line, Bodies, _texts).Rows[0].Text);
+    }
+
+    // The total can be inside the limits while one side is in the other part, so the two sides show.
+    [Fact]
+    public void A_Part_In_One_Side_Shows_The_Two_Sides()
+        => Assert.Equal("D’un côté -0,05 mm, de l’autre 0,38 mm.", FitCard.Of(Line("refused", FitReason.Overlap) with { TotalGap = 0.33, SideGaps = [-0.05, 0.38], Overlap = 0.05, Minimum = 0.14, Maximum = 0.52 }, Bodies, _texts).Rows[1].Text);
+
     [Fact]
     public void An_Overlap_Says_How_Much()
     {

@@ -141,6 +141,46 @@ public sealed class FunctionToolTests
         Assert.Equal([FitRecord.SlideFine], screen.Records().Select(fit => fit.Function));
     }
 
+    // The two other faces of a function with four faces name the same function.
+    [Fact]
+    public async Task The_Opposite_Pair_Has_The_Same_Function()
+    {
+        using var screen = await Chosen(62.87, "Glisser large");
+        screen.Choose("Utiliser");
+        await screen.Wait();
+        screen.Fits.End();
+        screen.Look(50, 35);
+        screen.Select(screen.Lid);
+        screen.Ask();
+        Assert.True(screen.Tap(63.035, -47, 12));
+        screen.Look(-50, 35);
+        Assert.True(screen.Tap(63.2, -20, 18));
+        Assert.Contains("Maintenant : Glisser large.", screen.Ui.Pieces.FunctionTool.Lines);
+        screen.Choose("Glisser précis");
+        Assert.Null(screen.Line.Text);
+        Assert.IsType<SetFitCommand>(screen.Log()[^1]);
+        Assert.Equal([FitRecord.SlideFine], screen.Records().Select(fit => fit.Function));
+    }
+
+    // One tool at a time has the next tap: "Fonction" ends the arm of a sketch on a face, and each other tool ends "Fonction".
+    [Fact]
+    public async Task One_Tool_Has_The_Next_Tap()
+    {
+        using var screen = await FitScreen.Open(1440, 900, false);
+        screen.Select(screen.Lid);
+        screen.Ui.FaceArm.Panel(new SketchOnFaceAction(), false);
+        Assert.True(screen.Ui.FaceArm.Armed);
+        screen.Ask();
+        Assert.False(screen.Ui.FaceArm.Armed);
+        foreach (var other in new WindowAction[] { new SketchOnFaceAction(), new SnapBodyAction(screen.Lid), new JointArmAction(screen.Lid), new FixHereAction(screen.Lid), new FaceOnFaceAction(screen.Lid) })
+        {
+            screen.Do(new StartFunctionAction(screen.Lid));
+            Assert.Equal(screen.Lid, screen.Fits.Body);
+            screen.Do(other);
+            Assert.Null(screen.Fits.Body);
+        }
+    }
+
     // The opposite faces by hand: first on the part of the first face, then on the other part. A wrong part says it, and the question stays.
     [Fact]
     public async Task The_Opposite_Faces_Come_From_Two_Taps()

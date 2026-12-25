@@ -234,6 +234,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         ArgumentNullException.ThrowIfNull(actions);
         foreach (var action in actions)
         {
+            // Row B1.6: a tool that takes the next tap ends the question "Fonction".
+            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction)
+                Fits.End();
             if (AcceptHold.Held(action, ProposalAccept))
             {
                 _line.Text = AcceptHold.Text;
