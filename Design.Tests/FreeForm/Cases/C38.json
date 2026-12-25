@@ -1,0 +1,24 @@
+{
+  "case": "C38",
+  "title": "A free ring",
+  "source": "docs/design/sheets/forme-libre.md, case C38",
+  "rows": ["B9.9"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "ring", "value": "radius 30, tube 10: 16 points around the axis and 8 around the tube, no crease, f16 = 0.9746265 and f8 = 0.9023689" }
+  ],
+  "answers": [
+    { "name": "points of the cage", "unit": "count", "value": 128, "tolerance": 0, "sheet": "128", "how": "16 x 8" },
+    { "name": "faces", "unit": "count", "value": 128, "tolerance": 0, "sheet": "128", "how": "16 x 8" },
+    { "name": "level", "unit": "level", "value": 4, "tolerance": 0, "sheet": "4", "how": "rule R1" },
+    { "name": "triangles", "unit": "count", "value": 65536, "tolerance": 0, "sheet": "65,536", "how": "2 x 512 x 4^3" },
+    { "name": "e", "unit": "mm", "value": 0.009276, "tolerance": 0.00001, "sheet": "0.009", "how": "1.5 x dev(4)" },
+    { "name": "smallest distance of a vertex from the circle of the tube", "unit": "mm", "value": 9.986152, "tolerance": 0.001, "sheet": "9.986", "how": "vertices of the mesh" },
+    { "name": "largest distance of a vertex from the circle of the tube", "unit": "mm", "value": 10.001287, "tolerance": 0.001, "sheet": "10.002", "how": "vertices of the mesh" },
+    { "name": "volume of the mesh", "unit": "mm3", "value": 59111.606, "tolerance": 0.1, "sheet": "59,111.60", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" }
+  ],
+  "plantedErrors": [
+    { "error": "the factor f16 is left out", "name": "volume of the mesh", "value": 56149.926, "unit": "mm3" },
+    { "error": "the volume of the exact ring", "name": "volume of the mesh", "value": 59217.626, "unit": "mm3" }
+  ]
+}

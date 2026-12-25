@@ -1,0 +1,27 @@
+{
+  "case": "C7",
+  "title": "Box 1, one side pulled by 18",
+  "source": "docs/design/sheets/forme-libre.md, case C7",
+  "rows": ["B9.3","B9.10"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "middle point of the +y side by 18 mm along y" },
+    { "name": "volume of the voids", "value": "211,551.6672 mm3: free room 180,000, groove 16,690.8672, opening 14,860.8" }
+  ],
+  "answers": [
+    { "name": "movement of the skin at the point", "unit": "mm", "value": 8, "tolerance": 1e-9, "sheet": "8.000", "how": "4/9 x 18" },
+    { "name": "skin at the point, y", "unit": "mm", "value": 41.2, "tolerance": 1e-9, "sheet": "41.200", "how": "33.2 + 8" },
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "sheet": "5", "how": "rule R1" },
+    { "name": "triangles", "unit": "count", "value": 49152, "tolerance": 0, "sheet": "49,152", "how": "2 x 96 x 4^4" },
+    { "name": "e", "unit": "mm", "value": 0.008639, "tolerance": 0.00001, "sheet": "0.009", "how": "1.5 x dev(5)" },
+    { "name": "added volume", "unit": "mm3", "value": 12404.055, "tolerance": 0.1, "sheet": "12,404.06", "how": "volume of the mesh less 263,664.3072" },
+    { "name": "volume of the box before", "unit": "mm3", "value": 52112.64, "tolerance": 0.000001, "sheet": "52,112.64", "how": "263,664.3072 - 211,551.6672" },
+    { "name": "volume of the box after", "unit": "mm3", "value": 64516.695, "tolerance": 0.1, "sheet": "64,516.70", "how": "volume of the mesh less the voids" }
+  ],
+  "plantedErrors": [
+    { "error": "the point moves by 8: the value on the screen is taken for the movement of the point", "name": "movement of the skin at the point", "value": 3.5555555555555554, "unit": "mm" },
+    { "error": "the volume of the ideal surface", "name": "added volume", "value": 12408.9, "unit": "mm3" }
+  ]
+}

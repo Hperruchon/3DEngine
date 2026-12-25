@@ -1,0 +1,29 @@
+{
+  "case": "C17",
+  "title": "Handle with a waist in its middle",
+  "source": "docs/design/sheets/forme-libre.md, case C17",
+  "rows": ["B9.5","B9.10"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "note": "The old text gave \"at least 6.09\". This is the wall at x = 90, and the pockets of objects.md start at 89. The word does not change. With the recess and the nose pocket the smallest wall is still 2.506.",
+  "given": [
+    { "name": "start grid", "value": "diameter 40, length 120, 16 points around, 7 rings, ends of 4 x 4 cells, the two rims with crease 255, control radius 20 / 0.9745952" },
+    { "name": "waist", "value": "the ring of points at x = 60 has 12.5/20 of its control radius" },
+    { "name": "smallest wall that the person asks", "value": "1.2 mm" },
+    { "name": "store pockets", "value": "6 hexagons of 6.49 across flats, x 89 to 115, at 10 from the axis, one corner outside; the first one on the first direction of the 16" },
+    { "name": "other cuts", "value": "none: the recess of 34 and the nose pocket of objects.md 6.1 are absent" }
+  ],
+  "answers": [
+    { "name": "radius of the waist", "unit": "mm", "value": 15, "tolerance": 0.001, "sheet": "15", "how": "1/6 x 20 + 2/3 x 12.5 + 1/6 x 20" },
+    { "name": "level", "unit": "level", "value": 4, "tolerance": 0, "sheet": "4", "how": "rule R1" },
+    { "name": "triangles", "unit": "count", "value": 65536, "tolerance": 0, "sheet": "65,536", "how": "2 x 512 x 4^3" },
+    { "name": "e", "unit": "mm", "value": 0.010468, "tolerance": 0.00001, "sheet": "0.0105", "how": "1.5 x dev(4)" },
+    { "name": "volume of the mesh before the pockets", "unit": "mm3", "value": 133625.589, "tolerance": 0.1, "sheet": "133,625.6", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" },
+    { "name": "wall over the pockets", "unit": "mm", "value": 6.03213, "tolerance": 0.001, "how": "shortest distance between the outside corner line of each pocket and the skin, at x = 89" },
+    { "name": "wall between two pockets", "unit": "mm", "value": 2.505994, "tolerance": 0.000001, "sheet": "2.506", "how": "10 - 2 x 6.49 / sqrt(3), from corner to corner" },
+    { "name": "answer", "verdict": "good", "how": "2.506 for at least 1.2" }
+  ],
+  "plantedErrors": [
+    { "error": "the volume of the ideal surface", "name": "volume of the mesh before the pockets", "value": 133640.536, "unit": "mm3" },
+    { "error": "the pockets start at x = 90 in place of 89", "name": "wall over the pockets", "value": 6.08646, "unit": "mm" }
+  ]
+}

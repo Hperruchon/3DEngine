@@ -1,0 +1,22 @@
+{
+  "case": "C1",
+  "title": "Limit places of a smooth cube",
+  "source": "docs/design/sheets/forme-libre.md, case C1",
+  "rows": ["B9.2"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "note": "The fault keeps the divisor N(N + 5) and gives its places on level 1.",
+  "given": [
+    { "name": "cage", "value": "the 8 corners of the cube from -1 to 1, 6 faces of four corners" },
+    { "name": "crease of each edge", "value": 0 }
+  ],
+  "answers": [
+    { "name": "corner, each coordinate, distance from 0", "unit": "", "value": 0.5, "tolerance": 1e-14, "sheet": "0.5", "how": "1 - (4 x 2 + 4) / (3 x 8): limit mask with 3 edges" },
+    { "name": "middle of a face, distance from 0", "unit": "", "value": 0.8395061728395061, "tolerance": 1e-14, "sheet": "0.839506", "how": "limit mask with 4 edges on level 1: 68/81" },
+    { "name": "middle of an edge, each of its two coordinates, distance from 0", "unit": "", "value": 0.6095679012345679, "tolerance": 1e-14, "sheet": "0.609568", "how": "limit mask with 4 edges on level 1: 395/648" }
+  ],
+  "plantedErrors": [
+    { "error": "weight 3 in place of 4 for the edges", "name": "corner, each coordinate, distance from 0", "value": 0.5069444444444444 },
+    { "error": "weight 3 in place of 4 for the edges", "name": "middle of a face, distance from 0", "value": 0.8672839506172839 },
+    { "error": "weight 3 in place of 4 for the edges", "name": "middle of an edge, each of its two coordinates, distance from 0", "value": 0.6342592592592593 }
+  ]
+}

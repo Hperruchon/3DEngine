@@ -1,0 +1,24 @@
+{
+  "case": "C37",
+  "title": "A free ball",
+  "source": "docs/design/sheets/forme-libre.md, case C37",
+  "rows": ["B9.9"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "ball", "value": "radius 20: cage of 2 x 2 x 2 cells with no crease, factors 1.1146108, 1.2072533 and 1.2354628 of section 3.3" }
+  ],
+  "answers": [
+    { "name": "points of the cage", "unit": "count", "value": 26, "tolerance": 0, "sheet": "26", "how": "count" },
+    { "name": "faces", "unit": "count", "value": 24, "tolerance": 0, "sheet": "24", "how": "count" },
+    { "name": "level", "unit": "level", "value": 5, "tolerance": 0, "sheet": "5", "how": "rule R1" },
+    { "name": "triangles", "unit": "count", "value": 49152, "tolerance": 0, "sheet": "49,152", "how": "2 x 96 x 4^4" },
+    { "name": "e", "unit": "mm", "value": 0.004732, "tolerance": 0.00001, "sheet": "0.005", "how": "1.5 x dev(5)" },
+    { "name": "smallest distance of a vertex from the centre", "unit": "mm", "value": 19.948398, "tolerance": 0.001, "sheet": "19.948", "how": "vertices of the mesh" },
+    { "name": "largest distance of a vertex from the centre", "unit": "mm", "value": 20, "tolerance": 0.001, "sheet": "20.000", "how": "vertices of the mesh" },
+    { "name": "volume of the mesh", "unit": "mm3", "value": 33362.998, "tolerance": 0.1, "sheet": "33,363.00", "how": "signed sum of the triangles, mesh of the level of rule R1, triangles (0,1,2) and (0,2,3) of each face" }
+  ],
+  "plantedErrors": [
+    { "error": "all the points at the distance of the corners (1.1146108)", "name": "volume of the mesh", "value": 27211.659, "unit": "mm3" },
+    { "error": "the volume of the exact ball", "name": "volume of the mesh", "value": 33510.322, "unit": "mm3" }
+  ]
+}

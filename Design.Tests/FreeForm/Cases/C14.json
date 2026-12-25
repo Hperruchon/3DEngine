@@ -1,0 +1,22 @@
+{
+  "case": "C14",
+  "title": "Front top edge pulled out and up",
+  "source": "docs/design/sheets/forme-libre.md, case C14",
+  "rows": ["B9.4"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" },
+    { "name": "frame", "value": "x from the middle of the length, the front (open end of the groove) at x = -53.2; y from the middle of the width; z from the lower face. In objects.md the front is at x = 106.4, so x here = 53.2 - x there" },
+    { "name": "pull", "value": "the 3 points of the front top edge by -3 mm along x and +3 mm along z" },
+    { "name": "region", "value": "x < -53.2, z > 37.32, y -30 to 30" }
+  ],
+  "answers": [
+    { "name": "smallest x of the skin", "unit": "mm", "value": -56.2, "tolerance": 1e-9, "how": "the edge has crease 255 and its 3 points move together" },
+    { "name": "largest z of the skin", "unit": "mm", "value": 40.32, "tolerance": 1e-9, "how": "37.32 + 3" },
+    { "name": "level", "unit": "level", "value": 3, "tolerance": 0, "how": "rule R1" },
+    { "name": "matter of the part in the region", "unit": "mm3", "value": 0, "tolerance": 0.000001, "how": "the plane of the top reads the voids that the plane of the front made longer" }
+  ],
+  "plantedErrors": [
+    { "error": "each opening is extended alone", "name": "matter of the part in the region", "value": 488.315, "unit": "mm3" }
+  ]
+}

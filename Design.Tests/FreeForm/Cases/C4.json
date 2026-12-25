@@ -1,0 +1,21 @@
+{
+  "case": "C4",
+  "title": "Cube with a sharp top rim and a sharp bottom rim",
+  "source": "docs/design/sheets/forme-libre.md, case C4",
+  "rows": ["B9.2"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "cage", "value": "the 8 corners of the cube from -1 to 1, 6 faces of four corners" },
+    { "name": "crease of the 8 edges of the top and of the bottom", "value": 255 },
+    { "name": "crease of the 4 upright edges", "value": 0 }
+  ],
+  "answers": [
+    { "name": "volume, level 4", "unit": "", "value": 5.413547, "tolerance": 0.000001, "sheet": "5.413547", "how": "signed sum of the triangles" },
+    { "name": "volume, level 5", "unit": "", "value": 5.420052, "tolerance": 0.000001, "sheet": "5.420052", "how": "signed sum of the triangles" },
+    { "name": "volume, level 6", "unit": "", "value": 5.42168, "tolerance": 0.000001, "sheet": "5.421680", "how": "signed sum of the triangles" },
+    { "name": "volume, extrapolated", "unit": "", "value": 5.4222222222222225, "tolerance": 0.00001, "sheet": "5.422222", "how": "244/45. The program gives level 6 + (level 6 - level 5) / 3 = 5.4222221" }
+  ],
+  "plantedErrors": [
+    { "error": "1/8 in place of 1/6 in the limit of a vertex with 2 creases", "name": "volume, level 4", "value": 5.413818 }
+  ]
+}

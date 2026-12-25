@@ -1,0 +1,21 @@
+{
+  "case": "C3",
+  "title": "The free box before any pull is the exact box",
+  "source": "docs/design/sheets/forme-libre.md, case C3",
+  "rows": ["B9.2","B9.3"],
+  "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
+  "given": [
+    { "name": "start grid", "value": "box 106.4 x 66.4 x 37.32 with 2 x 2 x 2 cells: 26 points, 24 faces, its 12 edges with crease 255" }
+  ],
+  "answers": [
+    { "name": "points", "unit": "count", "value": 26, "tolerance": 0, "sheet": "26", "how": "3 x 3 x 3 less the middle" },
+    { "name": "faces", "unit": "count", "value": 24, "tolerance": 0, "sheet": "24", "how": "6 x 2 x 2" },
+    { "name": "level", "unit": "level", "value": 2, "tolerance": 0, "how": "rule R1 starts at 2 and the error is 0" },
+    { "name": "volume", "unit": "mm3", "value": 263664.3072, "tolerance": 0.000001, "sheet": "263,664.3072", "how": "106.4 x 66.4 x 37.32" },
+    { "name": "each vertex of each face has the bits of the plane of this face", "property": "yes", "how": "each mask is v + a sum of w (p - v), and p - v is 0 across the plane" }
+  ],
+  "plantedErrors": [
+    { "error": "the sums are not written as differences", "name": "each vertex of each face has the bits of the plane of this face", "value": "no" },
+    { "error": "the edges have crease 0: the box becomes round (mesh of level 2)", "name": "volume", "value": 204419.684, "unit": "mm3" }
+  ]
+}

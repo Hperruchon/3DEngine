@@ -418,7 +418,7 @@ Total length 123. Volumes, mm3: straight handle 140,138.22; handle with its wais
 | Plug / recess | Serrer | no value for a printed press fit: **pas vérifié** | 0 |
 | Flange / back face | Poser | 0 | 0 |
 
-- Walls: 2.506 between two store pockets, 6.253 to the outside, 3 around the recess. With the waist: at least 6.09 over the pockets.
+- Walls: 2.506 between two store pockets, 6.253 to the outside, 3 around the recess. With the waist: 6.032 over the pockets, at x = 89 where they start.
 - **Why no row judges the plug.** The row H7/p6 serves a pair with one bought part whose limits are known, as the pin of section 5. The plug and the recess are two printed parts, and no verified range exists for them. The row "30 to 50" asks for a tightening of 0.001 to 0.042, so it would refuse the drawn 0 with no proof. The word is "pas vérifié", also at milestone 7. A drawn gap above zero is "refusé". [AGENT]
 - The nose pocket needs IT10 or better. With the printing sheet: ça dépend, ±0.029 on the pocket.
 - Order: six bits in the store, cap, bit in the nose. Two files.
@@ -435,7 +435,7 @@ Total length 123. Volumes, mm3: straight handle 140,138.22; handle with its wais
 | 3-E. Store pockets 23 deep | refusé | six bits enter 1.0 into the plug |
 | 3-F. Handle and cap in one file | refusé | 1 file for 2 parts |
 
-Controls for the wall over the store: waist 30.0 gives 1.2514, bon. Waist 29.8 gives 1.1514, refusé. These two numbers come from the mesh of `forme-libre` C18. With a true circle, as in 3-B, they are 1.2530 and 1.1530.
+Controls for the wall over the store: waist 30.0 gives 1.2514, bon. Waist 29.8 gives 1.1514, refusé. These two numbers come from the mesh of `forme-libre` C18. With a true circle, as in 3-B, they are 1.2530 and 1.1530. They are for the six pockets only. With the recess, the waist 30.0 leaves 1.0997 between the recess and the skin, so the whole handle is refusé (B9.0).
 
 ---
 
