@@ -191,6 +191,43 @@ public sealed class PhoneFilesTests : IDisposable
     }
 
     // ADR-0205 item 2: a write that fails gives E-IO-SAVE-FAILED with the name of the file and keeps the origin.
+    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of a document stay on the phone after a new start of the program, which empties the
+    // private folder. Another document has none, and a save to another address leaves the results of the first one.
+    [Fact]
+    public async Task The_Results_Of_A_Document_Are_There_After_A_New_Start()
+    {
+        _store[Origin] = Project(10);
+        var result = new CalculationResult("Q", 1, null, "key", DateTime.UtcNow, new CalculationAnswer([]));
+
+        async Task<LocalSessionHost> Opened(PhoneFiles files, string address)
+        {
+            files.Clear();
+            Assert.Null(await files.Open(address, CancellationToken.None));
+            var open = files.TakeOpen()!;
+            files.Start(open.Origin);
+            var host = new LocalSessionHost(new ManifoldGeometryBackend(), open: open.Path);
+            files.KeepResults(host.Session);
+            return host;
+        }
+
+        var first = Files();
+        using (var host = await Opened(first, Origin))
+        {
+            Assert.Null(host.Session.Results.Write("a", result));
+            Assert.Null(first.SaveTo(host.Session, Other, []));
+        }
+
+        foreach (var address in new[] { Origin, Other })
+        {
+            using var next = await Opened(Files(), address);
+            Assert.Equal("key", next.Session.Results.Read("a")!.Inputs);
+        }
+
+        _store["content://third"] = Project(10);
+        using var third = await Opened(Files(), "content://third");
+        Assert.Null(third.Session.Results.Read("a"));
+    }
+
     [Fact]
     public void A_Failed_Write_Gives_The_Save_Code_And_Keeps_The_Origin()
     {

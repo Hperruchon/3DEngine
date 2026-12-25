@@ -321,6 +321,13 @@ public static class DiagnosticCodes
     public const string DataSheetTooLarge = "E-DATA-SHEET-TOO-LARGE";
     public const string MakingBodyNotFound = "E-MAKING-BODY-NOT-FOUND";
 
+    // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
+    // and a calculation that ended with a fault.
+    public const string RunNotFound = "E-RUN-NOT-FOUND";
+    public const string RunQuery = "E-RUN-QUERY";
+    public const string RunBusy = "E-RUN-BUSY";
+    public const string RunFailed = "E-RUN-FAILED";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";

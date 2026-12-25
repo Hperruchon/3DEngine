@@ -198,6 +198,11 @@ public static class DesignSurface
         app.MapPost("/fork/queries", AgentForkEndpoint.Query);
         app.MapPost("/fork/review", AgentForkEndpoint.Review);
 
+        // ADR-0605 item 8 (row B2.2, TASK-1206): the long calculations.
+        app.MapPost("/runs", RunsEndpoint.Start);
+        app.MapGet("/runs/{id}", RunsEndpoint.Get);
+        app.MapDelete("/runs/{id}", RunsEndpoint.Stop);
+
         return app;
     }
 
