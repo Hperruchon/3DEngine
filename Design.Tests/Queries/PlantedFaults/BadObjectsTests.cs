@@ -51,7 +51,55 @@ public sealed class BadObjectsTests
         Assert.Equal((word, 10), (wall.Outcome, Assert.Single(info.Walls).Thickness!.Value));
     }
 
-    // W3: two ridges that cross. The two bodies meet at the middle of an edge of each one, and no corner is there.
+    // W3: a notch of 40 degrees goes down from the top of a block. At 0 its tip lies in the bottom, and the two halves hold by one edge. At 0.005 the
+    // two faces are nearer than the length value of the app, so no thickness is given. At 0.02 the thin place is measured.
+    [NativeManifoldTheory]
+    [InlineData(0, LimitCheck.Undecided, 10)]
+    [InlineData(0.005, LimitCheck.Undecided, 10)]
+    [InlineData(0.02, LimitCheck.Fail, 0.02)]
+    [InlineData(2, LimitCheck.Pass, 2)]
+    public async Task A_Notch_That_Goes_Down_To_The_Bottom_Has_No_Known_Wall(double tip, string word, double thickness)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(-20, 20, 0, 10, 0, 10), await objects.Moved(await objects.Profile(12, (0, tip), (4, tip + 11), (-4, tip + 11)), 0, 0, -1));
+
+        var (wall, _, info) = await objects.Measures();
+
+        Assert.Equal((word, thickness), (wall.Outcome, Math.Round(Assert.Single(info.Walls).Thickness!.Value, 9)));
+    }
+
+    // Item 2.2: the search of the pinched places has its own limit, so it takes nothing from the search of the walls. Above its limit the wall is still
+    // measured, and the answer is not complete.
+    [NativeManifoldFact]
+    public async Task The_Search_Of_The_Pinched_Places_Has_Its_Own_Limit()
+    {
+        using var objects = new PlantedObjects();
+        var tree = Tree(await objects.Solid(await objects.Made(new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 5 })));
+        const long limit = 100;
+
+        var wall = CheckWallsAndGapsQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(limit), CancellationToken.None);
+        var cut = CheckWallsAndGapsQueryHandler.Thinnest(tree, new NearestPoints.WorkCount(limit), CancellationToken.None, pinchedLimit: limit);
+
+        Assert.Null(PinchedPlaces.Any(tree, new NearestPoints.WorkCount(limit)));
+        Assert.Equal((25, true), (wall!.Pair!.Value.Squared.ToDouble(), wall.Complete));
+        Assert.Equal((25, false), (cut!.Pair!.Value.Squared.ToDouble(), cut.Complete));
+    }
+
+    // Item 2.2: a plate with holes stays far under that limit.
+    [NativeManifoldFact]
+    public async Task A_Plate_With_Holes_Has_No_Pinched_Place()
+    {
+        using var objects = new PlantedObjects();
+        var plate = await objects.Cut(await objects.Block(0, 40, 0, 20, 0, 5), await objects.Bar(5, 10, 10, -1, 6), await objects.Bar(5, 30, 10, -1, 6));
+        var work = new NearestPoints.WorkCount(PinchedPlaces.WorkLimit);
+
+        Assert.False(PinchedPlaces.Any(Tree(await objects.Solid(plate)), work));
+        Assert.InRange(work.Used, 1, PinchedPlaces.WorkLimit / 50);
+    }
+
+    private static NearestPoints.Tree Tree(KernelSolid solid) => new([.. solid.Polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
+
+    // W3: two ridges that cross. The two bodies meet on an edge of each one, away from its middle, and no corner is there.
     [Theory]
     [InlineData(0, true)]
     [InlineData(0.001, false)]
@@ -59,7 +107,7 @@ public sealed class BadObjectsTests
     {
         IEnumerable<NearestPoints.Piece> Ridge(Func<double, double, double, Vector3R> at)
             => [new([at(-5, 0, 0), at(5, 0, 0), at(5, 9, 5), at(-5, 9, 5)]), new([at(5, 0, 0), at(-5, 0, 0), at(-5, -9, 5), at(5, -9, 5)])];
-        NearestPoints.Piece[] pieces = [.. Ridge((x, y, z) => Vector3R.FromDoubles(x, y, -z)), .. Ridge((x, y, z) => Vector3R.FromDoubles(y, x, z + gap))];
+        NearestPoints.Piece[] pieces = [.. Ridge((x, y, z) => Vector3R.FromDoubles(x, y, -z)), .. Ridge((x, y, z) => Vector3R.FromDoubles(y + 2, x - 1, z + gap))];
 
         // The two free ends of each ridge are no pinched place: each fan is one.
         Assert.Equal(pinched, PinchedPlaces.Any(new NearestPoints.Tree(pieces), new NearestPoints.WorkCount(long.MaxValue)));
@@ -93,6 +141,61 @@ public sealed class BadObjectsTests
         var check = await Screw(objects);
 
         Assert.Equal((Fail, 1.2), (check.Outcome, Math.Round(check.Engagement, 9)));
+    }
+
+    // S2: a slot cuts the block of a tapped hole of 10 across the axis, and two legs of the hole are left. No leg of 0.4 holds one whole turn.
+    [NativeManifoldTheory]
+    [InlineData(0.4, Fail)]
+    [InlineData(2, Pass)]
+    public async Task Two_Legs_Of_One_Hole_Do_Not_Make_One_Turn(double leg, string word)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Tapped(-15, -5), await objects.Block(-10, 10, -10, 10, -15 + leg, -5 - leg));
+        await objects.Screwed(20);
+
+        var check = await Screw(objects);
+
+        Assert.Equal((word, 2 * leg), (check.Outcome, Math.Round(check.Engagement, 9)));
+    }
+
+    // S2: the block of a tapped hole of 4.2 is cut away beside the axis. A cut at 2 opens the hole on that side, so the thread can hold or not. When
+    // the cut goes down to -10 only, the lower half of the hole is whole.
+    [NativeManifoldTheory]
+    [InlineData(2, -16, Undecided)]
+    [InlineData(-1.5, -16, Undecided)]
+    [InlineData(3, -16, Pass)]
+    [InlineData(2, -10, Pass)]
+    public async Task A_Tapped_Hole_That_Is_Open_On_A_Side_Has_No_Known_Thread(double side, double bottom, string word)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Tapped(-15, -5), await objects.Block(side, 21, -21, 21, bottom, -4));
+        await objects.Screwed(20);
+
+        var check = await Screw(objects);
+
+        Assert.Equal((word, word == Pass), (check.Outcome, check.Fault is null));
+    }
+
+    // S2: the end of one screw goes down in the air under its tapped block, and a second screw goes across it from the side. The two axes meet at 0,
+    // and at 5.4 the two shanks of 5 pass beside each other.
+    [NativeManifoldTheory]
+    [InlineData(0, Undecided)]
+    [InlineData(4.8, Undecided)]
+    [InlineData(5.4, Pass)]
+    public async Task Two_Screws_That_Cross_Have_No_Known_Space(double y, string word)
+    {
+        using var objects = new PlantedObjects();
+        await objects.Tapped(-15, -5);
+        await objects.Screwed(30);
+        var block = await objects.Made(new CreateBoxCommand { SizeX = 10, SizeY = 20, SizeZ = 8 });
+        var holed = await objects.Made(new HoleCommand { BodyId = block, FeatureId = block, Element = "+x", X = 5, Y = y, Z = 0, Diameter = 4.2 });
+        var placed = await objects.Moved(holed, 13, 0, -20);
+        await objects.Made(new AddScrewCommand { BodyId = placed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = block, SeatElement = "+x", Size = "M5", Length = 30, Head = ScrewRecord.SocketHead }, "screwId");
+
+        var checks = (await objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws;
+
+        Assert.Equal(2, checks.Count);
+        Assert.All(checks, check => Assert.Equal((word, word == Pass), (check.Outcome, check.Fault is null)));
     }
 
     // S2, the finding R-0110: a round bar of 4.2 has the diameter of a tapped hole, and its round face turns outward. A square hole goes through it. The
@@ -301,6 +404,21 @@ public sealed class BadObjectsTests
         Assert.Equal(word != Pass, order.Fault?.Contains($"{screw}", StringComparison.Ordinal) ?? false);
     }
 
+    // O3: two screws in one hole. Each one alone comes in.
+    [NativeManifoldFact]
+    public async Task Two_Screws_In_One_Hole_Have_No_Known_Order()
+    {
+        using var objects = new PlantedObjects();
+        var (plate, _) = await objects.Screwed(20);
+        await objects.Block(12, 18, -5, 5, 15, 20);
+        var first = Assert.Single(await objects.Session.Read((document, _) => document.Screws.ToList()));
+        await objects.Made(new AddScrewCommand { BodyId = plate, HoleFeatureId = plate, HoleElement = "wall", SeatFeatureId = first.Seat.FeatureId, SeatElement = "+z", Size = "M5", Length = 12, Head = ScrewRecord.SocketHead }, "screwId");
+
+        var order = await Order(objects);
+
+        Assert.Equal((Undecided, false), (order.Outcome, order.Complete));
+    }
+
     // The way of the screw is free above its seat, and its tip is in a full block. The check of the screw refuses it, so it is not in the order.
     [NativeManifoldTheory]
     [InlineData(20, Undecided)]
@@ -318,23 +436,27 @@ public sealed class BadObjectsTests
     }
 
     // The plate has a wall on it, in one piece with it. The shank of the screw of the wall goes across the axis of the screw of the plate. With the short screw it stops before.
-    // The free block passes no body on its way, so the order has no sweep.
     [NativeManifoldTheory]
-    [InlineData(25, Undecided)]
-    [InlineData(8, Pass)]
-    public async Task A_Screw_Under_Another_Screw_Has_No_Known_Way_Out(double length, string word)
+    [InlineData(25, true)]
+    [InlineData(8, false)]
+    public async Task A_Screw_Under_Another_Screw_Has_No_Known_Way_Out(double length, bool held)
     {
         using var objects = new PlantedObjects();
-        var (plate, _) = await objects.Screwed(8);
+        var plate = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 40, SizeZ = 10 });
         var wall = await objects.Made(new CreateBoxCommand { SizeX = 5, SizeY = 16, SizeZ = 25 });
-        var holed = await objects.Made(new HoleCommand { BodyId = await objects.Joined(plate, await objects.Moved(wall, 17.5, 0, 17.5)), FeatureId = wall, Element = "+x", X = 20, Y = 0, Z = 20, Diameter = 5.5 });
-        await objects.Made(new AddScrewCommand
+        var joined = await objects.Joined(plate, await objects.Moved(wall, 17.5, 0, 17.5));
+        var first = await objects.Made(new HoleCommand { BodyId = joined, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 5.5 });
+        var second = await objects.Made(new HoleCommand { BodyId = first, FeatureId = wall, Element = "+x", X = 20, Y = 0, Z = 20, Diameter = 5.5 });
+        var screws = new List<Guid>();
+        foreach (var (hole, seat, element, own) in new[] { (first, plate, "+z", 8), (second, wall, "+x", length) })
         {
-            BodyId = holed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = wall, SeatElement = "+x", Size = "M5", Length = length, Head = ScrewRecord.SocketHead,
-        }, "screwId");
-        await objects.Block(-40, -35, 30, 35, -20, -15);
+            screws.Add(await objects.Made(new AddScrewCommand
+            {
+                BodyId = second, HoleFeatureId = hole, HoleElement = "wall", SeatFeatureId = seat, SeatElement = element, Size = "M5", Length = own, Head = ScrewRecord.SocketHead,
+            }, "screwId"));
+        }
 
-        Assert.Equal(word, (await Order(objects)).Outcome);
+        Assert.Equal(held ? screws[0] : null, await objects.HeldScrew(second));
     }
 
     // Item 6: a block that rests on another block with the rounding of 6E-17 is free. A true overlap of 0.02 beside the same layer stops it.

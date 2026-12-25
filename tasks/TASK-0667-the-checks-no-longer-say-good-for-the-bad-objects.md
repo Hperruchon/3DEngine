@@ -30,9 +30,11 @@ writes:
     - Design.Core/Queries/PrismPassage.cs
     - Design.Core/Queries/UnreadBodies.cs
     - Design.Tests/Queries/CheckAssemblyOrderTests.cs
+    - Design.Tests/Queries/CheckScrewsTests.cs
     - Design.Tests/Queries/CheckWallsAndGapsTests.cs
     - Design.Tests/Queries/PlantedFaults/KnownFalsePassTests.cs
     - Design.Tests/Queries/PlantedFaults/KnownFalseRefusalTests.cs
+    - Design.Tests/Queries/PlantedFaults/PlantedObjects.cs
     - Design.Tests/Queries/WallAndGapLimitsTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -93,11 +95,12 @@ No known bad object has the word "good". A shape that a check cannot judge is "n
 - [x] A body with no pair of opposite faces is "not verified".
 - [x] Each of the nine objects has a test of its right word.
 - [x] The good box 1 and the other kept objects keep their words.
+- [x] Each bad object that the review found has a test, and none has the word "good".
 
 ## Method
 
-Each changed rule was compared with a second simple method on small random inputs, before the first commit. `RightWordJudgeTests` keeps five of these
-comparisons. 33 planted faults, one for each rule or more, each made a test fail. The first run left 8 of them alive, and each one got its test.
+Each changed rule was compared with a second simple method on small random inputs, before the first commit. `RightWordJudgeTests` keeps seven of these
+comparisons. 49 planted faults, one for each rule or more, each made a test fail. The first run left 8 of them alive, and each one got its test.
 
 Mechanical: the edges, the turns, the space of a head, the ways of a tool. Judgement: the angle of 60 degrees, one whole turn of thread, and the rounding of
 1E-12 mm (ADR-0305 items 2, 3 and 6).
@@ -107,6 +110,16 @@ Weakest: `PinchedSlide`, because it looks for a small free move among a list of 
 Self-review: the author read the diff before the first commit. Two faults of the author were found by tests and corrected: a round bar on the axis was read
 as a tapped hole, and a cone at the end of a tapped hole refused a good screw.
 
+The first review found six faults. Each one is corrected and has a test:
+
+1. critical: a notch whose tip touches the opposite face was "good";
+2. critical: a notch whose tip is 0.005 mm above that face was "good";
+3. critical: the turns of two thin parts of one hole added up;
+4. critical: a tapped hole that is open on a side was "good";
+5. high: two screws that cross were "good";
+6. high: a plate with three holes lost its word "good", because two searches used one limit.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-5-false-words`, from main at v0.682, then moved to v0.685. The code, the tests and ADR-0305.
+- 2026-12-25: the six findings of the first review are corrected.

@@ -27,6 +27,7 @@ affects:
   - Design.Tests/Queries/PlantedFaults/BadObjectsTests.cs
   - Design.Tests/Queries/PlantedFaults/RightWordJudgeTests.cs
   - Design.Tests/Queries/CheckAssemblyOrderTests.cs
+  - Design.Tests/Queries/CheckScrewsTests.cs
   - Design.Tests/Queries/CheckWallsAndGapsTests.cs
   - Design.Tests/Queries/WallAndGapLimitsTests.cs
 enforced-by: Design.Tests/Queries/PlantedFaults/BadObjectsTests.cs
@@ -50,16 +51,22 @@ B5.1 to B5.11 can calculate more.
 
 1. **A body with no wall is undecided (amends ADR-0252 item 3 and ADR-0401 item 4).** A body with no pair of opposite faces has no measured wall. A complete
    search does not change this. A wall passes only with a measured thickness.
-2. **The material that goes down to nothing (amends ADR-0250 item 3 and ADR-0252 item 3).** The answer of a body is not complete in two cases, so a wall
+2. **The material that goes down to nothing (amends ADR-0250 item 3 and ADR-0252 item 3).** The answer of a body is not complete in three cases, so a wall
    above its limit is undecided and a wall below it still fails.
    1. Two faces meet at an edge of 60 degrees of material or less. This is the angle of ADR-0299 item 2.
    2. The solid holds by an edge or by a point only. Near each place of a sound solid, the faces make one closed fan and each edge has two faces. Another
-      picture is a pinched place.
+      picture is a pinched place. The search looks at each corner, at each place where an edge meets a corner or an edge of another face, and in the middle
+      between these places. It has its own limit of 20 million units of work. Above this limit the answer is not complete.
+   3. Two faces of the material have a distance of 0.01 mm or less. This is the value of ADR-0225 for a contact. An example is a notch whose tip is 0.005 mm
+      above the other side.
 3. **The space of a screw (amends ADR-0256 items 3, 5 and 6).**
-   1. The thread holds with one whole turn, the pitch P, or more in one hole. Less is refused. The turns of two holes do not add up.
+   1. The thread holds with one whole turn, the pitch P, or more in one hole. Less is refused. The turns of two holes, or of two parts of one hole, do not
+      add up. A part counts only where the wall goes completely around the axis. Where a tapped hole is open on a side, the thread is undecided.
    2. A face that enters the space of a head above the seat blocks the head, also beside the axis. A face that enters the space of the shank is an `overlap`.
       The wall of a hole on the axis is no obstacle in its own span. A tapped hole keeps this room one turn before and after it, for the cone of the thread.
    3. Only a round face that turns to the axis is a hole. A round face that turns outward is no hole.
+   4. The head or the shank of another screw in the space of this screw makes the word undecided. The check reads each cylinder as a prism of 16 sides around
+      it, which is at most 3% wider. Two screws that nearly touch can thus be undecided, and two screws that cross are never "good".
 4. **The way of a tool (amends ADR-0264 items 1 and 2).** The material on the axis blocks the tool also when no face is in its cylinder. When the place of the
    tool is free, the check looks for a straight way out: along the axis, or to the side in one of 16 directions. The way to the side starts at the place of the tool, or at
    the highest place that the tool reaches along the axis. With no such way the word is undecided and `fault` says why. The box of a body that the
@@ -94,6 +101,8 @@ B5.1 to B5.11 can calculate more.
 - A drawn slide with no gap, until the two bodies have their gap.
 - A tool that must come with a tilt, and a screw that a later part covers. The check does not look for an order with screws between the bodies.
 - Two screws on one axis, head to head, when one is in the way of the other.
+- A screw in a tapped hole that is open on a side, and two screws in one hole.
+- A body with so many faces that the search of the pinched places passes its limit. A plate with nine holes uses less than a quarter of it.
 
 The check of a screw does not see a countersunk head in a hole with no countersink (R-0111). Two bodies with round holes still pass the limit of the work of the
 order check, and row B5.1 removes this.

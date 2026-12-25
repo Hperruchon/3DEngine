@@ -82,8 +82,9 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).
-- The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, and a body with no
-  opposite faces (ADR-0305 items 1 and 2). It gives no thickness of the tip.
+- The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, a notch that goes
+  down to the other side, and a body with no opposite faces (ADR-0305 items 1 and 2).
+- The check of a screw says "undecided" for a tapped hole that is open on a side, and for two screws that cross or nearly touch (ADR-0305 item 3).
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are

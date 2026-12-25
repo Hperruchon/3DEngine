@@ -147,6 +147,83 @@ public sealed class RightWordJudgeTests
         Assert.True(words.Count(word => word) >= 60 && words.Count(word => !word) >= 60);
     }
 
+    // Items 3 and 5: two cylinders of two screws. Second method: the points of a net in the first cylinder. A net point in the second cylinder is
+    // enough for "can meet". No net point in a cylinder that is larger by the step of the net, and by the 2.8% of the prism, is enough for "apart".
+    [Fact]
+    public void Two_Cylinders_Can_Meet_When_A_Point_Of_A_Net_Is_In_Both()
+    {
+        var random = new Random(16);
+        var words = new List<bool>();
+        double Number(double size) => (random.NextDouble() * 2 * size) - size;
+        for (var trial = 0; trial < 250; trial++)
+        {
+            AxisCylinder Any() => new((Number(4), Number(4), Number(4)), Unit((Number(1), Number(1), Number(1))), -2 - random.NextDouble(), 2 + random.NextDouble(), 0.3 + (2 * random.NextDouble()));
+            var (a, b) = (Any(), Any());
+            var u = Unit(Cross(a.Direction, Math.Abs(a.Direction.X) < 0.6 ? (1, 0, 0) : (0, 1, 0)));
+            var v = Cross(a.Direction, u);
+            const int Along = 24, Out = 6, Round = 30;
+            var points = (from i in Enumerable.Range(0, Along + 1) from j in Enumerable.Range(0, Out + 1) from k in Enumerable.Range(0, j == 0 ? 1 : Round)
+                          let r = a.Radius * j / Out let angle = 2 * Math.PI * k / Round let c = a.Point(a.From + ((a.To - a.From) * i / Along))
+                          select (X: c.X + (r * ((Math.Cos(angle) * u.X) + (Math.Sin(angle) * v.X))), Y: c.Y + (r * ((Math.Cos(angle) * u.Y) + (Math.Sin(angle) * v.Y))), Z: c.Z + (r * ((Math.Cos(angle) * u.Z) + (Math.Sin(angle) * v.Z))))).ToList();
+            var step = ((a.To - a.From) / Along / 2) + (a.Radius / Out / 2) + (a.Radius * Math.PI / Round);
+            bool In(double more) => points.Any(point => b.At(point) is var at && at > b.From - more && at < b.To + more && Math.Sqrt(Square(Less(point, b.Point(at)))) < b.Radius + more);
+            var said = ToolWay.CanMeet(a, b);
+            var (surely, maybe) = (In(-1e-6), In(step + (0.028 * b.Radius)));
+
+            Assert.True(said ? maybe : !surely, $"trial {trial}");
+            if (surely == maybe)
+                words.Add(said);
+        }
+
+        Assert.True(words.Count(word => word) >= 40 && words.Count(word => !word) >= 40);
+
+        // A small one that is all in a large one, or that comes in through one of its two ends: no side of the large one is near it.
+        var large = new AxisCylinder((0, 0, 0), (0, 0, 1), -5, 5, 4);
+        foreach (var (from, to) in new[] { (-1, 1), (3, 20), (-20, -3) })
+            Assert.True(ToolWay.CanMeet(new AxisCylinder((0.5, 0, 0), (0, 0, 1), from, to, 0.3), large));
+    }
+
+    // Item 3: the parts of the wall of a hole along the axis, and the parts where it goes around. Second method: a wall of 7 sides and 6 layers with
+    // some pieces out. A layer is in a part when it has a piece, and it goes around when it has all of them.
+    [Fact]
+    public void A_Wall_Goes_Around_The_Axis_In_The_Layers_That_Have_Each_Piece()
+    {
+        var random = new Random(31);
+        (double X, double Y)[] corners = [(4, 0), (3, 3), (-1, 4), (-4, 1), (-3, -3), (0, -4), (3, -3)];
+        var line = new CheckScrewsQueryHandler.Line(new Vector3R(1, 0, 0), new Vector3R(0, 0, 1));
+        var closed = 0;
+        for (var trial = 0; trial < 60; trial++)
+        {
+            var layers = Enumerable.Range(0, 6).Select(_ => Enumerable.Range(0, corners.Length).Where(_ => random.NextDouble() < 0.4 + (0.5 * (trial % 3))).ToHashSet()).ToList();
+            var wall = layers.SelectMany((sides, z) => KernelSolid.Extrude(Guid.NewGuid(), [.. corners.Select(c => new ProfileVertex(Rational.FromDouble(c.X), Rational.FromDouble(c.Y), Guid.NewGuid()))],
+                    new Vector3R(0, 0, z), new Vector3R(1, 0, 0), new Vector3R(0, 1, 0), new Vector3R(0, 0, 1), 1)
+                .Polygons.Where(polygon => polygon.Plane.Normal.Z.Sign == 0).Where((_, side) => sides.Contains(side))).ToList();
+
+            var parts = CheckScrewsQueryHandler.Parts(wall, line).ToList();
+
+            Assert.Equal(Runs(layers.Select(sides => sides.Count > 0)), parts.Select(part => (part.From, part.To)));
+            Assert.Equal(Runs(layers.Select(sides => sides.Count == corners.Length)), parts.SelectMany(part => part.Closed));
+            closed += parts.Sum(part => part.Closed.Count);
+        }
+
+        Assert.True(closed >= 20);
+    }
+
+    // The runs of true, from the first place to the place after the last one.
+    private static List<(double From, double To)> Runs(IEnumerable<bool> layers)
+    {
+        var runs = new List<(double From, double To)>();
+        foreach (var (full, z) in layers.Select((full, z) => (full, z)))
+        {
+            if (full && runs.Count > 0 && runs[^1].To == z)
+                runs[^1] = (runs[^1].From, z + 1);
+            else if (full)
+                runs.Add((z, z + 1));
+        }
+
+        return runs;
+    }
+
     // Item 4, the way of the tool: "free" is true only when one straight way is free. Second method: for each way, the distance between the
     // section of each block and the line of the axis in the view from above, point by point. It looks at 64 directions, and the check at 16 with the
     // same main eight.

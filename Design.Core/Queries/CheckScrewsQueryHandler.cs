@@ -65,19 +65,17 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                 return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.ScrewNotFound, $"No screw with id '{id}' exists in the document.")));
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new ScrewChecksInfo([.. screws.Select(screw => Check(document, backend, screw, ct))])));
+        var spaces = ScrewWay.Spaces(document);
+        return Task.FromResult(QueryHandlerResult.Success(new ScrewChecksInfo([.. screws.Select(screw => Check(document, backend, screw, spaces, ct))])));
     }
 
-    internal static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, CancellationToken ct)
+    internal static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, IReadOnlyList<ScrewWay.Space> spaces, CancellationToken ct)
     {
         var size = ScrewTable.SizeOf(screw.Size)!;
         var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
-        var body = GroupResults.Body(document, screw.BodyId);
-        var (place, fault) = body is null
-            ? (null, $"No live body continues the body '{screw.BodyId}' of the screw.")
-            : ScrewPlace.Of(document, body, screw.Hole, screw.Seat);
-        if (place is null)
-            return new ScrewCheck(screw.Id, Undecided, [], 0, false, false, fault);
+        var own = spaces.First(space => space.Id == screw.Id);
+        if (own.Place is not { } place)
+            return new ScrewCheck(screw.Id, Undecided, [], 0, false, false, own.Fault);
 
         // Item 1: the shank and the head along the axis. A countersunk head is under the seat, so its shank starts at k.
         var countersunk = screw.Head == ScrewRecord.Countersunk;
@@ -92,7 +90,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var unread = new List<Guid>();
 
         var crossings = new List<ScrewCrossing>();
-        var (headBlocked, tipBlocked, held) = (false, false, false);
+        var (headBlocked, tipBlocked, held, open) = (false, false, false, false);
         var turn = size.Pitch - FitTable.OnLimit;
         foreach (var other in LogOrder.Bodies(document))
         {
@@ -106,16 +104,18 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             }
 
             var holes = Holes(document, other.Handle.Id, solid, line, o, n);
-            foreach (var (from, to, diameter, _) in holes)
+            foreach (var hole in holes)
             {
-                var (a, b) = (Math.Max(from, start), Math.Min(to, end));
+                var (diameter, a, b) = (hole.Diameter, Math.Max(hole.From, start), Math.Min(hole.To, end));
                 if (b <= a)
                     continue;
                 var crossing = new ScrewCrossing(other.Handle.Id, ScrewTable.ClassOf(size, diameter), diameter, a, b);
                 crossings.Add(crossing);
 
-                // ADR-0305 item 3: a thread holds with one whole turn or more in one hole.
-                held |= crossing.Class == ScrewTable.Tapped && b - a >= turn;
+                // ADR-0305 item 3: a thread holds with one whole turn or more in one hole, where the wall of the hole goes around the axis. A hole
+                // that is open on one side can hold or not.
+                held |= crossing.Class == ScrewTable.Tapped && hole.Closed.Any(part => Math.Min(part.To, end) - Math.Max(part.From, start) >= turn);
+                open |= crossing.Class == ScrewTable.Tapped && b - a >= turn;
             }
 
             // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
@@ -155,10 +155,14 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var seated = place.HoleDiameter < head.Diameter && !headBlocked;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
-        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && unread.Count == 0) ? Fail
-            : unread.Count > 0 ? Undecided
+        var crossed = ScrewWay.InTheSpaceOf(screw.Id, spaces);
+        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && !open && unread.Count == 0) ? Fail
+            : unread.Count > 0 || !held || crossed is not null ? Undecided
             : Pass;
-        return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, UnreadBodies.Text(unread));
+        var why = UnreadBodies.Text(unread)
+            ?? (crossed is { } near ? $"The screw '{near}' can be in the space of this screw." : null)
+            ?? (!held && open ? "The tapped hole is open on a side, so the check cannot say that the thread holds." : null);
+        return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, why);
     }
 
     private static (double X, double Y, double Z) At(Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, double t)
@@ -192,12 +196,15 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         return found;
     }
 
-    // Item 2: each hole of the body on the axis, as its span along the axis (the projections of the vertices of its wall) and its
-    // diameter. Inner is the least distance of its flat pieces from the axis.
-    private static List<(double From, double To, double Diameter, double Inner)> Holes(
+    // Item 2: one hole of a body on the axis: its part along the axis, its diameter, and the least distance of its flat pieces from the axis. Closed
+    // are the parts in which its wall goes around the axis (ADR-0305 item 3).
+    private sealed record Hole(double From, double To, double Diameter, double Inner, IReadOnlyList<(double From, double To)> Closed);
+
+    // Item 2: each hole of the body on the axis. A wall that a slot cuts in two along the axis gives two holes.
+    private static List<Hole> Holes(
         Document document, Guid body, KernelSolid solid, Line line, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)
     {
-        var holes = new List<(double, double, double, double)>();
+        var holes = new List<Hole>();
         var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), 0, 0, 0);
         foreach (var (tag, curve) in KernelProjection.Curves(document, body))
         {
@@ -215,16 +222,59 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             var wall = solid.Polygons.Where(polygon => polygon.Tag == tag && (polygon.Vertices[0] - curve.Base).Dot(polygon.Plane.Normal).Sign < 0).ToList();
             if (wall.Count == 0)
                 continue;
-            var at = wall.SelectMany(polygon => polygon.Vertices).Select(line.At).ToList();
             var inner = wall.Min(polygon =>
             {
                 var points = polygon.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
                 return points.Select((point, i) => axis.NearestOf(point, points[(i + 1) % points.Count]).Distance).Min();
             });
-            holes.Add((at.Min().ToDouble(), at.Max().ToDouble(), 2 * curve.Radius.ToDouble(), inner));
+            holes.AddRange(Parts(wall, line).Select(part => new Hole(part.From, part.To, 2 * curve.Radius.ToDouble(), inner, part.Closed)));
         }
 
         return holes;
+    }
+
+    // ADR-0305 item 3: the parts of the axis beside which the wall has a face, each with its closed parts. Between two places of a vertex the cut of the wall across the
+    // axis has the same form: it is closed when each end of each of its segments is the end of another one.
+    internal static IEnumerable<(double From, double To, IReadOnlyList<(double From, double To)> Closed)> Parts(IReadOnlyList<KernelPolygon> wall, Line line)
+    {
+        const double same = 1e-7;
+        var pieces = wall.Select(polygon => polygon.Vertices.Select(vertex => (At: line.At(vertex).ToDouble(), Point: vertex.ToDoubles())).ToList()).ToList();
+        var levels = pieces.SelectMany(piece => piece.Select(vertex => vertex.At)).Distinct().Order().ToList();
+        var parts = new List<(double From, double To, List<(double From, double To)> Closed)>();
+        for (var i = 0; i + 1 < levels.Count; i++)
+        {
+            var (from, to) = (levels[i], levels[i + 1]);
+            if (to - from <= same)
+                continue;
+            var ends = pieces.SelectMany(piece => Cut(piece, (from + to) / 2)).ToList();
+            if (ends.Count == 0)
+                continue;
+            if (parts.Count == 0 || from - parts[^1].To > same)
+                parts.Add((from, to, []));
+            parts[^1] = parts[^1] with { To = to };
+            if (!ends.All(end => ends.Count(other => Math.Abs(other.X - end.X) + Math.Abs(other.Y - end.Y) + Math.Abs(other.Z - end.Z) <= same) > 1))
+                continue;
+            var closed = parts[^1].Closed;
+            if (closed.Count > 0 && from - closed[^1].To <= same)
+                closed[^1] = closed[^1] with { To = to };
+            else
+                closed.Add((from, to));
+        }
+
+        return parts.Select(part => (part.From, part.To, (IReadOnlyList<(double, double)>)part.Closed));
+    }
+
+    // The two points where the border of the convex piece goes through the height, or none.
+    private static IEnumerable<(double X, double Y, double Z)> Cut(List<(double At, (double X, double Y, double Z) Point)> piece, double height)
+    {
+        for (var i = 0; i < piece.Count; i++)
+        {
+            var (a, b) = (piece[i], piece[(i + 1) % piece.Count]);
+            if (a.At < height == b.At < height)
+                continue;
+            var s = (height - a.At) / (b.At - a.At);
+            yield return (a.Point.X + (s * (b.Point.X - a.Point.X)), a.Point.Y + (s * (b.Point.Y - a.Point.Y)), a.Point.Z + (s * (b.Point.Z - a.Point.Z)));
+        }
     }
 
     // Item 3: each part of the line in the material of the solid. The line crosses each convex piece that it meets in its plane,

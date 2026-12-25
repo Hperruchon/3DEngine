@@ -1998,9 +1998,9 @@ Open entries: none new. Open findings: none.
 
 Eight bad objects had the word "good", and one good object had the word "refused". Each one has its right word now (ADR-0305).
 
-- A body with no measured wall is "not verified". A sharp edge of 60 degrees or less, or a solid that holds by an edge or a point only, is never "good".
-  This corrects the finding E291 of `docs/reviews/2026-12-25-b-codebase-review.md`.
-- A screw holds with one whole turn of thread in one hole. Material beside the axis blocks its head or its shank. A round bar on the axis is no hole, which
+- A body with no measured wall is "not verified". A sharp edge of 60 degrees or less, a solid that holds by an edge or a point only, or
+  a notch whose tip is at 0.01 mm or less from the other side, is never "good". This corrects the finding E291 of `docs/reviews/2026-12-25-b-codebase-review.md`.
+- A screw holds with one whole turn of thread in one closed part of a hole. A tapped hole that is open on a side, and two screws that cross, are "not verified". Material beside the axis blocks its head or its shank. A round bar on the axis is no hole, which
   corrects the first half of R-0110.
 - A tool needs a straight way from outside to its place. With no such way, the answer is "not verified".
 - The order of assembly has a word: "pass", "undecided" or "fail". A part that slides with no gap, and a screw that cannot leave first, give "undecided".
@@ -2010,5 +2010,5 @@ Some good designs are "not verified" now: a wedge, a drawn slide with no gap, a 
 Not covered: a countersunk head in a hole with no countersink is still "good" (R-0111), and the calculation of the screws, the tools and the order (B5).
 The gap of two round parts (E290) is the next task of lane S.
 
-Proofs, on Windows only. Five judges compare the rules with a second method on random objects. 33 planted faults of the code each made a test fail.
-The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 36 more. New diagnostic codes: none.
+Proofs, on Windows only. Seven judges compare the rules with a second method on random objects. 49 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 54 more. New diagnostic codes: none.

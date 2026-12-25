@@ -39,6 +39,10 @@ internal static class PinchedPlaces
     // One flat face: its corners, its unit normal and its box.
     private sealed record Face(V[] Corners, V Normal, Box Box);
 
+    // The limit of the work of this search. One step is a test of one box or of one face at one place, in doubles, so it costs much less than a step
+    // of the search of the walls. A plate with nine holes of 5 mm has 17892 pieces and needs less than a quarter of it.
+    public const long WorkLimit = 20_000_000;
+
     // True when the solid of the pieces has a pinched place. Null when the work passes its limit.
     public static bool? Any(NearestPoints.Tree tree, NearestPoints.WorkCount work)
     {
@@ -46,29 +50,35 @@ internal static class PinchedPlaces
         ArgumentNullException.ThrowIfNull(work);
         var faces = tree.Pieces.Select(Read).ToArray();
         var nodes = tree.Nodes.Select(node => new Box(Of(node.Low), Of(node.High))).ToArray();
-        var seen = new HashSet<V>();
+        var seen = new HashSet<(V, V)>();
         foreach (var face in faces)
         {
-            if (face is null)
-                continue;
-            if (Touching(tree, faces, nodes, face.Box, work) is not { } around)
-                return null;
-
-            // Each pinched edge ends at a corner of a face or where two edges cross, and so does each pinched point.
-            var places = face.Corners.Concat(around.Where(other => other != face).SelectMany(other => Crossings(face, other)));
-            foreach (var place in places)
+            for (var i = 0; i < (face?.Corners.Length ?? 0); i++)
             {
-                if (!seen.Add(place))
+                // A pinched point is a corner or a crossing of two edges. A pinched edge can have two ends that look sound: a notch whose tip lies
+                // in a side of the solid. So the middle of each part of the edge is a place too.
+                var (from, to) = (face!.Corners[i], face.Corners[(i + 1) % face.Corners.Length]);
+                if (seen.Contains((to, from)) || !seen.Add((from, to)))
                     continue;
-                if (work.Add(around.Count))
+                if (Touching(tree, faces, nodes, Around(from, to), work) is not { } around)
                     return null;
-                if (IsPinched(around, place))
-                    return true;
+                var stops = around.SelectMany(other => Stops(from, to, other)).Concat([0, 1]).Order().ToList();
+                var middles = Enumerable.Range(1, stops.Count - 1).Where(k => (stops[k] - stops[k - 1]) * (to - from).Length > 100 * Near).Select(k => (stops[k] + stops[k - 1]) / 2);
+                foreach (var place in stops.Distinct().Concat(middles).Select(at => at == 1 ? to : from + ((to - from) * at)))
+                {
+                    if (work.Add(around.Count))
+                        return null;
+                    if (IsPinched(around, place))
+                        return true;
+                }
             }
         }
 
         return false;
     }
+
+    private static Box Around(V a, V b)
+        => new(new V(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Min(a.Z, b.Z)), new V(Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z)));
 
     private static V Of(Vector3R point)
     {
@@ -117,24 +127,20 @@ internal static class PinchedPlaces
         return found;
     }
 
-    // The points where an edge of one face crosses an edge of another face, away from the corners of both.
-    private static IEnumerable<V> Crossings(Face a, Face b)
+    // Where an edge of the face crosses the edge, away from its ends: from 0 to 1 along the edge. A corner that lies on the edge is a place of its own edge.
+    private static IEnumerable<double> Stops(V p, V to, Face face)
     {
-        for (var i = 0; i < a.Corners.Length; i++)
+        var d = to - p;
+        for (var j = 0; j < face.Corners.Length; j++)
         {
-            var (p, d) = (a.Corners[i], a.Corners[(i + 1) % a.Corners.Length] - a.Corners[i]);
-            for (var j = 0; j < b.Corners.Length; j++)
-            {
-                var (q, e) = (b.Corners[j], b.Corners[(j + 1) % b.Corners.Length] - b.Corners[j]);
-                var across = d.Cross(e);
-                var square = across.Dot(across);
-                if (square <= SameDirection * SameDirection * d.Dot(d) * e.Dot(e))
-                    continue;
-                var (s, t) = ((q - p).Cross(e).Dot(across) / square, (q - p).Cross(d).Dot(across) / square);
-                var (x, y) = (p + (d * s), q + (e * t));
-                if (s > 0 && s < 1 && t > 0 && t < 1 && (x - y).Length <= Near)
-                    yield return x;
-            }
+            var (q, e) = (face.Corners[j], face.Corners[(j + 1) % face.Corners.Length] - face.Corners[j]);
+            var across = d.Cross(e);
+            var square = across.Dot(across);
+            if (square <= SameDirection * SameDirection * d.Dot(d) * e.Dot(e))
+                continue;
+            var (s, t) = ((q - p).Cross(e).Dot(across) / square, (q - p).Cross(d).Dot(across) / square);
+            if (s > 0 && s < 1 && t > 0 && t < 1 && (p + (d * s) - (q + (e * t))).Length <= Near)
+                yield return s;
         }
     }
 

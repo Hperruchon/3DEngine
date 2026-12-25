@@ -14,6 +14,10 @@ internal static class ToolWay
     private static readonly (int U, int V)[] Sides =
         [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1), (2, 1), (2, -1), (-2, 1), (-2, -1), (1, 2), (1, -2), (-1, 2), (-1, -2)];
 
+    // The same directions in the order of a turn.
+    private static readonly (int U, int V)[] Turn =
+        [(1, 0), (2, 1), (1, 1), (1, 2), (0, 1), (-1, 2), (-1, 1), (-2, 1), (-1, 0), (-2, -1), (-1, -1), (-1, -2), (0, -1), (1, -2), (1, -1), (2, -1)];
+
     // The six faces of the box of a body that the check cannot read.
     public static IEnumerable<Piece> Faces(Aabb box)
     {
@@ -26,17 +30,27 @@ internal static class ToolWay
         }
     }
 
-    // The six faces of the smallest block along the axis about the cylinder.
-    public static IEnumerable<Piece> BlockFaces(AxisCylinder c)
+    // False when the two cylinders share no space. The second one is a prism of 16 sides about its cylinder, at most 2.8% wider.
+    public static bool CanMeet(AxisCylinder a, AxisCylinder b)
+    {
+        // With no face of the prism in the first cylinder, one of the two holds the other or they are apart.
+        var middle = a.Point((a.From + a.To) / 2);
+        var along = b.At(middle);
+        return (along >= b.From && along <= b.To && Length(Minus(middle, b.Point(along))) < b.Radius) || Prism(b).Any(piece => a.Entered(piece.Points, piece.Normal) is not null);
+    }
+
+    // The faces of the prism whose sides touch the cylinder in the sixteen directions.
+    private static IEnumerable<Piece> Prism(AxisCylinder c)
     {
         var (u, v) = Across(c.Direction);
-        (double X, double Y, double Z) At(double a, double b, double t) => Plus(c.Point(t), Plus(Times(u, a * c.Radius), Times(v, b * c.Radius)));
-        foreach (var side in new[] { -1, 1 })
+        var ways = Turn.Select(side => Unit(Plus(Times(u, side.U), Times(v, side.V)))).ToList();
+        var corners = ways.Select((way, i) => Times(Plus(way, ways[(i + 1) % ways.Count]), c.Radius / (1 + Dot(way, ways[(i + 1) % ways.Count])))).ToList();
+        foreach (var end in new[] { c.From, c.To })
+            yield return new Piece([.. corners.Select(corner => Plus(c.Point(end), corner))], c.Direction);
+        for (var i = 0; i < ways.Count; i++)
         {
-            yield return new Piece([At(side, -1, c.From), At(side, 1, c.From), At(side, 1, c.To), At(side, -1, c.To)], u);
-            yield return new Piece([At(-1, side, c.From), At(1, side, c.From), At(1, side, c.To), At(-1, side, c.To)], v);
-            var end = side < 0 ? c.From : c.To;
-            yield return new Piece([At(-1, -1, end), At(1, -1, end), At(1, 1, end), At(-1, 1, end)], c.Direction);
+            var (a, b) = (corners[(i + ways.Count - 1) % ways.Count], corners[i]);
+            yield return new Piece([Plus(c.Point(c.From), a), Plus(c.Point(c.From), b), Plus(c.Point(c.To), b), Plus(c.Point(c.To), a)], ways[i]);
         }
     }
 

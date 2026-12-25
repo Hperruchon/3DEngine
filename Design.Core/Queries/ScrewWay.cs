@@ -14,15 +14,53 @@ internal static class ScrewWay
 {
     private const double Touch = CheckToolAccessQueryHandler.Touch;
 
-    // The space of the head of one screw from far outside to its seat, and a block about the whole screw in its place.
-    private sealed record Place(Guid Id, AxisCylinder Way, IReadOnlyList<ToolWay.Piece> Block);
+    // One screw: its place, or the reason why it has none, and the space of its head and of its shank there.
+    internal sealed record Space(Guid Id, ScrewPlace.Place? Place, string? Fault, AxisCylinder? Head, AxisCylinder? Shank)
+    {
+        public bool CanMeet(AxisCylinder? other) => other is { } way && Head is { } head && Shank is { } shank && (ToolWay.CanMeet(way, head) || ToolWay.CanMeet(way, shank));
+    }
+
+    // Each screw of the Document.
+    public static IReadOnlyList<Space> Spaces(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var spaces = new List<Space>();
+        foreach (var screw in document.Screws)
+        {
+            var (place, fault) = GroupResults.Body(document, screw.BodyId) is { } body
+                ? ScrewPlace.Of(document, body, screw.Hole, screw.Seat)
+                : (null, $"No live body continues the body '{screw.BodyId}' of the screw.");
+            if (place is null)
+            {
+                spaces.Add(new Space(screw.Id, null, fault, null, null));
+                continue;
+            }
+
+            var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
+            var (o, n) = (place.Frame.Origin, place.Frame.Normal);
+            var (from, to) = screw.Head == ScrewRecord.Countersunk ? (0, head.Height) : (-head.Height, 0.0);
+            var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), from + Touch, to - Touch, (head.Diameter / 2) - Touch);
+            spaces.Add(new Space(screw.Id, place, null, axis, axis with { To = screw.Length - Touch, Radius = (ScrewTable.SizeOf(screw.Size)!.Diameter / 2) - Touch }));
+        }
+
+        return spaces;
+    }
+
+    // Another screw that can share space with this one, or null (ADR-0305 item 3).
+    public static Guid? InTheSpaceOf(Guid screw, IReadOnlyList<Space> spaces)
+    {
+        ArgumentNullException.ThrowIfNull(spaces);
+        var own = spaces.First(space => space.Id == screw);
+        return spaces.FirstOrDefault(other => other != own && (other.CanMeet(own.Head) || other.CanMeet(own.Shank)))?.Id;
+    }
 
     // The first screw on a body of the order with no proved way out, or null.
     public static Guid? Held(Document document, IGeometryBackend backend, IReadOnlyList<CheckAssemblyOrderQueryHandler.Part> parts, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(parts);
-        var places = new List<Place>();
+        var spaces = Spaces(document);
+        var ways = new List<(Guid Id, AxisCylinder Way)>();
         foreach (var screw in document.Screws)
         {
             ct.ThrowIfCancellationRequested();
@@ -31,23 +69,22 @@ internal static class ScrewWay
                 continue;
 
             // A screw that has no place, or that its own check finds in the material of a body, never comes in.
-            var check = CheckScrewsQueryHandler.Check(document, backend, screw, ct);
+            var check = CheckScrewsQueryHandler.Check(document, backend, screw, spaces, ct);
             if (body is null || check.Fault is not null || !check.HeadSeated || check.TipBlocked || check.Bodies.Any(crossing => crossing.Class == ScrewTable.Overlap)
-                || ScrewPlace.Of(document, body, screw.Hole, screw.Seat).Place is not { } place)
+                || spaces.First(space => space.Id == screw.Id).Head is not { } head)
                 return screw.Id;
-            var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
-            var (o, n) = (place.Frame.Origin, place.Frame.Normal);
-            var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), 0, 0, (head.Diameter / 2) - Touch);
-            var far = parts.SelectMany(part => part.Solid.Polygons).SelectMany(polygon => polygon.Vertices).Min(vertex => axis.At(vertex.ToDoubles()));
-            var top = screw.Head == ScrewRecord.Countersunk ? 0 : -head.Height;
-            places.Add(new Place(screw.Id, axis with { From = Math.Min(far, top) - 1, To = -Touch }, [.. ToolWay.BlockFaces(axis with { From = top, To = screw.Length })]));
+            var far = parts.SelectMany(part => part.Solid.Polygons).SelectMany(polygon => polygon.Vertices).Min(vertex => head.At(vertex.ToDoubles()));
+            ways.Add((screw.Id, head with { From = Math.Min(far, head.From) - 1, To = -Touch }));
         }
 
-        return places.FirstOrDefault(screw =>
+        foreach (var (id, way) in ways)
         {
             ct.ThrowIfCancellationRequested();
-            return parts.Any(part => part.Solid.Polygons.Any(polygon => screw.Way.Entered([.. polygon.Vertices.Select(vertex => vertex.ToDoubles())], polygon.Plane.Normal.ToDoubles()) is not null))
-                || places.Any(other => other != screw && other.Block.Any(piece => screw.Way.Entered(piece.Points, piece.Normal) is not null));
-        })?.Id;
+            if (parts.Any(part => part.Solid.Polygons.Any(polygon => way.Entered([.. polygon.Vertices.Select(vertex => vertex.ToDoubles())], polygon.Plane.Normal.ToDoubles()) is not null))
+                || spaces.Any(other => other.Id != id && other.CanMeet(way)))
+                return id;
+        }
+
+        return null;
     }
 }
