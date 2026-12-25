@@ -51,7 +51,8 @@ public sealed class CalculationLimitTests
         await NotChecked<AssemblyOrderInfo>(objects, new CheckAssemblyOrderQuery(), DiagnosticCodes.CheckWorkLimit, "tests of the features of the bodies, above the limit of 100000 ");
     }
 
-    // Contact: a lid of 63.25 in a groove of 63.25 has no gap. The limit of a check is 150,000 tests; the case takes one test, to be fast.
+    // Contact: a block touches a wall, so its gap is closed. The limit of a check is 150,000 tests. This case gives a limit of one test,
+    // because a case above 150,000 tests needs some seconds.
     [NativeManifoldFact]
     public async Task A_Closed_Gap_Above_The_Limit_Of_The_Contact_Is_Not_Checked()
     {

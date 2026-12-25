@@ -54,7 +54,8 @@ The list of the false answers of the five checks (gap, wall, screw, tool, order)
 ## Acceptance criteria
 
 - [x] The faults and their true answers existed before the first run (commit e3f41c8f).
-- [x] Each marked test fails when the check gives the true answer, so a correction must remove the mark.
+- [x] Each marked test fails when the check gives the true answer, so a correction must remove the mark. The pressed pin needs its
+  function `press` first (B5.8).
 - [x] Each case above a limit says if the answer is "not checked" and names its limit.
 
 ## The planted faults, written before the first run
@@ -81,7 +82,7 @@ is 0.14 to 0.52 for the two sides together, thus at least 0.07 for one side (`ob
 | T2 | A screw in a closed room. The tool has its place above the head, but no opening lets it in | never bon | **"pass"** |
 | O1 | Box 1 with its front wall up to z 37.32 (fault 1-C) | refusé, enclosed | refused, no direction is free |
 | O2 | Box 1 with a rib under the lid (fault 1-E) | refusé, rib against the front wall | not checked: 582,912 tests for 100,000 |
-| O3 | A plate slides under a roof, then a screw of 20 must enter through 8 of free height | never bon | not checked: 11,975,616 tests for 100,000 |
+| O3 | A plate slides under a roof, then a screw of 20 must enter through 8 of free height | never bon | not checked: 11,975,616 tests for 100,000. With a roof in one piece with the plate and a loose block: **"pass"** |
 | O4 | Lid of 63.20 in a groove of 63.20: it is pinched | never bon | refused, but by a rounding only. With exact numbers (63.25 in 63.25): **"pass"** |
 | O5 | Both knuckles closed outside by 1 (fault 2-F) | refusé, pin enclosed | not checked: 152,064 products for 100,000 |
 
@@ -111,3 +112,4 @@ No object of these sections has a screw, so the screw check and the tool check d
 - 2026-12-25: opened on the branch `p0275-planted-faults`.
 - 2026-12-25: the paths have the new names of the projects. The list of the planted faults and their true answers exists. No handler was read and no check was run.
 - 2026-12-25: 27 tests hold the known false passes, the known false refusals and the limits. The records of v0.651 exist.
+- 2026-12-25: a fresh agent reviewed the change. Its findings are corrected: one more false pass (the order does not know the screws), one row, and the comments.

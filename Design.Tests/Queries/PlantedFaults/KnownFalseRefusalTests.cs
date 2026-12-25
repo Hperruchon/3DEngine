@@ -67,6 +67,7 @@ public sealed class KnownFalseRefusalTests
 
     // The same pin in one knuckle of the base, 8 long, with its hole of 2.989: the tightening of 0.011 is in the range of "serrer"
     // (section 5.2), so a push along the axis puts the pin in. The order says that the pin is blocked at once in each direction.
+    // No function exists today. Row B5.8 frees only a pair with the function "press": it gives this pair the function, and then the test fails.
     [NativeManifoldFact]
     [Trait(Mark, "B5.8")]
     public async Task The_Pressed_Pin_Of_The_Hinge_Box_Is_Stuck()

@@ -17,8 +17,8 @@ public sealed class KnownFalsePassTests
     private static async Task<string> Tool(PlantedObjects objects, Guid screw)
         => (await objects.Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 })).Outcome;
 
-    // W2: a wedge of 40 x 40 is 0.8 high at its ridge and thinner at each other place. Its two large faces meet at the edges, so the
-    // check gives the length of the wedge, 40, as its thinnest wall.
+    // W2: a wedge of 40 x 40 is 0.8 high at its ridge and thinner at each other place. Its three large faces meet at the edges, so
+    // the check gives the length of the wedge, 40, as its thinnest wall. CheckPrintMeasuresTests holds this rule of the edges as right.
     [NativeManifoldFact]
     [Trait(Mark, "B1.5")]
     public async Task A_Wedge_Thinner_Than_The_Limit_Has_Its_Length_As_Wall()
@@ -45,7 +45,8 @@ public sealed class KnownFalsePassTests
     }
 
     // G1, G2, G3, G5: the groove of box 1 is 63.2 wide, and the two sides together need a gap of 0.14 to 0.52. The gaps here are 0,
-    // 0.80, -0.05 and 0.10. The lid rests on the floor of the groove, so the pair is a contact, and the check of the gap skips it.
+    // 0.80, -0.05 and 0.10. The lid rests on the floor of the groove or enters the walls, so the pair is not apart, and the check of the gap
+    // skips it. The check asks for a least gap only: it has no way to say that the lid of 62.40 is too wide.
     [NativeManifoldTheory]
     [Trait(Mark, "B1.2")]
     [InlineData(63.20)]
@@ -63,9 +64,10 @@ public sealed class KnownFalsePassTests
         Assert.Equal((LimitCheck.Pass, 0, 1), (gap.Outcome, gap.Items.Count, info.Contacts));
     }
 
-    // G4: a pin of 3.00 in a hole of 3.00 (fault 2-E) has no gap, and "Tourner large" needs 0.070 to 0.220. The knuckle is a block here.
+    // G4: a pin of 3.00 in a hole of 3.00 (fault 2-E) has no gap, and "Tourner large" needs 0.06 to 0.18 up to a size of 3. The
+    // knuckle is a block here.
     [NativeManifoldFact]
-    [Trait(Mark, "B1.3")]
+    [Trait(Mark, "B1.2")]
     public async Task A_Pin_With_No_Gap_In_Its_Hole_Passes_The_Gap()
     {
         using var objects = new PlantedObjects();
@@ -192,6 +194,20 @@ public sealed class KnownFalsePassTests
         using var objects = new PlantedObjects();
         await objects.Cut(await objects.Block(0, 106, 0, 66.5, 30, 37), await objects.Block(-10, 110, 1.625, 64.875, 32.5, 40));
         await objects.Block(2, 106, 1.625, 64.875, 32.5, 35);
+
+        Assert.True((await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Complete);
+    }
+
+    // O3: the plate has a roof in one piece with it, 3 above the head. The screw is 25 long with its head, so it can never come to its
+    // hole. The order does not know the screws, and it says that the assembly is complete.
+    [NativeManifoldFact]
+    [Trait(Mark, "B1.5")]
+    public async Task An_Assembly_Whose_Screw_Cannot_Come_In_Is_Complete()
+    {
+        using var objects = new PlantedObjects();
+        var (plate, _) = await objects.Screwed(20);
+        await objects.Joined(plate, await objects.Block(-25, -20, -20, 20, -5, 15), await objects.Block(-25, 20, -20, 20, 13, 15));
+        await objects.Block(-5, 5, -5, 5, 15, 20);
 
         Assert.True((await objects.Asked<AssemblyOrderInfo>(new CheckAssemblyOrderQuery())).Complete);
     }
