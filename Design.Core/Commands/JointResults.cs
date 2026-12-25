@@ -206,6 +206,18 @@ internal static class JointResults
             : null;
     }
 
+    // ADR-0237 item 1 and ADR-0807 item 5 (row S3.2, TASK-1626): a joint that comes back keeps its place in the log. A parent joint of the
+    // child that is later in the log must be planar, or the bodies would obey the joint that comes back and not that one.
+    public static CommandHandlerResult? LaterParentFault(Document document, JointRecord joint)
+    {
+        var order = JointTree.LogOrder(document);
+        var place = order.GetValueOrDefault(joint.Id, JointTree.Last);
+        return document.Joints.FirstOrDefault(other => other.ChildBodyId == joint.ChildBodyId && other.State != JointRecord.Waiting && other.Kind != JointRecord.Planar
+                && order.GetValueOrDefault(other.Id, JointTree.Last).CompareTo(place) > 0) is { } later
+            ? Failure(DiagnosticCodes.JointParentInUse, $"The body '{joint.ChildBodyId}' is the child of the later joint '{later.Id}', and a later parent joint of a body must be planar (ADR-0237 item 1). The joint stays waiting (ADR-0807 item 5).")
+            : null;
+    }
+
     // Items 3 and 6: the new records of the child of the joint and of each body under it, when the parent and the child are
     // live. The joints are the joints of the Document with the change of the command.
     // ADR-0237 item 2 (phase P11d2, TASK-0550): the child takes its place from each of its parent joints (ParentPass), so a change

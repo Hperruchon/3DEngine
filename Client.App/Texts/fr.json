@@ -720,7 +720,7 @@
   "tool.turn": "Tourner",
   "travel.contact": "{0} touche {1} à {2}",
   "travel.free": "Libre d’une limite à l’autre",
-  "travel.not-verified": "Mouvement pas vérifié : une liaison est en attente",
+  "travel.not-verified": "Mouvement pas vérifié : une pièce liée n’a pas suivi",
   "travel.reading": "Contrôle du mouvement…",
   "travel.refused": "Mouvement pas vérifié : {0}",
   "unsaved.back": "Revenir à la pièce",

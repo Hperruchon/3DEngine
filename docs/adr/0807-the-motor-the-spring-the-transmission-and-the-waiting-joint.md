@@ -92,8 +92,11 @@ write the last joint of a rod at all.
    leaves, its motor, its springs and its transmissions leave in the same step, and one Undo gives them back.
 5. **Waiting.** `JointRecord.State` can be `waiting`. Such a joint keeps its two bodies, its axes and its value, and it places nothing. It is
    no parent joint and closes no loop. `SetJointState` makes it tight or loose, and then each rule of a joint applies again.
+   The joint keeps its place in the log, so a later parent joint of the child must be planar. If not, the command is refused.
 6. **Checks of a motion.** Each check ignores a waiting joint, and it names it in `waitingJoints` when one of its bodies moves. A
    travel with no contact then has no `free`, and a pose with no contact is `not-verified`. A contact that is found stays a contact.
+   A check moves its own joints only, so it does not follow a transmission to another joint. It names each such transmission in
+   `transmissions`, and it answers with the same `not-verified`. A pose that gives a value to each linked joint is checked as it is given.
    A check whose own joint waits is refused. The URDF export and the free motions use tight joints only, so they leave it out.
 7. **Queries.** `GetMotors`, `GetSprings` and `GetTransmissions` give the records, the values in effect and one word. The word is `depends`
    or `not-verified`, never `good`: these queries do not know the motion. `reasons` names each missing value. A motor whose sheet names
@@ -110,7 +113,7 @@ write the last joint of a rod at all.
 Good: a kept old project opens with the same design and the same bytes, because the change only adds record kinds and one word.
 `State` of `AddJoint` is written only when it is given.
 
-Bad: `free` of `CheckTravel` can be absent now. A client must read `waitingJoints`.
+Bad: `free` of `CheckTravel` can be absent now. A client must read `waitingJoints` and `transmissions`.
 
 Next: S3.6 calculates with these records. S5.5 adds the component of a motor. A spring between two points waits for a later row, because no
 calculation takes it now. S5.7 brings the sheets of the other servos.

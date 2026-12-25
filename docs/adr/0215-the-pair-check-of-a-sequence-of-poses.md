@@ -69,6 +69,7 @@ Document. No query used such a record before this ADR.
    that distance. The margin is 1 mm by default. Each other pair gets the check of `CheckInterference`, with the same class,
    gap and fault.
    A pose with no contact is `not-verified` when a joint of a moving body waits, and `waitingJoints` names it (ADR-0807 item 6).
+   A transmission to a joint that the pose gives no value does the same, in `transmissions`.
 4. **The limits.** One query holds at most 20 poses, a cycle of a gait. Each pair of a pose, and the test of the shells of
    each body, has the limit of one check (150,000 tests, ADR-0206 item 3), and not a share of one limit. A pair above its
    limit has no answer: it goes into `limited`, the state of the pose is `limit`, and the pose goes on with the next pair. A

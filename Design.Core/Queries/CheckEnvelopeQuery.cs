@@ -40,4 +40,8 @@ public sealed record EnvelopeInfo(
     // where they are, so the extent does not hold their motion.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<Guid>? WaitingJoints { get; init; }
+
+    // ADR-0807 item 6: the transmissions that would move another joint too. The envelope moves its own joint only.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Guid>? Transmissions { get; init; }
 }

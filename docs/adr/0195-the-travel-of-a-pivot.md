@@ -57,6 +57,7 @@ The query changes no file of `Design.Contracts`: its records are in `Design.Core
    of one, the pair, and its gap), and the count of the samples, the radius, the tolerance and the two limits. No contact comes
    before the value of `contact`, and its gap is at most the tolerance.
    With a joint that waits at a moving body and no contact, `free` is absent and `waitingJoints` names the joint (ADR-0807 item 6).
+   A transmission to another joint does the same, in `transmissions`.
 5. **The limits of the work.** One sample may need at most the work of `CheckInterference` (ADR-0182 item 8), and a travel at
    most 4096 samples; above either, the query gives `E-CHECK-WORK-LIMIT`. ADR-0206 item 6 (TASK-0493): each sample has its own
    count of the tests with the limit of one check, and the travel reads the joined tiles of each body and one tree of each body

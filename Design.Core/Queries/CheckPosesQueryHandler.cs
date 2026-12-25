@@ -81,13 +81,13 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var records = document.Bodies.ToDictionary(body => body.Handle.Id);
         var plan = new List<List<Item>>(poses.Count);
-        var waiting = new List<IReadOnlyList<Guid>>(poses.Count);
+        var leftOut = new List<(IReadOnlyList<Guid> Waiting, IReadOnlyList<Guid> Transmissions)>(poses.Count);
         var last = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Part Part)>();
         for (var index = 0; index < poses.Count; index++)
         {
             ct.ThrowIfCancellationRequested();
             var placed = Place(document, poses[index]);
-            waiting.Add(JointTree.WaitingAt(document, placed.Keys.ToHashSet(), asOnePiece: false));
+            leftOut.Add((JointTree.WaitingAt(document, placed.Keys.ToHashSet(), asOnePiece: false), JointTree.TransmissionsLeftOut(document, poses[index].Select(item => item.Joint.Id).ToHashSet())));
             var items = new List<Item>(ids.Count);
             plan.Add(items);
             foreach (var id in ids)
@@ -103,13 +103,13 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
                 var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
                 items.Add(new Item(id, placement, part, error));
                 if (part is null)
-                    return token => Rest(plan, waiting, intended, joined, margin, check.WorkLimit, token);
+                    return token => Rest(plan, leftOut, intended, joined, margin, check.WorkLimit, token);
                 last[id] = (placement, part);
             }
         }
 
         var workLimit = check.WorkLimit;
-        return token => Rest(plan, waiting, intended, joined, margin, workLimit, token);
+        return token => Rest(plan, leftOut, intended, joined, margin, workLimit, token);
     }
 
     // ADR-0276 item 4: one body of one pose in the plan of Begin: its placement, and its part at that placement, or the refusal
@@ -117,7 +117,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
     private sealed record Item(Guid Id, BodyPlacement Placement, CheckInterferenceQueryHandler.Part? Part, ErrorDetail? Error);
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<List<Item>> plan, List<IReadOnlyList<Guid>> waiting, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, double margin, long workLimit, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<List<Item>> plan, List<(IReadOnlyList<Guid> Waiting, IReadOnlyList<Guid> Transmissions)> leftOut, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, double margin, long workLimit, CancellationToken ct)
     {
         var gap = Rational.FromDouble(margin);
         // Item 2: the solid of each body at its last placement. A body that the next pose does not move keeps it, with the test of
@@ -162,7 +162,13 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
             }
 
             var answer = Pose(index, bodies, intended, joined, gap, margin, limit, used, limited, ct);
-            answers.Add(waiting[index].Count == 0 ? answer : answer with { State = answer.State == Checked ? Verdicts.Token(Verdict.NotVerified) : answer.State, WaitingJoints = waiting[index] });
+            var (waiting, transmissions) = leftOut[index];
+            answers.Add(waiting.Count + transmissions.Count == 0 ? answer : answer with
+            {
+                State = answer.State == Checked ? Verdicts.Token(Verdict.NotVerified) : answer.State,
+                WaitingJoints = waiting.Count > 0 ? waiting : null,
+                Transmissions = transmissions.Count > 0 ? transmissions : null,
+            });
         }
 
         return QueryHandlerResult.Success(new PosesInfo(answers, margin));

@@ -142,12 +142,15 @@ A project keeps the motor, the springs and the transmissions of its joints, and 
 - [x] A connecting rod stays as a waiting joint after a save and an open. The travel check ignores it and says so.
 - [x] DAT-104: a servo with no exact model is `not-verified`, and the C046 at 7.4 V gives its blocked effort.
 - [x] The sheet at 12 V gives the row of the calculation of S2.6.
-- [ ] A second agent reads the 12 V numbers in the document of the maker.
+- [x] A second agent reads the 12 V numbers in the document of the maker.
 - [x] Each kept old project opens with the same design and keeps its bytes.
 
 ## Progress
 
 - 2026-12-25 — The records, the state, the sheets, the texts and the tests are written.
+- 2026-12-25 — The review by another agent: no critical, two high and one medium finding. A planar joint that came back could silence a later pivot.
+  A travel said "free" with a transmission to a joint that it did not move. A motor of a slider took a transmission of another joint. Each is
+  corrected, with a test. The reviewer read each 12 V number in the document of the maker, and each agrees, so the sheet is confirmed.
 
 ## Outcome
 

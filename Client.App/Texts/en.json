@@ -720,7 +720,7 @@
   "tool.turn": "Turn",
   "travel.contact": "{0} touches {1} at {2}",
   "travel.free": "Free from limit to limit",
-  "travel.not-verified": "Travel not verified: a joint waits",
+  "travel.not-verified": "Travel not verified: a linked part did not follow",
   "travel.reading": "Checking the travel",
   "travel.refused": "Travel not checked: {0}",
   "unsaved.back": "Back to the part",

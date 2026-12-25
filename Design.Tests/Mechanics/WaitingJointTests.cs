@@ -134,4 +134,67 @@ public sealed class WaitingJointTests
         Assert.Equal("E-CHECK-POSE-INVALID", (await session.Query<PosesInfo>(new CheckPosesQuery { Poses = $"{waiting}:0:1" })).Error!.Code);
         Assert.Equal("E-CHECK-ENVELOPE-INVALID", (await session.Query<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = scene.Base, FeatureId = scene.Base, Element = "+z", JointId = waiting })).Error!.Code);
     }
+
+    // Item 5: a planar joint can come back in front of a later planar joint, and not in front of a later pivot. The pivot would place nothing.
+    [Theory]
+    [InlineData(JointRecord.Pivot, false)]
+    [InlineData(JointRecord.Planar, true)]
+    public async Task A_Planar_Joint_Comes_Back_Only_Before_Planar_Joints(string later, bool back)
+    {
+        var session = new DocumentSession(DesignHosting.CreateDefault(new InProcessMeshBackend()));
+        var (first, second, child) = (await Box(session, 40, 30, 10), await Box(session, 20, 20, 10, 0, 100), await Box(session, 6, 6, 6, 0, 0, 200));
+        AddJointCommand On(string kind, Guid parent, string face) => new()
+        {
+            Kind = kind, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = face, ChildBodyId = child, AsPlaced = true,
+        };
+        var waiting = await Added(session, On(JointRecord.Planar, first, "+z") with { State = JointRecord.Waiting }, "jointId");
+        await Added(session, On(later, second, later == JointRecord.Pivot ? "+x" : "+y"), "jointId");
+        var comes = new SetJointStateCommand { JointId = waiting, State = JointRecord.Tight };
+        if (back)
+            await Applied(session, comes);
+        else
+            Assert.Equal("E-JOINT-PARENT-IN-USE", await Refused(session, comes));
+    }
+
+    // Item 6: a crank that drives a slider through a transmission. The check turns the crank only, so it does not see the slider reach a wall.
+    [Fact]
+    public async Task Each_Check_Of_A_Motion_Says_That_It_Did_Not_Follow_A_Transmission()
+    {
+        var session = new DocumentSession(DesignHosting.CreateDefault(new InProcessMeshBackend()));
+        var ground = await Box(session, 40, 30, 10);
+        async Task<Guid> Moved(AddJointCommand joint) => await Added(session, joint, "jointId");
+        var crank = await Moved(Joint(JointRecord.Pivot, ground, "+x", await Box(session, 4, 4, 4), "-z") with { Cos = 1, Sin = 0, LowerCos = 1, LowerSin = 0, UpperCos = 0, UpperSin = 1 });
+        var far = await Moved(Joint(JointRecord.Pivot, ground, "-x", await Box(session, 4, 4, 4), "-z") with { Cos = 1, Sin = 0 });
+        var slider = await Moved(Joint(JointRecord.Slider, ground, "+z", await Box(session, 6, 6, 6), "-z") with { Distance = 5, LowerDistance = 5, UpperDistance = 6 });
+        var sheet = await Added(session, new AddDataSheetCommand { Sheet = """{"format":1,"family":"transmission","key":"screw","version":1,"name":"Screw","values":[]}""" }, "sheetId");
+        async Task<TravelInfo> Travel(Guid joint) => (await session.Query<TravelInfo>(new CheckTravelQuery { JointId = joint })).Result!;
+        async Task<PoseCheck> Pose(string poses) => Assert.Single((await session.Query<PosesInfo>(new CheckPosesQuery { Poses = poses })).Result!.Poses);
+        async Task<EnvelopeInfo> Envelope() => (await session.Query<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = ground, FeatureId = ground, Element = "+z", JointId = crank })).Result!;
+        Assert.Equal((true, null), ((await Travel(crank)).Free, (await Travel(crank)).Transmissions));
+
+        // The chain is crank, far, slider. The check of one joint names each transmission that it reaches, in both directions.
+        var second = await Added(session, new AddTransmissionCommand { SheetId = sheet, DriverJointId = far, DrivenJointId = slider, Lead = "80" }, "transmissionId");
+        Assert.Equal((true, null), ((await Travel(crank)).Free, (await Travel(crank)).Transmissions));
+        var first = await Added(session, new AddTransmissionCommand { SheetId = sheet, DriverJointId = crank, DrivenJointId = far, RatioTop = "1", RatioBottom = "1" }, "transmissionId");
+        foreach (var joint in new[] { crank, slider })
+        {
+            var travel = await Travel(joint);
+            Assert.Equal((null, null), (travel.Free, travel.WaitingJoints));
+            Assert.Equal([second, first], travel.Transmissions);
+        }
+
+        Assert.Equal([second, first], (await Envelope()).Transmissions);
+        var pose = await Pose($"{crank}:0:1");
+        Assert.Equal("not-verified", pose.State);
+        Assert.Equal([second, first], pose.Transmissions);
+        Assert.Equal([second], (await Pose($"{crank}:0:1,{far}:0:1")).Transmissions);
+
+        // A pose that gives each joint its value is checked as it is given.
+        pose = await Pose($"{crank}:0:1,{far}:0:1,{slider}:5.5");
+        Assert.Equal(("checked", null), (pose.State, pose.Transmissions));
+
+        // A contact that the check found is sure, so it stays.
+        await Box(session, 200, 200, 4, 0, 0, 2);
+        Assert.False((await Travel(crank)).Free);
+    }
 }

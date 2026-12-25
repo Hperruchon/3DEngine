@@ -42,6 +42,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             ["taken"] = new("integer", Unit: UnitKinds.Count),
             ["excluded"] = new("array"),
             ["waitingJoints"] = new("array"),
+            ["transmissions"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -177,6 +178,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new EnvelopeInfo(best.Extent, best.Body, best.Value, normal, envelope.JointId, taken, excluded)
         {
             WaitingJoints = JointTree.WaitingAt(document, movingIds, asOnePiece: true) is { Count: > 0 } waiting ? waiting : null,
+            Transmissions = envelope.JointId is { } set && JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { set }) is { Count: > 0 } transmissions ? transmissions : null,
         }));
     }
 

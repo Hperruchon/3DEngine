@@ -56,7 +56,7 @@ public sealed class SetJointStateCommandHandler : ICommandHandler, ICommandEncod
             return Task.FromResult(JointResults.Invalid($"The joint '{joint.Id}' is already {set.State}, so the command changes nothing (ADR-0194 item 2)."));
 
         // ADR-0807 item 5 (row S3.2, TASK-1626): a joint that waits is in no tree, so a joint that comes back passes the checks of a new one.
-        if (joint.State == JointRecord.Waiting && JointResults.TreeFault(document.Joints, joint.Kind, joint.ParentBodyId, joint.ChildBodyId) is { } fault)
+        if (joint.State == JointRecord.Waiting && (JointResults.LaterParentFault(document, joint) ?? JointResults.TreeFault(document.Joints, joint.Kind, joint.ParentBodyId, joint.ChildBodyId)) is { } fault)
             return Task.FromResult(fault);
 
         var changed = joint with { State = set.State };

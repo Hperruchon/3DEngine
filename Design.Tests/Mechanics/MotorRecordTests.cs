@@ -153,7 +153,12 @@ public sealed class MotorRecordTests
         // A motor turns, so it needs a lead to move a slider. A waiting joint does not move.
         await Applied(session, new SetMotorCommand { MotorId = motor, JointId = scene.S, SheetId = await Sheet(session, C046()) });
         Assert.Equal([MechanicsWords.NeedsLead], (await Motor(session, motor)).Reasons);
-        await Applied(session, new AddTransmissionCommand { SheetId = await Sheet(session, Text("transmission")), DriverJointId = scene.S, DrivenJointId = scene.S, Lead = "8" });
+        // A transmission from another joint moves the slider and does not turn this motor.
+        var gear = new AddTransmissionCommand { SheetId = await Sheet(session, Text("transmission")), DriverJointId = scene.A, DrivenJointId = scene.S, Lead = "8" };
+        var other = await Applied(session, gear, "transmissionId");
+        Assert.Equal([MechanicsWords.NeedsLead], (await Motor(session, motor)).Reasons);
+        await Applied(session, new RemoveTransmissionCommand { TransmissionId = other });
+        await Applied(session, gear with { CommandId = Guid.NewGuid(), DriverJointId = scene.S });
         Assert.Equal("depends", (await Motor(session, motor)).Word);
         await Applied(session, new SetJointStateCommand { JointId = scene.S, State = JointRecord.Waiting });
         Assert.Equal([MechanicsWords.Waiting], (await Motor(session, motor)).Reasons);

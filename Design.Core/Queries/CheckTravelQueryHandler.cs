@@ -52,6 +52,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             ["lower"] = new("object"),
             ["upper"] = new("object"),
             ["waitingJoints"] = new("array"),
+            ["transmissions"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -131,14 +132,15 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var order = JointTree.LogOrder(document);
         var live = document.Bodies.ToDictionary(body => body.Handle.Id);
         var waiting = JointTree.WaitingAt(document, turning, asOnePiece: true);
-        return token => WithWaiting(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token), waiting);
+        var transmissions = JointTree.TransmissionsLeftOut(document, new HashSet<Guid> { joint.Id });
+        return token => WithLeftOut(Rest(travel, tolerance, joint, limits, parentPlacement, child, moving, still, joints, order, live, token), waiting, transmissions);
     }
 
-    // ADR-0807 item 6 (row S3.2, TASK-1626): the bodies behind a waiting joint did not move, so a travel with no contact is not verified. A
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the bodies behind a waiting joint or a transmission did not move, so a travel with no contact is not verified. A
     // contact that the travel found stays a contact.
-    private static QueryHandlerResult WithWaiting(QueryHandlerResult result, IReadOnlyList<Guid> waiting)
-        => waiting.Count > 0 && result.Result is TravelInfo info
-            ? Success(info with { Free = info.Free == true ? null : info.Free, WaitingJoints = waiting })
+    private static QueryHandlerResult WithLeftOut(QueryHandlerResult result, IReadOnlyList<Guid> waiting, IReadOnlyList<Guid> transmissions)
+        => waiting.Count + transmissions.Count > 0 && result.Result is TravelInfo info
+            ? Success(info with { Free = info.Free == true ? null : info.Free, WaitingJoints = waiting.Count > 0 ? waiting : null, Transmissions = transmissions.Count > 0 ? transmissions : null })
             : result;
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.

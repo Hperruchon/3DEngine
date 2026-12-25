@@ -50,6 +50,7 @@ The query reads the Document and changes nothing, so it needs no change of `Desi
      value.
    Each step uses `+ - * /` and `sqrt` only, so each platform gives the same answer.
    The answer names in `waitingJoints` each joint that waits at a moving body, because the check does not use it (ADR-0807 item 6).
+   It names in `transmissions` each transmission that would move another joint.
 3. **The answer.** `extent` in millimetres; `bodyId`, the body that reaches it, or the reference body for an extent of 0;
    `value`, the value of the joint at which that body reaches it, or null for a body that does not move; `normal`, the outward
    normal of the reference; `jointId`; `taken`, the count of the taken bodies; and `excluded`, each live body with the role

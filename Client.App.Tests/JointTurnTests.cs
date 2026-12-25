@@ -403,9 +403,9 @@ public sealed class JointTurnTests
         Assert.Equal("Free from limit to limit", TurnHandle.Note(TurnHandle.Travel.Free, free, null, live));
         Assert.Equal("Checking the travel", TurnHandle.Note(TurnHandle.StateOf(null, pending: true).State, null, null, live));
 
-        // ADR-0807 item 6 (TASK-1626): a joint that waits is not in the check, so the window does not say "free".
+        // ADR-0807 item 6 (TASK-1626): the check left a waiting joint or a transmission out, so the window does not say "free".
         var (open, waits, _) = TurnHandle.StateOf(new QueryResult<TravelInfo>("CheckTravel", 1, free with { Free = null }, [], null, 0), pending: false);
-        Assert.Equal("Travel not verified: a joint waits", TurnHandle.Note(waits, open, null, live));
+        Assert.Equal("Travel not verified: a linked part did not follow", TurnHandle.Note(waits, open, null, live));
 
         // Item 3: a press near the knob or near the circle takes the handle, and a press at the pivot does not.
         Assert.True(TurnHandle.Hit(picture, picture.Knob.X + 10, picture.Knob.Y));

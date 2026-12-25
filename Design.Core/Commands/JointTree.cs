@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Joints;
+using Design.Contracts.Mechanics;
 using Design.Contracts.Sketch;
 using Design.Kernel;
 
@@ -56,6 +57,28 @@ internal static class JointTree
                 && (asOnePiece ? moving.Contains(joint.ParentBodyId) != moving.Contains(joint.ChildBodyId) : moving.Contains(joint.ParentBodyId) || moving.Contains(joint.ChildBodyId)))
             .OrderBy(joint => order.GetValueOrDefault(joint.Id, Last))
             .Select(joint => joint.Id)];
+    }
+
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the transmissions that a motion leaves out, in the order of the log. The check gives a value to the
+    // joints of set only. A transmission links the values of its two joints in both directions, so each joint that a chain of
+    // transmissions reaches from set would move too. A transmission between two joints of set asks for nothing more.
+    public static IReadOnlyList<Guid> TransmissionsLeftOut(Document document, IReadOnlySet<Guid> set)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(set);
+        var links = ((IDocumentView)document).Records<TransmissionRecord>().Where(link => link.DriverJointId != link.DrivenJointId).ToList();
+        if (links.Count == 0)
+            return [];
+        var reached = set.ToHashSet();
+        while (links.Count(link => (reached.Contains(link.DriverJointId) && reached.Add(link.DrivenJointId)) || (reached.Contains(link.DrivenJointId) && reached.Add(link.DriverJointId))) > 0)
+        {
+        }
+
+        var order = LogOrder(document);
+        return [.. links
+            .Where(link => reached.Contains(link.DriverJointId) && !(set.Contains(link.DriverJointId) && set.Contains(link.DrivenJointId)))
+            .OrderBy(link => order.GetValueOrDefault(link.Id, Last))
+            .Select(link => link.Id)];
     }
 
     // ADR-0194 item 2 (phase P11b, TASK-0489): the tight joint whose child is the body, or null. A tight joint gives the placement

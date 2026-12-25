@@ -330,7 +330,7 @@ internal static class TurnHandle
     {
         { Error: { } error } => (null, Travel.Refused, error.Code),
         { Result: { Free: true } free } => (free, Travel.Free, null),
-        // ADR-0807 item 6: a joint that waits is not in the check, so no contact is no proof.
+        // ADR-0807 item 6: the check left a waiting joint or a transmission out, so no contact is no proof.
         { Result: { Free: null } open } => (open, Travel.NotVerified, null),
         { Result: { } contact } => (contact, Travel.Contact, null),
         _ => (null, pending ? Travel.Reading : Travel.None, null),
