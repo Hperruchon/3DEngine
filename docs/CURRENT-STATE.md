@@ -1349,7 +1349,7 @@ A person sees no change. `CheckElectric` (S5.6) is the first program that calls 
   does not settle is "not verified" in place of "refused", because it proves nothing.
 - One load that falls gives "collapse" to each load of its island. S5.6 must find the cause before it names a part.
 
-The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Twenty-one planted faults of nineteen made a test fail. Another agent compared the solver with its own
+The cases ELE-01 to ELE-05, ELE-08, ELE-10 and ELE-17 pass. Nineteen planted faults of nineteen made a test fail. Another agent compared the solver with its own
 program: no wrong "solved" in 60,000 random circuits, and at most 1.0e-13 V of difference in the usual ones. Its two reviews found 1 high, 4 medium
 and 6 low findings, all corrected. The high one: a load with no way back had a number. New tests: 15. New diagnostic codes: 0. Open entries: 4 of 15.
 These results are local, on Windows. The phone was not used.
@@ -2110,5 +2110,5 @@ The list of the window is now "Contrôles :". It counts the gaps and the thinnes
 What stays: marks for the walls and the gaps only, which the row permits. The window has no field for the limit: the agent gives it. The other checks
 get their lines in their rows. Each command starts all the checks again (R-0113).
 
-Proofs, on Windows only. Nineteen planted faults each made a test fail. The pictures of the two sizes were read. The app was not started by hand, and no phone ran it.
+Proofs, on Windows only. Twenty-one planted faults each made a test fail. The pictures of the two sizes were read. The app was not started by hand, and no phone ran it.
 This task did not read a run of main. Tests: 18 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0113. Open findings: none.

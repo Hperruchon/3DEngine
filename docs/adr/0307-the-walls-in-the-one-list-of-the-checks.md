@@ -75,4 +75,4 @@ asks for two optional fields and for one list of all the checks. It asks for "no
 
 ## History
 
-- 2026-12-25 · TASK-0671 · Accepted: row B2.4. Shipped at v0.695.
+- 2026-12-25 · TASK-0671 · Accepted: row B2.4. Shipped at v0.696.

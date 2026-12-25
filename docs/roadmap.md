@@ -263,7 +263,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
 | B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. Done at v0.669 (TASK-1206). | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
-| B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. Marks for the walls and the gaps only. Done at v0.695 (TASK-0671). | 2 |
+| B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. Marks for the walls and the gaps only. Done at v0.696 (TASK-0671). | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
 | B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |
 | B2.5 | Réunir (union, cut, common part) and Trou in the window. | 2 |
