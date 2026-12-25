@@ -17,6 +17,7 @@ affects:
   - Design.Contracts/Mechanics/MotorRecord.cs
   - Design.Contracts/Mechanics/SpringRecord.cs
   - Design.Contracts/Mechanics/TransmissionRecord.cs
+  - Design.Core/Commands/AddIntendedContactCommandHandler.cs
   - Design.Core/Commands/AddJointCommand.cs
   - Design.Core/Commands/AddJointCommandHandler.cs
   - Design.Core/Commands/AddMotorCommand.cs
@@ -122,4 +123,4 @@ calculation takes it now. S5.7 brings the sheets of the other servos.
 ## History
 
 - 2026-12-25 · TASK-1626 · Accepted during the run (ADR-0289), after the review of another agent.
-- 2026-12-25 · TASK-1627 · `affects`: the pair check, which left a waiting joint in the joint pairs (finding E305).
+- 2026-12-25 · TASK-1627 · `affects`: the pair check and the intended contact, which took a waiting joint for a joint pair (finding E305).

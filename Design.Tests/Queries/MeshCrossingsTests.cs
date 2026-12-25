@@ -84,6 +84,9 @@ public sealed class MeshCrossingsTests
 
         var pair = await Pair(session, cube, block);
         Assert.Equal((PairClass.Overlapping, CheckBasis.Crossings, true), (pair.Class, pair.Basis, pair.Fault));
+
+        // The joint declares no contact, so the person can declare one.
+        await Applied(session, new AddIntendedContactCommand { BodyIdA = cube, BodyIdB = block });
     }
 
     // ADR-0210 item 2: a bar of 2 by 2 by 20 goes through the cube of 10 from z = -5 to z = 15. Each long edge of the bar goes

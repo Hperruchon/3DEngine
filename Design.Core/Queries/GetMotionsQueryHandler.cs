@@ -29,9 +29,15 @@ public sealed class GetMotionsQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new MotionsInfo(motions)));
     }
 
+    // A joint that lost one of its bodies places nothing, as `unresolved` of GetJoints says, so it is missing too.
+    private static bool Gone(Document document, Guid id)
+        => JointResults.Find(document, id) is not { } joint || MissesBody(document, joint.ParentBodyId) || MissesBody(document, joint.ChildBodyId);
+
+    private static bool MissesBody(Document document, Guid id) => document.Bodies.All(body => body.Handle.Id != id);
+
     private static List<string> Missing(Document document, MotionRecord motion) =>
     [
-        .. OrderText.Joints(motion.Orders).Where(joint => JointResults.Find(document, joint) is null).Select(joint => "joint:" + joint),
+        .. OrderText.Joints(motion.Orders).Where(joint => Gone(document, joint)).Select(joint => "joint:" + joint),
         .. motion.HeldBodyIds.Where(body => MotionResults.BodyOf(document, body) is null).Select(body => "body:" + body),
     ];
 }

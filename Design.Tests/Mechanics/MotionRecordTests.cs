@@ -198,13 +198,26 @@ public sealed class MotionRecordTests
         await Refused(DiagnosticCodes.MakingBodyNotFound, good with { HeldBodyIds = scene.A.ToString() });
         foreach (var wrong in new[]
         {
-            good with { MotionName = "" }, good with { HeldBodyIds = $"{scene.Ground}, {scene.Ground}" }, good with { WeightZ = 0 }, good with { WeightZ = double.NaN },
+            good with { MotionName = "" }, good with { HeldBodyIds = $"{scene.Ground}, {scene.Ground}" }, good with { WeightZ = 0 }, good with { WeightZ = 2e-162 }, good with { WeightZ = double.NaN },
             good with { AcceptedDelay = -0.1 }, good with { AllowedGap = -1 }, good with { AllowedTurn = "-0.5" }, good with { AllowedTurn = "0,5" },
         })
             await Refused(DiagnosticCodes.MotionInvalid, wrong);
         await Refused(DiagnosticCodes.MotionNotFound, new RemoveMotionCommand { MotionId = scene.A });
         await Refused(DiagnosticCodes.MotionNotFound, new SetMotionCommand { MotionId = scene.A, MotionName = "x", Orders = "[]", HeldBodyIds = scene.Ground.ToString(), WeightX = 0, WeightY = 0, WeightZ = -1 });
         Assert.Empty(await Motions(scene.Session));
+    }
+
+    // Item 4: a joint that lost its driven body places nothing, so the query names it.
+    [Fact]
+    public async Task A_Motion_Names_A_Joint_That_Lost_A_Body()
+    {
+        var scene = await Build();
+        var session = scene.Session;
+        await Applied(session, scene.Motion("[{'do':'moveBy','axis':'@A','by':'370','unit':'deg'},{'do':'stop','axis':'@B'},{'do':'stop','axis':'@S'}]"));
+        Assert.Empty(Assert.Single(await Motions(session)).Missing);
+        var driven = await session.Read((document, _) => document.Joints.Single(joint => joint.Id == scene.A).ChildBodyId);
+        await Applied(session, new RemoveBodyCommand { BodyId = driven });
+        Assert.Equal([$"joint:{scene.A}"], Assert.Single(await Motions(session)).Missing);
     }
 
     // Item 3: a motion stays whole when its joint or its held body goes, and the query names what is missing. A cut or a move of the held body changes nothing.

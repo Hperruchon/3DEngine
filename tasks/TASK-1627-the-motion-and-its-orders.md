@@ -31,6 +31,7 @@ writes:
     - Client.App/Texts/fr.json
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
     - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+    - Design.Core/Commands/AddIntendedContactCommandHandler.cs
     - Design.Core/Data/DataSheetText.cs
     - Design.Core/DiagnosticCodes.cs
     - Design.Core/HistoryKinds/RecordKinds.cs

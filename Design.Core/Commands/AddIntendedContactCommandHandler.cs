@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Joints;
 using Design.Contracts.Requirements;
 using Design.Contracts.Schema;
 using Design.Core.Persistence;
@@ -66,11 +67,11 @@ public sealed class AddIntendedContactCommandHandler : ICommandHandler, ICommand
         if (add.Note.Length > IntendedContactRecord.MaxNote)
             return ContactResults.Invalid($"The note has {add.Note.Length} characters, above the limit of {IntendedContactRecord.MaxNote} (ADR-0254 item 2).");
 
-        // Item 2: one record for a pair. A joint already declares its pair.
+        // Item 2: one record for a pair. A joint already declares its pair, but a joint that waits declares nothing (ADR-0807 item 5).
         var (identityA, identityB) = (GroupResults.Identity(a), GroupResults.Identity(b));
         if (ContactResults.Of(document, identityA, identityB) is { } held)
             return ContactResults.Invalid($"The intended contact '{held.Id}' already holds the two bodies (ADR-0254 item 2).");
-        if (document.Joints.FirstOrDefault(joint => ContactResults.Same(joint.ParentBodyId, joint.ChildBodyId, a.Handle.Id, b.Handle.Id)) is { } joint)
+        if (document.Joints.FirstOrDefault(joint => joint.State != JointRecord.Waiting && ContactResults.Same(joint.ParentBodyId, joint.ChildBodyId, a.Handle.Id, b.Handle.Id)) is { } joint)
             return ContactResults.Invalid($"The joint '{joint.Id}' already declares the contact of the two bodies (ADR-0254 item 2).");
 
         var contact = new IntendedContactRecord(add.CommandId, identityA, identityB, add.Note);

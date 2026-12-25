@@ -33,10 +33,10 @@ internal static class MotionResults
     {
         if (name.Length == 0 || BodyNames.Refusal(name) is not null)
             return (null, Invalid(BodyNames.Refusal(name) ?? "A motion has a name, and this name is empty."));
-        // The square of the length is finite and above 0, so each later calculation can divide by the length.
+        // The square of the length is finite and well above the smallest numbers, so each later calculation can divide by the length.
         var square = (weight.X * weight.X) + (weight.Y * weight.Y) + (weight.Z * weight.Z);
-        if (!double.IsFinite(square) || square <= 0)
-            return (null, Invalid("The direction of the weight has a length of 0, or a length that is not finite. For a weight that pulls down, use 0, 0 and -1."));
+        if (!double.IsFinite(square) || square < 1e-200)
+            return (null, Invalid("The direction of the weight has a length of 0, or a length that is too small or not finite. For a weight that pulls down, use 0, 0 and -1."));
         if (delay is { } seconds && !(double.IsFinite(seconds) && seconds >= 0))
             return (null, Invalid("The accepted delay is a number of 0 s or more."));
         if (gap is { } millimetres && !(double.IsFinite(millimetres) && millimetres >= 0))

@@ -52,7 +52,8 @@ becomes 10 degrees, and the motor then does not do what the person wrote (case M
    the message names the order. The text has one form, with sorted members, so two equal lists are two equal texts.
 3. **Held bodies.** `HeldBodyIds` is the only list of what is held. The project has no floor yet, so an empty list is refused. The list keeps
    the origin of each body, so a cut or a move of the body changes nothing. A motion stays whole when its joint or its held body leaves.
-4. **Query.** `GetMotions` gives each motion and `Missing`: the joints and the held bodies that are gone. It gives no word. A motion
+4. **Query.** `GetMotions` gives each motion and `Missing`: each joint and each held body that is gone, and each joint that lost one of its
+   bodies. It gives no word. A motion
    with a missing thing cannot be `good`.
 5. **Exception to rule 2 of the determinism rules.** An angle that is an input of a calculation is a decimal text in degrees with its full turns.
    Examples are an order and the free place of a spring. Such an angle never places a body in the Document. The place of a body stays a
