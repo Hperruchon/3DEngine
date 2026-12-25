@@ -185,8 +185,6 @@ Design.Electric.Wire : used by row S5.6
 Design.Electric.WireHeat : used by row S5.6
 Design.Electric.WireKind : used by row S5.6
 Design.Electric.WireTemperature : used by row S5.6
-Design.Mechanics.Bars.Bar : used by row S4.1
-Design.Mechanics.Bars.BarSection : used by row S4.1
 Design.Mechanics.Bars.Bar.Lengthening(Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh, Design.Values.LowHigh) : used by row S4.2
 Design.Mechanics.Bars.Catch : used by row B5.6
 Design.Mechanics.Bars.Clip : used by row B5.10

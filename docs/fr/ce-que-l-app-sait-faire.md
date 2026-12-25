@@ -2,8 +2,8 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 79 commandes, qui changent le dessin, et 39 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
-commandes et 13 questions. Le reste passe par l'agent.
+L'app compte 79 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+commandes et 14 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -50,7 +50,8 @@ commandes et 13 questions. Le reste passe par l'agent.
 | Vis, et passage du tournevis | Agent |
 | Ordre de montage, sans les vis | Agent |
 | Volume et centre d'une pièce | Agent |
-| Taille du plateau, porte-à-faux, solidité | Non |
+| Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
+| Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
 
 **À savoir avant d'imprimer.** Dans la fenêtre, « all correct » veut dire deux choses seulement : aucune étape n'a échoué, et
 aucune pièce n'en traverse une autre. Ces mots ne disent rien sur les parois, les jeux, les vis ou le montage.

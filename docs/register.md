@@ -176,6 +176,8 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 "ça dépend" and not the expected "bon" (B5.5, B5.6). A clip with a tooth on its arm has no law, so B5.10 gets "pas vérifié". The case STR-15 says
 "refused" for the clip with the undercut 1.5, and our exact bar gives 17.6 N for a tooth, below the 22.2 N of the hand.
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
+Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
+lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
 
 ### R-0300 · A copy can lose its exact solid with no fault
 - class: debt
