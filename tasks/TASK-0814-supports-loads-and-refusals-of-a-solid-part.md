@@ -1,7 +1,7 @@
 ---
 id: 0814
 title: A person says where a solid part is held and pushed, and a bad question gets its reason
-status: Active
+status: Done
 phase: S8.2
 opened: 2026-12-25
 depends-on: [0813]
@@ -82,7 +82,7 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
 
 ## Outcome
 
-Status: Done · the commit that closes this task · v0.717
+Status: Done · the commit that closes this task · v0.718
 
 - "Tenue nulle part" is for a part with no support only. A part with too few supports has the sentence "peut encore bouger". Section B4 of the sheet has one text.
 - The search of the points that push has 200 steps at most, and section B4 says 20. Row S8.3 can start a fine grid from the points of the coarse one.
