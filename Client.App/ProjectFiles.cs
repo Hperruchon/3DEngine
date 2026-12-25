@@ -173,9 +173,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
     {
         // ADR-0205 item 1 (TASK-0508): a content address of the phone has no folder to look in.
         var name = NameOf(path);
+        if (engineMessage.Contains("cannot be made", StringComparison.Ordinal))
+            return WindowTexts.Say("file.not-made", name);
         if (!IsContent(path) && !File.Exists(path))
             return WindowTexts.Say("file.moved", name);
-        if (engineMessage.Contains("could not be read", StringComparison.Ordinal))
+        if (engineMessage.Contains("could not be read", StringComparison.Ordinal) || engineMessage.Contains("cannot be read", StringComparison.Ordinal))
             return WindowTexts.Say("file.unreadable", name);
         if (engineMessage.Contains("cannot be held", StringComparison.Ordinal))
             return WindowTexts.Say("file.held", name);

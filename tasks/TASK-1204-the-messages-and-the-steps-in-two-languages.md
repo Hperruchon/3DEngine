@@ -1,7 +1,7 @@
 ---
 id: 1204
 title: The messages, the reasons, the steps, the files and the start errors are in French and in English
-status: Active
+status: Done
 phase: P0.278
 opened: 2026-12-25
 depends-on: [1604]
@@ -20,6 +20,7 @@ writes:
     - Client.App.Tests/ReasonTextsTests.cs
     - Client.App.Tests/MessageLanguageTests.cs
     - Client.App.Tests/SheetSectionPageTests.cs
+    - Client.App.Tests/ProjectPathTests.cs
     - Client.App.Tests/StlOpenTests.cs
     - Client.App/AcceptHold.cs
     - Client.App/BodyActions.cs
@@ -113,7 +114,26 @@ refusal of an address in the settings (`DesignSurface`). A detail that the syste
 - [x] No message is cut at 1440 x 900 and at 384 x 823, in the two languages. The table gives the one state that is left.
 - [x] A piece of `Client.App/Window/` with a literal text fails the test of P0.277.
 
+## Outcome
+
+Done at v0.665. The two language files hold about 340 new texts. The list above gives the rest.
+
+## Method
+
+Mechanical: the code and command tests, the values and the typography of each French text, the gate of the literal texts, and the size tests at
+1440 x 900 and 384 x 823. The tests hold a planted code and a planted command. The gate has four new planted cases.
+
+Judgement: the words of each French sentence, and which texts wait for milestone 2.
+
+Weakest: a code has one French sentence for each of its causes, so a sentence can be too general. The size tests hold five scenes and not each message.
+
+Self-review: another agent read the diff and each French text: 0 critical, 5 high, 6 medium and 6 low findings. A second look at the correction found
+3 medium and 3 low ones. All are corrected but two: the state of the table (B2.13), and the refusal of a travel, which shows its code only, as before.
+The agents did not read the last corrections.
+
 ## Progress
+
+- 2026-12-25: done at v0.665. The findings of the review are corrected.
 
 - 2026-12-25: the texts, the reasons, the steps and their tests work. Left: the review, the documents and the quick check.
 - 2026-12-25: opened on the branch `p0278-texts`.

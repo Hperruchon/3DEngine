@@ -62,6 +62,14 @@ public sealed class ReasonTextsTests
         });
     }
 
+    // The start of the program gives the reason of a project that does not open: a path that cannot be made, and a file that cannot be read.
+    [Fact]
+    public void The_Start_Gives_The_Reason_Of_A_File()
+    {
+        Assert.Contains("cannot be made", ProjectFiles.FailureText("C:/absent/a.3de", "The file a.3de cannot be made: no folder."), StringComparison.Ordinal);
+        Assert.Contains("could not be read", ProjectFiles.FailureText(typeof(ReasonTextsTests).Assembly.Location, "The file a.3de cannot be read: a lock."), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_Person_Reads_The_Reason_And_The_Step_In_French()
     {

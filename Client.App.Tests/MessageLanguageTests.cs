@@ -9,7 +9,7 @@ using Vortice.Vulkan;
 
 namespace Client.App.Tests;
 
-// Row P0.278 (TASK-1204): the messages, the reasons and the steps in French and in English, on the PC and on the phone. No text is cut.
+// Row P0.278 (TASK-1204): the messages, the reasons and the steps in French and in English, on the PC and on the phone. No text is cut; the window of a file grows with its text.
 [Collection(DearImGui.Collection)]
 public sealed class MessageLanguageTests
 {
@@ -97,6 +97,9 @@ public sealed class MessageLanguageTests
     {
         foreach (var scene in new[] { Joint, Selected, File, Pad, Applying })
         {
+            var frenchText = string.Empty;
+            TestLanguage.In("fr", () => frenchText = Text(scene));
+            Assert.NotEqual(Text(scene), frenchText);
             foreach (var (width, height, phone) in new[] { (1440, 900, false), (384, 823, true) })
             {
                 var (french, english) = (Picture("fr", scene, width, height, phone), Picture("en", scene, width, height, phone));
