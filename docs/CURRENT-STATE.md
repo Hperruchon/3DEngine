@@ -1161,3 +1161,21 @@ member put in each step and one new step. Ten queries and the STL export gave th
 build also added a step to each file, and the new build opened them again. (3) The determinism hash is the one of main.
 
 Eleven planted faults of eleven made a test fail. The phone was not started by hand. New tests: 3. New diagnostic codes: 0.
+
+## v0.650 — The texts of the window have one file for each language, and the first screen is in French and in English (P0.277, TASK-1603)
+
+The question before a change of project is in French or in English, as the system. The other screens stay in English, because milestone 2
+replaces them (ADR-0800).
+
+- `Client.App/Texts/fr.json` and `en.json` hold the texts, and `WindowTexts.Get` gives one. The setting `Desktop:Language` chooses `fr` or
+  `en` for one run.
+- `WindowTextGateTests` follows a text that a call of Dear ImGui draws, back through the code of `Client.App`. A literal text fails. The
+  ADR gives the forms that it does not follow. The list of the old places holds 573 lines, and it can only become shorter. A new piece of `Client.App/Window/` cannot be in it.
+- A key with no text in one of the two languages fails the same gate.
+- The atlas of the fonts has œ, Œ, the curved quotes and the three dots, and a test reads each character of the language files in each font.
+
+A person cannot choose the language in the window yet (R-0700). The phone was not started by hand.
+
+A review by another agent found 2 high, 3 medium and 3 low findings. All are corrected, except
+one false alarm that the task names. The test list holds 4457 (2804 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
+0 medium and 2 low.

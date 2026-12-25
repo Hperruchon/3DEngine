@@ -121,11 +121,13 @@ internal sealed unsafe partial class WindowUi
         _items[MoveValueItem] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
     }
 
-    // Item 2: true when the font of the interface has its own glyph for the character, for the test of the sign of degrees.
+    // Item 2: true when each font of the atlas has its own glyph for the character, for the test of the sign of degrees and of the
+    // language files.
     internal bool HasGlyph(char character)
     {
         ImGui.SetCurrentContext(_context);
-        return ImGui.GetIO().Fonts.Fonts[0].FindGlyphNoFallback(character).NativePtr != null;
+        var fonts = ImGui.GetIO().Fonts.Fonts;
+        return Enumerable.Range(0, fonts.Size).All(font => fonts[font].FindGlyphNoFallback(character).NativePtr != null);
     }
 
     private static void Stroke(ImDrawListPtr list, IReadOnlyList<Vector2> points, uint colour, float width)

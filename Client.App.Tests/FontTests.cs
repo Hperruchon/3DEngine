@@ -22,4 +22,35 @@ public sealed class FontTests
         Assert.Equal(one.Mono, eight.Mono);
         Assert.NotEqual(wide.Sans, narrow.Sans);
     }
+
+    // ADR-0800 item 6 (row P0.277, TASK-1603): each font of the atlas has each character of the language files, and the characters
+    // of French that Latin-1 does not have. Until TASK-1603 the atlas held Latin-1 only.
+    [Fact]
+    public void Each_Character_Of_The_Language_Files_Is_In_The_Atlas()
+    {
+        using var ui = new WindowUi(string.Empty, Design.Contracts.Document.Millimetre);
+        var assembly = typeof(WindowTexts).Assembly;
+        var files = assembly.GetManifestResourceNames().Where(name => name.StartsWith("Client.App.Texts.", StringComparison.Ordinal)).ToList();
+        Assert.Equal(["Client.App.Texts.en.json", "Client.App.Texts.fr.json"], files.Order(StringComparer.Ordinal));
+
+        var characters = files.SelectMany(name => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(assembly.GetManifestResourceStream(name)!)!.Values)
+            .SelectMany(text => text).Concat("àâäçéèêëîïôöùûüÿœŒÀÂÇÉÈÊËÎÏÔÙÛÜ«»’…·°\u00a0").Distinct();
+        Assert.DoesNotContain(characters, character => !ui.HasGlyph(character));
+        Assert.False(ui.HasGlyph('ж'));
+    }
+
+    // ADR-0800 items 3 and 5: French for a system in a language with no file, and the key itself for a key with no text.
+    [Theory]
+    [InlineData("fr-FR", "Cette pièce n’a pas de fichier")]
+    [InlineData("fr-CA", "Cette pièce n’a pas de fichier")]
+    [InlineData("en-GB", "This part has no file")]
+    [InlineData("de-DE", "Cette pièce n’a pas de fichier")]
+    [InlineData("", "Cette pièce n’a pas de fichier")]
+    public void The_Window_Has_The_Language_Of_The_System_Or_French(string culture, string title)
+    {
+        var texts = WindowTexts.Of(System.Globalization.CultureInfo.GetCultureInfo(culture));
+
+        Assert.Equal(title, texts.Get("unsaved.title"));
+        Assert.Equal("no.text", texts.Get("no.text"));
+    }
 }

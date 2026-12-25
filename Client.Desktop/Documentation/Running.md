@@ -49,6 +49,14 @@ holds a file that it did not make, so it does not remove a file of yours.
 With no console, a failed start shows its reason in a message box of the system. A script that reads the error output gets the
 same text and no box. A `.3de` file opens with "Open project...", or with `--file` and the program `app/Client.Desktop.exe`.
 
+## The Language
+The window takes the language of the system. It has French and English, and French for each other language (ADR-0800). Until the new window is
+complete, most of its texts are still in English. Give the setting `Desktop:Language` to choose for one run:
+
+```powershell
+dotnet run --project .\Client.Desktop\Client.Desktop.csproj -- --Desktop:Language=en
+```
+
 ## The Document File
 Give `--file` to open a document file, or to make it when it does not exist (ADR-0030):
 

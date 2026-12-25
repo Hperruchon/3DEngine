@@ -37,6 +37,10 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="Client.App.Fonts.%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- ADR-0800 (row P0.277, TASK-1603): the texts of the window, one file for each language. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Texts\*.json" LogicalName="Client.App.Texts.%(Filename)%(Extension)" />
+  </ItemGroup>
   <!-- The hosts compose the application with its internal types: the desktop program, and the image test, which reads
        the renderer and the projection of the bodies (ADR-0025 item 3, TASK-0076). -->
   <ItemGroup>
