@@ -17,6 +17,7 @@ affects:
   - Design.Core/Features/KernelProjection.cs
   - Design.Core/Features/Regeneration.cs
   - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Sketch/FaceGone.cs
   - Design.Core/Queries/CutMass.cs
   - Design.Core/Determinism/CrossPlatformProbe.cs
   - Design.Kernel/KernelSolid.cs
@@ -126,3 +127,4 @@ each open choice with the recommended option.
   has the volume of the true circle. Until TASK-0502 the axis was the unit of the normal in doubles, which was not parallel to a
   turned face, and the measure took the facets.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
+- 2026-12-25 · TASK-0662 · The rule of a datum on a face that a cut removes is in `Design.Core/Sketch/FaceGone.cs`, because `ChamferEdges` uses it too. No item changes.

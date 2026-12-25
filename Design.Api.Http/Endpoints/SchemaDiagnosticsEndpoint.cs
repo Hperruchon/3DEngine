@@ -170,6 +170,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.HoleFaceNotFound,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HoleFaceCurved,        "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
         new(DiagnosticCodes.HolePointOffFace,      "Error",   "HOLE"), // ADR-0198 item 2, TASK-0496
+        new(DiagnosticCodes.EdgeInvalid,           "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
+        new(DiagnosticCodes.EdgeCorner,            "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
+        new(DiagnosticCodes.EdgeNoRoom,            "Error",   "EDGE"), // ADR-0301 item 5, TASK-0662
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

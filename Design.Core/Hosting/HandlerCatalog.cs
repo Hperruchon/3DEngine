@@ -39,6 +39,7 @@ public static class HandlerCatalog
         new UnionCommandHandler(),
         new IntersectCommandHandler(),
         new HoleCommandHandler(), // ADR-0198, phase K23, TASK-0496
+        new ChamferEdgesCommandHandler(), // ADR-0301, row B3.1, TASK-0662
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494

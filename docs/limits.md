@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 38 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 32 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 78 commands and 13 of the 38 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 33 commands have no place in the window:
 
-- bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -45,6 +45,11 @@ materials loses the material, and only `GetMaking` shows it.
 A person who copies only the project file does not copy the results of its calculations, which are in the folder beside it (ADR-0605).
 
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
+
+`ChamferEdges` takes a straight outside edge between two flat square faces, with a square corner at each end, and refuses each other edge with
+its reason. Two faces that meet on two separate parts, as on the two sides of a slot, are refused too. An edge that goes on along a second
+feature, as after a union of two blocks side by side, is refused also: make the body with one block, or cut each block before the
+union. The smallest size is 0.001 mm (ADR-0301).
 
 **Promise 9, nothing in silence.**
 

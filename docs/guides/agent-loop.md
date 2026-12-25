@@ -46,6 +46,11 @@ refused, or an answer does not have its shape, the test fails.
   instance, and `bodyIds` names the copies (ADR-0263).
 - **Change one copy alone with `MakeIndependent`.** `MakeIndependent` takes the `bodyId` of an instance and gives a new body
   with the shape of the source now. A later edit of the source does not change it, and each command takes it (ADR-0265).
+- **Cut an edge flat with `ChamferEdges`.** `ChamferEdges` takes `bodyId`, the `size` of the cut on each of the two faces, and `edges`: the names of
+  the two faces of `GetFaces` with a comma between them, and `|` between two edges, as
+  `face:<featureId>:+y,face:<featureId>:+z|face:<featureId>:+x,face:<featureId>:+z`. Put the edges that meet at a corner in one step: a corner that
+  an earlier step cut is refused. An edge that goes on along another feature is refused too. A straight outside edge between two square flat faces is accepted, and each other edge gives an `E-EDGE-*` code
+  (ADR-0301).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of

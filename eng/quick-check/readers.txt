@@ -46,6 +46,7 @@ Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.CatchTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Mechanics.SmallMathsTests | Design.Tests/Mechanics/Cases/MOT-15.json
+Design.Tests.Rounds.ChamferTests | Design.Tests/Rounds/Cases
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

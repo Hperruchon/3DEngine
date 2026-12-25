@@ -202,7 +202,7 @@ internal static class KernelProjection
             return source!.Result;
 
         var combine = ShapeStepList.Of(step)?.Combine
-            ?? throw new ArgumentException($"The command '{step.Name}' is not a Subtract, a Union, an Intersect or a Hole.", nameof(step));
+            ?? throw new ArgumentException($"The command '{step.Name}' is not a step with a boolean.", nameof(step));
         var result = combine(first, second);
         lock (Gate)
             store.Put(new KeptBoolean(key, step.Name, first, second, result));
@@ -464,17 +464,9 @@ internal static class KernelProjection
     }
 
     // ADR-0602 item 4: the solid of the handle in one state of the Document, in the frame of the body: the answer of the step that creates it.
+    // ADR-0198 item 6 (phase K23, TASK-0496): the rebuild of a Hole reads its body here too, in the state after the edit.
     internal static (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
         => walk.Graph.Step(handle) is { } step ? step.Solid(walk, handle) : (null, $"No command in effect creates the body '{handle}'.");
-
-    // ADR-0198 item 6 (phase K23, TASK-0496): the kernel solid of the body in one state of the Document, in the frame of the
-    // body, as the walk reads it. The rebuild of a Hole reads its body in this form.
-    internal static (KernelSolid? Solid, string? Reason) Local(
-        Guid document, FeatureGraph graph, Guid body, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        ArgumentNullException.ThrowIfNull(graph);
-        return Solid(new KernelWalk(document, graph, state, frameOf), body);
-    }
 
     // Finding E200 of the codebase review of 2026-11-10 (phase P0.140, TASK-0338): the frame of a datum on a face in exact
     // numbers, built as the kernel builds the solid of that face: a face of an extrude from the exact frame of its own
