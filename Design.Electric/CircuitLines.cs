@@ -11,6 +11,10 @@ public readonly record struct VoltageLine(Verdict Word, LoadVoltage Together, Lo
 // two loads are in series or two sources are joined.
 public readonly record struct CurrentLine(Verdict Word, double? Careful, double? Together);
 
+// The current of one conductor when a fault joins two nets. Lowest is 0 when no current is certain. Highest is null when no limit is known. A fuse at
+// the source has the current of the conductor that starts there.
+public readonly record struct ShortCircuitAmps(double Lowest, double? Highest);
+
 // The words of the loads and of the conductors of one circuit (docs/design/sheets/electronique.md, sections 4.5 and 4.6). "Good": the line
 // passes with all motors blocked and the worst side of each number. "Refused": one blocked motor alone fails, also with the best side of each
 // number that nobody knows. Between the two it depends, and the motion can decide.
@@ -86,6 +90,91 @@ public sealed class CircuitLines(CircuitRange range)
             return new(Verdict.Good, careful, solved);
         var refused = MotorsOfTheMachine().Append(-1).Any(motor => !CircuitChecks.AtMost(extremes.LeastAmps(conductor, motor), limit));
         return new(refused ? Verdict.Refused : careful is null ? Verdict.NotVerified : Verdict.Depends, careful, solved);
+    }
+
+    // The resistance of the place where two nets touch, for the lowest current.
+    private const double TouchOhm = 1e-9;
+
+    // The nets a and b touch, or two wires touch before them. "Along" gives the conductors on which this place can be: the wires of the cable that ends
+    // at a and b. The highest current then has none of their resistance. The lowest one has the empty battery, the high resistances and each load
+    // that takes voltage from the fault.
+    public ShortCircuitAmps ShortCircuit(int conductor, int a, int b, params int[] along)
+    {
+        Circuit Fault(params Conductor[] added) => full with { Conductors = [.. full.Conductors.Select((wire, i) => along.Contains(i) ? wire with { Ohm = 0 } : wire), .. added], Loads = [] };
+        Conductor touch = new(a, b, 0);
+        var fault = Fault(touch);
+        var joined = CircuitGraph.Groups(range.Nets, fault.Conductors.Select(wire => (wire.A, wire.B)).Concat(fault.Sources.Select(source => (source.Plus, source.Minus))));
+        var sides = CircuitGraph.Groups(range.Nets, range.Conductors.Select(wire => (wire.A, wire.B)));
+        bool IsHere(int net) => joined[net] == joined[range.Conductors[conductor].A];
+        var sources = Enumerable.Range(0, range.Sources.Count).Where(i => IsHere(range.Sources[i].Plus)).ToArray();
+        bool IsBetween(Load load, SourceRange source) => sides[load.Plus] == sides[source.Plus] && sides[load.Minus] == sides[source.Minus];
+        // A motor that turns gives its current back into the fault. Each other load only takes current, as a resistance does. So no conductor of any
+        // circuit has more than all sources in a short circuit at their own pins, and these motors.
+        double Back(Load load) => load.Kind == LoadKind.Ohm ? load.BackVolts / load.Amount : 0;
+        double? Limited(double? amps, SourceRange source) => amps is null && double.IsInfinity(source.HighLimitAmps) ? null : Math.Min(amps ?? double.PositiveInfinity, source.HighLimitAmps);
+        var turning = range.Loads.Sum(load => Back(load.Most));
+        // The limits below hold for one source, with each load from its plus side to its minus side. Two motors in series, a load beside a wire and a
+        // second source have the wide limit.
+        if (sources is not [var only] || full.Loads.Any(load => (IsHere(load.Plus) || IsHere(load.Minus)) && !IsBetween(load, range.Sources[only])))
+        {
+            double? all = turning;
+            foreach (var one in range.Sources)
+                all += Limited(one.LowOhm > 0 ? one.HighVolts / one.LowOhm : null, one);
+            return new(0, all);
+        }
+        var source = range.Sources[only];
+        double? SourceAmps(Circuit circuit) => Limited(CircuitSolver.Solve(circuit).SourceAmps[only], source);
+
+        // Two limits for the highest current. First: the fault, and each load that can use the conductor then. A constant power takes more current
+        // while its voltage falls, so this sum has no limit with one.
+        var isInFault = CircuitGraph.InALoopWithASource(fault).Conductors[conductor];
+        // The voltages of motors that turn can add to the one of the source.
+        var top = source.HighVolts + range.Loads.Sum(load => load.Most.BackVolts);
+        double? Most(Load load) => load.Kind switch { LoadKind.Ohm => top / load.Amount, LoadKind.Amps => load.Amount, _ => null };
+        var sum = isInFault ? SourceAmps(fault) : 0;
+        foreach (var load in full.Loads)
+            if (CircuitGraph.InALoopWithASource(fault with { Loads = [load] }).Conductors[conductor])
+                sum += Most(load);
+        // Second: what is behind the conductor takes at most the current of a short circuit from its far end to the other side of the source.
+        var isOneSide = sides[a] == sides[b];
+        var near = CircuitGraph.Groups(range.Nets, range.Conductors.Where((_, i) => i != conductor).Select(wire => (wire.A, wire.B)).Concat(isOneSide ? [(a, b)] : []));
+        var (first, second) = (range.Conductors[conductor].A, range.Conductors[conductor].B);
+        double? Behind(int far) => sides[far] == sides[source.Plus] || sides[far] == sides[source.Minus]
+            ? SourceAmps(Fault([new(far, sides[far] == sides[source.Plus] ? source.Minus : source.Plus, 0), .. isOneSide ? [touch] : Array.Empty<Conductor>()])) : null;
+        bool IsNear(int net) => near[net] == near[source.Plus] || near[net] == near[source.Minus];
+        var behind = IsNear(first) == IsNear(second) ? Behind(first) is { } x && Behind(second) is { } y ? Math.Max(x, y) : null : Behind(IsNear(first) ? second : first);
+        if (behind is not { } narrow)
+            return new(0, Limited(sum, source) + turning);
+
+        // A resistance beside the conductor can send its current back into the fault, when the fault pulls the plus side below a minus that is lifted.
+        var cut = full with { Conductors = [.. full.Conductors.Where((_, i) => i != conductor)] };
+        var beside = Enumerable.Range(0, range.Loads.Count).Where(i => CircuitGraph.InALoopWithASource(cut with { Loads = [range.Loads[i].Most] }).Loads[0]).ToHashSet();
+        var wide = narrow + turning + beside.Select(i => range.Loads[i].Most).Where(load => load.Kind == LoadKind.Ohm).Sum(load => top / load.Amount);
+
+        // Each load can be on or still while the nets touch. A constant power can fall here. When its whole current goes through the conductor, this
+        // current has the limit of what is behind.
+        LoadRange touching = new(new(a, b, LoadKind.Ohm, TouchOhm));
+        CircuitExtremes extremesOfFault = new(range with
+        {
+            Conductors = [.. range.Conductors.Select((wire, i) => along.Contains(i) ? wire with { LowOhm = 0 } : wire)],
+            Loads = [touching, .. range.Loads.Select((load, i) => load.Most.Kind == LoadKind.Watts && !beside.Contains(i)
+                ? new LoadRange(load.Most with { Kind = LoadKind.Amps, Amount = wide }, true) : load with { CanBlock = true })],
+        });
+        // The order does not know a fault in the middle of a cable.
+        var hasOrder = extremesOfFault.HasOrder(conductor);
+        var limit = hasOrder && along.Length == 0 ? narrow : wide;
+        var lowest = isInFault && (hasOrder || along.Length == 0) ? extremesOfFault.LeastAmpsOfFault(conductor, 0) : 0;
+        // A supply lowers its voltage at a limit. When its sheet gives none, no current is certain. What the loads beside the conductor can take of the
+        // limit is not certain for the fault.
+        var certain = source.IsBattery || !double.IsInfinity(source.LowLimitAmps) ? source.LowLimitAmps : 0;
+        if (!double.IsInfinity(certain))
+        {
+            double? rest = certain;
+            foreach (var i in beside)
+                rest -= Most(range.Loads[i].Most);
+            lowest = hasOrder && rest is { } amps ? Math.Min(lowest, Math.Max(0, amps)) : 0;
+        }
+        return new(lowest, Limited(sum is { } total ? Math.Min(total, limit) : limit, source) + (double.IsInfinity(source.HighLimitAmps) ? 0 : turning));
     }
 
     private double[]? Careful()

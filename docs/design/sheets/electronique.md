@@ -198,19 +198,32 @@ Reason: the first rule of this sheet looked at the sign of each change, one numb
 This line speaks of the supply only. The line "mouvement" is separate, and is "pas vérifié" until E7 runs.
 
 **4.7 Fuse. Six tests**
-1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours.
+1. The normal current (root mean square of the motion, or the sum of the rated currents) is at most 75 % of the rating: bon. Above 110 %: refusé. Between: ça dépend. Reason: 75 % is the usual advice of makers; the table read here permits 110 % for 100 hours. A peak also counts (S5.4):
+   - The heat of the fuse follows the square of the current, and a past current counts less than a present one. Take one current of the cycle as the level. Three parts add: the level, two times the mean of what is above it, and each peak above it as a constant current for its whole time. Each part is divided by the heat that the table permits for this time. Below 1 for one level: bon.
+   - A peak is longer than the longest time of a row that it always reaches: refusé. Between: ça dépend.
+   - A pause between two peaks removes no heat from this sum. Fault: forty peaks of 0.14 s with 1 ms between them are bon.
+   - Warm air takes the same part from each current of the table.
 2. The wire supports `1.35 * rating` for a long time (section 4.8). Reason: at 135 % the fuse can need 600 s.
-3. Make a short circuit at each end of each wire. Smallest current: battery empty, high resistances. Largest: battery full, low resistances. Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. For longer times, the wire must support the current for a long time.
-4. Between these two currents, test both ends and 16 points in each interval of the fuse table. Longest fuse time = the row below: if the wire is slower to burn everywhere, bon. Straight line between the two rows: if the wire burns first, refusé. Between: ça dépend, "lis la courbe du fusible". Reason for the straight line: a fuse curve bends below it.
+3. Make a short circuit at the end of each wire, and at each place of its cable (S5.4). The code calculates two currents for each wire.
+   - Smallest current of a wire: battery empty, high resistances, and each choice of the other loads. The high resistance of a wire is the one of a hot wire. The place of the fault that gives it can be in the middle of the cable, when a card or a second path takes a part of the current.
+   - Largest current of a wire: battery full, low resistances, plus the other loads that use this wire. A motor that turns sends current back, and this current adds to the limit of a supply too.
+   - A fuse at the source has the current of the wire that starts there, so this wire is the one to calculate.
+   - A wire between two loads in series has no known largest current.
+   - A supply gives at most its limit. With no limit in its sheet, no current is certain. With two sources in the same fault, no smallest current is certain.
+
+   Wire time `t = (k*S/I)^2`, k = 115, S in mm2, up to 5 s. Above 5 s, the wire loses heat, so the word for a long time decides.
+4. Between these two currents, look at each interval of the fuse table. Below the first row, the fuse never opens. The wire is slower to burn than the longest time of the row below, for each current: bon. The wire burns before the longest time of the row above, for each current: refusé. Between: ça dépend, "lis la courbe du fusible". Reason: a fuse curve is between its two rows. A straight line between them is above the curve, so it is no proof. Above the last row, nobody knows how early the fuse opens, so there is no "refusé".
 5. The voltage limit of the fuse is at least the full voltage.
 6. The breaking current of the fuse is at least the largest short circuit current.
+
+Warm air: test 1 uses the current that the sheet permits at this air temperature. Between two rows of the sheet, "bon" uses the warmer row and "refusé" the colder one. Above the last row: pas vérifié. A fuse with no maker name can be each model of the list: the word holds for each one, or it is "ça dépend du fusible".
 
 With no fuse (section 1.2 permits it), the wire must support the highest current of the source for a long time.
 
 A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it each time. If all blocked motors together open the fuse, give an information line with the time, not a verdict.
 
 **4.8 Heat of a wire, low and high**
-- `P = I*I*R` for each metre, I = root mean square.
+- `P = I*I*R` for each metre, I = the constant current that gives the highest temperature of the cycle (S5.4). A thin wire follows a long part of the cycle, so the root mean square of the whole cycle is too low. Example: AWG 28 with 6 A for 60 s, then 1 A for 540 s. The wire is two masses: the copper, and the insulation around it (S5.4). The copper alone cools too quickly between two peaks, so a calculation with the copper only can give a temperature that is too low. The low value uses the mean heat of the cycle.
 - `rise = P * (1/(pi*D*h) + inside)`, D = outside diameter in metres. d = diameter of the **stranded** conductor, from the sheet of the wire. Never calculate d from the area of the copper: strands have air between them.
 - Weakest cooling: `h = 0.0182/D + 4.0`. Strongest: `h = 0.0416/D + 23.4` W/m2K. Reason: two published correlations and radiation stay between them for D from 1 to 15 mm, air from 0 to 70 °C and a rise from 3 to 100 K.
 - `inside` for the high value: `(D/d - 1)/(2*pi*0.16)`, which is always above the true drop in the insulation. For the low value: 0.
@@ -219,7 +232,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 - **A supply always has two wires.** With no path yet, count at least 2 wires together, or all wires of the cable.
 - **Air:** the air of the room, or the high value of section 4.9 if the wire is in a closed box.
 - Limit: the lower of the insulation and of the plastic that it touches (PLA: 54 for bon, 57 for refusé, `registry.md` 12.1). High value below: bon. Low value above: refusé. Between: ça dépend.
-- A wire inside foam is not covered: pas vérifié.
+- A wire inside foam is not covered: pas vérifié. The same for a bundle outside 1 to 15 mm and for air outside 0 to 70 °C. When the low value has no limit, the word is refusé.
 
 **4.9 Closed box.** The person taps the bodies that make the box. Area = sum of the outside faces (`GetFaces` gives each area). `rise = W/(U*area)`.
 - High: `U = 1/(1/5 + t/0.13 + 1/8)`, t = **thickest** wall in metres, area without the face on the table. Reason: a thick wall lets less heat out.
@@ -228,7 +241,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 
 **4.10 Battery time.** `capacity / mean current`. High value: 100 % of the capacity. Low value: the row of the sheet at this current, times 0.8 for an old pack. With no row: 72 % (0.8 and 0.9), supposed, so at best "ça dépend". Always show both ends, and the share of the battery that the wanted time uses.
 
-**4.11 Signal.** The minus wire carries the motor current, so the minus of a part rises by `I*R`. Test both directions and both signs: `lowOutMax + rise <= lowInMax` and `highOutMin - rise >= highInMin`. A pin never gets more than its `voltsMax`, minus rise included.
+**4.11 Signal.** The minus wire carries the motor current, so the minus of a part rises by `I*R`. Test both directions and both signs: `lowOutMax + rise <= lowInMax` and `highOutMin - rise >= highInMin`. A pin never gets more than its `voltsMax` or less than its `voltsMin`, minus rise included.
 
 **4.12 Path of a wire**
 - Corner of radius r, c = cosine of the turn: tangent `r*sqrt((1-c)/(1+c))`, arc = r x turn. Refuse a corner with no room. Angle: `MeasureCurve.Angle` (`Design.Core/Queries/MeasureCurve.cs:212`).
@@ -244,7 +257,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 From one row (V, I_stall, T_stall, I0, w0):
 - `Rm = V/I_stall`, `K = T_stall/(I_stall - I0)`, `Ke = (V - I0*Rm)/w0`.
 - Current: `I = I0 + T/K`. For a supply current, use the size of T.
-- **Voltage that the motion needs: `(I0 + T/K)*Rm + Ke*w`.** This gives the line of the sheet exactly. Do not leave out I0.
+- **Voltage that the motion needs: `(I0 + T/K)*Rm + Ke*w`.** This gives the line of the sheet exactly. Do not leave out I0. The speed has the sign that it has relative to the torque, and the size of the result counts: the same work in the other direction needs the same voltage.
 - I0 absent: it lies between 0 and `I_stall - sqrt(w0*T_stall/Rm)`. Above this value, the motor would give more power than it gets. Calculate both ends. If the sheet gives a larger I0, the sheet contradicts itself: inconnu.
 - Between two rows: interpolate at the voltage of the motor. Outside the rows: supposed, so at best "ça dépend" (plan, page Moteurs). Below the lowest row, use the line of the lowest row (`faits-a-confirmer` 3.2 B).
 - Supply current: high = I, low = I x duty, duty = needed voltage / voltage, at most 1.
@@ -266,7 +279,7 @@ From one row (V, I_stall, T_stall, I0, w0):
 - Twist: show degrees for each metre. Compare only with the sheet of the wire.
 - Life: always "durée de vie inconnue".
 
-**4.16 Functions of `Design.Electric`:** `Islands`, `Solve`, `Worst` (4.5), `CurrentRange`, `Limit` (missing number), `FuseCheck`, `WireTemperature`, `BoxRise`, `MotorConstants`, `MotorNeed`. Each takes and gives plain numbers and a state (ok, collapse, noSource, notSettled).
+**4.16 Functions of `Design.Electric`** (S5.2 to S5.4 chose other names: `docs/INDEX.md` gives the classes)**:** `Islands`, `Solve`, `Worst` (4.5), `CurrentRange`, `Limit` (missing number), `FuseCheck`, `WireTemperature`, `BoxRise`, `MotorConstants`, `MotorNeed`. Each takes and gives plain numbers and a state (ok, collapse, noSource, notSettled).
 
 ## 5. THE TOOL IN THE WINDOW
 
