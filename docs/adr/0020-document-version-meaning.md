@@ -42,7 +42,7 @@ Therefore a replay of the log cannot rebuild the version. A probe on 2026-09-23 
 
 ADR-0015 §4 item 5 promises the "same `Document.Version`" after a restart, and that promise cannot hold
 today. On 2026-09-25 the owner decided that a rejected command does not change the version.
-`docs/reviews/2026-09-23-architecture-challenge.md`, section "Decisions of the owner, 2026-09-25",
+`e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`, section "Decisions of the owner, 2026-09-25",
 item 2, gives the question and the answer.
 
 ADR-0005 defines `Seq` as the identity of an event. It does not define the version, and this record

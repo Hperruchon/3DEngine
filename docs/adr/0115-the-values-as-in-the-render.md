@@ -23,7 +23,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The proposal `docs/proposals/2026-11-10-gaps-to-the-render.md` compares the window with the renders of the designer brief.
+The proposal `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` compares the window with the renders of the designer brief.
 Its gap G3 is the values on the edges. In the render "Mix 1", each value has a dimension line parallel to the edge that it
 measures, with an extension line from each end of the edge. The value is on an outlined, round pill in the mono font, as
 "60.000 mm", and each pill is outside the body. In the window before this record, a value was a filled box of 44 by 44

@@ -10,7 +10,6 @@ amends: ['0126', '0157']
 amended-by: ['0288', '0600']
 affects:
   - docs/CHARTER.md
-  - docs/proposals/2026-12-04-queue-motion-and-fem.md
 enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.210, TASK-0511. The owner answered "Q1-Q13 all A" on 2026-12-04. Governance only. Each row opens its own ADR when it changes the Document or the contract.
 ---
@@ -35,7 +34,7 @@ The charter did not give a clear answer:
   will break. Read literally, "No mesh generator" also refuses the tessellation that exists today.
 - The engine knows nothing about processes (`CLAUDE.md`), so it cannot start a simulator.
 
-A planning session wrote the proposal `docs/proposals/2026-12-04-queue-motion-and-fem.md` with its questions Q1 to Q13.
+A planning session wrote the proposal `e4ded768:docs/proposals/2026-12-04-queue-motion-and-fem.md` with its questions Q1 to Q13.
 The owner answered "Q1-Q13 all A" on 2026-12-04.
 
 ## Decision
@@ -52,7 +51,7 @@ The owner answered "Q1-Q13 all A" on 2026-12-04.
    The result of a simulation stays outside the log (promise 1 of `docs/CHARTER.md`). The first package of motion and the first
    package of strength each write their own decision before their code. This amends ADR-0126 item 1.
 2. **The robot files stay outside the repository (Q1 A).** A setting names their folder. A test that needs them skips when
-   the folder is absent, and a skip is not evidence, so each measure goes into `docs/proposals/`.
+   the folder is absent, and a skip is not evidence, so each measure goes into the ledger entry of its task.
 3. **The SIXpack is the first case (Q2 A).** It has 12 joints, and its STEP files give the exact axes of the holes. The
    Spiderbot V6 follows after R37.
 4. **A connector on a mesh body is a frame in the frame of the body (Q3 A).** `AddJoint` and `PlaceByConnectors` take it
@@ -113,3 +112,4 @@ robots) and K26.
 - 2026-12-23 · TASK-0638 · ADR-0288 amends items 1, 8, 10 and 14: we write the physics ourselves, and a free program only checks
   our numbers in our tests (the answers of the owner to questions 50 and 66). The title changes with item 1.
 - 2026-12-24 · TASK-1200 · ADR-0600 amends item 8: it names the three programs and their pins.
+- 2026-12-25 · TASK-0653 · Item 2 names the ledger, because the folder of the proposals left (ADR-0293).

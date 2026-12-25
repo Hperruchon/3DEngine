@@ -12,7 +12,7 @@ internal static class ScenarioFixtures
 {
     // Row K10a: the bookcase of the owner, with the five panels of the open case (the shelf of the review of the owner on the PC).
     // The box of each body, (minimum x, y, z) and (maximum x, y, z) in mm, from the table of
-    // docs/proposals/2026-11-21-the-bookcase-case-of-k10.md. Each bound is an integer of millimetres, so each box is exact.
+    // e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md. Each bound is an integer of millimetres, so each box is exact.
     internal static readonly IReadOnlyDictionary<string, Aabb> BookcaseBoxes = new Dictionary<string, Aabb>(StringComparer.Ordinal)
     {
         ["Module 1 - volume indicatif"] = new(-1700, -200, 0, -900, 200, 1000),
@@ -47,7 +47,7 @@ internal static class ScenarioFixtures
         ]);
 
     // Row K10b: the support of the lamp. The box of each body from the table of
-    // docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md, and true for a body with a curved outside face. A curved body
+    // e4ded768:docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md, and true for a body with a curved outside face. A curved body
     // gives the box of its facets, so its bounds agree to LampFacets; the bounds of a body of plane outside faces are exact.
     internal static readonly IReadOnlyDictionary<string, (Aabb Box, bool Curved)> LampBoxes = new Dictionary<string, (Aabb, bool)>(StringComparer.Ordinal)
     {

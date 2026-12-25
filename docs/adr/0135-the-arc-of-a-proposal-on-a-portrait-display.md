@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The comparison at the other sizes of the brief (R18j, `docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H5)
+The comparison at the other sizes of the brief (R18j, `e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H5)
 found that on a portrait display the proposal was a sheet with the command lines, Reject and Accept, over the part and its
 chips (ADR-0092 item 7). The render gives the arc with Reject and Accept above the part, as on a landscape display. ADR-0133
 item 4 split this gap to row R18o.

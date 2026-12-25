@@ -42,7 +42,7 @@ split, because the old gap search compared each piece of one body with each piec
 each plane face into many convex pieces (tiles), so a body with a hole has many pieces. The travel of K12a used the same bound
 for each sample, so the lamp case had no travel either.
 
-The proposal `docs/proposals/2026-11-28-the-pair-check-of-bodies-with-holes.md` gives the measures. On 2026-11-30 the owner
+The proposal `e4ded768:docs/proposals/2026-11-28-the-pair-check-of-bodies-with-holes.md` gives the measures. On 2026-11-30 the owner
 answered "Join tiles + box tree (Recommended)": join the tiles in a copy for the check and the travel (Q2 A), take a tree of
 boxes built in a fixed order for the gap, and set a new bound from a new measure that stays a count (Q3 A).
 

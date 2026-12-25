@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 The application draws no text. No file holds a font, a glyph or a library for a user interface. Register
 entry R-0021 asked how to show the application, and phase R8 needs a text field for the name of a body.
 On 2026-10-27 the owner decided KD1 of the decision sheet of that date
-(`docs/proposals/2026-10-27-path-to-cad-decision-sheet.md`): the core of Dear ImGui through a binding of
+(`e4ded768:docs/proposals/2026-10-27-path-to-cad-decision-sheet.md`): the core of Dear ImGui through a binding of
 cimgui, with a first-party Vulkan renderer and the input of `SdlInput`.
 
 Four facts limit the choice:

@@ -26,8 +26,8 @@ Write for a reader who is not you. The owner reads the work three months later.
 
 The pages in `docs/fr/` are for the owner and are in plain French. `README.md` is in French and in English.
 
-A search with ripgrep does not read `tasks/`, `docs/reviews/`, `docs/archive/` or the history map (`.ignore`). Name the
-folder in the search when you need an old record.
+A search with ripgrep does not read `tasks/` or `docs/reviews/` (`.ignore`). Name the folder in the search when you need a record.
+The old records left the repository. `docs/INDEX.md`, section "The old documents", gives the commit that holds them.
 
 ## Workflow
 

@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The codebase review of 2026-11-17 (`docs/reviews/2026-11-17-codebase-review.md`) gives the medium findings E211 to E214
+The codebase review of 2026-11-17 (`e4ded768:docs/reviews/2026-11-17-codebase-review.md`) gives the medium findings E211 to E214
 and the low findings E215 to E217, and TASK-0400 (P0.162) holds them after P10c. On 2026-11-18 the owner ordered "Start
 P0.162". ADR-0162 item 16 makes the frame of whole numbers the pictorial view, and that view needs E211.
 

@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The proposal `docs/proposals/2026-11-10-gaps-to-the-render.md` gives gaps G5 and G6. In the render "Mix 1" the ring of the
+The proposal `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` gives gaps G5 and G6. In the render "Mix 1" the ring of the
 bracket has five outlined segments: Edit sketch, Move, Distance, Hide and Rename. The history arc is a bright line with a
 glow, each node is on the line with its label beside it, and the node of the selected body is filled. The window gave the
 ring no Edit sketch and no Rename, and drew the arc faint with a round button of 44 pixels and an icon for each node.

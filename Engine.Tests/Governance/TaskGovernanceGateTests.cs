@@ -95,20 +95,18 @@ public class TaskGovernanceGateTests
         return problems;
     }
 
+    // ADR-0293: a cleaning removes old Done tasks, so a closed task can depend on a task that left. A closed task is a record.
     [Fact]
-    public void Each_Depends_On_Names_A_Task_That_Exists()
+    public void Each_Depends_On_Of_An_Open_Task_Names_A_Task_That_Exists()
     {
         var tasks = RepositoryFiles.Tasks();
         var known = tasks.Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
 
-        // Task files 0001 to 0013 carry no front matter and are still tasks.
-        foreach (var file in RepositoryFiles.TaskFiles())
-            known.Add(Path.GetFileName(file)[..9]);
-
         var problems = tasks
+            .Where(t => t.Status != "Done")
             .SelectMany(t => RepositoryFiles.ParseInlineList(t.Fields.GetValueOrDefault("depends-on"))
                 .Where(id => !known.Contains($"TASK-{id}"))
-                .Select(id => $"{t.Id}: depends-on names {id}, which is not a task file"))
+                .Select(id => $"{t.Id}: depends-on names {id}, which is not a task file. Do not name a task that left: it is Done"))
             .ToArray();
 
         Assert.True(problems.Length == 0, string.Join("\n  ", problems));

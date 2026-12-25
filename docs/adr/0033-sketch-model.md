@@ -30,7 +30,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Phase K2a gives the engine a 2D sketch: the first part of the milestone "CAD on one part" (a sketch with
 constraints, an extrude, and a solid that follows an edit of the sketch). The owner answered the questions Q1 to
-Q9 of `docs/reviews/2026-10-28-b-codebase-review.md` on 2026-10-28, A to each. Section 5 of that review gives the
+Q9 of `e4ded768:docs/reviews/2026-10-28-b-codebase-review.md` on 2026-10-28, A to each. Section 5 of that review gives the
 research.
 
 Four conditions make this a decision and not a preference:

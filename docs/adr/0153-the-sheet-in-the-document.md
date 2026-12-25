@@ -38,7 +38,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0118 item 3 puts a drawing sheet, its views, the scale of each view and the place of each dimension in the Document, as
 commands of the log, and says that P10 changes the public shape of `Engine.Contracts`, so its ADR and a question to the owner
-come first. `docs/proposals/2026-11-14-the-sheet-in-the-document.md` gave eight questions (register entry R-0067). On
+come first. `e4ded768:docs/proposals/2026-11-14-the-sheet-in-the-document.md` gave eight questions (register entry R-0067). On
 2026-11-14 the owner answered each one in the chat with option A.
 
 The engine gives the exact lines of a view (ADR-0142 to ADR-0145, ADR-0147) and the values of the design on a flat view

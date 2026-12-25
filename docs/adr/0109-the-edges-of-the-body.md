@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-On 2026-11-10 the owner accepted the proposal `docs/proposals/2026-11-10-gaps-to-the-render.md` (each recommended
+On 2026-11-10 the owner accepted the proposal `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` (each recommended
 answer). Gap G2 and slice S2: in the renders Mix 1 to Mix 4 the edges of a body are bright lines, the selected body is
 transparent with an orange outline, its hidden edges are dashed, and a soft shadow is on the ground under it. At v0.318 the
 window draws a solid shaded body with no edge line, and the highlight of ADR-0029 item 2 tints the selected body over its

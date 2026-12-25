@@ -29,7 +29,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The proposal `docs/proposals/2026-11-10-gaps-to-the-render.md` gives gaps G7 and G8. In the render "Mix 3" the rows of the
+The proposal `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` gives gaps G7 and G8. In the render "Mix 3" the rows of the
 active sketch give "Plate on XY" with "solved · 2 free" in green, one row for each constraint with its value or its residual
 ("C1 horizontal L1  r 0"), and a row "Makes  Bracket". The ring of the sketch holds its tools. The sketch is a glowing plate
 under the body, with its label "PLATE ON XY · SOLVED · 2 FREE" and the caption "SKETCH · UNDER THE BODY IT MAKES". The window

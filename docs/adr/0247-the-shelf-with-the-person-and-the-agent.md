@@ -31,7 +31,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-Row R45 checks the loop of the review of the owner on the PC (`docs/proposals/2026-12-04-owner-review-pc.md`): "understand the
+Row R45 checks the loop of the review of the owner on the PC (`e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`): "understand the
 target, propose a change, preview it, validate it, accept it, and keep an editable assembly". Its acceptance is the four
 acceptance examples of items 1 to 4 of that review, in the window, and the row closes only after the owner runs them. A
 session has no screen and no mouse, so it cannot do the run itself.

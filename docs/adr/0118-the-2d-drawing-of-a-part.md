@@ -77,7 +77,7 @@ recommended order, and Q5 A.
   track row for each phase.
 - No code changes in this record. Each phase opens its task, and its ADR when it needs one, at its start.
 - The UX test of 2026-11-10 found that the niche of a unit does not come in front of the eye in one step (problem 6 of
-  `docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`). R21 answers it.
+  `e4ded768:docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`). R21 answers it.
 
 ## Alternatives considered
 

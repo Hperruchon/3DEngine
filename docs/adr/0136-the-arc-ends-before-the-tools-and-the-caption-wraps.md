@@ -21,7 +21,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The codebase review of 2026-11-14 (c) (`docs/reviews/2026-11-14-c-codebase-review.md`) gave two findings against rules of
+The codebase review of 2026-11-14 (c) (`e4ded768:docs/reviews/2026-11-14-c-codebase-review.md`) gave two findings against rules of
 ADR-0092 and ADR-0133:
 
 - V184: Accept at 305 degrees, or its word, lay on the target of "Edit sketch" in 12 of 16 layouts, so that tool took no tap

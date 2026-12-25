@@ -35,7 +35,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The codebase review of 2026-11-14 (`docs/reviews/2026-11-14-codebase-review.md`) gives five findings, V173 to V177, in the
+The codebase review of 2026-11-14 (`e4ded768:docs/reviews/2026-11-14-codebase-review.md`) gives five findings, V173 to V177, in the
 window, the dimension plates and the edge lines. TASK-0356 (P0.146) corrects them. Three corrections change a decision:
 
 - **V174.** ADR-0124 item 3 gives a list of each hidden body and then "Show all". The list has no scroll bar, and a touch

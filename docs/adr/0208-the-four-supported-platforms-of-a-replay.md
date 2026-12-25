@@ -23,7 +23,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Anti-objective 16 said that a replay gives the same result on Windows, Linux and macOS, each on x64 and arm64, and on Android
 on arm64: seven platforms. Objective 8 said that a gate verifies each one continuously (ADR-0061 item 1). The council of
-2026-12-04 (`docs/proposals/2026-12-04-architecture-council.md`, finding C2, high) found these facts:
+2026-12-04 (`e4ded768:docs/proposals/2026-12-04-architecture-council.md`, finding C2, high) found these facts:
 
 - `.github/workflows/build-manifold-native.yml` builds the native library for five runtime identifiers: win-x64, linux-x64,
   osx-arm64, android-arm64 and android-x64. A host stops when the native library does not load

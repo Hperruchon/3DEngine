@@ -24,7 +24,7 @@ The charter listed "Assemblies" and "Simulation and analysis" as non-goals. On 2
 support of a light as the reference case. On that project a view at 45 degrees showed neither the collisions during the turn
 nor the absence of a real locking link, so several variants were made again.
 
-The proposal `docs/proposals/2026-11-12-assembly-with-ai.md` gives what exists at `main` bf864f0, the phases, their order and
+The proposal `e4ded768:docs/proposals/2026-11-12-assembly-with-ai.md` gives what exists at `main` bf864f0, the phases, their order and
 their acceptance. Two facts of that study shape this record:
 
 - No command gives a revolve, a union, a fillet, a hole or a thread, so the reference case may need features that the engine

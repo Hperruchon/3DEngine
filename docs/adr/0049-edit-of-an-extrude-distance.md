@@ -27,7 +27,7 @@ Up to v0.161 an edit of a sketch is the only edit after the fact: the extrudes o
 (ADR-0037, ADR-0039). The distance of an extrude is fixed at the `Extrude` command, so a person who wants another
 height must undo the extrude and each later step. Objective 11 of `docs/CHARTER.md` is editable parametric CAD.
 
-The codebase review of 2026-11-01 asked the owner two questions (`docs/reviews/2026-11-01-codebase-review.md`, section
+The codebase review of 2026-11-01 asked the owner two questions (`e4ded768:docs/reviews/2026-11-01-codebase-review.md`, section
 "Questions for the owner"). On 2026-11-01 the owner answered A to each one:
 
 - **Q1 A.** The next product phase is K0f: a command changes the distance of a live extrude, and the rebuild of the

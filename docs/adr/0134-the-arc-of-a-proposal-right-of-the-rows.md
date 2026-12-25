@@ -20,7 +20,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The comparison at the other sizes of the brief (R18j, `docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H2)
+The comparison at the other sizes of the brief (R18j, `e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H2)
 found that at 1024 by 768 the arc of a proposal and Reject lay on the rows "Made from" and "Distance" of the selected body.
 Reject then covered "Plate on XY", a target of the rows. The render puts the arc right of the rows. ADR-0107 already keeps
 the free ring of the arc right of each panel; the ring of a selected body had no such rule.

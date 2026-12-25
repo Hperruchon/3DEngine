@@ -33,7 +33,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Row R26 of the roadmap: "The section view: a cut plane on an origin plane or on a datum, a pad for its offset, and a cap on the
 cut faces; presentation only (kernel boundary: section by a plane). After K10." ADR-0157 item 15 puts it in the order, and card
-N7 of `docs/proposals/2026-11-15-assembly-and-agent-design.md` says why: to see a fit, a hole and the inside of a housing, and to
+N7 of `e4ded768:docs/proposals/2026-11-15-assembly-and-agent-design.md` says why: to see a fit, a hole and the inside of a housing, and to
 read what a check reports. The card names "a button Section" and no engine change.
 
 Three constraints remove the obvious alternatives:

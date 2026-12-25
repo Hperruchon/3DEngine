@@ -22,7 +22,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The proposal `docs/proposals/2026-11-10-gaps-to-the-render.md` gives gap G4: in the render "Mix 1" the rows of the selected
+The proposal `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md` gives gap G4: in the render "Mix 1" the rows of the selected
 bracket show "Bracket" larger and bold with "Extrude · correct" in green after it, a row "Made from" with "Plate on XY",
 and the values "Distance", "Width C3" and "Depth C4", each as "60.000 mm" in the mono font. The window gave one size of
 text, the state in grey on a second line, no row "Made from" (ADR-0099 Q2 A waited for it), and two rows named "Length".

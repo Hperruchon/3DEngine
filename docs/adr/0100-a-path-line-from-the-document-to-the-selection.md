@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 On 2026-11-08 the owner said that the window has no way to tell the selection of the whole document from the selection of
-one body. The proposal `docs/proposals/2026-11-08-document-and-body-selection.md` gives the state of the code, three tools
+one body. The proposal `e4ded768:docs/proposals/2026-11-08-document-and-body-selection.md` gives the state of the code, three tools
 (Onshape, Shapr3D and Plasticity) and three options. The owner accepted each recommended answer, Q1 to Q7 A:
 
 - Q1 A: a "component" is a body of a part for now.

@@ -54,7 +54,7 @@ Row P16 of the roadmap: "The accept after a preview: the accept runs the dry run
 result that the person saw, shows the new preview when it differs, and applies each command or none; one proposal is one step
 of undo. Its ADR amends ADR-0092 items 4 and 6, ADR-0130 item 4 and ADR-0031 (ADR-0157 items 9 and 10)."
 
-What exists (sections 5 and 6 of `docs/reviews/2026-11-23-codebase-review.md`):
+What exists (sections 5 and 6 of `e4ded768:docs/reviews/2026-11-23-codebase-review.md`):
 
 - ADR-0092 item 6: the accept applies each command through the session, one serial section and one log entry each. It stops
   at the first refused command, and the commands before it stay applied. Each command is one step of undo.
