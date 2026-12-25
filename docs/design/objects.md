@@ -375,7 +375,7 @@ Side area of a knuckle with its arm: 57.977 mm2 before its hole.
 - Balance of the lid: **62.22 degrees** with its knuckle (62.34 without). Below, it falls closed. Tolerance 0.2. This tolerance is larger than the effect of the knuckle: the volume of 5.1 proves that the knuckle counts.
 - With no joint limit, the lid touches the table at **160.10 degrees**.
 - Turned over, the open box loses its bits.
-- The open box does not tip with the ten bits: moment 1,427 g·mm at the least for 538 g·mm. (Base at 25 % of its full mass, ten steel bits of 6.73 g each, arm 17.57; full lid at 152 degrees, its worst angle, which the limit of 110 degrees forbids.) Empty, with both parts printed in the same way: 1.6 times at the worst angle, bon. Empty and printed in two different ways: ça dépend.
+- The open box does not tip with the ten bits: moment 1,421 g·mm at the least for 538 g·mm. (Steel pin counted; base at 25 % of its full mass, ten steel bits of 6.73 g each, arm 17.57; full lid at 152 degrees, its worst angle, which the limit of 110 degrees forbids.) Empty, with both parts printed in the same way: 1.6 times at the worst angle, bon. Empty and printed in two different ways: ça dépend.
 - "Pas vérifié" lines at milestone 5: hold of the pin, lid that stays shut in a bag. At milestone 11 the hold of the pin becomes "ça dépend du serrage obtenu": 0 to about 355 N for the two knuckles. This number is the formula of a pressed ring: pressure = 0.012 x E / (3 x (1.45 + 0.43)) with E 2910, on a length of 16, friction 0.38.
 
 ### 5.3 Planted faults, set 1

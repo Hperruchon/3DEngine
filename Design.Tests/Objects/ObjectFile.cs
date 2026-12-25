@@ -197,7 +197,11 @@ internal sealed class ObjectFile : IDisposable
         var material = Member("material");
         var text = RepositoryFiles.Read("Design.Values", "Library", "material", material.GetProperty("sheet").GetString() + ".json");
         if (_fault is { } fault && fault.TryGetProperty("density", out var density))
+        {
+            Assert.Contains("\"1240\"", text);
             text = text.Replace("\"1240\"", $"\"{density.GetInt32()}\"", StringComparison.Ordinal);
+        }
+
         var sheet = await _objects.Made(new AddDataSheetCommand { Sheet = text }, "sheetId");
         foreach (var part in parts)
         {

@@ -47,6 +47,7 @@
     { "name": "sides: total gap", "unit": "mm", "value": 0.33, "tolerance": 1e-9, "range": [0.14, 0.52], "verdict": "good", "how": "63.2 - 62.87" },
     { "name": "height: total gap", "unit": "mm", "value": 0.12, "tolerance": 1e-9, "range": [0.06, 0.18], "sides": [0, 0.12], "verdict": "good", "how": "2.52 - 2.4. The lower faces touch at z 32.4, and this function covers them: a pair of faces has one function (ADR-0298, item 2)" },
     { "name": "back end: gap", "unit": "mm", "value": 0, "tolerance": 1e-9, "verdict": "good", "how": "both faces are at x 1.6" },
+    { "name": "both parts on a plate of 256 x 256", "verdict": "good", "how": "106.4 x 66.4 and 104.8 x 62.87" },
     { "name": "slide: way out", "unit": "mm", "value": 104.8, "tolerance": 1e-9, "how": "106.4 - 1.6" },
     { "name": "slide: overlap of a hook and its bump", "unit": "mm", "value": 0.835, "tolerance": 1e-9, "how": "2.6 - 1.765. The only overlap that is right in the travel" },
     { "name": "slide: way before a hook touches", "unit": "mm", "value": 0.565, "tolerance": 1e-9, "how": "4.0 + (1.765 - 1.6) - 3.6. With the lid against that side it is 0.4" },
@@ -173,7 +174,7 @@
     {
       "fault": "K-CONTROL", "title": "The lid has the density of steel, 7.85", "verdict": "depends",
       "density": 7850,
-      "answers": [{ "name": "catch, falls", "verdict": "depends", "how": "STR-10: weight 1.162 N, hold from 0.498 N. Shows that the density counts" }]
+      "answers": [{ "name": "lid: weight", "unit": "N", "value": 1.1620206, "tolerance": 0.000015, "how": "0.18355484 x 7.85 / 1.24" }, { "name": "catch, falls", "verdict": "depends", "how": "STR-10: weight 1.162 N, hold from 0.498 N. Shows that the density counts" }]
     },
     {
       "fault": "no filling", "title": "The good box with no filling named", "verdict": "depends",

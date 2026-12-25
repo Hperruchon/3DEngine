@@ -1,7 +1,7 @@
 ---
 id: 1213
 title: The answers and the good files of box 1 and of the hinge box
-status: Active
+status: Done
 phase: B5.0
 opened: 2026-12-25
 depends-on: [1610, 1212]
@@ -82,19 +82,21 @@ with the row that removes it.
 The ledger entry of B5.0 in `docs/CURRENT-STATE.md` holds the result.
 
 Differences with `objects.md`, corrected there: the lid touches the table at 160.10 degrees (160.11), the moment that holds the open box is
-1,427 g mm (1,432). The pair "lower face" of box 1 has no function of its own, because a pair of faces has one function (ADR-0298, item 2).
+1,421 g mm (1,432). The pair "lower face" of box 1 has no function of its own, because a pair of faces has one function (ADR-0298, item 2).
 
 ## Method
 
 Two calculations for each number: this task, and an agent that saw the text of the plan only.
 
 Mechanical: the sizes, the volumes, the gaps, the walls, the catch, the lines of today.
-Judgement:  the row that removes a line when no row names it. The round faces near a pair, the two edge contacts, the tipping of the open box and
-the balance of the lid go to B5.8, whose "Done when" is the complete hinge box.
+Judgement:  the row that removes a line when no row names it. The round faces near a pair, the two edge contacts, the tipping of the open box,
+the balance of the lid, the open box turned over, the bag and the sizes of a bought part go to B5.8, whose "Done when" is the complete hinge box.
 Weakest:    the lines of the travel. Both good files stop at a contact today, so their travel proves nothing before B5.5 and B5.11.
-Self-review: WAITS
+Self-review: another agent calculated 2-C, DAT-107 and most other numbers again, and they agree. It found no high, four medium and four low findings. All
+are corrected: a tolerance that refused a right angle, answers of the sheet that were missing, lines that a fault removes, and sizes that no test read.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b5-0-answers`. The three files, their tests and the five cases of the catch are written.
 - 2026-12-25: rebased on v0.700. Six planted errors in the files each made a test fail. The lists and the ledger entry are written.
+- 2026-12-25: the findings of the review are corrected. A wrong "gone" line and a wrong range of the tightening each made a test fail.

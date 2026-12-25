@@ -312,7 +312,7 @@ public class CatchTests
         _ => throw new ArgumentException(name),
     };
 
-    // The good box with the errors of the two classes of docs/design/objects.md, section 3.6.
+    // The good box with the errors of the two classes of docs/design/objects.md, section 3.4.
     private static Dictionary<string, object> MadeSizes()
     {
         SideArms Fine(double stiffness) => Made(stiffness, 0.0375, 0.03, 0.095, 0.14, 0.52);

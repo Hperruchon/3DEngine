@@ -2217,8 +2217,9 @@ Open entries: none new. Open findings: none.
 - DAT-106 to DAT-110 give the catch with the sizes of the made part. A bar of 10 mm filled at 10 % gets "not verified" and no number.
 - Three numbers of `objects.md` and one count of `order.md` were wrong. They are corrected.
 
-What stays: no row names the lines that go to B5.8 here. The travel of the two good files stops at a contact, so it proves nothing before B5.5 and B5.11.
+What stays: no row names the lines that go to B5.8 here: round faces, edge contacts, tipping, balance, the bag, and the smallest size of a bought part. The travel of the two good files stops at a contact, so it proves nothing before B5.5 and B5.11.
 
-Proofs, on Windows only. WAITS
+Proofs, on Windows only. Planted errors in the files each made a test fail. Another agent calculated two cases again and found four medium and four low findings.
+All are corrected. The app was not started by hand, and no phone ran it.
 This task did not read a run of main. New tests: 31. New diagnostic codes: none. Open entries: R-0114, a pressed pin can be refused because of the direction
 of its round step. Open findings: none.

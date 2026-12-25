@@ -43,7 +43,8 @@ public sealed class ObjectFileTests
         Assert.DoesNotContain(said.Lines, line => line.Contains("| fail |", StringComparison.Ordinal) || line.Contains("| refused |", StringComparison.Ordinal));
     }
 
-    // A fault has the lines of its good file, and the lines of today.json that are its own.
+    // A fault has the lines of its good file in each check that runs for it, less "gone", and the lines of today.json that are its own. The gaps of all the
+    // parts are not here: for a fault, the check of the walls reads the parts of its answers only.
     [NativeManifoldTheory]
     [MemberData(nameof(Faults))]
     public async Task A_Planted_Fault_Gets_Its_Word_Or_Waits_For_A_Row(string name, string fault)
@@ -58,6 +59,8 @@ public sealed class ObjectFileTests
 
         await Compare(file, said, answers, later);
         Assert.Equal(Texts(today.GetProperty("lines")), said.Lines.Except(Good(name)));
+        var gone = today.TryGetProperty("gone", out var list) ? Texts(list) : [];
+        Assert.Equal(gone, Good(name).Where(line => line.Split(' ')[0] is var check && check != "gap" && answers.EnumerateArray().Select(answer => CheckOf(answer.GetProperty("name").GetString()!)).Append("fit").Contains(check)).Except(said.Lines));
         // The program of today does not know the word of these answers. It must say that, and never "free" or "complete".
         foreach (var answer in later.EnumerateObject().Select(answer => CheckOf(answer.Name)).Where(check => check is "travel" or "order"))
             Assert.Contains(said.Lines, line => line.StartsWith(answer, StringComparison.Ordinal));
@@ -90,10 +93,12 @@ public sealed class ObjectFileTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
-    // An answer is compared today, or it waits for a row. It is never in the two, and never in none.
+    // An answer is compared today, or it waits for a row. It is never in the two, and never in none. The sizes of a bought part are an answer apart: the
+    // program knows only the drawn size.
     private static IEnumerable<string> Unknown(string file, JsonElement answers, JsonElement later)
     {
-        var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!).ToList();
+        var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!)
+            .Concat(answers.EnumerateArray().Where(answer => answer.TryGetProperty("bought", out _)).Select(answer => answer.GetProperty("name").GetString() + ", sizes of the bought part")).ToList();
         var waits = later.EnumerateObject().Select(answer => answer.Name).ToList();
         return names.Where(answer => waits.Contains(answer) == IsMeasured(answer)).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
             .Concat(waits.Except(names).Select(answer => $"{file}: no answer has the name \"{answer}\""));
@@ -170,8 +175,8 @@ public sealed class ObjectFileTests
                     {
                         Near(value.GetDouble(), kind == "tightening" ? -line.TotalGap!.Value : line.TotalGap!.Value);
                         Assert.Equal(answer.GetProperty("verdict").GetString() == "refused", line.Verdict == "refused");
-                        if (answer.TryGetProperty("range", out var range) && kind != "tightening")
-                            Assert.Equal((range[0].GetDouble(), range[1].GetDouble()), (line.Minimum, line.Maximum));
+                        if (answer.TryGetProperty("range", out var range))
+                            Assert.Equal(kind == "tightening" ? (-range[1].GetDouble(), -range[0].GetDouble()) : (range[0].GetDouble(), range[1].GetDouble()), (line.Minimum, line.Maximum));
                         if (answer.TryGetProperty("sides", out var sides))
                         {
                             Near(sides[0].GetDouble(), line.SideGaps!.Min());
