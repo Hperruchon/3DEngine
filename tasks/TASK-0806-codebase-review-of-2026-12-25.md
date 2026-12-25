@@ -1,7 +1,7 @@
 ---
 id: 0806
 title: The codebase review of 2026-12-25 is a record
-status: Done
+status: Active
 phase: P0.500
 opened: 2026-12-25
 depends-on: []
@@ -53,10 +53,11 @@ followed it when this task started, and four lanes add more.
 ## Progress
 
 - 2026-12-25: four readers examined `b096d4e7`. The session read the lines of the five high findings again, and each one is true.
+- 2026-12-25: `main` at v0.669 is in the branch. The ledger and the roadmap had a conflict, and each one keeps the text of the two sides.
 - 2026-12-25: the task is done.
 
 ## Outcome
-Status: Done · the commit that closes this task · v0.669
+Status: Done · the commit that closes this task · v0.670
 
 ## Method
 Mechanical: the measures, with the methods of the last review.

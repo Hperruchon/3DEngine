@@ -210,7 +210,7 @@ names. Do not read all of them.
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212, 0261 |
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Amended | Drawing, queries, agent | 0159 | 0258 |
 | [0204](0204-the-command-line-on-a-document-file-and-one-backend-choice.md) | The command line on a document file, an unknown command name through the bus, and one choice of the backend | Accepted | Command line, hosts | — | — |
-| [0205](0205-project-files-on-the-phone.md) | Project files on the phone through a private working file | Accepted | Persistence, phone | 0102 | — |
+| [0205](0205-project-files-on-the-phone.md) | Project files on the phone through a private working file | Amended | Persistence, phone | 0102 | 0605 |
 | [0206](0206-the-pair-check-of-bodies-with-holes.md) | The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run | Accepted | Kernel, queries, assembly | 0182, 0188, 0195, 0196, 0200 | — |
 | [0207](0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md) | The geometry and the physics of a motion, and the two hexapod robots as validation cases | Amended | Assembly, simulation | 0126, 0157 | 0288, 0600 |
 | [0208](0208-the-four-supported-platforms-of-a-replay.md) | The four supported platforms of a replay and the proof of each one | Amended | Determinism, charter | 0061 | 0288 |
@@ -310,6 +310,7 @@ names. Do not read all of them.
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Accepted | Contracts, calculation | 0060, 0287, 0297 | — |
+| [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

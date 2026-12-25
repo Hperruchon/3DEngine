@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Core;
+using Design.Core.Analysis;
 using Design.Core.Assets;
 using Design.Core.Preview;
 using Design.Core.Proposing;
@@ -212,6 +213,24 @@ public sealed class AgentFork : IDisposable
             if (RefusalLocked() is { } refusal)
                 return (null, refusal);
             return (await _session!.Query<object>(query, linked.Token).ConfigureAwait(false), null);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    // ADR-0605 item 8 (row B2.2, TASK-1206): the start of a long calculation on the fork. A fork that cannot answer gives its code.
+    internal async Task<CalculationStart> StartOf(Query query, CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stop.Token);
+        await _gate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            await SyncLocked(linked.Token).ConfigureAwait(false);
+            return RefusalLocked() is { } refusal
+                ? new CalculationStart(null, new ErrorDetail(refusal, "The fork of the agent cannot answer."))
+                : await _session!.StartOf(query, linked.Token).ConfigureAwait(false);
         }
         finally
         {

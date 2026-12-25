@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Design.Contracts;
 using Design.Core;
 
@@ -133,6 +135,17 @@ internal sealed class PhoneFiles : IDocumentFiles
     // The name of the origin for the top bar, or null for a document that has none.
     public string? OriginName => Volatile.Read(ref _originName);
 
+    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of a document with an origin go to a folder of this origin, beside the folder of the
+    // working files, which starts empty (ADR-0205 item 4). So the phone finds them after it opens the document again. A content address
+    // is no name of a folder, so its SHA-256 is. A document with no origin has its results in the folder that starts empty.
+    // The host calls this after it opened the document. copy leaves the results of the last origin, whose document stays there.
+    public void KeepResults(DocumentSession session, bool copy = false)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (_folder is not null && Origin is { } origin)
+            session.Results.MoveTo(Path.Combine(Path.GetDirectoryName(_folder)!, "results", Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(origin)))), copy);
+    }
+
     // ADR-0205 item 2: "Save as..." with a content address. A new part moves its journal from the unsaved folder to a working
     // file first. Then the bytes of the working file go to the address, which is the origin from then on.
     public ErrorDetail? SaveTo(DocumentSession session, string path, ICollection<Diagnostic> warnings)
@@ -149,7 +162,9 @@ internal sealed class PhoneFiles : IDocumentFiles
 
         if (Write(session, path) is { } failed)
             return failed;
+        var copy = Origin is not null;
         Start(path);
+        KeepResults(session, copy);
         return null;
     }
 

@@ -159,6 +159,10 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.DataSheetInvalid, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.DataSheetTooLarge, "Error", "DATA"), // ADR-0604 item 8, TASK-1205
         new(DiagnosticCodes.MakingBodyNotFound, "Error", "MAKING"), // ADR-0604 item 8, TASK-1205
+        new(DiagnosticCodes.RunNotFound, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunQuery, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunBusy, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
+        new(DiagnosticCodes.RunFailed, "Error", "RUN"), // ADR-0605 item 7, TASK-1206
         new(DiagnosticCodes.GroupMemberHeld, "Error", "GROUP"), // ADR-0235 item 7, TASK-0547
         new(DiagnosticCodes.JointFollowConflict, "Error", "JOINT"), // ADR-0236 item 2, TASK-0549
         new(DiagnosticCodes.JointLaterParent, "Error", "JOINT"), // ADR-0237 item 5, TASK-0550

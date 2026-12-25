@@ -1523,7 +1523,27 @@ and good forms that were refused. Each one is corrected with a test. There was n
 run of main. A plate with ten holes of `HoleCommand` needs 8 seconds in a debug build, and the interference check has the larger part. Tests: 51
 more. New diagnostic codes: 0.
 
-## v0.669 — The codebase review of 2026-12-25 is a record (P0.500, TASK-0806)
+## v0.669 — A result is kept beside the project, and a long calculation can be followed and stopped (B2.2, TASK-1206)
+
+The window shows no change. No real calculation uses this yet: the first one comes with S3.5 or B5.6 (ADR-0605).
+
+- `CalculationRunner` runs one long calculation at a time, with a percent, a partial answer and a stop. 16 more can wait. A partial answer is
+  always "not verified".
+- `ResultStore` keeps each result in the folder `<project file name>-results`. A cut in the middle of a write leaves the old file. A save to a
+  new name takes the results. If a file is not possible, the result stays in the session, and the run says why.
+- The key of a result holds only what the calculation reads. A new name of a part keeps the result, a new size makes it out of date, and an Undo
+  makes it valid again, also after an open.
+- `POST /runs`, `GET /runs/{id}` and `DELETE /runs/{id}` give this to an agent, on 127.0.0.1 only. On the desktop a run reads the fork of the
+  agent, and no file keeps its result.
+- On the phone, the results of a project are in another private folder, which the start of the app does not empty (it amends ADR-0205 item 4).
+
+Proofs, on Windows only. Twenty-seven planted faults of twenty-seven made a test fail. The review of another agent found 1 high, 4 medium and 12 low findings, with no
+critical one. It accepts ADR-0605 on five conditions, and a second look says that they are met. The Android host builds, and nobody ran it on a
+phone. The app was not started by hand. This task did not read a run of main. Tests: 33 more. New diagnostic codes: 4 (`E-RUN-*`). Open entries: none.
+Open findings, all low: a look at an ended run copies the inputs again, the last 32 results stay in memory, a save writes each result again while
+commands wait, and an ended run does not say that a later save wrote its file. ADR-0605 states them.
+
+## v0.670 — The codebase review of 2026-12-25 is a record (P0.500, TASK-0806)
 
 A person sees no change. Four agents read the code of v0.667, and `docs/reviews/2026-12-25-codebase-review.md` holds what they found.
 

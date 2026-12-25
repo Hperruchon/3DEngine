@@ -109,7 +109,10 @@ internal static class PhoneHost
                 files.Start(open?.Origin);
                 try
                 {
-                    return new LocalSessionHost(create(), assets, create, open?.Path, files.UnsavedFolder, () => files.OriginName);
+                    var made = new LocalSessionHost(create(), assets, create, open?.Path, files.UnsavedFolder, () => files.OriginName);
+                    // ADR-0605 item 6 (row B2.2, TASK-1206): the results of this document from an earlier run of the program.
+                    files.KeepResults(made.Session);
+                    return made;
                 }
                 catch (IOException ex) when (open is not null)
                 {
