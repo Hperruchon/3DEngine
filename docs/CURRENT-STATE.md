@@ -2127,3 +2127,33 @@ What stays: the number four is fixed. A block whose last row waits for a row tha
 
 Proofs, on Windows only. `check.js` finds no fault in the new plan. Each planted fault of the number, of the names, of the end date and of the order made a test fail.
 This task did not read a run of main. Tests: one more, and two changed. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.698 — A motor follows its order, or the calculation says why it cannot (S2.6, TASK-1621)
+
+The app looks and works as before. No program uses this code yet: the query of S3.6 calls it.
+
+- A joint can have a motor, with its line of effort and speed, its rotor, and a transmission that loses effort in the two senses. A motor that nobody knows gives no
+  number. A voltage with no row in the data sheet has no word.
+- An order goes to a place in a time, holds a place, or releases the joint. The motor follows it as far as it can.
+- The calculation compares the motor with its rated effort, its protections and the lag that the person accepts. Without an accepted lag, the word is "depends".
+- The runs use the low and the high value of each number that is not exact, in each combination. When two runs give different words, the word is never "good", and the
+  calculation names the number that decides. With more than 10 such numbers, the word is "not verified".
+- The caller gives the instants of the sudden changes of an outside force, and the shortest time of a push. The runs then see a push of 3 ms.
+- A search gives the shortest time of a move and the largest rotor.
+
+Sections 3.10, 3.13 and 4 of `docs/design/sheets/pieces-reliees.md` changed. The two runs of the first text, all numbers good together and all bad together, can miss
+the bad side: each combination now has its run.
+
+What stays for S3.6: one motor that drives several joints with a loss, an order that waits for a part or for a sensor, and a program with several motors. S3.6 must
+read the times of the outside forces in the forces themselves. A caller that says that there are none can get a false "good".
+
+Proofs, on Windows only. MOT-08 to 14, 23 to 26, 28, 32 (its motor), 35 to 42, 46, 48, 50 and DAT-101 to 103 give their answers. The search with a loss agrees with a list of
+all the states on 9,000 random machines. A second way agrees with the words on random efforts and on all the corners of random numbers. Fifty planted faults each
+made a test fail.
+
+Another agent reviewed the row. It found 4 high, 4 medium and 2 low findings: a short push was not seen, the state of the numbers was lost, two runs were not
+enough, and a peak of the effort fell between two points. The second look found 1 medium one: a release at the end of the program gave no word. All are
+corrected, and each has a test.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. New tests: 74. New diagnostic codes: 0. Open entries: none new. Open findings: none.

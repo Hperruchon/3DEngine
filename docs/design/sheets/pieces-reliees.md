@@ -126,6 +126,7 @@ Reason: a free fall is exact, a spring keeps its energy, and a stiff spring does
 - **Almost on the limit (S2.5):** a peak within 1e-4 of the hold value, or a speed that almost comes to 0, can give the number of the other side. The first runs then agree, although a small step gives another answer. Nobody knows a friction so well. So the query (S3.6) must calculate with the two limits of the friction, and it never says "bon" with one value.
 - **Hits that come faster and faster (S2.5):** when two joints hit their stops again and again, in a shorter and shorter time, the module gives no number: pas vérifié.
 - **Solving P(u):** suppose for each joint that it stays or that it moves, solve directly, and check. Then change the first joint of the list that does not fit, and solve again, at most 2,000 times. Each answer is a direct solve, so a joint that stays has the speed 0 exactly. No fit: pas vérifié (S2.5). The solver of the contacts (`ContactSolver`, S7.1) has another aim: its speeds are near 0 and not 0, and it has one friction value. The tests use it as a judge.
+- **Solving with a motor (S2.6):** the loss of a transmission depends on the sense of the load, so the equations are not symmetric. When a machine has a motor, another search does the same work: each joint has a list of pieces (brakes, reaches its aim, is at its limit), and each piece has two senses of the load. A list of all the states gives the same answer on 9,000 random machines (case 41).
 - **Comparisons** use a tolerance relative to the largest effort of the step. In my trial an absolute tolerance failed when the step became very small.
 
 ### 3.9 Gear, belt, screw
@@ -158,6 +159,8 @@ Never divide the equation by s.
 
 **When there is one single answer.** Each eta_back is 0 or more: always one answer. An eta_back below 0: one answer if `J_i > n * |eta_back| * M_ii`, where n is the number of moving joints in the same tree. Reason: M is at most n times its diagonal. If the condition fails: pas vérifié « La vis peut se coincer pendant la descente ». Test: 9,000 random cases inside the conditions have one answer each, and the sweeps found it each time with at most 109 sweeps. Of 4,500 cases with holding screws and no condition, 1,087 had no answer and 1,209 had several.
 
+**What S2.6 fixed.** A screw that holds alone and moves outside the condition gives no number, also when the search finds one. When it stands still, the answer is good to use. The loss of a transmission does not count in the shock on a stop. In two stages, a last stage that holds alone holds the whole: `eta_back = eta_back of the last / eta of the first`.
+
 **Limits.** Loss in series multiplies. One motor that drives 2 to 4 joints with loss: try each state; if not exactly one fits, pas vérifié. Two motors on one joint, and a differential: refused with the reason.
 
 **Forbidden shortcut:** friction calculated from the load of the last pass. It gives 2.79 m for a true 3.81 m, and smaller steps do not show the fault (case 12).
@@ -171,6 +174,20 @@ Level 2 uses a perfect driver, limited by the strength of the motor. With the wa
 - keep u inside `v1 +- sqrt(2 * a * gap)`, where a is the largest wanted acceleration. So the part can brake in time.
 
 Do not aim at `2 * e / h - v`. That form changes the sign of an error at each step.
+
+What S2.6 fixed:
+
+- The driver aims one time in each full step, and its speed goes in a straight line. A driver that aims again after each cut never lets the instant of the cut settle.
+- The wanted place and speed are those of the end of the step, also when a corner of the order is inside the step.
+- The share of a motor comes from the wanted motion, with no calculation in time. The lag comes from the calculated motion.
+- The lag of a motor that is too weak settles slowly: half the step halves the error. The leg of case 25 needs about 0.13 ms for each step on the PC. The query (S3.6) must look at the share first, because it is much faster.
+- A share within 1e-4 of the whole motor, or above it, never gives bon.
+- The caller gives the instants and the shortest time of the outside forces also to the share. The list of efforts has at least 32 points in each turn, 16 in each part of an order and 8 in the shortest change outside. An effort is never too low, and at most 1/100 of the highest effort too high. More than 2^20 points give no list.
+- Above its free speed, a motor brakes with its line only. A curve that stops at a speed says nothing above this speed, also for a brake.
+- The first and the last place are held. The word counts the effort before the order and after it. After « relâche » for all the motors, nothing is held. When only some motors are released, the result is pas vérifié.
+- Waits for S3.6: the query must read the times of the outside forces in the forces themselves. A force that changes in time, with no time given, can give a false bon.
+- The state of the numbers goes with the result. An unconfirmed number gives pas vérifié, and a supposed one never gives bon.
+- A lag below 1e-9 rad or m is a rounding, not a lag.
 
 A result says « réglage du moteur » in the line of things not counted. The word bon speaks of strength and speed only.
 
@@ -218,7 +235,9 @@ If one fails: pas vérifié. No other word is possible. The limits 8, 2,000, 2^1
 
 Each uncertain value has a low and a high: mass of a print, friction, efficiency, rotor inertia, stall effort, no-load speed. When a sheet gives no tolerance for the motor, use 10 % on stall and on no-load speed. Reason: a sheet of the same servo family and a sheet of a motor maker give 10 %.
 
-With k uncertain values, calculate 2k + 3 runs: the middle, each value alone at its low and high, all values bad together, all values good together. The app names the value alone that changes the result most.
+With k uncertain values, calculate 2k + 1 + 2^k runs: the middle, each value alone at its low and high, and each combination of lows and highs. The app names the value alone that changes the result most.
+
+What S2.6 fixed: the first text had 2k + 3 runs, with all values bad together and all values good together. Nobody can say which side of a value is the bad one: a large rotor helps a brake and is bad for a start. So each combination has its run. More than 10 values give pas vérifié, and the caller must then put values together. A value with one number for the low and the high is not uncertain, or nobody gave its two sides. It never gives bon.
 
 A sheet measured at the output already holds the friction of the gears. Then friction is 0 at the low end and the known value at the high end. A bare motor uses its full friction.
 
@@ -229,7 +248,7 @@ Judge each motor on its own. The card shows the worst. Apply the rules in this o
 | Order | Condition | Word |
 |---|---|---|
 | 1 | a self check fails, a limit of the calculation is reached, a needed value is missing, or a part of the machine is not calculated and could change the answer | pas vérifié, with the name of the cause |
-| 2 | each of the 2k + 3 runs fails | refusé |
+| 2 | each run of section 3.13 fails | refusé |
 | 3 | at least one run fails | ça dépend, with the value that decides |
 | 4 | no run fails, but an effort is above the low side of the limit with no end (section "Effort in time"), a value is supposed, or the lag needs his choice | ça dépend, with the reason |
 | 5 | all the rest | bon |

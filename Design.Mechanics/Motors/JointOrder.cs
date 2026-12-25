@@ -1,0 +1,104 @@
+using Design.Mechanics.Motion;
+
+namespace Design.Mechanics.Motors;
+
+// What the program wants from one motor, part after part (docs/design/sheets/pieces-reliees.md, section 3.11). A move has three equal parts of time: it
+// speeds up, it goes at one speed, it brakes. The last part has no end: the motor holds the place, keeps the speed or stays released.
+// A program that waits for a late part, or for a sensor, is not here: each instant is known before the calculation.
+public sealed class JointOrder
+{
+    private enum Kind
+    {
+        Place,
+        Speed,
+        Released,
+    }
+
+    // From and To are places. For a speed, To is the speed.
+    private sealed record Part(double Start, double End, Kind Kind, double From, double To);
+
+    private readonly Part[] parts;
+
+    private JointOrder(params Part[] parts) => this.parts = parts;
+
+    public static JointOrder Hold(double place) => new(new Part(0, 0, Kind.Place, place, place));
+
+    // "Va à".
+    public JointOrder GoTo(double place, double duration)
+    {
+        if (parts[^1].Kind != Kind.Place)
+            throw new InvalidOperationException("After a speed or a release, nobody knows the place where the move starts.");
+        return Then(duration, Kind.Place, parts[^1].To, place);
+    }
+
+    public JointOrder Wait(double duration) => GoTo(parts[^1].To, duration);
+
+    // "Tourne à". The speed 0 is "arrête".
+    public JointOrder Turn(double speed, double duration) => Then(duration, Kind.Speed, 0, speed);
+
+    // "Relâche": the motor gives nothing, and its friction and its rotor stay.
+    public JointOrder Release(double duration) => Then(duration, Kind.Released, 0, 0);
+
+    private JointOrder Then(double duration, Kind kind, double from, double to)
+    {
+        if (!(duration > 0 && double.IsFinite(duration + to)))
+            throw new ArgumentException("An order takes more than 0 s, and it has a number.");
+        return new([.. parts, new(parts[^1].End, parts[^1].End + duration, kind, from, to)]);
+    }
+
+    // The same order, slower or faster.
+    public JointOrder Times(double times) =>
+        new([.. parts.Select(part => part with { Start = part.Start * times, End = part.End * times, To = part.Kind == Kind.Speed ? part.To / times : part.To })]);
+
+    // The instants when the order changes at once. Each one must be the limit of a step.
+    public IEnumerable<double> Instants => parts.SelectMany(part => Moves(part)
+        ? new[] { part.Start + (part.End - part.Start) / 3, part.Start + (part.End - part.Start) / 3 * 2, part.End } : [part.End]).Where(time => time > 0);
+
+    // The planned ends of the moves.
+    public IEnumerable<double> Ends => parts.Where(Moves).Select(part => part.End);
+
+    public double LargestAcceleration => parts.Where(Moves).Select(part => Math.Abs(AccelerationOf(part))).DefaultIfEmpty(0).Max();
+
+    private static bool Moves(Part part) => part.Kind == Kind.Place && part.From != part.To;
+
+    private static double AccelerationOf(Part part) => 4.5 * (part.To - part.From) / ((part.End - part.Start) * (part.End - part.Start));
+
+    // The place, the speed and the acceleration that the order wants, with the part of the order that has the instant inside. So the caller can read each
+    // side of a corner. Null: the order gives no place then.
+    public JointMotion? Wanted(double time, double inside)
+    {
+        var part = PartWith(inside);
+        if (part.Kind != Kind.Place)
+            return null;
+        if (!Moves(part) || inside >= part.End)
+            return new(part.To, 0, 0);
+        var (acceleration, third) = (AccelerationOf(part), (part.End - part.Start) / 3);
+        return inside < part.Start + third
+            ? new(part.From + acceleration * (time - part.Start) * (time - part.Start) / 2, acceleration * (time - part.Start), acceleration)
+            : inside < part.Start + 2 * third
+                ? new(part.From + acceleration * third * (time - part.Start - third / 2), acceleration * third, 0)
+                : new(part.To - acceleration * (part.End - time) * (part.End - time) / 2, acceleration * (part.End - time), -acceleration);
+    }
+
+    // The driver of the motor (section 3.10): the speed that it aims at for the end of a step. The gap is what stays at the end of the step if the joint
+    // comes to the wanted speed. The driver closes it in one step, but never faster than a brake of the largest wanted acceleration can stop on the place. Null: the
+    // motor is released.
+    internal double? Aim(double time, double step, double value, double speed)
+    {
+        // The kind of the order is that of the middle of the step. A corner of the shape can be inside the step, so the end gives the wanted place.
+        var (middle, end) = (PartWith(time + step / 2), time + step);
+        if (middle.Kind != Kind.Place)
+            return middle.Kind == Kind.Speed ? middle.To : null;
+        var wanted = Wanted(end, PartWith(end).Kind == Kind.Place ? end : time + step / 2)!.Value;
+        var gap = wanted.Value - value - step * ((speed + wanted.Speed) / 2);
+        if (Math.Abs(gap) <= Rounding * (1 + Math.Abs(wanted.Value)))
+            return wanted.Speed;
+        var (size, brake) = (Math.Abs(gap), LargestAcceleration * step);
+        var more = brake > 0 ? Math.Min(size / step, (Math.Sqrt(brake * brake + 8 * LargestAcceleration * size) - brake) / 2) : size / step;
+        return wanted.Speed + (gap > 0 ? more : -more);
+    }
+
+    private const double Rounding = 1e-14;
+
+    private Part PartWith(double inside) => parts.FirstOrDefault(part => inside < part.End) ?? parts[^1];
+}
