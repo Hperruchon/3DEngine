@@ -18,9 +18,11 @@ writes:
     - Design.Mechanics/Motors/LowAndHighRuns.cs
     - Design.Mechanics/Motors/MotorLoad.cs
     - Design.Mechanics/Motors/MotorSheet.cs
+    - Design.Mechanics/Motors/OutsideTimes.cs
     - Design.Mechanics/Motors/SpeedLine.cs
     - Design.Mechanics/Motors/Transmission.cs
     - Design.Tests/Mechanics/GearedPushesTests.cs
+    - Design.Tests/Mechanics/MotorLimitsTests.cs
     - Design.Tests/Mechanics/MotorTests.cs
     - Design.Tests/Mechanics/MotorWordTests.cs
   modify:
@@ -32,6 +34,7 @@ writes:
     - docs/INDEX.md
     - docs/design/lane/done.json
     - docs/design/sheets/pieces-reliees.md
+    - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
@@ -83,12 +86,13 @@ missing value or an unknown decides.
 
 ## Progress
 
-- 2026-12-25: the task is open. The motors, their orders, the words, the cases and the judges exist. Case 42 found a fault of the driver: at a corner of an order inside a step, it aimed at a wrong place. It is corrected. Of 32 planted errors, 32 make a test fail. Left: the review, the lists, the checks.
+- 2026-12-25: the task is open. The motors, their orders, the words, the cases and the judges exist. Case 42 found a fault of the driver: at a corner of an order inside a step, it aimed at a wrong place. It is corrected. Of 30 planted errors, 30 make a test fail.
+- 2026-12-25: a reviewer found four high, four medium and two low errors. A short push from outside was not seen, the state of the numbers was lost, « all values bad together » can miss the bad side, and a peak of the effort could fall between two points. All ten are corrected, and each has a test. Of 48 planted errors, 48 make a test fail. Left: the second look, the lists, the checks.
 
 ## Outcome
 Status: Active
 
 ## Method
 Mechanical: the formulas of the sheet, the tests of the cases, the lists, the roadmap, the ledger.
-Judgement:  the driver of a motor aims once in each step.
+Judgement:  the driver of a motor aims once in each step. Each combination of low and high values has its run, not the two that the sheet gave.
 Weakest:    the lag of a motor that is too weak settles slowly.

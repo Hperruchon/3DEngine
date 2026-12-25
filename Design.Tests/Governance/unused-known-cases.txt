@@ -232,12 +232,12 @@ Design.Mechanics.Motors.LowAndHighRuns : used by row S3.6
 Design.Mechanics.Motors.MotorLoad : used by row S3.6
 Design.Mechanics.Motors.MotorRow : used by row S3.6
 Design.Mechanics.Motors.MotorSheet : used by row S3.6
+Design.Mechanics.Motors.OutsideTimes : used by row S3.6
 Design.Mechanics.Motors.RunWord : used by row S3.6
 Design.Mechanics.Motors.ShortEffort : used by row S3.6
 Design.Mechanics.Motors.SpeedLine : used by row S3.6
 Design.Mechanics.Motors.TimedLimit : used by row S3.6
 Design.Mechanics.Motors.Transmission : used by row S3.6
-Design.Mechanics.Motors.UncertainNumber : used by row S3.6
 Design.Mechanics.SymmetricMatrix : used by row S3.6
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion : used by row S3.6

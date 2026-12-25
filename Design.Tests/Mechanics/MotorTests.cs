@@ -27,7 +27,7 @@ public class MotorTests
         return new(joint, side, atJoint, order, ValueState.Typed);
     }
 
-    private static MotionStep With(LinkedParts linked, params JointMotor[] motors) => new(linked, [], [], motors: motors);
+    internal static MotionStep With(LinkedParts linked, params JointMotor[] motors) => new(linked, [], [], motors: motors);
 
     private static StepResult Step(MotionStep motion, MotionState state, double step = 1e-6)
     {
@@ -154,7 +154,7 @@ public class MotorTests
     [Fact]
     public void A_Carriage_Does_Not_Arrive_In_Case_MOT_14()
     {
-        var (motors, _) = FollowedOrder.Of(Carriage(CarriageOrder), Start([0.04]), 0.5, 5e-5);
+        var (motors, _) = FollowedOrder.Of(Carriage(CarriageOrder), OutsideTimes.None, Start([0.04]), 0.5, 5e-5);
         MotionCase.Judge("MOT-14.json", new() { ["missing at 0.5 s"] = 1000 * motors![0]!.LagAtEnds },
             new Dictionary<string, string> { ["word"] = Verdicts.Token(motors[0]!.Word(null, null)) }, "steady speed", "place at 0.5 s", "arrival");
     }
@@ -184,24 +184,27 @@ public class MotorTests
     // Case MOT-23: an arm of 200 mm on the servo STS3215 at 7.4 V, from level to upright.
     private const double Stall = 1.9123;
     private const double Free = 312.5 * Degree;
-    private static readonly LinkedParts Arm = Row(new(0, -Gravity, 0), (JointKind.Pivot, At(0),
+    internal static readonly LinkedParts Arm = Row(new(0, -Gravity, 0), (JointKind.Pivot, At(0),
         new(new BodyMass(0.0992, new(0.1, 0, 0), new(0, 0, 0.0992 * (0.2 * 0.2 + 0.02 * 0.02) / 12, 0, 0, 0)) + new BodyMass(0.5, new(0.2, 0, 0), default), ValueState.Typed)));
 
-    private static JointMotor Servo(JointOrder order, double strength = 1, double friction = 0.05, double rotor = 0.024, int joint = 0, double stall = Stall) =>
+    internal static JointMotor Servo(JointOrder order, double strength = 1, double friction = 0.05, double rotor = 0.024, int joint = 0, double stall = Stall) =>
         new(joint, new(rotor, friction), SpeedLine.Of(strength * stall, strength * Free), order, ValueState.Typed);
 
     private static JointOrder Up(double duration) => JointOrder.Hold(0).GoTo(Math.PI / 2, duration);
 
     private static MotorLoad LoadOf(MotionStep motion, double end, int joint = 0)
     {
-        var loads = MotorLoad.Of(motion, end, out var fault);
+        var loads = MotorLoad.Of(motion, OutsideTimes.None, end, out var fault);
         Assert.Null(fault);
         return loads![joint]!;
     }
 
-    private static FollowedOrder Follow(LinkedParts linked, double end, double margin, params JointMotor[] motors)
+    private static FollowedOrder Follow(LinkedParts linked, double end, double margin, params JointMotor[] motors) =>
+        Follow(With(linked, motors), OutsideTimes.None, end, margin, [.. motors.Select(motor => motor.Order.Wanted(0, 0)!.Value.Value)]);
+
+    internal static FollowedOrder Follow(MotionStep motion, OutsideTimes outside, double end, double margin, params double[] first)
     {
-        var (follows, fault) = FollowedOrder.Of(With(linked, motors), Start([.. motors.Select(motor => motor.Order.Wanted(0, 0)!.Value.Value)]), end, margin);
+        var (follows, fault) = FollowedOrder.Of(motion, outside, Start(first), end, margin);
         Assert.Null(fault);
         return follows![^1]!;
     }
@@ -343,7 +346,7 @@ public class MotorTests
         var steady = Limit(effort => Acceleration(Of(1e-6, effort), 0.001) > 0);
         Assert.Null(Of(5e-7, 0.03).Next(Start([0], [0.001]), 1e-5, out var fault));
         Assert.Equal(MotionFault.Jams, fault);
-        var (follow, reason) = FollowedOrder.Of(With(Sliding(5, Gravity), Motor(screw, Small.Line, 5e-7, JointOrder.Hold(0).GoTo(0.01, 1))), Start([0]), 1, 1e-4);
+        var (follow, reason) = FollowedOrder.Of(With(Sliding(5, Gravity), Motor(screw, Small.Line, 5e-7, JointOrder.Hold(0).GoTo(0.01, 1))), OutsideTimes.None, Start([0]), 1, 1e-4);
         Assert.Equal((null, MotionFault.Jams), (follow, reason));
         MotionCase.Judge("MOT-40.json", new()
         {
@@ -387,9 +390,9 @@ public class MotorTests
     }
 
     // The three uncertain numbers of the servo: its strength, its friction and its rotor.
-    private static readonly UncertainNumber[] Spread =
+    private static readonly LowHigh[] Spread =
     [
-        new(new(0.9, 1, 1.1, ValueState.Sheet), LowIsBad: true), new(new(0, 0.05, 0.1, ValueState.Sheet), LowIsBad: false), new(new(0.022, 0.024, 0.026, ValueState.Sheet), LowIsBad: false),
+        new(0.9, 1, 1.1, ValueState.Sheet), new(0, 0.05, 0.1, ValueState.Sheet), new(0.022, 0.024, 0.026, ValueState.Sheet),
     ];
 
     [Fact]
@@ -408,8 +411,8 @@ public class MotorTests
             ["friction 0.1: lag"] = runs.Runs[4].Worst,
             ["rotor 0.022: lag"] = runs.Runs[5].Worst,
             ["rotor 0.026: lag"] = runs.Runs[6].Worst,
-            ["all bad: lag"] = runs.Runs[7].Worst,
-            ["all good: lag"] = runs.Runs[8].Worst,
+            ["all bad: lag"] = runs.Runs[7 + 0b110].Worst,
+            ["all good: lag"] = runs.Runs[7 + 0b001].Worst,
             ["all bad, 1.5 s: lag"] = LagOfTheArm(1.5, 0.9, 0.1, 0.026),
         }, new Dictionary<string, string> { ["word"] = Verdicts.Token(runs.Word) });
         Assert.Equal(0, runs.Decides);
@@ -462,9 +465,9 @@ public class MotorTests
     private static RunWord LegRun(double[] numbers, double duration, double margin)
     {
         var motion = With(Leg, LegMotors(duration, numbers[0], numbers[1], numbers[2], 1));
-        var (follows, fault) = FollowedOrder.Of(motion, Start([-95 * Degree, -30 * Degree]), duration, margin * Degree);
+        var (follows, fault) = FollowedOrder.Of(motion, OutsideTimes.None, Start([-95 * Degree, -30 * Degree]), duration, margin * Degree);
         Assert.Null(fault);
-        var efforts = MotorLoad.Of(motion, duration, out _)!.Select(load => EffortInTime.Word(load!.Efforts, NoEnd, Timed, noEnd: false));
+        var efforts = MotorLoad.Of(motion, OutsideTimes.None, duration, out _)!.Select(load => EffortInTime.Word(load!.Efforts, NoEnd, Timed, noEnd: false));
         return new(Verdicts.Worst([.. follows!.Select(follow => follow!.Word(null, 0.5 * Degree)), .. efforts]), follows!.Max(follow => follow!.Share!.Value));
     }
 
@@ -520,10 +523,10 @@ public class MotorTests
             numbers.AddRange([.. step.End.Values, .. step.End.Speeds, .. step.Motors.OfType<double>(), step.Work.Motors, step.Work.Friction]);
             state = step.End;
         }
-        var (follows, fault) = FollowedOrder.Of(Of(JointOrder.Hold(0).GoTo(0.2, 0.2)), Start([0, 0, 0.1]), 0.2, 0.01);
+        var (follows, fault) = FollowedOrder.Of(Of(JointOrder.Hold(0).GoTo(0.2, 0.2)), OutsideTimes.None, Start([0, 0, 0.1]), 0.2, 0.01);
         Assert.Null(fault);
         numbers.AddRange(follows!.SelectMany(follow => new[] { follow!.LargestLag, follow.LagAtEnds, follow.StuckAtEnds, follow.Share!.Value }));
         var hash = Convert.ToHexString(SHA256.HashData(numbers.SelectMany(BitConverter.GetBytes).ToArray()));
-        Assert.True(hash == "AA27DC0CB23BF7BD54BCE2FACDA81F9F018588A88A4FAABF039A25937F552264", $"The results changed: {hash}");
+        Assert.True(hash == "ED05FA7E7A1448088389066392EAEA113F078B3ACCC96090227FAFA3C36ADD34", $"The results changed: {hash}");
     }
 }

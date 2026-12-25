@@ -3,89 +3,148 @@ using Design.Mechanics.Motion;
 namespace Design.Mechanics.Motors;
 
 // What the wanted motion asks from one motor (docs/design/sheets/pieces-reliees.md, sections 3.5 and 3.11). It does not say what the motor does: a motor that is
-// asked for more than its limit comes late.
+// asked for more than its limit comes late. The motor also holds the first place before the motion, and the last place after it.
 //
 // Share    how much of the motor it takes at the worst instant: 1 is the limit. Null: the line does not say what the motor gives at a speed of the motion.
 // Highest  the highest effort at the joint.
-// Efforts  the efforts one after the other, with the time of each one.
+// Efforts  the efforts one after the other, with the time of each one. An effort is never too low, and at most 1/100 of the highest one too high.
 public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(double Effort, double Seconds)> Efforts)
 {
-    // The points in each part of the motion, and in each closer look at a highest point. A look keeps the two sides of its best point, so it becomes 8 times
-    // shorter, and the error of a smooth top 64 times smaller.
+    // The smallest number of parts between two instants, and in each closer look at a highest point. A look keeps the two sides of its best point, so it becomes
+    // 8 times shorter, and the error of a smooth top 64 times smaller.
     private const int Points = 16;
     private const int Looks = 3;
 
-    // A part whose highest point is below this part of the highest one of the motion gets no closer look.
+    // The effort goes up and down at most 2 times in a turn of one joint. So each top has 16 points.
+    private const double PointsForEachTurn = 32;
+
+    // For an outside force that changes little by little.
+    private const double PointsForEachChange = 8;
+
+    private const double MostPoints = 1 << 20;
+
+    // A top below this part of the highest one of the motion gets no closer look.
     private const double Close = 0.9;
 
     // How exact a share is, after the closer looks.
     internal const double ShareError = 1e-5;
 
+    // Two points one after the other have efforts that differ at most by this part of the highest one.
+    private const double EffortStep = 1.0 / 100;
+
+    // Below this part of the blocked effort, an effort is a rounding.
+    private const double NoEffort = 1e-6;
+
+    private const double SameTime = 1e-9;
+
+    // At a limit, an outside force has the value of one of its two sides. The first and the last point are this part of the time inside the limits.
+    private const double Inside = 1e-12;
+
+    private sealed record Point(double Time, (double Effort, double? Share)[] Joints);
+
     // The load of each joint for the orders of the motors, from 0 s to the end. A joint with no motor has null. Null with the reason: see MotionStep.Needed.
-    public static MotorLoad?[]? Of(MotionStep motion, double end, out MotionFault? fault)
+    public static MotorLoad?[]? Of(MotionStep motion, OutsideTimes outside, double end, out MotionFault? fault)
     {
-        fault = null;
         MotionFault? reason = null;
         var motors = motion.Motors;
-        double[] limits = Limits(motors, end);
-        (double Effort, double? Share)[]? At(double time, double inside)
+        List<Point> At(double inside, params IEnumerable<double> times)
         {
-            if (motion.Needed(time, inside, out var here) is not { } needed)
+            var points = new List<Point>();
+            foreach (var time in times)
             {
-                reason = here;
-                return null;
+                if (motion.Needed(time, inside, out var here) is not { } needed)
+                {
+                    reason = here;
+                    break;
+                }
+                points.Add(new(time, [.. needed.Select((joint, i) => (joint.Effort, motors[i]?.Share(joint.Effort, joint.Motion.Speed)))]));
             }
-            return [.. needed.Select((joint, i) => (joint.Effort, motors[i]?.Share(joint.Effort, joint.Motion.Speed)))];
+            return points;
         }
 
-        var parts = new List<(double From, double To, (double Effort, double? Share)[][] Points)>();
-        for (var i = 1; i < limits.Length; i++)
+        double Turns(double from, double to, double inside) =>
+            motors.Sum(motor => motor?.Order is { } order && order.Wanted(from, inside) is { } one && order.Wanted(to, inside) is { } two ? Math.Abs(two.Value - one.Value) : 0) / (2 * Math.PI);
+
+        double[] limits = Limits(motors, outside, end);
+        var parts = new List<(double Inside, List<Point> Points)> { (-end, At(-end, 0)) };
+        for (var i = 1; i < limits.Length && reason is null; i++)
         {
             var (from, to) = (limits[i - 1], limits[i]);
-            var points = new (double, double?)[Points + 1][];
-            for (var k = 0; k <= Points; k++)
-            {
-                if (At(from + (to - from) * k / Points, (from + to) / 2) is not { } point)
-                {
-                    fault = reason;
-                    return null;
-                }
-                points[k] = point;
-            }
-            parts.Add((from, to, points));
+            var (inside, little) = ((from + to) / 2, Inside * (to - from));
+            (from, to) = (from + little, to - little);
+            var count = Math.Ceiling(Math.Max(Points, Math.Max(PointsForEachTurn * Turns(from, to, inside), PointsForEachChange * (to - from) / outside.Shortest)));
+            if (count <= MostPoints)
+                parts.Add((inside, At(inside, Between(from, to, (int)count))));
+            else
+                reason = MotionFault.TooFast;
         }
+        if (reason is null)
+            parts.Add((2 * end, At(end * (1 + 2 * SameTime), end)));
 
-        double Largest(int joint, Func<(double Effort, double? Share), double> number)
+        // A closer look at each top of the effort and of the share. All its points stay.
+        int[] driven = [.. Enumerable.Range(0, motors.Count).Where(joint => motors[joint] is not null)];
+        var tops = driven.SelectMany(joint => new Func<Point, double>[] { point => Math.Abs(point.Joints[joint].Effort), point => point.Joints[joint].Share ?? double.PositiveInfinity });
+        var looked = parts.Select(part => new List<Point>(part.Points)).ToList();
+        foreach (var number in reason is null ? tops : [])
         {
-            var most = parts.Max(part => part.Points.Max(point => number(point[joint])));
-            var largest = most;
-            foreach (var (from, to, points) in parts.Where(part => part.Points.Max(point => number(point[joint])) >= Close * most))
+            var least = Close * parts.Max(part => part.Points.Max(number));
+            foreach (var ((inside, points), all) in parts.Zip(looked))
             {
-                var (low, high, inside) = (from, to, (from + to) / 2);
-                double[] numbers = [.. points.Select(point => number(point[joint]))];
-                for (var look = 0; look < Looks; look++)
+                double[] numbers = [.. points.Select(number)];
+                for (var k = 0; k < numbers.Length && numbers.Length > 1; k++)
                 {
-                    var best = Array.IndexOf(numbers, numbers.Max());
-                    var size = (high - low) / Points;
-                    (low, high) = (low + size * Math.Max(best - 1, 0), low + size * Math.Min(best + 1, Points));
-                    numbers = [.. Enumerable.Range(0, Points + 1).Select(k => number(At(low + (high - low) * k / Points, inside)![joint]))];
-                    largest = Math.Max(largest, numbers.Max());
+                    if (numbers[k] < least || k > 0 && numbers[k] <= numbers[k - 1] || k < numbers.Length - 1 && numbers[k] < numbers[k + 1])
+                        continue;
+                    var (near, best) = (points, k);
+                    for (var look = 0; look < Looks && reason is null; look++)
+                    {
+                        near = At(inside, Between(near[Math.Max(best - 1, 0)].Time, near[Math.Min(best + 1, near.Count - 1)].Time, Points));
+                        all.AddRange(near);
+                        best = near.Count == 0 ? 0 : near.IndexOf(near.MaxBy(number)!);
+                    }
                 }
             }
-            return largest;
         }
 
+        // More points where an effort changes much from one point to the next one.
+        double[] steps = [.. motors.Select((motor, joint) => motor is null || reason is not null ? double.PositiveInfinity
+            : EffortStep * Math.Max(looked.Max(points => points.Max(point => Math.Abs(point.Joints[joint].Effort))), NoEffort * motor.Line.Stall))];
+        var efforts = new List<Point[]>();
+        foreach (var ((inside, _), points) in parts.Zip(looked))
+        {
+            Point[] now = [.. points.DistinctBy(point => point.Time).OrderBy(point => point.Time)];
+            while (reason is null)
+            {
+                double[] middles = [.. now.Zip(now.Skip(1)).Where(pair => pair.Second.Time - pair.First.Time > SameTime * end
+                    && driven.Any(joint => Math.Abs(Math.Abs(pair.First.Joints[joint].Effort) - Math.Abs(pair.Second.Joints[joint].Effort)) > steps[joint]))
+                    .Select(pair => (pair.First.Time + pair.Second.Time) / 2)];
+                if (middles.Length == 0)
+                    break;
+                now = [.. now.Concat(At(inside, middles)).OrderBy(point => point.Time)];
+            }
+            efforts.Add(now);
+        }
+
+        fault = reason;
+        if (reason is not null)
+            return null;
+        var every = efforts.SelectMany(points => points).ToList();
+        IEnumerable<(double, double)> InTime(Point[] points, int joint) => points.Length == 1
+            ? [(points[0].Joints[joint].Effort, 0)]
+            : points.Zip(points.Skip(1), (one, two) => (Math.Abs(one.Joints[joint].Effort) > Math.Abs(two.Joints[joint].Effort) ? one.Joints[joint].Effort : two.Joints[joint].Effort, two.Time - one.Time));
         return [.. motors.Select((motor, joint) => motor is null ? null : new MotorLoad(
-            parts.Any(part => part.Points.Any(point => point[joint].Share is null)) ? null : Largest(joint, point => point.Share ?? double.PositiveInfinity),
-            Largest(joint, point => Math.Abs(point.Effort)),
-            [.. parts.SelectMany(part => part.Points.Zip(part.Points.Skip(1), (one, two) => (Math.Abs(one[joint].Effort) > Math.Abs(two[joint].Effort) ? one[joint].Effort : two[joint].Effort, (part.To - part.From) / Points)))]))];
+            every.Any(point => point.Joints[joint].Share is null) ? null : every.Max(point => point.Joints[joint].Share),
+            every.Max(point => Math.Abs(point.Joints[joint].Effort)),
+            [.. efforts.SelectMany(points => InTime(points, joint))]))];
     }
 
-    // The instants from 0 s to the end when an order changes at once.
-    internal static double[] Limits(IEnumerable<JointMotor?> motors, double end)
+    private static IEnumerable<double> Between(double from, double to, int count) => Enumerable.Range(0, count + 1).Select(k => from + (to - from) * k / count);
+
+    // The instants from 0 s to the end when an order or an outside force changes at once.
+    internal static double[] Limits(IEnumerable<JointMotor?> motors, OutsideTimes outside, double end)
     {
         var limits = new List<double> { 0 };
-        foreach (var time in motors.OfType<JointMotor>().SelectMany(motor => motor.Order.Instants).Append(end).Order())
+        foreach (var time in motors.OfType<JointMotor>().SelectMany(motor => motor.Order.Instants).Concat(outside.Instants).Append(end).Order())
         {
             // Two motors that change at the same time can have two numbers for it, a rounding apart.
             if (time > limits[^1] + SameTime * end && time <= end)
@@ -95,6 +154,4 @@ public sealed record MotorLoad(double? Share, double Highest, IReadOnlyList<(dou
             limits[^1] = Math.Max(limits[^1], end);
         return [.. limits];
     }
-
-    private const double SameTime = 1e-9;
 }

@@ -108,7 +108,7 @@ public class MotorWordTests
     {
         // The arm goes down slowly and stays there.
         var order = JointOrder.Hold(Math.PI / 2).GoTo(0, 60).Wait(1);
-        var load = MotorLoad.Of(new MotionStep(Arm, [], [], motors: [Motor(order)]), 61, out _)![0]!;
+        var load = MotorLoad.Of(new MotionStep(Arm, [], [], motors: [Motor(order)]), OutsideTimes.None, 61, out _)![0]!;
         var effort = Math.Abs(load.Efforts[^1].Effort);
         MotionCase.Judge("MOT-36.json", new() { ["effort, level"] = effort, ["part of the rated effort"] = effort / Servo.RatedEffort!.Value },
             new Dictionary<string, string> { ["no duration: word"] = Held(effort, false, Servo), ["with no end: word"] = Held(effort, true, Servo) });
@@ -155,12 +155,12 @@ public class MotorWordTests
             Motor(JointOrder.Hold(-95 * Degree).GoTo(-55 * Degree, 0.4).GoTo(-95 * Degree, 0.4)) with { Side = new(rotor, 0.05) },
             Motor(JointOrder.Hold(-30 * Degree).GoTo(-70 * Degree, 0.2).GoTo(-30 * Degree, 0.2).Wait(0.4), 1) with { Side = new(rotor, 0.05) },
         ];
-        double Share(double rotor) => MotorLoad.Of(new MotionStep(leg, [], [], motors: Motors(rotor)), 0.8, out _)![1]!.Share!.Value;
-        var runs = LowAndHighRuns.Of([new(new(null, null, null, ValueState.Unknown), LowIsBad: false)], numbers => new(Verdict.Good, Share(numbers[0])));
+        double Share(double rotor) => MotorLoad.Of(new MotionStep(leg, [], [], motors: Motors(rotor)), OutsideTimes.None, 0.8, out _)![1]!.Share!.Value;
+        var runs = LowAndHighRuns.Of([new(null, null, null, ValueState.Unknown)], numbers => new(Verdict.Good, Share(numbers[0])));
         MotionCase.Judge("MOT-26.json", new() { ["share of the knee"] = 100 * Share(0) }, new Dictionary<string, string> { ["word"] = Word(runs.Word) });
         // The same motors with an unknown state give no word in the motion.
         var motion = new MotionStep(leg, [], [], motors: [.. Motors(0).Select(motor => motor with { Status = ValueState.Unknown })]);
-        Assert.Equal((null, MotionFault.UnknownValue), FollowedOrder.Of(motion, Start([-95 * Degree, -30 * Degree]), 0.8, 0.01));
+        Assert.Equal((null, MotionFault.UnknownValue), FollowedOrder.Of(motion, OutsideTimes.None, Start([-95 * Degree, -30 * Degree]), 0.8, 0.01));
     }
 
     // The word of the efforts against a list of slots of 1 s: the judge looks at each window of the duration of a limit.
@@ -206,15 +206,15 @@ public class MotorWordTests
         for (var i = 0; i < 5000; i++)
         {
             var size = Enumerable.Range(0, 1 + random.Next(4)).Select(_ => 0.05 + random.NextDouble()).ToArray();
-            UncertainNumber[] numbers = [.. size.Select((_, at) => new UncertainNumber(new(1 - random.NextDouble(), 1, 1 + random.NextDouble(), at == 0 && random.Next(9) == 0 ? ValueState.Supposed : ValueState.Sheet), at % 2 == 0))];
+            LowHigh[] numbers = [.. size.Select((_, at) => new LowHigh(1 - random.NextDouble(), 1, 1 + random.NextDouble(), at == 0 && random.Next(9) == 0 ? ValueState.Supposed : ValueState.Sheet))];
             // The number that goes to its limit rises with each bad side, and two numbers together make it worse.
             double Number(double[] values) => values.Select((value, at) => 1 + size[at] * (at % 2 == 0 ? 2 / value : value * value)).Aggregate((a, b) => a * b);
             var limit = Number([.. size.Select(_ => 1.0)]) * (0.4 + 2.2 * random.NextDouble());
             Verdict WordOf(double[] values) => Number(values) <= limit ? Verdict.Good : Verdict.Refused;
             var runs = LowAndHighRuns.Of(numbers, values => new(WordOf(values), Number(values)));
             var corners = Enumerable.Range(0, 1 << size.Length)
-                .Select(corner => WordOf([.. numbers.Select((number, at) => (corner >> at) % 2 == 0 ? number.Value.Low!.Value : number.Value.High!.Value)])).ToHashSet();
-            var expected = corners.Count == 2 || corners.Contains(Verdict.Good) && numbers[0].Value.State == ValueState.Supposed ? Verdict.Depends : corners.Single();
+                .Select(corner => WordOf([.. numbers.Select((number, at) => (corner >> at) % 2 == 0 ? number.Low!.Value : number.High!.Value)])).ToHashSet();
+            var expected = corners.Count == 2 || corners.Contains(Verdict.Good) && numbers[0].State == ValueState.Supposed ? Verdict.Depends : corners.Single();
             Assert.Equal(expected, runs.Word);
             seen.Add(runs.Word);
         }
@@ -237,8 +237,19 @@ public class MotorWordTests
     [InlineData(0.0, 0.0, 0.0, 1.2, null, null, Verdict.Depends)]
     [InlineData(0.0, 0.0, 0.0, null, null, null, Verdict.NotVerified)]
     [InlineData(double.NaN, 0.0, 0.0, 0.5, null, null, Verdict.NotVerified)]
-    public void A_Lag_Has_The_Word_Of_Its_Two_Limits(double largest, double atEnds, double stuck, double? share, double? gap, double? accepted, Verdict word) =>
-        Assert.Equal(word, new FollowedOrder(largest, atEnds, stuck, 0.001, share).Word(gap, accepted));
+    public void A_Lag_Has_The_Word_Of_Its_Two_Limits(double largest, double atEnds, double stuck, double? share, double? gap, double? accepted, Verdict word)
+    {
+        var follow = new FollowedOrder(largest, atEnds, stuck, 0.001, share, ValueState.Sheet);
+        Assert.Equal(word, follow.Word(gap, accepted));
+        // The state of the numbers never makes a word better.
+        Assert.Equal(word == Verdict.Good ? Verdict.Depends : word, (follow with { Status = ValueState.Supposed }).Word(gap, accepted));
+        Assert.Equal(Verdict.NotVerified, (follow with { Status = ValueState.Unconfirmed }).Word(gap, accepted));
+    }
+
+    // The error of a motion that settles at once is 0, and a rounding is still not a lag.
+    [Fact]
+    public void A_Rounding_Is_Not_A_Lag() =>
+        Assert.Equal((Verdict.Good, Verdict.Depends), (new FollowedOrder(6.7e-16, 6.7e-16, 0, 0, 0.5, ValueState.Sheet).Word(null, null), new FollowedOrder(2e-9, 0, 0, 0, 0.5, ValueState.Sheet).Word(null, null)));
 
     // Two stages: the losses multiply. A last stage that holds alone holds the whole, and the first stage must then be driven down too. The sign says which way
     // the joint goes: a screw, a worm and a gear turn the motion, a rack and a belt do not.
@@ -265,7 +276,7 @@ public class MotorWordTests
     [Fact]
     public void The_Runs_Include_All_The_Bad_Sides_Together()
     {
-        UncertainNumber[] numbers = [new(new(0.9, 1, 1.1, ValueState.Sheet), true), new(new(0.9, 1, 1.1, ValueState.Sheet), false)];
+        LowHigh[] numbers = [new(0.9, 1, 1.1, ValueState.Sheet), new(0.9, 1, 1.1, ValueState.Sheet)];
         Verdict Word(double limit) => LowAndHighRuns.Of(numbers, values => new(values[1] / values[0] <= limit ? Verdict.Good : Verdict.Refused, values[1] / values[0])).Word;
         Assert.Equal((Verdict.Good, Verdict.Depends, Verdict.Refused), (Word(1.23), Word(1.2), Word(0.8)));
     }

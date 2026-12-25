@@ -182,6 +182,11 @@ What S2.6 fixed:
 - The share of a motor comes from the wanted motion, with no calculation in time. The lag comes from the calculated motion.
 - The lag of a motor that is too weak settles slowly: half the step halves the error. The leg of case 25 needs about 0.13 ms for each step on the PC. The query (S3.6) must look at the share first, because it is much faster.
 - A share within 1e-4 of the whole motor, or above it, never gives bon.
+- The caller gives the instants and the shortest time of the outside forces also to the share. The list of efforts has at least 32 points in each turn, 16 in each part of an order and 8 in the shortest change outside. An effort is never too low, and at most 1/100 of the highest effort too high. More than 2^20 points give no list.
+- Above its free speed, a motor brakes with its line only. A curve that stops at a speed says nothing above this speed, also for a brake.
+- The first and the last place are held. The word counts the effort before the order and after it.
+- The state of the numbers goes with the result. An unconfirmed number gives pas vérifié, and a supposed one never gives bon.
+- A lag below 1e-9 rad or m is a rounding, not a lag.
 
 A result says « réglage du moteur » in the line of things not counted. The word bon speaks of strength and speed only.
 
@@ -229,7 +234,9 @@ If one fails: pas vérifié. No other word is possible. The limits 8, 2,000, 2^1
 
 Each uncertain value has a low and a high: mass of a print, friction, efficiency, rotor inertia, stall effort, no-load speed. When a sheet gives no tolerance for the motor, use 10 % on stall and on no-load speed. Reason: a sheet of the same servo family and a sheet of a motor maker give 10 %.
 
-With k uncertain values, calculate 2k + 3 runs: the middle, each value alone at its low and high, all values bad together, all values good together. The app names the value alone that changes the result most.
+With k uncertain values, calculate 2k + 1 + 2^k runs: the middle, each value alone at its low and high, and each combination of lows and highs. The app names the value alone that changes the result most.
+
+What S2.6 fixed: the first text had 2k + 3 runs, with all values bad together and all values good together. Nobody can say which side of a value is the bad one: a large rotor helps a brake and is bad for a start. So each combination has its run. More than 10 values give pas vérifié, and the caller must then put values together. A value with one number for the low and the high is not uncertain, or nobody gave its two sides. It never gives bon.
 
 A sheet measured at the output already holds the friction of the gears. Then friction is 0 at the low end and the known value at the high end. A bare motor uses its full friction.
 
@@ -240,7 +247,7 @@ Judge each motor on its own. The card shows the worst. Apply the rules in this o
 | Order | Condition | Word |
 |---|---|---|
 | 1 | a self check fails, a limit of the calculation is reached, a needed value is missing, or a part of the machine is not calculated and could change the answer | pas vérifié, with the name of the cause |
-| 2 | each of the 2k + 3 runs fails | refusé |
+| 2 | each run of section 3.13 fails | refusé |
 | 3 | at least one run fails | ça dépend, with the value that decides |
 | 4 | no run fails, but an effort is above the low side of the limit with no end (section "Effort in time"), a value is supposed, or the lag needs his choice | ça dépend, with the reason |
 | 5 | all the rest | bon |
