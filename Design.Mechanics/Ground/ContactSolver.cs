@@ -1,0 +1,273 @@
+namespace Design.Mechanics.Ground;
+
+// What one push can be. A contact has three rows: its normal, then its two tangents. Each other push has one row.
+public enum PushKind
+{
+    // It pushes and never pulls, and its friction is at most the coefficient times the push, in each direction the same.
+    Contact,
+
+    // It pushes and never pulls: a stop of a joint, or a wire that is taut.
+    OneSided,
+
+    // It stays between two limits: the dry friction of a joint, or a motor.
+    Bounded,
+}
+
+// Limit is the friction coefficient of a contact, or the largest push of a bounded row in its two directions. A one-sided row has none.
+public readonly record struct Push(PushKind Kind, double Limit = 0)
+{
+    public int Rows => Kind == PushKind.Contact ? 3 : 1;
+}
+
+// Pushes: one number for each row, in N.s or N.m.s. Error: how far the answer is from the law, in m/s or rad/s. Not solved: the numbers have no use,
+// and the caller takes a smaller step or says "not verified".
+public sealed record PushAnswer(double[] Pushes, double Error, int Rounds)
+{
+    // 1e-7 m/s is 0.001 mm in 10 s.
+    public const double LargestError = 1e-7;
+
+    public bool IsSolved => Error <= LargestError;
+}
+
+// Finds all pushes at one instant (ADR-0402, docs/design/sheets/sol-chocs-marche.md, section 6.2). The speed after them is u = W p + b, with W the
+// answer of the machine to each push, and b the speed with no push. The law of a contact: p and u are never negative along the normal, and one of
+// the two is 0; a contact that slips has its whole friction against the slip.
+public static class ContactSolver
+{
+    private const double Aim = 1e-9;
+    private const int MostRounds = 3000;
+
+    // How strongly the loop holds the answer near the limits of the pushes.
+    private const double Weight = 0.1;
+
+    // Start: the pushes of the last step, or null. A machine that stands keeps them.
+    public static PushAnswer Solve(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes, double[]? start = null)
+    {
+        var rows = pushes.Sum(push => push.Rows);
+        if (answers.GetLength(0) != rows || answers.GetLength(1) != rows || speeds.Length != rows || start is not null && start.Length != rows)
+            throw new ArgumentException("The matrix, the speeds and the pushes do not have the same rows.");
+        return rows == 0 ? new([], 0, 0) : new Scaled(answers, speeds, pushes).Solve(start);
+    }
+
+    // The same law with each push divided by its scale and each speed multiplied by it. Each push then has an answer near 1, so a light part and a heavy
+    // part count the same. The three rows of a contact have one scale, so its cone stays round.
+    private sealed class Scaled
+    {
+        private readonly int size;
+        private readonly double[] scale;
+        private readonly double[,] w;
+        private readonly double[] b;
+        private readonly (Push Push, int First)[] blocks;
+
+        public Scaled(double[,] answers, double[] speeds, IReadOnlyList<Push> pushes)
+        {
+            size = speeds.Length;
+            (scale, b, w) = (new double[size], new double[size], new double[size, size]);
+            blocks = new (Push, int)[pushes.Count];
+            var first = 0;
+            for (var block = 0; block < pushes.Count; block++)
+            {
+                blocks[block] = (pushes[block], first);
+                var mean = 0.0;
+                for (var row = first; row < first + pushes[block].Rows; row++)
+                    mean += answers[row, row] / pushes[block].Rows;
+                for (var row = first; row < first + pushes[block].Rows; row++)
+                    scale[row] = 1 / Math.Sqrt(mean);
+                first += pushes[block].Rows;
+            }
+            for (var row = 0; row < size; row++)
+            {
+                b[row] = speeds[row] * scale[row];
+                for (var column = 0; column < size; column++)
+                    w[row, column] = answers[row, column] * (scale[row] * scale[column]);
+            }
+        }
+
+        public PushAnswer Solve(double[]? start)
+        {
+            var best = new double[size];
+            if (start is not null)
+                for (var row = 0; row < size; row++)
+                    best[row] = start[row] / scale[row];
+            var error = Finish(best);
+            // Y: the pushes inside their limits. Z: the speeds. Null: a row that nothing can move, or a number that is not finite.
+            var (y, z, right) = (new double[size], new double[size], new double[size]);
+            var solver = SymmetricSolver.Of(Weighted());
+            var round = 0;
+            var next = 10;
+            while (error > Aim && round < MostRounds && solver is not null)
+            {
+                round++;
+                for (var row = 0; row < size; row++)
+                    right[row] = Weight * y[row] + z[row] - b[row];
+                foreach (var (push, first) in blocks)
+                    if (push.Kind == PushKind.Contact)
+                        right[first] -= push.Limit * Length(z[first + 1], z[first + 2]);
+                var x = solver.Solve(right);
+                for (var row = 0; row < size; row++)
+                    y[row] = x[row] - z[row] / Weight;
+                Project(y);
+                for (var row = 0; row < size; row++)
+                    z[row] -= Weight * (x[row] - y[row]);
+                if (round == next)
+                {
+                    next = round < 160 ? 2 * round : round + 200;
+                    var tried = (double[])y.Clone();
+                    var found = Finish(tried);
+                    if (found < error)
+                        (best, error) = (tried, found);
+                }
+            }
+            for (var row = 0; row < size; row++)
+                best[row] *= scale[row];
+            return new(best, error, round);
+        }
+
+        private double[,] Weighted()
+        {
+            var sum = (double[,])w.Clone();
+            for (var row = 0; row < size; row++)
+                sum[row, row] += Weight;
+            return sum;
+        }
+
+        // Newton steps on what is left of the law. They change the pushes and give their error.
+        private double Finish(double[] p)
+        {
+            var (left, error, square) = Left(p);
+            for (var turn = 0; turn < 12 && error > Aim * 1e-3 && square > 0; turn++)
+            {
+                if (LinearSystem.Solve(Slope(p), left) is not { } step)
+                    break;
+                var found = false;
+                var part = 1.0;
+                for (var halving = 0; halving <= 8 && !found; halving++, part /= 2)
+                {
+                    var tried = new double[size];
+                    for (var row = 0; row < size; row++)
+                        tried[row] = p[row] - part * step[row];
+                    var (leftThen, errorThen, squareThen) = Left(tried);
+                    if (!(squareThen < square))
+                        continue;
+                    found = true;
+                    tried.CopyTo(p, 0);
+                    (left, error, square) = (leftThen, errorThen, squareThen);
+                }
+                if (!found)
+                    break;
+            }
+            return error;
+        }
+
+        // p - projection(p - u), with the friction times the slip added to the speed along the normal. It is 0 for the right pushes only.
+        private (double[] Left, double Error, double Square) Left(double[] p)
+        {
+            var q = Aimed(p, Speeds(p));
+            Project(q);
+            var (error, square) = (0.0, 0.0);
+            for (var row = 0; row < size; row++)
+            {
+                q[row] = p[row] - q[row];
+                error = Math.Max(error, Math.Abs(q[row]) / scale[row]);
+                square += q[row] * q[row];
+            }
+            return (q, double.IsFinite(square) ? error : double.PositiveInfinity, square);
+        }
+
+        private double[] Speeds(double[] p)
+        {
+            var u = (double[])b.Clone();
+            for (var row = 0; row < size; row++)
+                for (var column = 0; column < size; column++)
+                    u[row] += w[row, column] * p[column];
+            return u;
+        }
+
+        private double[] Aimed(double[] p, double[] u)
+        {
+            var q = new double[size];
+            for (var row = 0; row < size; row++)
+                q[row] = p[row] - u[row];
+            foreach (var (push, first) in blocks)
+                if (push.Kind == PushKind.Contact)
+                    q[first] -= push.Limit * Length(u[first + 1], u[first + 2]);
+            return q;
+        }
+
+        // The nearest pushes that the limits permit.
+        private void Project(double[] q)
+        {
+            foreach (var (push, first) in blocks)
+            {
+                if (push.Kind == PushKind.OneSided)
+                    q[first] = Math.Max(0, q[first]);
+                else if (push.Kind == PushKind.Bounded)
+                    q[first] = Math.Clamp(q[first], -push.Limit / scale[first], push.Limit / scale[first]);
+                else
+                {
+                    var (friction, normal, side) = (push.Limit, q[first], Length(q[first + 1], q[first + 2]));
+                    if (side <= friction * normal)
+                        continue;
+                    var pushed = friction * side <= -normal ? 0 : (normal + friction * side) / (1 + friction * friction);
+                    q[first] = pushed;
+                    q[first + 1] *= friction * pushed / side;
+                    q[first + 2] *= friction * pushed / side;
+                }
+            }
+        }
+
+        // The slope of Left: I - P' (I - W - friction x normal row x direction of the slip x W of the tangents). A little on the diagonal, because many
+        // contacts of one flat face have more than one answer.
+        private double[,] Slope(double[] p)
+        {
+            var u = Speeds(p);
+            var q = Aimed(p, u);
+            var inside = new double[size, size];
+            for (var row = 0; row < size; row++)
+                for (var column = 0; column < size; column++)
+                    inside[row, column] = (row == column ? 1 : 0) - w[row, column];
+            var slope = new double[size, size];
+            foreach (var (push, first) in blocks)
+            {
+                if (push.Kind != PushKind.Contact)
+                {
+                    var limit = push.Kind == PushKind.OneSided ? double.PositiveInfinity : push.Limit / scale[first];
+                    if (q[first] > (push.Kind == PushKind.OneSided ? 0 : -limit) && q[first] < limit)
+                        for (var column = 0; column < size; column++)
+                            slope[first, column] = -inside[first, column];
+                    continue;
+                }
+                var slip = Length(u[first + 1], u[first + 2]);
+                if (slip > 0)
+                    for (var column = 0; column < size; column++)
+                        inside[first, column] -= push.Limit * (u[first + 1] * w[first + 1, column] + u[first + 2] * w[first + 2, column]) / slip;
+                var (friction, normal, side) = (push.Limit, q[first], Length(q[first + 1], q[first + 2]));
+                if (side <= friction * normal)
+                {
+                    for (var row = first; row < first + 3; row++)
+                        for (var column = 0; column < size; column++)
+                            slope[row, column] = -inside[row, column];
+                }
+                else if (friction * side > -normal)
+                {
+                    var pushed = (normal + friction * side) / (1 + friction * friction);
+                    var (alongX, alongY) = (q[first + 1] / side, q[first + 2] / side);
+                    for (var column = 0; column < size; column++)
+                    {
+                        var (n, s, t) = (inside[first, column], inside[first + 1, column], inside[first + 2, column]);
+                        var along = alongX * s + alongY * t;
+                        var pushedMore = (n + friction * along) / (1 + friction * friction);
+                        slope[first, column] = -pushedMore;
+                        slope[first + 1, column] = -friction * (pushedMore * alongX + pushed / side * (s - alongX * along));
+                        slope[first + 2, column] = -friction * (pushedMore * alongY + pushed / side * (t - alongY * along));
+                    }
+                }
+            }
+            for (var row = 0; row < size; row++)
+                slope[row, row] += 1 + 1e-10;
+            return slope;
+        }
+
+        private static double Length(double x, double y) => Math.Sqrt(x * x + y * y);
+    }
+}

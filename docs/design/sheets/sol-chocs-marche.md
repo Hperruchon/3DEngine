@@ -139,11 +139,11 @@ Three kinds of rows in one solve:
 
 **Scale.** Multiply each contact by 1 / sqrt(mean of the three diagonal terms of W). Multiply each other row by 1 / sqrt(its diagonal term). Divide the limits of the bounded rows by the same scale.
 
-**Loop (ADMM).** Start with rho = 0.1 and eta = 1e-9, with x, y and z at 0:
+**Loop (ADMM).** rho = 0.1, with y and z at 0:
 1. s = friction x |z tangent|, on the normal row of each cone. It is 0 for the other rows.
-2. Solve (W + (rho + eta) I) x' = -(b + s) + eta x + rho y + z, by Cholesky.
+2. Solve (W + rho I) x' = -(b + s) + rho y + z, with the factor of the first round.
 3. y' = projection of (x' - z / rho). z = z - rho (x' - y').
-4. Each 10 iterations: rho x 3 if the primal error is more than 10 times the dual error. rho / 3 in the opposite case.
+4. Keep rho. The rule that changed it left 38 of 300,000 shocks unsolved, and a fixed rho leaves 18 (S7.1).
 
 **Projection.** Cone: inside, no change; if friction x |t| <= -n, the result is 0; else n' = (n + friction x |t|) / (1 + friction²), and |t'| = friction x n'. One-sided: max(0, value). Bounded: clamp.
 
@@ -152,7 +152,7 @@ Three kinds of rows in one solve:
 - Then try it after 10, 20, 40, 80, 160 iterations of the loop, then each 200.
 - Keep the best result.
 
-**Error.** r = largest value of |p - projection(p - (u + friction x |u tangent| on the normal)/w)| x w, where w is the mean diagonal term. It is a speed. Aim for 1e-9 m/s. Accept 1e-7 m/s: this is 0.001 mm in 10 s. After 3,000 iterations above this limit, halve the step at most 3 times. Then stop with `W-MOTION-NOT-SOLVED`. Never continue in silence.
+**Error.** r = largest value of |p - projection(p - (u + friction x |u tangent| on the normal)/w)| x w, where w is the mean diagonal term of this contact or row. It is a speed. Aim for 1e-9 m/s. Accept 1e-7 m/s: this is 0.001 mm in 10 s. After 3,000 iterations above this limit, halve the step at most 3 times. Then stop with `W-MOTION-NOT-SOLVED`. Never continue in silence.
 
 Results of a prototype in Node.js on this PC:
 
