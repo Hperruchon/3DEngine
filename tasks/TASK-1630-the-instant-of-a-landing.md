@@ -1,7 +1,7 @@
 ---
 id: 1630
 title: The search of the instant of a landing
-status: Active
+status: Done
 phase: S7.6
 opened: 2026-12-26
 depends-on: [1628]
@@ -60,7 +60,7 @@ No point goes into its plane between two steps with no word.
 - [x] GND-13 has each answer.
 - [x] Random machines land in the run when they land with much smaller steps, or the run gives no number.
 - [x] Each planted fault makes a test fail.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range.
 
 ## Progress
 
@@ -73,10 +73,11 @@ No point goes into its plane between two steps with no word.
   `SettledMotion` (S2.6) does not have the first fault: it cuts a step only at an instant of a friction or of a stop, and never makes it half.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.734
 
 ## Method
 Mechanical: the case, the lists, the ledger.
 Judgement:  the lowest gap must settle as each other number does (6.3), with itself as its margin.
 Weakest:    a floor that moves gives no limit of its acceleration. Three instants of the step give it, times two.
 Self-review: the diff was read before the review.
+             The two new types got their line in the list of the code that waits, after the first quick check.
