@@ -91,6 +91,7 @@ public enum InputKey
     // adds its letter.
     C,
     E,
+    G,
     I,
     L,
     N,

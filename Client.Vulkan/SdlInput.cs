@@ -182,6 +182,7 @@ public sealed unsafe class SdlInput
             {
                 SDLK_C => InputKey.C,
                 SDLK_E => InputKey.E,
+                SDLK_G => InputKey.G,
                 SDLK_I => InputKey.I,
                 SDLK_N => InputKey.N,
                 SDLK_O => InputKey.O,

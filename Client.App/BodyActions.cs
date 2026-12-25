@@ -328,6 +328,44 @@ internal sealed class BodyActions(DocumentSession session)
         });
     }
 
+    // Row B2.6: the ribs of « Répéter » go along the longest straight side of the face, and they stand across it. The command takes
+    // this direction in the frame of the part, so the turn of its placement comes off. It gives zero for a face with no side.
+    public (double X, double Y, double Z) LongSide(Guid body, DatumReference face, BodyPlacement? at)
+    {
+        (double X, double Y, double Z) along = default;
+        var longest = 0.0;
+        foreach (var side in Info(body, null)?.Faces.FirstOrDefault(candidate => candidate.Reference == face)?.Outline ?? [])
+        {
+            var (x, y, z) = (side.End.X - side.Start.X, side.End.Y - side.Start.Y, side.End.Z - side.Start.Z);
+            var length = (x * x) + (y * y) + (z * z);
+            if (length > longest)
+                (longest, along) = (length, (x, y, z));
+        }
+
+        if (at is not { } turn)
+            return along;
+        var (u, v, w) = (-turn.Qx, -turn.Qy, -turn.Qz);
+        var (tx, ty, tz) = (2 * ((v * along.Z) - (w * along.Y)), 2 * ((w * along.X) - (u * along.Z)), 2 * ((u * along.Y) - (v * along.X)));
+        return (along.X + (turn.Qw * tx) + ((v * tz) - (w * ty)), along.Y + (turn.Qw * ty) + ((w * tx) - (u * tz)), along.Z + (turn.Qw * tz) + ((u * ty) - (v * tx)));
+    }
+
+    // Row B2.6: one RepeatShape. It returns the reason of a refusal, the warning of a cut rib, or the count of the ribs.
+    public string Ribs(Guid body, DatumReference face, (double X, double Y, double Z) along, double width, double height, double pitch)
+    {
+        var result = session.Apply(new RepeatShapeCommand
+        {
+            BodyId = body, FeatureId = face.FeatureId, Element = face.Element, ItemId = face.ItemId,
+            Shape = RepeatShapeCommand.Rib, Width = width, Height = height, DirectionX = along.X, DirectionY = along.Y, DirectionZ = along.Z, Pitch = pitch, Margin = 0,
+        }).GetAwaiter().GetResult();
+        if (result.Status == CommandStatus.Applied && result.Outputs.TryGet<Guid>("bodyId", out var made))
+            Follow(body, made);
+        if (Rejection(result) is { } refused)
+            return refused;
+        if (result.Diagnostics.FirstOrDefault(diagnostic => diagnostic.Code == DiagnosticCodes.RepeatCut) is { } cut)
+            return ReasonTexts.Line(cut.Code, cut.Message);
+        return result.Outputs.TryGet<long>("copies", out var copies) ? WindowTexts.Say("repeat.made", copies) : string.Empty;
+    }
+
     private string? Make(Guid source, Command command)
     {
         var result = session.Apply(command).GetAwaiter().GetResult();

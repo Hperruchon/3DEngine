@@ -149,7 +149,7 @@ internal sealed unsafe partial class WindowUi
                     commands.Add((EditSketchLabel, () => _actions.Add(new EditSketchAction(sketch.Id))));
                 // Row B2.5 (TASK-0674): « Trou » and « Réunir ». A mesh body takes no part in them.
                 if (!PlaceControls.Mesh(body))
-                    commands.Add((_texts.Get("tool.hole"), () => _actions.Add(new HoleAction(body.Id))));
+                    commands.AddRange([(_texts.Get("tool.hole"), () => _actions.Add(new HoleAction(body.Id))), (_texts.Get("tool.repeat"), () => _actions.Add(new HoleAction(body.Id, true)))]);
                 if (!PlaceControls.Mesh(body) && bodies.Any(other => other.Id != body.Id && other.Visible && !PlaceControls.Mesh(other)))
                     commands.Add((_texts.Get("tool.join"), () => _actions.Add(new JoinAction(body.Id))));
                 // ADR-0199 items 1 and 2 (phase R23, TASK-0497): no move for a body that a joint holds, and "Turn" for the child

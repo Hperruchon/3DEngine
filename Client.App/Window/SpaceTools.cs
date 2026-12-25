@@ -36,6 +36,7 @@ internal sealed class SpaceTools(WindowTexts texts)
         new("new-sphere", Space.Draw, "sphere", 0, "tool.new-sphere"),
         new("new-torus", Space.Draw, "torus", 0, "tool.new-torus"),
         new("hole", Space.Draw, "drill", 6, "tool.hole", 3, InputKey.T),
+        new("repeat", Space.Draw, "repeat", 7, "tool.repeat", 6, InputKey.G),
         new("join", Space.Draw, "join", 0, "tool.join"),
         new("images", Space.Draw, "picture", 0, "tool.images"),
         new("import-stl", Space.Draw, "import", 0, "tool.import-stl"),
@@ -75,7 +76,7 @@ internal sealed class SpaceTools(WindowTexts texts)
     private int _left;
 
     // The commands of the placing and joint pieces have the words of the person too.
-    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join"];
+    private static readonly string[] Named = ["turn", "snap", "joint", "fixed", "pivot", "slider", "fix-here", "face-on-face", "remove", "hole", "join", "repeat"];
 
     // The key of a command: its name in small letters, with "-" between two words. The tools of the pieces have the texts of the person.
     public string KeyOf(string command)

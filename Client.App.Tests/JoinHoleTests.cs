@@ -64,6 +64,14 @@ public sealed class JoinHoleTests
         screen.Do(new JoinAction(screen.Lid));
         for (var i = 0; i < 3; i++)
             screen.Frame();
+        // Row B2.6: the card is low, and its three ways are side by side.
+        var card = screen.Ui.Pieces.FunctionTool.Rectangle!.Value;
+        var ways = Enumerable.Range(0, 3).Select(index => screen.Ui.ItemRectangle(FunctionTool.Item(index))!.Value).ToList();
+        Assert.True(card.W - card.Y <= 130f && card.X >= 0f && card.Z <= width, card.ToString());
+        Assert.All(ways, way => Assert.True(way.Y == ways[0].Y && way.W - way.Y >= screen.Ui.LeastControlHeight - 1 && way.Z <= card.Z));
+        screen.Press(FunctionTool.CrossItem);
+        Assert.Null(screen.Ui.ItemRectangle(FunctionTool.Item(0)));
+        screen.Do(new JoinAction(screen.Button));
         screen.Press(FunctionTool.Item(1));
         screen.Press(FunctionTool.Item(0));
 
@@ -145,6 +153,35 @@ public sealed class JoinHoleTests
         Assert.Equal(count, screen.Log().Count);
     }
 
+    // Row B2.6: one touch of a face and three values give the ribs. The direction is in the frame of a part that turned.
+    [Theory]
+    [InlineData(1440, 900, false, false)]
+    [InlineData(384, 823, true, false)]
+    [InlineData(1440, 900, false, true)]
+    public async Task Ribs_Are_One_Touch_And_Three_Values(int width, int height, bool phone, bool turned)
+    {
+        using var screen = await FitScreen.Open((uint)width, (uint)height, phone);
+        await screen.Wait();
+        if (turned)
+        {
+            var half = Math.Sqrt(0.5);
+            await screen.Send(new PlaceBodyCommand { BodyId = screen.Lid, Qw = half, Qx = 0, Qy = 0, Qz = half, Dx = 6.6, Dy = -56.6, Dz = 0 });
+            screen.Move(new BodyPlacement(half, 0, 0, half, 6.6, -56.6, 0));
+        }
+
+        screen.Select(screen.Lid);
+        screen.Do(new HoleAction(screen.Lid, true));
+        // The turn keeps the centre of the lid, because the scene of this test takes a touch with no placement.
+        Assert.True(screen.Tap(45, -25, 14));
+        Assert.True(screen.Line.Text is null, screen.Line.Text);
+        screen.Press(WindowUi.PadItem("Apply"));
+
+        var last = Assert.IsType<RepeatShapeCommand>(screen.Log()[^1]);
+        Assert.Equal((screen.Lid, 2d, 2d, (double?)10d), (last.BodyId, last.Width, last.Height, last.Pitch));
+        Assert.Equal((1d, 0d), (Math.Round(Math.Abs(last.DirectionX) / Math.Abs(last.DirectionX + last.DirectionY + last.DirectionZ), 9), Math.Round(last.DirectionY, 9)));
+        Assert.StartsWith("Ribs made", screen.Line.Text);
+    }
+
     [VulkanImageFact]
     public async Task The_Join_And_The_Hole_Have_Their_Pictures()
     {
@@ -160,6 +197,12 @@ public sealed class JoinHoleTests
             screen.Do(new HoleAction(screen.Button));
             Assert.True(screen.Tap(30, -5, 22));
             screen.Picture(device, "hole");
+            screen.Escape();
+            screen.Do(new HoleAction(screen.Button, true));
+            screen.Picture(device, "ribs-face");
+            screen.Do(new CloseHomeAction());
+            Assert.True(screen.Tap(30, -1, 22));
+            screen.Picture(device, "ribs");
         }
     }
 
