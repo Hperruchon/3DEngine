@@ -104,6 +104,10 @@ public sealed class DocumentFileTests : IDisposable
         ["RemoveIntendedContact"] = new RemoveIntendedContactCommand { ContactId = Guid.NewGuid() }, // ADR-0254 item 2, TASK-0570
         ["AddScrew"] = new AddScrewCommand { BodyId = Guid.NewGuid(), HoleFeatureId = Guid.NewGuid(), HoleElement = "side", HoleItemId = Guid.NewGuid(), SeatFeatureId = Guid.NewGuid(), SeatElement = "+z", SeatItemId = Guid.NewGuid(), Size = "M2.5", Length = 0.1 + 0.2, Head = "ISO 4762" }, // ADR-0255 item 2, TASK-0571
         ["RemoveScrew"] = new RemoveScrewCommand { ScrewId = Guid.NewGuid() }, // ADR-0255 item 2, TASK-0571
+        // ADR-0298 item 2 (TASK-0659).
+        ["AddFit"] = new AddFitCommand { Function = "press", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:side:{Guid.NewGuid()}", Minimum = -0.1 - 0.2, Maximum = 0.1 + 0.2, Source = "a \"sheet\" é 𝄞" },
+        ["SetFit"] = new SetFitCommand { FitId = Guid.NewGuid(), Function = "slide-wide", Faces = $"face:{Guid.NewGuid()}:+x,face:{Guid.NewGuid()}:-x", Minimum = 0.14, Maximum = 0.52, Source = "s" },
+        ["RemoveFit"] = new RemoveFitCommand { FitId = Guid.NewGuid() },
         // ADR-0197 (phase P14, TASK-0494).
         ["SetBodyRole"] = new SetBodyRoleCommand { BodyId = Guid.NewGuid(), Role = "context" },
         ["PlaceByConnectors"] = new PlaceByConnectorsCommand

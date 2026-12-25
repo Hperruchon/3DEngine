@@ -108,6 +108,12 @@ refused, or an answer does not have its shape, the test fails.
   rigid by default: it fixes the first body of each other member to its first body as placed, so nothing moves. A member that
   a joint holds is refused (`E-GROUP-MEMBER-HELD`). `rigid` false makes no joint. `RemoveGroup` removes a group and its
   joints, and `GetGroups` gives the groups with the live body of each member (ADR-0235).
+- **Give a gap its function.** `AddFit` takes a `function`: `rest`, `slide-fine`, `slide-wide`, `turn-fine`, `turn-wide`, `center`,
+  `drop-in`, `press`, `lock-turn` or `never-touch`. `faces` is one text with 2 or 4 names, for example
+  `face:<featureId>:<element>`, in the order A, B, opposite A, opposite B. A and B are on two bodies. `minimum`, `maximum` and `source`
+  are typed limits of the total gap: `never-touch` needs a minimum, and `lock-turn` needs both. `SetFit` gives each field again,
+  `RemoveFit` removes the function, and `GetFits` gives each one with its class, for example H11/c11. No query gives the gap or a
+  verdict yet (ADR-0298).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

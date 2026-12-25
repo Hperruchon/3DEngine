@@ -20,6 +20,7 @@ internal sealed class RecordKinds
         new GroupKind(),
         new ContactKind(),
         new ScrewKind(),
+        new FitKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

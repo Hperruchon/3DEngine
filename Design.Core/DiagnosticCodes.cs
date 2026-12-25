@@ -307,6 +307,11 @@ public static class DiagnosticCodes
     public const string ScrewNotFound = "E-SCREW-NOT-FOUND";
     public const string ScrewInvalid = "E-SCREW-INVALID";
 
+    // ADR-0298 item 2 (row B1.1, TASK-0659): the commands of the function of a gap.
+    public const string FitIdInUse = "E-FIT-ID-IN-USE";
+    public const string FitNotFound = "E-FIT-NOT-FOUND";
+    public const string FitInvalid = "E-FIT-INVALID";
+
     // ADR-0198 item 2 (phase K23, TASK-0496): a hole on a face that the body does not have, on a face that is not one plane,
     // or at a point that is not on the face.
     public const string HoleFaceNotFound = "E-HOLE-FACE-NOT-FOUND";
