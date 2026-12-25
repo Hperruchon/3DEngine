@@ -66,8 +66,9 @@ const VERSION = '(?!\\.[0-9])';
 
 const RULES = [
   [new RegExp(`${L}Engine\\.Native\\.DearImGui${VERSION}`, 'g'), 'Client.Native.DearImGui'],
-  [new RegExp(`(?:${L}|(?<=\\\\[nrt]))Engine(\\\\*\\.)(?!Geometry\\.Manifold\\.Native\\.[0-9]|Native\\.DearImGui\\.[0-9])(?=[A-Z*(])`, 'g'), 'Design$1'],
+  [new RegExp(`(?:${L}|(?<=\\\\[nrt0]|%0A))Engine(\\\\*\\.)(?!Geometry\\.Manifold\\.Native\\.[0-9]|Native\\.DearImGui\\.[0-9])(?=[A-Z*(])`, 'g'), 'Design$1'],
   [/(?<=["'`])Engine\.(?=["'`])/g, 'Design.'],
+  [/(?<=namespace )Engine(?=;)/g, 'Design'],
   [/(?<![A-Za-z0-9_])engine\.tests(?![A-Za-z0-9_])/g, 'design.tests'],
   [new RegExp(`${L}Engine_(?=(?:Core|Contracts|Tests)(?:_|\\b))`, 'g'), 'Design_'],
   [/(?<=_)Engine_(?=(?:Core|Contracts|Tests|Project|Source|Sources|Assembly)(?:_|\b))/g, 'Design_'],
@@ -76,6 +77,7 @@ const RULES = [
   [/(?<![A-Za-z0-9_])3dengine\.tests(?![A-Za-z0-9_])/g, 'client.core.tests'],
   [new RegExp(`${L}3DEngine(\\\\\\.|%2E)(Core|Vulkan|App|Android)${R}`, 'g'), 'Client$1$2'],
   [new RegExp(`${L}3DEngine\\.\\*`, 'g'), 'Client.*'],
+  [/3DEngine\.Vulka\?/g, 'Client.Vulka?'],
   [/(?<=["'`])3DEngine\.(?=["'`])/g, 'Client.'],
   // The project of the desktop: its files, its folder and its built program.
   [new RegExp(`${L}3DEngine\\.(csproj|dll|exe|pdb|deps\\.json|runtimeconfig\\.json)${R}`, 'g'), 'Client.Desktop.$1'],
@@ -85,6 +87,8 @@ const RULES = [
   [/(?<=")3DEngine(?=\/1\.0\.0")/g, 'Client.Desktop'],
 
   [new RegExp(`${L}(${alternatives(NAMESPACES)})${R}`, 'g'), (all, name) => NAMESPACES[name]],
+  [new RegExp(`${L}ThreeDEngine(?=\\.\\*|\\.[A-Z])(?!\\.Desktop)`, 'g'), 'Client'],
+  [/(?<=namespace )ThreeDEngine(?=;)/g, 'Client'],
   [new RegExp(`${L}ThreeDEngine_Core(?=_)`, 'g'), 'Client_Core'],
   [/(?<=["'`])ThreeDEngine\.(?=["'`])/g, 'Client.'],
 
@@ -94,9 +98,11 @@ const RULES = [
   ...TYPES.map(([old, name]) => [new RegExp(old, 'g'), name]),
 
   // The programs.
-  [/(?<![A-Za-z0-9_])engine-api-http/g, 'design-api-http'],
+  [/(?:(?<![A-Za-z0-9_])|(?<=\\n))engine-api-http/g, 'design-api-http'],
   [/(?<![A-Za-z0-9_])engine\.(?=dll|exe)/g, 'design.'],
-  [/(?<=(?:^|["'`>$(]|  ) *)(?<!\/\/ *)engine (?=(?:apply|query|asset|export|help|step|<)(?![A-Za-z]))/gm, 'design '],
+  [/(?<=(?:^|["'`>$(]|  |\): ) *)engine (?=(?:apply|query|asset|export|help|step)(?![A-Za-z]))/g, 'design '],
+  // The command goes on in the next line.
+  [/(?<=`)engine(?=\r?$)/g, 'design'],
   [/<AssemblyName>engine<\/AssemblyName>/g, '<AssemblyName>design</AssemblyName>'],
 
   // The settings.
@@ -121,6 +127,8 @@ function permittedLines(file, lines) {
   let table = false;
   lines.forEach((line, i) => {
     if (file === 'docs/design/registry.md' && line.startsWith('#')) table = line.startsWith('### 2.1 ');
+    // The review of the plan quotes the names of today in its remarks on the rename.
+    if (file === 'docs/design/review-2026-12-24.md' && line.startsWith('#')) table = /P0\.286|[Ss]ection 2\.1|trap 1/.test(line);
     if (table || line.includes('P0.286')) kept.add(i);
   });
   return kept;
@@ -168,7 +176,7 @@ function desktopNamespace(file, text) {
   if (!text.includes('ThreeDEngine.Desktop')) return text;
   if (file.startsWith(HOST)) {
     const first = !/^using Client\.App;/m.test(text) && /^namespace ThreeDEngine\.Desktop;/m.test(text);
-    text = text.replace(/ThreeDEngine\.Desktop\.Ui/g, 'Client.App.Ui');
+    text = text.replace(/ThreeDEngine\.Desktop\.Ui/g, 'Client.App.Ui').replace(/(?<![\w./"])Ui\.(?=[A-Z]\w*\.)/g, 'Client.App.Ui.');
     if (first) {
       text = /^using /m.test(text)
         ? text.replace(/^using /m, `using Client.App;${eol}using `)
@@ -213,12 +221,29 @@ const EDITS = [
   ['eng/quick-check/slow-tests.txt', 'Client.App 3DEngine Client.Core', 'Client.App Client.Desktop Client.Core'],
   ['eng/quick-check/quick-check.js', '(?:Engine|ThreeDEngine)\\.', '(?:Design|Client)\\.'],
   [DECISION, 'enforced-by: Design.Tests/Governance/WriteSetJudgeTests.cs', 'enforced-by: Design.Tests/Governance/ProjectNamesGateTests.cs'],
+  // The windows folder: the shortcut and the folder have the name of the app, and the program has the name of its project.
+  ['eng/windows-folder/check-windows-folder.js', "const PROGRAM = '3DEngine';", "const NAME = '3DEngine';\nconst PROGRAM = 'Client.Desktop';"],
+  ['eng/windows-folder/check-windows-folder.js', 'const SHORTCUT = `${PROGRAM}.lnk`;', 'const SHORTCUT = `${NAME}.lnk`;'],
+  ['eng/windows-folder/check-windows-folder.js', 'const LIST = `${PROGRAM}.files.json`;', 'const LIST = `${NAME}.files.json`;'],
+  ['eng/windows-folder/check-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
+  ['eng/windows-folder/make-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
+  ['eng/windows-folder/make-windows-folder.js', "path.join(root, 'artifacts', PROGRAM)", "path.join(root, 'artifacts', NAME)"],
+  // One word for one thing: a program that listens to the events is a subscriber.
+  ['Design.Api.Http/DesignHost.cs', 'the count of the clients that listen to the event stream of the surface now.', 'the count of the subscribers to the event stream of the surface now.'],
+  ['Design.Api.Http/DesignHost.cs', 'A subscription of Subscribe is not a client, so', 'A subscription of Subscribe is not in the count, so'],
+  ['Client.App/ISessionHost.cs', 'the count of the clients that listen to the event stream of the surface now', 'the count of the subscribers to the event stream of the surface now'],
+  ['Design.Tests/Governance/DependencyDirectionGateTests.cs', 'so it is a headless client with the rules of a client.', 'so it is a headless host with the rules of a host.'],
+  ['docs/glossary.md', 'The code, the folders and the documents keep "3DEngine" until the owner orders the change.', 'The window, the data folders and the exported files keep "3DEngine" until the owner orders the change. The projects have no name of the app (ADR-0294).'],
+  ['docs/glossary.md', '| **the two kernels** |', '| **client** | A program or a window that a person or an agent uses to read and to change the Document. | ADR-0294 |\n| **host** | A program that owns a document session. A headless host has no window. | ADR-0019, ADR-0294 |\n| **subscriber** | A program that listens to the stream of the events, for example an agent. | `Design.Api.Http/WebSockets/Subscriber.cs` · ADR-0294 |\n| **the two kernels** |'],
+  // The namespace Client.App holds the namespace of its tests, so a test sees each type of it.
+  ['Design.Tests/Governance/TestAttributeGateTests.cs', '[InlineData("namespace Client.App;\\npublic class Record { }", false)]', '[InlineData("namespace Client.Vulkan;\\npublic class Record { }", false)]'],
+  ['docs/templates.md', '| `AdrEnforcementExistsGateTests` |', '| `ProjectNamesGateTests` | the path and the text of each tracked file, except the places that its lists name | a file holds an old name of a project or a type of ADR-0294, or a type has a name that ends with Helper, Manager, Utils, Common or Misc |\n| `AdrEnforcementExistsGateTests` |'],
   ['docs/fr/charte.md', ' ; dans le code, elle s’appelle encore 3DEngine.', '.'],
 ];
 
 const said = [];
 function edit() {
-  for (const [file, old, next] of EDITS) {
+  for (const [file, old, next] of EDITS.map(one => fs.existsSync(at(one[0])) && fs.readFileSync(at(one[0]), 'utf8').includes('\r\n') ? [one[0], one[1], one[2].replace(/\n/g, '\r\n')] : one)) {
     if (!fs.existsSync(at(file))) { said.push(`EDIT  ${file} is absent: ${old}`); continue; }
     const text = fs.readFileSync(at(file), 'utf8');
     if (text.includes(old) && !(next.includes(old) && text.includes(next))) fs.writeFileSync(at(file), text.split(old).join(next));
@@ -347,15 +372,15 @@ function run() {
 
 // An old name, in a wider form than the rules, so that a form that no rule knows is in the list.
 const OLD = [
-  /(?<![A-Za-z0-9_])Engine(?:\\*\.|%2E)(?=[A-Z*({"'`$])(?!Geometry\.Manifold\.Native\.[0-9]|Native\.DearImGui\.[0-9])/,
+  /(?:(?<![A-Za-z0-9_])|(?<=\\[nrt0]|%0A))Engine(?:\\*\.|%2E)(?=[A-Z*({"'`$])(?!Geometry\.Manifold\.Native\.[0-9]|Native\.DearImGui\.[0-9])/,
   /ThreeDEngine/,
-  /(?<![A-Za-z0-9_])3DEngine(?:\\*\.|%2E)(?=[A-Za-z*({"'`$])(?!sln)/,
+  /(?<![A-Za-z0-9_])3DEngine(?:\\*\.|%2E)(?=[A-Za-z*({"'`$])(?!sln|lnk|files\.)/,
   /(?<![A-Za-z0-9_])3dengine\.(?!sln)[a-z]/,
   /(?<![A-Za-z0-9_/\\>)-])3DEngine[/\\](?!assets|unsaved|projects)/,
   /--project 3DEngine(?![A-Za-z0-9_])/,
   /engine-api-http/,
   /(?<![A-Za-z0-9_])engine\.(?:dll|exe|tests)/,
-  /[`"' ]engine (?:apply|query|asset (?:put|get)|export (?:stl|step|svg|dxf|pdf|print|urdf)|step (?:read|import))(?![A-Za-z])/,
+  /[`"' ]engine (?:apply|query(?= [A-Z<]|`)|asset (?:put|get)|export (?:stl|step|svg|dxf|pdf|print|urdf)|step (?:read|import))(?![A-Za-z])/,
   /(?<![A-Za-z0-9_])Engine:(?:Asset|Document)Folder/,
   /Engine_(?:Core|Contracts|Tests|Kernel)/,
   new RegExp(TYPES.map(([old]) => old).join('|')),

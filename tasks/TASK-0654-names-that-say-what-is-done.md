@@ -265,3 +265,4 @@ half of it does not build. Start the app of the PC and the app of the phone. Ope
 - 2026-12-25: the script of the rename and the gate of the names are in eng/rename/.
 - 2026-12-25: `main` at v0.645 is in the branch.
 - 2026-12-25: the count of the tests is correct.
+- 2026-12-25: the trial found four forms of an old name that the script did not know; `planted-faults.js` plants 17 faults, and each gate fails.
