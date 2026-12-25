@@ -321,7 +321,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
         => low.X >= outerLow.X && low.Y >= outerLow.Y && low.Z >= outerLow.Z && high.X <= outerHigh.X && high.Y <= outerHigh.Y && high.Z <= outerHigh.Z;
 
     // True when two boxes share a length above zero on each axis.
-    private static bool ShareVolume(Vector3R lowA, Vector3R highA, Vector3R lowB, Vector3R highB)
+    internal static bool ShareVolume(Vector3R lowA, Vector3R highA, Vector3R lowB, Vector3R highB)
     {
         static bool Axis(Rational lowA, Rational highA, Rational lowB, Rational highB)
             => (highA < highB ? highA : highB) > (lowA > lowB ? lowA : lowB);
@@ -379,7 +379,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
     }
 
     // The exact box of a solid: the least and the greatest coordinate of its vertices on each axis.
-    private static (Vector3R Low, Vector3R High) BoxOf(KernelSolid solid)
+    internal static (Vector3R Low, Vector3R High) BoxOf(KernelSolid solid)
     {
         var first = solid.Polygons[0].Vertices[0];
         var (lx, ly, lz, hx, hy, hz) = (first.X, first.Y, first.Z, first.X, first.Y, first.Z);

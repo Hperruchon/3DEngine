@@ -16,11 +16,12 @@ namespace Design.Tests.Queries;
 // long checks run their long part after the serial section of the session, on a copy that their first part made.
 public sealed class SplitQueryTests
 {
-    // Items 1 and 4: the four long checks have two parts.
+    // Items 1 and 4: the five long checks have two parts.
     public static TheoryData<Type> LongChecks => new()
     {
         typeof(CheckInterferenceQueryHandler),
         typeof(CheckWallsAndGapsQueryHandler),
+        typeof(CheckFitsQueryHandler),
         typeof(CheckTravelQueryHandler),
         typeof(CheckPosesQueryHandler),
     };

@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0252']
+amended-by: ['0252', '0299']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -46,7 +46,8 @@ for each choice below and records the other options.
    prepared as the pair check prepares it, with the same refusals (a faulted body, a mesh body that does not close a solid) and
    the same limit of 40,000 pieces (ADR-0206 item 4).
 3. **The wall (choice C2, option A).** A piece is a convex polygon of the boundary, counter-clockwise about its Newell normal,
-   which points out of the solid. Two pieces P and Q are opposite when the dot product of their normals is below zero. A wall
+   which points out of the solid. Two pieces P and Q are opposite when the dot product of their normals is below zero. With less than 120 degrees
+   between the normals, they are a wall only at their nearest place (ADR-0299 item 2). A wall
    is a segment from a point a of P to a point b of an opposite piece Q that:
    1. leaves P into the material: (b - a) · nP < 0;
    2. comes to Q from the material: (b - a) · nQ > 0;
@@ -117,3 +118,4 @@ same on each platform.
   2026-12-18.
 - 2026-12-18 · TASK-0568 · ADR-0252 amends items 1 and 6: the query also takes a requirement for the wall and one for the gap,
   and gives the pass or the fail of each measure against its value, with the class `DependsOnData`.
+- 2026-12-25 · TASK-0660 · ADR-0299 amends item 3: 120 degrees, or the nearest place. The query has the name `CheckWallsAndGaps`.

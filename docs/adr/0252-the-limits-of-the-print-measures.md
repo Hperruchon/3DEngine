@@ -1,13 +1,13 @@
 ---
 id: 0252
 title: The limits of the print measures - a wall and a gap against the value of a requirement
-status: Accepted
+status: Amended
 topic: Geometry, assembly, agent
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0250']
-amended-by: []
+amended-by: ['0299']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -52,10 +52,9 @@ for each choice below and records the other options.
    - a wall below the limit fails, also when the search is not complete, because that wall exists;
    - a wall at the limit or above it passes when the search is complete (ADR-0250 item 4);
    - a wall at the limit or above it is undecided when the search is not complete, because a thinner wall can exist.
-4. **The gap (choice C3, option A).** The check of a gap has the one item of the smallest gap of ADR-0250 item 5, with its two
-   bodies: below the limit it fails, else it passes. With no gap (fewer than two bodies, or no pair Apart) the check has no
-   item and passes. A pair that touches or overlaps is not a gap (ADR-0250 item 5): the answer counts it in `contacts`, and this
-   check does not judge it. `CheckInterference` gives each such pair and its fault.
+4. **The gap (choice C3, option A; ADR-0299 item 1).** The check of a gap has the item of the smallest gap of ADR-0250 item 5, with its two
+   bodies: below the limit it fails, else it passes. It also has one item for each pair that touches or overlaps: an overlap that the
+   Document does not declare fails, and each other contact is undecided. With fewer than two bodies the check has no item and passes.
 5. **The answer and the class.** The answer gives `limits`, the check of each named requirement, the wall first. A check gives
    the requirement, the measure (`wall` or `gap`), the limit in mm, its items, its outcome, and the class `DependsOnData`. Its
    outcome is `fail` when an item fails, else `undecided` when an item is undecided, else `pass`. Each item gives its body, the
@@ -93,3 +92,4 @@ query, with the class of ADR-0157 item 7. No contract and no saved Document chan
 
 - 2026-12-18 · TASK-0568 · Accepted: the recommended option for C1 to C3, under the autonomous order of the owner of
   2026-12-18. Amends ADR-0250 items 1 and 6.
+- 2026-12-25 · TASK-0660 · ADR-0299 amends item 4: two bodies in contact do not pass.

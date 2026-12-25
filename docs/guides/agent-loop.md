@@ -112,8 +112,11 @@ refused, or an answer does not have its shape, the test fails.
   `drop-in`, `press`, `lock-turn` or `never-touch`. `faces` is one text with 2 or 4 names, for example
   `face:<featureId>:<element>`, in the order A, B, opposite A, opposite B. A and B are on two bodies. `minimum`, `maximum` and `source`
   are typed limits of the total gap: `never-touch` needs a minimum, and `lock-turn` needs both. `SetFit` gives each field again,
-  `RemoveFit` removes the function, and `GetFits` gives each one with its class, for example H11/c11. No query gives the gap or a
-  verdict yet (ADR-0298).
+  `RemoveFit` removes the function, and `GetFits` gives each one with its class, for example H11/c11 (ADR-0298).
+- **Read if each gap is good.** `CheckFits` gives one line for each function: `verdict` is `good`, `refused` or `not-verified`, with the
+  `reason`, the `size`, the range, the `totalGap` and the `sideGaps`. A pair of bodies with no function is `not-verified`. A slide with two
+  faces gives its `opposite` faces: show the two widths to the person before you send `SetFit` with four faces. The word is for the drawn
+  place, and `notCounted` names what it leaves out. Round faces are `not-verified` for now (ADR-0299).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

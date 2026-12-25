@@ -17,6 +17,7 @@ affects:
   - Design.Core/Queries/CheckTravelQueryHandler.cs
   - Design.Core/Queries/CheckPosesQueryHandler.cs
   - Design.Core/Commands/JointTree.cs
+  - Design.Core/Queries/CheckFitsQueryHandler.cs
 enforced-by: Design.Tests/Queries/SplitQueryTests.cs
 notes: Phase P0.248, TASK-0616. Finding E275 of the codebase review of 2026-12-18. The owner, 2026-12-20, Q2 A.
 ---
@@ -80,3 +81,4 @@ is. The part in the section still builds each solid that the cache of the kernel
 
 - 2026-12-20 · TASK-0616 · Accepted, by the answer Q2 A of the owner.
 - 2026-12-25 · TASK-0657 · No change of a decision. A name in the text: `StepFollow.PlacedBy` (ADR-0297 item 7).
+- 2026-12-25 · TASK-0660 · `CheckFits` (ADR-0299) has the two parts too.

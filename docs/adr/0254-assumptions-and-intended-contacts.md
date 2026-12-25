@@ -33,6 +33,7 @@ affects:
   - Design.Tests/Persistence/DocumentFileTests.cs
   - Design.Core/HistoryKinds/ContactKind.cs
   - Design.Core/HistoryKinds/RequirementKind.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
 enforced-by: Design.Tests/Commands/IntendedContactTests.cs
 notes: Row P13b, TASK-0570. The owner took the recommended option A of Q1 to Q5 on 2026-12-18 ("All a"); Q3 to Q5 are for row P19 and this record keeps them for it.
 ---
@@ -116,3 +117,4 @@ file opens with no change.
 - 2026-12-18 · TASK-0570 · Accepted with the answers "All a" of the owner of 2026-12-18 (Q1 and Q2; Q3 to Q5 for row P19).
   Amends ADR-0226 items 1 and 6 and ADR-0182 item 5.
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-0660 · The limit of a gap reads the intended contacts (ADR-0299 item 1).

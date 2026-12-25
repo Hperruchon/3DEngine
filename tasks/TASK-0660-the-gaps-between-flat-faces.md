@@ -5,7 +5,7 @@ status: Active
 phase: B1.2
 opened: 2026-12-25
 depends-on: [0658, 0659]
-governed-by: [0004]
+governed-by: [0004, 0012, 0016, 0018, 0021, 0028, 0031, 0033, 0037, 0060, 0083, 0089, 0112, 0114, 0153, 0155, 0158, 0166, 0167, 0168, 0169, 0179, 0180, 0182, 0188, 0191, 0192, 0193, 0194, 0195, 0197, 0198, 0200, 0201, 0203, 0206, 0210, 0211, 0215, 0220, 0223, 0225, 0226, 0231, 0235, 0236, 0237, 0239, 0240, 0242, 0245, 0246, 0247, 0249, 0250, 0252, 0253, 0254, 0255, 0256, 0259, 0262, 0263, 0264, 0265, 0275, 0276, 0287, 0288, 0289, 0290, 0291, 0292, 0295, 0298, 0299]
 writes:
   create:
     - tasks/TASK-0660-the-gaps-between-flat-faces.md
@@ -44,8 +44,10 @@ writes:
     - docs/adr/0250-the-print-measures-of-the-geometry.md
     - docs/adr/0252-the-limits-of-the-print-measures.md
     - docs/adr/0253-the-rule-of-a-gap-in-the-pair-check.md
+    - docs/adr/0254-assumptions-and-intended-contacts.md
     - docs/adr/0276-the-long-checks-run-after-the-serial-section.md
     - docs/adr/0287-units-of-outputs-and-results.md
+    - docs/adr/0298-the-function-of-a-gap.md
     - docs/adr/README.md
     - docs/design/lane/done.json
     - docs/design/objects.md
@@ -104,3 +106,4 @@ One query gives the gap and the word of each function between flat faces, and th
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-2-check`, from main at v0.658. The new name, the rule of a wall, and the contacts in the limit of the gap.
+- 2026-12-25: `CheckFits`, ADR-0299 and the cases of this row.

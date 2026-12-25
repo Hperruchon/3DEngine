@@ -77,12 +77,12 @@ internal sealed class PlantedObjects : IDisposable
         return await Made(new ExtrudeCommand { SketchId = sketch, Distance = height });
     }
 
+    // The 12 triangles of a block. The bits 1, 2 and 4 of a corner say that it is on the high side of x, y and z.
+    public static readonly int[][] BoxTriangles = [[0, 2, 3], [0, 3, 1], [4, 5, 7], [4, 7, 6], [0, 1, 5], [0, 5, 4], [2, 6, 7], [2, 7, 3], [0, 4, 6], [0, 6, 2], [1, 3, 7], [1, 7, 5]];
+
     // A cube of an STL file, from its lowest corner.
     public Task<Guid> MeshCube(float x, float y, float z, float size)
-    {
-        int[][] corners = [[0, 2, 3], [0, 3, 1], [4, 5, 7], [4, 7, 6], [0, 1, 5], [0, 5, 4], [2, 6, 7], [2, 7, 3], [0, 4, 6], [0, 6, 2], [1, 3, 7], [1, 7, 5]];
-        return Mesh([.. corners.Select(triangle => triangle.SelectMany(c => (float[])[x + ((c & 1) * size), y + (((c >> 1) & 1) * size), z + ((c >> 2) * size)]).ToArray())]);
-    }
+        => Mesh([.. BoxTriangles.Select(triangle => triangle.SelectMany(c => (float[])[x + ((c & 1) * size), y + (((c >> 1) & 1) * size), z + ((c >> 2) * size)]).ToArray())]);
 
     // The mesh body of a binary STL file with these triangles, nine numbers for each.
     public Task<Guid> Mesh(float[][] triangles)
