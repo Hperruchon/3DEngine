@@ -603,3 +603,24 @@ and read the numbers of the sheets again. The grades of a print come from the ab
 two low findings, and both are corrected: two parts in one place could lose their direction, and one limit of PETG Basic was rounded too high.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 39. New diagnostic codes: `E-MAKING-DOWN-INVALID`.
 Open entries: none new. Open findings: none.
+
+## v0.710 — The movement of a held solid comes from bricks with 27 nodes and a direct solver (S8.1, TASK-0813)
+
+`Design.Mechanics/Solid/` gives the movement of each node of a part that is held and pushed, and the force of each support. A part is a grid of straight
+lines, and a brick is full or empty (`Grid.cs`). `Element27.cs` has the stiffness of a brick, `Front.cs` solves the equations, and `HeldSolid.cs` checks.
+
+- The cases SOL-23, SOL-24 and SOL-34 pass. The grid of SOL-23 gives the same bits with 1, 4 and 16 threads, and a test holds their hash (SOL-39).
+- There is no number when a piece of the part is not held, when two bricks touch at an edge or a corner only, or when the rounding is too large.
+- The last reason is not in the sheet. Its section B4 says "held nowhere" for a pivot that is too small and for forces that do not balance. The code first
+  counts the free movements of each piece. After that, these two faults come from the rounding of a very thin part, and this part is held.
+- The program stops on the count, before the pivots. Thus no test reads the line of SOL-34 about the smallest pivot of a free cube.
+
+What stays: no program calls the solver, and the app shows nothing. The kinds of supports and loads and the text for the person are S8.2, the error of the grid is
+S8.3, stress is S8.6, and memory, speed and the stop are S8.9. A bar with one brick in its thickness was measured. When it bends, it has a number at a length
+of 120 times its side, and none at 150 times. When it is pulled, it has a number at 500 times, and none at 1000 times.
+
+Proofs, on Windows only. A second way, with sums over points of Gauss and a dense solution, gives the same movements on 24 random parts. An even stress gives
+the exact movements on uneven bricks. 17 planted faults each made a test fail. Another agent calculated SOL-24, SOL-34 and the grid of SOL-23 again with its own
+program, and the hash stays with each group of processor instructions off. It found one medium and three low findings, and all are corrected.
+No phone and no emulator ran the hash. This task did not read a run of main. New tests: 15. New diagnostic codes: none.
+Open entries: none. Open findings: none.

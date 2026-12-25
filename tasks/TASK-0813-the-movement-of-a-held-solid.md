@@ -1,7 +1,7 @@
 ---
 id: 0813
 title: The movement of a held solid comes from bricks with 27 nodes and a direct solver
-status: Active
+status: Done
 phase: S8.1
 opened: 2026-12-25
 depends-on: [0812]
@@ -54,13 +54,30 @@ stop button (S8.9). No program calls the solver yet.
 
 ## Acceptance criteria
 
-- [ ] The cases 23, 24 and 34 pass, and case 39 on case 23 with 1, 4 and 16 threads and one hash in the code of the test.
-- [ ] A second way, with another formula of the brick and a dense solution, gives the same movements on small random grids.
-- [ ] A constant state of stress gives the exact movements on whole bricks of different sizes.
-- [ ] A part that is not held, a loose piece and bricks that touch only at an edge give a reason and no number.
+- [x] The cases 23, 24 and 34 pass, and case 39 on case 23 with 1, 4 and 16 threads and one hash in the code of the test.
+- [x] A second way, with another formula of the brick and a dense solution, gives the same movements on small random grids.
+- [x] A constant state of stress gives the exact movements on whole bricks of different sizes.
+- [x] A part that is not held, a loose piece and bricks that touch only at an edge give a reason and no number.
 
 ## Progress
 
 - 2026-12-25: opened.
 - 2026-12-25: the solver and its 14 tests. A second way agrees on random parts, and fourteen planted faults each made a test fail.
 - 2026-12-25: another agent reviewed the code. One medium finding and three low ones are corrected.
+- 2026-12-25: closed at v0.710. The solver has 15 tests, and 17 planted faults each made a test fail.
+
+## Outcome
+
+- The reasons differ from section B4 of the sheet, which this row cannot change. The count of the free movements of each piece gives "not held". A small pivot, forces
+  that do not balance and a large correction then give "not accurate". Row S8.2 writes a text for each reason: "tenue nulle part" is for "not held" only.
+- Row S8.2 also writes the text of SOL-34, because no program calls the solver yet. The program stops before the pivots of a free cube, thus no test reads their ratio.
+- SOL-39 asks which device ran the hash. No phone and no emulator ran it. The unit tests of the pipeline run it on three systems after the merge.
+- When a thread fails, the caller gets the first exception. No input of the solver can cause this, thus no test stays. A test of one time gave 1000 of 1000.
+- For row S8.3: the review found that one brick in the thickness is 2.8 % too stiff at a side contraction of 0.499, against three bricks.
+
+## Method
+Mechanical: the case files, a second way on random parts, exact movements under an even stress, one hash, and 17 planted faults.
+Judgement:  the limit of 1e-6 on the correction, and the split of the reasons.
+Weakest:    no outside program judged the solver. CalculiX does it in row S8.13. The second way uses the same curves and the same laws of the material.
+Self-review: the diff was read again, and another agent read it with fresh eyes. Its medium finding was a lost exception when two threads fail. Its low findings
+were a limit that judged the whole part and not each piece, sizes with no limit, and the missing record of the reasons. All are corrected.
