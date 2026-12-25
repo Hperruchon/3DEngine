@@ -80,6 +80,7 @@ row that left is never used again.
 - S5.1 — The calculation of electricity has its module, and the wiring has no schematic. v0.655, TASK-0802, ADR-0400.
 - P0.287 — One description for each kind of record, so a new kind needs one file and one line. v0.656, TASK-0657, ADR-0297.
 - S1.2 — A bar has its laws, with a low side, a high side and a word. v0.657, TASK-1613.
+- B1.1 — The function of the gap between two faces is saved, and one table gives its range. v0.658, TASK-0659, ADR-0298.
 
 ## Track 0 — Foundations
 
@@ -203,7 +204,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
-| B1.1 | M1a. Record of the function and its commands. | 1 |
+| B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). | 1 |
 | B1.3 | M1c. Hole and shaft, true radius. | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |

@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.657.
+Mis à jour le 25 décembre 2026, à la version v0.658.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -29,7 +29,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le cadre de la nouvelle fenêtre | Fait : la nouvelle fenêtre se construira morceau par morceau, et l'ancienne ne peut plus que raccourcir. Rien ne change encore à l'écran |
 | Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
-| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. L'app ne les utilise pas encore |
+| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Un projet peut maintenant garder la fonction d'un jeu, par l'agent. L'app ne dit pas encore si le jeu est bon : c'est la tâche suivante (B1.2) |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :

@@ -1317,3 +1317,20 @@ The cases STR-13 and STR-17 to STR-20 pass. The large bend (loads 1 and 2 of STR
 gives no number above 0.4. Twenty-three planted faults of twenty-three made a test fail. New tests: 34. The test list holds 4497 (2852 in `Design.Tests`).
 Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. These results are local, on Windows. The pipeline
 compares the fixed hash on the three systems after the merge.
+
+## v0.658 — The function of a gap is saved, and one table gives its range (B1.1, TASK-0659)
+
+The window shows no change. An agent and a script can say what the gap between two faces is for (ADR-0298). No check reads it yet.
+
+- `AddFit`, `SetFit` and `RemoveFit` write the record `FitRecord`: one of ten functions, two faces, two optional opposite faces, and optional
+  typed limits. `GetFits` gives each record and its class of the standard, for example H11/c11.
+- `FitTable` in `Design.Values` holds the cells of the standard. A test compares each cell with the file that was read before the code. A size
+  above the table has no range: the answer is "not verified". Only tests use the table now; `CheckFits` (B1.2) is its first program.
+- A face that is on a body and on its copy is refused, because the name does not say which body. A copy that comes after the function
+  makes the name double: `CheckFits` must answer "not verified".
+
+Proofs, on Windows only. FIT-101, 102, 103, 105 and 107 give their answers. Fourteen planted faults of fourteen made a test fail, with one for
+each planted error of the five cases. The function survives undo, redo, save and open, and the eight old projects open with the same
+design. A review by another agent found no critical, no high, 2 medium and 4 low findings. All are corrected, and it accepts ADR-0298. The app
+was not started by hand. This task did not read a run of main. New tests: 54. New diagnostic codes: 3 (`E-FIT-INVALID`, `E-FIT-NOT-FOUND`,
+`E-FIT-ID-IN-USE`).

@@ -79,12 +79,28 @@ The Document holds the function of the gap between two faces, and one table give
 
 ## Acceptance criteria
 
-- [ ] A function survives undo, redo, save and open.
-- [ ] FIT-101, 102, 103, 105 and 107 give their answers, and their planted errors fail a test.
-- [ ] Each old project opens with the same design.
-- [ ] A size above the table answers "not verified".
+- [x] A function survives undo, redo, save and open.
+- [x] FIT-101, 102, 103, 105 and 107 give their answers, and their planted errors fail a test.
+- [x] Each old project opens with the same design.
+- [x] A size above the table answers "not verified".
+
+## Outcome
+
+Status: Done · v0.658. See the ledger entry v0.658.
+
+## Method
+
+Mechanical: the cells of the table, and the commands in the form of the commands of a screw.
+Judgement: a face must be on one live body when the command names it. The word of a gap is for the limits of a drawing or of a catalogue only.
+`unused-known-cases.txt` loses no line: only tests use the values until `CheckFits`, so eight lines "used by row B1.2" are new.
+Weakest: the search of the body of a face. `A_Body_With_A_Fault_Stops_The_Search` and the test of a copy hold it. A chain of copies has no test.
+
+Self-review: another agent read the diff one time. It found no critical and no high finding, 2 medium and 4 low ones, and it accepts ADR-0298. Each finding is
+corrected: a body with a fault stops the search, the text of `press` is clear, a pair of faces has one function, `SetFit` keeps lost faces, the edge has a
+test, and the ADR holds each rule. No second review, because no finding was critical or high.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-1-functions`, from main at v0.656. The record, the commands, the query, the table and ADR-0298.
 - 2026-12-25: the review of another agent is corrected. It accepts ADR-0298.
+- 2026-12-25: the ledger, the roadmap and the pages of the owner.
