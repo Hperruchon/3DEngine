@@ -40,7 +40,7 @@ public sealed record BendingBar(double Length, double Width, double Thickness, d
 
 // The answer. Verdict is a word of registry.md, section 11.1. Bend is in mm, for a short load, and Strain is a part of 1. A side that is not known
 // is null. Decides is the value that changes the word "depends". Reasons says why the word is "not-verified". NotCounted is the same for each
-// part. Bar is null when the solid gives no bar.
+// part. Bar is null when the solid gives no bar. GoodForce is the largest force, up to ForceHigh, that has the word "good", in N.
 public sealed record BendingInfo(
     Guid BodyId,
     string Verdict,
@@ -52,6 +52,7 @@ public sealed record BendingInfo(
     double? StrainLow,
     double? StrainHigh,
     double? StrainLimit,
+    double? GoodForce,
     string? Condition,
     IReadOnlyList<string> NotCounted);
 
@@ -63,6 +64,10 @@ public static class BendingWords
 
     public const string NoMaterial = "no-material", LowFilling = "low-filling";
 
+    // Why the solid gives no bar.
+    public const string RoundFace = "round-face", OffPart = "off-part", AlongBar = "along-bar", NotOnFace = "not-on-face", Curved = "curved", Shoulder = "shoulder",
+        ThinBody = "thin-body", Pieces = "pieces", HeldElsewhere = "held-elsewhere", TooComplex = "too-complex";
+
     // The limits that are the same for each part.
     public static IReadOnlyList<string> NotCounted { get; } = ["wear", "dust", "long-load", "fall", "heat"];
 
@@ -70,8 +75,8 @@ public static class BendingWords
     public static IReadOnlyList<string> Reasons { get; } =
     [
         NoMaterial, LowFilling, MissingValue,
-        HeldArm.RoundFace, HeldArm.OffPart, HeldArm.AlongBar, HeldArm.NotOnFace, HeldArm.Curved, HeldArm.Shoulder, HeldArm.ThinBody, HeldArm.Pieces,
-        HeldArm.HeldElsewhere, HeldArm.TooComplex,
+        RoundFace, OffPart, AlongBar, NotOnFace, Curved, Shoulder, ThinBody, Pieces,
+        HeldElsewhere, TooComplex,
         HeldBar.TooLarge, HeldBar.Short, HeldBar.Wide, HeldBar.Hole, HeldBar.NotStraight, HeldBar.Beside, HeldBar.Askew, HeldBar.LargeBend, HeldBar.Sideways,
         HeldBar.ThinWall,
     ];

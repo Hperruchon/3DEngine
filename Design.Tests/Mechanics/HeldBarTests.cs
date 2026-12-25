@@ -86,6 +86,13 @@ public sealed class HeldBarTests
         Assert.Equal((Verdict.Depends, HeldBar.Force, ""), Word(Good(most * 1.005) with { CarriedMm4 = 0 }));
         Assert.Equal((Verdict.Depends, HeldBar.Stiffness, ""), Word(Good(most * 1.005) with { CarriedMm4 = 0, ForceN = Range(most, most * 1.005, ValueState.Typed) }));
 
+        // The largest good force is this one, also when the force of the question is far above it or is past a limit.
+        foreach (var asked in new[] { most * 1.2, 20, 1000 })
+            Assert.InRange((Good(asked) with { CarriedMm4 = 0 }).GoodForceN()!.Value, most * 0.99, most * 1.0001);
+        Assert.Equal(most / 2, (Good(most / 2) with { CarriedMm4 = 0 }).GoodForceN());
+        Assert.Null((Good() with { RadiusMm = null }).GoodForceN());
+        Assert.True((Good(1000) with { CarriedMm4 = 1e6 }).GoodForceN() < most * 0.9);
+
         // The weight of a heavy end can also decide.
         Assert.Equal(Verdict.Depends, (Good(most * 0.995) with { CarriedMm4 = 1e5 }).Answer().Verdict);
 

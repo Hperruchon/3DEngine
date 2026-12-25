@@ -105,6 +105,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // ADR-0233 item 3 (phase R38c, TASK-0545): the arm of "Face on face".
     public FaceOnFaceArm FaceArm { get; } = new();
 
+    // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold". The frame shows its answer.
+    public BendingChecks Bending { get; } = new();
+
     // ADR-0092 item 6 (TASK-0326): the accept that runs, or null. The frame shows its outcome and sets it to null.
     public Task<ProposalOutcome>? ProposalAccept { get; set; }
 
@@ -172,6 +175,13 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             if (faceTap is null || held)
                 FaceArm.End();
             _line.Text = faceTap is null ? null : held ? AcceptHold.Text : FaceTap(faceTap.X, faceTap.Y);
+            return true;
+        }
+
+        // ADR-0803 item 10: a tap of the question "does it hold". It sends no command, so it needs no wait for an accept.
+        if (Bending.Take(intent, out var bendingTap))
+        {
+            _line.Text = bendingTap is null ? null : Bending.Tap(Pick(bendingTap.X, bendingTap.Y), _actions.FaceAt);
             return true;
         }
 
@@ -447,6 +457,19 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                 // next tap.
                 case TurnBodyAction turnBody:
                     _ui.EndPad(TurnBody(turnBody));
+                    break;
+                case AskBendingAction ask:
+                    var valid = ask.ForceN is > 0 and <= 1e6;
+                    _ui.EndPad(valid ? null : WindowTexts.Say("strength.force-invalid"));
+                    if (valid)
+                    {
+                        SnapArm.End();
+                        JointArm.End();
+                        FaceArm.End();
+                        _line.Text = null;
+                        Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
+                    }
+
                     break;
                 case SnapBodyAction snapBody:
                     _line.Text = ArmSnap(snapBody.Body);

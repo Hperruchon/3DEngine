@@ -162,6 +162,9 @@ internal sealed record TurnBodyAction(Guid Body, int Axis, double Degrees) : Win
 
 internal sealed record SnapBodyAction(Guid Body) : WindowAction;
 
+// ADR-0803 item 10 (row S4.1, TASK-1617): "does it hold" for the body and a force in N. The next two taps give the place of the force and the held face.
+internal sealed record AskBendingAction(Guid Body, double ForceN) : WindowAction;
+
 // ADR-0212 item 5 (phase R36, TASK-0520): "Joint" arms the six taps on the rims of the selected mesh body and of one other mesh
 // body, and a kind after the sixth tap sends one AddJoint.
 internal sealed record JointArmAction(Guid Body) : WindowAction;

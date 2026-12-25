@@ -113,6 +113,26 @@ public sealed record HeldBar
         return new(bend.BendingMm.Plus(bend.ShearMm).Times(new(1, null, 1 + HolderBend, ValueState.Chosen)), stretch, verdict, decides, limits);
     }
 
+    // The largest force with the word "good", up to the high side of ForceN. Null when a very small force does not have it. A larger force never
+    // gives a better word, so each try halves the room.
+    public double? GoodForceN()
+    {
+        bool Holds(double force) => (this with { ForceN = new(0, null, force, ForceN.State) }).Answer().Verdict == Verdict.Good;
+        if (ForceN.High is not { } most || !Holds(most / 4096))
+            return null;
+        if (Holds(most))
+            return most;
+        var good = most / 2;
+        while (!Holds(good))
+            (good, most) = (good / 2, good);
+        for (var i = 0; i < 8; i++)
+        {
+            var middle = (good + most) / 2;
+            (good, most) = Holds(middle) ? (middle, most) : (good, middle);
+        }
+        return good;
+    }
+
     // The limits of the sheet, A7, that need no force.
     private IEnumerable<string> Shapes(List<Section> all)
     {

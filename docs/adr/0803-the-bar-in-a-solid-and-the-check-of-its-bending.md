@@ -9,13 +9,20 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
+  - Client.App/BendingCard.cs
+  - Client.App/BendingChecks.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Window/BendingTool.cs
+  - Client.App/Window/WindowAction.cs
+  - Client.App/WindowDispatch.cs
   - Design.Core/Queries/CheckBending*
   - Design.Core/Queries/HeldArm.cs
   - Design.Core/Queries/SolidSlices.cs
   - Design.Mechanics/Bars/HeldBar.cs
   - Design.Mechanics/Bars/Section.cs
 enforced-by: Design.Tests/Queries/CheckBendingTests.cs
-notes: Phase S4.1, TASK-1617. SectionTests holds item 2, CheckBendingTests holds items 1 to 5 and 9, and HeldBarTests holds items 6 to 8.
+notes: Phase S4.1, TASK-1617. SectionTests holds item 2, CheckBendingTests holds items 1 to 5 and 9, HeldBarTests holds items 6 to 8, and BendingToolTests holds item 10.
 ---
 
 # ADR-0803 — The app finds the thin bar in a part, and it says if this bar holds
@@ -33,7 +40,7 @@ their own cases.
 
 1. **The query.** `CheckBending` gets a body, the face that is held, a point, a direction and a force from low to high in newtons. `middle` puts the
    force in the middle of the width of the bar, because a finger does not touch this place. It gives the word of `docs/design/registry.md`, section 11.1,
-   the bar that it found, the bend, the stretch of the fibres, its limit, and what decides. A force with no direction or with a low side above its high
+   the bar that it found, the bend, the stretch of the fibres, its limit, what decides, and the largest force that is still "good". A force with no direction or with a low side above its high
    side gives `E-CHECK-FORCE-INVALID`. The sheet also has the fields `materialId` and `ends`. They do not exist: the body has its material
    (ADR-0604), and two held ends come with S4.2.
 2. **The cuts.** `SolidSlices` cuts the exact solid across the line from the held face to the force. The edges of the solid join the pieces of a cut, so
@@ -68,6 +75,14 @@ their own cases.
    length. A filling that is not known never gives "good" to a bar thicker than 2.4 mm.
 9. **The material.** The values come from the sheet of the body and from its filling (ADR-0604). The app does not know the direction of the layers,
    so the lower of the two stiffnesses is the low side. A missing side gives "not verified" with the reason `missing-value`.
+10. **The tool in the window.** The ring of a body and the command line have "Ça tient ?" (`BendingTool`). A person types the force on the pad, touches
+    the place that it pushes, and touches the face that holds the part. The force goes straight into the touched face, without its part along the bar,
+    and in the middle of the width. The answer card (ADR-0601) says what to touch next, and then the answer.
+    - A change of the document or of the force asks again. The card then says "Calcul…", so no old word stays.
+    - The question ends with Escape, with the button of the card, with another selection, and when the part moves.
+    - The calculation runs off the thread of the frame, one at a time (`BendingChecks`). Nothing goes into the log.
+    - An arrow and a line on the part show the force and the bar that the app found.
+    - Each number on the card loses its last digits to the safe side. The ring drops this tool first when it has no room, and it turns on a phone.
 
 ## Alternatives considered
 

@@ -8,6 +8,8 @@ internal sealed class WindowFrame(WindowTexts texts)
 
     public AssemblyMarks AssemblyMarks { get; } = new();
 
+    public BendingTool BendingTool { get; } = new();
+
     // ADR-0601 (row B2.3, TASK-1202).
     public AnswerCard AnswerCard { get; } = new(texts);
 

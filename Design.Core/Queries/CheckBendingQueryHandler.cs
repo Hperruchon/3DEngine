@@ -50,6 +50,7 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             ["strainLow"] = new("number", Unit: UnitKinds.Ratio),
             ["strainHigh"] = new("number", Unit: UnitKinds.Ratio),
             ["strainLimit"] = new("number", Unit: UnitKinds.Ratio),
+            ["goodForce"] = new("number", Unit: UnitKinds.Force),
             ["condition"] = new("string"),
             ["notCounted"] = new("array"),
         };
@@ -142,8 +143,8 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
     {
         var force = Vector3R.FromDoubles(check.X, check.Y, check.Z);
         var (arm, noBar) = HeldArm.Find(solid, curves, held, force, (check.Dx, check.Dy, check.Dz), check.Middle, ct);
-        BendingInfo NotVerified(IReadOnlyList<string> reasons, BendingBar? bar)
-            => new(check.BodyId, Verdicts.Token(Verdict.NotVerified), null, reasons, bar, null, null, null, null, matter?.StretchLimit.Low, matter?.Condition, BendingWords.NotCounted);
+        BendingInfo NotVerified(IReadOnlyList<string> reasons, BendingBar? bar, double? good = null)
+            => new(check.BodyId, Verdicts.Token(Verdict.NotVerified), null, reasons, bar, null, null, null, null, matter?.StretchLimit.Low, good, matter?.Condition, BendingWords.NotCounted);
 
         if (arm is null)
             return NotVerified(reason is null ? [noBar!] : [reason, noBar!], null);
@@ -154,7 +155,7 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
         if (matter is null)
             return NotVerified([reason!], bar);
 
-        var answer = new HeldBar
+        var question = new HeldBar
         {
             Sections = arm.Sections,
             LengthMm = arm.LengthMm,
@@ -169,10 +170,11 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             SideContraction = matter.SideContraction,
             StretchLimit = matter.StretchLimit,
             FillingIsKnown = matter.FillingIsKnown,
-        }.Answer();
+        };
+        var (answer, good) = (question.Answer(), question.GoodForceN());
         return answer.Limits.Count > 0
-            ? NotVerified(answer.Limits, bar)
+            ? NotVerified(answer.Limits, bar, good)
             : new(check.BodyId, Verdicts.Token(answer.Verdict), answer.Decides, [], bar, answer.BendMm.Low, answer.BendMm.High, answer.Stretch.Low, answer.Stretch.High,
-                matter.StretchLimit.Low, matter.Condition, BendingWords.NotCounted);
+                matter.StretchLimit.Low, good, matter.Condition, BendingWords.NotCounted);
     }
 }

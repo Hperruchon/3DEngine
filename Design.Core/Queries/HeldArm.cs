@@ -1,6 +1,7 @@
 using Design.Core.Drawing;
 using Design.Kernel;
 using Design.Mechanics.Bars;
+using static Design.Core.Queries.BendingWords;
 
 namespace Design.Core.Queries;
 
@@ -18,10 +19,6 @@ internal sealed record HeldArm(
     (double X, double Y, double Z) Force,
     (double X, double Y, double Z) Held)
 {
-    // Why a solid gives no bar.
-    public const string RoundFace = "round-face", OffPart = "off-part", AlongBar = "along-bar", NotOnFace = "not-on-face", Curved = "curved", Shoulder = "shoulder",
-        ThinBody = "thin-body", Pieces = "pieces", HeldElsewhere = "held-elsewhere", TooComplex = "too-complex";
-
     private const double Near = SolidSlices.Near;
 
     // The bar changes its thickness by at most 1 for each 6 of its length (resistance.md, A7).
@@ -41,7 +38,7 @@ internal sealed record HeldArm(
         var faces = Enumerable.Range(0, brep.Faces.Count).Where(face => brep.Faces[face].Tag == held).ToList();
         var plane = brep.Faces[faces[0]].Plane;
         if (curves.ContainsKey(held) || held.Element == "surface" || faces.Any(face => brep.Faces[face].Plane != plane))
-            return (null, RoundFace);
+            return (null, BendingWords.RoundFace);
         if (!brep.Valid)
             return (null, TooComplex);
 
@@ -55,22 +52,27 @@ internal sealed record HeldArm(
         if (along * along > 1e-6 * (nx * nx + ny * ny + nz * nz) * (push.X * push.X + push.Y * push.Y + push.Z * push.Z))
             return (null, AlongBar);
 
-        // A tap gives a direction with a small error. A direction within 1/1000 of the normal of a face takes this normal, so the bar and the body
-        // behind it keep their sides together.
-        push = brep.Faces.Select(face => NearNormal(face.Plane.Normal.ToDoubles(), push)).MaxBy(way => way.Same).Way ?? push;
+        // A tap gives a direction with a small error. A direction within 1/1000 of the normal of a face, seen across the line, takes this normal, so
+        // the bar and the body behind it keep their sides together.
+        push = brep.Faces.Select(face => NearNormal(face.Plane.Normal.ToDoubles(), (nx, ny, nz), push)).MaxBy(way => way.Same).Way ?? push;
         Search At(Vector3R place) => new(brep, new SolidSlices(brep, curves, place, axis, push), curves, place, axis, faces, ct);
         var search = At(force);
         return (middle && search.ToMiddle() is { } way ? At(force + Vector3R.FromDoubles(way.X, way.Y, way.Z)) : search).Run();
     }
 
-    // The normal, on the side of the push, with the square of its cosine to the push. No normal when the two are not near.
-    private static (double Same, (double X, double Y, double Z)? Way) NearNormal((double X, double Y, double Z) normal, (double X, double Y, double Z) push)
+    // The part of the normal across the line, on the side of the push, with the square of its cosine to the push. Null when the two are not near.
+    private static (double Same, (double X, double Y, double Z)? Way) NearNormal(
+        (double X, double Y, double Z) normal, (double X, double Y, double Z) axis, (double X, double Y, double Z) push)
     {
         static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-        var dot = Dot(normal, push);
-        var same = dot * dot / (Dot(normal, normal) * Dot(push, push));
+        var along = Dot(normal, axis) / Dot(axis, axis);
+        var part = (X: normal.X - along * axis.X, Y: normal.Y - along * axis.Y, Z: normal.Z - along * axis.Z);
+        if (Dot(part, part) < 1e-6 * Dot(normal, normal))
+            return (0, null);
+        var dot = Dot(part, push);
+        var same = dot * dot / (Dot(part, part) * Dot(push, push));
         var sign = dot < 0 ? -1 : 1;
-        return same < 1 - 1e-6 ? (0, null) : (same, (sign * normal.X, sign * normal.Y, sign * normal.Z));
+        return same < 1 - 1e-6 ? (0, null) : (same, (sign * part.X, sign * part.Y, sign * part.Z));
     }
 
     private sealed class Search(Brep brep, SolidSlices slices, IReadOnlyDictionary<FaceTag, SideCurve> curves, Vector3R force, Vector3R axis, List<int> held, CancellationToken ct)

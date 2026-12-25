@@ -161,7 +161,10 @@ public sealed class CheckBendingTests
         await Printed(objects, clip);
         var one = await Held(objects, clip, Push with { Low = 1 });
         Assert.InRange(1.0 * 32 * 32 * 32 / (3 * 2750 * 22.5), one.BendLow!.Value, one.BendHigh!.Value);
-        Assert.Equal((Depends, HeldBar.Force), ((await Held(objects, clip, Push with { High = 3 })).Verdict, (await Held(objects, clip, Push with { High = 3 })).Decides));
+        var strong = await Held(objects, clip, Push with { High = 3 });
+        Assert.Equal((Depends, HeldBar.Force), (strong.Verdict, strong.Decides));
+        Assert.Equal(Good, (await Held(objects, clip, Push with { High = strong.GoodForce!.Value })).Verdict);
+        Assert.Equal((NotVerified, true), ((await Held(objects, clip, Push with { High = 50 })).Verdict, (await Held(objects, clip, Push with { High = 50 })).GoodForce > 1));
     }
 
     // A solid that is turned has the same answer: no step of the search reads an axis of the drawing.
@@ -214,23 +217,23 @@ public sealed class CheckBendingTests
 
     // Each shape has the material and a small force. Only its shape takes the word away.
     [NativeManifoldTheory]
-    [InlineData("curved", HeldArm.Curved)]
+    [InlineData("curved", BendingWords.Curved)]
     [InlineData("large hole", HeldBar.Hole)]
-    [InlineData("shallow body", HeldArm.ThinBody)]
-    [InlineData("hole behind", HeldArm.ThinBody)]
-    [InlineData("weak body", HeldArm.ThinBody)]
+    [InlineData("shallow body", BendingWords.ThinBody)]
+    [InlineData("hole behind", BendingWords.ThinBody)]
+    [InlineData("weak body", BendingWords.ThinBody)]
     [InlineData("short", HeldBar.Short)]
     [InlineData("small hole", HeldBar.Hole)]
-    [InlineData("neck", HeldArm.Shoulder)]
-    [InlineData("rib", HeldArm.Shoulder)]
-    [InlineData("arch", HeldArm.HeldElsewhere)]
+    [InlineData("neck", BendingWords.Shoulder)]
+    [InlineData("rib", BendingWords.Shoulder)]
+    [InlineData("arch", BendingWords.HeldElsewhere)]
     [InlineData("leaning", HeldBar.NotStraight)]
-    [InlineData("other foot", HeldArm.ThinBody)]
-    [InlineData("one side", HeldArm.NotOnFace)]
-    [InlineData("two pieces", HeldArm.Pieces)]
+    [InlineData("other foot", BendingWords.ThinBody)]
+    [InlineData("one side", BendingWords.NotOnFace)]
+    [InlineData("two pieces", BendingWords.Pieces)]
     [InlineData("beside", HeldBar.Beside)]
-    [InlineData("in the air", HeldArm.OffPart)]
-    [InlineData("along", HeldArm.AlongBar)]
+    [InlineData("in the air", BendingWords.OffPart)]
+    [InlineData("along", BendingWords.AlongBar)]
     public async Task A_Shape_Outside_The_Law_Is_Not_Verified(string shape, string reason)
     {
         using var objects = new PlantedObjects();
@@ -291,6 +294,6 @@ public sealed class CheckBendingTests
         var bar = await objects.Bar(10, 0, 0, 0, 40);
         await Printed(objects, bar);
         var side = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = bar })).Faces.Single(face => face.Normal is null).Reference;
-        Assert.Equal(HeldArm.RoundFace, Assert.Single((await Check(objects, bar, side, new(5, 0, 38, -1, 0, 0))).Reasons));
+        Assert.Equal(BendingWords.RoundFace, Assert.Single((await Check(objects, bar, side, new(5, 0, 38, -1, 0, 0))).Reasons));
     }
 }

@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-1617-the-sections-and-the-check-of-bending.md
     - Client.App.Tests/BendingToolTests.cs
-    - Client.App.Tests/BendingWindowTests.cs
     - Client.App/BendingCard.cs
     - Client.App/BendingChecks.cs
     - Client.App/Window/BendingTool.cs
@@ -26,6 +25,7 @@ writes:
     - docs/adr/0803-the-bar-in-a-solid-and-the-check-of-its-bending.md
   modify:
     - tasks/TASK-1617-the-sections-and-the-check-of-bending.md
+    - Client.App.Tests/RingTurnTests.cs
     - Client.App/SessionScreen.cs
     - Client.App/Texts/ReasonTexts.cs
     - Client.App/Texts/en.json
@@ -99,3 +99,4 @@ A person touches a thin part and types a force, and the app says how far the par
 ## Progress
 
 - 2026-12-25: opened on the branch `s4-1-bending`, from main at v0.673. The cuts, the search in the solid, the laws and the query.
+- 2026-12-25: the tool "Ça tient ?" in the window, its card, its texts and its pictures at the two sizes.
