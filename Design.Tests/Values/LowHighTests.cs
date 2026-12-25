@@ -35,6 +35,29 @@ public class LowHighTests
         }
     }
 
+    [Fact]
+    public void A_Square_Root_Holds_The_Exact_Root()
+    {
+        var random = new Random(1613);
+        for (var i = 0; i < 20_000; i++)
+        {
+            var a = Range(random, true);
+            var root = a.SquareRoot();
+            // Each side, then one step and two steps nearer: the square of the last one is past the exact number.
+            var (low, high) = (At(root.Low), At(root.High));
+            Assert.True(low * low <= At(a.Low) && high * high >= At(a.High), $"{root.Low} to {root.High} does not hold the root of {a.Low} to {a.High}");
+            var (above, below) = (At(Math.BitIncrement(Math.BitIncrement(root.Low!.Value))), At(Math.BitDecrement(Math.BitDecrement(root.High!.Value))));
+            Assert.True(above * above > At(a.Low) && below * below < At(a.High), $"{root.Low} to {root.High} is too wide");
+        }
+
+        Assert.Equal((0.0, 0.0, 0.0), Sides(LowHigh.Exact(0).SquareRoot()));
+        Assert.Equal(((double?)Math.BitDecrement(1), (double?)2, (double?)null), Sides(Of(1, 4, null).SquareRoot()));
+        // The number can be below 0, so it can have no root.
+        Assert.Equal(((double?)null, (double?)2, (double?)null), Sides(Of(-1, 4, 9).SquareRoot()));
+        Assert.Equal(((double?)null, (double?)null, (double?)null), Sides(Of(-9, -4, -1).SquareRoot()));
+        Assert.Equal(ValueState.Supposed, Of(1, 4, 9, ValueState.Supposed).SquareRoot().State);
+    }
+
     // The exact results at the four corners give the exact range. The range of the type holds it, and it is at most two steps wider
     // on each side.
     private static void Holds(LowHigh result, LowHigh a, LowHigh b, Func<Rational, Rational, Rational> exact)

@@ -69,6 +69,13 @@ public sealed class LowHigh
         return Result(low, Value / other.Value, high, other);
     }
 
+    // As for a divisor: if the number can be below 0, the result has no side. The system rounds a square root to the nearest double on each platform.
+    public LowHigh SquareRoot() => new(
+        Low >= 0 ? RootBelow(Low.Value) : null,
+        Value >= 0 ? Math.Sqrt(Value.Value) : null,
+        Low >= 0 && High is { } high ? RootAbove(high) : null,
+        State);
+
     // A result that is too large for a double is a missing number, so it can prove nothing. Its low side can stay at the largest
     // double, which is below the exact result.
     private LowHigh Result(double? low, double? value, double? high, LowHigh other)
@@ -89,7 +96,7 @@ public sealed class LowHigh
 
     private static double? Above(double? sum, double? rest) => sum is { } known && !(rest <= 0) ? Math.BitIncrement(known) : sum;
 
-    // A product with 0 and a quotient of 0 are exact.
+    // A product with 0, a quotient of 0 and the root of 0 are exact.
     private static double TimesBelow(double a, double b) => a == 0 || b == 0 ? 0 : Math.BitDecrement(a * b);
 
     private static double TimesAbove(double a, double b) => a == 0 || b == 0 ? 0 : Math.BitIncrement(a * b);
@@ -97,4 +104,8 @@ public sealed class LowHigh
     private static double OverBelow(double a, double b) => a == 0 ? 0 : Math.BitDecrement(a / b);
 
     private static double OverAbove(double a, double b) => a == 0 ? 0 : Math.BitIncrement(a / b);
+
+    private static double RootBelow(double a) => a == 0 ? 0 : Math.BitDecrement(Math.Sqrt(a));
+
+    private static double RootAbove(double a) => a == 0 ? 0 : Math.BitIncrement(Math.Sqrt(a));
 }

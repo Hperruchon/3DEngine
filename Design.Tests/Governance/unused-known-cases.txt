@@ -145,6 +145,9 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Mechanics.Bars.Bar : used by row S4.1
+Design.Mechanics.Bars.BarSection : used by row S4.1
+Design.Mechanics.Bars.EndBend : used by row S4.1
 Design.Mechanics.BodyMotion : used by row S3.6
 Design.Mechanics.ForceRecord : used by row S3.6
 Design.Mechanics.IForceSource : used by row S3.6

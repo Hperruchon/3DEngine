@@ -33,6 +33,7 @@ Client.App.Tests.PhoneLifecycleTests | Client.Android Client.Vulkan
 Client.App.Tests.SectionViewTests | Design.Tests/Assembly/BookcaseCase.cs
 Client.App.Tests.SheetAddTests | Client.App
 Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
+Design.Tests.Mechanics.BarTests | Design.Tests/Mechanics/Cases/STR-*.json
 Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.json
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
