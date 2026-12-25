@@ -83,11 +83,11 @@ public static class MachineStand
 
         private double? margin, friction, card, tilt;
         private LowHigh[] feet = [], held = [];
-        private readonly double[] belly;
+        private readonly Spot[] belly;
 
         public Pose(LinkedParts machine, IReadOnlyList<double> values, IReadOnlyList<StandPoint> points, IReadOnlyList<StandMotor> motors, IReadOnlyList<ForceRecord> pushes)
         {
-            (this.machine, this.points, this.motors, belly) = (machine, points, motors, new double[points.Count]);
+            (this.machine, this.points, this.motors, belly) = (machine, points, motors, new Spot[points.Count]);
             var root = new BodyMotion(machine.Place.Position, machine.Place.Turn, default, default);
             JointMotion[] still = [.. values.Select(value => new JointMotion(value, 0, 0))];
             bodies = machine.Bodies(still, root);
@@ -158,7 +158,7 @@ public static class MachineStand
                 lowest[i] = new(i, low.Place, low.Gap);
                 if (!points[i].IsFoot)
                 {
-                    belly[i] = low.Gap;
+                    belly[i] = lowest[i];
                     if (!(low.Gap > Safety * Touch))
                         Add(low.Gap > Touch ? Verdict.Depends : Verdict.Refused, StandLimit.Touches, i);
                     continue;
@@ -256,27 +256,30 @@ public static class MachineStand
             Add(Stated(inside && division.Margin > 0 ? Verdict.Good
                 : inside && size > round && division.Margin < 0 && (isKnown || tilt is null && points.All(one => one.Point.Axis is null)) ? Verdict.Refused : Verdict.Depends, state), StandLimit.Tips);
 
-            // When the machine rocks on its feet, a place that is far away goes down more than a foot.
+            // When the machine rocks on its feet, a place that is far from the middle of the load goes down more than a foot.
+            var under = origin + x * middle.X + y * middle.Y;
             for (var i = 0; i < points.Count; i++)
-                if (gap > 0 && !points[i].IsFoot && !(belly[i] > Safety * Touch + 2 * gap * (1 + reach / size)))
+                if (gap > 0 && !points[i].IsFoot && !(belly[i].Gap > Safety * Touch + 2 * gap * (1 + (belly[i].Place - under).Length() / size)))
                     Add(Verdict.Depends, StandLimit.Touches, i);
 
             var needs = Math.Sqrt(along.X * along.X + along.Y * along.Y) / load;
-            var isTwisted = twist > rounding * load;
+
+            // A flat face or an edge can also touch at its middle, where it has no arm and holds no twist. A twist that an error of a place gives is nothing for it.
+            var isFace = spots.Any(spot => points[spot.Point].Point.Axis is not null)
+                || spots.Where(spot => points[spot.Point].Point.Radius == 0).GroupBy(spot => points[spot.Point].Point.Of).Any(face => face.Count() > 1);
+            var isTwisted = twist > Math.Max(rounding, isFace ? PlaceError : 0) * load;
+            var ignored = !isTwisted && twist > rounding * load ? PlaceError : 0;
             (double X, double Y)[] away = [.. places.Select(place => (place.X - middle.X, place.Y - middle.Y))];
             double[] arms = [.. away.Select(one => Math.Sqrt(one.X * one.X + one.Y * one.Y))];
             if (isTwisted)
             {
-                // One part of the friction is the same at each place, and the other part grows with the arm: this holds each division that has enough arm. A flat face
-                // can also touch at its middle, where it has no arm.
-                var isFace = spots.Any(spot => points[spot.Point].Point.Axis is not null)
-                    || spots.Where(spot => points[spot.Point].Point.Radius == 0).GroupBy(spot => points[spot.Point].Point.Of).Any(face => face.Count() > 2);
+                // One part of the friction is the same at each place, and the other part grows with the arm: this holds each division that has enough arm.
                 var least = inside && division.Margin > 0 && !isFace ? -division.Largest([.. arms.Select(arm => -arm * arm)]) : 0;
                 friction = least > 1e-9 * reach * reach ? needs + twist / load * arms.Max() / least : null;
             }
             else
                 friction = needs;
-            Slips(spots, needs, isTwisted ? twist / load / arms.Max() : 0, SmallestFriction + (rounding + gap) / size);
+            Slips(spots, needs, isTwisted ? twist / load / arms.Max() : 0, SmallestFriction + (rounding + gap + ignored) / size);
             if (inside && division.Margin > 0)
                 Carry(spots, places, division, load, x, y, along, load * (round + error), load * (rounding / reach + gap / size));
         }

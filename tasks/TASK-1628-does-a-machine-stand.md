@@ -57,7 +57,7 @@ The word is "good" only when the machine stands for each possible division of it
 - [x] GND-03, 04, 12, 25, 46, 47 and 51 (3a) have each answer.
 - [x] A second way draws divisions of the load for random machines. It finds no fault in a machine with the word "good".
 - [x] Five planted faults each make a test fail.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range.
 
 ## Progress
 
@@ -69,6 +69,10 @@ The word is "good" only when the machine stands for each possible division of it
   highest friction with a motor, and a twist with almost no load each gave a false "good". Medium: a belly far away touches when the machine rocks, and the
   order of the points changed the effort of a motor. Low: the tilt with a twist, a highest friction that is infinite, the number of the card with a small gap.
   The judge then tried 40 000 machines more: 7 489 are "good" and none has a fault, and no word changes with the order of the points.
+- 2026-12-25: the second look closed seven findings and found one high and two low ones. High: a foot that touches along an edge can carry at the middle of the
+  edge, so a twist also gave a false "good" there. Two corners of one part now count as a face. Low: the distance of the belly is from the middle of the load, and
+  a twist of almost nothing does not remove "good". The coordinator ordered no third look. The judge now puts the load on the edges: 40 000 machines, 6 260
+  "good", no fault. In 20 000 machines with a twist on edges, the rule before the correction gives 18 false "good" words, and the new rule gives none.
 
 ## Outcome
 Status: Active

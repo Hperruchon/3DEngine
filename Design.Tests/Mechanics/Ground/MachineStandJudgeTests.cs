@@ -26,7 +26,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         foreach (var (word, count) in words)
             output.WriteLine($"{word}: {count}");
-        Assert.True(words[(Verdict.Good, StandLimit.None)] > 40);
+        Assert.True(words[(Verdict.Good, StandLimit.None)] > 30);
         Assert.True(words[(Verdict.Refused, StandLimit.Slips)] > 5 && words[(Verdict.Refused, StandLimit.Tips)] > 5 && words[(Verdict.Depends, StandLimit.Motor)] > 5);
     }
 
@@ -42,7 +42,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
         var (legs, count, special) = (random.Next(4), random.Next(3, 7), random.Next(30));
         var parts = new List<LinkedPart> { new(Solid(Between(random, 0.2, 2), new(0.1, 0.1, 0.1), Any(random, 0.03) + new Vector3D(0, 0, 0.1)), ValueState.Typed) };
         var joints = new List<LinkedJoint>();
-        var feet = Enumerable.Range(0, count).Select(i => (Place: new Vector3D(Between(random, -0.15, 0.15), Between(random, -0.15, 0.15), 0), Part: i < legs ? i + 1 : 0)).ToArray();
+        var feet = Enumerable.Range(0, count).Select(i => (Place: new Vector3D(Between(random, -0.15, 0.15), Between(random, -0.15, 0.15), 0), Part: i < legs ? i + 1 : random.Next(2) == 0 ? 0 : random.Next(legs + 1))).ToArray();
         for (var i = 0; i < legs; i++)
         {
             var axis = random.Next(4) == 0 ? NoTurn : UnitQuaternion.About(Any(random, 1), Between(random, 0, 3));
@@ -61,7 +61,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
         var (isOne, highest) = (random.Next(2) == 0, Highest(one));
         for (var i = 0; i < count; i++)
         {
-            var arm = i < legs ? joints[i].InParent.Position : default;
+            var arm = feet[i].Part > 0 ? joints[feet[i].Part - 1].InParent.Position : default;
             var low = isOne ? one : Between(random, 0, 1);
             var high = isOne ? highest : Highest(low);
             var lifted = special == 1 && i == 0 ? Between(random, 0, 2e-5) : 0;
@@ -70,6 +70,13 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
             points.Add(new(new("foot", new(0, feet[i].Part), feet[i].Place - arm + new Vector3D(0, 0, radius + above), radius, other, low, ValueState.Typed), high, true));
             judged.Add(new(plane.Point + turn * (feet[i].Place + new Vector3D(0, 0, above)), feet[i].Part, low, high ?? Math.Max(1, low)));
         }
+
+        // Two corners of one part can be the ends of an edge, and the load can be at each point of it.
+        for (var i = 0; radius == 0 && i < count; i++)
+            for (var j = 0; j < i; j++)
+                if (feet[i].Part == feet[j].Part && judged.Count < count + 3)
+                    judged.Add(new(judged[j].Place + (judged[i].Place - judged[j].Place) * random.NextDouble(), feet[i].Part,
+                        Math.Min(judged[i].Friction, judged[j].Friction), Math.Min(judged[i].Most, judged[j].Most)));
 
         var pushes = new List<ForceRecord>();
         if (random.Next(2) == 0)
@@ -134,6 +141,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
                 }
         if (corners.Count == 0)
             return "it tips";
+        corners = [.. corners.OrderBy(_ => random.Next()).Take(25)];
         for (var draw = 0; draw < 12 + corners.Count; draw++)
         {
             double[] shares = [.. corners.Select((_, i) => draw < corners.Count ? i == draw ? 1.0 : 0 : -Math.Log(1 - random.NextDouble()))];
@@ -177,11 +185,16 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
                 var place = Origin(joint + 1);
                 var axis = turn * (joints[joint].InParent.Turn * new Vector3D(0, 0, 1));
                 var (force, moment) = Given(part => part == joint + 1, place);
-                var own = feet.FindIndex(foot => foot.Part == joint + 1);
+                for (var i = 0; i < feet.Count; i++)
+                    if (feet[i].Part == joint + 1 && normal * division[i] + along[i] is var gets)
+                        (force, moment) = (force + gets, moment + (feet[i].Place - place).Cross(gets));
+                var own = random.Next(feet.Count);
+                if (feet[own].Part != joint + 1)
+                    own = feet.FindIndex(foot => foot.Part == joint + 1);
                 for (var other = 0; other < feet.Count; other++)
                     foreach (var way in new[] { -1, 1 })
                     {
-                        if (other == own)
+                        if (feet[other].Part == joint + 1)
                             continue;
                         var line = (feet[other].Place - feet[own].Place).Unit() * way;
                         var (low, high) = (0.0, 4 * load);
@@ -190,7 +203,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
                                 low = size;
                             else
                                 high = (low + high) / 2;
-                        var foot = normal * division[own] + along[own] + line * low;
+                        var foot = line * low;
                         var effort = Math.Abs(axis.Dot(joints[joint].Kind == JointKind.Slider ? force + foot : moment + (feet[own].Place - place).Cross(foot)));
                         if (effort > rated.Low!.Value * (1 + 1e-9))
                             return $"motor {joint} needs {effort} of {rated.Low}";

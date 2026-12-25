@@ -249,9 +249,27 @@ public class MachineStandTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal(Verdict.Good, MachineStand.Of(body, [], feet, [], []).Word);
         }
 
+        // A push that is almost at the middle gives a twist of nothing.
+        var push = new ForceRecord(0, null, new(0, 1e-12, 0), new(0.5, 0, 0), default, null, null, null, "push", ValueState.Typed);
+        Assert.Equal(Verdict.Good, MachineStand.Of(body, [], round, [], [push]).Word);
+
         // Almost no load: the twist is small, but the friction does not hold it.
         var lifts = new ForceRecord(0, null, new(0, 0, 1), new(0, 0, 9.81 * (1 - 1e-7)), new(0, 0, 2.5e-8), null, null, null, "lifts", ValueState.Typed);
         Assert.NotEqual(Verdict.Good, MachineStand.Of(body, [], balls, [], [lifts]).Word);
+    }
+
+    // Two parts that each touch along an edge. The load can be at the middle of each edge, 20 mm from the middle of the machine.
+    [Fact]
+    public void An_Edge_That_Is_Turned_Is_Not_Good()
+    {
+        var machine = new LinkedParts([new(Solid(0.5, BlockSize, new(-0.02, 0, 0.05)), ValueState.Typed), new(Solid(0.5, BlockSize, new(0.02, 0, 0.05)), ValueState.Typed)],
+            [new("holds", JointKind.Fixed, 0, 1, new(default, NoTurn), new(default, NoTurn))], 0, new(default, NoTurn), Weight);
+        StandPoint Point(int part, double x, double y) => Foot(new("foot", new(0, part), new(x, y, 0), 0, Floor, 0.3, ValueState.Typed), 0.3);
+        StandAnswer Turned(double twist, params StandPoint[] feet) =>
+            MachineStand.Of(machine, [0], feet, [], [new(0, null, default, default, new(0, 0, twist), null, null, null, "turns", ValueState.Typed)]);
+        StandPoint[] edge = [Point(0, -0.02, -0.1), Point(0, -0.02, 0.1)];
+        Assert.Equal((Verdict.Depends, StandLimit.Slips), Word(Turned(0.2, [.. edge, Point(1, 0.02, -0.1), Point(1, 0.02, 0.1)])));
+        Assert.Equal((Verdict.Depends, StandLimit.Slips), Word(Turned(0.1, [.. edge, Point(1, 0.02, 0)])));
     }
 
     // Two legs push against each other as hard as the friction permits. Nobody knows how hard, so no motor is surely strong enough.
@@ -287,6 +305,18 @@ public class MachineStandTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((Verdict.Good, StandLimit.None), Word(Rocks(0)));
         Assert.Equal((Verdict.Depends, StandLimit.Touches), Word(Rocks(9e-6)));
         Assert.Equal((0.10, 0.11), (Rocks(0).FrictionToType!.Value, Rocks(9e-6).FrictionToType!.Value));
+    }
+
+    // The distance that counts is from the middle of the load, and not from the middle of the mass.
+    [Fact]
+    public void A_Load_Far_From_The_Mass_Rocks_The_Machine()
+    {
+        var presses = new ForceRecord(0, null, new(1, 0, 0), new(0, 0, -9 * 9.81), default, null, null, null, "presses", ValueState.Typed);
+        StandAnswer Loaded(double down) => MachineStand.Of(Alone(Solid(1, BlockSize), default, NoTurn), [],
+            [.. Corners(0, new(0.02, 0.02, 0), Floor, 0.3).Select((point, i) => Foot(point with { Centre = point.Centre + new Vector3D(0.9, 0, i == 0 ? 9e-6 : 0) }, 0.3)),
+                new(new("belly", new(0, 0), new(-1, 0, down), 0, Floor, 0.3, ValueState.Typed), null, false)], [], [presses]);
+        Assert.Equal((Verdict.Depends, StandLimit.Touches), Word(Loaded(0.0022)));
+        Assert.Equal((Verdict.Good, StandLimit.None), Word(Loaded(0.01)));
     }
 
     // A twist on itself does not move the middle of the load, so it does not tip a machine with a foot that is a little up.
