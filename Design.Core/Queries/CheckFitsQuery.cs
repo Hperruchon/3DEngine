@@ -89,6 +89,7 @@ public static class FitReason
     public const string HoldNotCalculated = "hold not calculated";
     public const string TurnNotCalculated = "turn not calculated";
     public const string DeclaredOverlap = "declared overlap";
+    public const string HiddenPart = "a part can be hidden by the facets of the hole";
     public const string RoundFaceNear = "round face near the other body";
     public const string NearerPlace = "another place is nearer";
     public const string WorkLimit = "work limit";

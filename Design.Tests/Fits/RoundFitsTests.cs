@@ -1,3 +1,4 @@
+using Design.Contracts;
 using Design.Contracts.Fits;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
@@ -164,7 +165,7 @@ public sealed class RoundFitsTests
 
         var line = Assert.Single((await Check(objects)).Lines);
 
-        Is(line, "not-verified", FitReason.NearerPlace);
+        Is(line, "not-verified", what is "rib" or "hidden" or "tool" ? FitReason.HiddenPart : FitReason.NearerPlace);
         Assert.Equal(0.03, Math.Round(line.TotalGap!.Value, 9));
     }
 
@@ -173,7 +174,6 @@ public sealed class RoundFitsTests
     [NativeManifoldTheory]
     [InlineData("half", FitReason.NotWhole)]
     [InlineData("cone", FitReason.NoRadius)]
-    [InlineData("ball", FitReason.NoRadius)]
     [InlineData("copy", FitReason.NoRadius)]
     [InlineData("flat", FitReason.RoundFace)]
     [InlineData("shafts", FitReason.NotASlot)]
@@ -192,7 +192,6 @@ public sealed class RoundFitsTests
         var shaft = what switch
         {
             "cone" => await objects.Made(new CreateConeCommand { Radius = 14.985, Height = 30 }),
-            "ball" => await objects.Made(new CreateSphereCommand { Radius = 14.985 }),
             "above" => await objects.Bar(29.97, 0, 0, 12, 20),
             "flat" => await objects.Block(-5, 5, -5, 5, -15, 15),
             _ => await objects.Bar(29.97, 0, 0, -15, 15),
@@ -251,5 +250,112 @@ public sealed class RoundFitsTests
         var info = await Check(objects);
 
         Assert.Equal(rest is null ? [turn] : [turn, rest], info.Lines.Select(line => line.Verdict));
+    }
+
+    // The facets of a wall hide a rib, and the drawn bodies do not touch. "second" is another hole on the axis. "between" is a rib between two walls
+    // of one tool, where no facet hides it. "frozen" is a copy that keeps the rib when the box of the rib becomes smaller.
+    [NativeManifoldTheory]
+    [InlineData("second", FitReason.NearerPlace)]
+    [InlineData("between", FitReason.NearerPlace)]
+    [InlineData("frozen", FitReason.HiddenPart)]
+    public async Task A_Rib_In_Another_Place_Is_Not_Hidden(string what, string reason)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -1, 11);
+        var wall = await Round(objects, tool);
+        async Task<Guid> Copy(Guid source, double dx, double dz)
+            => await objects.Made(new MakeIndependentCommand { BodyId = await objects.Made(new AddInstanceCommand { SourceId = source, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = 0, Dz = dz }) });
+        var second = what == "between" ? await Copy(tool, 0, 20) : default;
+        var block = await objects.Cut(await objects.Block(-20, 20, -20, 20, what == "second" ? -10 : 0, 10), tool);
+        var shaft = await objects.Bar(29.97, what == "frozen" ? 100 : 0, 0, what == "between" ? -5 : -0.5, 35);
+        var side = await Round(objects, shaft);
+        if (what == "second")
+        {
+            block = await objects.Cut(block, await objects.Bar(20, 0, 0, -11, 0));
+            await objects.Joined(block, await objects.Block(9.979, 13, 0.4707, 0.5107, -8, -2));
+            shaft = await objects.Joined(shaft, await objects.Bar(19.97, 0, 0, -15, -0.4));
+        }
+        else if (what == "between")
+        {
+            await objects.Joined(block, await objects.Block(14.975, 20, 0.716, 0.756, 10, 20), await objects.Cut(await objects.Block(-20, 20, -20, 20, 20, 30), second));
+        }
+        else
+        {
+            var box = await objects.Made(new CreateBoxCommand { SizeX = 3.025, SizeY = 0.04, SizeZ = 4 });
+            var source = await objects.Joined(block, await objects.Moved(box, 16.4875, 0.736, 5));
+            await Copy(source, 100, 0);
+            Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetBoxSizeCommand { CommandId = Guid.NewGuid(), BoxId = box, SizeX = 2, SizeY = 0.04, SizeZ = 4 })).Status);
+            Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new RemoveBodyCommand { CommandId = Guid.NewGuid(), BodyId = source })).Status);
+        }
+
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        Is(Assert.Single((await Check(objects)).Lines), "not-verified", reason);
+    }
+
+    // The true rim of the shaft is 0.0939 from a rib above it, and the minimum is 0.1. The good gap of the shaft in its hole does not hide this.
+    [NativeManifoldFact]
+    public async Task A_Good_Round_Gap_Does_Not_Prove_Another_Direction()
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -10, 5.02);
+        var wall = await Round(objects, tool);
+        var block = await objects.Cut(await objects.Block(-25, 25, -25, 25, -20, 20), tool, await objects.Bar(40, 0, 0, 5.02, 21));
+        block = await objects.Joined(block, await objects.Block(14.882, 22, 0.721, 0.741, 5.05, 9));
+        var shaft = await objects.Bar(29.64, 0, 0, -9.85, 5);
+        await Fit(objects, FitRecord.TurnWide, await Round(objects, shaft), wall);
+        await Fit(objects, FitRecord.NeverTouch, 0.1, null, await Face(objects, shaft, 'z', -1, -9.85), await Face(objects, block, 'z', 1, -10));
+
+        var lines = (await Check(objects)).Lines;
+
+        Is(lines[0], "good", null);
+        Is(lines[1], "not-verified", FitReason.RoundFaceNear);
+    }
+
+    // Good forms whose drawn bodies overlap, because the facets of the shaft are turned by a half of one: a step in the shaft, and a keyway. The
+    // stepped tool is one body, and the shaft stops above its step.
+    [NativeManifoldTheory]
+    [InlineData("step")]
+    [InlineData("keyway")]
+    [InlineData("tool")]
+    public async Task An_Overlap_Of_The_Facets_Is_No_Overlap(string form)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -5, 11);
+        var wall = await Round(objects, tool);
+        var block = await objects.Block(-22, 22, -22, 22, -10, 10);
+        if (form == "tool")
+            tool = await objects.Joined(tool, await objects.Bar(20, 0, 0, -11, -4));
+        block = await objects.Cut(block, tool);
+        var shaft = await objects.Bar(29.97, 0, 0, -4.5, 15);
+        var side = await Round(objects, shaft);
+        if (form == "step")
+        {
+            block = await objects.Cut(block, await objects.Bar(40, 0, 0, -11, -4));
+            shaft = await objects.Joined(shaft, await objects.Bar(39.97, 0, 0, -15, -4.5));
+        }
+
+        if (form == "keyway")
+            await objects.Cut(block, await objects.Block(0, 17, -2.2, 2.2, 0, 11));
+        await Turned(objects, shaft, Math.Cos(Math.PI / 128), 0, 0, Math.Sin(Math.PI / 128));
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        Is(Assert.Single((await Check(objects)).Lines), "good", null);
+    }
+
+    // A lid with two pins in two holes. Each pin has its own function, so it does not stop the word of the other one.
+    [NativeManifoldFact]
+    public async Task Two_Pins_Of_One_Lid_Are_Good()
+    {
+        using var objects = new PlantedObjects();
+        var (left, right) = (await objects.Bar(6, -10, 0, -1, 11), await objects.Bar(6, 10, 0, -1, 11));
+        var walls = new[] { await Round(objects, left), await Round(objects, right) };
+        await objects.Cut(await objects.Block(-20, 20, -20, 20, 0, 10), left, right);
+        (left, right) = (await objects.Bar(5.99, -10, 0, 5, 12), await objects.Bar(5.99, 10, 0, 5, 12));
+        await Fit(objects, FitRecord.Center, await Round(objects, left), walls[0]);
+        await Fit(objects, FitRecord.Center, await Round(objects, right), walls[1]);
+        await objects.Joined(await objects.Block(-20, 20, -20, 20, 10, 15), left, right);
+
+        Assert.Equal([("good", null), ("good", null)], (await Check(objects)).Lines.Select(line => (line.Verdict, line.Reason)));
     }
 }

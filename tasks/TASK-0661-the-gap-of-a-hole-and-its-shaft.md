@@ -10,6 +10,7 @@ writes:
   create:
     - tasks/TASK-0661-the-gap-of-a-hole-and-its-shaft.md
     - Design.Core/Queries/RoundGap.cs
+    - Design.Core/Queries/HiddenParts.cs
     - Design.Tests/Fits/RoundFitsTests.cs
   modify:
     - tasks/TASK-0661-the-gap-of-a-hole-and-its-shaft.md
@@ -69,3 +70,4 @@ the circle, which is as large as a fine gap.
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-3-round`, from main at v0.663. The gap of two round faces, item 8 of ADR-0299, and the cases of this row.
+- 2026-12-25: the review found four ways to a false good word and two wrong refusals. The class `HiddenParts` and the walls correct them, each with a test.

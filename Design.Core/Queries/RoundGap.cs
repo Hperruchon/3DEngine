@@ -120,6 +120,20 @@ internal sealed class RoundFace
         return ends.Count > 0 && ends.All(end => ends.Count(other => Length(end, other) <= FitTable.OnLimit) % 2 == 0);
     }
 
+    // True when this face goes all the way round at a height of its own. An arc of a sketch never does, so its tool was not a whole circle.
+    public bool IsWhole()
+    {
+        var levels = Pieces.SelectMany(piece => piece).Select(point => View.Seen(point).Height).Distinct().Order().ToList();
+        return levels.Zip(levels.Skip(1)).Any(pair => pair.Second - pair.First > 2 * FitTable.OnLimit && WholeAt(View, (pair.First + pair.Second) / 2));
+    }
+
+    // True when the axis of this face is on the axis of another one, at the two ends of this face.
+    public bool InLine(RoundFace axis)
+    {
+        var heights = Pieces.SelectMany(piece => piece).Select(point => axis.View.Seen(point).Height).ToList();
+        return new[] { heights.Min(), heights.Max() }.All(height => Seen(axis.View, height) is { } seen && Length(seen.At, axis.Centre) <= FitTable.OnLimit);
+    }
+
     internal static double Length((double S, double T) a, (double S, double T) b) => Math.Sqrt(((a.S - b.S) * (a.S - b.S)) + ((a.T - b.T) * (a.T - b.T)));
 }
 
@@ -134,30 +148,23 @@ internal sealed class RoundGap
         (Hole, Shaft) = (hole, shaft);
         Size = (hole.Curve.Radius * 2).ToDouble();
         Total = ((hole.Curve.Radius - shaft.Curve.Radius) * 2).ToDouble();
-        _hole = new Side(holeBody.Solid, holeBody.Curves, hole);
-        _shaft = new Side(shaftBody.Solid, shaftBody.Curves, hole);
-        Clean = holeBody.Meets.GetValueOrDefault(hole.Tag, []).All(meet => meet.Clear());
+        _hole = new Side(holeBody.Solid, holeBody.Curves, hole, holeBody.IsClean);
+        _shaft = new Side(shaftBody.Solid, shaftBody.Curves, hole, shaftBody.IsClean);
+        Clean = holeBody.IsClean(hole.Tag);
     }
 
-    // A body with the round faces of its design, and the bodies that a step put against the wall of one of its holes.
-    internal sealed record Shape(KernelSolid Solid, IReadOnlyDictionary<FaceTag, SideCurve> Curves, IReadOnlyDictionary<FaceTag, List<Meet>> Meets);
-
-    // A step that joins or cuts two bodies, when one of them has the wall of a hole. A part that comes nearer to the axis than the true radius,
-    // and not nearer than the facets, is in the drawn material of the facets, so the drawn solid does not show it.
-    internal sealed record Meet(KernelSolid Own, SideCurve Wall, FaceTag Tag, bool OwnTurns, KernelSolid? Other, IReadOnlyDictionary<FaceTag, SideCurve> OtherCurves, bool OtherTurns)
+    // A body with the round faces of its design. Meets holds, for each wall of a hole on the axis, the steps that can hide a part behind its
+    // facets. A wall that is not in Meets was not looked at, so it is not clean.
+    internal sealed record Shape(KernelSolid Solid, IReadOnlyDictionary<FaceTag, SideCurve> Curves, IReadOnlyDictionary<FaceTag, List<HiddenParts.Meet>> Meets)
     {
-        // True when the step puts nothing inside the true circle of the wall. A cut in the body of a hole takes material away, and a hole
-        // tool loses a part only when it is cut itself.
-        public bool Clear()
-        {
-            if (RoundFace.Of(Own, Tag, Wall) is not { } own)
-                return false;
-            if (own.Hole ? OtherTurns : OwnTurns)
-                return true;
-            return Other is not null && new Side(Other, OtherCurves, own).Parts.All(part =>
-                part.Across || !Common(part, own.Low, own.High, out var low, out var high) || part.Span(low, high).Low >= own.Radius - FitTable.OnLimit);
-        }
+        public bool IsClean(FaceTag tag) => Meets.TryGetValue(tag, out var meets) && meets.All(Clear);
     }
+
+    // True when a step puts nothing inside the true circle of the wall, at the heights that the wall has at this step.
+    private static bool Clear(HiddenParts.Meet meet)
+        => meet.Own is not null && meet.Other is not null && RoundFace.Of(meet.Own, meet.Tag, meet.Wall) is { } own
+            && new Side(meet.Other, meet.OtherCurves, own, _ => false).Parts.All(part =>
+                part.Across || !Common(part, own.Low, own.High, out var low, out var high) || part.Span(low, high).Low >= own.Radius - FitTable.OnLimit);
 
     public RoundFace Hole { get; }
 
@@ -168,8 +175,11 @@ internal sealed class RoundGap
 
     public double Total { get; }
 
-    // True when no step put a part in the material between the facets of the hole and its true circle.
+    // True when no step can hide a part between the facets of the hole and its true circle.
     public bool Clean { get; }
+
+    // The gaps of the same two bodies that have their own function, this one too.
+    public IReadOnlyList<RoundGap> Group { get; set; } = [];
 
     // The gap of two round faces, or the reason that there is none, with the distance of the two axes when they are not in line.
     public static (RoundGap? Gap, string? Reason, double? AxisDistance) Between(RoundFace? a, Shape bodyA, RoundFace? b, Shape bodyB)
@@ -203,17 +213,15 @@ internal sealed class RoundGap
     // True when a curve of a body is on the axis of this gap, so that its true radius is in the test of Nearer.
     public bool OnAxis(KernelSolid solid, FaceTag tag) => (ReferenceEquals(solid, _hole.Solid) ? _hole : _shaft).Coaxial.ContainsKey(tag);
 
-    // True when a polygon of the overlap of the two bodies is only between the facets of the hole and the larger of the two circles. This overlap
-    // comes from the facets, or it is the fault of this function.
+    // True when a polygon of the overlap of the two bodies is only between the facets of the wall of a hole and its true circle, where the hole
+    // has no material, or when it is between the two circles of this function, whose fault it is then. The place decides and not the name of
+    // the face, because the side of a keyway can also be there.
     public bool Holds(KernelPolygon polygon)
     {
-        if (!Clean)
-            return false;
         var part = new Part(polygon, Hole, null, 0);
-        var span = part.Span(part.Low, part.High);
-        return (polygon.Tag == Hole.Tag || polygon.Tag == Shaft.Tag || part.Across)
-            && part.Low >= Hole.Low - FitTable.OnLimit && part.High <= Hole.High + FitTable.OnLimit
-            && span.Low >= Hole.Facet - FitTable.OnLimit && span.High <= Math.Max(Hole.Radius, Shaft.Radius) + FitTable.OnLimit;
+        bool In(Wall wall, double radius) => wall.Has(part.Low, part.High) && part.All.Low >= wall.Face.Facet - FitTable.OnLimit && part.All.High <= radius + FitTable.OnLimit;
+        return _hole.Walls.Concat(_shaft.Walls).Any(wall => In(wall, wall.Face.Radius))
+            || (Shaft.Radius > Hole.Radius && new Wall(Shaft, Hole).Has(part.Low, part.High) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Shaft.Radius)));
     }
 
     // True when, away from the axis, another place of the two bodies has a smaller gap than a length, or when this is not proved. With
@@ -221,23 +229,26 @@ internal sealed class RoundGap
     public bool Nearer(double length, bool anywhere, NearestPoints.WorkCount work, CancellationToken ct)
     {
         if (!_nearer.TryGetValue((length, anywhere), out var nearer))
-            _nearer[(length, anywhere)] = nearer = !Clean || Search(length, anywhere, work, ct);
+            _nearer[(length, anywhere)] = nearer = Search(length, anywhere, work, ct);
         return nearer;
     }
 
     private bool Search(double length, bool anywhere, NearestPoints.WorkCount work, CancellationToken ct)
     {
+        // Another hole of the same bodies whose own function has a gap of this length or more.
+        var proved = Group.Where(other => other != this && other.Clean && other.Total / 2 >= length - FitTable.OnLimit).ToList();
         foreach (var p in _shaft.Parts)
         {
             ct.ThrowIfCancellationRequested();
             foreach (var q in _hole.Parts)
             {
-                if (Far(p.All, Real(q, q.All, q.Low, q.High), length))
+                if (Far(_shaft.Real(p, p.All, p.Low, p.High), _hole.Real(q, q.All, q.Low, q.High), length)
+                    || proved.Any(other => (p.Tag, q.Tag) == (other.Shaft.Tag, other.Hole.Tag) || (p.Tag, q.Tag) == (other.Hole.Tag, other.Shaft.Tag)))
                     continue;
                 if (!anywhere)
                 {
-                    if (p.Across || q.Across || (p.Tag, q.Tag) == (Shaft.Tag, Hole.Tag) || !Common(p, q.Low, q.High, out var low, out var high)
-                        || Far(p.Span(low, high), Real(q, q.Span(low, high), low, high), length))
+                    if (p.Across || q.Across || (Clean && (p.Tag, q.Tag) == (Shaft.Tag, Hole.Tag)) || !Common(p, q.Low, q.High, out var low, out var high)
+                        || Far(_shaft.Real(p, p.Span(low, high), low, high), _hole.Real(q, q.Span(low, high), low, high), length))
                         continue;
                 }
 
@@ -254,12 +265,6 @@ internal sealed class RoundGap
         return false;
     }
 
-    // The distances of a part of the body of the hole. The drawn material between the facets of the hole and its true circle is not there.
-    private (double Low, double High) Real(Part part, (double Low, double High) span, double low, double high)
-        => !part.Exact && low >= Hole.Low - FitTable.OnLimit && high <= Hole.High + FitTable.OnLimit && span.Low >= Hole.Facet - FitTable.OnLimit
-            ? (Math.Max(span.Low, Hole.Radius), Math.Max(span.High, Hole.Radius))
-            : span;
-
     private static bool Far((double Low, double High) a, (double Low, double High) b, double length)
         => Math.Max(b.Low - a.High, a.Low - b.High) >= length - FitTable.OnLimit;
 
@@ -269,10 +274,33 @@ internal sealed class RoundGap
         return high - low > FitTable.OnLimit;
     }
 
+    // The wall of a clean hole on the axis, and the heights where a piece of it exists. Its tool was a whole circle, so at these heights the body
+    // has no material inside the true circle, all the way round.
+    private sealed class Wall
+    {
+        private readonly List<(double Low, double High)> _heights = [];
+
+        public Wall(RoundFace face, RoundFace axis)
+        {
+            Face = face;
+            foreach (var (low, high) in face.Pieces.Select(piece => piece.Select(point => axis.View.Seen(point).Height).ToList()).Select(piece => (Low: piece.Min(), High: piece.Max())).Order())
+            {
+                if (_heights.Count > 0 && low <= _heights[^1].High)
+                    _heights[^1] = (_heights[^1].Low, Math.Max(high, _heights[^1].High));
+                else
+                    _heights.Add((low, high));
+            }
+        }
+
+        public RoundFace Face { get; }
+
+        public bool Has(double low, double high) => _heights.Any(run => low >= run.Low - FitTable.OnLimit && high <= run.High + FitTable.OnLimit);
+    }
+
     // The polygons of one body around the axis of a hole.
     private sealed class Side
     {
-        public Side(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, RoundFace axis)
+        public Side(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, RoundFace axis, Func<FaceTag, bool> clean)
         {
             Solid = solid;
             var list = new List<Part>();
@@ -281,8 +309,15 @@ internal sealed class RoundGap
                 var curve = curves.GetValueOrDefault(group.Key);
                 var face = RoundFace.Of(solid, group.Key, curve);
                 var polygons = group.ToList();
-                if (face is not null && InLine(face, axis, polygons))
+
+                // A wall that can hide a part keeps the distance of its facets, which are nearer to the axis than each hidden part.
+                if (face is not null && face.InLine(axis) && (!face.Hole || clean(group.Key)))
+                {
                     Coaxial.Add(group.Key, face);
+                    if (face is { Hole: true, Curve.Kind: SideCurveKind.Cylinder } && face.IsWhole())
+                        Walls.Add(new Wall(face, axis));
+                }
+
                 var flat = curve is null && !MeasureTarget.IsCurved(solid, group.Key);
                 var depth = flat || face is { Hole: true } ? 0 : FacetDepth(curve, [.. polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
                 list.AddRange(polygons.Select(polygon => new Part(polygon, axis, Coaxial.GetValueOrDefault(group.Key), depth)));
@@ -295,12 +330,20 @@ internal sealed class RoundGap
 
         public Dictionary<FaceTag, RoundFace> Coaxial { get; } = [];
 
+        public List<Wall> Walls { get; } = [];
+
         public IReadOnlyList<Part> Parts { get; }
 
-        private static bool InLine(RoundFace face, RoundFace axis, List<KernelPolygon> polygons)
+        // The distances of a part from the axis. The drawn material between the facets of a wall and its true circle is not there.
+        public (double Low, double High) Real(Part part, (double Low, double High) span, double low, double high)
         {
-            var heights = polygons.SelectMany(polygon => polygon.Vertices).Select(vertex => axis.View.Seen(FlatGap.Point.Of(vertex)).Height).ToList();
-            return new[] { heights.Min(), heights.Max() }.All(height => face.Seen(axis.View, height) is { } seen && RoundFace.Length(seen.At, axis.Centre) <= FitTable.OnLimit);
+            foreach (var wall in part.Exact ? [] : Walls)
+            {
+                if (span.Low >= wall.Face.Facet - FitTable.OnLimit && wall.Has(low, high))
+                    span = (Math.Max(span.Low, wall.Face.Radius), Math.Max(span.High, wall.Face.Radius));
+            }
+
+            return span;
         }
     }
 

@@ -39,8 +39,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
     {
         public KernelSolid Solid => Part.Solid!;
 
-        // Item 8: for the wall of a hole that a function names, the steps that can put a part against it.
-        public Dictionary<FaceTag, List<RoundGap.Meet>> Meets { get; } = [];
+        // Item 8.6: for each wall of a hole on the axis of a function, the steps that can hide a part behind it.
+        public Dictionary<FaceTag, List<HiddenParts.Meet>> Meets { get; } = [];
 
         public RoundGap.Shape Round => new(Solid, Curves, Meets);
 
@@ -52,6 +52,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         ArgumentNullException.ThrowIfNull(document);
         var jobs = new List<Job>();
         var parts = new Dictionary<Guid, Shape>();
+        var hidden = new HiddenParts(KernelWalk.Of(document));
         foreach (var fit in GetSheetsQueryHandler.InLogOrder(document, FitResults.All(document).ToDictionary(fit => fit.Id)))
         {
             ct.ThrowIfCancellationRequested();
@@ -67,10 +68,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             }
 
             if (job.Stopped is null)
-            {
-                AddMeets(document, parts[job.BodyA], job.BodyA, Tag(fit.FaceA));
-                AddMeets(document, parts[job.BodyB], job.BodyB, Tag(fit.FaceB));
-            }
+                AddMeets(hidden, fit, (job.BodyA, parts[job.BodyA]), (job.BodyB, parts[job.BodyB]));
 
             jobs.Add(job);
         }
@@ -95,41 +93,19 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         return token => Rest(jobs, parts, declared, others, token);
     }
 
-    // Item 8: each step of the body that takes two bodies, or a body and the tool of a hole, when one of them has this wall of a hole. The
-    // solids and the curves are in the frame of the step.
-    private static void AddMeets(Document document, Shape shape, Guid body, FaceTag tag)
+    // Item 8.6: for each wall of a hole on the axis of the function, the steps that can hide a part behind its facets.
+    private static void AddMeets(HiddenParts hidden, FitRecord fit, (Guid Id, Shape Shape) a, (Guid Id, Shape Shape) b)
     {
-        if (shape.Meets.ContainsKey(tag) || RoundFace.Of(shape.Solid, tag, shape.Curves.GetValueOrDefault(tag)) is not { Hole: true })
+        if (FaceOf(a.Shape, Tag(fit.FaceA)) is not { } axis || FaceOf(b.Shape, Tag(fit.FaceB)) is null)
             return;
-        var walk = KernelWalk.Of(document);
-        var meets = shape.Meets[tag] = [];
-        foreach (var handle in FitResults.Steps(FeatureList.Of(document), body))
+        foreach (var (id, shape) in new[] { a, b })
         {
-            if (walk.Graph.Step(handle) is not { Chain: ChainPart.Cuts } step)
-                continue;
-            foreach (var operand in step.Operands)
+            foreach (var tag in shape.Curves.Keys.Where(tag => !shape.Meets.ContainsKey(tag)))
             {
-                var (own, curves) = At(walk, step, operand);
-                if (!curves.TryGetValue(tag, out var wall) || own?.Polygons.Any(polygon => polygon.Tag == tag) != true)
-                    continue;
-                if (step.Operands.Count == 1)
-                {
-                    meets.Add(new RoundGap.Meet(own, wall, tag, false, null, curves, true));
-                    continue;
-                }
-
-                var other = step.Operands[0] == operand ? step.Operands[1] : step.Operands[0];
-                var (solid, otherCurves) = At(walk, step, other);
-                meets.Add(new RoundGap.Meet(own, wall, tag, step.Turns(operand), solid, otherCurves, step.Turns(other)));
+                if (FaceOf(shape, tag) is { Hole: true } wall && wall.InLine(axis))
+                    shape.Meets.Add(tag, hidden.Of(id, tag));
             }
         }
-    }
-
-    private static (KernelSolid? Solid, Dictionary<FaceTag, SideCurve> Curves) At(KernelWalk walk, ShapeStep step, Guid operand)
-    {
-        var placement = KernelProjection.AtStep(walk.Graph, operand, step);
-        var solid = KernelProjection.Solid(walk, operand).Solid;
-        return (solid is null ? null : Placements.Apply(placement, solid), KernelProjection.Moved(KernelProjection.CurvesOf(walk, operand), placement));
     }
 
     private static FitLine Unknown(string reason) => new(Verdicts.Token(Verdict.NotVerified), reason);
@@ -178,6 +154,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
             var layers = pair.SelectMany(i => Layers(jobs[i].Fit, lines[i], parts[jobs[i].BodyA].Solid, parts[jobs[i].BodyB].Solid)).ToList();
             var round = pair.Where(i => rounds[i] is not null).Select(i => rounds[i]!).ToList();
+            foreach (var gap in round)
+                gap.Group = round;
             var test = new BodyTest(parts[pair.Key.Item1], parts[pair.Key.Item2], declared.Contains(pair.Key), layers, round, ct);
             foreach (var i in pair.Where(i => lines[i].Verdict == good))
             {
@@ -428,9 +406,14 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
             // A round pin is larger than its facets, so its true surface can be nearer than what decides. A round hole is not.
             var decides = fit.Function != FitRecord.NeverTouch ? line.SideGaps?.Max() ?? round!.Total / 2 : Math.Max(line.SideGaps?.Max() ?? 0, fit.Minimum!.Value);
+            // Two bodies that turn or rest can be near along the axis. Each other flat function counts each direction there.
+            var anywhere = fit.Function == FitRecord.NeverTouch || (round is null && decides > FitTable.OnLimit);
+
+            if (round is { Clean: false })
+                return Unknown(FitReason.HiddenPart);
             if (round?.Nearer(decides, fit.Function == FitRecord.NeverTouch, _work, ct) == true)
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.NearerPlace);
-            if (RoundNear(first, _b!, false, decides) || RoundNear(second, _a!, false, decides))
+            if (RoundNear(first, _b!, false, decides, anywhere) || RoundNear(second, _a!, false, decides, anywhere))
                 return Unknown(_work.Over ? FitReason.WorkLimit : FitReason.RoundFaceNear);
             if (round is null && Nearer(fit, line))
                 return Unknown(FitReason.NearerPlace);
@@ -474,7 +457,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             var box = new NearestPoints.Tree([.. faces.Select(face => new NearestPoints.Piece(face.Vertices))]).Nodes[0];
             var ((x0, y0, z0), (x1, y1, z1)) = (box.Low.ToDoubles(), box.High.ToDoubles());
             var place = new Aabb(x0, y0, z0, x1, y1, z1);
-            if (RoundNear(first, _b, true, 0) || RoundNear(second, _a, true, 0))
+            if (RoundNear(first, _b, true, 0, false) || RoundNear(second, _a, true, 0, false))
                 return Unknown(FitReason.RoundFaceNear) with { OverlapPlace = place };
             if (declared)
                 return Unknown(FitReason.DeclaredOverlap) with { OverlapPlace = place };
@@ -484,10 +467,10 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         }
 
         // True when a round face can be nearer to the other body than a length, or when the work passed its limit.
-        private bool RoundNear(Shape body, CheckInterferenceQueryHandler.Body other, bool holes, double length)
+        private bool RoundNear(Shape body, CheckInterferenceQueryHandler.Body other, bool holes, double length, bool anywhere)
         {
             // Item 8: a round face on the axis of a hole with its shaft has its true radius in the test of this gap.
-            var proved = rounds.Where(round => (length <= 0 || round.Total / 2 >= length - FitTable.OnLimit) && !round.Nearer(length, false, _work, ct)).ToList();
+            var proved = rounds.Where(round => (length <= 0 || round.Total / 2 >= length - FitTable.OnLimit) && round.Clean && !round.Nearer(length, anywhere, _work, ct)).ToList();
             foreach (var face in body.Solid.Polygons.GroupBy(polygon => polygon.Tag).Where(group => body.IsRound(group.Key) && !proved.Any(round => round.OnAxis(body.Solid, group.Key))))
             {
                 var pieces = face.Select(polygon => new NearestPoints.Piece(polygon.Vertices)).ToList();

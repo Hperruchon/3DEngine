@@ -13,6 +13,7 @@ affects:
   - Design.Core/Queries/CheckFitsQueryHandler.cs
   - Design.Core/Queries/FlatGap.cs
   - Design.Core/Queries/RoundGap.cs
+  - Design.Core/Queries/HiddenParts.cs
   - Design.Core/Queries/NearestPlaces.cs
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -83,11 +84,16 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
    2. The two axes are at most 0.000001 mm apart at each end of the common length, else "axes not in line".
    3. At one height at least, each face goes all the way round, else "not a whole turn". A hole that is open on one side along its whole
       length does not hold the shaft on that side.
-   4. For "good", no other place of the two bodies has a smaller gap away from the axis. A face on the same axis has its true radius. For
-      `never-touch` each direction counts.
-   5. An overlap that is only between the facets of the hole and the circles is no fault of another function.
-   6. A step can join a part to the body of a hole, or cut the tool of the hole. When this part comes inside the true circle, the drawn solid can
-      hide it between the facets. The gap is then not "good".
+   4. For "good", no other place of the two bodies has a smaller gap away from the axis. A face on the same axis has its true radius, but the
+      wall of a hole has it only when it is clean (point 6). For `never-touch` each direction counts. Two other faces whose own function has
+      a gap of this length or more do not count.
+   5. Between the facets of a clean wall and its true circle, at the heights where the wall exists, the body of the hole has no material. A
+      drawn overlap there is no overlap. An overlap between the two circles of a `press` is the fault of this function only.
+   6. A wall is clean when no step can hide a part behind its facets. Two steps can do it: a step joins a part to the body of the hole, or a
+      step takes a part away from the tool. The wall is not clean when this part comes inside the true circle, or when `MakeIndependent` froze
+      the step. The answer is then "a part can be hidden by the facets of the hole".
+   7. The test of item 6.2 leaves out a round face on the axis of a hole with its shaft, when point 4 holds for the length of that test. For a
+      flat function other than `rest`, point 4 then counts each direction.
 
 ## Alternatives considered
 
@@ -107,4 +113,4 @@ the pin has room.
 ## History
 
 - 2026-12-25 · TASK-0660 · Written.
-- 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Item 6.2 does not count the round faces that item 8 proves.
+- 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Its point 7 changes the test of item 6.2.
