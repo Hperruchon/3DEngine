@@ -1281,7 +1281,7 @@ Three planted faults of three made their gate fail: `Math.Pow`, a package, and a
 3 medium and 5 low findings. Seven are corrected, and the task gives the reason for the other one. It accepted ADR-0400. New tests: 0 (two gates
 read one more project). New diagnostic codes: 0. These results are local, on Windows.
 
-## v0.653 — One description for each kind of record (P0.287, TASK-0657)
+## v0.656 — One description for each kind of record (P0.287, TASK-0657)
 
 A person sees no change in the app, and no byte of a saved project changes (ADR-0297).
 

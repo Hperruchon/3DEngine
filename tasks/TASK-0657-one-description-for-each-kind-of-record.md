@@ -1,7 +1,7 @@
 ---
 id: 0657
 title: One description for each kind of record
-status: Active
+status: Done
 phase: P0.287
 opened: 2026-12-25
 depends-on: [0656, 0800]
@@ -118,7 +118,7 @@ A new kind of record needs its record, one description and one line in a list.
 
 ## Outcome
 
-Status: Done · v0.653. See the ledger entry v0.653.
+Status: Done · v0.656. See the ledger entry v0.656.
 
 ## Method
 
@@ -137,3 +137,4 @@ of the events of one step, a record that is not live stops the follow, and false
 - 2026-12-25: opened on the branch `p0287-history-kinds`, from main at v0.649. The times of v0.649 were measured before the first change.
 - 2026-12-25: the descriptions, the general list, the tests and ADR-0297.
 - 2026-12-25: the review of another agent is corrected, and the times are measured.
+- 2026-12-25: the quick check passed on the last content, and the determinism hash is the one of v0.649. Done at v0.656.
