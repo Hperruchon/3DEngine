@@ -98,6 +98,7 @@ row that left is never used again.
 - B5.4 — The app has the data sheet of the PLA with the source of each number, and a body uses only the values of its filling. v0.673, TASK-1207, ADR-0604.
 - P0.501 — A step, a check and an export have one rule for a body with a fault. v0.674, TASK-0807, ADR-0401.
 - P0.502 — The phone keeps each work that is not saved, and it says when a save fails. v0.675, TASK-0665, ADR-0205.
+- S5.4 — A fuse, a wire, a battery and a signal get a word that rests on their sheet. v0.676, TASK-0805.
 
 ## Track 0 — Foundations
 
@@ -559,7 +560,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S5.1 | Decision and empty module `Design.Electric`. Done at v0.655 (TASK-0802). | step 7, electronics |
 | S5.2 | Solver. Done at v0.659 (TASK-0803). | step 7, electronics |
 | S5.3 | Models, sign rule, missing number. Done at v0.664 (TASK-0804). | step 7, electronics |
-| S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
+| S5.4 | Fuse, short circuit, heat of a wire, battery. Done at v0.676 (TASK-0805). | step 7, electronics |
 | S5.5 | Saved data 1: sheet and component. One sheet for a motor, shared with S3.2. | step 7, electronics |
 | S5.6 | Saved data 2: connections, nets, `CheckElectric`. | step 7, electronics |
 | S5.7 | The other sheets of the first 15, with `sts3215-c046` and `xl330-m288`. Reader A, then reader B alone. | step 7, electronics |

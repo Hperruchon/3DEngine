@@ -94,6 +94,9 @@ internal sealed class CircuitPaths
 
     public bool Uses(int load, int element) => !((forward[element] | backward[element]) >> load).IsEven;
 
+    // If the loads send their current from the first net of the element to the second one.
+    public bool IsForward(int element) => backward[element].IsZero;
+
     // If one of the two elements has all loads of the other one, so that they are on one way.
     public bool OnOneWay(int a, int b) => !((forward[a] | backward[a]) & (forward[b] | backward[b])).IsZero;
 

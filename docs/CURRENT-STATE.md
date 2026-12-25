@@ -1662,3 +1662,28 @@ The Android host builds, and nobody ran it on a phone or on the emulator. No tes
 Not explained: one quick check stopped, because the program of `Client.App.Tests` ended on a native fault (c0000005) after 1205 tests with no failure. The
 next quick check, two complete runs and 25 runs of the new tests passed, so the cause is not known.
 Tests: 24 more. New diagnostic codes: 0. Open entries: none new.
+
+## v0.676 — A fuse, a wire, a battery and a signal get a word that rests on their sheet (S5.4, TASK-0805)
+
+A person sees no change. `CheckElectric` (S5.6) is the first program that calls these functions.
+
+- `FuseCheck` has the six tests of a fuse. A fuse protects its wire when it opens before the wire is damaged, for each current that a short circuit can
+  give. A fuse with no maker name can be each model of a list.
+- `CircuitLines.ShortCircuit` gives the lowest and the highest current of a wire while two nets touch. The two limits hold with the other loads on.
+- `WireHeat` gives the low and the high temperature of a wire in still air, alone or in a bundle. The published law of three cases is between them.
+- `Battery` gives the shortest and the longest time, and the two means of a current. `Signals` checks the levels, the pins and the addresses.
+- The heat of a closed box comes with S5.12.
+
+The sheet `electronique`, sections 4.7 and 4.8, changes: the current of a short circuit, a fuse in warm air, a fuse with no maker name, and the limits of the law of
+the heat.
+
+The cases ELE-18 to ELE-28, ELE-48, DAT-114, DAT-115 and DAT-119 pass, except the picture of a connector, which is of S5.16. More than 100 planted faults: a test sees each one, except two. One of the two changes nothing in a cycle that repeats. For the
+other one, a search in 73 million circuits found no circuit where it matters, so the careful limit stays.
+
+Two programs judged the result. 18,611,323 random circuits gave no current outside of the two limits. 856,484 cycles with the word "good" never melted
+one of the random fuses.
+
+Another agent reviewed the row five times, because each correction had a fault. It found 10 high findings in all, and most of them gave a false "good". For example, a
+pause of 1 ms made the fuse forget the heat of a peak. All are corrected. The row also corrects E285 and the part of E284 in `MotorRow` (the review of
+2026-12-25): exchanged sides are refused, and a motor row can be printed.
+New tests: 25. New diagnostic codes: 0. These results are local, on Windows. The phone was not used.

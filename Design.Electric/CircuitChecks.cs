@@ -11,7 +11,7 @@ public static class CircuitChecks
     // The largest open voltage of a source that the app permits, with the battery full and a supply at its highest (section 1.1 of the sheet).
     public const double MostSourceVolts = 30;
 
-    public static Verdict SourceVoltage(double volts) => AtMost(volts, MostSourceVolts) ? Verdict.Good : Verdict.Refused;
+    public static Verdict SourceVoltage(double volts) => volts >= 0 && AtMost(volts, MostSourceVolts) ? Verdict.Good : Verdict.Refused;
 
     // Equal to the limit is permitted.
     public static bool AtMost(double value, double limit)

@@ -37,12 +37,20 @@ internal sealed class CircuitExtremes
     {
         if (range.Loads.Any(load => load.Least with { Amount = 0 } != load.Most with { Amount = 0 }))
             throw new ArgumentException("The two sides of a load differ in more than their amount.");
+        // Exchanged sides would give the best answer in place of the worst one. A larger resistance takes less current.
+        if (range.Conductors.Any(wire => !(wire.LowOhm <= wire.HighOhm))
+            || range.Sources.Any(source => !(source.LowVolts <= source.HighVolts && source.LowOhm <= source.HighOhm && source.LowLimitAmps <= source.HighLimitAmps))
+            || range.Loads.Any(load => load.Most.Kind == LoadKind.Ohm ? !(load.Most.Amount <= load.Least.Amount) : !(load.Least.Amount <= load.Most.Amount)))
+            throw new ArgumentException("The low side of a number is above its high side, or a side is not a number.");
         this.range = range;
         Circuit all = new(range.Nets, [.. range.Conductors.Select(wire => new Conductor(wire.A, wire.B, wire.LowOhm))],
             [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.HighVolts, source.LowOhm))], [.. range.Loads.Select(load => load.Most)]);
         paths = new(all, CircuitGraph.InALoopWithASource(all).Loads);
         states = [.. CircuitSolver.Solve(all).Loads];
     }
+
+    // If each number has one direction in the island of the conductor. No current goes backwards then.
+    public bool HasOrder(int conductor) => IsOrdered(paths.IslandOfElement[conductor]);
 
     // The worst side of each number: empty batteries for the lowest voltage, full ones for the highest one. "Still": the load takes no current.
     public LoadVoltage Lowest(int load, Motors motors, int motor = -1, bool still = false) => Voltage(load, true, motors, motor, still, false);
@@ -56,23 +64,30 @@ internal sealed class CircuitExtremes
     public LoadVoltage LowestWithFullBattery(int load, Motors motors, int motor, bool still) => Voltage(load, true, motors, motor, still, true);
 
     // A current that goes through the conductor for certain when its battery is full. 0: there is no proof of a current.
-    public double LeastAmps(int conductor, int motor)
+    public double LeastAmps(int conductor, int motor) => LeastAmps(conductor, Motors.One, motor, true, null);
+
+    // The lowest current of the conductor while the load "fault" is a short circuit. Each motor can be blocked or still, the battery can be empty, and
+    // another load keeps its current also when its voltage falls.
+    public double LeastAmpsOfFault(int conductor, int fault) => LeastAmps(conductor, Motors.Free, -1, false, fault);
+
+    private double LeastAmps(int conductor, Motors motors, int motor, bool isFull, int? fault)
     {
         var island = paths.IslandOfElement[conductor];
         var isOrdered = IsOrdered(island);
-        var battery = OnlyBattery(island, source => !isOrdered || paths.OnOneWay(range.Conductors.Count + source, conductor));
-        double Amps(Circuit circuit) => CircuitSolver.Solve(circuit) is var solution && solution.Loads.All(state => state == CircuitState.Solved) ? solution.ConductorAmps[conductor] ?? 0 : 0;
-        if (LowestOfPowers(island, Motors.One, motor).State != CircuitState.Solved)
+        var battery = isFull ? OnlyBattery(island, source => !isOrdered || paths.OnOneWay(range.Conductors.Count + source, conductor)) : null;
+        (int, bool)? first = fault is { } one ? (one, false) : null;
+        double Amps(Circuit circuit) => CircuitSolver.Solve(circuit, fault is not null) is var solution && solution.Loads.All(state => state == CircuitState.Solved) ? solution.ConductorAmps[conductor] ?? 0 : 0;
+        if (LowestOfPowers(island, motors, motor).State != CircuitState.Solved)
             return 0;
         if (isOrdered)
-            return Math.Abs(Amps(Build(island, Motors.One, motor, null,
+            return Math.Max(0, (paths.IsForward(conductor) ? 1 : -1) * Amps(Build(island, motors, motor, first,
                 element => paths.OnOneWay(element, conductor),
                 source => source == battery || !paths.OnOneWay(range.Conductors.Count + source, conductor),
                 load => !paths.Uses(load, conductor))));
         var (least, most) = (double.MaxValue, double.MinValue);
-        var complete = Each(island, Motors.One, motor, null, (circuit, full) =>
+        var complete = Each(island, motors, motor, first, (circuit, full) =>
         {
-            if (battery is { } one && !full(one))
+            if (battery is { } own && !full(own))
                 return;
             var amps = Amps(circuit);
             (least, most) = (Math.Min(least, amps), Math.Max(most, amps));
