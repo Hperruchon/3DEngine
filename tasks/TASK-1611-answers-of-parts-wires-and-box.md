@@ -1,7 +1,7 @@
 ---
 id: 1611
 title: The expected answers of parts, wires and box
-status: Active
+status: Done
 phase: S5.0
 opened: 2026-12-25
 depends-on: [0644]
@@ -66,6 +66,7 @@ known formula can check needs one calculation only.
 - 2026-12-25: the four findings of the review are corrected.
 - 2026-12-25: main at v0.641 is merged.
 - 2026-12-25: the ledger entry v0.642, the roadmap, the index and the pages of the owner.
+- 2026-12-25: done. The four parts of the gates pass.
 
 ## Outcome
 
