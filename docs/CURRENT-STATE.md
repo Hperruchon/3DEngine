@@ -795,3 +795,17 @@ Proofs, on Windows only: GND-05, 06, 08, 10 and 42 pass, the long ones in `eng/l
 cylinders, the pushes explain the change of the two momenta. Five planted faults were each seen. Another agent looked two times and found one high, one medium and
 low findings. The high and the medium one were numbers that the choice of the spots decided. They are corrected; nobody looked again at the last correction.
 New tests: 33. New diagnostic codes: none. Open entries: none. Open findings: two low, a few more answers "no number" near a limit.
+
+## v0.721 — The fourth codebase review of 2026-12-25 is a record (P0.510, TASK-1226)
+
+`docs/reviews/2026-12-25-d-codebase-review.md` examines `d4d44563` (v0.719). No finding is critical or high. 15 medium and 19 low findings are open.
+
+- **Fixed:** E287 and E293.
+- **New:** E305 (medium): a joint that waits hides a crossing of two meshes in `CheckInterference`. E306, V260 and V261 are low.
+- **Larger:** E298 and E299. Four more commands move an attached body with no message.
+- E300 to E303 wait for S3.6.
+
+`docs/limits.md` names E305 and E306. The order for this row named it P0.509, but TASK-0815 has that name, so this row is P0.510. The app does not change.
+
+Not verified: nobody started the app or the phone, and most states are read and not run. This task did not read a run of main. New tests: 0. New diagnostic
+codes: none. Open entries: none. Open findings: the list is in the review.
