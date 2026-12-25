@@ -1,0 +1,64 @@
+{
+  "case": "SOL-41",
+  "title": "Side arm of the lid of box 1",
+  "source": "resistance, case 41; objects 3.2 and 3.3",
+  "rows": ["S8.13", "S8.14"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance. CalculiX, an outside program, judges it in S8.13: no outside program did it yet.",
+  "given": [
+    { "name": "half lid", "value": "x 1.6 to 106.4, y 1.765 to 33.2, 2.4 thick along z. y 33.2 is the middle of the lid", "unit": "mm" },
+    { "name": "slit", "value": "y 7.365 to 8.965, open at the end x 1.6. It cuts the arm from the rest", "unit": "mm" },
+    { "name": "round end of the slit", "value": "hole of radius 2.8, centre x 58.6, y 10.165. The slit of 1.6 goes into it", "unit": "mm" },
+    { "name": "square end of the slit", "value": "no hole. The slit of 1.6 ends flat at x 61.4", "unit": "mm" },
+    { "name": "notch in the arm", "value": "x 3.6 to 6.8, y 1.765 to 3.165, empty", "unit": "mm" },
+    { "name": "arm", "value": "x 1.6 to the end of the slit, y 1.765 to 7.365" },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.35, "unit": "1" },
+    { "name": "state", "value": "plane stress" },
+    { "name": "held", "value": "line y 33.2: no movement along y. The point x 106.4, y 33.2: none along x" },
+    { "name": "load", "value": "P in all, along +y, spread evenly on the end face of the arm: x 1.6, y 1.765 to 7.365" },
+    {
+      "name": "reading",
+      "value": "mean movement of this end face along y, divided by 4 P L^3 / (E b t^3) with L = 55, b = 2.4, t = 5.6 mm, and E also for the plane strain of the planted error"
+    }
+  ],
+  "answers": [
+    {
+      "name": "softness, round end",
+      "unit": "1",
+      "value": 1.4355,
+      "tolerance": 0.0718,
+      "kind": "own-calculation",
+      "sheet": "1.46; 1.457 to 1.473",
+      "how": "plane finite elements, four grids: 1.4350 to 1.4355"
+    },
+    {
+      "name": "softness, square end",
+      "unit": "1",
+      "value": 1.5367,
+      "tolerance": 0.0768,
+      "kind": "own-calculation",
+      "sheet": "1.52 to 1.53; 1.534",
+      "how": "plane finite elements"
+    },
+    {
+      "name": "softness of the law, on the safe side",
+      "unit": "1",
+      "value": 1.6189,
+      "tolerance": 0.002,
+      "kind": "formula",
+      "sheet": "1.62",
+      "how": "the law of objects 3.3 with the longest length, (1 + 5.6 / 55.37)^5. It stays above the two calculated numbers"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The law takes the reduced width of the arm, 5.45, which is the unsafe side.", "name": "softness of the law, on the safe side", "value": 1.599, "unit": "1" },
+    { "error": "The arm is held stiffly at its root: the clamp formula alone.", "name": "softness, round end", "value": 1, "unit": "1" },
+    { "error": "Plane strain in place of plane stress: a wide plate, not a thin one.", "name": "softness, round end", "value": 1.26, "unit": "1" },
+    { "error": "The law takes the clamp formula alone.", "name": "softness of the law, on the safe side", "value": 1, "unit": "1" }
+  ],
+  "readings": [
+    "The sheet does not give the supports of the plane calculation. This file holds the middle of the lid. With the end x 106.4 held in place of it, the numbers are 1.459 and 1.559, inside 5 %.",
+    "L = 55 is the arm of objects 3.3, from x 3.6 to x 58.6. This file puts the load on the end face x 1.6, 57 from x 58.6: the sheet does not give the place of the load, and this place gives its numbers.",
+    "The plane calculation does not see the thickness. The rows S8.13 and S8.14 calculate the arm as a solid and must find the same softness inside 5 %."
+  ]
+}

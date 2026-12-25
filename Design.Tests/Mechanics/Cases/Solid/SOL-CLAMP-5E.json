@@ -1,0 +1,79 @@
+{
+  "case": "SOL-CLAMP-5E",
+  "title": "Clamp with a back that is too thin: fault 5-E",
+  "source": "objects 8.3, fault 5-E",
+  "rows": ["S8.14"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "frame",
+      "value": "frame, y 0 to 20. Lower arm: x 0 to 60, z 0 to 20. Back: x 12 to 20, z 20 to 55. Upper arm: x 0 to 60, z 55 to 75. The holes, the nut pocket, the knob, the pad and the screw are left out",
+      "unit": "mm"
+    },
+    {
+      "name": "load",
+      "value": "100 N along +z on the lower face of the upper arm, z 55, and 100 N along -z on the upper face of the lower arm, z 20. Each one is spread evenly on x 49 to 51, y 0 to 20. Its line is the axis of the screw, x 50, y 10"
+    },
+    {
+      "name": "supports",
+      "value": "none is necessary, because the two forces balance. Hold six movements at three points only, away from the mid-height of the back"
+    },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.35, "unit": "1" },
+    { "name": "place", "value": "mid-height of the back, z 37.5, inside face, x 20, y 10" },
+    { "name": "reading", "value": "normal stress along z" },
+    { "name": "typed limit", "value": 10, "unit": "MPa" }
+  ],
+  "answers": [
+    {
+      "name": "arm of the load",
+      "unit": "mm",
+      "value": 34,
+      "tolerance": 0,
+      "kind": "formula",
+      "sheet": "34",
+      "how": "from the axis of the screw, x 50, to the middle of the back, x 16"
+    },
+    {
+      "name": "stress of the bending",
+      "unit": "MPa",
+      "value": 15.9375,
+      "tolerance": 0.478,
+      "kind": "formula",
+      "sheet": "15.94",
+      "how": "M / W = 100 x 34 / (20 x 8^2 / 6)"
+    },
+    { "name": "stress of the pull", "unit": "MPa", "value": 0.625, "tolerance": 0.0187, "kind": "formula", "sheet": "0.625", "how": "100 / (20 x 8)" },
+    {
+      "name": "stress on the inside face at mid-height",
+      "unit": "MPa",
+      "value": 16.5625,
+      "tolerance": 0.497,
+      "kind": "formula",
+      "sheet": "16.56",
+      "how": "the sum of the two"
+    },
+    { "name": "the clamp with a typed limit of 10 MPa", "verdict": "refused", "kind": "rule", "how": "16.56 is above 10" },
+    { "name": "place in the message", "property": "mid-height of the back", "kind": "rule", "how": "objects 8.3" },
+    {
+      "name": "inside corner between the back and an arm",
+      "verdict": "not-verified",
+      "kind": "rule",
+      "how": "a sharp corner has no stress value: see case 33"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The arm of the good clamp stays: 40 mm.", "name": "stress on the inside face at mid-height", "value": 19.375, "unit": "MPa" },
+    { "error": "The pull is forgotten.", "name": "stress on the inside face at mid-height", "value": 15.9375, "unit": "MPa" },
+    {
+      "error": "The app says \"not verified\" for the corner and forgets that the back alone is above the limit.",
+      "name": "the clamp with a typed limit of 10 MPa",
+      "verdict": "not-verified"
+    }
+  ],
+  "readings": [
+    "Plane finite elements give 16.563 at this place. Two agents found it.",
+    "The sheet gives no tolerance. The 3 % is a choice of this file.",
+    "The word of the part is \"refused\", although the corner is \"not-verified\": one place above the limit is sufficient."
+  ]
+}

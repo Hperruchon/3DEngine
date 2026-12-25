@@ -1,0 +1,39 @@
+{
+  "case": "SOL-39",
+  "title": "The same bits with each number of threads and on each machine",
+  "source": "resistance, case 39; B7",
+  "rows": ["S8.1"],
+  "checked": "no number to calculate: the answer is a rule of the plan.",
+  "given": [
+    { "name": "objects", "value": "cases 23, 26, 30 and 36, each one with one fixed grid" },
+    { "name": "threads", "value": "1, 4 and 16" },
+    { "name": "machines", "value": "Windows, Linux and macOS; x64 and arm64" },
+    { "name": "what is compared", "value": "one hash (SHA-256) of the bytes of all the movements, in the order of the nodes" }
+  ],
+  "answers": [
+    { "name": "hash of each run of one case", "property": "equal for each number of threads and each machine", "kind": "rule", "how": "the sheet" },
+    {
+      "name": "largest number of different hashes for one case",
+      "unit": "1",
+      "value": 1,
+      "tolerance": 0,
+      "kind": "rule",
+      "sheet": "1",
+      "how": "all the runs of one case give one hash"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The threads add their parts in the order in which they end. The last digits change.",
+      "name": "hash of each run of one case",
+      "property": "equal to 12 digits"
+    },
+    { "error": "Same error: two runs, two hashes.", "name": "largest number of different hashes for one case", "value": 2, "unit": "1" }
+  ],
+  "readings": [
+    "Each case needs its row: S8.1 has only case 23. Case 26 needs S8.4, case 30 needs S8.5, case 36 needs S8.3. The sheet does not say who does the later ones.",
+    "The hash itself is not in this file, because it depends on the program. The row that makes the program commits it.",
+    "GitHub runs three machines. macOS is arm64 there, Windows and Linux are x64.",
+    "The sheet does not name android-arm64, which the project also supports. The row S8.1 says if a phone or an emulator ran it, or that none did."
+  ]
+}

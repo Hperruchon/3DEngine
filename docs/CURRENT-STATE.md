@@ -512,4 +512,23 @@ proposal still show the older parts, in English. On a phone they can lie over th
 
 Proofs, on Windows only. Sixteen planted faults each made a test fail. The pictures of the four sizes were read. The app was not started by hand, and no phone ran it.
 This task did not read a run of main. Tests of the window: 1330, which is 62 fewer, because the older parts left with their tests. New diagnostic codes: none.
+
+## v0.706 — The expected answers of the strength of a whole part exist before their code (S8.0, TASK-0812)
+
+`Design.Tests/Mechanics/Cases/Solid/` holds 20 files: the cases 23 to 39 and 41 of `docs/design/sheets/resistance.md`, the clamp, and the clamp with a thin
+back. Case 40 is a real measure and has no file. No code of the calculation exists yet. Each answer says if it is a formula, a published value, a calculation
+with no outside judge yet, or a rule.
+
+- Two agents calculated 71 numbers apart, each one with its own program. The 71 agree inside their tolerances. CalculiX judges the largest ones in S8.13.
+- The sheet is wrong two times, and the files keep the calculated numbers. Three agents agree on the second one, and two on the first one.
+  - Case 36: the movement with no grid error is 0.2194 mm, not 0.2182 mm. The grids of the sheet do not cut each brick of the thin walls in two, and their
+    error bar does not contain the answer. The file adds three grids where each brick is cut in two. Row S8.3 must use such grids.
+  - Case 27, free lid: the factor is 1.042, not 1.146. The law takes 1.7, so no word changes.
+- `ExpectedCaseFiles.cs` holds the rules that the files of the ground and of the solid share.
+
+What stays: nobody calculated the turned bar in a grid again (case 29), or the error of 0.13 (case 25) and the 64 sides (case 30). Their files say so. The sheet
+`resistance.md` still has its two wrong numbers: this row cannot change it.
+
+Proofs, on Windows only. Eighteen planted faults in the files each made the test fail. Another agent calculated six cases again and found two medium and eight
+low findings. All are corrected. The app was not started, and no phone ran it. This task did not read a run of main. New tests: 1. New diagnostic codes: none.
 Open entries: none. Open findings: none.

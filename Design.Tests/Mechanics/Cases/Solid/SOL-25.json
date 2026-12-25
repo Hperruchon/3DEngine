@@ -1,0 +1,105 @@
+{
+  "case": "SOL-25",
+  "title": "One constant stress in a turned bar that the grid cuts",
+  "source": "resistance, case 25; B3",
+  "rows": ["S8.4"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance. The error of 0.13 in the planted fault comes from the sheet only.",
+  "given": [
+    { "name": "bar", "value": "40 x 8 x 6, along its own axes 1, 2 and 3", "unit": "mm" },
+    {
+      "name": "turn of the bar",
+      "value": "rows (13, -26, 26)/39, (34, 19, 2)/39, (-14, 22, 29)/39. Column 1 is the direction of the length, column 2 of the width, column 3 of the thickness. No angle is used"
+    },
+    { "name": "first corner of the bar", "value": "x 1, y 2, z 3", "unit": "mm" },
+    { "name": "grid", "value": "cubes of 3 mm, with faces at the multiples of 3 mm. The grid does not turn" },
+    { "name": "E", "value": 1000000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.25, "unit": "1" },
+    { "name": "stress", "value": "in the axes of the bar: 11 = 1000, 22 = -500, 33 = 700, 12 = 300, 23 = 400, 31 = -200", "unit": "MPa" },
+    { "name": "load", "value": "on each face of the bar, the force that this stress gives on that face: stress times the outward direction of the face" },
+    { "name": "supports", "value": "six movements only, held at three points, because the loads balance" }
+  ],
+  "answers": [
+    {
+      "name": "stress 11 at each point",
+      "unit": "MPa",
+      "value": 1000,
+      "tolerance": 0.00001,
+      "kind": "formula",
+      "sheet": "the same everywhere",
+      "how": "the loads are those of a constant stress, so the exact answer is this stress"
+    },
+    {
+      "name": "stress 22 at each point",
+      "unit": "MPa",
+      "value": -500,
+      "tolerance": 0.00001,
+      "kind": "formula",
+      "sheet": "the same everywhere",
+      "how": "same"
+    },
+    {
+      "name": "stress 12 at each point",
+      "unit": "MPa",
+      "value": 300,
+      "tolerance": 0.00001,
+      "kind": "formula",
+      "sheet": "the same everywhere",
+      "how": "same"
+    },
+    {
+      "name": "largest difference of the stress, over 1000 MPa",
+      "unit": "1",
+      "value": 0,
+      "tolerance": 1e-8,
+      "kind": "formula",
+      "sheet": "1e-8; prototype 2.5e-10 and 3.3e-10",
+      "how": "the exact answer is constant"
+    },
+    {
+      "name": "longer along the 40 mm",
+      "unit": "mm",
+      "value": 0.038,
+      "tolerance": 1e-9,
+      "kind": "formula",
+      "how": "(1000 - 0.25 x (-500 + 700)) / 1e6 x 40"
+    },
+    {
+      "name": "longer along the 8 mm",
+      "unit": "mm",
+      "value": -0.0074,
+      "tolerance": 1e-9,
+      "kind": "formula",
+      "how": "(-500 - 0.25 x (1000 + 700)) / 1e6 x 8"
+    },
+    {
+      "name": "longer along the 6 mm",
+      "unit": "mm",
+      "value": 0.00345,
+      "tolerance": 1e-9,
+      "kind": "formula",
+      "how": "(700 - 0.25 x (1000 - 500)) / 1e6 x 6"
+    },
+    {
+      "name": "energy in the bar",
+      "unit": "N·mm",
+      "value": 2438.4,
+      "tolerance": 0.0001,
+      "kind": "formula",
+      "how": "half of the sum of stress times strain, times 1920 mm3. Shear strain 12 = 300 / 400000, and so on"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Each small brick follows its own root. The sheet gives errors of 0.13 to 1.9. No second calculation exists for them.",
+      "name": "largest difference of the stress, over 1000 MPa",
+      "value": 0.13,
+      "unit": "1"
+    },
+    { "error": "The calculation forgets the pull from the sides (Poisson).", "name": "longer along the 40 mm", "value": 0.04, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet does not give the order of the six stresses. This file takes 11, 22, 33, 12, 23, 31.",
+    "The sheet does not give the turn or the grid. This file gives a turn with exact fractions and a grid of 3 mm.",
+    "The prototype says that the smallest filled part of a brick was 6e-9. The turn of this file does not promise the same part: the program must report its own smallest part."
+  ]
+}

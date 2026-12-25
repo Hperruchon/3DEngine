@@ -1,0 +1,42 @@
+{
+  "case": "SOL-37",
+  "title": "Round shaft that is twisted",
+  "source": "resistance, case 37; B6",
+  "rows": ["S8.6"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    { "name": "shaft", "value": "length 500 along x, radius 100, round", "unit": "mm" },
+    { "name": "E", "value": 208000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement in the three directions" },
+    { "name": "load", "value": "torque of 50 kN·m round x on the face x 500, as a shear stress that grows with the radius" },
+    { "name": "reading", "value": "turn of the face x 500 in radians; largest shear stress at the outside, away from the ends" }
+  ],
+  "answers": [
+    {
+      "name": "turn of the end",
+      "unit": "rad",
+      "value": 0.00198943678865,
+      "tolerance": 0.0000199,
+      "kind": "formula",
+      "sheet": "1.9894e-3",
+      "how": "T L / (G J), G = E / 2.6 = 80000, J = pi R^4 / 2"
+    },
+    {
+      "name": "shear stress at the outside",
+      "unit": "MPa",
+      "value": 31.8309886184,
+      "tolerance": 0.955,
+      "kind": "formula",
+      "sheet": "31.831",
+      "how": "T R / J = 2 T / (pi R^3)"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The radius is read as a diameter.", "name": "turn of the end", "value": 0.031830988618, "unit": "rad" },
+    { "error": "Same error.", "name": "shear stress at the outside", "value": 254.647908947, "unit": "MPa" }
+  ],
+  "readings": [
+    "A published value of 31.847 exists. It comes from 3.14 in place of pi: 2 x 50000 / (3.14 x 0.001). It is wrong by 0.05 %, inside 3 %."
+  ]
+}

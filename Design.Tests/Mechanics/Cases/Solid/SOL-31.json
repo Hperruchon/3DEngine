@@ -1,0 +1,55 @@
+{
+  "case": "SOL-31",
+  "title": "Thick tube with pressure inside",
+  "source": "resistance, case 31; B3. Formula of Lame, public page Abaqus Benchmarks Guide, thick cylinder",
+  "rows": ["S8.4"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    { "name": "tube", "value": "radius 100 inside, 200 outside, axis z, z 0 to 100", "unit": "mm" },
+    { "name": "part to calculate", "value": "one quarter, x and y positive" },
+    { "name": "E", "value": 200000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement along x. Face y 0: none along y. Face z 0: none along z. The other end z 100 is free" },
+    { "name": "load", "value": "pressure of 60 MPa on the inside face, outward" },
+    { "name": "reading", "value": "hoop stress and growth of the radius on the two faces, at each height" }
+  ],
+  "answers": [
+    {
+      "name": "hoop stress inside",
+      "unit": "MPa",
+      "value": 100,
+      "tolerance": 2,
+      "kind": "formula",
+      "sheet": "100",
+      "how": "p a^2 / (b^2 - a^2) x (1 + b^2 / r^2) = 20 x 5"
+    },
+    { "name": "hoop stress outside", "unit": "MPa", "value": 40, "tolerance": 0.8, "kind": "formula", "sheet": "40", "how": "20 x 2" },
+    {
+      "name": "growth of the inside radius",
+      "unit": "mm",
+      "value": 0.059,
+      "tolerance": 0.000118,
+      "kind": "formula",
+      "sheet": "0.0590",
+      "how": "r / E x (hoop - nu radial) = 100 / 200000 x (100 + 0.3 x 60)"
+    },
+    {
+      "name": "growth of the outside radius",
+      "unit": "mm",
+      "value": 0.04,
+      "tolerance": 0.00008,
+      "kind": "formula",
+      "sheet": "0.0400",
+      "how": "200 / 200000 x 40"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The two ends are held along the axis.", "name": "growth of the inside radius", "value": 0.0572, "unit": "mm" },
+    { "error": "Formula of the thin tube on the middle radius: 60 x 150 / 100.", "name": "hoop stress inside", "value": 90, "unit": "MPa" }
+  ],
+  "readings": [
+    "The sheet does not give the length. With one free end the length changes nothing.",
+    "The sheet does not name the page that it calls public. The formula alone gives the four numbers.",
+    "The faces of the solid need enough sides: see case 30."
+  ]
+}

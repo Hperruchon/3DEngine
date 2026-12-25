@@ -1,0 +1,75 @@
+{
+  "case": "SOL-CLAMP",
+  "title": "Clamp with 100 N: the stress in the back",
+  "source": "objects 8.1 and 8.2; resistance, method A",
+  "rows": ["S8.14"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "frame",
+      "value": "frame, y 0 to 20. Lower arm: x 0 to 60, z 0 to 20. Back: x 0 to 20, z 20 to 55. Upper arm: x 0 to 60, z 55 to 75. The holes, the nut pocket, the knob, the pad and the screw are left out",
+      "unit": "mm"
+    },
+    {
+      "name": "load",
+      "value": "100 N along +z on the lower face of the upper arm, z 55, and 100 N along -z on the upper face of the lower arm, z 20. Each one is spread evenly on x 49 to 51, y 0 to 20. Its line is the axis of the screw, x 50, y 10"
+    },
+    {
+      "name": "supports",
+      "value": "none is necessary, because the two forces balance. Hold six movements at three points only, away from the mid-height of the back"
+    },
+    { "name": "E", "value": 2000, "unit": "MPa" },
+    { "name": "Poisson", "value": 0.35, "unit": "1" },
+    { "name": "place", "value": "mid-height of the back, z 37.5, inside face, x 20, y 10" },
+    { "name": "reading", "value": "normal stress along z" }
+  ],
+  "answers": [
+    {
+      "name": "arm of the load",
+      "unit": "mm",
+      "value": 40,
+      "tolerance": 0,
+      "kind": "formula",
+      "sheet": "40",
+      "how": "from the axis of the screw, x 50, to the middle of the back, x 10"
+    },
+    {
+      "name": "stress of the bending",
+      "unit": "MPa",
+      "value": 3,
+      "tolerance": 0.09,
+      "kind": "formula",
+      "sheet": "3.00",
+      "how": "M / W = 100 x 40 / (20 x 20^2 / 6)"
+    },
+    { "name": "stress of the pull", "unit": "MPa", "value": 0.25, "tolerance": 0.0075, "kind": "formula", "sheet": "0.25", "how": "100 / (20 x 20)" },
+    {
+      "name": "stress on the inside face at mid-height",
+      "unit": "MPa",
+      "value": 3.25,
+      "tolerance": 0.0975,
+      "kind": "formula",
+      "sheet": "3.25",
+      "how": "the sum of the two"
+    },
+    {
+      "name": "inside corner between the back and an arm",
+      "verdict": "not-verified",
+      "kind": "rule",
+      "how": "a sharp corner has no stress value: see case 33"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The arm goes to the inside face of the back: 30 mm.", "name": "stress on the inside face at mid-height", "value": 2.5, "unit": "MPa" },
+    { "error": "The pull is forgotten.", "name": "stress on the inside face at mid-height", "value": 3, "unit": "MPa" },
+    { "error": "The outside face is read: the pull is subtracted.", "name": "stress on the inside face at mid-height", "value": 2.75, "unit": "MPa" },
+    { "error": "The program shows the stress of its finest grid at the corner.", "name": "inside corner between the back and an arm", "verdict": "good" }
+  ],
+  "readings": [
+    "The formula is the one of a long bar, and the back is short: 35 high for 20 thick. Plane finite elements give 3.197 at this place, 1.6 % below the formula. Two agents found it.",
+    "A solid gives 3.182 at this place, in the middle of the width, 2.1 % below the formula. It gives 3.219 at the side, y 0. One agent calculated it.",
+    "The sheet gives no tolerance. The 3 % is a choice of this file.",
+    "The holes for the screw and the nut are left out. They are in the arms, not in the back.",
+    "No typed limit exists for the good clamp, so this file gives no word for the whole part."
+  ]
+}

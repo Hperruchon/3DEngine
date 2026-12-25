@@ -1,0 +1,69 @@
+{
+  "case": "SOL-23",
+  "title": "Thin beam, bent in its plane and out of its plane",
+  "source": "resistance, case 23. MacNeal and Harder 1985, straight beam. Public pages: Altair OptiStruct OS-V 0720 and Altair SimSolid SS-V 1000 for the two numbers, Ansys VMD1 for the sizes",
+  "rows": ["S8.1", "S8.13"],
+  "checked": "two agents calculated each number apart, each one with its own programs, and their numbers agree inside each tolerance.",
+  "given": [
+    { "name": "beam", "value": "x 0 to 6, y 0 to 0.2, z 0 to 0.1. No unit: the source gives none" },
+    { "name": "E", "value": 10000000 },
+    { "name": "Poisson", "value": 0.3, "unit": "1" },
+    { "name": "held", "value": "face x 0: no movement in the three directions" },
+    { "name": "load in the plane", "value": "1 in all, along y, spread evenly on the end face x 6" },
+    { "name": "load out of the plane", "value": "1 in all, along z, spread evenly on the end face x 6" },
+    { "name": "reading", "value": "mean movement of the end face, along the load" },
+    { "name": "elements of the coarse grid", "value": "12 equal bricks along x, one along y, one along z. 27 nodes for each brick, full integration" }
+  ],
+  "answers": [
+    {
+      "name": "end movement in the plane",
+      "unit": "1",
+      "value": 0.1081,
+      "tolerance": 0.0022,
+      "kind": "published",
+      "sheet": "0.1081",
+      "how": "P L^3 / (3 E I) + 6 P L / (5 G A) with I = 0.1 x 0.2^3 / 12, G = E / 2.6, A = 0.02: 0.1080936. The height is the side of 0.2"
+    },
+    {
+      "name": "end movement out of the plane",
+      "unit": "1",
+      "value": 0.4321,
+      "tolerance": 0.0086,
+      "kind": "published",
+      "sheet": "0.4321",
+      "how": "same formula with I = 0.2 x 0.1^3 / 12: 0.4320936. The height is the side of 0.1"
+    },
+    {
+      "name": "coarse grid, in the plane",
+      "unit": "1",
+      "value": 0.107067,
+      "tolerance": 0.0005,
+      "kind": "own-calculation",
+      "sheet": "0.990 of the formula",
+      "how": "finite elements: 0.9905 of the formula"
+    },
+    {
+      "name": "coarse grid, out of the plane",
+      "unit": "1",
+      "value": 0.427479,
+      "tolerance": 0.002,
+      "kind": "own-calculation",
+      "sheet": "0.989 of the formula",
+      "how": "finite elements: 0.9893 of the formula"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Bricks of 8 nodes, 60 along x, 2 along y, 1 along z. The sheet gives 0.878 of the formula, and the second calculation gives the same.",
+      "name": "end movement in the plane",
+      "value": 0.0948716,
+      "unit": "1"
+    },
+    { "error": "Same bricks of 8 nodes. The sheet gives 0.648 of the formula.", "name": "end movement out of the plane", "value": 0.280112, "unit": "1" }
+  ],
+  "readings": [
+    "No public page says which side is the height. The formula with shear shows it: 0.2 in the plane, 0.1 out of the plane.",
+    "The sheet does not say what it reads at the end. This file reads the mean movement of the end face.",
+    "The sheet does not say how the 60 x 2 x 1 bricks lie. 2 along y and 1 along z give its two numbers."
+  ]
+}
