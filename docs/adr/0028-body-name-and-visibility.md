@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0012', '0021']
-amended-by: ['0037', '0049']
+amended-by: ['0037', '0049', '0297']
 affects:
   - Design.Contracts/BodyRecord.cs
   - Design.Contracts/Handlers/ICommandHandler.cs
@@ -88,3 +88,4 @@ reads the payloads strictly must accept the new fields. The rule of a new comman
   the change on 2026-10-28.
 - 2026-10-29 · TASK-0108 · ADR-0037 amends item 7: `body.created` and `body.changed` gain the fields `geometry` and `fault`.
 - 2026-11-01 · TASK-0163 · ADR-0049 amends item 2: `GetBodyInfo` gives `distance`, the distance in effect of an extrude.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 6: a changed body is a change in the list `CommandHandlerResult.Changes`, in place of `ChangedBodies`. The rule does not change.

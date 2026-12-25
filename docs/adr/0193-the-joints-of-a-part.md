@@ -34,6 +34,8 @@ affects:
   - Design.Tests/Persistence/DocumentFileTests.cs
   - Design.Core/Determinism/CrossPlatformProbe.cs
   - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+  - Design.Core/HistoryKinds/JointKind.cs
+  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/JointTests.cs
 notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md).
 ---
@@ -177,3 +179,4 @@ preview need no change.
 - 2026-12-17 · TASK-0564 · Amended by ADR-0249: item 6, the command `SetJointLimits` sets or removes the limits of a pivot or of
   a slider and keeps the joint, its identifier and its value.
 - 2026-12-18 · TASK-0575 · Amended by ADR-0259 item 1: `GetJoints` names each joint at a body that is not live in `unresolved`.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

@@ -13,7 +13,7 @@ public sealed record SheetRecord(
     bool ThirdAngle,
     IReadOnlyList<SheetView> Views,
     IReadOnlyList<SheetDimension> Dimensions,
-    SheetTitleBlock? TitleBlock = null)
+    SheetTitleBlock? TitleBlock = null) : IDesignRecord
 {
     // ADR-0153 item 2 (Q2 A): the papers of a sheet.
     public static readonly IReadOnlyList<string> Papers = ["A4", "A3", "A2", "A1", "A0"];

@@ -54,7 +54,7 @@ public sealed class FeatureList
     {
         // ADR-0279 item 5 (TASK-0619): the cache has the Document as its key, also for a view of a read of the session.
         var live = SectionView.Live(document);
-        var list = Lists.GetValue(live, owner => new FeatureList(step => CommandBus.PlacedBy(owner, step), step => CommandBus.FrozenBy(owner, step)));
+        var list = Lists.GetValue(live, owner => new FeatureList(step => HistoryKinds.StepFollow.PlacedBy(owner, step), step => HistoryKinds.StepFollow.FrozenBy(owner, step)));
         list.Advance(live.Log);
         return list;
     }

@@ -49,6 +49,7 @@ public sealed class DocumentSession
         _queries = kit.CreateQueryBus();
         CommandRegistry = kit.CommandRegistry;
         QueryRegistry = kit.QueryRegistry;
+        Kinds = kit.Kinds;
         BackendIdentity = kit.Backend.Identity;
         _backend = kit.Backend;
     }
@@ -58,6 +59,9 @@ public sealed class DocumentSession
     public CommandRegistry CommandRegistry { get; }
 
     public QueryRegistry QueryRegistry { get; }
+
+    // ADR-0297 item 5: the kinds of record of the Document, for a fork.
+    internal HistoryKinds.RecordKinds Kinds { get; }
 
     // The identifier does not change for the life of the Document.
     public Guid DocumentId => _document.DocumentId;

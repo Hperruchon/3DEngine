@@ -15,6 +15,7 @@ affects:
   - Design.Core/Features/KernelProjection.cs
   - Design.Core/Sketch/FeatureGraph.cs
   - Design.Tests/Commands/MakeIndependentTests.cs
+  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Phase P0.266, TASK-0634. Register entry R-0103.
 ---
@@ -59,3 +60,4 @@ edit of the source, which is the purpose of an independent copy, so this ADR tak
 ## History
 
 - 2026-12-20 · TASK-0634 · Accepted.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

@@ -1,13 +1,13 @@
 ---
 id: 0281
 title: The session owns its command bus, and the Document holds it with no static table
-status: Accepted
+status: Amended
 topic: Document session, contracts
 date: 2026-12-20
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0297']
 affects:
   - Design.Contracts/Document.cs
   - Design.Core/CommandBus.cs
@@ -55,3 +55,4 @@ a session exists. The owner answered A on 2026-12-20 (TASK-0624): the session ow
 ## History
 
 - 2026-12-20 · TASK-0628 · Created.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 2: `StepFollow.PlacedBy` takes the place of `CommandBus.PlacedBy`, and it also reads the bus of the Document.

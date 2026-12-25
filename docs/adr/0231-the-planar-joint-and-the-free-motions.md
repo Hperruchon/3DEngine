@@ -31,6 +31,7 @@ affects:
   - Client.App/SessionJoints.cs
   - Design.Tests/Commands/PlanarJointTests.cs
   - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+  - Design.Core/HistoryKinds/JointKind.cs
 enforced-by: Design.Tests/Commands/PlanarJointTests.cs
 notes: P11c2. C1 A of 2026-12-05, G5 A and G6 A of 2026-12-06 and ADR-0213 item 3 give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---
@@ -120,3 +121,4 @@ travel refuse a Document with a `planar` joint until a later row gives them a me
 ## History
 
 - 2026-12-10 · TASK-0543 · Accepted.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

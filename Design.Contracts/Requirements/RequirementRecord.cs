@@ -14,7 +14,7 @@ public sealed record RequirementRecord(
     IReadOnlyList<RequirementReference> References,
     string Status,
     RequirementVerification? Verification,
-    string Kind = RequirementRecord.Requirement)
+    string Kind = RequirementRecord.Requirement) : IDesignRecord
 {
     // ADR-0254 item 1: a requirement says what the design must do; an assumption says what the design takes as true.
     public const string Requirement = "requirement";

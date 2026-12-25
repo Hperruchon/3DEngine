@@ -47,52 +47,41 @@ public sealed class Document : IDocumentView
     // collection holds the live bodies only: a command that consumes a body
     // removes it. A consumed body becomes live again only by an Undo of the step
     // that consumed it (ADR-0031 item 9).
-    private readonly Dictionary<Guid, BodyRecord> _bodies = new();
-    public IReadOnlyCollection<BodyRecord> Bodies => _bodies.Values;
+    public IReadOnlyCollection<BodyRecord> Bodies => View<BodyRecord>();
 
     // ADR-0033 item 4: one record for each live sketch. Mutation goes only through the
     // commit section of the CommandBus, as for a body. An Undo of the step that created
     // a sketch removes it, and a Redo makes it live again.
-    private readonly Dictionary<Guid, Sketch.SketchRecord> _sketches = new();
-    public IReadOnlyCollection<Sketch.SketchRecord> Sketches => _sketches.Values;
+    public IReadOnlyCollection<Sketch.SketchRecord> Sketches => View<Sketch.SketchRecord>();
 
     // ADR-0045 item 3: one record for each live image, as for a sketch.
-    private readonly Dictionary<Guid, Images.ImageRecord> _images = new();
-    public IReadOnlyCollection<Images.ImageRecord> Images => _images.Values;
+    public IReadOnlyCollection<Images.ImageRecord> Images => View<Images.ImageRecord>();
 
     // ADR-0051 item 4: one record for each datum in effect, as for a sketch. The three origin
     // planes of ADR-0033 item 1 are not in this collection. The collection gives no order: a
     // rebuild takes the datums in the order of the log.
-    private readonly Dictionary<Guid, Sketch.DatumRecord> _datums = new();
-    public IReadOnlyCollection<Sketch.DatumRecord> Datums => _datums.Values;
+    public IReadOnlyCollection<Sketch.DatumRecord> Datums => View<Sketch.DatumRecord>();
 
     // ADR-0071 item 3: one record for each reference of an assembly, as for an image. A part holds none.
-    private readonly Dictionary<Guid, Assembly.PartReference> _references = new();
-    public IReadOnlyCollection<Assembly.PartReference> References => _references.Values;
+    public IReadOnlyCollection<Assembly.PartReference> References => View<Assembly.PartReference>();
 
     // ADR-0153 item 1 (phase P10.1, TASK-0389): one record for each live drawing sheet, as for an image.
-    private readonly Dictionary<Guid, Drawing.SheetRecord> _sheets = new();
-    public IReadOnlyCollection<Drawing.SheetRecord> Sheets => _sheets.Values;
+    public IReadOnlyCollection<Drawing.SheetRecord> Sheets => View<Drawing.SheetRecord>();
 
     // ADR-0193 item 1 (phase P11a, TASK-0479): one record for each joint between two bodies of a part, as for a sheet.
-    private readonly Dictionary<Guid, Joints.JointRecord> _joints = new();
-    public IReadOnlyCollection<Joints.JointRecord> Joints => _joints.Values;
+    public IReadOnlyCollection<Joints.JointRecord> Joints => View<Joints.JointRecord>();
 
     // ADR-0226 item 1 (phase P13a, TASK-0538): one record for each requirement of the design, as for a joint.
-    private readonly Dictionary<Guid, Requirements.RequirementRecord> _requirements = new();
-    public IReadOnlyCollection<Requirements.RequirementRecord> Requirements => _requirements.Values;
+    public IReadOnlyCollection<Requirements.RequirementRecord> Requirements => View<Requirements.RequirementRecord>();
 
     // ADR-0235 item 1 (phase P18, TASK-0547): one record for each group of bodies, as for a requirement.
-    private readonly Dictionary<Guid, Groups.GroupRecord> _groups = new();
-    public IReadOnlyCollection<Groups.GroupRecord> Groups => _groups.Values;
+    public IReadOnlyCollection<Groups.GroupRecord> Groups => View<Groups.GroupRecord>();
 
     // ADR-0254 item 3 (row P13b, TASK-0570): one record for each intended contact that no joint declares, as for a group.
-    private readonly Dictionary<Guid, Requirements.IntendedContactRecord> _contacts = new();
-    public IReadOnlyCollection<Requirements.IntendedContactRecord> IntendedContacts => _contacts.Values;
+    public IReadOnlyCollection<Requirements.IntendedContactRecord> IntendedContacts => View<Requirements.IntendedContactRecord>();
 
     // ADR-0255 item 2 (row P19, TASK-0571): one record for each screw, as for an intended contact.
-    private readonly Dictionary<Guid, Fasteners.ScrewRecord> _screws = new();
-    public IReadOnlyCollection<Fasteners.ScrewRecord> Screws => _screws.Values;
+    public IReadOnlyCollection<Fasteners.ScrewRecord> Screws => View<Fasteners.ScrewRecord>();
 
     public Document(Guid? projectId = null, int schemaVersion = 1, string lengthUnit = Millimetre, string kind = Part)
     {
@@ -132,109 +121,43 @@ public sealed class Document : IDocumentView
         UpdatedAt = DateTime.UtcNow;
     }
 
-    internal void AddBody(BodyRecord body) => _bodies[body.Handle.Id] = body;
+    // ADR-0297 item 2 (P0.287, TASK-0657): the records of each kind, by their identifiers. The type of the record is the key of the
+    // kind, so a new kind needs no member here. A replaced record keeps its place in its collection.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Type, Dictionary<Guid, IDesignRecord>> _records = new();
 
-    internal bool HasBody(BodyHandle handle) => _bodies.ContainsKey(handle.Id);
+    private Dictionary<Guid, IDesignRecord> Records(Type kind) => _records.GetOrAdd(kind, _ => []);
 
-    internal void RemoveBody(BodyHandle handle) => _bodies.Remove(handle.Id);
+    private RecordView<T> View<T>() where T : class, IDesignRecord => new(Records(typeof(T)));
 
-    // ADR-0028 item 6: the bus replaces the record of a live body that a command
-    // changed. The body keeps its place in the collection.
-    internal void ReplaceBody(BodyRecord body)
+    IReadOnlyCollection<T> IDocumentView.Records<T>() => View<T>();
+
+    // The live record, or null.
+    internal IDesignRecord? FindRecord(Type kind, Guid id) => Records(kind).GetValueOrDefault(id);
+
+    internal void AddRecord(IDesignRecord record) => Records(record.GetType())[record.Id] = record;
+
+    internal void RemoveRecord(Type kind, Guid id) => Records(kind).Remove(id);
+
+    internal void ReplaceRecord(IDesignRecord record)
     {
-        if (!_bodies.ContainsKey(body.Handle.Id))
-            throw new InvalidOperationException($"No live body {body.Handle.Id} to replace.");
-        _bodies[body.Handle.Id] = body;
+        var records = Records(record.GetType());
+        if (!records.ContainsKey(record.Id))
+            throw new InvalidOperationException($"No live {record.GetType().Name} {record.Id} to replace.");
+        records[record.Id] = record;
     }
 
-    internal void AddSketch(Sketch.SketchRecord sketch) => _sketches[sketch.Id] = sketch;
-
-    internal void RemoveSketch(Guid id) => _sketches.Remove(id);
-
-    // ADR-0033 item 4: an edit gives a new record with the same identifier.
-    internal void ReplaceSketch(Sketch.SketchRecord sketch)
+    // The live records of one kind: the view shows each later change, as the values of a dictionary do.
+    private sealed class RecordView<T>(Dictionary<Guid, IDesignRecord> records) : IReadOnlyCollection<T>
+        where T : class, IDesignRecord
     {
-        if (!_sketches.ContainsKey(sketch.Id))
-            throw new InvalidOperationException($"No live sketch {sketch.Id} to replace.");
-        _sketches[sketch.Id] = sketch;
-    }
+        public int Count => records.Count;
 
-    internal void AddImage(Images.ImageRecord image) => _images[image.Id] = image;
+        public IEnumerator<T> GetEnumerator()
+        {
+            foreach (var record in records.Values)
+                yield return (T)record;
+        }
 
-    // ADR-0153 item 1: a sheet is added, replaced by a new record with the same identifier, or removed.
-    internal void AddSheet(Drawing.SheetRecord sheet) => _sheets[sheet.Id] = sheet;
-
-    internal void RemoveSheet(Guid id) => _sheets.Remove(id);
-
-    internal void ReplaceSheet(Drawing.SheetRecord sheet)
-    {
-        if (!_sheets.ContainsKey(sheet.Id))
-            throw new InvalidOperationException($"No live sheet {sheet.Id} to replace.");
-        _sheets[sheet.Id] = sheet;
-    }
-
-    internal void RemoveImage(Guid id) => _images.Remove(id);
-
-    // ADR-0193 item 1: a joint is added, replaced by a new record with the same identifier, or removed.
-    internal void AddJoint(Joints.JointRecord joint) => _joints[joint.Id] = joint;
-
-    internal void RemoveJoint(Guid id) => _joints.Remove(id);
-
-    internal void ReplaceJoint(Joints.JointRecord joint)
-    {
-        if (!_joints.ContainsKey(joint.Id))
-            throw new InvalidOperationException($"No joint {joint.Id} to replace.");
-        _joints[joint.Id] = joint;
-    }
-
-    // ADR-0226 item 1: a requirement is added, replaced by a new record with the same identifier, or removed.
-    internal void AddRequirement(Requirements.RequirementRecord requirement) => _requirements[requirement.Id] = requirement;
-
-    internal void RemoveRequirement(Guid id) => _requirements.Remove(id);
-
-    internal void ReplaceRequirement(Requirements.RequirementRecord requirement)
-    {
-        if (!_requirements.ContainsKey(requirement.Id))
-            throw new InvalidOperationException($"No requirement {requirement.Id} to replace.");
-        _requirements[requirement.Id] = requirement;
-    }
-
-    // ADR-0235 item 1: a group is added or removed. A record of a group never changes.
-    internal void AddGroup(Groups.GroupRecord group) => _groups[group.Id] = group;
-
-    internal void RemoveGroup(Guid id) => _groups.Remove(id);
-
-    // ADR-0254 item 3: an intended contact is added or removed. A record of a contact never changes.
-    internal void AddIntendedContact(Requirements.IntendedContactRecord contact) => _contacts[contact.Id] = contact;
-
-    internal void RemoveIntendedContact(Guid id) => _contacts.Remove(id);
-
-    // ADR-0255 item 2: a screw is added or removed. A record of a screw never changes.
-    internal void AddScrew(Fasteners.ScrewRecord screw) => _screws[screw.Id] = screw;
-
-    internal void RemoveScrew(Guid id) => _screws.Remove(id);
-
-    // ADR-0045 item 1: an edit gives a new record with the same identifier.
-    internal void ReplaceImage(Images.ImageRecord image)
-    {
-        if (!_images.ContainsKey(image.Id))
-            throw new InvalidOperationException($"No live image {image.Id} to replace.");
-        _images[image.Id] = image;
-    }
-
-    internal void AddDatum(Sketch.DatumRecord datum) => _datums[datum.Id] = datum;
-
-    internal void AddReference(Assembly.PartReference reference) => _references[reference.Id] = reference;
-
-    internal void RemoveReference(Guid id) => _references.Remove(id);
-
-    internal void RemoveDatum(Guid id) => _datums.Remove(id);
-
-    // ADR-0051 item 4: a change gives a new record with the same identifier.
-    internal void ReplaceDatum(Sketch.DatumRecord datum)
-    {
-        if (!_datums.ContainsKey(datum.Id))
-            throw new InvalidOperationException($"No datum {datum.Id} in effect to replace.");
-        _datums[datum.Id] = datum;
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

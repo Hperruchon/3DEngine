@@ -7,7 +7,7 @@ date: 2026-12-12
 supersedes: []
 superseded-by: []
 amends: ['0193', '0232']
-amended-by: ['0237']
+amended-by: ['0237', '0297']
 affects:
   - Design.Contracts/Groups/GroupRecord.cs
   - Design.Contracts/Document.cs
@@ -37,6 +37,7 @@ affects:
   - Client.App/Ui/WindowUi.Constraints.cs
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App.Tests/GroupRowTests.cs
+  - Design.Core/HistoryKinds/GroupKind.cs
 enforced-by: Design.Tests/Commands/GroupTests.cs
 notes: P18. ADR-0157 item 1 makes a group rigid by default; G9 A of 2026-12-06 (ADR-0213) makes the rigidity a fixed joint as placed from each member to the first member; the owner took the recommended option of four questions on 2026-12-12.
 ---
@@ -130,3 +131,4 @@ for a group.
   ADR-0232 item 2.
 - 2026-12-13 · TASK-0550 · Amended by ADR-0237 item 1: a held member is refused because a joint of a group is fixed, and a
   later parent joint of a body must be planar.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 5: the groups are in the list `CommandHandlerResult.Changes`, in place of two lists. The rule does not change.

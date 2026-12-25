@@ -396,7 +396,7 @@ public sealed class StlExportTests : IDisposable
     {
         var document = new Document();
         for (var i = 0; i < 44; i++)
-            document.AddBody(new BodyRecord(new BodyHandle(Guid.NewGuid()), "Box"));
+            document.AddRecord(new BodyRecord(new BodyHandle(Guid.NewGuid()), "Box"));
 
         var (content, error) = StlExport.Write(document, new LargeMeshBackend());
 

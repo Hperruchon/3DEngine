@@ -23,6 +23,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
   - Design.Tests/Commands/JointStateTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/HistoryKinds/JointKind.cs
 enforced-by: Design.Tests/Commands/JointStateTests.cs
 notes: Phase P11b, TASK-0489. The owner answered "Yes, all A" for Q1 to Q7 of e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md on 2026-11-28; Q5 A and Q6 A decide this ADR.
 ---
@@ -99,3 +100,4 @@ contacts of the joints with no parameter, and a body snaps to another by two fac
   at one body.
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 3: a joint, tight or loose, no longer declares its two bodies as an intended
   pair of `CheckInterference`. Their overlap is a fault, and their contact is not (row P11e).
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

@@ -8,7 +8,7 @@ namespace Design.Contracts.Fasteners;
 // holds the hole and the seat: the first body of its chain of consumers (BodyRecord.Origin), as a member of a group holds it.
 // Hole names the side of a cylinder (the hole) and Seat the plane face that the head sits on. The engine computes the place of
 // the screw from the two faces at each read, so the screw follows each move of the body.
-public sealed record ScrewRecord(Guid Id, string Size, double Length, string Head, Guid BodyId, DatumReference Hole, DatumReference Seat)
+public sealed record ScrewRecord(Guid Id, string Size, double Length, string Head, Guid BodyId, DatumReference Hole, DatumReference Seat) : IDesignRecord
 {
     // Item 3 (Q4 A): the standards of the head.
     public const string SocketHead = "ISO 4762";
