@@ -1,7 +1,7 @@
 ---
 id: 0656
 title: Each step of a saved project records the version of the app
-status: Active
+status: Done
 phase: P0.274
 opened: 2026-12-25
 depends-on: [0800, 0654]
@@ -69,6 +69,10 @@ Each step that a host writes in a saved project records the version of the app, 
 - [x] The build of v0.622 opens a new file and gives the same design.
 - [x] The determinism hash does not change.
 
+## Outcome
+
+Status: Done · v0.649. See the ledger entry v0.649.
+
 ## Method
 
 Mechanical: the hosts pass the text, and the line of a step holds it.
@@ -86,3 +90,4 @@ setting of git do not change the mark, a repository with no commit gives `unknow
 
 - 2026-12-25: opened on the branch `p0274-app-version`, from main at v0.646.
 - 2026-12-25: the member, the text of the build, the tests and ADR-0296. The review of another agent is corrected.
+- 2026-12-25: the build of the first commit has no mark, and the build with changed files has it. Done at v0.649.
