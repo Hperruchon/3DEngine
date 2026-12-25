@@ -88,6 +88,7 @@ row that left is never used again.
 - B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
 - S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
 - P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
+- B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
 
 ## Track 0 — Foundations
 
@@ -224,7 +225,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
-| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. | 2 |
+| B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
 | B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |

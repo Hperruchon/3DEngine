@@ -18,6 +18,21 @@ public sealed class DecimalText
 
     private DecimalText(string text, BigInteger digits, BigInteger scale) => (Text, Digits, Scale) = (text, digits, scale);
 
+    // The one shortest text of the number, so two texts of one number compare as equal: "1.10" and "01.1" give "1.1", and "-0" gives "0".
+    public string Shortest
+    {
+        get
+        {
+            var parts = Text.TrimStart('-').Split('.');
+            var whole = parts[0].TrimStart('0');
+            var rest = parts.Length > 1 ? parts[1].TrimEnd('0') : string.Empty;
+            return (Digits.Sign < 0 ? "-" : string.Empty) + (whole.Length > 0 ? whole : "0") + (rest.Length > 0 ? "." + rest : string.Empty);
+        }
+    }
+
+    // Exact, with no rounding.
+    public bool IsAbove(DecimalText other) => Digits * other.Scale > other.Digits * Scale;
+
     // Gives null when the text has another form.
     public static DecimalText? Read(string text)
     {

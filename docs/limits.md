@@ -27,16 +27,20 @@ adds it.
   gives a warning only.
 - No test opens a set of kept old projects. Until it exists, nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 72 commands and 13 of the 35 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 27 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 37 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 32 commands have no place in the window:
 
 - bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `AddFit`, `SetFit`, `RemoveFit`;
+- data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
+
+The preview of a proposal does not show a change of a material, of a filling or of a data sheet (ADR-0604). For example, a union of two
+materials loses the material, and only `GetMaking` shows it.
 
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
 

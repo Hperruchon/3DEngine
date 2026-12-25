@@ -38,7 +38,7 @@ Since S5.1, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel`
 
 | Project | State | Package that makes it | References | Holds |
 |---|---|---|---|---|
-| `Design.Values` | [REPO] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B2.1) |
+| `Design.Values` | [REPO] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B5.4) |
 | `Design.Mechanics` | [REPO] | S1.1 | `Design.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
 | `Design.AssemblyPlanning` | [NEW] | B11.9 | `Design.Kernel`, `Design.Values` | order of assembly, `IPairMotion` |
 | `Design.Making` | [NEW] | B7.2 | `Design.Values` | the print rules first; from B15.1 the rules of flat, wood, milling and bend |
@@ -200,7 +200,7 @@ A missing value is absent. It is never 0. `LowHigh` in `Design.Values` is the sa
 `Id` (identifier of the command), `Family`, `Key`, `Version`, `Name`, `Hash` (SHA-256 of the canonical text), `Text` (JSON), `Changes` (list of `DataValue` typed or measured by the person).
 
 - The text never changes. A correction is a new version. The project keeps its copy, so a new library never changes an old project.
-- A value in effect = the entry of `Changes` with the same key, else the value of the text.
+- A value in effect = the entry of `Changes` with the same key and condition, or with the same key and no condition, else the value of the text (ADR-0604 item 3).
 - Canonical text: members in alphabetical order, shortest exact numbers. Two sheets with one hash are one sheet.
 - At most 64 KiB for one sheet. Unknown members are refused.
 
@@ -228,7 +228,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 - The key of a surface pair is the two surface names in alphabetical order with `+` between them: `pla+rubber`. The surface of a foot is `Surface` of its `ContactShapeRecord`. Without it: the family of its material (`pla`, `petg`, `steel`). No material and no field, or no sheet for the pair: friction 0 to 1.0. Never take the nearest pair.
 - « Mon sol accroche assez » writes a value: the sheet `surface-pair` of this floor gets `friction` with Low = the necessary friction that the card shows, rounded up to 0.01, state `typed` (`AddDataSheet`, `SetDataValue`). It is never stored as yes or no.
 - A limit of a process has two keys, `<name>.cannot` and `<name>.advised`. A physical value has one key with two sides. The exception is a component whose sheet gives two limits: the pairs `voltsLow` and `voltsHigh`, `ohmLow` and `ohmHigh`, `voltsOutLow` and `voltsOutHigh` stay two keys (`electronique` 3.2, and `led` above). The key with "Low" gives only `Low`, and the key with "High" gives only `High`. [AGENT]
-- The library is `Design.Values/Library/<family>/<key>.json`, embedded. `GetLibrary` reads it. `AddDataSheet` copies one sheet into the project.
+- The library is `Design.Values/Library/<family>/<key>.json`, embedded. `GetLibrary` reads it, from B5.4 with the first sheets (ADR-0604 item 9). `AddDataSheet` copies one sheet into the project.
 - Facts are typed again by hand. No text, drawing or whole table of a maker or of a standard is copied.
 
 ## 4. Records
@@ -326,7 +326,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `SetTongue` [RESERVED] | tongueId, thickness, height | B5.12 |
 | `AddDataSheet` | sheet | B2.1 |
 | `SetDataValue` | sheetId, key, value?, low?, high?, text?, unit, condition?, state, source, date? | B2.1 |
-| `RemoveDataValue` | sheetId, key | B2.1 |
+| `RemoveDataValue` | sheetId, key, condition? | B2.1 |
 | `RemoveDataSheet` | sheetId. Refused while a record uses it | B2.1 |
 | `SetBodyMaterial` | bodyId, materialId?, filling? (`full` or a percent) | B2.1 |
 | `AddStrengthCheck` | name, kind, bodyId, otherBodyId?, stepId?, heldFaces?, forces?, ends?, contentsMass? | B5.6 |
@@ -427,7 +427,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetSavedViews` | the saved views, with their light | B7.13 |
 | `GetLooks` | colour and texture of each body, and where they come from | B18.1 |
 | `GetWallRange` [RESERVED] | thinnest and thickest flat wall of a body, with places | B4.3 |
-| `GetDataSheets`, `GetLibrary` | sheets of the project; sheets of the app, by family | B2.1 |
+| `GetDataSheets`, `GetLibrary` | sheets of the project; sheets of the app, by family | B2.1; `GetLibrary` with B5.4 |
 | `GetMaking` | the making record of each body, with its values in effect | B2.1 |
 | `GetStrengthChecks`, `CheckCatch` | saved questions; resistance A8 | B5.6 |
 | `CheckMaking` | bodyIds?, processId?. Lines of the making: gap, layers, plate, walls. One query from milestone 7 to 15 | B7.2; families at B15.3 |

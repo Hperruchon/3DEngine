@@ -6,6 +6,8 @@
 # slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
 
 Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
+Design.Tests.Data.DataSheetTests | Design.Tests/Data/Cases
+Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases

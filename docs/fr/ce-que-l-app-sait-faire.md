@@ -2,7 +2,7 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 72 commandes, qui changent le dessin, et 34 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+L'app compte 77 commandes, qui changent le dessin, et 37 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
 commandes et 13 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -32,7 +32,8 @@ commandes et 13 questions. Le reste passe par l'agent.
 | Groupe de pièces, limites d'une liaison | Agent |
 | Vis : taille, tête, longueur et place | Agent |
 | Pièce à ne pas imprimer | Agent |
-| Liste des pièces à acheter, matière, insert à chaud | Non |
+| Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |
+| Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier
 

@@ -28,8 +28,8 @@ internal static class ReasonTexts
         Codes.CommandGroupMove => "reason.group-move",
         Codes.CommandKindRefused or Codes.ExportKindRefused => "reason.kind-refused",
         Codes.CommandFieldMissing => "reason.field-missing",
-        Codes.AssemblyIdInUse or Codes.ContactIdInUse or Codes.DatumIdInUse or Codes.FeatureIdInUse or Codes.FeatureSizeIdInUse or Codes.FitIdInUse
-            or Codes.GroupIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
+        Codes.AssemblyIdInUse or Codes.ContactIdInUse or Codes.DataIdInUse or Codes.DatumIdInUse or Codes.FeatureIdInUse
+            or Codes.FeatureSizeIdInUse or Codes.FitIdInUse or Codes.GroupIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
             or Codes.SheetIdInUse or Codes.SketchIdInUse => "reason.id-in-use",
         Codes.GeomCapMissing => "reason.cap-missing",
         Codes.GeomInvalidParam or Codes.GeomQuaternionTooSmall => "reason.value-invalid",
@@ -123,6 +123,12 @@ internal static class ReasonTexts
         Codes.ScrewInvalid => "reason.screw-invalid",
         Codes.FitNotFound => "reason.fit-not-found",
         Codes.FitInvalid => "reason.fit-invalid",
+        Codes.DataNotFound => "reason.data-not-found",
+        Codes.DataInUse => "reason.data-in-use",
+        Codes.DataValueInvalid => "reason.data-value-invalid",
+        Codes.DataSheetInvalid => "reason.data-sheet-invalid",
+        Codes.DataSheetTooLarge => "reason.data-sheet-too-large",
+        Codes.MakingBodyNotFound => "reason.making-body-not-found",
         Codes.HoleFaceNotFound => "reason.hole-face",
         Codes.HoleFaceCurved => "reason.hole-curved",
         Codes.HolePointOffFace => "reason.hole-point",

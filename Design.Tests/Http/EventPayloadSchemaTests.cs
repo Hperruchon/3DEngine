@@ -131,6 +131,20 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
         })
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
+        // A data sheet, a value of a person and the making of a body, with each optional field once as null (ADR-0604 items 2 and 6, TASK-1205).
+        var copied = await host.Session.Apply(new AddDataSheetCommand { Sheet = """{"format":1,"family":"material","key":"m","version":1,"name":"M","values":[]}""" });
+        Assert.True(copied.Outputs.TryGet<Guid>("sheetId", out var dataSheet));
+        foreach (var step in new Command[]
+        {
+            new SetDataValueCommand { SheetId = dataSheet, Key = "density", Value = "1240", Unit = "kg/m3", State = "typed", Source = "S" },
+            new SetBodyMaterialCommand { BodyId = cube, MaterialId = dataSheet },
+            new SetBodyMaterialCommand { BodyId = cube, Filling = "15" },
+            new SetBodyMaterialCommand { BodyId = cube },
+            new RemoveDataSheetCommand { SheetId = dataSheet },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
         // Finding T217 of the codebase review of 2026-12-18 (b) (TASK-0601): a slider as placed, its limits, a value, a move of
         // its parent that the child follows, its removal, then an undo and a redo, so that each joint event comes with "limits"
         // once absent and once present (ADR-0193 item 6, ADR-0231 item 1, ADR-0232 item 1).
@@ -155,8 +169,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
 
         Assert.Equal(
-            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
-                "datum.changed", "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed",
+            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected", "data-sheet.changed", "data-sheet.created", "data-sheet.removed",
+                "datum.changed", "datum.created", "datum.removed", "fit.changed", "fit.created", "fit.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed", "making.changed", "making.removed",
                 "requirement.changed", "requirement.created", "requirement.removed",
                 "sketch.changed", "sketch.created", "sketch.removed"],
             records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));

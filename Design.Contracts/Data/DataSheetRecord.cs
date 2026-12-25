@@ -1,0 +1,11 @@
+namespace Design.Contracts.Data;
+
+// ADR-0604 item 2 (row B2.1, TASK-1205): the copy of one data sheet in the project. Text is the JSON of the sheet, and it never changes: a
+// correction is a new version with a new record. Hash is the SHA-256 of its canonical text. Changes holds the values that a person typed or
+// measured in place of those of the text.
+public sealed record DataSheetRecord(
+    Guid Id, string Family, string Key, int Version, string Name, string Hash, string Text, IReadOnlyList<DataValue> Changes) : IDesignRecord
+{
+    // The family of the sheets that a body can have as its material.
+    public const string Material = "material";
+}

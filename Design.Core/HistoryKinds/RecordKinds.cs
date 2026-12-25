@@ -21,6 +21,8 @@ internal sealed class RecordKinds
         new ContactKind(),
         new ScrewKind(),
         new FitKind(),
+        new DataSheetKind(),
+        new MakingKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

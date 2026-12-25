@@ -102,6 +102,11 @@ public static class HandlerCatalog
         new AddFitCommandHandler(), // ADR-0298 item 2, TASK-0659
         new SetFitCommandHandler(), // ADR-0298 item 2, TASK-0659
         new RemoveFitCommandHandler(), // ADR-0298 item 2, TASK-0659
+        new AddDataSheetCommandHandler(), // ADR-0604 item 3, TASK-1205
+        new SetDataValueCommandHandler(), // ADR-0604 item 3, TASK-1205
+        new RemoveDataValueCommandHandler(), // ADR-0604 item 3, TASK-1205
+        new RemoveDataSheetCommandHandler(), // ADR-0604 item 3, TASK-1205
+        new SetBodyMaterialCommandHandler(), // ADR-0604 item 6, TASK-1205
         new RemoveBodyCommandHandler(), // ADR-0246 item 1, TASK-0559
         new PlaceByConnectorsCommandHandler(),
     ];
@@ -132,6 +137,8 @@ public static class HandlerCatalog
         new GetIntendedContactsQueryHandler(), // ADR-0254 item 5, TASK-0570
         new GetScrewsQueryHandler(), // ADR-0255 item 5, TASK-0571
         new GetFitsQueryHandler(), // ADR-0298 item 4, TASK-0659
+        new GetDataSheetsQueryHandler(), // ADR-0604 item 3, TASK-1205
+        new GetMakingQueryHandler(), // ADR-0604 item 6, TASK-1205
         new CheckScrewsQueryHandler(), // ADR-0256, TASK-0572
         new CheckToolAccessQueryHandler(), // ADR-0264, TASK-0580
         new GetBodyDependantsQueryHandler(), // ADR-0246 item 3, TASK-0559
