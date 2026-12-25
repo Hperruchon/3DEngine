@@ -1,13 +1,13 @@
 ---
 id: 0206
 title: The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-12-04
 supersedes: []
 superseded-by: []
 amends: ['0182', '0188', '0195', '0196', '0200']
-amended-by: []
+amended-by: ['0611']
 affects:
   - Design.Kernel/Bsp.cs
   - Design.Kernel/KernelSolid.cs
@@ -99,6 +99,7 @@ The measures of TASK-0493 (2026-12-04, a Debug build on the computer of the owne
    intersections of the order of assembly count products of features, as before. Their limit is `ExactSweep.SweepLimit`,
    100,000, the value of the old limit of the pair check. The new count of item 3 does not count them. Finding E262 (one round
    pin in its hole passes the limit of the order) stays open: register entry R-0089.
+   Since ADR-0611 item 4 this limit is for the slider only. The order has three limits of its own.
 
 The alternatives:
 
@@ -135,3 +136,4 @@ the box and the square of the gap are the same. A check stops at a count, so eac
   4), so the affects field names `Design.Tests/Scenarios/ScenarioFixtures.cs`. No change of the decision.
 - 2026-12-24 · TASK-0645 · The tests of the lamp case are gone (ADR-0290 item 3). `NearestTreeTests` and `PairCheckWorkTests` hold the tree of boxes on
   small pieces. No change of the decision.
+- 2026-12-25 · TASK-1217 · ADR-0611 amends item 7: the order of assembly has its own three limits.

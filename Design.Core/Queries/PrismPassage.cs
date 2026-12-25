@@ -51,7 +51,7 @@ internal static class PrismPassage
     // gives null with within false when the count passes the limit.
     internal static (Passage? Passage, bool Within) Of(
         Prism p,
-        KernelSolid q,
+        CheckAssemblyOrderQueryHandler.Part q,
         Func<int, Rational?> reach,
         CheckAssemblyOrderQueryHandler.Work work,
         CancellationToken ct)
@@ -60,21 +60,25 @@ internal static class PrismPassage
         ArgumentNullException.ThrowIfNull(q);
         ArgumentNullException.ThrowIfNull(reach);
         ArgumentNullException.ThrowIfNull(work);
-        var vertices = q.Polygons.SelectMany(polygon => polygon.Vertices).ToList();
-        var qLow = vertices.Min(w => Get(w, p.Axis));
-        var qHigh = vertices.Max(w => Get(w, p.Axis));
+        var (qLow, qHigh) = (Get(q.Low, p.Axis), Get(q.High, p.Axis));
+        // ADR-0611 item 4: only the pairs of tiles whose boxes meet count.
+        bool Count(KernelSolid moving) => work.Add(1 + ExactSweep.Features.Of(moving).Pairs(new Vector3R(0, 0, 0), q.Features));
         var column = Extrude(p.Section, p.Axis, qLow < p.Low ? qLow : p.Low, qHigh > p.High ? qHigh : p.High);
-        if (!work.Add((long)column.Polygons.Count * q.Polygons.Count))
+        var prism = Extrude(p.Section, p.Axis, p.Low, p.High);
+        if (!Count(column))
             return (null, false);
+        // A body that goes through the extended prism and not through the prism itself is before or behind it: the rule does not apply, and the sweeps
+        // give the answer. This test needs no intersection.
+        if (ExactSweep.Crosses(column, q.Features) && !ExactSweep.Crosses(prism, q.Features))
+            return (null, true);
         var blocked = new bool[CheckAssemblyOrderQueryHandler.Directions.Length];
-        if (CheckAssemblyOrderQueryHandler.ShareVolume(column, q, ct))
+        if (CheckAssemblyOrderQueryHandler.ShareVolume(column, q.Tiles, ct))
         {
             // ADR-0283 item 4: a prism that already shares a volume with the other body, such as a round pin whose facets go
             // past the facets of its hole.
-            var prism = Extrude(p.Section, p.Axis, p.Low, p.High);
-            if (!work.Add((long)prism.Polygons.Count * q.Polygons.Count))
+            if (!Count(prism))
                 return (null, false);
-            if (!CheckAssemblyOrderQueryHandler.ShareVolume(prism, q, ct))
+            if (!CheckAssemblyOrderQueryHandler.ShareVolume(prism, q.Tiles, ct))
                 return (null, true);
             for (var d = 0; d < blocked.Length; d++)
                 blocked[d] = reach(d) is not null;
@@ -89,9 +93,9 @@ internal static class PrismPassage
             ct.ThrowIfCancellationRequested();
             var step = Section(Unit(axis, sign) * span, p.Axis);
             var swept = Extrude(Hull([.. p.Section, .. p.Section.Select(s => (s.U + step.U, s.V + step.V))]), p.Axis, p.Low, p.High);
-            if (!work.Add((long)swept.Polygons.Count * q.Polygons.Count))
+            if (!Count(swept))
                 return (null, false);
-            blocked[d] = CheckAssemblyOrderQueryHandler.ShareVolume(swept, q, ct);
+            blocked[d] = CheckAssemblyOrderQueryHandler.ShareVolume(swept, q.Tiles, ct);
         }
 
         return (new Passage(blocked, Overlap: false), true);

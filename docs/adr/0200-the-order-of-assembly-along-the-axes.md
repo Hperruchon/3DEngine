@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0206', '0283', '0305']
+amended-by: ['0206', '0283', '0305', '0611']
 affects:
   - Design.Core/Queries/CheckAssemblyOrderQuery.cs
   - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -64,7 +64,7 @@ joint, which has no direction to leave, and wrong for an order of assembly.
    along a face into a step stops at the step. The same test holds for a touch at an edge or a vertex only. The sweep and its
    count of the work move with no change from `CheckTravelQueryHandler` to `Design.Core/Queries/ExactSweep.cs`, and the travel
    keeps the rule of E257.
-5. **The work.** The query counts the work of the sweeps of each pair of a body that moves and a body of another part whose
+5. **The work (replaced by ADR-0611 items 3 and 4: the first shared volume, and three limits).** The query counts the work of the sweeps of each pair of a body that moves and a body of another part whose
    boxes the move can bring together, before the first sweep, and the products of the polygons of each intersection, as they
    come. Each count has the limit of the pair check (ADR-0182 item 8); above it the query gives `E-CHECK-WORK-LIMIT`. ADR-0206
    item 7 (TASK-0493): the limit of each count is `ExactSweep.SweepLimit`, 100,000, the value of the old limit of the pair check;
@@ -110,3 +110,5 @@ joint, which has no direction to leave, and wrong for an order of assembly.
 - 2026-12-20 · TASK-0630 · ADR-0283 amends items 3 to 5: a convex prism in a passage of another body is decided before the
   sweeps, and a stuck part gets the distances of those stops from the sweeps. Finding E262 is fixed; R-0089 closes.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends items 3 and 4: a pinched slide or a held screw makes the order undecided, and a layer of rounding is a touch.
+- 2026-12-25 · TASK-1217 · ADR-0611 amends items 4 and 5: the query looks for the first shared volume of a move, and it has three counts with their limits.
+  The answer does not change.
