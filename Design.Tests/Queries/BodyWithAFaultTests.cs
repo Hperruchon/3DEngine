@@ -112,7 +112,8 @@ public sealed class BodyWithAFaultTests : IDisposable
     }
 
     // Item 1, the second old project of the review: the union of a part with an independent copy never builds again, so it has a fault, and
-    // the owned kernel still builds it. A joint, a function and a hole on the moved union apply. The checks read its exact solid.
+    // the owned kernel still builds it. A joint, a function, a hole and a chamfer on the moved union apply. An edit that changes no outline gives
+    // it no fault of its own, which would refuse the hole. The checks read its exact solid.
     [NativeManifoldFact]
     public async Task Each_Command_Takes_A_Moved_Body_That_The_Owned_Kernel_Builds()
     {
@@ -125,15 +126,21 @@ public sealed class BodyWithAFaultTests : IDisposable
         var other = await _objects.Block(200, 210, 0, 10, 0, 10);
 
         var moved = await _objects.Moved(union, 0, 0, 1);
-        await _objects.Made(new AddJointCommand
+        var joint = await _objects.Made(new AddJointCommand
         {
-            Kind = JointRecord.Slider, ParentBodyId = other, ParentFeatureId = await First(other), ParentElement = "-x", ChildBodyId = moved, ChildFeatureId = part.Body, ChildElement = "end", Distance = 5,
+            Kind = JointRecord.Slider, LowerDistance = 5, UpperDistance = 8, ParentBodyId = other, ParentFeatureId = await First(other), ParentElement = "-x", ChildBodyId = moved, ChildFeatureId = part.Body, ChildElement = "end", Distance = 5,
         }, "jointId");
         await CheckFitsTests.Fit(_objects, FitRecord.SlideWide, $"face:{part.Body}:end", await CheckFitsTests.Face(_objects, other, 'x', -1, 200));
         var face = (await _objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = moved })).Faces.Single(item => item.Reference.FeatureId == part.Body && item.Reference.Element == "end");
+        await _objects.Made(new AddSketchPointCommand { SketchId = part.Sketch, X = 130, Y = 0 }, "pointId");
         var holed = await _objects.Made(new HoleCommand { BodyId = moved, FeatureId = part.Body, Element = "end", X = face.Point.X, Y = face.Point.Y, Z = face.Point.Z, Diameter = 2 });
 
-        Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(holed)).Fault?.Code);
+        var cube = await First(box);
+        var cut = await _objects.Made(new ChamferEdgesCommand { BodyId = holed, Edges = $"face:{cube}:+x,face:{cube}:+y", Size = 1 });
+        var plate = await _objects.Block(300, 310, 0, 10, 0, 10);
+        await _objects.Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = await First(plate), Element = "+x", JointId = joint });
+
+        Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(cut)).Fault?.Code);
         Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await _objects.Session.ReadGeometry(StlExport.Write)).Error?.Code);
     }
 
