@@ -96,3 +96,4 @@ corners that are one point of a double. The same agent reads this correction bef
 - 2026-12-25: opened on the branch `b3-3-corners`, from main at v0.683. The mitre, the ball, the true volume and the STEP file.
 - 2026-12-25: a test found an open shell in the STEP file of a turned body with a ball. The fast way for the ball is now for exact directions only.
 - 2026-12-25: the finding of the review is corrected. `ChamferEdges` had the same fault since v0.672.
+- 2026-12-25: the count of the tests is corrected: 32 more, not 33.

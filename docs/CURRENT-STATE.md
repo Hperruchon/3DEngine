@@ -1991,5 +1991,5 @@ The window shows no change. An agent and a script can round the twelve edges of 
 
 Proofs, on Windows only. The cases of B3.3 give their answers, and the old projects open with the same design. Twenty-five planted faults of twenty-five make
 a test fail. A second calculation adds columns of matter in random boxes and gives the same volume and centre.
-The app was not started by hand, no other program read the STEP file, and this task did not read a run of main. Tests: 33 more. New diagnostic codes: none.
+The app was not started by hand, no other program read the STEP file, and this task did not read a run of main. Tests: 32 more. New diagnostic codes: none.
 Open entries: none new. Open findings: none.
