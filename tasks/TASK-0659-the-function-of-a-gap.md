@@ -1,7 +1,7 @@
 ---
 id: 0659
 title: The function of a gap is saved, and its range comes from one table
-status: Active
+status: Done
 phase: B1.1
 opened: 2026-12-25
 depends-on: [0655, 0656, 0657, 0658]
@@ -104,3 +104,4 @@ test, and the ADR holds each rule. No second review, because no finding was crit
 - 2026-12-25: opened on the branch `b1-1-functions`, from main at v0.656. The record, the commands, the query, the table and ADR-0298.
 - 2026-12-25: the review of another agent is corrected. It accepts ADR-0298.
 - 2026-12-25: the ledger, the roadmap and the pages of the owner.
+- 2026-12-25: the quick check passed on the last content. Done at v0.658.
