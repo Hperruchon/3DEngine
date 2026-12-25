@@ -35,6 +35,9 @@ public enum SolidFault
 
     // From one grid to the next, the movement does not come closer to one value in the way of a known order, or it still changes too much.
     NotOrderly,
+
+    // The part lifts from a piece of a support that only pushes. The place that is left changes with the bricks, so three grids do not give the error.
+    LetsGoInPart,
 }
 
 // A support at one point of the part, as a spring along one direction of length 1. A spring of stiffness 0 holds nothing.

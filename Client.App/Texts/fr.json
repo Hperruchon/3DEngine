@@ -678,6 +678,7 @@
   "strength.solid-not-ended": "Le calcul n’a pas fini de chercher où cette pièce s’appuie.",
   "strength.solid-not-held": "Cette pièce n’est tenue nulle part. Choisis une face.",
   "strength.solid-not-steady": "Le résultat change encore trop quand le calcul regarde de plus près. Il n’est pas sûr.",
+  "strength.solid-lets-go": "Cette pièce se soulève en partie de son appui. L’erreur du calcul reste inconnue dans ce cas.",
   "strength.solid-one-point": "Un appui ou une force sur un seul point, ou sur une seule ligne, n’a pas de réponse. Choisis une face.",
   "strength.solid-support-edge": "Au bord d’un appui, l’effort monte sans fin quand on regarde de plus près.",
   "strength.solid-too-thin": "Cette pièce est trop fine pour ce calcul.",

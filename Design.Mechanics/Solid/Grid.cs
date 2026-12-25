@@ -1,7 +1,8 @@
 namespace Design.Mechanics.Solid;
 
-// A small piece of the surface of a part: its brick, its place, the direction out of the material, of length 1, and its area.
-public readonly record struct SurfacePoint(int Brick, Vector3D PlaceMm, Vector3D Outward, double AreaMm2);
+// A small piece of the surface of a part: its brick, its place, the direction out of the material, of length 1, and its area. EndsOnLines: the place that it
+// comes from covers each face of a brick fully or not at all, so a finer grid has the same place. False when nobody looked.
+public readonly record struct SurfacePoint(int Brick, Vector3D PlaceMm, Vector3D Outward, double AreaMm2, bool EndsOnLines = false);
 
 // A solid part as bricks between straight lines in its own frame (docs/design/sheets/resistance.md, section B3). A brick is full or empty. Each
 // brick has 27 nodes: its corners, the middles of its edges and faces, and its centre. Two bricks that touch share their nodes.
@@ -13,6 +14,9 @@ public sealed class Grid
 
     // A point on the face of a brick can be outside it by the rounding of its place, as a part of the brick.
     private const double Outside = 1e-9;
+
+    // How far inside a face its corners are looked at, as a part of the half of the face.
+    private const double Inside = 1e-6;
 
     private readonly double[][] lines;
     private readonly bool[] full;
@@ -74,6 +78,9 @@ public sealed class Grid
         return new(halved[0], halved[1], halved[2], (i, j, k) => full[Brick(i / 2, j / 2, k / 2)]);
     }
 
+    // The brick of the grid before Halved() that holds this brick.
+    internal int BrickBefore(int brick, Grid coarse) => PlaceOfBrick(brick) is var (i, j, k) ? coarse.Brick(i / 2, j / 2, k / 2) : -1;
+
     internal bool IsHalfOf(Grid coarse) => coarse.Halved() is var halved && lines.Zip(halved.lines).All(pair => pair.First.SequenceEqual(pair.Second)) && full.SequenceEqual(halved.full);
 
     // The 27 nodes of a brick, along x first, then y, then z. Their numbers go up.
@@ -87,10 +94,10 @@ public sealed class Grid
     }
 
     // The points of each face of a full brick that no other full brick covers, where isThere says so for the middle of the face and its direction out of
-    // the material. A face has nine points with 1, 4 and 1 sixths each way, thus the sums of a load that changes evenly over the face are exact.
+    // the material. The other eight points of the face, a little inside it, say if the place ends between two lines. A face has nine points with 1, 4 and 1 sixths each way, thus the sums of a load that changes evenly over the face are exact.
     public SurfacePoint[] Surface(Func<Vector3D, Vector3D, bool> isThere)
     {
-        var points = new List<SurfacePoint>();
+        var (points, endsOnLines) = (new List<SurfacePoint>(), true);
         foreach (var brick in Enumerable.Range(0, BrickCount).Where(IsFull))
             for (var face = 0; face < 6; face++)
             {
@@ -102,7 +109,12 @@ public sealed class Grid
                 axis[direction] = 2 * side - 1;
                 var outward = new Vector3D(axis[0], axis[1], axis[2]);
                 var nodes = NodesOf(brick).Where((_, node) => Along((node % 3, node / 3 % 3, node / 9))[direction] == 2 * side).ToArray();
-                if (isCovered || !isThere(PlaceMm(nodes[4]), outward))
+                if (isCovered)
+                    continue;
+                var middle = PlaceMm(nodes[4]);
+                var isIn = isThere(middle, outward);
+                endsOnLines = endsOnLines && nodes.All(node => isThere(PlaceMm(node) + (middle - PlaceMm(node)) * Inside, outward) == isIn);
+                if (!isIn)
                     continue;
                 var (first, last) = (PlaceMm(nodes[0]), PlaceMm(nodes[8]));
                 double[] sizes = [last.X - first.X, last.Y - first.Y, last.Z - first.Z];
@@ -110,7 +122,7 @@ public sealed class Grid
                 for (var node = 0; node < nodes.Length; node++)
                     points.Add(new(brick, PlaceMm(nodes[node]), outward, area * (node % 2 == 1 ? 4 : node == 4 ? 16 : 1) / 36));
             }
-        return [.. points];
+        return [.. points.Select(point => point with { EndsOnLines = endsOnLines })];
     }
 
     // The part of the movement of each node of the brick in the movement of the point.

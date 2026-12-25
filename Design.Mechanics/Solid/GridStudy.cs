@@ -21,7 +21,7 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
     // HeldSolid lets the rounding go up to this part of the largest movement. A step below it is no step.
     private const double Rounding = 1e-6;
 
-    // A place that is the same on two grids has the same area, middle and spread, up to the rounding. A pressure changes from point to point, so its total can differ more.
+    // A place that is the same on two grids has the same area on each face of the coarse one, up to the rounding. A pressure changes from point to point, so its total can differ more.
     private const double SamePlace = 1e-9;
     private const double SameLoad = 1e-6;
 
@@ -41,11 +41,20 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
 
         var (first, second, third) = (answers[0].MovementsMm, answers[1].MovementsMm, answers[2].MovementsMm);
         var largest = Enumerable.Range(0, questions[2].Grid.NodeCount).Where(questions[2].Grid.HasMaterial).Max(node => At(third, node).Length());
+        if (largest > 0 && questions.Zip(answers).Any(one => LetsGo(one.First, one.Second)))
+        {
+            fault = SolidFault.LetsGoInPart;
+            return null;
+        }
         double[] works = [.. questions.Zip(answers, (question, answer) => WorkNmm(question, answer.MovementsMm))];
         var error = ErrorOf(largest, LargestStep(questions[0].Grid, first, questions[1].Grid, second), LargestStep(questions[1].Grid, second, questions[2].Grid, third), works);
         fault = error is null ? SolidFault.NotOrderly : null;
         return error is null ? null : new(answers[2], error.Value);
     }
+
+    // The place that pushes changes with the bricks, and the steps of three grids say nothing about where it ends on the next one (ADR-0404).
+    private static bool LetsGo(SolidQuestion question, SolidAnswer answer)
+        => question.Supports.Zip(answer.SupportsN).Any(one => one.First.Kind != SupportKind.Fixed && one.Second.Any(force => !(force.Length() > 0)));
 
     // One point can have a last step that is small by accident, so the steps are the largest ones of the whole part. The work of the loads has one more
     // look at the same steps: it sees the part where it is pushed. Each comparison is false for a value that is not a number.
@@ -86,8 +95,8 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
     {
         if (!(fine.Grid.IsHalfOf(coarse.Grid) && fine.StiffnessMPa == coarse.StiffnessMPa && fine.SideContraction == coarse.SideContraction
             && fine.Supports.Select(support => support.Kind).SequenceEqual(coarse.Supports.Select(support => support.Kind)) && fine.Loads.Count == coarse.Loads.Count
-            && fine.Supports.Zip(coarse.Supports).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points))
-            && fine.Loads.Zip(coarse.Loads).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points))))
+            && fine.Supports.Zip(coarse.Supports).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))
+            && fine.Loads.Zip(coarse.Loads).All(pair => IsSamePlace(pair.First.Points, pair.Second.Points, fine.Grid, coarse.Grid))))
             return false;
         return fine.Loads.Zip(coarse.Loads).All(pair =>
         {
@@ -98,12 +107,12 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
         });
     }
 
-    private static bool IsSamePlace(IReadOnlyList<SurfacePoint> fine, IReadOnlyList<SurfacePoint> coarse)
+    // Each face of the coarse grid has the same area of the place on the two grids, and no place ends inside a face.
+    private static bool IsSamePlace(IReadOnlyList<SurfacePoint> fine, IReadOnlyList<SurfacePoint> coarse, Grid fineGrid, Grid coarseGrid)
     {
-        var (area, other) = (coarse.Sum(point => point.AreaMm2), fine.Sum(point => point.AreaMm2));
-        var (spread, otherSpread) = (SolidQuestion.SpreadOf(coarse), SolidQuestion.SpreadOf(fine));
-        var size = spread[0, 0] + spread[1, 1] + spread[2, 2];
-        return Math.Abs(area - other) <= SamePlace * area && (SolidQuestion.MiddleOf(coarse) - SolidQuestion.MiddleOf(fine)).Length() <= SamePlace * Math.Sqrt(size / area)
-            && spread.Cast<double>().Zip(otherSpread.Cast<double>()).All(pair => Math.Abs(pair.First - pair.Second) <= SamePlace * size);
+        var areas = coarse.GroupBy(point => (point.Brick, point.Outward)).ToDictionary(face => face.Key, face => face.Sum(point => point.AreaMm2));
+        var others = fine.GroupBy(point => (Brick: fineGrid.BrickBefore(point.Brick, coarseGrid), point.Outward)).ToDictionary(face => face.Key, face => face.Sum(point => point.AreaMm2));
+        return fine.Concat(coarse).All(point => point.EndsOnLines) && areas.Count == others.Count
+            && areas.All(face => others.TryGetValue(face.Key, out var other) && Math.Abs(face.Value - other) <= SamePlace * face.Value);
     }
 }

@@ -145,6 +145,31 @@ public sealed class GridStudyTests
         Assert.Null(FaultOf(Three(cut(BrickPart.Lines(40, 3)), grid => Pushed(grid, Pull[0], held: 2))));
     }
 
+    // The bar is held under its first 8.8 or 11.2 mm. All three grids round this place to 10 mm in the same way, so their steps look good, and a grid with a line at
+    // 8.8 mm moves 2.4 times the error farther (the review of TASK-0816). Points that a person made have no such look at their ends.
+    [Theory]
+    [InlineData(8.8, false)]
+    [InlineData(11.2, false)]
+    [InlineData(10, true)]
+    public void A_support_that_ends_near_a_line_is_refused_too(double end, bool isKnown)
+    {
+        SolidQuestion Held(Grid grid) => Pushed(grid, Pull[0]) with { Supports = [new(SupportKind.Fixed, grid.Surface((place, outward) => outward.Z < 0 && place.X < end))] };
+        var questions = Three(Bar(4), Held);
+        Assert.Equal(isKnown, FaultOf(questions) != SolidFault.GridsDoNotMatch);
+        SolidSupport byHand = new(SupportKind.Fixed, [.. questions[0].Supports[0].Points.Select(point => new SurfacePoint(point.Brick, point.PlaceMm, point.Outward, point.AreaMm2))]);
+        Assert.Equal(SolidFault.GridsDoNotMatch, FaultOf(questions[0] with { Supports = [byHand] }, questions[1], questions[2]));
+    }
+
+    // A block is held at one end and laid on its table. A load down pushes each point of the table, and a load that turns the free end up lifts a piece of it.
+    // The place that pushes then changes with the grid, and the next step can be larger than the error (the review of TASK-0816).
+    [Theory]
+    [InlineData(-100, null)]
+    [InlineData(100, SolidFault.LetsGoInPart)]
+    public void A_part_that_lifts_from_a_piece_of_its_support_has_no_error(double force, SolidFault? expected)
+        => Assert.Equal(expected, FaultOf(Three(new([0, 10], [0, 10], [0, 5]), grid => new(grid, 2000, 0.3,
+            [new(SupportKind.Fixed, grid.Surface((_, outward) => outward.X < 0)), new(SupportKind.Laid, grid.Surface((_, outward) => outward.Z < 0))],
+            [new SpreadLoad(grid.Surface((_, outward) => outward.Z > 0), new(0, 0, force), None, new(5, 5, 5))]))));
+
     // One brick for a thin bar that bends, and a material that nearly keeps its volume: the grids still move toward the answer in large steps.
     [Fact]
     public void Grids_that_do_not_settle_have_no_error()

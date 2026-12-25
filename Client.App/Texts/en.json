@@ -678,6 +678,7 @@
   "strength.solid-not-ended": "The calculation did not finish its search of the places where this part rests.",
   "strength.solid-not-held": "Nothing holds this part. Choose a face.",
   "strength.solid-not-steady": "The result still changes too much when the calculation looks closer. It is not certain.",
+  "strength.solid-lets-go": "This part lifts from a piece of its support. The error of the calculation stays unknown in this case.",
   "strength.solid-one-point": "A support or a force on one point, or on one line, has no answer. Choose a face.",
   "strength.solid-support-edge": "At the edge of a support, the stress goes up with no end when you look closer.",
   "strength.solid-too-thin": "This part is too thin for this calculation.",
