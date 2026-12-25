@@ -1,7 +1,7 @@
 ---
 id: 0805
 title: A fuse, a wire, a battery and a signal get a word that rests on their sheet
-status: Active
+status: Done
 phase: S5.4
 opened: 2026-12-25
 depends-on: [0804]
@@ -98,3 +98,13 @@ a signal can still be wrong.
 - 2026-12-25: `main` at v0.674 is in the branch. The reviewer found 1 high, 2 medium and 1 low finding in this correction. All are corrected: a table that starts
   above 110 % proves only the rating, a braking motor heats the fuse too, a damaged number is refused, and a circuit with a load anywhere else than between
   its two sides has the wide limit of all sources. 18,611,323 circuits and 856,484 good cycles gave no false answer.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.676
+
+## Method
+Mechanical: the expected answers of S5.0, which nobody changed. Two programs judge the currents with each choice, and the fuse with random chains of heat.
+Judgement:  the word "good" for the peaks of a fuse rests on a proof with one condition: a past current counts less than a present one.
+Weakest:    the law of the heat is for still air from 0 to 70 °C. No test measured a real wire or a real fuse. A real fuse gets hotter with its own resistance, and the
+table of the maker holds this only for a constant current.
+Self-review: an agent that did not write the code read the row and each correction, five times. The last look accepts the result.
