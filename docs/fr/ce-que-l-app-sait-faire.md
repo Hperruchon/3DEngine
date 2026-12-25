@@ -57,6 +57,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Procédé d'une pièce (impression, usinage, achetée) avec ses erreurs de taille, et sens de pose vers le bas | Agent |
 | Jeu entre deux pièces une fois fabriquées, avec la cote qui décide et l'erreur permise | Agent |
 | Place de chaque pièce sur le plateau de ton imprimante, et paroi la plus fine | Agent |
+| Faces d'une pièce imprimée qui pendent dans le vide, avec leur aire. Une information, jamais un refus | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 
 ## Vérifier

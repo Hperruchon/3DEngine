@@ -912,3 +912,15 @@ New tests: 12. New diagnostic codes: three. Open entries: none. Open findings: n
 - **Not verified.** Pas essayé sur son robot: `ENGINE_ROBOT_FILES` is absent. The checks ran on Windows only.
 
 New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.
+
+## v0.729 — CheckMaking gives the surfaces in the air of each printed part (B7.10, TASK-1228)
+
+Each printed part of `CheckMaking` has `inAir`: the area in mm2 that hangs in the air, and the reference of each face with its part of the area.
+
+- **Information only:** it changes no word. A test compares the words with a surface in the air and with none.
+- **Absent, not 0:** the direction down, the layers or the shape is not known.
+- **The marks in the view do not exist.** The references are those of `GetFaces`, so row B7.7 can mark the faces.
+- **Two large tori:** `CheckMaking` did not finish with two tori on one centre. The gap search is not the cause. The cause is the exact overlap test of `CheckFits`. One pair took 11 minutes. The limit of this test (ADR-0206) is not changed, because a new value can change a word. `docs/limits.md` says it.
+
+Proof: the three areas of M7-16, a part at 45 degrees with different turns, and three planted faults.
+Not verified: no part was printed, and nobody started the app. New tests: 4, and one of them is a part of an old test that took one second. New diagnostic codes: none. Open entries: none. Open findings: none.

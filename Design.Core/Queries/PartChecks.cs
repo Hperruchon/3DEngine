@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
+using Design.Contracts.Sketch;
 using Design.Core.Drawing;
 using Design.Kernel;
 using Design.Making;
@@ -37,13 +38,25 @@ internal static class PartChecks
             var stopped = pieces > CheckInterferenceQueryHandler.PieceLimit ? MakingReason.SearchStopped : FitReason.BodyFault;
             var body = job.Part is not null && stopped == FitReason.BodyFault ? CheckInterferenceQueryHandler.Resolve(job.Part, ct).Body : null;
             checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body) with { NotCounted = "border around the part" },
-                body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)));
+                body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)) { InAir = body is null ? null : InAir(job.Made, body.Solid) });
         }
 
         return checks;
     };
 
     private static string Unknown => Verdicts.Token(Verdict.NotVerified);
+
+    private static AirSurfaces? InAir(MadePart part, KernelSolid solid)
+    {
+        if (part is not { Layered: true, Down: { } down })
+            return null;
+        var plate = solid.Polygons.Max(polygon => polygon.Vertices.Max(point => FlatGap.Point.Of(point).Dot(down)));
+        var faces = solid.Polygons.Select(polygon => FlatGap.Face.Of([polygon])).GroupBy(face => face.Tag, face =>
+                SurfaceInAir.Area([.. face.Pieces[0].Select(at => (at.X, at.Y, at.Z))], (face.Normal.X, face.Normal.Y, face.Normal.Z), (down.X, down.Y, down.Z), plate, FitTable.OnLimit))
+            .Select(face => new AirFace(new DatumReference(face.Key.Feature, face.Key.Element, face.Key.Item), face.Sum()))
+            .Where(face => face.Area > 0).OrderByDescending(face => face.Area).ToList();
+        return new AirSurfaces(faces.Sum(face => face.Area), faces);
+    }
 
     private static PlateLine OnPlate(Job job, CheckInterferenceQueryHandler.Body body)
     {

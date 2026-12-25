@@ -106,6 +106,9 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
   the function `press` are "not verified". The sag of a lip in the air has a line, but no number. The errors of a print are those of a table, before the person measures the printer.
 - `CheckMaking` says if a part goes on the plate of its printer, and if its thinnest wall is thick enough (ADR-0615). The person types the plate, because the library
   gives one for each printer. The word is about the size only: it counts no border, no support, and not how the part holds on the plate. A torus that is larger than the plate is "not-verified" and not "refused".
+- The surfaces in the air of `CheckMaking` are information and change no word. A round face has the area of its drawn facets. The window does not mark these faces.
+- `CheckFits`, and so `CheckMaking`, can take minutes for two round bodies that cross and have thousands of facets each. Two tori on one centre (radius 400, tubes of 20 and 21)
+  took 11 minutes on 2026-12-26. The cause is the exact overlap test, and not the search of the gaps. Its limit of work is too high for them (ADR-0206).
 - The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
   countersunk head stands out of a hole with no countersink (R-0111).
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
