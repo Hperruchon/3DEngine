@@ -108,6 +108,7 @@ entries, two codebase reviews, one closed entry of the register and the old rows
 | `eng/write-set-cutoff.txt` | The commit after which the write-set gate applies. |
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |
 | `eng/lane/lane.js` | The tool of the lanes: it takes a lane with a lock in the common git folder, says if the lane is still yours, prints the next free row, and tells a scheduled task if a session is necessary (ADR-0289). `LaneToolTests` runs it. |
+| `eng/lane/close.js` | Writes the closing lines of a row in all its documents, and gives the next free version. `CloseToolTests` holds it. |
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
 | `eng/judges/judges.json` | The pins of the three programs that check our numbers: MuJoCo, CalculiX and KiCad, each with its address, its size and its checksum (ADR-0600). |
 | `eng/judges/get.js` | Downloads one of these programs to the folder of the setting `ENGINE_JUDGE_TOOLS`, checks it and unpacks it. A person runs it with `node eng/judges/get.js mujoco` (ADR-0600). |
