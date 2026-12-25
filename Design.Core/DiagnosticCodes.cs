@@ -257,6 +257,9 @@ public static class DiagnosticCodes
     // ADR-0200 item 1 (phase K19, TASK-0499): a list of the groups of CheckAssemblyOrder that is not valid.
     public const string CheckGroupInvalid = "E-CHECK-GROUP-INVALID";
 
+    // Row S4.1 (TASK-1617): a force of CheckBending with no direction, or with a low side above its high side.
+    public const string CheckForceInvalid = "E-CHECK-FORCE-INVALID";
+
     // ADR-0193 item 8 (phase P11a, TASK-0479): the commands of a joint.
     public const string JointIdInUse = "E-JOINT-ID-IN-USE";
     public const string JointNotFound = "E-JOINT-NOT-FOUND";

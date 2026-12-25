@@ -1834,3 +1834,25 @@ can hold, so the file did not open. The chamfer has its first law of the room ag
 findings: a round could be accepted although the true circle of a shallow groove in the end face came into it. The agent accepts ADR-0304 with the correction.
 The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 43 more. New diagnostic codes: none.
 Open entries: one new, R-0110. Open findings: none.
+
+## v0.684 — The app finds the thin bar in a part, and a tap says if it holds (S4.1, TASK-1617)
+
+A person can ask « Ça tient ? » about a thin part, such as a clip or an arm of a lid (ADR-0803). The force comes first, then two taps: the place of the
+force and the face that holds the part. The card says "good", "depends", "refused" or "not verified", with the reason.
+
+- `CheckBending` gives the same answer to an agent. It finds the bar in the exact solid, its cuts, the bend and the largest stretch, and the largest force
+  that is still good. It is query 40, and the window uses 14 of them.
+- Only a thin bar with one held end gets a word. A plate, a tooth, a hole, a curve, a step and a thin base are "not verified".
+- "Good" needs a round with a checked radius on each side of the foot, or one side that goes straight on along the body. A sharp corner, a step or a narrow gap
+  within one thickness under the top gives at most "depends".
+- With no material the answer is "not verified". With a filling that is not known, a part thicker than 2.4 mm is never "good".
+
+Not covered: plates, compression and two held ends (S4.2), the check of a catch and a saved question (B5.6), and the whole part (S8). The app does not know the
+direction of the layers of a print, so it uses the lower stiffness. The window has no way to give a material to a body: an agent does it.
+
+Proofs, on Windows only. A judge compares the cuts with another calculation on random shapes, and another judge takes random true bars.
+The pictures at 384 x 823 and at 1440 x 900 show each step, and two of them were looked at again at the end.
+The review by another agent took four looks. The first three found five ways to a false "good", and each one is corrected with its tests. The fourth look tried
+382 gaps beside a bar and has no finding. It did not try a wall that is a concave arc.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 78 more. New diagnostic codes: 1,
+`E-CHECK-FORCE-INVALID`. Open entries: R-0701 has a new line, about the corner of the arm of the lid. Open findings: none.

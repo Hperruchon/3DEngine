@@ -106,6 +106,7 @@ row that left is never used again.
 - S7.1 — One solver finds the pushes of all contacts, stops and motors at one instant. v0.681, TASK-0809.
 - B1.4 — The app names the parts that touch or are near with no function. v0.682, TASK-0664, ADR-0303.
 - B3.2 — A command makes a round on the square edges of a body, with a true cylinder in the STEP file. v0.683, TASK-0666, ADR-0304.
+- S4.1 — A person touches a thin part and types a force, and the app says if the part holds. v0.684, TASK-1617, ADR-0803.
 
 ## Track 0 — Foundations
 
@@ -554,7 +555,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S4.1 | Sections of any solid, tap by hand, `CheckBending`. | 12, first half; 14, held robot |
+| S4.1 | Sections of any solid, tap by hand, `CheckBending`. Done at v0.684 (TASK-1617). | 12, first half; 14, held robot |
 | S4.2 | Plates, compression, thin zones. | 12, first half; 14, held robot |
 | S4.3 | Several motors, comparison of two tests. | 12, first half; 14, held robot |
 | S4.4 | Leg, then the test robot of 28 bodies of S3.4 held by its base. | 12, first half; 14, held robot |

@@ -142,6 +142,12 @@ refused, or an answer does not have its shape, the test fails.
   below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
   before the factor 0.66.
   Do not invent a value: a value that is not in the list is not known (ADR-0604).
+- **Read if a thin part holds.** `CheckBending` takes a `bodyId`, the face that holds the part (`heldFeatureId`, `heldElement` and `heldItemId`, as `GetFaces`
+  gives them), the place of the force (`x`, `y`, `z`), its direction (`dx`, `dy`, `dz`), and `forceLow` and `forceHigh` in newtons. With `middle` true, the
+  force is in the middle of the width. The body must have its material. `verdict` is `good`, `depends`, `refused` or `not-verified`. `decides` names the value that
+  changes the word, and `reasons` says why there is no word. `goodForce` is the largest force that is still good. `cornerFrom` and `cornerTo` give the radius that
+  each corner at the held end needs. Only a thin bar with one held end gets a word: a plate, a tooth, a hole or a curve is `not-verified`. Ask the person for
+  the force, and do not guess it. `notCounted` names what the word leaves out (ADR-0803).
 - **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
   `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
   result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).

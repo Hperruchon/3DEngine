@@ -320,6 +320,7 @@ names. Do not read all of them.
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |
+| [0803](0803-the-bar-in-a-solid-and-the-check-of-its-bending.md) | The app finds the thin bar in a part, and it says if this bar holds | Accepted | Calculation, strength | — | — |
 
 ## Topics
 

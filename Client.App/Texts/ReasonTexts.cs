@@ -94,6 +94,7 @@ internal static class ReasonTexts
         Codes.MeasureNameNotFound => "reason.face-not-found",
         Codes.MeasureCurved => "reason.measure-curved",
         Codes.CheckPairInvalid or Codes.CheckGroupInvalid => "reason.check-bodies",
+        Codes.CheckForceInvalid => "reason.check-force",
         Codes.CheckWorkLimit => "reason.check-work",
         Codes.CheckLimitInvalid => "reason.check-limit",
         Codes.CheckTravelInvalid => "reason.check-travel",

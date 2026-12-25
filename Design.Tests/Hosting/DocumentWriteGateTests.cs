@@ -250,6 +250,13 @@ public class DocumentWriteGateTests
             ["eyeX"] = 0.0,
             ["eyeY"] = 0.0,
             ["eyeZ"] = 1.0,
+            ["heldFeatureId"] = parent,
+            ["heldElement"] = "-x",
+            ["dx"] = 0.0,
+            ["dy"] = 0.0,
+            ["dz"] = -1.0,
+            ["forceLow"] = 1.0,
+            ["forceHigh"] = 1.0,
         });
     }
 

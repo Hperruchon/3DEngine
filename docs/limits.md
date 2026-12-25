@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 79 commands and 13 of the 39 queries
+**Promise 8, the same commands for all.** The window sends 45 of the 79 commands and 14 of the 40 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 34 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -68,6 +68,9 @@ B3.3 opens these corners. A body with a round and a hole gives the volume of its
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
+- `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
+  "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
+  The app does not know the direction of the layers of a print, so it uses the lower stiffness.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 
