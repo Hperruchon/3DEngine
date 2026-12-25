@@ -24,6 +24,10 @@ Design.Tests.Fits.WallCaseTests.The_Good_Lid_And_A_Pin_Have_Their_Wall_And_A_Com
 Design.Tests.Queries.RoundGapLimitTests.The_Centre_Of_A_Ball_Decides | Design.Core/Queries
 Design.Tests.Queries.RoundGapLimitTests.A_Ball_On_A_Plate_Does_Not_Pass | Design.Core/Queries
 
+# The good files of box 1 and of the hinge box, and their planted faults (B5.0).
+Design.Tests.Objects.ObjectFileTests.A_Good_File_Has_The_Sizes_Of_The_Sheet_And_The_Known_Words_Of_Today | @design Design.Tests/Objects/Cases Design.Values/Library/material/pla-basic.json
+Design.Tests.Objects.ObjectFileTests.A_Planted_Fault_Is_Never_Good | @design Design.Tests/Objects/Cases Design.Values/Library/material/pla-basic.json
+
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
 Client.App.Tests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | Client.App

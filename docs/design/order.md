@@ -15,7 +15,7 @@ Contents: 1 the order in short · 2 rules of the run · 3 the go message · 4 na
 
 ## 1. The order in short
 
-There are 339 packages: 204 in the lane of the boxes, 135 in the lane of the calculation. One was done before the go (P0.270), so 338 were left on the day of the go. Three more packages have a number but no place: section 8.4.
+There are 339 packages: 204 in the lane of the boxes, 135 in the lane of the calculation. One was done before the go (P0.270). The other 338 are the work of the run, with the rows that came after the go. Three more packages have a number but no place: section 8.4.
 
 | Lane of the boxes (B) | Lane of the calculation (S) |
 |---|---|

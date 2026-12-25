@@ -9,7 +9,7 @@ using static System.FormattableString;
 namespace Design.Tests.Mechanics;
 
 // The laws of a catch against the cases STR-01 to STR-12, STR-14 to STR-16 and STR-ARM. Another agent wrote the answers before the code
-// (row S1.0). A case gives its inputs as a text for a person, so this file repeats them.
+// (row S1.0). DAT-106 to DAT-110 are the same laws for the good box 1 (row B5.0). A case gives its inputs as a text for a person, so this file repeats them.
 public class CatchTests
 {
     private const double FillingNotKnown = 893.24;
@@ -93,6 +93,11 @@ public class CatchTests
     private static double Ratio(Catch part, LowHigh weight) => Low(part.HoldN.DividedBy(weight));
 
     [Theory]
+    [InlineData("DAT-106")]
+    [InlineData("DAT-107")]
+    [InlineData("DAT-108")]
+    [InlineData("DAT-109")]
+    [InlineData("DAT-110")]
     [InlineData("STR-01")]
     [InlineData("STR-02")]
     [InlineData("STR-03")]
@@ -142,6 +147,43 @@ public class CatchTests
 
     private static Dictionary<string, object> Results(string name) => name switch
     {
+        "DAT-106" => new()
+        {
+            ["hold"] = Low(Arms().HoldN),
+            ["hold / weight"] = Ratio(Arms(), Weight),
+            ["word"] = Falls(Arms()),
+            ["what decides"] = Decides(Arms()) == "stiffness" ? "Dis comment tu imprimes" : "",
+            ["formula only, stiffness 1245: hold"] = Low(Arms(1245).HoldN),
+        },
+        "DAT-107" => new()
+        {
+            ["hold"] = Low(Arms(Full).HoldN),
+            ["hold / weight"] = Ratio(Arms(Full), Weight),
+            ["shown"] = Catch.RoundedDown(Ratio(Arms(Full), Weight), 1).ToString(CultureInfo.GetCultureInfo("fr-FR")) + " fois",
+            ["word"] = Falls(Arms(Full)),
+            ["sure contents"] = Low(Arms(Full).SureMassKg(Weight)) * 1000,
+            ["sure contents, shown"] = Catch.RoundedDown(Low(Arms(Full).SureMassKg(Weight)) * 1000, 0),
+            ["friction 0: hold"] = Low((Arms(Full) with { Friction = Range(0, 0.38) }).HoldN),
+        },
+        "DAT-108" => new()
+        {
+            ["stiffness where hold = weight"] = Change(800, 2000, stiffness => Arms(stiffness).HoldN.Low > Weight.High),
+            ["stiffness where hold = 1.2 x weight"] = Change(800, 2000, stiffness => Falls(Arms(stiffness)) == Verdict.Good),
+            ["word at 1041 MPa"] = Falls(Arms(1041)),
+            ["word at 1046 MPa"] = Falls(Arms(1046)),
+        },
+        "DAT-109" => MadeSizes(),
+        "DAT-110" => new()
+        {
+            ["friction 0.38: opening"] = High(Arms().OpeningN(Weight)),
+            ["friction 0.38: word"] = Opens(Arms()),
+            ["friction 0.45: opening"] = High(WithFriction(0.45).OpeningN(Weight)),
+            ["friction 0.45: word"] = Opens(WithFriction(0.45)),
+            ["friction 0.65: opening"] = High(WithFriction(0.65).OpeningN(Weight)),
+            ["friction 0.12 to 0.65: word"] = Opens(WithFriction(0.65)),
+            ["friction 0.12 to 0.65: what decides"] = Opens(WithFriction(0.65)) != Verdict.Good && Opens(WithFriction(0.38)) == Verdict.Good ? "friction" : "",
+            ["friction where the opening is 22.2 N"] = Change(0.38, 0.8, friction => WithFriction(friction).OpeningN(Weight).High > 22.2),
+        },
         "STR-01" => LidOfBoxOne(),
         "STR-02" => new()
         {
@@ -269,6 +311,26 @@ public class CatchTests
         }).ToDictionary(),
         _ => throw new ArgumentException(name),
     };
+
+    // The good box with the errors of the two classes of docs/design/objects.md, section 3.6.
+    private static Dictionary<string, object> MadeSizes()
+    {
+        SideArms Fine(double stiffness) => Made(stiffness, 0.0375, 0.03, 0.095, 0.14, 0.52);
+        SideArms Coarse(double stiffness) => Made(stiffness, 0.15, 0.125, 0.37, -0.41, 1.07);
+        return new()
+        {
+            ["IT11, filling not named: hold"] = Low(Fine(FillingNotKnown).HoldN),
+            ["IT11, filling not named: hold / weight"] = Ratio(Fine(FillingNotKnown), Weight),
+            ["IT11, filling not named: word"] = Falls(Fine(FillingNotKnown)),
+            ["IT11, full: hold"] = Low(Fine(Full).HoldN),
+            ["IT11, full: word"] = Falls(Fine(Full)),
+            ["IT14, filling not named: hold"] = Low(Coarse(FillingNotKnown).HoldN),
+            ["IT14, filling not named: word"] = Falls(Coarse(FillingNotKnown)),
+            ["IT14, full: hold"] = Low(Coarse(Full).HoldN),
+            ["IT14, full: hold / weight"] = Ratio(Coarse(Full), Weight),
+            ["IT14, full: word"] = Falls(Coarse(Full)),
+        };
+    }
 
     private static Dictionary<string, object> LidOfBoxOne()
     {

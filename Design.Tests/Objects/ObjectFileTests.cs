@@ -1,0 +1,257 @@
+using System.Globalization;
+using System.Text.Json;
+using Design.Core.Queries;
+using Design.Tests.Governance;
+using Design.Tests.Geometry;
+using static System.FormattableString;
+
+namespace Design.Tests.Objects;
+
+// Row B5.0 (TASK-1213): the good files of box 1 and of the hinge box, and their planted faults, in the program of today. The answers were
+// calculated by two agents apart, before a line of the program saw a file. today.json holds each word that is not "good" today, with its reason and
+// with the row that removes it, so a later row that changes a word changes this file too.
+public sealed class ObjectFileTests
+{
+    private static readonly string[] Names = ["box-1", "hinge-box"];
+    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening"];
+
+    private static readonly JsonElement Today = ObjectFile.Read("today");
+
+    public static TheoryData<string, string> Faults()
+    {
+        var faults = new TheoryData<string, string>();
+        foreach (var name in Names)
+        {
+            foreach (var fault in ObjectFile.Read(name).GetProperty("faults").EnumerateArray())
+                faults.Add(name, fault.GetProperty("fault").GetString()!);
+        }
+
+        return faults;
+    }
+
+    [NativeManifoldTheory]
+    [InlineData("box-1")]
+    [InlineData("hinge-box")]
+    public async Task A_Good_File_Has_The_Sizes_Of_The_Sheet_And_The_Known_Words_Of_Today(string name)
+    {
+        using var file = await ObjectFile.Made(name);
+
+        var said = await Said.Of(file, name, null);
+
+        await Compare(file, said, ObjectFile.Read(name).GetProperty("answers"), Later(name));
+        Assert.Equal(Good(name), said.Lines);
+        Assert.DoesNotContain(said.Lines, line => line.Contains("| fail |", StringComparison.Ordinal) || line.Contains("| refused |", StringComparison.Ordinal));
+    }
+
+    // A fault has the lines of its good file, and the lines of today.json that are its own.
+    [NativeManifoldTheory]
+    [MemberData(nameof(Faults))]
+    public async Task A_Planted_Fault_Is_Never_Good(string name, string fault)
+    {
+        using var file = await ObjectFile.Made(name, fault);
+        var entry = Entry(name, fault);
+        var answers = entry.GetProperty("answers");
+        var today = Today.GetProperty("faults").GetProperty(name).GetProperty(fault);
+        var later = today.GetProperty("later");
+
+        var said = await Said.Of(file, name, [.. answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!)]);
+
+        await Compare(file, said, answers, later);
+        Assert.Equal(Texts(today.GetProperty("lines")), said.Lines.Except(Good(name)));
+        // The program of today does not know the word of these answers. It must say that, and never "free" or "complete".
+        foreach (var answer in later.EnumerateObject().Select(answer => CheckOf(answer.Name)).Where(check => check is "travel" or "order"))
+            Assert.Contains(said.Lines, line => line.StartsWith(answer, StringComparison.Ordinal));
+    }
+
+    // The files agree with each other and with the plan: when a row is done, no word waits for it any more.
+    [Fact]
+    public void Each_Word_That_Waits_Names_A_Row_That_Is_Not_Done()
+    {
+        List<string> problems = [];
+        foreach (var name in Names)
+        {
+            var good = ObjectFile.Read(name);
+            var words = Today.GetProperty("faults").GetProperty(name);
+            problems.AddRange(good.GetProperty("faults").EnumerateArray().Select(fault => fault.GetProperty("fault").GetString()!)
+                .Except(words.EnumerateObject().Select(fault => fault.Name)).Select(fault => $"{name}, {fault}: today.json does not say what the program says"));
+            problems.AddRange(Unknown($"{name}, the good file", good.GetProperty("answers"), Later(name)));
+            foreach (var fault in words.EnumerateObject())
+                problems.AddRange(Unknown($"{name}, {fault.Name}", Entry(name, fault.Name).GetProperty("answers"), fault.Value.GetProperty("later")));
+        }
+
+        var rows = Names.SelectMany(name => Today.GetProperty("good").GetProperty(name).EnumerateArray().Select(line => line.GetProperty("removedBy"))
+                .Concat(Later(name).EnumerateObject().Select(answer => answer.Value))
+                .Concat(Today.GetProperty("faults").GetProperty(name).EnumerateObject().SelectMany(fault => fault.Value.GetProperty("later").EnumerateObject().Select(answer => answer.Value))))
+            .Where(row => row.ValueKind != JsonValueKind.Null).Select(row => row.GetString()!).Distinct().ToList();
+        var (all, done) = (UnusedGateTests.Rows(), UnusedGateTests.DoneRows());
+        problems.AddRange(rows.Where(row => !all.Contains(row)).Select(row => $"{row} is not a row of the plan"));
+        problems.AddRange(rows.Where(done.Contains).Select(row => $"{row} is done, and today.json still waits for it"));
+
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    // An answer is compared today, or it waits for a row. It is never in the two, and never in none.
+    private static IEnumerable<string> Unknown(string file, JsonElement answers, JsonElement later)
+    {
+        var names = answers.EnumerateArray().Select(answer => answer.GetProperty("name").GetString()!).ToList();
+        var waits = later.EnumerateObject().Select(answer => answer.Name).ToList();
+        return names.Where(answer => waits.Contains(answer) == IsMeasured(answer)).Select(answer => $"{file}: the answer \"{answer}\" is compared and waits, or none of the two")
+            .Concat(waits.Except(names).Select(answer => $"{file}: no answer has the name \"{answer}\""));
+    }
+
+    // Row B5.0: an arm up to 2.4 mm thick counts as filled, and a thicker bar does not. Below a filling of 25 % nobody knows its stiffness.
+    [NativeManifoldTheory]
+    [InlineData(null)]
+    [InlineData("10 %")]
+    public async Task A_Thick_Bar_With_A_Low_Filling_Gets_No_Number(string? fault)
+    {
+        using var file = await ObjectFile.Made("thick-bar", fault);
+        var good = ObjectFile.Read("thick-bar");
+        double[] Numbers(string member) => [.. good.GetProperty("force").GetProperty(member).EnumerateArray().Select(number => number.GetDouble())];
+        var (at, along, newtons) = (Numbers("at"), Numbers("along"), good.GetProperty("force").GetProperty("newtons").GetDouble());
+        var held = Numbers("held");
+        var face = await file.FaceAt("bar", held[0], held[1], held[2], held[3], held[4], held[5]);
+
+        var info = await file.Objects.Asked<BendingInfo>(new CheckBendingQuery
+        {
+            BodyId = file.Body("bar"), HeldFeatureId = face.FeatureId, HeldElement = face.Element, HeldItemId = face.ItemId,
+            X = at[0], Y = at[1], Z = at[2], Dx = along[0], Dy = along[1], Dz = along[2], ForceLow = newtons, ForceHigh = newtons,
+        });
+
+        Assert.Equal((60, 10, 10), (info.Bar!.Length, info.Bar.Width, info.Bar.Thickness));
+        if (fault is null)
+        {
+            var bends = good.GetProperty("answers").EnumerateArray().Where(answer => answer.GetProperty("unit").GetString() == "mm").Select(answer => answer.GetProperty("value").GetDouble()).ToList();
+            Assert.Equal(2, bends.Count);
+            Assert.InRange(bends.Min(), info.BendLow!.Value, info.BendHigh!.Value);
+            Assert.InRange(bends.Max(), info.BendLow.Value, info.BendHigh.Value);
+            Assert.DoesNotContain(BendingWords.LowFilling, info.Reasons);
+        }
+        else
+        {
+            Assert.Equal(("not-verified", BendingWords.LowFilling), (info.Verdict, Assert.Single(info.Reasons)));
+            Assert.Equal((null, null, null, null, null), (info.BendLow, info.BendHigh, info.StrainLow, info.StrainHigh, info.GoodForce));
+        }
+    }
+
+    // The answers of the file against the numbers of the program. A number of a later row is not here: "later" names it.
+    private static async Task Compare(ObjectFile file, Said said, JsonElement answers, JsonElement later)
+    {
+        foreach (var answer in answers.EnumerateArray().Where(answer => !later.TryGetProperty(answer.GetProperty("name").GetString()!, out _)))
+        {
+            var name = answer.GetProperty("name").GetString()!;
+            var (of, kind) = (name[..name.IndexOf(": ", StringComparison.Ordinal)], name[(name.IndexOf(": ", StringComparison.Ordinal) + 2)..]);
+            var tolerance = answer.GetProperty("tolerance").GetDouble();
+            void Near(double value, double measured) => Assert.True(Math.Abs(value - measured) <= tolerance, Invariant($"{name}: {measured}, and not {value}."));
+            var value = answer.GetProperty("value");
+            switch (kind)
+            {
+                case "volume":
+                    Near(value.GetDouble(), file.Volumes[of]);
+                    break;
+                case "weight":
+                    var density = (await file.Objects.Asked<MakingInfo>(new GetMakingQuery())).Materials.Single().Values.Single(entry => entry is { Key: "density", Condition: "full" });
+                    Near(value.GetDouble(), file.Volumes[of] * double.Parse(density.Value!, CultureInfo.InvariantCulture) * 1e-9 * 9.81);
+                    break;
+                case "size":
+                    var corners = (await file.Objects.Solid(file.Body(of))).Polygons.SelectMany(piece => piece.Vertices).ToList();
+                    foreach (var (size, along) in value.EnumerateArray().Zip<JsonElement, Func<Design.Kernel.Vector3R, double>>([c => c.X.ToDouble(), c => c.Y.ToDouble(), c => c.Z.ToDouble()]))
+                        Near(size.GetDouble(), corners.Max(along) - corners.Min(along));
+                    break;
+                case "thinnest wall":
+                    var wall = said.Walls.Single(wall => wall.BodyId == file.Body(of));
+                    Near(value.GetDouble(), wall.Thickness!.Value);
+                    Assert.True(wall.Complete);
+                    break;
+                default:
+                    var lines = said.Fits[of].ToList();
+                    Assert.NotEmpty(lines);
+                    foreach (var line in lines)
+                    {
+                        Near(value.GetDouble(), kind == "tightening" ? -line.TotalGap!.Value : line.TotalGap!.Value);
+                        Assert.Equal(answer.GetProperty("verdict").GetString() == "refused", line.Verdict == "refused");
+                        if (answer.TryGetProperty("range", out var range) && kind != "tightening")
+                            Assert.Equal((range[0].GetDouble(), range[1].GetDouble()), (line.Minimum, line.Maximum));
+                        if (answer.TryGetProperty("sides", out var sides))
+                        {
+                            Near(sides[0].GetDouble(), line.SideGaps!.Min());
+                            Near(sides[1].GetDouble(), line.SideGaps!.Max());
+                        }
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    private static bool IsMeasured(string answer) => MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
+
+    private static string CheckOf(string answer) => answer switch
+    {
+        "order" => "order",
+        _ when answer.EndsWith("thinnest wall", StringComparison.Ordinal) => "wall",
+        _ when answer.StartsWith("slide:", StringComparison.Ordinal) || answer.StartsWith("hinge:", StringComparison.Ordinal) => "travel",
+        _ => "fit",
+    };
+
+    private static JsonElement Entry(string name, string fault)
+        => ObjectFile.Read(name).GetProperty("faults").EnumerateArray().Single(entry => entry.GetProperty("fault").GetString() == fault);
+
+    private static JsonElement Later(string name) => Today.GetProperty("later").GetProperty(name);
+
+    private static List<string> Good(string name) => [.. Today.GetProperty("good").GetProperty(name).EnumerateArray().Select(line => line.GetProperty("line").GetString()!)];
+
+    private static List<string> Texts(JsonElement list) => [.. list.EnumerateArray().Select(text => text.GetString()!)];
+
+    // What the checks say: the functions always, and each other check when one of the answers needs it. With no answers, each check runs. The check of a tool needs a
+    // screw, and the two objects have none. Lines has each word that is not "good".
+    private sealed record Said(ILookup<string, FitLine> Fits, IReadOnlyList<WallMeasure> Walls, IReadOnlyList<string> Lines)
+    {
+        public static async Task<Said> Of(ObjectFile file, string name, string[]? answers)
+        {
+            bool Asked(string check) => answers is null || answers.Any(answer => CheckOf(answer) == check);
+
+            var fits = await file.Fits();
+            List<string> lines = [.. Counted(fits.SelectMany(group => group.Where(line => line.Verdict != "good")
+                .Select(line => $"fit | {group.Key} | {line.Verdict} | {line.Reason} | {(line.FitId is null ? $"{line.Contacts!.Count} contacts" : Number(line.TotalGap))}")))];
+            IReadOnlyList<WallMeasure> walls = [];
+            if (Asked("wall"))
+            {
+                var limits = ObjectFile.Read(name).GetProperty("limits");
+                var info = await file.Objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery
+                {
+                    BodyIds = answers is null ? null : string.Join(',', answers.Where(answer => CheckOf(answer) == "wall").Select(answer => file.Body(answer.Split(':')[0]))),
+                    WallRequirementId = await file.Objects.Limit(limits.GetProperty("wall").GetDouble()), GapRequirementId = await file.Objects.Limit(limits.GetProperty("gap").GetDouble()),
+                });
+                walls = info.Walls;
+                lines.AddRange(Counted(info.Limits.SelectMany(limit => limit.Items.Where(item => item.Outcome != LimitCheck.Pass)
+                    .Select(item => $"{limit.Measure} | {Part(file, item.BodyId)}{(item.BodyIdB is { } other ? " and " + Part(file, other) : "")} | {item.Outcome} | {Number(item.Value)}"))));
+                lines.AddRange(walls.Where(wall => !wall.Complete).Select(wall => $"wall | {Part(file, wall.BodyId)} | not complete"));
+            }
+
+            if (Asked("screw") && (await file.Objects.Asked<ScrewChecksInfo>(new CheckScrewsQuery())).Screws.Count > 0)
+                lines.Add("screw | a screw that the file does not have");
+            if (Asked("order"))
+            {
+                var order = await file.Objects.Session.Query<AssemblyOrderInfo>(new CheckAssemblyOrderQuery());
+                if (order.Result is not { Complete: true, Fault: null } info)
+                    lines.Add($"order | {order.Error?.Code ?? order.Result!.Outcome}");
+            }
+
+            if (Asked("travel"))
+            {
+                var travel = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+                if (!travel.Free)
+                    lines.Add($"travel | contact at {(travel.Contact is { } at ? at.Distance != 0 ? Number(at.Distance) + " mm" : Number(Math.Atan2(at.Sin, at.Cos) * 180 / Math.PI) + " degrees" : "an unknown place")}");
+            }
+
+            return new(fits, walls, lines);
+        }
+
+        private static IEnumerable<string> Counted(IEnumerable<string> lines) => lines.GroupBy(line => line).Select(group => group.Count() == 1 ? group.Key : $"{group.Key} | {group.Count()} times");
+
+        private static string Part(ObjectFile file, Guid body) => file.PartOf(body).Split(' ')[0];
+
+        private static string Number(double? value) => value?.ToString("0.####", CultureInfo.InvariantCulture) ?? "no number";
+    }
+}

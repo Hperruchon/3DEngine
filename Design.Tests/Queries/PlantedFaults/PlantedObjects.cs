@@ -73,9 +73,12 @@ internal sealed class PlantedObjects : IDisposable
         => await Moved(await Made(new CreateCylinderCommand { Radius = diameter / 2, Height = z1 - z0 }), x, y, (z0 + z1) / 2);
 
     // A straight bar along z whose section is a closed line of points (x, y), from z = 0.
-    public async Task<Guid> Profile(double height, params (double X, double Y)[] corners)
+    public Task<Guid> Profile(double height, params (double X, double Y)[] corners) => Profile(Datums.XY, height, corners);
+
+    // The same bar, from the plane of a datum along its normal, with the corners in that plane.
+    public async Task<Guid> Profile(Datum plane, double height, params (double X, double Y)[] corners)
     {
-        var sketch = await Made(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        var sketch = await Made(new CreateSketchCommand { DatumId = plane.Id }, "sketchId");
         var points = new Guid[corners.Length];
         for (var i = 0; i < points.Length; i++)
             points[i] = await Made(new AddSketchPointCommand { SketchId = sketch, X = corners[i].X, Y = corners[i].Y }, "pointId");

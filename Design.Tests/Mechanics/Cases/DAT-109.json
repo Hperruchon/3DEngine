@@ -1,0 +1,33 @@
+{
+  "case": "DAT-109",
+  "title": "Catch of box 1 with made sizes",
+  "source": "faits-a-confirmer, DAT-109, for the two side arms of docs/design/objects.md, section 3",
+  "rows": ["B5.0", "B5.6"],
+  "checked": "two agents calculated it apart, and their numbers agree",
+  "given": [
+    { "name": "arm", "value": "55 x 5.6 x 2.4", "unit": "mm" },
+    { "name": "bump", "value": 1, "unit": "mm" },
+    { "name": "printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness", "value": "893.24 (filling not named) or 2360 (full), to 2910", "unit": "MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "weight", "value": 0.18355484, "unit": "N" },
+    { "name": "IT11", "value": "width 0.0375, thickness and bump 0.03, length 0.095, side play 0.14 to 0.52", "unit": "mm" },
+    { "name": "IT14", "value": "width 0.15, thickness and bump 0.125, length 0.37, side play -0.41 to 1.07", "unit": "mm" }
+  ],
+  "answers": [
+    { "name": "IT11, filling not named: hold", "unit": "N", "value": 0.2520657, "tolerance": 0.00126, "sheet": "0.2520", "how": "the law of DAT-106 with these sizes" },
+    { "name": "IT11, filling not named: hold / weight", "unit": "1", "value": 1.3732446, "tolerance": 0.00687, "sheet": "1.37", "how": "0.25206570 / 0.18355484" },
+    { "name": "IT11, filling not named: word", "verdict": "good", "how": "1.37 is above 1.2" },
+    { "name": "IT11, full: hold", "unit": "N", "value": 0.66597448, "tolerance": 0.00333, "sheet": "0.6660", "how": "0.25206570 x 2360 / 893.24" },
+    { "name": "IT11, full: word", "verdict": "good", "how": "3.63 times" },
+    { "name": "IT14, filling not named: hold", "unit": "N", "value": 0.083792507, "tolerance": 0.000419, "sheet": "0.0838", "how": "the law of DAT-106 with these sizes" },
+    { "name": "IT14, filling not named: word", "verdict": "depends", "how": "0.46 times" },
+    { "name": "IT14, full: hold", "unit": "N", "value": 0.22138542, "tolerance": 0.00111, "sheet": "0.2214", "how": "0.083792507 x 2360 / 893.24" },
+    { "name": "IT14, full: hold / weight", "unit": "1", "value": 1.2061, "tolerance": 0.00603, "sheet": "1.21", "how": "0.22138542 / 0.18355484" },
+    { "name": "IT14, full: word", "verdict": "good", "how": "1.206 is just above 1.2" }
+  ],
+  "plantedErrors": [
+    { "error": "the sizes of the print in place of IT14", "name": "IT14, filling not named: hold", "value": 0.18853314 },
+    { "error": "the drawn play in place of its high side", "name": "IT14, filling not named: word", "verdict": "good" }
+  ]
+}

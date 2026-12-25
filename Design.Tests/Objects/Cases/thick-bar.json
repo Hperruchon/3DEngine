@@ -1,0 +1,29 @@
+{
+  "about": "Row B5.0. A thick bar on a block, and the same bar printed with a filling of 10 %. An arm up to 2.4 mm thick counts as filled (docs/design/registry.md, a choice). This bar is thicker, so nobody can know its stiffness below 25 %.",
+  "form": {
+    "frame": "mm. The block has z -10 to 10. The bar goes up along z.",
+    "steps": "As in box-1.json.",
+    "force": "held: [x, y, z, nx, ny, nz], the face that holds the bar. at: the place of the force. along: its direction. newtons: its size."
+  },
+  "steps": [
+    { "name": "block", "block": [0, 40, 0, 40, -10, 10] },
+    { "name": "stem", "block": [15, 25, 15, 25, 5, 80] },
+    { "name": "bar", "from": "block", "plus": ["stem"] }
+  ],
+  "parts": { "bar": "Barre" },
+  "material": { "sheet": "pla-basic", "filling": "full" },
+  "functions": [],
+  "force": { "held": [5, 5, 10, 0, 0, 1], "at": [15, 20, 70], "along": [1, 0, 0], "newtons": 1 },
+  "answers": [
+    { "name": "bar: volume", "unit": "mm3", "value": 39000, "tolerance": 1e-6, "how": "40 x 40 x 20 + 10 x 10 x 70" },
+    { "name": "bend at 2910 MPa", "unit": "mm", "value": 0.029690722, "tolerance": 1e-8, "how": "4 x 1 x 60 x 60 x 60 / (2910 x 10 x 10 x 10 x 10) = 864000 / 29100000" },
+    { "name": "bend at 2360 MPa", "unit": "mm", "value": 0.036610169, "tolerance": 1e-8, "how": "864000 / 23600000" }
+  ],
+  "faults": [
+    {
+      "fault": "10 %", "title": "The thick bar is printed with a filling of 10 %", "verdict": "not-verified",
+      "material": { "sheet": "pla-basic", "filling": "10" },
+      "answers": [{ "name": "word", "verdict": "not-verified", "how": "below 25 % nobody measured the stiffness. A program that counts the bar as filled gives a bend, and this is a wrong answer" }]
+    }
+  ]
+}
