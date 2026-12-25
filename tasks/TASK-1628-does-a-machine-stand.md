@@ -65,6 +65,10 @@ The word is "good" only when the machine stands for each possible division of it
   bad division in about half of the machines with the word "depends".
 - 2026-12-25: planted faults, each one seen: the mean division for a turn, no push between the feet, the moment of the height left out, a foot that touches at
   1 mm, the best friction for the sure one. The first and the last were not seen at first. The judge now draws more turns and more machines on one friction.
+- 2026-12-25: the review found three high, two medium and three low findings, and all are corrected. High: a flat face that something turns on itself, an unknown
+  highest friction with a motor, and a twist with almost no load each gave a false "good". Medium: a belly far away touches when the machine rocks, and the
+  order of the points changed the effort of a motor. Low: the tilt with a twist, a highest friction that is infinite, the number of the card with a small gap.
+  The judge then tried 40 000 machines more: 7 489 are "good" and none has a fault, and no word changes with the order of the points.
 
 ## Outcome
 Status: Active

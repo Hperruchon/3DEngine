@@ -233,6 +233,75 @@ public class MachineStandTests(Xunit.Abstractions.ITestOutputHelper output)
         return (FrictionRuns.Of(frictions, ValueState.Typed, Run).Word, moves);
     }
 
+    // A flat face can touch only near its middle, where it does not stop a turn on itself. Four balls cannot.
+    [Fact]
+    public void A_Flat_Face_That_Is_Turned_Is_Not_Good()
+    {
+        var turns = new ForceRecord(0, null, default, default, new(0, 0, 0.08), null, null, null, "turns", ValueState.Typed);
+        var size = new Vector3D(0.04, 0.04, 0.04);
+        var body = Alone(Solid(1, size), new(0, 0, 0.02), NoTurn);
+        StandPoint[] round = [.. Rims(new(0, 0), default, new(0, 0, 1), 0.03, 0.04, Floor, 0.6).Select(rim => Foot(rim with { Status = ValueState.Typed }, 0.6)).Take(1)];
+        StandPoint[] square = [.. Corners(0, size, Floor, 0.6).Select(point => Foot(point with { Status = ValueState.Typed }, 0.6))];
+        StandPoint[] balls = [.. square.Select(foot => foot with { Point = foot.Point with { Centre = foot.Point.Centre + new Vector3D(0, 0, 0.005), Radius = 0.005 } })];
+        foreach (var (feet, word) in new[] { (round, Verdict.Depends), (square, Verdict.Depends), (balls, Verdict.Good) })
+        {
+            Assert.Equal(word, MachineStand.Of(body, [], feet, [], [turns]).Word);
+            Assert.Equal(Verdict.Good, MachineStand.Of(body, [], feet, [], []).Word);
+        }
+
+        // Almost no load: the twist is small, but the friction does not hold it.
+        var lifts = new ForceRecord(0, null, new(0, 0, 1), new(0, 0, 9.81 * (1 - 1e-7)), new(0, 0, 2.5e-8), null, null, null, "lifts", ValueState.Typed);
+        Assert.NotEqual(Verdict.Good, MachineStand.Of(body, [], balls, [], [lifts]).Word);
+    }
+
+    // Two legs push against each other as hard as the friction permits. Nobody knows how hard, so no motor is surely strong enough.
+    [Fact]
+    public void An_Unknown_Highest_Friction_Is_Not_Good_For_A_Motor()
+    {
+        StandAnswer Leg(double? most, double lowest = 1.1)
+        {
+            var axis = UnitQuaternion.About(new(0, 1, 0), Math.PI / 2);
+            var machine = new LinkedParts([new(Solid(1, HighBlock, new(0, 0, 0.1)), ValueState.Typed), new(new(0, default, default), ValueState.Typed)],
+                [new("leg", JointKind.Pivot, 0, 1, new(new(0, 0.05, 0.1), axis), new(default, axis))], 0, new(default, NoTurn), Weight);
+            StandPoint Point(int part, Vector3D place, double friction) => Foot(new("foot", new(0, part), place, 0, Floor, friction, ValueState.Typed), most);
+            return MachineStand.Of(machine, [0], [Point(0, new(-0.1, -0.1, 0), lowest), Point(0, new(0.1, -0.1, 0), lowest), Point(1, new(0, 0.05, -0.1), 0.3)],
+                [new(0, new(0.8, null, 0.9, ValueState.Sheet))], []);
+        }
+        Assert.Equal((Verdict.Depends, StandLimit.Motor), Word(Leg(null)));
+        Assert.Equal((Verdict.Depends, StandLimit.Motor), Word(Leg(1.5)));
+        Assert.Equal((Verdict.Good, StandLimit.None), Word(Leg(0.3, 0.3)));
+        Assert.Throws<ArgumentException>(() => Leg(double.PositiveInfinity));
+    }
+
+    // A foot that is 0.009 mm up lets the machine rock, and a place 1 m away goes down 0.2 mm. The number of the card counts this gap too.
+    [Fact]
+    public void A_Machine_That_Rocks_Touches_Far_Away()
+    {
+        var body = Alone(Solid(1, HighBlock), new(0, 0, 0.1), NoTurn);
+        StandAnswer Rocks(double up, double friction = 0.3)
+        {
+            var feet = Corners(0, HighBlock, Floor, friction).Select(point => Foot(point with { Status = ValueState.Typed }, null)).ToArray();
+            feet[0] = feet[0] with { Point = feet[0].Point with { Centre = feet[0].Point.Centre + new Vector3D(0, 0, up) } };
+            return MachineStand.Of(body, [], [.. feet, new(new("belly", new(0, 0), new(1, 0, -0.09989), 0, Floor, 0.3, ValueState.Typed), null, false)], [], [new(0, null, new(0, 0, -0.1), new(0.979, 0, 0), default, null, null, null, "push", ValueState.Typed)]);
+        }
+        Assert.Equal((Verdict.Good, StandLimit.None), Word(Rocks(0)));
+        Assert.Equal((Verdict.Depends, StandLimit.Touches), Word(Rocks(9e-6)));
+        Assert.Equal((0.10, 0.11), (Rocks(0).FrictionToType!.Value, Rocks(9e-6).FrictionToType!.Value));
+    }
+
+    // A twist on itself does not move the middle of the load, so it does not tip a machine with a foot that is a little up.
+    [Theory]
+    [InlineData(0.6)]
+    [InlineData(-0.6)]
+    public void A_Twist_Does_Not_Tip_A_Machine(double twist)
+    {
+        var feet = Corners(0, new(0.2, 0.2, 0), Floor, 1.2).Select(point => Foot(point.Centre is { X: > 0, Y: > 0 } ? point with { Centre = point.Centre + new Vector3D(0, 0, 2e-5) } : point, 1.2)).ToArray();
+        var body = Alone(Solid(1, BlockSize, new(-0.02, 0.097, 0.1)), default, NoTurn);
+        var answer = MachineStand.Of(body, [], feet, [], [new(0, null, new(-0.02, 0.097, 0.1), new(3, 0, 0), new(0, 0, twist), null, null, null, "turns", ValueState.Typed)]);
+        Assert.Equal(Verdict.Depends, answer.Word);
+        Assert.NotNull(answer.Tilt);
+    }
+
     [Theory]
     [InlineData(ValueState.Typed, false, Verdict.Good, Verdict.Good)]
     [InlineData(ValueState.Supposed, false, Verdict.Good, Verdict.Depends)]

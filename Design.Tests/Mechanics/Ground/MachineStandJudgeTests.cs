@@ -53,10 +53,10 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
 
         var weight = Weight * (special == 0 ? 1e-9 : 1);
         var machine = new LinkedParts(parts, joints, 0, new(plane.Point, turn), weight);
-        var radius = random.Next(3) == 0 ? 0.01 : 0;
+        var (radius, isKnown) = (random.Next(2) * 0.01, random.Next(4) > 0);
         var points = new List<StandPoint>();
         var judged = new List<Foot>();
-        double? Highest(double low) => random.Next(3) switch { 0 => low, 1 => low + 0.2, _ => null };
+        double? Highest(double low) => random.Next(isKnown ? 2 : 3) switch { 0 => low, 1 => low + 0.2, _ => null };
         var one = Between(random, 0, 1);
         var (isOne, highest) = (random.Next(2) == 0, Highest(one));
         for (var i = 0; i < count; i++)
@@ -79,6 +79,7 @@ public class MachineStandJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
             pushes.Add(new(0, null, new(0, 0, 0.1), weight * -(parts.Sum(part => part.Mass.Mass) * Between(random, 0.98, 1.001)), default, null, null, null, "lifts", ValueState.Typed));
         StandMotor[] motors = [.. joints.Select((_, i) => Between(random, 0.05, joints[i].Kind == JointKind.Slider ? 30 : 1.5) is var rated ? new StandMotor(i, new(0.9 * rated, null, 1.1 * rated, ValueState.Sheet)) : default)];
         var answer = MachineStand.Of(machine, new double[legs], points, motors, pushes);
+        Assert.Equal(answer.Word, MachineStand.Of(machine, new double[legs], [.. Enumerable.Reverse(points)], motors, pushes).Word);
         return (answer, answer.Word == Verdict.Good ? Fault(random, plane, turn, parts, joints, judged, motors, pushes, weight) : null);
     }
 

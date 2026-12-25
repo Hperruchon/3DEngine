@@ -20,14 +20,12 @@ public enum StandLimit { None, UnknownPoint, UnknownJoint, UnknownMass, Touches,
 // The answer. A number is null when the machine has no such number: it does not stand on this floor.
 //
 // Margin    from the middle of the load to the nearest side of the feet, in m. Below 0: it tips.
-// Friction  what the machine needs so that it does not slip. FrictionToType is this number for the card, rounded up to 0.01.
+// Friction  what the machine needs so that it does not slip. Null: no number holds each division. FrictionToType is the number for the card: with the error of
+//           the places, rounded up to 0.01.
 // Tilt      the sine of the angle that the machine tilts by, until the lifted foot touches. Null: no such place was found.
 // Feet      what each point can carry, in N, from the best to the worst division of the load. Efforts: what each joint can have to hold.
-public sealed record StandAnswer(Verdict Word, StandLimit Limit, int? Place, double? Margin, double? Friction, double? Tilt,
-    IReadOnlyList<LowHigh> Feet, IReadOnlyList<LowHigh> Efforts)
-{
-    public double? FrictionToType => Friction is { } needs && Math.Ceiling(100 * needs) / 100 is var card ? card < needs + MachineStand.SmallestFriction ? card + 0.01 : card : null;
-}
+public sealed record StandAnswer(Verdict Word, StandLimit Limit, int? Place, double? Margin, double? Friction, double? FrictionToType, double? Tilt,
+    IReadOnlyList<LowHigh> Feet, IReadOnlyList<LowHigh> Efforts);
 
 // Does one free machine stand, with its joints held by motors (docs/design/sheets/sol-chocs-marche.md, sections 6.7 and 6.9)? It stands only when each possible
 // division of the load is at rest: nobody knows how four feet, or a round foot, share it. The floor is one plane, and the parts are rigid.
@@ -38,13 +36,13 @@ public static class MachineStand
 
     // The smallest error of a place, in m, and of a friction.
     private const double PlaceError = 1e-7;
-    internal const double SmallestFriction = 1e-9;
+    private const double SmallestFriction = 1e-9;
 
     // A margin is more than this number of errors (section 6.9). A friction that nobody typed or measured for this floor is this much larger than the need.
     private const double Safety = 10;
     private const double PublishedFriction = 1.2;
 
-    // The highest friction of an unknown floor (section 6.7). The legs can push against each other with it.
+    // The highest friction of an unknown floor (section 6.7). The legs can push against each other with it, or with more: it gives a number, and not a "good" word.
     private const double UnknownFriction = 1.0;
 
     // A circle has 64 spots. This part of its radius is between two spots and outside of the line through them.
@@ -57,8 +55,8 @@ public static class MachineStand
         if (!points.All(one => one.Point.Of.Group == 0 && one.Point.Of.Part >= 0 && one.Point.Of.Part < machine.PartCount && one.Point.Radius >= 0
             && Math.Abs(one.Point.Plane.Normal.Length() - 1) < 1e-9 && (one.Point.Axis is not { } axis || one.Point.Radius > Touch && Math.Abs(axis.Length() - 1) < 1e-9)))
             throw new ArgumentException("A point names a part that is not in the list, or its shape is not possible.", nameof(points));
-        if (!points.All(one => one.Point.Friction >= 0 && double.IsFinite(one.Point.Friction) && !(one.MostFriction < one.Point.Friction)))
-            throw new ArgumentException("A friction is 0 or more, and its highest value is not below its lowest one.", nameof(points));
+        if (!points.All(one => one.Point.Friction >= 0 && double.IsFinite(one.Point.Friction) && (one.MostFriction is not { } most || most >= one.Point.Friction && double.IsFinite(most))))
+            throw new ArgumentException("A friction is a number from 0, and its highest value is not below its lowest one.", nameof(points));
         if (!motors.All(motor => motor.Joint >= 0 && motor.Joint < machine.Moves.Count && machine.Moves[motor.Joint])
             || motors.DistinctBy(motor => motor.Joint).Count() != motors.Count)
             throw new ArgumentException("A joint is not in the list, is fixed or has two motors.", nameof(motors));
@@ -83,12 +81,13 @@ public static class MachineStand
         private readonly double scale, reach;
         private readonly ValueState state;
 
-        private double? margin, friction, tilt;
+        private double? margin, friction, card, tilt;
         private LowHigh[] feet = [], held = [];
+        private readonly double[] belly;
 
         public Pose(LinkedParts machine, IReadOnlyList<double> values, IReadOnlyList<StandPoint> points, IReadOnlyList<StandMotor> motors, IReadOnlyList<ForceRecord> pushes)
         {
-            (this.machine, this.points, this.motors) = (machine, points, motors);
+            (this.machine, this.points, this.motors, belly) = (machine, points, motors, new double[points.Count]);
             var root = new BodyMotion(machine.Place.Position, machine.Place.Turn, default, default);
             JointMotion[] still = [.. values.Select(value => new JointMotion(value, 0, 0))];
             bodies = machine.Bodies(still, root);
@@ -113,7 +112,7 @@ public static class MachineStand
             foreach (var item in items)
                 if (Verdicts.Worst([word, item.Word]) != word)
                     (word, limit, place) = item;
-            return new(word, limit, place, margin, friction, tilt, feet, held);
+            return new(word, limit, place, margin, friction, card, tilt, feet, held);
         }
 
         private void Add(Verdict word, StandLimit limit, int? place = null) => items.Add((word, limit, place));
@@ -159,6 +158,7 @@ public static class MachineStand
                 lowest[i] = new(i, low.Place, low.Gap);
                 if (!points[i].IsFoot)
                 {
+                    belly[i] = low.Gap;
                     if (!(low.Gap > Safety * Touch))
                         Add(low.Gap > Touch ? Verdict.Depends : Verdict.Refused, StandLimit.Touches, i);
                     continue;
@@ -196,7 +196,7 @@ public static class MachineStand
         {
             var normal = points[0].Point.Plane.Normal;
             Vector3D[] at = [.. lowest.Where(low => points[low.Point].IsFoot).Select(low => low.Place)];
-            var middle = centre + force.Cross(moment - (centre - bodies[machine.Held].Position).Cross(force)) * (1 / force.Dot(force));
+            var own = moment - (centre - bodies[machine.Held].Position).Cross(force);
             for (var i = 0; i < at.Length; i++)
                 for (var j = i + 1; j < at.Length; j++)
                     for (var k = j + 1; k < at.Length; k++)
@@ -211,8 +211,11 @@ public static class MachineStand
                         // For an eye on the machine, the floor turns to this plane, and the load turns with it.
                         var (whole, side) = (1 + up.Dot(normal), normal.Cross(up));
                         var length = Math.Sqrt(whole * whole + side.Dot(side));
-                        var turned = new UnitQuaternion(whole / length, side.X / length, side.Y / length, side.Z / length) * force;
-                        var place = middle - turned * (up.Dot(middle - at[i]) / up.Dot(turned));
+                        var turned = new UnitQuaternion(whole / length, side.X / length, side.Y / length, side.Z / length);
+                        var push = turned * force;
+                        if (!(up.Dot(push) > 0))
+                            continue;
+                        var place = at[i] + up.Cross(turned * own + (centre - at[i]).Cross(push)) * (1 / up.Dot(push));
                         double Part(int from, int to) => (at[to] - at[from]).Cross(place - at[from]).Dot(across) / across.Dot(across);
                         if (Part(i, j) > -0.01 && Part(j, k) > -0.01 && Part(k, i) > -0.01 && !(side.Length() >= tilt))
                             tilt = side.Length();
@@ -253,19 +256,27 @@ public static class MachineStand
             Add(Stated(inside && division.Margin > 0 ? Verdict.Good
                 : inside && size > round && division.Margin < 0 && (isKnown || tilt is null && points.All(one => one.Point.Axis is null)) ? Verdict.Refused : Verdict.Depends, state), StandLimit.Tips);
 
+            // When the machine rocks on its feet, a place that is far away goes down more than a foot.
+            for (var i = 0; i < points.Count; i++)
+                if (gap > 0 && !points[i].IsFoot && !(belly[i] > Safety * Touch + 2 * gap * (1 + reach / size)))
+                    Add(Verdict.Depends, StandLimit.Touches, i);
+
             var needs = Math.Sqrt(along.X * along.X + along.Y * along.Y) / load;
-            var isTwisted = twist > SmallestFriction * scale * reach;
+            var isTwisted = twist > rounding * load;
             (double X, double Y)[] away = [.. places.Select(place => (place.X - middle.X, place.Y - middle.Y))];
             double[] arms = [.. away.Select(one => Math.Sqrt(one.X * one.X + one.Y * one.Y))];
             if (isTwisted)
             {
-                // One part of the friction is the same at each place, and the other part grows with the arm: this holds each division that has enough arm.
-                var least = inside && division.Margin > 0 ? -division.Largest([.. arms.Select(arm => -arm * arm)]) : 0;
+                // One part of the friction is the same at each place, and the other part grows with the arm: this holds each division that has enough arm. A flat face
+                // can also touch at its middle, where it has no arm.
+                var isFace = spots.Any(spot => points[spot.Point].Point.Axis is not null)
+                    || spots.Where(spot => points[spot.Point].Point.Radius == 0).GroupBy(spot => points[spot.Point].Point.Of).Any(face => face.Count() > 2);
+                var least = inside && division.Margin > 0 && !isFace ? -division.Largest([.. arms.Select(arm => -arm * arm)]) : 0;
                 friction = least > 1e-9 * reach * reach ? needs + twist / load * arms.Max() / least : null;
             }
             else
                 friction = needs;
-            Slips(spots, needs, isTwisted ? twist / load / arms.Max() : 0, SmallestFriction + (gap > 0 ? gap / size : 0));
+            Slips(spots, needs, isTwisted ? twist / load / arms.Max() : 0, SmallestFriction + (rounding + gap) / size);
             if (inside && division.Margin > 0)
                 Carry(spots, places, division, load, x, y, along, load * (round + error), load * (rounding / reach + gap / size));
         }
@@ -273,6 +284,8 @@ public static class MachineStand
         // Friction holds each division up to `friction`. No division holds below `needs`, or with less than what the twist needs at its longest arm.
         private void Slips(List<Spot> spots, double needs, double twist, double error)
         {
+            if (friction + error is { } sure && double.IsFinite(sure))
+                card = Math.Ceiling(100 * sure) / 100 is var one && one < sure ? one + 0.01 : one;
             int[] touching = [.. spots.Select(spot => spot.Point).Distinct()];
             var most = touching.Max(i => points[i].MostFriction ?? double.PositiveInfinity);
             foreach (var i in touching.OrderBy(i => points[i].Point.Friction))
@@ -299,14 +312,20 @@ public static class MachineStand
             held = [.. efforts.Select(_ => new LowHigh(0, null, 0, state))];
             foreach (var (joint, rated) in motors)
             {
+                // Only their differences count, so the mean speed of the spots of each point is tried as the one same speed.
                 (double X, double Y)[] sides = [.. columns.Select(column => (column[joint].Velocity.Dot(x), column[joint].Velocity.Dot(y)))];
+
+                (double X, double Y)[] same = [(0, 0), .. sides.Select((side, i) => (side, spots[i].Point)).GroupBy(one => one.Point, one => one.side)
+                    .Select(one => (one.Average(side => side.X), one.Average(side => side.Y))).Distinct()];
+                var isFree = spots.Any(spot => points[spot.Point].MostFriction is null)
+                    && sides.Any(side => Math.Abs(side.X - sides[0].X) + Math.Abs(side.Y - sides[0].Y) > 1e-12 * (1 + reach));
 
                 // The effort is what the machine needs without the floor, less what the push of the floor gives. The parts of the push along the floor are not
                 // known either: the feet can push against each other, up to the friction. Only their sum is known, so one same speed of the feet can be taken off.
                 double Most(int sign)
                 {
                     var least = double.PositiveInfinity;
-                    foreach (var off in sides.Distinct().Take(16).Prepend((X: 0, Y: 0)))
+                    foreach (var off in same)
                     {
                         var each = new double[spots.Count];
                         for (var i = 0; i < each.Length; i++)
@@ -325,6 +344,8 @@ public static class MachineStand
                 var error = pivots[joint] ? turnError : pushError;
                 var word = TimedLimit.WordOf(Math.Max(Math.Abs(low), Math.Abs(high)) + error, rated);
                 if (word == Verdict.Refused && TimedLimit.WordOf(Math.Max(0, Math.Max(low, -high) - error), rated) != Verdict.Refused)
+                    word = Verdict.Depends;
+                if (word == Verdict.Good && isFree)
                     word = Verdict.Depends;
                 Add(Stated(word, state < rated.State ? state : rated.State), StandLimit.Motor, joint);
             }
