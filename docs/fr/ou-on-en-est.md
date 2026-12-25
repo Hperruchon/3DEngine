@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.650.
+Mis à jour le 25 décembre 2026, à la version v0.651.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -72,9 +72,20 @@ pas de l'auteur.
 
 ## Les défauts connus
 
-- Le contrôle du jeu saute deux pièces qui se touchent, et répond quand même « bon ».
-- Le contrôle des vis accepte une prise dans la matière beaucoup trop courte.
+Un essai garde maintenant chaque mauvaise réponse des contrôles. Il échoue quand le contrôle devient juste, donc aucune ne s'oublie.
+Le premier jalon les corrige.
+
+- Le contrôle du jeu saute deux pièces qui se touchent, et répond quand même « bon ». Un couvercle posé dans sa rainure passe
+  toujours, même trop serré ou trop large.
+- Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
+- Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
+  même si la vis la traverse.
 - Le contrôle des vis et celui du tournevis sautent un modèle STL importé sans le dire.
+- Le contrôle du tournevis accepte une vis dans une pièce fermée, où rien ne peut entrer.
+- L'ordre de montage laisse sortir un couvercle coincé entre deux parois. À l'inverse, il peut dire « bloqué » pour un bloc
+  simplement posé sur un autre, à cause d'un arrondi du calcul.
+- Les contrôles refusent encore de bons objets : le cran et la fente de la première boîte sont vus comme des parois trop fines.
+  La boîte est aussi trop longue à calculer pour l'ordre de montage.
 - L'ordre de montage ne connaît pas les vis.
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
 - La flèche qui déplace une face et la fenêtre « Export STEP... » n'ont jamais été essayées dans l'app ouverte. Leurs calculs ont

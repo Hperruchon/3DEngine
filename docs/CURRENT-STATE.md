@@ -1179,3 +1179,24 @@ A person cannot choose the language in the window yet (R-0700). The phone was no
 A review by another agent found 2 high, 3 medium and 3 low findings. All are corrected, except
 one false alarm that the task names. The test list holds 4457 (2804 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
 0 medium and 2 low.
+
+## v0.651 — Each false answer of the present checks has a test that names it (P0.275, TASK-0801)
+
+An agent wrote 20 bad objects with their true answers before it read the code of the checks. Then it ran the five checks of today (gap, wall,
+screw, tool, order) on them and on the good objects of `docs/design/objects.md`, sections 3 to 5. The task file holds each result. No check
+changes. `Design.Tests/Queries/PlantedFaults/` holds the wrong answers. A trait gives the row that corrects each one.
+
+- Known false pass, 16 cases in 12 tests. A resting lid of 63.20, 62.40, 63.25 or 63.10 (B1.2), and a pin with no gap in its hole (B1.3). A
+  contact in the pair check (B1.4). For row B1.5: a wedge of 0.8, two blocks on one edge, a hold of 0.5 for a screw, a head in a wall, a
+  shank in a bar, a screw through an STL, a tool in a closed room, a tool in full material, an STL above the head, and a pinched lid.
+- Known false refusal, 6 tests. The bump and the end of the slit of box 1, as walls of 0.4 and 0.128 (B1.2). The order of box 1 and of the pin
+  of the hinge box, above its limit (B5.1). The pressed pin (B5.8). A block that rests on another, by a rounding of 6E-17 mm (B1.5).
+- Limits, 5 tests: poses 20, sweep 100,000, contact 150,000, triangles 40,000, exact cuts 100,000. Above each one the answer is an error that
+  names its limit. No check says "good".
+- Proof: four checks were corrected for a moment, and the ten tests of these checks failed.
+
+For the author of row B1.5: its sentence on a body with no pair of opposite faces does not find the wedge, because its two ends are
+opposite faces. The order of box 1 with its catch needs 83,334,240 tests, so the bump as an obstacle (B5.5) shows only after B5.1.
+
+New tests: 27. The test list holds 4417 (2772 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+0 high, 0 medium and 2 low. This task did not read a run of main.
