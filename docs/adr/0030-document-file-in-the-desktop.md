@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0061', '0071', '0080', '0090', '0102']
+amended-by: ['0061', '0071', '0080', '0090', '0102', '0294']
 affects:
   - 3DEngine/DesktopSurface.cs
   - 3DEngine/DesktopEngineHost.cs
@@ -44,7 +44,7 @@ no window. The surface library serves two hosts (ADR-0019), and only the desktop
    `Desktop:UnsavedFolder` changes that folder, and a test gives a scratch folder. A file that does not open stops
    the desktop before the window with exit code 6.
 2. **The document folder.** A save and an open by name use one folder: `<documents of the account>/3DEngine`, which
-   the setting `Desktop:DocumentFolder` or `Engine:DocumentFolder` changes. A name is a plain file name with no
+   the setting `Desktop:DocumentFolder` or `Design:DocumentFolder` changes. A name is a plain file name with no
    folder part, no `..`, and the extension `.3de`, which the host adds when it is absent. A path that leaves the folder
    is refused with `E-API-BAD-REQUEST`. On each operating system, so that a file can move between them, a name also
    refuses the characters `< > : " / \ | ? *` and each control character, a reserved name of Windows (CON, PRN, AUX,
