@@ -14,6 +14,7 @@ Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.RoundFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases
 Design.Tests.Hollow.WallRangeTests | Design.Tests/Hollow/Cases
+Design.Tests.Repeat.RepeatLayoutTests | Design.Tests/Repeat/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android
 Design.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
