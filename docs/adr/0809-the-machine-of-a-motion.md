@@ -1,7 +1,7 @@
 ---
 id: 0809
 title: The machine of a motion names each thing that its numbers do not show
-status: Proposed
+status: Accepted
 topic: Calculation
 date: 2026-12-25
 supersedes: []
@@ -15,7 +15,7 @@ affects:
   - Design.Core/Mechanics/MachineReader.cs
   - Design.Core/Mechanics/MachineTree.cs
 enforced-by: Design.Tests/Mechanics/MachineReaderTests.cs
-notes: Row S3.4, TASK-1629. Another agent reviews it (ADR-0289).
+notes: Row S3.4, TASK-1629. Another agent reviewed and accepted it (ADR-0289).
 ---
 
 # ADR-0809 — The machine of a motion names each thing that its numbers do not show
@@ -47,8 +47,11 @@ nobody knows, or a load that nobody joined. If the reader leaves one out with no
      because the maker does not give it. It names a limit that the sheet writes as unknown.
    - A value for one voltage is only for that voltage. A sheet is `not-verified` when it has such a value and a voltage without it, or a part of the line of a motor.
 5. **The turn of the stops.** The record of a pivot keeps no full turn. The stops hold 0 when a turn of them does. Stops of 0 and 360 degrees start at 0. Otherwise the low stop is above
-   -180 and at most 180 degrees. The free place of a spring keeps the full turns that the person typed. So a spring that is wound by more than half a turn past
-   the stops is `not-verified`: the project cannot show it.
+   -180 and at most 180 degrees. The free place of a spring keeps the full turns that the person typed. It is `not-verified` when it is
+   as near or nearer to the stops one full turn away. This starts at half of the part of the turn that is outside the stops: with stops of -90 and 90
+   degrees, a free place of 190 has its name.
+   - Stops that a person typed as 350 and 370 read as -10 and 10. A free place typed as 5 is then taken as 5, with no word. The person must type the
+     stops and the free place in the same turn.
 
 ## Alternatives considered
 
@@ -67,4 +70,4 @@ Next: S3.5 keeps the result. S3.6 calculates the motion with its orders and give
 
 ## History
 
-- 2026-12-25 · TASK-1629 · Proposed. The first review and the second look asked for corrections.
+- 2026-12-25 · TASK-1629 · Accepted during the run (ADR-0289), after three looks of another agent and their corrections.

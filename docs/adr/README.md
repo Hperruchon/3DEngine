@@ -338,7 +338,7 @@ names. Do not read all of them.
 | [0805](0805-the-mass-and-the-inertia-of-a-body.md) | A person can type the mass of a body, and GetInertia gives the mass with its two sides, its centre and its inertia | Amended | Contracts, calculation | 0604 | 0610 |
 | [0807](0807-the-motor-the-spring-the-transmission-and-the-waiting-joint.md) | A project keeps a motor, a spring and a transmission on its joints, and a joint can wait | Accepted | Contracts, calculation | 0193, 0194, 0195, 0201, 0215, 0604 | — |
 | [0808](0808-the-motion-and-its-orders.md) | A project keeps its motions, and an angle of an order is a decimal text with its full turns | Accepted | Contracts, calculation | — | — |
-| [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Proposed | Calculation | — | — |
+| [0809](0809-the-machine-of-a-motion.md) | The machine of a motion names each thing that its numbers do not show | Accepted | Calculation | — | — |
 
 ## Topics
 

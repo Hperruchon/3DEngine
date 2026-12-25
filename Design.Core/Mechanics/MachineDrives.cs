@@ -136,13 +136,16 @@ internal static class MachineDrives
         // The value at this voltage, or the value with no condition. A value for another condition is not this value. Reason is null when the word of the query of the record names the absent value.
         public LowHigh? Of(string key, string unit, string? reason = null, string? voltage = null)
         {
+            // The sheet says that it does not know the value at this voltage. The value with no condition is then only the best one there is.
+            if (voltage is not null && MechanicsValues.At(values, key, voltage) is null && values.Any(value => value.Key == key && value.Condition == voltage))
+                Absent.Add(UnknownValue);
             if ((MechanicsValues.At(values, key, voltage) ?? MechanicsValues.At(values, key, null)) is { } value)
                 return Read(value, unit);
             if (reason is not null)
                 Absent.Add(reason);
             var isElsewhere = MechanicsValues.Known(values, key) is not null;
             IsUnread |= isElsewhere;
-            if (reason is null && !isElsewhere && values.Any(value => value.Key == key))
+            if (reason is null && !isElsewhere && !Absent.Contains(UnknownValue) && values.Any(value => value.Key == key))
                 Absent.Add(UnknownValue);
             return null;
         }

@@ -488,6 +488,9 @@ public sealed class MachineReaderTests
         other = await With(Value("holdFriction", "0.4", "N.m"), """{"key":"protectionKept","unit":"1","state":"unknown","source":"Written for the test."}""");
         Assert.Equal(("depends", MachineDrives.UnknownValue), (Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
 
+        other = await With(Value("holdFriction", "0.4", "N.m"), Value("protectionAmps", "2", "A"), """{"key":"protectionAmps","unit":"A","condition":"7.4 V","state":"unknown","source":"Written for the test."}""");
+        Assert.Equal(("depends", MachineDrives.UnknownValue), (Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
+
         // A part of a second line of the motor, and a second stall torque with no voltage.
         foreach (var more in new[] { Value("stallTorque", "2", "N.m", "12 V"), Value("freeSpeed", "900", "deg/s", "12 V"), Value("stallTorque", "0.1", "N.m"), Value("ratedTorque", "0.1", "N.m") })
         {
