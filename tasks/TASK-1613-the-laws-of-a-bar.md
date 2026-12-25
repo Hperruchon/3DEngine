@@ -61,3 +61,4 @@ The row S1.2 of `docs/design/order.md`. The rows S1.3, S4.1 and S8.1 wait for it
 
 - 2026-12-25: the laws, the square root and their tests exist.
 - 2026-12-25: the findings of the review are corrected. The sheet A5 and A6 gives the range of the corner factor and the shear area.
+- 2026-12-25: a shoulder has no number, after the second look of the review.

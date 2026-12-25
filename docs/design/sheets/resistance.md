@@ -87,6 +87,7 @@ A6. HOW THE APP FINDS LENGTH, WIDTH AND THICKNESS
 
 A7. LIMITS
 - L/h at least 5: bar with its shear part. 3 to 5: same, with "large marge". Below 3: "pas vérifié", propose level 5.
+- The thickness and the width change by at most 1 for each 6 of the length. Above, at a shoulder: "pas vérifié". The corners of the thick part carry nothing, so the bar is softer than the sum of its sections: 2 to 17 % in eight cases of the review of S1.2.
 - P L^2 / (E I) at most 0.4: the simple formula is at most 1.8 % too large. Above: "pas vérifié".
 - Centers of the sections not on a line within L/20; a hole larger than half of a section; a force beside an open section; more than one piece: "pas vérifié".
 - If the person does not know "posé" or "tenu", use both. They differ by 5 for a spread load and by 4 for a middle load.

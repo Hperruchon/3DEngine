@@ -156,19 +156,44 @@ public class BarTests
         static bool Inside(LowHigh one, LowHigh whole) => whole.Low <= one.Low && one.High <= whole.High;
     }
 
-    // Two bars in one, with the shoulder just after a section. The simple formula of each part gives the exact sum.
+    // Two bars in one: a small step just after or just before a section. The simple formula of each part gives the exact sum.
     [Theory]
-    [InlineData(1, 2)]
-    [InlineData(2, 1)]
-    public void A_Shoulder_Between_Two_Sections_Is_Between_The_Sides(double free, double held)
+    [InlineData(1, 1.04, 34.01)]
+    [InlineData(1, 1.04, 34.99)]
+    [InlineData(1.04, 1, 34.01)]
+    [InlineData(1.04, 1, 34.99)]
+    public void A_Step_Between_Two_Sections_Is_Between_The_Sides(double free, double held, double section)
     {
-        const double Place = 0.62499;
-        var bend = Bar.Bend(Of(0.001), Of(20), Of(12), Of(0), [.. Enumerable.Range(0, 41).Select(i => BarSection.Rectangle(One, Of(i / 40.0 < Place ? free : held)))]);
-        // The width is 1, so 12 / E is 1 and the second moment is the cube of the thickness over 12.
-        var bending = 0.001 * 8000 / 3 * (Math.Pow(Place, 3) / Math.Pow(free, 3) + (1 - Math.Pow(Place, 3)) / Math.Pow(held, 3));
-        var stress = 0.001 * 20 * 6 * Math.Max(Place / (free * free), 1 / (held * held));
+        var place = section / 40;
+        // The width is 1 and E is 12, so the second moment times E is the cube of the thickness.
+        var bend = Bar.Bend(Of(1e-5), Of(10), Of(12), Of(0), [.. Enumerable.Range(0, 41).Select(i => BarSection.Rectangle(One, Of(i < section ? free : held)))]);
+        var bending = 1e-5 * 1000 / 3 * (Math.Pow(place, 3) / Math.Pow(free, 3) + (1 - Math.Pow(place, 3)) / Math.Pow(held, 3));
+        var stress = 1e-5 * 10 * 6 * Math.Max(place / (free * free), 1 / (held * held));
         Assert.InRange(bending, bend.BendingMm.Low!.Value, bend.BendingMm.High!.Value);
         Assert.InRange(stress, bend.StressMPa.Low!.Value, bend.StressMPa.High!.Value);
+    }
+
+    // The taper of STR-13 on the shortest bar has the largest slope of the range, 1 for 6. A wedge with this slope is softer than its
+    // sum by the factor 2 t^3 / (3 (atan t - t / (1 + t^2))), with t = 1 / 12: the exact plane solution of a wedge with a force at its tip.
+    [Fact]
+    public void The_High_Side_Of_A_Taper_Holds_The_Exact_Wedge()
+    {
+        const double T = 1 / 12.0;
+        var bend = Bar.Bend(Of(1e-5), Of(3), Of(12), Of(0), [.. Enumerable.Range(0, 401).Select(i => BarSection.Rectangle(One, Of(0.5 + i / 800.0)))]);
+        var wedge = 1.09035488896 / 2 * 1e-5 * 27 * (2 * T * T * T / 3 / (Math.Atan(T) - T / (1 + T * T)));
+        Assert.InRange(wedge, bend.BendingMm.Value!.Value * 1.008, bend.BendingMm.High!.Value);
+    }
+
+    // A thick part 3 times as thick, and one 3 times as wide. Plane elements of the review gave 0.00732 mm for the first one, and the sum
+    // gives 0.00651 mm: the answer is no number.
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(3, 1)]
+    public void A_Shoulder_Has_No_Number(double width, double thickness)
+    {
+        var sections = Enumerable.Range(0, 41).Select(i => i < 20 ? BarSection.Rectangle(One, One) : BarSection.Rectangle(Of(width), Of(thickness)));
+        var bend = Bar.Bend(Of(0.01), Of(10), Of(1000), Of(0.35), [.. sections]);
+        Assert.Equal((Verdict.NotVerified, Verdict.NotVerified), (Bar.Word(bend.BendingMm, Of(1e6)), Bar.Word(bend.StressMPa, Of(1e6))));
     }
 
     [Fact]
@@ -191,15 +216,14 @@ public class BarTests
             Assert.Equal((Verdict.Depends, i == 3 ? Verdict.Good : Verdict.Depends), With(new(number, number, number, ValueState.Supposed)));
         }
 
-        // The length 2.99 times the thickness, the load 0.401, a force that can push the other way, one thin section, and a side
-        // contraction that no solid material has.
+        // The length 2.99 times the thickness, the load 0.401, a force that can push the other way, a taper whose load is only too
+        // large at its free end (0.8, and 0.1 at the held end), and a side contraction that no solid material has.
         Assert.Equal(notVerified, Words(WithLoad(0.1, 2.99)));
         Assert.Equal(good, Words(WithLoad(0.4)));
         Assert.Equal(notVerified, Words(WithLoad(0.401)));
         Assert.Equal(notVerified, Words(Bend([Range(-0.001, 0.001), .. inputs[1..]])));
-        var sections = Sections();
-        sections[7] = BarSection.Rectangle(One, Of(0.5));
-        Assert.Equal(notVerified, Words(Bar.Bend(Of(0.001), Of(10), Of(2), Of(0.35), sections)));
+        Assert.Equal(good, Words(Bar.Bend(Of(0.0004), Of(10), Of(12), Of(0.35), Sections(0.5))));
+        Assert.Equal(notVerified, Words(Bar.Bend(Of(0.001), Of(10), Of(12), Of(0.35), Sections(0.5))));
         Assert.Equal((Verdict.NotVerified, Verdict.Good), Words(WithLoad(0.1, 10, 0.51)));
         Assert.Throws<ArgumentException>(() => Bar.Bend(One, One, One, One, Sections()[..1]));
         Assert.Equal(Verdict.NotVerified, Bar.Word(Bar.Lengthening(Of(-1000), Of(1000), Of(210000), Of(100)), Of(1e6)));
@@ -252,6 +276,6 @@ public class BarTests
         Assert.DoesNotContain(results, result => result.Low is null || result.High is null);
         var bits = results.SelectMany(result => new[] { result.Low, result.Value ?? 0, result.High }).SelectMany(number => BitConverter.GetBytes(number!.Value)).ToArray();
         var hash = Convert.ToHexString(SHA256.HashData(bits));
-        Assert.True(hash == "934CA022A5B888979CA3FDE28DEBF44889FB050D19D9FE591DB839BBCB7BE477", $"The results changed: {hash}");
+        Assert.True(hash == "801A2C3A0731D079F6D5F505940F2DED67D7A9C7E369E380A1F4949213CEF89A", $"The results changed: {hash}");
     }
 }

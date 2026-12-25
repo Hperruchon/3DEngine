@@ -16,7 +16,7 @@ public sealed record BarSection(LowHigh ShearAreaMm2, LowHigh SecondMomentMm4, L
 }
 
 // How far the free end moves because the bar bends and because it shears, and the largest stress of a fibre along the bar. The person
-// sees the sum of the two moves. The stress has no factor for a corner at the held end.
+// sees the sum of the two moves. The stress has no factor for a corner.
 public readonly record struct EndBend(LowHigh BendingMm, LowHigh ShearMm, LowHigh StressMPa);
 
 // The laws of a straight bar (docs/design/sheets/resistance.md, A5 to A7), in mm, N and MPa. Outside the range of a law the answer
@@ -35,6 +35,10 @@ public static class Bar
     // Range (A7): the length is at least 3 times the thickness, and F L^2 / (E I) is at most 0.4 at each section. Two times the
     // farthest fibre is never less than the thickness, so it replaces the thickness here.
     //
+    // The thickness and the width change by at most 1 for each 6 of the length, as the bar of STR-13 with the shortest length. At a
+    // shoulder the corners of the thick part carry nothing, so the bar is softer than the sum. A wedge with this slope is 0.83 % softer
+    // in the exact plane solution. The thickness and the width together give at most 2 %, which the high side of a changing bar holds.
+    //
     // The simple formula is the high side: a bar that bends brings its end nearer, so the force has a shorter arm. The low side needs
     // the largest slope p: half of the largest load F L^2 / (E I) from the bend, and at most 3 F / (E x shear area) from the shear,
     // because no side contraction is above 0.5. Each result is at least cos(p) (1 - p^2 / 6) of the simple formula, which is at least
@@ -48,14 +52,16 @@ public static class Bar
         var loads = sections.Select(section => moment.Times(lengthMm).DividedBy(stiffnessMPa).DividedBy(section.SecondMomentMm4)).ToList();
         var shears = sections.Select(section => forceN.Times(LowHigh.Exact(3)).DividedBy(stiffnessMPa).DividedBy(section.ShearAreaMm2)).ToList();
         var slenders = sections.Select(section => lengthMm.DividedBy(section.FarthestFibreMm)).ToList();
+        var changes = sections.Zip(sections.Skip(1), Change).ToList();
         if (!(forceN.Low >= 0) || !loads.All(load => load.High <= 0.4 * (1 + OnTheLimit)) || !shears.All(shear => shear.High >= 0)
-            || !slenders.All(slender => slender.Low >= 6 * (1 - OnTheLimit)))
+            || !slenders.All(slender => slender.Low >= 6 * (1 - OnTheLimit))
+            || !changes.All(change => change * 6 * (sections.Count - 1) <= lengthMm.Low * (1 + OnTheLimit)))
             return new(NotKnown, NotKnown, NotKnown);
 
         // The range needs each input, so each result has the weakest state of all inputs.
         var state = loads.Concat(shears).Concat(slenders).Min(number => number.State);
         var slope = LowHigh.Exact(loads.Max(load => load.High)!.Value).DividedBy(LowHigh.Exact(2)).Plus(LowHigh.Exact(shears.Max(shear => shear.High)!.Value));
-        var arm = new LowHigh(LowHigh.Exact(1).Minus(slope.Times(slope).Times(LowHigh.Exact(2)).DividedBy(LowHigh.Exact(3))).Low, 1, 1, state);
+        var arm = new LowHigh(LowHigh.Exact(1).Minus(slope.Times(slope).Times(LowHigh.Exact(2)).DividedBy(LowHigh.Exact(3))).Low, 1, changes.Max() > 0 ? 1.02 : 1, state);
 
         // The sums over the pieces between two sections, for a bar with the length 1. The square of the distance to the free end, over
         // one piece, has the integral ((i + 1)^3 - i^3) / 3, in pieces. The largest stress of a piece is at most its larger arm with its
@@ -81,6 +87,20 @@ public static class Bar
                 ? perStiffness.Times(LowHigh.Exact(1).Plus(sideContraction)).Times(LowHigh.Exact(2)).Times(slip).DividedBy(LowHigh.Exact(pieces))
                 : NotKnown,
             moment.Times(arm).Times(stress).DividedBy(LowHigh.Exact(pieces)));
+    }
+
+    // The largest change of the thickness and of the width from one section to the next, on the low sides and on the high sides. The
+    // width is that of a rectangle with the same second moment, so it also shows the end of a flange.
+    private static double? Change(BarSection a, BarSection b)
+    {
+        static double? Width(double? moment, double? fibre) => 1.5 * moment / (fibre * fibre * fibre);
+        double?[] changes =
+        [
+            2 * (a.FarthestFibreMm.Low - b.FarthestFibreMm.Low), 2 * (a.FarthestFibreMm.High - b.FarthestFibreMm.High),
+            Width(a.SecondMomentMm4.Low, a.FarthestFibreMm.Low) - Width(b.SecondMomentMm4.Low, b.FarthestFibreMm.Low),
+            Width(a.SecondMomentMm4.High, a.FarthestFibreMm.High) - Width(b.SecondMomentMm4.High, b.FarthestFibreMm.High),
+        ];
+        return changes.Contains(null) ? null : changes.Max(change => Math.Abs(change!.Value));
     }
 
     // A number of the bar between two sections: from the smaller one to the larger one. The typical number is the mean.
