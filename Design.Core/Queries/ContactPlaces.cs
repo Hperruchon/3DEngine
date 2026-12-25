@@ -12,8 +12,8 @@ internal static class ContactPlaces
     internal sealed record Known(FaceTag A, FaceTag B, double Extra);
 
     // What the caller knows of the two bodies. Own gives the two round faces of a function. Depth gives how far the true surface of a round face can be out of
-    // its facets. Explains says that two points are near only because of the facets of a hole and its shaft.
-    internal sealed record Facts(IReadOnlyList<Known> Known, IReadOnlySet<(FaceTag A, FaceTag B)> Own, Func<FaceTag, FaceTag, double> Depth, Func<FlatGap.Point, FlatGap.Point, bool> Explains)
+    // its facets. Explains says that two pieces are near only because of the facets of a hole and its shaft.
+    internal sealed record Facts(IReadOnlyList<Known> Known, IReadOnlySet<(FaceTag A, FaceTag B)> Own, Func<FaceTag, FaceTag, double> Depth, Func<KernelPolygon, KernelPolygon, bool> Explains)
     {
         public static Facts None { get; } = new([], new HashSet<(FaceTag A, FaceTag B)>(), (_, _) => 0, (_, _) => false);
     }
@@ -48,6 +48,8 @@ internal static class ContactPlaces
         foreach (var (i, j, pair) in near)
         {
             var (p, q) = (a.Face(i), b.Face(j));
+            if (facts.Explains(a.Polygon(i), b.Polygon(j)))
+                continue;
             var gap = AreaGap(p, q);
             if (gap is { } flat && flat.High - flat.Low <= Rounding)
                 Add(new Place(flat.Low, pair.At, p.Tag, q.Tag));
@@ -61,9 +63,8 @@ internal static class ContactPlaces
         known.AddRange(places.Keys.Select(pair => new Known(pair.Item1, pair.Item2, 0)));
         var leaning = new List<(FlatGap.Face P, FlatGap.Face Q)>();
         bool Covered((FlatGap.Point A, FlatGap.Point B) at)
-            => known.Any(pair => a.Holds(pair.A, at.A, (4 * Rounding) + pair.Extra) && b.Holds(pair.B, at.B, (4 * Rounding) + pair.Extra))
-                || leaning.Any(pair => DrawnPieces.FromPiece(at.A, pair.P).Distance <= 4 * Rounding && DrawnPieces.FromPiece(at.B, pair.Q).Distance <= 4 * Rounding)
-                || facts.Explains(at.A, at.B);
+            => known.Any(pair => (4 * Rounding) + pair.Extra is var most && a.Holds(pair.A, at.A, most) && b.Holds(pair.B, at.B, most))
+                || leaning.Any(pair => DrawnPieces.FromPiece(at.A, pair.P).Distance <= 4 * Rounding && DrawnPieces.FromPiece(at.B, pair.Q).Distance <= 4 * Rounding);
 
         Place? edge = null;
         foreach (var (p, q, area, pair) in rest.OrderByDescending(item => item.Area).ThenBy(item => item.Pair.Distance))

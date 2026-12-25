@@ -407,6 +407,103 @@ public sealed class NoFunctionTests
         Assert.Equal("not-verified", (await Check(objects)).Verdict);
     }
 
+    // The second look of the review, with the facet of a collar of 200 across the x axis, 99.88 from the centre. "second pin": the axis of another good
+    // pin does not say where the true collar is. "oblique": the drawn collar is nearest to a corner of a post that is out of the true circle, and
+    // the middle of the edge is in it. "slope": the drawn collar is nearest to the edge of the table under it, and its true edge goes into
+    // the slope that starts there. "table" has no slope, and it is good.
+    [NativeManifoldTheory]
+    [InlineData("second pin")]
+    [InlineData("oblique")]
+    [InlineData("slope")]
+    [InlineData("table")]
+    public async Task The_True_Edge_Is_Not_At_The_Nearest_Drawn_Point(string what)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -10, 5);
+        var wall = await Round(objects, tool);
+        var block = await objects.Cut(await objects.Block(what == "second pin" ? -80 : -20, 20, -20, 20, -10, 5), tool);
+        var pin = await objects.Bar(29.97, 0, 0, -9, 11);
+        var side = await Round(objects, pin);
+        pin = await objects.Joined(pin, await objects.Bar(200, 0, 0, 10, 20));
+        pin = await objects.Made(new RotateCommand { BodyId = pin, Qw = Math.Cos(Math.PI / 128), Qx = 0, Qy = 0, Qz = Math.Sin(Math.PI / 128) });
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+        block = await objects.Joined(block, await objects.Block(16, 105, -3, 3, -10, -5));
+        if (what == "second pin")
+        {
+            var second = await objects.Bar(30, -60, 0, -10, 5);
+            var (secondWall, other) = (await Round(objects, second), await objects.Bar(29.97, -60, 0, -9, 11));
+            await Fit(objects, FitRecord.TurnFine, await Round(objects, other), secondWall);
+            await objects.Joined(pin, other);
+            await objects.Joined(await objects.Cut(block, second), await objects.Block(99.985, 105, -0.5, 0.5, -10, 10));
+        }
+        else if (what == "oblique")
+        {
+            await objects.Joined(block, await objects.Moved(await objects.Profile(20, (99.8995, -4.85), (105, -4.85), (105, 4.85), (99.9795, 4.85)), 0, 0, -10));
+        }
+        else
+        {
+            // The table ends in a wall that leans by 45 degrees, or it has no wall.
+            (double, double)[] outline = what == "slope" ? [(80, -10), (105, -10), (105, 15.07), (99.93, 10), (80, 10)] : [(80, -10), (99.93, -10), (99.93, 10), (80, 10)];
+            var half = 1 / Math.Sqrt(2);
+            var table = await objects.Made(new RotateCommand { BodyId = await objects.Profile(6, outline), Qw = half, Qx = half, Qy = 0, Qz = 0 });
+            block = await objects.Joined(block, await objects.Moved(table, 0, 3, 0));
+            await Fit(objects, FitRecord.Rest, await Face(objects, pin, 'z', -1, 10), await Face(objects, block, 'z', 1, 10));
+        }
+
+        var info = await Check(objects);
+
+        if (what == "slope")
+            Assert.Equal(FitReason.RoundFaceNear, info.Lines[1].Reason);
+        else
+            Assert.Equal("good", info.Lines[0].Verdict);
+        Assert.True(info.Verdict == (what == "table" ? "good" : "not-verified"), string.Join("; ", info.Lines));
+    }
+
+    // The nose of the pin touches a sharp edge in the smaller hole under the hole of its function. Each part of the pin is in the circle of the pin.
+    [NativeManifoldFact]
+    public async Task An_Edge_Under_The_Nose_Of_A_Pin_Is_A_Contact()
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -10, 6);
+        var wall = await Round(objects, tool);
+        var blade = await objects.Made(new RotateCommand { BodyId = await objects.Profile(18, (0, 0), (-3, -3), (3, -3)), Qw = 1 / Math.Sqrt(2), Qx = 1 / Math.Sqrt(2), Qy = 0, Qz = 0 });
+        var block = await objects.Cut(await objects.Block(-20, 20, -20, 20, -20, 5), await objects.Block(-10, 10, -10, 10, -21, -9), tool);
+        await objects.Joined(block, await objects.Block(-15, 15, -15, 15, -20, -14), await objects.Moved(blade, 0, 9, -12));
+        var pin = await objects.Bar(29.97, 0, 0, -9, 10);
+        var side = await Round(objects, pin);
+        await objects.Joined(pin, await objects.Block(-5, 5, -5, 5, -12, 0));
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        var info = await Check(objects);
+
+        Assert.True(info.Verdict == "not-verified" && info.Lines[0].Verdict == "good", string.Join("; ", info.Lines));
+        Assert.Equal((-12, FitReason.EdgeOrPoint), (Math.Round(info.Lines[1].Contacts![0].Point.Z, 6), info.Lines[1].Contacts![0].Reason));
+    }
+
+    // The second look of the review: a narrow arm of the pin rests on the sharp rim of a hole. The drawn rim is nearer to the axis than the true one
+    // there, and the arm is over the true one too.
+    [NativeManifoldFact]
+    public async Task An_Arm_Over_The_True_Rim_Is_A_Contact()
+    {
+        using var objects = new PlantedObjects();
+        var turn = new RotateCommand { BodyId = default, Qw = Math.Cos(Math.PI / 128), Qx = 0, Qy = 0, Qz = Math.Sin(Math.PI / 128) };
+        var tool = await objects.Bar(100.1, 0, 0, -20, 20);
+        var wall = await Round(objects, tool);
+        var cone = await objects.Cut(await objects.Made(new CreateConeCommand { Radius = 100, Height = 32 }), tool);
+        await objects.Made(turn with { BodyId = cone });
+        var pin = await objects.Bar(100, 0, 0, -20, 0);
+        var side = await Round(objects, pin);
+        pin = await objects.Made(turn with { BodyId = pin });
+
+        // The cone goes from -16 to 16, and its radius is 50.05 at 16 - (32 x 50.05 / 100).
+        await objects.Joined(pin, await objects.Block(-70, 70, -0.5, 0.5, 16 - (32 * 50.05 / 100), 10));
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        var info = await Check(objects);
+
+        Assert.True(info.Verdict == "not-verified", string.Join("; ", info.Lines));
+    }
+
     // The collar of 200 is on a pin of 199.9, and its true edge is above a post. The circle of the pin says nothing of the collar.
     // The second collar is 0.005 smaller than the hole and 5 above it, so the circle of the pin decides in the hole. The third shaft ends in the
     // plane of the end of its hole. These two are good.

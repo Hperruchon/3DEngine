@@ -225,19 +225,15 @@ internal sealed class RoundGap
             || (Shaft.Radius > Hole.Radius && new Wall(Shaft, Hole).Has(part.Low, part.High) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Shaft.Radius)));
     }
 
-    // True when the drawn bodies are near at two points, and their true distance is more than a contact, or they are the two faces of this function.
-    // Two points are at least as far as the difference of their distances from the axis. A point between the facets of a round face and its true
-    // circle is on this circle.
-    public bool Explains(FlatGap.Point onHole, FlatGap.Point onShaft)
+    // True when two drawn pieces are near, and their true distance is more than a contact, or it is the gap of this function. The distances of the two whole
+    // pieces from the axis decide, with the true circles. A nearest drawn point decides nothing: the true contact can be at another point of the
+    // pieces.
+    public bool Explains(KernelPolygon onHole, KernelPolygon onShaft)
     {
-        var ((atHole, holeHeight), (atShaft, shaftHeight)) = (Hole.View.Seen(onHole), Hole.View.Seen(onShaft));
-        var (hole, shaft) = (RoundFace.Length(atHole, Hole.Centre), RoundFace.Length(atShaft, Hole.Centre));
-        bool In(Wall wall, double radius) => wall.Has(holeHeight, holeHeight) && hole >= wall.Face.Facet - FitTable.OnLimit && hole <= radius + FitTable.OnLimit;
-        var pins = _shaft.Pins.Where(pin => pin.Has(shaftHeight, shaftHeight)).Select(pin => (pin.Face, Radius: pin.Face.Seen(Hole.View, shaftHeight)!.Value.Radius))
-            .Where(pin => shaft >= (pin.Radius * pin.Face.Facet / pin.Face.Radius) - FitTable.OnLimit && shaft <= pin.Radius + FitTable.OnLimit).ToList();
-        var trueHole = _hole.Walls.Where(wall => In(wall, wall.Face.Radius)).Select(wall => wall.Face.Radius).Append(hole).Max();
-        return trueHole - pins.Select(pin => pin.Radius).Append(shaft).Max() > LengthTolerance.Length
-            || (pins.Any(pin => pin.Face.Tag == Shaft.Tag) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Math.Max(Hole.Radius, Shaft.Radius))));
+        static (double Low, double High) Real(Side side, Part part) => side.Real(part, part.All, part.Low, part.High);
+        var (shaft, hole) = (Real(_shaft, _shaft.PartOf(onShaft)), Real(_hole, _hole.PartOf(onHole)));
+        return Far(shaft, hole, LengthTolerance.Length + (2 * FitTable.OnLimit))
+            || (Clean && shaft.High <= Shaft.Radius + FitTable.OnLimit && hole.Low >= Hole.Radius - FitTable.OnLimit);
     }
 
     // True when a solid is the body of the hole.
@@ -335,18 +331,29 @@ internal sealed class RoundGap
                     Coaxial.Add(group.Key, face);
                     if (face is { Hole: true, Curve.Kind: SideCurveKind.Cylinder } && face.IsWhole())
                         Walls.Add(new Wall(face, axis));
-                    if (!face.Hole)
-                        Pins.Add(new Wall(face, axis));
                 }
 
                 var flat = curve is null && !MeasureTarget.IsCurved(solid, group.Key);
 
                 // The true wall of a hole is farther than its facets. A step can make material of the space in a hole, and there it is nearer.
                 var depth = flat || (clean is not null && face is { Hole: true }) ? 0 : FacetDepth(curve, [.. polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
+                _depths[group.Key] = depth;
                 list.AddRange(polygons.Select(polygon => new Part(polygon, axis, Coaxial.GetValueOrDefault(group.Key), depth)));
             }
 
-            Parts = list;
+            (Parts, _axis) = (list, axis);
+        }
+
+        private readonly RoundFace _axis;
+        private readonly Dictionary<FaceTag, double> _depths = [];
+        private readonly Dictionary<KernelPolygon, Part> _made = new(ReferenceEqualityComparer.Instance);
+
+        // The part of a polygon of this body. The search of the contacts joins the tiles of the body, so its polygons are not those of Parts.
+        public Part PartOf(KernelPolygon polygon)
+        {
+            if (!_made.TryGetValue(polygon, out var part))
+                _made.Add(polygon, part = new Part(polygon, _axis, Coaxial.GetValueOrDefault(polygon.Tag), _depths[polygon.Tag]));
+            return part;
         }
 
         public KernelSolid Solid { get; }
@@ -354,9 +361,6 @@ internal sealed class RoundGap
         public Dictionary<FaceTag, RoundFace> Coaxial { get; } = [];
 
         public List<Wall> Walls { get; } = [];
-
-        // The cylinders and the cones on the axis that turn outward, with the heights of their pieces.
-        public List<Wall> Pins { get; } = [];
 
         public IReadOnlyList<Part> Parts { get; }
 

@@ -89,3 +89,5 @@ The cases were written before the code, and no case changed.
 - 2026-12-25: opened on the branch `b1-4-poser`, from main at v0.668. The code, the tests and ADR-0303.
 - 2026-12-25: the review found three ways to a false good word: a flat head on the sharp rim of its hole, a collar whose true edge touches, and a slope
   that touches alone on a part of its length. Each one has its correction and its test. The search in doubles now knows a piece with no area.
+- 2026-12-25: the second look found three more ways: a second pin, a narrow arm on a large rim, and an oblique post. One rule corrects them: the two
+  whole pieces decide, with their true circles, and not their nearest drawn points.

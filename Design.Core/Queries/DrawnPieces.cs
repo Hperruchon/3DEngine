@@ -35,6 +35,8 @@ internal sealed class DrawnPieces
 
     private (FlatGap.Point Low, FlatGap.Point High) PieceBox(int piece) => _pieceBoxes[piece] ??= (FlatGap.Point.Of(_tree.Pieces[piece].Low), FlatGap.Point.Of(_tree.Pieces[piece].High));
 
+    public KernelPolygon Polygon(int piece) => _solid.Polygons[piece];
+
     // True when a point is on a face of the body, or at most a distance from it.
     public bool Holds(FaceTag tag, FlatGap.Point point, double distance) => _named[tag].Any(i => FromPiece(point, Face(i)).Distance <= distance);
 

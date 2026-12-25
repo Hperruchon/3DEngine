@@ -58,9 +58,11 @@ two bodies hold together. They do not say that the contact is correct.
    1. Its point on each body is on the two faces of a known contact: a function, or two faces that touch over an area. The limit is 0.000004 mm, and
       the depth of an overlap of this function more. A slope that starts at the edge of a known contact is the same contact when its
       nearest place is on it. This is true for this piece of the slope only.
-   2. It is near a hole and its shaft, and the difference of the two distances from the axis is more than 0.01 mm. A point between the facets of
-      a clean wall, a cylinder or a cone and the true circle has the distance of this circle.
-   3. It is between the two walls of a function of a hole and its shaft.
+   2. The two drawn pieces are more than 0.01 mm apart in their distance from the axis of a hole and its shaft. The distances are those of the two
+      whole pieces, with the true circles. A round face on another axis gets the depth of its facets. The nearest drawn point decides nothing,
+      because the true contact can be at another point of the pieces.
+   3. The piece of the shaft is in the true circle of the shaft, and the piece of the hole is out of the true circle of the hole. The function of
+      this hole and this shaft then gives the answer.
 
    The true surface of a round face that turns outward can touch where its facets do not. The search adds the depth of the facets. When it finds
    such a place, and the two bodies have a "good" line, they get one more line, "round face near the other body".
