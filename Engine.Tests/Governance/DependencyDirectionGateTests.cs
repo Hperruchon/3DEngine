@@ -1230,8 +1230,12 @@ public class DependencyDirectionGateTests
     [Fact]
     public void No_Engine_Project_References_The_Render_Kernel()
     {
-        var offences = Graph()
-            .Where(p => p.Key.StartsWith("Engine.", StringComparison.Ordinal))
+        // Row P0.286 (ADR-0294): a filter on a name that no project has finds nothing and passes, so the names must exist.
+        var graph = Graph();
+        Assert.True(graph.ContainsKey("3DEngine.Core"), "3DEngine.Core.csproj was not found.");
+        Assert.Contains(graph.Keys, WriteSetCheck.ProjectNames.IsDesignProject);
+        var offences = graph
+            .Where(p => WriteSetCheck.ProjectNames.IsDesignProject(p.Key))
             .Where(p => p.Value.Contains("3DEngine.Core"))
             .Select(p => $"{p.Key} references 3DEngine.Core")
             .ToArray();
@@ -1243,7 +1247,7 @@ public class DependencyDirectionGateTests
     public void The_Render_Kernel_References_No_Engine_Project()
     {
         var offences = Graph()["3DEngine.Core"]
-            .Where(t => t.StartsWith("Engine.", StringComparison.Ordinal))
+            .Where(WriteSetCheck.ProjectNames.IsDesignProject)
             .Select(t => $"3DEngine.Core references {t}")
             .ToArray();
 
@@ -1397,7 +1401,7 @@ public class DependencyDirectionGateTests
 
     // eng/manifold-native packs the native payload. It holds no code.
     // Phase R14d (ADR-0061 item 6, TASK-0196): the package of the native cimgui for Android is a packaging project too.
-    private static readonly string[] Packaging = ["Engine.Geometry.Manifold.Native", "Engine.Native.DearImGui"];
+    private static readonly string[] Packaging = ["Design.Geometry.Manifold.Native", "Client.Native.DearImGui"];
 
     // eng/write-set-check judges the write set of each commit. The pipeline
     // builds it from main, alone (TASK-0053). eng/repo-gates runs the gates that
@@ -1563,7 +1567,9 @@ public class DependencyDirectionGateTests
         // ADR-0017 rule 3, ADR-0022 item 3 for the tests of the render side, and
         // ADR-0025 item 3 for the image test. This test also covers each Engine.*
         // project and the render kernel, because neither one is a host that draws.
-        var offences = Graph()
+        var graph = Graph();
+        Assert.True(graph.ContainsKey("3DEngine.Vulkan"), "3DEngine.Vulkan.csproj was not found.");
+        var offences = graph
             .Where(p => p.Value.Contains("3DEngine.Vulkan"))
             .Where(p => !HostsThatDraw.Contains(p.Key) && !Applications.Contains(p.Key) && !RenderVerifiers.Contains(p.Key) && !ImageVerifiers.Contains(p.Key))
             .Select(p => $"{p.Key} references 3DEngine.Vulkan, and it is not a host that draws")

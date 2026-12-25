@@ -21,7 +21,8 @@ internal static class DiagnosticsScanner
     // of diagnostics. Each other Engine.* project is. Until TASK-0039 the list
     // named three projects, and Engine.Api.Http and Engine.Geometry.Manifold,
     // which both raise codes, were not read (codebase review finding T2).
-    private static readonly string[] ExcludedProjects = ["Engine.Tests"];
+    // Row P0.286 (ADR-0294): the projects have the old names or the new names, so the scanner reads both.
+    private static readonly IReadOnlyList<string> ExcludedProjects = WriteSetCheck.ProjectNames.GateProjects;
 
     // The program repo-gates sets the root from its argument --root, because it
     // runs outside the checkout (TASK-0064). In the test process it stays null.
@@ -262,10 +263,9 @@ internal static class DiagnosticsScanner
     }
 
     public static IEnumerable<string> EngineSourceProjects(string repoRoot)
-        => Directory.EnumerateDirectories(repoRoot, "Engine.*")
-            .Select(Path.GetFileName)
-            .Where(name => name is not null && !ExcludedProjects.Contains(name))
-            .Select(name => name!)
+        => Directory.EnumerateDirectories(repoRoot)
+            .Select(folder => Path.GetFileName(folder))
+            .Where(name => WriteSetCheck.ProjectNames.IsDesignProject(name) && !ExcludedProjects.Contains(name))
             .OrderBy(name => name, StringComparer.Ordinal);
 
     public static IEnumerable<string> EnumerateEngineSources(string repoRoot)

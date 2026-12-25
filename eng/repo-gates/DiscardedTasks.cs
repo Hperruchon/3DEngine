@@ -15,19 +15,24 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // reads. The runner checks its own forms at each run (SelfCheck).
 internal static class DiscardedTasks
 {
-    // The gate files that RepoGates.csproj compiles.
+    // The gate files that RepoGates.csproj compiles. Row P0.286 (ADR-0294): the folder has the old name or the new name, and a
+    // file that is absent is an error, because a list that keeps only the files that exist reads nothing after a rename.
     private static IEnumerable<string> GateFiles(string root)
-        => Directory.EnumerateFiles(Path.Combine(root, "Engine.Tests", "Governance"), "*GateTests.cs")
-            .Append(Path.Combine(root, "Engine.Tests", "Diagnostics", "DiagnosticsRegistryGateTests.cs"))
-            .Where(File.Exists)
+        => Directory.EnumerateFiles(Path.Combine(GateFolder(root), "Governance"), "*GateTests.cs")
+            .Append(Path.Combine(GateFolder(root), "Diagnostics", "DiagnosticsRegistryGateTests.cs"))
             .OrderBy(file => file, StringComparer.Ordinal);
+
+    private static string GateFolder(string root)
+        => WriteSetCheck.ProjectNames.GateProjects.Select(project => Path.Combine(root, project))
+            .LastOrDefault(folder => Directory.Exists(Path.Combine(folder, "Governance")))
+            ?? throw new DirectoryNotFoundException($"'{root}' holds no folder of the gates: {string.Join(" or ", WriteSetCheck.ProjectNames.GateProjects)}.");
 
     // The helpers of the gates, which the compilation needs to bind their calls. Finding T100 of
     // the codebase review of 2026-10-30 (b) (TASK-0123): the check did not read them, and a thread
     // in DiagnosticsScanner.cs passed. It reads them now.
     private static IEnumerable<string> HelperFiles(string root)
-        => new[] { Path.Combine(root, "Engine.Tests", "Governance", "RepositoryFiles.cs"), Path.Combine(root, "Engine.Tests", "Governance", "ConstantStrings.cs"), Path.Combine(root, "Engine.Tests", "Diagnostics", "DiagnosticsScanner.cs"), Path.Combine(root, "Engine.Tests", "Diagnostics", "CodeFlow.cs") }
-            .Where(File.Exists);
+        => new[] { ("Governance", "RepositoryFiles.cs"), ("Governance", "ConstantStrings.cs"), ("Diagnostics", "DiagnosticsScanner.cs"), ("Diagnostics", "CodeFlow.cs") }
+            .Select(file => Path.Combine(GateFolder(root), file.Item1, file.Item2));
 
     public static IEnumerable<string> Problems(string root)
     {
