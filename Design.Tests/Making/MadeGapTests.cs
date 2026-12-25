@@ -56,7 +56,7 @@ public sealed partial class MadeGapTests
 
     private static PartError Measured(double low, double high) => PartError.OfLimits(low, high, ValueState.Measured, measured: true);
 
-    // M7-16. The areas are the work of B7.10.
+    // M7-16. SurfacesInAirTests has the areas.
     [Fact]
     public void Each_Direction_Of_M7_16_Hangs_Or_Not()
     {

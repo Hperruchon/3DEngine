@@ -107,13 +107,20 @@ public sealed class PlateAndWallTests
         using var objects = new PlantedObjects();
         var printer = await Printer(objects, [.. Plate, Value("cornerX", 0), Value("cornerY", 0)]);
         Assert.Equal("good", (await OnPlate(objects, printer, await objects.Bar(100, 0, 0, 0, 250))).Verdict);
-        var disc = await objects.Bar(256, 0, 0, 0, 10);
+        var disc = await objects.Bar(256, 1000, 0, 0, 10);
         var near = await OnPlate(objects, printer, disc);
         Assert.Equal(("not-verified", MakingReason.NearLimit), (near.Verdict, near.Reason));
-        var lying = await Asked(objects, await Printed(objects, await objects.Bar(250, 0, 0, 0, 10), printer, (1, 0, 0)));
-        Assert.Equal(("not-verified", MakingReason.NearLimit), (lying.Plate.Verdict, lying.Plate.Reason));
         var open = await OnPlate(objects, await Printer(objects, Plate), disc);
         Assert.Equal(("not-verified", "cornerX cornerY"), (open.Verdict, string.Join(' ', open.Missing.Select(item => item.Key))));
+    }
+
+    [NativeManifoldFact]
+    public async Task A_Round_Part_That_Lies_On_Its_Side_Is_Near_The_Limit()
+    {
+        using var objects = new PlantedObjects();
+        var printer = await Printer(objects, [.. Plate, Value("cornerX", 0), Value("cornerY", 0)]);
+        var lying = await Asked(objects, await Printed(objects, await objects.Bar(250, 0, 0, 0, 10), printer, (1, 0, 0)));
+        Assert.Equal(("not-verified", MakingReason.NearLimit), (lying.Plate.Verdict, lying.Plate.Reason));
     }
 
     // Found by the review. The drawn top of a slanted bar is at 249.98 and the true one at 250.1. The drawn tip beside a round cut is above 256 and the true one is at 255.9.

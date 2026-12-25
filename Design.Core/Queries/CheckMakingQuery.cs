@@ -1,4 +1,5 @@
 using Design.Contracts;
+using Design.Contracts.Sketch;
 using Design.Values;
 
 namespace Design.Core.Queries;
@@ -19,7 +20,19 @@ public sealed record CheckMakingQuery : Query
 public sealed record MakingCheckInfo(string Verdict, IReadOnlyList<MakingLine> Lines, IReadOnlyList<PartCheck> Parts);
 
 // ADR-0615 (row B7.4, TASK-1224): one body on the plate of its printer, and its thinnest wall.
-public sealed record PartCheck(Guid BodyId, Guid? ProcessId, PlateLine Plate, WallLine Wall);
+public sealed record PartCheck(Guid BodyId, Guid? ProcessId, PlateLine Plate, WallLine Wall)
+{
+    // Row B7.10: the surfaces in the air while the part is printed. They are information and change no word. Null when nobody said that the part is made in
+    // layers or which side is down, or when its shape was not read.
+    public AirSurfaces? InAir { get; init; }
+}
+
+// The area in mm2, and each face that has a part of it, the largest first. A face that is not in the air has no entry.
+public sealed record AirSurfaces(double Area, IReadOnlyList<AirFace> Faces);
+
+// Face is the reference that GetFaces gives, so a client can mark the face. Area is only the part of the face that is in the air: a round face has the
+// facets that look down.
+public sealed record AirFace(DatumReference Face, double Area);
 
 // Length and Width are the sides of the part when it stands straight on the plate, in mm. For a round part they are those of its flat facets, and the
 // word counts the true surface. Null when nobody said which side is down.
