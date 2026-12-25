@@ -114,6 +114,13 @@ public class FitTableTests
     public void The_Word_Of_A_Gap(double? low, double? high, ValueState state, Verdict word)
         => Assert.Equal(word, new FitRange(0.07, 0.22).VerdictOf(new LowHigh(low, null, high, state)));
 
+    // ADR-0298 item 5: a size past the edge of a range by 0.000001 mm or less is on the edge.
+    [Theory]
+    [InlineData(10.0000005, 0.024, 0.08)]
+    [InlineData(10.000002, 0.029, 0.095)]
+    public void A_Size_On_An_Edge_Is_In_The_Lower_Range(double size, double center, double wide)
+        => Assert.Equal((center, wide), (FitTable.Range(FitTable.Center, size)!.Maximum, FitTable.Range(FitTable.Wide, size)!.Minimum));
+
     [Theory]
     [InlineData("H7")]
     [InlineData("H7/x6")]

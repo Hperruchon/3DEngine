@@ -27,7 +27,7 @@ affects:
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
   - Design.Tests/Fits/*.cs
 enforced-by: Design.Tests/Fits/FitTableTests.cs
-notes: Row B1.1, TASK-0659. FitCommandTests holds items 1 to 4. It adds a record to Design.Contracts, so another agent reviews it before the merge (ADR-0289).
+notes: Row B1.1, TASK-0659. FitCommandTests holds items 1 to 4. It adds a record to Design.Contracts, so another agent reviewed and accepted it (ADR-0289).
 ---
 
 # ADR-0298 — The function of a gap is a record of the Document, and its range comes from one table
@@ -46,10 +46,13 @@ its check compares each gap with one number. `docs/design/annex.md`, sections 4 
    that a touch is no fault. It holds no gap and no verdict.
 2. **The commands.** `AddFit`, `SetFit` and `RemoveFit`. `SetFit` gives each field again. `faces` is one text with 2 or 4 names, in
    the order A, B, opposite A, opposite B. A command is refused when a face is on no live body, when A and B are on one body, when an
-   opposite face is on another body than its face, or when another function has the same faces. It is also refused when a name is on two
-   live bodies, because a copy has the face names of its source. The app never chooses in silence.
+   opposite face is on another body than its face, or when another function has the same pair of faces. It is also refused when a name
+   is on two live bodies, because a copy has the face names of its source, and when a body that can have the face has a fault. The app
+   never chooses in silence. A function takes the identifier of its command, so a known identifier is refused. A `SetFit` that changes
+   nothing is refused. A `SetFit` that keeps the four faces does not look for them again.
 3. **The typed limits.** `rest` takes no limit and two faces. `never-touch` takes a minimum above 0. `lock-turn` takes a minimum and a
    maximum. Each other function takes both or none, and typed limits replace the table. Only `press` takes a limit below 0.
+   A source needs a typed limit and has at most 200 characters.
 4. **The query.** `GetFits` gives each record and the class of the standard that gives its range. It gives no gap: `CheckFits` (row
    B1.2) gives the gap and the verdict. A record stays when a face goes away, and `CheckFits` then answers "not verified".
 5. **The table.** `FitTable` in `Design.Values` holds the cells of ISO 286-1:1988 in whole micrometres. A range includes its upper
@@ -57,7 +60,8 @@ its check compares each gap with one number. `docs/design/annex.md`, sections 4 
    H11/c11 has values, and above 500 mm no class has one. A size of 0 or less is refused.
 6. **The word of a gap with two limits.** `FitRange.VerdictOf` gives the word when the parts have the limits of the drawing or of a
    catalogue: both ends inside is `good`, both ends outside is `refused`, one end outside is `depends`. A missing side or an unconfirmed
-   value is `not-verified`. A guess is `depends`.
+   value is `not-verified`. A guess is `depends`. The word is for the range only: `CheckFits` looks for
+   an overlap in one place, and it answers "not verified" for a `press` in its range, because nothing calculates the hold yet.
 
 The document file holds commands, so an old project opens with the same design.
 
@@ -80,4 +84,4 @@ function, as it does not name a screw or a contact.
 
 ## History
 
-- 2026-12-25 · TASK-0659 · Written.
+- 2026-12-25 · TASK-0659 · Written, and accepted by another agent after corrections.

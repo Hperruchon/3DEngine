@@ -88,7 +88,10 @@ public sealed record FitRange(double Minimum, double Maximum)
 {
     // The word for a gap with a low and a high side, when the two parts have the limits of the drawing or of a catalogue
     // (docs/design/registry.md, section 11.2, item 2, and case FIT-107). A drawn gap has two equal sides. A making with classes has
-    // another rule, which its row writes (B7.2). An overlap in one place is not visible here: the caller looks for it.
+    // another rule, which its row writes (B7.2).
+    //
+    // The word is for the range only. The caller looks for an overlap in one place, and a "press" in its range is "not verified" as long
+    // as no calculation gives its hold (annex.md, section 4).
     public Verdict VerdictOf(LowHigh gap)
     {
         // Section 3.2: a value that waits for a second reader decides nothing, and a guess proves nothing.

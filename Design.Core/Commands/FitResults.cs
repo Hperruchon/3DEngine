@@ -61,33 +61,35 @@ internal static class FitResults
         if (names.Length is not (2 or 4))
             return (null, $"'faces' gives {names.Length} names, and a function takes 2 or 4 (ADR-0298 item 2).");
         if (function == FitRecord.Rest && names.Length == 4)
-            return (null, "The function 'rest' takes two faces (ADR-0298 item 2).");
+            return (null, "The function 'rest' takes two faces (ADR-0298 item 3).");
 
-        var list = new List<(DatumReference Face, Guid Body)>();
+        var list = new List<DatumReference>();
         foreach (var name in names)
         {
-            var (face, body, fault) = Face(document, name.Trim());
-            if (face is null)
-                return (null, fault);
-            if (list.Any(item => item.Face == face))
+            if (Face(name.Trim()) is not { } face)
+                return (null, $"'{name.Trim()}' is not 'face:<featureId>:<element>' or 'face:<featureId>:<element>:<itemId>' (ADR-0298 item 2).");
+            if (list.Contains(face))
                 return (null, $"The face '{name.Trim()}' is in the list two times (ADR-0298 item 2).");
-            list.Add((face, body));
+            list.Add(face);
         }
 
-        if (list[0].Body == list[1].Body)
-            return (null, "The two faces are on one body, and a gap is between two bodies (ADR-0298 item 2).");
-        if (list.Count == 4 && (list[2].Body != list[0].Body || list[3].Body != list[1].Body))
-            return (null, "The third face is not on the body of the first one, or the fourth face is not on the body of the second one (ADR-0298 item 2).");
+        var fit = new FitRecord(id, function, list[0], list[1], list.ElementAtOrDefault(2), list.ElementAtOrDefault(3), minimum, maximum, source);
 
-        var fit = new FitRecord(id, function, list[0].Face, list[1].Face, list.ElementAtOrDefault(2).Face, list.ElementAtOrDefault(3).Face, minimum, maximum, source);
-        var same = FacesOf(fit);
-        return All(document).FirstOrDefault(other => other.Id != id && FacesOf(other).SetEquals(same)) is { } known
-            ? (null, $"The function '{known.Id}' already has these faces (ADR-0298 item 2).")
+        // A change that keeps the faces does not look for them again: a face that is lost, or that a copy has now, does not stop a
+        // new limit.
+        var known = All(document).FirstOrDefault(other => other.Id == id);
+        var kept = known is not null && (known.FaceA, known.FaceB, known.OppositeA, known.OppositeB) == (fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB);
+        if (!kept && BodyFault(document, list) is { } fault)
+            return (null, fault);
+
+        return All(document).FirstOrDefault(other => other.Id != id && Pairs(other).Any(pair => Pairs(fit).Any(pair.SetEquals))) is { } same
+            ? (null, $"The function '{same.Id}' already has two of these faces as a pair (ADR-0298 item 2).")
             : (fit, null);
     }
 
-    private static HashSet<DatumReference> FacesOf(FitRecord fit)
-        => new DatumReference?[] { fit.FaceA, fit.FaceB, fit.OppositeA, fit.OppositeB }.OfType<DatumReference>().ToHashSet();
+    // The pairs of faces that have a gap between them: A and B, and the two opposite faces.
+    private static IEnumerable<HashSet<DatumReference>> Pairs(FitRecord fit)
+        => fit is { OppositeA: { } a, OppositeB: { } b } ? [[fit.FaceA, fit.FaceB], [a, b]] : [[fit.FaceA, fit.FaceB]];
 
     // Item 3: the typed limits that each function takes.
     private static string? LimitFault(string function, double? minimum, double? maximum, string? source)
@@ -113,29 +115,81 @@ internal static class FitResults
         return minimum < 0 && function != FitRecord.Press ? "Only the function 'press' takes a limit below 0 (ADR-0298 item 3)." : null;
     }
 
-    // Item 2: the face of a name and its one live body. A body and its copies have the same face names, so a name on two live
-    // bodies does not say which body the person means.
-    private static (DatumReference? Face, Guid Body, string? Fault) Face(Document document, string name)
+    private static DatumReference? Face(string name)
     {
         var parts = name.Split(':');
-        Guid? item = null;
-        if (parts.Length == 4 && Guid.TryParse(parts[3], out var parsed))
-            item = parsed;
-        if (parts.Length is not (3 or 4) || parts[0] != "face" || !Guid.TryParse(parts[1], out var feature) || parts[2].Length == 0 || (parts.Length == 4 && item is null))
-            return (null, default, $"'{name}' is not 'face:<featureId>:<element>' or 'face:<featureId>:<element>:<itemId>' (ADR-0298 item 2).");
+        if (parts.Length is not (3 or 4) || parts[0] != "face" || !Guid.TryParse(parts[1], out var feature) || parts[2].Length == 0)
+            return null;
+        if (parts.Length == 3)
+            return new DatumReference(feature, parts[2], null);
+        return Guid.TryParse(parts[3], out var item) ? new DatumReference(feature, parts[2], item) : null;
+    }
 
-        var tag = new FaceTag(feature, parts[2], item);
-        var list = FeatureList.Of(document);
-        var bodies = document.Bodies
-            .Where(body => Dependants.Chain(list, body.Handle.Id).Any(step => step == feature || list.Creator(step) is AddInstanceCommand or AddPatternCommand))
-            .Where(body => MeasureTarget.SolidOf(document, body.Handle.Id).Solid?.Polygons.Any(polygon => polygon.Tag == tag) == true)
-            .Select(body => body.Handle.Id)
-            .ToList();
-        return bodies.Count switch
+    // Item 2: A and B are on two bodies, and each opposite face is on the body of its face.
+    private static string? BodyFault(Document document, IReadOnlyList<DatumReference> faces)
+    {
+        var bodies = new List<Guid>();
+        foreach (var face in faces)
         {
-            1 => (new DatumReference(feature, parts[2], item), bodies[0], null),
-            0 => (null, default, $"No live body has the face '{name}'. A body of an STL file has no named face (ADR-0298 item 2)."),
-            _ => (null, default, $"{bodies.Count} live bodies have the face '{name}', because one is a copy of the other, so the name does not give one body (ADR-0298 item 2)."),
+            var (body, fault) = BodyOf(document, face);
+            if (fault is not null)
+                return fault;
+            bodies.Add(body);
+        }
+
+        if (bodies[0] == bodies[1])
+            return "The two faces are on one body, and a gap is between two bodies (ADR-0298 item 2).";
+        return bodies.Count == 4 && (bodies[2] != bodies[0] || bodies[3] != bodies[1])
+            ? "The third face is not on the body of the first one, or the fourth face is not on the body of the second one (ADR-0298 item 2)."
+            : null;
+    }
+
+    // Item 2: the one live body of a face. A body and its copies have the same face names, so a name on two live bodies does not say
+    // which body the person means. A body of the feature that has no solid now could have the face, so it stops the search.
+    private static (Guid Body, string? Fault) BodyOf(Document document, DatumReference face)
+    {
+        var tag = new FaceTag(face.FeatureId, face.Element, face.ItemId);
+        var name = $"face:{tag.Feature}:{tag.Element}{(tag.Item is { } item ? ":" + item : "")}";
+        var list = FeatureList.Of(document);
+        var found = new List<Guid>();
+        foreach (var body in document.Bodies.Where(body => body.Kind != ImportStlCommandHandler.MeshKind && CanHold(list, body.Handle.Id, face.FeatureId)))
+        {
+            var (solid, error) = MeasureTarget.SolidOf(document, body.Handle.Id);
+            if (solid is null)
+                return (default, $"The body '{body.Handle.Id}' can have the face '{name}', and its faces cannot be read: {error!.Message}");
+            if (solid.Polygons.Any(polygon => polygon.Tag == tag))
+                found.Add(body.Handle.Id);
+        }
+
+        return found.Count switch
+        {
+            1 => (found[0], null),
+            0 => (default, $"No live body has the face '{name}'. A body of an STL file has no named face (ADR-0298 item 2)."),
+            _ => (default, $"{found.Count} live bodies have the face '{name}', because one is a copy of the other, so the name does not give one body (ADR-0298 item 2)."),
         };
+    }
+
+    // True when the feature is a step of the body, or a step of the source that the body is a copy of. A copy follows its source, so
+    // the walk goes to the last step of the source first.
+    private static bool CanHold(FeatureList list, Guid body, Guid feature)
+    {
+        var open = new Stack<Guid>([body]);
+        var seen = new HashSet<Guid>();
+        while (open.TryPop(out var step))
+        {
+            if (step == feature)
+                return true;
+            if (!seen.Add(step) || list.Creator(step) is not { } creator)
+                continue;
+            foreach (var operand in FeatureList.Operands(creator))
+                open.Push(operand);
+            if (((creator as AddInstanceCommand)?.SourceId ?? (creator as AddPatternCommand)?.SourceId) is not { } source)
+                continue;
+            open.Push(source);
+            while (list.Consumer(source) is { } consumer && FeatureList.Creates(consumer) && !seen.Contains(consumer.CommandId))
+                open.Push(source = consumer.CommandId);
+        }
+
+        return false;
     }
 }

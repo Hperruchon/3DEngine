@@ -87,3 +87,4 @@ The Document holds the function of the gap between two faces, and one table give
 ## Progress
 
 - 2026-12-25: opened on the branch `b1-1-functions`, from main at v0.656. The record, the commands, the query, the table and ADR-0298.
+- 2026-12-25: the review of another agent is corrected. It accepts ADR-0298.

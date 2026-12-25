@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Fits;
+using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
@@ -7,15 +8,17 @@ using Design.Core.Geometry;
 using Design.Core.Hosting;
 using Design.Core.Persistence;
 using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Tests.Geometry;
 
 namespace Design.Tests.Fits;
 
 // ADR-0298 items 1 to 4 (row B1.1, TASK-0659): the function of a gap in the Document. The scene is a box A and a box B.
 public sealed class FitCommandTests
 {
-    private static async Task<(DocumentSession Session, Guid A, Guid B)> Scene(string? path = null)
+    private static async Task<(DocumentSession Session, Guid A, Guid B)> Scene(string? path = null, IGeometryBackend? backend = null)
     {
-        var session = new DocumentSession(DesignHosting.CreateDefault(new InProcessMeshBackend()));
+        var session = new DocumentSession(DesignHosting.CreateDefault(backend ?? new InProcessMeshBackend()));
         if (path is not null)
             DocumentFile.Create(session, path);
         return (session, await Box(session, 10), await Box(session, 8));
@@ -169,7 +172,8 @@ public sealed class FitCommandTests
         var (session, a, b) = await Scene();
         await Refused(session, Slide(a, b) with { Function = FitRecord.Rest }, DiagnosticCodes.FitInvalid, "takes two faces");
         var id = await Applied(session, Slide(a, b), "fitId");
-        await Refused(session, new AddFitCommand { Function = FitRecord.Center, Faces = $"face:{b}:-x,face:{a}:+x,face:{b}:+x,face:{a}:-x" }, DiagnosticCodes.FitInvalid, "already has these faces");
+        await Refused(session, new AddFitCommand { Function = FitRecord.Center, Faces = $"face:{b}:-x,face:{a}:+x,face:{b}:+x,face:{a}:-x" }, DiagnosticCodes.FitInvalid, "as a pair");
+        await Refused(session, new AddFitCommand { Function = FitRecord.Rest, Faces = $"face:{b}:+x,face:{a}:-x" }, DiagnosticCodes.FitInvalid, "as a pair");
         await Refused(session, Set(id, Slide(a, b)), DiagnosticCodes.FitInvalid, "changes nothing");
         await Refused(session, Set(id, Slide(a, b) with { Function = "glide" }), DiagnosticCodes.FitInvalid, "is not in the list");
         await Refused(session, Set(a, Slide(a, b)), DiagnosticCodes.FitNotFound, a.ToString());
@@ -190,5 +194,32 @@ public sealed class FitCommandTests
         var (session, a, b) = await Scene();
         await Applied(session, new AddInstanceCommand { SourceId = a, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 50, Dy = 0, Dz = 0 });
         await Refused(session, Slide(a, b), DiagnosticCodes.FitInvalid, "2 live bodies");
+    }
+
+    // A copy that comes after the function does not stop a new limit, but the function cannot go to other faces of the two bodies.
+    [Fact]
+    public async Task A_Change_That_Keeps_The_Faces_Does_Not_Look_For_Them_Again()
+    {
+        var (session, a, b) = await Scene();
+        var id = await Applied(session, Slide(a, b), "fitId");
+        await Applied(session, new AddInstanceCommand { SourceId = a, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 50, Dy = 0, Dz = 0 });
+        await Applied(session, Set(id, Slide(a, b) with { Minimum = 0.1, Maximum = 0.2 }));
+        Assert.Equal(0.2, Assert.Single(await Fits(session)).Fit.Maximum);
+        await Refused(session, Set(id, new AddFitCommand { Function = FitRecord.Rest, Faces = $"face:{a}:+z,face:{b}:-z" }), DiagnosticCodes.FitInvalid, "2 live bodies");
+    }
+
+    // A source with a fault has no faces to read. The function does not go to its independent copy in silence.
+    [NativeManifoldFact]
+    public async Task A_Body_With_A_Fault_Stops_The_Search()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var (session, a, b) = await Scene(backend: backend);
+        var tool = await Box(session, 4);
+        var cut = await Applied(session, new SubtractCommand { MinuendBodyId = a, SubtrahendBodyId = tool }, "bodyId");
+        var copy = await Applied(session, new AddInstanceCommand { SourceId = cut, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 50, Dy = 0, Dz = 0 }, "bodyId");
+        await Applied(session, new MakeIndependentCommand { BodyId = copy });
+        await Applied(session, new SetBoxSizeCommand { BoxId = tool, SizeX = 20, SizeY = 20, SizeZ = 20 });
+        Assert.NotNull(await session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == cut).Fault));
+        await Refused(session, Slide(a, b), DiagnosticCodes.FitInvalid, "cannot be read");
     }
 }
