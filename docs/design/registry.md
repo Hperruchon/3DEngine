@@ -443,7 +443,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `GetCutList`, `GetDrillList` | autres §4 | B15.9 |
 | `GetCutPlan` | stockId, sawWidth | B15.10 |
 | `GetInertia` | mass, centre, inertia, low and high | S3.1. S2.2 makes only the function of the module. Reason: S2.2 comes before B2.1, so the unit kinds do not exist yet |
-| `CheckBending` | resistance A8 | S4.1 |
+| `CheckBending` | resistance A8, with one held face and no `materialId` (ADR-0803) | S4.1 |
 | `GetThinZones` | faces, kind, sizes | S4.2 |
 | `CheckStrength` | the whole part, for one saved question | S8.10 |
 | `GetMotors`, `GetSprings`, `GetTransmissions` | the records with their values in effect | S3.2 |
@@ -552,7 +552,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `HARDWARE` | `E-HARDWARE-ID-IN-USE`, `E-HARDWARE-NOT-FOUND`, `E-HARDWARE-INVALID` | B11.4 |
 | `CUT` | `E-CUT-INVALID`, `E-CUT-NOT-FOUND` | B11.6 |
 | `FASTENING` | `E-FASTENING-ID-IN-USE`, `E-FASTENING-NOT-FOUND`, `E-FASTENING-INVALID` | B11.6 |
-| `CHECK` [REPO] | `E-CHECK-TOOL-INVALID` | B11.14 |
+| `CHECK` [REPO] | `E-CHECK-FORCE-INVALID` (S4.1), `E-CHECK-TOOL-INVALID` (B11.14) | see cell |
 | `PLAN` | `E-PLAN-ID-IN-USE`, `E-PLAN-NOT-FOUND`, `E-PLAN-INVALID` | B11.17 |
 | `STOCK` | `E-STOCK-INVALID`, `E-STOCK-NOT-FOUND`, `E-STOCK-IN-USE` | B15.7 |
 | `MOTOR` | `E-MOTOR-JOINT-KIND`, `E-MOTOR-JOINT-TAKEN`, `E-MOTOR-NOT-FOUND` | S3.2 |
@@ -592,7 +592,7 @@ A kind has one fixed unit. A new kind changes the list in `SchemaEndpointGateTes
 | Kind | Unit | First package that uses it |
 |---|---|---|
 | `mass`, `force`, `ratio` | g, N, 1 | B5.6 |
-| `pressure` | MPa | S4.1 |
+| `pressure` | MPa | S8.10 |
 | `density`, `inertia` | kg/m3, kg.m2 | S3.1 |
 | `time` | s | S3.3 |
 | `torque`, `speed`, `turn-speed` | N.m, mm/s, turns a minute | S3.6 |

@@ -20,6 +20,7 @@ affects:
   - Design.Core/Queries/CheckFitsQueryHandler.cs
   - Design.Core/Analysis/ICalculationHandler.cs
   - Design.Core/Queries/GetWallRangeQueryHandler.cs
+  - Design.Core/Queries/CheckBendingQueryHandler.cs
 enforced-by: Design.Tests/Queries/SplitQueryTests.cs
 notes: Phase P0.248, TASK-0616. Finding E275 of the codebase review of 2026-12-18. The owner, 2026-12-20, Q2 A.
 ---
@@ -86,3 +87,4 @@ is. The part in the section still builds each solid that the cache of the kernel
 - 2026-12-25 · TASK-0660 · `CheckFits` (ADR-0299) has the two parts too.
 - 2026-12-25 · TASK-1206 · No change of a decision. The long form of a query (ADR-0605 item 1) has the same two parts, so the affects field names its file.
 - 2026-12-25 · TASK-0663 · `GetWallRange` (ADR-0302) has the two parts too.
+- 2026-12-25 · TASK-1617 · The query CheckBending (row S4.1) has the two parts of item 4.

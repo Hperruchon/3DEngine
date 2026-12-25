@@ -3,8 +3,8 @@ using Design.Values;
 namespace Design.Mechanics.Bars;
 
 // A cut across a bar: the area that resists the shear, the second moment for the direction of the force, and the distance from the
-// centre to the farthest fibre in this direction. Only a rectangle can make one today. A T with a wide thin flange bends more than the
-// law says, so row S4.1 checks the flange before it makes another section (docs/design/sheets/resistance.md, A7).
+// centre to the farthest fibre in this direction. A rectangle makes one here, and Section makes one of any other shape. The width and the
+// thickness say how fast the bar changes.
 public sealed class BarSection
 {
     public LowHigh ShearAreaMm2 { get; }
@@ -13,16 +13,36 @@ public sealed class BarSection
 
     public LowHigh FarthestFibreMm { get; }
 
+    internal LowHigh WidthMm { get; }
+
+    internal LowHigh ThicknessMm { get; }
+
+    internal BarSection(LowHigh shearAreaMm2, LowHigh secondMomentMm4, LowHigh farthestFibreMm, LowHigh widthMm, LowHigh thicknessMm)
+        => (ShearAreaMm2, SecondMomentMm4, FarthestFibreMm, WidthMm, ThicknessMm) = (shearAreaMm2, secondMomentMm4, farthestFibreMm, widthMm, thicknessMm);
+
     // 5/6 of the area of a rectangle resists the shear. This is the factor 1.2 of the sheet.
-    private BarSection(LowHigh widthMm, LowHigh thicknessMm)
+    public static BarSection Rectangle(LowHigh widthMm, LowHigh thicknessMm)
     {
         var area = widthMm.Times(thicknessMm);
-        ShearAreaMm2 = area.Times(LowHigh.Exact(5)).DividedBy(LowHigh.Exact(6));
-        SecondMomentMm4 = area.Times(thicknessMm).Times(thicknessMm).DividedBy(LowHigh.Exact(12));
-        FarthestFibreMm = thicknessMm.DividedBy(LowHigh.Exact(2));
+        return new(
+            area.Times(LowHigh.Exact(5)).DividedBy(LowHigh.Exact(6)),
+            area.Times(thicknessMm).Times(thicknessMm).DividedBy(LowHigh.Exact(12)),
+            thicknessMm.DividedBy(LowHigh.Exact(2)),
+            widthMm,
+            thicknessMm);
     }
 
-    public static BarSection Rectangle(LowHigh widthMm, LowHigh thicknessMm) => new(widthMm, thicknessMm);
+    // The first section, with the sides of each section near it. So a neck between two planes of the sum is in the sum.
+    internal static BarSection Around(IReadOnlyList<BarSection> near)
+    {
+        LowHigh Sides(Func<BarSection, LowHigh> number)
+        {
+            var all = near.Select(number).ToList();
+            return new(all.Any(one => one.Low is null) ? null : all.Min(one => one.Low), all[0].Value,
+                all.Any(one => one.High is null) ? null : all.Max(one => one.High), all.Min(one => one.State));
+        }
+        return new(Sides(one => one.ShearAreaMm2), Sides(one => one.SecondMomentMm4), Sides(one => one.FarthestFibreMm), near[0].WidthMm, near[0].ThicknessMm);
+    }
 }
 
 // How far the free end moves because the bar bends and because it shears, and the largest stress of a fibre along the bar. The person
@@ -104,12 +124,10 @@ public static class Bar
     // The largest change of the thickness and of the width from one section to the next, on the low sides and on the high sides.
     private static double? Change(BarSection a, BarSection b)
     {
-        static double? Width(double? moment, double? fibre) => 1.5 * moment / (fibre * fibre * fibre);
         double?[] changes =
         [
-            2 * (a.FarthestFibreMm.Low - b.FarthestFibreMm.Low), 2 * (a.FarthestFibreMm.High - b.FarthestFibreMm.High),
-            Width(a.SecondMomentMm4.Low, a.FarthestFibreMm.Low) - Width(b.SecondMomentMm4.Low, b.FarthestFibreMm.Low),
-            Width(a.SecondMomentMm4.High, a.FarthestFibreMm.High) - Width(b.SecondMomentMm4.High, b.FarthestFibreMm.High),
+            a.ThicknessMm.Low - b.ThicknessMm.Low, a.ThicknessMm.High - b.ThicknessMm.High,
+            a.WidthMm.Low - b.WidthMm.Low, a.WidthMm.High - b.WidthMm.High,
         ];
         return changes.Contains(null) ? null : changes.Max(change => Math.Abs(change!.Value));
     }
