@@ -12,7 +12,7 @@ affects:
   - eng/lane/**
   - docs/design/order.md
   - docs/design/lane/**
-enforced-by: Engine.Tests/Pipeline/LaneToolTests.cs
+enforced-by: Design.Tests/Pipeline/LaneToolTests.cs
 notes: Phase P0.271, TASK-0640; items 2, 3, 4 and 6 of P0.291, TASK-0642. The owner gave the go on 2026-12-24. Governance only.
 ---
 

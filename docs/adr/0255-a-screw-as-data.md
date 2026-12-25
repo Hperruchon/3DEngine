@@ -9,26 +9,26 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/Fasteners/ScrewRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/Fasteners/ScrewTable.cs
-  - Engine.Core/Fasteners/ScrewPlace.cs
-  - Engine.Core/Commands/AddScrewCommand.cs
-  - Engine.Core/Commands/AddScrewCommandHandler.cs
-  - Engine.Core/Commands/RemoveScrewCommand.cs
-  - Engine.Core/Commands/RemoveScrewCommandHandler.cs
-  - Engine.Core/Queries/GetScrewsQuery.cs
-  - Engine.Core/Queries/GetScrewsQueryHandler.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/ScrewTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/ScrewTests.cs
+  - Design.Contracts/Fasteners/ScrewRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/Fasteners/ScrewTable.cs
+  - Design.Core/Fasteners/ScrewPlace.cs
+  - Design.Core/Commands/AddScrewCommand.cs
+  - Design.Core/Commands/AddScrewCommandHandler.cs
+  - Design.Core/Commands/RemoveScrewCommand.cs
+  - Design.Core/Commands/RemoveScrewCommandHandler.cs
+  - Design.Core/Queries/GetScrewsQuery.cs
+  - Design.Core/Queries/GetScrewsQueryHandler.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/ScrewTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/ScrewTests.cs
 notes: Row P19, TASK-0571. The owner took the recommended option A of Q3, Q4 and Q5 on 2026-12-18 ("All a"); ADR-0254 gives the questions.
 ---
 
@@ -40,7 +40,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Row P19 asks for a screw as data in the Document: a standard, a size, a pitch, a length and a head, on an axis (ADR-0157). Row
 K18 then checks a screw: the bodies that its axis crosses, the class of each hole, the engagement, the seat and the tip. A new
-record changes the public shape of `Engine.Contracts`, so the session asked the owner on 2026-12-18 (ADR-0254, Context). The
+record changes the public shape of `Design.Contracts`, so the session asked the owner on 2026-12-18 (ADR-0254, Context). The
 owner answered "All a":
 
 - Q3 A: a screw sits on the axis of a cylinder face (a hole), and the face of the seat of the head gives its place on the axis.
@@ -92,7 +92,7 @@ and the moves of a body. `GetConnectors` gives a cylinder axis only for a body o
 **Good:** the Document holds its screws, a screw follows its body, and K18 can read the table, the axis and the tip.
 
 **Bad:**
-- `Engine.Contracts` changes: a new record, two lists of `CommandHandlerResult` and a list of the Document. Each host that reads
+- `Design.Contracts` changes: a new record, two lists of `CommandHandlerResult` and a list of the Document. Each host that reads
   the events gets two more kinds.
 - The values of the table come from public data sheets of the standards (Westfield Fasteners, Boellhoff and Engineers Edge),
   not from the purchased standards. ISO 7380-1:2022 and ISO 10642:2026 are newer editions. A check against the purchased

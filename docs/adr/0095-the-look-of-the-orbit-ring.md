@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0081', '0086']
 amended-by: ['0108']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0095 — The ring has the look of the orbit of the render, with a guide, icons and a caption

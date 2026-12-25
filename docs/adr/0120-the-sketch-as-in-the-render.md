@@ -9,18 +9,18 @@ superseded-by: []
 amends: ['0085', '0086', '0097', '0098']
 amended-by: []
 affects:
-  - 3DEngine.App/HistorySteps.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.ImageTests/SketchRenderTests.cs
-enforced-by: 3DEngine.ImageTests/SketchRenderTests.cs
+  - Client.App/HistorySteps.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/SketchOverlay.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App.Tests/SketchRenderTests.cs
+enforced-by: Client.App.Tests/SketchRenderTests.cs
 ---
 
 # ADR-0120 — The rows of a sketch are its constraints and the body it makes, its ring holds Next point and Extrude, and its plate has a label

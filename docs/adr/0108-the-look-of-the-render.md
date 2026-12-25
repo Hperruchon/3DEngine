@@ -9,20 +9,20 @@ superseded-by: []
 amends: ['0078', '0081', '0092', '0095', '0098', '0113']
 amended-by: ['0150', '0186', '0229']
 affects:
-  - 3DEngine.App/Ui/Theme.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/ThemeTests.cs
-  - 3DEngine.ImageTests/CommandLineTests.cs
-  - 3DEngine.ImageTests/RingImageTests.cs
-  - 3DEngine.ImageTests/EdgeValueImageTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: 3DEngine.ImageTests/ThemeTests.cs
+  - Client.App/Ui/Theme.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/ThemeTests.cs
+  - Client.App.Tests/CommandLineTests.cs
+  - Client.App.Tests/RingImageTests.cs
+  - Client.App.Tests/EdgeValueImageTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Client.App.Tests/ThemeTests.cs
 ---
 
 # ADR-0108 — The window has the look of the render, an almost black ground and outlined controls with no fill

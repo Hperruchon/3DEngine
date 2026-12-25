@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0106']
 amended-by: []
 affects:
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine.ImageTests/ProjectPathTests.cs
-  - 3DEngine.ImageTests/StlOpenTests.cs
-enforced-by: 3DEngine.ImageTests/ProjectPathTests.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App.Tests/ProjectPathTests.cs
+  - Client.App.Tests/StlOpenTests.cs
+enforced-by: Client.App.Tests/ProjectPathTests.cs
 ---
 
 # ADR-0224 — "Open project..." shows project files only, an STL file goes to "Import STL...", and a failed open says what to do

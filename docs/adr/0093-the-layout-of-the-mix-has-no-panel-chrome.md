@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0080']
 amended-by: ['0099', '0100', '0113', '0124', '0127', '0174', '0229']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-enforced-by: 3DEngine.ImageTests/FixedControlsTests.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.cs
+enforced-by: Client.App.Tests/FixedControlsTests.cs
 ---
 
 # ADR-0093 — The layout of the mix has a top bar, a panel with no chrome and a status line at the lower right

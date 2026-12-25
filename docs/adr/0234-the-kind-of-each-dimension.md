@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0056', '0125']
 amended-by: []
 affects:
-  - 3DEngine.Core/Measuring/Dimensions.cs
-  - 3DEngine.Core/Measuring/Gaps.cs
-  - 3DEngine.App/DimensionOverlay.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.Tests/DimensionsTests.cs
-  - 3DEngine.Tests/GapsTests.cs
-  - 3DEngine.ImageTests/DimensionKindTests.cs
-  - 3DEngine.ImageTests/DimensionLabelsTests.cs
-  - 3DEngine.ImageTests/DimensionOverlayTests.cs
-enforced-by: 3DEngine.ImageTests/DimensionKindTests.cs
+  - Client.Core/Measuring/Dimensions.cs
+  - Client.Core/Measuring/Gaps.cs
+  - Client.App/DimensionOverlay.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.Core.Tests/DimensionsTests.cs
+  - Client.Core.Tests/GapsTests.cs
+  - Client.App.Tests/DimensionKindTests.cs
+  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/DimensionOverlayTests.cs
+enforced-by: Client.App.Tests/DimensionKindTests.cs
 notes: R40. The review of the owner on the PC, item 8, and ADR-0213 give the row; G12 item 4 A of 2026-12-06 keeps the kind out of the Document; the owner took the recommended option of three questions on 2026-12-11.
 ---
 

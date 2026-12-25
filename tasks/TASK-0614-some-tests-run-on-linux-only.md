@@ -10,8 +10,8 @@ writes:
   create:
     - tasks/TASK-0614-some-tests-run-on-linux-only.md
     - docs/adr/0275-some-tests-run-on-linux-only.md
-    - Engine.Tests/OneSystem.cs
-    - Engine.Tests/Governance/OneSystemListTests.cs
+    - Design.Tests/OneSystem.cs
+    - Design.Tests/Governance/OneSystemListTests.cs
   modify:
     - tasks/TASK-0614-some-tests-run-on-linux-only.md
     - tasks/TASK-0613-the-cache-of-the-bus-in-adr-0006.md
@@ -20,18 +20,18 @@ writes:
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
     - .github/workflows/ci.yml
-    - Engine.Tests/Pipeline/TestStepTests.cs
-    - Engine.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
-    - Engine.Tests/Assembly/BookcaseScenarioTests.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - Engine.Tests/Drawing/SectionCutTests.cs
-    - Engine.Tests/Http/PoseSequenceTests.cs
-    - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
-    - Engine.Tests/Queries/MeasureQueryTests.cs
-    - Engine.Tests/Scenarios/ScenarioHarnessTests.cs
+    - Design.Tests/Pipeline/TestStepTests.cs
+    - Design.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
+    - Design.Tests/Assembly/BookcaseScenarioTests.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Design.Tests/Drawing/SectionCutTests.cs
+    - Design.Tests/Http/PoseSequenceTests.cs
+    - Design.Tests/Queries/CheckInterferenceQueryTests.cs
+    - Design.Tests/Queries/MeasureQueryTests.cs
+    - Design.Tests/Scenarios/ScenarioHarnessTests.cs
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-0614 — The gates of the repository and the slowest tests of the engine run on Linux only
@@ -51,7 +51,7 @@ The jobs of Windows and macOS finish sooner, and a session waits less after a me
 
 1. The filter of the step "Test" off Linux, the trait on eight members, and `OneSystem`.
 2. `OneSystemListTests`, and the change of `TestStepTests` for the one use of the system.
-3. The two counts of `Engine.Tests` in the test floor.
+3. The two counts of `Design.Tests` in the test floor.
 4. ADR-0275, with the rule of the wait of a session (item 4).
 
 ## Scope (out)

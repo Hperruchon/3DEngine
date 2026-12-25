@@ -10,7 +10,7 @@ amends: ['0126', '0157']
 amended-by: ['0288', '0600']
 affects:
   - docs/CHARTER.md
-enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
+enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.210, TASK-0511. The owner answered "Q1-Q13 all A" on 2026-12-04. Governance only. Each row opens its own ADR when it changes the Document or the contract.
 ---
 
@@ -42,11 +42,11 @@ The owner answered "Q1-Q13 all A" on 2026-12-04.
 1. **We write the geometry, the kinematics and the physics of a motion ourselves (ADR-0288 item 4).** Until 2026-12-23 this item
    gave the physics to a free external program (Q7 A), and the name of this file still says so. No other program calculates a
    result of a simulation in the app. Until the first package of motion ships, the engine computes no force, no time, no dynamics
-   and no stress. The engine still writes an export file in an open format, for a person or another program. Code of `Engine.*`
+   and no stress. The engine still writes an export file in an open format, for a person or another program. Code of `Design.*`
    starts no external program.
-   In this sentence `Engine.*` means the engine code of `CLAUDE.md`, which "knows nothing about processes":
-   `Engine.Contracts`, `Engine.Core`, `Engine.Kernel` and `Engine.Geometry.Manifold`. A client (`Engine.Cli`), a host
-   (`Engine.Api.Http.Server`) and the tests (`Engine.Tests`, which start `git` and `node` today) are not engine code. This
+   In this sentence `Design.*` means the engine code of `CLAUDE.md`, which "knows nothing about processes":
+   `Design.Contracts`, `Design.Core`, `Design.Kernel` and `Design.Geometry.Manifold`. A client (`Design.Cli`), a host
+   (`Design.Api.Http.Server`) and the tests (`Design.Tests`, which start `git` and `node` today) are not engine code. This
    is the reading of the session, and the owner can change it.
    The result of a simulation stays outside the log (promise 1 of `docs/CHARTER.md`). The first package of motion and the first
    package of strength each write their own decision before their code. This amends ADR-0126 item 1.

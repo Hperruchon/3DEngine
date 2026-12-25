@@ -26,7 +26,7 @@ session read the log of the phone through `adb`. The session ran no probe of the
   closed), and steps 8, 13, 14, 15 and 16 passed (R-0097 closed). Step 13 found a fault, and TASK-0611 corrected it in the
   range: after Back in the picker the home screen of "Start" had no way back. **[Observed]**
 - **The jobs of Windows and macOS are shorter.** By the answer Q1 A of the owner (ADR-0275), the gates of the repository and
-  eight slow members of `Engine.Tests` run on Linux only. The job of Windows took 3.1 minutes against 6.3, and the job of macOS
+  eight slow members of `Design.Tests` run on Linux only. The job of Windows took 3.1 minutes against 6.3, and the job of macOS
   4.4 against 7.0 (runs 50558492655 and 50535868171). **[Observed]**
 - **The owner chose the corrections of four open findings.** On 2026-12-20 the owner took A for E275, E21, E13 and E19. This
   review records the answers; section 6 gives the order. **[Observed]**
@@ -34,7 +34,7 @@ session read the log of the phone through `adb`. The session ran no probe of the
   **[Observed]**
 - **The ledger gave a wrong count of the low findings.** The entries v0.592 to v0.598 gave 20 low findings; the true count was
   18 from v0.591 on. This review gives the true count. **[Observed]**
-- **No new transcendental function came in the code of `Engine.*`.** `DeterminismCallGateTests` passes. **[Observed]**
+- **No new transcendental function came in the code of `Design.*`.** `DeterminismCallGateTests` passes. **[Observed]**
 - **Each merge to `main` of the range has a green run,** except the merge of this commit, whose run follows. Two branch runs
   failed at attempt 1: 50505350122 (a pipe of the script of the emulator, TASK-0604) and 50534133674 (the count of the image
   tests off Linux, TASK-0611); the next commit of each branch corrected it. **[Observed]**
@@ -49,10 +49,10 @@ the last review reads each file through `git show` at one commit.
 |---|---|---|
 | Projects in the solution | 19 | `.csproj` lines in `3DEngine.sln`. The last review gave 19. |
 | Production source lines | 79,406 (559 files) | Each tracked `.cs` and `.razor` file outside the four test projects. The last review gave 79,289 in 559 files. |
-| Test source lines | 94,437: Engine.Tests (58,222 in 243 files), 3DEngine.Tests (4,422 in 26 files), 3DEngine.ImageTests (31,727 in 136 files) and 3DEngine.VisionTests (66 in 1 file) | The four test projects. The last review gave 93,965. |
-| Tests | 4,086 | `dotnet test` of the solution on Windows at the tree of P0.247, which this commit merges with no change: 2,464, 405, 1,214 and 3 passed, 0 failed, 4 skipped in `Engine.Tests`. Off Linux the pipeline runs 1,799 of `Engine.Tests` (ADR-0275). The last review gave 4,068. |
+| Test source lines | 94,437: Design.Tests (58,222 in 243 files), Client.Core.Tests (4,422 in 26 files), Client.App.Tests (31,727 in 136 files) and Client.OpenCv.Tests (66 in 1 file) | The four test projects. The last review gave 93,965. |
+| Tests | 4,086 | `dotnet test` of the solution on Windows at the tree of P0.247, which this commit merges with no change: 2,464, 405, 1,214 and 3 passed, 0 failed, 4 skipped in `Design.Tests`. Off Linux the pipeline runs 1,799 of `Design.Tests` (ADR-0275). The last review gave 4,068. |
 | Gate classes | 24 | Tracked files whose name ends in `GateTests.cs`. `eng/repo-gates` gives 553 runs of 184 checks, 0 failed. The last review gave 24, and 553 runs of 184 checks. |
-| Build warnings (clean build) | 0 | `dotnet build 3DEngine.sln --no-incremental`: 0 warnings, 0 errors, on the tree of P0.247. `3DEngine.Android` built with 0 warnings for the runs of the phone (TASK-0610, TASK-0611). |
+| Build warnings (clean build) | 0 | `dotnet build 3DEngine.sln --no-incremental`: 0 warnings, 0 errors, on the tree of P0.247. `Client.Android` built with 0 warnings for the runs of the phone (TASK-0610, TASK-0611). |
 | Open register entries | 9 | Section "Open" of `docs/register.md`. The limit is 15. The last review gave 11. |
 | ADRs | 266 | `docs/adr/0001` to `0061` and `0070` to `0275`, with 0003 and 0011 in `docs/adr/archive/`. In force: 264 (110 accepted, 154 amended). None is proposed. The last review gave 264. |
 | Lines in the rule files | 5,526 | The ten rule files of `docs/reviews/2026-09-25-rules-review.md`, section 1, that still exist, counted with the method of that section. The last review gave 5,480. |
@@ -90,7 +90,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **E17** — Closed by the owner. On 2026-11-30 the owner answered "Accept, keep it loud" (TASK-0506, P0.205, v0.488): an
   exception of a handler leaves the bus as a defect to correct, and ADR-0006 records it in its text and its History. Register
   entry R-0028 now names E13 only. The routes of the fork of P27 keep this behaviour. **[Observed]**
-- **E18** — Fixed for the sinks of `Engine.*` (TASK-0140, v0.141) and of the desktop host (T118, TASK-0150, v0.154). TASK-0140,
+- **E18** — Fixed for the sinks of `Design.*` (TASK-0140, v0.141) and of the desktop host (T118, TASK-0150, v0.154). TASK-0140,
   v0.141. No change.
 - **E19** — Open. No change in the code. The owner chose on 2026-12-20 (answer Q5 A, recorded by this review): a read of the
   session gets a read-only view of the Document. **[Observed]**
@@ -116,7 +116,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **E37** — Fixed. TASK-0137, v0.138. No change.
 - **E38** — Fixed. TASK-0138, v0.139. No change.
 - **E39** — Fixed. TASK-0507 (P0.206), v0.489, ADR-0204 item 6: `BackendChoice` is the one choice of the backend, and the
-  command line, `Engine.Api.Http.Server`, the desktop host and the phone host call it. Outside the tests, only `BackendChoice.cs`
+  command line, `Design.Api.Http.Server`, the desktop host and the phone host call it. Outside the tests, only `BackendChoice.cs`
   and `ManifoldGeometryBackend.cs` name `IsNativeAvailable`. `BackendSelectionTests` holds it. **[Observed]** by reviewer B and a
   search of the session.
 - **E40** — Fixed. TASK-0058, v0.56. No change.
@@ -138,7 +138,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **E56** — Fixed. TASK-0062, v0.62. No change.
 - **E57** — Fixed. A read at `5cfc55a5` finds each part corrected: ADR-0019 line 96 says that TASK-0054 mounted the library in
   the desktop (TASK-0062 corrected the paragraph) and names no section "Deployment topology"; the comment of
-  `Engine.Tests/Http/DesktopSurfaceTests.cs` names TASK-0054 as done; `3DEngine.ImageTests/ProjectPathTests.cs` calls
+  `Design.Tests/Http/DesktopSurfaceTests.cs` names TASK-0054 as done; `Client.App.Tests/ProjectPathTests.cs` calls
   `DesktopSurface.Start`; register entry R-0039 closed on 2026-11-09. The ledger entry v0.469 named `DesktopSessionTests` for the
   call, which is not correct. **[Observed]**
 - **E58** — Fixed. TASK-0067, v0.76. No change.
@@ -187,8 +187,8 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T2** — Fixed. TASK-0321, v0.304. `CommandBusBackendFailureTests` holds a backend that throws through the command bus.
 - **T3** — Fixed. TASK-0047, v0.42. No change.
 - **T4** — Fixed. TASK-0451 (P0.181), v0.435. The dispatch gate reads each host of the classes of `DependencyDirectionGateTests`
-  (`HostProjects`, `Engine.Tests/Hosting/DispatchSurfaceGateTests.cs` line 24), the desktop host `3DEngine` and the phone host
-  `3DEngine.Android` too. The two injections of a command name in those hosts fail the gate (TASK-0451, rows T4-disp-a and
+  (`HostProjects`, `Design.Tests/Hosting/DispatchSurfaceGateTests.cs` line 24), the desktop host `Client.Desktop` and the phone host
+  `Client.Android` too. The two injections of a command name in those hosts fail the gate (TASK-0451, rows T4-disp-a and
   T4-disp-c). Test `The_Gate_Reads_Each_Host_Of_The_Dependency_Gate`. R-0031 is closed. **[Observed]**
 - **T5** — Fixed. TASK-0320, v0.303. The gates strip the quotes and the brackets of an `affects` list and refuse what stays.
 - **T6** — Fixed. TASK-0043, v0.36. No change.
@@ -513,7 +513,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T151** — Fixed. TASK-0231, v0.217. No change.
 - **E158** — Fixed. TASK-0242, v0.229: each reader of a document file gives `E-IO-LOAD-FAILED` for a path that is not valid.
 - **E159** — Fixed. TASK-0242, v0.229: the host compares the unsaved folder with no case on Windows and macOS.
-- **E160** — Fixed. TASK-0486 (P0.200), v0.469. The comment of `DatumReference` in `Engine.Contracts/Sketch/DatumRecord.cs`
+- **E160** — Fixed. TASK-0486 (P0.200), v0.469. The comment of `DatumReference` in `Design.Contracts/Sketch/DatumRecord.cs`
   names the box, the cylinder, the cone and the extrude, and the sphere and the torus, which give a reason; it agrees with
   `DatumResolver.Form`. No test reads a comment. **[Observed]**
 - **E161** — Fixed. TASK-0242, v0.229: the probe holds a circle, a cylinder, a move and a cut; run 42290937312 gave
@@ -541,23 +541,23 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T159** — Fixed. The entry v0.225 names the seven runs; each later entry names its failed runs.
 - **E164** — Fixed in part. No change: `DocumentSession.cs` changed for E266 and E6 (c) only. **[Observed]** by reviewer C.
 - **E165** — Fixed. TASK-0251, v0.237. `Edges` gives each pair of names of an edge
-  (`Engine.Core/Queries/GetFacesQueryHandler.cs:160` to `170`). The outline takes only an edge with a face of the name and a face
+  (`Design.Core/Queries/GetFacesQueryHandler.cs:160` to `170`). The outline takes only an edge with a face of the name and a face
   of another name (`GetFacesQueryHandler.cs:131`). ADR-0077 item 6 (`docs/adr/0077-a-tap-near-an-edge-selects-the-edge.md:99` to
   `102`) decides it. The probe gives 6 edges on the z axis. Its test is weak (E169).
-- **E166** — Fixed. TASK-0251, v0.237. `Engine.Contracts/Sketch/DatumRecord.cs:3` to `6` names `CreateCylinder`.
+- **E166** — Fixed. TASK-0251, v0.237. `Design.Contracts/Sketch/DatumRecord.cs:3` to `6` names `CreateCylinder`.
 - **V112** — Fixed. TASK-0250, v0.235. `Window` is `IDisposable` and destroys its SDL window one time
-  (`3DEngine.Vulkan/Window.cs:27-45`); `PhoneHost.Run` disposes it at the end of the session (`3DEngine.Android/PhoneHost.cs:56`);
+  (`Client.Vulkan/Window.cs:27-45`); `PhoneHost.Run` disposes it at the end of the session (`Client.Android/PhoneHost.cs:56`);
   `WindowLifecycleTests.cs:13-30` holds it. TASK-0255 (v0.238) adds the turns for a new create during a session.
 - **V113** — Fixed. TASK-0252, v0.240. `Forget` removes the kept entry of a body with a fault
-  (`3DEngine.App/BodyActions.cs:273-278`).
+  (`Client.App/BodyActions.cs:273-278`).
 - **V114** — Fixed for an open panel. TASK-0252, v0.240. A size constraint and `KeepAboveAnchors` hold it
-  (`3DEngine.App/Ui/DesktopUi.Panel.cs:20`, `:30`, `:256-263`). A collapsed panel still covers Undo (V123).
-- **V115** — Fixed. TASK-0252, v0.240. The unit comes before the name (`DesktopUi.Panel.cs:268-271`).
+  (`Client.App/Ui/WindowUi.Panel.cs:20`, `:30`, `:256-263`). A collapsed panel still covers Undo (V123).
+- **V115** — Fixed. TASK-0252, v0.240. The unit comes before the name (`WindowUi.Panel.cs:268-271`).
 - **V116** — Fixed. TASK-0252, v0.240. While a list is open, each point belongs to the panel
-  (`3DEngine.App/Ui/DesktopUi.cs:379-382`).
+  (`Client.App/Ui/WindowUi.cs:379-382`).
 - **V117** — Fixed. TASK-0252, v0.240. The host asks for the edge before the pick (`BodyActions.cs:79-83`).
 - **V118** — Fixed for the panel, the anchors and the status line. TASK-0252, v0.240. `Window.SafeInsets` reads
-  `SDL_GetWindowSafeArea` (`Window.cs:203-213`), and `DesktopUi.Fixed.cs:29`, `:45` and `DesktopUi.Panel.cs:19` read the inset.
+  `SDL_GetWindowSafeArea` (`Window.cs:203-213`), and `WindowUi.Fixed.cs:29`, `:45` and `WindowUi.Panel.cs:19` read the inset.
   The tool ring does not read it (V122).
 - **T160** — Fixed. TASK-0251, v0.237. The correction of the entry v0.237 (`docs/CURRENT-STATE.md:7135` to `7145`) names
   42280512471 the ninth failure and moves the later numbers by one. The API gives three failed runs after 42298165211:
@@ -574,73 +574,73 @@ change" comes from the ledger entries of the range: no task of the range names t
   and ADR-0077 (`docs/adr/0077-a-tap-near-an-edge-selects-the-edge.md:11` to `20`) name the eight files. No gate compares an
   affects field with the commit of its task, and the defect came back in ADR-0082 and ADR-0083 (T167).
 - **E167** — Fixed. TASK-0262, v0.245. `DocumentFile.Check` takes an `IAssetSource` and gives it to the scratch session
-  (`Engine.Core/Persistence/DocumentFile.cs:91`, `:96`). `DesktopDocument` keeps the store (`3DEngine/DesktopDocument.cs:24-29`)
+  (`Design.Core/Persistence/DocumentFile.cs:91`, `:96`). `DesktopDocument` keeps the store (`Client.Desktop/DesktopDocument.cs:24-29`)
   and passes it to the check (`DesktopDocument.cs:97`). `DesktopSession.Open` gives the store of the desktop
-  (`3DEngine/DesktopSession.cs:48-49`). The test `The_Check_Of_An_Open_Reads_The_Asset_Of_An_Import_From_The_Store` holds the
-  probe of review 28 (`3DEngine.ImageTests/DesktopDocumentTests.cs:135-161`).
+  (`Client.Desktop/DesktopSession.cs:48-49`). The test `The_Check_Of_An_Open_Reads_The_Asset_Of_An_Import_From_The_Store` holds the
+  probe of review 28 (`Client.App.Tests/DesktopDocumentTests.cs:135-161`).
 - **E168** — Fixed. TASK-0263, v0.250. `MoveTo` keeps the results of the cut and the delete, and it throws an `IOException` that
-  names the new file when both fail (`Engine.Core/Persistence/DocumentJournal.cs:178` to `186`, `:201` to `227`).
-  `DocumentSession.SaveAs` gives that message in `E-IO-SAVE-FAILED` (`Engine.Core/DocumentSession.cs:108` and `:116` to `118`).
+  names the new file when both fail (`Design.Core/Persistence/DocumentJournal.cs:178` to `186`, `:201` to `227`).
+  `DocumentSession.SaveAs` gives that message in `E-IO-SAVE-FAILED` (`Design.Core/DocumentSession.cs:108` and `:116` to `118`).
   ADR-0015 item 9 agrees (`docs/adr/0015-command-log-persistence.md:105` to `106`). The test
-  `A_Failed_Copy_Whose_Cut_And_Delete_Fail_Names_The_New_File_In_The_Error` (`Engine.Tests/Persistence/DocumentFileTests.cs:796`)
+  `A_Failed_Copy_Whose_Cut_And_Delete_Fail_Names_The_New_File_In_The_Error` (`Design.Tests/Persistence/DocumentFileTests.cs:796`)
   holds the form.
 - **E169** — Fixed. TASK-0263, v0.250. The test of an edge of four faces requires six edges on the axis and six different pairs
-  of the four names (`Engine.Tests/Features/GetFacesTests.cs:293` to `298`). An injected list of two axis edges passed the old
+  of the four names (`Design.Tests/Features/GetFacesTests.cs:293` to `298`). An injected list of two axis edges passed the old
   assert and failed the new one (entry v0.250).
 - **E170** — Fixed for its three forms, and the fix has a regression. TASK-0263, v0.250. Probe `reader`: a cut binary file with
   a "solid" header gives `E-STL-TRUNCATED` (form 23), a name "facet" or "old endsolid copy" reads (form 17 and the test at
-  `Engine.Tests/Import/StlImportTests.cs:100`), and a byte order mark reads (form 12). The new rule "the name is the rest of the
+  `Design.Tests/Import/StlImportTests.cs:100`), and a byte order mark reads (form 12). The new rule "the name is the rest of the
   line" refuses a one-line file with a line end, and it silently drops a facet that is on the line of `solid` (E173).
 - **E171** — Fixed. TASK-0263, v0.250. `apply` and `query` read `--kind` and `--folder` in any order before the first `--param`
-  (`Engine.Cli/Cli.cs:473` to `501`), `export` reads `--folder` after its three words (`Cli.cs:198` to `207`), and `BuildSession`
-  opens that store (`Cli.cs:521`). The usage says so (`Engine.Cli/Usage.cs:14` to `29`). Probe `cli`: `asset put --folder` and
+  (`Design.Cli/Cli.cs:473` to `501`), `export` reads `--folder` after its three words (`Cli.cs:198` to `207`), and `BuildSession`
+  opens that store (`Cli.cs:521`). The usage says so (`Design.Cli/Usage.cs:14` to `29`). Probe `cli`: `asset put --folder` and
   then `apply ImportStl --kind part --folder` gave `Applied`; a second `--folder` gave the usage error "'--folder' comes one time
   only"; `export stl a.3de b.stl --folder` with no path gave exit 2.
-- **V119** — Fixed. TASK-0264, v0.251. `OpenPad` clears `_pendingValue` (`3DEngine.App/Ui/DesktopUi.Pad.cs:43-50`). `Use` sets
-  it after the open (`DesktopUi.Values.cs:87-89`), and `OpenDistancePad` sets it after the open (`DesktopUi.Pad.cs:58-62`). Test
-  `The_Pad_Of_Another_Tool_Ends_The_Pending_Chip` (`3DEngine.ImageTests/EdgeValueTests.cs`, added by TASK-0264).
+- **V119** — Fixed. TASK-0264, v0.251. `OpenPad` clears `_pendingValue` (`Client.App/Ui/WindowUi.Pad.cs:43-50`). `Use` sets
+  it after the open (`WindowUi.Values.cs:87-89`), and `OpenDistancePad` sets it after the open (`WindowUi.Pad.cs:58-62`). Test
+  `The_Pad_Of_Another_Tool_Ends_The_Pending_Chip` (`Client.App.Tests/EdgeValueTests.cs`, added by TASK-0264).
 - **V120** — Fixed. TASK-0264, v0.251. The ring skips a release on a chip of the last frame and on a row
-  (`DesktopUi.Ring.cs:386`); R20a (TASK-0341) kept the check and added that the press and the release are on the target of one
-  segment. The chip skips a release on a row (`DesktopUi.Values.cs:55-58`). Test
+  (`WindowUi.Ring.cs:386`); R20a (TASK-0341) kept the check and added that the press and the release are on the target of one
+  segment. The chip skips a release on a row (`WindowUi.Values.cs:55-58`). Test
   `A_Tap_On_A_Chip_Over_A_Segment_Gives_The_Chip_Only` (`ToolRingTests.cs`). Note: the ring reads the chips of the last frame
-  (`Ring` runs before `Values`, `DesktopUi.cs:548-550`), so a chip that moves in this frame is one frame late. I found no case
+  (`Ring` runs before `Values`, `WindowUi.cs:548-550`), so a chip that moves in this frame is one frame late. I found no case
   where this gives two tools.
-- **V121** — Fixed. TASK-0264, v0.251. The portrait segment is `min(0.42, (π/2 − (n−1)·0.04)/n)` (`DesktopUi.Ring.cs:97`).
+- **V121** — Fixed. TASK-0264, v0.251. The portrait segment is `min(0.42, (π/2 − (n−1)·0.04)/n)` (`WindowUi.Ring.cs:97`).
   Theory `Each_Segment_Of_A_Portrait_Ring_Is_Between_The_Left_And_The_Top` (`ToolRingTests.cs`).
-- **V122** — Fixed. TASK-0264, v0.251. `Layout` takes the inset (`DesktopUi.Ring.cs:92`, `:101`), and `Ring` passes `_inset`
-  (`DesktopUi.Ring.cs:357`). Test `The_Portrait_Ring_Is_Inside_The_Safe_Area` (`ToolRingTests.cs`). No device ran it.
-- **V123** — Fixed. TASK-0264, v0.251. `KeepAboveAnchors` runs after `Begin` for each state (`DesktopUi.Panel.cs:28-32`). The
-  left clamp is `16 + _inset.X` (`DesktopUi.Panel.cs:264`). The comment is next to the clamp and agrees with it
-  (`DesktopUi.Panel.cs:256-258`). Test `A_Collapsed_Panel_That_The_Person_Drags_Does_Not_Cover_Undo` (`FixedControlsTests.cs`).
+- **V122** — Fixed. TASK-0264, v0.251. `Layout` takes the inset (`WindowUi.Ring.cs:92`, `:101`), and `Ring` passes `_inset`
+  (`WindowUi.Ring.cs:357`). Test `The_Portrait_Ring_Is_Inside_The_Safe_Area` (`ToolRingTests.cs`). No device ran it.
+- **V123** — Fixed. TASK-0264, v0.251. `KeepAboveAnchors` runs after `Begin` for each state (`WindowUi.Panel.cs:28-32`). The
+  left clamp is `16 + _inset.X` (`WindowUi.Panel.cs:264`). The comment is next to the clamp and agrees with it
+  (`WindowUi.Panel.cs:256-258`). Test `A_Collapsed_Panel_That_The_Person_Drags_Does_Not_Cover_Undo` (`FixedControlsTests.cs`).
 - **V124** — Fixed. TASK-0528 (R46), v0.512, ADR-0219 item 1: after a lost surface the next engine starts when the window has a
   surface and no background event is open, with no foreground event of SDL. Run 47714998998 of `d16065b9` drew document 1 on the
   emulator after the picker and after the Home key, and the injection of the old wait (run 47706943608) failed. **[Observed]**
-- **T165** — Fixed. TASK-0263, v0.250. `Engine.Tests/Governance/DependencyDirectionGateTests.cs:666` to `669` refuse a `#pragma
+- **T165** — Fixed. TASK-0263, v0.250. `Design.Tests/Governance/DependencyDirectionGateTests.cs:666` to `669` refuse a `#pragma
   warning disable` with no code (the regex at line `689`). Lines `680` to `682` refuse each `dotnet_analyzer_diagnostic.` line in
   each `.editorconfig` and `.globalconfig` (the walk at lines `700` to `717`). `eng/android/check-platforms.js:33` to `42` and
   `66` to `78` build a probe call in each of the 7 projects and require `error CA1416` at the probe. Injection: the two forms of
-  the review again, `Engine.Core/Rev29PragmaProbe.cs` with a blanket pragma and `Engine.Kernel/.editorconfig` with
+  the review again, `Design.Core/Rev29PragmaProbe.cs` with a blanket pragma and `Design.Kernel/.editorconfig` with
   `dotnet_analyzer_diagnostic.category-Interoperability.severity = none`. The gate failed with both offences. The step failed with
-  "Engine.Kernel: the build with CheckPlatformsProbe.cs gave no error CA1416", exit 1. A third form of the [Inferred] list,
+  "Design.Kernel: the build with CheckPlatformsProbe.cs gave no error CA1416", exit 1. A third form of the [Inferred] list,
   `AnalysisModeInteroperability` = `None`, also fails the step (exit 1). The form "a `SuppressMessage` over two lines" of the same
   [Inferred] list still escapes (T169).
-- **T166** — Fixed for the three projects that it names. TASK-0263, v0.250. `3DEngine.App/3DEngine.App.csproj:15`,
-  `3DEngine.Core/3DEngine.Core.csproj:10` and `3DEngine.Vulkan/3DEngine.Vulkan.csproj:16` set `TreatWarningsAsErrors`. The gate
+- **T166** — Fixed for the three projects that it names. TASK-0263, v0.250. `Client.App/Client.App.csproj:15`,
+  `Client.Core/Client.Core.csproj:10` and `Client.Vulkan/Client.Vulkan.csproj:16` set `TreatWarningsAsErrors`. The gate
   requires it (`DependencyDirectionGateTests.cs:647` to `651`), and the step reads the evaluated property
   (`check-platforms.js:48`, `63` to `64`). Control: on the clean tree the step gives "the probe gives the error CA1416" for each
-  of the 7 projects, exit 0. `3DEngine.Android`, which T166 also measured as `false`, still gives a warning only, and the question
+  of the 7 projects, exit 0. `Client.Android`, which T166 also measured as `false`, still gives a warning only, and the question
   is in no register entry (T168). The text rule of the gate misses four project forms that only the step refuses (T170).
 - **T167** — Fixed. TASK-0263, v0.250. The affects field of ADR-0083 (`docs/adr/0083-the-mesh-body-and-the-stl-import.md:12` to
-  `52`) names the eight files of T167, and ADR-0082 names `DesktopUi.Pad.cs` (`docs/adr/0082-...md:19`). `docs/diagnostics.md:78`
+  `52`) names the eight files of T167, and ADR-0082 names `WindowUi.Pad.cs` (`docs/adr/0082-...md:19`). `docs/diagnostics.md:78`
   names the handlers, not `DatumResolver`. The new gate `AffectsCitationGateTests` holds the rule. My Node.js mirror of the gate
   gives 27 offences at `31c3204` (the parent of the fix; 26 for ADR-0083 and 1 for ADR-0082, as the entry v0.250 says) and 0 at
-  HEAD. Injection: `3DEngine.Core/Rev29CiteControl.cs` with `// ADR-0084 item 1` failed the gate, with that file as the only
+  HEAD. Injection: `Client.Core/Rev29CiteControl.cs` with `// ADR-0084 item 1` failed the gate, with that file as the only
   offence. The gate has holes of other forms (T171).
-- **E172** — Fixed. TASK-0269, v0.254. `3DEngine.App/PhoneLifecycle.cs`, `AfterWait`, reads the turn at each return of the wait,
-  and `3DEngine.ImageTests/PhoneLifecycleTests.cs` holds its eight cases. An agent read the wait loop of `PhoneHost.cs` again and
+- **E172** — Fixed. TASK-0269, v0.254. `Client.App/PhoneLifecycle.cs`, `AfterWait`, reads the turn at each return of the wait,
+  and `Client.App.Tests/PhoneLifecycleTests.cs` holds its eight cases. An agent read the wait loop of `PhoneHost.cs` again and
   found no fault.
 - **E173** — Fixed for its forms. TASK-0269 (v0.254) and TASK-0274 (v0.257): the seven forms of v0.243 and the four forms of
-  v0.250 in `Engine.Tests/Import/StlImportTests.cs` give their earlier results. A probe of this review found other forms: E180,
+  v0.250 in `Design.Tests/Import/StlImportTests.cs` give their earlier results. A probe of this review found other forms: E180,
   E181 and E182.
 - **E174** — Fixed. TASK-0269, v0.254, and TASK-0274, v0.257. `docs/demo-stl-test-sheet.md` says that the view, the selection
   and the line "Size" start again after the background, and how the size comes back.
@@ -653,8 +653,8 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **E178** — Fixed. TASK-0272, v0.259. `StlImportTests` holds a text file whose name is not UTF-8 and a cut binary file of fewer
   than 84 bytes.
 - **E179** — Fixed for its form. TASK-0272, v0.259. Each new window starts with no open dialog
-  (`3DEngine.Vulkan/Window.FileDialog.cs`, `ResetDialog`). A late callback of an earlier window is a new form (V139).
-- **V125** — Fixed. TASK-0270, v0.255. A request of a new part takes the slot of an open (`3DEngine/DesktopDocument.cs`,
+  (`Client.Vulkan/Window.FileDialog.cs`, `ResetDialog`). A late callback of an earlier window is a new form (V139).
+- **V125** — Fixed. TASK-0270, v0.255. A request of a new part takes the slot of an open (`Client.Desktop/DesktopDocument.cs`,
   `RequestNew`), and four tests of `StlOpenTests` hold the orders and the race.
 - **V126** — Fixed. TASK-0270, v0.255. An accepted open ends the home screen. Its test raced with `DesktopSessionTests` on the
   runners; TASK-0278 (v0.262) runs the two classes in one collection.
@@ -668,7 +668,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **V131** — Fixed. TASK-0271, v0.258. A file dialog that fails gives a message. No test holds it.
 - **V132** — Fixed. TASK-0271, v0.258. `HomeImageTests` checks "Open file", "New part" and the recent files.
 - **V133** — Fixed. TASK-0271, v0.258. The three comments are true. Other false comments are a new finding (V138).
-- **T168** — Fixed for its form. TASK-0272, v0.259. `3DEngine.Android/3DEngine.Android.csproj` makes CA1416 an error, and
+- **T168** — Fixed for its form. TASK-0272, v0.259. `Client.Android/Client.Android.csproj` makes CA1416 an error, and
   `eng/android/check-platforms.js` reads the property. A `NoWarn` in the host passes the step (T174).
 - **T169** — Fixed. TASK-0272, v0.259. Each line of the code of the phone that names CA1416 is an offence of
   `DependencyDirectionGateTests`.
@@ -679,7 +679,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T173** — Fixed. TASK-0272, v0.259. The list "Shipped" of the roadmap is in the order of the ledger, and each close of v0.260
   to v0.263 added its line at the end.
 - **E180** — Fixed. TASK-0280, v0.265. `StlReader.Read` gives the result of the first of the rules of v0.243, of HEAD and of
-  v0.250 that accepts a file; the forms with a zero byte are in `Engine.Tests/Import/StlImportTests.cs`.
+  v0.250 that accepts a file; the forms with a zero byte are in `Design.Tests/Import/StlImportTests.cs`.
 - **E181** — Fixed. TASK-0280, v0.265. The names that only v0.250 read get their result again (the same test file).
 - **E182** — Closed. The owner confirmed answer A on 2026-11-08 (the form after v0.297); TASK-0280 holds its code.
 - **E183** — Fixed. TASK-0281, v0.266. The limit of a chosen STL is the limit of the store, and the read stops at it.
@@ -696,7 +696,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T174** — Fixed for its forms. TASK-0281 (v0.266) and TASK-0285 (v0.270, a lead of Codex: the switches of the analyzers, and
   the probe build in the host that TASK-0281 named and did not add).
 - **E186** — Fixed. TASK-0295, v0.279. `CreateSolid` refuses a mesh whose volume is not positive; tests of the volume of the
-  cone and of the refusal of reversed triangles (`Engine.Tests/Commands/CreateConeCommandTests.cs`).
+  cone and of the refusal of reversed triangles (`Design.Tests/Commands/CreateConeCommandTests.cs`).
 - **E187** — Fixed. TASK-0296, v0.280. The comment of `KernelSolid.Closed` is above `Closed`.
 - **E188** — Fixed. TASK-0296, v0.280, and TASK-0289, v0.282: the messages of `DatumResolver` and the header of
   `KernelProjection` name each creator of a body.
@@ -746,7 +746,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **V159** — Fixed. TASK-0330, v0.313 (ADR-0107). With no ring of a body, the arc is in the room right of the panel, and the
   window of the live sketches does not show while a proposal waits. `ResponsiveLayoutTests` (R19) also holds Accept out of each
   panel at 13 sizes.
-- **V160** — Fixed. TASK-0331, v0.315. The ring skips the targets of a proposal of the last frame (`DesktopUi.Ring.cs:246-247`).
+- **V160** — Fixed. TASK-0331, v0.315. The ring skips the targets of a proposal of the last frame (`WindowUi.Ring.cs:246-247`).
   A probe with an active sketch at 1440 by 900, 1280 by 720 and 1024 by 640 gave only the action of the proposal for each tap.
 - **E198** — Fixed. TASK-0331, v0.315. The post refuses a repeated `commandId` (`ProposalsEndpoint.cs:71-81`), and the accept
   stops with `E-API-PROPOSAL-COMMAND-KNOWN` on a cached result (`Proposals.cs:112-122`).
@@ -759,7 +759,7 @@ change" comes from the ledger entries of the range: no task of the range names t
   holds a new form: the tap of the path line, which came later with R17a.
 - **T180** — Fixed. TASK-0331, v0.315. The gate names the vision library with no version.
 - **E200** — Fixed. TASK-0338, v0.320. `KernelProjection.ExactFrame` and `ExtrudeFace`
-  (`Engine.Core/Features/KernelProjection.cs`) build the frame of a datum on a face in rationals, with the steps of the solid: the
+  (`Design.Core/Features/KernelProjection.cs`) build the frame of a datum on a face in rationals, with the steps of the solid: the
   carrier frame of the face, each Translate, each Rotate through the nine numbers of the kernel, and the turned flip. The theories
   `A_Pocket_From_A_Datum_On_A_Moved_Or_Turned_Face_Opens_It` (each probe of the last review) and
   `A_Pocket_On_The_End_And_On_A_Side_Of_A_Post_Opens_Each_Face` run in the pipeline. **[Observed]**
@@ -859,14 +859,14 @@ change" comes from the ledger entries of the range: no task of the range names t
   elimination of the status and of the analysis. Theory
   `FixedLengthsTests.The_Freedom_And_The_Fixed_Lengths_Do_Not_Depend_On_The_Size`. **[Observed]**
 - **E208** — Fixed. TASK-0392, v0.378, and P10.2 (TASK-0393, v0.377). The history of ADR-0142 records that R22 read no line of
-  K9, and `Engine.Core/Drawing/SheetLayout.cs` line 50 reads `ViewEdges.Of` for each view of a sheet. **[Observed]**
+  K9, and `Design.Core/Drawing/SheetLayout.cs` line 50 reads `ViewEdges.Of` for each view of a sheet. **[Observed]**
 - **E209** — Fixed. TASK-0391, v0.376. `ProductWith` is no longer in `SketchSolver.cs`, so the comment of J·Jᵀ is above its one
   method. **[Observed]**
 - **E210** — Fixed. TASK-0391, v0.376. `GetSketchQueryHandler.cs` has no pattern `is var`. **[Observed]**
-- **V192** — Fixed. TASK-0392, v0.378. One helper of `3DEngine.App/EdgeValues.cs` gives the ends of an edge: the two points of
+- **V192** — Fixed. TASK-0392, v0.378. One helper of `Client.App/EdgeValues.cs` gives the ends of an edge: the two points of
   its segments that are farthest apart. Test `FlatViewValuesTests.The_Ends_Of_An_Edge_In_Two_Parts_Are_Its_Farthest_Points`.
   **[Observed]**
-- **V193** — Fixed. TASK-0392, v0.378. `3DEngine.Vulkan/SdlInput.cs` keeps the keys of each modifier that are down, and the flag
+- **V193** — Fixed. TASK-0392, v0.378. `Client.Vulkan/SdlInput.cs` keeps the keys of each modifier that are down, and the flag
   holds while one of them is down. Theory `SdlInputTests.A_Modifier_Stays_While_One_Of_Its_Keys_Is_Down`. **[Observed]**
 - **E211** — Fixed. TASK-0400, v0.388, ADR-0164 item 1. A frame of any length gives the circles and the ellipses of the design.
   Theory `SheetViewTests.A_View_Of_Any_Length_Gives_The_Curves_Of_The_Design`. **[Observed]**
@@ -883,38 +883,38 @@ change" comes from the ledger entries of the range: no task of the range names t
   `DxfExportTests.An_Almost_Closed_Arc_Of_An_Ellipse_Goes_Around_The_Centre`. **[Observed]**
 - **E217** — Fixed. TASK-0400, v0.388, ADR-0164 item 4. A character that XML does not permit is U+FFFD in the SVG file. Test
   `SvgExportTests.A_Name_With_A_Character_That_Xml_Does_Not_Permit_Gives_Xml`. **[Observed]**
-- **E218** — Fixed. TASK-0410, v0.399. `ViewEdges.Whole` (`Engine.Core/Drawing/ViewEdges.cs` line 898) gives a cross when the
+- **E218** — Fixed. TASK-0410, v0.399. `ViewEdges.Whole` (`Design.Core/Drawing/ViewEdges.cs` line 898) gives a cross when the
   arcs of a circle, visible and hidden, close the turn. Test `SheetViewTests.A_Hole_That_A_Body_Covers_In_Part_Keeps_Its_Cross`.
   **[Observed]**
 - **E219** — Fixed. TASK-0410, v0.399. The comment of `SheetDimensionInfo` names "diameter"
-  (`Engine.Core/Queries/GetSheetQuery.cs` line 82). **[Observed]**
+  (`Design.Core/Queries/GetSheetQuery.cs` line 82). **[Observed]**
 - **E220** — Fixed. TASK-0410, v0.399, with the answer Q1 A. `GetViewLinesQueryHandler.Read` adds the centre lines with their 3
-  mm (`Engine.Core/Queries/GetViewLinesQueryHandler.cs` line 69). Tests in `Engine.Tests/Drawing/ViewLinesTests.cs` (lines 55 and
+  mm (`Design.Core/Queries/GetViewLinesQueryHandler.cs` line 69). Tests in `Design.Tests/Drawing/ViewLinesTests.cs` (lines 55 and
   87). **[Observed]**
 - **V194** — Fixed. TASK-0410, v0.399. `SheetActions.Create` checks each place with `SheetPlacement.Fits` and names each view
-  that does not fit (`3DEngine.App/SheetActions.cs` lines 74 to 89). Test
+  that does not fit (`Client.App/SheetActions.cs` lines 74 to 89). Test
   `SheetAddTests.A_New_Sheet_Names_Each_View_That_Does_Not_Fit`. **[Observed]**
 - **V195** — Fixed. TASK-0408, v0.393, ADR-0168 item 6. The home screen closes the sheet page and the pad of a sheet
-  (`DesktopUi.Home.cs`, `ShowHome`), and the keys of the pad rest while the home screen shows. Test
+  (`WindowUi.Home.cs`, `ShowHome`), and the keys of the pad rest while the home screen shows. Test
   `SheetPageTests.The_Page_And_The_Pad_Hold_Their_Keys`. **[Observed]**
-- **V196** — Fixed. TASK-0410, v0.399. "Add to sheet" and a new sheet from the pad go to the queue (`NativeThreeDEngine.cs`
+- **V196** — Fixed. TASK-0410, v0.399. "Add to sheet" and a new sheet from the pad go to the queue (`SessionScreen.cs`
   lines 579 to 585), and an event of a sheet does not start a new read of the lines. Tests
   `SheetAddTests.The_Frame_Sends_The_Commands_Of_A_Sheet_To_The_Queue_With_The_Box_Of_The_Drawn_Bodies` (it reads the text of the
   source file) and `FlatViewLinesTests.An_Event_Of_A_Sheet_Does_Not_Start_A_New_Read`. **[Observed]**
 - **V197** — Fixed. TASK-0410, v0.399. `SessionBodies.SheetBox` and `SheetPlacement.Drawn` give the box of each live body that
   is not a mesh. Test `SheetAddTests.The_Box_Of_A_New_View_Is_The_Box_Of_The_Bodies_That_The_Sheet_Draws`. No test runs `SheetBox`
   with a session. **[Observed]**
-- **V198** — Fixed. TASK-0410, v0.399. `GizmoLayout` gives null while the paper shows (`NativeThreeDEngine.cs` line 425). Test
+- **V198** — Fixed. TASK-0410, v0.399. `GizmoLayout` gives null while the paper shows (`SessionScreen.cs` line 425). Test
   `FlatViewLinesTests.The_Gizmo_Does_Not_Show_While_The_Paper_Shows`. **[Observed]**
 - **V199** — Fixed. TASK-0408, v0.393, ADR-0168 item 6. The router holds the keys while the pad of a sheet or the sheet page
-  shows (`DesktopUi.cs` line 478), so the Escape that closes the pad reaches no intent. Test
+  shows (`WindowUi.cs` line 478), so the Escape that closes the pad reaches no intent. Test
   `SheetPageTests.The_Page_And_The_Pad_Hold_Their_Keys`. **[Observed]**
 - **V200** — Fixed. TASK-0410, v0.399. The comment of `SheetPlacement.cs` (line 127) and ADR-0167 item 3 give the order of the
   code. Test `SheetAddTests.A_View_Goes_Next_To_Each_View_With_A_Shared_Axis_In_Their_Order`. **[Observed]**
-- **V201** — Fixed. TASK-0410, v0.399. `ViewLines.Notes` gives the text of each skipped body, and `DesktopUi.Views.cs` lines 331
+- **V201** — Fixed. TASK-0410, v0.399. `ViewLines.Notes` gives the text of each skipped body, and `WindowUi.Views.cs` lines 331
   to 333 draw it. Test `FlatViewLinesTests.The_Paper_Has_The_Centre_Lines_And_Names_Each_Skipped_Body`. **[Observed]**
 - **E221** — Fixed. TASK-0416, v0.405. `SheetLayout` skips a cut line whose place on the paper is not finite
-  (`Engine.Core/Drawing/SheetLayout.cs` line 174). Test `SheetSectionTests.A_Cut_Line_At_A_Place_That_Is_Not_Finite_Is_Not_Given`.
+  (`Design.Core/Drawing/SheetLayout.cs` line 174). Test `SheetSectionTests.A_Cut_Line_At_A_Place_That_Is_Not_Finite_Is_Not_Given`.
   **[Observed]**
 - **E222** — Fixed. TASK-0445 (P0.178), v0.429, and TASK-0446 (P0.179), v0.430. `PlanarBoolean.Cut` cuts each polygon by the
   plane in the owned kernel with one cap (ADR-0057 item 10), and `SectionCut` uses it; `ViewBreps` keeps one B-Rep for each body
@@ -924,17 +924,17 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **E223** — Fixed. TASK-0416, v0.405, Q1 A of the owner. `AxisSide` takes an edge in one plane with the axis (`ViewEdges.cs`
   line 952). Test `SheetSectionTests.A_Section_Through_The_Axis_Of_A_Cone_Shows_The_Axis_In_Each_Look`. **[Observed]**
 - **E224** — Fixed. TASK-0416, v0.405. The SVG and the PDF file write the size of the font Size / 0.718
-  (`Engine.Core/Export/SvgExport.cs` lines 32 and 106), and the letter is half its height under its place (`SheetLayout.cs` line
+  (`Design.Core/Export/SvgExport.cs` lines 32 and 106), and the letter is half its height under its place (`SheetLayout.cs` line
   196). Test `SheetSectionTests.The_Size_Of_A_Text_Is_The_Height_Of_A_Capital_In_The_Three_Files`. **[Observed]**
 - **E225** — Fixed. TASK-0416, v0.405. MoveSheetViews refuses a move to the place of the view
-  (`Engine.Core/Commands/MoveSheetViewsCommandHandler.cs` line 67), and the page sends no move for a drag that ends at that place
-  (`DesktopUi.SheetPage.cs` line 532). Test `SheetMoveTests.A_Move_To_The_Place_Of_The_View_Is_Refused`. **[Observed]**
+  (`Design.Core/Commands/MoveSheetViewsCommandHandler.cs` line 67), and the page sends no move for a drag that ends at that place
+  (`WindowUi.SheetPage.cs` line 532). Test `SheetMoveTests.A_Move_To_The_Place_Of_The_View_Is_Refused`. **[Observed]**
 - **V202** — Fixed. TASK-0415, v0.398. `SheetPage.Drag` gives null for a view that is not in the read
-  (`3DEngine.App/SheetPage.cs` lines 124 to 125), a read without the dragged view ends the drag (`DesktopUi.SheetPage.cs` lines
+  (`Client.App/SheetPage.cs` lines 124 to 125), a read without the dragged view ends the drag (`WindowUi.SheetPage.cs` lines
   489 to 490), and its release gives nothing. Test `SheetPageTests.A_Read_Without_The_Dragged_View_Ends_The_Drag`. A drag that a
   read ended can take the next tap (V215). **[Observed]**
-- **V203** — Fixed. TASK-0416, v0.405. The router reads once, before the watchers, if a pad holds the keys (`DesktopUi.cs` lines
-  491 to 494), and the page takes no key then (`DesktopUi.SheetPage.cs` line 216). Test
+- **V203** — Fixed. TASK-0416, v0.405. The router reads once, before the watchers, if a pad holds the keys (`WindowUi.cs` lines
+  491 to 494), and the page takes no key then (`WindowUi.SheetPage.cs` line 216). Test
   `SheetPageTests.The_Escape_Of_A_Pad_Does_Not_Reach_The_Page`. **[Observed]**
 - **V204** — Fixed. TASK-0416, v0.405. A read without the view clears the section and the selection, and a change of the sheet
   clears the section and the row of the formats. Test `SheetSectionPageTests.A_Section_Ends_When_Its_View_Or_Its_Sheet_Goes`.
@@ -942,7 +942,7 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **V205** — Fixed. TASK-0416, v0.405. "Export" ends a section and "Section" closes the formats. Test
   `SheetSectionPageTests.The_Formats_And_A_Section_Are_Not_Open_Together`. **[Observed]**
 - **V206** — Fixed for its forms. TASK-0416, v0.405. The page keeps the values that it sent until a read that is not pending
-  follows a pending read (`DesktopUi.SheetPage.cs` line 62, and `ShowPage` at lines 154 to 165). Test
+  follows a pending read (`WindowUi.SheetPage.cs` line 62, and `ShowPage` at lines 154 to 165). Test
   `SheetPageTests.Two_Changes_Of_One_View_Before_The_Read_Keep_The_First`. A race in the host gives the same fault in one frame:
   V210. **[Observed]**
 - **V207** — Fixed. TASK-0416, v0.405. The paper keeps room for the highest row of the header that changes (`PageStateRows`).
@@ -950,33 +950,33 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **V208** — Fixed. TASK-0416, v0.405. "Section" shows only when `FlatOf` gives a frame. Test
   `SheetSectionPageTests.Section_Shows_Only_For_A_View_That_The_Engine_Can_Cut`. **[Observed]**
 - **V209** — Fixed for its form. TASK-0416, v0.405. `SheetExports.FileName` decodes the last segment of a content URI
-  (`3DEngine.App/SheetExports.cs` lines 99 to 106). Test `SheetExportTests.The_Text_Of_An_Export_On_The_Phone_Names_The_File`. A
+  (`Client.App/SheetExports.cs` lines 99 to 106). Test `SheetExportTests.The_Text_Of_An_Export_On_The_Phone_Names_The_File`. A
   URI of the Downloads folder still gives a number: V216. **[Observed]**
 - **E226** — Fixed. TASK-0426, v0.410. `SectionCut` keeps one cut for each pair of a view and a body, the cuts of the last 64
-  views (`ViewLimit`), and `Keep` drops the pairs that the last read of a view did not use (`Engine.Core/Drawing/SectionCut.cs`
+  views (`ViewLimit`), and `Keep` drops the pairs that the last read of a view did not use (`Design.Core/Drawing/SectionCut.cs`
   lines 109 to 183; `ViewEdges.cs` lines 177, 199 and 234). Test
   `SheetSectionTests.A_Read_Keeps_The_Cut_Of_Each_Body_Also_Past_Sixteen_Bodies`. The cache has no limit of bytes; for each of 64
   views it keeps the cut and the B-Rep of each body for the life of the process. **[Observed]**
 - **T183** — Fixed for its form. TASK-0426, v0.410, Q8 A. `Progress.EndsWhileItMoves` fails the test only when no operation ends
-  for 60 s, and each request stops after 60 s (`Engine.Tests/Http/HttpConcurrencyTests.cs` lines 19 to 24 and 207 to 211). Test
+  for 60 s, and each request stops after 60 s (`Design.Tests/Http/HttpConcurrencyTests.cs` lines 19 to 24 and 207 to 211). Test
   `A_Work_That_Ends_Operations_Is_No_Deadlock_And_A_Work_That_Stops_Is`. A deadlock still fails the test, but the equal limits can
   give a cancel in place of the text of a deadlock: T185. **[Observed]**
 - **T184** — Fixed. TASK-0426, v0.410. On Windows the step "Test" adds `--blame-crash --blame-crash-dump-type mini`, and a
   failed job keeps each `*.dmp` as an artifact (`.github/workflows/ci.yml` lines 116 to 142). Test
-  `Engine.Tests/Pipeline/TestStepTests.cs`, which reads the step as text. No run has crashed since, so no dump shows it.
+  `Design.Tests/Pipeline/TestStepTests.cs`, which reads the step as text. No run has crashed since, so no dump shows it.
   **[Observed]**
-- **V210** — Fixed. TASK-0426, v0.410. `Busy` is true in the frame of the `Poll` that ended a work (`3DEngine.App/SheetPage.cs`
-  line 241), so the host gives a pending read in the frame of the race (`NativeThreeDEngine.cs` line 1112). Test
+- **V210** — Fixed. TASK-0426, v0.410. `Busy` is true in the frame of the `Poll` that ended a work (`Client.App/SheetPage.cs`
+  line 241), so the host gives a pending read in the frame of the race (`SessionScreen.cs` line 1112). Test
   `SheetPageTests.The_Frame_In_Which_A_Command_Ends_Gives_A_Pending_Read`; it tests the queue and the cache, not `ShowPage`.
   **[Observed]**
-- **V211** — Fixed. TASK-0426, v0.410. `SetNextWindowFocus` in the first frame of the menu (`DesktopUi.Part.cs` line 186). Test
+- **V211** — Fixed. TASK-0426, v0.410. `SetNextWindowFocus` in the first frame of the menu (`WindowUi.Part.cs` line 186). Test
   `PartRingTests.The_File_Menu_Opens_Over_The_Structure_View_After_A_Tap_On_The_View`. **[Observed]**
 - **V212** — Fixed from the third frame of a pad. TASK-0426, v0.410. `PlacePad` decides from the top that `PadWindow` uses
   (`PadPlace`); in its first two frames a pad reads the sketch window of the last frame, as the task records. Test
   `ResponsiveLayoutTests.Each_Key_Of_A_Pad_Of_A_Sketch_Shows_On_A_Phone`. **[Observed]**
 - **V213** — Fixed. TASK-0426, v0.410. `FileMenuTakes` keeps the press and the release of a tap outside the menu from the
-  library (`DesktopUi.Part.cs` line 60). Test `PartRingTests.A_Tap_Outside_The_File_Menu_Gives_No_Other_Action`. **[Observed]**
-- **V214** — Fixed. TASK-0426, v0.410. `_ringBoxes = []` comes before each early return (`DesktopUi.Ring.cs` line 338). Test
+  library (`WindowUi.Part.cs` line 60). Test `PartRingTests.A_Tap_Outside_The_File_Menu_Gives_No_Other_Action`. **[Observed]**
+- **V214** — Fixed. TASK-0426, v0.410. `_ringBoxes = []` comes before each early return (`WindowUi.Ring.cs` line 338). Test
   `BodyRowsTests.The_Rows_Take_Their_Full_Width_Again_When_The_Ring_Goes`. **[Observed]**
 - **V215** — Fixed. TASK-0426, v0.410. A new press clears the mark of a lost drag. Test
   `SheetPageTests.A_Tap_After_A_Drag_That_A_Frame_With_No_Paper_Ended_Acts`. **[Observed]**
@@ -990,17 +990,17 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **V219** — Closed by record for its form. TASK-0426, v0.410, Q2 A. ADR-0178 item 2 gives "N hidden", the cut name keeps its
   chevron, and the list opens under the path line. Item 2 does not say what shows while a body is selected; V226 holds that form.
   **[Observed]**
-- **V220** — Fixed. TASK-0426, v0.410. `StateText` fits the state to the room less the mark (`DesktopUi.Panel.cs` lines 110, 117
+- **V220** — Fixed. TASK-0426, v0.410. `StateText` fits the state to the room less the mark (`WindowUi.Panel.cs` lines 110, 117
   and 202). Test `RowDensityTests.The_First_Row_Ends_Before_Its_Mark_In_A_Narrow_Structure_View`. **[Observed]**
-- **V221** — Fixed. TASK-0426, v0.410. While the page shows, the arc draws on the foreground list (`DesktopUi.Proposal.cs` line
-  500), and the paper skips a release whose press or release is on Reject or Accept of the last frame (`DesktopUi.SheetPage.cs`
+- **V221** — Fixed. TASK-0426, v0.410. While the page shows, the arc draws on the foreground list (`WindowUi.Proposal.cs` line
+  500), and the paper skips a release whose press or release is on Reject or Accept of the last frame (`WindowUi.SheetPage.cs`
   line 513). Test `ProposedSheetTests.On_The_Page_The_Arc_Is_Over_The_Paper_And_Accept_Takes_The_Tap` at each size. **[Observed]**
 - **V222** — Fixed for the lines. TASK-0426, v0.410, Q3 A. The arc keeps the line of each command that the page does not show
-  (`DesktopUi.Proposal.cs` line 164). Test
+  (`WindowUi.Proposal.cs` line 164). Test
   `ProposedSheetTests.On_The_Page_The_Arc_Keeps_The_Line_Of_Each_Command_That_The_Page_Does_Not_Show`. Register entry R-0071 holds
   the amber value of a proposed dimension. **[Observed]**
 - **E227** — Fixed. TASK-0431, v0.416, Q6 A. SetSheetTitle refuses a block equal to the block of the sheet
-  (`Engine.Core/Commands/SetSheetTitleCommandHandler.cs` lines 95 to 99); null to empty stays a change. Test
+  (`Design.Core/Commands/SetSheetTitleCommandHandler.cs` lines 95 to 99); null to empty stays a change. Test
   `SheetTitleTests.A_SetSheetTitle_That_Changes_Nothing_Is_Refused`. **[Observed]**
 - **E228** — Fixed for the escape, and closed by record for the font. TASK-0431, v0.416. The block writes "%" as "%%%" in the
   DXF file (`DxfExport.cs` line 99), and ADR-0179 "Bad" names the font of the CAD program. Test
@@ -1013,21 +1013,21 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T186** — Fixed. TASK-0431, v0.416, Q7 A. `eng/bookcase-compare` compares the builder with the file of the owner when the
   owner runs it; it references the projects of a headless client only, the solution builds it, and no workflow runs it. Test
   `BookcaseCaseTests.The_Comparison_With_The_File_Of_The_Owner_Is_A_Program_And_No_Test`. **[Observed]**
-- **V223** — Fixed. TASK-0431, v0.416 (`3DEngine.App/SessionSheets.cs` line 57). Test
+- **V223** — Fixed. TASK-0431, v0.416 (`Client.App/SessionSheets.cs` line 57). Test
   `SheetAddTests.The_Window_Keeps_The_Title_Block_Of_Each_Sheet`. **[Observed]**
-- **V224** — Fixed. TASK-0431, v0.416. Each text of the block is clipped to its cell (`DesktopUi.SheetPage.cs` lines 585 to
+- **V224** — Fixed. TASK-0431, v0.416. Each text of the block is clipped to its cell (`WindowUi.SheetPage.cs` lines 585 to
   592). Test `SheetTitlePageTests.Each_Text_Of_The_Block_Is_Clipped_To_Its_Cell`. **[Observed]**
 - **V225** — Fixed. TASK-0465 (R32a), v0.449, the answer Q3 A of the owner of 2026-11-25. Where the room cannot hold the file
   name at its floor, its chevron, the gap and "N hidden", the part leaves the path line, and the ring of the part keeps "Show
-  hidden" (`3DEngine.App/Ui/DesktopUi.Fixed.cs` lines 171 to 175, ADR-0178 item 2). Test
+  hidden" (`Client.App/Ui/WindowUi.Fixed.cs` lines 171 to 175, ADR-0178 item 2). Test
   `ShowHiddenTests.With_A_Sheet_The_Path_Line_And_The_Top_Bar_End_Left_Of_Views` at 360, 390 and 412 pixels. Register entry R-0072
   is closed. **[Observed]**
-- **V226** — Fixed. TASK-0431, v0.416, Q5 A. The path line counts the hidden bodies only with no selection (`DesktopUi.Fixed.cs`
+- **V226** — Fixed. TASK-0431, v0.416, Q5 A. The path line counts the hidden bodies only with no selection (`WindowUi.Fixed.cs`
   line 514), and ADR-0178 item 2 says so. Test
   `ShowHiddenTests.With_A_Selected_Body_The_Path_Line_Does_Not_Count_The_Hidden_Bodies`. **[Observed]**
-- **V227** — Fixed. TASK-0431, v0.416 (`DesktopUi.Fixed.cs` line 253). Test
+- **V227** — Fixed. TASK-0431, v0.416 (`WindowUi.Fixed.cs` line 253). Test
   `PartRingTests.A_Long_Folder_After_The_File_Name_Ends_Left_Of_The_Command_Line`. **[Observed]**
-- **V228** — Fixed. TASK-0431, v0.416. The arc draws each ground before each dot (`DesktopUi.History.cs` lines 140 to 141). Test
+- **V228** — Fixed. TASK-0431, v0.416. The arc draws each ground before each dot (`WindowUi.History.cs` lines 140 to 141). Test
   `DimensionLabelsTests.Each_Ground_Of_The_History_Arc_Comes_Before_Each_Dot`. **[Observed]**
 - **E230** — Closed by record. TASK-0438, v0.423, Q6 A. ADR-0181 states the union of two bodies that touch on an edge. Test
   `Two_Cubes_That_Touch_On_An_Edge_Join_In_A_Solid_With_An_Edge_Of_Four_Faces`. **[Observed]**
@@ -1048,11 +1048,11 @@ change" comes from the ledger entries of the range: no task of the range names t
   `A_Mesh_Whose_Shells_Share_A_Volume_Is_Refused_And_Shells_Apart_Or_A_Void_Are_Checked`. An island in a void is refused with no
   fault: E236. **[Observed]**
 - **T187** — Fixed. TASK-0438, v0.423, Q7 A. The two tests bound the count of the status at 1.5 times the count of today, beside
-  the ratio (`Engine.Tests/Sketch/FixedLengthsTests.cs` lines 30, 32, 104 and 137). **[Observed]**
+  the ratio (`Design.Tests/Sketch/FixedLengthsTests.cs` lines 30, 32, 104 and 137). **[Observed]**
 - **T188** — Fixed. TASK-0438, v0.423. Test `A_Box_In_A_Pocket_Touches_Or_Is_Apart_While_The_Boxes_Of_The_Bodies_Share_A_Volume`
   (`CheckInterferenceQueryTests.cs` line 248). **[Observed]**
 - **E235** — Fixed. TASK-0449 (P0.180), v0.434, Q6 A. `ArcOf` sets `Inward` from an exact sign of a facet of the side
-  (`Engine.Core/Queries/MeasureCurve.cs` lines 179 and 186 to 191), and `AboutAxis` turns the sector of a bite
+  (`Design.Core/Queries/MeasureCurve.cs` lines 179 and 186 to 191), and `AboutAxis` turns the sector of a bite
   (`GetAngleQueryHandler.cs` lines 117 and 119). `The_Distance_And_The_Angle_Of_The_Side_Of_An_Arc` gives (1, 0) for +x and (0, 1)
   for −x, the probe of the review. Only `GetAngle` reads `Inward`, so the distance does not change. **[Observed]**
 - **E236** — Fixed. TASK-0449, v0.434. Each void leaves the volume that two outer shells share
@@ -1063,19 +1063,19 @@ change" comes from the ledger entries of the range: no task of the range names t
   the solid of the mesh (`CheckInterferenceQueryHandler.cs` lines 71 to 79); the work of the shells follows. Test
   `The_Bound_Of_The_Work_Comes_Before_The_Solid_Of_A_Mesh_Body` (line 383). **[Observed]**
 - **E238** — Fixed. TASK-0449, v0.434. `PlanarBoolean.Cut` names the square of the edges of the cap
-  (`Engine.Kernel/PlanarBoolean.cs` lines 86 to 88), the header of `RevolvedDistance` says that `Better` compares doubles (lines
+  (`Design.Kernel/PlanarBoolean.cs` lines 86 to 88), the header of `RevolvedDistance` says that `Better` compares doubles (lines
   13 to 15), and `ViewBreps` says that its counts stay until the document leaves (lines 22 to 25). **[Observed]**
 - **V229** — Fixed. TASK-0449, v0.434. `Prepare` narrows the positions and finds the edge lines and the hatch in the task of the
-  cut, and `Upload` only builds the `GpuMesh` objects (`3DEngine.App/SectionView.cs`). ADR-0121 names `SectionView.cs`. Test
+  cut, and `Upload` only builds the `GpuMesh` objects (`Client.App/SectionView.cs`). ADR-0121 names `SectionView.cs`. Test
   `The_Edge_Lines_And_The_Hatch_Of_A_Cut_Are_Found_In_The_Cut_And_Not_On_The_Thread_Of_The_Frame`. The test reads the hook
   `Searched` that `Prepare` calls, so a second search in `Upload` also passes it. **[Observed]**
 - **V230** — Fixed for its form. TASK-0449, v0.434. While the entry of a body lives, a new plane or a new mesh waits for the cut
   that runs (`SectionView.cs` lines 167 to 187). A body that leaves the section and comes back starts a second cut: V233. The kept
   solid of each mesh is out of scope (TASK-0449, "Scope (out)"). **[Observed]**
-- **V231** — Fixed. TASK-0449, v0.434. `SectionBodies` takes the visible bodies only (`3DEngine.App/SessionBodies.cs` line 138).
+- **V231** — Fixed. TASK-0449, v0.434. `SectionBodies` takes the visible bodies only (`Client.App/SessionBodies.cs` line 138).
   Test `The_Section_Cuts_The_Visible_Bodies_Only`. **[Observed]**
 - **V232** — Fixed. TASK-0449, v0.434. `SectionPlane.Datum` keeps the identity of the datum, and `ShowSectionDatums` follows it
-  and goes back to XZ when it is gone (`3DEngine.App/Ui/DesktopUi.Section.cs` lines 47 to 58, ADR-0184 item 2). Test
+  and goes back to XZ when it is gone (`Client.App/Ui/WindowUi.Section.cs` lines 47 to 58, ADR-0184 item 2). Test
   `A_Section_On_A_Datum_Follows_The_Datum_And_Goes_Back_To_XZ_When_It_Is_Gone`. **[Observed]**
 - **T189** — Fixed. TASK-0449, v0.434. `SectionViewTests` holds cuts with `RunCut`: the old cut stays until the new one, a new
   mesh shows whole, and a body that goes keeps no mesh. `ResponsiveLayoutTests` has the state `SixSegments`; its one exception is
@@ -1086,41 +1086,41 @@ change" comes from the ledger entries of the range: no task of the range names t
 - **T191** — Fixed. TASK-0449, v0.434. `eng/report-failed-tests.js` puts the running test of a stop first (lines 219 to 235).
   Test `CrashReportTests.With_Ten_Failed_Tests_The_Running_Test_Of_A_Stop_Has_The_First_Annotation`. **[Observed]**
 - **E239** — Fixed for the kept booleans. TASK-0461 (P0.187), v0.447. `DocumentFork` opens each session of a fork with
-  `KernelProjection.BeginFork` and ends it with `EndFork` (`Engine.Core/Preview/DocumentFork.cs` lines 152 and 195). A fork reads
+  `KernelProjection.BeginFork` and ends it with `EndFork` (`Design.Core/Preview/DocumentFork.cs` lines 152 and 195). A fork reads
   its own store and then the store of its source under `Gate`, and keeps its new results in its own store
-  (`Engine.Core/Features/KernelProjection.cs` lines 84 to 100). ADR-0185 items 11 and "Bad" name the store. The kept solids of
+  (`Design.Core/Features/KernelProjection.cs` lines 84 to 100). ADR-0185 items 11 and "Bad" name the store. The kept solids of
   `OfRecord` have the same form: E243. **[Observed]**
 - **E240** — Fixed. TASK-0461, v0.447. A proposal that leaves the queue gives its last preview or null, and the route gives HTTP
-  404; a stop of the host gives HTTP 503 with `E-API-HOST-STOPPED` (`Engine.Api.Http/Endpoints/ProposalsEndpoint.cs` lines 122 to
+  404; a stop of the host gives HTTP 503 with `E-API-HOST-STOPPED` (`Design.Api.Http/Endpoints/ProposalsEndpoint.cs` lines 122 to
   133). Tests `A_Proposal_That_Leaves_The_Queue_While_A_Caller_Waits_Gives_Not_Found` and
   `The_Stop_Of_The_Host_During_A_Fork_Frees_Its_Backend_And_The_Route_Gives_Host_Stopped`. **[Observed]**
-- **E241** — Fixed. TASK-0461, v0.447. `PlanarBoolean.Subtract(a, b, CancellationToken)` (`Engine.Kernel/PlanarBoolean.cs` line
-  15), and the subtract of a void passes `ct` (`Engine.Core/Queries/CheckInterferenceQueryHandler.cs` line 206). **[Observed]**
-- **T192** — Fixed. TASK-0461, v0.447. Five new tests of `Engine.Tests/Http/ProposalPreviewTests.cs` (lines 930, 967, 996, 1021
+- **E241** — Fixed. TASK-0461, v0.447. `PlanarBoolean.Subtract(a, b, CancellationToken)` (`Design.Kernel/PlanarBoolean.cs` line
+  15), and the subtract of a void passes `ct` (`Design.Core/Queries/CheckInterferenceQueryHandler.cs` line 206). **[Observed]**
+- **T192** — Fixed. TASK-0461, v0.447. Five new tests of `Design.Tests/Http/ProposalPreviewTests.cs` (lines 930, 967, 996, 1021
   and 1073) hold ADR-0185 items 2, 3, 7 and 10, and item 7 and the comment of `StopPreviews` say where the fork reads the token.
   Some of these tests wait with a limit of 30 s: T198. **[Observed]**
 - **V233** — Fixed. TASK-0461, v0.447. `Drop` and `Clear` move a running cut to `_leftCuts`, and a body that comes back waits
-  for it (`3DEngine.App/SectionView.cs` lines 114, 145 to 146 and 173). The test of ADR-0184 item 5
+  for it (`Client.App/SectionView.cs` lines 114, 145 to 146 and 173). The test of ADR-0184 item 5
   (`SectionViewTests.A_Body_Runs_One_Cut_At_A_Time_And_Keeps_Its_Last_Cut_Until_The_New_One`, line 475) holds the case with the
   same plane and with a new plane. **[Observed]**
 - **V234** — Fixed for its form. TASK-0461, v0.447. `GroundPipeline` and `EdgePipeline` make their modules inside the `try` and
   free the layout when the pipeline fails; `PipelineStartTests` fails the start at each step. R-0077 holds `ImageRenderer`. Three
   other pipelines keep the form: V236. **[Observed]**
 - **T193** — Fixed. TASK-0461, v0.447. The test of the address 0.0.0.0 and `Exited` assert no "Now listening on" after both
-  outputs end (`Engine.Tests/Http/HostGuardTests.cs` lines 160 and 657), and ADR-0173 item 4 states the limit for an idle host
+  outputs end (`Design.Tests/Http/HostGuardTests.cs` lines 160 and 657), and ADR-0173 item 4 states the limit for an idle host
   that uses processor time. **[Observed]**
 - **T194** — Fixed for its forms. TASK-0461, v0.447. The gate judges the innermost type that names a shared member
-  (`Engine.Tests/Governance/KeptBooleanCollectionGateTests.cs` lines 103 to 113), with rows for a nested test class and a helper.
+  (`Design.Tests/Governance/KeptBooleanCollectionGateTests.cs` lines 103 to 113), with rows for a nested test class and a helper.
   **[Observed]**
 - **T195** — Fixed for its form. TASK-0461, v0.447. `PathPatternWorkTests` also bounds the expressions by the distinct patterns
-  that the gate asks for in the same run (`Engine.Tests/Governance/PathPatternWorkTests.cs` line 75). A warm cache still passes
+  that the gate asks for in the same run (`Design.Tests/Governance/PathPatternWorkTests.cs` line 75). A warm cache still passes
   with 0 expressions, and the comment does not agree with the code: T199. **[Observed]**
 - **T196** — Fixed. TASK-0461, v0.447. `MarkerGateTests` reads each tracked text file outside `docs/`, `tasks/` and
-  `Engine.Tests/Governance/`, except a Markdown document (`Engine.Tests/Governance/MarkerGateTests.cs` lines 146 to 168), and the
+  `Design.Tests/Governance/`, except a Markdown document (`Design.Tests/Governance/MarkerGateTests.cs` lines 146 to 168), and the
   row of `docs/templates.md` section 5 says so. An agent of this review listed the tracked files with a script and found no text
   file that the gate skips by error. **[Observed]**
 - **V235** — Fixed. TASK-0461, v0.447, the answer Q8 A of the owner of 2026-11-24 (the title of the window ran into "AGENT IS
-  WAITING"). The path of the top bar leaves the room of the word (`3DEngine.App/Ui/DesktopUi.Fixed.cs` lines 77 to 78), and
+  WAITING"). The path of the top bar leaves the room of the word (`Client.App/Ui/WindowUi.Fixed.cs` lines 77 to 78), and
   `WaitingWordTests` checks the word at four sizes. The test holds a real folder of the computer of the owner: V238.
   **[Observed]**
 - **E242** — Fixed. TASK-0473, v0.457, ADR-0190 (the answers Q2 A of 2026-11-26 and R-0081 A of 2026-11-27). The `Undo` that
@@ -1129,7 +1129,7 @@ change" comes from the ledger entries of the range: no task of the range names t
   `A_Redo_After_A_Failed_Group_Applies_Nothing` holds the live session, the walkers, a replay and an open. **[Observed]**
 - **E243** — Fixed. TASK-0480 (P0.194), v0.463. A fork reads its own store of kept solids, then the store of its source with no
   change of it, and `EndFork` removes its store. Test `A_Fork_Pushes_Out_No_Kept_Solid_Of_Its_Source`
-  (`Engine.Tests/Features/KeptBooleanTests.cs`). Register entry R-0082 closed. **[Observed]**
+  (`Design.Tests/Features/KeptBooleanTests.cs`). Register entry R-0082 closed. **[Observed]**
 - **E244** — Fixed. TASK-0468, v0.456. Section 12 of the guide for an agent says what a known `commandId` gives, and the row of
   `E-API-PROPOSAL-COMMAND-KNOWN` in `docs/diagnostics.md` has a dated note. **[Observed]**
 - **E245** — Fixed. TASK-0473, v0.457. An `Undo` of a group that does not apply gives `E-API-PROPOSAL-NOT-REVERSED`, and a
@@ -1137,8 +1137,8 @@ change" comes from the ledger entries of the range: no task of the range names t
   apply after a throw is E250. **[Observed]**
 - **V236** — Fixed. TASK-0480 (P0.194), v0.463. `ImageRenderer` and `UiRenderer` free each object at a failed start. Test
   `A_Failed_Start_Of_A_Renderer_Of_The_Images_Or_Of_The_Interface_Frees_Each_Object_That_It_Made`
-  (`3DEngine.ImageTests/PipelineStartTests.cs`). Register entry R-0077 closed. **[Observed]**
-- **V237** — Fixed by decision. TASK-0473, v0.457. The comment of the accept in `NativeThreeDEngine` and ADR-0188 item 9 say
+  (`Client.App.Tests/PipelineStartTests.cs`). Register entry R-0077 closed. **[Observed]**
+- **V237** — Fixed by decision. TASK-0473, v0.457. The comment of the accept in `SessionScreen` and ADR-0188 item 9 say
   that the version is the version of the preview of the last frame; the code did not change. **[Observed]**
 - **V238** — Fixed. TASK-0472, v0.455. The rewrite of the history of 2026-11-26 removes the folder of the owner from each
   version of each file, with the map `docs/history-map-2026-11-26.txt`. **[Observed]**
@@ -1156,9 +1156,9 @@ change" comes from the ledger entries of the range: no task of the range names t
   `A_Reset_Of_The_Artifact_Service_Gets_A_Re_Run` holds it with two near texts. **[Observed]**
 - **E246** — Fixed. TASK-0476 (P0.192), v0.460. `Walk` moves the cut from the placement of the minuend only for a `Subtract` by
   a curved tool. Test `The_Mass_Of_A_Cut_Of_A_Placed_Result_Of_A_Step_Has_Its_Centre_In_Its_Place`
-  (`Engine.Tests/Commands/PlaceBodyTests.cs`), four cases. **[Observed]**
+  (`Design.Tests/Commands/PlaceBodyTests.cs`), four cases. **[Observed]**
 - **V239** — Fixed. TASK-0477 (P0.193), v0.462. `SessionBodies.KeyOf` holds the bits of the placement. Test
-  `The_Selected_Face_Of_A_Placed_Body_Is_In_Its_Place` (`3DEngine.ImageTests/DesktopFormsTests.cs`). **[Observed]**
+  `The_Selected_Face_Of_A_Placed_Body_Is_In_Its_Place` (`Client.App.Tests/DesktopFormsTests.cs`). **[Observed]**
 - **E247** — Fixed. TASK-0477, v0.462. ADR-0191 item 8, a History line of ADR-0037 and `docs/guides/agent-loop.md` tell a client
   to read the triangles again when `geometry` or `placement` differs. **[Observed]**
 - **E248** — Fixed. TASK-0477, v0.462. `BodyPlacement.IsIdentity` has `[JsonIgnore]`. Test
@@ -1167,12 +1167,12 @@ change" comes from the ledger entries of the range: no task of the range names t
   Test `A_Boolean_Of_Two_Bodies_With_Large_Quaternions_Is_The_Boolean_Of_The_Same_Turns`. **[Observed]**
 - **E250** — Fixed for its form. TASK-0477, v0.462. The exception of a handler in a group holds `ReversedKey`, and an accept
   gives `E-API-PROPOSAL-NOT-REVERSED` when the reversal did not apply. Test
-  `A_Throw_In_A_Group_Whose_Undo_Does_Not_Apply_Says_That_The_Steps_Stay` (`Engine.Tests/History/GroupHistoryTests.cs`); the path
+  `A_Throw_In_A_Group_Whose_Undo_Does_Not_Apply_Says_That_The_Steps_Stay` (`Design.Tests/History/GroupHistoryTests.cs`); the path
   of `Proposals` has no test of its own. E255 is a new form: a cancellation of the reversal. **[Observed]**
 - **V240** — Fixed. TASK-0477, v0.462. The merge of V55 takes the placement. Test
-  `A_Creation_And_A_Placement_In_One_Frame_Give_One_Mesh` (`3DEngine.ImageTests/DesktopFormsTests.cs`). **[Observed]**
+  `A_Creation_And_A_Placement_In_One_Frame_Give_One_Mesh` (`Client.App.Tests/DesktopFormsTests.cs`). **[Observed]**
 - **T203** — Fixed. TASK-0477, v0.462. `The_Validation_Layer_Is_On_For_The_Image_Tests`
-  (`3DEngine.ImageTests/PipelineStartTests.cs`) fails on a computer with no layer. **[Observed]**
+  (`Client.App.Tests/PipelineStartTests.cs`) fails on a computer with no layer. **[Observed]**
 - **T204** — Fixed. TASK-0477, v0.462. The test of the faces compares the outline of each face and the segments of each edge,
   the test of the view lines has a placed cylinder, and a new test cuts a placed cylinder with a section of a sheet.
   **[Observed]** from the ledger entry v0.462 and the test names.
@@ -1180,7 +1180,7 @@ change" comes from the ledger entries of the range: no task of the range names t
   and asks that the cut of the old place leaves the GPU. **[Observed]** from the ledger entry v0.462 and the test names.
 - **E251** — Fixed. TASK-0488 (P0.201), v0.473. The bus keys the table of the placements of a step by the place of the entry in
   the log, and `FeatureList` keeps the placements beside each step for an `Undo` and a `Redo`. Test
-  `A_Command_Identifier_Two_Times_In_A_Log_Gives_Each_Step_Its_Own_Placements` (`Engine.Tests/Commands/JointFindingsTests.cs`),
+  `A_Command_Identifier_Two_Times_In_A_Log_Gives_Each_Step_Its_Own_Placements` (`Design.Tests/Commands/JointFindingsTests.cs`),
   through `Replay.ReplayLog`; an open applies each entry by the same `ApplyEntry`. A probe of an agent, 60 seeds of 40 random
   joint commands with repeated identifiers, `Undo` and `Redo`, found the feature list and the records in agreement after each
   command. **[Observed]**
@@ -1194,24 +1194,24 @@ change" comes from the ledger entries of the range: no task of the range names t
   is not live. Test `The_Child_Of_A_Joint_Whose_Parent_Is_Consumed_Takes_A_PlaceBody`, which needs the native backend.
   **[Observed]**
 - **E255** — Fixed for its form. TASK-0488, v0.473. Test
-  `A_Cancellation_Of_The_Reversal_Of_A_Group_Keeps_The_Exception_Of_The_Handler` (`Engine.Tests/History/GroupHistoryTests.cs`).
+  `A_Cancellation_Of_The_Reversal_Of_A_Group_Keeps_The_Exception_Of_The_Handler` (`Design.Tests/History/GroupHistoryTests.cs`).
   E258 is a new form: the reversal after a refused command has no `try`. **[Observed]**
 - **T206** — Fixed. TASK-0605, v0.589. Test `JointFindingsTests.A_Datum_With_A_Fault_Is_No_Connector`, and the faces compare bit
   for bit. **[Observed]**
 - **E256** — Fixed. TASK-0498 (P0.203), v0.480. `MeshFault` refuses a float that is not finite with `E-EXPORT-RANGE` before
   `Exact`, so the other parts are written. Tests `The_Check_Of_A_Mesh_Refuses_A_Vertex_That_A_Float_Does_Not_Hold` and
-  `A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written` (`Engine.Tests/Export/PrintExportTests.cs`); the
+  `A_Part_Beyond_The_Range_Of_A_Float_Is_Refused_And_The_Other_Parts_Are_Written` (`Design.Tests/Export/PrintExportTests.cs`); the
   second needs the native backend. **[Observed]**
 - **E257** — Fixed. TASK-0498, v0.480. The slider of `CheckTravel` takes a pair at an exact distance of zero at the lower limit,
   from `NearestPoints.Nearest`, as a contact there (ADR-0196, History). Test
-  `A_Body_That_Touches_The_Child_At_The_Lower_Limit_Is_A_Contact_There` (`Engine.Tests/Queries/CheckSlideTests.cs`), the probe of
+  `A_Body_That_Touches_The_Child_At_The_Lower_Limit_Is_A_Contact_There` (`Design.Tests/Queries/CheckSlideTests.cs`), the probe of
   the last review. **[Observed]**
 - **E258** — Fixed. TASK-0498, v0.480. The reversal after a refused or a known command is in a `try`, and a throw sets
   `FailedIndexKey` and `ReversedKey`. Test `A_Throw_Of_The_Reversal_After_A_Refused_Command_Says_That_The_Steps_Stay`
-  (`Engine.Tests/History/GroupHistoryTests.cs`). **[Observed]**
+  (`Design.Tests/History/GroupHistoryTests.cs`). **[Observed]**
 - **E259** — Fixed. TASK-0498, v0.480. At the first sample the pivot decides in exact numbers whether the upper limit is before
   a half turn from the lower limit (ADR-0195, History). Test
-  `Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn` (`Engine.Tests/Queries/CheckTravelTests.cs`).
+  `Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn` (`Design.Tests/Queries/CheckTravelTests.cs`).
   **[Observed]**
 - **E260** — Fixed. TASK-0498, v0.480. `FileName` refuses a name whose part before the first dot, with no space at its end, is a
   reserved name of Windows, with no regard to case, and `Print` puts the identifiers in the set of the names (ADR-0197, History).
@@ -1239,10 +1239,10 @@ change" comes from the ledger entries of the range: no task of the range names t
   so a drag that ends at its start sends nothing. The test of V241 holds it. **[Observed]** by reviewer C.
 - **V244** — Fixed. TASK-0502 (P0.204), v0.486. A contact within 1e-9 degrees below a whole turn gives a reach of 0. Test
   `A_Contact_At_The_Lower_Limit_Gives_No_Free_Arc`. **[Observed]** by reviewer C.
-- **V245** — Fixed. TASK-0531 (R47), v0.515: `DesktopUi.Command.cs` line 237 and `DesktopUi.Image.cs` line 150 change a comma to
+- **V245** — Fixed. TASK-0531 (R47), v0.515: `WindowUi.Command.cs` line 237 and `WindowUi.Image.cs` line 150 change a comma to
   a point before the parse, and `TypedValueTests` holds it. **[Observed]** by reviewer C, by reading.
 - **T209** — Open. No change: no task of the range names it, and the range did not change it. **[Observed]**
-- **E267** — Fixed. TASK-0552 (P11e), v0.536: `PreviewWork.Take` (`Engine.Core/Preview/PreviewDifferences.cs`) marks the work as
+- **E267** — Fixed. TASK-0552 (P11e), v0.536: `PreviewWork.Take` (`Design.Core/Preview/PreviewDifferences.cs`) marks the work as
   spent only when `CheckInterferenceQueryHandler.StoppedOnCount` says that the check stopped on its count, so a refusal of the
   piece limit spends no work. The ledger entry v0.548 calls E267 open; that statement is false, and the entry of this review
   corrects it. **[Observed]**
@@ -1314,7 +1314,7 @@ The range adds no project and no reference. It changes these parts:
 - **The join of the tiles (P0.241, P0.242).** `KernelSolid.JoinedTiles` reads two turns of a union of two strict polygons, and
   the token of its query. The result is the same polygons as before. **[Observed]**
 - **The origin of a body on the surface (P0.240, ADR-0274).** `BodyInfo` and the snapshot get an optional last member; no field
-  of `Engine.Contracts` changes. **[Observed]**
+  of `Design.Contracts` changes. **[Observed]**
 - **The home screen of a host (P0.244).** `IDocumentFiles.HomeBack` keeps that "Start" opened the home screen, so a new engine of
   the same files shows the way back (ADR-0222, History). **[Observed]**
 - **The pipeline (P0.247, ADR-0275).** The step "Test" has one filter off Linux, which `OneSystemListTests` holds. **[Observed]**
@@ -1331,7 +1331,7 @@ The range adds no project and no reference. It changes these parts:
 
 #### V250 · Low · No run on a device shows the way back of the home screen after a destroy of the activity · Observed
 
-- **Where.** `3DEngine.App/NativeThreeDEngine.cs` (`ShowStartHome`), `3DEngine.App/PhoneFiles.cs`; ledger entry v0.595.
+- **Where.** `Client.App/SessionScreen.cs` (`ShowStartHome`), `Client.App/PhoneFiles.cs`; ledger entry v0.595.
 - **What.** In step 13 of 2026-12-19 Android destroyed the activity at the open of the picker, and the new engine showed no "Back
   to the document". TASK-0611 corrects it, and `StartAndHomeViewTests` proves the new engine on the computer. In the run of the
   corrected APK, Android did not destroy the activity, so the phone showed the way back of the same engine. No run on the phone
@@ -1350,16 +1350,16 @@ The rows that wait for the owner are the run of MuJoCo of R37 and the files of t
 - E275: `CheckPrintMeasures`, `CheckInterference`, `CheckTravel` and `CheckPoses` hold the serial section of `DocumentSession`
   while they run. The desktop already sends the query of an agent to a fork (ADR-0223 items 1 and 2), which is a copy of the
   Document with its own backend. **[Observed]**
-- E21: `IGeometryBackend` is in `Engine.Contracts/Geometry/`, and has no release of a solid. A change of its public shape needs
+- E21: `IGeometryBackend` is in `Design.Contracts/Geometry/`, and has no release of a solid. A change of its public shape needs
   an ADR in the same commit (`CLAUDE.md`, "Stop and ask"); the owner gave the answer. **[Observed]**
-- E13: `QueryResult<T>` is in `Engine.Contracts/QueryResult.cs`. The hosts already give `"result": null` for a failed query.
+- E13: `QueryResult<T>` is in `Design.Contracts/QueryResult.cs`. The hosts already give `"result": null` for a failed query.
   **[Observed]**
 - E19: `DocumentSession.Read` gives the live `Document` and the sink to its delegate. **[Observed]** from R-0033.
 
 ## 6 Recommended approach
 
 The owner, 2026-12-20, took A on each of these. Do them in this order, one task each, with an ADR for each change of
-`Engine.Contracts`:
+`Design.Contracts`:
 
 1. E275: the long checks read a copy of the Document outside the serial section, in each host.
 2. E21: `IGeometryBackend` gets a release, and the session releases the solid of a handler that fails.

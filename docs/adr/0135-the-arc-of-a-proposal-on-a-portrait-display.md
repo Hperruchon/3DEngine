@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0092', '0111', '0131']
 amended-by: ['0141']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.ImageTests/ProposalPortraitTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/MixImageTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalPortraitTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App.Tests/ProposalPortraitTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/MixImageTests.cs
+enforced-by: Client.App.Tests/ProposalPortraitTests.cs
 ---
 
 # ADR-0135 — On a portrait display the arc of a proposal is at the top, and a sheet of its lines is under it

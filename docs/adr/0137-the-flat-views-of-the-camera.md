@@ -9,18 +9,18 @@ superseded-by: []
 amends: ['0023']
 amended-by: ['0138', '0139', '0140', '0141']
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.Core/Picking/Picker.cs
-  - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.Tests/FlatViewTests.cs
-  - 3DEngine.ImageTests/FlatViewWindowTests.cs
-  - 3DEngine.ImageTests/MixImageTests.cs
-enforced-by: 3DEngine.Tests/FlatViewTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.Core/Picking/Picker.cs
+  - Client.Core/Gizmo/TranslateGizmo.cs
+  - Client.App/SketchOverlay.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.Core.Tests/FlatViewTests.cs
+  - Client.App.Tests/FlatViewWindowTests.cs
+  - Client.App.Tests/MixImageTests.cs
+enforced-by: Client.Core.Tests/FlatViewTests.cs
 ---
 
 # ADR-0137 — The camera has six flat views with no perspective, and the command line gives each one
@@ -89,4 +89,4 @@ R21b.
 - 2026-11-14 · TASK-0374 · ADR-0141 items 1 and 2 amend item 3: a flat view has a scale of its own, which a zoom changes,
   and a far plane behind the box.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

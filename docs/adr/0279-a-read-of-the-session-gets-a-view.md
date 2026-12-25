@@ -9,22 +9,22 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/IDocumentView.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Core/IEventSink.cs
-  - Engine.Core/SectionView.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Core/Export/StepExport.cs
-  - Engine.Core/Export/StlExport.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Core/Export/UrdfExport.cs
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - Engine.Api.Http/WebSockets/EventBroadcaster.cs
-enforced-by: Engine.Tests/DocumentSessionViewTests.cs
+  - Design.Contracts/IDocumentView.cs
+  - Design.Contracts/Document.cs
+  - Design.Core/IEventSink.cs
+  - Design.Core/SectionView.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/PdfExport.cs
+  - Design.Core/Export/StepExport.cs
+  - Design.Core/Export/StlExport.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Core/Export/UrdfExport.cs
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
+  - Design.Api.Http/WebSockets/EventBroadcaster.cs
+enforced-by: Design.Tests/DocumentSessionViewTests.cs
 notes: Phase P0.251, TASK-0619. Finding E19 of the codebase review of 2026-10-04 (R-0033). The owner, 2026-12-20, Q5 A.
 ---
 
@@ -41,11 +41,11 @@ view of `Bodies` that counted 0 and then 2 after two later commands, and a funct
 was the only rule.
 
 The owner chose on 2026-12-20 (answer Q5 A) that a read of the session gets a read-only view of the Document. The answer
-approves the change of the public shape of `Engine.Contracts`.
+approves the change of the public shape of `Design.Contracts`.
 
 ## Decision
 
-1. **The view.** `IDocumentView` in `Engine.Contracts` holds each public member of the Document that a reader can see: the
+1. **The view.** `IDocumentView` in `Design.Contracts` holds each public member of the Document that a reader can see: the
    identity, the version, the log and the collections. `Document` implements it.
 2. **The events.** `IEventLog` holds `Snapshot` and `Count`. `IEventSink` extends it with `Append`. `Read` gives an `IEventLog`,
    so a reader cannot append an event.
@@ -58,7 +58,7 @@ approves the change of the public shape of `Engine.Contracts`.
 5. **The functions of the engine.** A public function that a reader calls with the view takes an `IDocumentView`: the exports
    (DXF, PDF, STEP, STL, SVG, URDF), `Proposals.Add`, `GetFreeMotionsQueryHandler.Of`, `FeatureList.Of` and `LogOrder.Bodies`.
    `SectionView.Live` gives the Document under an open view, for a function and a cache of the engine that have the Document as
-   their key. It throws for a closed view and for a view that the engine did not make. `Live` is internal to `Engine.Core`.
+   their key. It throws for a closed view and for a view that the engine did not make. `Live` is internal to `Design.Core`.
 
 ## Alternatives considered
 

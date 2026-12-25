@@ -24,13 +24,13 @@ writes:
     - docs/design/sheets/**
   modify:
     - tasks/TASK-0644-the-plan-is-in-the-repository.md
-    - 3DEngine.ImageTests/BodyActionsTests.cs
-    - 3DEngine.ImageTests/DesktopUiTests.cs
-    - 3DEngine.Tests/IntentParityTests.cs
-    - Engine.Api.Http.Server/Program.cs
-    - Engine.Api.Http/EngineSurface.cs
-    - Engine.Core/Export/StepExport.cs
-    - Engine.Tests/Http/HostGuardTests.cs
+    - Client.App.Tests/BodyActionsTests.cs
+    - Client.App.Tests/WindowUiTests.cs
+    - Client.Core.Tests/IntentParityTests.cs
+    - Design.Api.Http.Server/Program.cs
+    - Design.Api.Http/DesignSurface.cs
+    - Design.Core/Export/StepExport.cs
+    - Design.Tests/Http/HostGuardTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/**
@@ -40,7 +40,7 @@ writes:
     - docs/roadmap.md
     - scripts/first-demonstration.js
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0644 — The plan, its sheets and the accepted mock-up are in the repository

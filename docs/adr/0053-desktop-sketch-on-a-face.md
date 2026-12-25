@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0029', '0034', '0051']
 amended-by: ['0059']
 affects:
-  - Engine.Core/Queries/GetFaceAtQuery.cs
-  - Engine.Core/Queries/GetFaceAtQueryHandler.cs
-  - Engine.Core/Sketch/FaceFinder.cs
-  - 3DEngine.App/SketchOverlay.cs
-enforced-by: Engine.Tests/Sketch/FaceFinderTests.cs (TASK-0171 creates it)
+  - Design.Core/Queries/GetFaceAtQuery.cs
+  - Design.Core/Queries/GetFaceAtQueryHandler.cs
+  - Design.Core/Sketch/FaceFinder.cs
+  - Client.App/SketchOverlay.cs
+enforced-by: Design.Tests/Sketch/FaceFinderTests.cs (TASK-0171 creates it)
 ---
 
 # ADR-0053 — The desktop starts a sketch on a face, and draws a sketch on a datum of the Document

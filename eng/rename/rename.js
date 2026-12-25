@@ -64,10 +64,13 @@ const alternatives = table => Object.keys(table).map(escape).join('|');
 
 // The native packages. A name with a version is the name of a file that existed: it is history, and it stays.
 const VERSION = '(?!\\.[0-9])';
+// The package of Manifold keeps its old name until GitHub has built it with the new name (TASK-0654). The namespace has the same
+// text, with a semicolon or a type after it, and it changes.
+const WAITS = 'Geometry\\.Manifold\\.Native(?![;A-Za-z0-9_]|\\.[A-Za-z])';
 
 const RULES = [
   [new RegExp(`${L}Engine\\.Native\\.DearImGui${VERSION}`, 'g'), 'Client.Native.DearImGui'],
-  [new RegExp(`(?:${L}|(?<=\\\\[nrt0]|%0A))Engine(\\\\*\\.)(?!Geometry\\.Manifold\\.Native\\.[0-9]|Native\\.DearImGui\\.[0-9])(?=[A-Z*(])`, 'g'), 'Design$1'],
+  [new RegExp(`(?:${L}|(?<=\\\\[nrt0]|%0A))Engine(\\\\*\\.)(?!${WAITS}|Native\\.DearImGui\\.[0-9])(?=[A-Z*(])`, 'g'), 'Design$1'],
   [/(?<=["'`])Engine\.(?=["'`])/g, 'Design.'],
   [/(?<=namespace )Engine(?=;)/g, 'Design'],
   [/(?<![A-Za-z0-9_])engine\.tests(?![A-Za-z0-9_])/g, 'design.tests'],
@@ -238,8 +241,7 @@ const EDITS = [
   ['eng/windows-folder/check-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
   ['eng/windows-folder/make-windows-folder.js', 'writeList, PROGRAM, SHORTCUT', 'writeList, NAME, PROGRAM, SHORTCUT'],
   ['eng/windows-folder/make-windows-folder.js', "path.join(root, 'artifacts', PROGRAM)", "path.join(root, 'artifacts', NAME)"],
-  ['docs/INDEX.md', 'Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.1', 'Manifold 3.5.2.3 and the native cimgui of Android 1.91.6.2'],
-  ['Design.Geometry.Manifold/ManifoldGeometryBackend.cs', 'Design.Geometry.Manifold.Native 3.5.2.2', 'Design.Geometry.Manifold.Native 3.5.2.3'],
+  ['docs/INDEX.md', 'Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.1', 'Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.2'],
   // One word for one thing: a program that listens to the events is a subscriber.
   ['Design.Api.Http/DesignHost.cs', 'the count of the clients that listen to the event stream of the surface now.', 'the count of the subscribers to the event stream of the surface now.'],
   ['Design.Api.Http/DesignHost.cs', 'A subscription of Subscribe is not a client, so', 'A subscription of Subscribe is not in the count, so'],
@@ -266,11 +268,12 @@ function edit() {
 // ---- The native packages ---------------------------------------------------------------------------------------------------
 
 const PACKAGES = [
-  { old: 'Engine.Geometry.Manifold.Native', name: 'Design.Geometry.Manifold.Native', pin: 'eng/manifold-native/manifold-ref.txt', branch: 'native-package', user: 'Design.Geometry.Manifold/Design.Geometry.Manifold.csproj', prefix: '' },
+  // The version of the package in the code: the pin has the version of the build that waits.
+  { old: 'Engine.Geometry.Manifold.Native', name: 'Engine.Geometry.Manifold.Native', version: '3.5.2.2', prefix: '' },
   { old: 'Engine.Native.DearImGui', name: 'Client.Native.DearImGui', pin: 'eng/cimgui-native/cimgui-ref.txt', branch: 'native-package-cimgui', user: 'Client.Android/Client.Android.csproj', prefix: 'Client.Native.DearImGui/' },
 ];
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const version = one => fs.readFileSync(at(one.pin), 'utf8').match(/^package_version=([0-9.]+)/m)[1];
+const version = one => one.version ?? fs.readFileSync(at(one.pin), 'utf8').match(/^package_version=([0-9.]+)/m)[1];
 const nupkg = one => `nuget/${one.name}.${version(one)}.nupkg`;
 
 // The files of a ZIP: its central directory, then each entry (stored or deflated).
@@ -302,7 +305,7 @@ function packages() {
     const file = nupkg(one);
     git('add', file);
     const old = list().find(other => other.startsWith(`nuget/${one.old}.`));
-    if (old) {
+    if (old && old !== file) {
       text = text.split(old).join(file);
       const gate = 'Design.Tests/Governance/NativePackageGateTests.cs';
       fs.writeFileSync(at(gate), fs.readFileSync(at(gate), 'utf8').split(old).join(file));
@@ -404,7 +407,7 @@ function run() {
 
 // An old name, in a wider form than the rules, so that a form that no rule knows is in the list.
 const OLD = [
-  /(?:(?<![A-Za-z0-9_])|(?<=\\[nrt0]|%0A))Engine(?:\\*\.|%2E)(?=[A-Z*({"'`$])(?!Geometry\.Manifold\.Native\.[0-9]|Native\.DearImGui\.[0-9])/,
+  /(?:(?<![A-Za-z0-9_])|(?<=\\[nrt0]|%0A))Engine(?:\\*\.|%2E)(?=[A-Z*({"'`$])(?!Geometry\.Manifold\.Native(?![;A-Za-z0-9_]|\.[A-Za-z])|Native\.DearImGui\.[0-9])/,
   /ThreeDEngine/,
   /(?<![A-Za-z0-9_])3DEngine(?:\\*\.|%2E)(?=[A-Za-z*({"'`$])(?!sln|lnk|files\.)/,
   /(?<![A-Za-z0-9_])3dengine\.(?!sln)[a-z]/,
@@ -452,7 +455,7 @@ function isGateFile(file) {
     || /^(eng\/write-set-check|eng\/repo-gates|\.github\/workflows)\//.test(file);
 }
 function writes() {
-  const names = new Set(['Design.Tests/Governance/ProjectNamesGateTests.cs', ...PACKAGES.map(nupkg)]);
+  const names = new Set(['Design.Tests/Governance/ProjectNamesGateTests.cs', 'nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg', ...PACKAGES.map(nupkg)]);
   for (const file of list().filter(isGateFile)) names.add(file).add(movedPath(file));
   console.log([...names].sort().map(file => `    - ${file}`).join('\n'));
 }

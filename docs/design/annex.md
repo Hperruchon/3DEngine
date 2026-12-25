@@ -148,7 +148,7 @@ For the first two, repair or revert the merge first. For the third, send one mes
 - The reviewer plants at least two faults for each check, thus at least ten, before it runs the code. It also runs the good objects of `objects.md` 3, 4 and 5. A good object that is refused becomes a test with the mark "known false refusal".
 - End: the list is complete. Each planted fault that passes becomes a test with the mark "known false pass". Milestone 1 removes the marks and must reach zero.
 
-**W4. Double-click start.** Publish a Windows folder with a shortcut, with no console window (`3DEngine/3DEngine.csproj` has the line `<OutputType>Exe</OutputType>`, so it builds a console program today).
+**W4. Double-click start.** Publish a Windows folder with a shortcut, with no console window (`Client.Desktop/Client.Desktop.csproj` has the line `<OutputType>Exe</OutputType>`, so it builds a console program today).
 - Proof: it starts from a copy outside the repository with no `dotnet` on the path, and opens a `.3de` file. A start failure shows a message. No 32-bit file is present. This folder is for him. Installation for others comes after the first machine (Q68).
 
 **W5. Texts out of the code.** Three packages: the mechanism with one screen, the other screens, English.
@@ -345,7 +345,7 @@ If he or the phone is absent: the needs of the rows decide what goes on. The col
 
 It starts after W0.
 
-**C0. Decision and empty module** `Engine.Mechanics`: it references only `Engine.Values`, and no package. Plain numbers in, plain numbers out. Same result on each device, with our own sine and cosine. Add it to the lists of the dependency gate and of the determinism gate. A force is one general record, `ForceRecord`. `registry.md` section 2 gives its fields. Weight, spring and motor are the first sources. The ground and the air use the same record later, with no change to the rest (Q67).
+**C0. Decision and empty module** `Design.Mechanics`: it references only `Design.Values`, and no package. Plain numbers in, plain numbers out. Same result on each device, with our own sine and cosine. Add it to the lists of the dependency gate and of the determinism gate. A force is one general record, `ForceRecord`. `registry.md` section 2 gives its fields. Weight, spring and motor are the first sources. The ground and the air use the same record later, with no change to the rest (Q67).
 
 **Levels.** 1: one moving part with one motor, screw or spring. 1 bis: one bar. 2: linked parts. 3: ground. 4: shocks. 5: FEM. 6: whole machine. There is no contact before level 3.
 

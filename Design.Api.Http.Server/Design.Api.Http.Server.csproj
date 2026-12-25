@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The program design-api-http (ADR-0019 item 4, TASK-0038). It chooses the geometry
+       backend, composes one document session, and mounts the surface library
+       Design.Api.Http on it. The assembly name did not change in the move. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>design-api-http</AssemblyName>
+    <RootNamespace>Design.Api.Http.Server</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Design.Api.Http\Design.Api.Http.csproj" />
+    <ProjectReference Include="..\Design.Contracts\Design.Contracts.csproj" />
+    <ProjectReference Include="..\Design.Core\Design.Core.csproj" />
+    <!-- Host composition root: native geometry backend (ADR-0014 §4). -->
+    <ProjectReference Include="..\Design.Geometry.Manifold\Design.Geometry.Manifold.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Design.Tests" />
+  </ItemGroup>
+
+</Project>

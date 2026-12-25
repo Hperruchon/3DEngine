@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0081', '0092', '0093', '0098']
 amended-by: ['0108', '0114', '0163', '0172', '0221']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
-enforced-by: 3DEngine.ImageTests/ResponsiveLayoutTests.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
 
 # ADR-0113 — The layout keeps each control in the display and free for a tap at each phone size and in a small window
@@ -50,7 +50,7 @@ A probe of TASK-0336 at v0.316 drew the window at eleven sizes in four states an
    in the panel and its middle is at or below the bottom (ADR-0163 item 4). The minimum window of the desktop, 360 by 560,
    is a size too, and a second test applies the rule at each step of a resize (ADR-0163 items 2 and 4, ADR-0172 item 5). The sheet of a
    proposal may cover the panel (ADR-0092 item 7), but not a tool of the ring (ADR-0111 item 4). The test reads each
-   control of the last frame through `DesktopUi.ItemRectangles`. TASK-0510 (phase P0.207, register entry R-0079): the test
+   control of the last frame through `WindowUi.ItemRectangles`. TASK-0510 (phase P0.207, register entry R-0079): the test
    reads each tool of the ring by its target of a tap (ADR-0116 item 1), with no skip of a control that a panel scrolls out
    of view: the target is in the display, and it meets no window and no rows. Each test applies the rule in the ten states of ADR-0172
    item 6.

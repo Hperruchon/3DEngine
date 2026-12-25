@@ -9,14 +9,14 @@ superseded-by: []
 amends: []
 amended-by: ['0164', '0165', '0169', '0179']
 affects:
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Cli/Cli.cs
-  - Engine.Cli/Usage.cs
-  - Engine.Tests/Export/DxfExportTests.cs
-enforced-by: Engine.Tests/Export/DxfExportTests.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Api.Http/Endpoints/ExportEndpoint.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Cli/Cli.cs
+  - Design.Cli/Usage.cs
+  - Design.Tests/Export/DxfExportTests.cs
+enforced-by: Design.Tests/Export/DxfExportTests.cs
 ---
 
 # ADR-0160 — A sheet exports as one DXF file of release 12, from the read GetSheet, with arcs as bulges and ellipses as arcs within 0.001 mm
@@ -27,12 +27,12 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0118 item 2 gives the order of the export of a sheet: SVG, then DXF, then PDF. Row P10b of the roadmap: "The export of a
 sheet as DXF, for the exchange with a CAD program and a laser cutter". ADR-0159 gives the SVG file from the read GetSheet,
-and its form: a writer in `Engine.Core/Export`, a route and a command of the command line.
+and its form: a writer in `Design.Core/Export`, a route and a command of the command line.
 
 Two facts limit the choice:
 
 - A DXF ARC and a DXF ELLIPSE need an angle. `DeterminismCallGateTests` refuses `Atan2` and each other trigonometric call in
-  each project of the log path, `Engine.Core` included. The file must be the same on each platform, as the SVG file is.
+  each project of the log path, `Design.Core` included. The file must be the same on each platform, as the SVG file is.
 - DXF of release 2000 or later needs handles, owners and a dictionary of objects before AutoCAD reads it. No AutoCAD and no
   reader of DXF in Python are on the computer of the owner, so a test cannot show that such a file opens.
 
@@ -78,7 +78,7 @@ smallest one that keeps the numbers of the read. The owner can change each one.
    0 (ADR-0164 item 2), and a number with an exponent has its digits in fixed notation. The code uses + − × ÷ and sqrt only.
 8. **The surface.** `GET /export/dxf?sheetId=<id>` gives the file as `image/vnd.dxf`, 404 with `E-SHEET-NOT-FOUND` for a
    sheet that is not live, and 400 with `E-API-BAD-REQUEST` with no valid `sheetId`. The command line
-   `engine export dxf <document.3de> <file.dxf> --sheet <id> [--folder <path>]` writes the file and prints
+   `design export dxf <document.3de> <file.dxf> --sheet <id> [--folder <path>]` writes the file and prints
    `{ file, skipped, warnings }`; `dxf` with no `--sheet` is a usage error, as `svg` is.
 9. **Not in P10b.** DXF of release 2000 or later, an ELLIPSE or SPLINE entity, a line width, a block of each view, a
    dimension entity, a hatch, a button of the desktop, and a sheet of an assembly.

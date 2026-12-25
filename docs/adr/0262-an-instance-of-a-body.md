@@ -9,21 +9,21 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/BodyRecord.cs
-  - Engine.Core/Commands/AddInstanceCommand.cs
-  - Engine.Core/Commands/AddInstanceCommandHandler.cs
-  - Engine.Core/Commands/InstanceFollow.cs
-  - Engine.Core/Commands/PlaceBodyCommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Queries/GetBodyInfoQuery.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/InstanceTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/InstanceTests.cs
+  - Design.Contracts/BodyRecord.cs
+  - Design.Core/Commands/AddInstanceCommand.cs
+  - Design.Core/Commands/AddInstanceCommandHandler.cs
+  - Design.Core/Commands/InstanceFollow.cs
+  - Design.Core/Commands/PlaceBodyCommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Queries/GetBodyInfoQuery.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/InstanceTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/InstanceTests.cs
 notes: Row P20, first part P20a, TASK-0578. The owner answered Q0 to Q4 with "all a" on 2026-12-18. The session split the row in P20a and P20b.
 ---
 

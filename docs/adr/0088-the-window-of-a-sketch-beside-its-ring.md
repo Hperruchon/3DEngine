@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0034']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0088 — While the ring of a sketch shows, the window of the sketch does not repeat it
@@ -80,7 +80,7 @@ a command and the rollback.
 - 2026-11-07 · TASK-0277 · Shipped at v0.263.
 - 2026-11-07 · TASK-0280 · Items 1 and 2: the window drops the buttons of the ring only when a tap reaches each segment
   (finding V134 of the codebase review of 2026-11-07 (c)); until TASK-0280 a ring under the window or below the display
-  left no Finish. The affects field names DesktopUi.Ring.cs, which holds the check of each segment.
+  left no Finish. The affects field names WindowUi.Ring.cs, which holds the check of each segment.
 - 2026-11-07 · TASK-0284 · Item 1: the windows of the last frame count too, because the Images window and the message come
   after the ring in the frame (the review of Codex of v0.265).
 - 2026-11-08 · TASK-0296 · Item 1: while the second ring is open, the window holds the tools and Finish (finding V140 of

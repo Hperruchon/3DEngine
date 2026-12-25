@@ -9,23 +9,23 @@ superseded-by: []
 amends: ['0138', '0155', '0167']
 amended-by: ['0170', '0171', '0177']
 affects:
-  - Engine.Core/Commands/MoveSheetViewsCommand.cs
-  - Engine.Core/Commands/MoveSheetViewsCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - 3DEngine.App/SheetPage.cs
-  - 3DEngine.App/SheetActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
-  - 3DEngine.App/Ui/DesktopUi.Sheet.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - Engine.Tests/Drawing/SheetMoveTests.cs
-  - 3DEngine.ImageTests/SheetPageTests.cs
-enforced-by: 3DEngine.ImageTests/SheetPageTests.cs
+  - Design.Core/Commands/MoveSheetViewsCommand.cs
+  - Design.Core/Commands/MoveSheetViewsCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Client.App/SheetPage.cs
+  - Client.App/SheetActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Ui/WindowUi.Sheet.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/PanelAction.cs
+  - Design.Tests/Drawing/SheetMoveTests.cs
+  - Client.App.Tests/SheetPageTests.cs
+enforced-by: Client.App.Tests/SheetPageTests.cs
 ---
 
 # ADR-0168 — A sheet page replaces the scene with the paper of a sheet, where a tap on a view gives its actions, a drag keeps the alignment with one MoveSheetViews, and a tap on the paper places a view
@@ -98,7 +98,7 @@ centre lines (ADR-0165), and asks for their control on the page if it fits.
 7. **The free place (the answer of the owner of 2026-11-18, amends ADR-0167 item 3).** D5 A of the design file says that a
    view that does not fit goes to the largest free part of the paper. The owner chose the free place nearest to the place of
    the projection, as R30b does ("Nearest place"); the design file has a note.
-8. **No contract change.** MoveSheetViews and its handler are in `Engine.Core`; the page is presentation (ADR-0007).
+8. **No contract change.** MoveSheetViews and its handler are in `Design.Core`; the page is presentation (ADR-0007).
 
 ## Consequences
 
@@ -129,4 +129,4 @@ offers each other sheet by name only. The texts of the title block need a paper 
 - 2026-11-20 · TASK-0422 · ADR-0177 items 3 and 4 amend item 1: the button "Sheet" and the page show the sheet of a
   proposal of the agent, with its amber boxes and values, and a new sheet of a proposal takes no tap (R30f).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

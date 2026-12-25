@@ -2,35 +2,35 @@
 # its files changes, also when the change touches no project that the test references.
 #
 # Each line: the full name of the test class, "|", then the files or folders that it reads. "*" and "**" are allowed.
-# Engine.Tests/Pipeline/QuickCheckTests.cs fails when a class reads files of the repository and is not in this list, not in
+# Design.Tests/Pipeline/QuickCheckTests.cs fails when a class reads files of the repository and is not in this list, not in
 # slow-tests.txt and not in the folder Pipeline, whose tests run at each change of a script.
 
-Engine.Tests.EventSinkContractTests | eng 3DEngine.Android **.csproj
-Engine.Tests.Governance.BuiltAssemblyReferenceTests | 3DEngine.Core 3DEngine.Vulkan 3DEngine.App **.csproj
-Engine.Tests.Governance.NativeCrashPatternTests | eng/android
-Engine.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
+Design.Tests.EventSinkContractTests | eng Client.Android **.csproj
+Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
+Design.Tests.Governance.NativeCrashPatternTests | eng/android
+Design.Tests.Governance.OneSystemListTests | .github/workflows/ci.yml eng/repo-gates
 # It reads the patterns of the task files too, but no text of a task changes its answer.
-Engine.Tests.Governance.PathPatternWorkTests | Engine.Tests/Governance
-Engine.Tests.Guides.AgentGuideExamplesTests | docs/guides/agent-loop.md
-Engine.Tests.Hosting.BackendSelectionTests | **.cs **.csproj
-Engine.Tests.Hosting.DispatchSurfaceGateTests | 3DEngine 3DEngine.Android 3DEngine.App eng **.csproj
-Engine.Tests.Http.HostGuardTests | Engine.Api.Http.Server
-Engine.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
-Engine.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-triad.md
-Engine.Tests.Pipeline.QuickCheckTests | 3DEngine.ImageTests 3DEngine.Tests
-Engine.Tests.Pipeline.WindowsFolderTests | 3DEngine/3DEngine.csproj
-Engine.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
-Engine.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
-Engine.Tests.Import.StlImportTests | testdata/stl
-Engine.Tests.Queries.MeshCrossingsTests | testdata/stl
-Engine.Tests.Queries.CheckInterferenceQueryTests | Engine.Core/Queries
-Engine.Tests.Hosting.DocumentWriteGateTests | Engine.Core Engine.Api.Http Engine.Cli
-ThreeDEngine.ImageTests.BuildOutputRuntimeTests | 3DEngine
-ThreeDEngine.ImageTests.DeviceCollectionTests | 3DEngine.ImageTests
-ThreeDEngine.ImageTests.FlatViewLinesTests | 3DEngine.App
-ThreeDEngine.ImageTests.HomeStateCollectionTests | 3DEngine.ImageTests
-ThreeDEngine.ImageTests.PhoneLifecycleTests | 3DEngine.Android 3DEngine.Vulkan
-ThreeDEngine.ImageTests.SectionViewTests | Engine.Tests/Assembly/BookcaseCase.cs
-ThreeDEngine.ImageTests.SheetAddTests | 3DEngine.App
-ThreeDEngine.Tests.ShaderSourceTests | 3DEngine.Vulkan/Shaders
-Engine.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
+Design.Tests.Governance.PathPatternWorkTests | Design.Tests/Governance
+Design.Tests.Guides.AgentGuideExamplesTests | docs/guides/agent-loop.md
+Design.Tests.Hosting.BackendSelectionTests | **.cs **.csproj
+Design.Tests.Hosting.DispatchSurfaceGateTests | Client.Desktop Client.Android Client.App eng **.csproj
+Design.Tests.Http.HostGuardTests | Design.Api.Http.Server
+Design.Tests.Http.HttpConcurrencyTests | .github/workflows/ci.yml
+Design.Tests.Http.SchemaEndpointGateTests | docs/adr/0008-command-query-event-triad.md
+Design.Tests.Pipeline.QuickCheckTests | Client.App.Tests Client.Core.Tests
+Design.Tests.Pipeline.WindowsFolderTests | Client.Desktop/Client.Desktop.csproj
+Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
+Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
+Design.Tests.Import.StlImportTests | testdata/stl
+Design.Tests.Queries.MeshCrossingsTests | testdata/stl
+Design.Tests.Queries.CheckInterferenceQueryTests | Design.Core/Queries
+Design.Tests.Hosting.DocumentWriteGateTests | Design.Core Design.Api.Http Design.Cli
+Client.App.Tests.BuildOutputRuntimeTests | Client.Desktop
+Client.App.Tests.DeviceCollectionTests | Client.App.Tests
+Client.App.Tests.FlatViewLinesTests | Client.App
+Client.App.Tests.HomeStateCollectionTests | Client.App.Tests
+Client.App.Tests.PhoneLifecycleTests | Client.Android Client.Vulkan
+Client.App.Tests.SectionViewTests | Design.Tests/Assembly/BookcaseCase.cs
+Client.App.Tests.SheetAddTests | Client.App
+Client.Core.Tests.ShaderSourceTests | Client.Vulkan/Shaders
+Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl

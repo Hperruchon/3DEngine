@@ -9,25 +9,25 @@ superseded-by: []
 amends: ['0118']
 amended-by: ['0155', '0158', '0165', '0169', '0179']
 affects:
-  - Engine.Contracts/Drawing/SheetRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/CreateSheetCommand.cs
-  - Engine.Core/Commands/CreateSheetCommandHandler.cs
-  - Engine.Core/Commands/RenameSheetCommand.cs
-  - Engine.Core/Commands/RenameSheetCommandHandler.cs
-  - Engine.Core/Commands/RemoveSheetCommand.cs
-  - Engine.Core/Commands/RemoveSheetCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Tests/Drawing/SheetTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Commands/SheetResults.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-enforced-by: Engine.Tests/Drawing/SheetTests.cs
+  - Design.Contracts/Drawing/SheetRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/CreateSheetCommand.cs
+  - Design.Core/Commands/CreateSheetCommandHandler.cs
+  - Design.Core/Commands/RenameSheetCommand.cs
+  - Design.Core/Commands/RenameSheetCommandHandler.cs
+  - Design.Core/Commands/RemoveSheetCommand.cs
+  - Design.Core/Commands/RemoveSheetCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Tests/Drawing/SheetTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Commands/SheetResults.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+enforced-by: Design.Tests/Drawing/SheetTests.cs
 ---
 
 # ADR-0153 — A drawing sheet is one record of the Document, with its views and its dimensions, and small commands change it
@@ -37,7 +37,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 ADR-0118 item 3 puts a drawing sheet, its views, the scale of each view and the place of each dimension in the Document, as
-commands of the log, and says that P10 changes the public shape of `Engine.Contracts`, so its ADR and a question to the owner
+commands of the log, and says that P10 changes the public shape of `Design.Contracts`, so its ADR and a question to the owner
 come first. `e4ded768:docs/proposals/2026-11-14-the-sheet-in-the-document.md` gave eight questions (register entry R-0067). On
 2026-11-14 the owner answered each one in the chat with option A.
 
@@ -46,7 +46,7 @@ The engine gives the exact lines of a view (ADR-0142 to ADR-0145, ADR-0147) and 
 
 ## Decision
 
-1. **One record (Q1 A).** `Engine.Contracts.Drawing.SheetRecord` holds a sheet: its identifier, its name, its paper, its
+1. **One record (Q1 A).** `Design.Contracts.Drawing.SheetRecord` holds a sheet: its identifier, its name, its paper, its
    orientation, its projection, its views and its dimensions. A record never changes: an edit gives a new record with the
    same identifier, as a sketch and an image do. `Document.Sheets` holds each live sheet. The bus raises `sheet.created`,
    `sheet.changed` and `sheet.removed` with the whole record, after the events of the references; undo and redo restore the

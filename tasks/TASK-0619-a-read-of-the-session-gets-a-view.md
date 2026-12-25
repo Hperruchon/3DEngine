@@ -10,9 +10,9 @@ writes:
   create:
     - tasks/TASK-0619-a-read-of-the-session-gets-a-view.md
     - docs/adr/0279-a-read-of-the-session-gets-a-view.md
-    - Engine.Contracts/IDocumentView.cs
-    - Engine.Core/SectionView.cs
-    - Engine.Tests/DocumentSessionViewTests.cs
+    - Design.Contracts/IDocumentView.cs
+    - Design.Core/SectionView.cs
+    - Design.Tests/DocumentSessionViewTests.cs
   modify:
     - tasks/TASK-0619-a-read-of-the-session-gets-a-view.md
     - tasks/TASK-0618-a-query-result-is-a-reference-type.md
@@ -20,51 +20,51 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
-    - 3DEngine.ImageTests/ProposedSheetTests.cs
-    - Engine.Api.Http/WebSockets/EventBroadcaster.cs
-    - Engine.Api.Http/WebSockets/WireMessage.cs
-    - Engine.Contracts/Document.cs
-    - Engine.Core/DocumentSession.cs
-    - Engine.Core/Export/DxfExport.cs
-    - Engine.Core/Export/PdfExport.cs
-    - Engine.Core/Export/StepExport.cs
-    - Engine.Core/Export/StlExport.cs
-    - Engine.Core/Export/SvgExport.cs
-    - Engine.Core/Export/UrdfExport.cs
-    - Engine.Core/Features/Dependants.cs
-    - Engine.Core/Features/FeatureList.cs
-    - Engine.Core/IEventSink.cs
-    - Engine.Core/LogOrder.cs
-    - Engine.Core/Preview/DocumentFork.cs
-    - Engine.Core/Proposing/Proposals.cs
-    - Engine.Core/Queries/GetFreeMotionsQueryHandler.cs
-    - Engine.Tests/Assembly/BookcaseCaseTests.cs
-    - Engine.Tests/CommandBusTests.cs
-    - Engine.Tests/Commands/HoleCommandTests.cs
-    - Engine.Tests/Commands/InstanceTests.cs
-    - Engine.Tests/Commands/MakeIndependentTests.cs
-    - Engine.Tests/Commands/PatternTests.cs
-    - Engine.Tests/Commands/UnionIntersectCommandTests.cs
-    - Engine.Tests/Drawing/ViewCurvesTests.cs
-    - Engine.Tests/Drawing/ViewEdgesTests.cs
-    - Engine.Tests/Drawing/ViewEllipsesTests.cs
-    - Engine.Tests/Drawing/ViewPlaceTests.cs
-    - Engine.Tests/Export/StepArcTests.cs
-    - Engine.Tests/Export/StepCylinderTests.cs
-    - Engine.Tests/Export/StepExportTests.cs
-    - Engine.Tests/Export/StepOpenBandTests.cs
-    - Engine.Tests/Features/GetFacesTests.cs
-    - Engine.Tests/Features/KeptBooleanTests.cs
-    - Engine.Tests/Features/RegenerationTests.cs
-    - Engine.Tests/Hosting/DocumentWriteGateTests.cs
-    - Engine.Tests/Queries/CheckAssemblyOrderTests.cs
-    - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
-    - Engine.Tests/Queries/GetConnectorsQueryTests.cs
-    - Engine.Tests/Queries/MeasureQueryTests.cs
-    - Engine.Tests/Queries/SplitQueryTests.cs
-    - Engine.Tests/Sketch/DatumTests.cs
-    - Engine.Tests/Sketch/FaceGoneTests.cs
-    - Engine.Tests/Sketch/SketchReferenceTests.cs
+    - Client.App.Tests/ProposedSheetTests.cs
+    - Design.Api.Http/WebSockets/EventBroadcaster.cs
+    - Design.Api.Http/WebSockets/WireMessage.cs
+    - Design.Contracts/Document.cs
+    - Design.Core/DocumentSession.cs
+    - Design.Core/Export/DxfExport.cs
+    - Design.Core/Export/PdfExport.cs
+    - Design.Core/Export/StepExport.cs
+    - Design.Core/Export/StlExport.cs
+    - Design.Core/Export/SvgExport.cs
+    - Design.Core/Export/UrdfExport.cs
+    - Design.Core/Features/Dependants.cs
+    - Design.Core/Features/FeatureList.cs
+    - Design.Core/IEventSink.cs
+    - Design.Core/LogOrder.cs
+    - Design.Core/Preview/DocumentFork.cs
+    - Design.Core/Proposing/Proposals.cs
+    - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
+    - Design.Tests/Assembly/BookcaseCaseTests.cs
+    - Design.Tests/CommandBusTests.cs
+    - Design.Tests/Commands/HoleCommandTests.cs
+    - Design.Tests/Commands/InstanceTests.cs
+    - Design.Tests/Commands/MakeIndependentTests.cs
+    - Design.Tests/Commands/PatternTests.cs
+    - Design.Tests/Commands/UnionIntersectCommandTests.cs
+    - Design.Tests/Drawing/ViewCurvesTests.cs
+    - Design.Tests/Drawing/ViewEdgesTests.cs
+    - Design.Tests/Drawing/ViewEllipsesTests.cs
+    - Design.Tests/Drawing/ViewPlaceTests.cs
+    - Design.Tests/Export/StepArcTests.cs
+    - Design.Tests/Export/StepCylinderTests.cs
+    - Design.Tests/Export/StepExportTests.cs
+    - Design.Tests/Export/StepOpenBandTests.cs
+    - Design.Tests/Features/GetFacesTests.cs
+    - Design.Tests/Features/KeptBooleanTests.cs
+    - Design.Tests/Features/RegenerationTests.cs
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
+    - Design.Tests/Queries/CheckAssemblyOrderTests.cs
+    - Design.Tests/Queries/CheckInterferenceQueryTests.cs
+    - Design.Tests/Queries/GetConnectorsQueryTests.cs
+    - Design.Tests/Queries/MeasureQueryTests.cs
+    - Design.Tests/Queries/SplitQueryTests.cs
+    - Design.Tests/Sketch/DatumTests.cs
+    - Design.Tests/Sketch/FaceGoneTests.cs
+    - Design.Tests/Sketch/SketchReferenceTests.cs
     - docs/adr/README.md
   forbid: []
 ---
@@ -78,7 +78,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 Finding E19 of the codebase review of 2026-10-04 (R-0033): `DocumentSession.Read` gave the live Document and the writable
 event sink, and a reference that left the section was a reader with no lock. The owner chose on 2026-12-20 (answer Q5 A) that a
 read of the session gets a read-only view of the Document. The answer approves the change of the public shape of
-`Engine.Contracts`.
+`Design.Contracts`.
 
 ## Goal
 
@@ -94,7 +94,7 @@ append an event.
 ## Scope (out)
 
 - A view of the backend that `ReadGeometry` gives (ADR-0279, Consequences).
-- `EngineHost.Document` and `EngineKit.CreateQueryBus`, which the review named as other paths: `EngineHost.Document` is internal
+- `DesignHost.Document` and `DesignKit.CreateQueryBus`, which the review named as other paths: `DesignHost.Document` is internal
   now, and only the session calls `CreateQueryBus` outside the tests.
 
 ## Acceptance criteria

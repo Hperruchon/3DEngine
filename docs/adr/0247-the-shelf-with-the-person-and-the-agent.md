@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0185', '0187', '0246']
 amended-by: []
 affects:
-  - Engine.Core/Features/Dependants.cs
-  - Engine.Core/Preview/PreviewDifferences.cs
-  - Engine.Api.Http/PreviewContent.cs
-  - 3DEngine.App/DependantTexts.cs
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - 3DEngine.ImageTests/ShelfLoopWindowTests.cs
-  - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
-  - Engine.Tests/Commands/RemoveBodyTests.cs
-  - Engine.Tests/Http/ProposalPreviewTests.cs
-  - Engine.Tests/Http/ProposalAcceptTests.cs
+  - Design.Core/Features/Dependants.cs
+  - Design.Core/Preview/PreviewDifferences.cs
+  - Design.Api.Http/PreviewContent.cs
+  - Client.App/DependantTexts.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App.Tests/ShelfLoopWindowTests.cs
+  - Client.App.Tests/ProposalPreviewWindowTests.cs
+  - Design.Tests/Commands/RemoveBodyTests.cs
+  - Design.Tests/Http/ProposalPreviewTests.cs
+  - Design.Tests/Http/ProposalAcceptTests.cs
   - docs/guides/agent-loop.md
   - docs/guides/r45-the-shelf-with-the-agent.md
-enforced-by: 3DEngine.ImageTests/ShelfLoopWindowTests.cs
+enforced-by: Client.App.Tests/ShelfLoopWindowTests.cs
 notes: R45. The owner answered three questions on 2026-12-16, each with the recommended option, and chose the form of the size in the preview.
 ---
 
@@ -56,7 +56,7 @@ The first run of the four tests found two gaps:
 
 ## Decision
 
-1. **The tests and the run (the answers Form and Agent).** `3DEngine.ImageTests/ShelfLoopWindowTests.cs` holds one test for each
+1. **The tests and the run (the answers Form and Agent).** `Client.App.Tests/ShelfLoopWindowTests.cs` holds one test for each
    example. Each test runs the window of the desktop host: `WindowDispatch` on the `HostedSession` of a real `DesktopSurface`,
    the scene of a device with no window, the actions of the ring and the taps of "Fix here". A scripted agent talks HTTP to the
    same surface: `GET /context`, `POST /proposals`, and the fork of ADR-0220. `docs/guides/r45-the-shelf-with-the-agent.md` is

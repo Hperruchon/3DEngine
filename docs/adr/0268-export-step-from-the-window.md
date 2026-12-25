@@ -9,14 +9,14 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Part.cs
-  - 3DEngine.ImageTests/ProjectPathTests.cs
-enforced-by: 3DEngine.ImageTests/ProjectPathTests.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Part.cs
+  - Client.App.Tests/ProjectPathTests.cs
+enforced-by: Client.App.Tests/ProjectPathTests.cs
 notes: Row K6c, TASK-0584. ADR-0070 keeps the button of the desktop for a later slice of K6. The session took the recommended option while it waits for the answer of the owner of 2026-12-18.
 ---
 
@@ -26,9 +26,9 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-ADR-0070 gives the STEP file of the live bodies from `GET /export/step` and `engine export step`, and keeps the button of the
+ADR-0070 gives the STEP file of the live bodies from `GET /export/step` and `design export step`, and keeps the button of the
 desktop for a later slice of K6. The window exports an STL file with "Export STL..." through the project path of ADR-0102. A
-person with no terminal has no STEP file. No field of `Engine.Contracts` changes, and the writer does not change.
+person with no terminal has no STEP file. No field of `Design.Contracts` changes, and the writer does not change.
 
 ## Decision
 

@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0140', '0143', '0144']
 amended-by: ['0147']
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Tests/Drawing/ViewPlaceTests.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.ImageTests/FrameFreePartWindowTests.cs
-enforced-by: Engine.Tests/Drawing/ViewPlaceTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Tests/Drawing/ViewPlaceTests.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App.Tests/FrameFreePartWindowTests.cs
+enforced-by: Design.Tests/Drawing/ViewPlaceTests.cs
 ---
 
 # ADR-0145 — A line of a curved side keeps its place along the axis, an axis within 1e-9 of the view is along it, and Frame leaves a window at the right

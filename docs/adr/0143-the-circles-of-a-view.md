@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0142']
 amended-by: ['0144', '0145', '0147', '0164']
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Tests/Drawing/ViewCurvesTests.cs
-enforced-by: Engine.Tests/Drawing/ViewCurvesTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Tests/Drawing/ViewCurvesTests.cs
+enforced-by: Design.Tests/Drawing/ViewCurvesTests.cs
 ---
 
 # ADR-0143 — A view shows the circle of the design for a curved side, and an end seen from the side as one line
@@ -51,7 +51,7 @@ On 2026-11-14 the owner ordered work alone until Sunday, with the recommended op
 4. **What stays.** An end whose axis is neither along nor across the view is an ellipse: it keeps its facets. A turn from a
    quaternion in doubles is seldom exactly along an axis, so a turned cylinder keeps its facets too. The outline of a
    cylinder and a cone stays the outline of its facets.
-5. **No contract change.** The curves and the circles are internal to `Engine.Core`, as the lines of ADR-0142 are.
+5. **No contract change.** The curves and the circles are internal to `Design.Core`, as the lines of ADR-0142 are.
 
 ## Consequences
 

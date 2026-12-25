@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0027', '0078']
 amended-by: ['0117', '0175']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/3DEngine.App.csproj
-enforced-by: 3DEngine.ImageTests/FontTests.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Client.App.csproj
+enforced-by: Client.App.Tests/FontTests.cs
 ---
 
 # ADR-0091 — The interface draws with Instrument Sans, and a value on an edge with JetBrains Mono
@@ -42,10 +42,10 @@ A changes one place of the drawing for the second font. **Recommended: A.**
 
 The owner allowed the download; the standing order of 2026-11-05 gives A for Q1.
 
-1. **The files (amends ADR-0027 item 6).** `3DEngine.App/Assets/Fonts` holds `InstrumentSans.ttf` and `JetBrainsMono.ttf`,
+1. **The files (amends ADR-0027 item 6).** `Client.App/Assets/Fonts` holds `InstrumentSans.ttf` and `JetBrainsMono.ttf`,
    with their licence texts, and the assembly embeds the two fonts, so the desktop and the phone draw with the same fonts.
    `THIRD-PARTY-NOTICES.md`, section 6, gives the sources and the checksums.
-2. **The atlas.** The first font of the atlas is Instrument Sans at `DesktopUi.FontSize`; the second is JetBrains Mono at
+2. **The atlas.** The first font of the atlas is Instrument Sans at `WindowUi.FontSize`; the second is JetBrains Mono at
    the same size. The atlas does not own the bytes, which the interface frees after its context.
 3. **The value on an edge (Q1 A, amends ADR-0078 item 3).** A chip of ADR-0082 measures and draws its text with JetBrains
    Mono. Each other text uses Instrument Sans.

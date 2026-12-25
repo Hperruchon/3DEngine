@@ -9,23 +9,23 @@ superseded-by: []
 amends: ['0084', '0099']
 amended-by: ['0135', '0246']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.ImageTests/BodyRowsTests.cs
-  - 3DEngine.ImageTests/CutUiTests.cs
-  - 3DEngine.ImageTests/DesktopFormsTests.cs
-  - 3DEngine.ImageTests/DesktopUiTests.cs
-  - 3DEngine.ImageTests/DimensionOverlayTests.cs
-  - 3DEngine.ImageTests/DocumentPathTests.cs
-  - 3DEngine.ImageTests/EdgeValueTests.cs
-  - 3DEngine.ImageTests/FaceSelectionTests.cs
-  - 3DEngine.ImageTests/NumericPadUiTests.cs
-  - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-enforced-by: 3DEngine.ImageTests/BodyRowsTests.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App.Tests/BodyRowsTests.cs
+  - Client.App.Tests/CutUiTests.cs
+  - Client.App.Tests/DesktopFormsTests.cs
+  - Client.App.Tests/WindowUiTests.cs
+  - Client.App.Tests/DimensionOverlayTests.cs
+  - Client.App.Tests/DocumentPathTests.cs
+  - Client.App.Tests/EdgeValueTests.cs
+  - Client.App.Tests/FaceSelectionTests.cs
+  - Client.App.Tests/NumericPadUiTests.cs
+  - Client.App.Tests/ResponsiveLayoutTests.cs
+  - Client.App.Tests/RingToolsTests.cs
+enforced-by: Client.App.Tests/BodyRowsTests.cs
 ---
 
 # ADR-0131 — On a portrait display the rows of a selected body are under the part, and the panel has no controls of a selected body

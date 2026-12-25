@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0092']
 amended-by: ['0134', '0136']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/ProposalCaptionTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalCaptionTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/ProposalCaptionTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Client.App.Tests/ProposalCaptionTests.cs
 ---
 
 # ADR-0133 — The caption of a proposal is on the band of its arc, and the command lines under the arc lie on no chip

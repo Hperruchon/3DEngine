@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0108']
 amended-by: []
 affects:
-  - 3DEngine.Vulkan/GroundPipeline.cs
-  - 3DEngine.Vulkan/Shaders/ground.vert
-  - 3DEngine.Vulkan/Shaders/ground.frag
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/Ui/Theme.cs
-  - 3DEngine.ImageTests/GroundImageTests.cs
-  - 3DEngine.ImageTests/GroundPixels.cs
-  - 3DEngine.ImageTests/ThemeTests.cs
-  - 3DEngine.ImageTests/BodyFocusTests.cs
-  - 3DEngine.ImageTests/FirstDemonstrationImageTests.cs
-  - 3DEngine.ImageTests/ImageQuadImageTests.cs
-  - 3DEngine.ImageTests/PlacedImageImageTests.cs
-enforced-by: 3DEngine.ImageTests/GroundImageTests.cs
+  - Client.Vulkan/GroundPipeline.cs
+  - Client.Vulkan/Shaders/ground.vert
+  - Client.Vulkan/Shaders/ground.frag
+  - Client.App/SceneRenderer.cs
+  - Client.App/Ui/Theme.cs
+  - Client.App.Tests/GroundImageTests.cs
+  - Client.App.Tests/GroundPixels.cs
+  - Client.App.Tests/ThemeTests.cs
+  - Client.App.Tests/BodyFocusTests.cs
+  - Client.App.Tests/FirstDemonstrationImageTests.cs
+  - Client.App.Tests/ImageQuadImageTests.cs
+  - Client.App.Tests/PlacedImageImageTests.cs
+enforced-by: Client.App.Tests/GroundImageTests.cs
 ---
 
 # ADR-0186 — The ground of the scene has the soft light of the render, lighter at the middle and darker at the corners

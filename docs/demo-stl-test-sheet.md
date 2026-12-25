@@ -19,7 +19,7 @@ The repository holds both files, so that each run uses the same bytes:
 
 1. Copy both files to the folder Downloads on each device: on the desktop `C:\Users\<name>\Downloads`; on the S23 the
    folder Download, with the USB cable or from an email.
-2. Desktop: Windows 11, the program built from `main` (`dotnet run --project 3DEngine`).
+2. Desktop: Windows 11, the program built from `main` (`dotnet run --project Client.Desktop`).
 3. Phone: the APK of the pipeline or of this computer; section 2 of `docs/android-test-sheet.md` says how to install it.
    The app asks for no permission of storage.
 4. The app is closed on both devices. The run starts when you open the app.

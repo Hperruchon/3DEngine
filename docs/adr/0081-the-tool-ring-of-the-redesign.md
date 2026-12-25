@@ -9,10 +9,10 @@ superseded-by: []
 amends: []
 amended-by: ['0084', '0086', '0095', '0101', '0108', '0113', '0116', '0119', '0132', '0174']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0081 — The tools of the selected body are the segments of a ring that follows it

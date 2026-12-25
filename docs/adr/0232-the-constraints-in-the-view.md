@@ -9,20 +9,20 @@ superseded-by: []
 amends: ['0138', '0174', '0193', '0228']
 amended-by: ['0235', '0240']
 affects:
-  - Engine.Contracts/Joints/JointRecord.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/AddJointCommandHandler.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - 3DEngine.App/SessionJoints.cs
-  - 3DEngine.App/ConstraintTree.cs
-  - 3DEngine.App/ConstraintMarks.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Constraints.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.ImageTests/ConstraintViewTests.cs
-enforced-by: 3DEngine.ImageTests/ConstraintViewTests.cs
+  - Design.Contracts/Joints/JointRecord.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/AddJointCommandHandler.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Client.App/SessionJoints.cs
+  - Client.App/ConstraintTree.cs
+  - Client.App/ConstraintMarks.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Constraints.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App.Tests/ConstraintViewTests.cs
+enforced-by: Client.App.Tests/ConstraintViewTests.cs
 notes: R38a. ADR-0213 item 13, the review of the owner on the PC (items 1 and 2) and G12 item 4 A of 2026-12-06 give the row; the owner took the recommended option of four questions on 2026-12-11.
 ---
 

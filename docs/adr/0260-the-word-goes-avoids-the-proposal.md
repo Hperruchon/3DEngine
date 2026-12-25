@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0218']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - 3DEngine.ImageTests/AcceptConsequenceTests.cs
-enforced-by: 3DEngine.ImageTests/AcceptConsequenceTests.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App.Tests/AcceptConsequenceTests.cs
+enforced-by: Client.App.Tests/AcceptConsequenceTests.cs
 notes: Phase P0.224, TASK-0576. Closes register entry R-0102. The session took the recommended option in the loop of the owner of 2026-12-18.
 ---
 

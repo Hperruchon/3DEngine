@@ -2,7 +2,7 @@ name: CI
 
 # The gate. CLAUDE.md, section "Method", names it as the proof. The build, the
 # tests and two smoke tests run on three operating systems. The gate classes
-# inside Engine.Tests run with `dotnet test`; docs/templates.md, section
+# inside Design.Tests run with `dotnet test`; docs/templates.md, section
 # "What each gate reads", lists each one. The gates that read only files of the
 # repository also run in the job "Write set of the governing task", from a build
 # of main (TASK-0064); that run is the one that decides.
@@ -87,7 +87,7 @@ jobs:
       - name: Build
         run: dotnet build
 
-      # The image test of 3DEngine.ImageTests needs a Vulkan device (ADR-0025 item 4,
+      # The image test of Client.App.Tests needs a Vulkan device (ADR-0025 item 4,
       # TASK-0076). On Ubuntu, mesa-vulkan-drivers gives lavapipe, a Vulkan driver on
       # the CPU, and vulkan-validationlayers gives the layer that checks the
       # synchronization; the test must run there. The images of Windows and macOS give
@@ -135,7 +135,7 @@ jobs:
       # of 2026-11-20, attempt 1 of run 44758589835), and until TASK-0435 Linux and macOS
       # took no dump (run 44869058349). A crash stays red: the workflow of the re-run
       # gives it no re-run.
-      # Engine.Tests/Pipeline/TestStepTests.cs reads this step.
+      # Design.Tests/Pipeline/TestStepTests.cs reads this step.
       - name: Test
         env:
           # The image test writes its picture here (ADR-0025 item 5).
@@ -145,7 +145,7 @@ jobs:
           # The STEP files that the step "Read the STEP files with Open CASCADE" reads (ADR-0273).
           STEP_SAMPLES_DIR: ${{ runner.temp }}/step-samples
         # The owner, 2026-12-20, Q1 A (TASK-0614): off Linux the step skips the gates of the repository and each other test
-        # of the list Engine.Tests/OneSystem.cs, so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
+        # of the list Design.Tests/OneSystem.cs, so the runners of Windows and macOS finish sooner. OneSystemListTests holds it.
         # On Linux it skips the gates that the job "Write set of the governing task" runs in the same run (ADR-0290).
         run: |
           results="$RUNNER_TEMP/test-results"
@@ -207,7 +207,7 @@ jobs:
       # TASK-0592). The owner agreed to the package on 2026-12-19. Finding T220 of the codebase
       # review of 2026-12-19 (b) (TASK-0603): a fault of the npm registry gave a red run that the
       # workflow of the re-run does not re-run, so the install has one more attempt after 30 s.
-      # Engine.Tests/Pipeline/TestStepTests.cs reads this step.
+      # Design.Tests/Pipeline/TestStepTests.cs reads this step.
       - name: Read the STEP files with Open CASCADE
         run: |
           npm ci --prefix eng/step-reader --no-audit --no-fund \
@@ -217,7 +217,7 @@ jobs:
       - name: Smoke test the command-line host with NoOp
         run: |
           set -e
-          output=$(dotnet run --no-build --project Engine.Cli -- apply NoOp --param echo=hello)
+          output=$(dotnet run --no-build --project Design.Cli -- apply NoOp --param echo=hello)
           echo "$output"
           echo "$output" | grep -q '"status": "Applied"' \
             || { echo "FAIL: status is not Applied"; exit 1; }
@@ -230,7 +230,7 @@ jobs:
       - name: Smoke test the geometry path with CreateBox
         run: |
           set -e
-          output=$(dotnet run --no-build --project Engine.Cli -- \
+          output=$(dotnet run --no-build --project Design.Cli -- \
             apply CreateBox --param sizeX=2 --param sizeY=3 --param sizeZ=4)
           echo "$output"
           echo "$output" | grep -q '"status": "Applied"' \
@@ -270,7 +270,7 @@ jobs:
         run: node eng/compare-determinism.js "$RUNNER_TEMP/determinism" "${{ needs.android-emulator.result }}"
 
   # Phase R14f1 (ADR-0061 item 9, TASK-0228): the APK of the phone at each run. The solution does not hold
-  # 3DEngine.Android, because the gate on three runners has no workload of .NET for Android, so this job installs the
+  # Client.Android, because the gate on three runners has no workload of .NET for Android, so this job installs the
   # workload and the Android dependencies on Ubuntu, builds the APK, and checks its native libraries with
   # eng/android/check-apk.sh. No emulator runs it yet; a later slice of R14f adds that job and the hash of Android.
   android-apk:
@@ -300,11 +300,11 @@ jobs:
 
       - name: Install the Android dependencies of the program
         run: |
-          dotnet build 3DEngine.Android -t:InstallAndroidDependencies \
+          dotnet build Client.Android -t:InstallAndroidDependencies \
             -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_17_X64" -p:AcceptAndroidSDKLicenses=True
 
       - name: Build the APK
-        run: dotnet build 3DEngine.Android -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_17_X64"
+        run: dotnet build Client.Android -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_17_X64"
 
       # Finding T162 of the codebase review of 2026-11-06 (e) (TASK-0251): MSBuild evaluates the item SupportedPlatform and
       # the properties that silence CA1416, for each project that the phone reaches, so no text form escapes the gate.
@@ -312,13 +312,13 @@ jobs:
         run: node eng/android/check-platforms.js
 
       - name: Check the native libraries of the APK
-        run: bash eng/android/check-apk.sh 3DEngine.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
+        run: bash eng/android/check-apk.sh Client.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
 
       - name: Keep the APK
         uses: actions/upload-artifact@v4
         with:
           name: apk-of-the-phone
-          path: 3DEngine.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
+          path: Client.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -517,7 +517,7 @@ jobs:
       # newest commit of main whose job of the write set passed (finding T32,
       # TASK-0626). On a branch it reads each commit after the merge base with main, so
       # a green later push cannot hide a red earlier one (finding T32). The judge
-      # also holds the contract rule: a commit that changes Engine.Contracts/
+      # also holds the contract rule: a commit that changes Design.Contracts/
       # changes docs/adr/ too (finding T26). eng/write-set-check/Judge.cs holds the
       # rules and the steps.
       #

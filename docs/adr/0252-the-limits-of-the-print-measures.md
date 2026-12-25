@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0250']
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckPrintMeasuresQuery.cs
-  - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Queries/CheckPrintLimitsTests.cs
-enforced-by: Engine.Tests/Queries/CheckPrintLimitsTests.cs
+  - Design.Core/Queries/CheckPrintMeasuresQuery.cs
+  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Queries/CheckPrintLimitsTests.cs
+enforced-by: Design.Tests/Queries/CheckPrintLimitsTests.cs
 notes: Row K30b, TASK-0568. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here.
 ---
 
@@ -30,7 +30,7 @@ from the nominal geometry". Row K30b (G12 item 2 A of 2026-12-06) gives the pass
 a requirement of P13a (ADR-0226), with the class "depends on data" (ADR-0157 item 7).
 
 A requirement holds a text, a value, a unit, references and a status (ADR-0226 items 1 to 4). It has no field that says which
-measure it limits. A new field is a change of `Engine.Contracts` and of each saved Document, and `CLAUDE.md` asks the owner for
+measure it limits. A new field is a change of `Design.Contracts` and of each saved Document, and `CLAUDE.md` asks the owner for
 it.
 
 On 2026-12-18 the owner ordered autonomous work on the roadmap and no design questions. The session took the recommended option
@@ -41,7 +41,7 @@ for each choice below and records the other options.
 1. **The query names the requirement (choice C1, option A).** `CheckPrintMeasures` takes two more parameters, each optional:
    `wallRequirementId`, the requirement whose value is the least thickness of each wall, and `gapRequirementId`, the
    requirement whose value is the least gap between two bodies. The record of a requirement does not change, so
-   `Engine.Contracts` and each saved Document do not change. A query without the two parameters gives the answer of ADR-0250.
+   `Design.Contracts` and each saved Document do not change. A query without the two parameters gives the answer of ADR-0250.
 2. **A valid limit.** The requirement is in the Document, its unit is `mm`, and its value is a finite length above zero. A
    requirement that the Document does not hold gives `E-REQUIREMENT-NOT-FOUND`. A requirement with another unit, with no value, or
    with a value that is not above zero gives `E-CHECK-LIMIT-INVALID`. The query checks each requirement before it reads the
@@ -66,7 +66,7 @@ for each choice below and records the other options.
 ## Alternatives considered
 
 - **C1 B: a new field of the requirement that names its measure.** The requirement then says what it limits, and the query
-  finds it alone. It changes `Engine.Contracts`, the command `AddRequirement` and each saved Document, so it needs the owner.
+  finds it alone. It changes `Design.Contracts`, the command `AddRequirement` and each saved Document, so it needs the owner.
   A later row can add it; the parameters of this query can stay.
 - **C1 C: the measure from the text of the requirement.** A text is for a person, and a rule on words breaks without an error.
 - **C1 D: the limit only from the references of the requirement.** A reference names a body, a joint or a face, not a measure.

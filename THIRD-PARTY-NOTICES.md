@@ -3,7 +3,7 @@
 This file lists each third-party component that this repository distributes, and the licence of each
 one. Register entry R-0005 required it. ADR-0014 section 5 requires a checksum for each binary.
 
-`Engine.Tests/Governance/NativePackageGateTests.cs` compares each checksum below against the file.
+`Design.Tests/Governance/NativePackageGateTests.cs` compares each checksum below against the file.
 A change to the binary that does not change this file fails the build.
 
 Written 2026-09-22 by TASK-0024. Section 4 added 2026-09-23 by TASK-0027. Section 5 added 2026-10-28 by
@@ -15,7 +15,7 @@ The repository holds two binary artifacts:
 
 ```
 nuget/Engine.Geometry.Manifold.Native.3.5.2.2.nupkg
-nuget/Engine.Native.DearImGui.1.91.6.1.nupkg
+nuget/Client.Native.DearImGui.1.91.6.2.nupkg
 ```
 
 The first package holds the native library of Manifold for five runtime identifiers: `linux-x64`, `osx-arm64`,
@@ -65,15 +65,17 @@ Each value is SHA-256. Compute one with `sha256sum <path>`.
 | File | SHA-256 |
 |---|---|
 | `nuget/Engine.Geometry.Manifold.Native.3.5.2.2.nupkg` | `e595cf524084e4f594da690733e060b2eb0e7d801630f818cc5d2e90e14321f6` |
-| `nuget/Engine.Native.DearImGui.1.91.6.1.nupkg` | `45e35494e5e0b8ff77403d941cf46b0ac8392d9f777fb05791163729c1067337` |
+| `nuget/Client.Native.DearImGui.1.91.6.2.nupkg` | `0ba563b9e6ad40a7723497f28f3c4a77383bb9c2f88317197774626b5c053ee3` |
 
 The package version 3.5.2.2 is the third build of the Manifold source 3.5.2 (TASK-0196). The workflow
 `build-manifold-native.yml` built it in run 42145031039 from the commit `d1a447f` of this repository, the merge of
 v0.203, and pushed it to the branch `native-package/3.5.2.2`. The package 3.5.2.1 of TASK-0048 had no Android library;
 the files of `linux-x64` and the two files `libmanifold` of `osx-arm64` have the same bytes in both versions, and the
-files of `win-x64` and the files `libmanifoldc` of `osx-arm64` differ. The workflow `build-cimgui-native.yml` built
-the package of cimgui in run 42145031007 from the same commit, and pushed it to the branch
-`native-package-cimgui/1.91.6.1`.
+files of `win-x64` and the files `libmanifoldc` of `osx-arm64` differ.
+
+The workflow `build-cimgui-native.yml` built the package of cimgui in run 51711961884 from the commit `a8b7105` of this
+repository, with the new name of the package (TASK-0654), and pushed it to the branch `native-package-cimgui/1.91.6.2`. Its
+two binaries have the same bytes as in the package before it, `Engine.Native.DearImGui.1.91.6.1` (TASK-0226).
 
 ### 2.2 The native binaries inside the package of Manifold
 
@@ -103,8 +105,8 @@ The name of the package comes before the path, so that the gate keeps the rows o
 
 | File inside the package | SHA-256 |
 |---|---|
-| `Engine.Native.DearImGui/runtimes/android-arm64/native/libcimgui.so` | `def79c080b50ed53797d856b4456d97654af3848e90e7cb182f6a798699b218c` |
-| `Engine.Native.DearImGui/runtimes/android-x64/native/libcimgui.so` | `6d1be13e88c9e31e98d884b63d008e52b784068b2a36a412a6da194d987465fd` |
+| `Client.Native.DearImGui/runtimes/android-arm64/native/libcimgui.so` | `def79c080b50ed53797d856b4456d97654af3848e90e7cb182f6a798699b218c` |
+| `Client.Native.DearImGui/runtimes/android-x64/native/libcimgui.so` | `6d1be13e88c9e31e98d884b63d008e52b784068b2a36a412a6da194d987465fd` |
 
 ## 3 Two defects of the first package, corrected
 
@@ -119,8 +121,8 @@ The package 3.5.2 of 2026-09 had two defects, and the package 3.5.2.1 corrects b
 
 ## 4 Source code from the Vortice.Vulkan samples
 
-`3DEngine.Vulkan/` holds five source files that come from the sample framework of the Vortice.Vulkan
-binding: `GraphicsDevice.cs`, `Swapchain.cs`, `Window.cs`, `Log.cs` and `Utils.cs`. TASK-0027 moved
+`Client.Vulkan/` holds five source files that come from the sample framework of the Vortice.Vulkan
+binding: `GraphicsDevice.cs`, `Swapchain.cs`, `Window.cs`, `Log.cs` and `SwapChainSupport.cs`. TASK-0027 moved
 them into a first-party project and changed them. ADR-0017 gives the rules. Each file keeps the
 copyright line of its author.
 
@@ -165,7 +167,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## 5 The library of the user interface
 
-TASK-0084 added the NuGet package ImGui.NET 1.91.6.1, which `3DEngine.App/3DEngine.App.csproj` pins (ADR-0027). The
+TASK-0084 added the NuGet package ImGui.NET 1.91.6.1, which `Client.App/Client.App.csproj` pins (ADR-0027). The
 repository does not hold the package; a restore downloads it. The build output of the desktop holds its
 native library `cimgui`, which holds Dear ImGui 1.91.6 and its default font ProggyClean, so a package of
 the desktop must give these four notices. Each one is the MIT License.
@@ -257,13 +259,13 @@ SOFTWARE.
 
 ## 6 The fonts of the interface
 
-TASK-0292 added two fonts to `3DEngine.App/Assets/Fonts` (ADR-0091), downloaded on 2026-11-08 with the permission of the
-owner from the repository `github.com/google/fonts`. The assembly `3DEngine.App` embeds the two fonts, so a package of the
+TASK-0292 added two fonts to `Client.App/Assets/Fonts` (ADR-0091), downloaded on 2026-11-08 with the permission of the
+owner from the repository `github.com/google/fonts`. The assembly `Client.App` embeds the two fonts, so a package of the
 desktop or of the phone holds them. Each font is under the SIL Open Font License 1.1, whose text is beside it.
 
 | Font | Source | SHA-256 | Licence text |
 |---|---|---|---|
-| Instrument Sans | `ofl/instrumentsans/InstrumentSans[wdth,wght].ttf` at commit `2fc9491da70cf3e1bafd3c3da49244c5a496e9d5` | `b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1` | `3DEngine.App/Assets/Fonts/InstrumentSans-OFL.txt` (Copyright 2022 The Instrument Sans Project Authors) |
-| JetBrains Mono | `ofl/jetbrainsmono/JetBrainsMono[wght].ttf` at commit `2e05c1cf00a6e4f40a4b931600a90881c26e15cd` | `48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda` | `3DEngine.App/Assets/Fonts/JetBrainsMono-OFL.txt` (Copyright 2020 The JetBrains Mono Project Authors) |
+| Instrument Sans | `ofl/instrumentsans/InstrumentSans[wdth,wght].ttf` at commit `2fc9491da70cf3e1bafd3c3da49244c5a496e9d5` | `b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1` | `Client.App/Assets/Fonts/InstrumentSans-OFL.txt` (Copyright 2022 The Instrument Sans Project Authors) |
+| JetBrains Mono | `ofl/jetbrainsmono/JetBrainsMono[wght].ttf` at commit `2e05c1cf00a6e4f40a4b931600a90881c26e15cd` | `48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda` | `Client.App/Assets/Fonts/JetBrainsMono-OFL.txt` (Copyright 2020 The JetBrains Mono Project Authors) |
 
 The repository holds each font as `InstrumentSans.ttf` and `JetBrainsMono.ttf`, with the same bytes.

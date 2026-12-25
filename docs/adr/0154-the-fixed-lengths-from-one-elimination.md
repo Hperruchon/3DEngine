@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0149']
 amended-by: ['0156', '0164', '0173']
 affects:
-  - Engine.Core/Sketch/SketchSolver.cs
-  - Engine.Core/Queries/GetSketchQueryHandler.cs
-  - Engine.Tests/Sketch/FixedLengthsTests.cs
-enforced-by: Engine.Tests/Sketch/FixedLengthsTests.cs
+  - Design.Core/Sketch/SketchSolver.cs
+  - Design.Core/Queries/GetSketchQueryHandler.cs
+  - Design.Tests/Sketch/FixedLengthsTests.cs
+enforced-by: Design.Tests/Sketch/FixedLengthsTests.cs
 ---
 
 # ADR-0154 — The status and the fixed lengths of a sketch come from one elimination, and the product J·Jᵀ takes the columns with a value

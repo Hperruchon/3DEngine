@@ -28,14 +28,14 @@ function changedFiles() {
   ])].sort();
 }
 
-// The filters of the step "Test" of the pipeline, on Linux and on the other systems (Engine.Tests/OneSystem.cs).
+// The filters of the step "Test" of the pipeline, on Linux and on the other systems (Design.Tests/OneSystem.cs).
 const GATES = ['(FullyQualifiedName!~.Governance.|FullyQualifiedName!~GateTests.)', 'FullyQualifiedName!~.DiagnosticsRegistryGateTests.'];
 const OTHER_SYSTEMS = 'FullyQualifiedName!~.Governance.&Systems!=Linux';
 // These tests need files of the owner that are not in the repository, so the pipeline and this program never run them. Each other
 // skipped test is a fault: a test that did not run is not evidence. QuickCheckTests compares this list with the attribute.
 const PRIVATE = ['Assembly.RobotPartsProbeTests.Each_Robot_File_And_Each_Pair_Gives_Its_Measure', 'Assembly.SixpackScenarioTests.The_Sixpack_From_Start_To_End',
   'Http.AgentForkTests.The_Replay_Of_The_Sixpack_With_40_Commands_Is_Under_The_Limit', 'Scenarios.ScenarioHarnessTests.The_Sixpack_Meets_Each_Criterion']
-  .map(name => `FullyQualifiedName!=Engine.Tests.${name}`);
+  .map(name => `FullyQualifiedName!=Design.Tests.${name}`);
 
 // The pipeline fails when a project does not run the exact count of eng/test-floor.txt. It runs after the merge, so this part
 // finds a wrong count before it. A picture test ([VulkanImageFact]) runs on Linux only, and --list-tests names it on each system.
@@ -48,12 +48,12 @@ function countPart(project, system) {
   const line = fs.readFileSync(path.join(root, 'eng', 'test-floor.txt'), 'utf8').split(/\r?\n/).find(one => one.startsWith(`${project.name} `)) ?? '';
   const [, others, ...rest] = line.split(/\s+/);
   const expected = Number((system === 'linux' && rest.find(word => word.startsWith('linux='))?.slice(6)) || others);
-  const filter = [...(project.name !== 'Engine.Tests' ? [] : system === 'linux' ? GATES : [OTHER_SYSTEMS]), ...PRIVATE].join('&');
-  const absent = project.name === '3DEngine.ImageTests' && system !== 'linux' ? pictureTests(project) : 0;
+  const filter = [...(project.name !== 'Design.Tests' ? [] : system === 'linux' ? GATES : [OTHER_SYSTEMS]), ...PRIVATE].join('&');
+  const absent = project.name === 'Client.App.Tests' && system !== 'linux' ? pictureTests(project) : 0;
   return {
     name: `count of ${project.name}, ${system}`, file: 'dotnet', args: ['test', project.file, '--no-build', '--nologo', '--list-tests', '--filter', filter],
     read: text => {
-      const count = (text.match(/^ {4}(?:Engine|ThreeDEngine)\.\w/gm) ?? []).length - absent;
+      const count = (text.match(/^ {4}(?:Design|Client)\.\w/gm) ?? []).length - absent;
       return { count, problem: count === expected ? null : `eng/test-floor.txt gives ${expected || 'no count'} for ${project.name} (${system}), and the project has ${count}` };
     },
   };
@@ -75,9 +75,9 @@ function parts(choice) {
   for (const project of choice.projects) {
     // The gates run above, so the test project does not run them a second time.
     const not = project.without.map(name => /\.[A-Z]\w*Tests$/.test(name) ? `FullyQualifiedName!~${name}.` : `FullyQualifiedName!=${name}`);
-    not.push(...(project.name === 'Engine.Tests' ? GATES : []), ...PRIVATE);
+    not.push(...(project.name === 'Design.Tests' ? GATES : []), ...PRIVATE);
     const only = (project.only ?? []).map(name => `FullyQualifiedName~${name}`);
-    const cuts = project.name === '3DEngine.ImageTests' && !project.without.includes('ThreeDEngine.ImageTests.ResponsiveLayoutTests')
+    const cuts = project.name === 'Client.App.Tests' && !project.without.includes('Client.App.Tests.ResponsiveLayoutTests')
       ? [['a', 'FullyQualifiedName~.ResponsiveLayoutTests.'], ['b', 'FullyQualifiedName!~.ResponsiveLayoutTests.']] : [['', '']];
     for (const [cut, extra] of cuts) {
       const filter = [...(only.length ? [`(${only.join('|')})`] : []), ...not, ...(extra ? [extra] : [])].join('&');
@@ -85,7 +85,7 @@ function parts(choice) {
     }
   }
   for (const project of choice.counts)
-    list.push(countPart(project, 'linux'), ...(['Engine.Tests', '3DEngine.ImageTests'].includes(project.name) ? [countPart(project, 'other systems')] : []));
+    list.push(countPart(project, 'linux'), ...(['Design.Tests', 'Client.App.Tests'].includes(project.name) ? [countPart(project, 'other systems')] : []));
   return list;
 }
 

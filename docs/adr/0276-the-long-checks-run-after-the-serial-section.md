@@ -9,15 +9,15 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/QueryBus.cs
-  - Engine.Core/Queries/ISplitQueryHandler.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - Engine.Core/Queries/CheckPosesQueryHandler.cs
-  - Engine.Core/Commands/JointTree.cs
-enforced-by: Engine.Tests/Queries/SplitQueryTests.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/QueryBus.cs
+  - Design.Core/Queries/ISplitQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Design.Core/Queries/CheckPosesQueryHandler.cs
+  - Design.Core/Commands/JointTree.cs
+enforced-by: Design.Tests/Queries/SplitQueryTests.cs
 notes: Phase P0.248, TASK-0616. Finding E275 of the codebase review of 2026-12-18. The owner, 2026-12-20, Q2 A.
 ---
 
@@ -31,7 +31,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 `CheckInterference`, `CheckPrintMeasures`, `CheckTravel` and `CheckPoses` can take many seconds: on the lamp support case
 `CheckPrintMeasures` took about 34 seconds (finding E275 of the codebase review of 2026-12-18). Each command of the person
 waits for that time. On the desktop the query of an agent goes to its fork (ADR-0223), but a query from the program
-`engine-api-http`, from the command line or from the person holds the one session.
+`design-api-http`, from the command line or from the person holds the one session.
 
 The owner chose on 2026-12-20 (answer Q2 A) that the long checks run on a copy of the Document outside the serial section, in
 each host.

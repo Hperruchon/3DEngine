@@ -10,4 +10,5 @@
 # extracted package in its NuGet cache by its version.
 manifold_ref=v3.5.2
 package_version=3.5.2.3
-# The first run for 3.5.2.3 (51711961911) stopped, because GitHub gave no macOS runner. This line starts the second run.
+# The first run for 3.5.2.3 (51711961911) stopped, because GitHub gave no macOS runner. The second run
+# (51717398227) stopped for the same reason. This line starts the third run.

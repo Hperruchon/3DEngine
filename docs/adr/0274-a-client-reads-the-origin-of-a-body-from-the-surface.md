@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0227']
 amended-by: []
 affects:
-  - Engine.Core/Queries/GetBodyInfoQuery.cs
-  - Engine.Core/Queries/GetBodyInfoQueryHandler.cs
-  - Engine.Core/Queries/GetBodiesQueryHandler.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-  - Engine.Tests/Commands/BodyNameAndVisibilityTests.cs
-  - Engine.Tests/Queries/DocumentListQueryTests.cs
-enforced-by: Engine.Tests/Commands/BodyNameAndVisibilityTests.cs
+  - Design.Core/Queries/GetBodyInfoQuery.cs
+  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
+  - Design.Core/Queries/GetBodiesQueryHandler.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+  - Design.Tests/Commands/BodyNameAndVisibilityTests.cs
+  - Design.Tests/Queries/DocumentListQueryTests.cs
+enforced-by: Design.Tests/Commands/BodyNameAndVisibilityTests.cs
 notes: Phase P0.240, TASK-0607. Finding E274 (low) of the codebase review of 2026-12-06 offered two corrections; the session took the first, which the review gave first.
 ---
 
@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0227 item 5 gives a body the optional origin, the first body of its chain of consumers, and says that a client shows an
 unnamed body by its origin and orders the bodies by it. Only `body.created` gave the origin to a client. A client after
 `subscription.reset`, or one that reads `GetBodies` first, could not show a body of a `Translate` or a boolean as the window
-does (finding E274). No field of `Engine.Contracts` changes: `BodyOrigin` is there since ADR-0227.
+does (finding E274). No field of `Design.Contracts` changes: `BodyOrigin` is there since ADR-0227.
 
 ## Decision
 

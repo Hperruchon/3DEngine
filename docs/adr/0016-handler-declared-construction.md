@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/Handlers/**
-  - Engine.Core/Hosting/**
-  - Engine.Core/Commands/**
-  - Engine.Core/Queries/**
-  - Engine.Cli/**
-  - Engine.Api.Http/Endpoints/**
-enforced-by: Engine.Tests/Hosting/DispatchSurfaceGateTests.cs
+  - Design.Contracts/Handlers/**
+  - Design.Core/Hosting/**
+  - Design.Core/Commands/**
+  - Design.Core/Queries/**
+  - Design.Cli/**
+  - Design.Api.Http/Endpoints/**
+enforced-by: Design.Tests/Hosting/DispatchSurfaceGateTests.cs
 ---
 
 # ADR-0016 — Handler-declared command and query construction
@@ -33,11 +33,11 @@ ADR-0013 made each handler the single source of truth for its own schema. A hand
 Nothing consumes the declaration to **build** a command. Therefore each host holds a switch
 statement on the command name, and each case holds parameter parsing written by hand:
 
-- `Engine.Cli/Cli.cs` holds a switch with four cases, plus helper methods that parse a double and a
+- `Design.Cli/Cli.cs` holds a switch with four cases, plus helper methods that parse a double and a
   GUID.
-- `Engine.Api.Http/Endpoints/CommandsEndpoint.cs` holds a switch with four cases, plus four build
+- `Design.Api.Http/Endpoints/CommandsEndpoint.cs` holds a switch with four cases, plus four build
   methods that read a `JsonElement`.
-- `Engine.Api.Http/Endpoints/QueriesEndpoint.cs` holds one condition for the single query.
+- `Design.Api.Http/Endpoints/QueriesEndpoint.cs` holds one condition for the single query.
 
 Three problems follow.
 
@@ -58,7 +58,7 @@ The declaration that the hosts need is present already. Only the step that reads
 
 ## Decision
 
-**We add one member to each handler interface, and we add a binder to `Engine.Core`.**
+**We add one member to each handler interface, and we add a binder to `Design.Core`.**
 
 `ICommandHandler` gains this member:
 
@@ -66,7 +66,7 @@ The declaration that the hosts need is present already. Only the step that reads
 Command Create(CommandInput input);
 ```
 
-`IQueryHandler` gains the equivalent member. Each input type is a record in `Engine.Contracts`:
+`IQueryHandler` gains the equivalent member. Each input type is a record in `Design.Contracts`:
 
 ```csharp
 public sealed record CommandInput(
@@ -79,11 +79,11 @@ public sealed record QueryInput(
     Guid QueryId);
 ```
 
-`Engine.Core/Hosting/ParameterBinder.cs` converts raw values into typed values. It reads the
+`Design.Core/Hosting/ParameterBinder.cs` converts raw values into typed values. It reads the
 `FieldSchema` declaration of the handler. It reports a missing required field and an incorrect type
 as a failure with the field name. It parses each value with the invariant culture.
 
-`Engine.Core/Hosting/HandlerCatalog.cs` holds one explicit list of each handler. Each host and the
+`Design.Core/Hosting/HandlerCatalog.cs` holds one explicit list of each handler. Each host and the
 canonical gate call `HandlerCatalog.RegisterAll`.
 
 Each host then follows the same three steps: find the handler in the registry, bind the parameters,
@@ -102,7 +102,7 @@ and call `Create`. No host holds the name of a command.
 
 **Bad.**
 
-- This is a public shape change to two interfaces in `Engine.Contracts`. Four command handlers and
+- This is a public shape change to two interfaces in `Design.Contracts`. Four command handlers and
   one query handler must implement the new member. Each future handler must implement it also.
 - The binder holds a conversion for each type in the `FieldSchema` vocabulary. The vocabulary has
   eight values, and two of them are deferred. A command that needs `object` or `array` must extend
@@ -131,6 +131,6 @@ and call `Create`. No host holds the name of a command.
 - 2026-10-27 · TASK-0040 · ADR-0013 item 7 now holds the construction step, so this record no longer
   amends ADR-0013. This record keeps the context, the reasons and the methods that the project refused.
 - 2026-11-21 · TASK-0451 · The gate reads each host of the classes of `DependencyDirectionGateTests` (each headless client,
-  the surface library and each host that draws, so also `3DEngine` and `3DEngine.Android`), and not a list of three projects
-  (finding T4 of the codebase review of 2026-09-30, R-0031). The application `3DEngine.App` is the client of the person and
+  the surface library and each host that draws, so also `Client.Desktop` and `Client.Android`), and not a list of three projects
+  (finding T4 of the codebase review of 2026-09-30, R-0031). The application `Client.App` is the client of the person and
   not a host, so it may name the command that a control sends.

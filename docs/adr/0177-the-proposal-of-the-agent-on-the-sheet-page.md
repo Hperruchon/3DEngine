@@ -9,15 +9,15 @@ superseded-by: []
 amends: ['0092', '0168']
 amended-by: []
 affects:
-  - 3DEngine.App/ProposedSheet.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Sheet.cs
-  - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
-  - 3DEngine.ImageTests/ProposedSheetTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: 3DEngine.ImageTests/ProposedSheetTests.cs
+  - Client.App/ProposedSheet.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Sheet.cs
+  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App.Tests/ProposedSheetTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Client.App.Tests/ProposedSheetTests.cs
 ---
 
 # ADR-0177 — The sheet page shows a proposal of the agent as amber boxes of views and amber values before the accept
@@ -74,7 +74,7 @@ proposed dimension names the proposed view.
    the paper. The window of the page lies under the arc, so it does not stop a tap on Accept or Reject, and a tap whose press
    or release is on Accept or Reject is the tap of the arc only, also over the paper. Before this record the page took each
    tap on the arc.
-6. **No contract change.** `Engine.Core`, `Engine.Api.Http` and `Engine.Contracts` do not change.
+6. **No contract change.** `Design.Core`, `Design.Api.Http` and `Design.Contracts` do not change.
 7. **The test.** `ProposedSheetTests` holds items 1 to 5. A proposal of a sheet, three views and two values is posted to the
    desktop over HTTP; before the accept the log does not change, and after the accept each box is the box of GetSheet for
    that view within 0.001 mm, and each value is the value of GetSheet at the same place.
@@ -108,5 +108,5 @@ preview of a proposal on a fork (R25).
   the owner), draws over the paper, and a tap on Accept or Reject over the paper is the tap of the arc only (finding V221).
 - 2026-11-22 · TASK-0453 · Item 2: the amber value of a source that the same proposal changes shows the proposed number of the
   last change (R-0071, the correction of finding V222, by the standing order of the owner of 2026-11-20).
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

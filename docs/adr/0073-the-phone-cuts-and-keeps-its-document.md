@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: ['0079', '0219']
 affects:
-  - 3DEngine.App/PhoneLifecycle.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.Android/**
-enforced-by: 3DEngine.ImageTests/CutUiTests.cs
+  - Client.App/PhoneLifecycle.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/BodyActions.cs
+  - Client.Android/**
+enforced-by: Client.App.Tests/CutUiTests.cs
 ---
 
 # ADR-0073 — The person cuts a body in the panel, and the phone keeps its document through the background
@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 The goal of R14e (ADR-0061 item 9) is a box, a subtract of a second box, and the cut on the S23 Ultra. Until this
 record the panel of the desktop gave a person no subtract: an agent sent `Subtract` through the surface, and the person
 watched the cut. The phone mounts no surface (ADR-0061 item 4), so a person on the phone could not cut. Anti-objective 7
-holds when the panel sends a command of `Engine.Core` that the surface also gives to an agent; `Subtract` is one.
+holds when the panel sends a command of `Design.Core` that the surface also gives to an agent; `Subtract` is one.
 
 Android destroys the surface of the window when the program goes into the background, and gives a new one when it
 comes back. The Vulkan surface and the swapchain of the program then name a surface that does not exist. The
@@ -57,7 +57,7 @@ no test can run before a device does. **Recommended: A.**
 
 ## Decision
 
-1. **The cut.** The controls of the selected body give a list "Cut with" (`DesktopUi.CutLabel`) of the other visible
+1. **The cut.** The controls of the selected body give a list "Cut with" (`WindowUi.CutLabel`) of the other visible
    bodies, on the line of Move when it fits there, else on a line of its own. A tap on a body gives
    `CutBodyAction(Body, Tool)`. The list shows only with a selected body and another visible body. The open list is a
    rectangle of the panels, so a tap on it does not reach the scene.
@@ -90,7 +90,7 @@ the pre-rotation.
   and the rectangle of the open list; item 2 gives the line of a host with no files (V99); item 3 gives the order of a
   blocked thread, with the hint of SDL (V101, Q1 B of that review, answered by the standing order of 2026-11-05); the
   affects field names the files of items 1 and 2 (V102).
-- 2026-11-06 · TASK-0234 · The affects field names `DesktopUi.Panel.cs`, which holds the code of items 1 and 2 since the
+- 2026-11-06 · TASK-0234 · The affects field names `WindowUi.Panel.cs`, which holds the code of items 1 and 2 since the
   split of the user interface.
 - 2026-11-06 · TASK-0247 · ADR-0079 amends item 3: a new start of the activity starts the program again in its process.
 - 2026-12-06 · TASK-0528 · ADR-0219 amends item 3: a new engine needs a surface and no open background, not a foreground

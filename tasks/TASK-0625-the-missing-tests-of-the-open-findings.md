@@ -9,15 +9,15 @@ governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0092, 0159, 
 writes:
   create:
     - tasks/TASK-0625-the-missing-tests-of-the-open-findings.md
-    - Engine.Tests/Http/TestHostSubscribeLimitTests.cs
+    - Design.Tests/Http/TestHostSubscribeLimitTests.cs
   modify:
     - tasks/TASK-0625-the-missing-tests-of-the-open-findings.md
     - tasks/TASK-0624-the-answers-on-the-open-findings.md
-    - Engine.Api.Http/EngineSurface.cs
+    - Design.Api.Http/DesignSurface.cs
     - docs/adr/0005-event-stream-and-replay.md
-    - Engine.Tests/Commands/HoleCommandTests.cs
-    - 3DEngine.App/Ui/DesktopUi.Joint.cs
-    - 3DEngine.ImageTests/WindowDispatchTests.cs
+    - Design.Tests/Commands/HoleCommandTests.cs
+    - Client.App/Ui/WindowUi.Joint.cs
+    - Client.App.Tests/WindowDispatchTests.cs
     - eng/test-floor.txt
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
@@ -47,10 +47,10 @@ Each open part has a test that fails with the old code or an injected fault, or 
 
 ## Scope
 
-In: the tests, the rule of T207 in `EngineSurface` with a History line of ADR-0005, and one visibility change (`OpenTurnPad`
+In: the tests, the rule of T207 in `DesignSurface` with a History line of ADR-0005, and one visibility change (`OpenTurnPad`
 from private to internal).
 
-Out: a new diagnostic code. A module initializer in `Engine.Tests`: the write-set judge refuses it (finding T31).
+Out: a new diagnostic code. A module initializer in `Design.Tests`: the write-set judge refuses it (finding T31).
 
 ## Acceptance criteria
 

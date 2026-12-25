@@ -71,33 +71,33 @@ An old record cites an objective or an anti-objective by its number. `docs/chart
 ## Authority diagram
 
 ```
-Engine.Contracts             3DEngine.Core
+Design.Contracts             Client.Core
 (design truth)               (render-side scene kernel)
      │                              │
      ▼                              │
-Engine.Core                         │
+Design.Core                         │
 (CommandBus, Document,              │
  events, queries)                   │
      │                              │
      └──────────────┬───────────────┘
                     ▼
                  Clients
-    Engine.Cli, Engine.Api.Http.Server, 3DEngine, …
+    Design.Cli, Design.Api.Http.Server, Client.Desktop, …
 ```
 
-`Engine.*` is the authority for design truth: the commands, the queries and the events that
-operate on the Document. `3DEngine.Core` is the render-side scene kernel. The two kernels do not
-reference each other. A host that draws subscribes to `Engine.Core` events and projects them into
-`3DEngine.Core` state (ADR-0009). `Engine.Tests/Governance/DependencyDirectionGateTests.cs` holds
+`Design.*` is the authority for design truth: the commands, the queries and the events that
+operate on the Document. `Client.Core` is the render-side scene kernel. The two kernels do not
+reference each other. A host that draws subscribes to `Design.Core` events and projects them into
+`Client.Core` state (ADR-0009). `Design.Tests/Governance/DependencyDirectionGateTests.cs` holds
 each dependency rule.
 
-`Engine.Kernel` is the owned kernel of identity (ADR-0057). It is on the design-truth side and
-references no project. `Engine.Core` references it for the faces of a body (ADR-0058).
+`Design.Kernel` is the owned kernel of identity (ADR-0057). It is on the design-truth side and
+references no project. `Design.Core` references it for the faces of a body (ADR-0058).
 
-The topology is the hybrid topology of ADR-0019 (TASK-0038, TASK-0054). `Engine.Api.Http` is the
+The topology is the hybrid topology of ADR-0019 (TASK-0038, TASK-0054). `Design.Api.Http` is the
 surface library: a host mounts the HTTP and WebSocket surface on a document session that it owns. Two
-hosts mount it: the program `engine-api-http` (`Engine.Api.Http.Server`) and the desktop host
-`3DEngine`, on 127.0.0.1 only. The surface library references `Engine.Core` and `Engine.Contracts`
+hosts mount it: the program `design-api-http` (`Design.Api.Http.Server`) and the desktop host
+`Client.Desktop`, on 127.0.0.1 only. The surface library references `Design.Core` and `Design.Contracts`
 only, and each client may reference it. Engine code knows nothing about HTTP and nothing about
 processes.
 
@@ -124,20 +124,20 @@ only those operations and comparisons is safe.
    preference.
 6. Do not put a tessellation in the Document. A tessellation is presentation. See ADR-0007.
 
-`Engine.Tests/Governance/DeterminismCallGateTests.cs` scans for the calls of rules 1, 3 and 4 and
+`Design.Tests/Governance/DeterminismCallGateTests.cs` scans for the calls of rules 1, 3 and 4 and
 for the runtime identifier of rule 5. Rules 2 and 6 need judgement.
 
 ## Diagnostic codes
 
 Add each new `E-`, `W-` or `I-` code to `docs/diagnostics.md` in the same change. Do not remove a
 code. Do not change the meaning of a code. Each code has a namespace.
-`Engine.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs` reads each `Engine.*` project.
+`Design.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs` reads each `Design.*` project.
 
 ## Stop and ask
 
 Stop work and ask a question in these conditions:
 
-- You must change the public shape of `Engine.Contracts/**`: a new required field, a new name, a
+- You must change the public shape of `Design.Contracts/**`: a new required field, a new name, a
   removed field, a new meaning for a field, a new event kind. A change needs an ADR in the same
   commit. The charter gives one exception ("How to decide", rule 2): information that is only added to the
   saved files does not need the owner, if each test project still opens with the same design and if
@@ -197,7 +197,7 @@ Each rule here came from an error in an earlier session.
   a low cost. Add a property now if a later change must rewrite the log, rewrite each command
   payload, or migrate each saved document. Give the reason in an ADR.
 - A new command changes no host. `DispatchSurfaceGateTests` fails when a host names a command or a query (ADR-0016). A
-  command has its handler in `Engine.Core/Commands/` and its line in `Engine.Core/Hosting/HandlerCatalog.cs`. It can also
+  command has its handler in `Design.Core/Commands/` and its line in `Design.Core/Hosting/HandlerCatalog.cs`. It can also
   change its contract, its records, its tests and its documents.
 - The quality limit for work by an agent is higher than for work by a person. If the owner cannot
   understand the work well enough to keep it, the work failed.

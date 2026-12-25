@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0037', '0039', '0054']
 amended-by: ['0059']
 affects:
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/SketchRebuild.cs
-  - Engine.Core/Sketch/DatumResolver.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/SketchRebuild.cs
+  - Design.Core/Sketch/DatumResolver.cs
   - docs/CHARTER.md
-enforced-by: Engine.Tests/Features/RegenerationTests.cs (TASK-0174 creates it)
+enforced-by: Design.Tests/Features/RegenerationTests.cs (TASK-0174 creates it)
 ---
 
 # ADR-0055 — The regeneration of the features after an edit
@@ -38,12 +38,12 @@ recommended answer:
 - **The scope.** One regeneration pass replaces the three paths. Each current test passes with no change.
 - **The reuse.** A step whose inputs do not change keeps its solid, as before. No state outside the Document is added.
 - **The place of a fault.** The faults stay in the records. The records of the Document are a projection of the log, so
-  they are the cache of anti-objective 4, and one sentence of the charter says so. `Engine.Contracts` does not change.
+  they are the cache of anti-objective 4, and one sentence of the charter says so. `Design.Contracts` does not change.
 - **The suppressed state.** No suppress now.
 
 ## Decision
 
-1. **The regeneration.** `Regeneration` in `Engine.Core/Features/` evaluates the steps in effect of the feature list
+1. **The regeneration.** `Regeneration` in `Design.Core/Features/` evaluates the steps in effect of the feature list
    again after an edit, inside the handler of the edit and before the commit, so a replay gives the same records under
    the same keys (ADR-0037 item 4). It makes two walks of the steps in effect, in the order of the log:
    - **The planes.** Each datum and each reference of a sketch resolves again from the state after the edit

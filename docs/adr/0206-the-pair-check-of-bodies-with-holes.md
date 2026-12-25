@@ -9,25 +9,25 @@ superseded-by: []
 amends: ['0182', '0188', '0195', '0196', '0200']
 amended-by: []
 affects:
-  - Engine.Kernel/Bsp.cs
-  - Engine.Kernel/KernelSolid.cs
-  - Engine.Kernel/PlanarBoolean.cs
-  - Engine.Kernel/SplitCount.cs
-  - Engine.Core/Queries/NearestPoints.cs
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/CheckTravelQuery.cs
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Engine.Core/Queries/ExactSweep.cs
-  - Engine.Core/Preview/PreviewDifferences.cs
-  - Engine.Tests/Queries/PairCheckWorkTests.cs
-  - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
-  - Engine.Tests/Queries/CheckTravelTests.cs
-  - Engine.Tests/Scenarios/ScenarioFixtures.cs
-  - Engine.Tests/Http/ProposalAcceptTests.cs
-enforced-by: Engine.Tests/Queries/PairCheckWorkTests.cs
-notes: Phase K24, TASK-0493. The owner answered "Join tiles + box tree (Recommended)" on 2026-11-30 (P0.205). The values of the limits and the way of the count are choices of the session under the standing order of 2026-12-04. No change of Engine.Contracts, of a command or of an event kind.
+  - Design.Kernel/Bsp.cs
+  - Design.Kernel/KernelSolid.cs
+  - Design.Kernel/PlanarBoolean.cs
+  - Design.Kernel/SplitCount.cs
+  - Design.Core/Queries/NearestPoints.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/CheckTravelQuery.cs
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
+  - Design.Core/Queries/ExactSweep.cs
+  - Design.Core/Preview/PreviewDifferences.cs
+  - Design.Tests/Queries/PairCheckWorkTests.cs
+  - Design.Tests/Queries/CheckInterferenceQueryTests.cs
+  - Design.Tests/Queries/CheckTravelTests.cs
+  - Design.Tests/Scenarios/ScenarioFixtures.cs
+  - Design.Tests/Http/ProposalAcceptTests.cs
+enforced-by: Design.Tests/Queries/PairCheckWorkTests.cs
+notes: Phase K24, TASK-0493. The owner answered "Join tiles + box tree (Recommended)" on 2026-11-30 (P0.205). The values of the limits and the way of the count are choices of the session under the standing order of 2026-12-04. No change of Design.Contracts, of a command or of an event kind.
 ---
 
 # ADR-0206 — The pair check of bodies with holes joins the tiles of each face, walks a tree of boxes, and counts its tests as they run
@@ -132,6 +132,6 @@ the box and the square of the gap are the same. A check stops at a count, so eac
 
 - 2026-12-04 · TASK-0493 · Created (phase K24).
 - 2026-12-15 · TASK-0557 · The class of each pair of the lamp moved into the fixture of the scenario harness (ADR-0244 item
-  4), so the affects field names `Engine.Tests/Scenarios/ScenarioFixtures.cs`. No change of the decision.
+  4), so the affects field names `Design.Tests/Scenarios/ScenarioFixtures.cs`. No change of the decision.
 - 2026-12-24 · TASK-0645 · The tests of the lamp case are gone (ADR-0290 item 3). `NearestTreeTests` and `PairCheckWorkTests` hold the tree of boxes on
   small pieces. No change of the decision.

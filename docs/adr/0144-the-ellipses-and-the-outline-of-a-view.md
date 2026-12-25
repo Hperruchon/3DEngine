@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0143']
 amended-by: ['0145', '0164']
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Tests/Drawing/ViewEllipsesTests.cs
-enforced-by: Engine.Tests/Drawing/ViewEllipsesTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Tests/Drawing/ViewEllipsesTests.cs
+enforced-by: Design.Tests/Drawing/ViewEllipsesTests.cs
 ---
 
 # ADR-0144 — An end at a slant to the view is an ellipse, and the outline of a cylinder and a cone comes from its axis

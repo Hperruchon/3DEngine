@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckToolAccessQuery.cs
-  - Engine.Core/Queries/CheckToolAccessQueryHandler.cs
-  - Engine.Core/Queries/CheckPosesQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Tests/Hosting/DocumentWriteGateTests.cs
-  - Engine.Tests/Queries/CheckToolAccessTests.cs
-enforced-by: Engine.Tests/Queries/CheckToolAccessTests.cs
+  - Design.Core/Queries/CheckToolAccessQuery.cs
+  - Design.Core/Queries/CheckToolAccessQueryHandler.cs
+  - Design.Core/Queries/CheckPosesQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Tests/Hosting/DocumentWriteGateTests.cs
+  - Design.Tests/Queries/CheckToolAccessTests.cs
+enforced-by: Design.Tests/Queries/CheckToolAccessTests.cs
 notes: Row K20, TASK-0580. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Row K20 asks for a query that checks that a cylinder on the axis of a screw is free at a stated state of the assembly
 (ADR-0157 item 14). K18 (ADR-0256) gives the place of a screw and the check of its holes. The owner ordered on 2026-12-18 that
-the session works the list alone and takes the recommended option of each design choice. No field of `Engine.Contracts` changes.
+the session works the list alone and takes the recommended option of each design choice. No field of `Design.Contracts` changes.
 
 ## Decision
 

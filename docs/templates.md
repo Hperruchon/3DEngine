@@ -31,7 +31,7 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/**
+  - Design.Contracts/Geometry/**
 enforced-by: UNENFORCED (accepted risk)
 notes: <optional. One line that the index reader needs.>
 ---
@@ -89,8 +89,8 @@ a Ready task implements is the one exception, until that task closes.
    `supersedes` of the other records. Add the number to the line "Removed numbers" of `docs/adr/README.md`, so that it is never
    used again. Git keeps the text (ADR-0293).
 
-A change to the public shape of `Engine.Contracts/**` needs an ADR in the same commit. The judge
-`eng/write-set-check` fails a commit that changes `Engine.Contracts/**` with no change under
+A change to the public shape of `Design.Contracts/**` needs an ADR in the same commit. The judge
+`eng/write-set-check` fails a commit that changes `Design.Contracts/**` with no change under
 `docs/adr/` (TASK-0057). Before you propose a decision, search the rejected ones and the closed register entries, also in the
 old documents (`docs/INDEX.md`). Do not propose a decision that the project refused.
 
@@ -109,12 +109,12 @@ depends-on: [0013]
 governed-by: [0006, 0013]
 writes:
   create:
-    - Engine.Core/Hosting/HandlerCatalog.cs
+    - Design.Core/Hosting/HandlerCatalog.cs
   modify:
-    - Engine.Cli/Cli.cs
-    - Engine.Api.Http/Endpoints/CommandsEndpoint.cs
+    - Design.Cli/Cli.cs
+    - Design.Api.Http/Endpoints/CommandsEndpoint.cs
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0014 — <title>
@@ -142,7 +142,7 @@ writes:
 | `status` | Use one value: `Ready`, `Active`, `Done` or `Deferred`. The task file is the authority for the question "did this phase ship". |
 | `depends-on` | Give task identifiers. `TaskGovernanceGateTests` fails when an identifier of an open task names no task. Do not name a task that left the repository: it is Done. A session takes the first Ready task in roadmap order whose dependencies are Done. |
 | `governed-by` | Give ADR identifiers. This list must equal the set of ADRs in force whose `affects` patterns intersect `writes`. `TaskGovernanceGateTests` verifies it for a Ready or Active task. Therefore an absent ADR causes an error and not an assumption. |
-| `writes` | This field is the write set. The judge `eng/write-set-check` reads it for each commit, and the pipeline builds that judge from `main`, so a branch cannot change its own judge (TASK-0053). The judge fails if a changed path is outside the set. `Engine.Tests/Governance/WriteSetGateTests.cs` checks the form of each write set. A gate file must be named exactly; a pattern does not permit it. A gate file is a file under `Engine.Tests/Governance/`, under `Engine.Tests/Diagnostics/` or under `eng/write-set-check/`, a file with a name that ends in `GateTests.cs`, the project file of each test project (TASK-0097), an input of a build (`global.json`, a NuGet configuration, a file under `nuget/`, a `Directory.Build`, `Directory.Packages` or `Directory.Solution` file, a solution file, a file `*.sln.targets` or a `.user` file), `eng/write-set-cutoff.txt`, `eng/count-tests.js`, `eng/test-floor.txt`, `eng/compare-determinism.js` and `eng/android/smoke-emulator.sh` (TASK-0512), a file under `eng/repo-gates/`, or a workflow. |
+| `writes` | This field is the write set. The judge `eng/write-set-check` reads it for each commit, and the pipeline builds that judge from `main`, so a branch cannot change its own judge (TASK-0053). The judge fails if a changed path is outside the set. `Design.Tests/Governance/WriteSetGateTests.cs` checks the form of each write set. A gate file must be named exactly; a pattern does not permit it. A gate file is a file under `Design.Tests/Governance/`, under `Design.Tests/Diagnostics/` or under `eng/write-set-check/`, a file with a name that ends in `GateTests.cs`, the project file of each test project (TASK-0097), an input of a build (`global.json`, a NuGet configuration, a file under `nuget/`, a `Directory.Build`, `Directory.Packages` or `Directory.Solution` file, a solution file, a file `*.sln.targets` or a `.user` file), `eng/write-set-cutoff.txt`, `eng/count-tests.js`, `eng/test-floor.txt`, `eng/compare-determinism.js` and `eng/android/smoke-emulator.sh` (TASK-0512), a file under `eng/repo-gates/`, or a workflow. |
 | `forbid` | Give the paths that this task must not touch. This field is inexpensive, and it stops the most frequent increase of scope. A forbid binds the task that declares it. |
 
 Before you start two agents, compare their `writes` fields. If the sets intersect, do not start the
@@ -152,7 +152,7 @@ agents together.
 
 ```bash
 dotnet run --project eng/write-set-check -- --staged --task TASK-0014 &&
-  dotnet test Engine.Tests/Engine.Tests.csproj --no-build --filter 'FullyQualifiedName~Governance'
+  dotnet test Design.Tests/Design.Tests.csproj --no-build --filter 'FullyQualifiedName~Governance'
 ```
 
 ### To close a task
@@ -211,16 +211,16 @@ These conventions make a search cheap. Each one is convention only, except where
 sibling file:
 
 ```
-Engine.Core/Commands/CreateBoxCommand.cs         record CreateBoxCommand : Command
-Engine.Core/Commands/CreateBoxCommandHandler.cs  class  CreateBoxCommandHandler : ICommandHandler
-Engine.Core/Queries/GetBoundingBoxQuery.cs        record GetBoundingBoxQuery : Query
-Engine.Core/Queries/GetBoundingBoxQueryHandler.cs class  GetBoundingBoxQueryHandler : IQueryHandler
+Design.Core/Commands/CreateBoxCommand.cs         record CreateBoxCommand : Command
+Design.Core/Commands/CreateBoxCommandHandler.cs  class  CreateBoxCommandHandler : ICommandHandler
+Design.Core/Queries/GetBoundingBoxQuery.cs        record GetBoundingBoxQuery : Query
+Design.Core/Queries/GetBoundingBoxQueryHandler.cs class  GetBoundingBoxQueryHandler : IQueryHandler
 ```
 
 The wire name is the `Name` property on the record. It is a PascalCase string, for example
 `"CreateBox"`, and it matches the prefix of the type. The version is the integer `SchemaVersion`,
-not the type name. Commands live under `Engine.Core/Commands/`, queries under `Engine.Core/Queries/`
-and backends under `Engine.Core/Geometry/`. `SchemaEndpointGateTests` fails when a registered
+not the type name. Commands live under `Design.Core/Commands/`, queries under `Design.Core/Queries/`
+and backends under `Design.Core/Geometry/`. `SchemaEndpointGateTests` fails when a registered
 command has no schema entry.
 
 **Type suffixes.** Match them when you add a peer.
@@ -230,14 +230,14 @@ command has no schema entry.
 | `*Command`, `*Query` | A triad message. A `record` that extends `Command` or `Query`. | `CreateBoxCommand` |
 | `*CommandHandler`, `*QueryHandler` | The handler. A `class` that implements `I*Handler`. | `GetBoundingBoxQueryHandler` |
 | `I*Ops`, `IGeometry*` | A negotiated geometry capability interface. | `IMeshOps`, `IGeometryQuery` |
-| `*Bus`, `*Registry`, `*Sink`, `*Cache` | `Engine.Core` infrastructure. | `CommandBus`, `IdempotencyCache` |
-| `*Endpoint` | An `Engine.Api.Http` route handler. | `SchemaEventsEndpoint` |
+| `*Bus`, `*Registry`, `*Sink`, `*Cache` | `Design.Core` infrastructure. | `CommandBus`, `IdempotencyCache` |
+| `*Endpoint` | An `Design.Api.Http` route handler. | `SchemaEventsEndpoint` |
 | `*GateTests` | A test class that enforces a rule. | `WriteSetGateTests` |
 
 A contract record is `sealed` by default. Only `Document` is a mutable `class`.
 
 **Event kinds.** A domain event kind is `<noun>.<verb-past>`, lowercase, with a dot: `command.applied`,
-`body.created`, `document.saved`. The list lives in `Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs`.
+`body.created`, `document.saved`. The list lives in `Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs`.
 A control frame is not a domain event and does not follow the grammar: `heartbeat`,
 `subscription.resume`, `subscription.reset`. A new event kind is a contract change and needs an ADR.
 
@@ -263,14 +263,15 @@ that made it necessary.
 
 Each gate class here reads only files of the repository, except `DispatchSurfaceGateTests`,
 `SchemaEndpointGateTests`, `ReplayDeterminismGateTests` and `DocumentWriteGateTests`, which run engine code. The program
-`eng/repo-gates` runs each class that reads only files, from a build of `main`. `Engine.Tests` also runs
+`eng/repo-gates` runs each class that reads only files, from a build of `main`. `Design.Tests` also runs
 each class as a test, but the run of the program decides (TASK-0064). `BuiltAssemblyReferenceTests` holds
-the rule of `DependencyDirectionGateTests` for the built assemblies: it reads the metadata of each `Engine.*`
+the rule of `DependencyDirectionGateTests` for the built assemblies: it reads the metadata of each `Design.*`
 assembly of the test run, so it is a test only (T136, TASK-0192).
 
 | Gate | It reads | It fails when |
 |---|---|---|
 | `AdrGateTests` | the ADR front matter in `docs/adr/`, the index, the line "Removed numbers" of the index, and the `create:` list of each task that is not Done | a field is absent, a status is outside the set, a supersession or an amendment is not reciprocal or names a number that is not in `docs/adr/`, the index disagrees, a removed number has a file or a row or a plan, a record is withdrawn or superseded, the count of unenforced ADRs grows, or a task that is not Done plans an ADR file whose number another file or another plan has with another name (R-0052, TASK-0187) |
+| `ProjectNamesGateTests` | the path and the text of each tracked file, except the places that its lists name | a file holds an old name of a project or a type of ADR-0294, or a type has a name that ends with Helper, Manager, Utils, Common or Misc |
 | `AdrEnforcementExistsGateTests` | `enforced-by` of each ADR in force | the file is absent and no Ready task creates it |
 | `TaskGovernanceGateTests` | `status`, `governed-by`, `depends-on` and `writes` of each task | a status is outside the set, an identifier differs from the file name, `governed-by` differs from the intersection rule on an open task, or `depends-on` of an open task names no task |
 | `AffectsCitationGateTests` | each code file outside `docs/`, `tasks/`, `.claude/` and the test projects, as text (also each shader and each PowerShell file), and the `affects` field of each ADR | a file cites ADR-0082 or a later ADR in a comment, and the `affects` field of that ADR does not match the file, or no ADR has that number (T167, TASK-0263; T171, TASK-0272) |
@@ -279,13 +280,13 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `eng/repo-gates` (a program, not a test) | the gate files of its own build, and the checkout that `--root` gives | a check of a gate class fails, a check has a form that the program cannot run, is skipped or is `async void`, an async method or lambda of the build returns void, or the build holds no check |
 | `DependencyDirectionGateTests` | each project file and each file that MSBuild reads for it (the `.user` file, each Directory file, each import), read as XML with no regard to the case of a name, as MSBuild reads it | a reference breaks the authority diagram, a project is in no class, the judge of the write set references a project, a binding has two pins, an import does not name one file that exists, an `Include` holds a property or an item list, a project reference holds a wildcard, a `Reference` item exists, a property imports a file or moves the Directory files or `obj/`, an SDK is not one of the two of the repository, or a file in `obj/` that NuGet did not write is a file that MSBuild imports; and, for a project that the phone reaches, a form silences CA1416 (a `SupportedPlatform` that is absent, removed or under a Condition, CA1416 in a property, a pragma or an analyzer file, a `#pragma warning disable` with no code, the severity of a category or of each rule in an analyzer file, a line of its code that names CA1416), or the project does not set `TreatWarningsAsErrors` to true, sets it under a Condition or to another value, or sets `CodeAnalysisTreatWarningsAsErrors`, an `AnalysisMode` or an `AnalysisLevel` (T162, T165, T166, T169, T170) |
 | `DeterminismCallGateTests` | each source in the log path, compiled with Roslyn and with no build, each file that MSBuild reads for the log path, and each project file | a name of the forbidden list binds to a method or a property of the framework, or does not bind, a member of the framework whose name ends in `Native`, an intrinsic of one platform, reflection other than a name, or a native import outside the Manifold binding is used, a preprocessor condition hides code, `System.Math` is imported statically, a file adds a `Compile` or `Analyzer` item to the log path, or a 32-bit runtime identifier exists |
-| `UiLibraryGateTests` | each C# file and each project file of each project, and the files `Directory.*` at the root, as text | a file outside `3DEngine.App/Ui/` names the namespace `ImGuiNET`, or a project other than `3DEngine.App/3DEngine.App.csproj` pins the package ImGui.NET (ADR-0027) |
-| `TestAttributeGateTests` | each source that MSBuild compiles into `Engine.Tests`, `3DEngine.Tests` and `3DEngine.ImageTests`, parsed with Roslyn, and each MSBuild file of each one (the project file, its `.user` file and each `Directory.Build` file above it), read as XML | a type, a nested type, a delegate or an alias has a name that a test finds through `Xunit` (such as `FactAttribute` or `Assert`), a namespace is named `Xunit`, a source extends the runner of xUnit, or a project file imports a name of xUnit other than the namespace `Xunit`, aliases a name of xUnit, adds a `Compile` item, imports a file, or sets a property that moves the output folders or changes the default items (TASK-0105) |
-| `UnusedGateTests` | each C# source, bound with the compiler and with no build; `Engine.Tests/Governance/unused-known-cases.txt`; the rows of the plan and `docs/design/lane/done.json`; each document and `docs/INDEX.md` | no program uses a type, a method, a property or a field, and the list of the known cases does not name it; nobody uses an item of a test project or of `eng/`; the list has a new name with no open row, a name that a program uses, a name that is gone, a name that not even a test uses, or a row that is Done; or a document has no row in the index (ADR-0292, TASK-0648) |
-| `KeptBooleanCollectionGateTests` | each source of `Engine.Tests`, parsed with Roslyn | the innermost type whose code names `BooleansOnThisThread`, `BooleansKept`, `IsBooleanKept`, `BooleanLimit` or `ForksOpen` declares no test or has no `[Collection("kept booleans")]` (a nested test class and a helper type included, TASK-0461), or `Engine.Tests` does not define that collection one time with parallel runs off (run 45021528072, TASK-0457) |
+| `UiLibraryGateTests` | each C# file and each project file of each project, and the files `Directory.*` at the root, as text | a file outside `Client.App/Ui/` names the namespace `ImGuiNET`, or a project other than `Client.App/Client.App.csproj` pins the package ImGui.NET (ADR-0027) |
+| `TestAttributeGateTests` | each source that MSBuild compiles into `Design.Tests`, `Client.Core.Tests` and `Client.App.Tests`, parsed with Roslyn, and each MSBuild file of each one (the project file, its `.user` file and each `Directory.Build` file above it), read as XML | a type, a nested type, a delegate or an alias has a name that a test finds through `Xunit` (such as `FactAttribute` or `Assert`), a namespace is named `Xunit`, a source extends the runner of xUnit, or a project file imports a name of xUnit other than the namespace `Xunit`, aliases a name of xUnit, adds a `Compile` item, imports a file, or sets a property that moves the output folders or changes the default items (TASK-0105) |
+| `UnusedGateTests` | each C# source, bound with the compiler and with no build; `Design.Tests/Governance/unused-known-cases.txt`; the rows of the plan and `docs/design/lane/done.json`; each document and `docs/INDEX.md` | no program uses a type, a method, a property or a field, and the list of the known cases does not name it; nobody uses an item of a test project or of `eng/`; the list has a new name with no open row, a name that a program uses, a name that is gone, a name that not even a test uses, or a row that is Done; or a document has no row in the index (ADR-0292, TASK-0648) |
+| `KeptBooleanCollectionGateTests` | each source of `Design.Tests`, parsed with Roslyn | the innermost type whose code names `BooleansOnThisThread`, `BooleansKept`, `IsBooleanKept`, `BooleanLimit` or `ForksOpen` declares no test or has no `[Collection("kept booleans")]` (a nested test class and a helper type included, TASK-0461), or `Design.Tests` does not define that collection one time with parallel runs off (run 45021528072, TASK-0457) |
 | `RegisterGateTests` | the open entries of `docs/register.md` | a `due` date passed, a second extension exists, the count is above 15, a class or a date is invalid, or the parser found fewer entries than the section holds |
-| `MarkerGateTests` | each C# source of each project outside `Engine.Tests/Governance/`, each tracked text file outside `docs/`, `tasks/` and `Engine.Tests/Governance/` that is not a Markdown document (the configuration, each workflow, script, shader and MSBuild file, the solution and the lists of `eng/`; TASK-0451, TASK-0461), and the register | a marker word has no register identifier, or names one that is not an open or an accepted entry of the register |
-| `DiagnosticsRegistryGateTests` | each `Engine.*` source and `docs/diagnostics.md` | a code in the source is absent from the registry |
+| `MarkerGateTests` | each C# source of each project outside `Design.Tests/Governance/`, each tracked text file outside `docs/`, `tasks/` and `Design.Tests/Governance/` that is not a Markdown document (the configuration, each workflow, script, shader and MSBuild file, the solution and the lists of `eng/`; TASK-0451, TASK-0461), and the register | a marker word has no register identifier, or names one that is not an open or an accepted entry of the register |
+| `DiagnosticsRegistryGateTests` | each `Design.*` source and `docs/diagnostics.md` | a code in the source is absent from the registry |
 | `DiagnosticsReserveGateTests` | the reserved table of `docs/diagnostics.md` | more than one code is reserved, or a reserved code has no reason |
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
 | `ObjectiveReferenceGateTests` | `docs/charter-numbers.md`, `docs/CHARTER.md`, `docs/fr/charte.md`, each document, and the list "Next" of `docs/roadmap.md` | the table does not give a new place and a state ("Kept", or "Changed" or "Left" with a date) to each old objective from 1 to 21 and each old anti-objective from 1 to 16, one of the two texts of the charter does not hold ten promises in order (TASK-0638), a citation (also in the plural, as "Objectives 9 and 11") names an objective or a promise that does not exist, or a line of the list "Next" cites no promise and no objective and does not say "Track 0" (TASK-0534) |
@@ -293,7 +294,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a task that a ledger heading names has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
-| `DocumentWriteGateTests` | each source of the `Engine.*` projects other than the tests, compiled with Roslyn and with no build; the members of the Document and the friend assemblies of `Engine.Contracts`, by reflection; and the result of each query of `HandlerCatalog` on a scene | a file other than `Engine.Core/CommandBus.cs` calls a write method of the Document, the Document has a public write member, `Engine.Contracts` gives its internals to a third assembly, or a query changes the version, the log, the events, a record or the geometry of the Document (ADR-0008 rule 5, TASK-0512) |
+| `DocumentWriteGateTests` | each source of the `Design.*` projects other than the tests, compiled with Roslyn and with no build; the members of the Document and the friend assemblies of `Design.Contracts`, by reflection; and the result of each query of `HandlerCatalog` on a scene | a file other than `Design.Core/CommandBus.cs` calls a write method of the Document, the Document has a public write member, `Design.Contracts` gives its internals to a third assembly, or a query changes the version, the log, the events, a record or the geometry of the Document (ADR-0008 rule 5, TASK-0512) |
 | `SupportedPlatformsGateTests` | the section "The platforms" of `docs/limits.md`, the section "Determinism rules" of `CLAUDE.md`, the runtime identifiers of `build-manifold-native.yml`, the runners of the job "Gate" of `ci.yml`, and the runners of `eng/compare-determinism.js` | the lists of the supported platforms differ, a supported platform has no native build or no proof, the pipeline proves a platform that is not supported, or the native build adds a platform other than android-x64 (ADR-0208, TASK-0512) |
 | `SchemaEndpointGateTests` | the `/schema` endpoints and the handlers | the output differs from the declaration, or an endpoint names a command |
 | `ReplayDeterminismGateTests` | the fixture | the replay result differs, except for the timestamp and the document identifier |
@@ -305,7 +306,7 @@ judges each commit of the push, and on a branch each commit after the merge base
 judges a merge on each file where it differs from the automatic merge of its parents
 (`git merge-tree`), and on each file with a conflict (TASK-0066). It fails a
 commit with no parent and a merge of unrelated history. The judge also fails a commit that changes
-`Engine.Contracts/**` with no change under `docs/adr/` (TASK-0057; until then the job `contract-gate`
+`Design.Contracts/**` with no change under `docs/adr/` (TASK-0057; until then the job `contract-gate`
 checked that rule on a range of commits).
 
 `.github/workflows/rerun-lost-runner.yml` runs after each run of `ci.yml`. When the first attempt of a
@@ -364,7 +365,7 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
 A codebase review describes the code at one commit. Each review is one file in `docs/reviews/`, with
 the name `YYYY-MM-DD-codebase-review.md`. A second review on one day adds a suffix of lower-case
 letters or digits after the date, for example `YYYY-MM-DD-b-codebase-review.md` (TASK-0073). Do not change an earlier review to agree with the code. Write
-the next one. `Engine.Tests/Governance/CodebaseReviewGateTests.cs` reads this form.
+the next one. `Design.Tests/Governance/CodebaseReviewGateTests.cs` reads this form.
 
 **When.** A review is due when more than fifteen product milestones follow the ledger version that the last
 review examined, or when the owner asks for one (the owner, 2026-12-04, Q1 A, TASK-0509). Until TASK-0509 the

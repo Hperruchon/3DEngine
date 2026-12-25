@@ -16,7 +16,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - 3DEngine.App/**
+    - Client.App/**
 ---
 
 # TASK-0636 — The tap of computer use on Reject of the arc of a proposal works, and R-0100 closes as not reproduced
@@ -50,7 +50,7 @@ See the ledger entry v0.620.
 
 The Release build of v0.619 ran with `--port 5199` and folders in the scratchpad. `POST /proposals` posted one `CreateBox`.
 Computer use clicked "New part", then the centre of the Reject circle, with full control of the screen; the background clicks of
-computer use do not reach the window, which takes real input only. `DesktopUi.Proposal.cs` has no change since commit
+computer use do not reach the window, which takes real input only. `WindowUi.Proposal.cs` has no change since commit
 `bbd89988` of 2026-12-17, the version of the run of R45.
 
 Self-review: the cause is not found. A likely cause is a click that arrives two times: each tap on Reject opens or closes the

@@ -9,8 +9,8 @@ superseded-by: []
 amends: ['0023']
 amended-by: ['0027', '0029', '0032', '0034', '0038', '0041', '0241']
 affects:
-  - 3DEngine.Core/Input/**
-enforced-by: 3DEngine.Tests/IntentParityTests.cs (TASK-0082 creates it)
+  - Client.Core/Input/**
+enforced-by: Client.Core.Tests/IntentParityTests.cs (TASK-0082 creates it)
 ---
 
 # ADR-0026 — Device-tagged pointer samples, an intent layer, and a parity test of touch and mouse
@@ -28,7 +28,7 @@ desktop read a left drag and the wheel from SDL events in its host (ADR-0023 ite
    gives synthetic mouse events with the mouse identifier `SDL_TOUCH_MOUSEID`, so a layer that reads both
    kinds counts one touch two times.
 2. No computer of the project has a touch screen, and no runner has one.
-3. `3DEngine.Core` references no project, so a layer there has no SDL and a test can run it with no window.
+3. `Client.Core` references no project, so a layer there has no SDL and a test can run it with no window.
 4. ADR-0007 makes the camera, the selection and the user settings states of the client.
 
 On 2026-10-17 the owner chose the decisions D1 to D8 of question Q2 of that review, and on 2026-10-27 the
@@ -43,7 +43,7 @@ order that puts R7 after the move to SDL 3.2 (TASK-0081).
    stays in the record. A text sample records the text that the keyboard gives, and the keys of text editing
    are keys of a key sample too (ADR-0027 item 5). The host gives each sample to the user interface first,
    and a gesture that starts over a panel does not reach the state machine (ADR-0027 item 4).
-2. **Intents.** A pure state machine in `3DEngine.Core/Input/` turns the frames into intents with no kind of
+2. **Intents.** A pure state machine in `Client.Core/Input/` turns the frames into intents with no kind of
    device: orbit, pan, zoom, select, hide, show all, undo, redo and cancel (hide and show all: ADR-0029 item 5;
    undo and redo: ADR-0032 item 9). The host sets a mode, `Scene` or `Sketch`; in the mode `Sketch`
    a gesture of a point gives a point of the sketch (ADR-0034 item 1). It reads no clock and no device of its own, so a test gives it any
@@ -56,12 +56,12 @@ order that puts R7 after the move to SDL 3.2 (TASK-0081).
    undoes, and a tap of four fingers, Control and Y, or Control, Shift and Z redoes (ADR-0032 item 9). A
    second map applies in the mode `Sketch`: a tap or a click gives a point of the sketch, and the gestures of a
    hide and of a show all give nothing (ADR-0034 item 1). The setting is a user setting, which ADR-0007 permits; it needs no command.
-4. **The translation (D3, D8).** The translation of SDL events into samples lives in `3DEngine.Vulkan`, beside
+4. **The translation (D3, D8).** The translation of SDL events into samples lives in `Client.Vulkan`, beside
    `Window`. The window turns the hint `SDL_HINT_TOUCH_MOUSE_EVENTS` off, and the translation also drops each
    mouse event whose device is `SDL_TOUCH_MOUSEID`.
 5. **The parity test (D5).** For each kind of intent, a script of touch samples and a script of mouse samples
    give the same intents, and a check fails when a kind of intent has no touch script. The test runs in
-   `3DEngine.Tests`, with no window and no GPU.
+   `Client.Core.Tests`, with no window and no GPU.
 6. **The selection (Q3 of the review).** The selection is a state of the client (ADR-0007). In R7 the host
    keeps the point of a select intent and draws nothing for it.
 

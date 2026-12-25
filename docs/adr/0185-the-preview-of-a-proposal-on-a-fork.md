@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0092']
 amended-by: ['0187', '0188', '0220', '0247', '0249']
 affects:
-  - Engine.Core/Preview/**
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Core/Proposing/Proposals.Preview.cs
-  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Api.Http.Server/ServerEngine.cs
-  - 3DEngine/DesktopSession.cs
-  - Engine.Tests/Http/ProposalPreviewTests.cs
-enforced-by: Engine.Tests/Http/ProposalPreviewTests.cs
+  - Design.Core/Preview/**
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Core/Proposing/Proposals.Preview.cs
+  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Api.Http.Server/ServerDesign.cs
+  - Client.Desktop/DesktopSession.cs
+  - Design.Tests/Http/ProposalPreviewTests.cs
+enforced-by: Design.Tests/Http/ProposalPreviewTests.cs
 notes: P15 (P15a, P15b). ADR-0157 item 8 gives the row; the owner answered Q1 to Q5 of the third codebase review of 2026-11-21 with option A on 2026-11-22.
 ---
 
@@ -53,7 +53,7 @@ owner answered in the chat "start P15 with the A answers", then "Resume all":
 - **Q1 A:** P15 is the next product phase, with K15d beside it (K15d is done, v0.433).
 - **Q2 A:** the fork is a copy of the log under the lock, then a replay in a new session off the lock, with its own backend.
   Option B, a copy of the objects of the Document and of the bodies of the backend, needs an operation that copies a body
-  from one backend to another, and a copy of each kind of record; no capability of `Engine.Contracts/Geometry` has one today.
+  from one backend to another, and a copy of each kind of record; no capability of `Design.Contracts/Geometry` has one today.
 - **Q3 A:** the dry run runs when the proposal arrives, and again at each new version of the Document while it waits, off
   the lock. Option B, only when the person opens the preview, gives an agent no preview.
 - **Q4 A:** the checks cover each pair with a body that the proposal changes, under the bound of work of `CheckInterference`
@@ -65,7 +65,7 @@ Three constraints remove the other forms of the fork:
 
 - A fork that replays under the serial lock holds each command of the person for the replay. So the replay runs off the lock.
 - Manifold holds the bodies of a Document by handle, and a session frees its backend. So each fork needs its own backend, and
-  the library `Engine.Api.Http` cannot name the native backend (ADR-0019 item 3). So the host gives a factory of backends.
+  the library `Design.Api.Http` cannot name the native backend (ADR-0019 item 3). So the host gives a factory of backends.
 - A fork must send no event to `/events` or to the window: an event of a body that does not exist misleads each client.
 
 ## Decision
@@ -74,7 +74,7 @@ Three constraints remove the other forms of the fork:
    difference of the bodies, on the HTTP surface. **P15b**: the three other differences of ADR-0157 item 8 (items 8 to 10).
    Row P16 gives the accept after a preview, and row R25 the preview in the window.
 2. **The fork (Q2 A).** A fork is a second `DocumentSession` with its own Document, its own backend and the in-memory sink of
-   its kit (`Engine.Core/Preview/DocumentFork.cs`). The host copies the log of the first Document inside
+   its kit (`Design.Core/Preview/DocumentFork.cs`). The host copies the log of the first Document inside
    `DocumentSession.Read` (`ForkSource.Of`): the version, the entries, the unit and the kind. Off the lock, the fork applies
    each entry of the copy as an open of a file does (`ApplyEntry`, no look-up in the idempotency cache, ADR-0015 item 8), then
    the commands of the proposal as an accept does (`Apply`), in their order and with their identifiers.
@@ -84,7 +84,7 @@ Three constraints remove the other forms of the fork:
    - The apply stops at the first command that the fork does not apply, as an accept (ADR-0092 item 6): `failedIndex` and
      `failedCode` name it. A command whose identifier the fork knows gives an earlier version and applies nothing; the preview
      stops there with `E-API-PROPOSAL-COMMAND-KNOWN` and no result for it, as an accept (finding E198).
-   - The host gives a factory of backends (`EngineHost`, parameter `forks`); the desktop and `engine-api-http` give a new
+   - The host gives a factory of backends (`DesignHost`, parameter `forks`); the desktop and `design-api-http` give a new
      backend of the kind of their own backend. The host frees each backend after its fork. A host with no factory makes no
      preview. Since P15b (TASK-0459) `DocumentFork.Run` takes the factory, and the fork frees each backend that it takes: the
      backend of the fork and, when items 8 to 10 need it, the backend of the base. The first backend is free before the base
@@ -209,7 +209,7 @@ Three constraints remove the other forms of the fork:
 ## Consequences
 
 **Good:** an agent reads the outcome of its proposal and the bodies that it changes before the person decides, with no change
-of the Document, of its log or of `Engine.Contracts`. The person keeps the lock: a command never waits for a fork. One fork
+of the Document, of its log or of `Design.Contracts`. The person keeps the lock: a command never waits for a fork. One fork
 serves P16, R25, K12 and P15b.
 
 **Bad:**
@@ -269,5 +269,5 @@ serves P16, R25, K12 and P15b.
   `GetBoundingBox` on the fork.
 - 2026-12-17 · TASK-0564 · ADR-0249 item 4 amends item 4: the preview also gives `limits`, each joint whose limits the commands
   change, with the limits before and after.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

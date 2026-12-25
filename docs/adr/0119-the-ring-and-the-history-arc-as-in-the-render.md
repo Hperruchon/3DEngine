@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0081', '0098', '0104']
 amended-by: ['0122', '0123', '0261']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-enforced-by: 3DEngine.ImageTests/RingToolsTests.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App.Tests/RingToolsTests.cs
+enforced-by: Client.App.Tests/RingToolsTests.cs
 ---
 
 # ADR-0119 — The ring gives Edit sketch and Rename in the span of four segments, and the history arc is a bright line with its nodes on it

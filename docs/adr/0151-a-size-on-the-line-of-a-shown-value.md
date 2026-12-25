@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0148', '0149']
 amended-by: []
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.ImageTests/FreeSizeTests.cs
-enforced-by: 3DEngine.ImageTests/FreeSizeTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App.Tests/FreeSizeTests.cs
+enforced-by: Client.App.Tests/FreeSizeTests.cs
 ---
 
 # ADR-0151 — A free size or a reference on the line of a value that the view shows does not show again

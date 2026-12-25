@@ -11,7 +11,7 @@ amended-by: []
 affects:
   - docs/design/lane/**
   - eng/lane/**
-enforced-by: Engine.Tests/Pipeline/LaneToolTests.cs
+enforced-by: Design.Tests/Pipeline/LaneToolTests.cs
 notes: Phase P0.294, TASK-0646. The owner, 2026-12-24 - « 4 files ».
 ---
 

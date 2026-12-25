@@ -11,7 +11,7 @@ writes:
     - tasks/TASK-0640-rules-and-tools-of-the-run.md
     - eng/lane/lane.js
     - eng/lane/store.js
-    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - Design.Tests/Pipeline/LaneToolTests.cs
     - docs/design/order.md
     - docs/design/lane/**
     - docs/fr/choix-faits-sans-toi.md
@@ -26,8 +26,8 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
     - docs/templates.md
-    - Engine.Tests/Governance/CodebaseReviewGateTests.cs
-    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - Design.Tests/Governance/CodebaseReviewGateTests.cs
+    - Design.Tests/Pipeline/LaneToolTests.cs
     - eng/test-floor.txt
     - eng/lane/lane.js
     - eng/lane/restart.js
@@ -37,12 +37,12 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/adr/0289-the-go-of-the-owner-and-the-rules-of-the-run.md
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - Engine.Kernel/**
-    - 3DEngine/**
-    - 3DEngine.App/**
-    - 3DEngine.Core/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Design.Kernel/**
+    - Client.Desktop/**
+    - Client.App/**
+    - Client.Core/**
 ---
 
 # TASK-0640 — Rules and tools of the run

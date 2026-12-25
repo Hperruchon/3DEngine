@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0155', '0168', '0169']
 amended-by: []
 affects:
-  - Engine.Core/Drawing/SheetLayout.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - 3DEngine.App/SheetPage.cs
-  - 3DEngine.App/SheetActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/SheetSectionPageTests.cs
-enforced-by: 3DEngine.ImageTests/SheetSectionPageTests.cs
+  - Design.Core/Drawing/SheetLayout.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Client.App/SheetPage.cs
+  - Client.App/SheetActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/SheetSectionPageTests.cs
+enforced-by: Client.App.Tests/SheetSectionPageTests.cs
 ---
 
 # ADR-0171 — On the sheet page a person cuts a view with "Section", a look and two taps, and the page draws the section as the files do
@@ -85,4 +85,4 @@ no place of the projection is proposed.
 - 2026-11-18 · TASK-0413 · Shipped at v0.396.
 - 2026-11-20 · TASK-0416 · Item 2: "Section" for a flat frame (V208), and the end of a section (V204, V205) (P0.167).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -9,21 +9,21 @@ governed-by: [0007, 0017, 0019, 0025, 0029, 0030, 0061, 0102, 0163, 0173, 0223, 
 writes:
   create:
     - tasks/TASK-1600-double-click-start.md
-    - 3DEngine/StartMessage.cs
-    - 3DEngine.ImageTests/StartMessageTests.cs
-    - Engine.Tests/Pipeline/WindowsFolderTests.cs
+    - Client.Desktop/StartMessage.cs
+    - Client.App.Tests/StartMessageTests.cs
+    - Design.Tests/Pipeline/WindowsFolderTests.cs
     - eng/windows-folder/make-windows-folder.js
     - eng/windows-folder/check-windows-folder.js
   modify:
     - tasks/TASK-1600-double-click-start.md
-    - 3DEngine/3DEngine.csproj
-    - 3DEngine/DesktopEngineHost.cs
-    - 3DEngine/DesktopSurface.cs
-    - 3DEngine/StartMessage.cs
-    - 3DEngine/Documentation/Running.md
-    - 3DEngine.ImageTests/StartMessageTests.cs
-    - 3DEngine.ImageTests/DesktopSessionTests.cs
-    - Engine.Tests/Pipeline/WindowsFolderTests.cs
+    - Client.Desktop/Client.Desktop.csproj
+    - Client.Desktop/DesktopHost.cs
+    - Client.Desktop/DesktopSurface.cs
+    - Client.Desktop/StartMessage.cs
+    - Client.Desktop/Documentation/Running.md
+    - Client.App.Tests/StartMessageTests.cs
+    - Client.App.Tests/DesktopSessionTests.cs
+    - Design.Tests/Pipeline/WindowsFolderTests.cs
     - eng/windows-folder/make-windows-folder.js
     - eng/windows-folder/check-windows-folder.js
     - eng/quick-check/readers.txt
@@ -35,8 +35,8 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-1600 — A folder for Windows that starts with a double click

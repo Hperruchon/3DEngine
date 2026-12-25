@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: ['0192']
 affects:
-  - Engine.Core/Queries/GetSheetsQuery.cs
-  - Engine.Core/Queries/GetSheetsQueryHandler.cs
-  - Engine.Core/Queries/GetBodiesQuery.cs
-  - Engine.Core/Queries/GetBodiesQueryHandler.cs
-  - Engine.Tests/Queries/DocumentListQueryTests.cs
-enforced-by: Engine.Tests/Queries/DocumentListQueryTests.cs
+  - Design.Core/Queries/GetSheetsQuery.cs
+  - Design.Core/Queries/GetSheetsQueryHandler.cs
+  - Design.Core/Queries/GetBodiesQuery.cs
+  - Design.Core/Queries/GetBodiesQueryHandler.cs
+  - Design.Tests/Queries/DocumentListQueryTests.cs
+enforced-by: Design.Tests/Queries/DocumentListQueryTests.cs
 notes: P21. The owner approved the two queries with the answer Q5 A of 2026-11-25 (TASK-0464); this record gives their shape.
 ---
 
@@ -38,10 +38,10 @@ record decides them.
 
 Three facts of the code shape this record:
 
-- The results of the queries are records of `Engine.Core/Queries`, not of `Engine.Contracts`: the measure queries
+- The results of the queries are records of `Design.Core/Queries`, not of `Design.Contracts`: the measure queries
   (ADR-0180), `GetSheet` (ADR-0155 item 5) and `GetConnectors` (ADR-0183 item 1) put them there. The row P21 and R-0075 call
-  each query "a new shape of `Engine.Contracts`". The new shape is a shape of the public surface, `/queries` and
-  `/schema/queries`; no file of `Engine.Contracts` changes.
+  each query "a new shape of `Design.Contracts`". The new shape is a shape of the public surface, `/queries` and
+  `/schema/queries`; no file of `Design.Contracts` changes.
 - `Document.Bodies` and `Document.Sheets` are the values of a .NET `Dictionary`. When a command removes a record, the next
   record that the Document adds takes the free place in the collection. In the test of this record, a box A, a box B, a
   cylinder C, a `Translate` of B and an extrude give the collection A, extrude, C, moved B. The snapshot of the events
@@ -52,11 +52,11 @@ Three facts of the code shape this record:
 
 ## Decision
 
-1. **Two queries.** `GetSheets` and `GetBodies`, schema version 1, in `Engine.Core/Queries`, registered in `HandlerCatalog`.
-   The route `/queries` of HTTP, the command `engine query` and `DocumentSession.Query` reach them through the registry, with
+1. **Two queries.** `GetSheets` and `GetBodies`, schema version 1, in `Design.Core/Queries`, registered in `HandlerCatalog`.
+   The route `/queries` of HTTP, the command `design query` and `DocumentSession.Query` reach them through the registry, with
    no new route (ADR-0016). Each takes no parameter. Each reads the records of the Document only: it needs no capability of
    the backend, gives no error, writes nothing to the log and changes no version. No diagnostic code is new. No file of
-   `Engine.Contracts` changes: the records `SheetsInfo`, `SheetEntry` and `BodiesInfo` are in `Engine.Core/Queries`, and
+   `Design.Contracts` changes: the records `SheetsInfo`, `SheetEntry` and `BodiesInfo` are in `Design.Core/Queries`, and
    `GetBodies` takes the record `BodyInfo` of `GetBodyInfo` (ADR-0028 item 2).
 2. **A sheet.** The result of `GetSheets` is `sheets`. Each item gives `sheetId`, `name`, `paper`, `landscape`, `thirdAngle`
    and `viewIds`, the identifier of each view in the order of the record. These fields come from the record of the sheet with

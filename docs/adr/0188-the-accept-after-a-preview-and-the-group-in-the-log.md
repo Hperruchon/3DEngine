@@ -9,38 +9,38 @@ superseded-by: []
 amends: ['0015', '0031', '0092', '0130', '0182', '0185', '0187']
 amended-by: ['0190', '0206', '0229']
 affects:
-  - Engine.Contracts/Command.cs
-  - Engine.Core/Persistence/EntryCodec.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Sketch/SketchRebuild.cs
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Preview/**
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Core/Proposing/Proposals.Preview.cs
-  - Engine.Core/Proposing/PreviewContent.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/StepTexts.cs
-  - 3DEngine.App/ProposalPreview.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - Engine.Tests/History/GroupHistoryTests.cs
-  - Engine.Tests/Http/ProposalAcceptTests.cs
-  - Engine.Tests/Http/ProposalPreviewTests.cs
-  - Engine.Tests/Http/ProposalsEndpointTests.cs
-  - Engine.Tests/Guides/AgentGuideExamplesTests.cs
-  - 3DEngine.ImageTests/FixedStatusTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
-  - 3DEngine.ImageTests/ProposedSheetTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: Engine.Tests/Http/ProposalAcceptTests.cs
+  - Design.Contracts/Command.cs
+  - Design.Core/Persistence/EntryCodec.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Sketch/SketchRebuild.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Preview/**
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Core/Proposing/Proposals.Preview.cs
+  - Design.Core/Proposing/PreviewContent.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/StepTexts.cs
+  - Client.App/ProposalPreview.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Design.Tests/History/GroupHistoryTests.cs
+  - Design.Tests/Http/ProposalAcceptTests.cs
+  - Design.Tests/Http/ProposalPreviewTests.cs
+  - Design.Tests/Http/ProposalsEndpointTests.cs
+  - Design.Tests/Guides/AgentGuideExamplesTests.cs
+  - Client.App.Tests/FixedStatusTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalPreviewWindowTests.cs
+  - Client.App.Tests/ProposedSheetTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Design.Tests/Http/ProposalAcceptTests.cs
 notes: P16 (TASK-0463). ADR-0157 items 9 and 10 give the row; the owner answered Q2, Q3, Q4 and Q6 of the codebase review of 2026-11-23 with option A on 2026-11-23, and ordered "Start P16" on 2026-11-24.
 ---
 
@@ -58,9 +58,9 @@ What exists (sections 5 and 6 of `e4ded768:docs/reviews/2026-11-23-codebase-revi
 
 - ADR-0092 item 6: the accept applies each command through the session, one serial section and one log entry each. It stops
   at the first refused command, and the commands before it stay applied. Each command is one step of undo.
-- ADR-0031: `Undo` has no parameter, and an open rebuilds the history from the log (`Engine.Core/StepHistory.cs`). A group of
+- ADR-0031: `Undo` has no parameter, and an open rebuilds the history from the log (`Design.Core/StepHistory.cs`). A group of
   steps that lives only in memory gives another history after an open, and a later `Undo` in the log then reverses one command
-  in the replay. So the group must be in the log, which is a change of `Engine.Contracts`.
+  in the replay. So the group must be in the log, which is a change of `Design.Contracts`.
 - ADR-0185: the queue keeps the last preview of each proposal, computed on a fork at a version of the Document. By the replay
   rule (ADR-0012), a fork at one version with the same commands gives the same result.
 - `ProposalPreview` holds lists, and the equality of a record compares a list by reference.
@@ -72,7 +72,7 @@ The owner answered the questions of the review on 2026-11-23 ("all A", recorded 
 TASK-0462), and ordered "Start P16" in the chat on 2026-11-24:
 
 - **Q2 A:** a new optional field of a command, the identifier of its group, which the accept sets; the history joins the steps
-  of one group. This is the change of the public shape of `Engine.Contracts` that `CLAUDE.md`, "Stop and ask", names; the
+  of one group. This is the change of the public shape of `Design.Contracts` that `CLAUDE.md`, "Stop and ask", names; the
   answer of the owner is the approval, and this record comes in the same commit.
 - **Q3 A:** each command commits as a step of the group, and a failure gives an `Undo` of the group, which the log holds; the
   proposal is `failed`. No rollback of the backend.
@@ -159,7 +159,7 @@ backend. A preview has a bound of its work, so an accept never waits for minutes
 bytes, so each older file opens and replays as before.
 
 **Bad:**
-- The public shape of `Engine.Contracts` changes: a new optional member of `Command`. The document file gains an optional
+- The public shape of `Design.Contracts` changes: a new optional member of `Command`. The document file gains an optional
   member of an entry.
 - An engine before this record reads a file with a group and ignores the member, so it replays a group as separate steps; an
   `Undo` of a group in that file then reverses one step in that engine, and its Document differs. The repository ships one
@@ -213,6 +213,6 @@ bytes, so each older file opens and replays as before.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends item 8: a host in the same process gives a smaller limit to the check of
   its status line; a client of the surface still cannot give it (phase R49).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

@@ -13,7 +13,7 @@ affects:
   - docs/limits.md
   - docs/charter-numbers.md
   - docs/fr/charte.md
-enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
+enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 notes: Phase P0.270, TASK-0638. The owner validated the text on 2026-12-22 and put it in force on 2026-12-23. Governance only.
 ---
 
@@ -47,12 +47,12 @@ rounds of a part can meet in a square corner, with one radius for each step (que
    promise or a limit, and a line of the list "Next" of the roadmap can cite a promise in place of an old objective.
 4. **Our own simulation (amends ADR-0207 items 1, 8, 10 and 14, and ADR-0126 item 1).** We write the calculation of the motion,
    the ground, the shocks and the strength of the parts. No other program calculates a result of a simulation in the app. Free
-   programs check our numbers, only in our tests. A result stays outside the log. Code of `Engine.*` still starts no external
+   programs check our numbers, only in our tests. A result stays outside the log. Code of `Design.*` still starts no external
    program.
 5. **The joints (amends ADR-0157 item 3).** The placement of the bodies by the joints still needs no solver, and a joint that
    closes a loop is still refused. The calculation of motion is a separate thing, and it is our own. A general calculation of the
    loops of joints stays refused.
-6. **The references (amends ADR-0058 item 1).** Later, `Engine.Core` can also reference the module of our own calculation, and that
+6. **The references (amends ADR-0058 item 1).** Later, `Design.Core` can also reference the module of our own calculation, and that
    module references no project. The dependency gate does not change now. The first package that adds the module changes the gate
    in the same commit.
 7. **The rounds (amends ADR-0157 item 15).** The rounds of a part can meet in a square corner, with one radius for each step. We

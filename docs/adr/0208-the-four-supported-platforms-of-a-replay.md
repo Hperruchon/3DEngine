@@ -11,7 +11,7 @@ amended-by: ['0288']
 affects:
   - eng/compare-determinism.js
   - eng/android/smoke-emulator.sh
-enforced-by: Engine.Tests/Governance/SupportedPlatformsGateTests.cs
+enforced-by: Design.Tests/Governance/SupportedPlatformsGateTests.cs
 notes: Phase P0.211, TASK-0512. Finding C2 of the council of 2026-12-04, and the answer C2 A of the owner on the same day.
 ---
 
@@ -27,7 +27,7 @@ on arm64: seven platforms. Objective 8 said that a gate verifies each one contin
 
 - `.github/workflows/build-manifold-native.yml` builds the native library for five runtime identifiers: win-x64, linux-x64,
   osx-arm64, android-arm64 and android-x64. A host stops when the native library does not load
-  (`Engine.Geometry.Manifold/BackendChoice.cs`), so win-arm64, linux-arm64 and osx-x64 cannot start.
+  (`Design.Geometry.Manifold/BackendChoice.cs`), so win-arm64, linux-arm64 and osx-x64 cannot start.
 - The job "Gate" of `.github/workflows/ci.yml` hashes the replay on three runners: win-x64, linux-x64 and osx-arm64. The
   emulator job hashes android-x64. No job hashes android-arm64, the ABI of the reference phone.
 - ADR-0035 item 9 and ADR-0040 item 3 said that the pipeline proves x64 and arm64 on each desktop system.

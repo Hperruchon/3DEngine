@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0092', '0104', '0110']
 amended-by: ['0188']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.ImageTests/ProposalWindowTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalWindowTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App.Tests/ProposalWindowTests.cs
+enforced-by: Client.App.Tests/ProposalWindowTests.cs
 ---
 
 # ADR-0130 — A proposal shows its values in the rows, a pending node on the history arc, a glow on the edges and Undo after an accept
@@ -80,6 +80,6 @@ proposal waits. No person used the change in the window.
 - 2026-11-14 · TASK-0358 · Shipped at v0.343.
 - 2026-11-24 · TASK-0463 · ADR-0188 amends item 4: the button Undo after an accept undoes the whole proposal, one step of undo.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-17 · TASK-0561 · Item 4: a proposal whose preview removes the selected body gives "Applied · Fond removed". The run
   of R45 of 2026-12-17 showed "Applied · Fond rebuilt" after the removal of "Fond". The owner accepted the change.

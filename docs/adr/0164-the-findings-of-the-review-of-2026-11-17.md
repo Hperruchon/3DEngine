@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0143', '0144', '0154', '0155', '0156', '0159', '0160']
 amended-by: ['0173']
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Core/Drawing/SheetLayout.cs
-  - Engine.Core/Sketch/SketchSolver.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Tests/Drawing/SheetViewTests.cs
-  - Engine.Tests/Sketch/FixedLengthsTests.cs
-  - Engine.Tests/Export/DxfExportTests.cs
-  - Engine.Tests/Export/SvgExportTests.cs
-enforced-by: Engine.Tests/Drawing/SheetViewTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Core/Drawing/SheetLayout.cs
+  - Design.Core/Sketch/SketchSolver.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Tests/Drawing/SheetViewTests.cs
+  - Design.Tests/Sketch/FixedLengthsTests.cs
+  - Design.Tests/Export/DxfExportTests.cs
+  - Design.Tests/Export/SvgExportTests.cs
+enforced-by: Design.Tests/Drawing/SheetViewTests.cs
 ---
 
 # ADR-0164 — A view of a frame of any length gives the curves of the design, the files of a sheet guard each number and each name, and the analysis of a sketch keeps its time

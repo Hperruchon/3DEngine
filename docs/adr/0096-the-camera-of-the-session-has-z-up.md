@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0023', '0034']
 amended-by: []
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.Core/Sketching/SketchCamera.cs
-  - 3DEngine.Core/Picking/Picker.cs
-  - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.App/SessionScene.cs
-enforced-by: 3DEngine.Tests/CameraTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.Core/Sketching/SketchCamera.cs
+  - Client.Core/Picking/Picker.cs
+  - Client.Core/Gizmo/TranslateGizmo.cs
+  - Client.App/SketchOverlay.cs
+  - Client.App/SessionScene.cs
+enforced-by: Client.Core.Tests/CameraTests.cs
 ---
 
 # ADR-0096 — The camera of the session has the z axis up, as the render of the mix draws a part

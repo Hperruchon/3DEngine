@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: ['0116', '0119', '0123', '0130', '0172']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/HistorySteps.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/HistoryArcTests.cs
-enforced-by: 3DEngine.ImageTests/HistoryArcTests.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/HistorySteps.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/HistoryArcTests.cs
+enforced-by: Client.App.Tests/HistoryArcTests.cs
 ---
 
 # ADR-0104 — The history arc shows the steps that made the selected body

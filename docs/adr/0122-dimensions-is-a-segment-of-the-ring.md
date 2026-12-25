@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0119']
 amended-by: ['0246', '0261']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.ImageTests/RingDimensionsTests.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/RingImageTests.cs
-enforced-by: 3DEngine.ImageTests/RingDimensionsTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App.Tests/RingDimensionsTests.cs
+  - Client.App.Tests/RingToolsTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/RingImageTests.cs
+enforced-by: Client.App.Tests/RingDimensionsTests.cs
 ---
 
 # ADR-0122 — Dimensions is a segment of the ring of a body

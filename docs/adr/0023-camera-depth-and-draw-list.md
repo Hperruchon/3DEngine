@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0024', '0026', '0096', '0137', '0140']
 affects:
-  - 3DEngine.Core/**
-  - 3DEngine.Vulkan/**
-enforced-by: 3DEngine.Tests/CameraTests.cs (TASK-0070 creates it)
+  - Client.Core/**
+  - Client.Vulkan/**
+enforced-by: Client.Core.Tests/CameraTests.cs (TASK-0070 creates it)
 ---
 
 # ADR-0023 — The camera, the depth and the draw list of the renderer
@@ -22,7 +22,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Roadmap phase R4 asked for "a camera with depth, flat scene arrays, and each draw through an indirect
 interface". R3 (ADR-0022) draws one mesh with a fixed view, culled back faces and no depth buffer. Four
-choices of R4 change the render kernel `3DEngine.Core` (ADR-0009) and the Vulkan layer (ADR-0017), and a
+choices of R4 change the render kernel `Client.Core` (ADR-0009) and the Vulkan layer (ADR-0017), and a
 later phase builds on each one:
 
 1. The depth buffer: its format, its range and its comparison. A CAD scene holds small parts and large
@@ -40,7 +40,7 @@ object graph (3B), and a code layer (4B), with the note that indirect draws coul
    projection maps the near plane to depth 1 and the far plane to depth 0, and the pipeline keeps a
    fragment whose depth is greater (reversed depth). A float holds the most precision near 0, which
    reversed depth gives to the far range.
-2. **Camera.** The camera of `3DEngine.Core` is an orbit camera: a target in double precision, a
+2. **Camera.** The camera of `Client.Core` is an orbit camera: a target in double precision, a
    distance, a yaw and a pitch, which are render state (ADR-0009 §3). The intent layer of ADR-0026 moves it
    from touch, mouse and keyboard. (Amended 2026-10-27, ADR-0026: a left drag of the mouse orbited it and the
    wheel zoomed it, read in the host.) The renderer computes each model matrix relative to the eye in double
@@ -48,7 +48,7 @@ object graph (3B), and a code layer (4B), with the note that indirect draws coul
    (ADR-0024). R7 replaces the reading of the mouse with the intent layer.
 3. **Scene.** The renderer walks the object graph `Scene` and `Entity` at each frame. No flat array
    exists for it.
-4. **Draws.** The host fills a draw list (`IDrawList` of `3DEngine.Core`) with one record for each
+4. **Draws.** The host fills a draw list (`IDrawList` of `Client.Core`) with one record for each
    entity that has a mesh: the mesh and its matrix relative to the eye. The Vulkan layer executes the
    list with one direct indexed draw for each record. A later phase can put an executor with indirect
    draws behind the same list, and no caller changes.

@@ -10,11 +10,11 @@ amends: []
 amended-by: ['0290']
 affects:
   - .github/workflows/ci.yml
-  - Engine.Tests/OneSystem.cs
-  - Engine.Tests/Governance/OneSystemListTests.cs
-  - Engine.Tests/Pipeline/TestStepTests.cs
+  - Design.Tests/OneSystem.cs
+  - Design.Tests/Governance/OneSystemListTests.cs
+  - Design.Tests/Pipeline/TestStepTests.cs
   - eng/test-floor.txt
-enforced-by: Engine.Tests/Governance/OneSystemListTests.cs
+enforced-by: Design.Tests/Governance/OneSystemListTests.cs
 notes: Phase P0.247, TASK-0614. The owner, 2026-12-20, Q1 A.
 ---
 
@@ -25,8 +25,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 A run of the pipeline took about 7.5 minutes on 2026-12-19, and the step "Test" took most of it: about 3 minutes on Ubuntu,
-4.5 on Windows and 5.5 on macOS (runs 50535051341 and 50535868171). The tests of `Engine.Tests` need about 20 minutes of
-processor time, and a runner has 3 or 4 cores. The gates of the namespace `Engine.Tests.Governance` took about 220 seconds of
+4.5 on Windows and 5.5 on macOS (runs 50535051341 and 50535868171). The tests of `Design.Tests` need about 20 minutes of
+processor time, and a runner has 3 or 4 cores. The gates of the namespace `Design.Tests.Governance` took about 220 seconds of
 it, and eight tests took 30 to 64 seconds each. A gate reads the files of the repository, and the files are the same on each
 system. A session waits for the run of its branch and for the run of its merge on `main` at each task.
 
@@ -39,7 +39,7 @@ system. A session waits for the run of its branch and for the run of its merge o
 2. **The members.** The trait `Systems` = `Linux` is on the members of the list `OneSystem.Members` only: the registry gate of
    the diagnostic codes. Until TASK-0645 the list also held seven slow tests of the engine, which are gone (ADR-0290 item 3). `OneSystemListTests` compares the list with the traits in the
    assembly, and reads the filter in `ci.yml`.
-3. **The counts.** `eng/test-floor.txt` gives the count of `Engine.Tests` off Linux and on Linux.
+3. **The counts.** `eng/test-floor.txt` gives the count of `Design.Tests` off Linux and on Linux.
 4. **The wait of a session.** After a merge, a session does not wait for the run on `main`. It reads the last complete run before
    its next merge. ADR-0290 gives the condition of a merge.
 
@@ -50,7 +50,7 @@ system. A session waits for the run of its branch and for the run of its merge o
 
 ## Consequences
 
-**Good:** the jobs of Windows and macOS do about half the work of the tests. A local run of `Engine.Tests` with the filter took
+**Good:** the jobs of Windows and macOS do about half the work of the tests. A local run of `Design.Tests` with the filter took
 56 seconds, against 95 seconds with no filter.
 
 **Bad:** a fault of a slow test that shows only on Windows or macOS shows only in a run of the owner on that system. The

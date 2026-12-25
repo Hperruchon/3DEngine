@@ -9,21 +9,21 @@ superseded-by: []
 amends: ['0182', '0193']
 amended-by: ['0227', '0239']
 affects:
-  - Engine.Contracts/Joints/JointRecord.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Commands/JointResults.cs
-  - Engine.Core/Commands/PlaceBodyCommandHandler.cs
-  - Engine.Core/Commands/SetJointStateCommand.cs
-  - Engine.Core/Commands/SetJointStateCommandHandler.cs
-  - Engine.Core/Commands/PlaceByConnectorsCommand.cs
-  - Engine.Core/Commands/PlaceByConnectorsCommandHandler.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Tests/Commands/JointStateTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/JointStateTests.cs
+  - Design.Contracts/Joints/JointRecord.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Commands/JointResults.cs
+  - Design.Core/Commands/PlaceBodyCommandHandler.cs
+  - Design.Core/Commands/SetJointStateCommand.cs
+  - Design.Core/Commands/SetJointStateCommandHandler.cs
+  - Design.Core/Commands/PlaceByConnectorsCommand.cs
+  - Design.Core/Commands/PlaceByConnectorsCommandHandler.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Tests/Commands/JointStateTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/JointStateTests.cs
 notes: Phase P11b, TASK-0489. The owner answered "Yes, all A" for Q1 to Q7 of e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md on 2026-11-28; Q5 A and Q6 A decide this ADR.
 ---
 
@@ -37,7 +37,7 @@ ADR-0193 item 10 (the answer Q7 A) left three parts of row P11 to P11b: the loos
 pair of each joint in `CheckInterference` (ADR-0157 item 5), and a command that places a body by two connectors one time and
 records no joint (the answer Q6 A). `CheckInterference` takes the intended pairs as the parameter `intendedPairs` "until P11 and
 P13 put them in the Document" (ADR-0182 item 2). The state is a new field of `JointRecord`, so it changes the public shape of
-`Engine.Contracts`, and this ADR comes in the same commit.
+`Design.Contracts`, and this ADR comes in the same commit.
 
 ## Decision
 

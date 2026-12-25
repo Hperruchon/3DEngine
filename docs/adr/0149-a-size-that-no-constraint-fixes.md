@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0146', '0148']
 amended-by: ['0151', '0154']
 affects:
-  - Engine.Core/Sketch/SketchSolver.cs
-  - Engine.Core/Queries/GetSketchQuery.cs
-  - Engine.Core/Queries/GetSketchQueryHandler.cs
-  - Engine.Tests/Sketch/FixedLengthsTests.cs
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.ImageTests/FreeSizeTests.cs
-  - 3DEngine.ImageTests/ChainReferenceTests.cs
-  - 3DEngine.ImageTests/FlatViewValuesTests.cs
-enforced-by: 3DEngine.ImageTests/FreeSizeTests.cs
+  - Design.Core/Sketch/SketchSolver.cs
+  - Design.Core/Queries/GetSketchQuery.cs
+  - Design.Core/Queries/GetSketchQueryHandler.cs
+  - Design.Tests/Sketch/FixedLengthsTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App.Tests/FreeSizeTests.cs
+  - Client.App.Tests/ChainReferenceTests.cs
+  - Client.App.Tests/FlatViewValuesTests.cs
+enforced-by: Client.App.Tests/FreeSizeTests.cs
 ---
 
 # ADR-0149 — The solver finds the lengths that the constraints fix, and a flat view shows a length that no constraint fixes in amber
@@ -53,7 +53,7 @@ On 2026-11-14 the owner ordered work alone until Sunday, with the recommended op
    adds the constraint.
 3. **A reference needs a fixed line (amends ADR-0148 item 2).** A line closes a chain only when the design fixes its length.
 4. **The lost value waits for P10.** A lost value has a meaning on a sheet, so it comes with the sheet.
-5. **No contract change.** `SketchInfo` is in `Engine.Core`, and the field is added at the end of the result of `GetSketch`.
+5. **No contract change.** `SketchInfo` is in `Design.Core`, and the field is added at the end of the result of `GetSketch`.
 
 ## Consequences
 

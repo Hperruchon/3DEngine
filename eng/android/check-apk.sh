@@ -39,7 +39,7 @@ for abi in arm64-v8a x86_64; do
     sum=$(sha256sum "$file" | cut -d' ' -f1)
     echo "lib/$abi/$library $sum"
     row="runtimes/$rid/native/$library"
-    [ "$library" = libcimgui.so ] && row="Engine.Native.DearImGui/$row"
+    [ "$library" = libcimgui.so ] && row="Client.Native.DearImGui/$row"
     if [ "$library" != libSDL3.so ] && ! grep -Fq "| \`$row\` | \`$sum\` |" "$notices"; then
       echo "::error title=APK::lib/$abi/$library has the checksum $sum, which is not the checksum of the row $row of THIRD-PARTY-NOTICES.md"
       failed=1
@@ -49,7 +49,7 @@ done
 # Phase R14f2 (TASK-0229): the APK holds the assemblies of the program for each ABI. A Debug build left them out for the
 # fast deployment of an IDE, and the APK of R14e2 to R14f1 could not start on a phone.
 for abi in arm64-v8a x86_64; do
-  for assembly in 3DEngine.Android 3DEngine.App 3DEngine.Vulkan 3DEngine.Core Engine.Core Engine.Contracts Engine.Kernel Engine.Geometry.Manifold ImGui.NET SDL3-CS Vortice.Vulkan; do
+  for assembly in Client.Android Client.App Client.Vulkan Client.Core Design.Core Design.Contracts Design.Kernel Design.Geometry.Manifold ImGui.NET SDL3-CS Vortice.Vulkan; do
     if [ ! -f "$work/lib/$abi/lib_$assembly.dll.so" ]; then
       echo "::error title=APK::the assembly $assembly is absent for $abi"
       failed=1

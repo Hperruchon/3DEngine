@@ -9,15 +9,15 @@ superseded-by: []
 amends: ['0092']
 amended-by: ['0114', '0135']
 affects:
-  - Engine.Api.Http/Proposals.cs
-  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Tests/Http/ProposalsEndpointTests.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/AcceptHold.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalArcTests.cs
+  - Design.Api.Http/Proposals.cs
+  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Design.Tests/Http/ProposalsEndpointTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/AcceptHold.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Client.App.Tests/ProposalArcTests.cs
 ---
 
 # ADR-0111 — A proposal takes its own taps, its own command identifiers and its own steps

@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0104', '0117', '0119']
 amended-by: []
 affects:
-  - 3DEngine.App/HistorySteps.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.ImageTests/HistoryArcTests.cs
-enforced-by: 3DEngine.ImageTests/HistoryArcTests.cs
+  - Client.App/HistorySteps.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App.Tests/HistoryArcTests.cs
+enforced-by: Client.App.Tests/HistoryArcTests.cs
 ---
 
 # ADR-0123 — The sketch that made a body is found along the first input, and the history keeps it after the six newest steps

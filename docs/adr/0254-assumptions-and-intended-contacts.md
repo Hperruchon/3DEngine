@@ -9,29 +9,29 @@ superseded-by: []
 amends: ['0182', '0226']
 amended-by: []
 affects:
-  - Engine.Contracts/Requirements/RequirementRecord.cs
-  - Engine.Contracts/Requirements/IntendedContactRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/Commands/AddRequirementCommand.cs
-  - Engine.Core/Commands/AddRequirementCommandHandler.cs
-  - Engine.Core/Commands/AddIntendedContactCommand.cs
-  - Engine.Core/Commands/AddIntendedContactCommandHandler.cs
-  - Engine.Core/Commands/RemoveIntendedContactCommand.cs
-  - Engine.Core/Commands/RemoveIntendedContactCommandHandler.cs
-  - Engine.Core/Commands/ContactResults.cs
-  - Engine.Core/Queries/GetIntendedContactsQuery.cs
-  - Engine.Core/Queries/GetIntendedContactsQueryHandler.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/IntendedContactTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/IntendedContactTests.cs
+  - Design.Contracts/Requirements/RequirementRecord.cs
+  - Design.Contracts/Requirements/IntendedContactRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/Commands/AddRequirementCommand.cs
+  - Design.Core/Commands/AddRequirementCommandHandler.cs
+  - Design.Core/Commands/AddIntendedContactCommand.cs
+  - Design.Core/Commands/AddIntendedContactCommandHandler.cs
+  - Design.Core/Commands/RemoveIntendedContactCommand.cs
+  - Design.Core/Commands/RemoveIntendedContactCommandHandler.cs
+  - Design.Core/Commands/ContactResults.cs
+  - Design.Core/Queries/GetIntendedContactsQuery.cs
+  - Design.Core/Queries/GetIntendedContactsQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/IntendedContactTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/IntendedContactTests.cs
 notes: Row P13b, TASK-0570. The owner took the recommended option A of Q1 to Q5 on 2026-12-18 ("All a"); Q3 to Q5 are for row P19 and this record keeps them for it.
 ---
 
@@ -42,12 +42,12 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 Row P13b holds the assumptions, the intended contacts that no joint declares, and the rule of a gap (ADR-0226, "Next").
-ADR-0253 (TASK-0569) gave the rule of a gap with no change of `Engine.Contracts`. ADR-0126 item 5 says that a requirement or an
+ADR-0253 (TASK-0569) gave the rule of a gap with no change of `Design.Contracts`. ADR-0126 item 5 says that a requirement or an
 assumption is an entry of the Document. ADR-0157 item 5 says that the Document holds each pair whose contact or overlap is
 intended, and that a joint declares its two parts as such a pair. Until this record, only the parameter `intendedPairs` of
 `CheckInterference` gave such a pair that no joint declares, for one query.
 
-Both parts change the public shape of `Engine.Contracts`, so the session asked the owner on 2026-12-18. The owner answered
+Both parts change the public shape of `Design.Contracts`, so the session asked the owner on 2026-12-18. The owner answered
 "All a" on 2026-12-18:
 
 | Question | Answer |
@@ -75,7 +75,7 @@ This record gives Q1 and Q2. The record of row P19 gives Q3 to Q5.
    either order, a pair that a joint already declares (ADR-0157 item 5), and a longer note, with `E-CONTACT-INVALID`; an
    identifier of a command of the log gives `E-CONTACT-ID-IN-USE`. `RemoveIntendedContact` removes a contact, or gives
    `E-CONTACT-NOT-FOUND`. No body changes.
-3. **The record and the bus.** `IntendedContactRecord` is in `Engine.Contracts/Requirements`, and the Document holds the contacts
+3. **The record and the bus.** `IntendedContactRecord` is in `Design.Contracts/Requirements`, and the Document holds the contacts
    (`Document.IntendedContacts`). A record never changes. The bus treats the contacts with the rule of the groups (ADR-0235 item
    5): a handler gives the created and the removed contacts, the commit emits `contact.created` and `contact.removed` after the
    group events, the created event carries the whole record, and an Undo and a Redo move a contact as they move a group. A
@@ -104,7 +104,7 @@ This record gives Q1 and Q2. The record of row P19 gives Q3 to Q5.
 file opens with no change.
 
 **Bad:**
-- `Engine.Contracts` changes: a field of `RequirementRecord`, a new record, two lists of `CommandHandlerResult` and a list of the
+- `Design.Contracts` changes: a field of `RequirementRecord`, a new record, two lists of `CommandHandlerResult` and a list of the
   Document. Each host that reads the events gets two more kinds.
 - The window shows no contact and no kind yet. No row asks for it.
 - The travel and the envelope checks do not read the contacts (item 4).

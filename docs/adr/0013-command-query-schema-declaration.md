@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0060']
 affects:
-  - Engine.Contracts/Handlers/**
-  - Engine.Api.Http/Endpoints/Schema**
-enforced-by: Engine.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Contracts/Handlers/**
+  - Design.Api.Http/Endpoints/Schema**
+enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 
 # ADR 0013 — Command/query schema declaration
@@ -63,12 +63,12 @@ public interface IQueryHandler
 
 Both schema dictionaries are non-null; an empty dictionary (`{}`) means "no parameters" / "no outputs". The handler is the single source of truth — no separate registration, no attributes, no reflection over the command record type.
 
-### 2. `FieldSchema` lives in `Engine.Contracts`
+### 2. `FieldSchema` lives in `Design.Contracts`
 
-Today `FieldSchema` is `internal` to `Engine.Api.Http`. It moves to `Engine.Contracts` (new file `Engine.Contracts/Schema/FieldSchema.cs`) so handlers can return it. V1 shape:
+Today `FieldSchema` is `internal` to `Design.Api.Http`. It moves to `Design.Contracts` (new file `Design.Contracts/Schema/FieldSchema.cs`) so handlers can return it. V1 shape:
 
 ```csharp
-namespace Engine.Contracts.Schema;
+namespace Design.Contracts.Schema;
 
 public sealed record FieldSchema(string Type, bool Required = false);
 ```
@@ -114,12 +114,12 @@ the handler in the registry, it binds the raw parameters, and it calls `Create`.
 name of a command or of a query.
 
 - `ICommandHandler.Create(CommandInput)` and `IQueryHandler.Create(QueryInput)` build the typed
-  command or query. `CommandInput` and `QueryInput` are records in `Engine.Contracts`.
-- `Engine.Core/Hosting/ParameterBinder.cs` converts raw values into typed values from the
+  command or query. `CommandInput` and `QueryInput` are records in `Design.Contracts`.
+- `Design.Core/Hosting/ParameterBinder.cs` converts raw values into typed values from the
   `FieldSchema` declaration of the handler, with the invariant culture. It reports a missing
   required field and an incorrect type as a failure with the field name. One binder serves each
   host, so two hosts cannot validate the same command in two ways.
-- `Engine.Core/Hosting/HandlerCatalog.cs` is the one list of handlers. Each host and the canonical
+- `Design.Core/Hosting/HandlerCatalog.cs` is the one list of handlers. Each host and the canonical
   replay gate call `HandlerCatalog.RegisterAll`.
 
 ADR-0016 gives the reasons and the methods that the project refused. `DispatchSurfaceGateTests`
@@ -127,9 +127,9 @@ holds the rule that a host names no command.
 
 ## Consequences
 
-- **`Engine.Contracts` evolves.** `FieldSchema` moves in; `ICommandHandler` grows two members; `IQueryHandler` grows two members. Gated by this ADR per CLAUDE.md.
+- **`Design.Contracts` evolves.** `FieldSchema` moves in; `ICommandHandler` grows two members; `IQueryHandler` grows two members. Gated by this ADR per CLAUDE.md.
 - **`NoOpCommandHandler` updates.** Adds `Parameters = { "echo": new(Type: "string", Required: true) }` and `Outputs = { "echo": new(Type: "string") }` — matching the hand-coded schema being deleted from the endpoint.
-- **`Engine.Api.Http`'s `SchemaTypes.FieldSchema` deletes.** Replaced by the contracts type. Existing `SchemaTypes.CommandSchemaItem` keeps its shape (it stays internal; its `Parameters` / `Outputs` field types switch from the now-deleted local `FieldSchema` to `Engine.Contracts.Schema.FieldSchema`).
+- **`Design.Api.Http`'s `SchemaTypes.FieldSchema` deletes.** Replaced by the contracts type. Existing `SchemaTypes.CommandSchemaItem` keeps its shape (it stays internal; its `Parameters` / `Outputs` field types switch from the now-deleted local `FieldSchema` to `Design.Contracts.Schema.FieldSchema`).
 - **No drift between handler and wire.** A handler that changes its parameter shape without changing its schema declaration fails its own contract; the gate catches it.
 - **New commands no longer edit `SchemaCommandsEndpoint`.** They edit their own handler and ship.
 - **No schema-declaration breakage when a new field type is added.** `FieldSchema.Type` is `string`; new vocabulary is additive. Clients reading `/schema/commands/...` continue to see whatever the latest server emits.

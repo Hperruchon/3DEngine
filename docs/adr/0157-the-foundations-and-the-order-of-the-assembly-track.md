@@ -10,7 +10,7 @@ amends: ['0126']
 amended-by: ['0162', '0191', '0193', '0207', '0209', '0237', '0239', '0288']
 affects:
   - docs/adr/0157-the-foundations-and-the-order-of-the-assembly-track.md
-enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
+enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each phase opens its own ADR when it changes the Document or the contract.
 ---
 

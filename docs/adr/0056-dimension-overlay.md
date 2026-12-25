@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0125', '0174', '0234']
 affects:
-  - 3DEngine.Core/Measuring/**
-  - 3DEngine.App/DimensionOverlay.cs
-enforced-by: 3DEngine.Tests/DimensionsTests.cs (TASK-0178 creates it)
+  - Client.Core/Measuring/**
+  - Client.App/DimensionOverlay.cs
+enforced-by: Client.Core.Tests/DimensionsTests.cs (TASK-0178 creates it)
 ---
 
 # ADR-0056 — The dimension overlay of the desktop
@@ -44,7 +44,7 @@ On 2026-11-04 the owner answered four questions:
 
 1. **Presentation only.** The desktop computes each dimension from the boxes of the meshes that it holds and from
    `GetBodyInfo`. No command, no event and no query is new, nothing enters the log or the saved file, and
-   `Engine.Contracts` does not change (ADR-0007, ADR-0009).
+   `Design.Contracts` does not change (ADR-0007, ADR-0009).
 2. **The toggles (Q4).** The panel has the checkbox "Dimensions", off at each start of the desktop, and the checkbox
    "Hidden too" after it, on a line of their own before the list of the bodies, so that a long list does not push them
    out of the panel. Each one takes a tap and a click (objective 9). They are a state of the client. ADR-0174 item 5
@@ -52,7 +52,7 @@ On 2026-11-04 the owner answered four questions:
 3. **The overall size (Q2).** The overall box is the union of the boxes of the visible live bodies. With "Hidden too",
    it is the union of the boxes of each live body that has a mesh. The box that the camera frames does not change: it
    holds the visible bodies only (ADR-0029 item 3).
-4. **The lines (Q3).** `Dimensions.Of` in `3DEngine.Core/Measuring/` gives three dimensions of a box, one along each axis
+4. **The lines (Q3).** `Dimensions.Of` in `Client.Core/Measuring/` gives three dimensions of a box, one along each axis
    of the space of the Document. The up axis of the desktop is Y (`Camera.View` looks with `Vector3.UnitY` up, and
    `Camera.Eye` puts the pitch on Y). The dimensions of X and Z lie at the lowest
    Y, on the faces of the box that face the eye; the dimension of Y lies on the vertical edge of the side of the eye in

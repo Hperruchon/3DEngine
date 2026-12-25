@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0006', '0008', '0010']
 amended-by: []
 affects:
-  - Engine.Contracts/Document.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Replay.cs
-  - Engine.Api.Http/WebSockets/**
-enforced-by: Engine.Tests/ReplayDeterminism/ReplayVersionTests.cs
+  - Design.Contracts/Document.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Replay.cs
+  - Design.Api.Http/WebSockets/**
+enforced-by: Design.Tests/ReplayDeterminism/ReplayVersionTests.cs
 ---
 
 # ADR-0020 — The meaning of the document version
@@ -31,7 +31,7 @@ Three records give the document version the value of the last event sequence num
   emitted at the moment of the reset."
 
 The code does this. A rejected command and a cancelled command each emit an event, and each moves the
-version (`Engine.Core/CommandBus.cs:159-174`, `Engine.Contracts/Document.cs:11-14`). The log holds
+version (`Design.Core/CommandBus.cs:159-174`, `Design.Contracts/Document.cs:11-14`). The log holds
 applied commands only. ADR-0015 §1 and its non-goals also refuse to store a rejected command.
 
 Therefore a replay of the log cannot rebuild the version. A probe on 2026-09-23 showed two results:
@@ -65,7 +65,7 @@ does not change it.
    2 of ADR-0010. Before this record, a client could use `version` as the cursor. After it, a client
    must use `seq`.
 5. **A subscriber can follow the version.** Each applied command emits exactly one `command.applied`
-   event (`Engine.Core/CommandBus.cs:98-113`). A subscriber adds one for each `command.applied` event
+   event (`Design.Core/CommandBus.cs:98-113`). A subscriber adds one for each `command.applied` event
    after a snapshot. It needs no new field on an event.
 6. **The document identifier is out of scope.** ADR-0005 says that a reload issues a new identifier.
    ADR-0015 §3 plans to keep it in the file header. The record for persistence decides this.

@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0025']
 amended-by: []
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.App/SessionScene.cs
-enforced-by: 3DEngine.Tests/CameraTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.App/SessionScene.cs
+enforced-by: Client.Core.Tests/CameraTests.cs
 ---
 
 # ADR-0094 — A framed part fills 45 % of the half picture, as in the render of the mix

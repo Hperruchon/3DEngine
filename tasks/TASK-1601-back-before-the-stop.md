@@ -12,7 +12,7 @@ writes:
     - eng/android/picker-loop.sh
   modify:
     - tasks/TASK-1601-back-before-the-stop.md
-    - Engine.Tests/Pipeline/EmulatorLifeCycleTests.cs
+    - Design.Tests/Pipeline/EmulatorLifeCycleTests.cs
     - eng/android/picker-loop.sh
     - eng/android/smoke-emulator.sh
     - eng/test-floor.txt
@@ -24,8 +24,8 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-1601 — The test of the emulator waits for the stop of the activity before Back

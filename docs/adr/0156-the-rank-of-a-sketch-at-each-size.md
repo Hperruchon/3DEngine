@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0035', '0154']
 amended-by: ['0164']
 affects:
-  - Engine.Core/Sketch/SketchSolver.cs
-  - Engine.Tests/Sketch/FixedLengthsTests.cs
-enforced-by: Engine.Tests/Sketch/FixedLengthsTests.cs
+  - Design.Core/Sketch/SketchSolver.cs
+  - Design.Tests/Sketch/FixedLengthsTests.cs
+enforced-by: Design.Tests/Sketch/FixedLengthsTests.cs
 ---
 
 # ADR-0156 — The rank of a sketch comes from the rows of its Jacobian at unit length, so the freedom and the fixed lengths do not depend on its size

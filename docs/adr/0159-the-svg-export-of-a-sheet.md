@@ -9,14 +9,14 @@ superseded-by: []
 amends: []
 amended-by: ['0164', '0165', '0169', '0179', '0203']
 affects:
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Cli/Cli.cs
-  - Engine.Cli/Usage.cs
-  - Engine.Tests/Export/SvgExportTests.cs
-enforced-by: Engine.Tests/Export/SvgExportTests.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Api.Http/Endpoints/ExportEndpoint.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Cli/Cli.cs
+  - Design.Cli/Usage.cs
+  - Design.Tests/Export/SvgExportTests.cs
+enforced-by: Design.Tests/Export/SvgExportTests.cs
 ---
 
 # ADR-0159 — A sheet exports as one SVG file in millimetres of the paper, from the read GetSheet, with exact arcs and the value of each dimension
@@ -28,7 +28,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0118 item 2 gives the order of the export of a sheet: SVG first, then DXF, then PDF (Q4 of 2026-11-10). Row P10a of the
 roadmap: "The export of a sheet as SVG, from the exact numbers of the views and the values of the design". P10.2 (ADR-0155)
 gives the lines of each view on the paper in millimetres, and P10.3 (ADR-0158) gives the value of each dimension or "lost".
-The STL export (ADR-0048) and the STEP export (ADR-0070) give the form of an export: a writer in `Engine.Core/Export`, a route
+The STL export (ADR-0048) and the STEP export (ADR-0070) give the form of an export: a writer in `Design.Core/Export`, a route
 `GET /export/...`, and a command of the command line.
 
 On 2026-11-16 the owner ordered "then start P10a, merge when green". No plan of P10a asked questions; the session took the
@@ -70,7 +70,7 @@ options below, each the smallest one that keeps the exact numbers. The owner can
    (ADR-0164 items 2 and 4). The code uses + − × ÷ and sqrt only, so the file is the same on each platform.
 7. **The surface.** `GET /export/svg?sheetId=<id>` gives the file as `image/svg+xml`, 404 with `E-SHEET-NOT-FOUND` for a
    sheet that is not live, and 400 with `E-API-BAD-REQUEST` with no valid `sheetId`. The command line
-   `engine export svg <document.3de> <file.svg> --sheet <id> [--folder <path>]` writes the file and prints
+   `design export svg <document.3de> <file.svg> --sheet <id> [--folder <path>]` writes the file and prints
    `{ file, skipped, warnings }`; `--sheet` with `stl` or `step`, and `svg` with no `--sheet`, are usage errors.
 8. **Not in P10a.** A dimension line, an arrow, a font file, a colour, a layer, a hatch, a button of the desktop, and a sheet
    of an assembly.

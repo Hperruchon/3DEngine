@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0092', '0218', '0242']
 amended-by: []
 affects:
-  - 3DEngine.App/PersonContextSender.cs
-  - 3DEngine.App/TargetOverlay.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.ImageTests/PersonContextWindowTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: 3DEngine.ImageTests/PersonContextWindowTests.cs
+  - Client.App/PersonContextSender.cs
+  - Client.App/TargetOverlay.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App.Tests/PersonContextWindowTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Client.App.Tests/PersonContextWindowTests.cs
 notes: R39. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-15.
 ---
 
@@ -46,7 +46,7 @@ On 2026-12-15 the owner said "Start R39" and took the recommended option of four
 ## Decision
 
 1. **The send (amends ADR-0242 item 1).** The desktop window sends the context of ADR-0242 through its host
-   (`IProposalDesk.SendContext`, which calls `EngineHost.SetContext`). The context holds the path of the selection of
+   (`IProposalDesk.SendContext`, which calls `DesignHost.SetContext`). The context holds the path of the selection of
    `BodyActions` (a body, its selected face and its selected edge), the body of the focus, the bodies that the window does not
    draw, the forward direction of the camera of length 1, the name of the armed tool, and the proposal that the card shows. The
    tool is the first of "Snap", "Fix here", "Joint", "Face on face", "New sketch" and "Sketch" whose arm waits, or null. The window
@@ -77,7 +77,7 @@ On 2026-12-15 the owner said "Start R39" and took the recommended option of four
 - An orbit sends one message at its end, so an agent on the event stream gets no stream of views.
 - A face whose picture is not a simple polygon (a face with a hole, a curved face, a face across the edge of the window) shows its
   outline with no fill.
-- No test drives the frame of `NativeThreeDEngine`: the rule of the send, the lines of the targets and the card have tests, and the
+- No test drives the frame of `SessionScreen`: the rule of the send, the lines of the targets and the card have tests, and the
   frame keeps one call for each (as finding V246 says of other parts of the frame).
 
 ## Alternatives considered
@@ -91,5 +91,5 @@ On 2026-12-15 the owner said "Start R39" and took the recommended option of four
 ## History
 
 - 2026-12-15 · TASK-0556 · Accepted.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0092']
 amended-by: ['0114', '0115', '0130']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/ProposedValues.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.ImageTests/PendingChipTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: 3DEngine.ImageTests/PendingChipTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/ProposedValues.cs
+  - Client.App/SessionScreen.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App.Tests/PendingChipTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Client.App.Tests/PendingChipTests.cs
 ---
 
 # ADR-0110 — A proposal shows each value that it changes on the chip of that value
@@ -107,5 +107,5 @@ while that body is selected.
   the proposal keeps its form until R18i.
 - 2026-11-14 · TASK-0358 · ADR-0130 item 1 amends item 2: the row of a proposed value gives the value now crossed out and
   the proposed value in amber.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

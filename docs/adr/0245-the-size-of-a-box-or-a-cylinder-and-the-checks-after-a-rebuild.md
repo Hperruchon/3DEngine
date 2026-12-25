@@ -9,36 +9,36 @@ superseded-by: []
 amends: ['0054', '0229']
 amended-by: []
 affects:
-  - Engine.Core/Commands/SetBoxSizeCommand.cs
-  - Engine.Core/Commands/SetBoxSizeCommandHandler.cs
-  - Engine.Core/Commands/SetCylinderSizeCommand.cs
-  - Engine.Core/Commands/SetCylinderSizeCommandHandler.cs
-  - Engine.Core/Commands/PrimitiveSize.cs
-  - Engine.Core/Commands/CreateCylinderCommandHandler.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/FeatureGraph.cs
-  - Engine.Core/Queries/GetFeaturesQuery.cs
-  - Engine.Core/Queries/GetFeaturesQueryHandler.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - 3DEngine.App/SizeNote.cs
-  - 3DEngine.App/OverlapCheck.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/StepTexts.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - Engine.Tests/Commands/PrimitiveSizeTests.cs
-  - 3DEngine.ImageTests/PrimitiveSizeUiTests.cs
-enforced-by: Engine.Tests/Commands/PrimitiveSizeTests.cs
+  - Design.Core/Commands/SetBoxSizeCommand.cs
+  - Design.Core/Commands/SetBoxSizeCommandHandler.cs
+  - Design.Core/Commands/SetCylinderSizeCommand.cs
+  - Design.Core/Commands/SetCylinderSizeCommandHandler.cs
+  - Design.Core/Commands/PrimitiveSize.cs
+  - Design.Core/Commands/CreateCylinderCommandHandler.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/FeatureGraph.cs
+  - Design.Core/Queries/GetFeaturesQuery.cs
+  - Design.Core/Queries/GetFeaturesQueryHandler.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Client.App/SizeNote.cs
+  - Client.App/OverlapCheck.cs
+  - Client.App/BodyActions.cs
+  - Client.App/StepTexts.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/PanelAction.cs
+  - Design.Tests/Commands/PrimitiveSizeTests.cs
+  - Client.App.Tests/PrimitiveSizeUiTests.cs
+enforced-by: Design.Tests/Commands/PrimitiveSizeTests.cs
 notes: P12. The owner answered four questions on 2026-12-15, each with the recommended option.
 ---
 
@@ -54,7 +54,7 @@ found the edits that are missing: the size of a box and the size of a cylinder. 
 a cylinder after its create. The regeneration of ADR-0055 rebuilds a chain only after an edit of a sketch or of the distance of
 an extrude (ADR-0037, ADR-0049).
 
-The collar of the knob of the lamp (K10b, `Engine.Tests/Assembly/LampSupportCase.cs`) is a cylinder of 12 mm that a `Rotate` and
+The collar of the knob of the lamp (K10b, `Design.Tests/Assembly/LampSupportCase.cs`) is a cylinder of 12 mm that a `Rotate` and
 a `Translate` move and two `Union` join to the shaft and to the head. So the collar is not a live body, and the history arc shows
 at most six steps of a body (ADR-0104 item 1), so it can hide the collar.
 
@@ -93,7 +93,7 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
    planes read the size after the edit, so a datum on a face of the box, and a sketch on that datum, follow the new size. Each
    extrude keeps its sketch and its distance in effect.
 4. **The exception to the rule of a new command.** `CLAUDE.md` says that a new command changes no file outside
-   `Engine.Core/Commands/` and `Engine.Core/Hosting/HandlerCatalog.cs` (ADR-0016). An edit of a creator also changes the
+   `Design.Core/Commands/` and `Design.Core/Hosting/HandlerCatalog.cs` (ADR-0016). An edit of a creator also changes the
    readers of the creators: `FeatureList`, `FeatureGraph` (the graph of the state after an edit, `FeatureGraph.With`),
    `Regeneration` and `GetFeatures`. ADR-0076 item 6 gives the same kind of exception. No host names the command, and
    `DispatchSurfaceGateTests` does not change.

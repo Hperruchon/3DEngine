@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0081']
 amended-by: ['0087', '0095', '0097', '0120']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0086 — While a sketch is active, the ring holds the tools of the sketch

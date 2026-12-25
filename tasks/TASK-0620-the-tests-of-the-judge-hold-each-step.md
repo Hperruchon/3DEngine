@@ -15,7 +15,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
-    - Engine.Tests/Governance/WriteSetJudgeTests.cs
+    - Design.Tests/Governance/WriteSetJudgeTests.cs
   forbid:
     - eng/write-set-check/**
     - .github/workflows/**
@@ -38,7 +38,7 @@ A skip in place of the failed read, or a change of a step of the workflow that r
 
 ## Scope (in)
 
-1. A test of the judge for a failed read of a changed file under `Engine.Tests/`, by `ls-tree` and by `show`.
+1. A test of the judge for a failed read of a changed file under `Design.Tests/`, by `ls-tree` and by `show`.
 2. A test that reads `.github/workflows/ci.yml` for the steps that build and run the judge.
 
 ## Scope (out)

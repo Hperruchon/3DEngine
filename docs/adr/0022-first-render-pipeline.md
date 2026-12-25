@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0009', '0017']
 amended-by: ['0025']
 affects:
-  - 3DEngine.Vulkan/Shaders/**
-  - 3DEngine.Tests/**
-enforced-by: 3DEngine.Tests/ShaderSourceTests.cs (TASK-0069 creates it)
+  - Client.Vulkan/Shaders/**
+  - Client.Core.Tests/**
+enforced-by: Client.Core.Tests/ShaderSourceTests.cs (TASK-0069 creates it)
 ---
 
 # ADR-0022 — The first render pipeline
@@ -27,8 +27,8 @@ review of 2026-10-12, section 5, gives four conditions that make each choice bel
    and the computer of the owner has the Vulkan SDK 1.3.290 with `glslc`.
 2. The swapchain has a render pass of one colour attachment. Dynamic rendering needs a device feature
    that `GraphicsDevice` does not turn on.
-3. No test project may reference the render side. ADR-0009 permitted `Engine.Tests` to reference
-   `3DEngine.Core` for a test of the render kernel, and the dependency gate refused it; the decision and
+3. No test project may reference the render side. ADR-0009 permitted `Design.Tests` to reference
+   `Client.Core` for a test of the render kernel, and the dependency gate refused it; the decision and
    the gate disagreed.
 4. Register entries R-0022 and R-0030 hold defects of the Vulkan layer on Linux, on macOS and on a
    second computer. No runner has a GPU.
@@ -37,18 +37,18 @@ The owner answered question Q2 of that review on 2026-10-12 with option A for ea
 
 ## Decision
 
-1. **Shaders.** Each shader has its GLSL source and its compiled SPIR-V in `3DEngine.Vulkan/Shaders/`.
-   The file `3DEngine.Vulkan/Shaders/shaders.lock` gives, for each shader, the SHA-256 of the source with
+1. **Shaders.** Each shader has its GLSL source and its compiled SPIR-V in `Client.Vulkan/Shaders/`.
+   The file `Client.Vulkan/Shaders/shaders.lock` gives, for each shader, the SHA-256 of the source with
    LF line ends, the SHA-256 of the SPIR-V, and the command and the version of the compiler. A test of
-   `3DEngine.Tests` fails when a source or a SPIR-V file differs from its line, or when a SPIR-V file
+   `Client.Core.Tests` fails when a source or a SPIR-V file differs from its line, or when a SPIR-V file
    has no SPIR-V header. Nothing compiles a shader in the pipeline.
 2. **Render pass.** The pipeline draws in subpass 0 of the render pass of its target: the swapchain of
    the window, or the offscreen target of ADR-0025. It does not use dynamic rendering. (Amended
    2026-10-14, ADR-0025: the render pass of the swapchain only.)
-3. **Tests of the render side.** A test project `3DEngine.Tests` may reference `3DEngine.Core` and
-   `3DEngine.Vulkan`, and nothing else. Its tests create no Vulkan object and need no GPU.
-   `Engine.Tests` references no project of the render side. The image test of ADR-0025 lives in
-   `3DEngine.ImageTests`, which creates a Vulkan device with no window. The dependency gate holds each
+3. **Tests of the render side.** A test project `Client.Core.Tests` may reference `Client.Core` and
+   `Client.Vulkan`, and nothing else. Its tests create no Vulkan object and need no GPU.
+   `Design.Tests` references no project of the render side. The image test of ADR-0025 lives in
+   `Client.App.Tests`, which creates a Vulkan device with no window. The dependency gate holds each
    rule. (Amended 2026-10-14, ADR-0025: no test created a Vulkan object.)
 4. **Platform of R3.** The owner sees the result of R3 in the desktop window on the computer of the
    owner (Windows, x64). The defects of R-0022 and R-0030 wait for a run on Linux or macOS.
@@ -71,4 +71,4 @@ sees a forgotten compile only. No test shows a frame, so the owner looks at each
 - 2026-10-12 · TASK-0069 · The record is written with the answer of the owner to question Q2 of the
   codebase review of 2026-10-12.
 - 2026-10-14 · TASK-0076 · ADR-0025 amends items 2 and 3: the pipeline takes the render pass of its
-  target, and the image test of `3DEngine.ImageTests` creates a Vulkan device with no window.
+  target, and the image test of `Client.App.Tests` creates a Vulkan device with no window.

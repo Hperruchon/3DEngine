@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0042']
 amended-by: []
 affects:
-  - 3DEngine.Core/Vision/**
-  - 3DEngine.App/ImageActions.cs
-  - 3DEngine.App/ImagePlacement.cs
-enforced-by: 3DEngine.ImageTests/ContourAcceptTests.cs
+  - Client.Core/Vision/**
+  - Client.App/ImageActions.cs
+  - Client.App/ImagePlacement.cs
+enforced-by: Client.App.Tests/ContourAcceptTests.cs
 ---
 
 # ADR-0047 — The proposal of a contour and its accept as a sketch
@@ -37,8 +37,8 @@ decision below; register entry R-0048 asks the owner about the licences of the v
 
 ## Decision
 
-1. **The place and the library.** `ContourProposal` in `3DEngine.Core/Vision` proposes the contour in managed code,
-   with no package. The vision library of ADR-0042 stays in the spike `3DEngine.VisionTests`, and no distributed
+1. **The place and the library.** `ContourProposal` in `Client.Core/Vision` proposes the contour in managed code,
+   with no package. The vision library of ADR-0042 stays in the spike `Client.OpenCv.Tests`, and no distributed
    program holds it, so item 6 of ADR-0042 does not act yet. A later phase that needs more than one contour of one
    region puts the library into a program after the answer of R-0048. This amends ADR-0042 item 3: V3 proposes with
    its own code.
@@ -65,7 +65,7 @@ decision below; register entry R-0048 asks the owner about the licences of the v
 
 ## Consequences
 
-- No change of `Engine.Contracts`, of the document file and of the log.
+- No change of `Design.Contracts`, of the document file and of the log.
 - An undo of an accept takes one step for each command: 1 + 2n steps for a polygon of n vertices.
 - A photo with a shadow or a background of many greys can give a region that is not the part; the person rejects it.
 - The opening removes a wall of a part that is narrower than three pixels in the image. A photo with a larger number of

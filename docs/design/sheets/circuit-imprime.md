@@ -12,7 +12,7 @@ The person goes from the connection list to a board: diagram, placement in the 3
 - pins: item, pin number, role, permitted voltage low/high;
 - wire size at each connector.
 
-If the connection list has other names, write one adapter in `Engine.Core`. Change nothing else.
+If the connection list has other names, write one adapter in `Design.Core`. Change nothing else.
 
 ## 2. The whole tool
 | Part | Functions | Milestone |
@@ -31,15 +31,15 @@ If the connection list has other names, write one adapter in `Engine.Core`. Chan
 | Not planned | bare processor, USB, radio, paired fast lines, more than 2 layers, buried vias, equal lengths, mains, several boards on one panel. Use KiCad | none |
 
 ## 3. Architecture
-- **New block `Engine.Boards`** (working name). It references only `Engine.Values`, and no package. In `DependencyDirectionGateTests.cs` it gets its own rule: one permitted reference. Plain data in, plain data out. It holds shapes, gaps, joints, heat, planes, router, writers and readers of files. Reason: other programs can use it. `Engine.Core` references it.
-- Records live in `Engine.Contracts/Boards/`. Commands live in `Engine.Core/Commands/`. The window lives in `3DEngine.App`, shared by PC and phone.
+- **New block `Design.Boards`** (working name). It references only `Design.Values`, and no package. In `DependencyDirectionGateTests.cs` it gets its own rule: one permitted reference. Plain data in, plain data out. It holds shapes, gaps, joints, heat, planes, router, writers and readers of files. Reason: other programs can use it. `Design.Core` references it.
+- Records live in `Design.Contracts/Boards/`. Commands live in `Design.Core/Commands/`. The window lives in `Client.App`, shared by PC and phone.
 - **Who owns what.** The CAD body owns outline, thickness and mounting holes. The board owns copper, pads, pad holes and printed text. Pad holes are not cut in the body: hundreds of holes make the 3D slow and give no better fit. The 3D view shows the copper as an image on the plate (pattern of ADR-0045) and the parts as simple bodies.
-- No code of `Engine.*` starts a program. Only a Node.js script in `eng/` starts KiCad, on the development PC.
+- No code of `Design.*` starts a program. Only a Node.js script in `eng/` starts KiCad, on the development PC.
 
 ### Plate, outline and frame
 - The person chooses one flat face of a plate drawn in the app. This face is the side of the parts ("dessus").
 - The board uses the frame of this face: origin and axes u, v of ADR-0051 item 3. For an extruded plate it is the frame of its sketch. For a box it is the centre of the face. So the parts stay in place when the plate grows.
-- `Engine.Core` reads the loops of the face. The outer loop is the outline. A round inner loop is a mounting hole with no copper. Another inner loop is a cut-out. Only lines and arcs are accepted.
+- `Design.Core` reads the loops of the face. The outer loop is the outline. A round inner loop is a mounting hole with no copper. Another inner loop is a cut-out. Only lines and arcs are accepted.
 - The plate must have one constant thickness. An imported mesh, a body with a fault or a thickness that changes gives `E-BOARD-OUTLINE` with the reason.
 - Files move the origin to the lower left corner of the limits of the outline. All files of one pack use this one origin.
 
@@ -87,7 +87,7 @@ Lists travel as text, as `AddGroup.memberIds` and `CheckPoses.poses` already do.
 
 **Queries.** GetBoards, GetBoard (geometry, nets, missing connections), CheckBoard, ProposeBoardConnection, GetBoardFiles (names, sizes, state, points that are refused), ReadKicadBoard (asset id, at most 16 MiB, limit of `AssetStore.cs:15`).
 
-**Bytes of the files** leave as the sheet files do today: a writer in `Engine.Core/Export/`, a route `GET /export/board`, the line `export board` of the CLI, and the save dialog of the window.
+**Bytes of the files** leave as the sheet files do today: a writer in `Design.Core/Export/`, a route `GET /export/board`, the line `export board` of the CLI, and the save dialog of the window.
 
 **Codes to register.** E-BOARD-NOT-FOUND, E-BOARD-INVALID, E-BOARD-OUTLINE, E-BOARD-GRID, E-BOARD-NET, E-BOARD-FOOTPRINT, E-BOARD-VOLTAGE, E-EXPORT-BOARD-REFUSED, E-KICAD-VERSION, E-KICAD-READ.
 
@@ -349,15 +349,15 @@ That a board works, that a battery is safe, that a maker accepts the files, that
 ## 13. Repository lines to change
 1. `docs/limits.md`, "Opened since 2026-12-22": electricity is in the plan (done in `main`). Row S9.1 writes the limits of the board there: at most two layers and 30 V; more layers, USB, radio and mains stay out. Q52 opened this subject.
 2. `docs/limits.md`, "The rules of construction" (each domain keeps its own model; the app starts no external program): no change. Cite it in text A.
-3. `Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42`: add `Engine.Boards`.
-4. `Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219` and `:1259`: add it; `:1205`: no package. It references only `Engine.Values`, and no package. It gets its own rule: one permitted reference.
-5. `Engine.Tests/Governance/BuiltAssemblyReferenceTests.cs:45` and `:53`: add it to the two lists.
-6. `Engine.Tests/Hosting/DocumentWriteGateTests.cs:44`: add it to the list.
+3. `Design.Tests/Governance/DeterminismCallGateTests.cs:41-42`: add `Design.Boards`.
+4. `Design.Tests/Governance/DependencyDirectionGateTests.cs:1219` and `:1259`: add it; `:1205`: no package. It references only `Design.Values`, and no package. It gets its own rule: one permitted reference.
+5. `Design.Tests/Governance/BuiltAssemblyReferenceTests.cs:45` and `:53`: add it to the two lists.
+6. `Design.Tests/Hosting/DocumentWriteGateTests.cs:44`: add it to the list.
 7. ADR-0118 (lines 22, 44, 70) and ADR-0162:92 say that electrical schematics stay out. S5.1 owns the change of ADR-0118, also for the board (`registry.md` 15.3). ADR-0162 stays.
 8. `CLAUDE.md`, "Authority diagram": no change. The sentence of P0.280 already names the calculation blocks.
-9. `Engine.Core/Hosting/ParameterBinder.cs:152`: no change.
-10. `Engine.Contracts/Schema/FieldSchema.cs:20`: the records need Length only. For temperature and current use the kinds that B2.1 adds.
-11. `Engine.Contracts/Document.cs`: new optional collections.
+9. `Design.Core/Hosting/ParameterBinder.cs:152`: no change.
+10. `Design.Contracts/Schema/FieldSchema.cs:20`: the records need Length only. For temperature and current use the kinds that B2.1 adds.
+11. `Design.Contracts/Document.cs`: new optional collections.
 12. `docs/diagnostics.md`: the ten codes, in the same change.
 13. `docs/CURRENT-STATE.md:9768-9769` repeats the old statement. Correct it with a new entry.
 14. A codebase review is due after 15 product milestones (`CodebaseReviewGateTests.cs:273`). Plan one after PCB10 and one before PCB20.
@@ -438,50 +438,50 @@ That a board works, that a battery is safe, that a maker accepts the files, that
 
 # PACKAGES
 1. Before the 'feu vert' (planning, no code): one page 'Circuit' in the mock-up, with the three views, PC and phone, and the states of section 10. Also one line in the 'feu vert' message on the KiCad download: version, checksum, folder outside the repository.
-2. PCB0. Decision texts A (block and numbers) and B (records, commands, owner of the outline; nothing in ADR-0118, S5.1 owns it), and the empty module `Engine.Boards`. Files: `Engine.Boards/`, `3DEngine.sln`, `Engine.Core/Engine.Core.csproj`, `Engine.Tests/Governance/DeterminismCallGateTests.cs`, `DependencyDirectionGateTests.cs`, `BuiltAssemblyReferenceTests.cs`, `Engine.Tests/Hosting/DocumentWriteGateTests.cs`, `docs/adr/`. Needs: W0. Proof: a planted Math.Pow and a planted project reference in the new module each make a gate fail.
-3. PCB1. Expected answers of P1, by another agent. Files: `Engine.Tests/Boards/Cases/`. Needs: PCB0. Proof: cases 1 to 14, 19, 21 to 26 and 33 calculated again with a Node.js script of its own; two hand checks. The programmer does not change these files.
-4. PCB2. Shapes, exact gap, joint rule, outline chords, buckets. Files: `Engine.Boards/`, `Engine.Tests/Boards/`. Needs: PCB1. Proof: cases 1 to 5, 9, 24, 25; each planted error fails.
-5. PCB3. Footprint sheets and first library, hole rule, mask and paste, pin order proof. Files: `Engine.Values/Library/footprint/*.json` (our own drawings), `Engine.Tests/Boards/`. Needs: PCB2. Proof: cases 8, 19, and the word of case 11; each value has a source and a state; a fresh agent compares each footprint with the page of its sheet.
-6. PCB4a. Records and commands for board and footprint, and the reader of the plate face. Files: `Engine.Contracts/Boards/`, `Engine.Contracts/Document.cs`, `Engine.Core/Commands/`, `Engine.Core/Hosting/HandlerCatalog.cs`, `Engine.Core/Queries/`, the two schema endpoints of `Engine.Api.Http`, `StepHistory.cs`, `DiagnosticCodes.cs`, `docs/diagnostics.md`, one ADR in the same commit. Each package with the files of PCB4a (PCB4b, PCB5, PCB16) also writes one ADR. Pattern: commit 4b72eccd (screws, 27 files). Needs: PCB3 and Q71 conditions (all test projects open with the same drawing, review by another agent). Proof: save, open, undo and redo give the same document; a plate that is not flat is refused with its reason.
+2. PCB0. Decision texts A (block and numbers) and B (records, commands, owner of the outline; nothing in ADR-0118, S5.1 owns it), and the empty module `Design.Boards`. Files: `Design.Boards/`, `3DEngine.sln`, `Design.Core/Design.Core.csproj`, `Design.Tests/Governance/DeterminismCallGateTests.cs`, `DependencyDirectionGateTests.cs`, `BuiltAssemblyReferenceTests.cs`, `Design.Tests/Hosting/DocumentWriteGateTests.cs`, `docs/adr/`. Needs: W0. Proof: a planted Math.Pow and a planted project reference in the new module each make a gate fail.
+3. PCB1. Expected answers of P1, by another agent. Files: `Design.Tests/Boards/Cases/`. Needs: PCB0. Proof: cases 1 to 14, 19, 21 to 26 and 33 calculated again with a Node.js script of its own; two hand checks. The programmer does not change these files.
+4. PCB2. Shapes, exact gap, joint rule, outline chords, buckets. Files: `Design.Boards/`, `Design.Tests/Boards/`. Needs: PCB1. Proof: cases 1 to 5, 9, 24, 25; each planted error fails.
+5. PCB3. Footprint sheets and first library, hole rule, mask and paste, pin order proof. Files: `Design.Values/Library/footprint/*.json` (our own drawings), `Design.Tests/Boards/`. Needs: PCB2. Proof: cases 8, 19, and the word of case 11; each value has a source and a state; a fresh agent compares each footprint with the page of its sheet.
+6. PCB4a. Records and commands for board and footprint, and the reader of the plate face. Files: `Design.Contracts/Boards/`, `Design.Contracts/Document.cs`, `Design.Core/Commands/`, `Design.Core/Hosting/HandlerCatalog.cs`, `Design.Core/Queries/`, the two schema endpoints of `Design.Api.Http`, `StepHistory.cs`, `DiagnosticCodes.cs`, `docs/diagnostics.md`, one ADR in the same commit. Each package with the files of PCB4a (PCB4b, PCB5, PCB16) also writes one ADR. Pattern: commit 4b72eccd (screws, 27 files). Needs: PCB3 and Q71 conditions (all test projects open with the same drawing, review by another agent). Proof: save, open, undo and redo give the same document; a plate that is not flat is refused with its reason.
 7. PCB4b. Records and commands for parts and diagram places, and the adapter to the connection list. Same files as PCB4a. The list of kinds gets `resistor` (ohm, tolerance, wattsMax), `led` (voltsLow, voltsHigh, ampsMax), `capacitor` (farad, voltsMax) and `header`. Needs: PCB4a and electronics step 2. Proof: as PCB4a; a part removed from the list leaves its copper with the mark 'liaison supprimée'.
 8. PCB5. Records and commands for tracks and printed text. Same files as PCB4a. Needs: PCB4b. Proof: case 4 through the commands; one undo removes one whole connection; an old file still opens.
-9. PCB6. `CheckBoard`: rules of section 6 for one layer, maker sheets, five words, fingerprint. Files: `Engine.Boards/`, `Engine.Core/Queries/`. Needs: PCB5. Proof: cases 1 to 5, 8, 9, 25, 26, 33, the word of case 11, and case 23 for the current, the air and the maker sheet; each check that did not run is listed in the answer.
-10. PCB7. Heat of tracks, width from the current, necks, resistance back to the connection list. The network of `Engine.Electric` gets an LED: a fixed voltage drop, low and high, and no current in reverse. Files: `Engine.Boards/`, `Engine.Electric/`. Needs: PCB6. Proof: cases 7, 12, 13, 14.
-11. PCB8a. Page of the board, read only: three views, layers, missing connections, zoom. Files: new `3DEngine.App/BoardPage.cs`, `Ui/DesktopUi.BoardPage.cs`; patterns `SheetPage.cs` and `Ui/DesktopUi.SheetPage.cs`. Needs: PCB6, W5. Proof: pictures at PC size and phone size.
+9. PCB6. `CheckBoard`: rules of section 6 for one layer, maker sheets, five words, fingerprint. Files: `Design.Boards/`, `Design.Core/Queries/`. Needs: PCB5. Proof: cases 1 to 5, 8, 9, 25, 26, 33, the word of case 11, and case 23 for the current, the air and the maker sheet; each check that did not run is listed in the answer.
+10. PCB7. Heat of tracks, width from the current, necks, resistance back to the connection list. The network of `Design.Electric` gets an LED: a fixed voltage drop, low and high, and no current in reverse. Files: `Design.Boards/`, `Design.Electric/`. Needs: PCB6. Proof: cases 7, 12, 13, 14.
+11. PCB8a. Page of the board, read only: three views, layers, missing connections, zoom. Files: new `Client.App/BoardPage.cs`, `Ui/WindowUi.BoardPage.cs`; patterns `SheetPage.cs` and `Ui/WindowUi.SheetPage.cs`. Needs: PCB6, W5. Proof: pictures at PC size and phone size.
 12. PCB8b. All states and their French texts, and the answer card. Files: as PCB8a and the language file. Needs: PCB8a. Proof: one picture for each state of section 10, on both sizes.
-13. PCB9a. Place parts: drag, type x/y, turn, side, lock, undo. Files: `3DEngine.App/BoardActions.cs`, `Ui/DesktopUi.Ring.cs`, `Ui/DesktopUi.Command.cs`. Needs: PCB8b. Proof: a script of touches places the three parts of level 1 on the PC and on the phone.
+13. PCB9a. Place parts: drag, type x/y, turn, side, lock, undo. Files: `Client.App/BoardActions.cs`, `Ui/WindowUi.Ring.cs`, `Ui/WindowUi.Command.cs`. Needs: PCB8b. Proof: a script of touches places the three parts of level 1 on the PC and on the phone.
 14. PCB9b. Draw tracks: points, width, move a point, magnifier. Files: as PCB9a. Needs: PCB9a. Proof: a script of touches draws the level 1 board on both devices, and the document equals case 4.
-15. PCB10. Link with the box: simple bodies, height above and below, connector and opening, copper picture on the plate. Files: `3DEngine.App/SessionImages.cs`, `Engine.Core/Queries/`, the checks of the box. Needs: PCB9b and electronics step 3. Proof: case 10, and the box part of case 23: a change of the box makes the result périmé. A codebase review follows.
-16. PCB11. Decision text D and the KiCad writer (board and project file). Files: `Engine.Boards/Kicad/`, `Engine.Core/Export/`. Needs: PCB6. Proof: position part of case 21; same bytes at each export.
+15. PCB10. Link with the box: simple bodies, height above and below, connector and opening, copper picture on the plate. Files: `Client.App/SessionImages.cs`, `Design.Core/Queries/`, the checks of the box. Needs: PCB9b and electronics step 3. Proof: case 10, and the box part of case 23: a change of the box makes the result périmé. A codebase review follows.
+16. PCB11. Decision text D and the KiCad writer (board and project file). Files: `Design.Boards/Kicad/`, `Design.Core/Export/`. Needs: PCB6. Proof: position part of case 21; same bytes at each export.
 17. PCB12. KiCad as judge. Files: `eng/kicad-judge/run.js`, committed numbers. Needs: PCB11 and the yes of the owner to the KiCad line of the 'feu vert' message. First step: install KiCad for the present user, from the checked file. Proof: case 22 for level 1. Without the yes: park this package only, and write that no other program judged the board.
-18. PCB13a. Our single-line font, automatic print, copper text. Files: `Engine.Boards/Text/`. Needs: PCB6. Proof: each letter has a line of 0.15 mm or more at a height of 1.0 mm; no print nearer than 0.15 mm to an opening; 'DESSOUS' reads from below.
-19. PCB13b. Decision text C, Gerber and drill writer. Files: `Engine.Boards/Maker/`, `THIRD-PARTY-NOTICES.md`. Needs: PCB13a. Proof: cases 5 and 6 on the text itself.
-20. PCB14. Independent reader of Gerber and drill files, by another agent that reads only the published format. Files: `Engine.Boards/MakerReader/`. Needs: PCB13b. Proof: finds 3 nets, 6 holes and 39.925 mm2; finds each planted error of case 6.
-21. PCB15a. Maker pack, parts list, positions, lis-moi, refused state and 'Récupérer quand même'. Files: `Engine.Core/Export/BoardExport.cs`, `Engine.Api.Http/Endpoints/ExportEndpoint.cs`, `EngineSurface.cs`, `Engine.Cli/Cli.cs`, `3DEngine.App/SheetExports.cs` and `PhoneFiles.cs` as patterns. Needs: PCB13b, PCB14, PCB10. Proof: cases 11 and 23; the same board gives the same bytes; the pack saves on PC and phone.
-22. PCB15b. 1:1 paper, blank card, first power-up sheet. Files: `Engine.Core/Export/PdfExport.cs` as pattern, page. Needs: PCB15a. Proof: the line of 50 mm is 50 mm in the PDF; each line of the sheet shows a low and a high value.
+18. PCB13a. Our single-line font, automatic print, copper text. Files: `Design.Boards/Text/`. Needs: PCB6. Proof: each letter has a line of 0.15 mm or more at a height of 1.0 mm; no print nearer than 0.15 mm to an opening; 'DESSOUS' reads from below.
+19. PCB13b. Decision text C, Gerber and drill writer. Files: `Design.Boards/Maker/`, `THIRD-PARTY-NOTICES.md`. Needs: PCB13a. Proof: cases 5 and 6 on the text itself.
+20. PCB14. Independent reader of Gerber and drill files, by another agent that reads only the published format. Files: `Design.Boards/MakerReader/`. Needs: PCB13b. Proof: finds 3 nets, 6 holes and 39.925 mm2; finds each planted error of case 6.
+21. PCB15a. Maker pack, parts list, positions, lis-moi, refused state and 'Récupérer quand même'. Files: `Design.Core/Export/BoardExport.cs`, `Design.Api.Http/Endpoints/ExportEndpoint.cs`, `DesignSurface.cs`, `Design.Cli/Cli.cs`, `Client.App/SheetExports.cs` and `PhoneFiles.cs` as patterns. Needs: PCB13b, PCB14, PCB10. Proof: cases 11 and 23; the same board gives the same bytes; the pack saves on PC and phone.
+22. PCB15b. 1:1 paper, blank card, first power-up sheet. Files: `Design.Core/Export/PdfExport.cs` as pattern, page. Needs: PCB15a. Proof: the line of 50 mm is 50 mm in the PDF; each line of the sheet shows a low and a high value.
 23. SHOWN, NO STOP: P1. Review of two pages, pictures on PC and phone, score of cases 1 to 11 and 23 to 26. No board enters the cross-platform probe here. For the boards, only S10.9 changes the probe. The owner sees it on the page « où on en est ». He draws the LED board alone at the next big stop (S10.9). He decides if he orders it.
 24. PCB16. Expected answers of P2 by another agent, then vias, second side, plane and power zone records, painter order. Files: as PCB4a and PCB5. Needs: P1. Proof: case 27; screen, Gerber reader and KiCad show the same copper.
-25. PCB17. Neck search with fine windows, largest disc, lonely copper, spokes. Files: `Engine.Boards/`. Needs: PCB16. Proof: cases 17 and 28; time and memory measured on the phone for the largest board. No phone: write 'pas essayé sur le téléphone', and the next stop row measures it.
-26. PCB18a. Heat map of the board, low and high. Files: `Engine.Boards/`. Needs: PCB16. Proof: case 29 against the exact answers, then cases 16 and 30.
-27. PCB18b. Connector current by wire, supply range, voltage gap, signal speed, driver limit. Files: `Engine.Boards/`. Needs: PCB16. Proof: cases 15, 20, 26, 31, 32.
-28. PCB19. Finish one connection, then all, as proposals. Files: `Engine.Boards/`, `Window/ProposalView.cs` (the preview of a proposal, made by B2.13). Needs: PCB17. Proof: case 18; same path on PC and phone; each result passes CheckBoard again.
+25. PCB17. Neck search with fine windows, largest disc, lonely copper, spokes. Files: `Design.Boards/`. Needs: PCB16. Proof: cases 17 and 28; time and memory measured on the phone for the largest board. No phone: write 'pas essayé sur le téléphone', and the next stop row measures it.
+26. PCB18a. Heat map of the board, low and high. Files: `Design.Boards/`. Needs: PCB16. Proof: case 29 against the exact answers, then cases 16 and 30.
+27. PCB18b. Connector current by wire, supply range, voltage gap, signal speed, driver limit. Files: `Design.Boards/`. Needs: PCB16. Proof: cases 15, 20, 26, 31, 32.
+28. PCB19. Finish one connection, then all, as proposals. Files: `Design.Boards/`, `Window/ProposalView.cs` (the preview of a proposal, made by B2.13). Needs: PCB17. Proof: case 18; same path on PC and phone; each result passes CheckBoard again.
 29. PCB20. A codebase review, then the motor driver board drawn in the app with window commands only, KiCad judge, pictures. No new function; each lack becomes a package. Needs: PCB17 to PCB19. Proof: cases 12 to 19 and 27 to 31.
-30. PCB21. KiCad reader and comparison with proposals. Files: `Engine.Boards/Kicad/`, `ReadKicadBoard` query, page. Needs: PCB11, PCB16. Proof: case 21; files that are cut, too deep or too large are refused and the app stays alive.
+30. PCB21. KiCad reader and comparison with proposals. Files: `Design.Boards/Kicad/`, `ReadKicadBoard` query, page. Needs: PCB11, PCB16. Proof: case 21; files that are cut, too deep or too large are refused and the app stays alive.
 31. PCB22. The robot board drawn in the app, with modules, inside the second test robot of the walk. Needs: PCB18a to PCB21, the currents of the calculated walk, and the sheets of the modules. Proof: cases 20 and 32, and CheckBoard; cases 21 and 22 only if PCB21 and PCB12 are done; list of what stays pas vérifié.
 32. BIG STOP P3, 'la première carte'. Review, pictures, list of values that are only supposed. The owner decides on an order. After a real board, he can fill the power-up sheet. It is never mandatory.
 33. PCB23, last and optional: write the diagram for KiCad (`.kicad_sch`) with a label on each pin. Proof: KiCad finds no difference between diagram and board.
 
 # RULES TO CHANGE
 - `docs/limits.md`, "Opened since 2026-12-22": electricity is in the plan (done in `main`). Add the limits of the board there: at most two layers and 30 V, and what stays out: more layers, USB, radio, mains.
-- `docs/limits.md`, "The rules of construction": no change. Each domain keeps its own model; `Engine.Boards` respects it. Cite it in decision text A.
+- `docs/limits.md`, "The rules of construction": no change. Each domain keeps its own model; `Design.Boards` respects it. Cite it in decision text A.
 - The same part: the app starts no external program. The app starts no KiCad; only a script in `eng/` does.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42: add `Engine.Boards` to LogPathProjects.
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219: the exact list of references of Engine.Core must accept `Engine.Boards`; :1259: add it to the list Kernel; :1205: no package. It references only `Engine.Values`, and no package. It gets its own rule: one permitted reference.
-- Engine.Tests/Governance/BuiltAssemblyReferenceTests.cs:45 and :53: add `Engine.Boards` to the two lists.
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42: add `Design.Boards` to LogPathProjects.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1219: the exact list of references of Design.Core must accept `Design.Boards`; :1259: add it to the list Kernel; :1205: no package. It references only `Design.Values`, and no package. It gets its own rule: one permitted reference.
+- Design.Tests/Governance/BuiltAssemblyReferenceTests.cs:45 and :53: add `Design.Boards` to the two lists.
 - CLAUDE.md, section 'Authority diagram': no change. The sentence of P0.280 already names the calculation blocks.
-- Engine.Core/Hosting/ParameterBinder.cs:152 (ADR-0016 defers object and array): no change. Lists of points travel as text, as in `Engine.Core/Commands/AddGroupCommandHandler.cs:28` and `Engine.Core/Queries/CheckPosesQueryHandler.cs:32`.
-- Engine.Contracts/Schema/FieldSchema.cs:20 (UnitKinds): the board records need only Length. If the temperature and the current are command fields, use the kinds that B2.1 adds. Do not add a second set.
-- Engine.Contracts/Document.cs: new optional collections (Q71 A).
+- Design.Core/Hosting/ParameterBinder.cs:152 (ADR-0016 defers object and array): no change. Lists of points travel as text, as in `Design.Core/Commands/AddGroupCommandHandler.cs:28` and `Design.Core/Queries/CheckPosesQueryHandler.cs:32`.
+- Design.Contracts/Schema/FieldSchema.cs:20 (UnitKinds): the board records need only Length. If the temperature and the current are command fields, use the kinds that B2.1 adds. Do not add a second set.
+- Design.Contracts/Document.cs: new optional collections (Q71 A).
 - THIRD-PARTY-NOTICES.md: add the notice on the Gerber trademark. No code of Ucamco or KiCad is included.
 - docs/diagnostics.md: register the ten new codes in the same change.
 - docs/templates.md (section 1, "An ADR agrees with the code", rule 2; section 2, "Before you start two agents") and docs/adr/README.md ("Adding an ADR", rule 2): already changed by P0.271; the board packages use the result.
@@ -508,8 +508,8 @@ That a board works, that a battery is safe, that a maker accepts the files, that
 - Rules of the run, lanes, meaning of the words, W0 to W5, F1 to F4: `annex.md`. Read.
 - Earlier decision (own tool for simple boards, KiCad for fine ones, outline owned by CAD) and first case values: r11.txt. Read.
 - Charter statements on schematics: the charter of before v0.623, then `docs/limits.md` at v0.624. Read.
-- Gate lists: Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42, DependencyDirectionGateTests.cs:1197, 1205, 1219, 1259, BuiltAssemblyReferenceTests.cs:45, 53. Read.
-- Lists travel as text: Engine.Core/Commands/AddGroupCommandHandler.cs:28, Engine.Core/Queries/CheckPosesQueryHandler.cs:32, ParameterBinder.cs:152. Read.
+- Gate lists: Design.Tests/Governance/DeterminismCallGateTests.cs:41-42, DependencyDirectionGateTests.cs:1197, 1205, 1219, 1259, BuiltAssemblyReferenceTests.cs:45, 53. Read.
+- Lists travel as text: Design.Core/Commands/AddGroupCommandHandler.cs:28, Design.Core/Queries/CheckPosesQueryHandler.cs:32, ParameterBinder.cs:152. Read.
 - Pattern of an outside judge in the pipeline: docs/adr/0273, .github/workflows/ci.yml:194-206. Read.
 - Track heating, dT = 215.3 I^2 W^-1.15 Th^-1.0, fitted on 2 oz and 3 oz data: Brooks and Adam 2015, 'Trace Currents and Temperatures Revisited', Eq. 3-2. PDF text read. Numbers calculated again.
 - Gerber Layer Format Specification 2026.05, Ucamco (all rights reserved, trademark): format, attributes, layer names p.142, planes p.117-119, profile p.171. PDF text read. https://www.ucamco.com/en/gerber
@@ -534,7 +534,7 @@ That a board works, that a battery is safe, that a maker accepts the files, that
 
 # VERIFIED BY THE CHECKER
 - Repository lines of the draft opened again: all correct (the charter of before v0.623; the three gate files; ParameterBinder.cs:152; AddGroupCommandHandler.cs:28; CheckPosesQueryHandler.cs:32; FieldSchema.cs:20; ci.yml:194-206; CURRENT-STATE.md:9768-9769; commit 4b72eccd).
-- New repository facts read: DocumentWriteGateTests.cs:44, ADR-0051 item 3 (frame of a face), ADR-0118, ADR-0162:92, AssetStore.cs:15 (16 MiB), EngineSurface.cs export routes, SheetExports.cs, PhoneFiles.cs, ScrewRecord.cs and the head table, CodebaseReviewGateTests.cs:273 (15 milestones).
+- New repository facts read: DocumentWriteGateTests.cs:44, ADR-0051 item 3 (frame of a face), ADR-0118, ADR-0162:92, AssetStore.cs:15 (16 MiB), DesignSurface.cs export routes, SheetExports.cs, PhoneFiles.cs, ScrewRecord.cs and the head table, CodebaseReviewGateTests.cs:273 (15 milestones).
 - Level 1 calculated again with exact whole numbers and the new holes and pads: gaps, edge, lengths, resistances, areas at three resolutions, limits of the files.
 - Whole-number limits: largest cross product 3.2e17, square 117 bits, wrong sign shown with a long.
 - Power by 30 square roots: largest relative error 5.6e-9 from 0.5 to 20000.

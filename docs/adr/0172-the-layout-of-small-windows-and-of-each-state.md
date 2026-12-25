@@ -9,18 +9,18 @@ superseded-by: []
 amends: ['0097', '0099', '0104', '0113', '0163']
 amended-by: ['0174']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine.App/Ui/DesktopUi.Image.cs
-  - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
-enforced-by: 3DEngine.ImageTests/ResponsiveLayoutTests.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Ui/WindowUi.Image.cs
+  - Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
 
 # ADR-0172 — The layout of small windows and of each state, down to 360 by 560

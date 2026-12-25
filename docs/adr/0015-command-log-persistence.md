@@ -9,18 +9,18 @@ superseded-by: []
 amends: ['0010', '0012']
 amended-by: ['0071', '0188']
 affects:
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/LogEntry.cs
-  - Engine.Contracts/Geometry/IGeometryBackend.cs
-  - Engine.Contracts/Geometry/BackendIdentity.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/Replay.cs
-  - Engine.Core/Persistence/**
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http.Server/Program.cs
-enforced-by: Engine.Tests/Persistence/DocumentFileTests.cs (TASK-0091 creates it)
-notes: Written again by TASK-0091 (P8a) after decisions KD3 and KD4 of 2026-10-27 and Q1 to Q8 of 2026-10-28. The first text (2026-05-27) planned one log for each engine-api-http process; git holds it.
+  - Design.Contracts/Document.cs
+  - Design.Contracts/LogEntry.cs
+  - Design.Contracts/Geometry/IGeometryBackend.cs
+  - Design.Contracts/Geometry/BackendIdentity.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/Replay.cs
+  - Design.Core/Persistence/**
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http.Server/Program.cs
+enforced-by: Design.Tests/Persistence/DocumentFileTests.cs (TASK-0091 creates it)
+notes: Written again by TASK-0091 (P8a) after decisions KD3 and KD4 of 2026-10-27 and Q1 to Q8 of 2026-10-28. The first text (2026-05-27) planned one log for each design-api-http process; git holds it.
 ---
 
 # ADR-0015 — The document file
@@ -34,7 +34,7 @@ Each state of the engine is in memory. A stop of a host loses each body and each
 command log, the event stream and replay determinism. The log of the Document is therefore the natural document
 file: a replay of the log gives the same Document (ADR-0005 §5, the replay gate).
 
-The first text of this record (2026-05-27) planned one log for each `engine-api-http` process and no file for
+The first text of this record (2026-05-27) planned one log for each `design-api-http` process and no file for
 the desktop. Register entry R-0025 records that it describes a server and not a document. On 2026-10-27 the owner
 decided that the document file is the command log in JSON Lines, which the desktop opens and saves, with a flush
 to disk before each result, and one length unit in its header (KD4). The owner also decided that each log entry
@@ -73,7 +73,7 @@ answered its questions Q1 to Q8 on 2026-10-28, with option A for each.
      complete line, and the session refuses each later command with the same code.
    - The rejection takes a sequence number and gives `command.rejected` (ADR-0005), and the version does not change
      (ADR-0020).
-5. **The log entry in memory (KD3).** `Engine.Contracts` gains two records, `BackendIdentity(string Name, string
+5. **The log entry in memory (KD3).** `Design.Contracts` gains two records, `BackendIdentity(string Name, string
    Version)` and `LogEntry(Command Command, BackendIdentity Backend)`. `Document.Log` becomes
    `IReadOnlyList<LogEntry>`. `IGeometryBackend` gains `BackendIdentity Identity { get; }`, with no default, so each
    backend states its own name. The bus writes the identity of its backend into each entry. No command payload
@@ -106,15 +106,15 @@ answered its questions Q1 to Q8 on 2026-10-28, with option A for each.
    succeeds; a copy that fails cuts the new file to length 0 before its delete, so a new file that stays does not open
    (finding E164, TASK-0251). When the cut and the delete both fail, the new file keeps a part of the document and
    opens, so the error of the save names that file (finding E168, TASK-0263).
-10. **The hosts.** `engine-api-http` opens the file that `--file` names, and makes it with a header when it does not
+10. **The hosts.** `design-api-http` opens the file that `--file` names, and makes it with a header when it does not
     exist. A start that makes the file writes one line on the error output that says so, because a save moves the
     file (item 9) and a script that starts again with the same `--file` then gets an empty document. With no
     `--file`, it keeps the document in memory only and writes one line that says so at its start; the
     folder of unsaved documents is for the desktop (P8f). A file that cannot open stops the start
     with exit code 6. The desktop opens a file in P8f (Q5). The command line has no file, because each run is a
-    one-shot session (ADR-0019 item 7). A test that makes an `EngineHost` gets no file unless it gives one.
-11. **The code (Q7).** The journal, the encoding and the open live in `Engine.Core/Persistence/`. Each handler in
-    `Engine.Core/Commands/` gives its encoder through an interface of `Engine.Core`, so `ICommandHandler` does not
+    one-shot session (ADR-0019 item 7). A test that makes an `DesignHost` gets no file unless it gives one.
+11. **The code (Q7).** The journal, the encoding and the open live in `Design.Core/Persistence/`. Each handler in
+    `Design.Core/Commands/` gives its encoder through an interface of `Design.Core`, so `ICommandHandler` does not
     change. A test holds that each handler of `HandlerCatalog` has an encoder, and that `Create(Encode(c))` gives
     `c` for each one.
 12. **Determinism.** The write and the read use no transcendental function (`CLAUDE.md`, rule 1). The reader reads
@@ -135,7 +135,7 @@ nothing converts the Document into a second form, and a replay is the proof that
 undo, because undo appends a command (P8c).
 
 **Bad:**
-- The public shape of `Engine.Contracts` changes: two new records, one member of `IGeometryBackend` that each
+- The public shape of `Design.Contracts` changes: two new records, one member of `IGeometryBackend` that each
   backend must give (the test backends too), the type of `Document.Log` (each reader of the log changes), and
   `Document.LengthUnit`.
 - The snapshot gains a field, and a client that reads it strictly must accept it.
@@ -151,7 +151,7 @@ Register entry R-0025 closes with P8a.
 
 ## History
 
-- 2026-05-27 · TASK-0018 · The first text: one log for each process of `engine-api-http`, accepted on a branch that
+- 2026-05-27 · TASK-0018 · The first text: one log for each process of `design-api-http`, accepted on a branch that
   nobody merged, and filed on `main` as Proposed on 2026-09-20.
 - 2026-10-28 · TASK-0091 · Written again for the document file, after KD3 and KD4 of the owner of 2026-10-27 and
   the answers Q1 to Q8 of 2026-10-28 to the codebase review of that date. The owner accepted the contract on
@@ -159,7 +159,7 @@ Register entry R-0025 closes with P8a.
 - 2026-10-28 · TASK-0091 · The contract of items 5 to 7 lands: `BackendIdentity`, `LogEntry`, `Document.Log` of entries,
   `Document.LengthUnit` and `IGeometryBackend.Identity`. A replay of a plain list of commands, as a fixture,
   records no backend and uses the backend that the caller gives.
-- 2026-10-28 · TASK-0091 · Item 10: `engine-api-http` with no `--file` keeps the document in memory and says so, because
+- 2026-10-28 · TASK-0091 · Item 10: `design-api-http` with no `--file` keeps the document in memory and says so, because
   twenty test classes start the program in the test process and would write into the folder of unsaved documents
   of the account. The owner chose this on 2026-10-28.
 - 2026-10-28 · TASK-0096 · Item 8: the open applies each entry with no look-up in the idempotency cache, refuses a

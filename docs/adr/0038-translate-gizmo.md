@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0026']
 amended-by: ['0199', '0240', '0241']
 affects:
-  - 3DEngine.Core/Input/**
-  - 3DEngine.Core/Gizmo/**
-  - 3DEngine.App/GizmoActions.cs
-  - 3DEngine.Vulkan/OverlayRenderer.cs
-enforced-by: 3DEngine.Tests/GizmoTests.cs (TASK-0113 creates it)
+  - Client.Core/Input/**
+  - Client.Core/Gizmo/**
+  - Client.App/GizmoActions.cs
+  - Client.Vulkan/OverlayRenderer.cs
+enforced-by: Client.Core.Tests/GizmoTests.cs (TASK-0113 creates it)
 ---
 
 # ADR-0038 — The translate gizmo of the desktop
@@ -26,14 +26,14 @@ Roadmap phase R9 gives the desktop a gizmo: handles on the selected body that a 
 chose the defaults R9-Q1 to Q8 on 2026-10-27 (`e4ded768:docs/proposals/2026-10-27-path-to-cad-decision-sheet.md`, part 2),
 and put R9 after the milestone "CAD on one part" (KD2). The sheet has no row R9-Q3; the roadmap row gives "a
 constant screen size". The owner approved the plan of 2026-10-30, and its answer Q2 A permits a record of these
-decisions as Accepted, because no public shape of `Engine.Contracts` changes.
+decisions as Accepted, because no public shape of `Design.Contracts` changes.
 
 Four facts constrain the design:
 
 - **ADR-0007.** A drag is a state of the client. The client shows a preview, and the engine gets one command at
   the release. A cancel sends nothing.
 - **ADR-0026.** The intent layer turns the samples of each kind of device into intents with no kind of device, and
-  `3DEngine.Tests/IntentParityTests.cs` requires a touch script and a mouse script for each intent.
+  `Client.Core.Tests/IntentParityTests.cs` requires a touch script and a mouse script for each intent.
 - **ADR-0029.** A tap or a click selects one body, and the panel and the highlight follow the selection.
 - **ADR-0032.** The numeric pad of R10 already moves the selected body by dx, dy and dz, so the gizmo needs no keys.
 
@@ -67,7 +67,7 @@ Four facts constrain the design:
 8. **The offset.** An arrow moves the body along its axis: the offset is the change of the point of the axis that is
    nearest to the ray through the pointer. A square moves the body in its plane: the offset is the change of the
    point where the ray meets the plane through the pivot. A ray parallel to the axis or to the plane keeps the last
-   offset, and so does a ray whose nearest point to the axis is nearer than the near plane, or behind the eye (V51). The functions live in `3DEngine.Core/Gizmo/`, with no device.
+   offset, and so does a ray whose nearest point to the axis is nearer than the near plane, or behind the eye (V51). The functions live in `Client.Core/Gizmo/`, with no device.
 9. **The pipeline (R9-Q8).** `OverlayRenderer` draws the gizmo after the highlight and before the user interface,
    in the same render pass: triangles in window points, a push block with the scale, the translation and the colour,
    no depth test, no culling, and the blend of the alpha. The shaders are `overlay.vert` and `overlay.frag`.

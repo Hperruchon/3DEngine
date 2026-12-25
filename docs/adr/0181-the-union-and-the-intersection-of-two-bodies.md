@@ -9,25 +9,25 @@ superseded-by: []
 amends: ['0012', '0057', '0058']
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/IBooleanOps.cs
-  - Engine.Core/Commands/UnionCommand.cs
-  - Engine.Core/Commands/UnionCommandHandler.cs
-  - Engine.Core/Commands/IntersectCommand.cs
-  - Engine.Core/Commands/IntersectCommandHandler.cs
-  - Engine.Core/Commands/BooleanStep.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Sketch/FaceGone.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Kernel/PlanarBoolean.cs
-  - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Engine.Geometry.Manifold/Native/ManifoldNative.cs
-  - Engine.Tests/Commands/UnionIntersectCommandTests.cs
-  - Engine.Tests/Kernel/PlanarUnionIntersectTests.cs
-  - Engine.Tests/Http/HttpUnionIntersectScenarioTests.cs
-enforced-by: Engine.Tests/Commands/UnionIntersectCommandTests.cs
+  - Design.Contracts/Geometry/IBooleanOps.cs
+  - Design.Core/Commands/UnionCommand.cs
+  - Design.Core/Commands/UnionCommandHandler.cs
+  - Design.Core/Commands/IntersectCommand.cs
+  - Design.Core/Commands/IntersectCommandHandler.cs
+  - Design.Core/Commands/BooleanStep.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Sketch/FaceGone.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Kernel/PlanarBoolean.cs
+  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+  - Design.Geometry.Manifold/Native/ManifoldNative.cs
+  - Design.Tests/Commands/UnionIntersectCommandTests.cs
+  - Design.Tests/Kernel/PlanarUnionIntersectTests.cs
+  - Design.Tests/Http/HttpUnionIntersectScenarioTests.cs
+enforced-by: Design.Tests/Commands/UnionIntersectCommandTests.cs
 notes: K16. Each decision that the row, ADR-0126 and ADR-0157 leave open copies Subtract.
 ---
 
@@ -41,12 +41,12 @@ Row K16 of the roadmap (ADR-0126 item 8, ADR-0157 items 11 and 15) asks for `Uni
 Subtract: each consumes two bodies and makes one". The union gives the knob with a collar of K10; the intersection gives
 the overlap volume of K11. The kernel boundary of the row is "boolean".
 
-`Subtract` is the only boolean today. Its path is: the record `SubtractCommand` in `Engine.Core/Commands`, its handler
-in `HandlerCatalog`, the capability `IBooleanOps` of `Engine.Contracts` with one method, the call of `manifold_difference`
+`Subtract` is the only boolean today. Its path is: the record `SubtractCommand` in `Design.Core/Commands`, its handler
+in `HandlerCatalog`, the capability `IBooleanOps` of `Design.Contracts` with one method, the call of `manifold_difference`
 in `ManifoldGeometryBackend`, the exact subtract of the owned kernel (`PlanarBoolean.Subtract`, ADR-0057) for the names of
 the faces (ADR-0058), the check of a datum on a face that the cut removes (ADR-0059 item 3), the rebuild of a changed
 operand (ADR-0055), and the generic events `body.consumed` and `body.created` (ADR-0021). The codebase review of 2026-11-21
-(section 4) says that K16 changes `IBooleanOps` in `Engine.Contracts` and needs an ADR before its code.
+(section 4) says that K16 changes `IBooleanOps` in `Design.Contracts` and needs an ADR before its code.
 
 The constraint that removes the obvious alternative, a union or an intersection of the meshes in the engine, is the kernel
 boundary of the charter: Manifold computes each solid, and the owned kernel gives each face its name. A boolean that the
@@ -60,8 +60,8 @@ most closely, by the standing order of the owner of 2026-11-20.
 
 1. **Two commands.** `Union` and `Intersect`, each with the parameters `firstBodyId` and `secondBodyId` (guid, required)
    and the output `bodyId`, schema version 1. The records `UnionCommand` and `IntersectCommand` are in
-   `Engine.Core/Commands`, as `SubtractCommand` is; no record of `Engine.Contracts` changes. Each is in `HandlerCatalog`,
-   so `/commands` of HTTP, `engine apply` and `DocumentSession.Apply` reach it with no new route (ADR-0016).
+   `Design.Core/Commands`, as `SubtractCommand` is; no record of `Design.Contracts` changes. Each is in `HandlerCatalog`,
+   so `/commands` of HTTP, `design apply` and `DocumentSession.Apply` reach it with no new route (ADR-0016).
 2. **The steps of `Subtract`.** The handler checks in the same order and gives the same codes: a body that is not live
    gives `E-GEOM-BODY-NOT-FOUND`; a mesh body of an STL file gives `E-MESH-UNSUPPORTED` (ADR-0083 item 4); one body twice
    gives `E-GEOM-INVALID-PARAM`; a backend with no booleans gives `E-GEOM-CAP-MISSING`; a fault of the backend gives
@@ -93,7 +93,7 @@ most closely, by the standing order of the owner of 2026-11-20.
    stays. The projection of ADR-0058 item 2 reads both commands; this amends it.
 7. **The rebuild.** A `Union` or an `Intersect` with a changed operand runs again in the regeneration, as a `Subtract`
    does (ADR-0055). Each is a step of the feature list with its two operands.
-8. **The clients.** No button of the window in this record. The command line (`engine apply Union --param ...`), HTTP and
+8. **The clients.** No button of the window in this record. The command line (`design apply Union --param ...`), HTTP and
    an agent use the generic path of item 1. A later row of the window adds the button.
 9. **Determinism.** The probe of ADR-0074 holds a union and an intersection of two moved boxes, so the four platforms
    compare the bits of the meshes of `manifold_union` and `manifold_intersection`. The kernel uses exact rationals and
@@ -112,7 +112,7 @@ most closely, by the standing order of the owner of 2026-11-20.
   that two parts do not overlap.
 - **A refusal of a union of two bodies apart.** Refused: a cut can leave two parts, and the furniture of ADR-0157 item 12
   joins panels that are apart in a part of one module.
-- **A button in the window now.** Refused for this record: the row asks for the kernel boundary, and `3DEngine.App` is
+- **A button in the window now.** Refused for this record: the row asks for the kernel boundary, and `Client.App` is
   outside the write set of TASK-0433.
 
 ## Consequences

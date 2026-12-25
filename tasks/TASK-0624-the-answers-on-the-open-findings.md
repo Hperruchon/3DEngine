@@ -41,7 +41,7 @@ The answers, with A for each:
    in the sense of the answer: on `main` the job judges each commit after the last commit of `main` whose run passed.
 2. E84: the journal breaks also when a write succeeds and the flush and the cut both fail.
 3. E24 part 2 (R-0033): the session owns its command bus, and the static table goes.
-4. C1 (R-0027): `IBRepOps` and `IFeatureIdMap` leave `Engine.Contracts`, with an ADR.
+4. C1 (R-0027): `IBRepOps` and `IFeatureIdMap` leave `Design.Contracts`, with an ADR.
 5. T143: a diagnostic code is a field of a registry type, so a code built at run time does not compile.
 6. P1 (R-0027): a measure of the pause of the snapshot on a large scene comes first; the snapshot leaves the lock only if the
    pause is long.

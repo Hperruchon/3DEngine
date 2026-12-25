@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0009', '0017', '0022']
 amended-by: ['0029', '0094']
 affects:
-  - 3DEngine.ImageTests/**
+  - Client.App.Tests/**
   - scripts/first-demonstration.js
-enforced-by: 3DEngine.ImageTests/FirstDemonstrationImageTests.cs (TASK-0076 creates it)
+enforced-by: Client.App.Tests/FirstDemonstrationImageTests.cs (TASK-0076 creates it)
 ---
 
 # ADR-0025 — The first demonstration, a device with no window, and an image test
@@ -47,10 +47,10 @@ On 2026-10-14 the owner answered question Q2 of that review with option A for ea
    the present. `OffscreenTarget` holds a colour image and a depth image, its own render pass, and a copy
    of the colour image to memory that the host reads. `RenderPipeline` takes the render pass of its
    target. A device with no window needs no SDL call and no present support.
-3. **The image test (D2).** The project `3DEngine.ImageTests` holds the image test. It may reference the
-   projects that a host that draws references, and the host `3DEngine`, whose internals it reads; it
-   also tests `SessionBodies`. The dependency gate holds this rule in a class of its own. `Engine.Tests`
-   and `3DEngine.Tests` keep their rules (ADR-0022 item 3).
+3. **The image test (D2).** The project `Client.App.Tests` holds the image test. It may reference the
+   projects that a host that draws references, and the host `Client.Desktop`, whose internals it reads; it
+   also tests `SessionBodies`. The dependency gate holds this rule in a class of its own. `Design.Tests`
+   and `Client.Core.Tests` keep their rules (ADR-0022 item 3).
 4. **The runners (D3).** The pipeline installs lavapipe and the validation layers on `ubuntu-latest`, and
    the image test must run there: with no Vulkan device it fails. On `windows-latest` and `macos-latest`
    it skips, and the register holds the reason. On the computer of a person it runs when a Vulkan device

@@ -9,27 +9,27 @@ superseded-by: []
 amends: ['0038', '0199', '0229', '0232', '0237']
 amended-by: ['0241']
 affects:
-  - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-  - 3DEngine.Core/Input/Intents.cs
-  - 3DEngine.App/JointGizmo.cs
-  - 3DEngine.App/ConstraintCard.cs
-  - 3DEngine.App/ShapeChanges.cs
-  - 3DEngine.App/TurnHandle.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Card.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Joint.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - Engine.Core/Commands/PlanarForms.cs
-  - Engine.Core/Queries/GetFreeMotionsQuery.cs
-  - Engine.Core/Queries/GetFreeMotionsQueryHandler.cs
+  - Client.Core/Gizmo/TranslateGizmo.cs
+  - Client.Core/Input/Intents.cs
+  - Client.App/JointGizmo.cs
+  - Client.App/ConstraintCard.cs
+  - Client.App/ShapeChanges.cs
+  - Client.App/TurnHandle.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Card.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Joint.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Design.Core/Commands/PlanarForms.cs
+  - Design.Core/Queries/GetFreeMotionsQuery.cs
+  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
   - docs/guides/agent-loop.md
-  - Engine.Tests/Commands/SeveralParentsTests.cs
-  - 3DEngine.ImageTests/JointGizmoTests.cs
-  - 3DEngine.ImageTests/JointTurnTests.cs
-  - 3DEngine.ImageTests/ConstraintViewTests.cs
-enforced-by: 3DEngine.ImageTests/JointGizmoTests.cs
+  - Design.Tests/Commands/SeveralParentsTests.cs
+  - Client.App.Tests/JointGizmoTests.cs
+  - Client.App.Tests/JointTurnTests.cs
+  - Client.App.Tests/ConstraintViewTests.cs
+enforced-by: Client.App.Tests/JointGizmoTests.cs
 notes: R38b1. ADR-0213 item 4. The owner chose the drag of the body itself and the gizmo with locked axes, the unit rule, the card from the ring, the drag of a selected body only, and two tasks on 2026-12-14.
 ---
 

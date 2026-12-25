@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0013']
 amended-by: ['0071', '0112', '0226', '0287']
 affects:
-  - Engine.Contracts/Schema/**
-  - Engine.Core/Commands/**
-  - Engine.Core/Queries/**
-  - Engine.Api.Http/Schema/**
-enforced-by: Engine.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Contracts/Schema/**
+  - Design.Core/Commands/**
+  - Design.Core/Queries/**
+  - Design.Api.Http/Schema/**
+enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 
 # ADR-0060 — The unit kind of each number parameter in the command schema
@@ -25,14 +25,14 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 A client builds a command from `/schema/commands` (ADR-0013, ADR-0016). `FieldSchema` gives a type and "required"
 only, so a number has no stated meaning. A client cannot show `mm` beside a length, and it cannot open an angle pad. It
 cannot know that `value` and `secondValue` of an angle constraint are a cosine and a sine (determinism rule 2, ADR-0033
-item 3). Each client holds these meanings in its own code: `3DEngine/Ui/DesktopUi.cs` holds the names of the pad
+item 3). Each client holds these meanings in its own code: `Client.Desktop/Ui/WindowUi.cs` holds the names of the pad
 fields and `CosineAndSine`. An agent and the module declarations of the desktop redesign must copy them again.
 
 The meaning of a number is design truth, because it decides what the log records. So it belongs in the engine schema,
 not in a client file. The symbol of a unit does not: the header of the document holds the length unit (P8e).
 
 In `AddSketchConstraint` the meaning of `value` and `secondValue` depends on `kind`
-(`Engine.Core/Sketch/SketchConstraints.cs`). A fixed unit on the field cannot describe it. One command for each kind
+(`Design.Core/Sketch/SketchConstraints.cs`). A fixed unit on the field cannot describe it. One command for each kind
 would change the log of each saved document, and the project does not rewrite the log.
 
 The owner asked for this record on 2026-11-05, from the module-declaration proposal of the desktop redesign. On the
@@ -83,7 +83,7 @@ same date the owner chose `constraint-value` for `SetSketchConstraintValue`, `sc
 - One source for the meaning of each number. Clients and agents can stop to hold tables of units in code. The module
   declarations of the desktop redesign name no unit. An agent knows from the schema that an angle enters as a cosine
   and a sine.
-- `FieldSchema` grows two members, a change of `Engine.Contracts`. 25 number parameters in 11 command handlers declare
+- `FieldSchema` grows two members, a change of `Design.Contracts`. 25 number parameters in 11 command handlers declare
   a unit (count of 2026-11-05).
 - `UnitBy` is a second rule that a reader must learn. `constraint-value` depends on a query and not on the command
   alone.

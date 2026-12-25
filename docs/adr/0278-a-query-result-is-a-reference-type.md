@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/QueryResult.cs
-  - Engine.Core/QueryBus.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/Preview/PreviewDifferences.cs
-  - Engine.Cli/JsonRenderer.cs
-enforced-by: Engine.Tests/Queries/QueryResultShapeTests.cs
+  - Design.Contracts/QueryResult.cs
+  - Design.Core/QueryBus.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/Preview/PreviewDifferences.cs
+  - Design.Cli/JsonRenderer.cs
+enforced-by: Design.Tests/Queries/QueryResultShapeTests.cs
 notes: Phase P0.250, TASK-0618. Finding E13 of the codebase review of 2026-10-04 (R-0028). The owner, 2026-12-20, Q4 A.
 ---
 
@@ -28,10 +28,10 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 query, and the nullable analysis makes a caller check the value before a read. For a value type, `T?` in an open generic type
 is `T` itself, so the bus gives `default(T)`. A failed `GetBoundingBox` read as `Query<Aabb>` gave a box of zeros with the
 error, and a caller that did not read `Error` used the zeros (finding E13 of the codebase review of 2026-10-04, R-0028). Each
-`Engine.*` project builds with `Nullable` on and each warning as an error.
+`Design.*` project builds with `Nullable` on and each warning as an error.
 
 The owner chose on 2026-12-20 (answer Q4 A) that `QueryResult` gives no value when it has an error, so the compiler makes each
-caller check. This is a change of the public shape of `Engine.Contracts`; the answer of the owner approves it.
+caller check. This is a change of the public shape of `Design.Contracts`; the answer of the owner approves it.
 
 ## Decision
 

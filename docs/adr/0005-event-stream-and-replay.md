@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0242']
 affects:
-  - Engine.Core/InMemoryEventSink.cs
-  - Engine.Api.Http/WebSockets/**
-enforced-by: Engine.Tests/ReplayDeterminism/ReplayDeterminismGateTests.cs
+  - Design.Core/InMemoryEventSink.cs
+  - Design.Api.Http/WebSockets/**
+enforced-by: Design.Tests/ReplayDeterminism/ReplayDeterminismGateTests.cs
 ---
 
 # ADR 0005 — Event Stream and Replay Protocol
@@ -140,4 +140,4 @@ Anything else introducing a new `Kind` requires a contracts PR with an updated s
   context with no seq, and a new subscriber gets the last one after its first frame.
 - 2026-12-20 · TASK-0625 · A host in the environment Development has no limit in section 5 step 2 (finding T207, answer 11
   of the owner). The factory of the tests gives each host that environment, so a busy runner does not close a valid frame. A
-  program in the environment Production keeps 30 s. `Engine.Tests/Http/TestHostSubscribeLimitTests.cs` holds the rule.
+  program in the environment Production keeps 30 s. `Design.Tests/Http/TestHostSubscribeLimitTests.cs` holds the rule.

@@ -9,20 +9,20 @@ superseded-by: []
 amends: ['0157', '0182', '0194', '0195', '0196', '0210', '0215']
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/CheckPosesQuery.cs
-  - Engine.Core/Queries/CheckPosesQueryHandler.cs
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - 3DEngine.App/OverlapCheck.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/CheckPosesQuery.cs
+  - Design.Core/Queries/CheckPosesQueryHandler.cs
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Client.App/OverlapCheck.cs
   - docs/guides/agent-loop.md
-  - Engine.Tests/Commands/JointStateTests.cs
-  - Engine.Tests/Queries/CheckTravelTests.cs
-  - Engine.Tests/Queries/CheckSlideTests.cs
-  - Engine.Tests/Queries/CheckPosesTests.cs
-  - Engine.Tests/Queries/MeshCrossingsTests.cs
-  - 3DEngine.ImageTests/OverlapStatusTests.cs
-enforced-by: Engine.Tests/Queries/CheckTravelTests.cs
+  - Design.Tests/Commands/JointStateTests.cs
+  - Design.Tests/Queries/CheckTravelTests.cs
+  - Design.Tests/Queries/CheckSlideTests.cs
+  - Design.Tests/Queries/CheckPosesTests.cs
+  - Design.Tests/Queries/MeshCrossingsTests.cs
+  - Client.App.Tests/OverlapStatusTests.cs
+enforced-by: Design.Tests/Queries/CheckTravelTests.cs
 notes: P11e. ADR-0213 item 6 (the owner, 2026-12-05, C4 A). The owner took the recommended option for the travel, for the crossings and for the parameter on 2026-12-14.
 ---
 

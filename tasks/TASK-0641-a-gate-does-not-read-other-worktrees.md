@@ -11,15 +11,15 @@ writes:
     - tasks/TASK-0641-a-gate-does-not-read-other-worktrees.md
   modify:
     - tasks/TASK-0641-a-gate-does-not-read-other-worktrees.md
-    - Engine.Tests/Governance/AffectsCitationGateTests.cs
+    - Design.Tests/Governance/AffectsCitationGateTests.cs
     - docs/CURRENT-STATE.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
     - docs/templates.md
     - eng/test-floor.txt
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-0641 — The gate of the citations does not read the worktrees of other sessions

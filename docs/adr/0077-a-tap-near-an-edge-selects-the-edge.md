@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0075']
 amended-by: ['0100']
 affects:
-  - Engine.Core/Queries/GetFacesQuery.cs
-  - Engine.Core/Queries/GetFacesQueryHandler.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/FaceOverlay.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-enforced-by: 3DEngine.ImageTests/EdgeSelectionTests.cs
+  - Design.Core/Queries/GetFacesQuery.cs
+  - Design.Core/Queries/GetFacesQueryHandler.cs
+  - Client.App/BodyActions.cs
+  - Client.App/FaceOverlay.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App/Ui/PanelAction.cs
+enforced-by: Client.App.Tests/EdgeSelectionTests.cs
 ---
 
 # ADR-0077 — An edge is named by its two faces, and a tap near an edge of the selected face selects it
@@ -111,7 +111,7 @@ for the faces.
 for example two faces in one plane on the two sides of the line (item 6).
 
 **Next:** the values on the edges of the redesign; an edge as a reference of a sketch, which needs the name in
-`Engine.Contracts` and so a question to the owner.
+`Design.Contracts` and so a question to the owner.
 
 ## History
 

@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0098']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.ImageTests/TypedValueTests.cs
-enforced-by: 3DEngine.ImageTests/TypedValueTests.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App.Tests/TypedValueTests.cs
+enforced-by: Client.App.Tests/TypedValueTests.cs
 ---
 
 # ADR-0128 — A value typed in the command line goes to the pad of its value, through the evaluator

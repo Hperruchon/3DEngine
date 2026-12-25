@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0025', '0026', '0027']
 amended-by: ['0034', '0053', '0075', '0109', '0124']
 affects:
-  - 3DEngine.Core/Input/**
-  - 3DEngine.Core/Picking/**
-  - 3DEngine/**
-  - 3DEngine.App/**
-enforced-by: 3DEngine.Tests/PickingTests.cs (TASK-0086 creates it)
+  - Client.Core/Input/**
+  - Client.Core/Picking/**
+  - Client.Desktop/**
+  - Client.App/**
+enforced-by: Client.Core.Tests/PickingTests.cs (TASK-0086 creates it)
 ---
 
 # ADR-0029 — The selection, the hide gestures and the frame of the camera in the desktop
@@ -32,7 +32,7 @@ selection and no pick (ADR-0009, ADR-0028 item 4).
 
 1. **The selection (R8-Q6).** The desktop selects one body or none. A select intent picks the nearest visible
    body under the point: a ray from the eye through the pixel, tested against the triangles that the desktop
-   holds for each body, in double precision. The test lives in `3DEngine.Core/Picking/` and needs no GPU.
+   holds for each body, in double precision. The test lives in `Client.Core/Picking/` and needs no GPU.
 2. **The highlight.** A second pipeline draws the selected body again over itself in one colour, with
    blending and a depth test that passes on equal depth. The mesh pipeline does not change.
 3. **A hidden body.** The desktop does not draw a hidden body, cannot pick it, and leaves it out of the box

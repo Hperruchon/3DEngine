@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0006', '0021']
 amended-by: ['0032', '0033', '0037', '0045', '0051', '0071', '0080', '0188']
 affects:
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/**
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - 3DEngine.App/SessionBodies.cs
-enforced-by: Engine.Tests/Commands/UndoRedoTests.cs (TASK-0093 creates it)
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/**
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Client.App/SessionBodies.cs
+enforced-by: Design.Tests/Commands/UndoRedoTests.cs (TASK-0093 creates it)
 ---
 
 # ADR-0031 — Undo and redo as commands of the log
@@ -101,7 +101,7 @@ and no call of the backend. No command type needs an inverse, so a new command t
 replay gives the same history on each platform, because the history depends only on the log.
 
 **Bad:**
-- The public shape of `Engine.Contracts` changes: one new enumeration, one new property of `CommandHandlerResult`,
+- The public shape of `Design.Contracts` changes: one new enumeration, one new property of `CommandHandlerResult`,
   and one new event kind that each strict subscriber must accept.
 - The backend keeps each body that an undo removes, and nothing frees it. The leak already exists for a consumed
   body. It grows by one body for each undone step that a new step clears.

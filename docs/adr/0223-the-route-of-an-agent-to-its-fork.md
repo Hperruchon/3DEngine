@@ -9,27 +9,27 @@ superseded-by: []
 amends: ['0019', '0092', '0214', '0220']
 amended-by: []
 affects:
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http/AgentFork.cs
-  - Engine.Api.Http/Endpoints/CommandsEndpoint.cs
-  - Engine.Api.Http/Endpoints/QueriesEndpoint.cs
-  - Engine.Api.Http/Endpoints/DocumentEndpoint.cs
-  - Engine.Api.Http/Endpoints/AgentForkEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - 3DEngine/DesktopSurface.cs
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine/DesktopEngineHost.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - Engine.Tests/Http/AgentRouteTests.cs
-  - 3DEngine.ImageTests/AgentRouteWindowTests.cs
-  - Engine.Tests/Guides/AgentGuideExamplesTests.cs
-  - 3DEngine.ImageTests/ProjectPathTests.cs
-  - 3DEngine.ImageTests/StlOpenTests.cs
-  - 3DEngine.App/LocalSessionHost.cs
-enforced-by: Engine.Tests/Http/AgentRouteTests.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http/AgentFork.cs
+  - Design.Api.Http/Endpoints/CommandsEndpoint.cs
+  - Design.Api.Http/Endpoints/QueriesEndpoint.cs
+  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
+  - Design.Api.Http/Endpoints/AgentForkEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Client.Desktop/DesktopSurface.cs
+  - Client.Desktop/DesktopSession.cs
+  - Client.Desktop/DesktopHost.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Design.Tests/Http/AgentRouteTests.cs
+  - Client.App.Tests/AgentRouteWindowTests.cs
+  - Design.Tests/Guides/AgentGuideExamplesTests.cs
+  - Client.App.Tests/ProjectPathTests.cs
+  - Client.App.Tests/StlOpenTests.cs
+  - Client.App/LocalSessionHost.cs
+enforced-by: Design.Tests/Http/AgentRouteTests.cs
 notes: Phase P17b, TASK-0533. The owner took Q1 A of ADR-0214 on 2026-12-05 and G2 A on 2026-12-06 (ADR-0213 item 14), and said "Start P17b" on 2026-12-07. Items 2 and 3 hold the choices of the session that the row asks this record to make; the owner can change them.
 ---
 
@@ -53,7 +53,7 @@ an agent to its fork in place of the refusal. The row asks this record to decide
 ## Decision
 
 1. **The commands of an agent go to its fork (amends ADR-0019 item 2, ADR-0092 item 2 and ADR-0214 item 1).** The host has a
-   write policy, `EngineHost.CommandsToFork`. The desktop sets it, and `engine-api-http` does not. While it is on:
+   write policy, `DesignHost.CommandsToFork`. The desktop sets it, and `design-api-http` does not. While it is on:
    - `POST /commands` applies the command to the fork of the agent (ADR-0220), and never to the Document of the person. The
      first command opens the fork at the version of the Document, as `POST /fork` does. The answer is the result of the fork, with
      the same shape, the same refusals and the versions of the fork, as `POST /fork/commands` gives it. A name that no handler
@@ -77,7 +77,7 @@ an agent to its fork in place of the refusal. The row asks this record to decide
    A value that is not true or false stops the start with the exit code 2, as each other setting of the desktop.
 5. **The charter line "No consumer has a privilege".** Each consumer of the surface keeps the same commands, the same queries and
    the same events. The host decides who commits without a review: on the desktop, the person in the window; on
-   `engine-api-http`, each client. So the line stays true and needs no new text (G2 A). The window gets no command, no query and
+   `design-api-http`, each client. So the line stays true and needs no new text (G2 A). The window gets no command, no query and
    no event that the surface does not give: its accept is the accept of a proposal of ADR-0092.
 
 ## Alternatives considered
@@ -95,7 +95,7 @@ an agent to its fork in place of the refusal. The row asks this record to decide
 
 - Good: the rule "propose first" is mechanical on the desktop. An agent that does not know the fork still works on a copy, and
   the person sees its work as one proposal after `POST /fork/review`.
-- Good: no change of `Engine.Contracts`, of the log or of the replay. One new code.
+- Good: no change of `Design.Contracts`, of the log or of the replay. One new code.
 - Bad: while its fork is open, an agent on the desktop reads the Document of the person only through `GET /document` and the
   events, not with a query. The fork follows each commit of the person (ADR-0220 item 3), so the fork is the Document of the person
   with the commands of the agent. A later row can add a route if an agent needs the query.
@@ -107,5 +107,5 @@ an agent to its fork in place of the refusal. The row asks this record to decide
 ## History
 
 - 2026-12-07 · TASK-0533 · Accepted with the answers Q1 A of 2026-12-05 and G2 A of 2026-12-06 of the owner. Shipped at v0.517.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

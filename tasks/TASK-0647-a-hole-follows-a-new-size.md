@@ -11,17 +11,17 @@ writes:
     - tasks/TASK-0647-a-hole-follows-a-new-size.md
   modify:
     - tasks/TASK-0647-a-hole-follows-a-new-size.md
-    - Engine.Core/Features/FeatureList.cs
-    - Engine.Core/Features/Regeneration.cs
-    - Engine.Tests/Commands/HoleCommandTests.cs
-    - Engine.Tests/Geometry/ManifoldTessellationTests.cs
+    - Design.Core/Features/FeatureList.cs
+    - Design.Core/Features/Regeneration.cs
+    - Design.Tests/Commands/HoleCommandTests.cs
+    - Design.Tests/Geometry/ManifoldTessellationTests.cs
     - docs/CURRENT-STATE.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/register.md
     - docs/roadmap.md
     - eng/test-floor.txt
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0647 — The triangles of a hole follow a new size of a box or of a cylinder

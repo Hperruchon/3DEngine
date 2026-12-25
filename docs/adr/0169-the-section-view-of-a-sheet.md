@@ -9,20 +9,20 @@ superseded-by: []
 amends: ['0153', '0155', '0159', '0160', '0161', '0165']
 amended-by: ['0171']
 affects:
-  - Engine.Contracts/Drawing/SheetRecord.cs
-  - Engine.Core/Commands/AddSheetSectionCommand.cs
-  - Engine.Core/Commands/AddSheetSectionCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Core/Drawing/SheetLayout.cs
-  - Engine.Core/Drawing/SectionCut.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Tests/Drawing/SheetSectionTests.cs
-enforced-by: Engine.Tests/Drawing/SheetSectionTests.cs
+  - Design.Contracts/Drawing/SheetRecord.cs
+  - Design.Core/Commands/AddSheetSectionCommand.cs
+  - Design.Core/Commands/AddSheetSectionCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Core/Drawing/SheetLayout.cs
+  - Design.Core/Drawing/SectionCut.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/PdfExport.cs
+  - Design.Tests/Drawing/SheetSectionTests.cs
+enforced-by: Design.Tests/Drawing/SheetSectionTests.cs
 ---
 
 # ADR-0169 — A section of a sheet is a view with a cut plane, a parent and a letter, and the read gives its hatch, its cut line and its label
@@ -34,7 +34,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0162 item 13 records the answer D16 A of the owner of 2026-11-18: a section of a sheet comes now, as row R30h, before
 R26. A section has a cut line on a view, a cut plane along the right or the up of its parent, a letter, the hatch of the cut
 faces and the label "A–A". Item 11 says that a section shows no hidden lines by default. Item 17 says that this slice writes
-the exact shape of its change of `Engine.Contracts`. On 2026-11-18 the owner ordered "start R30h".
+the exact shape of its change of `Design.Contracts`. On 2026-11-18 the owner ordered "start R30h".
 
 "Section by a plane" is one of the six operations of the closed feature boundary of the charter. Until this record no code
 gave it. The owned kernel has the subtraction of two closed solids (ADR-0057 item 5), so a cut is a subtraction of a closed
@@ -45,7 +45,7 @@ field with a default keeps each log valid.
 
 ## Decision
 
-1. **The contract (D16 A; amends ADR-0153 item 4).** `Engine.Contracts/Drawing/SheetRecord.cs` gets the record
+1. **The contract (D16 A; amends ADR-0153 item 4).** `Design.Contracts/Drawing/SheetRecord.cs` gets the record
    `SheetSection(Guid Parent, IReadOnlyList<double> Point, string Letter)`, and `SheetView` gets the field
    `SheetSection? Section = null` at its end. A view with a section is a section view: its cut plane goes through `Point`
    (x, y and z of the design, in millimetres), and the normal of the plane is the direction toward the eye of the view. The
@@ -74,7 +74,7 @@ field with a default keeps each log valid.
    - a look that is not one of the four, a point that is not three finite numbers, a parent whose length is not a rational
      number, a frame whose numbers a double does not hold exactly, a letter that is not one capital letter or that another
      section of the sheet has, a sheet with no free letter, and a place that is not on the paper (`E-SHEET-VIEW-INVALID`).
-   The command lives in `Engine.Core/Commands` (ADR-0016). A section can be the parent of a section. RemoveSheetView of a
+   The command lives in `Design.Core/Commands` (ADR-0016). A section can be the parent of a section. RemoveSheetView of a
    parent keeps its sections; such a section keeps its cut and its label, and no view shows its cut line.
 3. **The cut (D16 A; amends ADR-0155 item 5).** For a section view the read cuts each solid by the plane through P with the
    normal E' (the cut of the owned kernel, ADR-0057 item 10), and the material on the side of the eye goes. The result is

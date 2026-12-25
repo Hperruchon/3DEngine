@@ -1,5 +1,5 @@
 using System.Reflection;
-using Engine.Tests.Diagnostics;
+using Design.Tests.Diagnostics;
 using Xunit.Sdk;
 
 // The program repo-gates (TASK-0064). It runs each check of the gates that read

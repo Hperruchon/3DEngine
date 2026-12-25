@@ -9,18 +9,18 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Tests/Scenarios/ScenarioHarness.cs
-  - Engine.Tests/Scenarios/ScenarioFixtures.cs
-  - Engine.Tests/Scenarios/ScenarioReport.cs
-  - Engine.Tests/Scenarios/ScenarioHarnessTests.cs
-  - Engine.Tests/Assembly/SixpackCase.cs
-  - Engine.Tests/Assembly/BookcaseCaseTests.cs
-  - Engine.Tests/Governance/DependencyDirectionGateTests.cs
-  - Engine.Tests/Hosting/DispatchSurfaceGateTests.cs
-  - Engine.Tests/EventSinkContractTests.cs
+  - Design.Tests/Scenarios/ScenarioHarness.cs
+  - Design.Tests/Scenarios/ScenarioFixtures.cs
+  - Design.Tests/Scenarios/ScenarioReport.cs
+  - Design.Tests/Scenarios/ScenarioHarnessTests.cs
+  - Design.Tests/Assembly/SixpackCase.cs
+  - Design.Tests/Assembly/BookcaseCaseTests.cs
+  - Design.Tests/Governance/DependencyDirectionGateTests.cs
+  - Design.Tests/Hosting/DispatchSurfaceGateTests.cs
+  - Design.Tests/EventSinkContractTests.cs
   - eng/scenario-run/Program.cs
   - eng/scenario-run/ScenarioRun.csproj
-enforced-by: Engine.Tests/Scenarios/ScenarioHarnessTests.cs
+enforced-by: Design.Tests/Scenarios/ScenarioHarnessTests.cs
 notes: P28. G12 item 5 A of 2026-12-06 (ADR-0213 item 14). The owner answered four questions on 2026-12-15.
 ---
 
@@ -70,7 +70,7 @@ On 2026-12-15 the owner said "start" and answered four questions:
    "pass" or "FAIL" with its detail, and a last line with the count. The exit code is 0 when each criterion passes, 1 when a
    criterion fails, and 2 for a wrong use: no name, a name of no fixture, or the SIXpack with no folder of robot files. The
    option `--robot-files <folder>` comes before the setting. The program compiles the harness, the report, the fixtures and the
-   builders of `Engine.Tests`, as `eng/bookcase-compare` compiles the builder of the bookcase, so the program and the tests
+   builders of `Design.Tests`, as `eng/bookcase-compare` compiles the builder of the bookcase, so the program and the tests
    use one harness. The report (`ScenarioReport`) holds the logic, and a test runs it; `Program.cs` gives it the arguments,
    the console, the fixtures, the native backend and the setting. The program is a headless client with the rules of a client
    (the dependency gate, the dispatch surface and the sink of events). The pipeline builds it and does not run it.

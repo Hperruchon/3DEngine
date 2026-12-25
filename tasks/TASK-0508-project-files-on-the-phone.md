@@ -13,23 +13,23 @@ writes:
   modify:
     - tasks/TASK-0508-project-files-on-the-phone.md
     - docs/adr/0205-project-files-on-the-phone.md
-    - 3DEngine.Android/PhoneHost.cs
-    - 3DEngine.App/ISessionHost.cs
-    - 3DEngine.App/LocalSessionHost.cs
-    - 3DEngine.App/NativeThreeDEngine.cs
-    - 3DEngine.App/PhoneFiles.cs
-    - 3DEngine.App/ProjectFiles.cs
-    - 3DEngine.App/Ui/DesktopUi.cs
-    - 3DEngine.App/Ui/DesktopUi.Command.cs
-    - 3DEngine.App/Ui/DesktopUi.Part.cs
-    - 3DEngine.App/Ui/PanelAction.cs
-    - 3DEngine.App/WindowDispatch.cs
-    - 3DEngine.App/StlOpening.cs
-    - 3DEngine.Android/MainActivity.cs
-    - 3DEngine.ImageTests/StlOpeningTests.cs
-    - 3DEngine.ImageTests/PhoneFilesTests.cs
-    - 3DEngine.ImageTests/DesktopDocumentTests.cs
-    - 3DEngine.ImageTests/PhoneLifecycleTests.cs
+    - Client.Android/PhoneHost.cs
+    - Client.App/ISessionHost.cs
+    - Client.App/LocalSessionHost.cs
+    - Client.App/SessionScreen.cs
+    - Client.App/PhoneFiles.cs
+    - Client.App/ProjectFiles.cs
+    - Client.App/Ui/WindowUi.cs
+    - Client.App/Ui/WindowUi.Command.cs
+    - Client.App/Ui/WindowUi.Part.cs
+    - Client.App/Ui/PanelAction.cs
+    - Client.App/WindowDispatch.cs
+    - Client.App/StlOpening.cs
+    - Client.Android/MainActivity.cs
+    - Client.App.Tests/StlOpeningTests.cs
+    - Client.App.Tests/PhoneFilesTests.cs
+    - Client.App.Tests/DesktopDocumentTests.cs
+    - Client.App.Tests/PhoneLifecycleTests.cs
     - docs/adr/0102-a-project-in-any-folder.md
     - docs/adr/README.md
     - docs/android-test-sheet.md
@@ -39,11 +39,11 @@ writes:
     - eng/test-floor.txt
     - tasks/TASK-0636-the-reject-tap-is-not-reproduced.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Api.Http/**
-    - Engine.Kernel/**
-    - Engine.Core/**
-    - 3DEngine.Core/**
+    - Design.Contracts/**
+    - Design.Api.Http/**
+    - Design.Kernel/**
+    - Design.Core/**
+    - Client.Core/**
 ---
 
 # TASK-0508 — The phone opens and saves a project file through the document picker of Android
@@ -76,7 +76,7 @@ A person opens a project file from a folder of the phone, changes it, saves it, 
 
 ## Scope (out)
 
-- A change of `Engine.Contracts`, of `Engine.Core`, of a command or of an event kind; no new diagnostic code.
+- A change of `Design.Contracts`, of `Design.Core`, of a command or of an event kind; no new diagnostic code.
 - Recent projects on the phone (Q3 A), a check of a change on another device (Q4 A), a share sheet, and a folder as a project.
 - The cause of R-0088 (four failed creates of the activity).
 

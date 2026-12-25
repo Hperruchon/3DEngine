@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0073']
 amended-by: ['0219']
 affects:
-  - 3DEngine.Android/MainActivity.cs
-  - 3DEngine.Android/PhoneHost.cs
-  - 3DEngine.App/SessionTurns.cs
+  - Client.Android/MainActivity.cs
+  - Client.Android/PhoneHost.cs
+  - Client.App/SessionTurns.cs
 enforced-by: eng/android/smoke-emulator.sh
 ---
 

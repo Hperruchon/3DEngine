@@ -9,18 +9,18 @@ superseded-by: []
 amends: ['0110', '0111', '0112', '0113']
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/Rotation.cs
-  - Engine.Core/Commands/RotateCommandHandler.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Tests/Commands/RotateCommandTests.cs
-  - 3DEngine.App/ProposedValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/AcceptHold.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/PendingChipTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
-enforced-by: Engine.Tests/Commands/RotateCommandTests.cs
+  - Design.Contracts/Geometry/Rotation.cs
+  - Design.Core/Commands/RotateCommandHandler.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Tests/Commands/RotateCommandTests.cs
+  - Client.App/ProposedValues.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/AcceptHold.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/PendingChipTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
 
 # ADR-0114 — A turn refuses a quaternion of very small parts, a proposal shows an angle in degrees, and an accept holds less

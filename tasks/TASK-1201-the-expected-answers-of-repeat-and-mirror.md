@@ -9,7 +9,7 @@ governed-by: [0173, 0289, 0290]
 writes:
   create:
     - tasks/TASK-1201-the-expected-answers-of-repeat-and-mirror.md
-    - Engine.Tests/Repeat/Cases/repeat.json
+    - Design.Tests/Repeat/Cases/repeat.json
   modify:
     - tasks/TASK-1201-the-expected-answers-of-repeat-and-mirror.md
     - docs/CURRENT-STATE.md
@@ -19,11 +19,11 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
-    - Engine.Tests/Repeat/Cases/repeat.json
+    - Design.Tests/Repeat/Cases/repeat.json
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - Engine.Kernel/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Design.Kernel/**
 ---
 
 # TASK-1201 — The expected answers of repeat and mirror exist before their code
@@ -42,7 +42,7 @@ One file holds each case of milestone 6, with its given values, its answer and t
 
 ## Scope (in)
 
-- `Engine.Tests/Repeat/Cases/repeat.json`: the cases M6-1 to M6-21, with the names REP-1 to REP-21.
+- `Design.Tests/Repeat/Cases/repeat.json`: the cases M6-1 to M6-21, with the names REP-1 to REP-21.
 - A case for each rule of section 6.5 or of the packages that has numbers and no case.
 - Each number that a calculation gives, as an exact decimal or fraction where it has one.
 

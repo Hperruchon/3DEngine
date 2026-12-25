@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0212', '0228']
 amended-by: []
 affects:
-  - 3DEngine.App/JointArm.cs
-  - 3DEngine.App/FaceOnFaceArm.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.Place.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.ImageTests/RingShortcutTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-enforced-by: 3DEngine.ImageTests/RingShortcutTests.cs
+  - Client.App/JointArm.cs
+  - Client.App/FaceOnFaceArm.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.Place.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App.Tests/RingShortcutTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/RingToolsTests.cs
+enforced-by: Client.App.Tests/RingShortcutTests.cs
 notes: R38c. Row R38 (ADR-0213 item 13; the review of the owner on the PC, items 1 and 2) gives the two shortcuts; the owner took Q1 A and Q4 A on 2026-12-11.
 ---
 
@@ -77,4 +77,4 @@ here" are only in the command line.
 - 2026-12-11 · TASK-0545 · Accepted: the answers Q1 A and Q4 A of the owner of 2026-12-11. Amends ADR-0212 item 1 and ADR-0228
   item 4.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

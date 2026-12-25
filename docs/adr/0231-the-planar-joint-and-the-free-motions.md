@@ -9,29 +9,29 @@ superseded-by: []
 amends: ['0193']
 amended-by: []
 affects:
-  - Engine.Contracts/Joints/JointRecord.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Commands/AddJointCommand.cs
-  - Engine.Core/Commands/AddJointCommandHandler.cs
-  - Engine.Core/Commands/SetJointValueCommand.cs
-  - Engine.Core/Commands/SetJointValueCommandHandler.cs
-  - Engine.Core/Commands/JointResults.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Export/UrdfExport.cs
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - Engine.Core/Queries/CheckEnvelopeQueryHandler.cs
-  - Engine.Core/Queries/CheckPosesQueryHandler.cs
-  - Engine.Core/Queries/GetFreeMotionsQuery.cs
-  - Engine.Core/Queries/GetFreeMotionsQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - 3DEngine.App/SessionJoints.cs
-  - Engine.Tests/Commands/PlanarJointTests.cs
-  - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-enforced-by: Engine.Tests/Commands/PlanarJointTests.cs
+  - Design.Contracts/Joints/JointRecord.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Commands/AddJointCommand.cs
+  - Design.Core/Commands/AddJointCommandHandler.cs
+  - Design.Core/Commands/SetJointValueCommand.cs
+  - Design.Core/Commands/SetJointValueCommandHandler.cs
+  - Design.Core/Commands/JointResults.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Export/UrdfExport.cs
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
+  - Design.Core/Queries/CheckPosesQueryHandler.cs
+  - Design.Core/Queries/GetFreeMotionsQuery.cs
+  - Design.Core/Queries/GetFreeMotionsQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Client.App/SessionJoints.cs
+  - Design.Tests/Commands/PlanarJointTests.cs
+  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+enforced-by: Design.Tests/Commands/PlanarJointTests.cs
 notes: P11c2. C1 A of 2026-12-05, G5 A and G6 A of 2026-12-06 and ADR-0213 item 3 give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---
 

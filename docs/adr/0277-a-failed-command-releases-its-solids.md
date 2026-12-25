@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/IGeometryBackend.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Geometry/RecordingBackend.cs
-  - Engine.Core/Geometry/InProcessMeshBackend.cs
-  - Engine.Core/Geometry/NullGeometryBackend.cs
-  - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-enforced-by: Engine.Tests/Commands/ReleaseOnFailureTests.cs
+  - Design.Contracts/Geometry/IGeometryBackend.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Geometry/RecordingBackend.cs
+  - Design.Core/Geometry/InProcessMeshBackend.cs
+  - Design.Core/Geometry/NullGeometryBackend.cs
+  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+enforced-by: Design.Tests/Commands/ReleaseOnFailureTests.cs
 notes: Phase P0.249, TASK-0617. Finding E21 of the codebase review of 2026-10-04 (R-0033). The owner, 2026-12-20, Q3 A.
 ---
 
@@ -32,7 +32,7 @@ E21 of the codebase review of 2026-10-04, R-0033). The backend of the session th
 `E-GEOM-NATIVE-OP`, because the handle of its result is in use. `IGeometryBackend` had no way to free one solid.
 
 The owner chose on 2026-12-20 (answer Q3 A) a release method on `IGeometryBackend`, with an ADR, and a release by the session
-of each solid of a handler that fails. This is a change of the public shape of `Engine.Contracts`; the answer of the owner
+of each solid of a handler that fails. This is a change of the public shape of `Design.Contracts`; the answer of the owner
 approves it.
 
 ## Decision
@@ -43,7 +43,7 @@ approves it.
 2. **The view of the bus.** For each command the bus gives the handler a `RecordingBackend`, a view of its backend. Each
    operation that makes a solid (a first parameter `BodyHandle` and no value) goes to the backend, and on success the view
    records its handle. Each other capability is the capability of the backend. `ReleaseOnFailureTests` holds that the view
-   implements each interface of `Engine.Contracts.Geometry` with such an operation.
+   implements each interface of `Design.Contracts.Geometry` with such an operation.
 3. **The release by the bus.** When the command does not commit, the bus frees each recorded handle, the last one first: on a
    rejection by the handler, a cancellation, a refusal of the bus after the handler (an instance consumed, a failed write of
    the log), and an exception that leaves the bus. From the call of the commit or of the move of the history on, the solids

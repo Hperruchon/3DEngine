@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0017', '0027', '0030']
 amended-by: ['0208']
 affects:
-  - 3DEngine.Android/**
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine/DesktopEngineHost.cs
-  - 3DEngine.Vulkan/3DEngine.Vulkan.csproj
+  - Client.Android/**
+  - Client.Desktop/DesktopSession.cs
+  - Client.Desktop/DesktopHost.cs
+  - Client.Vulkan/Client.Vulkan.csproj
   - eng/cimgui-native/**
   - .github/workflows/build-manifold-native.yml
-enforced-by: Engine.Tests/Governance/DependencyDirectionGateTests.cs
+enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 
 # ADR-0061 — Android is a platform of the program, with the person on the phone and no surface
@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 On 2026-09-23 the owner answered "yes" to Android (`e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`, line 530).
 Register entry R-0020 recorded the answer as a question: the platform list needed a study before objective 8 changed.
 On 2026-11-05 the owner gave the Android order: Android becomes a requirement, with eight decisions and the phases a to g.
-A feasibility analysis of 2026-11-05 found no blocker in `Engine.*`. The blockers are in the host and in the native
+A feasibility analysis of 2026-11-05 found no blocker in `Design.*`. The blockers are in the host and in the native
 libraries.
 
 The order requires a check of each library fact on disk before this record. The check of 2026-11-05 read the packages
@@ -58,11 +58,11 @@ No fact is false in a way that blocks the order.
 3. **The Vulkan floor.** Vulkan 1.3 stays the floor. This record does not lower it.
 4. **The agent surface.** The first Android version mounts no HTTP surface and no WebSocket surface. The person on the
    phone sends the same commands through the `CommandBus` of the same process. Anti-objective 7 holds: each capability
-   on the phone is a command or a query of `Engine.Core`, and the surface of the desktop host gives each one to an
+   on the phone is a command or a query of `Design.Core`, and the surface of the desktop host gives each one to an
    agent. The phone adds no capability that only a person can operate. An embedded server on the phone, or the phone as
    a client of a computer, needs a new decision of the owner.
 5. **The SDL binding.** `ppy.SDL3-CS` replaces `Alimer.Bindings.SDL` on each platform. It amends ADR-0017 item 4: the
-   file `3DEngine.Vulkan/3DEngine.Vulkan.csproj` holds the only pin of `ppy.SDL3-CS`. The pin is 2026.1002.1, whose
+   file `Client.Vulkan/Client.Vulkan.csproj` holds the only pin of `ppy.SDL3-CS`. The pin is 2026.1002.1, whose
    native library is SDL 3.5.0 (register entry R-0054). No program ships a file of 32-bit x86 from the package
    (`CLAUDE.md`, determinism rule 5).
 6. **Dear ImGui.** The managed `ImGui.NET` 1.91.6.1 stays. This repository builds the native cimgui of the same version,
@@ -107,6 +107,6 @@ owner is the only tester on a real device.
 - 2026-11-05 · TASK-0193 · Accepted with the Android order and the standing order of the owner of 2026-11-05. The
   order answers the questions of this record in advance with the recommended option.
 - 2026-11-05 · TASK-0194 · R14b applies item 9: the host owns the session (`DesktopSession`), the surface mounts on it
-  with the new form of `AddEngineSurface`, and an open stays in the same process. This amends ADR-0030 item 4.
+  with the new form of `AddDesignSurface`, and an open stays in the same process. This amends ADR-0030 item 4.
 - 2026-12-04 · TASK-0512 · ADR-0208 amends item 1: objective 8 and anti-objective 16 name the four platforms that the pipeline
   and the phone prove (finding C2 of the council of 2026-12-04).

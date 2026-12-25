@@ -30,19 +30,19 @@ writes:
     - docs/templates.md
     - .ignore
     - CLAUDE.md
-    - 3DEngine.ImageTests/MixImageTests.cs
-    - 3DEngine.ImageTests/ShelfLoopWindowTests.cs
-    - Engine.Tests/Assembly/BookcaseCase.cs
-    - Engine.Tests/Assembly/BookcaseCaseTests.cs
-    - Engine.Tests/Assembly/LampSupportCase.cs
-    - Engine.Tests/Assembly/RobotPartsProbeTests.cs
-    - Engine.Tests/Scenarios/ScenarioFixtures.cs
-    - Engine.Tests/Governance/AdrGateTests.cs
-    - Engine.Tests/Governance/CodebaseReviewGateTests.cs
-    - Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
-    - Engine.Tests/Governance/TaskGovernanceGateTests.cs
-    - Engine.Tests/Governance/WriteSetGateTests.cs
-    - Engine.Tests/Governance/WriteSetJudgeTests.cs
+    - Client.App.Tests/MixImageTests.cs
+    - Client.App.Tests/ShelfLoopWindowTests.cs
+    - Design.Tests/Assembly/BookcaseCase.cs
+    - Design.Tests/Assembly/BookcaseCaseTests.cs
+    - Design.Tests/Assembly/LampSupportCase.cs
+    - Design.Tests/Assembly/RobotPartsProbeTests.cs
+    - Design.Tests/Scenarios/ScenarioFixtures.cs
+    - Design.Tests/Governance/AdrGateTests.cs
+    - Design.Tests/Governance/CodebaseReviewGateTests.cs
+    - Design.Tests/Governance/ObjectiveReferenceGateTests.cs
+    - Design.Tests/Governance/TaskGovernanceGateTests.cs
+    - Design.Tests/Governance/WriteSetGateTests.cs
+    - Design.Tests/Governance/WriteSetJudgeTests.cs
     - eng/test-floor.txt
   forbid:
     - docs/CHARTER.md

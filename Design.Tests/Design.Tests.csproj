@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.5" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <!-- The C# compiler, which DeterminismCallGateTests uses to bind each call (TASK-0066). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Design.Contracts\Design.Contracts.csproj" />
+    <ProjectReference Include="..\Design.Core\Design.Core.csproj" />
+    <ProjectReference Include="..\Design.Cli\Design.Cli.csproj" />
+    <ProjectReference Include="..\Design.Api.Http\Design.Api.Http.csproj" />
+    <!-- The program design-api-http, for WebApplicationFactory<Program> and the process tests (TASK-0038). -->
+    <ProjectReference Include="..\Design.Api.Http.Server\Design.Api.Http.Server.csproj" />
+    <ProjectReference Include="..\Design.Geometry.Manifold\Design.Geometry.Manifold.csproj" />
+    <!-- The judge of the write set (TASK-0053): the gates read the task files with its reader. -->
+    <ProjectReference Include="..\eng\write-set-check\WriteSetCheck.csproj" />
+    <ProjectReference Include="..\Design.Kernel\Design.Kernel.csproj" />
+  </ItemGroup>
+
+</Project>

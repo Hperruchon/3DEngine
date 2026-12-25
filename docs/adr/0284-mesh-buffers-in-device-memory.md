@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.Vulkan/GpuBuffer.cs
-  - 3DEngine.Vulkan/GpuMesh.cs
-  - 3DEngine/DesktopSurface.cs
-  - 3DEngine/DesktopEngineHost.cs
-  - 3DEngine.ImageTests/DeviceMemoryTests.cs
-enforced-by: 3DEngine.ImageTests/DeviceMemoryTests.cs
+  - Client.Vulkan/GpuBuffer.cs
+  - Client.Vulkan/GpuMesh.cs
+  - Client.Desktop/DesktopSurface.cs
+  - Client.Desktop/DesktopHost.cs
+  - Client.App.Tests/DeviceMemoryTests.cs
+enforced-by: Client.App.Tests/DeviceMemoryTests.cs
 notes: Phase P0.264, TASK-0632. Finding V15 of the codebase review of 2026-10-13; the owner, 2026-12-20, answer 9 A.
 ---
 

@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: ['0242']
 affects:
-  - 3DEngine/**
-  - 3DEngine.App/**
+  - Client.Desktop/**
+  - Client.App/**
 enforced-by: UNENFORCED (accepted risk)
 notes: No render host wires the projection yet.
 ---
@@ -104,7 +104,7 @@ User-settings persistence (theme, last-opened project, recent files, panel layou
 ## Validation rules
 
 1. Code review checklist item: "For each new client-side field, does it satisfy all four conditions? If not, where is the corresponding command?"
-2. CI dependency check (already in ADR 0004): client assemblies must not reference `Engine.Core` or `Engine.Kernel.*`. This catches the worst violations structurally.
+2. CI dependency check (already in ADR 0004): client assemblies must not reference `Design.Core` or `Design.Kernel.*`. This catches the worst violations structurally.
 3. A client may **read** Document state via the API, but may **not** maintain a parallel mutable copy that drifts from event-driven updates. Local caches must be invalidated on `command.applied` for affected entities.
 4. No client emits side effects to the Document except by `Apply(Command)`. Reviewers should reject "client computes X, then sends a command with X" patterns where X could be computed by the engine — push the computation into the command handler.
 

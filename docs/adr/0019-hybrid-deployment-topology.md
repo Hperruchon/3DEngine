@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: ['0024', '0223']
 affects:
-  - Engine.Api.Http/**
-  - Engine.Cli/**
-  - 3DEngine/**
-  - 3DEngine.App/**
-enforced-by: Engine.Tests/Http/DesktopSurfaceTests.cs
+  - Design.Api.Http/**
+  - Design.Cli/**
+  - Client.Desktop/**
+  - Client.App/**
+enforced-by: Design.Tests/Http/DesktopSurfaceTests.cs
 ---
 
 # ADR-0019 — The hybrid deployment topology
@@ -22,8 +22,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-ADR-0011 §1 makes `engine-api-http` the approved deployment, and it says: "There is no privileged
-in-process path that bypasses the API surface." ADR-0011 §4 sends the desktop host `3DEngine` to that
+ADR-0011 §1 makes `design-api-http` the approved deployment, and it says: "There is no privileged
+in-process path that bypasses the API surface." ADR-0011 §4 sends the desktop host `Client.Desktop` to that
 server through HTTP.
 
 The product is a desktop CAD application for one person. For that product, ADR-0011 has three costs:
@@ -54,32 +54,32 @@ Two facts make the hybrid possible with no new rule for authority:
 2. **No privileged lane.** Each change from the desktop is a command. It goes through the same
    validation, the same log and the same events as a command from an agent. The desktop gets no
    command, no query and no event that the surface does not give to each other client. It receives
-   the events of its session in its own process through `EngineHost.Subscribe`, the same events that
+   the events of its session in its own process through `DesignHost.Subscribe`, the same events that
    `/events` gives (ADR-0024).
-3. **One surface library.** The HTTP and WebSocket surface of `Engine.Api.Http` becomes a library
+3. **One surface library.** The HTTP and WebSocket surface of `Design.Api.Http` becomes a library
    that a host mounts on a session. The desktop host mounts it, so that an agent works live on the
-   document that the person sees. The library references only `Engine.Core` and `Engine.Contracts`.
+   document that the person sees. The library references only `Design.Core` and `Design.Contracts`.
    (Corrected 2026-10-11, TASK-0038: this item said "as the project does today", which was false;
-   the project also referenced `Engine.Geometry.Manifold`, because it was the composition root. The
-   program `Engine.Api.Http.Server` now holds that reference, and `DependencyDirectionGateTests`
+   the project also referenced `Design.Geometry.Manifold`, because it was the composition root. The
+   program `Design.Api.Http.Server` now holds that reference, and `DependencyDirectionGateTests`
    holds the rule.)
-4. **The server stays.** `engine-api-http` becomes a small program that creates a session and mounts
+4. **The server stays.** `design-api-http` becomes a small program that creates a session and mounts
    the same library. It serves headless work: continuous integration, scripts, and a shared server
    later. Its lifecycle stays independent of each client.
 5. **The loopback address only.** The desktop listens on the loopback address only. A record for
    authentication must exist before the surface listens on a network.
 6. **The session ends with the desktop.** When the person closes the desktop host, its surface
-   stops. An agent that must continue uses `engine-api-http`.
+   stops. An agent that must continue uses `design-api-http`.
 7. **Embedded mode.** A host may hold the engine in its own process with no HTTP surface when three
    conditions hold: the engine has one client only, no other process must observe the engine, and no
-   state must survive between two invocations. The command line `Engine.Cli` is that host: each
+   state must survive between two invocations. The command line `Design.Cli` is that host: each
    invocation creates a new session, runs one command or one query, and ends. It stays the approved
-   test client (ADR-0002). A command line that talks to a running `engine-api-http` is permitted
+   test client (ADR-0002). A command line that talks to a running `design-api-http` is permitted
    later, and the embedded command line then stays for the tests.
-8. **Engine code knows nothing about topology.** `Engine.Contracts` and `Engine.Core` know nothing
+8. **Engine code knows nothing about topology.** `Design.Contracts` and `Design.Core` know nothing
    about HTTP, processes or hosts. The host chooses the topology. No mode flag, no compile-time switch
-   and no feature toggle in `Engine.*` tells one topology from another. `DependencyDirectionGateTests`
-   holds that `Engine.Core` references `Engine.Contracts` only.
+   and no feature toggle in `Design.*` tells one topology from another. `DependencyDirectionGateTests`
+   holds that `Design.Core` references `Design.Contracts` only.
 
 ## Consequences
 
@@ -88,10 +88,10 @@ no round trip. An agent sees the document that the person sees, and each of its 
 the view of the person through the same events. One library holds the surface, so one set of tests
 covers the desktop and the server.
 
-**Bad:** `Engine.Api.Http` must split into a library and a program. The desktop process holds a
+**Bad:** `Design.Api.Http` must split into a library and a program. The desktop process holds a
 network listener, and a defect in the surface can stop the program of the person. A crash of the
 desktop ends the live session of each agent. Several people cannot share one live document in this
-mode. They need `engine-api-http`, and a record for authentication must come first.
+mode. They need `design-api-http`, and a record for authentication must come first.
 
 **Next:** TASK-0038 split the surface into a library and a program. TASK-0054 mounted the library in
 the desktop host. The dependency rules in `CLAUDE.md` and `DependencyDirectionGateTests` changed in
@@ -103,11 +103,11 @@ named a section of `CLAUDE.md` that does not exist (finding E57 of the review of
 ## History
 
 - 2026-10-12 · TASK-0071 · ADR-0024 amends item 2: a host receives the events of its session through
-  `EngineHost.Subscribe`.
+  `DesignHost.Subscribe`.
 - 2026-10-27 · TASK-0040 · This record supersedes ADR-0011, which moves to `docs/adr/archive/`. Items 7
   and 8 hold the parts of ADR-0011 that stayed in force: embedded mode and the command line (its §2 and
   §5), and engine code that knows nothing about topology (its §3). Item 5 no longer names ADR-0011.
-  `affects` gains `Engine.Cli/**` from ADR-0011.
+  `affects` gains `Design.Cli/**` from ADR-0011.
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 2: on the desktop each command of an agent from the surface goes to the
   fork of the agent, and only the accept of the person changes the Document. Each consumer keeps the same commands, queries
   and events (ADR-0223 item 5).

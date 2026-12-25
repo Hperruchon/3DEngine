@@ -9,12 +9,12 @@ governed-by: [0289, 0291]
 writes:
   create:
     - tasks/TASK-0651-answers-of-the-hollow.md
-    - Engine.Tests/Hollow/Cases/hollow.json
-    - Engine.Tests/Hollow/Cases/walls.json
-    - Engine.Tests/Hollow/Cases/refusals.json
+    - Design.Tests/Hollow/Cases/hollow.json
+    - Design.Tests/Hollow/Cases/walls.json
+    - Design.Tests/Hollow/Cases/refusals.json
   modify:
     - tasks/TASK-0651-answers-of-the-hollow.md
-    - Engine.Tests/Hollow/Cases/**
+    - Design.Tests/Hollow/Cases/**
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
@@ -23,9 +23,9 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
-    - Engine.Kernel/**
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Kernel/**
 ---
 
 # TASK-0651 — The expected answers of milestone 4, hollow a part
@@ -39,7 +39,7 @@ writes the code of B4.1 to B4.4. That second agent cannot change them: the folde
 
 ## Goal
 
-Each number that the rows B4.1 to B4.4 must meet is in `Engine.Tests/Hollow/Cases/`, with its calculation.
+Each number that the rows B4.1 to B4.4 must meet is in `Design.Tests/Hollow/Cases/`, with its calculation.
 
 ## Scope
 
@@ -57,7 +57,7 @@ Out: the code, the tests that read the files, the words of the window.
 
 Text for the ledger:
 
-The expected answers of milestone 4 are in `Engine.Tests/Hollow/Cases/`: 65 cases in three files. `hollow.json` has 19 hollow bodies
+The expected answers of milestone 4 are in `Design.Tests/Hollow/Cases/`: 65 cases in three files. `hollow.json` has 19 hollow bodies
 and 10 changes. `walls.json` has 6 answers on flat walls and 8 outside rounds after the hollow. `refusals.json` has 22 refusals.
 Each case has its row, its calculation and one planted error. The bodies and the changes also have their place in space. A second agent
 calculated the first set of numbers again from the sheet: it found 32,992 mm³ and 1.586 mm, and no number was different. The volumes

@@ -14,7 +14,7 @@ writes:
     - eng/judges/get.js
     - eng/judges/check.js
     - eng/judges/cases/get-and-check.js
-    - Engine.Tests/Pipeline/JudgeToolTests.cs
+    - Design.Tests/Pipeline/JudgeToolTests.cs
   modify:
     - tasks/TASK-1200-the-pins-of-the-three-judges.md
     - docs/CURRENT-STATE.md
@@ -34,11 +34,11 @@ writes:
     - eng/judges/judges.json
     - eng/quick-check/slow-tests.txt
     - eng/test-floor.txt
-    - Engine.Tests/Pipeline/JudgeToolTests.cs
+    - Design.Tests/Pipeline/JudgeToolTests.cs
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - Engine.Kernel/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Design.Kernel/**
 ---
 
 # TASK-1200 — The three programs that check our numbers have a pin, a checked download and a check of what is on the PC

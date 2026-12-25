@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: ['0058', '0181']
 affects:
-  - Engine.Kernel/**
-enforced-by: Engine.Tests/Kernel/PlanarSubtractTests.cs (TASK-0183 creates it)
+  - Design.Kernel/**
+enforced-by: Design.Tests/Kernel/PlanarSubtractTests.cs (TASK-0183 creates it)
 ---
 
 # ADR-0057 — The exact planar subtract of the owned kernel, with the provenance of each face
@@ -30,14 +30,14 @@ slices. On 2026-11-05 the owner answered four questions:
 
 - **The first slice.** The boolean first: the planar subtract of the owned kernel, with the exact 3D predicate. The
   identity of each face comes from the result.
-- **The project.** A new project `Engine.Kernel`, which no backend and no client reaches.
+- **The project.** A new project `Design.Kernel`, which no backend and no client reaches.
 - **The curved sides.** The flat facets of one arc or one circle of a profile (ADR-0040) are one named face.
 - **The references.** The datums of ADR-0051 and the references of ADR-0052 do not change in the first slice.
 
 ## Decision
 
-1. **The project.** `Engine.Kernel` is a library of managed code that references no project and no package. In K4a no
-   project of the engine referenced it; `Engine.Tests` does. Since K4b (ADR-0058 item 1) `Engine.Core` references it,
+1. **The project.** `Design.Kernel` is a library of managed code that references no project and no package. In K4a no
+   project of the engine referenced it; `Design.Tests` does. Since K4b (ADR-0058 item 1) `Design.Core` references it,
    and no other project of the engine does. The dependency gate holds it in the class of the kernel,
    and the determinism gate reads it as a project of the path of the log.
 2. **The numbers.** Each coordinate, each plane and each value of the kernel is an exact rational of two `BigInteger`
@@ -94,7 +94,7 @@ slices. On 2026-11-05 the owner answered four questions:
 ## History
 
 - 2026-11-05 · TASK-0183 · Accepted with the four answers of the owner of 2026-11-05.
-- 2026-11-05 · TASK-0184 · ADR-0058 item 1 amends item 1: `Engine.Core` references the kernel.
+- 2026-11-05 · TASK-0184 · ADR-0058 item 1 amends item 1: `Design.Core` references the kernel.
 - 2026-11-21 · TASK-0433 · ADR-0181 item 5 amends item 9: the kernel gives the union and the intersection, in the steps of
   csg.js, as the subtract of item 5.
 - 2026-11-21 · TASK-0445 · Item 10: the cut of a solid by a plane with a cap, for finding E222 and the section of

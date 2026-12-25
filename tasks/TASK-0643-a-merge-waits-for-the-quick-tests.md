@@ -14,17 +14,17 @@ writes:
     - eng/quick-check/quick-check.js
     - eng/quick-check/readers.txt
     - eng/quick-check/slow-tests.txt
-    - Engine.Tests/Pipeline/QuickCheckTests.cs
+    - Design.Tests/Pipeline/QuickCheckTests.cs
   modify:
     - tasks/TASK-0643-a-merge-waits-for-the-quick-tests.md
     - .github/PULL_REQUEST_TEMPLATE.md
     - .github/workflows/ci.yml
     - CLAUDE.md
-    - Engine.Tests/Governance/OneSystemListTests.cs
-    - Engine.Tests/Governance/WriteSetJudgeTests.cs
-    - Engine.Tests/OneSystem.cs
-    - Engine.Tests/Pipeline/QuickCheckTests.cs
-    - Engine.Tests/Pipeline/TestStepTests.cs
+    - Design.Tests/Governance/OneSystemListTests.cs
+    - Design.Tests/Governance/WriteSetJudgeTests.cs
+    - Design.Tests/OneSystem.cs
+    - Design.Tests/Pipeline/QuickCheckTests.cs
+    - Design.Tests/Pipeline/TestStepTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0074-the-probe-of-determinism-is-in-the-engine.md
@@ -48,8 +48,8 @@ writes:
     - eng/repo-gates/Program.cs
     - eng/test-floor.txt
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-0643 — A merge waits for the quick check of the PC, and GitHub runs each test after the merge

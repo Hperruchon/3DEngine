@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0033', '0035', '0036', '0051']
 amended-by: []
 affects:
-  - Engine.Core/Commands/AddSketchReferenceCommand.cs
-  - Engine.Core/Commands/AddSketchReferenceCommandHandler.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-enforced-by: Engine.Tests/Sketch/SketchReferenceTests.cs (TASK-0167 creates it)
+  - Design.Core/Commands/AddSketchReferenceCommand.cs
+  - Design.Core/Commands/AddSketchReferenceCommandHandler.cs
+  - Design.Core/Sketch/DatumResolver.cs
+enforced-by: Design.Tests/Sketch/SketchReferenceTests.cs (TASK-0167 creates it)
 ---
 
 # ADR-0052 — The edges and the vertices of a feature as references in a sketch
@@ -78,7 +78,7 @@ recommended answer:
    gets the fault `W-SKETCH-REFERENCE-FAILED`, and the edit applies; a reference that resolves again loses its fault.
    A projected point that is not finite does not resolve. The warning comes when the fault is new or changes; a fault
    that stays gives no new warning, and the record shows it.
-9. **The contract.** `Engine.Contracts/Sketch/SketchRecord.cs` gains `SketchReference` and `SketchRecord.References`.
+9. **The contract.** `Design.Contracts/Sketch/SketchRecord.cs` gains `SketchReference` and `SketchRecord.References`.
    No event kind changes: a change of a reference is a `sketch.changed`. `GetSketch` gives the references.
 10. **Determinism.** The carrier, the moves and the projection use `+ - * / sqrt` only. The log of the determinism hash
     of P0.67 gains a reference to an edge of the extrude on the side of a slanted line, and an edit of its base.
@@ -90,7 +90,7 @@ recommended answer:
 - A person or an agent can put a point at a distance from an edge of the part, and the point follows an edit of the
   part.
 - A sketch can show lines that are not part of its profile. Until K0i the desktop draws them as the other lines.
-- A public shape of `Engine.Contracts` changes: a record and a member of the record of a sketch.
+- A public shape of `Design.Contracts` changes: a record and a member of the record of a sketch.
 
 ## History
 

@@ -9,40 +9,40 @@ superseded-by: []
 amends: ['0037', '0112', '0126', '0157']
 amended-by: ['0193']
 affects:
-  - Engine.Contracts/BodyPlacement.cs
-  - Engine.Contracts/BodyRecord.cs
-  - Engine.Core/Placements.cs
-  - Engine.Core/Commands/PlaceBodyCommand.cs
-  - Engine.Core/Commands/PlaceBodyCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Sketch/FeatureGraph.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Commands/TranslateCommandHandler.cs
-  - Engine.Core/Commands/RotateCommandHandler.cs
-  - Engine.Core/Commands/SubtractCommandHandler.cs
-  - Engine.Core/Commands/BooleanStep.cs
-  - Engine.Core/Queries/GetTessellationQueryHandler.cs
-  - Engine.Core/Queries/GetBoundingBoxQueryHandler.cs
-  - Engine.Core/Queries/GetFacesQueryHandler.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/CutMass.cs
-  - Engine.Core/Queries/GetBodyInfoQuery.cs
-  - Engine.Core/Queries/GetBodyInfoQueryHandler.cs
-  - Engine.Core/Queries/GetBodiesQueryHandler.cs
-  - Engine.Core/Export/StlExport.cs
-  - Engine.Core/Preview/PreviewDifferences.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-  - 3DEngine.App/SessionBodies.cs
-  - 3DEngine.App/SectionView.cs
-  - 3DEngine.App/ProposalPreview.cs
-  - Engine.Tests/Commands/PlaceBodyTests.cs
-enforced-by: Engine.Tests/Commands/PlaceBodyTests.cs
+  - Design.Contracts/BodyPlacement.cs
+  - Design.Contracts/BodyRecord.cs
+  - Design.Core/Placements.cs
+  - Design.Core/Commands/PlaceBodyCommand.cs
+  - Design.Core/Commands/PlaceBodyCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Sketch/FeatureGraph.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Commands/TranslateCommandHandler.cs
+  - Design.Core/Commands/RotateCommandHandler.cs
+  - Design.Core/Commands/SubtractCommandHandler.cs
+  - Design.Core/Commands/BooleanStep.cs
+  - Design.Core/Queries/GetTessellationQueryHandler.cs
+  - Design.Core/Queries/GetBoundingBoxQueryHandler.cs
+  - Design.Core/Queries/GetFacesQueryHandler.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/CutMass.cs
+  - Design.Core/Queries/GetBodyInfoQuery.cs
+  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
+  - Design.Core/Queries/GetBodiesQueryHandler.cs
+  - Design.Core/Export/StlExport.cs
+  - Design.Core/Preview/PreviewDifferences.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+  - Client.App/SessionBodies.cs
+  - Client.App/SectionView.cs
+  - Client.App/ProposalPreview.cs
+  - Design.Tests/Commands/PlaceBodyTests.cs
+enforced-by: Design.Tests/Commands/PlaceBodyTests.cs
 notes: Phase P11.0, TASK-0474. The owner answered Q1 A on 2026-11-25 and Q1 to Q7 "All A" on 2026-11-27 (e4ded768:docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md).
 ---
 
@@ -106,7 +106,7 @@ answered "All A" on 2026-11-27.
      (item 5).
    - The plan of a preview counts a new placement as a new solid, and the window counts it as a new mesh, also in its section
      view.
-   `Engine.Tests/Commands/PlaceBodyTests.cs` holds one test of each reader: it builds one scene with a `Rotate` and a
+   `Design.Tests/Commands/PlaceBodyTests.cs` holds one test of each reader: it builds one scene with a `Rotate` and a
    `Translate`, and again with one `PlaceBody` of the same seven numbers, and the two answers must agree.
    Since TASK-0645 the tests of a section and of the mass of a cut compare with a known size or a formula.
 8. **The surface.** `body.created`, `body.changed` and the snapshot of `/events` give the member `placement`, an object of the

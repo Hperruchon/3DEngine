@@ -9,23 +9,23 @@ superseded-by: []
 amends: ['0153']
 amended-by: ['0164', '0165', '0167', '0168', '0169', '0171', '0179']
 affects:
-  - Engine.Core/Commands/AddSheetViewCommand.cs
-  - Engine.Core/Commands/AddSheetViewCommandHandler.cs
-  - Engine.Core/Commands/MoveSheetViewCommand.cs
-  - Engine.Core/Commands/MoveSheetViewCommandHandler.cs
-  - Engine.Core/Commands/RemoveSheetViewCommand.cs
-  - Engine.Core/Commands/RemoveSheetViewCommandHandler.cs
-  - Engine.Core/Commands/SheetResults.cs
-  - Engine.Core/Drawing/SheetLayout.cs
-  - Engine.Core/Drawing/ViewBreps.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Drawing/SheetViewTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Drawing/SheetViewTests.cs
+  - Design.Core/Commands/AddSheetViewCommand.cs
+  - Design.Core/Commands/AddSheetViewCommandHandler.cs
+  - Design.Core/Commands/MoveSheetViewCommand.cs
+  - Design.Core/Commands/MoveSheetViewCommandHandler.cs
+  - Design.Core/Commands/RemoveSheetViewCommand.cs
+  - Design.Core/Commands/RemoveSheetViewCommandHandler.cs
+  - Design.Core/Commands/SheetResults.cs
+  - Design.Core/Drawing/SheetLayout.cs
+  - Design.Core/Drawing/ViewBreps.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Drawing/SheetViewTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Drawing/SheetViewTests.cs
 ---
 
 # ADR-0155 — A view of a sheet has an exact frame, a scale and a place on the paper, and GetSheet gives its lines on the paper
@@ -76,12 +76,12 @@ and gave the same answer in the side session that prepared the plans of P10.3 an
 7. **No cache of the lines (Q7 A), and one B-Rep for each body (TASK-0446).** Each read computes the lines of each view. A
    test measured the read of three views of a sphere, with a register entry when it took more than 1 s, until TASK-0645. On the
    computer of the owner it took 4.6 s and 5.1 s, so register entry R-0069 held it. Since TASK-0446 the read keeps the B-Rep
-   of the solid of each body (`Engine.Core/Drawing/ViewBreps.cs`) for the views of the read and for the later reads. A B-Rep
+   of the solid of each body (`Design.Core/Drawing/ViewBreps.cs`) for the views of the read and for the later reads. A B-Rep
    is a function of the polygons of the solid only, and the read gives a kept B-Rep only to a solid with the same polygons,
    so a kept B-Rep is the B-Rep that a new build gives. The read drops the B-Rep of each body that it did not use, and keeps
    the B-Reps of the last 64 documents. A test counts the builds: one for the first read of three views, none for the
    next read. The read keeps no line.
-8. **No contract change.** The commands, the query and its result records are in `Engine.Core`. The record of a view is the
+8. **No contract change.** The commands, the query and its result records are in `Design.Core`. The record of a view is the
    record of ADR-0153 item 4.
 
 ## Consequences

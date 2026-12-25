@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: ['0115']
 affects:
-  - 3DEngine.App/SketchValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/SketchValueTests.cs
-enforced-by: 3DEngine.ImageTests/SketchValueTests.cs
+  - Client.App/SketchValues.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/SketchValueTests.cs
+enforced-by: Client.App.Tests/SketchValueTests.cs
 ---
 
 # ADR-0105 — The values of an active sketch show on its edges

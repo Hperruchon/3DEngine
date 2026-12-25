@@ -10,51 +10,51 @@ writes:
   create:
     - tasks/TASK-0648-a-gate-finds-what-nobody-uses.md
     - docs/adr/0292-a-gate-finds-what-nobody-uses.md
-    - Engine.Tests/Governance/UnusedGateTests.cs
-    - Engine.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Governance/UnusedGateTests.cs
+    - Design.Tests/Governance/unused-known-cases.txt
   modify:
     - tasks/TASK-0648-a-gate-finds-what-nobody-uses.md
-    - 3DEngine.App/NativeThreeDEngine.cs
-    - 3DEngine.App/PhoneFiles.cs
-    - 3DEngine.App/Ui/DesktopUi.Image.cs
-    - 3DEngine.App/Ui/DesktopUi.Remove.cs
-    - 3DEngine.App/Ui/DesktopUi.Sheet.cs
-    - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
-    - 3DEngine.App/Ui/DesktopUi.cs
-    - 3DEngine.App/Ui/SketchText.cs
-    - 3DEngine.App/WindowDispatch.cs
-    - 3DEngine.Core/Abstractions/IResourceCatalog.cs
-    - 3DEngine.Core/Abstractions/IThreeDEngine.cs
-    - 3DEngine.Core/Documentation/Architecture.md
-    - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-    - 3DEngine.Core/Models/Camera.cs
-    - 3DEngine.Core/Models/Entity.cs
-    - 3DEngine.Core/Models/Light.cs
-    - 3DEngine.Core/Models/MaterialDefinition.cs
-    - 3DEngine.Core/Models/MeshDefinition.cs
-    - 3DEngine.Core/Models/Scene.cs
-    - 3DEngine.Core/Models/TextureDefinition.cs
-    - 3DEngine.Core/Services/ResourceCatalog.cs
-    - 3DEngine.Core/Sketching/SketchTool.cs
-    - 3DEngine.ImageTests/PendingChipTests.cs
-    - 3DEngine.ImageTests/ShelfLoopWindowTests.cs
-    - 3DEngine.Vulkan/ImageRenderer.cs
-    - 3DEngine.Vulkan/Window.FileDialog.cs
-    - 3DEngine/Documentation/Architecture.md
+    - Client.App/SessionScreen.cs
+    - Client.App/PhoneFiles.cs
+    - Client.App/Ui/WindowUi.Image.cs
+    - Client.App/Ui/WindowUi.Remove.cs
+    - Client.App/Ui/WindowUi.Sheet.cs
+    - Client.App/Ui/WindowUi.SheetPage.cs
+    - Client.App/Ui/WindowUi.cs
+    - Client.App/Ui/SketchText.cs
+    - Client.App/WindowDispatch.cs
+    - Client.Core/Abstractions/IResourceCatalog.cs
+    - Client.Core/Abstractions/IThreeDEngine.cs
+    - Client.Core/Documentation/Architecture.md
+    - Client.Core/Gizmo/TranslateGizmo.cs
+    - Client.Core/Models/Camera.cs
+    - Client.Core/Models/Entity.cs
+    - Client.Core/Models/Light.cs
+    - Client.Core/Models/MaterialDefinition.cs
+    - Client.Core/Models/MeshDefinition.cs
+    - Client.Core/Models/Scene.cs
+    - Client.Core/Models/TextureDefinition.cs
+    - Client.Core/Services/ResourceCatalog.cs
+    - Client.Core/Sketching/SketchTool.cs
+    - Client.App.Tests/PendingChipTests.cs
+    - Client.App.Tests/ShelfLoopWindowTests.cs
+    - Client.Vulkan/ImageRenderer.cs
+    - Client.Vulkan/Window.FileDialog.cs
+    - Client.Desktop/Documentation/Architecture.md
     - CLAUDE.md
-    - Engine.Api.Http/WebSockets/Subscriber.cs
-    - Engine.Contracts/Document.cs
-    - Engine.Contracts/Requirements/RequirementRecord.cs
-    - Engine.Core/Exact/LengthTolerance.cs
-    - Engine.Core/Features/Dependants.cs
-    - Engine.Core/Geometry/RecordingBackend.cs
-    - Engine.Core/IdempotencyCache.cs
-    - Engine.Core/InMemoryEventSink.cs
-    - Engine.Core/Sketch/FeatureGraph.cs
-    - Engine.Geometry.Manifold/Native/ManifoldNative.cs
-    - Engine.Tests/Diagnostics/DiagnosticsScanner.cs
-    - Engine.Tests/Governance/RepositoryFiles.cs
-    - Engine.Tests/Hosting/DocumentWriteGateTests.cs
+    - Design.Api.Http/WebSockets/Subscriber.cs
+    - Design.Contracts/Document.cs
+    - Design.Contracts/Requirements/RequirementRecord.cs
+    - Design.Core/Exact/LengthTolerance.cs
+    - Design.Core/Features/Dependants.cs
+    - Design.Core/Geometry/RecordingBackend.cs
+    - Design.Core/IdempotencyCache.cs
+    - Design.Core/InMemoryEventSink.cs
+    - Design.Core/Sketch/FeatureGraph.cs
+    - Design.Geometry.Manifold/Native/ManifoldNative.cs
+    - Design.Tests/Diagnostics/DiagnosticsScanner.cs
+    - Design.Tests/Governance/RepositoryFiles.cs
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0009-3dengine-core-peer-render-kernel.md
@@ -102,12 +102,12 @@ the texts that this task corrects. The repository has no XAML. The calls of refl
 
 | Project | What left |
 |---|---|
-| `3DEngine.Core` | `IResourceCatalog`, `ResourceCatalog`, `MeshDefinition`, `MaterialDefinition`, `TextureDefinition`, `IThreeDEngine`, `Light`, `LightType`, `Scene.Lights`, `Entity.MaterialId`, `Entity.Id`, `Camera.UpAxis`, `SketchPicture.Empty`, one method `Unit` of `TranslateGizmo.View` |
-| `3DEngine.App` | `PhoneFiles.Folder`; in the window `OpenImagesLabel`, `SketchLineLabel`, `CloseRemoveCard`, `CloseSheetPad`, `KeepAligned`, `SheetProposalShown`, `SketchText.Rows` |
-| `3DEngine.Vulkan` | `ImageRenderer.Holds`, `Window.OpenFile` with one filter |
-| `Engine.Contracts` | `Document.HasSketch` (internal), `RequirementReference.Kinds` (ADR-0292, item 8) |
-| `Engine.Core` | `LengthTolerance.ReferenceLength`, `Dependants.Kinds`, `RecordingBackend.Made`, `IdempotencyCache.Capacity`, `InMemoryEventSink.Capacity`, `FeatureGraph.Creates` |
-| `Engine.Api.Http`, `Engine.Geometry.Manifold` | `Subscriber.IsLagged`, the import `manifold_meshgl64_num_tri` |
+| `Client.Core` | `IResourceCatalog`, `ResourceCatalog`, `MeshDefinition`, `MaterialDefinition`, `TextureDefinition`, `IThreeDEngine`, `Light`, `LightType`, `Scene.Lights`, `Entity.MaterialId`, `Entity.Id`, `Camera.UpAxis`, `SketchPicture.Empty`, one method `Unit` of `TranslateGizmo.View` |
+| `Client.App` | `PhoneFiles.Folder`; in the window `OpenImagesLabel`, `SketchLineLabel`, `CloseRemoveCard`, `CloseSheetPad`, `KeepAligned`, `SheetProposalShown`, `SketchText.Rows` |
+| `Client.Vulkan` | `ImageRenderer.Holds`, `Window.OpenFile` with one filter |
+| `Design.Contracts` | `Document.HasSketch` (internal), `RequirementReference.Kinds` (ADR-0292, item 8) |
+| `Design.Core` | `LengthTolerance.ReferenceLength`, `Dependants.Kinds`, `RecordingBackend.Made`, `IdempotencyCache.Capacity`, `InMemoryEventSink.Capacity`, `FeatureGraph.Creates` |
+| `Design.Api.Http`, `Design.Geometry.Manifold` | `Subscriber.IsLagged`, the import `manifold_meshgl64_num_tri` |
 | Tests | `ShelfWindow.Propose`, `DiagnosticsScanner.CodeStart`, `RepositoryFiles.ParseTask`, `PendingChipTests.Portrait` |
 
 `docs/design/registry.md` gives the removal of `IThreeDEngine` to P0.286. It leaves now, because nobody uses it.

@@ -9,22 +9,22 @@ superseded-by: []
 amends: ['0038']
 amended-by: ['0240', '0241']
 affects:
-  - 3DEngine.App/SessionJoints.cs
-  - 3DEngine.App/TurnHandle.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/SessionBodies.cs
-  - 3DEngine.App/Ui/DesktopUi.Joint.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/JointTurnTests.cs
-  - 3DEngine.ImageTests/JointTurnImageTests.cs
-enforced-by: 3DEngine.ImageTests/JointTurnTests.cs
-notes: Phase R23, TASK-0497. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Engine.Contracts or of Engine.Core.
+  - Client.App/SessionJoints.cs
+  - Client.App/TurnHandle.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/SessionBodies.cs
+  - Client.App/Ui/WindowUi.Joint.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/JointTurnTests.cs
+  - Client.App.Tests/JointTurnImageTests.cs
+enforced-by: Client.App.Tests/JointTurnTests.cs
+notes: Phase R23, TASK-0497. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts or of Design.Core.
 ---
 
 # ADR-0199 — A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits
@@ -45,7 +45,7 @@ its body and makes a new body with no joint (ADR-0193, "Bad"; R-0083), and the e
 joint (`E-JOINT-PLACED`).
 
 The standing order of the owner of 2026-11-28 answers the choices below with the recommended option. The record changes no file of
-`Engine.Contracts` and no file of `Engine.Core`.
+`Design.Contracts` and no file of `Design.Core`.
 
 ## Decision
 
@@ -111,7 +111,7 @@ The standing order of the owner of 2026-11-28 answers the choices below with the
   same pointer, as the gizmo does.
 - **`CheckTravel` with the value of the drag at each frame.** The travel goes from limit to limit, so the value of the drag does not
   change it, and one travel of the lamp case can take seconds (P0.202).
-- **A new handle in the intent layer of `3DEngine.Core`.** The task changes the window only, and one handle shows at a time.
+- **A new handle in the intent layer of `Client.Core`.** The task changes the window only, and one handle shows at a time.
 
 ## Consequences
 
@@ -137,7 +137,7 @@ joint meets another body. The log gets one `SetJointValue` for each drag, with n
   degree keeps the start value (item 4); and a first contact within `LimitDegrees` below the lower limit is the lower limit on
   the arc.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-14 · TASK-0553 · ADR-0240 amends item 1 (the joint gizmo on a held body), item 3 (the ring of a planar joint, and the
   handle Turn), item 6 (the travel is read again after a change of a shape, a place or a joint, V242) and item 7 (a slider and a
   planar joint get a drag, in millimetres).

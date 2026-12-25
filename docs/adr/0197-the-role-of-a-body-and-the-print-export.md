@@ -9,27 +9,27 @@ superseded-by: []
 amends: ['0048']
 amended-by: []
 affects:
-  - Engine.Contracts/BodyRecord.cs
-  - Engine.Core/Commands/SetBodyRoleCommand.cs
-  - Engine.Core/Commands/SetBodyRoleCommandHandler.cs
-  - Engine.Core/Commands/BooleanStep.cs
-  - Engine.Core/Commands/SubtractCommandHandler.cs
-  - Engine.Core/Commands/RotateCommandHandler.cs
-  - Engine.Core/Commands/TranslateCommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Export/StlExport.cs
-  - Engine.Core/Queries/GetBodyInfoQuery.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-  - Engine.Cli/Cli.cs
-  - Engine.Tests/Export/PrintExportTests.cs
-  - Engine.Tests/Http/HttpBodyNameScenarioTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Export/PrintExportTests.cs
+  - Design.Contracts/BodyRecord.cs
+  - Design.Core/Commands/SetBodyRoleCommand.cs
+  - Design.Core/Commands/SetBodyRoleCommandHandler.cs
+  - Design.Core/Commands/BooleanStep.cs
+  - Design.Core/Commands/SubtractCommandHandler.cs
+  - Design.Core/Commands/RotateCommandHandler.cs
+  - Design.Core/Commands/TranslateCommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Export/StlExport.cs
+  - Design.Core/Queries/GetBodyInfoQuery.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/ExportEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+  - Design.Cli/Cli.cs
+  - Design.Tests/Export/PrintExportTests.cs
+  - Design.Tests/Http/HttpBodyNameScenarioTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Export/PrintExportTests.cs
 notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
 ---
 
@@ -41,7 +41,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0126 items 6 and 7 ask for the role of a body (a part to print, a context volume, or excluded from an envelope) and for a print
 export: one STL file for each chosen part, in millimetres, after a check that its mesh is closed and has no degenerate triangle.
-The role is a new field of `BodyRecord`, so it changes the public shape of `Engine.Contracts`. The proposal
+The role is a new field of `BodyRecord`, so it changes the public shape of `Design.Contracts`. The proposal
 `e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md` gave the facts and the questions Q1 to Q5, and the owner
 answered "P14, all A" on 2026-11-28.
 
@@ -57,7 +57,7 @@ answered "P14, all A" on 2026-11-28.
    `print` for a record with no role.
 3. **The print export (Q3 A; amends ADR-0048).** `StlExport.Print` gives one binary STL file for each live body with the role
    `print`, in the order of the log, in millimetres, with its placement. The command line writes the files into a folder:
-   `engine export print <document.3de> <folder>` gives `{ folder, files, refused, warnings }`, and the exit code 1 when a part is
+   `design export print <document.3de> <folder>` gives `{ folder, files, refused, warnings }`, and the exit code 1 when a part is
    refused. The route `/export/stl?bodyId=<id>` gives the file of one part to print, so an agent asks for each part; a body with
    another role gives `E-EXPORT-NOT-PRINT` (new) and HTTP 422, and a body that is not live HTTP 404. With no `bodyId` the route
    gives each live body in one file with no check, as before.
@@ -69,7 +69,7 @@ answered "P14, all A" on 2026-11-28.
    and dots, starts with a letter or a digit, does not end with a dot or a space, and no other part to print has the same name
    with no regard to case; else the identifier of the body. So a file has the same name on each platform.
 6. **The order (Q5 A).** P14 is the role, the command and the export with its check, with this ADR and a test of each rule
-   (`Engine.Tests/Export/PrintExportTests.cs`). The 3MF export is a later row.
+   (`Design.Tests/Export/PrintExportTests.cs`). The 3MF export is a later row.
 
 ## Alternatives considered
 

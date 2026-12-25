@@ -10,7 +10,7 @@ amends: ['0214']
 amended-by: []
 affects:
   - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
-enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
+enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.217, TASK-0523. The owner answered "All A" to Q1 to Q7 of the first proposal, kept the joint at the current place (research question Q9 A, then "Yes, confirm J1"), and answered "All A" to C1 to C6 of the constraint proposal, all on 2026-12-05. Governance only. Each row opens its own ADR when it changes the Document, the contract or the surface, and that ADR amends the earlier ADRs that item 12 names. On 2026-12-06 the owner answered "All A" to G1 to G12 of the review of the roadmap; item 14 records them and amends ADR-0214 items 1 and 5.
 ---
 
@@ -71,7 +71,7 @@ another and one that is set with rule on it?"
 2. **A joint at the current place (Q2 A, research Q9 A).** `AddJoint` takes an option that keeps the placement of the child,
    for each kind: fixed, pivot and slider. The engine computes the frame of the child connector as
    child⁻¹ · parent · frame(parent connector) · motion · flip, with `Placements.Compose` and `Placements.Inverse`
-   (`Engine.Core/Placements.cs`), and nothing moves. The value of the joint is then its zero. The window shows the kind with
+   (`Design.Core/Placements.cs`), and nothing moves. The value of the joint is then its zero. The window shows the kind with
    the words "as placed": "Fixed as placed", "Pivot as placed", "Slider as placed". The joint stores an offset in the frame of
    the parent connector, whose origin is the centre of the area of the face (ADR-0193 item 2), and not the reason for the
    place. Today a resize of the parent moves nothing, because a joint reads its frames one time (R-0083). After row K32

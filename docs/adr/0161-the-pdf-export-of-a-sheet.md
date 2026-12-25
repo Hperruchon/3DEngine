@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: ['0165', '0169', '0179']
 affects:
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Cli/Cli.cs
-  - Engine.Cli/Usage.cs
-  - Engine.Tests/Export/PdfExportTests.cs
-enforced-by: Engine.Tests/Export/PdfExportTests.cs
+  - Design.Core/Export/PdfExport.cs
+  - Design.Api.Http/Endpoints/ExportEndpoint.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Cli/Cli.cs
+  - Design.Cli/Usage.cs
+  - Design.Tests/Export/PdfExportTests.cs
+enforced-by: Design.Tests/Export/PdfExportTests.cs
 ---
 
 # ADR-0161 — A sheet exports as one PDF file of version 1.4, from the read GetSheet, with arcs as Bézier curves within 0.001 mm
@@ -26,12 +26,12 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0118 item 2 gives the order of the export of a sheet: SVG, then DXF, then PDF. Row P10c of the roadmap: "The export of a
 sheet as PDF, for the documentation". ADR-0159 gives the SVG file and ADR-0160 the DXF file, from the same read GetSheet, each
-with a writer in `Engine.Core/Export`, a route and a command of the command line.
+with a writer in `Design.Core/Export`, a route and a command of the command line.
 
 Three facts limit the choice:
 
 - PDF has no arc. A path has straight lines and cubic Bézier curves only.
-- `DeterminismCallGateTests` refuses each trigonometric call in `Engine.Core`, so a curve must come from + − × ÷ and sqrt.
+- `DeterminismCallGateTests` refuses each trigonometric call in `Design.Core`, so a curve must come from + − × ÷ and sqrt.
 - A PDF file usually holds a date of creation, which makes two exports of one sheet differ.
 
 The codebase review of 2026-11-17 (section 5) gives the research. On 2026-11-17 the owner ordered "start the review, then
@@ -78,7 +78,7 @@ keeps the numbers of the read. The owner can change each one.
    with its digits in fixed notation when that text has an exponent; a negative zero and a number that is not finite are 0.
 8. **The surface.** `GET /export/pdf?sheetId=<id>` gives the file as `application/pdf`, 404 with `E-SHEET-NOT-FOUND` for a
    sheet that is not live, and 400 with `E-API-BAD-REQUEST` with no valid `sheetId`. The command line
-   `engine export pdf <document.3de> <file.pdf> --sheet <id> [--folder <path>]` writes the file and prints
+   `design export pdf <document.3de> <file.pdf> --sheet <id> [--folder <path>]` writes the file and prints
    `{ file, skipped, warnings }`; `pdf` with no `--sheet` is a usage error, as `svg` and `dxf` are.
 9. **Not in P10c.** An embedded font, a character outside WinAnsiEncoding, a page of more than one sheet, a layer of PDF, a
    dimension line and an arrow (R22d), a button of the desktop, and a sheet of an assembly.

@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0027', '0091', '0174']
 amended-by: ['0221']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Density.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.ImageTests/RowDensityTests.cs
-enforced-by: 3DEngine.ImageTests/RowDensityTests.cs
+  - Client.App/Ui/WindowUi.Density.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App.Tests/RowDensityTests.cs
+enforced-by: Client.App.Tests/RowDensityTests.cs
 ---
 
 # ADR-0175 — Compact rows of the structure view for a mouse or a pen, and the setting "Compact" or "For touch"

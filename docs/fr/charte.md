@@ -4,7 +4,7 @@ Ce texte est en vigueur depuis le 23 décembre 2026. Le tableau en bas montre le
 
 Si ce texte et le texte anglais (`docs/CHARTER.md`) ne disent pas la même chose, c’est ce texte français qui compte.
 
-« L’auteur » veut dire la personne qui dirige le projet. Demyr est le nom choisi pour l’app ; dans le code, elle s’appelle encore 3DEngine. La liste
+« L’auteur » veut dire la personne qui dirige le projet. Demyr est le nom choisi pour l’app. La liste
 de ce qui manque aux promesses 5, 8 et 9 est dans `docs/limits.md`, en anglais.
 
 ## But

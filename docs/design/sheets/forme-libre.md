@@ -493,22 +493,22 @@ Milestone 10 waits for boxes stop 2 (row B8.2). It waits for no print (Q78). Mil
 - C40 Loop. On the freed box with no pull, a loop at 0.5 of the edge from the side −x to the middle: 34 points, 32 faces, volume 263,664.3072 with no change. The same loop after C7: level 5, 65,536 triangles, added volume 13,645.91 in place of 12,404.06 (tolerance 0.1), and the skin at the pulled point goes from 8.000 to 9.000. The app shows this change before the person accepts. Fault: the loop is added with no word on the change.
 
 # PACKAGES
-1. 1. Measure Manifold, decision D1. Files: docs/adr, Engine.Geometry.Manifold/Native/ManifoldNative.cs, ManifoldGeometryBackend.cs, new Engine.Contracts/Geometry/IProvenanceOps.cs, Engine.Tests/Geometry. Add the calls reserve_ids, as_original, run_index, run_original_id, face_id, hull_pts, set_tolerance. Needs milestones 2 and 5. First step: one small test calls each new function on Windows, Linux, macOS and the emulator, before other work. (The library for Linux in the repository has all of them; the others were not looked at.) If one is missing on one system: D1 = the exact numbers of the kernel, section 12. Done when: 200 random cuts of a skin keep each exact vertex within 1e-7 mm, D1 holds the measured value, and the build log shows contraction off.
-2. 2. Expected answers, by another agent. Row B10.0 writes the answers of cases C20 to C27, C34 and C36. Files: Engine.Tests/FreeForm/Cases/, docs. Cases C1 to C19, C28 to C33, C35 and C37 to C40. The folder of the answers is in 'forbid' for the developer. Done when each answer has its calculation and its planted fault.
-3. 3. Smooth surface. New folder Engine.Core/FreeForm: Cage, CageRefiner, CageLimit, CageDeviation, rule R1. Done when C1 to C6 and the factor table for 3 to 24 edges pass.
-4. 4. Free, pull and crease. Files: Engine.Core/Commands (FreeBase, UnfreeBase, MoveCagePoints, SetCageCrease), Hosting/HandlerCatalog.cs, Features (FeatureList, Regeneration, KernelProjection), Document/BodyRecord, Persistence, docs/diagnostics.md. Needs 3. Done when C3, C7, C15, C31, C32, C35 pass and all test projects open with the same drawing.
-5. 5. Exact zones last. New MixedShape in Engine.Core/FreeForm; BooleanStep, the handlers of Subtract, Union and Hole; KeepMatter; GetUnfreedZones; crossing test. Needs 1 and 4. Done when C8, C12, C13, C14, C16, C33 pass.
-6. 6. Walls, gap and mass, decision D2. Files: Engine.Core/Queries (CheckPrintMeasures, CheckInterference, NearestPoints, GetMassProperties, CutMass, GetFaces, GetFaceAt, MeasureTarget). Needs 5, and the limit record of milestone 7 or test data. Done when C9 to C12, C17, C18, C29, C30 pass and no planted fault gets bon. Packages 1 to 6 need no window.
-7. 7. PC tool. Files: 3DEngine.App/Ui (DesktopUi.Ring, Command, Card, Overlay, new DesktopUi.Cage), new CageDrag, SceneRenderer, SessionBodies; 3DEngine.Core input, gizmo and picking; the language file. Needs 6. The owner accepted the mock-up on 2026-12-24 (Q80). Done when a scripted run frees, pulls, types a value, reads the card, docks it and undoes.
-8. 8. Phone tool. Files: PhoneMeasure.cs, DesktopUi.Pad, IntentMachine.cs (mode Cage), docs/android-test-sheet.md. Needs 7. Done when the same run passes by adb with screenshots, and the time of one release is written down.
-9. 9. Export. Files: Engine.Core/Export (StepExport, StepRings, StlExport), eng/step-reader, one ADR (amends ADR-0070 item 3). Needs 6. Done when C19 passes.
-10. 10. More forms and arms (the P2 commands). Files: Engine.Core/FreeForm, Commands, 3DEngine.App/Ui/DesktopUi.Cage. Needs 6 and 7. Done when C37 to C40 pass.
-11. 11. Proof of milestone 9. Files: Engine.Tests/Scenarios, eng/scenario-run. Needs 7 to 9; package 10 only if it is Done. Done when the first sentence of C28 passes. The probe (CrossPlatformProbe.cs) changes at big stop 3 only.
-12. 12. Imported STL as a solid, decision D3. Files: Engine.Core/Import (MeshRepair, SolidFromMesh), Hole direction, StlOpening.cs, DesktopUi.Place. Starts after boxes stop 2 (row B8.2). Done when C20, C21, C34 pass, and the hash of C20 is in the test of C28.
-13. 13. Lighten. New Engine.Core/Import/MeshReduction, Assets, ImportStl. Needs 12. Done when C22 passes and a file of 300,000 triangles goes to 50,000 with its upper distance shown.
-14. 14. Text and patterns on plane faces, decision D4. New Engine.Core/Outlines (font reader). Needs milestone 6. Done when C23, C27, C36 and the letters é, è, ç, à, œ pass.
+1. 1. Measure Manifold, decision D1. Files: docs/adr, Design.Geometry.Manifold/Native/ManifoldNative.cs, ManifoldGeometryBackend.cs, new Design.Contracts/Geometry/IProvenanceOps.cs, Design.Tests/Geometry. Add the calls reserve_ids, as_original, run_index, run_original_id, face_id, hull_pts, set_tolerance. Needs milestones 2 and 5. First step: one small test calls each new function on Windows, Linux, macOS and the emulator, before other work. (The library for Linux in the repository has all of them; the others were not looked at.) If one is missing on one system: D1 = the exact numbers of the kernel, section 12. Done when: 200 random cuts of a skin keep each exact vertex within 1e-7 mm, D1 holds the measured value, and the build log shows contraction off.
+2. 2. Expected answers, by another agent. Row B10.0 writes the answers of cases C20 to C27, C34 and C36. Files: Design.Tests/FreeForm/Cases/, docs. Cases C1 to C19, C28 to C33, C35 and C37 to C40. The folder of the answers is in 'forbid' for the developer. Done when each answer has its calculation and its planted fault.
+3. 3. Smooth surface. New folder Design.Core/FreeForm: Cage, CageRefiner, CageLimit, CageDeviation, rule R1. Done when C1 to C6 and the factor table for 3 to 24 edges pass.
+4. 4. Free, pull and crease. Files: Design.Core/Commands (FreeBase, UnfreeBase, MoveCagePoints, SetCageCrease), Hosting/HandlerCatalog.cs, Features (FeatureList, Regeneration, KernelProjection), Document/BodyRecord, Persistence, docs/diagnostics.md. Needs 3. Done when C3, C7, C15, C31, C32, C35 pass and all test projects open with the same drawing.
+5. 5. Exact zones last. New MixedShape in Design.Core/FreeForm; BooleanStep, the handlers of Subtract, Union and Hole; KeepMatter; GetUnfreedZones; crossing test. Needs 1 and 4. Done when C8, C12, C13, C14, C16, C33 pass.
+6. 6. Walls, gap and mass, decision D2. Files: Design.Core/Queries (CheckPrintMeasures, CheckInterference, NearestPoints, GetMassProperties, CutMass, GetFaces, GetFaceAt, MeasureTarget). Needs 5, and the limit record of milestone 7 or test data. Done when C9 to C12, C17, C18, C29, C30 pass and no planted fault gets bon. Packages 1 to 6 need no window.
+7. 7. PC tool. Files: Client.App/Ui (WindowUi.Ring, Command, Card, Overlay, new WindowUi.Cage), new CageDrag, SceneRenderer, SessionBodies; Client.Core input, gizmo and picking; the language file. Needs 6. The owner accepted the mock-up on 2026-12-24 (Q80). Done when a scripted run frees, pulls, types a value, reads the card, docks it and undoes.
+8. 8. Phone tool. Files: PhoneMeasure.cs, WindowUi.Pad, IntentMachine.cs (mode Cage), docs/android-test-sheet.md. Needs 7. Done when the same run passes by adb with screenshots, and the time of one release is written down.
+9. 9. Export. Files: Design.Core/Export (StepExport, StepRings, StlExport), eng/step-reader, one ADR (amends ADR-0070 item 3). Needs 6. Done when C19 passes.
+10. 10. More forms and arms (the P2 commands). Files: Design.Core/FreeForm, Commands, Client.App/Ui/WindowUi.Cage. Needs 6 and 7. Done when C37 to C40 pass.
+11. 11. Proof of milestone 9. Files: Design.Tests/Scenarios, eng/scenario-run. Needs 7 to 9; package 10 only if it is Done. Done when the first sentence of C28 passes. The probe (CrossPlatformProbe.cs) changes at big stop 3 only.
+12. 12. Imported STL as a solid, decision D3. Files: Design.Core/Import (MeshRepair, SolidFromMesh), Hole direction, StlOpening.cs, WindowUi.Place. Starts after boxes stop 2 (row B8.2). Done when C20, C21, C34 pass, and the hash of C20 is in the test of C28.
+13. 13. Lighten. New Design.Core/Import/MeshReduction, Assets, ImportStl. Needs 12. Done when C22 passes and a file of 300,000 triangles goes to 50,000 with its upper distance shown.
+14. 14. Text and patterns on plane faces, decision D4. New Design.Core/Outlines (font reader). Needs milestone 6. Done when C23, C27, C36 and the letters é, è, ç, à, œ pass.
 15. 15. Text and patterns on cylinders and free faces. New OffsetSkin. Needs 6 and 14. Done when C24 and C25 pass, and the hash of C24 is in the test of C28.
-16. 16. Bend, twist, taper, and OBJ. New Deform and CageObj in Engine.Core/FreeForm. Needs 5. Done when C26 passes and a cage goes to OBJ and back with the same bits.
+16. 16. Bend, twist, taper, and OBJ. New Deform and CageObj in Design.Core/FreeForm. Needs 5. Done when C26 passes and a cage goes to OBJ and back with the same bits.
 17. 17. Box 2 and big stop 3. The agent prepares one version with rounder long sides; the owner pulls his own. Pass rules: zero false bon, zero good object refused, both devices.
 
 # RULES TO CHANGE
@@ -541,16 +541,16 @@ Milestone 10 waits for boxes stop 2 (row B8.2). It waits for no print (Q78). Mil
 # SOURCES
 - Milestones 9 and 10, levels A, B, C, exact zones last, STEP in facets accepted by the owner: older planning file plan.md lines 188-189, 235-252, 921-930, 1003-1005 and annex-1.md section 10. Read.
 - Sizes of box 1, lid, slot and handle: five/objets.txt. Read. Volume of the box 52,112.64 mm3 calculated again and equal to the sheet (52.11 cm3).
-- CreateSolid takes a closed mesh: Engine.Contracts/Geometry/ISolidMeshOps.cs and Engine.Geometry.Manifold/ManifoldGeometryBackend.cs:365. Read.
-- A mesh body takes no part in a cut today: Engine.Core/Commands/HoleCommandHandler.cs:92, BooleanStep.cs:33, SubtractCommandHandler.cs:77. Read.
-- Edit of a box size reruns the steps after it: docs/adr/0245 line 86 and Engine.Core/Commands/SetBoxSizeCommandHandler.cs. Read.
-- Limits 300,000 triangles, 40,000 pieces, 150,000 tests, 16 MiB: Engine.Core/Import/StlReader.cs:15, Queries/CheckInterferenceQueryHandler.cs:155 and 161, Assets/AssetStore.cs:15. Read.
+- CreateSolid takes a closed mesh: Design.Contracts/Geometry/ISolidMeshOps.cs and Design.Geometry.Manifold/ManifoldGeometryBackend.cs:365. Read.
+- A mesh body takes no part in a cut today: Design.Core/Commands/HoleCommandHandler.cs:92, BooleanStep.cs:33, SubtractCommandHandler.cs:77. Read.
+- Edit of a box size reruns the steps after it: docs/adr/0245 line 86 and Design.Core/Commands/SetBoxSizeCommandHandler.cs. Read.
+- Limits 300,000 triangles, 40,000 pieces, 150,000 tests, 16 MiB: Design.Core/Import/StlReader.cs:15, Queries/CheckInterferenceQueryHandler.cs:155 and 161, Assets/AssetStore.cs:15. Read.
 - Global length value 0.01 mm: docs/adr/0225 lines 49-54. Read.
-- Forbidden functions are scanned in Engine.Contracts, Engine.Core, Engine.Geometry.Manifold, Engine.Kernel: Engine.Tests/Governance/DeterminismCallGateTests.cs. Read.
-- Fonts in the app are under the OFL licence: docs/adr/0091 and 3DEngine.App/Assets/Fonts. Read.
+- Forbidden functions are scanned in Design.Contracts, Design.Core, Design.Geometry.Manifold, Design.Kernel: Design.Tests/Governance/DeterminismCallGateTests.cs. Read.
+- Fonts in the app are under the OFL licence: docs/adr/0091 and Client.App/Assets/Fonts. Read.
 - Touch targets of 48 dp: docs/adr/0221. Read. Gestures: docs/adr/0026 line 51 and ADR-0241 note at line 93. Read.
-- Selected colour cyan: 3DEngine.App/Ui/Theme.cs:69. Read.
-- STEP writer writes planes, lines and circles, uncertainty 1e-7: Engine.Core/Export/StepExport.cs. Read.
+- Selected colour cyan: Client.App/Ui/Theme.cs:69. Read.
+- STEP writer writes planes, lines and circles, uncertainty 1e-7: Design.Core/Export/StepExport.cs. Read.
 - Subdivision rules, limit and crease masks: OpenSubdiv, https://github.com/PixarAnimationStudios/OpenSubdiv/blob/release/opensubdiv/sdc/catmarkScheme.h and crease.h, Tomorrow Open Source Technology License 1.0 (Apache 2.0 with another section 6). Read for the formulas; no code copied. The limit mask was also checked by convergence. Calculated.
 - Crease values from 0 to 10 and their meaning: https://github.com/PixarAnimationStudios/OpenSubdiv/blob/release/documentation/subdivision_surfaces.rst. Extract.
 - Limit position of an extraordinary point and cubic patches at regular points: Loop and Schaefer, Microsoft Research MSR-TR-2007-44. Extract.

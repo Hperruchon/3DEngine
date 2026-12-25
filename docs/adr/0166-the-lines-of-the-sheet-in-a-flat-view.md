@@ -9,23 +9,23 @@ superseded-by: []
 amends: ['0138', '0140']
 amended-by: []
 affects:
-  - Engine.Core/Queries/GetViewLinesQuery.cs
-  - Engine.Core/Queries/GetViewLinesQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - 3DEngine.App/ViewLines.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/Theme.cs
-  - 3DEngine.Core/Input/InputSamples.cs
-  - 3DEngine.Vulkan/SdlInput.cs
-  - 3DEngine.Core/Models/Camera.cs
-  - Engine.Tests/Drawing/ViewLinesTests.cs
-  - 3DEngine.ImageTests/FlatViewLinesTests.cs
-  - 3DEngine.Tests/FrameFreePartTests.cs
-enforced-by: 3DEngine.ImageTests/FlatViewLinesTests.cs
+  - Design.Core/Queries/GetViewLinesQuery.cs
+  - Design.Core/Queries/GetViewLinesQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Client.App/ViewLines.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/Theme.cs
+  - Client.Core/Input/InputSamples.cs
+  - Client.Vulkan/SdlInput.cs
+  - Client.Core/Models/Camera.cs
+  - Design.Tests/Drawing/ViewLinesTests.cs
+  - Client.App.Tests/FlatViewLinesTests.cs
+  - Client.Core.Tests/FrameFreePartTests.cs
+enforced-by: Client.App.Tests/FlatViewLinesTests.cs
 ---
 
 # ADR-0166 — A flat view of the window shows the lines of the sheet on a light paper, with the switch "Lines" and the key L, and Frame fills the free part
@@ -54,7 +54,7 @@ v0.388: in its part, the plate fills 0.25 of the tighter side from the front and
    "outline" or "centre"), and its circle or ellipse, as GetSheet gives them. The lines are those of GetSheet for a view of
    the same frame at 1 : 1 with its centre lines (ADR-0165 item 3), moved by one shift; a centre line goes 3 units of the
    design past its ends, as 3 mm on the sheet at 1 : 1 (the answer Q1 A of the owner to finding E220, TASK-0410). A direction that is not a valid exact frame gives the new code
-   `E-SHEET-FRAME-INVALID`. The result records live in `Engine.Core`, as those of GetSheet, so `Engine.Contracts` does not
+   `E-SHEET-FRAME-INVALID`. The result records live in `Design.Core`, as those of GetSheet, so `Design.Contracts` does not
    change. As GetSheet, the query has no cache (ADR-0155 item 7, R-0069).
 2. **The read in the window.** With the switch on and a flat view, the window gives GetViewLines the frame of the flat view:
    nine whole numbers from the axes of the camera, equal to the frame of the standard view of the engine (ADR-0142 item 2).
@@ -79,7 +79,7 @@ v0.388: in its part, the plate fills 0.25 of the tighter side from the front and
    of the free part, on its tighter side: the width of the box along the right of the view, or its height along the up.
    The target and the distance of the eye stay as ADR-0140 gives them; only the scale of the flat view changes. With
    perspective, Frame does not change.
-5. **No contract change.** The query and its records are in `Engine.Core`. The switch, the paper and the frame are
+5. **No contract change.** The query and its records are in `Design.Core`. The switch, the paper and the frame are
    presentation (ADR-0007). The query writes nothing to the log, so the determinism rules do not apply to the window; the
    query uses + - * / only.
 

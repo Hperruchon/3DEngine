@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0135', '0137']
 amended-by: []
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.Core/Picking/Picker.cs
-  - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.Tests/FlatViewTests.cs
-  - 3DEngine.ImageTests/FlatViewWindowTests.cs
-  - 3DEngine.ImageTests/ProposalPortraitTests.cs
-enforced-by: 3DEngine.Tests/FlatViewTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.Core/Picking/Picker.cs
+  - Client.Core/Gizmo/TranslateGizmo.cs
+  - Client.App/SketchOverlay.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.Core.Tests/FlatViewTests.cs
+  - Client.App.Tests/FlatViewWindowTests.cs
+  - Client.App.Tests/ProposalPortraitTests.cs
+enforced-by: Client.Core.Tests/FlatViewTests.cs
 ---
 
 # ADR-0141 — A flat view has a scale of its own and a far plane behind the box, and the rows of a portrait proposal stay under the middle

@@ -9,16 +9,16 @@ superseded-by: []
 amends: []
 amended-by: ['0206', '0283']
 affects:
-  - Engine.Core/Queries/CheckAssemblyOrderQuery.cs
-  - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-  - Engine.Core/Queries/ExactSweep.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Queries/CheckAssemblyOrderTests.cs
-enforced-by: Engine.Tests/Queries/CheckAssemblyOrderTests.cs
-notes: Phase K19, TASK-0499. No change of Engine.Contracts. The standing order of 2026-11-28 answered the open choices with the recommended option; the coordinating session gave the rule of a touch (item 4) as its recommendation.
+  - Design.Core/Queries/CheckAssemblyOrderQuery.cs
+  - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
+  - Design.Core/Queries/ExactSweep.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Queries/CheckAssemblyOrderTests.cs
+enforced-by: Design.Tests/Queries/CheckAssemblyOrderTests.cs
+notes: Phase K19, TASK-0499. No change of Design.Contracts. The standing order of 2026-11-28 answered the open choices with the recommended option; the coordinating session gave the rule of a touch (item 4) as its recommendation.
 ---
 
 # ADR-0200 — The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out
@@ -33,7 +33,7 @@ axis directions and each screw axis, and gives an order in which each part can l
 
 The engine has the parts already. The owned kernel gives the exact solid of each body (ADR-0058), the pair check gives the exact
 intersection of two solids (ADR-0182), and the travel of a slider has an exact sweep of one solid along a direction past another
-(ADR-0196 item 2). A query is a part of `Engine.Core`, so the query needs no change of `Engine.Contracts`, and the standing order
+(ADR-0196 item 2). A query is a part of `Design.Core`, so the query needs no change of `Design.Contracts`, and the standing order
 of 2026-11-28 answered each open choice with the recommended option.
 
 The parts of an assembly touch at the start: a block stands on a plate, and a pin fills a hole. So a touch must not stop each
@@ -62,7 +62,7 @@ joint, which has no direction to leave, and wrong for an order of assembly.
    decides, and a stop is at the start of the first interval with a shared volume. So a touch that slides along a face or leaves
    it stops nothing; a touch where the move goes into the other body stops at its distance, 0 for a touch at the start; a slide
    along a face into a step stops at the step. The same test holds for a touch at an edge or a vertex only. The sweep and its
-   count of the work move with no change from `CheckTravelQueryHandler` to `Engine.Core/Queries/ExactSweep.cs`, and the travel
+   count of the work move with no change from `CheckTravelQueryHandler` to `Design.Core/Queries/ExactSweep.cs`, and the travel
    keeps the rule of E257.
 5. **The work.** The query counts the work of the sweeps of each pair of a body that moves and a body of another part whose
    boxes the move can bring together, before the first sweep, and the products of the polygons of each intersection, as they

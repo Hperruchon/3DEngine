@@ -9,18 +9,18 @@ superseded-by: []
 amends: []
 amended-by: [0286]
 affects:
-  - Engine.Core/Commands/MakeIndependentCommand.cs
-  - Engine.Core/Commands/MakeIndependentCommandHandler.cs
-  - Engine.Core/Commands/InstanceFollow.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Sketch/FeatureGraph.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/MakeIndependentTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/MakeIndependentTests.cs
+  - Design.Core/Commands/MakeIndependentCommand.cs
+  - Design.Core/Commands/MakeIndependentCommandHandler.cs
+  - Design.Core/Commands/InstanceFollow.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Sketch/FeatureGraph.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/MakeIndependentTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Row P20b, TASK-0581. Q2 A of 2026-12-18 asked for MakeIndependent. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -33,7 +33,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 The owner chose on 2026-12-18 (Q2 A) the commands `AddInstance` and `MakeIndependent`. P20a (ADR-0262) gives the instance, and
 its item 5 keeps `MakeIndependent` for row P20b, whose ADR decides how the owned kernel builds a frozen shape again. The owned
 kernel builds each solid from the steps in effect now (ADR-0058), so a body whose shape must not follow a later step needs a
-rule. No field of `Engine.Contracts` changes.
+rule. No field of `Design.Contracts` changes.
 
 ## Decision
 
@@ -51,7 +51,7 @@ rule. No field of `Engine.Contracts` changes.
 
 ## Alternatives considered
 
-- **The solid of the kernel in the Document.** It is exact and complete, but it is a new field of `Engine.Contracts` and a large
+- **The solid of the kernel in the Document.** It is exact and complete, but it is a new field of `Design.Contracts` and a large
   record in each file. The graph before the step gives the same solid from the log that the file holds.
 - **A copy of the steps of the source in the log.** A copy of a chain of commands needs a new identifier for each step, and the
   faces of the new body would get new tags. The graph before the step keeps the tags of the source.

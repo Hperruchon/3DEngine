@@ -9,10 +9,10 @@ superseded-by: []
 amends: []
 amended-by: [0272]
 affects:
-  - Engine.Core/Export/StepExport.cs
-  - Engine.Core/Export/StepRings.cs
-  - Engine.Tests/Export/StepCylinderTests.cs
-enforced-by: Engine.Tests/Export/StepCylinderTests.cs
+  - Design.Core/Export/StepExport.cs
+  - Design.Core/Export/StepRings.cs
+  - Design.Tests/Export/StepCylinderTests.cs
+enforced-by: Design.Tests/Export/StepCylinderTests.cs
 notes: Row K6e, TASK-0587. ADR-0070 item 6 and its section "Next" keep the surfaces of K5 for a later slice of K6. The owner ordered autonomous work until 2026-12-20; the coordinator named this row on 2026-12-18. The session took the recommended option.
 ---
 
@@ -26,7 +26,7 @@ ADR-0070 writes each face of the owned kernel as a `PLANE`. The kernel holds a c
 64 plane facets (ADR-0040, ADR-0076). A program that reads the file shows 64 flat faces, and a person cannot select the hole as
 one face or read its diameter. The design knows the exact curve of each such face: `KernelProjection.Curves` gives the base,
 the axis and the radius of a cylinder for the tag of its facets, and the drawings use it (ADR-0118). The kernel has no
-cylindrical face, and the facets are not on the cylinder between their vertices. No field of `Engine.Contracts` changes.
+cylindrical face, and the facets are not on the cylinder between their vertices. No field of `Design.Contracts` changes.
 
 ## Decision
 

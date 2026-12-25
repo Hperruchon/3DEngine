@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0032']
 amended-by: ['0174']
 affects:
-  - Engine.Core/Commands/CreateCylinderCommand.cs
-  - Engine.Core/Commands/CreateCylinderCommandHandler.cs
-  - Engine.Kernel/KernelSolid.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-enforced-by: Engine.Tests/Commands/CreateCylinderCommandTests.cs
+  - Design.Core/Commands/CreateCylinderCommand.cs
+  - Design.Core/Commands/CreateCylinderCommandHandler.cs
+  - Design.Kernel/KernelSolid.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/PanelAction.cs
+enforced-by: Design.Tests/Commands/CreateCylinderCommandTests.cs
 ---
 
 # ADR-0076 — The cylinder is a primitive of plane facets
@@ -104,7 +104,7 @@ Show all out of view on a small screen. C does not give enough room: the label "
    is the input only: no vertex and no facet goes into the log (ADR-0007).
 2. **The solid (Q1 A, Q3 A).** The circle is the circle of ADR-0040 item 2, with the centre (0, 0) and the first vertex
    (radius, 0): 64 vertices, `+ - * / sqrt` only. The handler gives that loop to `IExtrudeOps`, from z = −height / 2 to
-   z = +height / 2. `IExtrudeOps` and `ExtrudeParameters` do not change, so `Engine.Contracts` does not change. A
+   z = +height / 2. `IExtrudeOps` and `ExtrudeParameters` do not change, so `Design.Contracts` does not change. A
    backend with no `IExtrudeOps` gives `E-GEOM-CAP-MISSING`; a radius or a height that is not greater than zero, or not
    finite, gives `E-GEOM-INVALID-PARAM`. No new diagnostic code.
 3. **The names (ADR-0058).** The owned kernel builds the same prism with three face names: `+z`, the top; `-z`, the
@@ -115,7 +115,7 @@ Show all out of view on a small screen. C does not give enough room: the label "
 5. **The export (Q4 A).** The STEP export writes the facets as plane faces, and the STL export writes the triangles of
    Manifold, as for an extrude of a circle.
 6. **The exception to the rule of a new command.** `CLAUDE.md` says that a new command changes no file outside
-   `Engine.Core/Commands/` and `Engine.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A new primitive is a new creator of
+   `Design.Core/Commands/` and `Design.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A new primitive is a new creator of
    a body, so it also changes the creators of `FeatureList`, `Regeneration`, `KernelProjection` and `DatumResolver`, and
    adds one solid to `KernelSolid`. ADR-0028 item 9 gives the same kind of exception. No host names the command, and
    `DispatchSurfaceGateTests` does not change.
@@ -130,7 +130,7 @@ Show all out of view on a small screen. C does not give enough room: the label "
 
 ## Consequences
 
-**Good:** the first primitive after the box, with no change of `Engine.Contracts` and no new number type. The log holds
+**Good:** the first primitive after the box, with no change of `Design.Contracts` and no new number type. The log holds
 the radius and the height exactly, so the true surface of a later slice needs no migration of a saved document.
 
 **Bad:** the side is 64 facets. A cut of a cylinder and a box gives facets, and the volume differs from π r² h by about

@@ -1,0 +1,224 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Numerics;
+using Design.Contracts;
+using Design.Contracts.Geometry;
+using Design.Core;
+using Design.Core.Commands;
+using Design.Core.Features;
+using Design.Core.Hosting;
+using Design.Core.Persistence;
+using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Kernel;
+using Design.Tests.Geometry;
+using Design.Tests.Governance;
+using Xunit.Abstractions;
+
+namespace Design.Tests.Assembly;
+
+// Row K10a (TASK-0429): the bookcase of the owner as the first case of K10, and the measure of 150 placements for
+// register entry R-0070. The builder is BookcaseCase. e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
+// bodies; the fixture ScenarioFixtures.Bookcase holds the same table as criteria, apart from the builder, so a wrong size or
+// place in the builder fails a criterion (ADR-0244).
+//
+// The tests use the native backend, as the file of the owner does ("manifold"), because only that backend turns a body
+// (ADR-0112 item 4). In continuous integration they cannot skip (NativeManifoldFact).
+public sealed class BookcaseCaseTests(ITestOutputHelper output) : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("3de-bookcase-").FullName;
+
+    public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private static DocumentSession NewSession(IGeometryBackend backend) => new(DesignHosting.CreateDefault(backend));
+
+    private static async Task<Aabb> Box(DocumentSession session, Guid body)
+    {
+        var result = await session.Query<object>(new GetBoundingBoxQuery { BodyId = body });
+        Assert.True(result.Error is null, result.Error?.Message);
+        return (Aabb)result.Result!;
+    }
+
+    // The name and the box of each live body, by name. The names of the bookcase are unique.
+    private static async Task<SortedDictionary<string, Aabb>> Boxes(DocumentSession session)
+    {
+        var bodies = await session.Read((document, _) => document.Bodies.Select(body => (body.Name ?? "", body.Handle.Id)).ToList());
+        var boxes = new SortedDictionary<string, Aabb>(StringComparer.Ordinal);
+        foreach (var (name, id) in bodies)
+            boxes.Add(name, await Box(session, id));
+        return boxes;
+    }
+
+    // ADR-0244 item 4 (phase P28, TASK-0557): the names, the boxes of the table and the save and open of the bookcase are criteria of
+    // the fixture ScenarioFixtures.Bookcase, which ScenarioHarnessTests runs.
+
+    // Finding T186 of the codebase review of 2026-11-21 (TASK-0431, Q7 A of the owner): the comparison of the builder with the
+    // file of the owner is the program eng/bookcase-compare, which the owner runs where the file is (answer Q2 A of the plan
+    // of K10: the file is not in the repository). No test reads the documents folder of the person who runs it, so each test
+    // compares something in each run. The program compiles this builder. Until TASK-0431 a test of this class read the file,
+    // and it passed with no comparison where the file was absent, as in each run of the pipeline.
+    [Fact]
+    public void The_Comparison_With_The_File_Of_The_Owner_Is_A_Program_And_No_Test()
+    {
+        var documents = "Special" + "Folder.MyDocuments";
+        var tests = Directory.EnumerateFiles(RepositoryFiles.Path("Design.Tests"), "*.cs", SearchOption.AllDirectories)
+            .Select(RepositoryFiles.Relative)
+            .Where(file => !file.Contains("/bin/", StringComparison.Ordinal) && !file.Contains("/obj/", StringComparison.Ordinal))
+            .Where(file => RepositoryFiles.Read(file).Contains(documents, StringComparison.Ordinal))
+            .ToList();
+        Assert.True(tests.Count == 0, $"A test reads the documents folder of the person: {string.Join(", ", tests)}.");
+
+        var program = RepositoryFiles.Read("eng", "bookcase-compare", "Program.cs");
+        foreach (var call in new[] { documents, "DocumentFile.Read(", "BookcaseCase.Build(", "GetBoundingBoxQuery" })
+            Assert.Contains(call, program, StringComparison.Ordinal);
+        Assert.Contains(@"<Compile Include=""..\..\Design.Tests\Assembly\BookcaseCase.cs""", RepositoryFiles.Read("eng", "bookcase-compare", "BookcaseCompare.csproj"), StringComparison.Ordinal);
+    }
+
+    // ADR-0191 item 5 and the answer Q7 A of the owner (phase P11.0, TASK-0474): 150 turns with PlaceBody. Each of the
+    // 150 turns is one absolute PlaceBody of the module, as a joint or an agent gives it: the client computes the
+    // quaternion of n turns, (115 - i)^n with BigInteger divided by 115^n, and the offset h - R h of the turn about the hinge
+    // h, in doubles. The body keeps its handle and its shape, so the owned kernel applies one placement to the box of the
+    // builder, and the exact numbers grow by one product, not by one product for each turn. The test asserts the box within
+    // 0.000001 mm of the exact turn, the bodies, the commands and the replay, and that the longest numerator of a coordinate has
+    // fewer than 200 digits. It writes the times and the sizes to the output.
+    [NativeManifoldFact]
+    public async Task One_Hundred_And_Fifty_Placements_Of_A_Module_About_Its_Hinge_Keep_Its_Box_And_Small_Numbers()
+    {
+        const int Turns = 150;
+        const string Name = "Module 1 - volume indicatif";
+        (double X, double Y) hinge = (-1700, -200);
+
+        var path = Path.Combine(_folder, "placements" + DocumentFile.Extension);
+        SortedDictionary<string, Aabb> boxes;
+        List<BodyRecord> records;
+        Guid body;
+        long version;
+        using (var backend = new ManifoldGeometryBackend())
+        {
+            var session = NewSession(backend);
+            DocumentFile.Create(session, path);
+            body = (await BookcaseCase.Build(session))[Name];
+            var before = await Boxes(session);
+
+            var clock = Stopwatch.StartNew();
+            BigInteger re = 1, im = 0;
+            for (var n = 1; n <= Turns; n++)
+            {
+                (re, im) = ((re * 115) + im, (im * 115) - re);
+                var scale = BigInteger.Pow(115, n);
+                var (qw, qz) = (new Rational(re, scale).ToDouble(), new Rational(-im, scale).ToDouble());
+                var (rx, ry, _) = Rotation.FromQuaternion(qw, 0, 0, -qz)!.Value.Apply(hinge.X, hinge.Y, 0);
+                Assert.Equal(body, BookcaseCase.Output(await BookcaseCase.Applied(session, new PlaceBodyCommand
+                {
+                    BodyId = body, Qw = qw, Qx = 0, Qy = 0, Qz = -qz, Dx = hinge.X - rx, Dy = hinge.Y - ry, Dz = 0,
+                })));
+            }
+
+            var time = clock.Elapsed;
+            boxes = await Boxes(session);
+            records = await session.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
+            version = await session.Read((document, _) => document.Version);
+            clock.Restart();
+            var (solid, reason) = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body));
+            var kernelTime = clock.Elapsed;
+            Assert.True(solid is not null, reason);
+            var faces = await session.Query<FacesInfo>(new GetFacesQuery { BodyId = body });
+            Assert.True(faces.Error is null, faces.Error?.Message);
+            session.Close();
+
+            foreach (var (name, box) in before.Where(pair => pair.Key != Name))
+                Assert.Equal(box, boxes[name]);
+            var digits = solid!.Polygons.SelectMany(polygon => polygon.Vertices).SelectMany(v => new[] { v.X, v.Y, v.Z })
+                .Max(c => BigInteger.Abs(c.Numerator).ToString(CultureInfo.InvariantCulture).Length);
+            Report(solid, faces.Result!, before[Name], boxes[Name], time, kernelTime);
+            Assert.True(digits < 200, $"The longest numerator of a coordinate has {digits} digits.");
+        }
+
+        // 19 bodies stay, the module with its first handle. The log holds 57 commands of the builder and 150 placements.
+        Assert.Equal(19, records.Count);
+        Assert.Equal(57 + Turns, version);
+        Assert.Contains(records, record => record.Handle.Id == body && record.Name == Name && record.Placement is not null);
+
+        var expected = ExactBox(hinge, 800, 400, 1000, Turns);
+        var actual = boxes[Name];
+        double[] got = [actual.MinX, actual.MinY, actual.MinZ, actual.MaxX, actual.MaxY, actual.MaxZ];
+        double[] want = [expected.MinX, expected.MinY, expected.MinZ, expected.MaxX, expected.MaxY, expected.MaxZ];
+        output.WriteLine($"The largest difference between a bound of the box and the exact turn: {Enumerable.Range(0, 6).Max(i => Math.Abs(got[i] - want[i])).ToString("R", CultureInfo.InvariantCulture)} mm.");
+        for (var i = 0; i < 6; i++)
+            Assert.True(Math.Abs(got[i] - want[i]) <= 1e-6, $"Bound {i} of the placed module is {got[i]:R}, and the exact turn gives {want[i]:R}.");
+
+        using (var backend = new ManifoldGeometryBackend())
+        {
+            var replay = NewSession(backend);
+            var clock = Stopwatch.StartNew();
+            var warnings = await DocumentFile.Open(replay, path);
+            var replayTime = clock.Elapsed;
+            var replayed = await replay.Read((document, _) => document.Bodies.OrderBy(b => b.Handle.Id).ToList());
+            var reboxes = await Boxes(replay);
+            replay.Close();
+
+            output.WriteLine($"The replay of the {version} commands of the log: {replayTime.TotalMilliseconds.ToString("F0", CultureInfo.InvariantCulture)} ms.");
+            Assert.Empty(warnings);
+            Assert.Equal(records, replayed);
+            Assert.Equal(boxes, reboxes);
+        }
+    }
+
+    // The box of a box of the sizes x, y and z, with its front left edge on the hinge, after n turns of the exact turn
+    // about -z. The complex number (115 - i)^2 / 13226 is the turn; its power n gives the cosine and the sine of n turns.
+    private static Aabb ExactBox((double X, double Y) hinge, long x, long y, long z, int n)
+    {
+        BigInteger re = 1, im = 0;
+        for (var i = 0; i < 2 * n; i++)
+            (re, im) = ((re * 115) + im, (im * 115) - re);
+        var scale = BigInteger.Pow(13226, n);
+        var cos = new Rational(re, scale);
+        var sin = new Rational(im, scale);
+        var (hx, hy) = (Rational.FromDouble(hinge.X), Rational.FromDouble(hinge.Y));
+        var corners = new[] { (0L, 0L), (x, 0L), (0L, y), (x, y) }
+            .Select(c => ((hx + (cos * c.Item1) - (sin * c.Item2)).ToDouble(), (hy + (sin * c.Item1) + (cos * c.Item2)).ToDouble()))
+            .ToList();
+        return new Aabb(corners.Min(c => c.Item1), corners.Min(c => c.Item2), 0, corners.Max(c => c.Item1), corners.Max(c => c.Item2), z);
+    }
+
+    // The output of the measure: the time of the placements, the change of each length of the box, and the size of the exact
+    // numbers of the owned kernel. No public query gives the exact numbers; the test reads the solid of the owned kernel
+    // through the internal KernelProjection, as GetFacesTests does.
+    private void Report(KernelSolid solid, FacesInfo faces, Aabb start, Aabb end, TimeSpan time, TimeSpan kernelTime)
+    {
+        var vertices = solid.Polygons.SelectMany(polygon => polygon.Vertices).ToList();
+        var coordinates = vertices.SelectMany(v => new[] { v.X, v.Y, v.Z }).ToList();
+        var numeratorDigits = coordinates.Max(c => BigInteger.Abs(c.Numerator).ToString(CultureInfo.InvariantCulture).Length);
+        var denominatorDigits = coordinates.Max(c => c.Denominator.ToString(CultureInfo.InvariantCulture).Length);
+
+        // The exact lengths of the edges of the kernel solid, squared, against 800, 400 and 1000.
+        var worst = Rational.Zero;
+        foreach (var polygon in solid.Polygons)
+        {
+            for (var i = 0; i < polygon.Vertices.Count; i++)
+            {
+                var d = polygon.Vertices[(i + 1) % polygon.Vertices.Count] - polygon.Vertices[i];
+                var squared = (d.X * d.X) + (d.Y * d.Y) + (d.Z * d.Z);
+                var nearest = new Rational[] { 800 * 800, 400 * 400, 1000 * 1000 }.MinBy(n => Abs(squared - n).ToDouble());
+                var change = Abs(squared - nearest) / nearest;
+                if (change.CompareTo(worst) > 0)
+                    worst = change;
+            }
+        }
+
+        var edgeChange = faces.Edges.Max(e => new[] { 800.0, 400.0, 1000.0 }.Min(n => Math.Abs(e.Length - n)));
+        var f = CultureInfo.InvariantCulture;
+        output.WriteLine($"The time of the 150 placements: {time.TotalMilliseconds.ToString("F0", f)} ms.");
+        output.WriteLine($"The time of the first read of the solid of the owned kernel after the turns: {kernelTime.TotalMilliseconds.ToString("F0", f)} ms.");
+        output.WriteLine($"The box at the start: {Text(start)}. The box after the turns: {Text(end)}.");
+        output.WriteLine($"The size of the box on z: {(end.MaxZ - end.MinZ).ToString("R", f)} (1000 at the start).");
+        output.WriteLine($"The largest change of the length of an edge, GetFaces: {edgeChange.ToString("R", f)} mm.");
+        output.WriteLine($"The largest relative change of the square of the length of an edge, exact: {worst.ToDouble().ToString("R", f)}.");
+        output.WriteLine($"The owned kernel: {vertices.Count} vertices; the longest numerator of a coordinate has {numeratorDigits} digits, the longest denominator {denominatorDigits} digits.");
+    }
+
+    private static string Text(Aabb box)
+        => string.Join(", ", new[] { box.MinX, box.MinY, box.MinZ, box.MaxX, box.MaxY, box.MaxZ }.Select(v => v.ToString("R", CultureInfo.InvariantCulture)));
+
+    private static Rational Abs(Rational value) => value.Sign < 0 ? -value : value;
+}

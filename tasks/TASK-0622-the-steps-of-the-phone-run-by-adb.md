@@ -16,7 +16,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - 3DEngine.Android/**
+    - Client.Android/**
 ---
 
 # TASK-0622 — The steps of the phone that waited run by adb on the S23 Ultra

@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Queries/GetConnectorsQuery.cs
-  - Engine.Core/Queries/GetConnectorsQueryHandler.cs
-  - Engine.Tests/Queries/GetConnectorsQueryTests.cs
-  - Engine.Tests/Http/HttpConnectorsScenarioTests.cs
-enforced-by: Engine.Tests/Queries/GetConnectorsQueryTests.cs
+  - Design.Core/Queries/GetConnectorsQuery.cs
+  - Design.Core/Queries/GetConnectorsQueryHandler.cs
+  - Design.Tests/Queries/GetConnectorsQueryTests.cs
+  - Design.Tests/Http/HttpConnectorsScenarioTests.cs
+enforced-by: Design.Tests/Queries/GetConnectorsQueryTests.cs
 notes: K17. ADR-0157 item 4 gives the decision of the owner; this record gives the shape of the query, by the standing order of the owner of 2026-11-20.
 ---
 
@@ -47,13 +47,13 @@ name the same place.
 
 ## Decision
 
-1. **One query.** `GetConnectors`, schema version 1, in `Engine.Core/Queries`, registered in `HandlerCatalog`. The route
-   `/queries` of HTTP, the command `engine query` and `DocumentSession.Query` reach it through the registry, with no new
+1. **One query.** `GetConnectors`, schema version 1, in `Design.Core/Queries`, registered in `HandlerCatalog`. The route
+   `/queries` of HTTP, the command `design query` and `DocumentSession.Query` reach it through the registry, with no new
    route (ADR-0016). It reads the solid of the owned kernel through `MeasureTarget.SolidOf`, so it needs no capability of
-   the backend, and it writes nothing to the log. No record of `Engine.Contracts` changes: the result uses `DatumReference`,
-   `DatumPoint`, `DatumAxis`, `DatumFrame` and `DatumFault` of `Engine.Contracts.Sketch`, as `GetFaces` and `GetDatum` do.
+   the backend, and it writes nothing to the log. No record of `Design.Contracts` changes: the result uses `DatumReference`,
+   `DatumPoint`, `DatumAxis`, `DatumFrame` and `DatumFault` of `Design.Contracts.Sketch`, as `GetFaces` and `GetDatum` do.
    The records `ConnectorsInfo`, `DatumConnector` and `FaceConnector` and the enumeration `ConnectorKind` are in
-   `Engine.Core/Queries`, beside the results of the measure queries. `Engine.Kernel` does not change.
+   `Design.Core/Queries`, beside the results of the measure queries. `Design.Kernel` does not change.
 2. **The parameter and the result.** The parameter is `bodyId`. The result is `datums`, the named datums of the body, and
    `faces`, one entry for each face name of the body. A face is named as `GetFaces` names it (ADR-0180 item 2): the feature,
    the element, and the item when `GetFaces` gives one. The faces are in the order of `GetFaces`, the order of the first
@@ -87,7 +87,7 @@ name the same place.
    nearest double to the exact square v_i² / (v · v), with the sign of v_i. That is one `Math.Sqrt` for each component. The
    value does not depend on the scale of v, so two forms of one plane give the same bits, and a component of an exact unit
    vector, as 1 or 0.5, is exact. No transcendental function is called; the gate of the determinism rules scans these files
-   as each file of `Engine.Core`.
+   as each file of `Design.Core`.
 7. **The refusals.** The refusals of the measure queries (ADR-0180 item 7): a body that is not live gives
    `E-GEOM-BODY-NOT-FOUND`, a mesh body of an STL file `E-MESH-UNSUPPORTED`, a body with a fault `E-GEOM-BODY-FAULTED`, and a
    body that the kernel cannot build `E-GEOM-FACES-FAILED`. No new code.

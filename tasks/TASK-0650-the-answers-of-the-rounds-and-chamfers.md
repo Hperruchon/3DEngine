@@ -9,10 +9,10 @@ governed-by: [0289, 0291]
 writes:
   create:
     - tasks/TASK-0650-the-answers-of-the-rounds-and-chamfers.md
-    - Engine.Tests/Rounds/Cases/**
+    - Design.Tests/Rounds/Cases/**
   modify:
     - tasks/TASK-0650-the-answers-of-the-rounds-and-chamfers.md
-    - Engine.Tests/Rounds/Cases/**
+    - Design.Tests/Rounds/Cases/**
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
@@ -21,9 +21,9 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
-    - Engine.Kernel/**
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Kernel/**
 ---
 
 # TASK-0650 — The expected answers of the rounds and the chamfers
@@ -37,7 +37,7 @@ change them. The source is `docs/design/annex.md`, section 7.
 
 ## Goal
 
-Each case of milestone 3 has its answer and its calculation in `Engine.Tests/Rounds/Cases/`.
+Each case of milestone 3 has its answer and its calculation in `Design.Tests/Rounds/Cases/`.
 
 ## Scope (in)
 
@@ -61,7 +61,7 @@ The cases of a chamfer, of a round, of the corners, of the edits and of the refu
 
 Text for the ledger:
 
-The expected answers of milestone 3 are in `Engine.Tests/Rounds/Cases/`: 46 cases, RND-1 to RND-64 with gaps in the numbers.
+The expected answers of milestone 3 are in `Design.Tests/Rounds/Cases/`: 46 cases, RND-1 to RND-64 with gaps in the numbers.
 `conventions.json` holds the rules. `chamfer.json` has 4 cases, `round.json` 7, `corners.json` 9, `edits.json` 9 and
 `refusals.json` 17. Each case has its calculation and one planted error. No code changed, and no test reads the cases yet.
 

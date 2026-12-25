@@ -9,22 +9,22 @@ superseded-by: []
 amends: ['0092', '0185']
 amended-by: ['0223', '0248']
 affects:
-  - Engine.Core/Preview/DocumentFork.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/AgentFork.cs
-  - Engine.Api.Http/Endpoints/AgentForkEndpoint.cs
-  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - Engine.Tests/Http/AgentForkTests.cs
-  - 3DEngine.ImageTests/AgentForkWindowTests.cs
-  - 3DEngine.App/LocalSessionHost.cs
-enforced-by: Engine.Tests/Http/AgentForkTests.cs
+  - Design.Core/Preview/DocumentFork.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/AgentFork.cs
+  - Design.Api.Http/Endpoints/AgentForkEndpoint.cs
+  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Design.Tests/Http/AgentForkTests.cs
+  - Client.App.Tests/AgentForkWindowTests.cs
+  - Client.App/LocalSessionHost.cs
+enforced-by: Design.Tests/Http/AgentForkTests.cs
 notes: Phase P27, TASK-0529. The owner took G2 A and G12 A of the review of the roadmap on 2026-12-06 (ADR-0213 item 14), and said "Start new P27". Items 1, 3, 4 and 5 hold choices of the session about the routes, the codes, the limit and the bound; the owner can change them.
 ---
 
@@ -48,8 +48,8 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 
 ## Decision
 
-1. **The fork and its routes.** The host gives an agent one fork of the Document (`EngineHost.Fork`, class `AgentFork` in
-   `Engine.Api.Http`). The fork is a second `DocumentSession` with its own backend from the factory of ADR-0185 item 2. The routes:
+1. **The fork and its routes.** The host gives an agent one fork of the Document (`DesignHost.Fork`, class `AgentFork` in
+   `Design.Api.Http`). The fork is a second `DocumentSession` with its own backend from the factory of ADR-0185 item 2. The routes:
    - `POST /fork` opens the fork at the version of the Document of the person: HTTP 201 with the state. When a fork is open, the
      route gives its state with HTTP 200.
    - `GET /fork` gives the state: `state` (`working`, `review` or `failed`), `baseVersion`, `version`, `proposalId`,
@@ -60,7 +60,7 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 
    The codes are new: `E-API-FORK-NOT-FOUND` (HTTP 404, no fork is open), `E-API-FORK-IN-REVIEW` (HTTP 409),
    `E-API-FORK-FULL` (HTTP 409) and `E-API-FORK-FAILED` (HTTP 500, the fork could not replay the log of the Document). A host
-   with no factory gives HTTP 501 with `E-API-NOT-SUPPORTED`. `Engine.Core` gives the public `DocumentFork.Open` and
+   with no factory gives HTTP 501 with `E-API-NOT-SUPPORTED`. `Design.Core` gives the public `DocumentFork.Open` and
    `DocumentFork.Close` for a fork that stays open; the caller owns the backend.
 2. **The fork stays open (amends ADR-0185 items 2 and 5).** The fork of an agent lives from `POST /fork` to `DELETE /fork`, a
    failure of its replay, or the stop of the host. Its backend lives as long as it does. So the bound of ADR-0185 item 5 gets one
@@ -117,7 +117,7 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 ## Consequences
 
 - Good: the agent checks its work with the same queries as the person, and the person sees one proposal for one task.
-- Good: no new event kind, no change of `Engine.Contracts`, and no new field in the log.
+- Good: no new event kind, no change of `Design.Contracts`, and no new field in the log.
 - Good: the routes of the fork are a new door for each client of the surface, so the charter line "No consumer has a privilege"
   stays true. Row P17b sends `POST /commands` of the desktop to the fork.
 - Bad: one fork for each host. Two agents share it. A later row can give a fork to each agent.
@@ -132,8 +132,8 @@ the person". Row P27 asks for a fork from a checkpoint only if the measure does 
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 1: on the desktop `POST /commands` is the route of the fork and opens it
   at the first command, and `POST /queries` reads the fork while one is open.
 - 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 5: the review of a fork also takes `targets`.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.
 - 2026-12-19 · TASK-0599 · No decision changes. Item 2 states the second backend that a replay holds until its end (finding
   E270), and `AgentForkTests` holds the count.
 - 2026-12-24 · TASK-0645 · Item 3: the test of the limit on the shelf is gone (ADR-0290 item 3).

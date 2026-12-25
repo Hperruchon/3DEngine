@@ -75,7 +75,7 @@ let absent;
 }
 // 4 the old window: each file has a row that deletes it, not later than B2.15, and no later row names it
 for(const [f,,id] of require('./leaves.js')){if(!rows[id])fault('LEAVES unknown row',f,id);else if(order.B.indexOf(id)>order.B.indexOf('B2.15'))fault('LEAVES too late',f,id);}
-for(const bl of [...B,...S])for(const x of bl.rows)if(/DesktopUi/.test(x.join(' '))&&!['P0.289','B2.15'].includes(x[0]))fault('OLD WINDOW',x[0]);
+for(const bl of [...B,...S])for(const x of bl.rows)if(/WindowUi/.test(x.join(' '))&&!['P0.289','B2.15'].includes(x[0]))fault('OLD WINDOW',x[0]);
 if(faults)console.log(faults,'faults');else say('no fault');
 module.exports={faults,STEPS:r.time,REVIEWS:r.reviews,REVIEWAT:REVIEW_AT,MOST:r.most,COUNTED:all.filter(counted).length,TWO:two.time,LASTB:r.last.B,LASTS:r.last.S,HELPED:r.helped.length,IDLE:r.idle.length,PLACES:r.time*4,
   HELPBLOCKS:[...new Set(r.helped.map(h=>rows[h].block))],stops:Object.fromEntries(stops.map(s=>[s,r.at[s]])),...absent};

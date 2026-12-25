@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.Core/Imaging/**
-  - 3DEngine.App/SessionImages.cs
-  - 3DEngine.App/ImagePlacement.cs
-  - 3DEngine.App/ImageActions.cs
-enforced-by: 3DEngine.ImageTests/ImageActionsTests.cs
+  - Client.Core/Imaging/**
+  - Client.App/SessionImages.cs
+  - Client.App/ImagePlacement.cs
+  - Client.App/ImageActions.cs
+enforced-by: Client.App.Tests/ImageActionsTests.cs
 ---
 
 # ADR-0046 — The image of a datum in the desktop
@@ -27,13 +27,13 @@ standing answer Q3 A of the codebase review of 2026-10-31 (c) says that the clie
 width and its height. V2b is that client in the desktop: it must read a PNG file, put its bytes in the store, place
 the image, draw it on its datum, and take the two points of a calibration.
 
-The repository writes PNG files with its own writer (`3DEngine.ImageTests/Png.cs`) on `System.IO.Compression`, and
+The repository writes PNG files with its own writer (`Client.App.Tests/Png.cs`) on `System.IO.Compression`, and
 each third-party package needs a pin, a gate and a licence notice. The owner told the session on 2026-10-31 to use its
 recommendation for each question, so this record is Accepted.
 
 ## Decision
 
-1. **The reader.** `PngReader` in `3DEngine.Core/Imaging` reads a PNG file of 8 bits for each channel with no
+1. **The reader.** `PngReader` in `Client.Core/Imaging` reads a PNG file of 8 bits for each channel with no
    interlace, in each of the five colour types, with the five filters and the CRC of each chunk, on
    `System.IO.Compression` only. It gives 8-bit RGBA with the top row first, as `ImageRenderer` takes them. Each side
    is at most 4096 pixels, the least `maxImageDimension2D` that Vulkan gives a device, so each image draws on each

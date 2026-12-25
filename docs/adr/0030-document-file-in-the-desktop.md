@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: ['0061', '0071', '0080', '0090', '0102', '0294']
 affects:
-  - 3DEngine/DesktopSurface.cs
-  - 3DEngine/DesktopEngineHost.cs
-  - 3DEngine.App/Ui/**
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Api.Http/Endpoints/DocumentEndpoint.cs
-enforced-by: Engine.Tests/Http/DocumentEndpointTests.cs (TASK-0092 creates it)
+  - Client.Desktop/DesktopSurface.cs
+  - Client.Desktop/DesktopHost.cs
+  - Client.App/Ui/**
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
+enforced-by: Design.Tests/Http/DocumentEndpointTests.cs (TASK-0092 creates it)
 ---
 
 # ADR-0030 — The document file in the desktop and for an agent
@@ -23,7 +23,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-ADR-0015 gives the document file to the engine and to `engine-api-http` (P8a, TASK-0091). Phase P8f gives it to the
+ADR-0015 gives the document file to the engine and to `design-api-http` (P8a, TASK-0091). Phase P8f gives it to the
 desktop and to an agent. On 2026-10-28 the owner answered the questions of the codebase review of that date:
 
 - Q4 A: a document with no name writes into the folder of unsaved documents from its first command, and a save
@@ -38,8 +38,8 @@ no window. The surface library serves two hosts (ADR-0019), and only the desktop
 
 ## Decision
 
-1. **The desktop and its file.** `3DEngine --file <path>` opens the file, or makes it when it does not exist, before
-   the window and before the surface serves a request, as `engine-api-http` does (ADR-0015 item 10). With no
+1. **The desktop and its file.** `Client.Desktop --file <path>` opens the file, or makes it when it does not exist, before
+   the window and before the surface serves a request, as `design-api-http` does (ADR-0015 item 10). With no
    `--file`, the desktop writes into the folder of unsaved documents from its first command (Q4). The setting
    `Desktop:UnsavedFolder` changes that folder, and a test gives a scratch folder. A file that does not open stops
    the desktop before the window with exit code 6.
@@ -57,12 +57,12 @@ no window. The surface library serves two hosts (ADR-0019), and only the desktop
    - `GET /document` gives `{ "name": <file name or null>, "lengthUnit": "mm", "version": <document version>,
      "kind": "part" or "assembly" }` (`kind` since ADR-0071 item 6).
    - `POST /document/save { "name": "plate" }` saves the document as `plate.3de` in the document folder. A failure
-     gives `E-IO-SAVE-FAILED`. A host with no document file (`engine-api-http` with no `--file`) refuses the save with
+     gives `E-IO-SAVE-FAILED`. A host with no document file (`design-api-http` with no `--file`) refuses the save with
      HTTP 501 and `E-API-NOT-SUPPORTED`, as it refuses the open.
    - `POST /document/open { "name": "plate" }` exists only on a host that can start itself again. The desktop checks
      the file, replies `202 Accepted`, and starts again with the same `--port` argument, so an agent connects again to
      the same address. A desktop started with `--port 0` gets a new random port when it starts again.
-     `engine-api-http` refuses it with HTTP 501, because a script starts that server with `--file`.
+     `design-api-http` refuses it with HTTP 501, because a script starts that server with `--file`.
    - After an accepted open, the surface refuses each command, each save and each open with HTTP 503 and
      `E-API-OPEN-PENDING`, so that no command changes the old document before the program starts again.
 5. **The check before an open.** Before it starts again, the old process opens the file in a scratch session with its

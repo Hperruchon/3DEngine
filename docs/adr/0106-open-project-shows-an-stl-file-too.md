@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0102']
 amended-by: ['0224']
 affects:
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.Vulkan/Window.FileDialog.cs
-  - 3DEngine.ImageTests/ProjectPathTests.cs
-  - 3DEngine.ImageTests/FileDialogStateTests.cs
-enforced-by: 3DEngine.ImageTests/ProjectPathTests.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/SessionScreen.cs
+  - Client.Vulkan/Window.FileDialog.cs
+  - Client.App.Tests/ProjectPathTests.cs
+  - Client.App.Tests/FileDialogStateTests.cs
+enforced-by: Client.App.Tests/ProjectPathTests.cs
 ---
 
 # ADR-0106 — "Open project..." shows an STL file too, and an STL file goes to the import

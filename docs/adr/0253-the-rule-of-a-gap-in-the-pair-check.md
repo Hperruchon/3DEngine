@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0182']
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-  - Engine.Tests/Queries/GapRuleTests.cs
-enforced-by: Engine.Tests/Queries/GapRuleTests.cs
-notes: Row P13b, step 1, TASK-0569. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here. The other parts of P13b change Engine.Contracts and wait for the owner.
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Tests/Queries/GapRuleTests.cs
+enforced-by: Design.Tests/Queries/GapRuleTests.cs
+notes: Row P13b, step 1, TASK-0569. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here. The other parts of P13b change Design.Contracts and wait for the owner.
 ---
 
 # ADR-0253 — The rule of a gap in the pair check: each pair that is apart against the value of a requirement
@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0157 item 7 says that the rule of a gap is a requirement (P13) with a value of the process, and that its result has the
 class "depends on data". Row P13b holds this rule, the assumptions, and the intended contacts that no joint declares
-(ADR-0226, "Next"). The assumptions and the intended contacts need new records in `Engine.Contracts`, so they wait for the
+(ADR-0226, "Next"). The assumptions and the intended contacts need new records in `Design.Contracts`, so they wait for the
 owner (`CLAUDE.md`, "Stop and ask"). The rule of a gap needs no new record: a requirement of P13a holds the value.
 
 ADR-0252 (row K30b) compares the smallest gap of the print measures with a requirement. The pair check `CheckInterference`

@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0119', '0122', '0202']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.ImageTests/RingTurnTests.cs
-enforced-by: 3DEngine.ImageTests/RingTurnTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App.Tests/RingTurnTests.cs
+enforced-by: Client.App.Tests/RingTurnTests.cs
 notes: Row R50, TASK-0577. The owner asked for the row on 2026-12-16 (ADR-0246 item 8). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 

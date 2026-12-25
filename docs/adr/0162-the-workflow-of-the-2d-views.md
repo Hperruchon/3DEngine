@@ -10,7 +10,7 @@ amends: ['0118', '0157']
 amended-by: []
 affects:
   - docs/adr/0162-the-workflow-of-the-2d-views.md
-enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
+enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Governance only. Each slice R30a to R30i opens its own ADR, and the ADR of R30g, R30h or R30i states the exact shape of its contract change.
 ---
 
@@ -57,26 +57,26 @@ and "Main session" for the place of this record. Q16 A replaces Q12 A.
    and the phone saves or shares the file.
 10. **The drag of a view (D13 A).** On the sheet page a drag keeps the alignment of a projected view with Front, and a drag
     of Front takes its projected views with it; Shift, or "Keep aligned" off, moves a view free. One drag is one new
-    command, MoveSheetViews, and one step of undo. The command lives in `Engine.Core`; the record holds no parent.
+    command, MoveSheetViews, and one step of undo. The command lives in `Design.Core`; the record holds no parent.
 11. **The hidden lines of each view (D14 A).** Each view has a flag for its hidden lines, on by default and off for a
-    section. This is a new field of `SheetView` in `Engine.Contracts`.
+    section. This is a new field of `SheetView` in `Design.Contracts`.
 12. **Centre lines and centre marks (D15 A).** GetSheet gives a new kind of line, "centre": a cross on each whole circle
     that faces the view and the axis of each cylinder seen from the side, 3 mm of paper past the outline. The three files
     draw them. The flag of item 11 has a part for them.
 13. **The section view (D16 A, which replaces Q12 A).** A section of a sheet comes now, as R30h, before R26: a cut line on
     a view, a cut plane along the right or the up of its parent, a letter, the hatch of the cut faces and the label "A–A".
-    This is a new field of `SheetView` in `Engine.Contracts`. "Section by a plane" is one of the six operations of the
+    This is a new field of `SheetView` in `Design.Contracts`. "Section by a plane" is one of the six operations of the
     charter; the section of R26 in the window later uses the same cut.
 14. **The diameter of a whole circle (D17 A).** A dimension of a radius whose edge is a whole circle prints ⌀ and the
     diameter, for example "⌀16"; an arc keeps "R".
 15. **The title block (D18 A).** The sheet record holds the fields of ISO 7200, set by one command: title, identification
     number, revision, date of issue, sheet number, legal owner, material, creator and a note of the general tolerances.
     The title block shows the symbol of the projection of ISO 5456-2, and the frame gets the centring marks. This is a new
-    field of `SheetRecord` in `Engine.Contracts`.
+    field of `SheetRecord` in `Design.Contracts`.
 16. **A pictorial view (D11 A).** A pictorial view is an exact frame of whole numbers of one length, for example right
     (2, 2, −1), up (−1, 2, 2) and toward the eye (2, −1, 2). It needs the fix of E211 (TASK-0400). This is the exit of
     register entry R-0068, which closes when a slice proves such a view with its circles.
-17. **The contract changes.** Items 11, 13 and 15 change the public shape of `Engine.Contracts`. The owner answered the
+17. **The contract changes.** Items 11, 13 and 15 change the public shape of `Design.Contracts`. The owner answered the
     design questions; the slice that changes the contract (R30g, R30h or R30i) writes the ADR that states the exact shape,
     in the same commit as the code (`CLAUDE.md`, "Stop and ask").
 18. **The slices (Q19 A).** R30a: the lines of the sheet in a flat view and the switch "Lines" (items 2, 3). R30b: "Add to

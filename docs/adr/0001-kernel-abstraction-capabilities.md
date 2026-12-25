@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: ['0282']
 affects:
-  - Engine.Contracts/Geometry/**
-enforced-by: Engine.Tests/Geometry/InProcessMeshBackendTests.cs
+  - Design.Contracts/Geometry/**
+enforced-by: Design.Tests/Geometry/InProcessMeshBackendTests.cs
 ---
 
 # ADR 0001 — Geometry Kernel Abstraction by Capabilities
@@ -64,7 +64,7 @@ The kernel layer is structured as **capability-typed backends**, not paradigm-ty
 
 - Universal `Body` type unifying mesh and B-Rep. Rejected.
 - Automatic mesh → B-Rep reverse conversion. Rejected.
-- Geometry POCOs (`Mesh`, `Solid`) in `Engine.Contracts` exposed to clients. Rejected — clients see commands and tessellated previews only.
+- Geometry POCOs (`Mesh`, `Solid`) in `Design.Contracts` exposed to clients. Rejected — clients see commands and tessellated previews only.
 - A custom geometry kernel in V1.
 
 ## Validation rules
@@ -74,7 +74,7 @@ A change to the kernel layer must pass all of:
 1. No client-facing contract (command schema, project file format, event stream) is modified.
 2. Existing replay fixtures replay identically.
 3. New commands declare the capabilities they require; CI fails the PR if a command bypasses the capability check.
-4. `Engine.Contracts` contains no concrete geometry data types — only handles, capability interfaces, and command/event records.
+4. `Design.Contracts` contains no concrete geometry data types — only handles, capability interfaces, and command/event records.
 5. `IBRepOps` and `IFeatureIdMap` remain reserved (declared, unimplemented) until a backend implements them; their shape may evolve until then.
 
 ## Open challenges
@@ -84,5 +84,5 @@ A change to the kernel layer must pass all of:
 
 ## History
 
-- 2026-12-20 · TASK-0629 · ADR-0282 removes the reserved markers `IBRepOps` and `IFeatureIdMap` from `Engine.Contracts`
+- 2026-12-20 · TASK-0629 · ADR-0282 removes the reserved markers `IBRepOps` and `IFeatureIdMap` from `Design.Contracts`
   (finding C1, answer 4 of the owner). A backend of boundary representation adds its own capabilities when it comes.

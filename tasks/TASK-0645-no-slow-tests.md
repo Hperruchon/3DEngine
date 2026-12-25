@@ -9,56 +9,56 @@ governed-by: [0143, 0147, 0155, 0164, 0165, 0173, 0180, 0182, 0183, 0185, 0187, 
 writes:
   create:
     - tasks/TASK-0645-no-slow-tests.md
-    - Engine.Tests/Features/KernelWalkTests.cs
-    - Engine.Tests/Queries/NearestTreeTests.cs
+    - Design.Tests/Features/KernelWalkTests.cs
+    - Design.Tests/Queries/NearestTreeTests.cs
   modify:
     - tasks/TASK-0645-no-slow-tests.md
-    - Engine.Tests/Assembly/BookcaseCaseTests.cs
-    - Engine.Tests/Assembly/BookcaseModuleCase.cs
-    - Engine.Tests/Assembly/BookcaseScenarioTests.cs
-    - Engine.Tests/Assembly/LampSupportCase.cs
-    - Engine.Tests/Assembly/LampSupportCaseTests.cs
-    - Engine.Tests/Commands/CreateSphereAndTorusCommandTests.cs
-    - Engine.Tests/Commands/InstanceTests.cs
-    - Engine.Tests/Commands/JointTests.cs
-    - Engine.Tests/Commands/PlaceBodyTests.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - Engine.Tests/DocumentSessionConcurrencyTests.cs
-    - Engine.Tests/DocumentSessionReentryTests.cs
-    - Engine.Tests/Drawing/SectionCutTests.cs
-    - Engine.Tests/Drawing/SheetViewTests.cs
-    - Engine.Tests/Drawing/ViewCurvesTests.cs
-    - Engine.Tests/Export/StepSampleFilesTests.cs
-    - Engine.Tests/Features/FeatureListTests.cs
-    - Engine.Tests/Features/KeptBooleanCollection.cs
-    - Engine.Tests/Features/KeptBooleanTests.cs
-    - Engine.Tests/Features/RegenerationTests.cs
-    - Engine.Tests/Hosting/DocumentWriteGateTests.cs
-    - Engine.Tests/Http/AgentForkTests.cs
-    - Engine.Tests/Http/DocumentEndpointTests.cs
-    - Engine.Tests/Http/EngineHostStopTests.cs
-    - Engine.Tests/Http/HostGuardTests.cs
-    - Engine.Tests/Http/HttpConcurrencyTests.cs
-    - Engine.Tests/Http/PoseSequenceTests.cs
-    - Engine.Tests/Http/ProposalPreviewTests.cs
-    - Engine.Tests/Kernel/KernelWorkTests.cs
-    - Engine.Tests/Kernel/PlaneCutTests.cs
-    - Engine.Tests/Kernel/SideFilterTests.cs
-    - Engine.Tests/OneSystem.cs
-    - Engine.Tests/Pipeline/QuickCheckTests.cs
-    - Engine.Tests/Queries/CheckAssemblyOrderTests.cs
-    - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
-    - Engine.Tests/Queries/CheckPosesTests.cs
-    - Engine.Tests/Queries/CheckScrewsTests.cs
-    - Engine.Tests/Queries/CheckSlideTests.cs
-    - Engine.Tests/Queries/CheckToolAccessTests.cs
-    - Engine.Tests/Queries/CheckTravelTests.cs
-    - Engine.Tests/Queries/GetConnectorsQueryTests.cs
-    - Engine.Tests/Queries/MeasureQueryTests.cs
-    - Engine.Tests/Queries/MeshCrossingsTests.cs
-    - Engine.Tests/Queries/PairCheckWorkTests.cs
-    - Engine.Tests/Scenarios/ScenarioFixtures.cs
-    - Engine.Tests/Scenarios/ScenarioHarnessTests.cs
+    - Design.Tests/Assembly/BookcaseCaseTests.cs
+    - Design.Tests/Assembly/BookcaseModuleCase.cs
+    - Design.Tests/Assembly/BookcaseScenarioTests.cs
+    - Design.Tests/Assembly/LampSupportCase.cs
+    - Design.Tests/Assembly/LampSupportCaseTests.cs
+    - Design.Tests/Commands/CreateSphereAndTorusCommandTests.cs
+    - Design.Tests/Commands/InstanceTests.cs
+    - Design.Tests/Commands/JointTests.cs
+    - Design.Tests/Commands/PlaceBodyTests.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Design.Tests/DocumentSessionConcurrencyTests.cs
+    - Design.Tests/DocumentSessionReentryTests.cs
+    - Design.Tests/Drawing/SectionCutTests.cs
+    - Design.Tests/Drawing/SheetViewTests.cs
+    - Design.Tests/Drawing/ViewCurvesTests.cs
+    - Design.Tests/Export/StepSampleFilesTests.cs
+    - Design.Tests/Features/FeatureListTests.cs
+    - Design.Tests/Features/KeptBooleanCollection.cs
+    - Design.Tests/Features/KeptBooleanTests.cs
+    - Design.Tests/Features/RegenerationTests.cs
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
+    - Design.Tests/Http/AgentForkTests.cs
+    - Design.Tests/Http/DocumentEndpointTests.cs
+    - Design.Tests/Http/DesignHostStopTests.cs
+    - Design.Tests/Http/HostGuardTests.cs
+    - Design.Tests/Http/HttpConcurrencyTests.cs
+    - Design.Tests/Http/PoseSequenceTests.cs
+    - Design.Tests/Http/ProposalPreviewTests.cs
+    - Design.Tests/Kernel/KernelWorkTests.cs
+    - Design.Tests/Kernel/PlaneCutTests.cs
+    - Design.Tests/Kernel/SideFilterTests.cs
+    - Design.Tests/OneSystem.cs
+    - Design.Tests/Pipeline/QuickCheckTests.cs
+    - Design.Tests/Queries/CheckAssemblyOrderTests.cs
+    - Design.Tests/Queries/CheckInterferenceQueryTests.cs
+    - Design.Tests/Queries/CheckPosesTests.cs
+    - Design.Tests/Queries/CheckScrewsTests.cs
+    - Design.Tests/Queries/CheckSlideTests.cs
+    - Design.Tests/Queries/CheckToolAccessTests.cs
+    - Design.Tests/Queries/CheckTravelTests.cs
+    - Design.Tests/Queries/GetConnectorsQueryTests.cs
+    - Design.Tests/Queries/MeasureQueryTests.cs
+    - Design.Tests/Queries/MeshCrossingsTests.cs
+    - Design.Tests/Queries/PairCheckWorkTests.cs
+    - Design.Tests/Scenarios/ScenarioFixtures.cs
+    - Design.Tests/Scenarios/ScenarioHarnessTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0155-the-views-of-a-sheet.md
@@ -73,7 +73,7 @@ writes:
     - docs/adr/0283-a-prism-in-a-passage-before-the-sweeps.md
     - docs/adr/0290-a-merge-waits-for-the-quick-check-of-the-pc.md
     - .github/workflows/ci.yml
-    - Engine.Tests/Governance/KeptBooleanCollectionGateTests.cs
+    - Design.Tests/Governance/KeptBooleanCollectionGateTests.cs
     - docs/design/lane/order.template.md
     - docs/design/order.md
     - docs/fr/choix-faits-sans-toi.md
@@ -84,10 +84,10 @@ writes:
     - eng/test-floor.txt
     - tasks/TASK-0466-the-lamp-support-case.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
-    - Engine.Kernel/**
-    - Engine.Api.Http/**
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Kernel/**
+    - Design.Api.Http/**
 ---
 
 # TASK-0645 — The slow tests that the owner does not want are gone, and small tests hold their rules
@@ -142,7 +142,7 @@ See the ledger entry v0.635. The table gives each removed test and the small tes
 | `DocumentEndpointTests.A_Name_That_Is_Not_A_Plain_File_Name_Is_Refused` | `DocumentEndpointTests.Each_Name_That_Is_Not_A_Plain_File_Name_Is_Refused` |
 | `HttpConcurrencyTests.Queries_And_Commands_In_Parallel_Get_No_Http_500` | `HttpConcurrencyTests.No_Route_Reads_The_Document_Or_The_Backend_Of_The_Host` |
 | `HostGuardTests.A_Change_Of_The_Configuration_File_After_The_Start_Starts_No_Endpoint` | `HostGuardTests.A_Reload_Of_The_Configuration_After_The_Start_Starts_No_Endpoint` |
-| `EngineHostStopTests.A_Stop_Frees_The_Backend_Only_After_The_Running_Command_Ends` | `EngineHostStopTests.A_Stop_And_A_Disposal_Free_The_Backend_Only_After_The_Running_Command_Ends` |
+| `DesignHostStopTests.A_Stop_Frees_The_Backend_Only_After_The_Running_Command_Ends` | `DesignHostStopTests.A_Stop_And_A_Disposal_Free_The_Backend_Only_After_The_Running_Command_Ends` |
 | `SectionCutTests.The_Cut_By_A_Plane_Gives_The_Section_Of_The_Subtract_Of_A_Box` | `SectionCutTests.A_Section_Has_The_Length_Of_Its_Parent_In_Each_Look`, `SectionCutTests.A_Cut_Through_A_Point_Far_From_The_Solid_Is_Closed`, `SectionCutTests.A_Cut_On_A_Face_In_Pieces_Has_No_Cap`, `SectionCutTests.A_Cut_Of_Two_Pieces_With_A_Gap_Is_Closed` |
 | `SectionCutTests.The_Cut_Of_A_Sphere_Splits_Far_Fewer_Polygons_Than_The_Subtract_Of_A_Box` | `SectionCutTests.A_Cut_Splits_Each_Polygon_One_Time_And_Its_Cap_Has_Few_Walls` |
 | `SheetViewTests.A_Read_Of_Three_Views_Of_A_Sphere_Gives_Its_Circles` | `SheetViewTests.The_Curves_On_The_Paper_Have_The_Size_Of_The_Design_At_The_Scale_Of_The_View`, `SheetViewTests.A_Read_Builds_The_BRep_Again_When_A_Body_Changes_And_Keeps_None_Of_A_Body_That_Is_Gone` |

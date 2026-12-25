@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0193']
 amended-by: []
 affects:
-  - Engine.Core/Queries/GetJointsQuery.cs
-  - Engine.Core/Queries/GetJointsQueryHandler.cs
-  - Engine.Tests/Commands/RemoveBodyTests.cs
+  - Design.Core/Queries/GetJointsQuery.cs
+  - Design.Core/Queries/GetJointsQueryHandler.cs
+  - Design.Tests/Commands/RemoveBodyTests.cs
   - docs/guides/agent-loop.md
-enforced-by: Engine.Tests/Commands/RemoveBodyTests.cs
+enforced-by: Design.Tests/Commands/RemoveBodyTests.cs
 notes: Phase P0.223, TASK-0575. Closes register entry R-0101. The session took the recommended option in the loop of the owner of 2026-12-18.
 ---
 
@@ -35,7 +35,7 @@ the live bodies, and the window lists it under "Unresolved". In the run of R45 o
 
 ## Alternatives considered
 
-- **A third state "unresolved" in the record.** The state is a field of `Engine.Contracts` that `SetJointState` writes and the log
+- **A third state "unresolved" in the record.** The state is a field of `Design.Contracts` that `SetJointState` writes and the log
   keeps; a state that the query derives would change its meaning, and a saved document would need a migration.
 - **A state in the result only.** A copy of each record with a changed state gives two records of one joint with different
   values. A separate list keeps one record.

@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0083', '0157', '0193']
 amended-by: ['0228']
 affects:
-  - Engine.Core/Commands/AddJointCommand.cs
-  - Engine.Core/Commands/AddJointCommandHandler.cs
-  - Engine.Core/Commands/PlaceByConnectorsCommand.cs
-  - Engine.Core/Commands/PlaceByConnectorsCommandHandler.cs
-  - Engine.Core/Commands/JointResults.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-enforced-by: Engine.Tests/Commands/MeshConnectorTests.cs
+  - Design.Core/Commands/AddJointCommand.cs
+  - Design.Core/Commands/AddJointCommandHandler.cs
+  - Design.Core/Commands/PlaceByConnectorsCommand.cs
+  - Design.Core/Commands/PlaceByConnectorsCommandHandler.cs
+  - Design.Core/Commands/JointResults.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+enforced-by: Design.Tests/Commands/MeshConnectorTests.cs
 notes: Phase K26, TASK-0515. The owner answered the four questions of the session with the recommended option on 2026-12-04.
 ---
 
@@ -43,7 +43,7 @@ recommended option for each one:
 | Q3 The zero of the angle | For "rim", U goes from the centre of the circle to the first point. For "frame", U goes to the given point, less its part along the normal. |
 | Q4 The flip | No new field. The order of the rim points (the right-hand rule) or the sign of the normal gives the direction. A pin gives one side in the other order. |
 
-The record `JointConnector` is in `Engine.Contracts`, and its fields do not change. A connector with `Face` and `DatumId` both
+The record `JointConnector` is in `Design.Contracts`, and its fields do not change. A connector with `Face` and `DatumId` both
 null is a new meaning of the record, so this ADR comes with the change, as `CLAUDE.md` requires.
 
 ## Decision

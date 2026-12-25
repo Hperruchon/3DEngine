@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0195']
 amended-by: ['0206', '0239']
 affects:
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - Engine.Core/Queries/ExactSweep.cs
-  - Engine.Tests/Queries/CheckSlideTests.cs
-enforced-by: Engine.Tests/Queries/CheckSlideTests.cs
-notes: Phase K12b, TASK-0491. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Engine.Contracts.
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Design.Core/Queries/ExactSweep.cs
+  - Design.Tests/Queries/CheckSlideTests.cs
+enforced-by: Design.Tests/Queries/CheckSlideTests.cs
+notes: Phase K12b, TASK-0491. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---
 
 # ADR-0196 — CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge
@@ -64,7 +64,7 @@ straight line, and the first contact is an exact value.
 - 2026-11-29 · TASK-0498 · Finding E257 of the third codebase review of 2026-11-28: a pair at an exact distance of zero at the
   lower limit has its contact there, as a pivot has. A face parallel to the direction gives no event of the sweep, so the sweep
   alone took a later vertex for the first contact.
-- 2026-11-29 · TASK-0499 · The sweep of item 2 and the count of item 3 moved with no change to `Engine.Core/Queries/ExactSweep.cs`,
+- 2026-11-29 · TASK-0499 · The sweep of item 2 and the count of item 3 moved with no change to `Design.Core/Queries/ExactSweep.cs`,
   so the order of assembly of ADR-0200 reads the same sweep. The rule of E257 stays in the travel.
 - 2026-12-04 · TASK-0493 · ADR-0206 amends item 3: the sweep has its own limit, `ExactSweep.SweepLimit`, with the value 100,000, and reads the joined
   tiles; the test of a contact at the lower limit counts its tests as the pair check does.

@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0182']
 amended-by: ['0239']
 affects:
-  - Engine.Core/Queries/MeshCrossings.cs
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-enforced-by: Engine.Tests/Queries/MeshCrossingsTests.cs
+  - Design.Core/Queries/MeshCrossings.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+enforced-by: Design.Tests/Queries/MeshCrossingsTests.cs
 notes: Phase K27, TASK-0516. The owner answered the two questions of K27 and the four questions of R-0091 with the recommended option on 2026-12-04 and 2026-12-05.
 ---
 
@@ -46,8 +46,8 @@ of R-0091:
 1. **The basis `Crossings` (K27 Q1 A, amends ADR-0182 items 4 and 6).** `CheckBasis` gets the value `Crossings`: the class
    comes from the geometry of the Document alone, from the crossings of the two boundaries. Such a pair is `Overlapping` with
    `volume` 0, `box` null, `gap` 0, and `pointA` and `pointB` null. The marks `intended` and `fault` are as for each overlap. A
-   pair of item 3 or item 4 has the basis `Guaranteed` and the values of ADR-0182 item 4. No record of `Engine.Contracts`
-   changes: `CheckBasis` is in `Engine.Core/Queries`.
+   pair of item 3 or item 4 has the basis `Guaranteed` and the values of ADR-0182 item 4. No record of `Design.Contracts`
+   changes: `CheckBasis` is in `Design.Core/Queries`.
 2. **The evidence of a crossing (K27 Q2 A).** For a pair with a mesh body whose exact boxes share a volume (ADR-0182 item 3),
    `MeshCrossings.Evidence` walks the two trees of boxes of ADR-0206 item 2. It visits each pair of nodes whose closed boxes
    meet, the left child first, and in two leaves each pair of polygons whose closed boxes meet. Each polygon is a convex

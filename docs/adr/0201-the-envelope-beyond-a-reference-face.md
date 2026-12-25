@@ -9,14 +9,14 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckEnvelopeQuery.cs
-  - Engine.Core/Queries/CheckEnvelopeQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Queries/CheckEnvelopeTests.cs
-enforced-by: Engine.Tests/Queries/CheckEnvelopeTests.cs
-notes: Phase K13, TASK-0500. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Engine.Contracts.
+  - Design.Core/Queries/CheckEnvelopeQuery.cs
+  - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Queries/CheckEnvelopeTests.cs
+enforced-by: Design.Tests/Queries/CheckEnvelopeTests.cs
+notes: Phase K13, TASK-0500. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---
 
 # ADR-0201 — The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint
@@ -29,7 +29,7 @@ Row K13: "a query gives the extent below a reference face over the travel, and n
 case of the lamp support (`e4ded768:docs/proposals/2026-11-12-assembly-with-ai.md`) asks that the mount stays within 60 mm under the
 crossbar, with the housing and the cable excluded. P14 gave the roles (ADR-0197): `print`, `context` and `excluded`, and
 `excluded` is a body that the envelope does not take. K12 gave the travel of a pivot and of a slider (ADR-0195, ADR-0196).
-The query reads the Document and changes nothing, so it needs no change of `Engine.Contracts`, and the standing order of
+The query reads the Document and changes nothing, so it needs no change of `Design.Contracts`, and the standing order of
 2026-11-28 answers its choices with the recommended option.
 
 ## Decision

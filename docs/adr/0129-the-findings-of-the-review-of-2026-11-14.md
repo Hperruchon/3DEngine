@@ -9,24 +9,24 @@ superseded-by: []
 amends: ['0109', '0124', '0125', '0127']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/DimensionOverlay.cs
-  - 3DEngine.App/StepTexts.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/SketchActions.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.Vulkan/EdgeLines.cs
-  - 3DEngine.ImageTests/HiddenBodiesTests.cs
-  - 3DEngine.ImageTests/DimensionLabelsTests.cs
-  - 3DEngine.ImageTests/FixedStatusTests.cs
-  - 3DEngine.ImageTests/FixedStatusImageTests.cs
-  - 3DEngine.ImageTests/BodyEdgesImageTests.cs
-enforced-by: 3DEngine.ImageTests/HiddenBodiesTests.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/DimensionOverlay.cs
+  - Client.App/StepTexts.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SketchActions.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.Vulkan/EdgeLines.cs
+  - Client.App.Tests/HiddenBodiesTests.cs
+  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/FixedStatusTests.cs
+  - Client.App.Tests/FixedStatusImageTests.cs
+  - Client.App.Tests/BodyEdgesImageTests.cs
+enforced-by: Client.App.Tests/HiddenBodiesTests.cs
 ---
 
 # ADR-0129 — The list of the hidden bodies fits the display, a stuck plate stays at its place, and a step text follows its command
@@ -92,4 +92,4 @@ less than 1e-9 of its length draws no line.
 - 2026-11-14 · TASK-0356 · The record, from the findings V173 to V177 of the codebase review of 2026-11-14.
 - 2026-11-14 · TASK-0356 · Shipped at v0.342.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -13,7 +13,7 @@ writes:
     - tasks/TASK-0642-the-claude-app-starts-the-lanes-again.md
     - tasks/TASK-0640-rules-and-tools-of-the-run.md
     - tasks/TASK-0641-a-gate-does-not-read-other-worktrees.md
-    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - Design.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0289-the-go-of-the-owner-and-the-rules-of-the-run.md
@@ -29,8 +29,8 @@ writes:
     - eng/lane/store.js
     - eng/test-floor.txt
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-0642 — Two scheduled tasks of the Claude app start the lanes again

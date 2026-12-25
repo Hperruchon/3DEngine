@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0214']
 amended-by: ['0239']
 affects:
-  - Engine.Core/Queries/CheckPosesQuery.cs
-  - Engine.Core/Queries/CheckPosesQueryHandler.cs
-  - Engine.Core/Queries/MeasureTarget.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-enforced-by: Engine.Tests/Queries/CheckPosesTests.cs
+  - Design.Core/Queries/CheckPosesQuery.cs
+  - Design.Core/Queries/CheckPosesQueryHandler.cs
+  - Design.Core/Queries/MeasureTarget.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+enforced-by: Design.Tests/Queries/CheckPosesTests.cs
 notes: Phase K28 step 2, TASK-0524. ADR-0207 item 6 allows step 2 when the measure of step 1 shows that it is too slow. Items 1 to 5 hold choices of the session that the owner can change. Item 6 records the answer "Finish now" of the owner on 2026-12-06.
 ---
 
@@ -98,7 +98,7 @@ Document. No query used such a record before this ADR.
 **Good:** an agent gets a full answer for each pose of a gait in one request, with no change of the log, of the undo or of
 the replay. A pair that does not change state between poses still shows its fault. The answer is the answer of the commands:
 a test compares each pose with `SetJointValue` and `CheckInterference`, for bodies of the engine and for a mesh body. No change
-of `Engine.Contracts`.
+of `Design.Contracts`.
 
 **Bad:** the query is slow on mesh bodies. On the SIXpack, 5 poses of the walk took 205 s with the margin of 1 mm and 260 s
 with a margin of 5 mm, so about 40 s for one pose. A query holds the serial lock of the session (`DocumentSession.Query`), so a

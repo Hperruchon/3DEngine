@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0034', '0081', '0082']
 amended-by: ['0098', '0099', '0117', '0131']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/EdgeValues.cs
-enforced-by: 3DEngine.ImageTests/BodyRowsTests.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/EdgeValues.cs
+enforced-by: Client.App.Tests/BodyRowsTests.cs
 ---
 
 # ADR-0084 — The data of the selected body is in rows with no panel at the upper right

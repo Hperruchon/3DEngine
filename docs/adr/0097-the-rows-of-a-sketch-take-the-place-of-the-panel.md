@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0034', '0086', '0087']
 amended-by: ['0120', '0172']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0097 — The rows of an active sketch take the place of the panel, and its ring is on the right

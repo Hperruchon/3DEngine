@@ -25,7 +25,7 @@ on another branch builds and checks, and pushes nothing. A version is immutable:
 overwrite a branch that exists. So a new package needs two merges: the change of the pin, which makes
 the build on `main` publish the package, and then the package in `nuget/`. Copy the package into `nuget/`,
 record its checksums in `THIRD-PARTY-NOTICES.md`, and change the version in
-`Engine.Geometry.Manifold/Engine.Geometry.Manifold.csproj`.
+`Design.Geometry.Manifold/Design.Geometry.Manifold.csproj`.
 
 The owner decided this on 2026-10-06. macOS cannot be built on a Windows computer.
 
@@ -57,8 +57,8 @@ The owner decided this on 2026-10-06. macOS cannot be built on a Windows compute
 
    ```powershell
    dotnet build 3DEngine.sln
-   Copy-Item artifacts\native\win-x64\*.dll Engine.Tests\bin\Debug\net10.0\runtimes\win-x64\native\ -Force
-   dotnet test Engine.Tests\Engine.Tests.csproj --no-build --filter "FullyQualifiedName~Manifold"
+   Copy-Item artifacts\native\win-x64\*.dll Design.Tests\bin\Debug\net10.0\runtimes\win-x64\native\ -Force
+   dotnet test Design.Tests\Design.Tests.csproj --no-build --filter "FullyQualifiedName~Manifold"
    ```
 
    Run `dotnet build 3DEngine.sln --no-incremental` after the test, so that the output folder holds the

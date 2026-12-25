@@ -9,15 +9,15 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.App/SheetValuePlace.cs
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/SheetActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/SheetValueTests.cs
-enforced-by: 3DEngine.ImageTests/SheetValueTests.cs
+  - Client.App/SheetValuePlace.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/SheetActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/SheetValueTests.cs
+enforced-by: Client.App.Tests/SheetValueTests.cs
 ---
 
 # ADR-0176 — "Put on sheet" in the pad of a value of a flat view places that value on the view of the sheet with the same frame
@@ -86,4 +86,4 @@ that meet; the person cannot move a value on the sheet page yet. The values of a
 
 - 2026-11-20 · TASK-0421 · The edge of a value, the line of the pad, the place and the command (phase R30e).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

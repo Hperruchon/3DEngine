@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0056']
 amended-by: ['0129', '0187', '0234']
 affects:
-  - 3DEngine.App/DimensionOverlay.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.ImageTests/DimensionLabelsTests.cs
-  - 3DEngine.ImageTests/DimensionOverlayTests.cs
-  - 3DEngine.ImageTests/DimensionImageTests.cs
-enforced-by: 3DEngine.ImageTests/DimensionLabelsTests.cs
+  - Client.App/DimensionOverlay.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App.Tests/DimensionLabelsTests.cs
+  - Client.App.Tests/DimensionOverlayTests.cs
+  - Client.App.Tests/DimensionImageTests.cs
+enforced-by: Client.App.Tests/DimensionLabelsTests.cs
 ---
 
 # ADR-0125 — Each dimension says what it measures, on a plate outside its box, and no control covers it

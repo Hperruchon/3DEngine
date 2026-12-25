@@ -1,0 +1,354 @@
+using Design.Core.Drawing;
+using Design.Kernel;
+
+namespace Design.Core.Export;
+
+// ADR-0270 items 1 and 2 (phase K6e, TASK-0587): the rings of a B-Rep that the STEP file writes as one CYLINDRICAL_SURFACE. A
+// ring is the set of the plane facets of one face of the design whose curve is a cylinder (KernelProjection.Curves), when the
+// facets make one band of the whole turn: its boundary is two whole loops of two other faces, each loop in one plane at a right
+// angle to the axis, with each vertex at the radius. Any other set of facets stays planes, as before K6e. The search is exact,
+// except the check of the radius, which reads doubles with a tolerance.
+internal static class StepRings
+{
+    // Item 2: the largest difference between the distance of a vertex from the axis and the radius, relative to the radius.
+    public const double RadiusTolerance = 1e-9;
+
+    // One boundary loop of a ring: the face that holds the loop, the index of the loop in that face, and its vertices in the
+    // order of that loop.
+    public sealed record Boundary(int Face, int Loop, IReadOnlyList<int> Vertices);
+
+    // One ring: its facets, the curve of its design, and its two boundary loops.
+    public sealed record Ring(IReadOnlyList<int> Faces, SideCurve Curve, IReadOnlyList<Boundary> Boundaries);
+
+    // Items 1 and 2: each ring of the B-Rep, in the order of its first facet. A face of a void (turned) is in no ring, and a
+    // ring touches no such face.
+    public static IReadOnlyList<Ring> Of(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, IReadOnlySet<int> turned)
+    {
+        ArgumentNullException.ThrowIfNull(brep);
+        ArgumentNullException.ThrowIfNull(curves);
+        ArgumentNullException.ThrowIfNull(turned);
+        var rings = new List<Ring>();
+        var groups = Enumerable.Range(0, brep.Faces.Count)
+            .Where(f => !turned.Contains(f) && curves.TryGetValue(brep.Faces[f].Tag, out var curve) && curve.Kind == SideCurveKind.Cylinder)
+            .GroupBy(f => brep.Faces[f].Tag);
+        foreach (var group in groups.OrderBy(group => group.Min()))
+        {
+            if (Find(brep, [.. group], curves[group.Key], turned) is { } ring)
+                rings.Add(ring);
+        }
+
+        return rings;
+    }
+
+    private static Ring? Find(Brep brep, IReadOnlyList<int> facets, SideCurve curve, IReadOnlySet<int> turned)
+    {
+        var inRing = facets.ToHashSet();
+        if (facets.Count < 3 || curve.Radius.Sign <= 0 || curve.Axis.Dot(curve.Axis).IsZero || facets.Any(f => brep.Faces[f].Loops.Count != 1))
+            return null;
+
+        // The edges of the band with one facet of the ring and one other face.
+        var boundary = new HashSet<(int, int)>();
+        foreach (var edge in brep.Edges)
+        {
+            var count = edge.Faces.Count(inRing.Contains);
+            if (count == 1)
+                boundary.Add(Key(edge.From, edge.To));
+        }
+
+        if (boundary.Count == 0)
+            return null;
+
+        // Item 2: each boundary edge is in a whole loop of one other face, and those loops hold no other edge.
+        var loops = new List<Boundary>();
+        var covered = 0;
+        for (var f = 0; f < brep.Faces.Count; f++)
+        {
+            if (inRing.Contains(f))
+                continue;
+            var loopsOfFace = brep.Faces[f].Loops;
+            for (var l = 0; l < loopsOfFace.Count; l++)
+            {
+                var vertices = loopsOfFace[l].Vertices;
+                var on = Enumerable.Range(0, vertices.Count).Count(i => boundary.Contains(Key(vertices[i], vertices[(i + 1) % vertices.Count])));
+                if (on == 0)
+                    continue;
+                if (on != vertices.Count || turned.Contains(f))
+                    return null;
+                loops.Add(new Boundary(f, l, vertices));
+                covered += on;
+            }
+        }
+
+        if (loops.Count != 2 || covered != boundary.Count)
+            return null;
+
+        // Item 2: a vertex of a boundary loop is in the facets of the ring and in its own loop only, so no other face meets the
+        // circle at a point.
+        var corners = loops.SelectMany(loop => loop.Vertices).ToHashSet();
+        if (corners.Count != loops.Sum(loop => loop.Vertices.Count))
+            return null;
+        for (var f = 0; f < brep.Faces.Count; f++)
+        {
+            if (inRing.Contains(f) || loops.Any(loop => loop.Face == f && brep.Faces[f].Loops.Count == 1))
+                continue;
+            var others = brep.Faces[f].Loops.Where((_, l) => !loops.Any(loop => loop.Face == f && loop.Loop == l));
+            if (others.SelectMany(loop => loop.Vertices).Any(corners.Contains))
+                return null;
+        }
+
+        // Item 2: each loop is in one plane at a right angle to the axis, and each vertex is at the radius.
+        var axisLength = curve.Axis.Dot(curve.Axis);
+        var radius = curve.Radius.ToDouble();
+        foreach (var loop in loops)
+        {
+            var at = Along(curve, brep.Vertices[loop.Vertices[0]], axisLength);
+            foreach (var v in loop.Vertices)
+            {
+                var p = brep.Vertices[v];
+                if (Along(curve, p, axisLength) != at)
+                    return null;
+                var (dx, dy, dz) = (p - Centre(curve, at)).ToDoubles();
+                var distance = Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));
+                if (Math.Abs(distance - radius) > RadiusTolerance * radius)
+                    return null;
+            }
+        }
+
+        if (Along(curve, brep.Vertices[loops[0].Vertices[0]], axisLength) == Along(curve, brep.Vertices[loops[1].Vertices[0]], axisLength))
+            return null;
+        return new Ring(facets, curve, loops);
+    }
+
+    // ADR-0271 item 1 (phase K6f, TASK-0588): one side of a band: the other face that shares it, its vertices in the turn of the
+    // facets of the band, and true for an arc of the circle, false for one line along the axis.
+    public sealed record Run(int Face, IReadOnlyList<int> Vertices, bool Arc);
+
+    // ADR-0271 item 1: one band: the facets of a part of the turn of a cylinder, the curve of its design, and its four sides in
+    // the turn of its facets: an arc, a line, an arc and a line.
+    public sealed record Band(IReadOnlyList<int> Faces, SideCurve Curve, IReadOnlyList<Run> Runs)
+    {
+        // ADR-0272 item 1 (phase K6g, TASK-0589): the end vertices of the arcs that a cut along the axis put on a chord, and the
+        // place of each on the circle. The file writes each such vertex at that place.
+        public IReadOnlyDictionary<int, (double X, double Y, double Z)> Moved { get; init; } = new Dictionary<int, (double X, double Y, double Z)>();
+    }
+
+    // ADR-0271 items 1 and 2: each band of the B-Rep, in the order of its first facet: a set of facets of one cylinder of the
+    // design that is no ring of Of and that makes one band of a part of the turn. Any other set of facets stays planes.
+    public static IReadOnlyList<Band> Bands(Brep brep, IReadOnlyDictionary<FaceTag, SideCurve> curves, IReadOnlySet<int> turned)
+    {
+        ArgumentNullException.ThrowIfNull(brep);
+        ArgumentNullException.ThrowIfNull(curves);
+        ArgumentNullException.ThrowIfNull(turned);
+        var bands = new List<Band>();
+        var groups = Enumerable.Range(0, brep.Faces.Count)
+            .Where(f => !turned.Contains(f) && curves.TryGetValue(brep.Faces[f].Tag, out var curve) && curve.Kind == SideCurveKind.Cylinder)
+            .GroupBy(f => brep.Faces[f].Tag);
+        foreach (var group in groups.OrderBy(group => group.Min()))
+        {
+            IReadOnlyList<int> facets = [.. group];
+            if (Find(brep, facets, curves[group.Key], turned) is null && Part(brep, facets, curves[group.Key]) is { } band)
+                bands.Add(band);
+        }
+
+        return bands;
+    }
+
+    // ADR-0271 item 2: the conditions of a band. The edges with one facet of the set make one cycle in the turn of the facets;
+    // the cycle has four runs of one other face each: an arc in one plane at a right angle to the axis, one line, the other arc
+    // in another such plane, and one line. Each vertex of an arc is at the radius and turns the same way about the axis, and a
+    // vertex inside an arc is in no face but the facets and the face of its arc.
+    private static Band? Part(Brep brep, IReadOnlyList<int> facets, SideCurve curve)
+    {
+        var inBand = facets.ToHashSet();
+        if (facets.Count < 2 || curve.Radius.Sign <= 0 || curve.Axis.Dot(curve.Axis).IsZero || facets.Any(f => brep.Faces[f].Loops.Count != 1))
+            return null;
+        var facesOf = brep.Edges.ToDictionary(edge => Key(edge.From, edge.To), edge => edge.Faces);
+
+        // The cycle of the boundary, in the turn of the loops of the facets.
+        var next = new Dictionary<int, (int To, int Face)>();
+        foreach (var f in facets)
+        {
+            var loop = brep.Faces[f].Loops[0].Vertices;
+            for (var i = 0; i < loop.Count; i++)
+            {
+                var (a, b) = (loop[i], loop[(i + 1) % loop.Count]);
+                var faces = facesOf[Key(a, b)];
+                if (faces.Count(inBand.Contains) != 1)
+                    continue;
+                if (faces.Count != 2 || !next.TryAdd(a, (b, faces.Single(face => !inBand.Contains(face)))))
+                    return null;
+            }
+        }
+
+        if (next.Count < 4)
+            return null;
+        var cycle = new List<(int From, int To, int Face)>();
+        var at = next.Keys.Min();
+        do
+        {
+            if (!next.TryGetValue(at, out var step) || cycle.Count > next.Count)
+                return null;
+            cycle.Add((at, step.To, step.Face));
+            at = step.To;
+        }
+        while (at != cycle[0].From);
+        if (cycle.Count != next.Count)
+            return null;
+
+        // The runs: the cycle from a change of the other face, cut at each change.
+        var start = Enumerable.Range(0, cycle.Count).FirstOrDefault(i => cycle[i].Face != cycle[(i + cycle.Count - 1) % cycle.Count].Face, -1);
+        if (start < 0)
+            return null;
+        var axisLength = curve.Axis.Dot(curve.Axis);
+        var runs = new List<Run>();
+        var vertices = new List<int>();
+        for (var i = 0; i < cycle.Count; i++)
+        {
+            var edge = cycle[(start + i) % cycle.Count];
+            if (vertices.Count == 0)
+                vertices.Add(edge.From);
+            vertices.Add(edge.To);
+            if (i == cycle.Count - 1 || cycle[(start + i + 1) % cycle.Count].Face != edge.Face)
+            {
+                var plane = vertices.All(v => Along(curve, brep.Vertices[v], axisLength) == Along(curve, brep.Vertices[vertices[0]], axisLength));
+                if (!plane && vertices.Count != 2)
+                    return null;
+                runs.Add(new Run(edge.Face, [.. vertices], plane));
+                vertices.Clear();
+            }
+        }
+
+        if (runs.Count != 4)
+            return null;
+        if (!runs[0].Arc)
+            runs = [.. runs.Skip(1), runs[0]];
+        if (!runs[0].Arc || runs[1].Arc || !runs[2].Arc || runs[3].Arc)
+            return null;
+        if (Along(curve, brep.Vertices[runs[0].Vertices[0]], axisLength) == Along(curve, brep.Vertices[runs[2].Vertices[0]], axisLength))
+            return null;
+
+        // ADR-0272 items 1 and 2: a line along the axis whose ends are not at the radius is the trace of a plane cut. Each of its
+        // ends moves in the plane of its arc and in the plane of the cut to the nearer point of the circle, by no more than the
+        // length of the edge of the arc at that end.
+        var radius = curve.Radius.ToDouble();
+        var moved = new Dictionary<int, (double X, double Y, double Z)>();
+        foreach (var line in runs.Where(run => !run.Arc))
+        {
+            var (a, b) = (line.Vertices[0], line.Vertices[1]);
+            if (OnCircle(brep, curve, a, axisLength, radius) && OnCircle(brep, curve, b, axisLength, radius))
+                continue;
+            if (!(brep.Vertices[b] - brep.Vertices[a]).Cross(curve.Axis).Dot((brep.Vertices[b] - brep.Vertices[a]).Cross(curve.Axis)).IsZero)
+                return null;
+            foreach (var v in new[] { a, b })
+            {
+                var arc = runs.Single(run => run.Arc && (run.Vertices[0] == v || run.Vertices[^1] == v));
+                var neighbour = arc.Vertices[0] == v ? arc.Vertices[1] : arc.Vertices[^2];
+
+                // Finding E276 of the codebase review of 2026-12-19 (P0.225, TASK-0591): a moved vertex is in the band, the face of
+                // its arc and the face of its line only, so no line of a fourth face starts at the moved point and misses its end.
+                if (!Corner(brep, v, inBand, arc.Face, line.Face))
+                    return null;
+                if (Onto(brep, curve, v, brep.Faces[line.Face].Plane.Normal, axisLength, radius, Distance(brep.Vertices[v], brep.Vertices[neighbour])) is not { } place)
+                    return null;
+                moved[v] = place;
+            }
+        }
+
+        // Each vertex of an arc at the radius, and each arc turns one way about the axis.
+        foreach (var run in runs.Where(run => run.Arc))
+        {
+            var centre = Centre(curve, Along(curve, brep.Vertices[run.Vertices[0]], axisLength));
+            int? sign = null;
+            for (var i = 0; i < run.Vertices.Count; i++)
+            {
+                var p = brep.Vertices[run.Vertices[i]];
+                if (!moved.ContainsKey(run.Vertices[i]) && !OnCircle(brep, curve, run.Vertices[i], axisLength, radius))
+                    return null;
+                if (i == 0)
+                    continue;
+                var turn = (brep.Vertices[run.Vertices[i - 1]] - centre).Cross(p - centre).Dot(curve.Axis).Sign;
+                if (turn == 0 || (sign is { } s && s != turn))
+                    return null;
+                sign = turn;
+            }
+        }
+
+        // A vertex inside an arc is in the facets and in the face of its arc only.
+        foreach (var run in runs.Where(run => run.Arc))
+        {
+            var inside = run.Vertices.Skip(1).SkipLast(1).ToHashSet();
+            for (var f = 0; f < brep.Faces.Count; f++)
+            {
+                if (inBand.Contains(f) || f == run.Face)
+                    continue;
+                if (brep.Faces[f].Loops.SelectMany(loop => loop.Vertices).Any(inside.Contains))
+                    return null;
+            }
+
+            if (brep.Faces[run.Face].Loops.SelectMany(loop => loop.Vertices).Count(inside.Contains) != inside.Count)
+                return null;
+        }
+
+        return new Band(facets, curve, runs) { Moved = moved };
+    }
+
+    // P0.225: true when each face that holds the vertex is a facet of the band, the face of its arc or the face of its line.
+    internal static bool Corner(Brep brep, int v, IReadOnlySet<int> band, int arcFace, int lineFace)
+    {
+        for (var f = 0; f < brep.Faces.Count; f++)
+        {
+            if (band.Contains(f) || f == arcFace || f == lineFace)
+                continue;
+            if (brep.Faces[f].Loops.Any(loop => loop.Vertices.Contains(v)))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool OnCircle(Brep brep, SideCurve curve, int v, Rational axisLength, double radius)
+    {
+        var p = brep.Vertices[v];
+        var (dx, dy, dz) = (p - Centre(curve, Along(curve, p, axisLength))).ToDoubles();
+        return Math.Abs(Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz)) - radius) <= RadiusTolerance * radius;
+    }
+
+    private static double Distance(Vector3R a, Vector3R b)
+    {
+        var (dx, dy, dz) = (b - a).ToDoubles();
+        return Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));
+    }
+
+    // ADR-0272 item 1: the point of the circle in the plane of the vertex at a right angle to the axis and in the plane of the
+    // cut through the vertex, nearer to the vertex; null when there is none, or when it is farther than the limit. The line of
+    // the two planes has the direction w = axis x normal, and |d + t w| = radius gives t, with only + - * / and sqrt.
+    private static (double X, double Y, double Z)? Onto(Brep brep, SideCurve curve, int v, Vector3R normal, Rational axisLength, double radius, double limit)
+    {
+        var p = brep.Vertices[v];
+        var (dx, dy, dz) = (p - Centre(curve, Along(curve, p, axisLength))).ToDoubles();
+        var (wx, wy, wz) = curve.Axis.Cross(normal).ToDoubles();
+        var ww = (wx * wx) + (wy * wy) + (wz * wz);
+        if (ww == 0)
+            return null;
+        var dw = (dx * wx) + (dy * wy) + (dz * wz);
+        var dd = (dx * dx) + (dy * dy) + (dz * dz);
+        var discriminant = (dw * dw) - (ww * (dd - (radius * radius)));
+        if (discriminant < 0)
+            return null;
+        var root = Math.Sqrt(discriminant);
+        var (t1, t2) = ((-dw + root) / ww, (-dw - root) / ww);
+        var t = Math.Abs(t1) <= Math.Abs(t2) ? t1 : t2;
+        if (Math.Abs(t) * Math.Sqrt(ww) > limit)
+            return null;
+        var (px, py, pz) = p.ToDoubles();
+        return (px + (t * wx), py + (t * wy), pz + (t * wz));
+    }
+
+    // The parameter of the point along the axis, from the base: 0 at the base and 1 at the base plus the axis.
+    public static Rational Along(SideCurve curve, Vector3R p, Rational axisLength) => (p - curve.Base).Dot(curve.Axis) / axisLength;
+
+    // The point of the axis at the parameter.
+    public static Vector3R Centre(SideCurve curve, Rational at) => curve.Base + (curve.Axis * at);
+
+    private static (int, int) Key(int a, int b) => a < b ? (a, b) : (b, a);
+}

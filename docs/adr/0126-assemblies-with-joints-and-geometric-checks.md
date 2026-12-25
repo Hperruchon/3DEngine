@@ -10,7 +10,7 @@ amends: []
 amended-by: ['0157', '0191', '0207', '0288']
 affects:
   - docs/CHARTER.md
-enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
+enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 ---
 
 # ADR-0126 — Assemblies with joints and their geometric checks have a date after P10c, and a load check follows them

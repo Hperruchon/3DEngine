@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: ['0037', '0040', '0050', '0051', '0052']
 affects:
-  - Engine.Contracts/Geometry/**
-  - Engine.Core/Commands/ExtrudeCommand.cs
-  - Engine.Core/Commands/ExtrudeCommandHandler.cs
-  - Engine.Core/Sketch/SketchProfile.cs
-  - Engine.Geometry.Manifold/**
-enforced-by: Engine.Tests/Sketch/ExtrudeTests.cs (TASK-0103 creates it)
+  - Design.Contracts/Geometry/**
+  - Design.Core/Commands/ExtrudeCommand.cs
+  - Design.Core/Commands/ExtrudeCommandHandler.cs
+  - Design.Core/Sketch/SketchProfile.cs
+  - Design.Geometry.Manifold/**
+enforced-by: Design.Tests/Sketch/ExtrudeTests.cs (TASK-0103 creates it)
 ---
 
 # ADR-0036 — The extrude of a closed profile of a sketch
@@ -36,7 +36,7 @@ Six facts constrain the design:
   On 2026-10-29 a search of the binaries of `Engine.Geometry.Manifold.Native` 3.5.2.1 found each name in
   `win-x64`, `linux-x64` and `osx-arm64`. The first commit of the code proves each export with a load on each runner.
 - **The capabilities (ADR-0012 item 1).** A new operation is its own interface. The managed stub does not implement
-  it, and a handler gets `E-GEOM-CAP-MISSING` from it. So `Engine.Contracts` changes, which needs this record.
+  it, and a handler gets `E-GEOM-CAP-MISSING` from it. So `Design.Contracts` changes, which needs this record.
 - **The frame of a datum (ADR-0033 item 1).** Manifold extrudes a polygon of the plane XY along +Z. The three datums
   have axes of 0 and ±1 only, so the move to the frame of a datum multiplies by 0 and ±1 only, which is exact.
 - **Determinism.** The handler reads the solved positions of the record (ADR-0035). A replay reads the same record at
@@ -88,14 +88,14 @@ The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A and Q4 A.
 
 1. **The command.** `Extrude` has the fields `sketchId` (a guid) and `distance` (a number), and the output `bodyId`.
    The body has the identifier of the command (ADR-0012 item 4) and the kind `Extrude`. The command records no
-   coordinate. It lives in `Engine.Core/Commands/` with an encoder for the document file (ADR-0015 item 11).
-2. **The profile (Q1).** `Engine.Core/Sketch/SketchProfile.cs` finds the loop with `+ - * /` and comparisons only:
+   coordinate. It lives in `Design.Core/Commands/` with an encoder for the document file (ADR-0015 item 11).
+2. **The profile (Q1).** `Design.Core/Sketch/SketchProfile.cs` finds the loop with `+ - * /` and comparisons only:
    - Each point that a line uses must be the end of exactly two lines, and the lines must form one cycle.
    - No two lines that share no point may cross or touch.
    - The loop starts at the start of the first line of the record and follows the lines in the order of the record.
    - When the area of the loop is negative, the loop turns round, so it is counter-clockwise.
    - The area must not be zero.
-   Since ADR-0050 the checks of a cross, a touch and the area use the exact predicates of `Engine.Core/Exact/`,
+   Since ADR-0050 the checks of a cross, a touch and the area use the exact predicates of `Design.Core/Exact/`,
    so each sign is the sign of the true coordinates.
 3. **The distance (Q2).** A distance that is zero or not finite gives `E-GEOM-INVALID-PARAM`. The backend gets the
    height |distance|, and the frame of the datum moved by min(0, distance) along n. Since ADR-0051 the frame starts
@@ -104,7 +104,7 @@ The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A and Q4 A.
    and a sketch that is not solved (ADR-0035 item 8), give the new code `E-SKETCH-PROFILE-INVALID`, with a message
    that names the reason. A backend without the capability gives `E-GEOM-CAP-MISSING`, and a native failure gives
    `E-GEOM-NATIVE-OP`.
-5. **The contract.** `Engine.Contracts/Geometry/` gains:
+5. **The contract.** `Design.Contracts/Geometry/` gains:
    - the interface `IExtrudeOps` with one method, `Extrude(BodyHandle handle, ExtrudeParameters parameters)`;
    - the value type `ExtrudeParameters`, with the loop as a list of (x, y) in the plane, the height, the origin and
      the three axes u, v and n of the frame;
@@ -130,7 +130,7 @@ the identifier of the sketch and a distance, so K0b needs no new command and no 
 exact on each platform.
 
 **Bad:**
-- A public shape of `Engine.Contracts` changes: one interface, one value type and one flag.
+- A public shape of `Design.Contracts` changes: one interface, one value type and one flag.
 - One loop only: a profile with a hole waits for a later phase.
 - The solid does not follow an edit of the sketch until K0b. An edit after the extrude leaves the solid as it was.
 - An extrude of a sketch on a datum other than the three origin planes needs a frame of its own, which waits for a

@@ -16,7 +16,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - 3DEngine.Android/**
+    - Client.Android/**
 ---
 
 # TASK-0621 — A run of the relaunch on the S23 Ultra shows the fix of the crash at a start

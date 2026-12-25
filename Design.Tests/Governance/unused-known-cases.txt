@@ -1,0 +1,147 @@
+# The known cases of code that only a test uses (ADR-0292). UnusedGateTests reads this file.
+# The list can only become shorter. When a task removes such code, or when a program uses it, the task removes the line.
+# A new line has one form only: "<name as the gate prints it> : used by row <row>". The row is an open row of docs/design/order.md.
+# The gate refuses this line when the row is Done.
+Design.Api.Http.AgentFork.LastReplay
+Design.Api.Http.AgentFork.Replays
+Design.Core.CommandBus.Document
+Design.Core.CommandRegistry.Registered
+Design.Core.DocumentSession.SaveAs(string, System.Threading.CancellationToken)
+Design.Core.Drawing.SectionCut.CutsOf(System.Guid)
+Design.Core.Drawing.SectionCut.KeptOf(System.Guid)
+Design.Core.Drawing.StandardView
+Design.Core.Drawing.ViewBreps.BuiltOf(System.Guid, System.Guid)
+Design.Core.Drawing.ViewBreps.KeptOf(System.Guid)
+Design.Core.Drawing.ViewEdges.Of(Design.Contracts.Document, Design.Core.Drawing.ViewFrame)
+Design.Core.Drawing.ViewFrame.Of(Design.Core.Drawing.StandardView)
+Design.Core.Exact.LengthTolerance.Holds(Design.Core.Queries.PairClass)
+Design.Core.Exact.LengthTolerance.Planes
+Design.Core.Exact.LengthTolerance.Relation((double X, double Y, double Z), double, (double X, double Y, double Z), double)
+Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, Design.Kernel.Brep Brep)>)
+Design.Core.Export.StepExport.Write(System.Collections.Generic.IReadOnlyList<(System.Guid Body, string Name, Design.Kernel.Brep Brep)>)
+Design.Core.Features.FeatureList.InEffect
+Design.Core.Features.KernelProjection.BooleanStore.Contains((System.Guid Document, System.Guid Step))
+Design.Core.Features.KernelProjection.BooleansKept
+Design.Core.Features.KernelProjection.ForksOpen
+Design.Core.Features.KernelProjection.IsBooleanKept(System.Guid, System.Guid)
+Design.Core.Features.KernelProjection.IsKept(System.Guid, System.Guid)
+Design.Core.Features.KernelProjection.SolidsKept
+Design.Core.Geometry.InProcessMeshBackend
+Design.Core.Persistence.DocumentJournal.ForTest(string, string, System.IO.Stream, System.Func<string, System.IO.FileMode, System.IO.Stream>, System.Action<string>)
+Design.Core.Proposing.Proposals.Accept(System.Guid, System.Threading.CancellationToken)
+Design.Core.Proposing.Proposals.Behind
+Design.Core.Proposing.Proposals.KeptPreviews
+Design.Core.Proposing.Proposals.Stopped
+Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
+Design.Core.Queries.NearestPoints.WorkCount.Over
+Design.Core.QueryRegistry.Registered
+Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
+Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
+Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, string, System.Threading.CancellationToken)
+Design.Core.Sketch.FeatureGraph.Of(System.Collections.Generic.IReadOnlyList<Design.Contracts.LogEntry>)
+Design.Core.Sketch.SketchRebuild.InEffect(System.Collections.Generic.IReadOnlyList<Design.Contracts.LogEntry>)
+Design.Core.Sketch.SketchSolver.AnalysisWork(Design.Contracts.Sketch.SketchRecord)
+Design.Core.Sketch.SketchSolver.FixedLengths(Design.Contracts.Sketch.SketchRecord)
+Design.Core.Sketch.SketchSolver.Linearise(Design.Contracts.Sketch.SketchRecord)
+Design.Core.Sketch.SketchSolver.StatusWork(Design.Contracts.Sketch.SketchRecord)
+Design.Geometry.Manifold.ManifoldGeometryBackend.MergeLength(Design.Contracts.BodyHandle)
+Design.Geometry.Manifold.ManifoldGeometryBackend.Volume(Design.Contracts.BodyHandle)
+Design.Geometry.Manifold.Native.ManifoldNative.manifold_meshgl64_merge_length(nint)
+Design.Kernel.Brep.Holes
+Design.Kernel.Bsp.ExactSignsOnThisThread
+Design.Kernel.PlanarBoolean.BooleansOnThisThread
+Design.Kernel.PlaneR.Through(Design.Kernel.Vector3R, Design.Kernel.Vector3R, Design.Kernel.Vector3R)
+Design.Kernel.Predicates
+Client.Core.Gizmo.TranslateGizmo.Axis(Client.Core.Input.GizmoHandle)
+Client.Core.Gizmo.TranslateGizmo.Plane(Client.Core.Input.GizmoHandle)
+Client.Core.Gizmo.TranslateGizmo.View.Cross((double X, double Y, double Z), (double X, double Y, double Z))
+Client.App.ConstraintScene.Empty
+Client.Desktop.DesktopHost.RunSessions(string[], System.Func<string[], string, (Client.Desktop.DesktopSurface Surface, int ExitCode, string Message)>, System.Action<Client.Desktop.DesktopSurface>)
+Client.App.OverlapCheck.Overlaps(object, long, System.Func<System.Threading.Tasks.Task<int?>>)
+Client.App.PreviewMeshes.Preparing
+Client.App.PreviewMeshes.Shown
+Client.App.SceneRenderer.Meshes
+Client.App.SceneRenderer.PreviewMeshes
+Client.App.SceneRenderer.SectionMeshes
+Client.App.SceneRenderer.UnionsMade
+Client.App.SectionView.Cuts
+Client.App.SectionView.ShownOf(System.Guid)
+Client.App.SessionBodies.Searches
+Client.App.SheetCommandQueue.Drain()
+Client.App.SketchOverlay.Cross((double X, double Y, double Z), (double X, double Y, double Z))
+Client.App.SketchOverlay.Normal((double X, double Y, double Z))
+Client.App.StepTexts.Seed(System.Collections.Generic.IReadOnlyList<string>)
+Client.App.TargetLines.IsEmpty
+Client.App.TurnActions.Axis
+Client.App.Ui.WindowUi.Chips
+Client.App.Ui.WindowUi.ConstraintMarksOn
+Client.App.Ui.WindowUi.ControlHeight
+Client.App.Ui.WindowUi.Density
+Client.App.Ui.WindowUi.DimensionLines
+Client.App.Ui.WindowUi.DimensionPlates
+Client.App.Ui.WindowUi.ExportOpen
+Client.App.Ui.WindowUi.FileMenuOpen
+Client.App.Ui.WindowUi.Filter
+Client.App.Ui.WindowUi.FixedRectangles
+Client.App.Ui.WindowUi.FontCount
+Client.App.Ui.WindowUi.HasGlyph(char)
+Client.App.Ui.WindowUi.HiddenListOpen
+Client.App.Ui.WindowUi.HiddenTools
+Client.App.Ui.WindowUi.HistoryArcCovers
+Client.App.Ui.WindowUi.HistoryNode
+Client.App.Ui.WindowUi.ImagesRectangle
+Client.App.Ui.WindowUi.ItemRectangles
+Client.App.Ui.WindowUi.Joint
+Client.App.Ui.WindowUi.ListFontSize
+Client.App.Ui.WindowUi.ListTextWidth(string)
+Client.App.Ui.WindowUi.LookColours()
+Client.App.Ui.WindowUi.OpenFileMenu()
+Client.App.Ui.WindowUi.OpenImages()
+Client.App.Ui.WindowUi.OpenPage()
+Client.App.Ui.WindowUi.OpenStructure(bool)
+Client.App.Ui.WindowUi.OpenViews()
+Client.App.Ui.WindowUi.PadKeyNeed(string)
+Client.App.Ui.WindowUi.PageDragging
+Client.App.Ui.WindowUi.PagePlace
+Client.App.Ui.WindowUi.PageSection
+Client.App.Ui.WindowUi.PageView
+Client.App.Ui.WindowUi.PanelRectangles
+Client.App.Ui.WindowUi.PartLevelOfFrame
+Client.App.Ui.WindowUi.PendingValue
+Client.App.Ui.WindowUi.PreviewTexts
+Client.App.Ui.WindowUi.ProposalCovers
+Client.App.Ui.WindowUi.ProposalTexts
+Client.App.Ui.WindowUi.ProposalWords
+Client.App.Ui.WindowUi.QuestionShown
+Client.App.Ui.WindowUi.RemoveCard
+Client.App.Ui.WindowUi.RingInUse(string)
+Client.App.Ui.WindowUi.RingLabels
+Client.App.Ui.WindowUi.RingLayoutOfFrame
+Client.App.Ui.WindowUi.RingTarget(string)
+Client.App.Ui.WindowUi.RingTools
+Client.App.Ui.WindowUi.RingTurnable
+Client.App.Ui.WindowUi.RowHeight
+Client.App.Ui.WindowUi.RowProposals
+Client.App.Ui.WindowUi.RowState(Client.App.LiveBody)
+Client.App.Ui.WindowUi.RowsArea
+Client.App.Ui.WindowUi.SheetPadShown
+Client.App.Ui.WindowUi.ShowSheet(Design.Contracts.Drawing.SheetRecord)
+Client.App.Ui.WindowUi.ShownBodies
+Client.App.Ui.WindowUi.SketchStatus(Design.Core.Queries.SketchInfo)
+Client.App.Ui.WindowUi.SketchWindowRectangle
+Client.App.Ui.WindowUi.StructureOpen
+Client.App.Ui.WindowUi.StructureRowFontSize
+Client.App.Ui.WindowUi.StructureTextEnd
+Client.App.Ui.WindowUi.StyleColour(ImGuiCol)
+Client.App.Ui.WindowUi.StyleSizes()
+Client.App.Ui.WindowUi.TextSize(string)
+Client.App.Ui.WindowUi.TextWidths(string)
+Client.App.Ui.WindowUi.TitleParts(Client.App.Ui.DocumentLine)
+Client.App.Ui.WindowUi.ViewCellNeed(string)
+Client.App.Ui.WindowUi.ViewsOpen
+Client.App.Ui.Theme.GroundAt(int, int, int, int)
+Client.Vulkan.FileDialogState.Waiting
+Client.Vulkan.GraphicsDevice.ValidationMessageCount
+Client.Vulkan.GraphicsDevice.ValidationMessages
+Client.Vulkan.OffscreenTarget
+Client.Vulkan.ShaderLibrary.Names

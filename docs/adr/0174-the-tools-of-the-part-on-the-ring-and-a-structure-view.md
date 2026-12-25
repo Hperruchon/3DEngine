@@ -9,15 +9,15 @@ superseded-by: []
 amends: ['0056', '0076', '0081', '0093', '0100', '0102', '0172']
 amended-by: ['0175', '0184', '0232']
 affects:
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Part.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.ImageTests/PartRingTests.cs
-enforced-by: 3DEngine.ImageTests/PartRingTests.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Part.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App.Tests/PartRingTests.cs
+enforced-by: Client.App.Tests/PartRingTests.cs
 ---
 
 # ADR-0174 — The tools of the part on the ring, a file menu, and a structure view in the place of the panel

@@ -336,7 +336,7 @@ Read in `docs/adr/0026` item 3, `docs/adr/0029` item 4 and `3DEngine.Core/Input/
 - today a long press and a right click HIDE a part. They must open the ring. « Cacher » is on the ring at NO and on H. This amends ADR-0026 item 3 and ADR-0029 item 4.
 - today the keys 1, 3, 7 and 0 choose a flat view, and L shows lines. A digit is now a value, and L is Liaison. The views go to Shift+F, the lines to a switch of the page « Plan coté ». This amends ADR-0138 and ADR-0166 item 3.
 - today the free handle is yellow (ADR-0241). It becomes cyan.
-- `3DEngine.Vulkan/SdlInput.cs` maps no Back of Android. Add it with the five spaces.
+- `Client.Vulkan/SdlInput.cs` maps no Back of Android. Add it with the five spaces.
 
 ## 4. Conflicts and decisions
 

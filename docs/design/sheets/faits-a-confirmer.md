@@ -26,13 +26,13 @@ Date: 2026-12-24, checked version. State: research finished. P0.282 built sectio
 ## 1.1 Common rules
 
 - A judge calculates the same case with another program. It runs on the development PC only.
-- Code of `Engine.*` starts no external program (ADR-0207 item 1). Only programs in `eng/` start a judge.
+- Code of `Design.*` starts no external program (ADR-0207 item 1). Only programs in `eng/` start a judge.
 - The judge runs by hand. Its numbers go into the repository. The usual tests compare our result with these committed numbers. So the pipeline and the phone need no judge. No usual test starts a judge and no test is skipped for an absent judge.
 - Never commit a program, a library or a file of a judge.
 - An absent judge is "not run". It is never "pass".
 - Each committed result file names: program, version, SHA-256 of the downloaded file, date, case, numbers, tolerance.
 - Folder: `C:\Outils-de-test\`, outside each repository. Subfolders `mujoco-4.2.0`, `calculix-2.24`, `kicad-10.0.9`, `downloads`, `kicad-settings`. [A]
-- One environment variable gives the folder: `ENGINE_JUDGE_TOOLS`. The repository has this pattern today: `ENGINE_ROBOT_FILES` (`Engine.Tests/Assembly/RobotPartsProbeTests.cs`).
+- One environment variable gives the folder: `ENGINE_JUDGE_TOOLS`. The repository has this pattern today: `ENGINE_ROBOT_FILES` (`Design.Tests/Assembly/RobotPartsProbeTests.cs`).
 - The version is pinned. A new version needs a new pin, a new checksum, his permission and a new run of all cases of that judge.
 - Total to download: 1,042,345,243 bytes (1.04 GB).
 
@@ -197,7 +197,7 @@ The rule says: "Above 250 mm: 0.86 mm." This is the value for 250 mm. For larger
 
 ## 2.5 Code
 
-`Engine.Values/FitTable.cs` (new). Reason for the place: `Engine.Core` needs it at B1.1 and `Engine.Making` needs it at B7.2, and a block references only `Engine.Values`. It holds whole micrometres, one row for each range, and the class c with its smaller ranges. Search: the first range whose upper size is not smaller than the size. Refuse a size of 0 or less. No `Math` function.
+`Design.Values/FitTable.cs` (new). Reason for the place: `Design.Core` needs it at B1.1 and `Design.Making` needs it at B7.2, and a block references only `Design.Values`. It holds whole micrometres, one row for each range, and the class c with its smaller ranges. Search: the first range whose upper size is not smaller than the size. Refuse a size of 0 or less. No `Math` function.
 
 ---
 
@@ -327,7 +327,7 @@ None of these values gives a "bon" in boxes 1 and 2.
 
 # 4. DATA AND COMMANDS
 
-- No new command, no new record, no new diagnostic code. The values use `DataValue` and the data sheets of `registry.md` 3 (B2.1) in `Engine.Values/Library/<family>/<key>.json`.
+- No new command, no new record, no new diagnostic code. The values use `DataValue` and the data sheets of `registry.md` 3 (B2.1) in `Design.Values/Library/<family>/<key>.json`.
 - **Never put a mean in `Low`.** In the library, a value from a study with a deviation has `Value` = mean, `Low` and `High` from 3.2 A, state `published`, and `Condition` with n and the deviation. Example: `25 % filling, 2 walls, n 5, deviation 83.79`.
 - One test of the library reads each such condition and calculates `Low` again. It refuses `Low` equal to `Value`.
 - `Condition` is obligatory for friction ("smooth steel, dry, 30 to 70 N"), a servo ("7.4 V"), a fuse ("65 C") and a print ("full" or "25 % filling").
@@ -336,7 +336,7 @@ None of these values gives a "bon" in boxes 1 and 2.
 
 # 5. WINDOW, PC AND PHONE
 
-- No new screen. The mock-up does not change. Texts go to `3DEngine.App/Texts/fr.json` (P0.277). The word is a field of its own, so the sentence does not hold it. Touch targets 48 on the phone.
+- No new screen. The mock-up does not change. Texts go to `Client.App/Texts/fr.json` (P0.277). The word is a field of its own, so the sentence does not hold it. Touch targets 48 on the phone.
 
 | Key | When | Word | Text |
 |---|---|---|---|
@@ -370,7 +370,7 @@ All lines below are applied in this folder since 2026-12-24. The list stays as a
 - `order.md`: new row P0.282, first lane (package 1).
 - `registry.md` 12.1: "filling not known" becomes stiffness 893, strengths 23.0, 14.8 and 10.6, not 1245, 26.24, 16.9 and 12.2. Its paragraph "Filling not known" keeps its two limits.
 - `registry.md` 12.2: the hold, the sure contents and the word are for a full print (0.498 N, 2.7 times, 23 g). With no filling: ça dépend.
-- `registry.md` 2: add `FitTable` to `Engine.Values`. Section 14.4: add the prefix `JUD-` for the judges, folder `eng/judges/cases/`.
+- `registry.md` 2: add `FitTable` to `Design.Values`. Section 14.4: add the prefix `JUD-` for the judges, folder `eng/judges/cases/`.
 - `annex.md` section 4: the table of 2.4. Section 5: "All cells were read in the standard (IS 919 part 1:1993 = ISO 286-1:1988) and in at least one other table".
 - `resistance`: table of low and high values, the results of box 1, B5 (hollow or unknown), cases 3, 5, 6, 8, 9, 10, 14 and 16.
 - `pieces-reliees` case 35: 1.7658 N.m stays refusé (above 1.656). Add the limit of 2 A for 2 s and the 6 V row.
@@ -473,18 +473,18 @@ All opened, unless the line says other. Facts only, no text or drawing copied.
 
 # PACKAGES
 - 1. P0.282 (new, first lane). The judges: pins, download, check. MuJoCo and CalculiX are installed here, KiCad in S9.15. Files: eng/judges/judges.json, get.js, check.js, eng/judges/cases/ (new), a line in docs/INDEX.md, one ADR that amends ADR-0207 item 8, lock R. Needs: P0.271 and P0.272. The owner gave the go for the three programs (ADR-0289). Proof: JUD-1 to JUD-5 with small test files, then MuJoCo and CalculiX print their pinned version. KiCad holds no other row. If it fails, keep the programs that work. The others use section 1.7.
-- 2. B1.0, smaller than planned. Files: Engine.Tests/Fits/Cases/ (new). Copy sections 2.2 to 2.4 with source and state. A second agent opens the public copy of the standard and reads 20 cells that he chooses. Needs: P0.272, P0.275. Proof: two agents have equal numbers. A cell that the second agent does not find answers pas vérifié.
-- 3. B1.1 and B1.4, addition. B1.1 adds Engine.Values/FitTable.cs (needs P0.280). It also makes GetFits and its handler. Proof: FIT-101, 102, 103, 105, 107. FIT-105 and FIT-107 are proved on FitTable and Verdict only, with no query: CheckFits comes at B1.2. B1.4 uses the distance of section 2.4. Proof: FIT-104. If it fails: ranges up to 250 mm, larger sizes pas vérifié.
-- 4. B7.0, smaller than planned. The 117 class widths are read in the standard. Copy them to Engine.Tests/Making/Cases/. Needs P0.272. Proof: FIT-106.
-- 5. B5.0, cases of the catch. Cases 3, 5, 6, 8, 9, 10, 14, 16 of resistance with the low side 893, and the good file of box 1 stated 'rempli à fond'. Files: Engine.Tests/Objects/ and Engine.Tests/Mechanics/Cases/. Needs: B1.7. Proof: DAT-106 to DAT-110 found by two agents. Keep the old numbers with E 1245 as a pure formula test that gives no word.
-- 6. B5.4, material sheet PLA. File: Engine.Values/Library/material/. PLA Basic full, and the row 'filling 25 % or more' with 893 and 23.0. The library test calculates Low again from mean, deviation and n. Needs: B2.1. Proof: DAT-105, DAT-111. If it fails: full PLA only.
+- 2. B1.0, smaller than planned. Files: Design.Tests/Fits/Cases/ (new). Copy sections 2.2 to 2.4 with source and state. A second agent opens the public copy of the standard and reads 20 cells that he chooses. Needs: P0.272, P0.275. Proof: two agents have equal numbers. A cell that the second agent does not find answers pas vérifié.
+- 3. B1.1 and B1.4, addition. B1.1 adds Design.Values/FitTable.cs (needs P0.280). It also makes GetFits and its handler. Proof: FIT-101, 102, 103, 105, 107. FIT-105 and FIT-107 are proved on FitTable and Verdict only, with no query: CheckFits comes at B1.2. B1.4 uses the distance of section 2.4. Proof: FIT-104. If it fails: ranges up to 250 mm, larger sizes pas vérifié.
+- 4. B7.0, smaller than planned. The 117 class widths are read in the standard. Copy them to Design.Tests/Making/Cases/. Needs P0.272. Proof: FIT-106.
+- 5. B5.0, cases of the catch. Cases 3, 5, 6, 8, 9, 10, 14, 16 of resistance with the low side 893, and the good file of box 1 stated 'rempli à fond'. Files: Design.Tests/Objects/ and Design.Tests/Mechanics/Cases/. Needs: B1.7. Proof: DAT-106 to DAT-110 found by two agents. Keep the old numbers with E 1245 as a pure formula test that gives no word.
+- 6. B5.4, material sheet PLA. File: Design.Values/Library/material/. PLA Basic full, and the row 'filling 25 % or more' with 893 and 23.0. The library test calculates Low again from mean, deviation and n. Needs: B2.1. Proof: DAT-105, DAT-111. If it fails: full PLA only.
 - 7. B7.1, material sheets PETG Basic and PETG HF, added to the materials of that row. Needs: B5.4. Proof: DAT-112. DAT-116 belongs to B7.3. If it fails: PETG pas vérifié.
-- 8. B11.2, fastener sheets. Files: Engine.Values/Library/fastener/. Rows 21 to 28 of table 3.1. An insert sheet has a maker and a model. Needs: B11.0, B2.1. Proof: DAT-117, DAT-118. If it fails: screws, nuts and washers; inserts stay pas vérifié.
-- 9. S2.6, limits of a motor in time, as plain numbers of the test. Current limit with seconds, effort limit with seconds, two voltage rows, spread of 10 %. Files: Engine.Mechanics/Motion/. Needs: S2.5. Proof: DAT-101 to DAT-103. If it fails: a voltage with no row is pas vérifié.
-- 10. S3.2, first servo sheets, then S5.7 for the rest. Files: Engine.Values/Library/component/sts3215-7v4.json and sts3215-12v.json; S5.7 adds sts3215-c046 and xl330-m288. Reader B reads the 12 V numbers in their original, because this sheet does not give them. Needs: B2.1. Proof: DAT-104. If it fails: sts3215-7v4 only.
-- 11. S2.7, judge of motion. Files: eng/mujoco-judge/ (new .NET console program, not in 3DEngine.sln), model files, result files, the comparison test in Engine.Tests/Mechanics/. Needs: S2.6, P0.282. Proof: JUD-6 to JUD-8, then the cases of S2.7. No file of the program enters git. If it fails: second calculation by another agent.
-- 12. S5.4, fuse and wire. Rows 32 to 35 with the air temperature. Files: Engine.Electric/. Needs: S5.3. Proof: DAT-114, DAT-115, DAT-119. If it fails: ATOF only, another fuse is pas vérifié.
-- 13. S7.5, surface pairs. Files: Engine.Values/Library/surface-pair/. Rows 15 to 18, each with its condition. Needs: B2.1. Proof: DAT-113.
+- 8. B11.2, fastener sheets. Files: Design.Values/Library/fastener/. Rows 21 to 28 of table 3.1. An insert sheet has a maker and a model. Needs: B11.0, B2.1. Proof: DAT-117, DAT-118. If it fails: screws, nuts and washers; inserts stay pas vérifié.
+- 9. S2.6, limits of a motor in time, as plain numbers of the test. Current limit with seconds, effort limit with seconds, two voltage rows, spread of 10 %. Files: Design.Mechanics/Motion/. Needs: S2.5. Proof: DAT-101 to DAT-103. If it fails: a voltage with no row is pas vérifié.
+- 10. S3.2, first servo sheets, then S5.7 for the rest. Files: Design.Values/Library/component/sts3215-7v4.json and sts3215-12v.json; S5.7 adds sts3215-c046 and xl330-m288. Reader B reads the 12 V numbers in their original, because this sheet does not give them. Needs: B2.1. Proof: DAT-104. If it fails: sts3215-7v4 only.
+- 11. S2.7, judge of motion. Files: eng/mujoco-judge/ (new .NET console program, not in 3DEngine.sln), model files, result files, the comparison test in Design.Tests/Mechanics/. Needs: S2.6, P0.282. Proof: JUD-6 to JUD-8, then the cases of S2.7. No file of the program enters git. If it fails: second calculation by another agent.
+- 12. S5.4, fuse and wire. Rows 32 to 35 with the air temperature. Files: Design.Electric/. Needs: S5.3. Proof: DAT-114, DAT-115, DAT-119. If it fails: ATOF only, another fuse is pas vérifié.
+- 13. S7.5, surface pairs. Files: Design.Values/Library/surface-pair/. Rows 15 to 18, each with its condition. Needs: B2.1. Proof: DAT-113.
 - 14. S8.13, judge of strength. Files: eng/calculix-judge/run.js (new), input files that our own code writes, committed numbers. Needs: S8.6, P0.282. Proof: JUD-9 to JUD-12, then cases 20, 26, 27, 32, 36 and 41 of resistance. If it fails: second calculation with another element.
 - 15. S9.15, judge of boards. Files: eng/kicad-judge/run.js (new), committed counts. Needs: S9.14, P0.282. First step: install KiCad, then it prints its pinned version. Proof: JUD-13, JUD-14, then case 22 of circuit-imprime. If it fails: park the row and write that no other program judged the board.
 - 16. S7.11 uses the judge of S2.7 with the same version. No new download.

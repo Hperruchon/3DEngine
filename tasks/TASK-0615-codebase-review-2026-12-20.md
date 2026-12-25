@@ -17,10 +17,10 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Kernel/**
-    - Engine.Core/**
-    - 3DEngine.App/**
+    - Design.Contracts/**
+    - Design.Kernel/**
+    - Design.Core/**
+    - Client.App/**
 ---
 
 # TASK-0615 — The codebase review of 2026-12-20 is a record
