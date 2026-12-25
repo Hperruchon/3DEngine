@@ -532,3 +532,30 @@ What stays: nobody calculated the turned bar in a grid again (case 29), or the e
 Proofs, on Windows only. Eighteen planted faults in the files each made the test fail. Another agent calculated six cases again and found two medium and eight
 low findings. All are corrected. The app was not started, and no phone ran it. This task did not read a run of main. New tests: 1. New diagnostic codes: none.
 Open entries: none. Open findings: none.
+
+## v0.707 — A machine moves on the ground, with contact and a free base (S7.2, TASK-1623)
+
+`Design.Mechanics/Ground/` has `GroundMachine`, `GroundStep` and `GroundRun`. No query and no window uses them before S7.12.
+
+- A group of linked parts can be free: its first part has six speeds more. The turn moves with one step of a quaternion, `UnitQuaternion.Turned`, which S11.7
+  uses again.
+- A corner or a ball touches a plane with no edge: the floor, a floor that moves, or a face of a part. The pushes, the friction of the joints and the motors
+  are in one solve.
+- The step finds the instant when a point comes to its plane, also when the point goes in and comes out in one step.
+- `GroundRun` calculates three times or more, with smaller and smaller steps. A number that did not settle, an unknown value, or an energy with too large an
+  error gives no number. The word is then "pas vérifié".
+- A landing has no bounce, so a run with a landing gives no number before the shocks of S7.9.
+
+The cases GND-01, 02, 07, 09, 11, 32 and 34 have their answers. The long ones run in `eng/long-cases`. Section 6 of `docs/design/sheets/sol-chocs-marche.md`
+has the rules that changed.
+
+What stays: the stops, the springs, an outside force and an order that jumps go to S7.12. The shapes go to S7.3. A free body that turns fast can touch the floor
+by less than 0.1 mm with no landing (3 of 175 random bodies). R-0702 does not change: this row does not touch the cuts of the step of the held machines.
+`Design.Tests/Mechanics/Cases/MOT-34.json` still has its old sentence on the hash.
+
+Proofs, on Windows only. Each planted error of the task makes a test fail. Two rules have no test of their own: the correction of a point that carries no load, and
+the check that a run with a fault gives no number to the comparison. Another agent calculated GND-07 and GND-34 again and ran thousands of random machines. It
+found three high, one medium and one low finding, and each one is corrected. It tried the third correction before this task took it, and nobody read
+the final text of that correction again. Android : pas encore vérifié (S3.12). This task did not read a run of main. New tests: 31. New
+diagnostic codes: none. Open findings: E295, low, in `LinkedParts.cs`, a file of this row. The last review gives it to S3.6. The check refuses the bodies of 43 tests of the
+motion and the motors, and one of these tests holds a fixed hash. S3.6 must give those bodies an inertia that a body can have.

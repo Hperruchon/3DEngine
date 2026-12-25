@@ -70,6 +70,18 @@ public readonly record struct UnitQuaternion(double W, double X, double Y, doubl
         return new(cosine, side.X, side.Y, side.Z);
     }
 
+    // This turn after a time in which the body turns with one mean speed, in rad/s in the world: the one step of a turn of the whole program (the free machine
+    // of S7.2, the ball joint of S11.7). With products and a square root only, it turns by 2 atan(x) in place of 2 x, with x = speed x time / 2. The difference
+    // is 2 x^3 / 3, which is as small as the other errors of a step that takes its speeds at its middle. The length of the result is 1 again.
+    public UnitQuaternion Turned(Vector3D turnRate, double time)
+    {
+        RefuseAnotherLength();
+        var (x, y, z) = turnRate * (time / 2);
+        var (w, i, j, k) = (W - x * X - y * Y - z * Z, X + x * W + y * Z - z * Y, Y + y * W + z * X - x * Z, Z + z * W + x * Y - y * X);
+        var length = Math.Sqrt(w * w + i * i + j * j + k * k);
+        return new(w / length, i / length, j / length, k / length);
+    }
+
     // The two turns as one. The right one is the first: (left * right) * v is left * (right * v).
     public static UnitQuaternion operator *(UnitQuaternion left, UnitQuaternion right)
     {

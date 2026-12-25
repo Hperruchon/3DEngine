@@ -1,0 +1,52 @@
+using Design.Mechanics.Motion;
+using Design.Values;
+
+namespace Design.Mechanics.Ground;
+
+// Parts that joints link, on the ground (docs/design/sheets/sol-chocs-marche.md, section 3). A free group moves as a whole: its held part has six speeds
+// more. A group that is not free keeps this part at its place.
+public sealed record GroundGroup(LinkedParts Linked, bool IsFree);
+
+// One part of one group. The two are numbers in their lists.
+public readonly record struct GroundPart(int Group, int Part);
+
+// The floor, or the flat face of a part. The normal goes out of the face. The plane has no edge: the caller gives only points that stay over the face.
+//
+// On      the part that carries the plane. Point and Normal are then in its frame. Null: the plane is in the world.
+// Motion  how a floor moves in the world, at each time. Point and Normal are then in the frame of the floor. Null: it stands. It changes little by little: the
+//         step does not look for a jump.
+public sealed record GroundPlane(GroundPart? On, Vector3D Point, Vector3D Normal, Func<double, BodyMotion>? Motion = null);
+
+// A corner, or a ball, that can touch a plane. Centre is in the frame of the part. Radius 0: a corner. Friction is the one coefficient of this run (ADR-0402 item 7).
+public sealed record GroundPoint(string Id, GroundPart Of, Vector3D Centre, double Radius, GroundPlane Plane, double Friction, ValueState Status);
+
+// The dry friction of a joint, in N.m or in N, and its motor. A joint with no friction and no motor needs no line.
+public sealed record GroundJoint(int Group, int Joint, double Friction, GroundMotor? Motor, ValueState Status);
+
+// A motor inside the step: effort = command - B x speed, with B = Stall / FreeSpeed. The command stays between -Stall and Stall (section 6.2, "Servo").
+//
+// Order    the place and the speed that the program wants at each time. The motor closes the gap as far as it can. Null: the command is always Command.
+// Command  the command of a motor with no order.
+public sealed record GroundMotor(double Stall, double FreeSpeed, Func<double, JointMotion>? Order, double Command = 0)
+{
+    public double Brake => Stall / FreeSpeed;
+}
+
+// One group at one instant. Base is the place of the mass centre of its held part, and the turn of this part. Values has one number for each joint. Speeds has
+// one for each joint, then the speed of this mass centre and the turn rate for a free group, in the world.
+public sealed record GroupState(JointFrame Base, double[] Values, double[] Speeds);
+
+// If a point touched its plane in the last step, and the mean force that it got there, in the world.
+public readonly record struct ContactState(bool IsClosed, Vector3D Force);
+
+// One instant, in s. The next step needs nothing else, so a program can save it, put it back and get the same bits (section 5). Efforts are what the frictions,
+// then the orders of the joints, gave in the last step: the search of the next pushes starts there. Nobody changes its lists.
+public sealed record GroundState(double Time, GroupState[] Groups, ContactState[] Contacts, double[] Efforts);
+
+// The work in one piece of a step, in J. Pushes: the contacts, the frictions and the motors. Landings: what a point loses when it comes to its plane.
+// Corrections: what the weight gives when the step puts a point back on its plane. It is an error, not a part of the motion.
+public readonly record struct GroundWork(double Weight, double Pushes, double Landings, double Corrections);
+
+// One piece of a step: the whole step, or what is between two instants when a point comes to its plane. A landing has no duration. It has no bounce: the shocks
+// come with the row S7.9. Until then, GroundRun gives no number for a motion with a landing. Kinetic is the energy of the motion at its end, in J.
+public sealed record GroundPiece(GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic);

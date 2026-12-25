@@ -42,6 +42,12 @@ public enum MotionFault
     // A screw that holds alone can jam while it goes down: more than one motion fits.
     Jams,
 
+    // The pushes of the ground, of the frictions and of the motors have no common answer, also with a smaller step (the sheet sol-chocs-marche, section 6.2).
+    NotSolved,
+
+    // A point hits the ground, and the calculation has no rule for its bounce before the row S7.9.
+    Shock,
+
     // Nobody knows a mass, a spring, a friction, a stop or an outside force.
     UnknownValue,
 

@@ -877,7 +877,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | Program for the long cases, `eng/long-cases/` | S7.0 | S7.1, S7.9, S7.10, S7.14, S8.3, S8.9, and each stop |
 | `FitTable` | B1.1 | B1.4, B7.2, B11 |
 | Solid from an asset (door by hash) | B10.1 | B19.3, B19.5 |
-| Quaternion step | S7.2 or S11.7, the first one that starts | the other one |
+| Quaternion step | S7.2 (`UnitQuaternion.Turned`) | S11.7 |
 | `DataValue`, data sheets, unit kinds, `MakingRecord` | B2.1 | B5.4, S3.1, S3.2, S5.5, S7.5, S9.3, B7.1, B11.2 |
 | Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.12, S8.10, B11.9 |
 | Card; Bilan | B2.3; B2.9 | all windows of the two lists |

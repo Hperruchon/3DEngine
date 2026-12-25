@@ -14,11 +14,12 @@
     <RootNamespace>LongCases</RootNamespace>
   </PropertyGroup>
 
-  <!-- The random shocks and the law of the tests, so the program and the tests judge the same thing. -->
+  <!-- The random shocks, the law and the machines of the tests, so the program and the tests judge the same thing. -->
   <ItemGroup>
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\TouchingBodies.cs" Link="TouchingBodies.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\RandomShocks.cs" Link="RandomShocks.cs" />
     <Compile Include="..\..\Design.Tests\Mechanics\Ground\ContactLaw.cs" Link="ContactLaw.cs" />
+    <Compile Include="..\..\Design.Tests\Mechanics\Ground\GroundScenes.cs" Link="GroundScenes.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -86,6 +86,32 @@ public sealed class LinkedParts
     // The weight never gives a joint a larger effort than this size, times the root of the mass that the joint feels.
     public double WeightSize { get; }
 
+    // The held part. A machine that nothing holds moves this part itself, with six speeds more, and gives its motion as "root" (section 6.1 of the sheet
+    // sol-chocs-marche). Its place in the constructor is then the place at the start.
+    internal int Held => held;
+
+    internal JointFrame Place => place;
+
+    internal BodyMass MassOf(int part) => parts[part].Mass;
+
+    internal int PartCount => parts.Length;
+
+    internal IEnumerable<bool> IsPivot => joints.Select(joint => joint.Kind == JointKind.Pivot);
+
+    internal ValueState Status => parts.Min(part => part.Status);
+
+    // In N.
+    internal Vector3D WholeWeight => gravity * parts.Sum(part => part.Mass.Mass);
+
+    // What the weight gives when each mass goes from the origin of the world to its place, in J.
+    internal double Fall(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var sum = 0.0;
+        for (var part = 0; part < parts.Length; part++)
+            sum += parts[part].Mass.Mass * gravity.Dot(bodies[part].Position + bodies[part].Turn * parts[part].Mass.Centre);
+        return sum;
+    }
+
     private bool Exists(int part) => part >= 0 && part < parts.Length;
 
     // A mass and an inertia of 0 or more. Two points in one part have no inertia about their line, and a turn can round this 0 to a little less.
@@ -97,7 +123,11 @@ public sealed class LinkedParts
     }
 
     // Where each part is and how it moves, one motion for each joint. The held part does not move.
-    public BodyMotion[] Bodies(ReadOnlySpan<JointMotion> motions) => [.. Move(motions).Select(part => part.Motion)];
+    public BodyMotion[] Bodies(ReadOnlySpan<JointMotion> motions) => Bodies(motions, Still);
+
+    internal BodyMotion[] Bodies(ReadOnlySpan<JointMotion> motions, BodyMotion root) => [.. Move(motions, root).Select(part => part.Motion)];
+
+    private BodyMotion Still => new(place.Position, place.Turn, default, default);
 
     // How a point of a part moves, and how this part turns, when one joint alone moves with the speed 1: one column for each joint. The point is in the
     // world. A joint that does not carry the part gives 0, and a fixed joint too.
@@ -128,13 +158,17 @@ public sealed class LinkedParts
 
     // The mass that the joints feel (3.6): the effort of a joint for the acceleration 1 of another one. Each joint moves the parts that it carries as one
     // body. A fixed joint moves nothing, so its row and its column are 0.
-    public double[,] MassMatrix(ReadOnlySpan<BodyMotion> bodies)
+    public double[,] MassMatrix(ReadOnlySpan<BodyMotion> bodies) => MassMatrix(bodies, null);
+
+    // With a point, the held part is free. Six columns come after the joints: its three moves, and its three turns about this point.
+    internal double[,] MassMatrix(ReadOnlySpan<BodyMotion> bodies, Vector3D? about)
     {
         var carried = new BodyMass[parts.Length];
         for (var part = 0; part < parts.Length; part++)
             carried[part] = parts[part].Mass.MovedBy(bodies[part].Turn, bodies[part].Position);
 
-        var matrix = new double[joints.Length, joints.Length];
+        var size = joints.Length + (about is null ? 0 : 6);
+        var matrix = new double[size, size];
         for (var i = order.Count - 1; i >= 0; i--)
         {
             var (index, near, far) = order[i];
@@ -146,9 +180,45 @@ public sealed class LinkedParts
                 var column = Column(bodies, other, centre);
                 matrix[index, other] = matrix[other, index] = column.Velocity.Dot(push) + column.TurnRate.Dot(turn);
             }
+            for (var free = joints.Length; free < size; free++)
+            {
+                var column = FreeColumn(free - joints.Length, centre - about!.Value);
+                matrix[index, free] = matrix[free, index] = column.Velocity.Dot(push) + column.TurnRate.Dot(turn);
+            }
             carried[near] += carried[far];
         }
+        var whole = carried[held];
+        for (var row = joints.Length; row < size; row++)
+        {
+            var (velocity, turnRate) = FreeColumn(row - joints.Length, whole.Centre - about!.Value);
+            var (push, turn) = (velocity * whole.Mass, whole.Inertia * turnRate);
+            for (var column = joints.Length; column <= row; column++)
+            {
+                var other = FreeColumn(column - joints.Length, whole.Centre - about.Value);
+                matrix[row, column] = matrix[column, row] = other.Velocity.Dot(push) + other.TurnRate.Dot(turn);
+            }
+        }
         return matrix;
+    }
+
+    // How a point moves, and how the machine turns, when the held part alone moves with one of its six speeds. The arm goes from the centre of its turns to
+    // the point.
+    internal static (Vector3D Velocity, Vector3D TurnRate) FreeColumn(int speed, Vector3D arm)
+    {
+        var axis = new Vector3D(speed % 3 == 0 ? 1 : 0, speed % 3 == 1 ? 1 : 0, speed % 3 == 2 ? 1 : 0);
+        return speed < 3 ? (axis, default) : (axis.Cross(arm), axis);
+    }
+
+    // In kg.m/s, with the whole mass.
+    internal (double Mass, Vector3D Momentum) Momentum(ReadOnlySpan<BodyMotion> bodies)
+    {
+        var (mass, momentum) = (0.0, default(Vector3D));
+        for (var part = 0; part < parts.Length; part++)
+        {
+            var (own, body) = (parts[part].Mass, bodies[part]);
+            (mass, momentum) = (mass + own.Mass, momentum + (body.Velocity + body.TurnRate.Cross(body.Turn * own.Centre)) * own.Mass);
+        }
+        return (mass, momentum);
     }
 
     // The energy of the motion, in J, and what the weight gives to it at this instant, in W.
@@ -168,9 +238,13 @@ public sealed class LinkedParts
 
     // The force in each joint, when the parts move with the given motions (3.5). It goes from the tips to the held part. The weight is in it, so the
     // outside forces do not hold the weight. They hold no motor, spring or friction of a joint either: Effort is what these must give.
-    public JointForce[] Forces(ReadOnlySpan<JointMotion> motions, IReadOnlyList<ForceRecord> outside)
+    public JointForce[] Forces(ReadOnlySpan<JointMotion> motions, IReadOnlyList<ForceRecord> outside) => Forces(motions, Still, outside).Joints;
+
+    // With what the held part must get for this motion: a force, and a moment about its origin.
+    internal (JointForce[] Joints, Vector3D Force, Vector3D Moment) Forces(
+        ReadOnlySpan<JointMotion> motions, BodyMotion root, IReadOnlyList<ForceRecord> outside)
     {
-        var moving = Move(motions);
+        var moving = Move(motions, root);
 
         // What a part, with the parts that it carries, must get from the joint on its near side: a force, and a moment about the origin of the part.
         var needs = new (Vector3D Force, Vector3D Moment)[parts.Length];
@@ -218,7 +292,7 @@ public sealed class LinkedParts
                 new(joint.Child, joint.Parent, joint.InChild.Position, recordForce, recordMoment, null, null, null, joint.Id, status);
             results[index] = new(effort, Record(push, turn), Record(force - push, moment - turn));
         }
-        return results;
+        return (results, needs[held].Force, needs[held].Moment);
 
         // A part gets a force from another cause than the joint on its near side, so this joint gives less.
         void Take(int part, Vector3D arm, Vector3D force, Vector3D moment, ValueState status)
@@ -233,13 +307,16 @@ public sealed class LinkedParts
     private readonly record struct MovingPart(BodyMotion Motion, Vector3D Acceleration, Vector3D TurnAcceleration);
 
     // From the held part to the tips.
-    private MovingPart[] Move(ReadOnlySpan<JointMotion> motions)
+    private MovingPart[] Move(ReadOnlySpan<JointMotion> motions, BodyMotion root)
     {
         if (motions.Length != joints.Length)
             throw new ArgumentException("Each joint needs one motion.", nameof(motions));
 
         var moving = new MovingPart[parts.Length];
-        moving[held] = new(new(place.Position, place.Turn, default, default), -gravity, default);
+
+        // The mass centre of the held part keeps its speed, so its origin has an acceleration when the part turns.
+        var centre = root.Turn * parts[held].Mass.Centre;
+        moving[held] = new(root, -gravity - root.TurnRate.Cross(root.TurnRate.Cross(centre)), default);
         foreach (var (index, near, far) in order)
         {
             var joint = joints[index];
