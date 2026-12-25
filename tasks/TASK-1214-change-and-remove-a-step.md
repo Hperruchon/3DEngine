@@ -115,3 +115,4 @@ Self-review: PENDING
 
 - 2026-12-25 · The three commands, the query and the tests.
 - 2026-12-25 · Nineteen planted faults, one for each rule. Each one makes a test of `EditTests` fail. The first run showed four rules with no test, and they have one now.
+- 2026-12-25 · Rebased on v0.699. The ledger, the roadmap and the count of the tests are at v0.700.

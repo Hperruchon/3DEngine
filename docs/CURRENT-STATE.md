@@ -468,3 +468,24 @@ A person sees no change. Three agents read the change from v0.682 to v0.702. `do
 
 The app was not started by hand, and no phone ran it. The run of `main` at c22b41cf (51834437138) is green.
 New tests: 0. New diagnostic codes: 0. Open findings at v0.702: 0 critical, 0 high, 15 medium and 17 low.
+
+## v0.703 — A chamfer and a round change, and a step leaves the body (B3.5, TASK-1214)
+
+An agent changes the edges and the size of a chamfer or of a round, and takes a step out of a body. The later steps follow (ADR-0609).
+
+- `SetChamfer` and `SetRound` hold the full new list of the edges and the new size. A state that cannot be is refused with the reason of the first command, and
+  the step keeps its state.
+- `RemoveFeature` takes out a `Hole`, a `ChamferEdges`, a `RoundEdges`, a `RepeatShape` or a `HollowBody`. The step stays in the history with the state
+  `removed`, and the body keeps its identifier. B6.3 uses the same command for a repeat.
+- `E-FEATURE-NOT-REMOVABLE` refuses a step whose face has a reader: a later step, a joint, a screw, a fit or a requirement. The message names the reader.
+- When a later step cannot follow, the change applies and the body gets its fault, as for the size of a box.
+- `GetFeatures` gives the size and the edges in effect of a chamfer and of a round.
+
+What stays: the window has no place for the three commands (B3.4), and its list of the steps shows a removed step as each other one. Two radii at one corner stay
+refused. A person cannot put a removed step back, except with an undo.
+
+Proofs, on Windows only. RND-31 to RND-35 and RND-57 to RND-60 give their answers. A second project without the step agrees with each removal, for the volume, the
+box, the centre and the flag of the true circles. Nineteen planted faults each made a test fail.
+
+The eight old projects open with the same design. This task did not read a run of main. New tests: 27. New diagnostic codes: `E-FEATURE-NOT-REMOVABLE`.
+Open entries: none new. Open findings: none.

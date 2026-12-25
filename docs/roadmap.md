@@ -42,6 +42,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B5.0 — Box 1 and the hinge box exist as files that the program makes, with their answers and their first faults. v0.701, TASK-1213.
 - S2.7 — An outside judge confirms the motion of the linked parts, and five motions hold their hash. v0.702, TASK-1624.
 - P0.506 — The third codebase review of 2026-12-25 is a record, and the records before v0.682 left. v0.703, TASK-1218.
+- B3.5 — An agent changes a chamfer or a round, and takes a step out of a body. v0.703, TASK-1214, ADR-0609.
 
 ## Track 0 — Foundations
 
@@ -156,7 +157,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B3.2 | Round of one edge. Done at v0.683 (TASK-0666). | 3 |
 | B3.3 | Corners with one radius, two edges and three edges. Done at v0.690 (TASK-0668). | 3 |
-| B3.5 | Change and remove a chamfer and a round, by command. | 3 |
+| B3.5 | Change and remove a chamfer and a round, by command. Done at v0.700 (TASK-1214). | 3 |
 | B3.4 | Window, change and remove, end of milestone 3. | 3 |
 
 ### B4 — Hollow a part (first lane)
