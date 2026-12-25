@@ -16,11 +16,14 @@ writes:
     - Design.Electric/WireHeat.cs
     - Design.Tests/Electric/ProtectionTests.cs
   modify:
+    - Design.Electric/CircuitChecks.cs
     - Design.Electric/CircuitExtremes.cs
     - Design.Electric/CircuitLines.cs
     - Design.Electric/CircuitPaths.cs
     - Design.Electric/CircuitRange.cs
+    - Design.Electric/MotorRow.cs
     - Design.Electric/Wire.cs
+    - Design.Tests/Electric/CircuitLinesTests.cs
     - Design.Tests/Electric/ElectricCase.cs
     - Design.Tests/Governance/unused-known-cases.txt
     - docs/CURRENT-STATE.md
@@ -81,3 +84,10 @@ a signal can still be wrong.
 - 2026-12-25: with these parts, 18,965,097 circuits gave no current outside of the two limits. The program found four more gaps before that: a card at the
   end of the cable, a motor that lifts its neighbours, and two in its own questions. The word of a fuse had no false answer in 1,680,000
   random cases. Sixty-five planted faults of sixty-five make a test fail.
+- 2026-12-25: a reader of the codebase review found four faults in this module: exchanged sides gave a false "good", a motor that turns the other way
+  needed a negative voltage, a motor row could not be printed, and a source of -48 V was "good". They are corrected here.
+- 2026-12-25: the second review found 2 high, 4 medium and 1 low finding in the correction. Peaks that follow each other add, and the low temperature uses the
+  mean heat. The heat of a cycle follows the copper and its insulation as two masses. `LowestOfSource` gives the lowest current of a fuse at
+  the source, so a card no longer makes each fuse "depends". Left to do: examples for five planted faults of 83 that no test sees (a hottest
+  place inside a part, a cable with the narrow limit or in a ring, a supply with no order, turning motors in the limit of the voltages), a
+  shorter test of the cycles, the comparison of the currents with each choice, the sheet, the ledger and the merge.

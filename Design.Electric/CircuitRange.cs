@@ -8,7 +8,8 @@ public readonly record struct ConductorRange(int A, int B, double LowOhm, double
 
 // A battery goes from its high side to its low side while it empties, so a line must pass at both. For a supply, the two sides are the
 // tolerance of its sheet: the true voltage is one number between them, and nobody knows it.
-// LimitAmps: the lowest and the highest current at which a supply lowers its voltage. A battery has none.
+// LimitAmps: the lowest and the highest current at which a supply lowers its voltage. A battery has none. A supply whose sheet gives none keeps
+// the two infinite numbers: its current in a short circuit is then not certain.
 public readonly record struct SourceRange(
     int Plus, int Minus, double LowVolts, double HighVolts, double LowOhm, double HighOhm, bool IsBattery,
     double LowLimitAmps = double.PositiveInfinity, double HighLimitAmps = double.PositiveInfinity);

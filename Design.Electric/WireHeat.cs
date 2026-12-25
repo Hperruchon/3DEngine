@@ -25,30 +25,33 @@ public static class WireHeat
     // A copper wire with an insulation of PVC, from 70 to 160 °C, in A, s and mm2.
     private const double HeatFactor = 115;
 
-    // The heat that copper takes, in J for each degree, for 1 m of 1 mm2.
+    // The heat that copper takes, in J for each degree, for 1 m of 1 mm2. PVC and silicone are between the two other numbers.
     private const double HeatOfCopper = 3.45;
+    private const double LowHeatOfInsulation = 1.2;
+    private const double HighHeatOfInsulation = 2.0;
 
-    // Amps is the constant current of each wire, or CurrentCycle.HeatAmps of a cycle. Null: this law does not cover the wire. Together is the number of wires that touch: a supply has two at least. The air
-    // has two sides in a closed box.
-    public static WireTemperature? Temperature(WireKind wire, double amps, int together, double lowAir, double highAir)
+    // The highest temperature of a wire whose current repeats a cycle. A constant current is a cycle of one part. Null: this law does not cover the
+    // wire. Together is the number of wires that touch: a supply has two at least. The air has two sides in a closed box.
+    public static WireTemperature? Temperature(WireKind wire, IReadOnlyList<CurrentPart> cycle, int together, double lowAir, double highAir)
     {
         if (DegreesPerWatt(wire, together) is not { } degrees || lowAir < 0 || highAir > 70)
             return null;
-        var watts = amps * amps * wire.OhmPerMetre20;
-        return new(Hot(watts * degrees.Low, lowAir), Hot(watts * degrees.High, highAir));
+        // The highest temperature is not below the one of the mean heat. A light insulation follows a peak, and a heavy one keeps the heat of the peak before.
+        var insulation = Math.PI / 4 * (wire.OuterDiameterMm * wire.OuterDiameterMm - wire.CoreDiameterMm * wire.CoreDiameterMm);
+        double Most(double heatOfInsulation) => CurrentCycle.HeatAmps(cycle, degrees.Inside, degrees.High - degrees.Inside, HeatOfCopper * wire.CoreMm2, heatOfInsulation * insulation);
+        var (mean, most) = (CurrentCycle.RootMeanSquare(cycle), Math.Max(Most(LowHeatOfInsulation), Most(HighHeatOfInsulation)));
+        return new(Hot(mean * mean * wire.OhmPerMetre20 * degrees.Low, lowAir), Hot(most * most * wire.OhmPerMetre20 * degrees.High, highAir));
     }
 
-    // How fast the core follows the current, in s. It counts the heat of the copper only: a real wire also heats its insulation, so it is slower.
-    public static double? TimeConstant(WireKind wire, int together) => DegreesPerWatt(wire, together)?.High * HeatOfCopper * wire.CoreMm2;
-
-    // The rise for each W in 1 m of each wire, with the strongest and with the weakest cooling.
-    private static (double Low, double High)? DegreesPerWatt(WireKind wire, int together)
+    // The rise for each W in 1 m of each wire, with the strongest and with the weakest cooling. Inside is the part of the second one in the insulation.
+    private static (double Low, double High, double Inside)? DegreesPerWatt(WireKind wire, int together)
     {
         if (BundleFactor(together) is not { } factor || factor * wire.OuterDiameterMm / 1000 is not (>= 0.001 and <= 0.015 and var metres))
             return null;
         var outside = together / (Math.PI * metres);
-        var inside = (wire.OuterDiameterMm / wire.CoreDiameterMm - 1) / (2 * Math.PI * Insulation) + (together > 1 ? together / (4 * Math.PI * StillAir) : 0);
-        return (outside / StrongestCooling(metres), outside / WeakestCooling(metres) + inside);
+        var inside = (wire.OuterDiameterMm / wire.CoreDiameterMm - 1) / (2 * Math.PI * Insulation);
+        var between = together > 1 ? together / (4 * Math.PI * StillAir) : 0;
+        return (outside / StrongestCooling(metres), outside / WeakestCooling(metres) + between + inside, inside);
     }
 
     // Permitted: below it, the wire is good. Damage: above it, the wire or the plastic that it touches is damaged.

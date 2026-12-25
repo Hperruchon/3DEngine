@@ -173,8 +173,32 @@ public class CircuitLinesTests
     {
         var answer = ElectricCase.Read("ELE-50").GetProperty("answers").EnumerateArray().Single(item => item.GetProperty("name").GetString() == $"limit of the free current at 5 V, {name}");
         MotorRow row = new(5, 1.47, 0.52, 0, 103 * Turn / 60);
-        row = name == "weak motor" ? row.Weak : name == "strong motor" ? row.Strong : row;
+        row = name == "weak motor" ? row.Weak() : name == "strong motor" ? row.Strong() : row;
         Assert.Equal(answer.GetProperty("value").GetDouble(), row.FreeAmpsLimit, answer.GetProperty("tolerance").GetDouble());
+    }
+
+    // The work of a motor is the same in its two directions. A record must also be printable: a property of its own type prints itself without end.
+    [Fact]
+    public void A_Motor_That_Turns_The_Other_Way_Needs_The_Same_Voltage()
+    {
+        Assert.Equal(Servo.VoltsFor(1, 3), Servo.VoltsFor(-1, -3));
+        Assert.Equal(Servo.VoltsFor(0, 3), Servo.VoltsFor(0, -3));
+        Assert.Equal(Servo.AmpsFor(1) * Servo.Ohm - 3 * Servo.VoltsPerSpeed, Servo.VoltsFor(1, -3), 1e-9);
+        Assert.Equal(Servo.Turning(1, 0, 0.8, 3), Servo.Turning(1, 0, 0.8, -3));
+        Assert.Contains("StallAmps", Servo.ToString());
+        Assert.Equal(Verdict.Refused, CircuitChecks.SourceVoltage(-48));
+    }
+
+    // Exchanged sides gave "good" to a motor that gets 3.93 V and needs 5 V.
+    [Fact]
+    public void Exchanged_Sides_Are_An_Error()
+    {
+        CircuitRange right = new(3, [new(1, 2, 0.05, 0.5)], [new(1, 0, 6, 8.4, 0.1, 1, true)], [new(new(2, 0, LoadKind.Ohm, 3), new(2, 0, LoadKind.Ohm, 2.5), true)]);
+        Assert.NotEqual(Verdict.Good, new CircuitLines(right).Voltage(0, 5, 9).Word);
+        Assert.All(new[] { right with { Conductors = [new(1, 2, 0.5, 0.05)] }, right with { Sources = [new(1, 0, 8.4, 6, 0.1, 1, true)] }, right with { Sources = [new(1, 0, 6, 8.4, 1, 0.1, true)] },
+            right with { Sources = [new(1, 0, 6, 8.4, 0.1, 1, false, 5, 4)] }, right with { Loads = [new(new(2, 0, LoadKind.Ohm, 2.5), new(2, 0, LoadKind.Ohm, 3), true)] },
+            right with { Loads = [new(new(2, 0, LoadKind.Amps, 2), new(2, 0, LoadKind.Amps, 1), true)] }, right with { Conductors = [new(1, 2, double.NaN, 0.5)] } },
+            range => Assert.Throws<ArgumentException>(() => new CircuitLines(range)));
     }
 
     // A battery is full, then empty: a line that fails at one end is refused. A contact or a supply has one true number that nobody knows:

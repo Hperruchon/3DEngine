@@ -67,11 +67,24 @@ public static class FuseCheck
             : !CircuitChecks.AtMost(amps, RefusedPart * colder.Amps) ? Verdict.Refused : Verdict.Depends;
     });
 
-    // A peak of the normal current can open the fuse. "Good": each part is shorter than the shortest time. "Refused": one part is longer than the
-    // longest time.
-    public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyCollection<CurrentPart> cycle) => EachModel(models, fuse
-        => cycle.All(part => part.Seconds < fuse.ShortestSeconds(part.Amps)) ? Verdict.Good
-            : cycle.Any(part => part.Seconds > fuse.LongestSeconds(part.Amps)) ? Verdict.Refused : Verdict.Depends);
+    // A peak of the normal current can open the fuse. Each part takes a share of the time that the fuse supports its current, and the shares of parts
+    // that follow each other add. "Good": they stay below 1 with the shortest times. "Refused": they pass 1 with the longest times. Between two
+    // peaks the fuse cools, and test 1 looks at the mean of the cycle.
+    public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyList<CurrentPart> cycle) => EachModel(models, fuse =>
+    {
+        double Most(Func<double, double> seconds)
+        {
+            // Two turns: a peak can go from the end of the cycle to its start. A cycle with no pause opens the fuse.
+            var (most, now) = (0.0, 0.0);
+            foreach (var part in cycle.Concat(cycle))
+            {
+                now = double.IsInfinity(seconds(part.Amps)) ? 0 : now + part.Seconds / seconds(part.Amps);
+                most = Math.Max(most, now);
+            }
+            return cycle.Any(part => double.IsInfinity(seconds(part.Amps))) ? most : double.PositiveInfinity;
+        }
+        return Most(fuse.ShortestSeconds) < 1 ? Verdict.Good : Most(fuse.LongestSeconds) > 1 ? Verdict.Refused : Verdict.Depends;
+    });
 
     // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
     // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time.

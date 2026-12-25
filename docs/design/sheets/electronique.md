@@ -246,7 +246,7 @@ A fuse protects the wire. It does not protect a plug, a motor or a cell. Say it 
 From one row (V, I_stall, T_stall, I0, w0):
 - `Rm = V/I_stall`, `K = T_stall/(I_stall - I0)`, `Ke = (V - I0*Rm)/w0`.
 - Current: `I = I0 + T/K`. For a supply current, use the size of T.
-- **Voltage that the motion needs: `(I0 + T/K)*Rm + Ke*w`.** This gives the line of the sheet exactly. Do not leave out I0.
+- **Voltage that the motion needs: `(I0 + T/K)*Rm + Ke*w`.** This gives the line of the sheet exactly. Do not leave out I0. The speed has the sign that it has relative to the torque, and the size of the result counts: the same work in the other direction needs the same voltage.
 - I0 absent: it lies between 0 and `I_stall - sqrt(w0*T_stall/Rm)`. Above this value, the motor would give more power than it gets. Calculate both ends. If the sheet gives a larger I0, the sheet contradicts itself: inconnu.
 - Between two rows: interpolate at the voltage of the motor. Outside the rows: supposed, so at best "ça dépend" (plan, page Moteurs). Below the lowest row, use the line of the lowest row (`faits-a-confirmer` 3.2 B).
 - Supply current: high = I, low = I x duty, duty = needed voltage / voltage, at most 1.

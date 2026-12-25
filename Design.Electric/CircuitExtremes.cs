@@ -37,6 +37,11 @@ internal sealed class CircuitExtremes
     {
         if (range.Loads.Any(load => load.Least with { Amount = 0 } != load.Most with { Amount = 0 }))
             throw new ArgumentException("The two sides of a load differ in more than their amount.");
+        // Exchanged sides would give the best answer in place of the worst one. A larger resistance takes less current.
+        if (range.Conductors.Any(wire => !(wire.LowOhm <= wire.HighOhm))
+            || range.Sources.Any(source => !(source.LowVolts <= source.HighVolts && source.LowOhm <= source.HighOhm && source.LowLimitAmps <= source.HighLimitAmps))
+            || range.Loads.Any(load => load.Most.Kind == LoadKind.Ohm ? !(load.Most.Amount <= load.Least.Amount) : !(load.Least.Amount <= load.Most.Amount)))
+            throw new ArgumentException("The low side of a number is above its high side, or a side is not a number.");
         this.range = range;
         Circuit all = new(range.Nets, [.. range.Conductors.Select(wire => new Conductor(wire.A, wire.B, wire.LowOhm))],
             [.. range.Sources.Select(source => new Source(source.Plus, source.Minus, source.HighVolts, source.LowOhm))], [.. range.Loads.Select(load => load.Most)]);
