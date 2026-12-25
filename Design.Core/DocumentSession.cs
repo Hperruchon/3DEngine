@@ -52,7 +52,14 @@ public sealed class DocumentSession
         Kinds = kit.Kinds;
         BackendIdentity = kit.Backend.Identity;
         _backend = kit.Backend;
+        Runs = new Analysis.CalculationRunner(kit.App);
     }
+
+    // ADR-0605 (row B2.2, TASK-1206): the results of the calculations, beside the project and never in the Document, and the runner of the
+    // long calculations. The two are here, so the desktop, the phone and the surface have the same ones.
+    public Persistence.ResultStore Results { get; } = new();
+
+    public Analysis.CalculationRunner Runs { get; }
 
     // The registries are filled before the session exists and do not change
     // after, so a host can read them with no lock.
@@ -87,6 +94,7 @@ public sealed class DocumentSession
         if (_commands.Journal is not null)
             throw new InvalidOperationException("The session has a document file.");
         _commands.Journal = journal;
+        Results.MoveTo(Persistence.ResultStore.FolderOf(journal.FilePath));
     }
 
     // ADR-0015 item 9: moves the document file to a new name, in the serial section,
@@ -121,6 +129,8 @@ public sealed class DocumentSession
                         DiagnosticCodes.IoOldFileKept,
                         $"The document is saved, but the old file {kept} could not be deleted. It opens as a second document.",
                         kept));
+                // ADR-0605 item 4: the results follow their project.
+                Results.MoveTo(Persistence.ResultStore.FolderOf(journal.FilePath));
                 return null;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -309,6 +319,34 @@ public sealed class DocumentSession
         return rest(ct);
     }
 
+    // ADR-0605 item 1 (row B2.2, TASK-1206): the start of the long form of a query, in the section. The work of its plan runs later, on
+    // the copy that the plan holds.
+    public async Task<Analysis.CalculationStart> StartOf(Query query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        RefuseReentry();
+        RefuseClosed();
+        await _serial.WaitAsync(ct).ConfigureAwait(false);
+        Hold();
+        try
+        {
+            var start = QueryRegistry.TryFind(query.Name, query.SchemaVersion, out var handler) && handler is Analysis.ICalculationHandler calculation
+                ? calculation.Begin(query, _document, _backend, ct)
+                : new Analysis.CalculationStart(null, new ErrorDetail(DiagnosticCodes.RunQuery, NoLongForm(query)));
+            return start with { Version = _document.Version };
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
+    private string NoLongForm(Query query)
+    {
+        var names = QueryRegistry.Handlers.Where(handler => handler is Analysis.ICalculationHandler).Select(handler => handler.QueryName).Order(StringComparer.Ordinal).ToList();
+        return $"The query '{query.Name}'@{query.SchemaVersion} has no long form. " + (names.Count == 0 ? "No query has one now." : $"These queries have one: {string.Join(", ", names)}.");
+    }
+
     // A read of the Document and of the events in the section. ADR-0279 items 3 and 4 (P0.251, TASK-0619; finding E19): the
     // function gets a view that the end of the section closes, so a reference that leaves the section throws at its next
     // use, and it gets the events without Append.
@@ -405,6 +443,9 @@ public sealed class DocumentSession
     {
         RefuseReentry();
         Volatile.Write(ref _closed, true);
+        // ADR-0605 item 7: the calculations stop, and no result goes to a file after the end of the session.
+        Runs.Close();
+        Results.Close();
         _serial.Wait();
         try
         {

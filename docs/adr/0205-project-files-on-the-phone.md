@@ -1,13 +1,13 @@
 ---
 id: 0205
 title: Project files on the phone through a private working file
-status: Accepted
+status: Amended
 topic: Persistence, phone
 date: 2026-12-04
 supersedes: []
 superseded-by: []
 amends: ['0102']
-amended-by: []
+amended-by: ['0605']
 affects:
   - Client.App/PhoneFiles.cs
   - Client.App/ISessionHost.cs
@@ -110,3 +110,4 @@ file, which is Java code in `MainActivity`: a later row, if the owner asks for i
 
 - 2026-12-04 · TASK-0508 · The record, with the answers of the owner of 2026-12-04.
 - 2026-12-21 · TASK-0508 · The affects field names `MainActivity.cs`, `StlOpening.cs` and `WindowDispatch.cs` (ADR-0238). Items 9 and 10, from the merge onto `main` after ADR-0219 and the run of the phone of 2026-12-21. Item 11, from the same run.
+- 2026-12-25 · TASK-1206 · ADR-0605 item 6 amends item 4: the results of the calculations are in another private folder, which the start keeps.

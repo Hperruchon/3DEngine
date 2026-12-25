@@ -123,6 +123,9 @@ refused, or an answer does not have its shape, the test fails.
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent
   field is not known. `SetDataValue` gives a value that a person typed or measured, and `RemoveDataValue` removes it. `GetMaking` gives each
   body with the values in effect. Do not invent a value: a value that is not in the list is not known (ADR-0604).
+- **Follow a long calculation.** `POST /runs` takes `query`, `schemaVersion` and `parameters`, and gives an `id`. `GET /runs/{id}` gives the `state`, the
+  `percent` and the `result`, and `DELETE /runs/{id}` stops it. `stale` says that the design changed after the result: do not use this
+  result, and start the calculation again. No query has this long form yet, and each one gives `E-RUN-QUERY` (ADR-0605).
 - **Give each command a new identifier.** The identifier `commandId` is a UUID. The body that a command makes has the
   identifier of that command, so a later command of the same proposal can name it. The session keeps the last 1024
   identifiers: a command with a known identifier does not apply again, and gives the earlier answer.

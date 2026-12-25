@@ -42,6 +42,8 @@ adds it.
 The preview of a proposal does not show a change of a material, of a filling or of a data sheet (ADR-0604). For example, a union of two
 materials loses the material, and only `GetMaking` shows it.
 
+A person who copies only the project file does not copy the results of its calculations, which are in the folder beside it (ADR-0605).
+
 The phone has no agent and no command line. Nobody has tried the zoom with two fingers, the exports and the sheets on the phone.
 
 **Promise 9, nothing in silence.**
