@@ -42,6 +42,7 @@ public static class HandlerCatalog
         new ChamferEdgesCommandHandler(), // ADR-0301, row B3.1, TASK-0662
         new RoundEdgesCommandHandler(), // ADR-0304, row B3.2, TASK-0666
         new RepeatShapeCommandHandler(), // ADR-0606, row B6.2, TASK-1209
+        new SetRepeatCommandHandler(), // ADR-0606 item 11, row B6.3, TASK-1219
         new HollowBodyCommandHandler(), // ADR-0607, row B4.1, TASK-1210
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),

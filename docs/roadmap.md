@@ -43,10 +43,10 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - S2.7 — An outside judge confirms the motion of the linked parts, and five motions hold their hash. v0.702, TASK-1624.
 - P0.506 — The third codebase review of 2026-12-25 is a record, and the records before v0.682 left. v0.703, TASK-1218.
 - B3.5 — An agent changes a chamfer or a round, and takes a step out of a body. v0.704, TASK-1214, ADR-0609.
-- B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.703, TASK-0672, ADR-0308.
 - B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.705, TASK-0672, ADR-0308.
 - S8.0 — The expected answers of the strength of a whole part exist before their code. v0.706, TASK-0812.
 - S7.2 — A machine moves on the ground: contact, friction and a free base in one step. v0.707, TASK-1623.
+- B6.3 — An agent changes a row of ribs, and the row leaves or follows a new size. v0.708, TASK-1219.
 
 ## Track 0 — Foundations
 
@@ -196,7 +196,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B6.2 | `RepeatShape`, raised rib, speed. Done at v0.687 (TASK-1209). | 6 |
-| B6.3 | Change, remove, rebuild, undo. | 6 |
+| B6.3 | Change, remove, rebuild, undo. Done at v0.708 (TASK-1219). | 6 |
 | B6.4 | Card of the repeat. | 6 |
 | B6.5 | Groove, hole, grid, copies left out. | 6 |
 | B6.6 | Mirror. | 6 |

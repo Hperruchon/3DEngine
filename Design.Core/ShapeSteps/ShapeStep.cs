@@ -48,7 +48,7 @@ internal abstract class ShapeStep(Command command)
     // is null, the placement itself.
     public abstract (Guid? Body, BodyPlacement Placement) Start(FeatureList list, Guid handle);
 
-    // ADR-0245 item 6: the sizes that a command can change, with the names of its parameters in their order, or null.
+    // ADR-0245 item 6: the numbers that a command can change, with the names of its parameters in their order, or null.
     public abstract IReadOnlyDictionary<string, double>? Sizes { get; }
 
     // ADR-0245 item 3: the command of the step with the size of the size command, or null when that command does not change this step.
@@ -62,6 +62,12 @@ internal abstract class ShapeStep(Command command)
 
     // ADR-0609 item 2: the edges in effect of a chamfer or a round, or null for each other step.
     public string? EdgeText => (this as EdgeStep)?.EdgeNames;
+
+    // ADR-0606 item 12: the shape, the section and the mode in effect of a row, or null for each other step.
+    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words;
+
+    // ADR-0606 item 11: the values in effect of a row, or null for each other step.
+    public RepeatShapeCommand? Row => (this as RepeatStep)?.Values;
 
     // ADR-0609 item 1: the command of the step after the edit, or null when that edit does not change this step.
     public Command? Edited(Command edit)

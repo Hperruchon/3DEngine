@@ -29,7 +29,7 @@ internal static class ReasonTexts
         Codes.CommandKindRefused or Codes.ExportKindRefused => "reason.kind-refused",
         Codes.CommandFieldMissing => "reason.field-missing",
         Codes.AssemblyIdInUse or Codes.ContactIdInUse or Codes.DataIdInUse or Codes.DatumIdInUse or Codes.FeatureIdInUse
-            or Codes.FeatureSizeIdInUse or Codes.FitIdInUse or Codes.GroupIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
+            or Codes.FeatureSizeIdInUse or Codes.FitIdInUse or Codes.GroupIdInUse or Codes.ImageIdInUse or Codes.JointIdInUse or Codes.RepeatIdInUse or Codes.RequirementIdInUse or Codes.ScrewIdInUse
             or Codes.SheetIdInUse or Codes.SketchIdInUse => "reason.id-in-use",
         Codes.GeomCapMissing => "reason.cap-missing",
         Codes.GeomInvalidParam or Codes.GeomQuaternionTooSmall => "reason.value-invalid",
@@ -150,6 +150,7 @@ internal static class ReasonTexts
         Codes.RepeatTooMany => "reason.repeat-too-many",
         Codes.RepeatNotWhole => "reason.repeat-not-whole",
         Codes.RepeatCut => "reason.repeat-cut",
+        Codes.RepeatNotFound => "reason.repeat-not-found",
         Codes.HollowInvalid => "reason.hollow-invalid",
         Codes.HollowForm => "reason.hollow-form",
         Codes.HollowSharpCorner => "reason.hollow-sharp-corner",

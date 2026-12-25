@@ -20,11 +20,15 @@ public sealed record FeaturesInfo(IReadOnlyList<FeatureInfo> Features);
 public sealed record FeatureInfo(Guid FeatureId, string Kind, IReadOnlyList<Guid> Inputs, Guid? ConsumedBy, string State, FeatureFault? Fault)
 {
     // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box (sizeX, sizeY, sizeZ) or a cylinder (radius,
-    // height), and ADR-0609 item 2: of a chamfer (size) or a round (radius), or null.
+    // height), ADR-0609 item 2: of a chamfer (size) or a round (radius), and ADR-0606 item 12: the numbers of a row of ribs, or null.
     public IReadOnlyDictionary<string, double>? Values { get; init; }
 
     // ADR-0609 item 2 (row B3.5, TASK-1214): the edges in effect of a chamfer or a round, as SetChamfer and SetRound take them, or null.
     public string? Edges { get; init; }
+
+    // ADR-0606 item 12 (row B6.3, TASK-1219): the shape, the section and the mode in effect of a row, as SetRepeat takes them, or null. A choice
+    // that the row does not give is not there.
+    public IReadOnlyDictionary<string, string>? Choices { get; init; }
 }
 
 public sealed record FeatureFault(string Code, string Message);

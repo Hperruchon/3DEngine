@@ -95,3 +95,4 @@ The list of the steps in the window of today shows a removed step as each other 
 ## History
 
 - 2026-12-25 · TASK-1214 · Written.
+- 2026-12-25 · TASK-1219 · ADR-0606 item 11 uses the rule of item 4 for a face that a new row of ribs takes out. No item changes.

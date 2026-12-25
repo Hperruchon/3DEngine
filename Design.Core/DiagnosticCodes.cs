@@ -362,6 +362,10 @@ public static class DiagnosticCodes
     public const string RepeatNotWhole = "E-REPEAT-NOT-WHOLE";
     public const string RepeatCut = "W-REPEAT-CUT";
 
+    // ADR-0606 item 11 (row B6.3, TASK-1219): the refusals of an identifier of SetRepeat.
+    public const string RepeatNotFound = "E-REPEAT-NOT-FOUND";
+    public const string RepeatIdInUse = "E-REPEAT-ID-IN-USE";
+
     // ADR-0607 items 4 and 5 (row B4.1, TASK-1210): the refusals of HollowBody.
     public const string HollowInvalid = "E-HOLLOW-INVALID";
     public const string HollowForm = "E-HOLLOW-FORM";

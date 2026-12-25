@@ -157,3 +157,4 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
   the rebuild of the end of the chain, and the check of a pair with the new size.
 - 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
 - 2026-12-25 · TASK-1214 · ADR-0609 amends item 6: `values` also gives the size of a chamfer and of a round. Its item 5 uses items 3 and 5 for three more commands.
+- 2026-12-25 · TASK-1219 · ADR-0606 items 11 and 12 use the same items for `SetRepeat`: `values` also gives the numbers of a row of ribs.

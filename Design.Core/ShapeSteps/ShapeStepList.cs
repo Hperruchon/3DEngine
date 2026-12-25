@@ -27,7 +27,7 @@ internal static class ShapeStepList
         Of<HoleCommand>(hole => new HoleStep(hole)),
         Of<ChamferEdgesCommand, SetChamferCommand>(chamfer => new ChamferStep(chamfer), set => set.ChamferId),
         Of<RoundEdgesCommand, SetRoundCommand>(round => new RoundStep(round), set => set.RoundId),
-        Of<RepeatShapeCommand>(repeat => new RepeatStep(repeat)),
+        Of<RepeatShapeCommand, SetRepeatCommand>(repeat => new RepeatStep(repeat), set => set.RepeatId),
         Of<HollowBodyCommand>(hollow => new HollowStep(hollow)),
         Of<AddInstanceCommand>(add => new InstanceStep(add)),
         Of<AddPatternCommand>(pattern => new PatternStep(pattern)),
