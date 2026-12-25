@@ -9,8 +9,8 @@ namespace Design.Core.Persistence;
 // file. A result that no file can hold stays in the memory of the session.
 public sealed partial class ResultStore
 {
-    // A larger file is not one of ours, and the memory of a phone is small.
-    private const int MaximumBytes = 64 * 1024 * 1024;
+    // No file is larger, because the memory of a phone is small. A larger result stays in the session.
+    internal const int MaximumBytes = 64 * 1024 * 1024;
 
     private const string Extension = ".json";
     private const string Scratch = ".tmp";
@@ -18,18 +18,20 @@ public sealed partial class ResultStore
     private readonly Lock _lock = new();
     private readonly Dictionary<string, CalculationResult> _session = new(StringComparer.Ordinal);
     private readonly Func<string, Stream> _create;
+    private readonly int _most;
     private string? _folder;
     private bool _closed;
 
-    // create opens the scratch file of a write. A test gives a stream that fails.
-    internal ResultStore(Func<string, Stream>? create = null)
-        => _create = create ?? (path => new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None));
+    // create opens the scratch file of a write, and most is the limit of one file. A test gives a stream that fails, or a small limit.
+    internal ResultStore(Func<string, Stream>? create = null, int most = MaximumBytes)
+        => (_create, _most) = (create ?? (path => new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)), most);
 
     // The folder of the results of a project file.
     internal static string FolderOf(string projectPath) => Path.GetFullPath(projectPath) + "-results";
 
     // The results go to another folder, with those that the store has already. keep leaves them in the old folder too, for a save of a
-    // copy. A file that cannot go there stays where it is, and its result stays in the session.
+    // copy. A file that cannot go there stays where it is, and its result stays in the session. A file that is no result stays too. The same folder
+    // again only tries the results of the session again.
     public void MoveTo(string folder, bool keep = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
@@ -37,15 +39,13 @@ public sealed partial class ResultStore
         {
             var old = _folder;
             _folder = Path.GetFullPath(folder);
-            if (old == _folder)
-                return;
-
             // A program that was cut in a write left its scratch file. One session at a time has the project, so no write uses it.
             foreach (var cut in Files(_folder, Scratch))
                 Delete(cut);
-            foreach (var file in old is null ? [] : Files(old, Extension))
+            foreach (var file in old is null || old == _folder ? [] : Files(old, Extension))
             {
                 var name = Path.GetFileNameWithoutExtension(file);
+                // The session has a newer result of this name, and the loop below writes it.
                 if (_session.ContainsKey(name) || !Name().IsMatch(name) || ReadFile(file) is not { } result)
                     continue;
                 if (WriteFile(name, result) is not null)
@@ -56,11 +56,14 @@ public sealed partial class ResultStore
 
             foreach (var (name, result) in _session.ToList())
             {
-                if (WriteFile(name, result) is null)
-                    _session.Remove(name);
+                if (WriteFile(name, result) is not null)
+                    continue;
+                _session.Remove(name);
+                if (old is not null && old != _folder && !keep)
+                    Delete(Path.Combine(old, name + Extension));
             }
 
-            if (old is not null && !keep)
+            if (old is not null && old != _folder && !keep)
                 DeleteEmpty(old);
         }
     }
@@ -112,13 +115,17 @@ public sealed partial class ResultStore
             return "The project has no file.";
 
         var path = Path.Combine(folder, name + Extension);
+        var text = ResultText.Of(result);
+        if (text.Length > _most)
+            return $"The result has {text.Length} bytes, and a file has {_most} at most.";
+
         var scratch = Path.Combine(folder, $"{name}.{Guid.NewGuid():N}{Scratch}");
         try
         {
             Directory.CreateDirectory(folder);
             using (var stream = _create(scratch))
             {
-                stream.Write(ResultText.Of(result));
+                stream.Write(text);
                 if (stream is FileStream file)
                     file.Flush(flushToDisk: true);
             }
@@ -133,11 +140,11 @@ public sealed partial class ResultStore
         }
     }
 
-    private static CalculationResult? ReadFile(string path)
+    private CalculationResult? ReadFile(string path)
     {
         try
         {
-            return new FileInfo(path) is { Exists: true, Length: <= MaximumBytes } ? ResultText.Read(File.ReadAllBytes(path)) : null;
+            return new FileInfo(path) is { Exists: true, Length: var length } && length <= _most ? ResultText.Read(File.ReadAllBytes(path)) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

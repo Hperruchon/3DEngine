@@ -128,6 +128,43 @@ public sealed class ResultStoreTests : IDisposable
         Assert.Equal(10, LengthOf(store.Read("a")));
     }
 
+    // A result that is too large for a file does not replace the old file, which the store could then not read.
+    [Fact]
+    public void A_Result_That_Is_Too_Large_Leaves_The_Old_File()
+    {
+        var store = new ResultStore(most: 1000);
+        store.MoveTo(_folder);
+        Assert.Null(store.Write("a", Of(10)));
+
+        Assert.Contains("1000 at most", store.Write("a", Of(20) with { Answer = LengthCalculation.Answer(Enumerable.Repeat(20.0, 100)) }), StringComparison.Ordinal);
+
+        Assert.Equal(20, LengthOf(store.Read("a")));
+        Assert.Equal(10, LengthOf(ResultText.Read(File.ReadAllBytes(Path.Combine(_folder, "a.json")))));
+    }
+
+    // A save tries a result of the session again, also in the same folder, and no older result stays in the last folder.
+    [Fact]
+    public void A_Save_Writes_The_Results_Of_The_Session_Again()
+    {
+        var cuts = false;
+        var (old, next) = (Path.Combine(_folder, "old"), Path.Combine(_folder, "next"));
+        var store = new ResultStore(path => new CutStream(path, () => cuts));
+        store.MoveTo(old);
+        store.Write("a", Of(10));
+        cuts = true;
+        store.Write("a", Of(20));
+        cuts = false;
+        store.MoveTo(old);
+        Assert.Equal(20, LengthOf(ResultText.Read(File.ReadAllBytes(Path.Combine(old, "a.json")))));
+
+        cuts = true;
+        store.Write("a", Of(30));
+        cuts = false;
+        store.MoveTo(next);
+        Assert.Equal(30, LengthOf(ResultText.Read(File.ReadAllBytes(Path.Combine(next, "a.json")))));
+        Assert.False(Directory.Exists(old));
+    }
+
     [Fact]
     public void The_Key_Follows_Each_Value_And_Its_Place()
     {
@@ -169,7 +206,10 @@ public sealed class ResultStoreTests : IDisposable
         Assert.Equal(Verdict.Refused, new CalculationAnswer([Line(Verdict.Good), Line(Verdict.Refused)]).Verdict);
         Assert.Equal(Verdict.NotVerified, new CalculationAnswer([]).Verdict);
         Assert.Equal(Verdict.NotVerified, new CalculationAnswer([Line(Verdict.Refused)]) { SelfChecks = [new SelfCheck("energy", false)] }.Verdict);
-        Assert.Contains("\"verdict\":\"not-verified\",\"lines\"", System.Text.Encoding.UTF8.GetString(ResultText.OfPartial(new CalculationAnswer([Line(Verdict.Good)]))), StringComparison.Ordinal);
+        var lines = new List<ResultLine> { Line(Verdict.Good) };
+        var copied = new CalculationAnswer(lines);
+        lines.Clear();
+        Assert.Single(copied.Lines);
         Assert.Throws<ArgumentException>(() => new ResultNumber("a", double.NaN, "mm"));
         Assert.Throws<ArgumentException>(() => new ResultCurve("a", "mm", [double.PositiveInfinity]));
     }

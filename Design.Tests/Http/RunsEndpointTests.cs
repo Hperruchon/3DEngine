@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Design.Api.Http;
@@ -34,7 +35,6 @@ public sealed class RunsEndpointTests : IAsyncDisposable
 
     private async Task Serve(bool toFork = false)
     {
-        // Each fork has its own registry, so the test calculation reaches the fork through no program. The fork case uses the refusal.
         _host = new DesignHost(new InProcessMeshBackend(), new DocumentFileOptions(Path.Combine(_folder, "box.3de")), forks: () => new InProcessMeshBackend()) { CommandsToFork = toFork };
         _host.QueryRegistry.Register(_calculation);
         var builder = WebApplication.CreateBuilder();
@@ -144,11 +144,20 @@ public sealed class RunsEndpointTests : IAsyncDisposable
     public async Task A_Run_Of_An_Agent_Reads_Its_Fork()
     {
         await Serve(toFork: true);
-        Assert.Equal(HttpStatusCode.Created, (await Send(HttpMethod.Post, "/runs", Question)).Status);
+        await Until((await Send(HttpMethod.Post, "/runs", Question)).Body.GetProperty("id").GetString()!, "done");
         Assert.Equal(HttpStatusCode.Created, (await Send(HttpMethod.Post, "/fork")).Status);
 
         // The registry of the fork does not have the test calculation, so its refusal shows that the run asked the fork.
         var (status, body) = await Send(HttpMethod.Post, "/runs", Question);
         Assert.Equal((HttpStatusCode.BadRequest, "E-RUN-QUERY"), (status, Code(body)));
+
+        // With the calculation in the fork, no file keeps its result, and the result of the person stays.
+        var kept = Path.Combine(_folder, "box.3de-results", "test-length.json");
+        File.WriteAllText(kept, "the result of the person");
+        var fork = (DocumentSession)typeof(AgentFork).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(_host.Fork)!;
+        fork.QueryRegistry.Register(_calculation);
+        var done = await Until((await Send(HttpMethod.Post, "/runs", Question)).Body.GetProperty("id").GetString()!, "done");
+        Assert.Equal(JsonValueKind.Null, done.GetProperty("saved").ValueKind);
+        Assert.Equal("the result of the person", File.ReadAllText(kept));
     }
 }

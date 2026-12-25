@@ -88,3 +88,4 @@ A later calculation gets one runner, one store and the mark "périmé".
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-2-results`, from main at v0.666. The runner, the store, the routes, ADR-0605 and the tests.
+- 2026-12-25: the findings of the review are corrected, and the first faults are planted.

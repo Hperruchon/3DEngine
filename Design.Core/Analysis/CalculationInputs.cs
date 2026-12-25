@@ -9,7 +9,8 @@ namespace Design.Core.Analysis;
 // query and of the number of its method. Another key says that the result is out of date ("périmé").
 //
 // A handler gives only what the calculation reads. The name of a body, a colour or an identifier is not such a thing, so a change of it
-// keeps the key. Each value has a mark of its type before it, so two lists of values never give the same bytes.
+// keeps the key. Each value has a mark of its type before it, so two flat lists of values never give the same bytes.
+// Two lists one after the other need their counts: a handler adds the count of each list before its values.
 public sealed class CalculationInputs
 {
     private readonly MemoryStream _bytes = new();

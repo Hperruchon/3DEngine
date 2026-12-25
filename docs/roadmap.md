@@ -91,6 +91,7 @@ row that left is never used again.
 - B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
 - S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
 - B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
+- B2.2 — A result is kept beside the project, and a long calculation can be followed and stopped. v0.669, TASK-1206, ADR-0605.
 
 ## Track 0 — Foundations
 
@@ -228,7 +229,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
 | B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. Done at v0.666 (TASK-1205). | 2 |
-| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
+| B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. Done at v0.669 (TASK-1206). | 2 |
 | B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |

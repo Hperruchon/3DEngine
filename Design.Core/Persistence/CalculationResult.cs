@@ -9,21 +9,30 @@ namespace Design.Core.Persistence;
 // a line that is not good.
 public sealed record CalculationAnswer(IReadOnlyList<ResultLine> Lines)
 {
-    // The limits that the word leaves out, for the line "Pas compté".
-    public IReadOnlyList<string> NotCounted { get; init; } = [];
+    // The answer holds copies of its lists, so a calculation that continues does not change what a client reads.
+    public IReadOnlyList<ResultLine> Lines { get; init => field = [.. value]; } = [.. Lines];
 
-    public IReadOnlyList<SelfCheck> SelfChecks { get; init; } = [];
+    // A part of an answer never has a word that proves something, because the rest did not run. The runner sets it.
+    internal bool IsPartial { get; init; }
+
+    // The limits that the word leaves out, for the line "Pas compté".
+    public IReadOnlyList<string> NotCounted { get; init => field = [.. value]; } = [];
+
+    public IReadOnlyList<SelfCheck> SelfChecks { get; init => field = [.. value]; } = [];
 
     // The points of each curve for one second, or null when the answer has no curve over time.
     public int? PointsPerSecond { get; init; }
 
-    public IReadOnlyList<ResultCurve> Curves { get; init; } = [];
+    public IReadOnlyList<ResultCurve> Curves { get; init => field = [.. value]; } = [];
 
     // A self check that fails comes first: a result that is not valid cannot refuse either.
-    public Verdict Verdict => SelfChecks.Any(check => !check.Passed) ? Verdict.NotVerified : Verdicts.Worst([.. Lines.Select(line => line.Verdict)]);
+    public Verdict Verdict => IsPartial || SelfChecks.Any(check => !check.Passed) ? Verdict.NotVerified : Verdicts.Worst([.. Lines.Select(line => line.Verdict)]);
 }
 
-public sealed record ResultLine(string Name, Verdict Verdict, string? Reason, IReadOnlyList<ResultNumber> Numbers);
+public sealed record ResultLine(string Name, Verdict Verdict, string? Reason, IReadOnlyList<ResultNumber> Numbers)
+{
+    public IReadOnlyList<ResultNumber> Numbers { get; } = [.. Numbers];
+}
 
 public sealed record ResultNumber(string Name, double Value, string Unit)
 {
@@ -65,15 +74,15 @@ public static class ResultText
             writer.WriteString("app", result.App);
             writer.WriteString("inputs", result.Inputs);
             writer.WriteString("date", result.Date.ToString(DateForm, CultureInfo.InvariantCulture));
-            Answer(writer, result.Answer, result.Answer.Verdict);
+            Answer(writer, result.Answer);
         });
     }
 
-    // A part of an answer never has a word that proves something, because the rest did not run.
+    // The partial answer of a run, with the members that a result has for its answer.
     public static byte[] OfPartial(CalculationAnswer answer)
     {
         ArgumentNullException.ThrowIfNull(answer);
-        return Write(writer => Answer(writer, answer, Verdict.NotVerified));
+        return Write(writer => Answer(writer, answer));
     }
 
     // The result of a text, or null when the text is not a whole result of this format. The word comes from the lines again, so a word
@@ -115,9 +124,9 @@ public static class ResultText
 
     private static List<T> List<T>(JsonElement element, string name, Func<JsonElement, T> read) => [.. element.GetProperty(name).EnumerateArray().Select(read)];
 
-    private static void Answer(Utf8JsonWriter writer, CalculationAnswer answer, Verdict verdict)
+    private static void Answer(Utf8JsonWriter writer, CalculationAnswer answer)
     {
-        writer.WriteString("verdict", Verdicts.Token(verdict));
+        writer.WriteString("verdict", Verdicts.Token(answer.Verdict));
         Array(writer, "lines", answer.Lines, line =>
         {
             writer.WriteStartObject();

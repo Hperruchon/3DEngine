@@ -190,7 +190,6 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Equal(Held(host.Session.FilePath), _store[Origin]);
     }
 
-    // ADR-0205 item 2: a write that fails gives E-IO-SAVE-FAILED with the name of the file and keeps the origin.
     // ADR-0605 item 6 (row B2.2, TASK-1206): the results of a document stay on the phone after a new start of the program, which empties the
     // private folder. Another document has none, and a save to another address leaves the results of the first one.
     [Fact]
@@ -228,6 +227,7 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Null(third.Session.Results.Read("a"));
     }
 
+    // ADR-0205 item 2: a write that fails gives E-IO-SAVE-FAILED with the name of the file and keeps the origin.
     [Fact]
     public void A_Failed_Write_Gives_The_Save_Code_And_Keeps_The_Origin()
     {

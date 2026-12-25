@@ -203,7 +203,9 @@ public sealed class CalculationRunnerTests : IDisposable
         await Until(session, run.Id, RunState.Running);
         while ((await session.Runs.Get(run.Id))!.Partial is null)
             await Task.Delay(1);
-        Assert.Equal(40, (await session.Runs.Get(run.Id))!.Percent);
+        // The lines of the part are good, and the part proves nothing.
+        var running = (await session.Runs.Get(run.Id))!;
+        Assert.Equal((40, Verdict.Good, Verdict.NotVerified), (running.Percent, running.Partial!.Lines[0].Verdict, running.Partial.Verdict));
         var waiting = await Started(session);
 
         var clock = Stopwatch.StartNew();
@@ -271,6 +273,35 @@ public sealed class CalculationRunnerTests : IDisposable
         session.Close();
         Assert.Equal("E-RUN-FAILED", (await session.Runs.Start(session, Question)).Refusal!.Code);
         await Until(session, first.Id, RunState.Stopped);
+    }
+
+    // A callback of a calculation runs at the stop. Its fault does not hold the runner, and it does not stop the end of the session.
+    [Fact]
+    public async Task A_Fault_In_A_Stop_Does_Not_Keep_The_Session_Open()
+    {
+        using var started = new ManualResetEventSlim();
+        var file = Path.Combine(_folder, "box.3de");
+        var session = New(new LengthCalculation
+        {
+            During = (progress, stop) =>
+            {
+                using var planted = stop.Register(() => throw new InvalidOperationException("planted"));
+                started.Set();
+                while (true)
+                    progress(1);
+            },
+        });
+        DocumentFile.Create(session, file);
+        await Box(session);
+        var run = await Started(session);
+        started.Wait();
+
+        session.Close();
+
+        await Until(session, run.Id, RunState.Stopped);
+        Assert.Equal("The project is closed.", session.Results.Write("a", new CalculationResult("Q", 1, null, "", DateTime.UtcNow, LengthCalculation.Answer([1]))));
+        Assert.False(Directory.Exists(file + "-results"));
+        using var free = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
 
     [Fact]

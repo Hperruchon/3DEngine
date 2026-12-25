@@ -67,6 +67,9 @@ public sealed class CalculationRunner
         // Null after the end, so the copy of the design leaves the memory.
         public CalculationPlan? Plan { get; set; } = plan;
         public CancellationTokenSource Stop { get; } = new();
+
+        // A client asked for the stop. The lock holds it, so a late answer never wins against a stop.
+        public bool Stopped { get; set; }
         public RunState State { get; set; }
         public double Percent { get; set; }
         public CalculationAnswer? Partial { get; set; }
@@ -147,13 +150,18 @@ public sealed class CalculationRunner
     // progress is stopped when its calculation sees it. A run that ended does not change.
     public CalculationRun? Stop(Guid id)
     {
+        Run? run;
+        CalculationRun look;
         lock (_lock)
         {
-            if (!_runs.TryGetValue(id, out var run))
+            if (!_runs.TryGetValue(id, out run))
                 return null;
             StopLocked(run);
-            return run.Look();
+            look = run.Look();
         }
+
+        Cancel(run);
+        return look;
     }
 
     // The result that the store has for the question of a query, also after an open of the project, or null.
@@ -170,12 +178,15 @@ public sealed class CalculationRunner
     // The session ends: each run stops, and none starts.
     internal void Close()
     {
+        List<Run> runs;
         lock (_lock)
         {
             _closed = true;
-            foreach (var run in _runs.Values.ToList())
-                StopLocked(run);
+            runs = [.. _runs.Values];
+            runs.ForEach(StopLocked);
         }
+
+        runs.ForEach(Cancel);
     }
 
     // A design that cannot answer the question any more, for example with its body gone, is another design.
@@ -195,9 +206,25 @@ public sealed class CalculationRunner
     {
         if (run.State is not (RunState.Waiting or RunState.Running))
             return;
-        run.Stop.Cancel();
+        run.Stopped = true;
         if (_waiting.Remove(run))
             EndLocked(run, RunState.Stopped);
+    }
+
+    // Outside the lock: a cancel runs the callbacks of the calculation on this thread. A fault of one of them stops neither the other runs
+    // nor the end of the session.
+    private static void Cancel(Run run)
+    {
+        if (!run.Stopped)
+            return;
+        try
+        {
+            run.Stop.Cancel();
+        }
+        catch (AggregateException)
+        {
+            // The run is marked as stopped, so its answer is lost in each case.
+        }
     }
 
     private ErrorDetail? Full()
@@ -239,7 +266,7 @@ public sealed class CalculationRunner
         {
             lock (_lock)
             {
-                if (!run.Stop.IsCancellationRequested)
+                if (!run.Stopped)
                     run.Error = Failure(ex);
                 EndLocked(run, run.Error is null ? RunState.Stopped : RunState.Failed);
             }
@@ -250,7 +277,7 @@ public sealed class CalculationRunner
         // A stop that comes before this point leaves the last kept result. A stop that comes later finds a calculation that is complete.
         lock (_lock)
         {
-            if (run.Stop.IsCancellationRequested)
+            if (run.Stopped)
             {
                 EndLocked(run, RunState.Stopped);
                 return;
@@ -285,12 +312,13 @@ public sealed class CalculationRunner
 
     private void Report(Run run, double percent, CalculationAnswer? partial)
     {
-        run.Stop.Token.ThrowIfCancellationRequested();
         lock (_lock)
         {
+            if (run.Stopped)
+                throw new OperationCanceledException("A client stopped the calculation.");
             if (percent > run.Percent)
                 run.Percent = Math.Min(percent, 100);
-            run.Partial = partial ?? run.Partial;
+            run.Partial = partial is null ? run.Partial : partial with { IsPartial = true };
         }
     }
 
