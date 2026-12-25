@@ -43,6 +43,7 @@ affects:
   - Client.App/ProposalPreview.cs
   - Design.Tests/Commands/PlaceBodyTests.cs
   - Design.Core/HistoryKinds/BodyKind.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/PlaceBodyTests.cs
 notes: Phase P11.0, TASK-0474. The owner answered Q1 A on 2026-11-25 and Q1 to Q7 "All A" on 2026-11-27 (e4ded768:docs/proposals/2026-11-27-the-model-of-placements-of-p11-0.md).
 ---
@@ -168,3 +169,4 @@ solids, bit for bit.
   by a power of two first (the answer Q2 A), so each product of two accepted placements gives a turn.
 - 2026-12-24 · TASK-0645 · Item 7: the tests of a section and of the mass of a cut use small bodies and a known answer (ADR-0290 item 3).
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

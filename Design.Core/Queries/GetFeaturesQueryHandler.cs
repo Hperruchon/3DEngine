@@ -4,6 +4,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Queries;
 
@@ -61,7 +62,7 @@ public sealed class GetFeaturesQueryHandler : IQueryHandler
 
             default:
             {
-                Guid[] inputs = command is ExtrudeCommand extrude ? [extrude.SketchId] : [.. FeatureList.Operands(command)];
+                Guid[] inputs = ShapeStepList.Of(command)?.Profile is { } extrude ? [extrude.SketchId] : [.. FeatureList.Operands(command)];
                 if (list.Consumer(id) is { } consumer)
                     return Row(inputs, consumer.CommandId, null);
                 var fault = document.Bodies.FirstOrDefault(body => body.Handle.Id == id)?.Fault;
@@ -82,12 +83,7 @@ public sealed class GetFeaturesQueryHandler : IQueryHandler
 
     // ADR-0245 item 6 (phase P12, TASK-0558): the size in effect of a box or a cylinder, with the names of the parameters of
     // SetBoxSize and SetCylinderSize, in their order; null for each other feature.
-    internal static IReadOnlyDictionary<string, double>? Values(Command? creator) => creator switch
-    {
-        CreateBoxCommand box => new Dictionary<string, double>(StringComparer.Ordinal) { ["sizeX"] = box.SizeX, ["sizeY"] = box.SizeY, ["sizeZ"] = box.SizeZ },
-        CreateCylinderCommand cylinder => new Dictionary<string, double>(StringComparer.Ordinal) { ["radius"] = cylinder.Radius, ["height"] = cylinder.Height },
-        _ => null,
-    };
+    internal static IReadOnlyDictionary<string, double>? Values(Command? creator) => ShapeStepList.Of(creator)?.Sizes;
 
     public const string Correct = "correct";
     public const string Failed = "failed";

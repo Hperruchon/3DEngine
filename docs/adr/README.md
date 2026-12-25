@@ -307,6 +307,7 @@ names. Do not read all of them.
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
+| [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
 | [0800](0800-the-texts-of-the-window-are-in-language-files.md) | The texts of the window are in one file for each language | Accepted | Clients, language | 0091, 0102 | — |
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |

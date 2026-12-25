@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Sketch;
 
@@ -14,30 +15,10 @@ namespace Design.Core.Sketch;
 // the check of a cycle.
 public static class DatumResolver
 {
-    // ADR-0051 item 1: the names of the faces.
-    public static readonly IReadOnlyList<string> ExtrudeFaces = ["start", "end", "side"];
-
-    public static readonly IReadOnlyList<string> BoxFaces = ["+x", "-x", "+y", "-y", "+z", "-z"];
-
-    // ADR-0076 item 3: the faces of a cylinder. The side is curved, so only +z and -z carry a datum (item 4).
-    public static readonly IReadOnlyList<string> CylinderFaces = ["+z", "-z", "side"];
-
-    // ADR-0089 item 3: the faces of a cone. The side is curved, so only -z carries a datum.
-    public static readonly IReadOnlyList<string> ConeFaces = ["-z", "side"];
-
-    // ADR-0052 item 1: the names of the edges and the vertices of an extrude. Each one takes an itemId:
-    // a line for startEdge and endEdge, and a point for the others.
-    public static readonly IReadOnlyList<string> ExtrudeEdges = ["startEdge", "endEdge", "sideEdge"];
-
-    public static readonly IReadOnlyList<string> ExtrudeVertices = ["startVertex", "endVertex"];
-
     // The identifiers of the two ends of the edge of a reference (ADR-0052 item 2).
     public static readonly Guid FirstEnd = new("00000000-0000-0000-0000-000000000001");
 
     public static readonly Guid SecondEnd = new("00000000-0000-0000-0000-000000000002");
-
-    // The smallest positive normal double, 2^-1022. A smaller positive value is subnormal and has fewer bits (E130).
-    private const double SmallestNormal = 2.2250738585072014E-308;
 
     // The sketch and the distance of an extrude in one state of the Document: now, or after an edit.
     public readonly record struct ExtrudeState(SketchRecord? Sketch, double Distance);
@@ -53,38 +34,12 @@ public static class DatumResolver
 
     // ADR-0051 item 7: the reason that a reference has the wrong form for its feature, or null. A
     // form that is right can still fail to resolve; Resolve gives that reason.
-    public static string? Form(DatumReference reference, Command? feature) => feature switch
-    {
-        ExtrudeCommand when !ExtrudeFaces.Contains(reference.Element) =>
-            $"The element '{reference.Element}' is not a face of an extrude; the faces are {string.Join(", ", ExtrudeFaces)}. An edge or a vertex is a reference of a sketch (AddSketchReference, ADR-0052).",
-        ExtrudeCommand when reference.Element == "side" && reference.ItemId is null =>
-            "The element 'side' needs the itemId of a line of the sketch of the extrude.",
-        ExtrudeCommand when reference.Element != "side" && reference.ItemId is not null =>
-            $"The element '{reference.Element}' takes no itemId.",
-        CreateBoxCommand when !BoxFaces.Contains(reference.Element) =>
-            $"The element '{reference.Element}' is not a face of a box; the faces are {string.Join(", ", BoxFaces)}. An edge or a vertex is a reference of a sketch (AddSketchReference, ADR-0052).",
-        CreateBoxCommand when reference.ItemId is not null =>
-            "A face of a box takes no itemId.",
-        CreateCylinderCommand when !CylinderFaces.Contains(reference.Element) =>
-            $"The element '{reference.Element}' is not a face of a cylinder; the faces are {string.Join(", ", CylinderFaces)}.",
-        CreateCylinderCommand when reference.Element == "side" =>
-            "The face 'side' of a cylinder is curved, so it has no plane for a datum (ADR-0076 item 4).",
-        CreateCylinderCommand when reference.ItemId is not null =>
-            "A face of a cylinder takes no itemId.",
-        CreateConeCommand when !ConeFaces.Contains(reference.Element) =>
-            $"The element '{reference.Element}' is not a face of a cone; the faces are {string.Join(", ", ConeFaces)}.",
-        CreateConeCommand when reference.Element == "side" =>
-            "The face 'side' of a cone is curved, so it has no plane for a datum (ADR-0089 item 3).",
-        CreateConeCommand when reference.ItemId is not null =>
-            "A face of a cone takes no itemId.",
-        CreateSphereCommand or CreateTorusCommand when reference.Element != "surface" =>
-            $"The element '{reference.Element}' is not a face of a sphere or a torus; the face is surface.",
-        CreateSphereCommand or CreateTorusCommand =>
-            "The face 'surface' is curved, so it has no plane for a datum (ADR-0089 item 5).",
-        ExtrudeCommand or CreateBoxCommand or CreateCylinderCommand or CreateConeCommand => null,
-        ImportStlCommand => $"The feature '{reference.FeatureId}' is a mesh body of an STL file, which has no named faces (ADR-0083 item 4).",
-        _ => $"No CreateBox, CreateCylinder, CreateCone, CreateSphere, CreateTorus or Extrude in effect has the id '{reference.FeatureId}'.",
-    };
+    public static string? Form(DatumReference reference, Command? feature)
+        => ShapeStepList.Of(feature) is { } step ? step.FaceForm(reference) : NoFeature(reference);
+
+    // The reason for a feature that has no face, no edge and no vertex of its own.
+    internal static string NoFeature(DatumReference reference)
+        => $"No CreateBox, CreateCylinder, CreateCone, CreateSphere, CreateTorus or Extrude in effect has the id '{reference.FeatureId}'.";
 
     // ADR-0051 item 2: the frame of the reference, or the reason that it does not resolve. Place is
     // the order of the command that holds the reference among the steps in effect, or
@@ -141,15 +96,7 @@ public static class DatumResolver
         if (Form(reference, feature) is { } wrong)
             return (null, null, wrong);
 
-        var (frame, reason) = feature switch
-        {
-            ExtrudeCommand extrude => Extrude(extrude, reference, state(extrude), frameOf),
-            CreateBoxCommand box => (Box(box, reference.Element), null),
-            CreateCylinderCommand cylinder => (Cylinder(cylinder, reference.Element), null),
-            // ADR-0089 item 3: the base of a cone is the bottom of a cylinder of the same height.
-            CreateConeCommand cone => (Cylinder(new CreateCylinderCommand { Radius = cone.Radius, Height = cone.Height }, reference.Element), null),
-            _ => (null, $"The command '{feature.Name}' has no faces."),
-        };
+        var (frame, reason) = ShapeStepList.Of(feature)!.Face(reference, state, frameOf);
         return (frame, feature, reason);
     }
 
@@ -298,25 +245,8 @@ public static class DatumResolver
     }
 
     // ADR-0052 item 7: the reason that a reference of a sketch has the wrong form for its feature, or null.
-    public static string? PointForm(DatumReference reference, Command? feature) => feature switch
-    {
-        ExtrudeCommand when !ExtrudeEdges.Contains(reference.Element) && !ExtrudeVertices.Contains(reference.Element) =>
-            $"The element '{reference.Element}' is not an edge or a vertex of an extrude; they are {string.Join(", ", ExtrudeEdges.Concat(ExtrudeVertices))}. A face is a datum (CreateDatum, ADR-0051).",
-        ExtrudeCommand when reference.ItemId is null =>
-            $"The element '{reference.Element}' needs the itemId of {(reference.Element is "startEdge" or "endEdge" ? "a line" : "a point")} of the profile of the extrude.",
-        CreateBoxCommand when BoxAxes(reference.Element) is not { Count: 2 or 3 } =>
-            $"The element '{reference.Element}' is not an edge or a vertex of a box: an edge has two signed axes and a vertex three, in the order x, y, z, for example '+x-z' or '+x-y+z'.",
-        CreateBoxCommand when reference.ItemId is not null =>
-            "An edge or a vertex of a box takes no itemId.",
-        CreateCylinderCommand =>
-            "A cylinder gives no edge and no vertex to a sketch in this slice (ADR-0076 item 4).",
-        CreateConeCommand =>
-            "A cone gives no edge and no vertex to a sketch in this slice (ADR-0089 item 3).",
-        CreateSphereCommand or CreateTorusCommand =>
-            "A sphere or a torus gives no edge and no vertex to a sketch (ADR-0089 item 5).",
-        ExtrudeCommand or CreateBoxCommand => null,
-        _ => $"No CreateBox, CreateCylinder, CreateCone, CreateSphere, CreateTorus or Extrude in effect has the id '{reference.FeatureId}'.",
-    };
+    public static string? PointForm(DatumReference reference, Command? feature)
+        => ShapeStepList.Of(feature) is { } step ? step.PointForm(reference) : NoFeature(reference);
 
     // ADR-0052 items 1 and 3: the positions in the plane of the sketch of the point of a vertex, or of
     // the two ends of an edge, or the reason that the reference does not resolve.
@@ -335,12 +265,7 @@ public static class DatumResolver
         if (frameOf(sketch.DatumId) is not { } plane)
             return (null, $"The datum '{sketch.DatumId}' of the sketch '{sketch.Id}' does not exist.");
 
-        var (points, reason) = feature switch
-        {
-            ExtrudeCommand extrude => ExtrudePoints(extrude, reference, state(extrude), frameOf),
-            CreateBoxCommand box => (BoxPoints(box, reference.Element), null),
-            _ => (null, $"The command '{feature.Name}' has no edges."),
-        };
+        var (points, reason) = ShapeStepList.Of(feature)!.Points(reference, state, frameOf);
         if (points is null)
             return (null, reason);
 
@@ -368,7 +293,7 @@ public static class DatumResolver
         var seen = new HashSet<Guid>();
         return Feature(feature);
 
-        bool Feature(Guid id) => graph.Creator(id) is ExtrudeCommand extrude && Sketch(extrude.SketchId);
+        bool Feature(Guid id) => ShapeStepList.Of(graph.Creator(id))?.Profile is { } extrude && Sketch(extrude.SketchId);
 
         bool Sketch(Guid id)
         {
@@ -382,168 +307,6 @@ public static class DatumResolver
         }
     }
 
-    // ADR-0051 item 3: the faces of an extrude of a sketch on the frame (O, U, V, N) by the distance d.
-    private static (DatumFrame? Frame, string? Reason) Extrude(
-        ExtrudeCommand extrude, DatumReference reference, ExtrudeState state, Func<Guid, DatumFrame?> frameOf)
-    {
-        if (state.Sketch is not { } sketch)
-            return (null, $"The sketch '{extrude.SketchId}' of the extrude '{extrude.CommandId}' is not live.");
-        if (frameOf(sketch.DatumId) is not { } frame)
-            return (null, $"The datum '{sketch.DatumId}' of the sketch '{sketch.Id}' does not exist.");
-        var (parameters, reason) = ExtrudeProfile.Parameters(sketch, state.Distance, frame);
-        if (parameters is not { } profile)
-            return (null, $"The profile of the extrude '{extrude.CommandId}' does not resolve: {reason}");
-
-        var (o, u, v, n, d) = (frame.Origin, frame.U, frame.V, frame.Normal, state.Distance);
-        switch (reference.Element)
-        {
-            case "start":
-                return (d > 0 ? new DatumFrame(o, u, Negative(v), Negative(n)) : frame, null);
-            case "end":
-            {
-                var top = new DatumPoint(o.X + (d * n.X), o.Y + (d * n.Y), o.Z + (d * n.Z));
-                return (d > 0 ? new DatumFrame(top, u, v, n) : new DatumFrame(top, u, Negative(v), Negative(n)), null);
-            }
-        }
-
-        var (ends, sideReason) = SideEnds(extrude, sketch, reference, profile);
-        if (ends is not var (p, q))
-            return (null, sideReason);
-
-        var (tx, ty) = (q.X - p.X, q.Y - p.Y);
-        var length = Math.Sqrt((tx * tx) + (ty * ty));
-
-        // Finding E125: the square of a very short or very long side underflows to 0 or overflows. Then the root
-        // takes tx and ty over the larger of their magnitudes, as a calibration does (E123). Finding E130 of the second
-        // codebase review of 2026-11-03 (TASK-0177): a sum of the squares that is subnormal but not 0 loses bits, and a
-        // side of 3e-162 gave axes of the length 0.954; such a side scales too. Each side whose sum is a normal double
-        // keeps the bits of v0.167.
-        var along = new DatumAxis(((tx * u.X) + (ty * v.X)) / length, ((tx * u.Y) + (ty * v.Y)) / length, ((tx * u.Z) + (ty * v.Z)) / length);
-        if (((tx * tx) + (ty * ty) < SmallestNormal || double.IsPositiveInfinity(length)) && double.IsFinite(tx) && double.IsFinite(ty) && (tx != 0 || ty != 0))
-        {
-            // Finding E131 of the codebase review of 2026-11-05 (TASK-0182): the scaled length is subnormal when both
-            // components are, and tx and ty over it kept their error, so a diagonal side of 5e-324 gave an axis of the
-            // length 1.414. The axis comes from the scaled components and their own root, which are normal.
-            var larger = Math.Max(Math.Abs(tx), Math.Abs(ty));
-            var (sx, sy) = (tx / larger, ty / larger);
-            var root = Math.Sqrt((sx * sx) + (sy * sy));
-            along = new DatumAxis(((sx * u.X) + (sy * v.X)) / root, ((sx * u.Y) + (sy * v.Y)) / root, ((sx * u.Z) + (sy * v.Z)) / root);
-        }
-        var origin = new DatumPoint(o.X + (p.X * u.X) + (p.Y * v.X), o.Y + (p.X * u.Y) + (p.Y * v.Y), o.Z + (p.X * u.Z) + (p.Y * v.Z));
-        return (new DatumFrame(origin, along, n, Cross(along, n)), null);
-    }
-
-    // ADR-0052 item 1: the points of an edge or a vertex of an extrude, in the space of the Document,
-    // before the moves of its chain. A line of a reference is not a line of the profile (item 6).
-    private static (IReadOnlyList<DatumPoint>? Points, string? Reason) ExtrudePoints(
-        ExtrudeCommand extrude, DatumReference reference, ExtrudeState state, Func<Guid, DatumFrame?> frameOf)
-    {
-        if (state.Sketch is not { } sketch)
-            return (null, $"The sketch '{extrude.SketchId}' of the extrude '{extrude.CommandId}' is not live.");
-        if (frameOf(sketch.DatumId) is not { } frame)
-            return (null, $"The datum '{sketch.DatumId}' of the sketch '{sketch.Id}' does not exist.");
-        var (parameters, reason) = ExtrudeProfile.Parameters(sketch, state.Distance, frame);
-        if (parameters is null)
-            return (null, $"The profile of the extrude '{extrude.CommandId}' does not resolve: {reason}");
-
-        var (o, u, v, n, d) = (frame.Origin, frame.U, frame.V, frame.Normal, state.Distance);
-        DatumPoint World(SketchPoint p, double h)
-            => new(o.X + (p.X * u.X) + (p.Y * v.X) + (h * n.X), o.Y + (p.X * u.Y) + (p.Y * v.Y) + (h * n.Y), o.Z + (p.X * u.Z) + (p.Y * v.Z) + (h * n.Z));
-        var construction = sketch.References.Select(item => item.Line).OfType<Guid>().ToHashSet();
-        var item = reference.ItemId;
-
-        if (reference.Element is "startEdge" or "endEdge")
-        {
-            if (sketch.Arcs.Any(arc => arc.Id == item))
-                return (null, $"The arc '{item}' is a curved edge, which waits for K5.");
-            if (sketch.Lines.FirstOrDefault(line => line.Id == item && !construction.Contains(line.Id)) is not { } line)
-                return (null, $"The item '{item}' is not a line of the profile of the extrude '{extrude.CommandId}'.");
-            var h = reference.Element == "endEdge" ? d : 0;
-            return ([World(SketchModel.Point(sketch, line.Start), h), World(SketchModel.Point(sketch, line.End), h)], null);
-        }
-
-        // A vertex of the profile is an end of a line of the profile or of an arc.
-        var vertex = sketch.Lines.Where(line => !construction.Contains(line.Id)).Any(line => line.Start == item || line.End == item)
-            || sketch.Arcs.Any(arc => arc.Start == item || arc.End == item);
-        if (!vertex)
-            return (null, $"The item '{item}' is not a vertex of the profile of the extrude '{extrude.CommandId}'.");
-        var point = SketchModel.Point(sketch, item!.Value);
-        return reference.Element switch
-        {
-            "sideEdge" => ([World(point, 0), World(point, d)], null),
-            "endVertex" => ([World(point, d)], null),
-            _ => ([World(point, 0)], null),
-        };
-    }
-
-    // ADR-0052 item 1: the signed axes of the name of an edge or a vertex of a box, in the order x, y,
-    // z, or null. "+x-z" gives [(0, 1), (2, -1)].
-    private static IReadOnlyList<(int Axis, int Sign)>? BoxAxes(string element)
-    {
-        if (element.Length is 0 || element.Length % 2 != 0)
-            return null;
-        var axes = new List<(int Axis, int Sign)>();
-        for (var i = 0; i < element.Length; i += 2)
-        {
-            var axis = "xyz".IndexOf(element[i + 1]);
-            if (element[i] is not ('+' or '-') || axis < 0 || (axes.Count > 0 && axes[^1].Axis >= axis))
-                return null;
-            axes.Add((axis, element[i] == '+' ? 1 : -1));
-        }
-
-        return axes;
-    }
-
-    // ADR-0052 item 1: the points of an edge or a vertex of a box with its centre at the origin. An
-    // edge runs along its free axis from -h to +h.
-    private static IReadOnlyList<DatumPoint> BoxPoints(CreateBoxCommand box, string element)
-    {
-        var half = new[] { box.SizeX / 2, box.SizeY / 2, box.SizeZ / 2 };
-        var axes = BoxAxes(element)!;
-        var ends = axes.Count == 3 ? new[] { 1 } : new[] { -1, 1 };
-        // An edge runs along the one axis that its name does not give; a vertex has no free axis.
-        var free = axes.Count == 2 ? Enumerable.Range(0, 3).First(axis => axes.All(item => item.Axis != axis)) : -1;
-        return
-        [
-            .. ends.Select(end =>
-            {
-                var at = new double[3];
-                foreach (var (axis, sign) in axes)
-                    at[axis] = sign * half[axis];
-                if (axes.Count == 2)
-                    at[free] = end * half[free];
-                return new DatumPoint(at[0], at[1], at[2]);
-            }),
-        ];
-    }
-
-    // ADR-0051 item 3: a face of a box with its centre at the origin. Each axis holds 0 and ±1.
-    private static DatumFrame Box(CreateBoxCommand box, string element)
-    {
-        var (x, y, z) = (new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1));
-        var (hx, hy, hz) = (box.SizeX / 2, box.SizeY / 2, box.SizeZ / 2);
-        return element switch
-        {
-            "+x" => new DatumFrame(new DatumPoint(hx, 0, 0), y, z, x),
-            "-x" => new DatumFrame(new DatumPoint(-hx, 0, 0), z, y, Negative(x)),
-            "+y" => new DatumFrame(new DatumPoint(0, hy, 0), z, x, y),
-            "-y" => new DatumFrame(new DatumPoint(0, -hy, 0), x, z, Negative(y)),
-            "+z" => new DatumFrame(new DatumPoint(0, 0, hz), x, y, z),
-            _ => new DatumFrame(new DatumPoint(0, 0, -hz), y, x, Negative(z)),
-        };
-    }
-
-    // ADR-0076 item 4: the top or the bottom of a cylinder with its centre at the origin, as the face of a box of the
-    // same height. Form refuses the side before this.
-    private static DatumFrame Cylinder(CreateCylinderCommand cylinder, string element)
-    {
-        var (x, y, z) = (new DatumAxis(1, 0, 0), new DatumAxis(0, 1, 0), new DatumAxis(0, 0, 1));
-        var half = cylinder.Height / 2;
-        return element == "+z"
-            ? new DatumFrame(new DatumPoint(0, 0, half), x, y, z)
-            : new DatumFrame(new DatumPoint(0, 0, -half), y, x, Negative(z));
-    }
-
     // ADR-0051 item 2: each Translate in effect before the place, on the chain of consumers of the
     // body of the feature, moves the origin, in the order of the chain, as the backend moves the
     // body. A Subtract passes it with no change (item 8). ADR-0112 item 7 (TASK-0335): each Rotate
@@ -553,12 +316,10 @@ public static class DatumResolver
         var (x, y, z) = (origin.X, origin.Y, origin.Z);
         foreach (var step in Chain(graph, handle, place))
         {
-            if (step is TranslateCommand translate)
-                (x, y, z) = (x + translate.Dx, y + translate.Dy, z + translate.Dz);
-            else if (step is RotateCommand rotate && RotateCommandHandler.Turn(rotate) is { } turn)
-                (x, y, z) = turn.Apply(x, y, z);
-            else if (step is PlaceBodyCommand body)
+            if (step is PlaceBodyCommand body)
                 (x, y, z) = Placements.Apply(body.Placement, x, y, z);
+            else if (ShapeStepList.Of(step)?.Move is { } move)
+                (x, y, z) = move.Point(x, y, z);
         }
 
         return new DatumPoint(x, y, z);
@@ -570,10 +331,10 @@ public static class DatumResolver
         var (u, v, n) = (frame.U, frame.V, frame.Normal);
         foreach (var step in Chain(graph, handle, place))
         {
-            if (step is RotateCommand rotate && RotateCommandHandler.Turn(rotate) is { } turn)
-                (u, v, n) = (Rotated(turn, u), Rotated(turn, v), Rotated(turn, n));
-            else if (step is PlaceBodyCommand body)
+            if (step is PlaceBodyCommand body)
                 (u, v, n) = (Directed(body.Placement, u), Directed(body.Placement, v), Directed(body.Placement, n));
+            else if (ShapeStepList.Of(step)?.Move is { } move)
+                (u, v, n) = (Turned(move, u), Turned(move, v), Turned(move, n));
         }
 
         return new DatumFrame(Moved(frame.Origin, graph, handle, place), u, v, n);
@@ -585,9 +346,9 @@ public static class DatumResolver
         return new DatumAxis(x, y, z);
     }
 
-    private static DatumAxis Rotated(Rotation turn, DatumAxis a)
+    private static DatumAxis Turned(StepMove move, DatumAxis a)
     {
-        var (x, y, z) = turn.Apply(a.X, a.Y, a.Z);
+        var (x, y, z) = move.Direction(a.X, a.Y, a.Z);
         return new DatumAxis(x, y, z);
     }
 
@@ -610,7 +371,8 @@ public static class DatumResolver
             }
 
             var at = graph.Order(consumer.CommandId);
-            if (consumer is TranslateCommand or RotateCommand)
+            var step = ShapeStepList.Of(consumer);
+            if (step?.Chain == ChainPart.Moves)
             {
                 if (Step(handle, graph.Placement(handle, at)) is { } operand)
                     yield return operand;
@@ -618,10 +380,10 @@ public static class DatumResolver
             }
             // ADR-0198 item 5 (phase K23, TASK-0496): a Hole cuts its body in the frame of the body, as the first body of a
             // boolean, so it gives no step of a placement.
-            else if (consumer is SubtractCommand or UnionCommand or IntersectCommand or HoleCommand)
+            else if (step?.Chain == ChainPart.Cuts)
             {
-                var (first, second) = FeatureGraph.Operands(consumer) is [var a, var b] ? (a, b) : (Guid.Empty, Guid.Empty);
-                if (handle == second && Step(handle, Placements.Relative(graph.Placement(first, at), graph.Placement(handle, at))) is { } relative)
+                var first = step.Operands[0];
+                if (handle != first && Step(handle, Placements.Relative(graph.Placement(first, at), graph.Placement(handle, at))) is { } relative)
                     yield return relative;
             }
             else
@@ -647,10 +409,9 @@ public static class DatumResolver
         var turned = false;
         while (graph.Consumer(handle) is { } consumer && graph.Order(consumer.CommandId) < place)
         {
-            if (consumer is SubtractCommand subtract && subtract.SubtrahendBodyId == handle)
-                turned = !turned;
-            else if (consumer is not (TranslateCommand or RotateCommand or SubtractCommand or UnionCommand or IntersectCommand or HoleCommand))
+            if (ShapeStepList.Of(consumer) is not { } step || step.Chain == ChainPart.Ends)
                 break;
+            turned ^= step.Turns(handle);
             handle = consumer.CommandId;
         }
 
@@ -665,8 +426,8 @@ public static class DatumResolver
 
     private static bool Finite(double x, double y, double z) => double.IsFinite(x) && double.IsFinite(y) && double.IsFinite(z);
 
-    private static DatumAxis Negative(DatumAxis a) => new(-a.X, -a.Y, -a.Z);
+    internal static DatumAxis Negative(DatumAxis a) => new(-a.X, -a.Y, -a.Z);
 
-    private static DatumAxis Cross(DatumAxis a, DatumAxis b)
+    internal static DatumAxis Cross(DatumAxis a, DatumAxis b)
         => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
 }

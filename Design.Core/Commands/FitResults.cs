@@ -5,6 +5,7 @@ using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Features;
 using Design.Core.Queries;
+using Design.Core.ShapeSteps;
 using Design.Kernel;
 using Design.Values;
 
@@ -183,7 +184,7 @@ internal static class FitResults
                 continue;
             foreach (var operand in FeatureList.Operands(creator))
                 open.Push(operand);
-            if (((creator as AddInstanceCommand)?.SourceId ?? (creator as AddPatternCommand)?.SourceId) is not { } source)
+            if (ShapeStepList.Of(creator)?.Source is not { } source)
                 continue;
             open.Push(source);
             while (list.Consumer(source) is { } consumer && FeatureList.Creates(consumer) && !seen.Contains(consumer.CommandId))

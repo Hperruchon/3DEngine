@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
+using Design.Core.ShapeSteps;
 using Design.Core.Sketch;
 
 namespace Design.Core.Features;
@@ -128,9 +129,11 @@ internal static class Regeneration
 
     // ADR-0055 item 1, walk 2: the solids. A live extrude is the end of its own chain; a consumed extrude follows its
     // chain of Translate and Subtract to the live body at its end (ADR-0039 items 2 to 7).
-    private sealed class Solids(
+    internal sealed class Solids(
         Document document, IGeometryBackend backend, FeatureList list, FeatureGraph graph, Edit edit, Func<Guid, DatumFrame?> before, Func<Guid, DatumFrame?> after)
     {
+        public IGeometryBackend Backend => backend;
+
         public List<BodyRecord> Changed { get; } = [];
 
         public List<Diagnostic> Diagnostics { get; } = [];
@@ -139,7 +142,7 @@ internal static class Regeneration
         {
             // The order of the log, never the order of Document.Bodies (ADR-0037 item 5) or of a set.
             var ends = new List<BodyRecord>();
-            foreach (var extrude in list.Steps.OfType<ExtrudeCommand>())
+            foreach (var extrude in list.Extrudes)
             {
                 if (!edit.Targets(extrude) || End(extrude) is not { } end)
                     continue;
@@ -207,208 +210,73 @@ internal static class Regeneration
             // ADR-0245 item 3: the box or the cylinder whose size the edit changes.
             if (edit.Primitive?.CommandId == handle)
                 return true;
-            switch (list.Creator(handle))
+            if (list.Step(handle) is not { } step)
+                return true;
+            if (step.Profile is { } extrude && edit.Targets(extrude))
             {
-                case ExtrudeCommand extrude when edit.Targets(extrude):
-                    var previous = Parameters(edit.Before(extrude), before).Parameters;
-                    var next = Parameters(edit.After(extrude), after).Parameters;
-                    return previous is not { } p || next is not { } n || !ExtrudeProfile.Same(p, n);
-                case ExtrudeCommand or CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand:
-                    return false;
-                case { } command:
-                    return FeatureList.Operands(command).Any(Changes);
-                default:
-                    return true;
+                var previous = Regeneration.Parameters(edit.Before(extrude), before).Parameters;
+                var next = Parameters(edit.After(extrude)).Parameters;
+                return previous is not { } p || next is not { } n || !ExtrudeProfile.Same(p, n);
             }
+
+            return step.Operands.Any(Changes);
         }
 
         // Finding E126: the first datum, in the order of the operands, through which an extrude upstream of the handle is
         // a target of the edit, or null.
-        private Guid? Through(Guid handle) => list.Creator(handle) switch
-        {
-            ExtrudeCommand extrude => edit.Through(extrude),
-            CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand or null => null,
-            { } command => FeatureList.Operands(command).Select(Through).FirstOrDefault(id => id is not null),
-        };
+        private Guid? Through(Guid handle) => list.Step(handle) is not { } step ? null
+            : step.Profile is { } extrude ? edit.Through(extrude)
+            : step.Operands.Select(Through).FirstOrDefault(id => id is not null);
 
         // ADR-0039 item 3: the key of the solid of a handle for this edit, with true when the step changed, or the reason
         // of a failure. The record of a consumed body is not in the Document, so each extrude upstream of an end that the
         // edit changes is extruded again. Each handle has one consumer in effect (ADR-0021 item 1), so the steps upstream
         // of one end are a tree and each runs one time; two extrudes that meet in one Subtract give one end, which Walk
         // takes one time.
-        private (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle)
+        public (Guid Key, bool Changed, string? Failure) Evaluate(Guid handle)
         {
-            var key = GeometryKeys.Derive(edit.Id, handle);
-            if (edit.Primitive is { } sized && sized.CommandId == handle)
-                return Primitive(handle, key, sized);
-            switch (list.Creator(handle))
-            {
-                // P0.295: the solid of the handle has the first size of the box or of the cylinder. With a new size in effect, the step
-                // runs again with that size, also when the edit has another target.
-                case CreateBoxCommand or CreateCylinderCommand when list.HasNewSize(handle):
-                    return Primitive(handle, key, list.Creator(handle)!);
-
-                // ADR-0083 item 1 (TASK-0258): no edit changes a mesh body. A box or a cylinder with its first size keeps its solid
-                // when the edit does not target it (ADR-0245 item 3).
-                case CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand:
-                    return (handle, false, null);
-
-                case ExtrudeCommand extrude:
-                {
-                    var input = edit.Targets(extrude) ? edit.After(extrude) : edit.Other(extrude);
-                    if (input.Sketch is null)
-                        return (handle, false, $"the sketch '{extrude.SketchId}' of the extrude '{handle}' is not live");
-                    var (parameters, reason) = Parameters(input, after);
-                    if (parameters is not { } next)
-                        return (handle, false, $"the extrude '{handle}': {reason}");
-                    if (backend.TryGet<IExtrudeOps>() is not { } ops)
-                        return (handle, false, "the active backend does not implement IExtrudeOps");
-                    return Call(handle, key, () => ops.Extrude(new BodyHandle(key), next));
-                }
-
-                case TranslateCommand translate:
-                {
-                    var (source, sourceChanged, failure) = Evaluate(translate.BodyId);
-                    if (failure is not null)
-                        return (handle, false, failure);
-                    if (!sourceChanged)
-                        return (handle, false, null);
-                    if (backend.TryGet<ITransformOps>() is not { } ops)
-                        return (handle, false, "the active backend does not implement ITransformOps");
-                    // ADR-0191 item 6 (TASK-0474): the shape of the operand in its place at the step, as the command moved it.
-                    var placement = list.BodyPlacement(translate.BodyId, list.Order(translate.CommandId));
-                    return Call(handle, key, () => ops.Translate(new BodyHandle(key), new BodyHandle(Placements.Placed(ops, source, placement, Placements.OperandKey(key, translate.BodyId))), translate.Dx, translate.Dy, translate.Dz));
-                }
-
-                // ADR-0112 item 6 (TASK-0335): a Rotate with a changed operand runs again, as a Translate does.
-                case RotateCommand rotate:
-                {
-                    var (source, sourceChanged, failure) = Evaluate(rotate.BodyId);
-                    if (failure is not null)
-                        return (handle, false, failure);
-                    if (!sourceChanged)
-                        return (handle, false, null);
-                    if (RotateCommandHandler.Turn(rotate) is not { } turn)
-                        return (handle, false, $"the Rotate '{handle}' has a quaternion that gives no turn");
-                    if (backend.TryGet<ITransformOps>() is not { } ops)
-                        return (handle, false, "the active backend does not implement ITransformOps");
-                    // ADR-0191 item 6: the shape of the operand in its place at the step.
-                    var placement = list.BodyPlacement(rotate.BodyId, list.Order(rotate.CommandId));
-                    return Call(handle, key, () => ops.Rotate(new BodyHandle(key), new BodyHandle(Placements.Placed(ops, source, placement, Placements.OperandKey(key, rotate.BodyId))), turn));
-                }
-
-                case SubtractCommand subtract:
-                {
-                    var (minuend, minuendChanged, minuendFailure) = Evaluate(subtract.MinuendBodyId);
-                    var (subtrahend, subtrahendChanged, subtrahendFailure) = Evaluate(subtract.SubtrahendBodyId);
-                    if ((minuendFailure ?? subtrahendFailure) is { } failure)
-                        return (handle, false, failure);
-                    if (!minuendChanged && !subtrahendChanged)
-                        return (handle, false, null);
-                    if (backend.TryGet<IBooleanOps>() is not { } ops)
-                        return (handle, false, "the active backend does not implement IBooleanOps");
-                    if (Second(key, subtract, subtract.SubtrahendBodyId, subtrahend) is not { } second)
-                        return (handle, false, "the active backend does not implement ITransformOps");
-                    return Call(handle, key, () => ops.Subtract(new BodyHandle(key), new BodyHandle(minuend), new BodyHandle(second())));
-                }
-
-                // ADR-0181 item 7 (phase K16, TASK-0433): a Union or an Intersect with a changed operand runs again, as a
-                // Subtract does. The step is a method of its own, so the frame of this recursive method does not grow.
-                case UnionCommand or IntersectCommand:
-                    return EvaluatePair(handle, key, list.Creator(handle)!);
-
-                // ADR-0198 item 6 (phase K23, TASK-0496): a Hole with a changed body runs again, as a Subtract does.
-                case HoleCommand hole:
-                    return EvaluateHole(handle, key, hole);
-
-                case { } other:
-                    return (handle, false, $"the command '{other.Name}' that creates the body '{handle}' is not a step that the feature graph knows");
-                default:
-                    return (handle, false, $"no command in effect creates the body '{handle}'");
-            }
+            var step = edit.Primitive is { } sized && sized.CommandId == handle ? ShapeStepList.Of(sized) : list.Step(handle);
+            return step?.Rebuild(this, handle, GeometryKeys.Derive(edit.Id, handle)) ?? (handle, false, $"no command in effect creates the body '{handle}'");
         }
 
-        // ADR-0245 item 3: the solid of the box or the cylinder with the size after the edit, under the key of the step, as
-        // its handler makes it under the handle.
-        private (Guid Key, bool Changed, string? Failure) Primitive(Guid handle, Guid key, Command sized)
-        {
-            switch (sized)
-            {
-                case CreateBoxCommand box when backend.TryGet<IMeshOps>() is { } mesh:
-                    return Call(handle, key, () => mesh.CreateBox(new BodyHandle(key), new BoxParameters(box.SizeX, box.SizeY, box.SizeZ)));
-                case CreateCylinderCommand cylinder when backend.TryGet<IExtrudeOps>() is { } ops:
-                    return Call(handle, key, () => ops.Extrude(new BodyHandle(key), CreateCylinderCommandHandler.Extrusion(cylinder.Radius, cylinder.Height)));
-                default:
-                    return (handle, false, $"the active backend cannot make the {sized.Name} '{handle}' again");
-            }
-        }
+        // The kernel solid of the body in the state after the edit, in the frame of the body. The graph holds the new size of a box or of a
+        // cylinder (P0.295).
+        public (Kernel.KernelSolid? Solid, string? Reason) Kernel(Guid body)
+            => KernelProjection.Local(document.DocumentId, graph, body, StateAfter, after);
 
-        // ADR-0181 item 7: the step of a Union or an Intersect, from the keys of its two operands.
-        private (Guid Key, bool Changed, string? Failure) EvaluatePair(Guid handle, Guid key, Command command)
-        {
-            var operands = FeatureList.Operands(command);
-            var (first, firstChanged, firstFailure) = Evaluate(operands[0]);
-            var (second, secondChanged, secondFailure) = Evaluate(operands[1]);
-            if ((firstFailure ?? secondFailure) is { } failure)
-                return (handle, false, failure);
-            if (!firstChanged && !secondChanged)
-                return (handle, false, null);
-            if (backend.TryGet<IBooleanOps>() is not { } ops)
-                return (handle, false, "the active backend does not implement IBooleanOps");
-            if (Second(key, command, operands[1], second) is not { } placed)
-                return (handle, false, "the active backend does not implement ITransformOps");
-            return command is UnionCommand
-                ? Call(handle, key, () => ops.Union(new BodyHandle(key), new BodyHandle(first), new BodyHandle(placed())))
-                : Call(handle, key, () => ops.Intersect(new BodyHandle(key), new BodyHandle(first), new BodyHandle(placed())));
-        }
+        // The sketch and the distance of an extrude after the edit.
+        public ExtrudeInput Input(ExtrudeCommand extrude) => edit.Targets(extrude) ? edit.After(extrude) : edit.Other(extrude);
 
-        // ADR-0198 item 6: the step of a Hole. The tool comes from the solid of the body in the state after the edit, with no check
-        // of the point, so the hole follows a face that the edit moves. The graph holds the new size of a box or of a cylinder
-        // (P0.295). The tool goes under a key of the key of the step.
-        private (Guid Key, bool Changed, string? Failure) EvaluateHole(Guid handle, Guid key, HoleCommand hole)
-        {
-            var (source, changed, failure) = Evaluate(hole.BodyId);
-            if (failure is not null)
-                return (handle, false, failure);
-            if (!changed)
-                return (handle, false, null);
-            if (backend.TryGet<IExtrudeOps>() is not { } extrude || backend.TryGet<IBooleanOps>() is not { } boolean)
-                return (handle, false, "the active backend does not implement IExtrudeOps and IBooleanOps");
-            var (body, reason) = KernelProjection.Local(document.DocumentId, graph, hole.BodyId, StateAfter, after);
-            if (body is null)
-                return (handle, false, $"the Hole '{handle}': {reason}");
-            var (shape, _, message) = HoleTool.Of(hole, body, list.BodyPlacement(hole.BodyId, list.Order(hole.CommandId)), check: false);
-            if (shape is null)
-                return (handle, false, $"the Hole '{handle}': {message}");
-            return Call(handle, key, () =>
-            {
-                var tool = new BodyHandle(HoleTool.Key(key));
-                extrude.Extrude(tool, HoleTool.Backend(shape));
-                boolean.Subtract(new BodyHandle(key), new BodyHandle(source), tool);
-            });
-        }
+        // The parameters of an extrude with the frames after the edit.
+        public (ExtrudeParameters? Parameters, string? Reason) Parameters(ExtrudeInput input) => Regeneration.Parameters(input, after);
+
+        // The placement of an operand at the step that consumes it.
+        public BodyPlacement PlacementAt(Guid operand, Command step) => list.BodyPlacement(operand, list.Order(step.CommandId));
+
+        // P0.295 and ADR-0245 item 3: true when the box or the cylinder has a new size, from this edit or from an earlier one.
+        public bool HasNewSize(Guid handle) => edit.Primitive?.CommandId == handle || list.HasNewSize(handle);
 
         // The sketch and the distance of an extrude in the state after the edit.
         private DatumResolver.ExtrudeState StateAfter(ExtrudeCommand extrude)
         {
-            var input = edit.Targets(extrude) ? edit.After(extrude) : edit.Other(extrude);
+            var input = Input(extrude);
             return new DatumResolver.ExtrudeState(input.Sketch, input.Distance);
         }
 
         // ADR-0191 item 6 (TASK-0474): the call that gives the key of the second operand of a boolean in the frame of the first,
         // as the command took it, or null when the placement moves the solid and the backend cannot move it. The call runs inside
         // Call, so a throw of the backend is the failure of the step.
-        private Func<Guid>? Second(Guid key, Command step, Guid operand, Guid source)
+        public Func<Guid>? Second(Guid key, ShapeStep step, Guid source)
         {
-            var at = list.Order(step.CommandId);
-            var relative = Placements.Relative(list.BodyPlacement(FeatureList.Operands(step)[0], at), list.BodyPlacement(operand, at));
+            var (first, operand) = (step.Operands[0], step.Operands[1]);
+            var relative = Placements.Relative(PlacementAt(first, step.Command), PlacementAt(operand, step.Command));
             if (!Placements.Moves(relative))
                 return () => source;
             return backend.TryGet<ITransformOps>() is { } ops ? () => Placements.Placed(ops, source, relative, Placements.OperandKey(key, operand)) : null;
         }
 
         // One call of the backend for one step; an exception is the failure of the step.
-        private static (Guid Key, bool Changed, string? Failure) Call(Guid handle, Guid key, Action call)
+        public static (Guid Key, bool Changed, string? Failure) Call(Guid handle, Guid key, Action call)
         {
             try
             {

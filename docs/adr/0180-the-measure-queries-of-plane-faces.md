@@ -23,6 +23,7 @@ affects:
   - Design.Core/Queries/CutMass.cs
   - Design.Core/Features/KernelProjection.cs
   - Design.Tests/Queries/MeasureQueryTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Queries/MeasureQueryTests.cs
 notes: K15a, K15b, K15c and K15d. The answers Q1 A to Q4 A of the codebase review of 2026-11-21, by the standing order of the owner of 2026-11-20.
 ---
@@ -381,3 +382,4 @@ builds its pair check on item 4.
   their reasons, and the precision of each value; items 3, 6, 8, 9, 14, 16 and 18 say so.
 - 2026-11-21 · TASK-0449 · Item 17: the angle of the side of an arc that bites into the profile, from the side of the
   material (finding E235, Q6 A of the third codebase review of 2026-11-21).
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Sketch;
 
@@ -29,6 +30,9 @@ public sealed class FeatureGraph
     // The command in effect that creates the handle, or null.
     public Command? Creator(Guid handle) => _after is { } after && after.CommandId == handle ? after : _list.CreatorBefore(handle, _limit);
 
+    // ADR-0602: the step in effect that creates the handle, or null.
+    internal ShapeStep? Step(Guid handle) => ShapeStepList.Of(Creator(handle));
+
     // ADR-0245 item 3: the graph in the state after an edit of the size of a box or a cylinder. The creator has the
     // identifier of the command in the log and the new size, so a datum on a face of the box reads the new size.
     public FeatureGraph With(Command creator) => new(_list, creator, _limit);
@@ -52,9 +56,6 @@ public sealed class FeatureGraph
 
     // R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at a MakeIndependent step, or null.
     internal FrozenState? Frozen(Guid step) => _list.Frozen(step);
-
-    // The bodies that a command consumes, in the order of its fields.
-    public static IReadOnlyList<Guid> Operands(Command command) => FeatureList.Operands(command);
 
     // ADR-0191 items 3 and 6 (phase P11.0, TASK-0474): the placement of the body before the place: the last PlaceBody in
     // effect of the body, else the placement that its creator gives it. A Subtract, a Union and an Intersect give the

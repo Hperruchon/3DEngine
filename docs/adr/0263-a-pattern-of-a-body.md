@@ -17,6 +17,7 @@ affects:
   - Design.Core/Hosting/HandlerCatalog.cs
   - Design.Tests/Commands/PatternTests.cs
   - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/PatternTests.cs
 notes: Row K21, TASK-0579. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
@@ -72,3 +73,4 @@ alone and takes the recommended option of each design choice. No field of `Desig
 ## History
 
 - 2026-12-18 · TASK-0579 · Accepted.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

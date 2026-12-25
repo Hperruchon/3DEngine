@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
+using Design.Core.ShapeSteps;
 using Design.Core.Sketch;
 using Design.Kernel;
 
@@ -8,10 +9,8 @@ namespace Design.Core.Features;
 
 // ADR-0058 items 1 to 3 (phase K4b, TASK-0184): the solid of a body in the owned kernel, as a projection of the steps in
 // effect. Manifold still makes the solid and the mesh of each body; the kernel gives the faces and their names. The
-// walk goes from the body to the command that creates it, as the regeneration does: a CreateBox, a CreateCylinder
-// (ADR-0076), a CreateCone (ADR-0089; finding E188 of the codebase review of 2026-11-08, TASK-0296), a CreateSphere
-// or a CreateTorus (ADR-0089 item 5, TASK-0289), an Extrude of the
-// sketch and the distance in effect on the frame of its datum, a Translate, a Rotate (ADR-0112 item 5), or a Subtract of two bodies. The kernel
+// walk goes from the body to the command that creates it, as the regeneration does, and the step of that command gives the solid
+// (ADR-0602, Design.Core/ShapeSteps/). The kernel
 // reads each input double exactly, so the projection does not depend on the platform, and it does not enter the log.
 //
 // ADR-0059 items 1 and 2 (phase K4c, TASK-0185): the projection also reads a state that is not committed yet, the state
@@ -136,9 +135,9 @@ internal static class KernelProjection
     public static (KernelSolid? Solid, string? Reason) Of(Document document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var graph = FeatureGraph.Of(document);
-        KeepBooleans(document.DocumentId, graph);
-        return Of(document.DocumentId, graph, body, Committed(document), id => DatumResolver.Frame(document, id));
+        var walk = KernelWalk.Of(document);
+        KeepBooleans(document.DocumentId, walk.Graph);
+        return Of(document.DocumentId, walk.Graph, body, walk.State, walk.FrameOf);
     }
 
     // The kernel solid of the body in one state of the Document: state gives the sketch and the distance of an extrude, and
@@ -147,7 +146,7 @@ internal static class KernelProjection
         Guid document, FeatureGraph graph, Guid body, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        var (solid, reason) = Solid(document, graph, body, state, frameOf);
+        var (solid, reason) = Solid(new KernelWalk(document, graph, state, frameOf), body);
         return (solid is null ? null : Placements.Apply(graph.Placement(body), solid), reason);
     }
 
@@ -156,9 +155,9 @@ internal static class KernelProjection
     public static (KernelSolid? Solid, string? Reason) Local(Document document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var graph = FeatureGraph.Of(document);
-        KeepBooleans(document.DocumentId, graph);
-        return Solid(document.DocumentId, graph, body, Committed(document), id => DatumResolver.Frame(document, id));
+        var walk = KernelWalk.Of(document);
+        KeepBooleans(document.DocumentId, walk.Graph);
+        return Solid(walk, body);
     }
 
     // ADR-0059 item 2, amended by TASK-0454: the result of a boolean step (a Subtract, a Union or an Intersect) of the Document
@@ -202,15 +201,9 @@ internal static class KernelProjection
         if (Answers(source, step, first, second))
             return source!.Result;
 
-        var result = step switch
-        {
-            SubtractCommand => PlanarBoolean.Subtract(first, second),
-            UnionCommand => PlanarBoolean.Union(first, second),
-            IntersectCommand => PlanarBoolean.Intersect(first, second),
-            // ADR-0198 item 5 (phase K23, TASK-0496): a Hole subtracts its tool, which is the second solid.
-            HoleCommand => PlanarBoolean.Subtract(first, second),
-            _ => throw new ArgumentException($"The command '{step.Name}' is not a Subtract, a Union, an Intersect or a Hole.", nameof(step)),
-        };
+        var combine = ShapeStepList.Of(step)?.Combine
+            ?? throw new ArgumentException($"The command '{step.Name}' is not a Subtract, a Union, an Intersect or a Hole.", nameof(step));
+        var result = combine(first, second);
         lock (Gate)
             store.Put(new KeptBoolean(key, step.Name, first, second, result));
 
@@ -366,25 +359,17 @@ internal static class KernelProjection
         return End(graph, sourceId).End;
     }
 
-    // The source that an AddInstance or an AddPattern names.
-    private static Guid SourceOf(Command creator) => creator switch
-    {
-        AddInstanceCommand add => add.SourceId,
-        AddPatternCommand pattern => pattern.SourceId,
-        _ => throw new ArgumentException($"The command '{creator.Name}' makes no instance.", nameof(creator)),
-    };
-
     public static (Guid? End, bool Cut) End(FeatureGraph graph, Guid feature)
     {
         ArgumentNullException.ThrowIfNull(graph);
         var (handle, cut) = (feature, false);
         while (graph.Consumer(handle) is { } consumer)
         {
-            // ADR-0198 item 5: a Hole is a cut too.
-            if (consumer is SubtractCommand or UnionCommand or IntersectCommand or HoleCommand)
-                cut = true;
-            else if (consumer is not (TranslateCommand or RotateCommand))
+            var chain = ShapeStepList.Of(consumer)?.Chain ?? ChainPart.Ends;
+            if (chain == ChainPart.Ends)
                 return (null, cut);
+            // ADR-0198 item 5: a Hole is a cut too.
+            cut |= chain == ChainPart.Cuts;
             handle = consumer.CommandId;
         }
 
@@ -399,126 +384,31 @@ internal static class KernelProjection
     public static IReadOnlyDictionary<FaceTag, Drawing.SideCurve> Curves(Document document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var graph = FeatureGraph.Of(document);
-        return Moved(CurvesOf(document.DocumentId, graph, body, Committed(document), id => DatumResolver.Frame(document, id)), graph.Placement(body));
+        var walk = KernelWalk.Of(document);
+        return Moved(CurvesOf(walk, body), walk.Graph.Placement(body));
     }
 
     // ADR-0191 item 5: each curve with the placement: the base as a point, the axis as a direction.
-    private static Dictionary<FaceTag, Drawing.SideCurve> Moved(Dictionary<FaceTag, Drawing.SideCurve> curves, BodyPlacement placement)
+    internal static Dictionary<FaceTag, Drawing.SideCurve> Moved(Dictionary<FaceTag, Drawing.SideCurve> curves, BodyPlacement placement)
         => Placements.Moves(placement)
             ? curves.ToDictionary(entry => entry.Key, entry => entry.Value with { Base = Placements.Point(placement, entry.Value.Base), Axis = Placements.Direction(placement, entry.Value.Axis) })
             : curves;
 
     // ADR-0191 items 5 and 6: the placement of an operand at the step that consumes it. A Translate and a Rotate move the shape
     // of the operand in its place; a boolean takes its second operand in the frame of the first.
-    private static BodyPlacement AtStep(FeatureGraph graph, Guid operand, Command step)
+    internal static BodyPlacement AtStep(FeatureGraph graph, Guid operand, ShapeStep step)
     {
-        var at = graph.Order(step.CommandId);
+        var at = graph.Order(step.Command.CommandId);
         var placement = graph.Placement(operand, at);
-        return step switch
-        {
-            SubtractCommand or UnionCommand or IntersectCommand when Pair(step) is var (first, second) && operand == second
-                => Placements.Relative(graph.Placement(first, at), placement),
-            SubtractCommand or UnionCommand or IntersectCommand => BodyPlacement.Identity,
-            // ADR-0198 item 5: a Hole cuts its body in the frame of the body.
-            HoleCommand => BodyPlacement.Identity,
-            _ => placement,
-        };
+        if (step.Chain != ChainPart.Cuts)
+            return placement;
+        // ADR-0198 item 5: a Hole cuts its body in the frame of the body.
+        var first = step.Operands[0];
+        return operand == first ? BodyPlacement.Identity : Placements.Relative(graph.Placement(first, at), placement);
     }
 
-    // ADR-0198 item 4 (phase K23, TASK-0496): document is the identifier of the Document, under which the walk of a Hole reads
-    // the solid of its body.
-    private static Dictionary<FaceTag, Drawing.SideCurve> CurvesOf(
-        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var two = (Rational)2;
-        switch (graph.Creator(handle))
-        {
-            // ADR-0262 item 1: an instance has the curves of its source.
-            case AddInstanceCommand or AddPatternCommand:
-                return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? CurvesOf(document, graph, source, state, frameOf) : [];
-            // ADR-0265 item 2: the curves of the instance before the step.
-            case MakeIndependentCommand make:
-                return FrozenCurves(document, graph, make, state, frameOf);
-            case CreateCylinderCommand cylinder:
-            {
-                var height = Rational.FromDouble(cylinder.Height);
-                return new() { [new FaceTag(cylinder.CommandId, "side")] = new(Drawing.SideCurveKind.Cylinder,
-                    new Vector3R(Rational.Zero, Rational.Zero, -height / two), new Vector3R(Rational.Zero, Rational.Zero, height), Rational.FromDouble(cylinder.Radius)) };
-            }
-            case CreateConeCommand cone:
-            {
-                var height = Rational.FromDouble(cone.Height);
-                return new() { [new FaceTag(cone.CommandId, "side")] = new(Drawing.SideCurveKind.Cone,
-                    new Vector3R(Rational.Zero, Rational.Zero, -height / two), new Vector3R(Rational.Zero, Rational.Zero, height), Rational.FromDouble(cone.Radius)) };
-            }
-            case CreateSphereCommand sphere:
-                return new() { [new FaceTag(sphere.CommandId, "surface")] = new(Drawing.SideCurveKind.Sphere,
-                    new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero), new Vector3R(Rational.Zero, Rational.Zero, Rational.Zero), Rational.FromDouble(sphere.Radius)) };
-            case ExtrudeCommand extrude:
-                return ExtrudeCurves(graph, extrude, state, frameOf);
-            case TranslateCommand translate:
-            {
-                var offset = Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz);
-                return Moved(CurvesOf(document, graph, translate.BodyId, state, frameOf), AtStep(graph, translate.BodyId, translate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = entry.Value.Base + offset });
-            }
-            case RotateCommand rotate when RotateCommandHandler.Turn(rotate) is { } r:
-            {
-                var (x, y, z) = (Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz));
-                Vector3R Map(Vector3R q) => (x * q.X) + (y * q.Y) + (z * q.Z);
-                return Moved(CurvesOf(document, graph, rotate.BodyId, state, frameOf), AtStep(graph, rotate.BodyId, rotate)).ToDictionary(entry => entry.Key, entry => entry.Value with { Base = Map(entry.Value.Base), Axis = Map(entry.Value.Axis) });
-            }
-            case SubtractCommand subtract:
-            {
-                var curves = CurvesOf(document, graph, subtract.MinuendBodyId, state, frameOf);
-                foreach (var (tag, curve) in Moved(CurvesOf(document, graph, subtract.SubtrahendBodyId, state, frameOf), AtStep(graph, subtract.SubtrahendBodyId, subtract)))
-                    curves.TryAdd(tag, curve);
-                return curves;
-            }
-            // ADR-0181 item 6 (phase K16, TASK-0433): a Union and an Intersect keep the curves of the two bodies, as they keep
-            // their tags. The step is a method of its own, so the frame of this recursive method stays small.
-            case UnionCommand or IntersectCommand:
-                return PairCurves(document, graph, graph.Creator(handle)!, state, frameOf);
-            // ADR-0198 item 4: a Hole keeps the curves of its body and adds the curve of its wall. The step is a method of its own,
-            // so the frame of this recursive method stays small.
-            case HoleCommand hole:
-                return HoleCurves(document, graph, hole, state, frameOf);
-            default:
-                return [];
-        }
-    }
-
-    // ADR-0143 item 1: each circle and each arc of the sketch of an extrude is a cylinder: its centre on the exact frame of
-    // the datum, the axis along the normal by the distance in effect, and the radius of the circle, or of the arc from its
-    // centre to its start.
-    private static Dictionary<FaceTag, Drawing.SideCurve> ExtrudeCurves(
-        FeatureGraph graph, ExtrudeCommand extrude, Func<ExtrudeCommand, DatumResolver.ExtrudeState> stateOf, Func<Guid, DatumFrame?> frameOf)
-    {
-        var state = stateOf(extrude);
-        if (state.Sketch is not { } sketch || ExactFrame(graph, sketch.DatumId, stateOf, frameOf) is not var (origin, u, v, n)
-            || state.Distance == 0 || !double.IsFinite(state.Distance))
-            return [];
-        var axis = n * Rational.FromDouble(state.Distance);
-        var points = sketch.Points.ToDictionary(point => point.Id);
-        Vector3R At(SketchPoint p) => origin + (u * Rational.FromDouble(p.X)) + (v * Rational.FromDouble(p.Y));
-        var curves = new Dictionary<FaceTag, Drawing.SideCurve>();
-        foreach (var circle in sketch.Circles)
-        {
-            if (points.TryGetValue(circle.Center, out var c))
-                curves[new FaceTag(extrude.CommandId, "side", circle.Id)] = new(Drawing.SideCurveKind.Cylinder, At(c), axis, Rational.FromDouble(circle.Radius));
-        }
-
-        foreach (var arc in sketch.Arcs)
-        {
-            if (points.TryGetValue(arc.Center, out var c) && points.TryGetValue(arc.Start, out var s))
-            {
-                var (dx, dy) = (s.X - c.X, s.Y - c.Y);
-                curves[new FaceTag(extrude.CommandId, "side", arc.Id)] = new(Drawing.SideCurveKind.Cylinder, At(c), axis, Rational.FromDouble(Math.Sqrt((dx * dx) + (dy * dy))));
-            }
-        }
-
-        return curves;
-    }
+    // The curves of the handle in one state of the Document, in the frame of the body: the answer of the step that creates it.
+    internal static Dictionary<FaceTag, Drawing.SideCurve> CurvesOf(KernelWalk walk, Guid handle) => walk.Graph.Step(handle)?.Curves(walk, handle) ?? [];
 
     // ADR-0180 item 10 (phase K15b, TASK-0434): the command that creates a live body, and the exact map of the Translate and
     // Rotate steps after it, as the walk of the solid applies them: a point q of the command is at X q.X + Y q.Y + Z q.Z +
@@ -526,6 +416,13 @@ internal static class KernelProjection
     // then not the whole faces of one command.
     internal sealed record Placement(Command Creator, Vector3R X, Vector3R Y, Vector3R Z, Vector3R Offset)
     {
+        // The map of a command with no move after it.
+        public static Placement At(Command creator)
+        {
+            var (zero, one) = (Rational.Zero, Rational.One);
+            return new Placement(creator, new(one, zero, zero), new(zero, one, zero), new(zero, zero, one), new(zero, zero, zero));
+        }
+
         public Vector3R Direction(Vector3R q) => (X * q.X) + (Y * q.Y) + (Z * q.Z);
 
         public Vector3R Point(Vector3R q) => Direction(q) + Offset;
@@ -540,7 +437,7 @@ internal static class KernelProjection
     }
 
     // ADR-0191 item 5: the map, then the placement.
-    private static Placement? Compose(Placement? map, BodyPlacement placement)
+    internal static Placement? Compose(Placement? map, BodyPlacement placement)
         => map is null || !Placements.Moves(placement)
             ? map
             : map with
@@ -549,37 +446,7 @@ internal static class KernelProjection
                 Offset = Placements.Point(placement, map.Offset),
             };
 
-    private static Placement? PlacedOf(FeatureGraph graph, Guid handle)
-    {
-        switch (graph.Creator(handle))
-        {
-            // ADR-0262 item 1: an instance has the map of its source.
-            case AddInstanceCommand or AddPatternCommand:
-                return Source(graph, SourceOf(graph.Creator(handle)!)) is { } source ? PlacedOf(graph, source) : null;
-            // ADR-0265 item 2: the map of the instance before the step.
-            case MakeIndependentCommand make:
-                return PlacedOf(graph.Before(graph.Order(make.CommandId)), make.BodyId);
-            case TranslateCommand translate:
-                return Compose(PlacedOf(graph, translate.BodyId), AtStep(graph, translate.BodyId, translate)) is { } moved
-                    ? moved with { Offset = moved.Offset + Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz) }
-                    : null;
-            case RotateCommand rotate when RotateCommandHandler.Turn(rotate) is { } r:
-            {
-                if (Compose(PlacedOf(graph, rotate.BodyId), AtStep(graph, rotate.BodyId, rotate)) is not { } turned)
-                    return null;
-                var (x, y, z) = (Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz));
-                Vector3R Map(Vector3R q) => (x * q.X) + (y * q.Y) + (z * q.Z);
-                return turned with { X = Map(turned.X), Y = Map(turned.Y), Z = Map(turned.Z), Offset = Map(turned.Offset) };
-            }
-            case { } creator and (CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ExtrudeCommand):
-            {
-                var (zero, one) = (Rational.Zero, Rational.One);
-                return new Placement(creator, new(one, zero, zero), new(zero, one, zero), new(zero, zero, one), new(zero, zero, zero));
-            }
-            default:
-                return null;
-        }
-    }
+    internal static Placement? PlacedOf(FeatureGraph graph, Guid handle) => graph.Step(handle)?.Placed(graph);
 
     // ADR-0180 item 10: the sketch in effect of an extrude, the exact frame of its datum and the distance in effect, as the
     // walk of the solid reads them; null when the kernel cannot build the extrude from them.
@@ -588,191 +455,17 @@ internal static class KernelProjection
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(extrude);
-        var stateOf = Committed(document);
-        var state = stateOf(extrude);
+        var walk = KernelWalk.Of(document);
+        var state = walk.State(extrude);
         if (state.Sketch is not { } sketch || state.Distance == 0 || !double.IsFinite(state.Distance)
-            || ExactFrame(FeatureGraph.Of(document), sketch.DatumId, stateOf, id => DatumResolver.Frame(document, id)) is not var (origin, u, v, n))
+            || ExactFrame(walk, sketch.DatumId) is not var (origin, u, v, n))
             return null;
         return (sketch, origin, u, v, n, Rational.FromDouble(state.Distance));
     }
 
-    // The state of the committed Document: the sketch and the distance in effect of an extrude.
-    private static Func<ExtrudeCommand, DatumResolver.ExtrudeState> Committed(Document document)
-        => extrude => new DatumResolver.ExtrudeState(
-            SketchModel.Find(document, extrude.SketchId),
-            SketchRebuild.DistanceInEffect(document, extrude.CommandId) ?? extrude.Distance);
-
-    // TASK-0454: document is the identifier of the Document of the graph, under which a boolean step keeps its result.
-    private static (KernelSolid? Solid, string? Reason) Solid(
-        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        switch (graph.Creator(handle))
-        {
-            case CreateBoxCommand box:
-                return (KernelSolid.Box(box.CommandId, Rational.FromDouble(box.SizeX), Rational.FromDouble(box.SizeY), Rational.FromDouble(box.SizeZ)), null);
-            // ADR-0076 item 3: the polygon of the handler, read exactly.
-            case CreateCylinderCommand cylinder:
-                return (KernelSolid.Cylinder(
-                    cylinder.CommandId,
-                    [.. CreateCylinderCommandHandler.Circle(cylinder.Radius).Select(p => (Rational.FromDouble(p.X), Rational.FromDouble(p.Y)))],
-                    Rational.FromDouble(cylinder.Height)), null);
-            // ADR-0089 item 3: the polygon of the handler, read exactly.
-            case CreateConeCommand cone:
-                return (KernelSolid.Cone(
-                    cone.CommandId,
-                    [.. CreateCylinderCommandHandler.Circle(cone.Radius).Select(p => (Rational.FromDouble(p.X), Rational.FromDouble(p.Y)))],
-                    Rational.FromDouble(cone.Height)), null);
-            // ADR-0089 item 5: the mesh of the handler, read exactly.
-            case CreateSphereCommand sphere:
-                return (Mesh(sphere.CommandId, CreateSphereCommandHandler.Mesh(sphere.Radius)), null);
-            case CreateTorusCommand torus:
-                return (Mesh(torus.CommandId, CreateTorusCommandHandler.Mesh(torus.Radius, torus.TubeRadius)), null);
-            case ExtrudeCommand extrude:
-                return Extrude(graph, extrude, state, frameOf);
-            case TranslateCommand translate:
-            {
-                var (solid, reason) = Solid(document, graph, translate.BodyId, state, frameOf);
-                return (Moved(graph, translate.BodyId, translate, solid)?.Translate(Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz)), reason);
-            }
-            // ADR-0112 item 5: the kernel reads the nine doubles of the turn exactly, as the backend takes them.
-            case RotateCommand rotate:
-            {
-                if (RotateCommandHandler.Turn(rotate) is not { } r)
-                    return (null, $"The Rotate '{rotate.CommandId}' has a quaternion that gives no turn.");
-                var (solid, reason) = Solid(document, graph, rotate.BodyId, state, frameOf);
-                return (Moved(graph, rotate.BodyId, rotate, solid)?.Rotate(Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz)), reason);
-            }
-            // ADR-0181 item 5 (phase K16, TASK-0433): the union and the intersection of the solids of the two bodies. The step
-            // is a method of its own: a local of a case is a part of the frame of this recursive method, and a chain of 150
-            // turns of the bookcase (K10a) overflowed the stack of a test with the larger frame. TASK-0454 (phase P0.184): the
-            // parameter document made the frame larger, and the chain overflowed again, so the subtract is a step of that
-            // method too, with the same message.
-            case SubtractCommand or UnionCommand or IntersectCommand:
-                return PairSolid(document, graph, graph.Creator(handle)!, state, frameOf);
-            // ADR-0198 item 5 (phase K23, TASK-0496): the solid of the body less the tool of the hole, a method of its own for the
-            // size of the frame.
-            case HoleCommand hole:
-                return HoleSolid(document, graph, hole, state, frameOf);
-            case ImportStlCommand:
-                return (null, $"The body '{handle}' is a mesh body of an STL file, which the owned kernel does not build (ADR-0083 item 4).");
-            // ADR-0262 item 1 (phase P20a, TASK-0578): an instance has the shape of the live end of the chain of its source, in the
-            // frame of that body. A method of its own for the size of the frame, as the Hole.
-            // ADR-0263 item 3 (phase K21, TASK-0579): a copy of a pattern is an instance of its source. The case declares no
-            // variable, so the frame of this recursive method does not grow.
-            case AddInstanceCommand or AddPatternCommand:
-                return InstanceSolid(document, graph, handle, state, frameOf);
-            // ADR-0265 item 2 (phase P20b, TASK-0581): a body that MakeIndependent made has the shape of its instance in the state
-            // before the step. A method of its own for the size of the frame.
-            case MakeIndependentCommand:
-                return FrozenSolid(document, graph, handle, state, frameOf);
-            case null:
-                return (null, $"No command in effect creates the body '{handle}'.");
-            case var other:
-                return (null, $"The owned kernel does not build the command '{other.Name}'.");
-        }
-    }
-
-    // ADR-0265 item 2: the solid of the instance that MakeIndependent consumed, in the graph before its step. The distance of an
-    // extrude is the distance before the step too.
-    private static (KernelSolid? Solid, string? Reason) FrozenSolid(
-        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var make = (MakeIndependentCommand)graph.Creator(handle)!;
-        var before = graph.Before(graph.Order(make.CommandId));
-        return Solid(document, before, make.BodyId, Frozen(before, graph.Frozen(make.CommandId), state), Frozen(graph.Frozen(make.CommandId), frameOf));
-    }
-
-    // ADR-0265 item 2: the state of an extrude with the distance of the graph. R-0103 (ADR-0286, TASK-0634): and with the sketch
-    // at the step, which the bus froze; a log with no Document has no frozen state and reads the sketch as it is now.
-    private static Func<ExtrudeCommand, DatumResolver.ExtrudeState> Frozen(FeatureGraph before, FrozenState? frozen, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state)
-        => extrude => state(extrude) with
-        {
-            Distance = before.Distance(extrude),
-            Sketch = frozen is not null && frozen.Sketches.TryGetValue(extrude.SketchId, out var sketch) ? sketch : state(extrude).Sketch,
-        };
-
-    // R-0103: the frame of a datum at the step, which the bus froze. An origin plane does not move.
-    private static Func<Guid, DatumFrame?> Frozen(FrozenState? frozen, Func<Guid, DatumFrame?> frameOf)
-        => frozen is null ? frameOf : id => DatumResolver.OriginPlane(id) ?? (frozen.Frames.TryGetValue(id, out var frame) ? frame : frameOf(id));
-
-    // ADR-0262 item 1: the solid of the source of an instance, or the reason that it has none.
-    private static (KernelSolid? Solid, string? Reason) InstanceSolid(
-        Guid document, FeatureGraph graph, Guid handle, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var sourceId = SourceOf(graph.Creator(handle)!);
-        return Source(graph, sourceId) is { } source
-            ? Solid(document, graph, source, state, frameOf)
-            : (null, $"The source '{sourceId}' of the instance '{handle}' is gone (ADR-0262 item 4).");
-    }
-
-    // ADR-0265 item 2: the curves of the instance that MakeIndependent consumed, in the graph before its step.
-    private static Dictionary<FaceTag, Drawing.SideCurve> FrozenCurves(
-        Guid document, FeatureGraph graph, MakeIndependentCommand make, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var before = graph.Before(graph.Order(make.CommandId));
-        return CurvesOf(document, before, make.BodyId, Frozen(before, graph.Frozen(make.CommandId), state), Frozen(graph.Frozen(make.CommandId), frameOf));
-    }
-
-    // ADR-0181 item 6: the curves of the two bodies of a Union or an Intersect.
-    private static Dictionary<FaceTag, Drawing.SideCurve> PairCurves(
-        Guid document, FeatureGraph graph, Command step, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var pair = Pair(step);
-        var curves = CurvesOf(document, graph, pair.First, state, frameOf);
-        foreach (var (tag, curve) in Moved(CurvesOf(document, graph, pair.Second, state, frameOf), AtStep(graph, pair.Second, step)))
-            curves.TryAdd(tag, curve);
-        return curves;
-    }
-
-    // ADR-0181 item 5: the solid of a Union or an Intersect from the solids of its two bodies. TASK-0454: a Subtract too, from
-    // the solid of the minuend and of the subtrahend; each step takes its kept result, which the command made.
-    private static (KernelSolid? Solid, string? Reason) PairSolid(
-        Guid document, FeatureGraph graph, Command command, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var (firstId, secondId) = Pair(command);
-        var (first, firstReason) = Solid(document, graph, firstId, state, frameOf);
-        if (first is null)
-            return (null, firstReason);
-        var (second, secondReason) = Solid(document, graph, secondId, state, frameOf);
-        if (second is null)
-            return (null, secondReason);
-        second = Placements.Apply(AtStep(graph, secondId, command), second);
-        var result = Boolean(document, command, first, second);
-        return result is null ? (null, $"The {command.Name} '{command.CommandId}' leaves no solid in the owned kernel.") : (result, null);
-    }
-
-    // ADR-0198 items 3 and 5: the tool of a Hole from the solid of its body in the frame of the body, with the placement of the
-    // body at the step. The walk has no check of the point, so a hole follows a face that a rebuild moves (item 6).
-    private static (KernelSolid? Body, HoleTool.Shape? Shape, string? Reason) HoleShape(
-        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var (body, reason) = Solid(document, graph, hole.BodyId, state, frameOf);
-        if (body is null)
-            return (null, null, reason);
-        var (shape, _, message) = HoleTool.Of(hole, body, graph.Placement(hole.BodyId, graph.Order(hole.CommandId)), check: false);
-        return shape is null ? (null, null, $"The Hole '{hole.CommandId}' has no tool: {message}") : (body, shape, null);
-    }
-
-    // ADR-0198 item 5: the solid of a Hole, from the kept result of the step when the operands are the same.
-    private static (KernelSolid? Solid, string? Reason) HoleSolid(
-        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var (body, shape, reason) = HoleShape(document, graph, hole, state, frameOf);
-        if (body is null || shape is null)
-            return (null, reason);
-        var result = Boolean(document, hole, body, HoleTool.Kernel(hole.CommandId, shape));
-        return result is null ? (null, $"The Hole '{hole.CommandId}' leaves no solid in the owned kernel.") : (result, null);
-    }
-
-    // ADR-0198 item 4: the curves of the body of a Hole and the curve of its wall, in the frame of the body.
-    private static Dictionary<FaceTag, Drawing.SideCurve> HoleCurves(
-        Guid document, FeatureGraph graph, HoleCommand hole, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
-    {
-        var curves = CurvesOf(document, graph, hole.BodyId, state, frameOf);
-        if (HoleShape(document, graph, hole, state, frameOf).Shape is { } shape)
-            curves.TryAdd(new FaceTag(hole.CommandId, HoleTool.Wall), HoleTool.Curve(shape));
-        return curves;
-    }
+    // ADR-0602 item 4: the solid of the handle in one state of the Document, in the frame of the body: the answer of the step that creates it.
+    internal static (KernelSolid? Solid, string? Reason) Solid(KernelWalk walk, Guid handle)
+        => walk.Graph.Step(handle) is { } step ? step.Solid(walk, handle) : (null, $"No command in effect creates the body '{handle}'.");
 
     // ADR-0198 item 6 (phase K23, TASK-0496): the kernel solid of the body in one state of the Document, in the frame of the
     // body, as the walk reads it. The rebuild of a Hole reads its body in this form.
@@ -780,53 +473,7 @@ internal static class KernelProjection
         Guid document, FeatureGraph graph, Guid body, Func<ExtrudeCommand, DatumResolver.ExtrudeState> state, Func<Guid, DatumFrame?> frameOf)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        return Solid(document, graph, body, state, frameOf);
-    }
-
-    // ADR-0191 items 5 and 6: the solid of an operand in its place at the step that consumes it. A method of its own, which the
-    // walk calls after its recursive call, so the frame of the walk does not grow.
-    private static KernelSolid? Moved(FeatureGraph graph, Guid operand, Command step, KernelSolid? solid)
-        => solid is null ? null : Placements.Apply(AtStep(graph, operand, step), solid);
-
-    // ADR-0181 item 1: the two operands of a Union or an Intersect. TASK-0454: the minuend and the subtrahend of a Subtract,
-    // for PairSolid only.
-    private static (Guid First, Guid Second) Pair(Command command) => command switch
-    {
-        SubtractCommand subtract => (subtract.MinuendBodyId, subtract.SubtrahendBodyId),
-        UnionCommand union => (union.FirstBodyId, union.SecondBodyId),
-        IntersectCommand intersect => (intersect.FirstBodyId, intersect.SecondBodyId),
-        _ => throw new ArgumentException($"The command '{command.Name}' is not a Subtract, a Union or an Intersect.", nameof(command)),
-    };
-
-    // Item 2: the profile of the sketch in the state, with the item of each side, on the frame of its datum, by the
-    // distance in the state. The distance keeps its sign, so the start face is on the plane of the sketch, as ADR-0051
-    // item 1 says.
-    private static (KernelSolid? Solid, string? Reason) Extrude(
-        FeatureGraph graph, ExtrudeCommand extrude, Func<ExtrudeCommand, DatumResolver.ExtrudeState> stateOf, Func<Guid, DatumFrame?> frameOf)
-    {
-        var state = stateOf(extrude);
-        if (state.Sketch is not { } sketch)
-            return (null, $"The sketch '{extrude.SketchId}' of the Extrude '{extrude.CommandId}' is not in the Document.");
-        if (!SketchSolver.Status(sketch).Solved)
-            return (null, $"The sketch '{sketch.Id}' is not solved.");
-        var (loop, reason) = SketchProfile.FindWithItems(sketch);
-        if (loop is null)
-            return (null, reason);
-        if (ExactFrame(graph, sketch.DatumId, stateOf, frameOf) is not { } frame)
-            return (null, $"The datum '{sketch.DatumId}' of the sketch '{sketch.Id}' is not in the Document.");
-        var distance = state.Distance;
-        if (distance == 0 || !double.IsFinite(distance))
-            return (null, $"The Extrude '{extrude.CommandId}' has the distance {distance}.");
-
-        var profile = loop.Select(vertex => new ProfileVertex(Rational.FromDouble(vertex.X), Rational.FromDouble(vertex.Y), vertex.Item)).ToList();
-        return (KernelSolid.Extrude(
-            extrude.CommandId,
-            profile,
-            frame.Origin,
-            frame.U,
-            frame.V,
-            frame.Normal,
-            Rational.FromDouble(distance)), null);
+        return Solid(new KernelWalk(document, graph, state, frameOf), body);
     }
 
     // Finding E200 of the codebase review of 2026-11-10 (phase P0.140, TASK-0338): the frame of a datum on a face in exact
@@ -835,36 +482,27 @@ internal static class KernelProjection
     // An origin plane, and a datum that does not resolve, keep the frame of the Document. Until TASK-0338 the kernel read
     // that frame for each datum, which the Document builds in doubles, and a pocket left the face whole and a closed cavity
     // under it.
-    private static (Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal)? ExactFrame(
-        FeatureGraph graph, Guid datum, Func<ExtrudeCommand, DatumResolver.ExtrudeState> stateOf, Func<Guid, DatumFrame?> frameOf)
+    internal static (Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal)? ExactFrame(KernelWalk walk, Guid datum)
     {
-        var placed = graph.Datum(datum) is { } create
-            ? DatumResolver.Placement(new DatumReference(create.FeatureId, create.Element, create.ItemId), graph, graph.Order(create.CommandId), stateOf, frameOf)
-            : null;
-        var carrier = placed is { } p
-            ? p.Feature is ExtrudeCommand extrude ? ExtrudeFace(graph, extrude, graph.Datum(datum)!, stateOf, frameOf) : Exact(p.Carrier)
-            : null;
+        var create = walk.Graph.Datum(datum);
+        var reference = create is null ? null : new DatumReference(create.FeatureId, create.Element, create.ItemId);
+        var placed = reference is not null ? DatumResolver.Placement(reference, walk.Graph, walk.Graph.Order(datum), walk.State, walk.FrameOf) : null;
+        var carrier = placed is { } p ? ShapeStepList.Of(p.Feature)?.ExactFace(walk, reference!, p.Carrier) : null;
         if (placed is not { } place || carrier is not { } frame)
-            return frameOf(datum) is { } stored ? Exact(stored) : null;
+            return walk.FrameOf(datum) is { } stored ? Exact(stored) : null;
 
         var (origin, u, v, n) = frame;
         foreach (var step in place.Steps)
         {
-            if (step is TranslateCommand translate)
-            {
-                origin += Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz);
-            }
             // ADR-0191 item 5: the placement of a body on the chain, as DatumResolver gives it.
-            else if (step is PlaceBodyCommand body)
+            if (step is PlaceBodyCommand body)
             {
                 var where = body.Placement;
                 (origin, u, v, n) = (Placements.Point(where, origin), Placements.Direction(where, u), Placements.Direction(where, v), Placements.Direction(where, n));
             }
-            else if (step is RotateCommand rotate && RotateCommandHandler.Turn(rotate) is { } r)
+            else if (ShapeStepList.Of(step)?.Move is { } move)
             {
-                var (x, y, z) = (Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz));
-                Vector3R Map(Vector3R q) => (x * q.X) + (y * q.Y) + (z * q.Z);
-                (origin, u, v, n) = (Map(origin), Map(u), Map(v), Map(n));
+                (origin, u, v, n) = (move.Point(origin), move.Direction(u), move.Direction(v), move.Direction(n));
             }
         }
 
@@ -872,48 +510,8 @@ internal static class KernelProjection
         return place.Turned ? (origin, u, -v, -n) : (origin, u, v, n);
     }
 
-    // E200: the start, the end or a side of an extrude, from the exact frame of its sketch, as DatumResolver gives the face
-    // in doubles. The axis along a side is the exact direction of the side over its length in doubles, so it lies in the
-    // exact plane of the side and has the length 1 within the rounding; a sketch on that side keeps its sizes.
-    private static (Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal)? ExtrudeFace(
-        FeatureGraph graph, ExtrudeCommand extrude, CreateDatumCommand create, Func<ExtrudeCommand, DatumResolver.ExtrudeState> stateOf, Func<Guid, DatumFrame?> frameOf)
-    {
-        var state = stateOf(extrude);
-        if (state.Sketch is not { } sketch || ExactFrame(graph, sketch.DatumId, stateOf, frameOf) is not var (o, u, v, n)
-            || frameOf(sketch.DatumId) is not { } stored || ExtrudeProfile.Parameters(sketch, state.Distance, stored).Parameters is not { } profile)
-            return null;
-        var d = Rational.FromDouble(state.Distance);
-        var forward = state.Distance > 0;
-        switch (create.Element)
-        {
-            case "start":
-                return forward ? (o, u, -v, -n) : (o, u, v, n);
-            case "end":
-                var top = o + (n * d);
-                return forward ? (top, u, v, n) : (top, u, -v, -n);
-        }
-
-        if (DatumResolver.SideEnds(extrude, sketch, new DatumReference(create.FeatureId, create.Element, create.ItemId), profile).Ends is not var (from, to))
-            return null;
-        var (px, py, qx, qy) = (Rational.FromDouble(from.X), Rational.FromDouble(from.Y), Rational.FromDouble(to.X), Rational.FromDouble(to.Y));
-        var (tx, ty) = (to.X - from.X, to.Y - from.Y);
-        var length = Math.Sqrt((tx * tx) + (ty * ty));
-        if (!(length > 0) || !double.IsFinite(length))
-            return null;
-        var along = ((u * (qx - px)) + (v * (qy - py))) * Rational.FromDouble(1 / length);
-        return (o + (u * px) + (v * py), along, n, along.Cross(n));
-    }
-
-    private static (Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal) Exact(DatumFrame frame)
+    internal static (Vector3R Origin, Vector3R U, Vector3R V, Vector3R Normal) Exact(DatumFrame frame)
         => (Vector3R.FromDoubles(frame.Origin.X, frame.Origin.Y, frame.Origin.Z), Vector3R.FromDoubles(frame.U.X, frame.U.Y, frame.U.Z),
             Vector3R.FromDoubles(frame.V.X, frame.V.Y, frame.V.Z), Vector3R.FromDoubles(frame.Normal.X, frame.Normal.Y, frame.Normal.Z));
 
-    // ADR-0089 item 5: the kernel solid of a closed mesh of a handler, with the face 'surface'.
-    private static KernelSolid Mesh(Guid feature, (double[] Positions, int[] Triangles) mesh)
-    {
-        var vertices = new Vector3R[mesh.Positions.Length / 3];
-        for (var i = 0; i < vertices.Length; i++)
-            vertices[i] = Vector3R.FromDoubles(mesh.Positions[3 * i], mesh.Positions[(3 * i) + 1], mesh.Positions[(3 * i) + 2]);
-        return KernelSolid.Mesh(feature, "surface", vertices, mesh.Triangles);
-    }
 }

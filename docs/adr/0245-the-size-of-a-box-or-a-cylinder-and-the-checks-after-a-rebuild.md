@@ -38,6 +38,7 @@ affects:
   - Client.App/Window/WindowAction.cs
   - Design.Tests/Commands/PrimitiveSizeTests.cs
   - Client.App.Tests/PrimitiveSizeUiTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/PrimitiveSizeTests.cs
 notes: P12. The owner answered four questions on 2026-12-15, each with the recommended option.
 ---
@@ -154,3 +155,4 @@ On 2026-12-15 the owner said "Start P12" and answered four questions, each with 
   item 1. Corrects finding V247.
 - 2026-12-24 · TASK-0645 · The test of the collar on the lamp is gone (ADR-0290 item 3). `PrimitiveSizeTests` holds the same rules on small bodies:
   the rebuild of the end of the chain, and the check of a pair with the new size.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

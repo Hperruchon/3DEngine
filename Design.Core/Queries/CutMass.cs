@@ -2,6 +2,7 @@ using Design.Contracts;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 using Design.Core.Sketch;
 using Design.Kernel;
 
@@ -26,7 +27,7 @@ internal static class CutMass
 {
     // The profile of a tool: a radius that is linear along its segment for a cylinder and a cone, and the square of its
     // radius R² 4 s (1 - s) for a sphere on the diameter from P to P + A.
-    private enum Kind
+    internal enum Kind
     {
         Cylinder,
         Cone,
@@ -34,7 +35,11 @@ internal static class CutMass
     }
 
     // A tool: its segment, its largest radius, its profile, the feature of its faces and the tag of its curved face.
-    private sealed record Tool(Vector3R Base, Vector3R Axis, Rational Radius, Kind Kind, Guid Feature, FaceTag Side);
+    internal sealed record Tool(Vector3R Base, Vector3R Axis, Rational Radius, Kind Kind, Guid Feature, FaceTag Side);
+
+    // The tool that a step takes away from its first body. Has reads no solid of the first body and is true when the step can take one; Tool
+    // gives it, or null.
+    internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool);
 
     // Item 20: a radius α + β s on the part [Low, High] of the line of a group.
     private readonly record struct Linear(Rational Low, Rational High, Rational Alpha, Rational Beta)
@@ -137,28 +142,22 @@ internal static class CutMass
     // reads no solid, so a body with no such Subtract pays nothing.
     private static bool HasTool(Document document, FeatureGraph graph, Guid handle)
     {
-        while (true)
+        while (graph.Step(handle) is { } step)
         {
-            switch (graph.Creator(handle))
+            if (step.Removal is { } removal)
             {
-                case TranslateCommand translate:
-                    handle = translate.BodyId;
-                    break;
-                case RotateCommand rotate:
-                    handle = rotate.BodyId;
-                    break;
-                case SubtractCommand subtract:
-                    if (ToolOf(document, subtract.SubtrahendBodyId) is not null)
-                        return true;
-                    handle = subtract.MinuendBodyId;
-                    break;
-                // ADR-0198 item 7 (phase K23, TASK-0496): the tool of a Hole is a cylinder.
-                case HoleCommand:
+                if (removal.Has(document))
                     return true;
-                default:
-                    return false;
             }
+            else if (step.Chain != ChainPart.Moves)
+            {
+                return false;
+            }
+
+            handle = step.Operands[0];
         }
+
+        return false;
     }
 
     // ADR-0191 item 5 (phase P11.0, TASK-0474): the cut of the body in the Document. Each step of the walk reads its operands in
@@ -172,14 +171,10 @@ internal static class CutMass
     {
         if (Steps(document, graph, handle) is not { } cut)
             return null;
-        var given = graph.Creator(handle) switch
-        {
-            TranslateCommand or RotateCommand => BodyPlacement.Identity,
-            SubtractCommand subtract when ToolOf(document, subtract.SubtrahendBodyId) is not null
-                => graph.Placement(subtract.MinuendBodyId, graph.Order(subtract.CommandId)),
-            HoleCommand hole when HoleToolOf(document, graph, hole) is not null => graph.Placement(hole.BodyId, graph.Order(hole.CommandId)),
-            _ => (BodyPlacement?)null,
-        };
+        var step = graph.Step(handle)!;
+        BodyPlacement? given = step.Chain == ChainPart.Moves ? BodyPlacement.Identity
+            : step.Removal?.Tool(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
+            : null;
         var now = graph.Placement(handle);
         if (given is not { } from || from == now)
             return cut;
@@ -200,123 +195,43 @@ internal static class CutMass
 
     private static Cut? Steps(Document document, FeatureGraph graph, Guid handle)
     {
-        switch (graph.Creator(handle))
+        if (graph.Step(handle) is not { } step)
+            return null;
+        if (step.Move is { } move)
+            return move.Known && Walk(document, graph, step.Operands[0]) is { } moved ? Mapped(moved, move.Point, move.Direction) : null;
+        // ADR-0198 item 7: a Hole removes its tool from its body, as a Subtract of a cylinder does.
+        if (step.Removal?.Tool(document, graph) is { } tool)
+            return Walk(document, graph, step.Operands[0]) is { } before ? Remove(before, tool, () => KernelProjection.Of(document, step.Operands[0]).Solid) : null;
+        return First(document, handle);
+    }
+
+    // The first body of the chain: a body of plane faces, with the exact values of its solid, or (item 20) one curved command whose curve
+    // gives its volume, its centre and its radius along its axis.
+    private static Cut? First(Document document, Guid handle)
+    {
+        if (KernelProjection.Of(document, handle).Solid is not { } solid)
+            return null;
+        if (!MeasureTarget.HasCurve(solid))
         {
-            case TranslateCommand translate:
-            {
-                if (Walk(document, graph, translate.BodyId) is not { } moved)
-                    return null;
-                var offset = Vector3R.FromDoubles(translate.Dx, translate.Dy, translate.Dz);
-                return moved with
-                {
-                    Centre = moved.Centre + offset,
-                    Groups = [.. moved.Groups.Select(group => group with
-                    {
-                        Base = group.Base + offset, Centre = group.Centre + offset, Solid = null,
-                        Tools = [.. group.Tools.Select(tool => tool with { Base = tool.Base + offset })],
-                    })],
-                };
-            }
-
-            case RotateCommand rotate:
-            {
-                if (RotateCommandHandler.Turn(rotate) is not { } r || Walk(document, graph, rotate.BodyId) is not { } turned)
-                    return null;
-                var (x, y, z) = (Vector3R.FromDoubles(r.Xx, r.Xy, r.Xz), Vector3R.FromDoubles(r.Yx, r.Yy, r.Yz), Vector3R.FromDoubles(r.Zx, r.Zy, r.Zz));
-                Vector3R Map(Vector3R q) => (x * q.X) + (y * q.Y) + (z * q.Z);
-                return turned with
-                {
-                    Centre = Map(turned.Centre),
-                    Groups = [.. turned.Groups.Select(group => group with
-                    {
-                        Base = Map(group.Base), Axis = Map(group.Axis), Centre = Map(group.Centre), Solid = null,
-                        Tools = [.. group.Tools.Select(tool => tool with { Base = Map(tool.Base), Axis = Map(tool.Axis) })],
-                    })],
-                };
-            }
-
-            case SubtractCommand subtract when ToolOf(document, subtract.SubtrahendBodyId) is { } tool:
-            {
-                if (Walk(document, graph, subtract.MinuendBodyId) is not { } minuend)
-                    return null;
-                return Remove(minuend, tool, () => KernelProjection.Of(document, subtract.MinuendBodyId).Solid);
-            }
-
-            // ADR-0198 item 7: a Hole removes its tool from its body, as a Subtract of a cylinder does.
-            case HoleCommand hole when HoleToolOf(document, graph, hole) is { } tool:
-            {
-                if (Walk(document, graph, hole.BodyId) is not { } body)
-                    return null;
-                return Remove(body, tool, () => KernelProjection.Of(document, hole.BodyId).Solid);
-            }
-
-            case null:
-                return null;
-
-            default:
-            {
-                // The first body of the chain: a body of plane faces, with the exact values of its solid, or (item 20) one
-                // curved command whose curve gives its volume, its centre and its radius along its axis.
-                if (KernelProjection.Of(document, handle).Solid is not { } solid)
-                    return null;
-                if (!MeasureTarget.HasCurve(solid))
-                {
-                    var mass = GetMassPropertiesQueryHandler.Of(solid);
-                    return new Cut(mass.Volume, Vector3R.FromDoubles(mass.Centre.X, mass.Centre.Y, mass.Centre.Z), []);
-                }
-
-                if (ToolOf(document, handle) is not { Kind: not Kind.Sphere } first || MeasureCurve.DesignMass(document, handle) is not { } design)
-                    return null;
-                var line = new Group(first.Base, first.Axis, [], null, 0, first.Base, [], []);
-                var radius = new Linear(Rational.Zero, Rational.One, first.Radius, first.Kind == Kind.Cone ? -first.Radius : Rational.Zero);
-                return new Cut(design.Volume, Vector3R.FromDoubles(design.Centre.X, design.Centre.Y, design.Centre.Z), [line], radius, first.Side);
-            }
+            var mass = GetMassPropertiesQueryHandler.Of(solid);
+            return new Cut(mass.Volume, Vector3R.FromDoubles(mass.Centre.X, mass.Centre.Y, mass.Centre.Z), []);
         }
+
+        if (ToolOf(document, handle) is not { Kind: not Kind.Sphere } first || MeasureCurve.DesignMass(document, handle) is not { } design)
+            return null;
+        var line = new Group(first.Base, first.Axis, [], null, 0, first.Base, [], []);
+        var radius = new Linear(Rational.Zero, Rational.One, first.Radius, first.Kind == Kind.Cone ? -first.Radius : Rational.Zero);
+        return new Cut(design.Volume, Vector3R.FromDoubles(design.Centre.X, design.Centre.Y, design.Centre.Z), [line], radius, first.Side);
     }
 
     // The curve of a tool body, or null when it is not one curved command with only Translate and Rotate steps after it.
-    private static Tool? ToolOf(Document document, Guid handle)
+    internal static Tool? ToolOf(Document document, Guid handle)
     {
         if (KernelProjection.Placed(document, handle) is not { } placed)
             return null;
         var curves = KernelProjection.Curves(document, handle);
         var (tag, curve) = curves.Count == 1 ? curves.First() : default;
-        switch (placed.Creator)
-        {
-            case CreateCylinderCommand cylinder when curve is not null:
-                return new Tool(curve.Base, curve.Axis, curve.Radius, Kind.Cylinder, cylinder.CommandId, tag);
-            case CreateConeCommand cone when curve is not null:
-                return new Tool(curve.Base, curve.Axis, curve.Radius, Kind.Cone, cone.CommandId, tag);
-            case CreateSphereCommand sphere:
-            {
-                var r = Rational.FromDouble(sphere.Radius);
-                var zero = Rational.Zero;
-                return new Tool(placed.Point(new Vector3R(zero, zero, -r)), placed.Direction(new Vector3R(zero, zero, r * 2)), r, Kind.Sphere, sphere.CommandId, new FaceTag(sphere.CommandId, "surface"));
-            }
-
-            case ExtrudeCommand extrude when KernelProjection.ExtrudeDesign(document, extrude) is var (sketch, _, _, _, _, _)
-                && sketch.Circles.Count == 1 && sketch.Arcs.Count == 0 && sketch.Lines.Count == 0 && curve is not null:
-                return new Tool(curve.Base, curve.Axis, curve.Radius, Kind.Cylinder, extrude.CommandId, tag);
-            default:
-                return null;
-        }
-    }
-
-    // ADR-0198 item 7: the tool of a Hole in the Document: the curve of its wall in the frame of its body, with the placement of
-    // the body at the step, or null when the kernel gives no tool.
-    private static Tool? HoleToolOf(Document document, FeatureGraph graph, HoleCommand hole)
-    {
-        var placement = graph.Placement(hole.BodyId, graph.Order(hole.CommandId));
-        if (KernelProjection.Local(document, hole.BodyId).Solid is not { } body || HoleTool.Of(hole, body, placement, check: false).Shape is not { } shape)
-            return null;
-        var curve = HoleTool.Curve(shape);
-
-        // Finding E263 of the codebase review of 2026-11-29 (TASK-0502), answer Q1 A of the owner: the axis of the measure is the
-        // exact normal of the face, scaled to the height of the tool, not the unit of that normal in doubles. On a turned body the
-        // doubles of the unit were not parallel to the face across the axis, and the measure took the facets (ADR-0198, History).
-        var normal = body.Polygons.First(polygon => polygon.Tag == new FaceTag(hole.FeatureId, hole.Element, hole.ItemId)).Plane.Normal;
-        var axis = normal * -Rational.FromDouble(shape.Height / Math.Sqrt(normal.Dot(normal).ToDouble()));
-        return new Tool(Placements.Point(placement, curve.Base), Placements.Direction(placement, axis), curve.Radius, Kind.Cylinder, hole.CommandId, new FaceTag(hole.CommandId, HoleTool.Wall));
+        return ShapeStepList.Of(placed.Creator)!.Tool(placed, document, tag, curve);
     }
 
     // The body before the Subtract less the part of the tool that it holds. A tool of a cylinder or a cone joins the open

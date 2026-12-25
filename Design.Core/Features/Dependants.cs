@@ -119,7 +119,7 @@ public static class Dependants
 
         // A dimension of the distance of an extrude of the chain, or of a constraint of the sketch of such an extrude or of a
         // dependant sketch.
-        var profiles = chain.Select(list.Creator).OfType<ExtrudeCommand>().Select(extrude => extrude.SketchId).Concat(sketches.Select(sketch => sketch.Id)).ToHashSet();
+        var profiles = chain.Select(id => list.Step(id)?.Profile?.SketchId).OfType<Guid>().Concat(sketches.Select(sketch => sketch.Id)).ToHashSet();
         var constraints = document.Sketches
             .Where(sketch => profiles.Contains(sketch.Id))
             .SelectMany(sketch => sketch.Constraints.Select(constraint => constraint.Id))
