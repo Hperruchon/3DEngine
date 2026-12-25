@@ -74,6 +74,7 @@ row that left is never used again.
 - P0.274 — Each step of a saved project records the version of the app. v0.649, TASK-0656, ADR-0296.
 - P0.277 — The texts of the window have one file for each language, and the first screen is in French and in English. v0.650, TASK-1603, ADR-0800.
 - P0.275 — Each false answer of the present checks has a test that names it. v0.651, TASK-0801.
+- S1.1 — Our own calculation has its module, and each force has one form. v0.652, TASK-1612, ADR-0801.
 
 ## Track 0 — Foundations
 
@@ -482,7 +483,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. Done at v0.647 (TASK-1610). | 12 and 13, base |
-| S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). | 12 and 13, base |
+| S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). Done at v0.652 (TASK-1612). | 12 and 13, base |
 | S1.2 | Bar laws, with the low and high values and the words of `Design.Values`. | 12 and 13, base |
 | S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. | 12 and 13, base |
 

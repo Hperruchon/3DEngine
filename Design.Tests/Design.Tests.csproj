@@ -35,6 +35,7 @@
     <ProjectReference Include="..\eng\write-set-check\WriteSetCheck.csproj" />
     <ProjectReference Include="..\Design.Kernel\Design.Kernel.csproj" />
     <ProjectReference Include="..\Design.Values\Design.Values.csproj" />
+    <ProjectReference Include="..\Design.Mechanics\Design.Mechanics.csproj" />
   </ItemGroup>
 
 </Project>

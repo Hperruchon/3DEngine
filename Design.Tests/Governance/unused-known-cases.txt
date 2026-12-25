@@ -145,6 +145,14 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Mechanics.BodyMotion : used by row S3.6
+Design.Mechanics.ForceRecord : used by row S3.6
+Design.Mechanics.IForceSource : used by row S3.6
+Design.Mechanics.IMedium : used by row S3.6
+Design.Mechanics.MediumAtPoint : used by row S3.6
+Design.Mechanics.SymmetricMatrix : used by row S3.6
+Design.Mechanics.UnitQuaternion : used by row S3.6
+Design.Mechanics.Vector3D : used by row S3.6
 Design.Values.DecimalText : used by row B2.1
 Design.Values.LowHigh : used by row B1.2
 Design.Values.Units : used by row B2.1

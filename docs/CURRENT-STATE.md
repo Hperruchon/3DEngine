@@ -1207,3 +1207,19 @@ cause of the difference was not looked for. The bump as an obstacle (B5.5) shows
 
 New tests: 28. The test list holds 4418 (2773 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. This task did not read a run of main.
+
+## v0.652 — Our own calculation has one module, and each force has one form (S1.1, TASK-1612)
+
+The app looks and works as before, and the form of a saved file does not change (ADR-0801).
+
+- The new project `Design.Mechanics` references `Design.Values` only, and no package. `Design.Core` references it. It calculates nothing yet.
+- `ForceRecord` is the one form of a force: weight, spring, motor, ground and later the air. It names the body that pushes, so the opposite
+  force is never lost. It also holds the stiffness and the damping that keep the step stable.
+- `IForceSource`, `BodyMotion` and `IMedium` are what a source gets. A wind of the test project gives the four forces of the case `AIR-09`.
+- No program uses these types. S2.4 writes the step, and `CheckMotion` (S3.6) is the first program that calls it. `unused-known-cases.txt` names S3.6.
+- The formula of the step in the plan counted a spring two times with this form. `pieces-reliees`, section 3.7, is corrected before its code.
+
+The test list holds 4463 (2818 in `Design.Tests`). Three planted faults of three made their test fail: `Math.Sin`, a reference to `Design.Core` and a
+package. A review by another agent found 4 medium and 5 low findings, and all are corrected. It accepted ADR-0801. Open entries: 4 of 15.
+New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+These results are local, on Windows.

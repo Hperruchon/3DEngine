@@ -16,13 +16,14 @@ The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md]
 | `Design.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, `BackendCapabilities`). |
 | `Design.Contracts/Handlers/` | Handler abstractions (`ICommandHandler`, `IQueryHandler`) and their result records. |
 | `Design.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
-| `Design.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Design.Contracts`, `Design.Kernel` and `Design.Values` only. |
+| `Design.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Design.Contracts`, `Design.Kernel`, `Design.Values` and `Design.Mechanics` only. |
 | `Design.Core/Commands/` and `Design.Core/Queries/` | One file for each command or query, with its handler ([templates.md](templates.md), section 4). |
 | `Design.Core/Geometry/` | In-process backends (`InProcessMeshBackend`, `NullGeometryBackend`). |
 | `Design.Core/Hosting/` | `HandlerCatalog`, the one list of handlers, and `ParameterBinder` (ADR-0016). |
 | `Design.Geometry.Manifold/` | Native geometry backend: `ManifoldGeometryBackend` over the `manifoldc` C API. References only `Design.Contracts`; wired in at a host composition root (ADR-0014). |
 | `Design.Kernel/` | The owned kernel of identity (ADR-0057, phase K4a): exact rational planar solids, the predicate `Orient3D`, the subtract by a binary space partition with the provenance of each face, and the B-Rep of a result. References no project; `Design.Core` references it for the query `GetFaces` (ADR-0058, phase K4b). |
 | `Design.Values/` | The values that the calculation blocks share (ADR-0295, row P0.280): a value with its low and high side, the closed table of units, the decimal text and the words of an answer. References no project. |
+| `Design.Mechanics/` | Our own calculation (ADR-0801, row S1.1): today only the one form of a force, of a source of force, of a moving body and of the air or the water around it. References `Design.Values` only. |
 | `Design.Cli/` | The approved embedded host and the approved test client. `apply` and `query` verbs, JSON in and out, exit codes (ADR-0002, ADR-0019). |
 | `Design.Api.Http/` | The HTTP and WebSocket surface as a library: `POST /commands`, `POST /queries`, `GET /events` (WebSocket), `GET /schema/*`. A host mounts it on a document session that it owns, through `Design.Api.Http/DesignSurface.cs`, which also holds the address checks of each host. It references `Design.Core` and `Design.Contracts` only (ADR-0019, TASK-0038). |
 | `Design.Api.Http.Server/` | The program `design-api-http`, the approved deployment process. It chooses the geometry backend, composes one session and mounts the surface library (ADR-0019 item 4, TASK-0038). |
