@@ -198,15 +198,15 @@ names. Do not read all of them.
 | [0190](0190-the-reversal-of-a-failed-group-is-marked-in-the-log.md) | The reversal of a failed group is an Undo with the group of the proposal, and it puts nothing on the redo list | Accepted | History, agent | 0188 | — |
 | [0191](0191-the-placement-of-a-body.md) | A body has a placement, a turn and an offset, and the command PlaceBody sets it, so a move changes no shape | Amended | Contracts, geometry, assembly | 0037, 0112, 0126, 0157 | 0193 |
 | [0192](0192-the-bodies-of-the-snapshot-and-of-the-check-in-the-order-of-the-log.md) | The snapshot of the events and CheckInterference give the live bodies in the order of the log | Accepted | Contracts, events, assembly | 0012, 0182, 0189 | — |
-| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232, 0235, 0237, 0249, 0259 |
-| [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227, 0239 |
-| [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206, 0239 |
+| [0193](0193-the-joints-of-a-part.md) | A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it | Amended | Contracts, geometry, assembly | 0157, 0191 | 0194, 0209, 0227, 0228, 0231, 0232, 0235, 0237, 0249, 0259, 0807 |
+| [0194](0194-the-loose-state-the-intended-pairs-and-the-snap-by-connectors.md) | A joint is tight or loose, each joint is an intended pair of the check, and PlaceByConnectors places a child one time | Amended | Contracts, geometry, assembly | 0182, 0193 | 0227, 0239, 0807 |
+| [0195](0195-the-travel-of-a-pivot.md) | The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact | Amended | Kernel, queries, assembly | — | 0196, 0206, 0239, 0807 |
 | [0196](0196-the-exact-sweep-of-a-slider.md) | CheckTravel moves a slider from limit to limit by one exact sweep, the first vertex on a face or edge on an edge | Amended | Kernel, queries, assembly | 0195 | 0206, 0239, 0611 |
 | [0197](0197-the-role-of-a-body-and-the-print-export.md) | A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print | Amended | Contracts, export, assembly | 0048 | 0401 |
 | [0198](0198-the-hole-command.md) | The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log | Accepted | Kernel, commands | — | — |
 | [0199](0199-a-joint-in-the-window.md) | A joint in the window, a turn handle on a pivot, the pad of the angle, and the first contact of the travel on the arc of the limits | Amended | Rendering, clients, assembly | 0038 | 0240, 0241 |
 | [0200](0200-the-order-of-assembly-along-the-axes.md) | The query CheckAssemblyOrder gives an order in which each part leaves along one of the six axis directions, or the parts that no such move takes out | Amended | Kernel, queries, assembly | — | 0206, 0283, 0305, 0611 |
-| [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Accepted | Kernel, queries, assembly | — | — |
+| [0201](0201-the-envelope-beyond-a-reference-face.md) | The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint | Amended | Kernel, queries, assembly | — | 0807 |
 | [0202](0202-the-turn-and-the-snap-of-a-body-in-the-window.md) | The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window | Amended | Rendering, clients, assembly | — | 0212, 0261 |
 | [0203](0203-the-dimension-line-and-the-proposed-places-of-a-sheet.md) | The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent | Amended | Drawing, queries, agent | 0159 | 0258 |
 | [0204](0204-the-command-line-on-a-document-file-and-one-backend-choice.md) | The command line on a document file, an unknown command name through the bus, and one choice of the backend | Accepted | Command line, hosts | — | — |
@@ -220,7 +220,7 @@ names. Do not read all of them.
 | [0212](0212-the-mesh-tools-of-the-window.md) | The mesh tools of the window - Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim | Amended | Window, assembly | 0202 | 0228, 0233 |
 | [0213](0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md) | The constraints of an assembly are a joint at the current place and a face-on-face constraint, with several parents later, and the person sends the context of the selection as a message of the session | Accepted | Assembly, agent | 0214 | — |
 | [0214](0214-the-interaction-of-the-person-and-the-agent.md) | The interaction of the person and the agent in the window - one door, a reason with a reject, the consequence on Accept, and a draft for a long task | Amended | Agent, window | — | 0213, 0215, 0223 |
-| [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Amended | Assembly, agent, checks | 0214 | 0239 |
+| [0215](0215-the-pair-check-of-a-sequence-of-poses.md) | The pair check of a sequence of poses in one query, with the bodies placed in memory and a limit of work for each pair | Amended | Assembly, agent, checks | 0214 | 0239, 0807 |
 | [0216](0216-the-sixpack-from-start-to-end.md) | The SIXpack from start to end - the arrangement from the STEP files, the walk of the firmware, the limits of the walk and the URDF file | Accepted | Assembly, agent, simulation | — | — |
 | [0217](0217-a-reason-with-a-reject.md) | A reason with a reject - six reasons after Reject, a text from the command line, and the answer of a closed proposal | Accepted | Agent, window | 0092 | — |
 | [0218](0218-the-consequence-on-accept.md) | The consequence on Accept - the counts of the preview under the word, what the preview never checks, and the bodies that go | Amended | Agent, window | 0092, 0136, 0187 | 0243, 0246, 0260 |
@@ -321,7 +321,7 @@ names. Do not read all of them.
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
-| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805 |
+| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0610, 0805, 0807 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608 |
@@ -335,6 +335,7 @@ names. Do not read all of them.
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |
 | [0803](0803-the-bar-in-a-solid-and-the-check-of-its-bending.md) | The app finds the thin bar in a part, and it says if this bar holds | Accepted | Calculation, strength | — | — |
 | [0805](0805-the-mass-and-the-inertia-of-a-body.md) | A person can type the mass of a body, and GetInertia gives the mass with its two sides, its centre and its inertia | Amended | Contracts, calculation | 0604 | 0610 |
+| [0807](0807-the-motor-the-spring-the-transmission-and-the-waiting-joint.md) | A project keeps a motor, a spring and a transmission on its joints, and a joint can wait | Accepted | Contracts, calculation | 0193, 0194, 0195, 0201, 0215, 0604 | — |
 
 ## Topics
 

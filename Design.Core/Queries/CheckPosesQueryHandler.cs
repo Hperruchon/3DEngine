@@ -6,6 +6,7 @@ using Design.Contracts.Joints;
 using Design.Contracts.Schema;
 using Design.Core.Commands;
 using Design.Kernel;
+using Design.Values;
 
 namespace Design.Core.Queries;
 
@@ -80,11 +81,13 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
 
         var records = document.Bodies.ToDictionary(body => body.Handle.Id);
         var plan = new List<List<Item>>(poses.Count);
+        var waiting = new List<IReadOnlyList<Guid>>(poses.Count);
         var last = new Dictionary<Guid, (BodyPlacement Placement, CheckInterferenceQueryHandler.Part Part)>();
         for (var index = 0; index < poses.Count; index++)
         {
             ct.ThrowIfCancellationRequested();
             var placed = Place(document, poses[index]);
+            waiting.Add(JointTree.WaitingAt(document, placed.Keys.ToHashSet(), asOnePiece: false));
             var items = new List<Item>(ids.Count);
             plan.Add(items);
             foreach (var id in ids)
@@ -100,13 +103,13 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
                 var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record);
                 items.Add(new Item(id, placement, part, error));
                 if (part is null)
-                    return token => Rest(plan, intended, joined, margin, check.WorkLimit, token);
+                    return token => Rest(plan, waiting, intended, joined, margin, check.WorkLimit, token);
                 last[id] = (placement, part);
             }
         }
 
         var workLimit = check.WorkLimit;
-        return token => Rest(plan, intended, joined, margin, workLimit, token);
+        return token => Rest(plan, waiting, intended, joined, margin, workLimit, token);
     }
 
     // ADR-0276 item 4: one body of one pose in the plan of Begin: its placement, and its part at that placement, or the refusal
@@ -114,7 +117,7 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
     private sealed record Item(Guid Id, BodyPlacement Placement, CheckInterferenceQueryHandler.Part? Part, ErrorDetail? Error);
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<List<Item>> plan, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, double margin, long workLimit, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<List<Item>> plan, List<IReadOnlyList<Guid>> waiting, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, double margin, long workLimit, CancellationToken ct)
     {
         var gap = Rational.FromDouble(margin);
         // Item 2: the solid of each body at its last placement. A body that the next pose does not move keeps it, with the test of
@@ -158,7 +161,8 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
                 bodies.Add(body);
             }
 
-            answers.Add(Pose(index, bodies, intended, joined, gap, margin, limit, used, limited, ct));
+            var answer = Pose(index, bodies, intended, joined, gap, margin, limit, used, limited, ct);
+            answers.Add(waiting[index].Count == 0 ? answer : answer with { State = answer.State == Checked ? Verdicts.Token(Verdict.NotVerified) : answer.State, WaitingJoints = waiting[index] });
         }
 
         return QueryHandlerResult.Success(new PosesInfo(answers, margin));
@@ -286,6 +290,8 @@ public sealed class CheckPosesQueryHandler : IQueryHandler, ISplitQueryHandler
                 };
                 if (numbers.Length is not (1 or 2))
                     return (null, Invalid($"Pose {index}: the value '{item}' is not 'jointId:cos:sin' or 'jointId:distance' (ADR-0215 item 1)."));
+                if (joint.State == JointRecord.Waiting)
+                    return (null, Invalid($"Pose {index}: the joint '{joint.Id}' waits, so it moves nothing (ADR-0807 item 6)."));
                 // ADR-0231 item 5 (phase P11c2, TASK-0543): a pose gives a turn or a distance, and a planar joint has five parts.
                 if (joint.Kind == JointRecord.Planar)
                     return (null, new ErrorDetail(DiagnosticCodes.JointKindUnsupported, $"Pose {index}: the joint '{joint.Id}' is planar, and CheckPoses takes a pivot or a slider only (ADR-0231 item 5)."));

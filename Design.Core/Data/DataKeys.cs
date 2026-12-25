@@ -15,6 +15,12 @@ internal static class DataKeys
 
         // A tolerance grade of ISO 286 from 6 to 14. The app has the widths of these grades only.
         Grade,
+
+        // Above 0 and at most 1: the part of a work that goes through.
+        Part,
+
+        // At most 1, and also 0 or less: the part that comes back. At 0 or less, a load cannot move the driver.
+        PartBack,
     }
 
     // Unit is one unit of the dimension of the key. The range is for the number in this unit. Unit is null for a key whose value is a text.
@@ -76,6 +82,64 @@ internal static class DataKeys
             ["plateZ"] = new("mm"),
             ["cornerX"] = new("mm"),
             ["cornerY"] = new("mm"),
+        },
+        // ADR-0807 item 1 (row S3.2, TASK-1626): the keys of a motor, a servo and a stepper, for mechanics and for electricity. The torques and the speed are
+        // those of the output shaft, after the gears and their friction. A value that is good for one voltage has the condition "7.4 V".
+        [DataSheetRecord.Component] = new(StringComparer.Ordinal)
+        {
+            ["voltsLow"] = new("V"),
+            ["voltsHigh"] = new("V"),
+            // The row of one voltage: nothing moves, then nothing resists.
+            ["stallTorque"] = new("N.m"),
+            ["stallAmps"] = new("A"),
+            ["freeSpeed"] = new("deg/s"),
+            ["freeAmps"] = new("A"),
+            // What the maker permits with no end.
+            ["ratedTorque"] = new("N.m"),
+            ["ratedAmps"] = new("A"),
+            // The current with power and no order.
+            ["idleAmps"] = new("A", Range.ZeroOrMore),
+            ["windingOhms"] = new("ohm"),
+            ["torquePerAmp"] = new("N.m/A"),
+            // What the motor can give for a short time.
+            ["shortTorque"] = new("N.m"),
+            ["shortTime"] = new("s"),
+            // The motor cuts itself above this part of its stall torque for this time, and it then keeps a part. A person can change the three numbers in a servo.
+            ["protectionPart"] = new("1"),
+            ["protectionTime"] = new("s"),
+            ["protectionKept"] = new("1", Range.ZeroOrMore),
+            ["protectionAmps"] = new("A"),
+            ["protectionAmpsTime"] = new("s"),
+            // The turns of the motor for one turn of the output, and the torque that breaks the gears.
+            ["gearRatio"] = new("1"),
+            ["gearLimit"] = new("N.m"),
+            // At the shaft of the motor, before the gears.
+            ["rotorInertia"] = new("kg.m2"),
+            // At the output with no power: the torque that starts it, and the one that keeps it in motion.
+            ["holdFriction"] = new("N.m", Range.ZeroOrMore),
+            ["slideFriction"] = new("N.m", Range.ZeroOrMore),
+            ["step"] = new("deg"),
+            ["play"] = new("deg", Range.ZeroOrMore),
+            ["mass"] = new("g"),
+        },
+        // ADR-0807 item 2. The keys with "turn" are for a pivot, and the others are for a slider.
+        [DataSheetRecord.Spring] = new(StringComparer.Ordinal)
+        {
+            ["stiffness"] = new("N/m"),
+            ["damping"] = new("N.s/m", Range.ZeroOrMore),
+            ["largestForce"] = new("N"),
+            ["freeLength"] = new("mm"),
+            ["turnStiffness"] = new("N.m/rad"),
+            ["turnDamping"] = new("N.m.s/rad", Range.ZeroOrMore),
+            ["largestTorque"] = new("N.m"),
+        },
+        // ADR-0807 item 3. The play is the one of the driven joint.
+        [DataSheetRecord.Transmission] = new(StringComparer.Ordinal)
+        {
+            ["eta"] = new("1", Range.Part),
+            ["etaBack"] = new("1", Range.PartBack),
+            ["play"] = new("mm", Range.ZeroOrMore),
+            ["turnPlay"] = new("deg", Range.ZeroOrMore),
         },
     };
 

@@ -41,6 +41,7 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             ["jointId"] = new("guid"),
             ["taken"] = new("integer", Unit: UnitKinds.Count),
             ["excluded"] = new("array"),
+            ["waitingJoints"] = new("array"),
         };
 
     // Per ADR-0016.
@@ -80,6 +81,8 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
         {
             if (document.Joints.FirstOrDefault(item => item.Id == jointId) is not { } found)
                 return Failure(DiagnosticCodes.JointNotFound, $"No joint with id '{jointId}' exists in the document.");
+            if (found.State == JointRecord.Waiting)
+                return Failure(DiagnosticCodes.CheckEnvelopeInvalid, $"The joint '{jointId}' waits, so it moves nothing (ADR-0807 item 6).");
             // ADR-0231 item 5 (phase P11c2, TASK-0543): a planar joint has no travel.
             if (found.Kind == JointRecord.Planar)
                 return Failure(DiagnosticCodes.JointKindUnsupported, $"The joint '{jointId}' is planar, and CheckEnvelope moves a pivot or a slider only (ADR-0231 item 5).");
@@ -171,7 +174,10 @@ public sealed class CheckEnvelopeQueryHandler : IQueryHandler
             }
         }
 
-        return Task.FromResult(QueryHandlerResult.Success(new EnvelopeInfo(best.Extent, best.Body, best.Value, normal, envelope.JointId, taken, excluded)));
+        return Task.FromResult(QueryHandlerResult.Success(new EnvelopeInfo(best.Extent, best.Body, best.Value, normal, envelope.JointId, taken, excluded)
+        {
+            WaitingJoints = JointTree.WaitingAt(document, movingIds, asOnePiece: true) is { Count: > 0 } waiting ? waiting : null,
+        }));
     }
 
     // Item 2: the largest distance of each vertex that a pivot turns. The vertex at the turn (c, s) from the lower limit is at the

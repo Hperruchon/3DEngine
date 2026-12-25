@@ -23,6 +23,9 @@ internal sealed class RecordKinds
         new FitKind(),
         new DataSheetKind(),
         new MakingKind(),
+        new MotorKind(),
+        new SpringKind(),
+        new TransmissionKind(),
     ]);
 
     private readonly Dictionary<Type, (RecordKind Kind, int Place)> _kinds;

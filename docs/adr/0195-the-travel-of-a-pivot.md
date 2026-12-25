@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0196', '0206', '0239']
+amended-by: ['0196', '0206', '0239', '0807']
 affects:
   - Design.Core/Queries/CheckTravelQuery.cs
   - Design.Core/Queries/CheckTravelQueryHandler.cs
@@ -56,6 +56,7 @@ The query changes no file of `Design.Contracts`: its records are in `Design.Core
 4. **The answer.** `TravelInfo` gives `free`, or the first `contact` (the value of the joint as a cosine and a sine of a length
    of one, the pair, and its gap), and the count of the samples, the radius, the tolerance and the two limits. No contact comes
    before the value of `contact`, and its gap is at most the tolerance.
+   With a joint that waits at a moving body and no contact, `free` is absent and `waitingJoints` names the joint (ADR-0807 item 6).
 5. **The limits of the work.** One sample may need at most the work of `CheckInterference` (ADR-0182 item 8), and a travel at
    most 4096 samples; above either, the query gives `E-CHECK-WORK-LIMIT`. ADR-0206 item 6 (TASK-0493): each sample has its own
    count of the tests with the limit of one check, and the travel reads the joined tiles of each body and one tree of each body
@@ -96,3 +97,4 @@ no contact comes before it.
   body.
 - 2026-12-14 · TASK-0552 · ADR-0239 amends item 2: a pair of the two bodies of a joint is no longer exempt. Its overlap at a
   sample stops the travel and its contact does not, and no point turns more than 1 mm between two samples (row P11e).
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: a joint that waits, and a travel with no answer.

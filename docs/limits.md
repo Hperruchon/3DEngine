@@ -27,12 +27,14 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 47 of the 87 commands and 17 of the 42 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 40 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 96 commands and 17 of the 45 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 49 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `RepeatShape`, `SetRepeat`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
+- motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
+  `RemoveTransmission`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
   `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`, `SetBodyMass`, `SetBodyProcess`;

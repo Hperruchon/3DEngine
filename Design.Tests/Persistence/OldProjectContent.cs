@@ -8,6 +8,7 @@ using Design.Contracts.Data;
 using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Contracts.Making;
+using Design.Contracts.Mechanics;
 using Design.Core;
 using Design.Core.Assets;
 using Design.Core.Hosting;
@@ -85,6 +86,9 @@ internal static class OldProjectContent
             Screws = document.Screws.OrderBy(screw => screw.Id).ToList(),
             Fits = document.Records<FitRecord>().OrderBy(fit => fit.Id).ToList(),
             DataSheets = document.Records<DataSheetRecord>().OrderBy(sheet => sheet.Id).ToList(),
+            Motors = document.Records<MotorRecord>().OrderBy(motor => motor.Id).ToList(),
+            Springs = document.Records<SpringRecord>().OrderBy(spring => spring.Id).ToList(),
+            Transmissions = document.Records<TransmissionRecord>().OrderBy(transmission => transmission.Id).ToList(),
             Makings = document.Records<MakingRecord>().OrderBy(making => making.BodyId).ToList(),
         });
         var content = JsonSerializer.SerializeToNode(document, Options)!.AsObject();

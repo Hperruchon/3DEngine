@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "servo",
+  "key": "sts3215-12v",
+  "version": 1,
+  "name": "Servo STS3215, 12 V (C018, 1/345)",
+  "maker": "FEETECH",
+  "reference": "ST-3215-C018",
+  "edition": "A/0",
+  "values": [
+    {"key":"freeAmps","low":"162","value":"180","high":"198","unit":"mA","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed with ± 10 %. A shop prints 200 mA.","date":"2026-12-25"},
+    {"key":"freeSpeed","low":"243.2","value":"270.3","high":"297.3","unit":"deg/s","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 0.222 s/60 deg (45 RPM), ± 10 %.","date":"2026-12-25"},
+    {"key":"idleAmps","low":"27","value":"30","high":"33","unit":"mA","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed with ± 10 %.","date":"2026-12-25"},
+    {"key":"ratedAmps","value":"900","unit":"mA","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20.","date":"2026-12-25"},
+    {"key":"ratedTorque","value":"0.9807","unit":"N.m","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 10 kg.cm; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"stallAmps","low":"2.43","value":"2.7","high":"2.97","unit":"A","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed with ± 10 %.","date":"2026-12-25"},
+    {"key":"stallTorque","low":"2.647","value":"2.942","high":"3.237","unit":"N.m","condition":"12 V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 30 kg.cm ± 10 %; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"gearRatio","value":"345","unit":"1","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 1/345.","date":"2026-12-25"},
+    {"key":"mass","low":"54","value":"55","high":"56","unit":"g","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 55 ± 1.","date":"2026-12-25"},
+    {"key":"play","high":"0.5","unit":"deg","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. At most. Of the output shaft.","date":"2026-12-25"},
+    {"key":"protectionAmps","value":"2","unit":"A","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. The servo stops its output. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionAmpsTime","value":"2","unit":"s","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionPart","value":"80","unit":"%","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Of the blocked effort. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionTime","value":"2","unit":"s","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"torquePerAmp","value":"1.079","unit":"N.m/A","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. Printed 11 kg.cm/A at the output shaft; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"voltsHigh","value":"14","unit":"V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. A shop prints 12.6 V.","date":"2026-12-25"},
+    {"key":"voltsLow","value":"4","unit":"V","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. A shop prints 6 V.","date":"2026-12-25"},
+    {"key":"windingOhms","value":"1","unit":"ohm","state":"unconfirmed","source":"Specification ST-3215-C018, A/0, 2023-07-20. The printed value does not agree with 12 V / 2.7 A = 4.4 ohm.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Product specification ST-3215-C018, edition A/0, 2023-07-20, in the original of the maker","link":"https://www.feetechrc.com/Data/feetechrc/upload/file/20260622/6391772519923113075854851.pdf","date":"2026-12-25","sha256":"d0a735a8ddc23585dd7fef40bf7ed87359b6234436103e00bb6e992b5ffe9f39","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25"},
+    {"title":"Page of a shop, Waveshare ST3215. It has some other numbers","link":"https://docs.waveshare.com/ST3215_Servo","date":"2026-12-25","licence":"No open licence: numbers only, no text"}
+  ]
+}

@@ -31,7 +31,11 @@ public sealed record JointRecord(
     public const string Tight = "tight";
     public const string Loose = "loose";
 
-    public static readonly IReadOnlyList<string> States = [Tight, Loose];
+    // ADR-0807 item 5 (row S3.2, TASK-1626): a joint that closes a loop, such as the one of a connecting rod, waits for the calculation of
+    // loops. It places nothing, it is no parent joint, and it does not count for a loop. Each check of a motion leaves it out and says so.
+    public const string Waiting = "waiting";
+
+    public static readonly IReadOnlyList<string> States = [Tight, Loose, Waiting];
 
     // ADR-0193 item 1: the three kinds of a joint. A fixed joint has no value, a pivot turns the child about the normal of the
     // parent connector, and a slider moves the child along that normal.

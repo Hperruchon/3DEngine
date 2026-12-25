@@ -120,6 +120,15 @@ public static class HandlerCatalog
         new SetBodyProcessCommandHandler(), // ADR-0610 item 2, TASK-1216
         new RemoveBodyCommandHandler(), // ADR-0246 item 1, TASK-0559
         new PlaceByConnectorsCommandHandler(),
+        new AddMotorCommandHandler(), // ADR-0807 item 1, TASK-1626
+        new SetMotorCommandHandler(), // ADR-0807 item 1, TASK-1626
+        new RemoveMotorCommandHandler(), // ADR-0807 item 1, TASK-1626
+        new AddSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
+        new SetSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
+        new RemoveSpringCommandHandler(), // ADR-0807 item 2, TASK-1626
+        new AddTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
+        new SetTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
+        new RemoveTransmissionCommandHandler(), // ADR-0807 item 3, TASK-1626
     ];
 
     public static IReadOnlyList<IQueryHandler> QueryHandlers() =>
@@ -166,6 +175,9 @@ public static class HandlerCatalog
         new CheckBendingQueryHandler(), // row S4.1, TASK-1617
         new GetBodiesQueryHandler(),
         new ProposeSheetDimensionsQueryHandler(), // ADR-0203, TASK-0504
+        new GetMotorsQueryHandler(), // ADR-0807 item 7, TASK-1626
+        new GetSpringsQueryHandler(), // ADR-0807 item 7, TASK-1626
+        new GetTransmissionsQueryHandler(), // ADR-0807 item 7, TASK-1626
     ];
 
     public static void RegisterAll(CommandRegistry commands, QueryRegistry queries, IAssetSource? assets = null)

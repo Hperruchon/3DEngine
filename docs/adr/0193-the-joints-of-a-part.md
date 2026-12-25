@@ -7,7 +7,7 @@ date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0157', '0191']
-amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259']
+amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259', '0807']
 affects:
   - Design.Contracts/Joints/JointRecord.cs
   - Design.Contracts/Document.cs
@@ -103,6 +103,7 @@ gave the facts and the questions Q1 to Q7, and the owner answered "Yes, all A" o
    order. `Undo` and `Redo` move the joint and the bodies as one step. The commit emits `joint.created`, `joint.changed` and
    `joint.removed` after the sheet events, each with the whole record but `joint.removed`; the body events of the step come
    first, so a subscriber has the placement of each child. A joint whose parent or child is not live places nothing.
+   A joint that waits (`waiting`) counts for neither rule (ADR-0807 item 5).
 7. **The query.** `GetJoints` gives each joint of the Document with its whole record in the order of the log of its
    `AddJoint`, as `GetSheets` does for the sheets (ADR-0189 item 3). The snapshot of `/events` gives no joint, as it gives no
    sheet; a client reads `GetJoints` after a reset. ADR-0259 item 1 amends this item: since TASK-0575 the result also names
@@ -180,3 +181,4 @@ preview need no change.
   a slider and keeps the joint, its identifier and its value.
 - 2026-12-18 · TASK-0575 · Amended by ADR-0259 item 1: `GetJoints` names each joint at a body that is not live in `unresolved`.
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: the state `waiting`, and the motor, the springs and the transmissions leave with their joint.

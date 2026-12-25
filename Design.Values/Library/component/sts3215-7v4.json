@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "family": "component",
+  "kind": "servo",
+  "key": "sts3215-7v4",
+  "version": 1,
+  "name": "Servo STS3215, 7.4 V (1/345)",
+  "maker": "FEETECH",
+  "edition": "A/0",
+  "values": [
+    {"key":"freeAmps","value":"130","unit":"mA","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"freeSpeed","value":"252.1","unit":"deg/s","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 0.238 s/60 deg (42 RPM). No tolerance is printed.","date":"2026-12-25"},
+    {"key":"idleAmps","value":"6","unit":"mA","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"ratedAmps","value":"500","unit":"mA","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"ratedTorque","value":"0.392","unit":"N.m","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 4 kg.cm; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"stallAmps","value":"2","unit":"A","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"stallTorque","value":"1.618","unit":"N.m","condition":"6 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 16.5 kg.cm; 1 kg.cm = 0.0980665 N.m. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"freeAmps","value":"150","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"freeSpeed","value":"312.5","unit":"deg/s","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 0.192 s/60 deg (52 RPM). No tolerance is printed.","date":"2026-12-25"},
+    {"key":"idleAmps","value":"6","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"ratedAmps","value":"650","unit":"mA","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"ratedTorque","value":"0.490","unit":"N.m","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 5 kg.cm; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"stallAmps","value":"2.5","unit":"A","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"stallTorque","value":"1.912","unit":"N.m","condition":"7.4 V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 19.5 kg.cm; 1 kg.cm = 0.0980665 N.m. No tolerance is printed.","date":"2026-12-25"},
+    {"key":"gearRatio","value":"345","unit":"1","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 1/345.","date":"2026-12-25"},
+    {"key":"mass","low":"54","value":"55","high":"56","unit":"g","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 55 ± 1.","date":"2026-12-25"},
+    {"key":"play","high":"0.5","unit":"deg","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. At most. Of the output shaft.","date":"2026-12-25"},
+    {"key":"protectionAmps","value":"2","unit":"A","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. The servo stops its output. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionAmpsTime","value":"2","unit":"s","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionPart","value":"80","unit":"%","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Of the blocked effort. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"protectionTime","value":"2","unit":"s","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. The user of the servo can change this limit.","date":"2026-12-25"},
+    {"key":"torquePerAmp","value":"0.7845","unit":"N.m/A","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10. Printed 8 kg.cm/A at the output shaft; 1 kg.cm = 0.0980665 N.m.","date":"2026-12-25"},
+    {"key":"voltsHigh","value":"7.4","unit":"V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"voltsLow","value":"4","unit":"V","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"},
+    {"key":"windingOhms","value":"2.5","unit":"ohm","state":"sheet","source":"Specification STS3215, A/0, 2020-04-10.","date":"2026-12-25"}
+  ],
+  "sources": [
+    {"title":"Product specification STS3215, \"7.4V 19KG.CM\", edition A/0, 2020-04-10. This copy is a machine translation. It names no version: other versions with the name STS3215 have other efforts","link":"https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf","date":"2026-12-25","sha256":"6647638660ae4d5a5e8fc7ab02c2b1a8890613b1666590908881c636f6bc2ace","licence":"No open licence: numbers only, no text","readerA":"agent, 2026-12-25"}
+  ]
+}

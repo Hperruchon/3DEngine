@@ -114,6 +114,9 @@ internal static class JointFollow
         var after = new List<(JointRecord Joint, JointRecord Merged)>();
         foreach (var joint in document.Joints.OrderBy(joint => order.GetValueOrDefault(joint.Id, JointTree.Last)))
         {
+            // ADR-0807 item 5 (row S3.2, TASK-1626): a waiting joint is in no conflict, because it is no parent joint and closes no loop.
+            if (joint.State == JointRecord.Waiting)
+                continue;
             var (parent, child) = (Merged(joint.ParentBodyId), Merged(joint.ChildBodyId));
             if (parent != child)
                 after.Add((joint, joint with { ParentBodyId = parent, ChildBodyId = child }));

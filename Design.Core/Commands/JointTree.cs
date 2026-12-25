@@ -39,8 +39,24 @@ internal static class JointTree
     public static readonly (int Entry, int Index) Last = (int.MaxValue, 0);
 
     // Item 6: the joint whose child is the body, or null. A body has at most one parent joint.
+    // ADR-0807 item 5 (row S3.2, TASK-1626): a waiting joint is no parent joint.
     public static JointRecord? ParentOf(IEnumerable<JointRecord> joints, Guid body)
-        => joints.FirstOrDefault(joint => joint.ChildBodyId == body);
+        => joints.FirstOrDefault(joint => joint.ChildBodyId == body && joint.State != JointRecord.Waiting);
+
+    // ADR-0807 item 6 (row S3.2, TASK-1626): the waiting joints that a motion can break, in the order of the log. A check of a motion leaves
+    // them out, so it does not know where the bodies behind them are. When the bodies move as one piece, a joint between two of them stays right.
+    public static IReadOnlyList<Guid> WaitingAt(Document document, IReadOnlySet<Guid> moving, bool asOnePiece)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(moving);
+        var live = document.Bodies.Select(body => body.Handle.Id).ToHashSet();
+        var order = LogOrder(document);
+        return [.. document.Joints
+            .Where(joint => joint.State == JointRecord.Waiting && live.Contains(joint.ParentBodyId) && live.Contains(joint.ChildBodyId)
+                && (asOnePiece ? moving.Contains(joint.ParentBodyId) != moving.Contains(joint.ChildBodyId) : moving.Contains(joint.ParentBodyId) || moving.Contains(joint.ChildBodyId)))
+            .OrderBy(joint => order.GetValueOrDefault(joint.Id, Last))
+            .Select(joint => joint.Id)];
+    }
 
     // ADR-0194 item 2 (phase P11b, TASK-0489): the tight joint whose child is the body, or null. A tight joint gives the placement
     // of its child, so a PlaceBody and a PlaceByConnectors of that child are refused.
@@ -90,7 +106,7 @@ internal static class JointTree
             var current = queue.Dequeue();
             if (current == ancestor)
                 return true;
-            foreach (var joint in joints.Where(joint => joint.ChildBodyId == current))
+            foreach (var joint in joints.Where(joint => joint.ChildBodyId == current && joint.State != JointRecord.Waiting))
             {
                 if (seen.Add(joint.ParentBodyId))
                     queue.Enqueue(joint.ParentBodyId);

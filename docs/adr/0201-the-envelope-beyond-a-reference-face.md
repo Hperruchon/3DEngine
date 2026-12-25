@@ -1,13 +1,13 @@
 ---
 id: 0201
 title: The query CheckEnvelope gives the largest extent of the taken bodies beyond a reference face, over the travel of a joint
-status: Accepted
+status: Amended
 topic: Kernel, queries, assembly
 date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0807']
 affects:
   - Design.Core/Queries/CheckEnvelopeQuery.cs
   - Design.Core/Queries/CheckEnvelopeQueryHandler.cs
@@ -49,6 +49,7 @@ The query reads the Document and changes nothing, so it needs no change of `Desi
    - A vertex that a slider moves is at a distance that is linear in the distance of the slider, so the ends give its largest
      value.
    Each step uses `+ - * /` and `sqrt` only, so each platform gives the same answer.
+   The answer names in `waitingJoints` each joint that waits at a moving body, because the check does not use it (ADR-0807 item 6).
 3. **The answer.** `extent` in millimetres; `bodyId`, the body that reaches it, or the reference body for an extent of 0;
    `value`, the value of the joint at which that body reaches it, or null for a body that does not move; `normal`, the outward
    normal of the reference; `jointId`; `taken`, the count of the taken bodies; and `excluded`, each live body with the role
@@ -86,3 +87,4 @@ the housing and the cable excluded, and gets the body and the turn that reach it
 - 2026-11-29 · TASK-0502 · Finding E265 of the codebase review of 2026-11-29: a body with the role `excluded` that moves with
   the joint is not taken and needs no solid (item 4), and a moving mesh body or body with a fault gets the code of the measure
   queries, `E-MESH-UNSUPPORTED` or `E-GEOM-BODY-FAULTED` (item 6).
+- 2026-12-25 · TASK-1626 · Amended by ADR-0807: the answer names the joints that wait.

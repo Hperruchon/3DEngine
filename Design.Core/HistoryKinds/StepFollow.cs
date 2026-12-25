@@ -63,6 +63,9 @@ internal sealed class StepFollow(Document document, RecordKinds kinds)
     public IReadOnlyList<RecordEdit> WithMakings(Command command, IReadOnlyList<RecordEdit> edits)
         => MakingFollow.With(document, kinds, command, edits);
 
+    // ADR-0807 item 4 (row S3.2, TASK-1626): what the step does to the motors, the springs and the transmissions of its joints.
+    public IReadOnlyList<RecordEdit> WithMechanics(IReadOnlyList<RecordEdit> edits) => MechanicsFollow.With(document, kinds, edits);
+
     // The tables of the step, before the log holds its command. The Document still has the state before the step.
     public void Remember(Command command, IReadOnlyList<RecordEdit> edits)
     {

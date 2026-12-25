@@ -14,4 +14,14 @@ public sealed record DataSheetRecord(
 
     // ADR-0610 item 3 (row B7.1, TASK-1216): the family of the sheets that a body can have as its process, for example a printer or a shop.
     public const string Process = "process";
+
+    // ADR-0807 items 1 to 4 (row S3.2, TASK-1626): the family of a bought part. Now it is the one of a motor. One sheet holds the mechanics and the
+    // electricity of a motor.
+    public const string Component = "component";
+
+    // The family of the sheets of a spring, on a pivot or on a slider.
+    public const string Spring = "spring";
+
+    // The family of the sheets of a transmission: its losses and its play.
+    public const string Transmission = "transmission";
 }

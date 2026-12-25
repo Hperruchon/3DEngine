@@ -287,7 +287,7 @@ public sealed class ObjectFileTests
             if (Asked("travel"))
             {
                 var travel = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
-                if (!travel.Free)
+                if (travel.Free != true)
                     lines.Add($"travel | contact at {(travel.Contact is { } at ? at.Distance != 0 ? Number(at.Distance) + " mm" : Number(Math.Atan2(at.Sin, at.Cos) * 180 / Math.PI) + " degrees" : "an unknown place")}");
             }
 
