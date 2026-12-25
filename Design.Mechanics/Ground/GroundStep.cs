@@ -31,6 +31,7 @@ public sealed class GroundStep
 
     // A friction or a twist below this part of its limit is only rounding.
     private const double PartOfLimit = 1e-6;
+    private const double SameNormal = 1e-9;
 
     // The limits of one step (sections 6.2 and 6.4). A landing and the way to it are two pieces.
     private const int MostHalvings = 3;
@@ -320,10 +321,19 @@ public sealed class GroundStep
     // load and its middle are right. A side force F through this middle and a twist T hold with each load that has this middle, when F + T / arm is at most
     // friction x N, and arm is the smallest distance from this middle to a place that can carry: one part of the friction takes F at each place, and the other
     // part grows with the distance and takes T. Above this limit, the spots decide the answer, and it is unknown. A face that slides with no twist, or one rim
-    // that turns around its centre, is not above it.
+    // that turns around its centre, is not above it. This is proved for one part on floors that move as one body and that have one normal. When this part, or
+    // a part that joints link to it, also touches at another place, a friction on any of them gives no number.
     private bool HasUnknownTwist(int point, Touching closed, List<Row> rows, double[] pushes, ContactState[] contacts, double time, BodyMotion[][] bodies, double none)
     {
-        int[] face = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i] && points[i].Of == points[point].Of && points[i].Plane == points[point].Plane)];
+        var (shape, normal) = (points[point], shapes.At(point, GroundShapes.Lowest, time, bodies).Normal);
+        int[] linked = [.. Enumerable.Range(0, points.Length).Where(i => closed.Closed[i] && points[i].Of.Group == shape.Of.Group)];
+        int[] face = [.. linked.Where(i => points[i].Of == shape.Of && points[i].Plane.On == shape.Plane.On && points[i].Plane.Motion == shape.Plane.Motion
+            && (shapes.At(i, GroundShapes.Lowest, time, bodies).Normal - normal).Length() <= SameNormal)];
+        if (face.Length < linked.Length)
+        {
+            var all = Enumerable.Range(0, rows.Count).Where(row => rows[row].Point is { } i && linked.Contains(i)).ToLookup(row => rows[row].IsNormal, row => Math.Abs(pushes[row]));
+            return all[false].Any(push => push > PartOfLimit * all[true].Sum() + none);
+        }
         var own = Enumerable.Range(0, rows.Count).Where(row => rows[row].Point is { } i && face.Contains(i)).ToLookup(row => rows[row].IsNormal);
         var load = own[true].Sum(row => pushes[row]);
         if (load <= none)
@@ -343,7 +353,7 @@ public sealed class GroundStep
             (near, far) = (Math.Min(near, Math.Abs(radius - away)), Math.Max(far, radius + away));
             (least, most) = (Math.Min(least, points[i].Friction), Math.Max(most, points[i].Friction));
         }
-        var (limit, turn) = (least * load, Math.Abs(twist.Dot(shapes.At(point, GroundShapes.Lowest, time, bodies).Normal)));
+        var (limit, turn) = (least * load, Math.Abs(twist.Dot(normal)));
         if (most <= 0 || (least == most && turn <= PartOfLimit * limit * far))
             return false;
         // At the limit, the twist is known only when each place has the same distance to the middle.

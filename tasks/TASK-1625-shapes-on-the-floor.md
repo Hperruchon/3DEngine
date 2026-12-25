@@ -59,7 +59,7 @@ A rim touches a plane at its true lowest point, or at the spots of its whole cir
 - [x] GND-05, 06, 08, 10 and 42 have each answer. The whole times and 64 directions run in `eng/long-cases`.
 - [x] Two judges: a disc that rolls on a circle has a formula. For random cylinders, the pushes at the rims explain the change of the two momenta.
 - [x] Five planted faults each make a test fail.
-- [ ] Another agent reviewed the range.
+- [x] Another agent reviewed the range.
 
 ## Progress
 
@@ -69,6 +69,8 @@ A rim touches a plane at its true lowest point, or at the spots of its whole cir
 - 2026-12-25: the review found one high and two low findings. High: a flat end that turns while it slides gave a settled number that the choice of the spots decided
   (up to 0.115 mm wrong), and a side force with a twist held up to 7 % too much. `GroundRun` now gives no number there. This includes two rims of one end. Low: the gap of
   an open rim is measured again after the correction. Low: the energy of a disc that wobbles, one line in the sheet.
+- 2026-12-25: the second look closed the high finding and found a medium one: two feet of one part on two frictions. All floors with one normal now count together,
+  and two linked parts with a friction give no number. Open, from S7.2: a block that turns while it slides has the same doubt about its four corners.
 
 ## Outcome
 Status: Active

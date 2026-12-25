@@ -183,6 +183,39 @@ public class GroundShapeTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.Equal(force * 0.0004 / 2, run.Numbers![0], 1e-5);
     }
 
+    // Two round feet of one part, on two pieces of floor with two frictions. The floor speeds up. Another load on the same rims lets the part slide at 1.32 m/s2.
+    [Theory]
+    [InlineData(0.5, true)]
+    [InlineData(1.354, false)]
+    public void Two_Feet_On_Two_Frictions_Give_No_Number_Near_The_Limit(double faster, bool isKnown)
+    {
+        BodyMotion Moves(double time) => new(new(faster * time * time / 2, 0, 0), NoTurn, new(faster * time, 0, 0), default);
+        Func<double, BodyMotion> motion = Moves;
+        GroundPoint Foot(double x, double friction) => new($"foot {x}", new(0, 0), new(x, 0, -0.002), 0.0315, new(null, new(x, 0, 0), new(0, 0, 1), motion), friction, ValueState.Standard, new(0, 0, 1));
+        var part = new GroundStep([new(Alone(Solid(0.1, new(0.137, 0.063, 0.004)), new(0, 0, 0.002), NoTurn), true)], [Foot(-0.0297, 0.074), Foot(0.0447, 0.254)], []);
+        var run = GroundRun.Of(part, part.Start([[]]), 0.02, 0.02, [1e-5], (piece, numbers) => numbers[0] = Place(piece.End).X);
+        Assert.Equal((isKnown ? null : MotionFault.Twist, isKnown), (run.Fault, run.Numbers is not null));
+        if (isKnown)
+            Assert.Equal(faster * 0.0004 / 2, run.Numbers![0], 1e-5);
+    }
+
+    // A slider links two flat feet, and nobody knows which foot carries. They stand with a number. A floor that speeds up needs friction, and gives none.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(0.5, false)]
+    public void Two_Linked_Flat_Feet_With_A_Friction_Give_No_Number(double faster, bool isKnown)
+    {
+        var plane = Floor with { Motion = time => new(new(0, faster * time * time / 2, 0), NoTurn, new(0, faster * time, 0), default) };
+        var foot = new LinkedPart(Solid(0.1, new(0.04, 0.04, 0.01)), ValueState.Standard);
+        // The axis z of the joint lies along the X axis of the feet.
+        var along = new UnitQuaternion(Math.Sqrt(0.5), 0, Math.Sqrt(0.5), 0);
+        var feet = new LinkedParts([foot, foot], [new("slider", JointKind.Slider, 0, 1, new(default, along), new(default, along))], 0, new(new(0, 0, 0.005), NoTurn), Weight);
+        GroundPoint Rim(int of) => new($"foot {of}", new(0, of), new(0, 0, -0.005), 0.02, plane, 0.3, ValueState.Standard, new(0, 0, 1));
+        var motion = new GroundStep([new(feet, true)], [Rim(0), Rim(1)], [new(0, 0, 0, null, ValueState.Standard)]);
+        var run = GroundRun.Of(motion, motion.Start([[0.1]]), 0.02, 0.02, [1e-5], (piece, numbers) => numbers[0] = Place(piece.End).Y);
+        Assert.Equal((isKnown ? null : MotionFault.Twist, isKnown), (run.Fault, run.Numbers is not null));
+    }
+
     // The slope goes along a spot of the rim, between two of them, and in directions that have nothing to do with them.
     // The program eng/long-cases tries 64 directions.
     [Theory]
