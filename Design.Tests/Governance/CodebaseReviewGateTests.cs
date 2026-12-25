@@ -393,6 +393,9 @@ public class CodebaseReviewGateTests
     private static readonly Regex ProductPhase = new(
         @"^(?:(?:[RKV]\d+|P(?!0\.)\d+)(?:[a-z]\d*|\.\d+)?|[BS]\d+\.[1-9]\d*)$", RegexOptions.Compiled);
 
+    // The phases that never count. Another form that is no product phase, for example S8.1a, is a fault.
+    private static readonly Regex KnownPhase = new(@"^(?:governance|P0\.\d+|[BS]\d+\.0)$", RegexOptions.Compiled);
+
     internal static bool IsProductPhase(string phase) => ProductPhase.IsMatch(phase);
 
     // Finding T147 of the codebase review of 2026-11-06 (c) (TASK-0231): the expression read a letter after the number, and
@@ -569,6 +572,8 @@ public class CodebaseReviewGateTests
 
             var task = Regex.Match(entry.Groups["rest"].Value, @"TASK-(\d{4})\)\s*$").Groups[1].Value;
             var phase = phaseOfTask(task);
+            if (!KnownPhase.IsMatch(headingPhase) && !ProductPhase.IsMatch(headingPhase))
+                yield return $"v{version.Item1}.{version.Item2:00}: the heading gives the phase {headingPhase}, and the counter does not know this form";
             if (headingPhase != phase)
                 yield return $"v{version.Item1}.{version.Item2:00}: the heading gives the phase {headingPhase}, and the task file of TASK-{task} gives {phase ?? "none"}";
         }
@@ -598,6 +603,10 @@ public class CodebaseReviewGateTests
         Assert.Contains(PhaseProblems((0, 10), ledger, id => phases.GetValueOrDefault(id)), problem => problem.Contains("the heading gives the phase K0a", StringComparison.Ordinal));
         Assert.Empty(PhaseProblems((0, 10), ledger.Replace("K0a", "P0.41", StringComparison.Ordinal), id => phases.GetValueOrDefault(id)));
     }
+
+    [Fact]
+    public void A_Phase_With_An_Unknown_Form_Is_A_Problem()
+        => Assert.Contains(PhaseProblems((0, 10), "## v0.11 — An entry (S8.1a, TASK-0002)\n", _ => "S8.1a"), problem => problem.Contains("does not know this form", StringComparison.Ordinal));
 
     // The forms of finding T93: a third item in the parenthesis, a point after it, and no space.
     [Theory]

@@ -81,7 +81,8 @@ ADR-0614 is in force.
 - "Waiting for the owner", the mirrored STL files: `docs/fr/ou-on-en-est.md`. The register has 14 entries of 15, so it gets no entry.
 - K29, R42 with R44, and P24: three rows of `docs/limits.md`.
 - The changed probe needs the phone: `docs/templates.md`, section 4.
-- K14.0, K14, R24, K22 and P22b need nothing: rows of `docs/design/order.md` replace them, or K29 above holds them.
+- P22b, the inertia in the URDF file: one row of `docs/limits.md`.
+- K14.0, K14, R24 and K22 need nothing: rows of `docs/design/order.md` replace them, or K29 above holds them.
 
 ## Outcome
 Status: Active
@@ -90,4 +91,4 @@ Status: Active
 Mechanical: the links, the gates, the index. Two injected faults in the review gate, on the real ledger.
 Judgement: what was open only in the roadmap.
 Weakest: the sheets still name the removed files; `docs/design/README.md` says that these names are old.
-Self-review: the diff was read. A review by another agent follows.
+Self-review: the diff was read. Another agent reviewed the diff: one medium and three low findings, all corrected (the lane of a session with no lane, a phase with an unknown form, the inertia limit, row B8.3).

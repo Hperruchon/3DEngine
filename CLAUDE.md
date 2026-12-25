@@ -36,8 +36,8 @@ A session starts in this order:
 1. Read this file.
 2. Read the last entry in `docs/CURRENT-STATE.md`. It is the authority for "does X exist".
 3. Take your lane: `node eng/lane/lane.js take B`. The lanes are B, B2, S and S2. Then take the first row of your lane that
-   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane runs
-   `node eng/lane/lane.js next B` or `next S`, and takes the row that the tool prints.
+   `docs/design/order.md`, section 2, permits. `node eng/lane/lane.js next B` prints it. A session with no lane takes a
+   free lane first: `node eng/lane/lane.js take <lane>`. If no lane is free, it takes no row.
 4. Read the ADRs in `governed-by` of that task. Do not read the other ADRs.
 5. Read `docs/CHARTER.md` and `docs/limits.md` when you do not know if a request is in scope.
 

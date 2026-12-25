@@ -126,6 +126,7 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
 |---|---|---|
 | The check of a travel or of an envelope takes no closed mesh body (ADR-0207). | No measure needs it. The calculation of the plan takes its place. | When a measure needs it |
 | No edit of a value before the accept, and no list of the steps of undo (ADR-0214 item 7). | No row asks for them. | When the owner asks |
+| The URDF export writes no inertia of a link. | No person needs that file in another program now. | When a person needs it |
 | No record of a run of an external program. | No run needs one now. | When a real run needs a record |
 | Saved views | No object needs them before the instructions for the assembly. | At the milestone of the instructions |
 | Turned shapes: the revolve of a sketch | The estimate is 40 to 65 evenings (row K7). No box and no tool needs it now. | At the end of the boxes and the tools |
