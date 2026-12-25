@@ -26,7 +26,7 @@ internal sealed class CircuitIsland
     private readonly double[] step;
     private readonly int unknowns;
 
-    // No load gives energy, so no load gets more than the sum of the sources.
+    // Only a source and a motor that turns give energy, so no load gets more than the sum of their voltages.
     private readonly double highest;
 
     // False: conductors and sources of 0 ohm ask for two different voltages at one place, so the current has no limit.
@@ -38,7 +38,7 @@ internal sealed class CircuitIsland
         wires = [.. Enumerable.Range(0, circuit.Conductors.Count).Where(i => islands[circuit.Conductors[i].A] == name)];
         sources = [.. Enumerable.Range(0, circuit.Sources.Count).Where(i => islands[circuit.Sources[i].Plus] == name)];
         loads = [.. Enumerable.Range(0, circuit.Loads.Count).Where(i => inLoop[i] && islands[circuit.Loads[i].Plus] == name)];
-        highest = sources.Sum(i => circuit.Sources[i].Volts);
+        highest = sources.Sum(i => circuit.Sources[i].Volts) + loads.Sum(i => circuit.Loads[i].BackVolts);
         group = [.. Enumerable.Range(0, circuit.Nets)];
         step = new double[circuit.Nets];
         foreach (var i in wires)
@@ -50,11 +50,11 @@ internal sealed class CircuitIsland
 
         var zero = circuit.Sources[sources[0]].Minus;
         var (known, shift) = (group[zero], step[zero]);
+        var order = FromTheNearest(known);
+        unknowns = order.Count - 1;
         var numbers = new int[circuit.Nets];
-        for (var net = 0; net < circuit.Nets; net++)
-            if (islands[net] == name && group[net] == net && net != known)
-                numbers[net] = unknowns++;
-        numbers[known] = unknowns;
+        for (var i = 0; i < order.Count; i++)
+            numbers[order[i]] = unknowns - i;
         for (var net = 0; net < circuit.Nets; net++)
         {
             if (group[net] == known)
@@ -64,7 +64,7 @@ internal sealed class CircuitIsland
     }
 
     // Writes the numbers of its nets, conductors and sources when it gives Solved, and nothing in the other states.
-    public CircuitState Solve(double?[] volts, double?[] wireAmps, double?[] sourceAmps)
+    public CircuitState Solve(double?[] volts, double?[] wireAmps, double?[] sourceAmps, bool onlyFirst)
     {
         if (!possible)
             return CircuitState.Collapse;
@@ -78,7 +78,7 @@ internal sealed class CircuitIsland
                 Add(matrix, right, source.Plus, source.Minus, 1 / source.Ohm, -source.Volts / source.Ohm);
         foreach (var load in loads.Select(i => circuit.Loads[i]))
             if (load.Kind != LoadKind.Watts)
-                Add(matrix, right, load.Plus, load.Minus, load.Kind == LoadKind.Ohm ? 1 / load.Amount : 0, load.Kind == LoadKind.Amps ? load.Amount : 0);
+                Add(matrix, right, load.Plus, load.Minus, load.Kind == LoadKind.Ohm ? 1 / load.Amount : 0, load.Kind == LoadKind.Ohm ? -load.BackVolts / load.Amount : load.Amount);
         var stiffness = Eliminate((double[,])matrix.Clone(), (double[])right.Clone(), i => Rounding * matrix[i, i]);
         if (stiffness is null)
             return CircuitState.Collapse;
@@ -106,7 +106,7 @@ internal sealed class CircuitIsland
             if (!settled)
                 continue;
             // A card cannot draw its current with no voltage, or with its two pins exchanged.
-            if (loads.Select(i => circuit.Loads[i]).Any(load => load is { Kind: LoadKind.Amps, Amount: > 0 } && !(Of(load) > 0)))
+            if (loads.Where(i => i == 0 || !onlyFirst).Select(i => circuit.Loads[i]).Any(load => load is { Kind: LoadKind.Amps, Amount: > 0 } && !(Of(load) > 0)))
                 return CircuitState.Collapse;
             foreach (var net in wires.SelectMany(i => new[] { circuit.Conductors[i].A, circuit.Conductors[i].B })
                 .Concat(sources.SelectMany(i => new[] { circuit.Sources[i].Plus, circuit.Sources[i].Minus }))
@@ -116,6 +116,30 @@ internal sealed class CircuitIsland
             return CircuitState.Solved;
         }
         return CircuitState.NotSettled;
+    }
+
+    // The groups in the order of their distance from 0 V. The elimination goes from the farthest one: a machine is a tree with few loops, and
+    // the end of a branch has one neighbour, so the matrix gets almost no new number.
+    private List<int> FromTheNearest(int known)
+    {
+        var next = new List<int>[circuit.Nets];
+        foreach (var (a, b) in wires.Select(i => (circuit.Conductors[i].A, circuit.Conductors[i].B))
+            .Concat(sources.Select(i => (circuit.Sources[i].Plus, circuit.Sources[i].Minus))).Concat(loads.Select(i => (circuit.Loads[i].Plus, circuit.Loads[i].Minus))))
+        {
+            (next[group[a]] ??= []).Add(group[b]);
+            (next[group[b]] ??= []).Add(group[a]);
+        }
+        List<int> order = [known];
+        var seen = new bool[circuit.Nets];
+        seen[known] = true;
+        for (var i = 0; i < order.Count; i++)
+            foreach (var other in next[order[i]] ?? [])
+                if (!seen[other])
+                {
+                    seen[other] = true;
+                    order.Add(other);
+                }
+        return order;
     }
 
     // The voltage of a becomes the voltage of b plus volts. False: the circuit already gives another number.
@@ -171,10 +195,11 @@ internal sealed class CircuitIsland
                 return null;
             for (var row = i + 1; row < size; row++)
             {
-                var part = matrix[row, i] / pivots[i];
+                // Only the upper half: the lower one is equal.
+                var part = matrix[i, row] / pivots[i];
                 if (part == 0)
                     continue;
-                for (var column = i + 1; column < size; column++)
+                for (var column = row; column < size; column++)
                     matrix[row, column] -= part * matrix[i, column];
                 right[row] -= part * right[i];
             }
@@ -209,7 +234,7 @@ internal sealed class CircuitIsland
         foreach (var load in loads.Select(i => circuit.Loads[i]))
         {
             var across = volts[load.Plus]!.Value - volts[load.Minus]!.Value;
-            Flow(load.Plus, load.Minus, load.Kind switch { LoadKind.Ohm => across / load.Amount, LoadKind.Amps => load.Amount, _ => load.Amount > 0 ? load.Amount / across : 0 });
+            Flow(load.Plus, load.Minus, load.Kind switch { LoadKind.Ohm => (across - load.BackVolts) / load.Amount, LoadKind.Amps => load.Amount, _ => load.Amount > 0 ? load.Amount / across : 0 });
         }
         foreach (var i in wires)
             if (circuit.Conductors[i] is { Ohm: > 0 } wire)

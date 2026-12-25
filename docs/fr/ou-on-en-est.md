@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.663.
+Mis à jour le 25 décembre 2026, à la version v0.664.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -21,7 +21,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Aucun calcul de l'app ne l'utilise encore ; le premier sera celui des jeux (B1.2). Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Le contrôle des jeux entre faces plates est le premier à lire ses mots et ses limites. Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Il ne calcule encore rien |
-| Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
+| Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Il donne un avis pour chaque moteur et chaque fil, avec la batterie pleine ou vide et un ou plusieurs moteurs bloqués. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Notre calcul des pièces minces | Commencé : de combien une tige plie, et si elle force trop, avec un minimum et un maximum. Rien ne se voit encore dans l'app. Le cran du couvercle vient ensuite |
 | Notre calcul de l'électricité | Sa place est prête. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Notre calcul des pièces minces | Deux morceaux sont prêts : une tige qui plie, et le cran du couvercle. Le calcul dit si le couvercle tombe, si tu l'ouvres à la main et si les bras tiennent. Rien ne se voit encore dans l'app : il faut d'abord dessiner le cran (B5.5) |

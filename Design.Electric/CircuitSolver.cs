@@ -5,10 +5,13 @@ namespace Design.Electric;
 // real circuit has.
 public static class CircuitSolver
 {
-    public static CircuitSolution Solve(Circuit circuit)
+    public static CircuitSolution Solve(Circuit circuit) => Solve(circuit, false);
+
+    // OnlyFirst: a question about the first load. Each other load then keeps its current, also when its own voltage falls to 0 or below.
+    internal static CircuitSolution Solve(Circuit circuit, bool onlyFirst)
     {
         Check(circuit);
-        var inLoop = CircuitGraph.LoadsInALoopWithASource(circuit);
+        var inLoop = CircuitGraph.InALoopWithASource(circuit).Loads;
         var wires = circuit.Conductors.Select(wire => (wire.A, wire.B));
         var joined = CircuitGraph.Groups(circuit.Nets, wires);
         var plusNets = circuit.Sources.Select(source => joined[source.Plus]).ToHashSet();
@@ -23,7 +26,7 @@ public static class CircuitSolver
         var sources = new CircuitState[circuit.Sources.Count];
         foreach (var island in circuit.Sources.Select(source => islands[source.Plus]).Distinct())
         {
-            var state = new CircuitIsland(circuit, island, islands, inLoop).Solve(volts, wireAmps, sourceAmps);
+            var state = new CircuitIsland(circuit, island, islands, inLoop).Solve(volts, wireAmps, sourceAmps, onlyFirst);
             for (var i = 0; i < states.Length; i++)
                 if (inLoop[i] && islands[circuit.Loads[i].Plus] == island)
                     states[i] = state;
@@ -41,7 +44,7 @@ public static class CircuitSolver
         bool Number(double number) => double.IsFinite(number) && number >= 0;
         if (!circuit.Conductors.All(wire => Net(wire.A) && Net(wire.B) && Number(wire.Ohm))
             || !circuit.Sources.All(source => Net(source.Plus) && Net(source.Minus) && Number(source.Volts) && Number(source.Ohm))
-            || !circuit.Loads.All(load => Net(load.Plus) && Net(load.Minus) && Number(load.Amount) && (load.Kind != LoadKind.Ohm || load.Amount > 0)))
+            || !circuit.Loads.All(load => Net(load.Plus) && Net(load.Minus) && Number(load.Amount) && Number(load.BackVolts) && (load.Kind != LoadKind.Ohm || load.Amount > 0)))
             throw new ArgumentException("An element names a net that does not exist, or its number is negative, not finite, or a load of 0 ohm.");
     }
 }

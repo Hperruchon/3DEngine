@@ -86,6 +86,7 @@ row that left is never used again.
 - P0.288 — One class for each step that makes a shape, so a missing part does not compile. v0.661, TASK-1203, ADR-0602.
 - S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
 - B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
+- S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
 
 ## Track 0 — Foundations
 
@@ -543,7 +544,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
 | S5.1 | Decision and empty module `Design.Electric`. Done at v0.655 (TASK-0802). | step 7, electronics |
 | S5.2 | Solver. Done at v0.659 (TASK-0803). | step 7, electronics |
-| S5.3 | Models, sign rule, missing number. | step 7, electronics |
+| S5.3 | Models, sign rule, missing number. Done at v0.664 (TASK-0804). | step 7, electronics |
 | S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
 | S5.5 | Saved data 1: sheet and component. One sheet for a motor, shared with S3.2. | step 7, electronics |
 | S5.6 | Saved data 2: connections, nets, `CheckElectric`. | step 7, electronics |

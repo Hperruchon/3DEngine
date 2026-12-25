@@ -21,16 +21,16 @@ internal static class CircuitGraph
         return [.. Enumerable.Range(0, nets).Select(Root)];
     }
 
-    // True for a load that is in a loop with a source. Only such a load can have a current: two motors whose common minus wire is absent
+    // True for a load and for a conductor that are in a loop with a source. Only these can have a current: two motors with no common minus wire
     // are in a loop, but this loop has no source. The method cuts the circuit at each net that alone holds two parts together
     // (Hopcroft and Tarjan). Each part then has a loop through any two of its elements.
-    public static bool[] LoadsInALoopWithASource(Circuit circuit)
+    public static (bool[] Loads, bool[] Conductors) InALoopWithASource(Circuit circuit)
     {
         var elements = circuit.Loads.Select(load => (A: load.Plus, B: load.Minus))
             .Concat(circuit.Sources.Select(source => (A: source.Plus, B: source.Minus)))
             .Concat(circuit.Conductors.Select(wire => (A: wire.A, B: wire.B))).ToArray();
-        var loads = circuit.Loads.Count;
-        bool IsSource(int element) => element >= loads && element < loads + circuit.Sources.Count;
+        var (loads, others) = (circuit.Loads.Count, circuit.Loads.Count + circuit.Sources.Count);
+        bool IsSource(int element) => element >= loads && element < others;
         var at = Enumerable.Range(0, circuit.Nets).Select(_ => new List<int>()).ToArray();
         for (var i = 0; i < elements.Length; i++)
         {
@@ -38,7 +38,7 @@ internal static class CircuitGraph
             at[elements[i].B].Add(i);
         }
 
-        var found = new bool[loads];
+        var found = new bool[elements.Length];
         var order = new int[circuit.Nets];
         var lowest = new int[circuit.Nets];
         var path = new Stack<int>();
@@ -66,13 +66,13 @@ internal static class CircuitGraph
                     part.Add(path.Pop());
                 while (part[^1] != element);
                 if (part.Any(IsSource))
-                    foreach (var load in part.Where(one => one < loads))
-                        found[load] = true;
+                    foreach (var one in part)
+                        found[one] = true;
             }
         }
         for (var net = 0; net < circuit.Nets; net++)
             if (order[net] == 0)
                 Visit(net, -1);
-        return found;
+        return (found[..loads], found[others..]);
     }
 }

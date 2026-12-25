@@ -10,8 +10,9 @@ public readonly record struct Conductor(int A, int B, double Ohm);
 // A battery or a supply: its open voltage and its own resistance. 0 ohm holds the voltage at each current.
 public readonly record struct Source(int Plus, int Minus, double Volts, double Ohm);
 
-// What takes the current. A blocked motor is a resistance. A card takes a constant current or a constant power.
-public readonly record struct Load(int Plus, int Minus, LoadKind Kind, double Amount);
+// What takes the current. A blocked motor is a resistance. A card takes a constant current or a constant power. A motor that turns is a
+// resistance with a voltage of its own: its current is (voltage - BackVolts) / ohm, and it gives current back when it goes too fast.
+public readonly record struct Load(int Plus, int Minus, LoadKind Kind, double Amount, double BackVolts = 0);
 
 public enum LoadKind
 {
