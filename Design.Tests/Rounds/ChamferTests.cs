@@ -18,6 +18,7 @@ using Design.Kernel;
 using Design.Tests.Geometry;
 using Design.Tests.Governance;
 using Design.Tests.Queries.PlantedFaults;
+using static Design.Tests.Rounds.EdgeCases;
 
 namespace Design.Tests.Rounds;
 
@@ -25,27 +26,6 @@ namespace Design.Tests.Rounds;
 // kernel and from the triangles of the backend.
 public sealed class ChamferTests
 {
-    private static JsonNode Case(string id)
-        => new[] { "chamfer.json", "corners.json", "refusals.json" }.SelectMany(file => JsonNode.Parse(RepositoryFiles.Read("Design.Tests", "Rounds", "Cases", file))!["cases"]!.AsArray()).Single(item => (string)item!["id"]! == id)!;
-
-    private static readonly double Tolerance = (double)JsonNode.Parse(RepositoryFiles.Read("Design.Tests", "Rounds", "Cases", "conventions.json"))!["tolerance"]!["volume"]!;
-
-    private static string Face(Guid feature, string element, Guid? item = null) => $"face:{feature}:{element}{(item is { } id ? ":" + id : "")}";
-
-    // The list of the case, "+y/+z", as the command takes it.
-    private static string Edges(Guid box, JsonNode edges)
-        => string.Join('|', edges.AsArray().Select(edge => string.Join(',', ((string)edge!).Split('/').Select(face => Face(box, face)))));
-
-    private static async Task<double> Volume(DocumentSession session, Guid body)
-    {
-        var exact = await session.Read((document, _) => KernelProjection.Of(SectionView.Live(document), body).Solid!.Volume());
-        var mesh = await session.Query<Tessellation>(new GetTessellationQuery { BodyId = body });
-        Assert.Equal(exact.ToDouble(), ManifoldTessellationTests.SignedVolume(mesh.Result!), 6);
-        return exact.ToDouble();
-    }
-
-    private static Task<Guid> Box(PlantedObjects objects) => objects.Made(new CreateBoxCommand { SizeX = 100, SizeY = 60, SizeZ = 30 });
-
     // RND-1, 2 and 4, and the corners with two and three edges of RND-25 and RND-53. The planted errors give another volume.
     [NativeManifoldTheory]
     [InlineData("RND-1")]
@@ -75,7 +55,7 @@ public sealed class ChamferTests
         var faces = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces;
         if (expected["faces"] is { } count)
             Assert.Equal((int)count["flat"]!, faces.Count);
-        Assert.Equal(step["edges"]!.AsArray().Count, faces.Count(face => face.Reference.FeatureId == body && face.Reference.Element == FlatCut.Element && face.Reference.ItemId is not null && face.Normal is not null));
+        Assert.Equal(step["edges"]!.AsArray().Count, faces.Count(face => face.Reference.FeatureId == body && face.Reference.Element == "chamfer" && face.Reference.ItemId is not null && face.Normal is not null));
     }
 
     // RND-3: the cut follows a new size of the box, undo, redo, and a save with an open.
@@ -117,12 +97,6 @@ public sealed class ChamferTests
         }
     }
 
-    private static async Task Applied(DocumentSession session, Command command)
-    {
-        var result = await session.Apply(command);
-        Assert.True(result.Status == CommandStatus.Applied, $"{command.Name}: {result.Error?.Code} {result.Error?.Message}");
-    }
-
     // The refusals of a chamfer on the box: too large, exactly the face, and a size that is no length.
     [NativeManifoldTheory]
     [InlineData("RND-49")]
@@ -154,12 +128,6 @@ public sealed class ChamferTests
         Assert.Equal((CommandStatus.Rejected, code), (result.Status, result.Error?.Code));
         Assert.Equal(before, await objects.Session.Read((document, _) => (document.Version, document.Bodies.Single(record => record.Handle.Id == body))));
     }
-
-    // The bodies of a sketch in the cases, each with the two faces of the edge of its case: a triangle, a contour with an inside corner, and a
-    // contour with an arc. Side k goes from the point k to the next one.
-    private static readonly (double X, double Y)[] Triangle = [(0, 0), (40, 0), (0, 30)];
-    private static readonly (double X, double Y)[] Bracket = [(0, 0), (40, 0), (40, 20), (20, 20), (20, 40), (0, 40)];
-    private static readonly (double X, double Y)[] WithArc = [(0, 0), (40, 0), (40, 25), (35, 30), (0, 30)];
 
     [NativeManifoldTheory]
     [InlineData("RND-42", 0, null)]
@@ -208,25 +176,6 @@ public sealed class ChamferTests
         var (turned, faces) = await Extruded(objects, [Turned(0, 0), Turned(43.7, 0), Turned(43.7, 21.3), Turned(0, 21.3)], 10, -1);
         cut = await objects.Made(new ChamferEdgesCommand { BodyId = turned, Edges = $"{Face(turned, "side", faces[0])},{Face(turned, "end")}", Size = 3 });
         Assert.Equal((43.7 * 21.3 * 10) - (4.5 * 43.7), await Volume(objects.Session, cut), 6);
-    }
-
-    private static async Task<(Guid Body, Guid[] Sides)> Extruded(PlantedObjects objects, (double X, double Y)[] corners, double height, int arc, double centreX = 35, double centreY = 25)
-    {
-        var sketch = await objects.Made(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
-        Task<Guid> Point(double x, double y) => objects.Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId");
-        var points = new Guid[corners.Length];
-        for (var i = 0; i < points.Length; i++)
-            points[i] = await Point(corners[i].X, corners[i].Y);
-        var sides = new Guid[corners.Length];
-        for (var i = 0; i < points.Length; i++)
-        {
-            var (from, to) = (points[i], points[(i + 1) % points.Length]);
-            sides[i] = i == arc
-                ? await objects.Made(new AddSketchArcCommand { SketchId = sketch, CenterPointId = await Point(centreX, centreY), StartPointId = from, EndPointId = to }, "arcId")
-                : await objects.Made(new AddSketchLineCommand { SketchId = sketch, StartPointId = from, EndPointId = to }, "lineId");
-        }
-
-        return (await objects.Made(new ExtrudeCommand { SketchId = sketch, Distance = height }), sides);
     }
 
     // RND-47 and RND-48: the rim of a cylinder, and a body of an STL file.
@@ -381,7 +330,7 @@ public sealed class ChamferTests
     {
         using var objects = new PlantedObjects();
         var torus = await objects.Made(new CreateTorusCommand { Radius = 30, TubeRadius = 10 });
-        Assert.True(await objects.Session.Read((document, _) => FlatCut.Curved(KernelWalk.Of(SectionView.Live(document)), torus)(new FaceTag(torus, "surface"))));
+        Assert.True(await objects.Session.Read((document, _) => EdgeCut.Curved(KernelWalk.Of(SectionView.Live(document)), torus)(new FaceTag(torus, "surface"))));
     }
 
     // The faces of a turned sketch are not exact numbers. The cut has its volume, on a placed body too, and the body keeps its name.

@@ -38,8 +38,11 @@ internal static class CutMass
     internal sealed record Tool(Vector3R Base, Vector3R Axis, Rational Radius, Kind Kind, Guid Feature, FaceTag Side);
 
     // The tool that a step takes away from its first body. Has reads no solid of the first body and is true when the step can take one; Tool
-    // gives it, or null.
-    internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool);
+    // gives it, or null. Corners, for a step that rounds edges, gives the matter that each round takes away, or null.
+    internal sealed record Removal(Func<Document, bool> Has, Func<Document, FeatureGraph, Tool?> Tool, Func<Document, FeatureGraph, IReadOnlyList<Corner>?>? Corners = null);
+
+    // ADR-0304 item 6 (row B3.2, TASK-0666): the matter that one round takes away, outside its true circle: the volume and the centre.
+    internal sealed record Corner(double Volume, Vector3R Centre);
 
     // Item 20: a radius α + β s on the part [Low, High] of the line of a group.
     private readonly record struct Linear(Rational Low, Rational High, Rational Alpha, Rational Beta)
@@ -59,15 +62,16 @@ internal static class CutMass
         IReadOnlyList<Band> Bands, IReadOnlyList<FaceTag> Ties);
 
     // The volume and the centre of the first body, the groups of the Subtract steps, in the place of the step of the walk,
-    // and, for a first body of one curved command, its radius along the line of its group and the tag of its side.
-    private sealed record Cut(double Volume, Vector3R Centre, IReadOnlyList<Group> Groups, Linear? First = null, FaceTag? FirstSide = null);
+    // and, for a first body of one curved command, its radius along the line of its group and the tag of its side. Rounded is true when the
+    // volume and the centre have a round in them.
+    private sealed record Cut(double Volume, Vector3R Centre, IReadOnlyList<Group> Groups, Linear? First = null, FaceTag? FirstSide = null, bool Rounded = false);
 
     // The mass of the curve of the body, or null when its chain has no Subtract of a curved tool or has no closed form.
     public static MassProperties? Of(Document document, Guid body)
     {
         ArgumentNullException.ThrowIfNull(document);
         var graph = FeatureGraph.Of(document);
-        if (!HasTool(document, graph, body) || Walk(document, graph, body) is not { Groups.Count: > 0 } cut)
+        if (!HasTool(document, graph, body) || Walk(document, graph, body) is not { } cut || (cut.Groups.Count == 0 && !cut.Rounded))
             return null;
         var removed = cut.Groups.Sum(group => group.Volume);
         var volume = cut.Volume - removed;
@@ -173,7 +177,7 @@ internal static class CutMass
             return null;
         var step = graph.Step(handle)!;
         BodyPlacement? given = step.Chain == ChainPart.Moves ? BodyPlacement.Identity
-            : step.Removal?.Tool(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
+            : step.Removal is { Corners: not null } || step.Removal?.Tool(document, graph) is not null ? graph.Placement(step.Operands[0], graph.Order(step.Command.CommandId))
             : null;
         var now = graph.Placement(handle);
         if (given is not { } from || from == now)
@@ -199,10 +203,23 @@ internal static class CutMass
             return null;
         if (step.Move is { } move)
             return move.Known && Walk(document, graph, step.Operands[0]) is { } moved ? Mapped(moved, move.Point, move.Direction) : null;
+        if (step.Removal?.Corners is { } corners)
+            return Walk(document, graph, step.Operands[0]) is { Groups.Count: 0 } sharp && corners(document, graph) is { } rounds ? Rounded(sharp, rounds) : null;
         // ADR-0198 item 7: a Hole removes its tool from its body, as a Subtract of a cylinder does.
         if (step.Removal?.Tool(document, graph) is { } tool)
-            return Walk(document, graph, step.Operands[0]) is { } before ? Remove(before, tool, () => KernelProjection.Of(document, step.Operands[0]).Solid) : null;
+            return Walk(document, graph, step.Operands[0]) is { Rounded: false } before ? Remove(before, tool, () => KernelProjection.Of(document, step.Operands[0]).Solid) : null;
         return First(document, handle);
+    }
+
+    // ADR-0304 item 6: a body of plane faces, or one with earlier rounds, less the matter outside the true circles. Two rounds never share matter. A
+    // tool of revolution after a round has no closed form here: it can go through the round face, whose facets are not its curve.
+    private static Cut Rounded(Cut sharp, IReadOnlyList<Corner> rounds)
+    {
+        var volume = sharp.Volume - rounds.Sum(round => round.Volume);
+        var moment = sharp.Centre * Rational.FromDouble(sharp.Volume);
+        foreach (var round in rounds)
+            moment -= round.Centre * Rational.FromDouble(round.Volume);
+        return sharp with { Volume = volume, Centre = moment * (Rational.One / Rational.FromDouble(volume)), Rounded = true };
     }
 
     // The first body of the chain: a body of plane faces, with the exact values of its solid, or (item 20) one curved command whose curve

@@ -7,11 +7,15 @@ namespace Design.Core.Export;
 // ring is the set of the plane facets of one face of the design whose curve is a cylinder (KernelProjection.Curves), when the
 // facets make one band of the whole turn: its boundary is two whole loops of two other faces, each loop in one plane at a right
 // angle to the axis, with each vertex at the radius. Any other set of facets stays planes, as before K6e. The search is exact,
-// except the check of the radius, which reads doubles with a tolerance.
+// except the check of the radius, which reads doubles with a tolerance, and the check of the plane of a loop (Level).
 internal static class StepRings
 {
     // Item 2: the largest difference between the distance of a vertex from the axis and the radius, relative to the radius.
     public const double RadiusTolerance = 1e-9;
+
+    // ADR-0304 item 8 (row B3.2, TASK-0666): the largest difference between two vertices of one arc along the axis, relative to the radius. The turn
+    // of a body has the rounding of nine doubles, about 1e-16, so its faces are not exactly square to its axes.
+    private static readonly Rational LevelTolerance = new(1, 100_000_000_000_000);
 
     // One boundary loop of a ring: the face that holds the loop, the index of the loop in that face, and its vertices in the
     // order of that loop.
@@ -105,7 +109,7 @@ internal static class StepRings
             foreach (var v in loop.Vertices)
             {
                 var p = brep.Vertices[v];
-                if (Along(curve, p, axisLength) != at)
+                if (!Level(curve, p, at, axisLength))
                     return null;
                 var (dx, dy, dz) = (p - Centre(curve, at)).ToDoubles();
                 var distance = Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));
@@ -114,7 +118,7 @@ internal static class StepRings
             }
         }
 
-        if (Along(curve, brep.Vertices[loops[0].Vertices[0]], axisLength) == Along(curve, brep.Vertices[loops[1].Vertices[0]], axisLength))
+        if (Level(curve, brep.Vertices[loops[0].Vertices[0]], Along(curve, brep.Vertices[loops[1].Vertices[0]], axisLength), axisLength))
             return null;
         return new Ring(facets, curve, loops);
     }
@@ -210,7 +214,7 @@ internal static class StepRings
             vertices.Add(edge.To);
             if (i == cycle.Count - 1 || cycle[(start + i + 1) % cycle.Count].Face != edge.Face)
             {
-                var plane = vertices.All(v => Along(curve, brep.Vertices[v], axisLength) == Along(curve, brep.Vertices[vertices[0]], axisLength));
+                var plane = vertices.All(v => Level(curve, brep.Vertices[v], Along(curve, brep.Vertices[vertices[0]], axisLength), axisLength));
                 if (!plane && vertices.Count != 2)
                     return null;
                 runs.Add(new Run(edge.Face, [.. vertices], plane));
@@ -224,7 +228,7 @@ internal static class StepRings
             runs = [.. runs.Skip(1), runs[0]];
         if (!runs[0].Arc || runs[1].Arc || !runs[2].Arc || runs[3].Arc)
             return null;
-        if (Along(curve, brep.Vertices[runs[0].Vertices[0]], axisLength) == Along(curve, brep.Vertices[runs[2].Vertices[0]], axisLength))
+        if (Level(curve, brep.Vertices[runs[0].Vertices[0]], Along(curve, brep.Vertices[runs[2].Vertices[0]], axisLength), axisLength))
             return null;
 
         // ADR-0272 items 1 and 2: a line along the axis whose ends are not at the radius is the trace of a plane cut. Each of its
@@ -346,6 +350,13 @@ internal static class StepRings
 
     // The parameter of the point along the axis, from the base: 0 at the base and 1 at the base plus the axis.
     public static Rational Along(SideCurve curve, Vector3R p, Rational axisLength) => (p - curve.Base).Dot(curve.Axis) / axisLength;
+
+    // True when the point is in the plane at a right angle to the axis at the parameter, within LevelTolerance.
+    private static bool Level(SideCurve curve, Vector3R p, Rational at, Rational axisLength)
+    {
+        var gap = Along(curve, p, axisLength) - at;
+        return gap * gap * axisLength <= LevelTolerance * LevelTolerance * curve.Radius * curve.Radius;
+    }
 
     // The point of the axis at the parameter.
     public static Vector3R Centre(SideCurve curve, Rational at) => curve.Base + (curve.Axis * at);

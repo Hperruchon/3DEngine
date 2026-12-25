@@ -34,8 +34,9 @@ internal sealed class HiddenParts(KernelWalk walk)
         var key = (handle, frozen);
         if (seen.TryGetValue(key, out var known))
             return known;
+        // A step that takes a tool away makes the wall of a hole. A round (ADR-0304 item 7) turns outward, so its own solid says it.
         if (step.Command.CommandId == tag.Feature)
-            return seen[key] = step.Operands.Count == 0 ? Made(handle, tag, frozen) : (false, true);
+            return seen[key] = step.Operands.Count == 0 || step.Removal is { Corners: not null } ? Made(handle, tag, frozen) : (false, true);
 
         // MakeIndependent keeps the sizes of its own time, so the present sizes say nothing about a step before it.
         if (step.Freezes)

@@ -377,6 +377,7 @@
   "step.rename-body": "Renommer la pièce",
   "step.rename-sheet": "Renommer la feuille",
   "step.rotate": "Tourner la pièce",
+  "step.round-edges": "Arrondir des arêtes",
   "step.scale-sheet-view": "Changer l’échelle",
   "step.set-body-material": "Choisir la matière",
   "step.set-body-role": "Changer le rôle",

@@ -12,7 +12,10 @@ affects:
   - Design.Core/Commands/ChamferEdgesCommand.cs
   - Design.Core/Commands/ChamferEdgesCommandHandler.cs
   - Design.Core/ShapeSteps/ChamferStep.cs
-  - Design.Core/ShapeSteps/FlatCut.cs
+  - Design.Core/Commands/EdgeCutHandler.cs
+  - Design.Core/ShapeSteps/CutSection.cs
+  - Design.Core/ShapeSteps/EdgeCut.cs
+  - Design.Core/ShapeSteps/EdgeStep.cs
   - Design.Core/ShapeSteps/EdgeName.cs
   - Design.Core/ShapeSteps/SquareEdge.cs
   - Design.Core/DiagnosticCodes.cs
@@ -88,3 +91,5 @@ refused: the two edges must be in one step. A body with a round hole gives the v
 ## History
 
 - 2026-12-25 · TASK-0662 · Written.
+- 2026-12-25 · TASK-0666 · `RoundEdges` (ADR-0304) uses the same law, tool and rebuild, so `FlatCut.cs` is `EdgeCut.cs` now, and the triangle is in `CutSection.cs`. A corner with
+  an earlier round gives `E-EDGE-CORNER` for a chamfer too. No item changes.

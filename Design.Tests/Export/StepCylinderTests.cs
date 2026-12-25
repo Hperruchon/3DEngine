@@ -131,6 +131,22 @@ public sealed class StepCylinderTests
         EachEdgeIsUsedTwiceOneEachWay(file);
     }
 
+    // ADR-0304 item 8: the turn of a body has the rounding of nine doubles, and the file still holds one true cylinder.
+    [NativeManifoldFact]
+    public async Task A_Turned_Cylinder_Is_One_Cylindrical_Face()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = Session(backend);
+        var cylinder = await Body(session, new CreateCylinderCommand { Radius = 10, Height = 20 });
+        await Body(session, new RotateCommand { BodyId = cylinder, Qw = 0.9, Qx = 0.3, Qy = 0.2, Qz = 0.1 });
+
+        var file = await Written(session);
+
+        Assert.Equal((1, 2), (file.Count("CYLINDRICAL_SURFACE"), file.Count("PLANE")));
+        EachEdgeIsUsedTwiceOneEachWay(file);
+        EachCircleTurnsWithItsPlane(file);
+    }
+
     // Item 2: the ring needs the curve of the design: a radius that the vertices do not have, or an axis that is not at a right
     // angle to the planes of the two loops, gives no ring, and the true curve gives one.
     [NativeManifoldFact]

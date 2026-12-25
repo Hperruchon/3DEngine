@@ -70,3 +70,5 @@ cylindrical face, and the facets are not on the cylinder between their vertices.
 - 2026-12-19 · TASK-0587 · Accepted.
 - 2026-12-19 · TASK-0589 · Amended by ADR-0272: its test of a cylinder cut on one side moves to `StepOpenBandTests`, where the
   cylinder is one band.
+- 2026-12-25 · TASK-0666 · Item 2: the vertices of a loop can be 1e-14 of the radius apart along the axis (ADR-0304 item 8), so a cylinder on a
+  turned body is one true cylinder. Until then it stayed 64 planes.

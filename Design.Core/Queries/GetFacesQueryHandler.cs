@@ -4,6 +4,7 @@ using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 using Design.Kernel;
 
 namespace Design.Core.Queries;
@@ -120,7 +121,8 @@ public sealed class GetFacesQueryHandler : IQueryHandler
             var holes = members.Sum(i => brep.Faces[i].Loops.Count(loop => !loop.Outer));
             var area = members.Sum(i => Area(brep, brep.Faces[i]));
             var plane = brep.Faces[members[0]].Plane;
-            var normal = members.All(i => brep.Faces[i].Plane == plane) ? Unit(plane.Normal) : null;
+            // One facet that a cut leaves of a round is no plane of the design (ADR-0304 item 7).
+            var normal = tag.Element != RoundSection.Name && members.All(i => brep.Faces[i].Plane == plane) ? Unit(plane.Normal) : null;
 
             // A point inside the face: the mean of the vertices of its first convex piece.
             var piece = solid.Polygons.First(polygon => polygon.Tag == tag).Vertices;
