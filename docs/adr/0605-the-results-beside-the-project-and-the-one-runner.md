@@ -89,7 +89,7 @@ person deletes the document, until the person removes the app or its data. A fol
 with the same name, and its results are then out of date. The file has no check of its bytes, so a changed digit is not found. The person and the
 agent have one queue, so an agent that starts many runs makes the person wait; the row B16.15 gives the runs of the connector their rule. Each look
 at an ended run makes the copy of item 1 again, for its key only. The last 32 results stay in the memory. The first real calculation must
-measure the two.
+measure the two. A "Save as..." writes each result again while the commands wait, and an ended run does not say that this save wrote its file.
 
 ## History
 

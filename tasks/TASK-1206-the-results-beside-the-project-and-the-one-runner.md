@@ -1,7 +1,7 @@
 ---
 id: 1206
 title: A result is kept beside the project, and a long calculation can be followed and stopped
-status: Active
+status: Done
 phase: B2.2
 opened: 2026-12-25
 depends-on: [1205]
@@ -47,7 +47,6 @@ writes:
     - docs/guides/agent-loop.md
     - docs/limits.md
     - docs/roadmap.md
-    - eng/quick-check/readers.txt
     - eng/test-floor.txt
   forbid:
     - Design.Contracts/**
@@ -83,9 +82,23 @@ A later calculation gets one runner, one store and the mark "périmé".
 - [x] A new name keeps a result, and a new size makes it out of date, also after an open.
 - [x] A run in progress stops in 0.5 s, and two runs go one after the other.
 - [x] A result changes neither the Document nor the project file.
-- [ ] Another agent accepts ADR-0605, and each planted fault fails a test.
+- [x] Another agent accepts ADR-0605, and each planted fault fails a test.
+
+## Method
+
+The store and the key came first, then the runner, then the routes. The tests use a small calculation that no program has.
+
+Weakest: no real calculation uses the runner yet, so its cost for a large design is not measured.
+
+Self-review: another agent read the diff. It found 1 high, 4 medium and 12 low findings, with no critical one. The high one: a partial answer could say
+"good" to a client that calls the class. A second look at the correction found no new fault and accepts ADR-0605. Four low findings stay open, and
+the ADR states them. Twenty-seven planted faults of twenty-seven make a test fail. Two control runs with no fault passed.
+
+The first quick check failed: the tests of `/runs` never ended their host, because xUnit 2 does not call `IAsyncDisposable` on a test class. Two tests
+of the kept solids then counted an open fork. The class now has `IAsyncLifetime`.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-2-results`, from main at v0.666. The runner, the store, the routes, ADR-0605 and the tests.
 - 2026-12-25: the findings of the review are corrected, and the first faults are planted.
+- 2026-12-25: the second look is done. The ledger and the pages of the owner. Done at v0.669.

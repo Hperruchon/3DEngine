@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Design.Tests.Http;
 
 // ADR-0605 item 8 (row B2.2, TASK-1206): POST, GET and DELETE /runs.
-public sealed class RunsEndpointTests : IAsyncDisposable
+public sealed class RunsEndpointTests : IAsyncLifetime
 {
     private const string Question = "{\"query\":\"TestLength\",\"schemaVersion\":1,\"parameters\":{}}";
 
@@ -25,7 +25,9 @@ public sealed class RunsEndpointTests : IAsyncDisposable
     private WebApplication _app = null!;
     private HttpClient _http = null!;
 
-    public async ValueTask DisposeAsync()
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
     {
         _http.Dispose();
         await _app.DisposeAsync();
