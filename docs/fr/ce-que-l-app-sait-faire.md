@@ -2,7 +2,7 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 77 commandes, qui changent le dessin, et 37 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
+L'app compte 77 commandes, qui changent le dessin, et 38 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
 commandes et 13 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -42,6 +42,7 @@ commandes et 13 questions. Le reste passe par l'agent.
 | Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
 | Paroi trop fine, jeu trop petit | Agent |
 | Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) | Agent |
+| Paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place | Agent |
 | Vis, et passage du tournevis | Agent |
 | Ordre de montage, sans les vis | Agent |
 | Volume et centre d'une pièce | Agent |

@@ -426,7 +426,7 @@ A query never changes the document. A long one has the two parts of `ISplitQuery
 | `ProposeSketchCut`, `ProposeSketchExtend`, `ProposeSketchOffset` | the steps, and the constraints that go | B17.12, B17.13 |
 | `GetSavedViews` | the saved views, with their light | B7.13 |
 | `GetLooks` | colour and texture of each body, and where they come from | B18.1 |
-| `GetWallRange` [RESERVED] | thinnest and thickest flat wall of a body, with places | B4.3 |
+| `GetWallRange` | bodyId: the thinnest and the thickest flat wall of a body, with places and faces, and `complete` | B4.3 |
 | `GetDataSheets`, `GetLibrary` | sheets of the project; sheets of the app, by family | B2.1; `GetLibrary` with B5.4 |
 | `GetMaking` | the making record of each body, with its values in effect | B2.1 |
 | `GetStrengthChecks`, `CheckCatch` | saved questions; resistance A8 | B5.6 |

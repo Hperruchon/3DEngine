@@ -118,6 +118,9 @@ refused, or an answer does not have its shape, the test fails.
   faces gives its `opposite` faces: show the two widths to the person before you send `SetFit` with four faces. The word is for the drawn
   place, and `notCounted` names what it leaves out. A hole and its shaft take two
   faces, and the gap uses their true diameters (ADR-0299).
+- **Read the walls of a hollow part.** `GetWallRange` takes a `bodyId` and gives the `thinnest` and the `thickest` flat wall, each with its `thickness`,
+  a point on each face and the names of the two faces. When `complete` is false, an absent wall is not known. It does not see the thin place at
+  a round: ask `CheckWallsAndGaps` too (ADR-0302).
 - **Give a body its material and its filling.** `AddDataSheet` copies a data sheet into the project: `sheet` is its JSON text, with `format` 1,
   `family` `material`, `key`, `version`, `name` and `values`. A value has `key`, `unit`, `state`, `source`, and `value`, `low` or `high` as decimal
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent

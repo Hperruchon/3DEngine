@@ -306,6 +306,7 @@ names. Do not read all of them.
 | [0297](0297-one-description-for-each-kind-of-record.md) | One description for each kind of record | Amended | Contracts, history | 0012, 0021, 0028, 0033, 0045, 0051, 0071, 0153, 0235, 0281 | 0604 |
 | [0298](0298-the-function-of-a-gap.md) | The function of a gap is a record of the Document, and its range comes from one table | Accepted | Contracts, assembly, calculation | — | — |
 | [0299](0299-the-check-of-a-gap-and-what-is-a-wall.md) | The check of the gap of a function, and what is a wall | Accepted | Geometry, assembly, calculation | 0250, 0252 | — |
+| [0302](0302-the-thinnest-and-the-thickest-flat-wall.md) | The thinnest and the thickest flat wall of a body | Accepted | Geometry, agent | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |

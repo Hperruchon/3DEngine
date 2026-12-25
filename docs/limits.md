@@ -27,7 +27,7 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 37 queries
+**Promise 8, the same commands for all.** The window sends 45 of the 77 commands and 13 of the 38 queries
 (`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 32 commands have no place in the window:
 
 - bodies: `Hole`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
@@ -57,6 +57,8 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
 - The check of a screw and the check of its tool skip an imported mesh, and they do not say so.
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
+- `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
+  are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` gives the thinnest place of each of them.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 
