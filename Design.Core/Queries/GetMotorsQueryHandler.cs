@@ -30,7 +30,7 @@ public sealed class GetMotorsQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new MotorsInfo(motors)));
     }
 
-    private static MotorEntry Entry(Document document, MotorRecord motor)
+    internal static MotorEntry Entry(Document document, MotorRecord motor)
     {
         var sheet = DataSheetResults.Find(document, motor.SheetId)!;
         var joint = JointResults.Find(document, motor.JointId)!;

@@ -31,7 +31,7 @@ public sealed class GetTransmissionsQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new TransmissionsInfo(transmissions)));
     }
 
-    private static TransmissionEntry Entry(Document document, TransmissionRecord transmission)
+    internal static TransmissionEntry Entry(Document document, TransmissionRecord transmission)
     {
         var driven = JointResults.Find(document, transmission.DrivenJointId)!;
         var values = DataValues.InEffect(DataSheetResults.Find(document, transmission.SheetId)!);

@@ -36,7 +36,7 @@ internal static class MechanicsValues
         return (word, reasons);
     }
 
-    private static DataValue? At(IReadOnlyList<DataValue> values, string key, string? condition)
+    public static DataValue? At(IReadOnlyList<DataValue> values, string key, string? condition)
         => values.FirstOrDefault(value => value.Key == key && value.Condition == condition && IsKnown(value));
 
     // "7.4 V" is a voltage. Another text of a condition is none, and its values are for no voltage.

@@ -11,9 +11,6 @@ namespace Design.Mechanics.Bars;
 // arm is the force of a straight bar divided by 1 + (F / force across) (0.75 h - 1.2 u) / L. The test checks this with the exact bar.
 public abstract record Catch
 {
-    // The one constant of the module (docs/design/registry.md, section 10.3), in m/s2.
-    protected const double Gravity = 9.81;
-
     // The stiffness and the friction come from the bars of another person, so "good" needs this margin (registry.md, section 11.3).
     private const double Margin = 1.2;
 
@@ -149,7 +146,7 @@ public abstract record Catch
         var rubs = NotNegative(lidFriction).Times(cosine);
         var pushes = NotNegative(thingsFriction).Times(cosine);
         pushes = new(Smaller(pushes.Low, sine.Low), null, Smaller(pushes.High, sine.High), Bar.Weakest(pushes.State, sine.State));
-        return NotNegative(lidKg).Times(sine.Minus(rubs)).Plus(NotNegative(thingsKg).Times(pushes.Minus(rubs))).Times(LowHigh.Exact(Gravity));
+        return NotNegative(lidKg).Times(sine.Minus(rubs)).Plus(NotNegative(thingsKg).Times(pushes.Minus(rubs))).Times(LowHigh.Exact(FreeFall.Gravity));
     }
 
     // The tilt with the largest pull, for the worse side of each value. Up to the slope of the friction of the things, the pull grows. After
@@ -169,7 +166,7 @@ public abstract record Catch
             ? volumeMm3.Times(densityKgPerM3).DividedBy(LowHigh.Exact(1e9))
             : Bar.NotKnown;
 
-    public static LowHigh WeightN(LowHigh massKg) => massKg.Times(LowHigh.Exact(Gravity));
+    public static LowHigh WeightN(LowHigh massKg) => massKg.Times(LowHigh.Exact(FreeFall.Gravity));
 
     // The word of "the lid does not fall": the pull on the lid against the hold, with the margin.
     public static Verdict WordOfHold(LowHigh pullN, LowHigh holdN) => Bar.Word(pullN, new(WithMargin(holdN), null, holdN.High, holdN.State));
@@ -192,7 +189,7 @@ public abstract record Catch
 
     protected static double? WithMargin(LowHigh number) => number.DividedBy(LowHigh.Exact(Margin)).Low;
 
-    protected static LowHigh MassOf(LowHigh weightN) => NotNegative(weightN).DividedBy(LowHigh.Exact(Gravity));
+    protected static LowHigh MassOf(LowHigh weightN) => NotNegative(weightN).DividedBy(LowHigh.Exact(FreeFall.Gravity));
 
     protected static LowHigh Drawn(LowHigh size) => new(size.Value, size.Value, size.Value, size.State);
 
@@ -265,7 +262,7 @@ public sealed record SideArms : Catch
 
     // The things on the lid that the catch holds for sure, at any tilt and with any friction, because the arms do not bend up or down. No low
     // side: nothing is sure.
-    public LowHigh SureMassKg(LowHigh weightN) => SpareN(weightN).DividedBy(LowHigh.Exact(Gravity));
+    public LowHigh SureMassKg(LowHigh weightN) => SpareN(weightN).DividedBy(LowHigh.Exact(FreeFall.Gravity));
 
     // The acceleration along the slide that keeps the lid shut, with the opening down. One that starts at once moves the lid two times as far.
     public LowHigh SureAcceleration(LowHigh weightN, bool startsAtOnce)

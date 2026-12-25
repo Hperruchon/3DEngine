@@ -30,7 +30,7 @@ public sealed class GetSpringsQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new SpringsInfo(springs)));
     }
 
-    private static SpringEntry Entry(Document document, SpringRecord spring)
+    internal static SpringEntry Entry(Document document, SpringRecord spring)
     {
         var joint = JointResults.Find(document, spring.JointId)!;
         var values = DataValues.InEffect(DataSheetResults.Find(document, spring.SheetId)!);
