@@ -54,8 +54,8 @@ when you can.
 | 1 | Open the app 3DEngine, and tap "New part" on the home screen. | The home screen shows "Import STL..." and "New part" (ADR-0083, TASK-0260; ADR-0102, TASK-0316; corrected by TASK-0523 after the review of the phone of 2026-12-06); after "New part", a window in portrait with the top bar, an empty scene, the bar of tools and the five spaces (ADR-0308). The names of the tools follow the language of the phone; this sheet gives them in French. |
 | 2 | In Dessiner, tap Boîte, give 10, 10 and 2, and tap Apply. | A box in the scene, and one body in the list of the parts of Fabriquer. |
 | 3 | Tap Cylindre, give 2 and 8, and tap Apply. | Two bodies in the list, and a cylinder through the box. |
-| 4 | Tap the box in the scene. | Its older rows and its ring show, until row B2.8. In Dessiner, "Plus" has "Creuser avec Cylindre", "Renommer" and "Cacher". |
-| 5 | Tap "Creuser avec Cylindre" in "Plus" of Dessiner. | One body in the list of the parts: the plate with a round hole. |
+| 4 | Tap the box in the scene. | Its older rows and its ring show, until row B2.8. In Dessiner, "Plus" has "Renommer" and a line "Creuser avec" with the name of the cylinder. |
+| 5 | Tap the line "Creuser avec" in "Plus" of Dessiner. | One body in the list of the parts: the plate with a round hole. |
 | 6 | Drag one finger in the scene, and pinch with two fingers. | The camera turns and zooms; the hole shows. |
 | 7 | Tap Undo, then Redo. | Undo gives the two boxes again; Redo gives the plate with the hole. |
 | 8 | Press Home, wait 10 seconds, and open the app again. | The same plate with the hole. The selection is gone. In the log, the line "the engine draws document N" gives the same number as before the Home key, after the line "in the foreground again" (ADR-0073 item 3) or the line "the window has a surface again" (ADR-0219 item 1, TASK-0528). |

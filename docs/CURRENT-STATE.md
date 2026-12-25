@@ -496,6 +496,8 @@ Open entries: none new. Open findings: none.
 
 ## v0.703 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
 
+## v0.704 — The window has five spaces, one bar of tools and "Plus" (B2.7, TASK-0672)
+
 The new window shows for the first time (ADR-0308). The pieces are `SpaceBar.cs`, `SpaceTools.cs`, `TopBar.cs`, `PartsList.cs` and `ViewControls.cs`.
 
 - Dessiner, Assembler, Animer, Vérifier and Fabriquer. A PC has them in the top bar, and a phone along the bottom. Vérifier opens the list of the checks, and
@@ -510,6 +512,6 @@ The new window shows for the first time (ADR-0308). The pieces are `SpaceBar.cs`
 What stays: the ring, the gestures, the keys of the spaces and the eye of each line are row B2.8. A selected body, a sketch, a sheet, a section, an image and a
 proposal still show the older parts, in English. On a phone they can lie over the part. Animer has no tool yet.
 
-Proofs, on Windows only. Nine planted faults each made a test fail. The pictures of the four sizes were read. The app was not started by hand, and no phone ran it.
-This task did not read a run of main. Tests of the window: 1323, which is 69 fewer, because the older parts left with their tests. New diagnostic codes: none.
+Proofs, on Windows only. Sixteen planted faults each made a test fail. The pictures of the four sizes were read. The app was not started by hand, and no phone ran it.
+This task did not read a run of main. Tests of the window: 1330, which is 62 fewer, because the older parts left with their tests. New diagnostic codes: none.
 Open entries: none. Open findings: none.

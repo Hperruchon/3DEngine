@@ -33,6 +33,9 @@ internal sealed class FunctionTool
     // For a test: the number of marks of the last frame.
     public IReadOnlyList<Mark> Drawn { get; private set; } = [];
 
+    // True for a question that is open, also the one of the contacts, which has no part.
+    public bool Shown => _sheet is not null;
+
     public IReadOnlyList<string> Lines => _sheet?.Lines ?? [];
 
     // For a test: the texts of the choices of the last frame.

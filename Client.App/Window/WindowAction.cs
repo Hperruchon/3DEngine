@@ -342,7 +342,7 @@ internal readonly record struct OpenLists(bool Parts, bool Make, bool Checks);
 internal sealed record KeepListsAction(OpenLists Lists) : WindowAction;
 
 // Row B2.7: what the bars of a frame show. Commands holds each command that can act now, with its name of the command line, and On the
-// names of the ones that are on. Idle is true when no part, no card and no page is open. Refused is the count of the refused checks.
+// names of the ones that are on. Idle is true when no part, no card and no page is open. Refused and NotVerified count the lines of the checks.
 internal sealed record BarsState(
     Vector2 Display,
     Vector4 Safe,
@@ -357,4 +357,5 @@ internal sealed record BarsState(
     IReadOnlyList<(string Name, Action Run)> Commands,
     IReadOnlyList<string> On,
     IReadOnlyList<UnresolvedRow> Unresolved,
-    int Refused = 0);
+    int Refused = 0,
+    int NotVerified = 0);

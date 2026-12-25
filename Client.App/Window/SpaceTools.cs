@@ -81,7 +81,7 @@ internal sealed class SpaceTools(WindowTexts texts)
 
     // The tools of each space, in the order of the table. A tool of a bar stays when it cannot act, and then it says what it waits for.
     // Cutters has the names of the parts that can cut the part in the hand, in the order of their commands.
-    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, IReadOnlyList<string>? cutters = null)
+    public IReadOnlyList<SpaceTool> Of(IReadOnlyList<(string Name, Action Run)> commands, IReadOnlyList<string> on, bool sketching, IReadOnlyList<string>? cutters = null, bool parts = false)
     {
         var known = commands.Select(command => (Key: KeyOf(command.Name), command.Run)).ToList();
         if (_waiting is { } waiting && known.FirstOrDefault(command => command.Key == waiting) is { Run: { } now })
@@ -108,7 +108,7 @@ internal sealed class SpaceTools(WindowTexts texts)
                 continue;
             // A circle with no sketch opens one: on the face in the hand, or on the ground.
             var open = entry.Command == "circle" ? known.FirstOrDefault(command => command.Key == "circle-here").Run ?? known.FirstOrDefault(command => command.Key == "sketch-xy").Run : null;
-            tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching)));
+            tools.Add(new SpaceTool(entry.Space, entry.Command, texts.Get(entry.Text), entry.Icon, entry.Slot, open is null ? null : () => OpenThen(open, entry.Command), false, Hint(entry.Command, sketching, parts)));
         }
 
         return tools;
@@ -126,12 +126,14 @@ internal sealed class SpaceTools(WindowTexts texts)
         open();
     }
 
-    private string Hint(string tool, bool sketching) => tool switch
+    private string Hint(string tool, bool sketching, bool parts) => tool switch
     {
         "extrude" => texts.Get("hint.extrude"),
         "circle" => texts.Get("hint.wait"),
-        "export-stl" or "sheet-page" or "standard-views" => texts.Get("hint.make"),
+        "export-stl" or "sheet-page" or "standard-views" when !parts => texts.Get("hint.make"),
         _ when sketching => texts.Get("hint.finish"),
+        "sheet-page" => texts.Get("hint.sheet"),
+        "export-stl" or "standard-views" => texts.Get("hint.wait"),
         "snap" => texts.Get("hint.snap"),
         "fix-here" or "joint" => texts.Get("hint.free-part"),
         _ => texts.Get("hint.part"),

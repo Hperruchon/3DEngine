@@ -81,7 +81,8 @@ internal sealed class WindowFrame(WindowTexts texts)
     public bool TakeEscape(IEnumerable<Client.Core.Input.InputSample> samples, Vector2 display)
     {
         var sheet = Theme.Small(display) && PartsList.Open;
-        var menu = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen || sheet;
+        var list = SpaceBar.MenuOpen || TopBar.MenuOpen || ViewControls.MenuOpen;
+        var menu = list || sheet;
         if (!samples.Any(sample => sample is Client.Core.Input.KeySample { Down: true, Key: Client.Core.Input.InputKey.Escape }))
             return menu;
         if (menu)
@@ -89,12 +90,13 @@ internal sealed class WindowFrame(WindowTexts texts)
             SpaceBar.Close();
             TopBar.Close();
             ViewControls.Close();
-            if (sheet)
+            // One press closes one thing: the parts stay under a menu.
+            if (sheet && !list)
                 PartsList.Restore(false);
             return true;
         }
 
-        if (_idle && SpaceBar.Current != Space.Draw)
+        if (_idle && !FunctionTool.Shown && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, display, null);
         return false;
     }
@@ -112,7 +114,7 @@ internal sealed class WindowFrame(WindowTexts texts)
             return;
         }
 
-        var state = shown with { Refused = CheckList.Refused };
+        var state = shown with { Refused = CheckList.Refused, NotVerified = CheckList.NotVerified };
         // A sketch that opens has its tools in « Dessiner ».
         if (state.Sketching && !_sketching && SpaceBar.Current != Space.Draw)
             Enter(Space.Draw, state.Display, null);
@@ -120,7 +122,7 @@ internal sealed class WindowFrame(WindowTexts texts)
 
         var run = state.Commands.GroupBy(command => _tools.KeyOf(command.Name)).ToDictionary(group => group.Key, group => group.First().Run);
         var on = state.On.Select(_tools.KeyOf).ToHashSet();
-        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, [.. state.Bodies.Where(body => body.Visible && body.Id != state.Selection).Select(body => body.Label)]);
+        var tools = _tools.Of(state.Commands, [.. on], state.Sketching, [.. state.Bodies.Where(body => body.Visible && body.Id != state.Selection).Select(body => body.Label)], state.Bodies.Count > 0);
         var before = SpaceBar.Current;
         // The page of a drawing belongs to « Fabriquer »: over it, no other tool acts.
         SpaceBar.Draw(state.Display, state.Safe, tools, !state.Page || SpaceBar.Current == Space.Make, items);

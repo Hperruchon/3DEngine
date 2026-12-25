@@ -118,6 +118,8 @@ internal sealed class TopBar(WindowTexts texts)
         Count(state.Refused, "state.refused-one", "state.refused");
         if (state.Status.Overlaps is null)
             states.Add((texts.Get("state.not-checked"), false));
+        if (state.NotVerified > 0)
+            states.Add((state.NotVerified == 1 ? texts.Get("state.not-verified-one") : WindowTexts.Say("state.not-verified", state.NotVerified), false));
         if (state.Status.Saved == false)
             states.Add((texts.Get("state.not-saved"), false));
         if (state.Status.Change is { } change)

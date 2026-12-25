@@ -37,6 +37,9 @@ public sealed class SpaceBarTests
     [InlineData(384, 823, true, 76f)]
     [InlineData(360, 640, true, 72f)]
     [InlineData(823, 384, true, 0f)]
+    [InlineData(640, 360, true, 76f)]
+    [InlineData(667, 375, true, 76f)]
+    [InlineData(320, 640, true, 76f)]
     public async Task The_Bar_Has_Its_Places_And_Each_Name_Is_Complete(int width, int height, bool phone, float slot)
     {
         foreach (var language in new[] { "fr", "en" })
@@ -125,7 +128,82 @@ public sealed class SpaceBarTests
         screen.Press(SpaceBar.LineItem(0));
         Assert.Equal((Space.Make, false), (bar.Current, bar.MenuOpen));
         Assert.True(screen.Ui.Pieces.PartsList.Open);
-        Assert.Equal(screen.Ui.Pieces.Texts.Get("hint.make"), bar.HintShown);
+        Assert.Equal(screen.Ui.Pieces.Texts.Get("hint.sheet"), bar.HintShown);
+    }
+
+    // One press of Back closes one thing: a menu before the parts, a question and a field before the space.
+    [Theory]
+    [InlineData(1440, 900, false)]
+    [InlineData(384, 823, true)]
+    public async Task Back_Closes_One_Thing_At_A_Time(int width, int height, bool phone)
+    {
+        using var screen = await FitScreen.Open((uint)width, (uint)height, phone, functions: true);
+        var pieces = screen.Ui.Pieces;
+        if (phone)
+        {
+            screen.Press(SpaceBar.SpaceItem(Space.Make));
+            screen.Press(SpaceBar.MoreItem);
+            Assert.True(pieces.SpaceBar.MenuOpen && pieces.PartsList.Open);
+            Back();
+            Assert.Equal((false, true, Space.Make), (pieces.SpaceBar.MenuOpen, pieces.PartsList.Open, pieces.SpaceBar.Current));
+            Back();
+            Assert.Equal((false, Space.Make), (pieces.PartsList.Open, pieces.SpaceBar.Current));
+        }
+
+        screen.Press(SpaceBar.SpaceItem(Space.Check));
+        await screen.Wait();
+        screen.Do(new ListContactsAction());
+        screen.Frame();
+        screen.Frame();
+        Assert.True(pieces.FunctionTool.Shown);
+        Back();
+        Assert.Equal(Space.Check, pieces.SpaceBar.Current);
+        screen.Escape();
+        screen.Frame();
+        if (!phone)
+        {
+            screen.Press(WindowUi.CommandItem);
+            screen.Frame(new Client.Core.Input.TextSample("pla", 0));
+            screen.Frame();
+            Back();
+            Assert.Equal(Space.Check, pieces.SpaceBar.Current);
+            screen.Frame();
+        }
+
+        Back();
+        Assert.Equal(Space.Draw, pieces.SpaceBar.Current);
+
+        void Back()
+        {
+            screen.Frame(new Client.Core.Input.KeySample(Client.Core.Input.InputKey.Escape, true, Client.Core.Input.KeyModifiers.None, 0));
+            screen.Frame(new Client.Core.Input.KeySample(Client.Core.Input.InputKey.Escape, false, Client.Core.Input.KeyModifiers.None, 0));
+        }
+    }
+
+    // The top bar says how many checks nobody verified. It says it in each space.
+    [Fact]
+    public async Task The_Top_Bar_Says_What_Is_Not_Verified()
+    {
+        using var screen = await FitScreen.Open(1440, 900, false);
+        await screen.Wait();
+        var (count, texts) = (screen.Ui.Pieces.CheckList.NotVerified, screen.Ui.Pieces.Texts);
+        Assert.True(count > 0, $"{count} lines.");
+        Assert.Contains(count == 1 ? texts.Get("state.not-verified-one") : WindowTexts.Say("state.not-verified", count), screen.Ui.Pieces.TopBar.Shown.State);
+    }
+
+    // A control of the view that cannot act is quiet and says what it waits for.
+    [Fact]
+    public async Task A_Control_Of_The_View_Says_What_It_Waits_For()
+    {
+        using var screen = await FitScreen.Open(1440, 900, false);
+        await screen.Remove(screen.Box);
+        await screen.Remove(screen.Lid);
+        await screen.Remove(screen.Button);
+        screen.Frame();
+        Assert.DoesNotContain(Theme.Accent, screen.Colours("Joints"));
+        Assert.DoesNotContain(Theme.BarText, screen.Colours("Joints"));
+        screen.Press("Joints");
+        Assert.True(screen.Ui.Pieces.ViewControls.HintShown);
     }
 
     private static async Task Walk(uint width, uint height, bool phone, GraphicsDevice? pictures)

@@ -39,7 +39,7 @@ and many tools of the pages do not exist yet.
 ## Decision
 
 1. **Five spaces.** Dessiner, Assembler, Animer, Vérifier and Fabriquer. A PC has them in the top bar. A phone has them along the bottom, 60 high.
-2. **One bar.** A PC shows 8 places and a phone 5. "Plus" takes the last place when a tool has no place. Each name is complete. Each place of a phone
+2. **One bar.** A PC shows 8 places and a phone 5. A phone that is too small for 5 complete names shows 4. "Plus" takes the last place when a tool has no place. Each name is complete. Each place of a phone
    is at least 48 by 48.
 3. **One home for each command.** One table gives the space, the picture, the name and the place of each command of the window. A tool with a place in the
    mock-up keeps it. Each other command stands in "Plus" of its space, with a field that looks in the five spaces. A test fails when a command has no home.
@@ -70,4 +70,4 @@ and many tools of the pages do not exist yet.
 
 ## History
 
-- 2026-12-25 · TASK-0672 · Accepted: row B2.7. Shipped at v0.703.
+- 2026-12-25 · TASK-0672 · Accepted: row B2.7. Shipped at v0.704.

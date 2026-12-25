@@ -114,6 +114,7 @@ writes:
     - Client.App/Ui/WindowUi.Views.cs
     - Client.App/Ui/WindowUi.cs
     - Client.App/Window/CheckList.cs
+    - Client.App/Window/FunctionTool.cs
     - Client.App/Window/WindowAction.cs
     - Client.App/Window/WindowFrame.cs
     - Client.App/WindowDispatch.cs
@@ -186,6 +187,9 @@ A person sees five spaces, the tools of the space in one bar, and each other too
 
 Nine planted faults each made a test fail: six places on a phone; Back that does not go to Dessiner; Back that leaves "Plus" open; a command with no home; a
 space that does not open its list; a French name that is too long; a tool that waits and is bright, in the bar and in "Plus"; and Back of Android that gives no key.
+The corrections of the review have seven more: Back that closes a menu and the parts together; Back that closes a question and the space; Escape in a field that
+changes the space; the false reason of "Plan coté"; a top bar that is silent about what is not verified; a control that waits and is bright; and five places on a
+small phone on its side.
 The bright tool passed at first, so `A_Tool_That_Waits_Is_Dim` is new.
 
 The gate of the texts followed each call of `Say` when it did not know the type of one value. It thus blamed a correct piece. It now follows the values of
@@ -195,9 +199,11 @@ Mechanical: the texts, and the tests of the older window that now press a tool o
 
 Weakest: a selected part on a phone has the old rows and the old ring over it, in English, until rows B2.8 and B2.12.
 
-Self-review: the pictures of the four sizes were read at a low scale. The review of another agent follows.
+Self-review: the pictures of the four sizes were read at a low scale. The review of another agent found no critical and no high
+fault, six medium and two low ones. All eight are corrected, and each one of the code has a test.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b2-7-spaces`, from main at v0.696.
 - 2026-12-25: the pieces of the spaces, the bars and the lists, with their tests and ADR-0308.
+- 2026-12-25: the documents, and the eight corrections of the review.

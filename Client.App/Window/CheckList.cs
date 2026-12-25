@@ -47,6 +47,8 @@ internal sealed class CheckList(WindowTexts texts)
     }
 
     // The refused lines of the present check, for the state in the top bar.
+    public int NotVerified => _state is { Current: true } state ? state.Count(Sign.NotVerified) : 0;
+
     public int Refused => _state is { Current: true } state ? state.Count(Sign.Refused) : 0;
 
     // True one time after the person opened or closed the lines.

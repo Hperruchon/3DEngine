@@ -12,7 +12,7 @@ namespace Client.App.Ui;
 internal static class Theme
 {
     // One line of a menu of the bars.
-    internal readonly record struct MenuLine(string Item, string Icon, string Name, bool On);
+    internal readonly record struct MenuLine(string Item, string Icon, string Name, bool On, bool Waits = false);
 
     // The colours of the panels that the theme changes from the dark style of Dear ImGui, as the tokens give them.
     internal static readonly (ImGuiCol Slot, uint Rgba)[] Chrome =
@@ -188,7 +188,7 @@ internal static class Theme
     }
 
     // A round control with an icon. Its name shows under the pointer; a phone gives the name in its menu.
-    internal static bool Round(string item, string icon, string name, Vector2 at, float side, bool on, IDictionary<string, Vector4> items)
+    internal static bool Round(string item, string icon, string name, Vector2 at, float side, bool on, IDictionary<string, Vector4> items, bool waits = false)
     {
         var pressed = Press(item, at, new Vector2(side, side), items, side / 2f);
         if (ImGui.IsItemHovered() && ImGui.GetIO().MouseSource == ImGuiMouseSource.Mouse)
@@ -198,7 +198,7 @@ internal static class Theme
             ImGui.PopFont();
         }
 
-        Icon(ImGui.GetWindowDrawList(), icon, at + new Vector2(side / 2f, side / 2f), 22f, on ? Accent : BarText);
+        Icon(ImGui.GetWindowDrawList(), icon, at + new Vector2(side / 2f, side / 2f), 22f, on ? Accent : waits ? BarQuiet : BarText);
         return pressed;
     }
 
@@ -231,7 +231,7 @@ internal static class Theme
         var (top, chosen) = (ImGui.GetWindowPos() - new Vector2(0f, ImGui.GetScrollY()), -1);
         for (var i = 0; i < lines.Count; i++)
         {
-            if (Line(lines[i].Item, lines[i].Icon, lines[i].Name, top + new Vector2(0f, i * least), new Vector2(width - 12f, least), BarText, lines[i].On, items) && !moved && !fresh)
+            if (Line(lines[i].Item, lines[i].Icon, lines[i].Name, top + new Vector2(0f, i * least), new Vector2(width - 12f, least), lines[i].Waits ? BarQuiet : BarText, lines[i].On, items) && !moved && !fresh)
                 chosen = i;
         }
 

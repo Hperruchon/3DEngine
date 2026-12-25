@@ -55,6 +55,7 @@ internal sealed class ViewControls(WindowTexts texts)
     private List _list;
     private bool _fresh;
     private float _hintLeft;
+    private string _hint = "hint.alone";
 
     public bool MenuOpen => _list != List.None;
 
@@ -129,8 +130,8 @@ internal sealed class ViewControls(WindowTexts texts)
         var next = at + new Vector2(4f, 4f);
         foreach (var (command, item, icon, text) in Shows)
         {
-            if (Theme.Round(item, icon, Text(command, text, on), next, Side, on.Contains(command), items))
-                Do(command, run);
+            if (Theme.Round(item, icon, Text(command, text, on), next, Side, run.ContainsKey(command) && on.Contains(command), items, !run.ContainsKey(command)))
+                Do(command, run, state);
             next.X += Side;
         }
 
@@ -143,12 +144,12 @@ internal sealed class ViewControls(WindowTexts texts)
 
     private string Text(string command, string text, IReadOnlyCollection<string> on) => texts.Get(command == "focus" && on.Contains(command) ? "view.all" : text);
 
-    private void Do(string command, IReadOnlyDictionary<string, Action> run)
+    private void Do(string command, IReadOnlyDictionary<string, Action> run, BarsState state)
     {
         if (run.TryGetValue(command, out var act))
             act();
-        else if (command == "focus")
-            _hintLeft = 4f;
+        else
+            (_hint, _hintLeft) = (state.Sketching ? "hint.finish" : state.Bodies.Count == 0 ? "hint.make" : command == "focus" ? "hint.alone" : "hint.wait", 4f);
     }
 
     private bool Menu(BarsState state, bool small, IReadOnlyDictionary<string, Action> run, IReadOnlyCollection<string> on, bool parts, IDictionary<string, Vector4> items)
@@ -161,7 +162,7 @@ internal sealed class ViewControls(WindowTexts texts)
         {
             if (small)
                 lines.Add(new(ToParts, "parts", texts.Get("bar.parts"), parts));
-            lines.AddRange(Shows.Select(line => new Theme.MenuLine(line.Command, line.Icon, Text(line.Command, line.Text, on), on.Contains(line.Command))));
+            lines.AddRange(Shows.Select(line => new Theme.MenuLine(line.Command, line.Icon, Text(line.Command, line.Text, on), run.ContainsKey(line.Command) && on.Contains(line.Command), !run.ContainsKey(line.Command))));
             lines.Add(new(ToViews, "views", texts.Get("view.views"), false));
             if (small && Settings.Any(line => run.ContainsKey(line.Command)))
                 lines.Add(new(ToSettings, "settings", texts.Get("view.settings"), false));
@@ -197,18 +198,18 @@ internal sealed class ViewControls(WindowTexts texts)
         else if (command2 == ToSettings)
             Open(List.Settings);
         else
-            Do(command2, run);
+            Do(command2, run, state);
         return command2 == ToParts;
     }
 
-    // "Isoler" with no part in the hand says what it waits for.
+    // A control that cannot act says what it waits for.
     private void Hint(BarsState state, bool small)
     {
         _hintLeft = MathF.Max(0f, _hintLeft - ImGui.GetIO().DeltaTime);
         if (!HintShown)
             return;
         ImGui.PushFont(Theme.BarFont);
-        var text = texts.Get("hint.alone");
+        var text = texts.Get(_hint);
         var size = ImGui.CalcTextSize(text) + new Vector2(28f, 20f);
         var at = new Vector2(MathF.Round((state.Display.X - size.X) / 2f), state.Safe.Y + (small ? 60f : 68f));
         Theme.BeginBar("###ViewHint", at, size, 10f);

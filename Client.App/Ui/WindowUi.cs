@@ -732,7 +732,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
             _imagesShown = _imagesAvailable && _imagesOpen && sketchPanel?.Active is null && _pad is null && !(page && _portrait);
             PlacePad(displaySize);
             // Row B2.7 (TASK-0672): the bars of the spaces, of the file and of the view. A phone has no room for them over a pad.
-            var idle = selectedBody is null && !_sketchActive && _pad is null && _sheetPad is null && !page && !_imagesShown && _section is null && _proposals.Count == 0 && _message is null && !_question;
+            var idle = selectedBody is null && !_sketchActive && _pad is null && _sheetPad is null && !page && !_imagesShown && _section is null && _proposals.Count == 0 && _message is null && !_question && !_textActive;
             var bars = new List<(string Name, Action Run)>(Commands(bodies, selection));
             if (_face is not null && !_sketchActive)
                 bars.Add(("Circle here", () => _actions.Add(new SketchOnSelectedFaceAction())));

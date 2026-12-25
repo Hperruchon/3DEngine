@@ -18,7 +18,8 @@ internal sealed class SpaceBar(WindowTexts texts)
     public const float WideTools = 78f;
 
     private const int WideSlots = 8;
-    private const int SmallSlots = 5;
+    // A display that is too narrow for 5 complete names has 4 places.
+    private static int SmallSlots(Vector2 display, float room) => room < (Theme.Low(display) ? 700f : 350f) ? 4 : 5;
 
     // The time in which a line under a press of a tool that waits shows, in seconds.
     private const float HintTime = 4f;
@@ -80,7 +81,7 @@ internal sealed class SpaceBar(WindowTexts texts)
         (Shown, Spare) = ([], float.MaxValue);
         var small = Theme.Small(display);
         var own = tools.Where(tool => tool.Space == Current).ToList();
-        var places = small ? SmallSlots : WideSlots;
+        var places = small ? SmallSlots(display, display.X - safe.X - safe.Z) : WideSlots;
         var bar = own.Where(tool => tool.Slot > 0).OrderBy(tool => small && tool.Run is null).ThenBy(tool => tool.Slot).ToList();
         var more = own.Count > Math.Min(bar.Count, places);
         bar = [.. bar.Take(more ? places - 1 : places)];
@@ -146,8 +147,9 @@ internal sealed class SpaceBar(WindowTexts texts)
         var count = bar.Count + (more ? 1 : 0);
         var low = Theme.Low(display);
         var room = display.X - safe.X - safe.Z;
-        var place = MathF.Min(76f, MathF.Floor(room / SmallSlots));
-        var left = low ? room - (SmallSlots * place) - 8f : room;
+        var slots = SmallSlots(display, room);
+        var place = MathF.Min(76f, MathF.Floor(room / slots));
+        var left = low ? room - (slots * place) - 8f : room;
         var top = display.Y - safe.W - SpacesHeight;
         var ground = Theme.BeginBar("###Spaces", new Vector2(0f, top), new Vector2(display.X, SpacesHeight + safe.W), 0f);
         _boxes.Add(ground);
