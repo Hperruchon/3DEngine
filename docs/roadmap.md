@@ -100,7 +100,7 @@ row that left is never used again.
 - P0.502 — The phone keeps each work that is not saved, and it says when a save fails. v0.675, TASK-0665, ADR-0205.
 - S5.4 — A fuse, a wire, a battery and a signal get a word that rests on their sheet. v0.676, TASK-0805.
 - B6.1 — One function gives the places of a row of repeated shapes and the pieces of each copy. v0.677, TASK-1208.
-- S2.2 — A shape has its volume, its centre and its inertia, and a mesh that is not one solid gives its reason. v0.671, TASK-1616.
+- S2.2 — A shape has its volume, its centre and its inertia, and a mesh that is not one solid gives its reason. v0.678, TASK-1616.
 
 ## Track 0 — Foundations
 
@@ -521,7 +521,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. Done at v0.667 (TASK-1615). | 13 |
-| S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. Done at v0.671 (TASK-1616). | 13 |
+| S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. Done at v0.678 (TASK-1616). | 13 |
 | S2.3 | Tree, needed effort, joint forces. | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. | 13 |
 | S2.5 | Friction, stops, solver. | 13 |
