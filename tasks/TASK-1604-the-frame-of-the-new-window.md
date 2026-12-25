@@ -5,7 +5,7 @@ status: Active
 phase: P0.289
 opened: 2026-12-25
 depends-on: [1603]
-governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0088, 0089, 0091, 0092, 0093, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0115, 0116, 0117, 0119, 0120, 0122, 0123, 0124, 0125, 0127, 0128, 0129, 0130, 0131, 0133, 0134, 0135, 0136, 0137, 0138, 0139, 0140, 0141, 0152, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0175, 0176, 0177, 0178, 0184, 0187, 0188, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0228, 0229, 0232, 0233, 0234, 0235, 0238, 0240, 0241, 0243, 0245, 0246, 0257, 0266, 0268, 0275, 0289, 0291, 0800, 0802]
+governed-by: [0007, 0019, 0025, 0027, 0029, 0030, 0032, 0034, 0072, 0073, 0075, 0076, 0077, 0078, 0080, 0081, 0082, 0083, 0084, 0085, 0086, 0087, 0088, 0089, 0091, 0092, 0093, 0097, 0098, 0099, 0100, 0101, 0102, 0104, 0105, 0106, 0107, 0108, 0110, 0111, 0113, 0114, 0115, 0116, 0117, 0119, 0120, 0122, 0123, 0124, 0125, 0127, 0128, 0129, 0130, 0131, 0133, 0134, 0135, 0136, 0137, 0138, 0139, 0140, 0141, 0152, 0163, 0166, 0167, 0168, 0170, 0171, 0172, 0174, 0175, 0176, 0177, 0178, 0184, 0186, 0187, 0188, 0199, 0202, 0205, 0212, 0217, 0218, 0219, 0220, 0221, 0222, 0223, 0224, 0228, 0229, 0232, 0233, 0234, 0235, 0238, 0240, 0241, 0243, 0245, 0246, 0257, 0266, 0268, 0275, 0289, 0291, 0800, 0802]
 writes:
   create:
     - tasks/TASK-1604-the-frame-of-the-new-window.md
@@ -49,6 +49,8 @@ writes:
     - Client.App/Ui/WindowUi.cs
     - Client.App/WindowDispatch.cs
     - Client.App/Ui/WindowUi.Overlay.cs
+    - Client.App/Ui/WindowUi.Constraints.cs
+    - Client.App/Ui/Theme.cs
     - Client.App/SessionScreen.cs
     - Client.App.Tests/ScrewMarksTests.cs
     - Design.Tests/Governance/UiLibraryGateTests.cs
@@ -88,6 +90,7 @@ writes:
     - docs/templates.md
     - docs/INDEX.md
     - docs/design/lane/leaves.js
+    - docs/design/lane/packages-b.js
     - docs/design/lane/done.json
     - docs/design/order.md
     - docs/roadmap.md
@@ -127,6 +130,7 @@ Out: each other screen of the old window. The rows of section 5.1 replace them.
 
 ## Progress
 
+- 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: the frame, the piece `AssemblyMarks` and the gates work. The desktop shows its window.
 - 2026-12-25: the actions of the window have their new name and their new folder.
 - 2026-12-25: a picture test of the screws passes on the old code.

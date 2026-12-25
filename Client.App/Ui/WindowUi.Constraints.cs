@@ -96,15 +96,15 @@ internal sealed partial class WindowUi
         ConstraintMarksDrawn = true;
         var list = ImGui.GetBackgroundDrawList();
         foreach (var (a, b) in picture.Outlines)
-            Cased(list, a, b, ConstraintColour, OutlineWidth);
+            Theme.Cased(list, a, b, ConstraintColour, OutlineWidth);
         foreach (var (a, b) in picture.Axes)
-            Cased(list, a, b, ConstraintColour, MarkWidth);
+            Theme.Cased(list, a, b, ConstraintColour, MarkWidth);
         foreach (var mark in picture.Marks)
             Symbol(list, mark);
         foreach (var arrow in picture.Arrows)
         {
             for (var i = 0; i + 1 < arrow.Path.Count; i++)
-                Cased(list, arrow.Path[i], arrow.Path[i + 1], ConstraintColour, MarkWidth);
+                Theme.Cased(list, arrow.Path[i], arrow.Path[i + 1], ConstraintColour, MarkWidth);
             Head(list, arrow.Path[^2], arrow.Path[^1]);
             if (!arrow.Turn)
                 Head(list, arrow.Path[1], arrow.Path[0]);
@@ -147,7 +147,7 @@ internal sealed partial class WindowUi
                 break;
             case ConstraintMarks.Symbol.DoubleArrow:
                 var (a, b) = (c - (mark.Along * (h + 4f)), c + (mark.Along * (h + 4f)));
-                Cased(list, a, b, ConstraintColour, MarkWidth);
+                Theme.Cased(list, a, b, ConstraintColour, MarkWidth);
                 Head(list, c, b);
                 Head(list, c, a);
                 if (!mark.Hollow)
@@ -159,7 +159,7 @@ internal sealed partial class WindowUi
                 if (!mark.Hollow)
                     list.AddConvexPolyFilled(ref corners[0], corners.Length, ConstraintColour);
                 for (var i = 0; i < 4; i++)
-                    Cased(list, corners[i], corners[(i + 1) % 4], ConstraintColour, MarkWidth);
+                    Theme.Cased(list, corners[i], corners[(i + 1) % 4], ConstraintColour, MarkWidth);
                 break;
         }
     }

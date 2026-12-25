@@ -17,7 +17,7 @@ internal sealed class AssemblyMarks
 
     public void ShowScrews(IReadOnlyList<(Vector2 A, Vector2 B)>? lines) => _screwLines = lines ?? [];
 
-    // The ink of a screw is the ink of the marks of the constraints.
+    // The ink of a screw is the ink of the marks of the constraints: the accent.
     public void Draw(bool shown)
     {
         ScrewLinesDrawn = 0;
@@ -25,7 +25,7 @@ internal sealed class AssemblyMarks
             return;
         var list = ImGui.GetBackgroundDrawList();
         foreach (var (a, b) in _screwLines)
-            WindowUi.Cased(list, a, b, WindowUi.ConstraintColour, ScrewWidth);
+            Theme.Cased(list, a, b, Theme.Accent, ScrewWidth);
         ScrewLinesDrawn = _screwLines.Count;
     }
 }

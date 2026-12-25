@@ -96,6 +96,14 @@ internal static class Theme
     // body.
     internal static uint Plate(float alpha) => ((uint)(alpha * 255f) << 24) | ((uint)Clear.B << 16) | ((uint)Clear.G << 8) | Clear.R;
 
+    // ADR-0078 item 2 (TASK-0246): a mark of the viewport over a dark casing of 2 pixels on each side, so that it holds
+    // its contrast on each face and on the clear.
+    internal static void Cased(ImDrawListPtr list, Vector2 a, Vector2 b, uint colour, float width)
+    {
+        list.AddLine(a, b, Casing, width + (2 * CasingWidth));
+        list.AddLine(a, b, colour, width);
+    }
+
     internal static Vector4 Vector(uint rgba)
         => new(((rgba >> 24) & 0xFF) / 255f, ((rgba >> 16) & 0xFF) / 255f, ((rgba >> 8) & 0xFF) / 255f, (rgba & 0xFF) / 255f);
 }

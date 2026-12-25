@@ -10,7 +10,7 @@ using Client.App;
 
 namespace Client.App.Tests;
 
-// ADR-0257 (row R51, TASK-0573): the window draws each screw of GetScrews as lines. ADR-0257 names this file in its enforced-by
+// ADR-0257 (row R51, TASK-0573): the lines of each screw of GetScrews; AssemblyMarksTests draws them. ADR-0257 names this file in its enforced-by
 // field. The scene: a plate of 40 x 40 x 10 about the origin with a hole of 5.5 on the z axis and a screw M5 x 16 on its face +z.
 public sealed class ScrewMarksTests
 {
