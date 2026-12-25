@@ -70,6 +70,7 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 ## Progress
 
 - 2026-12-25: the task is open. The step, its cuts, the pushes, the shocks, the seven cases and the judge exist. 700 random machines agree with the judge. In one of them the judge had too long steps, and with short ones it agrees too. One other gave no number. Left: the planted errors, the review, the lists, the checks.
+- 2026-12-25: the list of code that waits for S3.6 has the limits of a joint.
 
 ## Outcome
 Status: Active

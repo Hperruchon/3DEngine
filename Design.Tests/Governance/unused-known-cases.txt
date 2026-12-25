@@ -204,6 +204,7 @@ Design.Mechanics.Motion.JointForce : used by row S3.6
 Design.Mechanics.Motion.JointFrame : used by row S3.6
 Design.Mechanics.Motion.JointFriction : used by row S3.6
 Design.Mechanics.Motion.JointKind : used by row S3.6
+Design.Mechanics.Motion.JointLimits : used by row S3.6
 Design.Mechanics.Motion.JointMotion : used by row S3.6
 Design.Mechanics.Motion.JointRange : used by row S3.6
 Design.Mechanics.Motion.JointShock : used by row S3.6
