@@ -71,3 +71,5 @@ the circle, which is as large as a fine gap.
 
 - 2026-12-25: opened on the branch `b1-3-round`, from main at v0.663. The gap of two round faces, item 8 of ADR-0299, and the cases of this row.
 - 2026-12-25: the review found four ways to a false good word and two wrong refusals. The class `HiddenParts` and the walls correct them, each with a test.
+- 2026-12-25: the second look accepted item 8 of ADR-0299 and found three more ways to a false good word. They are the arc of a sketch, a cut in
+  the tool of a tool, and a tool that has the hole of another body beside it. Each one has its correction and its test.

@@ -163,7 +163,7 @@ internal sealed class RoundGap
     // True when a step puts nothing inside the true circle of the wall, at the heights that the wall has at this step.
     private static bool Clear(HiddenParts.Meet meet)
         => meet.Own is not null && meet.Other is not null && RoundFace.Of(meet.Own, meet.Tag, meet.Wall) is { } own
-            && new Side(meet.Other, meet.OtherCurves, own, _ => false).Parts.All(part =>
+            && new Side(meet.Other, meet.OtherCurves, own, null).Parts.All(part =>
                 part.Across || !Common(part, own.Low, own.High, out var low, out var high) || part.Span(low, high).Low >= own.Radius - FitTable.OnLimit);
 
     public RoundFace Hole { get; }
@@ -300,7 +300,7 @@ internal sealed class RoundGap
     // The polygons of one body around the axis of a hole.
     private sealed class Side
     {
-        public Side(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, RoundFace axis, Func<FaceTag, bool> clean)
+        public Side(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve> curves, RoundFace axis, Func<FaceTag, bool>? clean)
         {
             Solid = solid;
             var list = new List<Part>();
@@ -311,7 +311,7 @@ internal sealed class RoundGap
                 var polygons = group.ToList();
 
                 // A wall that can hide a part keeps the distance of its facets, which are nearer to the axis than each hidden part.
-                if (face is not null && face.InLine(axis) && (!face.Hole || clean(group.Key)))
+                if (face is not null && face.InLine(axis) && (!face.Hole || clean?.Invoke(group.Key) == true))
                 {
                     Coaxial.Add(group.Key, face);
                     if (face is { Hole: true, Curve.Kind: SideCurveKind.Cylinder } && face.IsWhole())
@@ -319,7 +319,9 @@ internal sealed class RoundGap
                 }
 
                 var flat = curve is null && !MeasureTarget.IsCurved(solid, group.Key);
-                var depth = flat || face is { Hole: true } ? 0 : FacetDepth(curve, [.. polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
+
+                // The true wall of a hole is farther than its facets. A step can make material of the space in a hole, and there it is nearer.
+                var depth = flat || (clean is not null && face is { Hole: true }) ? 0 : FacetDepth(curve, [.. polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
                 list.AddRange(polygons.Select(polygon => new Part(polygon, axis, Coaxial.GetValueOrDefault(group.Key), depth)));
             }
 

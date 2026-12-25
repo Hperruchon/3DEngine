@@ -31,11 +31,11 @@ internal sealed class HiddenParts(KernelWalk walk)
     {
         if (graph.Step(handle) is not { } step)
             return default;
-        if (step.Command.CommandId == tag.Feature)
-            return step.Operands.Count == 0 ? (true, false) : (false, true);
         var key = (handle, frozen);
         if (seen.TryGetValue(key, out var known))
             return known;
+        if (step.Command.CommandId == tag.Feature)
+            return seen[key] = step.Operands.Count == 0 ? Made(handle, tag, frozen) : (false, true);
 
         // MakeIndependent keeps the sizes of its own time, so the present sizes say nothing about a step before it.
         if (step.Freezes)
@@ -45,13 +45,20 @@ internal sealed class HiddenParts(KernelWalk walk)
         {
             var (tool, hole) = Visit(graph, operand, tag, frozen, seen, meets);
             var turns = step.Turns(operand);
-            if (step.Chain == ChainPart.Cuts && (step.Combine == Join ? hole : tool && !turns))
+            if (step.Chain == ChainPart.Cuts && (step.Combine == Join || turns ? hole : tool))
                 meets.Add(frozen || step.Operands.Count != 2 ? new Meet(tag, null, null, null, new Dictionary<FaceTag, SideCurve>()) : Read(step, operand, tag));
             result = turns ? (result.Tool || hole, result.Hole || tool) : (result.Tool || tool, result.Hole || hole);
         }
 
         return seen[key] = result;
     }
+
+    // The sense of a face in the body that makes it. The arc of a sketch can be the wall of a hole at once. With no known sense, it is both.
+    private (bool Tool, bool Hole) Made(Guid handle, FaceTag tag, bool frozen)
+        => !frozen && KernelProjection.Solid(walk, handle).Solid is { } solid
+            && RoundFace.Of(solid, tag, KernelProjection.CurvesOf(walk, handle).GetValueOrDefault(tag)) is { } face
+                ? (!face.Hole, face.Hole)
+                : (true, true);
 
     private Meet Read(ShapeStep step, Guid operand, FaceTag tag)
     {

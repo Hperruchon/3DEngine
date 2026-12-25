@@ -293,6 +293,57 @@ public sealed class RoundFitsTests
         Is(Assert.Single((await Check(objects)).Lines), "not-verified", reason);
     }
 
+    // The tool of the hole, or the wall, comes from steps that hide a part. "arc" is a half bearing from a sketch, with a rib behind the facets of its
+    // arc. "plug" is the part of a cylinder that a cut block keeps. "bite" is a cylinder that has a hole of 80 beside it.
+    [NativeManifoldTheory]
+    [InlineData("arc", FitReason.NearerPlace)]
+    [InlineData("plug", FitReason.HiddenPart)]
+    [InlineData("bite", FitReason.HiddenPart)]
+    public async Task A_Part_Of_The_Tool_Or_Of_A_Sketch_Is_Not_Hidden(string what, string reason)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, what == "arc" ? 9 : -12, 31);
+        var wall = await Round(objects, tool);
+        var shaft = await objects.Bar(29.97, 0, 0, 5, 35);
+        var side = await Round(objects, shaft);
+        if (what == "plug")
+        {
+            var around = await objects.Cut(await objects.Block(-30, 30, -30, 30, -12, 31), tool);
+            var kept = await objects.Cut(await objects.Block(-25, 25, -25, 25, -11, 30), await objects.Block(14.971, 26, 0.7275, 0.7425, 12, 20));
+            await objects.Cut(await objects.Block(-25, 25, -25, 25, 10, 29), await objects.Cut(kept, around));
+        }
+        else if (what == "bite")
+        {
+            var beside = await objects.Bar(80, 54.97 * Math.Cos(Math.PI / 64), 54.97 * Math.Sin(Math.PI / 64), -13, 32);
+            var other = await objects.Cut(await objects.Block(-100, 100, -100, 100, -12, 31), beside);
+            tool = await objects.Made(new IntersectCommand { FirstBodyId = tool, SecondBodyId = other });
+            await objects.Cut(await objects.Block(-20, 20, -20, 20, 10, 30), tool);
+        }
+        else
+        {
+            var half = await objects.Joined(await HalfRing(objects), await objects.Block(99.78, 103, 4.85, 4.95, 2, 8));
+            await objects.Joined(await objects.Cut(await objects.Block(-120, 120, -120, 120, 10, 30), tool), half);
+            await objects.Joined(shaft, await objects.Bar(199.92, 0, 0, -5, 9.5));
+        }
+
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        Is(Assert.Single((await Check(objects)).Lines), "not-verified", reason);
+    }
+
+    // Half of a block with the half of a hole of 200, from one sketch.
+    private static async Task<Guid> HalfRing(PlantedObjects objects)
+    {
+        var sketch = await objects.Made(new CreateSketchCommand { DatumId = Datums.XY.Id }, "sketchId");
+        Task<Guid> Point(double x, double y) => objects.Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId");
+        var centre = await Point(0, 0);
+        var points = new[] { await Point(0, -100), await Point(0, -120), await Point(120, -120), await Point(120, 120), await Point(0, 120), await Point(0, 100) };
+        for (var i = 0; i < 5; i++)
+            await objects.Made(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[i + 1] }, "lineId");
+        await objects.Made(new AddSketchArcCommand { SketchId = sketch, CenterPointId = centre, StartPointId = points[0], EndPointId = points[5] }, "arcId");
+        return await objects.Made(new ExtrudeCommand { SketchId = sketch, Distance = 10 });
+    }
+
     // The true rim of the shaft is 0.0939 from a rib above it, and the minimum is 0.1. The good gap of the shaft in its hole does not hide this.
     [NativeManifoldFact]
     public async Task A_Good_Round_Gap_Does_Not_Prove_Another_Direction()
