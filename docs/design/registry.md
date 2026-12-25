@@ -315,7 +315,7 @@ Common: each command has the optional identifier of its command as its thing's `
 | `SetChamfer` [RESERVED] | chamferId, edges, size | B3.4 |
 | `SetRound` [RESERVED] | roundId, edges, radius | B3.4 |
 | `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again | B3.4 |
-| `HollowBody` | bodyId, thickness, openFaces, keep (`inside`, `outside`), as in ADR-0607 | B4.1 box and cylinder, B4.2 drawn contour |
+| `HollowBody` | bodyId, thickness, openFaces, keep (`inside`, `outside`), as in ADR-0607 and ADR-0608 | B4.1 box and cylinder, B4.2 drawn contour |
 | `SetHollow` [RESERVED] | hollowId, thickness, openFaces, keep | B4.4 |
 | `CutForLid` [RESERVED] | bodyId, kind (`slide`, `hinge`, `rim`, `clip`), openFace, directionX, directionY, directionZ, the sizes of the family (below), catch (`none`, `arms`), armLength, armWidth, slitWidth, hookLength, notchLength, notchDepth, bumpHeight, bumpCrest | B5.2 slide, B5.5 catch, B5.8 hinge, B5.13 rim, B5.10 clip |
 | Sizes of `CutForLid` | slide: wallSide, grooveDepth, grooveHeight, lidThickness, lipThickness, gapFunction, lipRise? (B8.4; absent = flat lip). hinge: pinDiameter, pinLength, knuckleDiameter, knuckleWidth, knuckleCount, lidHeight, wall, gapFunction. rim: lidThickness, rimDepth, rimThickness, gapFunction, gap? (absent = the middle of the range of the function). They are JSON numbers of the kind `length`, but gapFunction is a name and knuckleCount a whole number of the kind `count`. Only the rim takes `gap`, because only its card has « Jeu du rebord ». Each kind also takes lidLengthExtra? and lidWidthExtra?: the difference with the box (absent = 0). The sizes of a clip: B5.10 writes them | as above |
@@ -534,7 +534,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | `FIT` | `E-FIT-INVALID`, `E-FIT-NOT-FOUND`, `E-FIT-ID-IN-USE` | B1.1 |
 | `FEATURE` [REPO] | `E-FEATURE-NOT-REMOVABLE` (this step cannot be removed, or a live step reads it; the message names the step). `E-FEATURE-NOT-FOUND` [REPO] is used again: its text in the register gets one more use, its meaning does not change | B3.4 |
 | `EDGE` | `E-EDGE-INVALID` (not an edge of two flat faces, inside edge, STL), `E-EDGE-CORNER` (another radius or not square), `E-EDGE-NO-ROOM` | B3.1, B3.3 |
-| `HOLLOW` | `E-HOLLOW-INVALID`, `E-HOLLOW-FORM` | B4.1 |
+| `HOLLOW` | `E-HOLLOW-INVALID`, `E-HOLLOW-FORM`, `W-HOLLOW-SHARP-CORNER` | B4.1, B4.2 |
 | `LID` | `E-LID-INVALID`, `E-LID-NO-ROOM`, `E-LID-NOT-FOUND` | B5.2 |
 | `TONGUE` | `E-TONGUE-INVALID`, `E-TONGUE-NO-ROOM` (a wall becomes too thin; the message names the place), `E-TONGUE-NOT-FOUND` | B5.12 |
 | `SAVEDVIEW` | `E-SAVEDVIEW-NOT-FOUND`, `E-SAVEDVIEW-ID-IN-USE`, `E-SAVEDVIEW-INVALID` | B7.13 |

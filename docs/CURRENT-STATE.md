@@ -2074,3 +2074,19 @@ What stays: the words "Extrude · correct" stand in green above a lid that is re
 
 Proofs, on Windows only. Eight planted faults each made a test fail. The app was not started by hand. This task did not read a run of main.
 Tests: 12 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0112. Open findings: none.
+
+## v0.695 — A drawn contour becomes hollow, with its rounds (B4.2, TASK-1211)
+
+`HollowBody` accepts an extruded contour with its arcs, and a box or an extrude with the rounds of its edges (ADR-0608, which amends ADR-0607). The command has no new field.
+
+- The inside radius is the outside radius less the wall, and the outside radius is the inside radius plus the wall. Each arc and each ball keeps its centre.
+- An outside radius that is not larger than the wall gives a sharp corner. The warning `W-HOLLOW-SHARP-CORNER` says the radius and the wall.
+- The volume, the centre and the STEP file have the true arcs and balls.
+- The walls are refused, with the reason, when they leave no space, when a side is too short, and when a round is on an edge of the open side and the wall is not thicker than it.
+- A new size that makes the step impossible keeps the last good shape with a fault. Then the checks give no word "good".
+
+What stays: a chamfer, a hole, a second body and a copy of an extrude are refused. An arc must touch its two neighbours with no corner. A new size that makes a corner sharp gives no new
+warning. A box with twelve rounds takes one to two seconds. The window comes with B4.4.
+
+Proofs, on Windows only. A second calculation, with distances and no contour, judged 556 random contours. 20 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 40 more. New diagnostic codes: `W-HOLLOW-SHARP-CORNER`.

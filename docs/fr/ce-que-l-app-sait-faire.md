@@ -25,7 +25,7 @@ commandes et 16 questions. Le reste passe par l'agent.
 | Arrondi sur des arêtes droites et d'équerre, coins compris, avec un seul rayon par coin | Agent |
 | Rangée de nervures en relief sur une face plate | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
-| Pièce creuse à partir d'un contour dessiné | Non |
+| Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
 
 ## Assembler
 

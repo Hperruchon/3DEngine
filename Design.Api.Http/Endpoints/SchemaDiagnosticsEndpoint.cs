@@ -184,6 +184,7 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.RepeatCut,             "Warning", "REPEAT"), // ADR-0606 item 9, TASK-1209
         new(DiagnosticCodes.HollowInvalid,         "Error",   "HOLLOW"), // ADR-0607 item 5, TASK-1210
         new(DiagnosticCodes.HollowForm,            "Error",   "HOLLOW"), // ADR-0607 item 4, TASK-1210
+        new(DiagnosticCodes.HollowSharpCorner,     "Warning", "HOLLOW"), // ADR-0608 item 5, TASK-1211
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

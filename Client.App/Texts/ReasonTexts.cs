@@ -150,6 +150,7 @@ internal static class ReasonTexts
         Codes.RepeatCut => "reason.repeat-cut",
         Codes.HollowInvalid => "reason.hollow-invalid",
         Codes.HollowForm => "reason.hollow-form",
+        Codes.HollowSharpCorner => "reason.hollow-sharp-corner",
         _ => null,
     };
 }

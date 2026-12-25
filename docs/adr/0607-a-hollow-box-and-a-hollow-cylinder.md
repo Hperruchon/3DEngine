@@ -1,13 +1,13 @@
 ---
 id: 0607
 title: A hollow box and a hollow cylinder
-status: Accepted
+status: Amended
 topic: Geometry, commands
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [0608]
 affects:
   - Design.Core/Commands/HollowBodyCommand.cs
   - Design.Core/Commands/HollowBodyCommandHandler.cs
@@ -77,3 +77,4 @@ hollow first. No command changes the thickness after the step: undo it, or wait 
 ## History
 
 - 2026-12-25 · TASK-1210 · Written.
+- 2026-12-25 · TASK-1211 · ADR-0608 replaces the first sentence of item 4: a contour and rounds are accepted.

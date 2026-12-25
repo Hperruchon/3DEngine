@@ -61,9 +61,13 @@ sharper than a right angle needs a margin there. Two faces that differ by the ro
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
 with round holes is slower: with ten holes, 23 ribs take 3 s and 60 ribs take 5 s. No phone was measured (ADR-0606).
 
-`HollowBody` makes a whole box or a whole cylinder hollow (ADR-0607). A body with a hole, a round, a chamfer or a second body is refused, and so is a drawn
-contour until row B4.2. One face at least is open, and the side of a cylinder is never open. All walls have one thickness. The smallest wall and the smallest space are
-0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
+`HollowBody` makes a whole box, a whole cylinder or a whole extrude hollow, with the rounds of a box and of an extrude (ADR-0607, ADR-0608). A body with a
+hole, a chamfer or a second body is refused, and so is a copy of an extrude. An arc must touch its two neighbours with no corner. A side of the contour that
+becomes too short for the wall is refused; the app does not remove it. A round on an edge of the open side needs a wall thicker than its radius. A box with
+twelve rounds takes one to two seconds. A `Hole` after a hollow with rounds or arcs gives the volume of its facets. A new size that makes a corner sharp gives
+no new warning. One face at least is open, and the side of a cylinder or of an extrude is never open. All walls have one thickness. The smallest wall and the
+smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes
+the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 **Promise 9, nothing in silence.**
 

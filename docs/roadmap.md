@@ -117,6 +117,7 @@ row that left is never used again.
 - P0.504 — The word of a gap holds for the true round faces, in the two checks. v0.692, TASK-0811, ADR-0403.
 - B1.6 — The window has the tool "Fonction" on the ring, and three counts for the gaps. v0.693, TASK-0669, ADR-0306.
 - B1.7 — Three kept lids go from the scenario to the words on the screen, on the two sizes. v0.694, TASK-0670.
+- B4.2 — A drawn contour becomes hollow with its rounds, and a sharp corner is said. v0.695, TASK-1211, ADR-0608.
 
 ## Track 0 — Foundations
 
@@ -293,7 +294,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
 | B4.1 | Hollow a box and a cylinder. Done at v0.688 (TASK-1210). | 4 |
-| B4.2 | Hollow a drawn contour, with its rounds. | 4 |
+| B4.2 | Hollow a drawn contour, with its rounds. Done at v0.695 (TASK-1211). | 4 |
 | B4.3 | Thinnest and thickest wall. Another agent than B4.1. Done at v0.671 (TASK-0663). | 4 |
 | B4.4 | Window, change and remove, end of milestone 4. | 4 |
 
