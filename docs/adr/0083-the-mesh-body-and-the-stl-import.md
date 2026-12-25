@@ -52,6 +52,7 @@ affects:
   - Design.Core/Queries/GetFaceAtQueryHandler.cs
   - Design.Core/Queries/GetFacesQueryHandler.cs
   - Client.App/Ui/WindowUi.Ring.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Import/StlImportTests.cs (TASK-0258 creates it)
 ---
 
@@ -227,3 +228,4 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
   screen that it opens has "Back to the document" (phase R48).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
   `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

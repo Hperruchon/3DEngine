@@ -67,7 +67,7 @@ public sealed class ProposeSheetDimensionsQueryHandler : IQueryHandler
         var sources = document.Sketches.SelectMany(sketch => sketch.Constraints)
             .Where(constraint => SheetSources.Label(constraint.Kind) is not null)
             .Select(constraint => (Source: constraint.Id, Kind: SheetSources.Constraint))
-            .Concat(features.Steps.OfType<ExtrudeCommand>().Select(extrude => (Source: extrude.CommandId, Kind: SheetSources.Distance)));
+            .Concat(features.Extrudes.Select(extrude => (Source: extrude.CommandId, Kind: SheetSources.Distance)));
 
         var proposals = new List<SheetDimensionProposal>();
         foreach (var (source, kind) in sources)

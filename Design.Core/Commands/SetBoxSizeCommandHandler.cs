@@ -63,8 +63,6 @@ public sealed class SetBoxSizeCommandHandler : ICommandHandler, ICommandEncoder
             return Task.FromResult(PrimitiveSize.Failure(
                 DiagnosticCodes.GeomInvalidParam, "SetBoxSize requires sizeX, sizeY and sizeZ that are finite and greater than zero."));
 
-        return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.BoxId, "CreateBox", "boxId", creator => creator is CreateBoxCommand box
-            ? box with { SizeX = set.SizeX, SizeY = set.SizeY, SizeZ = set.SizeZ }
-            : null));
+        return Task.FromResult(PrimitiveSize.Apply(command, document, backend, set.BoxId, "CreateBox", "boxId"));
     }
 }

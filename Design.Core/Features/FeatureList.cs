@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Design.Contracts;
 using Design.Core.Commands;
+using Design.Core.ShapeSteps;
 
 namespace Design.Core.Features;
 
@@ -71,31 +72,12 @@ public sealed class FeatureList
     public static bool IsFeature(Command command)
         => Creates(command) || command is CreateDatumCommand or CreateSketchCommand or PlaceImageCommand;
 
-    // ADR-0039 item 1: the kinds of command that create a body.
-    // ADR-0076 item 6: CreateCylinder is a creator too.
-    // ADR-0083 item 1 (TASK-0258): ImportStl creates a mesh body, a feature with no input, as a box is.
-    // ADR-0181 item 1 (phase K16, TASK-0433): Union and Intersect create a body, as Subtract does.
-    // ADR-0198 item 5 (phase K23, TASK-0496): a Hole creates a body, as Subtract does.
-    // ADR-0262 item 2 (phase P20a, TASK-0578): AddInstance creates a body and consumes none.
-    // ADR-0263 item 3 (phase K21, TASK-0579): AddPattern creates a body for each copy, under the identifier of each copy.
-    // ADR-0265 item 1 (phase P20b, TASK-0581): MakeIndependent creates a body and consumes the instance.
-    public static bool Creates(Command command)
-        => command is CreateBoxCommand or CreateCylinderCommand or CreateConeCommand or CreateSphereCommand or CreateTorusCommand or ImportStlCommand or ExtrudeCommand or TranslateCommand or RotateCommand or SubtractCommand
-            or UnionCommand or IntersectCommand or HoleCommand or AddInstanceCommand or AddPatternCommand or MakeIndependentCommand;
+    // ADR-0039 item 1: true for a command that creates a body: each step of ShapeStepList (ADR-0602).
+    public static bool Creates(Command command) => ShapeStepList.Of(command) is not null;
 
     // ADR-0021 item 3: the bodies that a command consumes, in the order of its fields.
-    public static IReadOnlyList<Guid> Operands(Command command) => command switch
-    {
-        TranslateCommand translate => [translate.BodyId],
-        RotateCommand rotate => [rotate.BodyId],
-        SubtractCommand subtract => [subtract.MinuendBodyId, subtract.SubtrahendBodyId],
-        UnionCommand union => [union.FirstBodyId, union.SecondBodyId],
-        IntersectCommand intersect => [intersect.FirstBodyId, intersect.SecondBodyId],
-        HoleCommand hole => [hole.BodyId], // ADR-0198 item 5
-        RemoveBodyCommand remove => [remove.BodyId], // ADR-0246 item 1
-        MakeIndependentCommand make => [make.BodyId], // ADR-0265 item 1
-        _ => [],
-    };
+    public static IReadOnlyList<Guid> Operands(Command command)
+        => command is RemoveBodyCommand remove ? [remove.BodyId] /* ADR-0246 item 1 */ : ShapeStepList.Of(command)?.Operands ?? [];
 
     // The identifier of each command whose step is in effect.
     public IReadOnlySet<Guid> InEffect => _inEffect;
@@ -131,8 +113,14 @@ public sealed class FeatureList
             return _frozen.GetValueOrDefault(step);
     }
 
+    // ADR-0602: the step in effect that creates the handle, with the size in effect, or null.
+    internal ShapeStep? Step(Guid handle) => ShapeStepList.Of(Creator(handle));
+
+    // Each extrude in effect, in the order of the log.
+    internal IEnumerable<ExtrudeCommand> Extrudes => _done.Select(command => ShapeStepList.Of(command)?.Profile).Where(extrude => extrude is not null).Select(extrude => extrude!);
+
     // ADR-0049 item 2: the Extrude in effect with the identifier, live or consumed, or null.
-    public ExtrudeCommand? Extrude(Guid extrudeId) => _creators.GetValueOrDefault(extrudeId) as ExtrudeCommand;
+    public ExtrudeCommand? Extrude(Guid extrudeId) => ShapeStepList.Of(_creators.GetValueOrDefault(extrudeId))?.Profile;
 
     // ADR-0049 item 3: the distance of the last SetExtrudeDistance in effect for the extrude, or else its own distance.
     public double Distance(ExtrudeCommand extrude)
@@ -157,36 +145,20 @@ public sealed class FeatureList
     // ADR-0049 items 3 and 7: the distance in effect of the Extrude in effect with the identifier, or null.
     public double? DistanceInEffect(Guid extrudeId) => Extrude(extrudeId) is { } extrude ? Distance(extrude) : null;
 
-    // ADR-0191 item 3: the last PlaceBody in effect of the body before the place, or null. The place is the order of a step,
-    // or int.MaxValue for the state after the last step.
     // ADR-0191 items 3 and 6: the placement of the body before the place: the last PlaceBody in effect of the body, else the
-    // placement that its creator gives it. A Subtract, a Union and an Intersect give the placement of their first body at
-    // their step; each other creator gives the identity.
+    // placement that the step of its creator gives it. The place is the order of a step, or int.MaxValue for the state after the last step.
     public BodyPlacement BodyPlacement(Guid handle, int place = int.MaxValue)
     {
         while (true)
         {
-            if (Placement(handle, place) is { } step)
-                return step;
-            var creator = Creator(handle);
-            // ADR-0262 item 2 (phase P20a, TASK-0578): an instance starts at the placement of its command.
-            if (creator is AddInstanceCommand add)
-                return add.Placement;
-            // ADR-0263 item 3: a copy of a pattern starts at the placement of PatternSteps, from the source at the step.
-            if (creator is AddPatternCommand pattern)
-                return PatternSteps.Copies(pattern, BodyPlacement(pattern.SourceId, Order(pattern.CommandId))).First(copy => copy.Handle == handle).Placement;
-            Guid? first = creator switch
-            {
-                SubtractCommand subtract => subtract.MinuendBodyId,
-                UnionCommand union => union.FirstBodyId,
-                IntersectCommand intersect => intersect.FirstBodyId,
-                HoleCommand hole => hole.BodyId, // ADR-0198 item 5: the hole keeps the placement of its body.
-                MakeIndependentCommand make => make.BodyId, // ADR-0265 item 2: the new body keeps the placement of the instance.
-                _ => null,
-            };
-            if (creator is null || first is not { } next)
+            if (Placement(handle, place) is { } placed)
+                return placed;
+            if (Step(handle) is not { } step)
                 return Design.Contracts.BodyPlacement.Identity;
-            place = Order(creator.CommandId);
+            var (body, start) = step.Start(this, handle);
+            if (body is not { } next)
+                return start;
+            place = Order(step.Command.CommandId);
             handle = next;
         }
     }
@@ -273,7 +245,7 @@ public sealed class FeatureList
                         Add(command, _placedBy?.Invoke(_applied) ?? (command is PlaceBodyCommand place ? [(place.BodyId, place.Placement)] : null));
                         _undone.Clear();
                         _undonePlaced.Clear();
-                        if (command is MakeIndependentCommand && _frozenBy?.Invoke(_applied) is { } frozen)
+                        if (ShapeStepList.Of(command)?.Freezes == true && _frozenBy?.Invoke(_applied) is { } frozen)
                             _frozen[command.CommandId] = frozen;
                         break;
                 }
@@ -316,19 +288,11 @@ public sealed class FeatureList
         }
     }
 
-    // ADR-0263 item 3: the identifier of each copy of a pattern; a pattern with a refusal never enters the log.
-    private static IEnumerable<Guid> Copies(Command command)
-        => command is AddPatternCommand pattern && PatternSteps.Refusal(pattern) is null
-            ? Enumerable.Range(1, (int)((pattern.Count * (pattern.Kind == AddPatternCommand.Grid ? pattern.Count2!.Value : 1)) - 1)).Select(k => PatternSteps.Handle(pattern.CommandId, k))
-            : [];
+    // The identifier of each copy that the command makes beside its own body.
+    private static IEnumerable<Guid> Copies(Command command) => ShapeStepList.Of(command)?.Copies ?? [];
 
-    // ADR-0245 item 3: the box or the cylinder whose size the command changes, or null.
-    private static Guid? Resized(Command command) => command switch
-    {
-        SetBoxSizeCommand box => box.BoxId,
-        SetCylinderSizeCommand cylinder => cylinder.CylinderId,
-        _ => null,
-    };
+    // ADR-0245 item 3: the step whose size the command changes, or null.
+    private static Guid? Resized(Command command) => ShapeStepList.SizeTarget(command);
 
     // P0.295: true when a SetBoxSize or a SetCylinderSize is in effect for the box or the cylinder.
     public bool HasNewSize(Guid handle) => _sizes.TryGetValue(handle, out var stack) && stack.Count > 0;
@@ -337,16 +301,9 @@ public sealed class FeatureList
     // log holds it. The handler refuses a size of the other kind, so a box has only SetBoxSize steps.
     // ADR-0265 item 2: the last such step before the place.
     private Command? Sized(Command creator, int place)
-    {
-        if (!_sizes.TryGetValue(creator.CommandId, out var stack) || stack.LastOrDefault(step => Order(step.CommandId) < place) is not { } last)
-            return creator;
-        return (creator, last) switch
-        {
-            (CreateBoxCommand box, SetBoxSizeCommand size) => box with { SizeX = size.SizeX, SizeY = size.SizeY, SizeZ = size.SizeZ },
-            (CreateCylinderCommand cylinder, SetCylinderSizeCommand size) => cylinder with { Radius = size.Radius, Height = size.Height },
-            _ => creator,
-        };
-    }
+        => _sizes.TryGetValue(creator.CommandId, out var stack) && stack.LastOrDefault(step => Order(step.CommandId) < place) is { } last
+            ? ShapeStepList.Of(creator)?.Resized(last) ?? creator
+            : creator;
 
     // The reverse of Add for the last step in effect. One handle has at most one consumer in effect (ADR-0021 item 1),
     // so the step held each consumer that it gave.

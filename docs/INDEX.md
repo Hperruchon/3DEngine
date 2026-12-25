@@ -18,6 +18,7 @@ The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md]
 | `Design.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
 | `Design.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Design.Contracts`, `Design.Kernel`, `Design.Values`, `Design.Mechanics` and `Design.Electric` only. |
 | `Design.Core/Commands/` and `Design.Core/Queries/` | One file for each command or query, with its handler ([templates.md](templates.md), section 4). |
+| `Design.Core/ShapeSteps/` | One class for each step that makes a shape, and `ShapeStepList`, the one list of them (ADR-0602). |
 | `Design.Core/Geometry/` | In-process backends (`InProcessMeshBackend`, `NullGeometryBackend`). |
 | `Design.Core/Hosting/` | `HandlerCatalog`, the one list of handlers, and `ParameterBinder` (ADR-0016). |
 | `Design.Geometry.Manifold/` | Native geometry backend: `ManifoldGeometryBackend` over the `manifoldc` C API. References only `Design.Contracts`; wired in at a host composition root (ADR-0014). |

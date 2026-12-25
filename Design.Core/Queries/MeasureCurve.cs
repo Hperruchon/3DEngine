@@ -3,6 +3,7 @@ using Design.Contracts.Sketch;
 using Design.Core.Commands;
 using Design.Core.Drawing;
 using Design.Core.Features;
+using Design.Core.ShapeSteps;
 using Design.Core.Sketch;
 using Design.Kernel;
 
@@ -49,36 +50,10 @@ internal static class MeasureCurve
     {
         if (KernelProjection.Placed(document, body) is not { } placed)
             return CutMass.Of(document, body);
-        var zero = Rational.Zero;
-        var origin = new Vector3R(zero, zero, zero);
-        (double Volume, Vector3R Centre)? local = placed.Creator switch
-        {
-            CreateCylinderCommand cylinder => (Math.PI * cylinder.Radius * cylinder.Radius * cylinder.Height, origin),
-            // The centre of a cone is a quarter of its height over its base, and the base is at -height / 2.
-            CreateConeCommand cone => (Math.PI * cone.Radius * cone.Radius * cone.Height / 3, new Vector3R(zero, zero, -Rational.FromDouble(cone.Height) / 4)),
-            CreateSphereCommand sphere => (4 * Math.PI * sphere.Radius * sphere.Radius * sphere.Radius / 3, origin),
-            CreateTorusCommand torus => (2 * Math.PI * Math.PI * torus.Radius * torus.TubeRadius * torus.TubeRadius, origin),
-            ExtrudeCommand extrude => Extruded(document, extrude),
-            _ => null,
-        };
-        if (local is not { } mass)
+        if (ShapeStepList.Of(placed.Creator)!.Mass(document) is not { } mass)
             return null;
         var (x, y, z) = placed.Point(mass.Centre).ToDoubles();
         return new MassProperties(mass.Volume, new DatumPoint(x, y, z), false);
-    }
-
-    // Item 10: the area of the profile times the height of the extrude along its normal, and the centre of the profile at
-    // half the height. The height is the exact product (u × v) · n d of the frame of the kernel, so a frame whose vectors are
-    // not exactly of length 1 gives the volume of the solid that the kernel builds on it. A sketch of lines only gives null:
-    // its exact solid has no curve.
-    private static (double Volume, Vector3R Centre)? Extruded(Document document, ExtrudeCommand extrude)
-    {
-        if (KernelProjection.ExtrudeDesign(document, extrude) is not var (sketch, origin, u, v, n, distance)
-            || (sketch.Arcs.Count == 0 && sketch.Circles.Count == 0) || Profile(sketch) is not var (area, cx, cy))
-            return null;
-        var height = u.Cross(v).Dot(n) * distance;
-        var centre = origin + (u * Rational.FromDouble(cx)) + (v * Rational.FromDouble(cy)) + (n * (distance / 2));
-        return (area * Math.Abs(height.ToDouble()), centre);
     }
 
     // Item 10: the area and the centre of the profile of a sketch with its exact arcs and circles, or null when the sketch
@@ -162,15 +137,10 @@ internal static class MeasureCurve
         ArgumentNullException.ThrowIfNull(solid);
         if (KernelProjection.Placed(document, body) is not { } placed)
             return (null, "its body has a step after its first command that is not a Translate or a Rotate, so the face can be a part of the curve");
-        if (placed.Creator is CreateTorusCommand)
-            return (null, "it is the surface of a torus, which has no curve of the design");
-        Sector? sector = null;
-        if (placed.Creator is ExtrudeCommand extrude && SketchModel.Find(document, extrude.SketchId)?.Circles.Any(circle => circle.Id == tag.Item) != true)
-        {
-            if (!arcs || ArcOf(document, extrude, tag.Item, placed) is not { } arc)
-                return (null, "it is the side of an arc, a part of a turn");
-            sector = arc;
-        }
+        // The answer of the first command: the arc of a side that is a part of a turn, or the reason that the face has no curve.
+        var (sector, reason) = ShapeStepList.Of(placed.Creator)!.CurvedFace(document, tag, arcs, placed);
+        if (reason is not null)
+            return (null, reason);
 
         if (!KernelProjection.Curves(document, body).TryGetValue(tag, out var curve))
             return (null, "it has no curve of the design");
@@ -188,21 +158,6 @@ internal static class MeasureCurve
         var w = facet.Vertices[0] - origin;
         var radial = w - (axis * (axis.Dot(w) / axis.Dot(axis)));
         return facet.Plane.Normal.Dot(radial).Sign < 0;
-    }
-
-    // Item 17: the sector of the arc of the sketch of an extrude, on the exact frame of the kernel, moved and turned with
-    // the body. The arc of a sketch turns counter-clockwise in the frame (u, v), so its normal is u × v.
-    private static Sector? ArcOf(Document document, ExtrudeCommand extrude, Guid? item, KernelProjection.Placement placed)
-    {
-        if (KernelProjection.ExtrudeDesign(document, extrude) is not var (sketch, _, u, v, _, _)
-            || sketch.Arcs.FirstOrDefault(arc => arc.Id == item) is not { } arc)
-            return null;
-        var position = sketch.Points.ToDictionary(point => point.Id);
-        if (!position.TryGetValue(arc.Center, out var c) || !position.TryGetValue(arc.Start, out var s) || !position.TryGetValue(arc.End, out var e))
-            return null;
-        Vector3R Direction(SketchPoint p)
-            => placed.Direction((u * (Rational.FromDouble(p.X) - Rational.FromDouble(c.X))) + (v * (Rational.FromDouble(p.Y) - Rational.FromDouble(c.Y))));
-        return new Sector(Direction(s), Direction(e), placed.Direction(u).Cross(placed.Direction(v)));
     }
 
     // Item 13: the angle in [0, 2π] of the direction (x, y), not both zero, counter-clockwise from the axis x. It uses + - *

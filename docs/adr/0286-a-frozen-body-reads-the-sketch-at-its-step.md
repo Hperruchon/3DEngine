@@ -16,6 +16,7 @@ affects:
   - Design.Core/Sketch/FeatureGraph.cs
   - Design.Tests/Commands/MakeIndependentTests.cs
   - Design.Core/HistoryKinds/StepFollow.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Phase P0.266, TASK-0634. Register entry R-0103.
 ---
@@ -61,3 +62,4 @@ edit of the source, which is the purpose of an independent copy, so this ADR tak
 
 - 2026-12-20 · TASK-0634 · Accepted.
 - 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.

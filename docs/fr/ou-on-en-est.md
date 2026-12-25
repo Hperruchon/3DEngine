@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.660.
+Mis à jour le 25 décembre 2026, à la version v0.661.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -17,6 +17,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La charte, en une page | Validée le 22 décembre, dans le projet depuis le 23 : [la lire](charte.md) |
 | Les documents | Le ménage est fait : 698 anciens fichiers ont quitté le projet. Git les garde, et `docs/INDEX.md` dit comment les relire |
 | Les noms dans le code | Faits : chaque projet et chaque classe a un nom qui dit ce qu'il fait. Un contrôle refuse un ancien nom |
+| Les étapes qui font une forme | Rangées : chacune a une seule place dans le code. Un oubli dans une nouvelle étape, comme le chanfrein, est refusé tout de suite. Rien ne change à l'écran |
 | Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Aucun calcul de l'app ne l'utilise encore ; le premier sera celui des jeux (B1.2). Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Il ne calcule encore rien |
 | Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |

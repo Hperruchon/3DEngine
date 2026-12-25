@@ -26,6 +26,7 @@ affects:
   - Design.Tests/Commands/RotateCommandTests.cs
   - Design.Tests/Http/SchemaEndpointGateTests.cs
   - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+  - Design.Core/ShapeSteps/**
 enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
 
@@ -121,3 +122,4 @@ the frame of a datum on a face (ADR-0051) and the check of a gone face (ADR-0059
   refuses it with E-GEOM-QUATERNION-TOO-SMALL (finding E201, the answer A of the owner).
 - 2026-11-28 · TASK-0474 · ADR-0191 amends item 1: a mesh body of an STL file takes a placement with `PlaceBody`; `Rotate` still refuses it. A `Rotate` of a
   placed body turns its shape in its place.
+- 2026-12-25 · TASK-1203 · The code of the steps is in `Design.Core/ShapeSteps/` (ADR-0602), so `affects` names it. No item changes.
