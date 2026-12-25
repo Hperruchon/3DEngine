@@ -12,17 +12,17 @@ namespace Client.App;
 // itself: its connector (MeshTap.Frame) takes the place of the face. The next tap is on the other body.
 internal sealed class SnapArm
 {
-    public const string ArmedMessage = "Tap a face of the other body.";
-    public const string NoFaceMessage = "Select a face of the body first.";
-    public const string SameBodyMessage = "Tap a face of another body.";
-    public const string UnnamedFaceMessage = "This part of the body has no face name. Tap a different face.";
-    public const string ChangedMessage = "The snap stopped: the body changed.";
+    public static string ArmedMessage => WindowTexts.Say("snap.armed");
+    public static string NoFaceMessage => WindowTexts.Say("snap.no-face");
+    public static string SameBodyMessage => WindowTexts.Say("snap.same-body");
+    public static string UnnamedFaceMessage => WindowTexts.Say("snap.unnamed");
+    public static string ChangedMessage => WindowTexts.Say("snap.changed");
 
     // ADR-0212 item 4: the first message of the snap of a mesh body, and the message of a first tap that is not on it.
-    public const string MeshChildMessage = "Tap the place of this body that meets the other body.";
-    public const string NotChildMessage = "The snap stopped: tap the selected body first.";
-    public const string NoBodyMessage = "Select the body first.";
-    public const string MeshArmedMessage = "Tap the other body.";
+    public static string MeshChildMessage => WindowTexts.Say("snap.mesh-child");
+    public static string NotChildMessage => WindowTexts.Say("snap.not-child");
+    public static string NoBodyMessage => WindowTexts.Say("snap.no-body");
+    public static string MeshArmedMessage => WindowTexts.Say("snap.mesh-armed");
 
     // The body, its face (null for a mesh body) and its placement when the arm started, or null.
     public (Guid Body, DatumReference? Face, BodyPlacement Placement)? Armed { get; private set; }

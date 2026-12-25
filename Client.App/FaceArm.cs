@@ -13,8 +13,8 @@ namespace Client.App;
 // so it ends the arm too.
 internal sealed class FaceArm
 {
-    public const string ArmedMessage = "Tap a face of a body for the new sketch.";
-    public const string ActiveMessage = "Finish the active sketch first.";
+    public static string ArmedMessage => WindowTexts.Say("face-arm.armed");
+    public static string ActiveMessage => WindowTexts.Say("face-arm.active");
 
     public bool Armed { get; private set; }
 

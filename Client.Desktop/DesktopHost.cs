@@ -35,7 +35,7 @@ internal static class DesktopHost
                 }
                 catch (Exception ex)
                 {
-                    return $"The window did not open: {ex.Message}";
+                    return WindowTexts.Say("start.window", ex.Message);
                 }
 
                 return Show(window, surface, later);
@@ -58,7 +58,7 @@ internal static class DesktopHost
         }
         catch (Exception ex)
         {
-            return (null, DesktopSurface.ExitStartFailed, $"The surface did not start: {ex.Message}");
+            return (null, DesktopSurface.ExitStartFailed, WindowTexts.Say("start.surface", ex.Message));
         }
     }
 
@@ -281,7 +281,7 @@ internal static class DesktopHost
         }
         catch (Exception ex)
         {
-            return $"3DEngine stopped: {ex.Message}";
+            return WindowTexts.Say("start.stopped", ex.Message);
         }
 
         return null;

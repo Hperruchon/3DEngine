@@ -132,22 +132,22 @@ internal sealed class DesktopSurface : IDisposable
 
         var setting = builder.Configuration[PortSetting] ?? DefaultPort.ToString(CultureInfo.InvariantCulture);
         if (!int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port > 65535)
-            return (null, ExitSettingInvalid, $"The setting '{PortSetting}' (--port) must be a number from 0 to 65535, and '{setting}' is not.");
+            return (null, ExitSettingInvalid, WindowTexts.Say("start.port", PortSetting, setting));
 
         builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
 
         var synchronizationSetting = builder.Configuration[SynchronizationValidationSetting] ?? "false";
         if (!bool.TryParse(synchronizationSetting, out var synchronizationValidation))
-            return (null, ExitSettingInvalid, $"The setting '{SynchronizationValidationSetting}' must be true or false, and '{synchronizationSetting}' is not.");
+            return (null, ExitSettingInvalid, WindowTexts.Say("start.switch", SynchronizationValidationSetting, synchronizationSetting));
 
         var measureSetting = builder.Configuration[MeasureSetting] ?? "false";
         if (!bool.TryParse(measureSetting, out var measure))
-            return (null, ExitSettingInvalid, $"The setting '{MeasureSetting}' must be true or false, and '{measureSetting}' is not.");
+            return (null, ExitSettingInvalid, WindowTexts.Say("start.switch", MeasureSetting, measureSetting));
 
         if (builder.Configuration[LanguageSetting] is { } language)
         {
             if (!WindowTexts.Has(language))
-                return (null, ExitSettingInvalid, $"The setting '{LanguageSetting}' must be fr or en, and '{language}' is not.");
+                return (null, ExitSettingInvalid, WindowTexts.Say("start.language", LanguageSetting, language));
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
         }
 
@@ -169,7 +169,7 @@ internal sealed class DesktopSurface : IDisposable
         catch (Exception ex)
         {
             session.Dispose();
-            return (null, ExitStartFailed, $"The surface did not start: {ex.Message}");
+            return (null, ExitStartFailed, WindowTexts.Say("start.surface", ex.Message));
         }
 
         try
@@ -191,7 +191,7 @@ internal sealed class DesktopSurface : IDisposable
         {
             app.DisposeAsync().AsTask().GetAwaiter().GetResult();
             session.Dispose();
-            return (null, ExitAddressInUse, $"3DEngine is open already, or another program uses its address. Close the other window, or give another port with --port. {ex.Message}");
+            return (null, ExitAddressInUse, WindowTexts.Say("start.address-in-use", ex.Message));
         }
         // Until TASK-0067 each other failure of the start, for example a port that the
         // system refuses, ended the desktop with an unhandled exception (finding E59
@@ -200,7 +200,7 @@ internal sealed class DesktopSurface : IDisposable
         {
             app.DisposeAsync().AsTask().GetAwaiter().GetResult();
             session.Dispose();
-            return (null, ExitStartFailed, $"The surface did not start: {ex.Message}");
+            return (null, ExitStartFailed, WindowTexts.Say("start.surface", ex.Message));
         }
 
         var boundRefusal = app.BoundAddressRefusal();

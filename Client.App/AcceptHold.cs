@@ -12,7 +12,7 @@ namespace Client.App;
 // Until TASK-0331 an Undo of the person between two of them removed the first one, and the proposal still said accepted.
 internal static class AcceptHold
 {
-    public const string Text = "The commands of the proposal apply now. Do it again when they are done.";
+    public static string Text => WindowTexts.Say("accept.busy");
 
     // The actions of the panel that change nothing of the Document. ADR-0114 item 3 (finding V165 of the codebase review of
     // 2026-11-10, TASK-0339): a tap on the path line selects a level, and a focus shows one body; neither writes to the log.

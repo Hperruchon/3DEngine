@@ -39,7 +39,7 @@ internal static class ViewLines
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(live);
         return [.. lines.Skipped.Select(skipped =>
-            $"{live.FirstOrDefault(body => body.Id == skipped.Body)?.Name ?? "A body"} gives no lines: {skipped.Reason}")];
+            WindowTexts.Say("lines.no-lines", live.FirstOrDefault(body => body.Id == skipped.Body)?.Name ?? WindowTexts.Say("body.unnamed-first"), skipped.Reason))];
     }
 
     // ADR-0166 item 2: the exact frame of the flat view of the camera, nine whole numbers: the right, the up and the direction

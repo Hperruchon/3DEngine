@@ -53,24 +53,24 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 {
     // ADR-0224 item 2 (phase R41, TASK-0536): the name of each filter gives its extension, so the dialog of the system shows
     // the format that it accepts. Until TASK-0536 the names were "3DEngine project" and "STL file".
-    public const string ProjectFilter = "3DEngine project (.3de)";
+    public static string ProjectFilter => WindowTexts.Say("file.project-filter");
     public const string ProjectPattern = "3de";
-    public const string StlFilter = "STL file (.stl)";
+    public static string StlFilter => WindowTexts.Say("file.stl-filter");
     public const string StlPattern = "stl";
 
     // ADR-0268 item 1 (phase K6c, TASK-0584): the filter of the STEP export.
-    public const string StepFilter = "STEP file (.step)";
+    public static string StepFilter => WindowTexts.Say("file.step-filter");
     public const string StepPattern = "step";
 
     // ADR-0224 item 1 (phase R41, TASK-0536, Q5 A of 2026-12-05): "Open project..." shows project files only, and "Import
     // STL..." takes an STL file. From TASK-0328 (ADR-0106) to TASK-0536 the dialog of the open showed "Project or STL" first
     // and sent an STL file to the import, and the review of the owner on the PC found the open confusing.
-    public static readonly IReadOnlyList<(string Name, string Pattern)> OpenFilters = [(ProjectFilter, ProjectPattern)];
+    public static IReadOnlyList<(string Name, string Pattern)> OpenFilters => [(ProjectFilter, ProjectPattern)];
 
-    public static readonly IReadOnlyList<(string Name, string Pattern)> ImportFilters = [(StlFilter, StlPattern)];
-    public const string Busy = "A file dialog is open already.";
+    public static IReadOnlyList<(string Name, string Pattern)> ImportFilters => [(StlFilter, StlPattern)];
+    public static string Busy => WindowTexts.Say("file.busy");
 
-    private static readonly FileOutcome BusyOutcome = new(Busy, (string.Empty, Busy));
+    private static FileOutcome BusyOutcome => new(Busy, (string.Empty, Busy));
 
     // Item 5 (Q3 A): the change of project that waits for the answer, or null.
     private Func<FileOutcome>? _waiting;
@@ -157,16 +157,16 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
 
         var error = files.Open(path, CancellationToken.None).GetAwaiter().GetResult();
         if (error is null)
-            return new FileOutcome($"Opening {name}");
+            return new FileOutcome(WindowTexts.Say("file.opening", name));
 
         Console.Error.WriteLine($"3DEngine: {name} did not open: {error.Code}: {error.Message}");
         var text = FailureText(path, error.Message);
-        return new FileOutcome($"{error.Code}: {text}", (error.Code, text), Project: true);
+        return new FileOutcome(WindowTexts.Say("reason.line", error.Code, text), (error.Code, text), Project: true);
     }
 
     // ADR-0224 item 3: the words for an STL file that the person chose as a project.
     internal static string StlText(string name)
-        => $"{name} is an STL file, not a project. To make a new part from it, use \"{WindowUi.ImportStlLabel}\".";
+        => WindowTexts.Say("file.stl-not-project", name);
 
     // ADR-0224 item 4: what happened, in words, and what to do; the words name no command of the log and no code.
     internal static string FailureText(string path, string engineMessage)
@@ -174,14 +174,14 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         // ADR-0205 item 1 (TASK-0508): a content address of the phone has no folder to look in.
         var name = NameOf(path);
         if (!IsContent(path) && !File.Exists(path))
-            return $"{name} is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.";
+            return WindowTexts.Say("file.moved", name);
         if (engineMessage.Contains("could not be read", StringComparison.Ordinal))
-            return $"{name} could not be read. Choose it again, or choose a copy of it.";
+            return WindowTexts.Say("file.unreadable", name);
         if (engineMessage.Contains("cannot be held", StringComparison.Ordinal))
-            return $"{name} is open in another program or in another window of 3DEngine. Close it there, then open it again.";
+            return WindowTexts.Say("file.held", name);
         if (engineMessage.Contains("already in progress", StringComparison.Ordinal))
-            return $"Another open is in progress, so {name} did not open. Wait for the other open, then try again.";
-        return $"{name} is not a project that this version of 3DEngine can open, or the file is damaged. Choose a project file (.3de).";
+            return WindowTexts.Say("file.other-open", name);
+        return WindowTexts.Say("file.not-project", name);
     }
 
     // Item 2: the result of a dialog that is not an import. A dialog that the person closes gives nothing; a dialog that
@@ -192,7 +192,7 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         {
             if (purpose == DialogPurpose.SaveProject && _saveForChange)
                 (_waiting, _saveForChange) = (null, false);
-            return failure is null ? default : new FileOutcome($"The file dialog did not open: {failure}", (string.Empty, $"The file dialog did not open: {failure}"));
+            return failure is null ? default : new FileOutcome(WindowTexts.Say("file.dialog-failed", failure), (string.Empty, WindowTexts.Say("file.dialog-failed", failure)));
         }
 
         switch (purpose)
@@ -223,10 +223,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         var warnings = new List<Diagnostic>();
         var error = files.SaveTo(host.Session, path, warnings);
         if (error is not null)
-            return (new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message)), false);
+            return (Refused(error), false);
         files.Remember(path);
-        var saved = $"Saved as {NameOf(path)}";
-        return (new FileOutcome(warnings.Count == 0 ? saved : $"{saved}. {string.Join(" ", warnings.Select(w => $"{w.Code}: {w.Message}"))}"), true);
+        var saved = WindowTexts.Say("file.saved-as", NameOf(path));
+        return (new FileOutcome(warnings.Count == 0 ? saved : WindowTexts.Say("file.saved-warnings", saved, string.Join(" ", warnings.Select(w => ReasonTexts.Line(w.Code, w.Message))))), true);
     }
 
     // ADR-0205 item 2: "Save" writes the document to its origin with no dialog; with no origin it is "Save as...".
@@ -235,8 +235,8 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         if (files.Origin is not { } origin)
             return SaveAs();
         return files.Save(host.Session) is { } error
-            ? new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message))
-            : new FileOutcome($"Saved {NameOf(origin)}");
+            ? Refused(error)
+            : new FileOutcome(WindowTexts.Say("file.saved", NameOf(origin)));
     }
 
     // Item 4: the live bodies as one STL file at the path (ADR-0048 item 6); the file of the project does not change.
@@ -246,11 +246,11 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         path = WithExtension(path, ".stl");
         var (content, error) = host.Session.ReadGeometry(Design.Core.Export.StlExport.Write).GetAwaiter().GetResult();
         if (error is not null)
-            return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
+            return Refused(error);
         if (WriteBytes(path, content!) is { } failed)
             return failed;
 
-        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {NameOf(path)}");
+        return new FileOutcome(WindowTexts.Say("file.exported-triangles", (content!.Length - 84) / 50, NameOf(path)));
     }
 
     // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that
@@ -260,13 +260,16 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
         path = WithExtension(path, ".step");
         var (content, error) = host.Session.ReadGeometry((document, _) => Design.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
         if (error is not null)
-            return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
+            return Refused(error);
         if (WriteBytes(path, content!) is { } failed)
             return failed;
 
         var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
-        return new FileOutcome($"Exported {bodies} {(bodies == 1 ? "body" : "bodies")} to {NameOf(path)}");
+        return new FileOutcome(bodies == 1 ? WindowTexts.Say("file.exported-body", NameOf(path)) : WindowTexts.Say("file.exported-bodies", bodies, NameOf(path)));
     }
+
+    // Row P0.278 (TASK-1204): a refusal with its code, in the language of the person.
+    private static FileOutcome Refused(ErrorDetail error) => new(ReasonTexts.Line(error), (error.Code, ReasonTexts.Of(error)));
 
     // ADR-0205 item 6 (phase R34, TASK-0508): the bytes of an export go to a file, or through SDL to a content address of the
     // phone, as for the export of a sheet (ADR-0170 item 3); null when the write is complete.
@@ -289,7 +292,10 @@ internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFil
             }
         }
 
-        return failure is null ? null : new FileOutcome($"{Design.Core.DiagnosticCodes.IoSaveFailed}: {failure}", (Design.Core.DiagnosticCodes.IoSaveFailed, failure));
+        if (failure is null)
+            return null;
+        var text = WindowTexts.Say("reason.export-write", failure);
+        return new FileOutcome(WindowTexts.Say("reason.line", Design.Core.DiagnosticCodes.IoSaveFailed, text), (Design.Core.DiagnosticCodes.IoSaveFailed, text));
     }
 
     // The path with the extension, which a dialog of the system can leave out. ADR-0205 item 6: a content address keeps its

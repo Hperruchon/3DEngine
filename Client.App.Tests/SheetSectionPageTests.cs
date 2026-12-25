@@ -170,7 +170,7 @@ public sealed class SheetSectionPageTests
 
         Assert.Equal("Added the section A-A.", actions.Section(record.Id, top.ViewId, "up", (30, 20, 0), 60, 250));
         Assert.Equal("Added the section B-B.", actions.Section(record.Id, top.ViewId, "left", (30, 20, 0), 360, 250));
-        Assert.StartsWith("AddSheetSection: The look of a section", actions.Section(record.Id, top.ViewId, "north", (30, 20, 0), 60, 250), StringComparison.Ordinal);
+        Assert.StartsWith("E-SHEET-VIEW-INVALID: The look of a section", actions.Section(record.Id, top.ViewId, "north", (30, 20, 0), 60, 250), StringComparison.Ordinal);
         var (after, _) = await Read(host);
         Assert.Equal(["A-A", "B-B"], after.Views.Where(view => view.Section is not null).Select(view => view.Texts.Single(text => text.Text.Contains('-', StringComparison.Ordinal)).Text));
         Assert.Contains(after.Views[1].Lines, line => line.Kind == "cut");

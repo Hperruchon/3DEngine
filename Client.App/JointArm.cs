@@ -19,19 +19,19 @@ namespace Client.App;
 internal sealed class JointArm
 {
     public const int Taps = 3;
-    public const string ChooseMessage = "Choose the kind of the joint: Fixed, Pivot or Slider.";
-    public const string NotChildMessage = "The joint stopped: tap the rim of a hole of the selected body.";
-    public const string NotParentMessage = "The joint stopped: tap the rim of a hole of one other mesh body.";
-    public const string StoppedMessage = "The joint stopped.";
+    public static string ChooseMessage => WindowTexts.Say("joint.choose");
+    public static string NotChildMessage => WindowTexts.Say("joint.not-child");
+    public static string NotParentMessage => WindowTexts.Say("joint.not-parent");
+    public static string StoppedMessage => WindowTexts.Say("joint.stopped");
 
     // ADR-0228 item 4: the messages of a joint as placed.
-    public const string AsPlacedMessage = "Tap a face of the other body. The joint keeps this body where it is.";
-    public const string MeshFirstMessage = "Tap point 1 of 3 on the rim of a hole of this body, or tap the other body to keep this body where it is.";
-    public const string ChooseAsPlacedMessage = "Choose the kind of the joint: Fixed, Pivot or Slider. This body stays where it is.";
-    public const string NotFaceMessage = "The joint stopped: tap a face of one other body.";
+    public static string AsPlacedMessage => WindowTexts.Say("joint.as-placed");
+    public static string MeshFirstMessage => WindowTexts.Say("joint.mesh-first");
+    public static string ChooseAsPlacedMessage => WindowTexts.Say("joint.choose-as-placed");
+    public static string NotFaceMessage => WindowTexts.Say("joint.not-face");
 
     // ADR-0233 item 2: the message of "Fix here".
-    public const string FixHereMessage = "Tap a face of the other body. This body stays where it is, fixed to it.";
+    public static string FixHereMessage => WindowTexts.Say("joint.fix-here");
 
     // ADR-0233 item 2: the kind that "Fix here" set, or null when the choice of the kind comes after the parent connector.
     public string? Kind { get; private set; }
@@ -57,9 +57,9 @@ internal sealed class JointArm
     public bool Ready => _parent.Count == Taps || ParentFace is not null;
 
     // The message of the next tap: point n of 3 on this body, then on the other body.
-    public static string ChildMessage(int point) => $"Tap point {point} of {Taps} on the rim of a hole of this body.";
+    public static string ChildMessage(int point) => WindowTexts.Say("joint.child-point", point, Taps);
 
-    public static string ParentMessage(int point) => $"Tap point {point} of {Taps} on the rim of a hole of the other body.";
+    public static string ParentMessage(int point) => WindowTexts.Say("joint.parent-point", point, Taps);
 
     // Item 5: arms the six taps for the selected mesh body. ADR-0228 item 4: and a joint as placed for each body; a native body
     // takes only the joint as placed.

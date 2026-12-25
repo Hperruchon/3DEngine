@@ -79,7 +79,7 @@ internal sealed class StepTexts
             _done.Clear();
             _undone.Clear();
             foreach (var (name, group) in log)
-                Count(name, Readable(name), group);
+                Count(name, StepName(name), group);
         }
     }
 
@@ -146,6 +146,84 @@ internal sealed class StepTexts
             Apply(record);
     }
 
+    // Row P0.278 (TASK-1204): the text of a step whose sender gave none, or the words of the name for a command with no text.
+    internal static string StepName(string name) => Key(name) is { } key ? WindowTexts.Say(key) : Readable(name);
+
+    // The key of the text of a command, or null. ReasonTextsTests refuses a command that the log holds and that has no text.
+    internal static string? Key(string name) => name switch
+    {
+        "AddFit" => "step.add-fit",
+        "AddGroup" => "step.add-group",
+        "AddInstance" => "step.add-instance",
+        "AddIntendedContact" => "step.add-intended-contact",
+        "AddJoint" => "step.add-joint",
+        "AddPartReference" => "step.add-part-reference",
+        "AddPattern" => "step.add-pattern",
+        "AddRequirement" => "step.add-requirement",
+        "AddScrew" => "step.add-screw",
+        "AddSheetSection" => "step.add-sheet-section",
+        "AddSheetView" => "step.add-sheet-view",
+        "AddSketchArc" => "step.add-sketch-arc",
+        "AddSketchCircle" => "step.add-sketch-circle",
+        "AddSketchConstraint" => "step.add-sketch-constraint",
+        "AddSketchLine" => "step.add-sketch-line",
+        "AddSketchPoint" => "step.add-sketch-point",
+        "AddSketchReference" => "step.add-sketch-reference",
+        "CalibrateImage" => "step.calibrate-image",
+        "CreateBox" => "step.create-box",
+        "CreateCone" => "step.create-cone",
+        "CreateCylinder" => "step.create-cylinder",
+        "CreateDatum" => "step.create-datum",
+        "CreateSheet" => "step.create-sheet",
+        "CreateSketch" => "step.create-sketch",
+        "CreateSphere" => "step.create-sphere",
+        "CreateTorus" => "step.create-torus",
+        "DeleteSketchItem" => "step.delete-sketch-item",
+        "Extrude" => "step.extrude",
+        "Hole" => "step.hole",
+        "ImportStl" => "step.import-stl",
+        "Intersect" => "step.intersect",
+        "MakeIndependent" => "step.make-independent",
+        "MoveSheetView" => "step.move-sheet-view",
+        "MoveSheetViews" => "step.move-sheet-views",
+        "MoveSketchPoint" => "step.move-sketch-point",
+        "PlaceBody" => "step.place-body",
+        "PlaceByConnectors" => "step.place-by-connectors",
+        "PlaceImage" => "step.place-image",
+        "PlaceSheetDimension" => "step.place-sheet-dimension",
+        "RemoveBody" => "step.remove-body",
+        "RemoveFit" => "step.remove-fit",
+        "RemoveGroup" => "step.remove-group",
+        "RemoveIntendedContact" => "step.remove-intended-contact",
+        "RemoveJoint" => "step.remove-joint",
+        "RemoveRequirement" => "step.remove-requirement",
+        "RemoveScrew" => "step.remove-screw",
+        "RemoveSheet" => "step.remove-sheet",
+        "RemoveSheetDimension" => "step.remove-sheet-dimension",
+        "RemoveSheetView" => "step.remove-sheet-view",
+        "RenameBody" => "step.rename-body",
+        "RenameSheet" => "step.rename-sheet",
+        "Rotate" => "step.rotate",
+        "ScaleSheetView" => "step.scale-sheet-view",
+        "SetBodyRole" => "step.set-body-role",
+        "SetBodyVisibility" => "step.set-body-visibility",
+        "SetBoxSize" => "step.set-box-size",
+        "SetCylinderSize" => "step.set-cylinder-size",
+        "SetExtrudeDistance" => "step.set-extrude-distance",
+        "SetFit" => "step.set-fit",
+        "SetJointLimits" => "step.set-joint-limits",
+        "SetJointState" => "step.set-joint-state",
+        "SetJointValue" => "step.set-joint-value",
+        "SetRequirementStatus" => "step.set-requirement-status",
+        "SetSheetTitle" => "step.set-sheet-title",
+        "SetSheetViewLines" => "step.set-sheet-view-lines",
+        "SetSketchConstraintValue" => "step.set-sketch-constraint-value",
+        "Subtract" => "step.subtract",
+        "Translate" => "step.translate",
+        "Union" => "step.union",
+        _ => null,
+    };
+
     // "SetSketchConstraintValue" gives "Set sketch constraint value".
     internal static string Readable(string name)
     {
@@ -190,15 +268,15 @@ internal sealed class StepTexts
     // ADR-0245 item 7 (phase P12, TASK-0558): the text of the step of a new size, as "Size = 12 x 22 x 32" and "Diameter = 20,
     // height = 5".
     internal static string BoxSizeText(double sizeX, double sizeY, double sizeZ)
-        => $"Size = {SketchText.Short(sizeX)} x {SketchText.Short(sizeY)} x {SketchText.Short(sizeZ)}";
+        => WindowTexts.Say("step.box-size", WindowTexts.Number(SketchText.Short(sizeX)), WindowTexts.Number(SketchText.Short(sizeY)), WindowTexts.Number(SketchText.Short(sizeZ)));
 
     internal static string CylinderSizeText(double radius, double height)
-        => $"Diameter = {SketchText.Short(2 * radius)}, height = {SketchText.Short(height)}";
+        => WindowTexts.Say("step.cylinder-size", WindowTexts.Number(SketchText.Short(2 * radius)), WindowTexts.Number(SketchText.Short(height)));
 
     // R45 run of 2026-12-17 (TASK-0561): the text of the one step of the button "Remove with its joints", as "Remove Fond
     // with its joints", or "Remove with its joints" when the window has no name of the body.
     internal static string RemoveWithJointsText(string? body)
-        => body is null ? WindowUi.RemoveWithJointsLabel : $"Remove {body} with its joints";
+        => body is null ? WindowTexts.Say("step.remove-one-with-joints") : WindowTexts.Say("step.remove-with-joints", body);
 
     // The identifier and the text of each command of a proposal whose value the frame names (ProposedValues.Named).
     internal static IEnumerable<(Guid Command, string Text)> ProposalTexts(ProposalCard card)
@@ -221,7 +299,7 @@ internal sealed class StepTexts
         if (record.Kind == Applied)
         {
             var at = _expected.FindIndex(expected => expected.Command == record.CauseCommandId);
-            var text = at < 0 ? Readable(name) : _expected[at].Text;
+            var text = at < 0 ? StepName(name) : _expected[at].Text;
             if (at >= 0)
                 _expected.RemoveAt(at);
             Guid? group = null;

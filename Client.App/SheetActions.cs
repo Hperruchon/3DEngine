@@ -21,29 +21,29 @@ internal sealed class SheetActions(DocumentSession session)
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(views);
         if (Read(sheet.Id) is not { } live)
-            return $"No live sheet with id '{sheet.Id}' exists.";
+            return WindowTexts.Say("sheet.no-sheet", sheet.Id);
         sheet = live;
         var scale = sheet.Views.Count > 0
             ? (sheet.Views[0].ScaleNumerator, sheet.Views[0].ScaleDenominator)
             : SheetPlacement.FitScale(sheet.Paper, sheet.Landscape, sheet.ThirdAngle, box);
-        var added = new List<string>();
-        var held = new List<string>();
-        var outside = new List<string>();
+        var added = new List<FlatView>();
+        var held = new List<FlatView>();
+        var outside = new List<FlatView>();
         foreach (var view in views)
         {
             var frame = SheetPlacement.FrameOf(view);
             if (sheet.Views.Any(existing => existing.Direction.SequenceEqual(frame)))
             {
-                held.Add(Name(view));
+                held.Add(view);
                 continue;
             }
 
             var (place, fits) = SheetPlacement.Place(sheet, frame, scale.Item1, scale.Item2, box);
             if (Apply(View(sheet.Id, frame, scale, place)) is { } refusal)
                 return refusal;
-            added.Add(Name(view));
+            added.Add(view);
             if (!fits)
-                outside.Add(Name(view));
+                outside.Add(view);
             sheet = Read(sheet.Id) ?? sheet;
         }
 
@@ -66,26 +66,28 @@ internal sealed class SheetActions(DocumentSession session)
         // ADR-0167 item 3: a first view takes its place in the group of the standard views, so the next views fit beside it.
         IReadOnlyList<FlatView> group = [.. views.Concat(SheetPlacement.Standard.Where(view => !views.Contains(view)))];
         var places = SheetPlacement.Group(paper, landscape, sheet.ThirdAngle, [.. group.Select(SheetPlacement.FrameOf)], scale.Numerator, scale.Denominator, box);
-        var added = new List<string>();
-        var outside = new List<string>();
+        var added = new List<FlatView>();
+        var outside = new List<FlatView>();
         for (var i = 0; i < views.Count; i++)
         {
             var frame = SheetPlacement.FrameOf(views[i]);
             if (!SheetPlacement.Fits(paper, landscape, frame, scale.Numerator, scale.Denominator, places[i], box))
             {
-                outside.Add(Name(views[i]));
+                outside.Add(views[i]);
                 continue;
             }
 
             if (Apply(View(sheet.Id, frame, scale, places[i])) is { } failed)
                 return added.Count == 0 ? failed : $"{Text(name, scale, added, [], [])} {failed}";
-            added.Add(Name(views[i]));
+            added.Add(views[i]);
         }
 
         if (outside.Count == 0)
             return Text(name, scale, added, [], []);
-        var made = added.Count == 0 ? $"Made {name} with no view." : Text(name, scale, added, [], []);
-        return $"{made} {Capital(List(outside))} {(outside.Count == 1 ? "does" : "do")} not fit {paper} at {SheetPlacement.Text(scale)}: choose a smaller scale.";
+        var made = added.Count == 0 ? WindowTexts.Say("sheet.made-empty", name) : Text(name, scale, added, [], []);
+        return outside.Count == 1
+            ? WindowTexts.Say("sheet.too-large", made, Capital(List(outside)), paper, SheetPlacement.Text(scale))
+            : WindowTexts.Say("sheet.too-large-many", made, Capital(List(outside)), paper, SheetPlacement.Text(scale));
     }
 
     // ADR-0167 item 5: ScaleSheetView for each view of the sheet, in one step of undo. The places stay.
@@ -93,40 +95,40 @@ internal sealed class SheetActions(DocumentSession session)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         return Apply(new ScaleSheetViewCommand { SheetId = sheet.Id, ScaleNumerator = scale.Numerator, ScaleDenominator = scale.Denominator })
-            ?? $"Each view of {sheet.Name} is at {SheetPlacement.Text(scale)}.";
+            ?? WindowTexts.Say("sheet.scale-all", sheet.Name, SheetPlacement.Text(scale));
     }
 
     // ADR-0168 item 3 (phase R30c, TASK-0408): a drag of the sheet page, one MoveSheetViews.
     public string Move(Guid sheet, Guid view, double x, double y, bool aligned)
-        => Apply(new MoveSheetViewsCommand { SheetId = sheet, ViewId = view, X = x, Y = y, Aligned = aligned }) ?? (aligned ? "Moved the view and its aligned views." : "Moved the view.");
+        => Apply(new MoveSheetViewsCommand { SheetId = sheet, ViewId = view, X = x, Y = y, Aligned = aligned }) ?? (aligned ? WindowTexts.Say("sheet.moved-aligned") : WindowTexts.Say("sheet.moved"));
 
     // ADR-0168 item 2: "Remove" of the sheet page.
     public string Remove(Guid sheet, Guid view)
-        => Apply(new RemoveSheetViewCommand { SheetId = sheet, ViewId = view }) ?? "Removed the view. Undo gives it back.";
+        => Apply(new RemoveSheetViewCommand { SheetId = sheet, ViewId = view }) ?? WindowTexts.Say("sheet.removed");
 
     // ADR-0168 item 2: the switches of the hidden lines and the centre lines of a view, as SetSheetViewLines sets them.
     public string Lines(Guid sheet, Guid view, bool hidden, bool centre)
         => Apply(new SetSheetViewLinesCommand { SheetId = sheet, ViewId = view, HiddenLines = hidden, CentreLines = centre })
-            ?? $"Hidden lines {(hidden ? "on" : "off")}, centre lines {(centre ? "on" : "off")}.";
+            ?? WindowTexts.Say("sheet.lines", OnOff(hidden), OnOff(centre));
 
     // ADR-0168 item 2: "Scale" of one view of the sheet page.
     public string ScaleView(Guid sheet, Guid view, (long Numerator, long Denominator) scale)
         => Apply(new ScaleSheetViewCommand { SheetId = sheet, ViewId = view, ScaleNumerator = scale.Numerator, ScaleDenominator = scale.Denominator })
-            ?? $"The view is at {SheetPlacement.Text(scale)}.";
+            ?? WindowTexts.Say("sheet.scale-view", SheetPlacement.Text(scale));
 
     // ADR-0168 item 5 (D5 B): a tap on the free paper places a view at that point, at the scale of the first view of the sheet,
     // or at the scale that fits for a sheet with no view.
     public string AddAt(Guid sheetId, FlatView view, double x, double y, SheetPlacement.Box? box)
     {
         if (Read(sheetId) is not { } sheet)
-            return $"No live sheet with id '{sheetId}' exists.";
+            return WindowTexts.Say("sheet.no-sheet", sheetId);
         var frame = SheetPlacement.FrameOf(view);
         if (sheet.Views.Any(existing => existing.Direction.SequenceEqual(frame)))
-            return $"{sheet.Name} has the {Name(view)} view already.";
+            return WindowTexts.Say("sheet.has", sheet.Name, List([view]));
         var scale = sheet.Views.Count > 0
             ? (sheet.Views[0].ScaleNumerator, sheet.Views[0].ScaleDenominator)
             : box is { } b ? SheetPlacement.FitScale(sheet.Paper, sheet.Landscape, sheet.ThirdAngle, b) : (1L, 1L);
-        return Apply(View(sheet.Id, frame, scale, (x, y))) ?? $"Added the {Name(view)} view to {sheet.Name} at {SheetPlacement.Text(scale)}.";
+        return Apply(View(sheet.Id, frame, scale, (x, y))) ?? WindowTexts.Say("sheet.added", List([view]), sheet.Name, SheetPlacement.Text(scale));
     }
 
     // ADR-0171 item 4 (TASK-0413): "Section" of the sheet page, one AddSheetSection with the first free letter.
@@ -137,8 +139,8 @@ internal sealed class SheetActions(DocumentSession session)
             SheetId = sheet, ViewId = view, Look = look, PointX = point.X, PointY = point.Y, PointZ = point.Z, X = x, Y = y,
         }).GetAwaiter().GetResult();
         if (result.Status != CommandStatus.Applied)
-            return $"AddSheetSection: {result.Error?.Message}";
-        return result.Outputs.TryGet<string>("letter", out var letter) ? $"Added the section {letter}-{letter}." : "Added the section.";
+            return ReasonTexts.Line(result.Error);
+        return result.Outputs.TryGet<string>("letter", out var letter) ? WindowTexts.Say("sheet.added-section-letter", letter) : WindowTexts.Say("sheet.added-section");
     }
 
     // ADR-0176 items 3 to 5 (phase R30e, TASK-0421): "Put on sheet" of the pad of a value. The value goes on the first live
@@ -148,23 +150,23 @@ internal sealed class SheetActions(DocumentSession session)
     {
         ArgumentNullException.ThrowIfNull(value);
         if (value.Model is not { } model || value.Reference || value.Free)
-            return "This value has no edge to put on a sheet.";
+            return WindowTexts.Say("sheet.no-edge");
         var frame = SheetPlacement.FrameOf(view);
         bool Same(SheetView candidate) => candidate.Section is null && candidate.Direction.SequenceEqual(frame);
         var sheet = session.Read((document, _) => document.Sheets.FirstOrDefault(live => live.Views.Any(Same))).GetAwaiter().GetResult();
         if (sheet is null)
-            return $"No sheet has the {Name(view)} view: add the view first.";
+            return WindowTexts.Say("sheet.no-view", List([view]));
         var (source, kind) = value.Constraint is { } constraint ? (constraint, "constraint") : (value.Body, "distance");
         if (sheet.Dimensions.Any(dimension => dimension.Source == source))
-            return $"{sheet.Name} shows this value already.";
+            return WindowTexts.Say("sheet.value-there", sheet.Name);
 
         var target = sheet.Views.First(Same);
         var info = session.Query<SheetInfo>(new GetSheetQuery { SheetId = sheet.Id }).GetAwaiter().GetResult().Result;
         if (info?.Views.FirstOrDefault(shown => shown.ViewId == target.Id) is not { } shownView)
-            return $"GetSheet gives no view '{target.Id}' of {sheet.Name}.";
+            return WindowTexts.Say("sheet.view-gone", target.Id, sheet.Name);
         var (x, y) = SheetValuePlace.Place(shownView, model.A, model.B);
         return Apply(new PlaceSheetDimensionCommand { SheetId = sheet.Id, ViewId = target.Id, Source = source, SourceKind = kind, X = x, Y = y })
-            ?? $"Put {ValueText(value)} on the {Name(view)} view of {sheet.Name}.";
+            ?? WindowTexts.Say("sheet.put", ValueText(value), List([view]), sheet.Name);
     }
 
     // Finding V217 of the codebase review of 2026-11-20 (TASK-0426): the value of the design and its unit, the last word of the
@@ -183,26 +185,42 @@ internal sealed class SheetActions(DocumentSession session)
 
     // The text of an add: "Added the front and the top view to Sheet 1 at 2:1.", with the views that the sheet already holds and
     // the views that do not fit.
-    private static string List(List<string> names) => names.Count == 1 ? $"the {names[0]} view" : $"the {string.Join(", the ", names.Take(names.Count - 1))} and the {names[^1]} view";
+    private static string List(List<FlatView> views)
+    {
+        var names = views.Select(ViewText).ToList();
+        return names.Count == 1 ? WindowTexts.Say("sheet.view-one", names[0]) : WindowTexts.Say("sheet.view-many", string.Join(WindowTexts.Say("sheet.comma"), names.Take(names.Count - 1)), names[^1]);
+    }
+
+    private static string ViewText(FlatView view) => WindowTexts.Say(view switch
+    {
+        FlatView.Front => "sheet.view-front",
+        FlatView.Right => "sheet.view-right",
+        FlatView.Back => "sheet.view-back",
+        FlatView.Left => "sheet.view-left",
+        FlatView.Top => "sheet.view-top",
+        _ => "sheet.view-bottom",
+    });
+
+    private static string OnOff(bool on) => on ? WindowTexts.Say("sheet.on") : WindowTexts.Say("sheet.off");
 
     private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
-    private static string Text(string sheet, (long, long) scale, List<string> added, List<string> held, List<string> outside)
+    private static string Text(string sheet, (long, long) scale, List<FlatView> added, List<FlatView> held, List<FlatView> outside)
     {
         var parts = new List<string>();
         if (added.Count > 0)
-            parts.Add($"Added {List(added)} to {sheet} at {SheetPlacement.Text(scale)}.");
+            parts.Add(WindowTexts.Say("sheet.added", List(added), sheet, SheetPlacement.Text(scale)));
         if (held.Count > 0)
-            parts.Add($"{sheet} has {List(held)} already.");
+            parts.Add(WindowTexts.Say("sheet.has", sheet, List(held)));
         if (outside.Count > 0)
-            parts.Add($"No free place fits {List(outside)}: move it on the sheet.");
+            parts.Add(WindowTexts.Say("sheet.no-place", List(outside)));
         return string.Join(" ", parts);
     }
 
     private string? Apply(Command command)
     {
         var result = session.Apply(command).GetAwaiter().GetResult();
-        return result.Status == CommandStatus.Applied ? null : $"{command.Name}: {result.Error?.Message}";
+        return result.Status == CommandStatus.Applied ? null : ReasonTexts.Line(result.Error);
     }
 
     private SheetRecord? Read(Guid id)

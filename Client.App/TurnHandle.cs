@@ -325,13 +325,13 @@ internal static class TurnHandle
     public static string? Note(Travel state, TravelInfo? travel, string? refusal, IReadOnlyList<LiveBody> live)
     {
         ArgumentNullException.ThrowIfNull(live);
-        string Name(Guid? id) => live.FirstOrDefault(body => body.Id == id) is { } body ? body.Name ?? body.Kind : "a body";
+        string Name(Guid? id) => live.FirstOrDefault(body => body.Id == id) is { } body ? body.Name ?? body.Kind : WindowTexts.Say("body.unnamed");
         return state switch
         {
-            Travel.Reading => "Checking the travel",
-            Travel.Free => "Free from limit to limit",
-            Travel.Contact when travel is { Contact: { } contact } => $"{Name(travel.MovingBodyId)} touches {Name(travel.FixedBodyId)} at {Text(contact)}",
-            Travel.Refused => $"Travel not checked: {refusal}",
+            Travel.Reading => WindowTexts.Say("travel.reading"),
+            Travel.Free => WindowTexts.Say("travel.free"),
+            Travel.Contact when travel is { Contact: { } contact } => WindowTexts.Say("travel.contact", Name(travel.MovingBodyId), Name(travel.FixedBodyId), WindowTexts.Number(Text(contact))),
+            Travel.Refused => WindowTexts.Say("travel.refused", refusal),
             _ => null,
         };
     }
@@ -428,7 +428,7 @@ internal sealed class TurnActions(DocumentSession session)
         if (result.Status == CommandStatus.Applied)
             return null;
         Console.WriteLine($"[WARN] The command {result.CommandName} was not applied: {result.Error?.Code} {result.Error?.Message}");
-        return $"{result.Error?.Code}: {result.Error?.Message}";
+        return ReasonTexts.Line(result.Error);
     }
 }
 
