@@ -682,7 +682,7 @@ the lines of the same task. When a place is missing, no file changes. `docs/desi
 Proofs, on Windows only: four tests, and three planted faults, each found by a test. The script closed this row again after a real rebase. New tests: 4. New diagnostic codes: none.
 Open entries: none. Open findings: none.
 
-## v0.712 — The gap between made parts has its word (B7.2, TASK-1221)
+## v0.714 — The gap between made parts has its word (B7.2, TASK-1221)
 
 `CheckMaking` says if two parts go together after they are made (ADR-0613). It takes the drawn gap of `CheckFits` and the errors of the process of each part.
 The calculation is in the new block `Design.Making`.

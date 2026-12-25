@@ -1,7 +1,7 @@
 ---
 id: 1221
 title: CheckMaking gives the gap between made parts, from the errors of the process of each part
-status: Active
+status: Done
 phase: B7.2
 opened: 2026-12-25
 depends-on: [1216]
@@ -91,11 +91,13 @@ A person or an agent sees if two parts go together after they are made, and whic
 
 ## Progress
 
-- 2026-12-25: the code, the tests, the decision and the documents exist. The review gave three findings, and they are corrected.
+- 2026-12-25: the code, the tests, the decision and the documents exist. The review gave three findings, and they are corrected. A second look at the correction found nothing.
 
 ## Outcome
 
-Not closed yet.
+Status: Done · the commit that closes this task · v0.714
+
+`CheckMaking` and the block `Design.Making` exist. ADR-0613 is accepted by another agent. The ledger entry of B7.2 gives the proofs and what stays.
 
 ## Method
 Mechanical: the counts, the lists of the projects, the documents.
