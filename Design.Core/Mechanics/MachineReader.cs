@@ -62,8 +62,13 @@ internal static class MachineReader
             find(MachineWords.NotInTheMachine, Verdict.NotVerified, [motion.Id, joint]);
 
         var drives = MachineDrives.Of(document, tree.JointOf, find);
-        foreach (var spring in drives.Springs.Where(spring => IsInAnotherTurn(spring.FreePlace, tree.Joints[spring.Joint])))
-            find(MachineWords.TurnNotKnown, Verdict.NotVerified, [spring.Id, tree.Joints[spring.Joint].JointId!.Value]);
+        foreach (var spring in drives.Springs)
+        {
+            var joint = tree.Joints[spring.Joint];
+            if (joint.Link.Kind == JointKind.Pivot && MachineTree.OfTurn(spring.FreePlace, joint.Now, joint.Low, joint.High) is { } best)
+                find(MachineWords.TurnNotKnown, best, [spring.Id, joint.JointId!.Value]);
+        }
+
         var alone = Alone(edges, live, tree, find);
         var masses = tree.Bodies.Select(body => (Body: live[body], Answer: CountsInTheMass(live[body])
             ? new GetInertiaQueryHandler().Begin(new GetInertiaQuery { BodyId = body }, document, backend, ct) : null)).ToList();
@@ -136,13 +141,6 @@ internal static class MachineReader
         foreach (var body in alone.Where(body => live[body].RoleOrPrint == BodyRecord.Excluded))
             find(MachineWords.NotCounted, Verdict.Good, [body]);
         return [.. alone.Where(body => live[body].RoleOrPrint != BodyRecord.Excluded)];
-    }
-
-    // Stops that hold 0 have one natural turn. Other stops can be typed as 190 or as -170 degrees, so a free place that is nearer to them after one full turn proves nothing.
-    private static bool IsInAnotherTurn(double free, MachineJoint joint)
-    {
-        double Apart(double place) => Math.Max(0, Math.Max(joint.Low - place, place - joint.High));
-        return joint.Link.Kind == JointKind.Pivot && (joint.Low > 0 || joint.High < 0) && Math.Min(Apart(free + 2 * Math.PI), Apart(free - 2 * Math.PI)) < Apart(free);
     }
 
     private static bool CountsInTheMass(BodyRecord body) => body.RoleOrPrint == BodyRecord.Print;

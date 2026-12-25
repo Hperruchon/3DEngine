@@ -17,6 +17,8 @@ internal static class MachineDrives
     public const string NoFriction = "the sheet has no friction";
     public const string NoGearRatio = "the sheet has no gear ratio";
     public const string NoGearLimit = "the sheet does not say which torque breaks the gears";
+    public const string NoLargest = "the sheet does not say the largest effort of the spring";
+    public const string UnknownValue = "a value of the sheet is written as unknown";
     public const string OtherCondition = "a value of the sheet is for another condition";
     public const string NoDamping = "the sheet has no damping for this kind of joint";
 
@@ -24,13 +26,13 @@ internal static class MachineDrives
     private static readonly (string Key, string Unit)[] Limits =
     [
         ("gearLimit", "N.m"), ("shortTorque", "N.m"), ("shortTime", "s"), ("protectionPart", "1"), ("protectionTime", "s"), ("protectionKept", "1"),
-        ("protectionAmps", "A"), ("protectionAmpsTime", "s"), ("ratedAmps", "A"), ("play", "deg"),
+        ("protectionAmps", "A"), ("protectionAmpsTime", "s"), ("ratedAmps", "A"), ("play", "deg"), ("voltsLow", "V"), ("voltsHigh", "V"),
     ];
 
-    // The word of row S3.2 judges the first five. The others do not change the motion: what the motor takes at rest, two other forms of its line, its step, which does not say if it follows,
+    // These do not change the motion: what the motor takes at rest, two other forms of its line, its step, which does not say if it follows,
     // its mass, which its body has, and the length of a spring, which its free place replaces.
     private static readonly string[] NotForHere =
-        ["stallTorque", "stallAmps", "freeSpeed", "freeAmps", "ratedTorque", "idleAmps", "windingOhms", "torquePerAmp", "step", "mass", "freeLength"];
+        ["idleAmps", "windingOhms", "torquePerAmp", "step", "mass", "freeLength"];
 
     public static (List<MachineMotor> Motors, List<MachineSpring> Springs, List<MachineTransmission> Transmissions) Of(Document document, Func<Guid, int?> placeOf, Find find)
     {
@@ -64,7 +66,7 @@ internal static class MachineDrives
                 springs.Add(new(spring.Id, joint, turns ? Number(spring.FreePlace, "deg", "deg") * SineCosine.Degree : Number(spring.FreePlace, "mm", "m"),
                     turns ? read.Of("turnStiffness", "N.m/rad") : read.Of("stiffness", "N/m"),
                     turns ? read.Of("turnDamping", "N.m.s/rad", NoDamping) : read.Of("damping", "N.s/m", NoDamping),
-                    turns ? read.Of("largestTorque", "N.m") : read.Of("largestForce", "N")));
+                    turns ? read.Of("largestTorque", "N.m", NoLargest) : read.Of("largestForce", "N", NoLargest)));
                 read.NameTheRest(turns ? ["stiffness", "damping", "largestForce"] : ["turnStiffness", "turnDamping", "largestTorque"]);
                 Named(spring.Id, entry.Word, entry.Reasons, read);
             }
@@ -138,6 +140,10 @@ internal static class MachineDrives
                 return Read(value, unit);
             if (reason is not null)
                 Absent.Add(reason);
+            var isElsewhere = MechanicsValues.Known(values, key) is not null;
+            IsUnread |= isElsewhere;
+            if (reason is null && !isElsewhere && values.Any(value => value.Key == key))
+                Absent.Add(UnknownValue);
             return null;
         }
 
@@ -157,7 +163,7 @@ internal static class MachineDrives
 
         // A value that the reader did not use, and that is not for another kind of joint, has a condition that the calculation does not have.
         public void NameTheRest(params string[] others)
-            => IsUnread = values.Any(value => !used.Contains(value) && ValueStates.Read(value.State) != ValueState.Unknown && !NotForHere.Contains(value.Key) && !others.Contains(value.Key));
+            => IsUnread |= values.Any(value => !used.Contains(value) && ValueStates.Read(value.State) != ValueState.Unknown && !NotForHere.Contains(value.Key) && !others.Contains(value.Key));
 
         private LowHigh Read(DataValue value, string unit)
         {

@@ -13,6 +13,9 @@ internal sealed class MachineTree
 {
     private const double FullTurn = 2 * Math.PI;
 
+    // An angle comes back from its cosine and its sine with an error of some 1e-16.
+    private const double Tiny = 1e-9;
+
     // Piece is the first part of the piece that moves as one. Reach is null for a part that stands still.
     private sealed record Place(int Part, int Piece, MachineReach? Reach);
 
@@ -100,7 +103,7 @@ internal sealed class MachineTree
     }
 
     // The value and the stops, in rad or in m. A planar joint counts as fixed at its place.
-    private static (JointKind Kind, double Now, double Low, double High) Values(JointRecord joint)
+    internal static (JointKind Kind, double Now, double Low, double High) Values(JointRecord joint)
     {
         var (value, limits) = (joint.Value, joint.Limits);
         if (joint.Kind == JointRecord.Slider)
@@ -114,14 +117,28 @@ internal sealed class MachineTree
         // JointTree.InLimits is exact. A value on a stop can pass it here by one rounding, and by one almost full turn at the low stop.
         if (turn > room && JointTree.InLimits(joint.Kind, value, limits))
             turn = turn - room < FullTurn - turn ? room : 0;
-        // Stops of -180 and 90 degrees hold 0, and not 360.
-        if (low + room >= FullTurn)
+        // Stops of 160 and 460 degrees are -200 and 100, which hold 0. Stops of 0 and 360 hold it already.
+        if (low > Tiny && low + room >= FullTurn - Tiny)
             low -= FullTurn;
         return (JointKind.Pivot, low + turn, low, low + room);
     }
 
+    // What a spring permits on a pivot. The place that a person typed keeps its full turns, and the record of the pivot keeps none. Null when only this turn is near.
+    internal static Verdict? OfTurn(double free, double now, double low, double high)
+    {
+        var stops = !double.IsInfinity(low);
+        var (from, to) = stops ? (low, high) : (now, now);
+        double Apart(double place) => Math.Max(0, Math.Max(from - place, place - to));
+        // With stops of one full turn, the two ends are one place.
+        var twoPlaces = stops && (high - low < Tiny || now - FullTurn >= low - Tiny || now + FullTurn <= high + Tiny);
+        if (twoPlaces || Math.Min(Apart(free - FullTurn), Apart(free + FullTurn)) <= Apart(free) + Tiny)
+            return Verdict.NotVerified;
+        // With no stops, nothing says that the pivot did not make some full turns.
+        return stops ? null : Verdict.Depends;
+    }
+
     // The angle above -180 and at most 180 degrees.
-    private static double Half(JointValue value) => MeasureCurve.Angle(value.Cos, value.Sin) is var angle && angle > Math.PI ? angle - FullTurn : angle;
+    private static double Half(JointValue value) => MeasureCurve.Angle(value.Cos, value.Sin) is var angle && angle > Math.PI + Tiny ? angle - FullTurn : angle;
 
     // The turn from one direction to another, counterclockwise.
     private static double Turn(JointValue from, JointValue to) => MeasureCurve.Angle(from.Cos * to.Cos + from.Sin * to.Sin, from.Cos * to.Sin - from.Sin * to.Cos);

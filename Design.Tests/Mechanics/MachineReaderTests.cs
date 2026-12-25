@@ -1,9 +1,11 @@
 using Design.Contracts;
+using Design.Contracts.Data;
 using Design.Contracts.Geometry;
 using Design.Contracts.Joints;
 using Design.Contracts.Mechanics;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Data;
 using Design.Core.Geometry;
 using Design.Core.Hosting;
 using Design.Core.Mechanics;
@@ -350,6 +352,8 @@ public sealed class MachineReaderTests
     [InlineData(170, 200, 185, 170, 185, 200)]
     [InlineData(-170, 100, 0, -170, 0, 100)]
     [InlineData(-200, 100, -190, -200, -190, 100)]
+    [InlineData(0, 360, 0, 0, 0, 360)]
+    [InlineData(0, 360, 10, 0, 10, 360)]
     [InlineData(-30, 45, 0, -30, 0, 45)]
     [InlineData(-30, 45, 45, -30, 45, 45)]
     [InlineData(-30, 45, -30, -30, -30, 45)]
@@ -374,7 +378,12 @@ public sealed class MachineReaderTests
     [Theory]
     [InlineData(-170, -90, "180", true)]
     [InlineData(-170, -90, "-150", false)]
-    [InlineData(-30, 45, "-725.5", false)]
+    [InlineData(-30, 45, "-20", false)]
+    // The person can mean two turns of winding, or stops of 690 and 765 degrees. The record is the same.
+    [InlineData(-30, 45, "-725.5", true)]
+    [InlineData(350, 370, "360", true)]
+    [InlineData(0, 360, "10", false)]
+    [InlineData(0, 360, "0", true)]
     public async Task A_Spring_That_Can_Be_One_Turn_Away_Is_Named(double lower, double upper, string free, bool named)
     {
         var arm = await Build();
@@ -384,9 +393,57 @@ public sealed class MachineReaderTests
             JointId = arm.Pivot,
             LowerCos = Math.Cos(lower * Degree), LowerSin = Math.Sin(lower * Degree), UpperCos = Math.Cos(upper * Degree), UpperSin = Math.Sin(upper * Degree),
         });
-        var spring = await arm.Project.Do(new AddSpringCommand { SheetId = await arm.Project.Sheet("spring", Value("turnStiffness", "0.5", "N.m/rad"), Value("turnDamping", "0", "N.m.s/rad")), JointId = arm.Pivot, FreePlace = free }, "springId");
+        var spring = await arm.Project.Do(new AddSpringCommand { SheetId = await arm.Project.Sheet("spring", Value("turnStiffness", "0.5", "N.m/rad"), Value("turnDamping", "0", "N.m.s/rad"), Value("largestTorque", "2", "N.m")), JointId = arm.Pivot, FreePlace = free }, "springId");
         var found = (await arm.Project.Hold(arm.Ground)).Findings;
         Assert.Equal(named ? [(MachineWords.TurnNotKnown, Verdict.NotVerified, spring)] : [], found.Select(item => (item.Kind, item.Best, item.Ids[0])));
+
+        // With no stops, a free place near the pivot is only the most simple answer.
+        await arm.Project.Do(new SetJointLimitsCommand { JointId = arm.Pivot, None = true });
+        Assert.Contains((await arm.Project.Hold(arm.Ground)).Findings, item => item.Kind == MachineWords.TurnNotKnown && item.Best != Verdict.Good);
+    }
+
+    // The judge is a search in whole degrees over whole turns. It knows what the person typed. The reader knows only the cosines and the sines.
+    [Fact]
+    public void The_Turn_Of_A_Pivot_Agrees_With_A_Search_Over_Whole_Turns()
+    {
+        var random = new Random(1629);
+        static JointValue At(int degrees) => new(Math.Cos(degrees * Degree), Math.Sin(degrees * Degree), 0);
+        int[] turns = [0, -360, 360, -720, 720, -1080, 1080, -1440, 1440, -1800, 1800];
+        var connector = new JointConnector(null, null, null!);
+        var (good, named) = (0, 0);
+        for (var turn = 0; turn < 20000; turn++)
+        {
+            // Many places are multiples of 90 degrees, where two turns are equally near.
+            int Any(int from, int to) => random.Next(3) == 0 ? (int)Math.Round(random.Next(from, to + 1) / 90.0) * 90 : random.Next(from, to + 1);
+            var stops = random.Next(4) > 0;
+            var (lower, room, free) = (Any(-720, 720), Math.Clamp(Any(1, 360), 1, 360), Any(-900, 900));
+            var value = stops ? Math.Clamp(lower + Any(0, 360), lower, lower + room) : Any(-720, 720);
+            var record = new JointRecord(Guid.Empty, JointRecord.Pivot, Guid.Empty, connector, Guid.Empty, connector, At(value), stops ? new(At(lower), At(lower + room)) : null);
+            var read = MachineTree.Values(record);
+            var word = MachineTree.OfTurn(free * Degree, read.Now, read.Low, read.High);
+
+            // The rounding of a full turn can make a room of 0 of it. The project cannot know better, and the reader must say so.
+            if (stops && room == 360 && read.High - read.Low < 1)
+            {
+                Assert.True(word == Verdict.NotVerified || !JointTree.InLimits(record.Kind, record.Value, record.Limits), $"{lower} {room} {value} {free}");
+                continue;
+            }
+
+            // The turn with 0 between the stops, and the one that starts at 0 when there are two. Else the low stop is above -180 and at most 180.
+            var lows = turns.Select(more => lower + more).ToList();
+            var holds = lows.Where(low => low <= 0 && low + room >= 0).ToList();
+            var low = holds.Count > 0 ? holds.Max() : lows.Single(low => low is > -180 and <= 180);
+            List<int> places = [.. turns.Select(more => value + more).Where(place => stops ? place >= low && place <= low + room : place is > -180 and <= 180)];
+            int Apart(int place) => stops ? Math.Max(0, Math.Max(low - place, place - low - room)) : Math.Abs(place - places[0]);
+            var isNamed = places.Count > 1 || turns.Any(more => more != 0 && Apart(free + more) <= Apart(free));
+            var text = $"typed {lower}..{lower + room} stops {stops} value {value} free {free}: {read.Low / Degree} {read.Now / Degree} {read.High / Degree} {word}";
+            Assert.True(places.Any(place => Math.Abs(read.Now / Degree - place) < 1e-6), text);
+            Assert.True(!stops || (Math.Abs(read.Low / Degree - low) < 1e-6 && Math.Abs(read.High / Degree - low - room) < 1e-6), text);
+            Assert.True(word == (isNamed ? Verdict.NotVerified : stops ? null : Verdict.Depends), text);
+            (good, named) = (good + (word is null ? 1 : 0), named + (isNamed ? 1 : 0));
+        }
+
+        Assert.True(good > 1000 && named > 1000, $"{good} {named}");
     }
 
     // A limit of the motor or a friction that is left out can give a false "good": each one is in the numbers or has its name.
@@ -421,6 +478,32 @@ public sealed class MachineReaderTests
         other = await With(Value("holdFriction", "0.001", "N.m", "12 V"));
         Assert.Null(other.Motors[0].Points[0].HoldFriction);
         Assert.Equal([MachineDrives.NoFriction, MachineDrives.OtherCondition], other.Findings[0].Reasons);
+
+        // The limit at one voltage only, and the limit that somebody wrote as unknown.
+        string[] twelve = [Value("holdFriction", "0.4", "N.m"), Value("stallTorque", "2", "N.m", "12 V"), Value("stallAmps", "4", "A", "12 V"), Value("freeSpeed", "900", "deg/s", "12 V"),
+            Value("freeAmps", "0.3", "A", "12 V"), Value("ratedTorque", "0.6", "N.m", "12 V")];
+        Assert.Empty((await With(twelve)).Findings);
+        other = await With([.. twelve, Value("protectionAmps", "2", "A", "12 V")]);
+        Assert.Equal((2, "not-verified", MachineDrives.OtherCondition), (other.Motors[0].Points.Count, Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
+        other = await With(Value("holdFriction", "0.4", "N.m"), """{"key":"protectionKept","unit":"1","state":"unknown","source":"Written for the test."}""");
+        Assert.Equal(("depends", MachineDrives.UnknownValue), (Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
+
+        // A part of a second line of the motor, and a second stall torque with no voltage.
+        foreach (var more in new[] { Value("stallTorque", "2", "N.m", "12 V"), Value("freeSpeed", "900", "deg/s", "12 V"), Value("stallTorque", "0.1", "N.m"), Value("ratedTorque", "0.1", "N.m") })
+        {
+            other = await With(Value("holdFriction", "0.4", "N.m"), more);
+            Assert.Equal(("not-verified", MachineDrives.OtherCondition), (Only(other).Word, Assert.Single(other.Findings[0].Reasons)));
+        }
+
+        // Each key of a sheet that a motor can have, with a value: nothing is left to say.
+        var keys = DataKeys.Of(DataSheetRecord.Component).ToList();
+        string[] atVoltage = ["stallTorque", "stallAmps", "freeSpeed", "freeAmps", "ratedTorque"];
+        await arm.Project.Do(new SetMotorCommand
+        {
+            MotorId = motor, JointId = arm.Pivot,
+            SheetId = await arm.Project.Sheet("component", [.. keys.Select(key => Value(key, "0.5", DataKeys.Of(DataSheetRecord.Component, key)!.Unit!, atVoltage.Contains(key) ? "7.4 V" : null))]),
+        });
+        Assert.Empty((await arm.Project.Hold(arm.Ground)).Findings);
 
         // A value with no side is said.
         other = await With(MotorRecordTests.Value("holdFriction", "0.4", "N.m", sides: false));
@@ -464,7 +547,7 @@ public sealed class MachineReaderTests
         Assert.Equal((null, null, null, null), (point.RotorInertia, point.GearRatio, point.HoldFriction, point.SlideFriction));
         var found = machine.Findings.Where(item => item.Kind == MachineWords.ValuesMissing).ToDictionary(item => item.Ids[0]);
         Assert.Superset(new HashSet<string> { MachineDrives.NoRotorInertia, MachineDrives.NoGearRatio, MachineDrives.NoFriction, MachineDrives.NoGearLimit }, found[motor].Reasons.ToHashSet());
-        Assert.Equal([MachineDrives.NoDamping], found[spring].Reasons);
+        Assert.Equal([MachineDrives.NoDamping, MachineDrives.NoLargest], found[spring].Reasons);
         Assert.Equal((Verdict.Depends, Verdict.Depends), (found[motor].Best, found[spring].Best));
 
         // A value that nobody confirmed is not a value of the sheet, and a loose joint takes its drive out of the machine.

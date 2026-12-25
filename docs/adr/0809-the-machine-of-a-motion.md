@@ -1,7 +1,7 @@
 ---
 id: 0809
 title: The machine of a motion names each thing that its numbers do not show
-status: Accepted
+status: Proposed
 topic: Calculation
 date: 2026-12-25
 supersedes: []
@@ -15,7 +15,7 @@ affects:
   - Design.Core/Mechanics/MachineReader.cs
   - Design.Core/Mechanics/MachineTree.cs
 enforced-by: Design.Tests/Mechanics/MachineReaderTests.cs
-notes: Row S3.4, TASK-1629. Another agent reviewed and accepted it (ADR-0289).
+notes: Row S3.4, TASK-1629. Another agent reviews it (ADR-0289).
 ---
 
 # ADR-0809 — The machine of a motion names each thing that its numbers do not show
@@ -35,17 +35,20 @@ nobody knows, or a load that nobody joined. If the reader leaves one out with no
    of these words, and no answer can be above it.
    - `not-verified`: a loop, a joint that is loose or waits, a joint that lost a body, a value outside its stops, a mass that nobody knows, a thing that is gone,
      joined bodies that can move and are not held, a motor or an order on a joint that
-     is not in the tree, and a spring that can be one full turn away.
-   - `depends`: a body that can still slide on its face, a mass or a sheet that is only supposed or has no side, a mass with no typical value, and a moving body that does not count in the mass.
+     is not in the tree, and a spring whose free place is as near or nearer to its pivot one full turn away.
+   - `depends`: a body that can still slide on its face, a mass or a sheet that is only supposed or has no side, a mass with no typical value, a moving body that does not count in the mass,
+     and a spring on a pivot with no stops.
    - A loose joint has no effect only when the tree already holds its two bodies in place.
    - A later joint has no effect when its two bodies are one piece and it agrees with their places.
 3. **A body that no tight joint holds.** It is `not-verified` until the reader proves that no moving part can touch it. The proof is a ball about the first joint that moves the part. The
    ball holds each place of the part with no stop, so it is too large. Past it, the body is listed and changes nothing.
 4. **The drives.** A value that a sheet does not know is null, and a finding names it. It never becomes 0.
-   - Each limit that can stop or break a motor comes with the numbers. An absent gear limit has its name.
-   - A value for one voltage is only for that voltage. A value that the reader cannot use for this reason is `not-verified`.
-5. **The turn of the stops.** The record of a pivot keeps no full turn. The stops hold 0 when a turn of them does. Otherwise the low stop is above -180 and at
-   most 180 degrees.
+   - Each limit that can stop or break a motor comes with the numbers. An absent gear limit has its name, and an absent limit of a spring too. The reader does not name another absent limit of a motor,
+     because the maker does not give it. It names a limit that the sheet writes as unknown.
+   - A value for one voltage is only for that voltage. A sheet is `not-verified` when it has such a value and a voltage without it, or a part of the line of a motor.
+5. **The turn of the stops.** The record of a pivot keeps no full turn. The stops hold 0 when a turn of them does. Stops of 0 and 360 degrees start at 0. Otherwise the low stop is above
+   -180 and at most 180 degrees. The free place of a spring keeps the full turns that the person typed. So a spring that is wound by more than half a turn past
+   the stops is `not-verified`: the project cannot show it.
 
 ## Alternatives considered
 
@@ -64,4 +67,4 @@ Next: S3.5 keeps the result. S3.6 calculates the motion with its orders and give
 
 ## History
 
-- 2026-12-25 · TASK-1629 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-25 · TASK-1629 · Proposed. The first review and the second look asked for corrections.

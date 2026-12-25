@@ -5,7 +5,7 @@ status: Active
 phase: S3.4
 opened: 2026-12-25
 depends-on: [1626, 1627]
-governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0275, 0289, 0291, 0292, 0604, 0801, 0803, 0807, 0808, 0809]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0275, 0289, 0291, 0292, 0604, 0801, 0803, 0807, 0808]
 writes:
   create:
     - Design.Core/Mechanics/Machine.cs
@@ -69,8 +69,10 @@ One motion of a project gives its machine in numbers, and each thing that the nu
 ## Progress
 
 - 2026-12-25 — The reader and its tests are written. Pas essayé sur son robot: `ENGINE_ROBOT_FILES` is absent.
-- 2026-12-25 — The review gave three high, two medium and one low finding, and accepted ADR-0809 on that condition. Each one is corrected and has a test: the
+- 2026-12-25 — The review gave three high, two medium and one low finding. Each one is corrected and has a test: the
   limits of a motor, a loose joint, a value of another voltage, a value with no side, a mass with no typical value, and the turn of the stops.
+- 2026-12-26 — The second look gave two high, three medium and one low finding on the correction: the turn of the stops, a spring one full turn away, and five
+  values that nobody named. Each one is corrected. A search over whole turns judges the turn of 20 000 random pivots, and it fails on the old code.
 
 ## Outcome
 
