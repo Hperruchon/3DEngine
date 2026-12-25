@@ -117,7 +117,7 @@ public sealed record RepeatLayout(int Copies, Rational First, Rational Width, Ra
             var low = Max(HeightAt(lower, a), HeightAt(lower, b)) + marginLow;
             var high = Min(HeightAt(upper, a), HeightAt(upper, b)) - marginHigh;
 
-            var blocked = Blocked(edges, Max(start - clearance, left), Min(end + clearance, right))
+            var blocked = Blocked(edges, start - clearance, end + clearance)
                 .Select(part => (Low: part.Low - clearance, High: part.High + clearance))
                 .Where(part => part.Low + Tolerance < high && part.High - Tolerance > low)
                 .OrderBy(part => part.Low)
@@ -242,8 +242,8 @@ public sealed record RepeatLayout(int Copies, Rational First, Rational Width, Ra
     }
 }
 
-// One copy of a row. Start is on the axis of the loops. The pieces go from the low end to the high end. IsCut says that an opening takes a part
-// of the copy. A copy with no piece is left out.
+// One copy of a row. Start is on the axis of the loops. The pieces go from the low end to the high end. A copy with no piece is left out. For a
+// copy with a piece, IsCut says that an opening takes a part of it. A sloped edge of the face makes a copy short and does not cut it.
 public sealed record RepeatCopy(int Number, Rational Start, IReadOnlyList<(Rational From, Rational To)> Pieces, bool IsCut);
 
 public enum RepeatRefusalReason

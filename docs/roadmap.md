@@ -99,6 +99,7 @@ row that left is never used again.
 - P0.501 — A step, a check and an export have one rule for a body with a fault. v0.674, TASK-0807, ADR-0401.
 - P0.502 — The phone keeps each work that is not saved, and it says when a save fails. v0.675, TASK-0665, ADR-0205.
 - S5.4 — A fuse, a wire, a battery and a signal get a word that rests on their sheet. v0.676, TASK-0805.
+- B6.1 — One function gives the places of a row of repeated shapes and the pieces of each copy. v0.677, TASK-1208.
 
 ## Track 0 — Foundations
 
@@ -301,7 +302,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B6.0 | Answers. Done at v0.640 (TASK-1201). | 6 |
-| B6.1 | Function of the row. | 6 |
+| B6.1 | Function of the row. Done at v0.677 (TASK-1208). | 6 |
 | B6.2 | `RepeatShape`, raised rib, speed. | 6 |
 | B6.3 | Change, remove, rebuild, undo. | 6 |
 | B6.4 | Card of the repeat. | 6 |

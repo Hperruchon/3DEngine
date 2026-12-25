@@ -97,6 +97,22 @@ public class RepeatLayoutTests
         Assert.True(copy.IsCut);
     }
 
+    // Openings side by side, in another order than their heights, and with sloped sides. The last ones have the other direction. The copy goes
+    // from 9 to 11, so its clearance goes from 8 to 12.
+    [Theory]
+    [InlineData("8,10 10,10 10,20 8,20|10,14 12,14 12,16 10,16", "0,9 21,40")]
+    [InlineData("8,30 10,30 10,34 8,34|10,10 12,10 12,14 10,14", "0,9 15,29 35,40")]
+    [InlineData("8,10 12,15 8,20", "0,9 21,40")]
+    [InlineData("8,10 8,20 12,15", "0,9 21,40")]
+    [InlineData("12,10 12,20 8,15", "0,9 21,40")]
+    public void The_Openings_Have_Any_Order_And_Direction(string openings, string pieces)
+    {
+        var row = RepeatLayout.Count(20, 9, 2, 1, Most, out _)!;
+        var loops = openings.Split('|').Select(Points).Append(Points("0,0 20,0 20,40 0,40")).ToArray();
+
+        Assert.Equal(Points(pieces), Assert.Single(row.Pieces(loops, clearance: 1, marginLow: 0, marginHigh: 0)).Pieces);
+    }
+
     // The margin at the end of a copy stays free also when an opening ends in it.
     [Fact]
     public void A_Margin_Stays_Free_Beside_An_Opening()
@@ -159,8 +175,20 @@ public class RepeatLayoutTests
             Assert.Equal(RepeatRefusalReason.ValueInvalid, refusal!.Reason);
         }
 
+        Assert.Null(RepeatLayout.Fixed(20, 0, 2, 1, 3, Most, out var near));
+        Assert.Equal(RepeatRefusalReason.ValueInvalid, near!.Reason);
         Assert.Null(RepeatLayout.Count(Exact("106.4"), margin, width, 0, Most, out var none));
         Assert.Equal(RepeatRefusalReason.ValueInvalid, none!.Reason);
+    }
+
+    // Three copies need 10.8 and the face has 10.8. As doubles, the face has a little less, and the row still enters.
+    [Fact]
+    public void A_Fixed_Row_That_Fills_The_Face_Enters()
+    {
+        static Rational Double(double value) => Rational.FromDouble(value);
+        var (face, margin, width, pitch) = (Double(17.2), Double(3.2), Double(1.2), Double(4.8));
+        Assert.True((2 * pitch) + width > face - (2 * margin));
+        Assert.Equal(3, RepeatLayout.Fixed(face, margin, width, pitch, 3, Most, out _)!.Copies);
     }
 
     // The message of section 6.7 names the count that has room: 4 on 12.4, where 5 copies would touch.
@@ -171,6 +199,8 @@ public class RepeatLayoutTests
         Assert.Null(RepeatLayout.Count(face, margin, width, 5, Most, out var refusal));
         Assert.Equal(4, refusal!.Fits);
         Assert.NotNull(RepeatLayout.Count(face, margin, width, 4, Most, out _));
+        Assert.Null(RepeatLayout.Count(2, 0, 2, 5, Most, out var full));
+        Assert.Equal(1, full!.Fits);
     }
 
     private static void AssertRow(JsonNode given, JsonNode answer, Func<string, Rational> read, Rational limit)

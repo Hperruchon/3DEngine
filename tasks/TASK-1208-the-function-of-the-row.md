@@ -1,7 +1,7 @@
 ---
 id: 1208
 title: One function gives the places of a row of repeated shapes and the pieces of each copy
-status: Active
+status: Done
 phase: B6.1
 opened: 2026-12-25
 depends-on: [1201]
@@ -53,10 +53,27 @@ One pure function gives the exact places of the copies on a face, and the pieces
 
 ## Acceptance criteria
 
-- [ ] Each case gives its answer, with exact numbers and with each number as a double.
-- [ ] Each planted error of these cases makes a test fail.
-- [ ] Another agent reviews the diff and calculates two cases again.
+- [x] Each case gives its answer, with exact numbers and with each number as a double.
+- [x] Each planted error of these cases makes a test fail.
+- [x] Another agent reviews the diff and calculates two cases again.
+
+## Outcome
+
+The step of B6.2 can ask for the places of a row and for the pieces of each copy. v0.677.
+
+## Method
+
+Mechanical: the three modes, from section 6.5 of the sheet. No case changed.
+Judgement: what is an opening (each place in the convex hull of the outline that is not on the face), and a margin that stays free when an opening ends
+in it. The two are in `docs/fr/choix-faits-sans-toi.md`. No ADR: ADR-0057 governs the kernel, and B6.2 writes the decision of the repeat.
+Weakest: a face with a side that is a little out of upright, with a margin of 0. The end copy becomes short or is left out, and it is not "cut".
+
+Self-review: another agent read the diff, calculated REP-24 and REP-27 again, and compared 8000 random faces with its own program. It found 2 medium and 7
+low findings, with no critical or high one. The medium ones: five faults of the openings and of the wish passed the tests. Eight findings are
+corrected. One is not: a loop whose points all have one X gives a less clear exception, and no face has such a loop. No second look, because no finding
+was critical or high.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b6-1-row`, from main at v0.673. The function and its tests.
+- 2026-12-25: the findings of the review are corrected, and 41 planted faults of 41 are caught. The ledger and the pages of the owner. Done at v0.677.

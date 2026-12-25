@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.676.
+Mis à jour le 25 décembre 2026, à la version v0.677.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -39,6 +39,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. La fenêtre arrive plus tard |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
 | Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau une ou plusieurs arêtes droites et d'équerre. Le biseau suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Les arrondis suivent (B3.2), et la fenêtre plus tard (B3.4) |
+| Les nervures | Commencé : l'app sait calculer leur place sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Aucune commande ne s'en sert encore : la première arrive avec B6.2 |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
 Depuis le oui de l'auteur, deux listes de travail avancent en même temps. Chaque liste a deux files :
