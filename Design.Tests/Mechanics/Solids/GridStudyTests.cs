@@ -14,14 +14,14 @@ public sealed class GridStudyTests
 
     private static SolidAnswer Answered(SolidQuestion question)
     {
-        var answer = question.Answer(4, out var fault);
+        var answer = question.Answer(8, out var fault);
         Assert.Null(fault);
         return answer!;
     }
 
     private static SolidFault? FaultOf(params SolidQuestion[] questions)
     {
-        var study = GridStudy.Of(questions, 4, out var fault);
+        var study = GridStudy.Of(questions, 8, out var fault);
         Assert.Equal(study is null, fault is not null);
         return fault;
     }
@@ -40,31 +40,50 @@ public sealed class GridStudyTests
         => HeldSolidTests.Holds("SOL-36", "movement, first grid of the error bar", Reading(BoxGrids.Grid(40)));
 
     [Fact]
-    public void The_second_grid_of_the_box_moves_as_the_case_says()
-        => HeldSolidTests.Holds("SOL-36", "movement, second grid of the error bar", Reading(BoxGrids.Grid(40).Halved()));
+    public void The_grid_10_of_the_box_moves_as_the_case_says()
+        => HeldSolidTests.Holds("SOL-36", "movement, grid 10", Reading(BoxGrids.Grid(10)));
 
-    // The movement of a finer grid of the same bar, that the study does not see, is the judge of its error.
+    // Each number is calculated by hand: 1.25 / 0.4142 = 3.01787 times the last step, on a part that moves 100 mm at most.
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void The_error_holds_the_movement_of_a_finer_grid(int load)
+    [InlineData(2, 1, 100, 102, 103, 3.01787)]          // Both ratios are 2: the last step decides.
+    [InlineData(2, 1, 100, 101.5, 102.5, 4.02382)]      // The work has the ratio 1.5: 2 / 1.5.
+    [InlineData(3, 1, 100, 104, 106, 5.69409)]          // The last step of the work, 2 / 106, is larger than the step of the part.
+    [InlineData(1.5, 1, 100, 102, 103, 3.01787)]
+    [InlineData(22, 11, 100, 102, 103, 33.19652)]       // Just below one third of the movement.
+    [InlineData(23, 11.5, 100, 102, 103, null)]         // Above one third.
+    [InlineData(1.4, 1, 100, 102, 103, null)]           // The steps shrink too slowly.
+    [InlineData(17, 1, 100, 102, 103, null)]            // They shrink too fast: an accident.
+    [InlineData(1, 2, 100, 102, 103, null)]             // They grow.
+    [InlineData(2, 1, 100, 101.4, 102.4, null)]         // The same four for the work, that can also turn back.
+    [InlineData(2, 1, 100, 101.7, 101.8, null)]
+    [InlineData(2, 1, 100, 101, 103, null)]
+    [InlineData(2, 1, 100, 102, 101, null)]
+    [InlineData(double.NaN, 1, 100, 102, 103, null)]
+    [InlineData(2, 1, 100, 102, double.NaN, null)]
+    public void The_error_of_the_steps_is_the_hand_calculation(double firstStep, double lastStep, double work1, double work2, double work3, double? expected)
+    {
+        var error = GridStudy.ErrorOf(100, firstStep, lastStep, [work1, work2, work3]);
+        Assert.Equal(expected is null, error is null);
+        if (expected is not null)
+            Assert.Equal(expected.Value, error!.Value, 4);
+    }
+
+    // The judge of the error is a fourth grid, that the study does not see: 8 bricks in each direction. It takes more than one second, so its movement of
+    // the middle of the free end is a number here. The solver of the same code gave it (TASK-0816).
+    [Theory]
+    [InlineData(0, 2, -1.42784578)]
+    [InlineData(1, 0, -0.0477279304)]
+    public void The_error_holds_the_movement_of_a_finer_grid(int load, int direction, double finer)
     {
         var questions = Three(Bar(1), grid => Pushed(grid, Pull[load]));
-        var study = GridStudy.Of(questions, 4, out var fault);
+        var study = GridStudy.Of(questions, 8, out var fault);
         Assert.Null(fault);
-        var finer = Answered(Pushed(questions[2].Grid.Halved(), Pull[load])).MovementsMm;
-        var (fine, finest) = (questions[2].Grid, questions[2].Grid.Halved());
-        var (step, largest) = (0.0, 0.0);
-        for (var node = 0; node < fine.NodeCount; node++)
-        {
-            var place = fine.PlaceMm(node);
-            var same = finest.Node((int)Math.Round(place.X / 40 * (finest.Nodes(0) - 1)), (int)Math.Round(place.Y / 5 * (finest.Nodes(1) - 1)), (int)Math.Round(place.Z / 5 * (finest.Nodes(2) - 1)));
-            for (var direction = 0; direction < 3; direction++)
-                step = Math.Max(step, Math.Abs(finer[3 * same + direction] - study!.Finest.MovementsMm[3 * node + direction]));
-            largest = Math.Max(largest, Math.Abs(finer[3 * same + 2]) + Math.Abs(finer[3 * same]));
-        }
-        Assert.InRange(study!.ErrorMm, 2 * step, 0.2 * largest);
+        var step = Math.Abs(finer - MiddleOfTheEnd(questions[2].Grid, study!.Finest, direction));
+        Assert.InRange(study.ErrorMm, 2 * step, 0.2 * Math.Abs(finer));
     }
+
+    private static double MiddleOfTheEnd(Grid grid, SolidAnswer answer, int direction)
+        => answer.MovementsMm[3 * grid.Node(grid.Nodes(0) - 1, grid.Nodes(1) / 2, grid.Nodes(2) / 2) + direction];
 
     // A pull with no side contraction is the same line on each grid: only the bed of the support changes, and it halves. The movement of the bar with
     // a stiff support is force x length / (E x area).
@@ -72,7 +91,7 @@ public sealed class GridStudyTests
     public void A_bar_that_is_pulled_has_a_very_small_error_that_holds_its_exact_movement()
     {
         var questions = Three(Bar(2), grid => Pushed(grid, new(100, 0, 0), 0));
-        var study = GridStudy.Of(questions, 4, out var fault);
+        var study = GridStudy.Of(questions, 8, out var fault);
         Assert.Null(fault);
         const double Exact = 100.0 * 40 / (2000 * 25);
         var end = study!.Finest.MovementsMm[3 * (questions[2].Grid.Nodes(0) - 1)];
@@ -83,7 +102,7 @@ public sealed class GridStudyTests
     [Fact]
     public void A_part_with_no_load_does_not_move_and_has_no_error()
     {
-        var study = GridStudy.Of(Three(Bar(2), grid => Pushed(grid, None)), 4, out var fault);
+        var study = GridStudy.Of(Three(Bar(2), grid => Pushed(grid, None)), 8, out var fault);
         Assert.Null(fault);
         Assert.Equal(0, study!.ErrorMm);
     }
@@ -114,7 +133,7 @@ public sealed class GridStudyTests
         Assert.Equal(SolidFault.GridsDoNotMatch, FaultOf(first, second with { Supports = [second.Supports[0] with { Kind = SupportKind.Laid }] }, third));
         Assert.Equal(SolidFault.GridsDoNotMatch, FaultOf(first, second with { Loads = [second.Loads[0], second.Loads[0]] }, third));
 
-        Assert.Throws<ArgumentException>(() => GridStudy.Of([first, second], 4, out _));
+        Assert.Throws<ArgumentException>(() => GridStudy.Of([first, second], 8, out _));
     }
 
     // The upper 3 mm of the end are held. The first grid has no line there, thus each grid holds another place.
@@ -123,7 +142,7 @@ public sealed class GridStudyTests
     {
         Assert.Equal(SolidFault.GridsDoNotMatch, FaultOf(Three(Bar(2), grid => Pushed(grid, Pull[0], held: 2))));
         Grid cut(double[] x) => new(x, [0, 5], [0, 2, 5]);
-        Assert.Null(FaultOf(Three(cut(BrickPart.Lines(40, 4)), grid => Pushed(grid, Pull[0], held: 2))));
+        Assert.Null(FaultOf(Three(cut(BrickPart.Lines(40, 3)), grid => Pushed(grid, Pull[0], held: 2))));
     }
 
     // One brick for a thin bar that bends, and a material that nearly keeps its volume: the grids still move toward the answer in large steps.

@@ -49,7 +49,7 @@ public sealed record GridStudy(SolidAnswer Finest, double ErrorMm)
 
     // One point can have a last step that is small by accident, so the steps are the largest ones of the whole part. The work of the loads has one more
     // look at the same steps: it sees the part where it is pushed. Each comparison is false for a value that is not a number.
-    private static double? ErrorOf(double largest, double firstStep, double lastStep, double[] works)
+    public static double? ErrorOf(double largest, double firstStep, double lastStep, double[] works)
     {
         var (firstWork, lastWork) = (works[1] - works[0], works[2] - works[1]);
         var lastWorkStep = works[2] == 0 ? 0 : largest * Math.Abs(lastWork / works[2]);
