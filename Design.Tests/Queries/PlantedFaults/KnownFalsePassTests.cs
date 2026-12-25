@@ -44,23 +44,6 @@ public sealed class KnownFalsePassTests
         Assert.Equal((LimitCheck.Pass, 10), (wall.Outcome, Assert.Single(info.Walls).Thickness!.Value));
     }
 
-    // G1 in the pair check: the lid of 63.20 has no gap on its two sides. The rule of the gap has no item for this contact, and one more
-    // body far away is enough for a pass.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.4")]
-    public async Task A_Contact_With_No_Function_Passes_The_Pair_Check()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Box1();
-        await objects.Lid1(63.20);
-        await objects.Block(200, 210, 0, 10, 0, 10);
-
-        var info = await objects.Asked<InterferenceInfo>(new CheckInterferenceQuery { GapRequirementId = await objects.Limit(0.07) });
-
-        Assert.Equal((PairClass.Touching, false), (info.Pairs[0].Class, info.Pairs[0].Fault));
-        Assert.Equal((LimitCheck.Pass, 2), (info.Gaps!.Outcome, info.Gaps.Items.Count));
-    }
-
     // S2: a screw of 10.5 goes through 10 of plate, so 0.5 of it is in the tapped hole. One turn of an M5 is 0.8.
     [NativeManifoldFact]
     [Trait(Mark, "B1.5")]

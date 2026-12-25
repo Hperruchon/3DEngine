@@ -1796,3 +1796,18 @@ machines with six legs and 87,000 random ones with no wrong answer, and it accep
 Twenty-eight planted faults: a test sees 25. The other three change only the number of rounds, because the error decides.
 
 New tests: 22. New diagnostic codes: 0. Open entries: none. Nobody measured the time on a phone. These results are local, on Windows.
+
+## v0.682 — The app names the parts that touch or are near with no function (B1.4, TASK-0664)
+
+The window shows no change. An agent and a script see each two bodies that overlap, touch or are near with no function (ADR-0303).
+
+- `CheckFits` refuses an overlap with no function. Two near bodies are "not verified", with their distance and the limit of the table.
+- One line holds all the contacts. Each contact gives the text that `AddFit` takes with `rest`, or the reason why it cannot. One proposal can hold up to 16.
+- A joint, a group and an intended contact do not make a contact good. A contact beside a function of the same two bodies is in the list too.
+- The rule of a gap of `CheckInterference` is undecided when two bodies touch or overlap. This was a known false pass, and it is corrected.
+- An edge, a point or a round face cannot take `rest`, so the answer of such a project stays "not verified".
+
+Proofs, on Windows only. FIT-9, FIT-65, FIT-104 and FIT-105 have their answers. 52 planted faults of 52 made a test fail. The review of another agent looked four
+times. It found 5 critical, 2 high, 3 medium and 4 low findings. The critical and high ones are ways to a false good word. Each finding is corrected. No other
+agent read the last correction, which only gives more answers "not verified". A plate with ten holes and ten pins needs 6 to 9 seconds in a debug build. The app was not
+started by hand. This task did not read a run of main. Tests: 74 more. New diagnostic codes: 0.

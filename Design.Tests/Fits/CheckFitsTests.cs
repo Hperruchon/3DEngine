@@ -48,7 +48,7 @@ public sealed class CheckFitsTests
         given["range"] = new JsonArray(line.Minimum, line.Maximum);
         given["gap"] = line.TotalGap;
         given["axisDistanceAtTheEnds"] = line.AxisDistance;
-        return expected.Where(field => field.Key is not ("lostFace" or "afterUndo" or "nearestDistance" or "nearDistance" or "beforeRowB13")).All(field => Same(given[field.Key], field.Value));
+        return expected.Where(field => field.Key is not ("lostFace" or "afterUndo" or "beforeRowB13")).All(field => Same(given[field.Key], field.Value));
     }
 
     private static bool Same(JsonNode? given, JsonNode? expected) => (given, expected) switch
@@ -120,7 +120,8 @@ public sealed class CheckFitsTests
 
         var info = await Check(objects);
 
-        Assert.Equal([("refused", "overlap"), ("good", null)], info.Lines.Select(line => (line.Verdict, line.Reason)));
+        // The back end of the lid also touches the end of the groove, and no function names it.
+        Assert.Equal([("refused", "overlap"), ("good", null), ("not-verified", FitReason.Contact)], info.Lines.Select(line => (line.Verdict, line.Reason)));
         Assert.Equal("refused", info.Verdict);
     }
 

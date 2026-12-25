@@ -56,8 +56,8 @@ union. The smallest size is 0.001 mm (ADR-0301).
 - `CheckFits` gives a word for flat faces and for a hole with its shaft. A cone, a ball, a part of a turn and an STL body are "not verified" (ADR-0299).
   A hole in which a step can hide a part behind its facets is "not verified" too.
   The word is for the drawn place.
-  When two bodies have a function and also touch in another place, the word does not say it before the row B1.4.
-- The gap rule of `CheckInterference` does not judge two bodies that touch or overlap, and it can still pass (ADR-0253 item 2).
+  Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
+  A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
 - The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).

@@ -1,4 +1,5 @@
 using Design.Core.Drawing;
+using Design.Core.Exact;
 using Design.Kernel;
 using Design.Values;
 
@@ -224,6 +225,28 @@ internal sealed class RoundGap
             || (Shaft.Radius > Hole.Radius && new Wall(Shaft, Hole).Has(part.Low, part.High) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Shaft.Radius)));
     }
 
+    // True when two drawn pieces are near, and their true distance is more than a contact, or it is the gap of this function. The distances of the two whole
+    // pieces from the axis decide, with the true circles. A nearest drawn point decides nothing: the true contact can be at another point of the
+    // pieces.
+    public bool Explains(KernelPolygon onHole, KernelPolygon onShaft)
+    {
+        static (double Low, double High) Real(Side side, Part part) => side.Real(part, part.All, part.Low, part.High);
+        var (p, q, least) = (_shaft.PartOf(onShaft), _hole.PartOf(onHole), LengthTolerance.Length + (2 * FitTable.OnLimit));
+        var (shaft, hole) = (Real(_shaft, p), Real(_hole, q));
+        if (Far(shaft, hole, least))
+            return true;
+        if (!Clean || shaft.High > Shaft.Radius + FitTable.OnLimit || hole.Low < Hole.Radius - FitTable.OnLimit)
+            return false;
+
+        // This function says nothing of the heights where its wall is not whole. There the piece of the hole must be far from the shaft.
+        var (one, other) = (Math.Max(p.Low, q.Low), Math.Min(p.High, q.High));
+        return _hole.Walls.Where(wall => wall.Face.Tag == Hole.Tag).Any(wall => wall.Without(Math.Min(one, other), Math.Max(one, other), LengthTolerance.Length)
+            .All(open => Far(shaft, q.Span(Math.Clamp(open.Low, q.Low, q.High), Math.Clamp(open.High, q.Low, q.High)), least)));
+    }
+
+    // True when a solid is the body of the hole.
+    public bool IsHole(KernelSolid solid) => ReferenceEquals(solid, _hole.Solid);
+
     // True when, away from the axis, another place of the two bodies has a smaller gap than a length, or when this is not proved. With
     // "anywhere" each two places count, in each direction: two points are at least as far as the difference of their distances from the axis.
     public bool Nearer(double length, bool anywhere, NearestPoints.WorkCount work, CancellationToken ct)
@@ -279,6 +302,7 @@ internal sealed class RoundGap
     private sealed class Wall
     {
         private readonly List<(double Low, double High)> _heights = [];
+        private readonly Lazy<List<(double Low, double High)>> _whole;
 
         public Wall(RoundFace face, RoundFace axis)
         {
@@ -290,9 +314,31 @@ internal sealed class RoundGap
                 else
                     _heights.Add((low, high));
             }
+
+            _whole = new(() =>
+            {
+                var levels = face.Pieces.SelectMany(piece => piece).Select(point => axis.View.Seen(point).Height).Order().ToList();
+                return [.. levels.Zip(levels.Skip(1)).Where(pair => pair.Second - pair.First > 2 * FitTable.OnLimit && face.WholeAt(axis.View, (pair.First + pair.Second) / 2))];
+            });
         }
 
         public RoundFace Face { get; }
+
+        // The parts of some heights that are more than a length from each height where this wall goes all the way round.
+        public IEnumerable<(double Low, double High)> Without(double low, double high, double length)
+        {
+            foreach (var run in _whole.Value)
+            {
+                if (low > high)
+                    yield break;
+                if (run.Low - length > low)
+                    yield return (low, Math.Min(high, run.Low - length));
+                low = Math.Max(low, run.High + length);
+            }
+
+            if (low <= high)
+                yield return (low, high);
+        }
 
         public bool Has(double low, double high) => _heights.Any(run => low >= run.Low - FitTable.OnLimit && high <= run.High + FitTable.OnLimit);
     }
@@ -322,10 +368,23 @@ internal sealed class RoundGap
 
                 // The true wall of a hole is farther than its facets. A step can make material of the space in a hole, and there it is nearer.
                 var depth = flat || (clean is not null && face is { Hole: true }) ? 0 : FacetDepth(curve, [.. polygons.Select(polygon => new NearestPoints.Piece(polygon.Vertices))]);
+                _depths[group.Key] = depth;
                 list.AddRange(polygons.Select(polygon => new Part(polygon, axis, Coaxial.GetValueOrDefault(group.Key), depth)));
             }
 
-            Parts = list;
+            (Parts, _axis) = (list, axis);
+        }
+
+        private readonly RoundFace _axis;
+        private readonly Dictionary<FaceTag, double> _depths = [];
+        private readonly Dictionary<KernelPolygon, Part> _made = new(ReferenceEqualityComparer.Instance);
+
+        // The part of a polygon of this body. The search of the contacts joins the tiles of the body, so its polygons are not those of Parts.
+        public Part PartOf(KernelPolygon polygon)
+        {
+            if (!_made.TryGetValue(polygon, out var part))
+                _made.Add(polygon, part = new Part(polygon, _axis, Coaxial.GetValueOrDefault(polygon.Tag), _depths[polygon.Tag]));
+            return part;
         }
 
         public KernelSolid Solid { get; }

@@ -54,6 +54,11 @@ public static class FitTable
             : null;
     }
 
+    // The distance below which two parts with no function are near, for the largest side of the smaller part in mm: the largest gap of H11/c11
+    // (docs/design/sheets/faits-a-confirmer.md, section 2.4; ADR-0303 item 1). Above 500 mm the class c does not exist, and its last range
+    // holds. This distance only adds a message: it never proves that a gap is good.
+    public static double NearDistance(double size) => (Range(Wide, size) ?? Range(Wide, Grades[^1].UpTo)!).Maximum;
+
     // The limits of one part, in micrometres from the size, for example c11 at 8 mm: -170 to -80. Null when the table has no value.
     public static (int Lower, int Upper)? Limits(string part, double size)
     {

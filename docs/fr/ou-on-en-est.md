@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.681.
+Mis à jour le 25 décembre 2026, à la version v0.682.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -35,8 +35,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Le travail sur le téléphone | Corrigé : un travail pas enregistré reste, et l'écran de départ le propose. Un enregistrement qui échoue se voit, avec sa raison. Le téléphone n'écrase plus tout seul un fichier que le PC a changé. À essayer sur le vrai téléphone |
 | Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | Les parois d'une pièce creuse | Par l'agent, l'app donne la paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place. Une boîte dont une paroi fait 2,3 mm au lieu de 2 est trouvée. Creuser une pièce arrive avec B4.1 |
-| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app fournit la fiche du PLA, avec la source de chaque chiffre : une pour une pièce pleine, une pour un remplissage de 25 % ou plus. En dessous, elle dit qu'il manque une mesure. Aucun contrôle ne s'en sert encore |
-| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. La fenêtre arrive plus tard |
+| La matière d'une pièce | Sa place est prête : par l'agent, un projet garde sa fiche de matière, et chaque pièce garde sa matière et son remplissage, par exemple 15 %. Un chiffre inconnu reste inconnu. L'app ne fournit pas encore de fiche : celle du PLA arrive avec B5.4 |
+| La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu. Les réponses justes sont écrites avant le code, et les jeux sont relus dans la norme. Par l'agent, un projet garde la fonction d'un jeu, et l'app dit si le jeu est bon entre deux faces plates, ou entre un trou et son axe avec leurs vrais diamètres. Les dix couvercles et les huit axes d'essai ont la bonne réponse. L'app nomme aussi les pièces qui se touchent ou se frôlent sans fonction, et l'agent peut proposer « poser » pour les contacts. La fenêtre arrive plus tard |
 | Les calculs longs | Leur place est prête : un calcul avance avec un pourcentage, s'arrête quand tu veux, et garde sa réponse à côté du projet. Si tu changes une taille après, la réponse est marquée « périmée ». Aucun vrai calcul ne l'utilise encore |
 | Les biseaux et les arrondis | Commencé : par l'agent, l'app coupe en biseau une ou plusieurs arêtes droites et d'équerre. Le biseau suit un changement de taille. Une arête qui ne convient pas est refusée avec sa raison. Les arrondis suivent (B3.2), et la fenêtre plus tard (B3.4) |
 | Les nervures | Commencé : l'app sait calculer leur place sur une face plate. Leur nombre suit la taille de la face, et chaque nervure s'arrête avant une ouverture. Aucune commande ne s'en sert encore : la première arrive avec B6.2 |
@@ -97,6 +97,7 @@ viennent plus tard.
 - **À corriger tout de suite, trouvé par la relecture du code du 25 décembre :**
   - Sur le téléphone, un enregistrement raté ne se voit pas : l'écran dit « saved ». Le travail peut disparaître au démarrage suivant.
   - Le téléphone peut remplacer un fichier plus récent, modifié entre-temps sur le PC.
+  traversent. Le contrôle des collisions répond maintenant la même chose.
 - Le contrôle des parois répond « bon » pour une pièce en forme de coin trop fine, et pour deux blocs qui tiennent par une seule arête.
 - Le contrôle des vis accepte une prise dans la matière beaucoup trop courte. Il ne voit pas non plus une pièce à côté de l'axe,
   même si la vis la traverse.

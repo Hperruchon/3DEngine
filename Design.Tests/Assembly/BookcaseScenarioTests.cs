@@ -58,7 +58,7 @@ public sealed class BookcaseScenarioTests
     private static IReadOnlyList<Aabb> AllExpected(double width) => [.. Enumerable.Range(0, Brief.Modules).SelectMany(k => Expected(k, width))];
 
     // C1, C5 and C9: the agent builds three modules from the brief with 16 commands. Each box is the box of the brief, the check of
-    // the 66 pairs finds no fault, each panel touches the panels of its module only, each gap passes the rule, the screw passes,
+    // the 66 pairs finds no fault, each panel touches the panels of its module only, each gap passes the rule and each contact waits, the screw passes,
     // each result states its class, and the load of a shelf waits for its physical test.
     [NativeManifoldFact]
     public async Task The_Agent_Builds_Three_Modules_From_The_Brief_With_Commands_Only()
@@ -80,8 +80,11 @@ public sealed class BookcaseScenarioTests
         Assert.Equal(15, touching.Count);
         Assert.All(touching, pair => Assert.Equal(panels.IndexOf(pair.BodyIdA) / 4, panels.IndexOf(pair.BodyIdB) / 4));
         Assert.All(check.Pairs, pair => Assert.Equal(CheckBasis.Guaranteed, pair.Basis));
-        Assert.Equal((LimitCheck.Pass, CheckBasis.DependsOnData, 51), (check.Gaps!.Outcome, check.Gaps.Basis, check.Gaps.Items.Count));
-        Assert.Equal(64, check.Gaps.Items.Min(item => item.Value));
+        // The 51 gaps pass, and the 15 contacts wait for their function (ADR-0303 item 5).
+        Assert.Equal((LimitCheck.Undecided, CheckBasis.DependsOnData), (check.Gaps!.Outcome, check.Gaps.Basis));
+        var passed = check.Gaps.Items.Where(item => item.Outcome == LimitCheck.Pass).ToList();
+        Assert.Equal((51, 15), (passed.Count, check.Gaps.Items.Count(item => item.Outcome == LimitCheck.Undecided)));
+        Assert.Equal(64, passed.Min(item => item.Value));
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), $"The check of 66 pairs took {clock.Elapsed}.");
 
         var screw = await Screw(session);
