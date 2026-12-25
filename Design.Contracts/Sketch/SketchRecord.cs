@@ -13,7 +13,7 @@ public sealed record SketchRecord(
     IReadOnlyList<SketchLine> Lines,
     IReadOnlyList<SketchCircle> Circles,
     IReadOnlyList<SketchArc> Arcs,
-    IReadOnlyList<SketchConstraint> Constraints)
+    IReadOnlyList<SketchConstraint> Constraints) : IDesignRecord
 {
     // ADR-0052 item 4: each reference to an edge or a vertex of a feature, in the order of the
     // record. Its points and its line are also in Points and Lines. Empty by default.

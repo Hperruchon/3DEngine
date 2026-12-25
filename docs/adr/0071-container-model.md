@@ -1,13 +1,13 @@
 ---
 id: 0071
 title: The container model, a part or an assembly of references at a fixed version
-status: Accepted
+status: Amended
 topic: Contracts, persistence
 date: 2026-11-06
 supersedes: []
 superseded-by: []
 amends: ['0012', '0015', '0030', '0031', '0060']
-amended-by: []
+amended-by: ['0297']
 affects:
   - Design.Contracts/Assembly/**
   - Design.Core/Commands/DocumentKinds.cs
@@ -110,3 +110,4 @@ the next slice of P8b, with a fault for a reference whose bytes are absent or ho
   item said that an older engine reads no assembly as a part; it read an assembly with no reference as an empty part.
 - 2026-11-09 · TASK-0317 · The owner allows a second Document in one runtime to resolve a reference (R-0055, answer B):
   the charter no longer lists the non-goal "Multi-Document in one runtime", and its own ADR and task give the design.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 5: the references are in the list `CommandHandlerResult.Changes`, in place of `CreatedReferences`. The rule does not change.

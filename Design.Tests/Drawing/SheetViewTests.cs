@@ -212,13 +212,13 @@ public sealed class SheetViewTests(ITestOutputHelper output) : IDisposable
             [new SheetView(front, Front, 1, 1, 80, 120), new SheetView(top, Top, 1, 1, 80, 50)],
             [new SheetDimension(Guid.NewGuid(), front, Guid.NewGuid(), "constraint", 90, 130), new SheetDimension(Guid.NewGuid(), top, Guid.NewGuid(), "distance", 90, 60)]);
         var document = new Document();
-        document.AddSheet(sheet);
+        document.AddRecord(sheet);
 
         var result = await new RemoveSheetViewCommandHandler().Handle(
             new RemoveSheetViewCommand { SheetId = sheet.Id, ViewId = front }, document, new InProcessMeshBackend(), CancellationToken.None);
 
         Assert.True(result.IsSuccess, result.Error?.Message);
-        var changed = Assert.Single(result.ChangedSheets);
+        var changed = (SheetRecord)Assert.Single(result.Changes).Record!;
         Assert.Equal(top, Assert.Single(changed.Views).Id);
         Assert.Equal(top, Assert.Single(changed.Dimensions).ViewId);
     }
@@ -295,8 +295,8 @@ public sealed class SheetViewTests(ITestOutputHelper output) : IDisposable
         var mesh = new BodyHandle(Guid.NewGuid());
         var sheet = new SheetRecord(Guid.NewGuid(), "Sheet 1", "A3", false, false, [new SheetView(Guid.NewGuid(), Front, 1, 1, 100, 200)], []);
         var document = new Document();
-        document.AddBody(new BodyRecord(mesh, ImportStlCommandHandler.MeshKind));
-        document.AddSheet(sheet);
+        document.AddRecord(new BodyRecord(mesh, ImportStlCommandHandler.MeshKind));
+        document.AddRecord(sheet);
         var handler = new GetSheetQueryHandler();
 
         var result = await handler.Handle(new GetSheetQuery { SheetId = sheet.Id }, document, new InProcessMeshBackend(), CancellationToken.None);

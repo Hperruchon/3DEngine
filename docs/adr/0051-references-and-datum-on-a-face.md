@@ -7,7 +7,7 @@ date: 2026-11-02
 supersedes: []
 superseded-by: []
 amends: ['0012', '0031', '0033', '0036', '0039']
-amended-by: ['0052', '0053', '0059', '0112']
+amended-by: ['0052', '0053', '0059', '0112', '0297']
 affects:
   - Design.Contracts/Sketch/DatumRecord.cs
   - Design.Core/Sketch/DatumResolver.cs
@@ -150,3 +150,4 @@ The owner gave the order "start K0" on 2026-11-02 and answered eight questions o
 - 2026-11-10 · TASK-0335 · ADR-0112 item 7 amends item 2: each `Rotate` before the place turns the origin and the axes of the carrier.
 - 2026-11-28 · TASK-0486 · No change of a decision. The comment of `DatumReference` names each feature that a reference of item 1
   resolves on (a box, a cylinder, a cone and an extrude) and the sphere and the torus, which give a reason (finding E160).
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 4: the datums are in the list `CommandHandlerResult.Changes`, in place of two lists. The rule does not change.

@@ -7,4 +7,4 @@ namespace Design.Contracts.Groups;
 // identifier of that group. Rigid is true for a group whose AddGroup made a fixed joint as placed from its first body to the
 // first body of each other member (G9 A of 2026-12-06). Joints holds the identifier of each such joint, in the order of the
 // members, and is empty for a group that is not rigid.
-public sealed record GroupRecord(Guid Id, string Name, IReadOnlyList<Guid> Members, bool Rigid, IReadOnlyList<Guid> Joints);
+public sealed record GroupRecord(Guid Id, string Name, IReadOnlyList<Guid> Members, bool Rigid, IReadOnlyList<Guid> Joints) : IDesignRecord;

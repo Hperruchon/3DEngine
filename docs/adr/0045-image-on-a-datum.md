@@ -7,7 +7,7 @@ date: 2026-10-31
 supersedes: []
 superseded-by: []
 amends: ['0012', '0031', '0033']
-amended-by: ['0083']
+amended-by: ['0083', '0297']
 affects:
   - Design.Contracts/Document.cs
   - Design.Contracts/Handlers/ICommandHandler.cs
@@ -96,3 +96,4 @@ the command records its width and its height). This record is Accepted.
 - 2026-10-31 · TASK-0152 · The record, with the standing answers Q1 A, Q2 A and Q3 A of the codebase review of
   2026-10-31 (c).
 - 2026-11-07 · TASK-0257 · ADR-0083 amends item 4 for the command `ImportStl` only: the replay of an import needs the bytes of its asset.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 7: the images are in the list `CommandHandlerResult.Changes`, in place of two lists. The rule does not change.

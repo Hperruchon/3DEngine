@@ -32,6 +32,7 @@ affects:
   - Design.Tests/Persistence/DocumentFileTests.cs
   - Design.Tests/Http/SchemaEndpointGateTests.cs
   - Design.Tests/Http/EventPayloadSchemaTests.cs
+  - Design.Core/HistoryKinds/RequirementKind.cs
 enforced-by: Design.Tests/Commands/RequirementTests.cs
 notes: P13a. ADR-0213 item 14 (G12 item 2 A of 2026-12-06) gives the thin row; the owner chose the commands, the references, the units and the test of a requirement on 2026-12-09.
 ---
@@ -144,3 +145,4 @@ limit; R43 and P11e follow.
 - 2026-12-09 · TASK-0538 · Shipped at v0.522.
 - 2026-12-18 · TASK-0570 · ADR-0254 item 1 amends items 1 and 6: a requirement has a kind, "requirement" or "assumption", and
   `AddRequirement` takes it. ADR-0254 gives the intended contacts that no joint declares.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

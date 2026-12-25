@@ -21,6 +21,8 @@ affects:
   - Design.Tests/Commands/JointFindingsTests.cs
   - Design.Tests/Commands/RotateCommandTests.cs
   - Client.App.Tests/BodyOriginTests.cs
+  - Design.Core/HistoryKinds/BodyKind.cs
+  - Design.Core/HistoryKinds/StepFollow.cs
 enforced-by: Design.Tests/Commands/JointFollowTests.cs
 notes: K32. G1 A of 2026-12-06 gives the row; Q4 A of the review of the phone (B6) adds the name and the place; the owner took the recommended option of three questions on 2026-12-10.
 ---
@@ -118,3 +120,4 @@ a cut removes keeps its old frame, and no check reports it before P25.
   2026-12-13).
 - 2026-12-19 · TASK-0607 · Amended by ADR-0274: item 5, `GetBodyInfo`, `GetBodies` and the snapshot of a subscription give
   the origin too.
+- 2026-12-25 · TASK-0657 · No change of a decision. The code moved from the command bus to `Design.Core/HistoryKinds`, so `affects` names it.

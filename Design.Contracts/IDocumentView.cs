@@ -25,4 +25,7 @@ public interface IDocumentView
     IReadOnlyCollection<Groups.GroupRecord> Groups { get; }
     IReadOnlyCollection<Requirements.IntendedContactRecord> IntendedContacts { get; }
     IReadOnlyCollection<Fasteners.ScrewRecord> Screws { get; }
+
+    // ADR-0297 item 2 (P0.287, TASK-0657): the live records of one kind. A property above gives the same records of its kind.
+    IReadOnlyCollection<T> Records<T>() where T : class, IDesignRecord;
 }

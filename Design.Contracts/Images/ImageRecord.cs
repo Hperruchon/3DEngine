@@ -14,4 +14,4 @@ public sealed record ImageRecord(
     double OriginV,
     int Width,
     int Height,
-    double Scale);
+    double Scale) : IDesignRecord;

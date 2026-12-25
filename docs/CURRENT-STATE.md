@@ -1280,3 +1280,22 @@ A person sees no change in the app, and the form of a saved file does not change
 Three planted faults of three made their gate fail: `Math.Pow`, a package, and a reference to `Design.Mechanics`. A review by another agent found
 3 medium and 5 low findings. Seven are corrected, and the task gives the reason for the other one. It accepted ADR-0400. New tests: 0 (two gates
 read one more project). New diagnostic codes: 0. These results are local, on Windows.
+
+## v0.656 — One description for each kind of record (P0.287, TASK-0657)
+
+A person sees no change in the app, and no byte of a saved project changes (ADR-0297).
+
+- A result of a command gives one list of changed records, in place of 25 lists. The Document holds each kind in one form.
+- `Design.Core/HistoryKinds/` has one description for each of the eleven kinds, and `RecordKinds.All` lists them. The command bus, the
+  history, the fork and the differences of a preview read them. The document file holds commands only, so it did not change.
+- `CommandBus.cs` names no kind: 609 lines in place of 1,559. What follows in a step (instances, joints) is in `StepFollow.cs`.
+- `RecordKindsTests` adds a kind that exists only in the tests, with one file and one line: undo, redo, save, open, fork and preview work.
+  A kind with no line in the list fails a test, and so does an event with no line in `/schema/events`.
+
+Proofs, on Windows only. The eight old projects give the same events, byte for byte, at the open, at each undo and at each redo as v0.649. The
+determinism hash is the one of v0.649. The time of a command, v0.649 then now, in microseconds, median of 8 alternate runs: `NoOp` 3.5 and 2.2;
+add, undo and redo of a requirement 2.7 and 2.1; a point of a sketch 10.1 and 9.7; a placement among 100 boxes 22.1 and 21.1. The opens of
+six old projects take between 5.4 % less and 0.2 % more.
+
+Nine planted faults of nine made a test fail. A review by another agent found no critical, no high, 2 medium and 5 low findings. All are corrected, and
+it accepts ADR-0297. The app was not started by hand. New tests: 19. New diagnostic codes: 0.

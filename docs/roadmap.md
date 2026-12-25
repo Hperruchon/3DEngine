@@ -78,6 +78,7 @@ row that left is never used again.
 - P0.289 — The new window has a frame and its first piece, and a gate stops the growth of the old window. v0.653, TASK-1604, ADR-0802.
 - B1.0 — The expected answers of the gaps, and the table of ranges read in the standard. v0.654, TASK-0658.
 - S5.1 — The calculation of electricity has its module, and the wiring has no schematic. v0.655, TASK-0802, ADR-0400.
+- P0.287 — One description for each kind of record, so a new kind needs one file and one line. v0.656, TASK-0657, ADR-0297.
 
 ## Track 0 — Foundations
 
@@ -193,7 +194,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. Track 0. Done at v0.646 (TASK-0654). | preparation |
 | P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. Track 0. Done at v0.648 (TASK-0655). | preparation |
 | P0.274 | W2. Each step records the version of the app. Done at v0.649 (TASK-0656). | preparation |
-| P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. | preparation |
+| P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. Done at v0.656 (TASK-0657). | preparation |
 | P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. | preparation |
 
 ### B1 — A right verdict (first lane)

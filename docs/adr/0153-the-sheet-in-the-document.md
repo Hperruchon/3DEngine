@@ -7,7 +7,7 @@ date: 2026-11-15
 supersedes: []
 superseded-by: []
 amends: ['0118']
-amended-by: ['0155', '0158', '0165', '0169', '0179']
+amended-by: ['0155', '0158', '0165', '0169', '0179', '0297']
 affects:
   - Design.Contracts/Drawing/SheetRecord.cs
   - Design.Contracts/Document.cs
@@ -27,6 +27,7 @@ affects:
   - Design.Core/Commands/SheetResults.cs
   - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Core/HistoryKinds/SheetKind.cs
 enforced-by: Design.Tests/Drawing/SheetTests.cs
 ---
 
@@ -92,3 +93,4 @@ The engine gives the exact lines of a view (ADR-0142 to ADR-0145, ADR-0147) and 
 - 2026-11-18 · TASK-0405 · Amended by ADR-0165 items 1 and 2: the flags of the hidden lines and of the centre lines of a view (R30g).
 - 2026-11-18 · TASK-0411 · Amended by ADR-0169 item 1: the section of a view (R30h).
 - 2026-11-21 · TASK-0428 · Amended by ADR-0179 item 1: the title block of a sheet (R30i).
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 1: the sheets are in the list `CommandHandlerResult.Changes`, in place of three lists. The rule does not change.

@@ -476,7 +476,7 @@ public sealed class SketchReferenceTests : IDisposable
         {
             var wall = document.Sketches.Single(sketch => sketch.Id == layout.Wall);
             var point = wall.References.Single(reference => reference.Id == layout.Early).Points.Single();
-            SectionView.Live(document).ReplaceSketch(wall with { Points = [.. wall.Points.Select(p => p.Id == point ? p with { X = 0, Y = 0 } : p)] });
+            SectionView.Live(document).ReplaceRecord(wall with { Points = [.. wall.Points.Select(p => p.Id == point ? p with { X = 0, Y = 0 } : p)] });
             return 0;
         });
         Assert.Equal([(0.0, 0.0)], await Points(session, layout.Wall, layout.Early));

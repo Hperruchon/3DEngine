@@ -37,3 +37,4 @@ Design.Tests.Mechanics.ForceSourceTests | Design.Tests/Mechanics/Cases/AIR-09.js
 Design.Tests.Values.UnitsTests | Design.Tests/Data/Cases/units.json
 Design.Tests.Persistence.AppVersionTests | Directory.Build.targets docs/CURRENT-STATE.md testdata/projects
 Design.Tests.Persistence.OldProjectTests | testdata/projects testdata/stl
+Design.Tests.History.RecordKindsTests | Design.Core/CommandBus.cs Design.Core/StepHistory.cs

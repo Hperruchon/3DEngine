@@ -7,7 +7,7 @@ date: 2026-10-28
 supersedes: []
 superseded-by: []
 amends: ['0012', '0021', '0031']
-amended-by: ['0035', '0045', '0051', '0052']
+amended-by: ['0035', '0045', '0051', '0052', '0297']
 affects:
   - Design.Contracts/Document.cs
   - Design.Contracts/Handlers/ICommandHandler.cs
@@ -205,3 +205,4 @@ the circle, the arc and the kinds 6 to 14.
   datum events come after the image events.
 - 2026-11-03 · TASK-0167 · ADR-0052 amends items 4 and 6: the record gains `References`, and a delete of a reference
   removes its points and its line.
+- 2026-12-25 · TASK-0657 · ADR-0297 amends item 8: the sketches are in the list `CommandHandlerResult.Changes`, in place of two lists. The rule does not change.

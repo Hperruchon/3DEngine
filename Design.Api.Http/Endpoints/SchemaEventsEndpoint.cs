@@ -13,7 +13,7 @@ namespace Design.Api.Http.Endpoints;
 //
 // Each entry also gives the fields that a message of its kind carries, in the form
 // of the fields of /schema/commands (TASK-0055): for an event record, the fields of
-// its payload, which Design.Core/CommandBus.cs writes; for a message of the
+// its payload, which Design.Core/HistoryKinds gives; for a message of the
 // transport (heartbeat, subscription.*), its own fields beside the kind. A kind that
 // no source emits yet has no field. A test compares each payload that the bus emits
 // with its entry, so a new field with no entry fails (ADR-0008 §9, ADR-0005,

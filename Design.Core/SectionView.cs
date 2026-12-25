@@ -63,6 +63,7 @@ internal sealed class SectionView : IDocumentView, IEventLog
     public IReadOnlyCollection<Contracts.Groups.GroupRecord> Groups => new Collection<Contracts.Groups.GroupRecord>(this, Open(_document.Groups));
     public IReadOnlyCollection<Contracts.Requirements.IntendedContactRecord> IntendedContacts => new Collection<Contracts.Requirements.IntendedContactRecord>(this, Open(_document.IntendedContacts));
     public IReadOnlyCollection<Contracts.Fasteners.ScrewRecord> Screws => new Collection<Contracts.Fasteners.ScrewRecord>(this, Open(_document.Screws));
+    public IReadOnlyCollection<T> Records<T>() where T : class, IDesignRecord => new Collection<T>(this, Open(((IDocumentView)_document).Records<T>()));
 
     public IReadOnlyList<EventRecord> Snapshot() => Open(_events.Snapshot());
     public int Count => Open(_events.Count);

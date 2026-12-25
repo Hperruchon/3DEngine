@@ -7,7 +7,7 @@ date: 2026-05-27
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192', '0282']
+amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192', '0282', '0297']
 affects:
   - Design.Contracts/Geometry/**
   - Design.Core/Commands/**
@@ -270,3 +270,4 @@ This is *not* the Manifold backend — it is the wiring slice. A follow-on TASK 
 - 2026-11-21 · TASK-0433 · ADR-0181 item 4 amends §1: `IBooleanOps` gets `Union` and `Intersect`, with the contract of `Subtract`.
 - 2026-11-28 · TASK-0478 · ADR-0192 amends section 6: the member `bodies` of the snapshot gives the live bodies in the order of the log.
 - 2026-12-20 · TASK-0629 · ADR-0282 removes the reserved markers `IBRepOps` and `IFeatureIdMap` (finding C1).
+- 2026-12-25 · TASK-0657 · ADR-0297 amends section 3 and validation rule 4: `CommandHandlerResult.Changes` and `Document.AddRecord` take the place of `CreatedBodies` and `AddBody`.
