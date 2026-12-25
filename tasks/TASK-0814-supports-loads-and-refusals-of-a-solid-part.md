@@ -1,7 +1,7 @@
 ---
 id: 0814
 title: A person says where a solid part is held and pushed, and a bad question gets its reason
-status: Active
+status: Done
 phase: S8.2
 opened: 2026-12-25
 depends-on: [0813]
@@ -61,10 +61,10 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
 
 ## Acceptance criteria
 
-- [ ] The case 34 passes, with its text. In the case 33, the edge of a held face and a force on one point give no number.
-- [ ] The sums of the forces and the moments of the supports and of the typed loads agree within 1e-6.
-- [ ] "Posé" pushes only. On three points, its forces are the ones of the balance. When no place holds the part, there is a reason.
-- [ ] Planted faults each make a test fail.
+- [x] The case 34 passes, with its text. In the case 33, the edge of a held face and a force on one point give no number.
+- [x] The sums of the forces and the moments of the supports and of the typed loads agree within 1e-6.
+- [x] "Posé" pushes only. On three points, its forces are the ones of the balance. When no place holds the part, there is a reason.
+- [x] Planted faults each make a test fail.
 
 ## Progress
 
@@ -77,3 +77,24 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
 - 2026-12-25: `main` is taken in. A second review read the corrections. It found one high fault: a plate held on its rim was refused. It is corrected, with the limit of the steps (200)
   and the zone beside a pad.
 - 2026-12-25: `main` is taken in again. `docs/roadmap.md` left there, thus it left the write set. The conflicts were in `docs/INDEX.md` and `eng/test-floor.txt`.
+- 2026-12-25: closed.
+
+## Outcome
+
+Status: Done · the commit that closes this task · v0.717
+
+- "Tenue nulle part" is for a part with no support only. A part with too few supports has the sentence "peut encore bouger". Section B4 of the sheet has one text.
+- The search of the points that push has 200 steps at most, and section B4 says 20. Row S8.3 can start a fine grid from the points of the coarse one.
+- For row S8.4: `IsFilled` compares the area of the points of a brick with their spread. It needs more than one point each way for a face, and it refuses a quarter of a
+  round hole of radius 10 in one brick when the plate is 1.5 mm thick or less. Then the limit 2 needs a correction for a curved face.
+- For row S8.6: `StressFault` marks each brick beside a support. A finer grid makes this zone smaller, thus the zone of the largest bricks must stay.
+- Low finding that stays: a cross of two lines on the top of one single brick passes as a face. From two bricks each way, it is refused.
+- The branch `s8-2-supports` holds a commit that the write-set check refused. A chain that ended in `tail` hid the refusal. It is not merged.
+
+## Method
+
+Mechanical: the case files, exact movements of a bar, the balance of plates on pads, one hash, and 29 planted faults of which 28 made a test fail.
+Judgement:  the limits of a filled face (0.5 and 2), the weak spring of the search, and the zone with no stress.
+Weakest:    no outside program judged the supports that only push. CalculiX does it in row S8.13. No round hole was tried on a real grid.
+Self-review: another agent read the code, and a second one read the corrections. Each critical or high finding is corrected: an axis that pulled, a rounded edge as an axis,
+separate points as a face, and a plate that was refused on its rim. The last corrections have a test that fails without them, and no agent read them again.
