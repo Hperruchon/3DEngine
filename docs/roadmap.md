@@ -84,6 +84,7 @@ row that left is never used again.
 - S5.2 — The voltages and the currents of a circuit. v0.659, TASK-0803.
 - B2.3 — The answer card shows near its part, and a person moves it and docks it. v0.660, TASK-1202, ADR-0601.
 - P0.288 — One class for each step that makes a shape, so a missing part does not compile. v0.661, TASK-1203, ADR-0602.
+- S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
 
 ## Track 0 — Foundations
 
@@ -494,7 +495,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. Done at v0.647 (TASK-1610). | 12 and 13, base |
 | S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). Done at v0.652 (TASK-1612). | 12 and 13, base |
 | S1.2 | Bar laws, with the low and high values and the words of `Design.Values`. Done at v0.657 (TASK-1613). | 12 and 13, base |
-| S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. | 12 and 13, base |
+| S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. Done at v0.662 (TASK-1614). | 12 and 13, base |
 
 ### S2 — Own motion, levels 1 and 2 (second lane)
 

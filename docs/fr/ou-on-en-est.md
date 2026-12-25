@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.661.
+Mis à jour le 25 décembre 2026, à la version v0.662.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -22,6 +22,8 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Notre calcul du mouvement | Sa place est prête : une seule façon de décrire une force, pour le poids, un ressort, un moteur, le sol et plus tard l'air. Il ne calcule encore rien |
 | Notre calcul de l'électricité | Il trouve la tension et le courant partout dans un circuit. Il dit aussi quand un fil de retour manque. Rien ne se voit encore dans l'app. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
 | Notre calcul des pièces minces | Commencé : de combien une tige plie, et si elle force trop, avec un minimum et un maximum. Rien ne se voit encore dans l'app. Le cran du couvercle vient ensuite |
+| Notre calcul de l'électricité | Sa place est prête. Tu relieras les composants entre eux, dans la vue 3D ou dans une liste. L'app en tirera la notice de câblage |
+| Notre calcul des pièces minces | Deux morceaux sont prêts : une tige qui plie, et le cran du couvercle. Le calcul dit si le couvercle tombe, si tu l'ouvres à la main et si les bras tiennent. Rien ne se voit encore dans l'app : il faut d'abord dessiner le cran (B5.5) |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
 | Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir. Depuis le 25, aucune tâche et aucun contrôle qui n'est pas strictement nécessaire |

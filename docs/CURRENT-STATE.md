@@ -1390,3 +1390,26 @@ bodies with no line, and a step without its part `Removal`, which does not compi
 A review by another agent found 0 high, 4 medium and 5 low findings and no change of an answer. It accepted ADR-0602 on conditions, and they are met.
 Two low findings stay as they are: a move takes two frames of the stack, and it computes its turn two times.
 New tests: 30. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.662 — A lid catch and a clip have their laws, and we have our own sine (S1.3, TASK-1614)
+
+The app looks and works as before. No program uses the laws yet: `CheckCatch` (B5.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Values/SineCosine.cs` gives the sine and the cosine with the same bits on each platform. The largest error in the test is below 1e-15.
+- `Design.Mechanics/Bars/Catch.cs` gives, for the two side arms of a sliding lid and for one clip on a thick wall, the hold, the opening force, the
+  closing force and the stretch, each with a low side and a high side. For the side arms it also gives the sure mass, the sure acceleration and the
+  speed of a sudden stop. The word "the lid does not fall" has the margin of 1.2.
+- It also gives the tilt from which a lid slides, the pull of the things on a tilted lid, and the mass of a body. A density outside 100 to
+  23 000 kg/m3 gives no mass.
+- Outside the range of a law the answer has no number, or the side that could prove "good" is missing. The new range conditions of the clip are in the
+  sheet `resistance`, A5.
+
+The 18 case files of the row pass. **Two limits of the cases of the clip.** STR-14 counts no play and no rounded corner: with them its hold can fall from
+2.84 to 0.88 times the weight, so `Clip` asks for both. STR-14 and STR-15 are right for a slope on the other part only. For the usual tooth on the arm,
+our exact bar gives 17.6 N in place of 25.1 N for the clip with the undercut 1.5, so the word "refused" of this case is not right for a tooth. `Clip`
+gives no number for a tooth. R-0701 says what B5.5, B5.6 and B5.10 must do. The cases did not change.
+
+Forty planted faults of forty made a test fail. Four of them passed at first, and the tests were corrected. New tests: 34. The test list
+holds 4531 (2886 in `Design.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. The file
+`docs/INDEX.md` had two rows for `Design.Mechanics`: one is left. These results are local, on Windows. The pipeline compares the two fixed hashes on
+the three systems after the merge.
