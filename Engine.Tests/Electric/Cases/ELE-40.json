@@ -5,6 +5,7 @@
   "rows": ["S6.3"],
   "checked": "two calculations with separate programs, which agree to the last digit written here. One minimised the bending energy in up to 1600 parts, the other shot the differential equation",
   "notes": [
+    "The sheet writes 12.65 mm for the natural shape of layout 1. Two methods give 12.642.",
     "The sheet writes 118.814 mm for layout 3. That gives 33.999868 mm, which is below 34, so the exact length is used here.",
     "The sheet gives 1.65 as the largest ratio and does not write its set of shapes. A set of 600 general shapes gives 1.718, and a search gives 1.769 (length 2.0172 times the distance, clamps at -84.98 and -129.71 degrees). There, two natural shapes with another number of turns have almost the same energy (22.7936 and 22.7949). With the same number of turns in the two shapes, the largest ratio found is 1.655. A search proves no maximum, so S6.3 tests the limit 2 on its own shapes."
   ],

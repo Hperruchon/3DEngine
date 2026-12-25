@@ -9,6 +9,10 @@
   ],
   "given": [
     { "name": "rows of the servo", "value": "3.7, 5 and 6 V; 0.42, 0.52 and 0.60 N.m; 1.11, 1.47 and 1.74 A blocked; 76, 103 and 123 turns a minute; no free current in the sheet" },
+    { "name": "smallest voltage of the servo", "value": 3.7, "unit": "V" },
+    { "name": "limit of a plug", "value": 3, "unit": "A" },
+    { "name": "fuse", "value": 3, "unit": "A" },
+    { "name": "wires at 20 degrees", "value": "AWG 20 0.032415 ohm/m, AWG 22 0.05315 ohm/m" },
     { "name": "adapter", "value": "4.75 to 5.25 V, resistance 0" },
     { "name": "main pair", "value": "0.5 m of AWG 20 on each side, and 0.050 ohm on the plus, 0.020 ohm on the minus" },
     { "name": "each servo", "value": "0.3 m of AWG 22 and 0.020 ohm on each side" },
@@ -135,6 +139,8 @@
       "sheet": "-0.800",
       "how": "at 0.066667 s, 4.674265 V at the servo. Their limit is 0"
     },
+    { "name": "all blocked: voltage", "verdict": "good", "how": "4.088 V is more than 3.7 V." },
+    { "name": "all blocked: plug", "verdict": "good", "how": "1.733 A is less than 3 A." },
     { "name": "0.5 s", "verdict": "good", "how": "Each margin is above 0." },
     { "name": "0.25 s", "verdict": "depends", "how": "The weak motors fail and the strong ones pass." },
     { "name": "0.2 s", "verdict": "refused", "how": "Each margin is below 0, at 0.066667 s, and the voltages are inside the rows." }

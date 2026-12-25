@@ -53,4 +53,5 @@ Out: cases 1 to 35 and 45 to 49 (row S5.0), and the code.
 
 ## Progress
 
+- 2026-12-25: the review by another agent is applied: the spread of 4.2 decides the words of case 42, and the inputs are complete.
 - 2026-12-25: opened, with the ten files. Two programs agree on each number.

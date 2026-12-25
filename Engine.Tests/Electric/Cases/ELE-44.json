@@ -6,12 +6,18 @@
   "checked": "two calculations with separate programs, which agree to the last digit written here",
   "given": [
     { "name": "row of 7.4 V", "value": "2.5 A blocked, 1.9123 N.m, 0.15 A free, 312.5 deg/s" },
+    { "name": "row of 6 V", "value": "2.0 A blocked, 1.618 N.m, 0.13 A free, 252.1 deg/s" },
     { "name": "load", "value": "a point of 200 g at 150 mm from the axis, with its inertia m*r*r" },
     { "name": "g", "value": 9.81, "unit": "m/s2" },
     { "name": "motion", "value": "a quarter turn from level to vertical: one third speeds up, one third is steady, one third slows down" },
-    { "name": "network", "value": "cases 12 and 13: the same battery side, wires, contacts and card, with four servos that move together" },
+    { "name": "battery side", "value": "0.125 ohm in the 6.0 V pack; plus: 0.15 m of AWG 20 and 0.040 ohm; minus: 0.15 m of AWG 20 and 0.010 ohm" },
+    { "name": "card at the main point", "value": 0.625, "unit": "W" },
+    { "name": "one pair of wires for each", "value": "each servo from the main point: 0.3 m of AWG 22 and 0.020 ohm on each side" },
+    { "name": "chain", "value": "the first servo the same, then 0.2 m of AWG 22 and 0.020 ohm on each side to the next one" },
+    { "name": "wires at 20 degrees", "value": "AWG 20 0.032415 ohm/m, AWG 22 0.05315 ohm/m" },
+    { "name": "servos", "value": "four, which move together" },
     { "name": "current of a servo in the network", "value": "I0 + size of T / K" },
-    { "name": "layout", "value": "chain, 6.0 V pack, 0.8 s, sheet with the 7.4 V row only" }
+    { "name": "layout", "value": "chain, 6.0 V pack, 0.8 s, sheet with the 7.4 V row only, except where an answer says \"the two rows\"" }
   ],
   "answers": [
     {
