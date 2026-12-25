@@ -193,7 +193,7 @@
   "reason.repeat-cut": "La rangée est faite, mais certaines nervures sont coupées, plus courtes ou absentes, à cause d’une ouverture ou d’un bord en pente.",
   "reason.repeat-face": "Cette face n’existe plus sur la pièce.",
   "reason.repeat-no-room": "Il n’y a pas assez de place sur la face pour cette rangée.",
-  "reason.repeat-not-whole": "Une nervure ne peut pas être entière : elle touche une autre partie de la pièce, la paroi derrière la face est trop mince, ou un bord trop aigu demande une marge.",
+  "reason.repeat-not-whole": "Une nervure ne peut pas être entière : elle entre dans une autre partie de la pièce, elle ne touche un mur que par une arête, la paroi derrière la face est trop mince, ou un bord trop aigu demande une marge.",
   "reason.repeat-too-many": "Une rangée a au plus 1000 nervures.",
   "reason.repeat-value": "Une valeur de la rangée ne convient pas. Le pas doit être plus grand que la largeur.",
   "reason.requirement-invalid": "Cette exigence n’est pas valable.",

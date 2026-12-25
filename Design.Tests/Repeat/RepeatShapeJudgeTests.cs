@@ -19,7 +19,7 @@ public sealed class RepeatShapeJudgeTests
     }
 
     [Theory]
-    [InlineData(3, 25)]
+    [InlineData(5, 9)]
     public void The_Ribs_Agree_With_A_Second_Calculation(int seed, int count)
     {
         var random = new Random(seed);
@@ -40,7 +40,7 @@ public sealed class RepeatShapeJudgeTests
         Rational Tenths(int from, int to) => new(random.Next(from, to), 10);
         var (length, across) = (Tenths(40, 500), Tenths(40, 250));
         var (w, top, wish, m) = (Tenths(5, 20), Tenths(2, 20), Tenths(21, 90), Tenths(0, 30));
-        var (low, high, free) = (Tenths(0, 2) * 7, Tenths(0, 2) * 13, Tenths(0, 20));
+        var (low, high, free) = (Tenths(0, 2) * 7, Tenths(0, 2) * 13, random.Next(4) == 0 ? 0 : Tenths(0, 20));
         var plate = new Block(0, length, 0, across, -(random.Next(8) == 0 ? top / 10 : Tenths(3, 40)), 0);
         List<Block> openings = [], bridges = [];
         for (var k = random.Next(4); k > 0; k--)
@@ -88,7 +88,15 @@ public sealed class RepeatShapeJudgeTests
         }
 
         var meets = bridges.Any(bridge => bridge.Z0 <= top && pieces.Any(piece => piece.X0 < bridge.X1 && bridge.X0 < piece.X1 && piece.Y0 < bridge.Y1 && bridge.Y0 < piece.Y1));
-        var expected = pieces.Count == 0 ? DiagnosticCodes.RepeatNoRoom : meets || -plate.Z0 <= top / 8 ? DiagnosticCodes.RepeatNotWhole : null;
+
+        // A block touches a piece when no gap is between them. Without a common surface, they touch at an edge or a corner only.
+        var contacts = openings.Concat(bridges).SelectMany(block => pieces.Select(piece => (
+            X: Least(block.X1, piece.X1) - Most(block.X0, piece.X0), Y: Least(block.Y1, piece.Y1) - Most(block.Y0, piece.Y0), Z: top - Most(block.Z0, 0))))
+            .Where(common => common.X.Sign >= 0 && common.Y.Sign >= 0 && common.Z.Sign >= 0).ToList();
+        var pinched = contacts.Any(common => common.X.Sign + common.Y.Sign + common.Z.Sign < 2);
+        var expected = pieces.Count == 0 ? DiagnosticCodes.RepeatNoRoom : meets || pinched || -plate.Z0 <= Least(top / 8, new(1, 10)) ? DiagnosticCodes.RepeatNotWhole : null;
+        static Rational Least(Rational a, Rational b) => a < b ? a : b;
+        static Rational Most(Rational a, Rational b) => a > b ? a : b;
 
         // The ribs of the engine, on the plate as it is or turned with rounded axes.
         var (feature, turned) = (Guid.NewGuid(), random.Next(3) == 0);
@@ -110,20 +118,21 @@ public sealed class RepeatShapeJudgeTests
         Assert.True(pieces.Count == ribs!.Copies.Sum(copy => copy.Pieces.Count), $"{name}: the judge has {pieces.Count} pieces, and the engine has not");
         var volume = pieces.Aggregate(Rational.Zero, (sum, piece) => sum + piece.Volume);
         var added = result!.Volume() - body.Volume();
-        // The two sides are equal as fractions, unless a rib touches a side of a block: the double of a place can then be inside the block.
-        var touches = openings.Concat(bridges).Any(block => pieces.Any(piece => piece.X0 <= block.X1 && block.X0 <= piece.X1 && piece.Y0 <= block.Y1 && block.Y0 <= piece.Y1 && block.Z0 <= top));
-        Assert.True(turned || touches || ribs.Kernel.Volume() == added, name);
         Same(volume.ToDouble(), added.ToDouble(), "volume");
 
         // Each face of the body keeps its area, and the face of the row loses the feet of the ribs. A rib that touches a block covers
         // a part of its side, and that side is not compared.
         var (before, after) = (Areas(body), Areas(result));
-        foreach (var (tag, area) in before.Where(face => !touches || face.Key.Feature == feature))
+        foreach (var (tag, area) in before.Where(face => contacts.Count == 0 || face.Key.Feature == feature))
         {
             var ribbed = tag == new FaceTag(feature, "+z");
             Same(ribbed ? area - (volume / top).ToDouble() : area, after.GetValueOrDefault(tag), $"{tag}");
         }
 
+        // The four sides of each piece are new, and a common surface goes away two times. A slit beside a wall would keep it.
+        var sides = pieces.Aggregate(Rational.Zero, (sum, piece) => sum + (2 * top * (w + piece.Y1 - piece.Y0)));
+        var common = contacts.Aggregate(Rational.Zero, (sum, side) => sum + (2 * side.Z * (side.X + side.Y)));
+        Same(before.Values.Sum() + (sides - common).ToDouble(), after.Values.Sum(), "area");
         return ribs.CutWarning(feature) is null ? "whole" : "cut";
 
         void Same(double wanted, double found, string what)

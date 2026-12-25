@@ -54,7 +54,9 @@ public sealed class RepeatShapeTests
     private static RepeatShapeCommand Row(Guid body, Guid feature, string element, JsonNode given) => Row(body, feature, element) with
     {
         Width = Number(given["width"]!), Height = Optional(given, "height") ?? 0.8, Margin = Optional(given, "margin") ?? 3.2, Pitch = Optional(given, "wish") ?? 4.8,
-        MarginLow = Optional(given, "marginLow"), MarginHigh = Optional(given, "marginHigh"), Clearance = Optional(given, "clearance"),
+        MarginLow = Optional(given, "marginLow"), MarginHigh = Optional(given, "marginHigh"),
+        // A clearance of one width is the absent value.
+        Clearance = Optional(given, "clearance") == Number(given["width"]!) ? null : Optional(given, "clearance"),
     };
 
     // The solid of the body, also of a body that a step consumed.
@@ -113,7 +115,7 @@ public sealed class RepeatShapeTests
 
             Assert.Equal((long)answer!["copies"]!, result.Outputs.Values["copies"]);
             Assert.Equal(Number(answer["addedVolume"]!), added, Near);
-            var (positions, triangles) = RaisedRibs.Of(command, await Solid(objects.Session, box)).Ribs!.Mesh();
+            var (positions, triangles) = RaisedRibs.Of(command, await Solid(objects.Session, box)).Ribs!.Mesh(await Solid(objects.Session, box));
             Assert.Equal((int)answer["copies"]! * 12 * 3, triangles.Length);
             Assert.Equal(Number(answer["toolVolume"]!), ManifoldTessellationTests.SignedVolume(new Tessellation(positions, [.. triangles.Select(i => (uint)i)])), Near);
             Assert.Equal((int)answer["copies"]!, (await Faces(objects, body, "top")).Count);
@@ -176,9 +178,11 @@ public sealed class RepeatShapeTests
     private static async Task<Guid> Outside(PlantedObjects objects, Guid box)
         => (await Solid(objects.Session, box)).Polygons.First(face => face.Tag.Element == "-z" && face.Plane.Normal.Z.Sign < 0).Tag.Feature;
 
-    // REP-16: ribs on the four upright sides of box 1.
-    [NativeManifoldFact]
-    public async Task The_Four_Sides_Of_Box_1_Take_70_Ribs()
+    // REP-16: ribs on the four upright sides of box 1, two sides that meet at a time.
+    [NativeManifoldTheory]
+    [InlineData(0, 2)]
+    [InlineData(1, 3)]
+    public async Task The_Four_Sides_Of_Box_1_Take_70_Ribs(int first, int second)
     {
         using var objects = new PlantedObjects();
         var body = await objects.Box1();
@@ -187,7 +191,8 @@ public sealed class RepeatShapeTests
         var solid = await Solid(objects.Session, body);
         var volumes = new List<Rational> { solid.Volume() };
         var rows = new List<(JsonNode Side, Guid Row)>();
-        foreach (var (side, element) in answer["sides"]!.AsArray().Zip(["+x", "-x", "-y", "+y"]))
+        (JsonNode? Side, string Element)[] sides = [.. answer["sides"]!.AsArray().Zip(["+x", "-x", "-y", "+y"])];
+        foreach (var (side, element) in new[] { sides[first], sides[second] })
         {
             var result = await objects.Session.Apply(Row(body, outside, element, Case("REP-16")["given"]!) with
             {
@@ -205,11 +210,13 @@ public sealed class RepeatShapeTests
             Assert.Equal(Numbers(side["cutCopies"]), Warned(result, "cutCopies"));
         }
 
-        Assert.Equal(Number(answer["addedVolume"]!), (await Volume(objects.Session, body) - volumes[0]).ToDouble(), Near);
+        Assert.Equal(rows.Sum(row => Number(row.Side["addedVolume"]!)), (await Volume(objects.Session, body) - volumes[0]).ToDouble(), Near);
+        Assert.Equal(Number(answer["addedVolume"]!), sides.Sum(side => Number(side.Side!["addedVolume"]!)), Near);
 
         // The ribs at the opening of the front stop at the length of the case.
         var tops = solid.Polygons.Where(piece => piece.Tag.Element.EndsWith("/top", StringComparison.Ordinal)).GroupBy(piece => piece.Tag).ToList();
-        Assert.Equal((int)answer["copies"]!, tops.Count);
+        Assert.Equal(rows.Sum(row => (int)row.Side["copies"]!), tops.Count);
+        Assert.Equal((int)answer["copies"]!, sides.Sum(side => (int)side.Side!["copies"]!));
         Assert.All(tops, face => Assert.Equal(Number(rows.Single(row => row.Row == face.Key.Feature).Side["ribLength"]!), face.SelectMany(piece => piece.Vertices).Max(vertex => vertex.Z.ToDouble()), Near));
     }
 
@@ -253,6 +260,12 @@ public sealed class RepeatShapeTests
         AssertCornersApart(brep);
     }
 
+    private static double Area(KernelSolid solid) => solid.Polygons.Sum(piece =>
+    {
+        var sum = piece.Vertices.Select((a, i) => a.Cross(piece.Vertices[(i + 1) % piece.Vertices.Count])).Aggregate((a, b) => a + b);
+        return Math.Sqrt(sum.Dot(sum).ToDouble()) / 2;
+    });
+
     private static void AssertCornersApart(Brep brep)
         => Assert.Equal(brep.Vertices.Count, brep.Vertices.Select(vertex => vertex.ToDoubles()).Select(p => (Math.Round(p.X, 6), Math.Round(p.Y, 6), Math.Round(p.Z, 6))).Distinct().Count());
 
@@ -286,7 +299,115 @@ public sealed class RepeatShapeTests
             if ((string?)answer["refused"] is not { } code)
                 await Ribbed(objects, command);
             else
-                Assert.Contains($"ribs 10 and 11. The middle of the foot of the first one is (50.848, 18.66, {top})", await Refused(objects, command, code), StringComparison.Ordinal);
+                Assert.Contains($"A rib goes into another shape of the body, or it touches one with its top: ribs 10 and 11. The middle of the foot of the first one is (50.848, 18.66, {top})", await Refused(objects, command, code), StringComparison.Ordinal);
+        }
+    }
+
+    // Item 8, check 2, on solids with no rounding: a block that covers a part of a top, and a rib whose foot is not on the body. The volume is right
+    // in the two cases.
+    [Fact]
+    public void A_Top_With_A_Part_Missing_And_An_Open_Foot_Are_Found()
+    {
+        var plate = KernelSolid.Box(Guid.NewGuid(), 20, 20, 10);
+        var command = Row(Guid.NewGuid(), plate.Polygons[0].Tag.Feature, "+z") with { CommandId = Guid.NewGuid() };
+        var height = Rational.FromDouble(command.Height);
+        var covered = PlanarBoolean.Union(plate, KernelSolid.Box(Guid.NewGuid(), 40, 2, 2).Translate(new(0, 0, height + 6)))!;
+        var shorter = KernelSolid.Box(plate.Polygons[0].Tag.Feature, 20, 19, 10);
+        foreach (var body in new[] { covered, shorter })
+        {
+            var ribs = RaisedRibs.Of(command, plate).Ribs!;
+            var result = PlanarBoolean.Union(body, ribs.Kernel)!;
+            Assert.True(ribs.HasTheVolume(body, result));
+            Assert.Equal([0, 1, 2, 3], ribs.BrokenRibs(result).Select(rib => rib.Copy));
+        }
+
+        // The refusal reads each of the two checks: a result with one more block, and a body that has the volume of the cover at another place.
+        var whole = RaisedRibs.Of(command, plate).Ribs!;
+        var far = KernelSolid.Box(Guid.NewGuid(), 40, 2, 2).Translate(new(100, 0, 0));
+        Assert.Null(whole.Fault(plate, PlanarBoolean.Union(plate, whole.Kernel)));
+        Assert.Equal(DiagnosticCodes.RepeatNotWhole, whole.Fault(plate, PlanarBoolean.Union(PlanarBoolean.Union(plate, far)!, whole.Kernel))?.Code);
+        Assert.Contains(": ribs 0 to 3.", whole.Fault(PlanarBoolean.Union(plate, far)!, PlanarBoolean.Union(covered, whole.Kernel))?.Message, StringComparison.Ordinal);
+
+        // Check 3 names the ribs when each top is whole: a bar through the middle of the ribs, and a bar that touches the tops with one edge.
+        var through = KernelSolid.Box(Guid.NewGuid(), 40, 2, new Rational(1, 5)).Translate(new(0, 0, 5 + (height / 2)));
+        var (six, eight) = (new Rational(3, 5), new Rational(4, 5));
+        var onTop = KernelSolid.Box(Guid.NewGuid(), 40, 10, 10).Rotate(new(1, 0, 0), new(0, eight, six), new(0, -six, eight)).Translate(new(0, 0, 5 + height + 7));
+        foreach (var bar in new[] { through, onTop })
+        {
+            var body = PlanarBoolean.Union(plate, bar)!;
+            var result = PlanarBoolean.Union(body, whole.Kernel);
+            Assert.Contains("or it touches one with its top: ribs 0 to 3.", whole.Fault(body, result)?.Message, StringComparison.Ordinal);
+        }
+    }
+
+    // Item 8, check 4: a square rib end at a sloped wall, and a rib beside the corner of a block, touch the wall with one edge only. No STEP file can
+    // hold such a solid. A margin keeps the ribs away.
+    [NativeManifoldFact]
+    public async Task A_Rib_That_Touches_A_Wall_With_An_Edge_Only_Is_Refused()
+    {
+        using var objects = new PlantedObjects();
+        var inner = await objects.Made(new CreateBoxCommand { SizeX = 36, SizeY = 16, SizeZ = 20 });
+        var open = await objects.Cut(await objects.Block(-20, 20, -10, 10, 0, 20), await objects.Moved(inner, 0, 0, 12));
+        var row = Row(open, inner, "-z") with { DirectionY = 1 };
+        Assert.Contains("touches a wall of the body with an edge only. A margin at its ends or a clearance keeps it away from the wall: ribs 0 to 6.", await Refused(objects, row, DiagnosticCodes.RepeatNotWhole), StringComparison.Ordinal);
+        await Ribbed(objects, row with { MarginLow = 0.5, MarginHigh = 0.5 });
+        Assert.Null((await objects.Session.Read((document, _) => StepExport.Write(document))).Error);
+
+        // The same in a round cup.
+        var bore = await objects.Made(new CreateCylinderCommand { Radius = 10, Height = 20 });
+        var cup = await objects.Cut(await objects.Block(-12, 12, -12, 12, 0, 20), await objects.Moved(bore, 0, 0, 12));
+        await Refused(objects, Row(cup, bore, "-z") with { Pitch = 6 }, DiagnosticCodes.RepeatNotWhole);
+        await Ribbed(objects, Row(cup, bore, "-z") with { Pitch = 6, MarginLow = 6, MarginHigh = 6 });
+        Assert.Null((await objects.Session.Read((document, _) => StepExport.Write(document))).Error);
+
+        // One rib from x = 19 to 21, and a block from x = 21 and y = 15. The rib ends at y = 15, or it goes along the side of the block.
+        var plate = await objects.Block(0, 40, 0, 20, -10, 0);
+        var feature = (await Solid(objects.Session, plate)).Polygons[0].Tag.Feature;
+        var beside = Row(await objects.Joined(plate, await objects.Block(21, 25, 15, 20, -1, 3)), feature, "+z") with { Width = 2, Mode = "count", Count = 1, Pitch = null, Clearance = 0 };
+        await Refused(objects, beside with { MarginHigh = 5 }, DiagnosticCodes.RepeatNotWhole);
+        await Ribbed(objects, beside);
+        await objects.Session.Apply(new UndoCommand());
+
+        // A common surface at one place does not allow an edge at another place.
+        var both = await objects.Joined(beside.BodyId, await objects.Block(21, 25, 2, 6, -1, 3));
+        await Refused(objects, beside with { BodyId = both, MarginHigh = 5 }, DiagnosticCodes.RepeatNotWhole);
+        await Ribbed(objects, beside with { BodyId = both });
+
+        // Walls that lean away from the floor touch a rib at its foot only, and that is right.
+        var tray = await objects.Profile(20, (0, 0), (40, 0), (40, 20), (38, 20), (36, 2), (4, 2), (2, 20), (0, 20));
+        var floor = (await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = tray })).Faces.Single(face => face.Reference.Element == "side" && Math.Abs(face.Point.Y - 2) < Near).Reference;
+        var (_, _, added) = await Ribbed(objects, Row(tray, tray, "side") with { ItemId = floor.ItemId, DirectionX = 0, DirectionZ = 1 });
+        Assert.Equal(4 * 32 * 0.96, added, Near);
+    }
+
+    // Item 3: two rows that meet at an edge of a turned box have the same corners there.
+    [NativeManifoldFact]
+    public async Task Two_Rows_Meet_At_An_Edge_Of_A_Turned_Box()
+    {
+        using var objects = new PlantedObjects();
+        var box = await objects.Made(new CreateBoxCommand { SizeX = 60, SizeY = 30, SizeZ = 20 });
+        var body = await objects.Made(new RotateCommand { BodyId = box, Qw = 1, Qx = 2, Qy = 3, Qz = 4 });
+        foreach (var element in new[] { "+z", "-y" })
+            body = await objects.Made(Row(body, box, element) with { DirectionX = -2, DirectionY = 2, DirectionZ = 1, Pitch = 18 });
+
+        Assert.Equal(36000 + (4 * 50 * 0.96), (await Volume(objects.Session, body)).ToDouble(), Near);
+        AssertCornersApart(Brep.Of(await Solid(objects.Session, body)));
+        Assert.Null((await objects.Session.Read((document, _) => StepExport.Write(document))).Error);
+    }
+
+    // The other two modes, and ribs that are much higher than the wall behind them.
+    [NativeManifoldFact]
+    public async Task A_Count_A_Fixed_Row_And_High_Ribs_On_A_Thin_Wall()
+    {
+        using var objects = new PlantedObjects();
+        foreach (var (mode, pitch, count, starts) in new (string, double?, long, double[])[] { ("count", null, 5, [3.2, 11.3, 19.4, 27.5, 35.6]), ("fixed", 5, 3, [14.4, 19.4, 24.4]) })
+        {
+            var box = await objects.Moved(await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 20, SizeZ = 2 }), 20, 0, 0);
+            var feature = (await Solid(objects.Session, box)).Polygons[0].Tag.Feature;
+            var (body, result, added) = await Ribbed(objects, Row(box, feature, "+z") with { Mode = mode, Pitch = pitch, Count = count, Height = 20 });
+            Assert.Equal((count, Math.Round(starts[1] - starts[0], 6)), ((long)result.Outputs.Values["copies"]!, Math.Round((double)result.Outputs.Values["pitch"]!, 6)));
+            Assert.Equal(count * 1.2 * 20 * 20, added, Near);
+            Assert.Equal(starts, (await Faces(objects, body, "side-a")).Select(face => Math.Round(face.Point.X, 6)).Order());
         }
     }
 
@@ -314,20 +435,33 @@ public sealed class RepeatShapeTests
         var row = Row(body, body, "+z");
         foreach (var wrong in new[]
         {
-            row with { Shape = "groove" }, row with { Section = "round" }, row with { Mode = "grid" }, row with { Width = 0.0009 }, row with { Height = 0 }, row with { Width = double.NaN },
+            row with { Shape = "groove" }, row with { Section = "round" }, row with { Mode = "grid", Count = 3 }, row with { Width = 0.0009 }, row with { Height = 0 }, row with { Width = double.NaN },
             row with { Margin = -1 }, row with { MarginLow = -1 }, row with { MarginHigh = -1 }, row with { Clearance = -0.1 }, row with { Margin = double.PositiveInfinity },
             row with { DirectionX = 0 }, row with { DirectionX = 0, DirectionZ = 1 }, row with { DirectionX = 1e-7, DirectionZ = 1 }, row with { DirectionY = double.NaN },
             row with { Pitch = null }, row with { Count = 3 }, row with { Mode = "count", Pitch = null }, row with { Mode = "count", Count = 3 }, row with { Mode = "fixed" },
-            row with { Mode = "count", Pitch = null, Count = 0 }, row with { Pitch = 1.2000001 },
+            row with { Pitch = 1.2000001 }, row with { Pitch = -4.8 }, row with { Pitch = double.PositiveInfinity },
         })
             await Refused(objects, wrong, DiagnosticCodes.RepeatValueInvalid);
+        foreach (var count in new[] { 0, long.MinValue })
+            Assert.Equal("The count must be at least 1.", await Refused(objects, row with { Mode = "count", Pitch = null, Count = count }, DiagnosticCodes.RepeatValueInvalid));
+
+        // The length of the direction says nothing.
+        var solid = await Solid(objects.Session, body);
+        foreach (var length in new[] { 1e-300, 1e300 })
+            Assert.Equal(RaisedRibs.Of(row, solid).Ribs!.Kernel.Volume(), RaisedRibs.Of(row with { DirectionX = length }, solid).Ribs!.Kernel.Volume());
 
         await Refused(objects, row with { Element = "side" }, DiagnosticCodes.RepeatFaceNotFound);
         Assert.Contains("needs 1.2 mm, and the face has 0.6 mm", await Refused(objects, row with { Margin = 19.7 }, DiagnosticCodes.RepeatNoRoom), StringComparison.Ordinal);
         await Refused(objects, row with { Mode = "count", Pitch = null, Count = long.MaxValue }, DiagnosticCodes.RepeatTooMany);
+        await Refused(objects, row with { Mode = "fixed", Width = 0.01, Pitch = 0.02, Count = 1001 }, DiagnosticCodes.RepeatTooMany);
         var touching = await Refused(objects, row with { Mode = "count", Pitch = null, Count = 40 }, DiagnosticCodes.RepeatNoRoom);
         Assert.Contains("40 ribs would touch: their pitch would be 0.830769 mm, and the width is 1.2 mm. There is room for 27.", touching, StringComparison.Ordinal);
         await Refused(objects, row with { MarginLow = 9, MarginHigh = 9 }, DiagnosticCodes.RepeatNoRoom);
+
+        // The copy of a box has the names of the box, so its top gives the name on two planes.
+        var copy = await objects.Made(new AddInstanceCommand { SourceId = body, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 30, Dy = 0, Dz = 4 });
+        var twoPlanes = await objects.Joined(body, await objects.Made(new MakeIndependentCommand { BodyId = copy }));
+        Assert.Contains("is not one plane", await Refused(objects, row with { BodyId = twoPlanes }, DiagnosticCodes.RepeatFaceCurved), StringComparison.Ordinal);
 
         var mesh = await objects.MeshCube(0, 0, 0, 10);
         await Refused(objects, Row(mesh, mesh, "+z"), DiagnosticCodes.MeshUnsupported);
@@ -400,7 +534,14 @@ public sealed class RepeatShapeTests
         var box = await objects.Made(new CreateBoxCommand { SizeX = 40, SizeY = 20, SizeZ = 20 });
         var thin = await objects.Cut(box, await objects.Block(-15, 15, -8, 8, -5, 9.95));
         await Refused(objects, Row(thin, box, "+z"), DiagnosticCodes.RepeatNotWhole);
-        await Ribbed(objects, Row(thin, box, "+z") with { Height = 0.3 });
+        var (body, _, _) = await Ribbed(objects, Row(thin, box, "+z") with { Height = 0.3 });
+
+        // Item 10: a new size that makes the wall too thin keeps the last solid, with the reason.
+        await objects.Session.Apply(new SetBoxSizeCommand { BoxId = box, SizeX = 40, SizeY = 20, SizeZ = 19.96 });
+        var record = await objects.Session.Read((document, _) => document.Bodies.Single(item => item.Handle.Id == body));
+        Assert.Equal(DiagnosticCodes.FeatureSizeRebuildFailed, record.Fault?.Code);
+        Assert.Contains("the body is thinner than 0.0375 mm", record.Fault!.Message, StringComparison.Ordinal);
+        await Refused(objects, Row(body, box, "-z"), DiagnosticCodes.GeomBodyFaulted);
     }
 
     // The floor of an open box: the ribs touch the two walls at their ends, and each rib is whole.
@@ -419,14 +560,20 @@ public sealed class RepeatShapeTests
         Assert.Empty(await Faces(objects, body, "end-a"));
 
         // The rounded axes of a turned box lean its walls by the last digit of a number, and the ribs are still whole.
+        var area = Area(await Solid(objects.Session, body));
         await objects.Session.Apply(new UndoCommand());
         var turned = await objects.Made(new RotateCommand { BodyId = open, Qw = 1, Qx = 2, Qy = 3, Qz = 4 });
-        var before = (await Volume(objects.Session, turned)).ToDouble();
-        var ribbed = await objects.Made(Row(turned, inner, "-z") with { DirectionX = -2, DirectionY = 2, DirectionZ = 1 });
-        Assert.Equal(before + (copies * 16 * 0.96), (await Volume(objects.Session, ribbed)).ToDouble(), Near);
-        var brep = Brep.Of(await Solid(objects.Session, ribbed));
+        var (ribbed, _, same) = await Ribbed(objects, Row(turned, inner, "-z") with { DirectionX = -2, DirectionY = 2, DirectionZ = 1 });
+        Assert.Equal(added, same, Near);
+        var solid = await Solid(objects.Session, ribbed);
+        var brep = Brep.Of(solid);
         Assert.True(brep.Valid);
         AssertCornersApart(brep);
+
+        // A slit between a rib and its wall would keep the two surfaces, in the kernel or in the triangles.
+        var mesh = (await objects.Session.Query<Tessellation>(new GetTessellationQuery { BodyId = ribbed })).Result!;
+        Assert.Equal(area, Area(solid), Near);
+        Assert.Equal(area, Area(KernelSolid.Mesh(ribbed, "mesh", [.. Enumerable.Range(0, mesh.Positions.Length / 3).Select(i => Vector3R.FromDoubles(mesh.Positions[3 * i], mesh.Positions[(3 * i) + 1], mesh.Positions[(3 * i) + 2]))], [.. mesh.Indices.Select(i => (int)i)])), Near);
         Assert.Null((await objects.Session.Read((document, _) => StepExport.Write(document))).Error);
 
         // A wall that is lower than the ribs takes nothing from them.
@@ -472,6 +619,10 @@ public sealed class RepeatShapeTests
         Assert.Single((await Solid(objects.Session, strip)).Polygons.Where(piece => piece.Tag.Element == "side").Select(piece => piece.Plane).Distinct());
         await Refused(objects, Row(strip, cylinder, "side") with { DirectionX = 0, DirectionZ = 1, Width = 0.01, Height = 0.01, Margin = 0 }, DiagnosticCodes.RepeatFaceCurved);
 
+        // The side of a cylinder stays curved after a row on its end.
+        var (ended, _, _) = await Ribbed(objects, Row(strip, cylinder, "+z") with { DirectionX = 0, DirectionY = 1, Width = 0.05, Height = 0.05, Margin = 0, Pitch = 0.1 });
+        Assert.Contains(new FaceTag(cylinder, "side"), await objects.Session.Read((document, _) => KernelProjection.CurvesOf(KernelWalk.Of(SectionView.Live(document)), ended)));
+
         // The one facet of a torus: a box whose top has the name of the face of a torus, because the cut of a real torus takes seconds.
         var facet = KernelSolid.Box(strip, 40, 20, 20).Retagged(tag => tag.Element == "+z" ? new FaceTag(tag.Feature, "surface") : tag);
         Assert.Equal(DiagnosticCodes.RepeatFaceCurved, await objects.Session.Read((document, _) => RaisedRibs.Made(Row(strip, strip, "surface"), facet, KernelWalk.Of(SectionView.Live(document))).Code));
@@ -501,6 +652,9 @@ public sealed class RepeatShapeTests
         var datums = await objects.Session.Read((document, _) => document.Datums.ToDictionary(datum => datum.Id));
         Assert.NotNull(datums[covered].Fault);
         Assert.Null(datums[side].Fault);
+
+        // A joint and an instance follow the body through the row, as through a cut.
+        Assert.Equal((body, true), await objects.Session.Read((document, _) => KernelProjection.End(KernelWalk.Of(SectionView.Live(document)).Graph, box)));
     }
 
     // Item 10: the row follows a new size, undo, redo, and a save with an open. A size with no room keeps the last solid.

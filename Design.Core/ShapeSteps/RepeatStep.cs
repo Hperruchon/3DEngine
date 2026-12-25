@@ -50,7 +50,7 @@ internal sealed class RepeatStep(RepeatShapeCommand repeat) : LaterStep(repeat)
             return (handle, false, $"the RepeatShape '{handle}': {message}");
         if (ribs.CutWarning(handle) is { } cut)
             run.Diagnostics.Add(cut);
-        return Regeneration.Solids.Call(handle, key, () => ribs.Run(mesh, boolean, source, key));
+        return Regeneration.Solids.Call(handle, key, () => ribs.Run(mesh, boolean, body, source, key));
     }
 
     // The engine accepted the step before, so its checks do not run again.

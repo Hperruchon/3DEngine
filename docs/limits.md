@@ -55,8 +55,9 @@ union. The smallest size is 0.001 mm (ADR-0301).
 B3.3 opens these corners. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
 
 `RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. No command
-changes a row after it is made: undo the row, or make a new one. The wall behind the ribs must be thicker than 1/8 of their height. A
-face with an edge sharper than a right angle needs a margin there. On the PC, 60 ribs take 0.1 s, and 200 ms on a turned body. No phone was measured (ADR-0606).
+changes a row after it is made: undo the row, or make a new one. The ends of a rib are square, so a rib that ends at a sloped
+or round wall needs a margin there. The wall behind the ribs must be thicker than 0.1 mm, or than 1/8 of their height when this is less. A face with an edge
+sharper than a right angle needs a margin there. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. No phone was measured (ADR-0606).
 
 **Promise 9, nothing in silence.**
 

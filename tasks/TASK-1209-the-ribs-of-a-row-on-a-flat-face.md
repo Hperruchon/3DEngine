@@ -27,6 +27,7 @@ writes:
     - Design.Core/ShapeSteps/RaisedRibs.cs
     - Design.Core/ShapeSteps/ShapeStepList.cs
     - Design.Kernel/Brep.cs
+    - Design.Kernel/Geometry.cs
     - Design.Kernel/KernelSolid.cs
     - Design.Kernel/RepeatLayout.cs
     - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
@@ -89,9 +90,11 @@ One command puts a row of raised ribs on a flat face. The row follows the size o
 - [x] REP-3, 6, 16, 18, 19, 24 to 28 and 31, and the first four answers of REP-30, give their answers. No case changed.
 - [x] A second calculation judges random plates, and it compares each face that the row does not touch.
 - [x] The time is measured and written.
-- [ ] Each planted error of these cases, and one planted fault for each rule, makes a test fail.
+- [x] Each planted error of these cases, and one planted fault for each rule, makes a test fail.
 - [ ] Another agent reviews the diff and calculates two cases again.
 
 ## Progress
 
 - 2026-12-25: opened on the branch `b6-2-repeat`, from main at v0.678. The command, its step, its tests and ADR-0606.
+- 2026-12-25: the corrections after the first review. 18,000 random plates and 3,000 more agree with the second calculation. Thirty-eight planted faults of
+  thirty-eight make a test fail. The test of box 1 is now two cases, because it took more than one second.

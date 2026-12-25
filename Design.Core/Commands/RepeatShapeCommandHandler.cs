@@ -127,7 +127,7 @@ public sealed class RepeatShapeCommandHandler : ICommandHandler, ICommandEncoder
         var handle = new BodyHandle(repeat.CommandId);
         try
         {
-            ribs.Run(mesh, boolean, operand.GeometryKey, handle.Id);
+            ribs.Run(mesh, boolean, local, operand.GeometryKey, handle.Id);
         }
         catch (Exception ex)
         {

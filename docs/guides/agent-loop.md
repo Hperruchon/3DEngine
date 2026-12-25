@@ -58,7 +58,8 @@ refused, or an answer does not have its shape, the test fails.
   at the two ends of the row. `mode` is `spacing` (the wish `pitch` gives the count), `count` (the `count` gives the pitch) or `fixed` (both). The pitch goes
   from the start of one rib to the start of the next one. `marginLow` and `marginHigh` are free at the ends of each rib, and `clearance` is free beside an
   opening. The answer gives the count of the `copies`, the real `pitch` and the real `space`. The warning `W-REPEAT-CUT` names the ribs that are not whole on the
-  face, and `E-REPEAT-NOT-WHOLE` names the ribs that meet another part of the body (ADR-0606).
+  face, and `E-REPEAT-NOT-WHOLE` names the ribs that cannot be whole. Its message gives the reason: another part of the body, a wall that only an edge of the rib
+  touches, a thin wall behind the face, or a sharp edge of the face. A margin or a clearance corrects the second and the last one (ADR-0606).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of

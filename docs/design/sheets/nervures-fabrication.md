@@ -138,7 +138,7 @@ A copy continues after an opening. A second repeat on the same face sees the fir
 **The frame.** n = exact normal of the face plane. e1 = direction projected on the plane, exactly. e2 = n x e1. For each axis, one factor = the double 1 / sqrt(e . e), read as a `Rational`. Each prism then has exact corners, also on a turned body.
 
 **The solid.** Make one tool of separate closed prisms, 8 corners and 12 triangles each. Do one boolean operation.
-- Rib: the tool starts at height / 8 inside the body. Union.
+- Rib: the tool starts at height / 8 inside the body, and at most 0.1 mm inside it (ADR-0606). Union.
 - Groove: the tool starts at height / 8 outside the body. Subtract.
 
 **Two checks before the step is accepted.** Both are exact.
