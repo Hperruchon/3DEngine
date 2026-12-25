@@ -570,14 +570,14 @@ public class GroundStepTests
         Assert.Equal(0, (turn * new Vector3D(0, 0, 1) - new Vector3D(Math.Cos(angle), Math.Sin(angle), 0)).Length(), 1e-15);
     }
 
-    // The same bits on each platform.
+    // The same bits on each platform. The scene finds its pose with functions of the system, whose last bit can differ. Thus the pose is rounded first.
     [Fact]
     public void The_Steps_Give_The_Same_Bits_Everywhere()
     {
         var (motion, pose) = Robot(0.05);
-        var end = Run(motion, motion.Start([pose]), 0.05, 50);
+        var end = Run(motion, motion.Start([[.. pose.Select(angle => Math.Round(angle, 9))]]), 0.05, 50);
         double[] numbers = [.. end.Groups[0].Values, .. end.Groups[0].Speeds, .. end.Efforts, .. end.Contacts.SelectMany(contact => new[] { contact.Force.X, contact.Force.Y, contact.Force.Z })];
         var bits = SHA256.HashData([.. numbers.SelectMany(number => BitConverter.GetBytes(number))]);
-        Assert.Equal("FA72F89AAF9232E5", Convert.ToHexString(bits)[..16]);
+        Assert.Equal("42FF8A198C5DBE48", Convert.ToHexString(bits)[..16]);
     }
 }
