@@ -45,6 +45,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B3.5 — An agent changes a chamfer or a round, and takes a step out of a body. v0.704, TASK-1214, ADR-0609.
 - B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.703, TASK-0672, ADR-0308.
 - B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.705, TASK-0672, ADR-0308.
+- S8.0 — The expected answers of the strength of a whole part exist before their code. v0.706, TASK-0812.
 
 ## Track 0 — Foundations
 
@@ -485,7 +486,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S8.0 | Answers: cases 23 to 39 and 41, and the clamp (3.25 and 16.56 MPa in the middle of the back). | 12, second half |
+| S8.0 | Answers: cases 23 to 39 and 41, and the clamp (3.25 and 16.56 MPa in the middle of the back). Done at v0.706 (TASK-0812). | 12, second half |
 | S8.1 | Brick with 27 nodes, direct solver. | 12, second half |
 | S8.2 | Supports, loads, refusals. | 12, second half |
 | S8.3 | Three grids and the error. | 12, second half |

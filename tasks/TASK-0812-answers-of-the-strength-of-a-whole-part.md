@@ -1,7 +1,7 @@
 ---
 id: 0812
 title: The expected answers of the strength of a whole part exist before their code
-status: Active
+status: Done
 phase: S8.0
 opened: 2026-12-25
 depends-on: [0808]
@@ -73,7 +73,7 @@ Out: case 40, a real measure that the owner can make. All code of the solver.
   the ground makes its test fail.
 - 2026-12-25: the review found two medium and eight low findings. All are corrected. Case 36 has three more grids, where each brick is cut in two, and a second agent
   calculated their three numbers again: 71 numbers of 71 agree.
-- 2026-12-25: closed at v0.703.
+- 2026-12-25: closed at v0.706.
 
 ## Method
 Mechanical: a script compared the two sets of numbers. A test reads each file, and each planted error must miss its answer.
