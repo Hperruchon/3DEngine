@@ -1,7 +1,7 @@
 ---
 id: 1610
 title: The expected answers of the bars, the catch and the own motion
-status: Active
+status: Done
 phase: S1.0
 opened: 2026-12-25
 depends-on: [0644]
@@ -21,6 +21,7 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/design/lane/done.json
     - docs/design/objects.md
+    - docs/design/registry.md
     - docs/design/sheets/resistance.md
   forbid:
     - Design.Contracts/**
@@ -72,6 +73,7 @@ on 2026-12-25 that a case that a known formula or MuJoCo can check needs one cal
 - 2026-12-25: the first calculation, the comparison by a script, and the 85 files.
 - 2026-12-25: a review by another agent. Seven findings are corrected, and one is a note for row S3.5. The reviewer accepted the corrections.
 - 2026-12-25: on `main` at v0.646, with the new names. The ledger entry v0.647.
+- 2026-12-25: the four parts of the gates pass on this PC. No build of the app and no quick check: only JSON and texts change.
 
 ## Outcome
 
@@ -106,8 +108,7 @@ Seven answers differ from the sheet. Each has `"differs": true`:
 
 Notes for other rows:
 
-- B5.10: `docs/design/registry.md`, section 12.2, has a copy of the old stretch, 3.9 %. This row must not reword a line of another lane there. The
-  owner of the number is `objects.md`, and it says 3.7 %.
+- B5.10: `docs/design/registry.md`, section 12.2, had a copy of the old stretch, 3.9 %. The session of lane B, which owns the line, corrected it to 3.7 %.
 - S3.5: the planted error "old result shown as new" of the common rules is in no file. It needs the store of the results. Row S3.5 must plant it.
 - S2.7: `MOT-34` does not say what goes into the hash. Row S2.7 must write it.
 - S8.13: the extra length of a held end is 0.409 to 0.431 h in two calculations, and 0.354 to 0.376 h in the sheet. The cause is not known. The

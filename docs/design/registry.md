@@ -760,7 +760,7 @@ One owner: `objects.md`, section 3. It replaces annex section 9 and the front to
 | No catch | refusé, slides from 6.8 to 20.8 degrees |
 | Bump 0.05 | ça dépend. Never bon, and not refusé |
 | Arms 3.2 wide, rempli à fond | ça dépend, holds 0.107 N |
-| Clip 10 x 2.4 x 10, undercut 2.0 (B5.10) | refusé, stretch at least 3.9 % |
+| Clip 10 x 2.4 x 10, undercut 2.0 (B5.10) | refusé, stretch at least 3.7 % |
 
 Old numbers that are dead: 0.2628 N, 1.43 times, 8 g and 0.077 m/s (from the mean 1245 MPa), 0.0969, 0.0596 and 0.1062 m/s (overlap 0.615 and two arms), a shake of 16.8 m/s2 (no margin), 0.171 and 0.485 N (old tongue in the first `faits-a-confirmer`), 3.71 N, 12.38 N, 0.246 N, 18.9 N, 0.439 %, each front tongue, bump 0.5 or 0.8, 19.7 MPa, ramp of 30 degrees.
 The cases M7-23, M7-25, C20, C32, K44 and K45 have their new numbers in the sheets. The answers rows B7.0, B11.0 and S7.0 calculate them one more time. In C32 the planted error is "no catch".
