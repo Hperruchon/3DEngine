@@ -12,7 +12,7 @@
     <IncludeSymbols>false</IncludeSymbols>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <NoWarn>$(NoWarn);NU5128</NoWarn>
-    <PackageId>Engine.Native.DearImGui</PackageId>
+    <PackageId>Client.Native.DearImGui</PackageId>
     <Authors>3DEngine</Authors>
     <Description>The native cimgui of ImGui.NET 1.91.6.1 (cimgui 1.91.6dock) for Android arm64 and x64, with pages of 16 KB.</Description>
   </PropertyGroup>

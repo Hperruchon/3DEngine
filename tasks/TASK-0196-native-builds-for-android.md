@@ -11,7 +11,7 @@ writes:
     - tasks/TASK-0196-native-builds-for-android.md
     - eng/cimgui-native/cimgui-ref.txt
     - eng/cimgui-native/build-android.sh
-    - eng/cimgui-native/Engine.Native.DearImGui.csproj
+    - eng/cimgui-native/Client.Native.DearImGui.csproj
     - .github/workflows/build-cimgui-native.yml
   modify:
     - eng/manifold-native/build.sh

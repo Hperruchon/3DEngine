@@ -260,3 +260,4 @@ half of it does not build. Start the app of the PC and the app of the phone. Ope
 
 - 2026-12-25: opened on the branch `p0286-names`. Merge 1 and the script are prepared.
 - 2026-12-25: the judge, the gate program and the gates know both names.
+- 2026-12-25: the two pins give the new package names, 3.5.2.3 and 1.91.6.2.

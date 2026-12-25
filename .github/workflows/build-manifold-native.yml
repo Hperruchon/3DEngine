@@ -194,7 +194,7 @@ jobs:
           VERSION: ${{ needs.pin.outputs.package_version }}
           MANIFOLD_COMMIT: ${{ needs.pin.outputs.manifold_commit }}
         run: >
-          dotnet pack eng/manifold-native/Engine.Geometry.Manifold.Native.csproj
+          dotnet pack eng/manifold-native/Design.Geometry.Manifold.Native.csproj
           -c Release
           "-p:Version=$VERSION"
           -p:RepositoryType=git
@@ -207,7 +207,7 @@ jobs:
       - name: Upload nupkg
         uses: actions/upload-artifact@v4
         with:
-          name: Engine.Geometry.Manifold.Native.${{ needs.pin.outputs.package_version }}
+          name: Design.Geometry.Manifold.Native.${{ needs.pin.outputs.package_version }}
           path: nupkg/*.nupkg
           if-no-files-found: error
 
