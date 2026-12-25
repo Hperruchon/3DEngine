@@ -172,7 +172,7 @@ public sealed class FunctionToolTests
         Assert.True(screen.Ui.FaceArm.Armed);
         screen.Ask();
         Assert.False(screen.Ui.FaceArm.Armed);
-        foreach (var other in new WindowAction[] { new SketchOnFaceAction(), new SnapBodyAction(screen.Lid), new JointArmAction(screen.Lid), new FixHereAction(screen.Lid), new FaceOnFaceAction(screen.Lid) })
+        foreach (var other in new WindowAction[] { new AskBendingAction(screen.Lid, 10), new SketchOnFaceAction(), new SnapBodyAction(screen.Lid), new JointArmAction(screen.Lid), new FixHereAction(screen.Lid), new FaceOnFaceAction(screen.Lid) })
         {
             screen.Do(new StartFunctionAction(screen.Lid));
             Assert.Equal(screen.Lid, screen.Fits.Body);

@@ -54,6 +54,21 @@ public class FaceArmTests
         Assert.Null(ui.ArmMessage);
     }
 
+    // Rows B1.6 and B1.7: each question about a part ends the arm, so the next tap does not start a sketch.
+    [Fact]
+    public void A_Question_Ends_The_Arm()
+    {
+        var body = Guid.NewGuid();
+        foreach (var question in new WindowAction[] { new AskBendingAction(body, 10), new StartFunctionAction(body), new OpenFitLineAction(0), new ListContactsAction() })
+        {
+            var arm = new FaceArm();
+            arm.Panel(new SketchOnFaceAction(), false);
+            Assert.True(arm.Armed);
+            Assert.Null(arm.Panel(question, false));
+            Assert.False(arm.Armed, $"{question} does not end the arm.");
+        }
+    }
+
     [Fact]
     public void The_Button_Arms_A_Tap_And_The_Tap_Takes_It_One_Time()
     {

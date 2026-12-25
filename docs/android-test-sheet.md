@@ -2,7 +2,7 @@
 
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
-**Status: each step ran on the reference phone by 2026-12-21, except the pinch with two fingers of step 6** (v0.594, v0.595,
+**Status: each step ran on the reference phone by 2026-12-21, except the pinch with two fingers of step 6, and steps 18 and 19, which came later** (v0.594, v0.595,
 v0.596, v0.606 and v0.621). Written 2026-11-06 by TASK-0227 as the first test of R14e (ADR-0061 items 2 and 9).
 Since TASK-0229 each run of the pipeline starts it on the emulator of Android 14 for x86-64, with Vulkan in software,
 up to its first frame, and since TASK-0233 it compares the determinism hash of the emulator with the desktop runners.
@@ -69,6 +69,7 @@ when you can.
 | 16 | Open a part with a box. Tap "Start" at the lower left, then "Back to the document". Orbit the box, tap "Views", and tap "Home" at the right of "Top". | "Start" opens the home screen, and "Back to the document" gives the same box. "Home" gives the view of a new document, with the box framed (ADR-0222, TASK-0532). |
 | 17 | Tap "Start", then "New part". Tap New, then Box, give 10, 10 and 2, and tap Apply. Tap the file name at the top, then "Save as...", and save as shelf.3de in the folder Download of the phone. Tap New, then Cylinder, give 2 and 8, tap Apply, tap the file name, then "Save". Press Home, and open the app again. Tap "Start", then "New part", then "Start" and "Open project...", and choose Download/shelf.3de. | After "Save as..." the top bar shows shelf.3de, and the file menu holds "Save". After "Save" the line "Saved shelf.3de". After the open, the box and the cylinder (ADR-0205, R-0056, TASK-0508). In the log, the lines "shelf.3de holds the document already at the pause of the activity", "shelf.3de holds the document already in the background" and "the project shelf.3de is open". |
 | 18 | Tap "Start", then "New part". Make a box. End the app with `adb shell am force-stop org.threedengine.phone`. Open the app again. Tap the row under "Work that is not saved". Then tap the file name, "Save as...", and save as kept.3de. Make a cylinder. On the PC, replace the bytes of kept.3de in the folder Download (`adb push` of another project). Press Home, and open the app again. | The start screen offers the box with its time, and the box opens. After the return, a notice says that kept.3de changed in another place, and the top bar shows "not saved". The file has the bytes of the PC (ADR-0205 items 3 and 4, TASK-0665). |
+| 19 | On the PC, ask the agent for the three projects of `Design.Tests/Assembly/LidCase.cs`, and save them as lid-good.3de, lid-rubs.3de and lid-no-function.3de. Copy them with `adb push` to the folder Download. On the phone, open each one, tap "Jeux" and then the line that opens. | The counts are "2 bon", then "1 bon, 1 refusé", then "1 pas vérifié". The first card says that the gap is 0,33 mm. The second says "Refusé. Trop serré de 0,04 mm". The third asks if the two parts rest on each other. No card covers the counts, and each text is easy to read (ADR-0306, TASK-0670). |
 
 ## 4 Results
 
@@ -92,6 +93,7 @@ when you can.
 | 16 | | |
 | 17 | Pass, 2026-12-21, by adb (rule of the owner of 2026-12-19), with shelf2.3de. The top bar showed shelf2.3de, the line "Saved shelf2.3de", the open gave the saved document. | "the document is written to shelf2.3de at the pause of the activity", "the document is written to shelf2.3de in the background", "the project shelf2.3de is open, document 2" |
 | 18 | | |
+| 19 | Not tried on the phone ("Pas essayé sur le téléphone"), 2026-12-25: no phone was on the cable. | |
 
 ## 5 Known limits of this test
 

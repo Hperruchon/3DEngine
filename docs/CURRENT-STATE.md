@@ -2054,3 +2054,22 @@ On a PC, a ring with no room does not show "Fonction" with no selected face. The
 Proofs, on Windows only. Twenty planted faults of the code each made a test fail. Eighteen pictures, nine on each size, were looked at on a low scale.
 The app was not started by hand, and no phone ran it: row B1.7 does this. This task did not read a run of main. Tests: 65 more, and one of them needs a
 Vulkan device. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.694 — Three kept lids go from the scenario to the words on the screen (B1.7, TASK-0670)
+
+Milestone 1 ends. A box and its lid now have three kept forms. The scenario harness checks each one (`LidCase`), and the tests of the window build the same
+three lids. A gate refuses one file for two test projects, so the lid has two builders, and each side holds the same gaps.
+
+- A lid of 62.87 mm in a slot of 63.2 mm: "2 bon", in green. The gap is 0.33 mm.
+- A lid of 63.10 mm: "1 refusé", in red. The card says "Refusé. Trop serré de 0,04 mm".
+- The good lid with no function: "1 pas vérifié". The window asks if the two parts rest on each other. It never says "good".
+
+The scenario harness has a new kind of criterion, `FitsAre`, and three fixtures: "lid-good", "lid-rubs" and "lid-no-function" (ADR-0244).
+The tests hold each French text of the list, on 1440 × 900 and on 384 × 823. The pictures showed one fault: on the phone, the card of a lid covered
+the line "Autres contrôles : pas lancés". The card now leaves the counts free, and a test holds it.
+
+What stays: the words "Extrude · correct" stand in green above a lid that is refused (R-0112), and the old parts of the window are still in English.
+**Not tried on the phone** ("Pas essayé sur le téléphone"): no phone was on the cable. Step 19 of `docs/android-test-sheet.md` gives the test.
+
+Proofs, on Windows only. Seven planted faults each made a test fail. The app was not started by hand. This task did not read a run of main.
+Tests: 12 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0112. Open findings: none.

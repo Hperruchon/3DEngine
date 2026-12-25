@@ -74,6 +74,16 @@ internal sealed record NoFault(IReadOnlyList<(string A, string B)> Intended, dou
     public override string Text => $"no fault in the Document as it is, with {Intended.Count} intended pairs";
 }
 
+// The word of CheckFits for the Document, then each one of its lines and no other line: the function, the word, the reason and the total gap in mm,
+// each one null when the line does not hold it.
+internal sealed record FitsAre(string Verdict, IReadOnlyList<(string? Function, string Verdict, string? Reason, double? Gap)> Lines) : Criterion
+{
+    public override string Text => $"the gaps are {Verdict}: {Shown(Lines)}";
+
+    public static string Shown(IEnumerable<(string? Function, string Verdict, string? Reason, double? Gap)> lines) => string.Join("; ", lines.Select(line =>
+        $"{line.Function ?? "no function"} {line.Verdict}{(line.Reason is { } reason ? $" ({reason})" : "")}{(line.Gap is { } gap ? $" {Mm(gap)} mm" : "")}"));
+}
+
 // A save and an open give the same body records (handle, kind, name, visibility), the same boxes and the same version.
 internal sealed record SaveAndOpen : Criterion
 {
@@ -233,6 +243,18 @@ internal static class ScenarioHarness
                 string Name(Guid id) => byId.TryGetValue(id, out var name) ? name : id.ToString();
                 var faults = pose.Faults.Select(pair => $"{Name(pair.BodyIdA)} x {Name(pair.BodyIdB)}").ToList();
                 return (pose.State == "checked" && faults.Count == 0, $"state {pose.State}, {pose.Checked} pairs checked, faults [{string.Join(", ", faults)}]");
+            }
+
+            case FitsAre expected:
+            {
+                var result = await session.Query<FitsCheckInfo>(new CheckFitsQuery());
+                if (result.Error is not null)
+                    return (false, $"{result.Error.Code} {result.Error.Message}");
+                var lines = result.Result!.Lines.Select(line => (line.Function, line.Verdict, line.Reason, Gap: line.TotalGap)).ToList();
+                var passed = result.Result.Verdict == expected.Verdict && lines.Count == expected.Lines.Count
+                    && lines.Zip(expected.Lines).All(pair => (pair.First.Function, pair.First.Verdict, pair.First.Reason) == (pair.Second.Function, pair.Second.Verdict, pair.Second.Reason)
+                        && (pair.First.Gap is { } gap && pair.Second.Gap is { } wanted ? Math.Abs(gap - wanted) <= 1e-9 : pair.First.Gap is null && pair.Second.Gap is null));
+                return (passed, $"the check gives {result.Result.Verdict}: {FitsAre.Shown(lines)}");
             }
 
             default:

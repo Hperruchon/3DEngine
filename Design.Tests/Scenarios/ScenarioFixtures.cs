@@ -1,3 +1,4 @@
+using Design.Contracts.Fits;
 using Design.Contracts.Geometry;
 using Design.Core.Queries;
 using Design.Tests.Assembly;
@@ -158,5 +159,19 @@ internal static class ScenarioFixtures
             new SaveAndOpen(),
         ]);
 
-    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack];
+    // Row B1.7: the three lids of annex 4 of the plan in one slot of 63.2: a lid that slides, a lid that rubs, and a pair with no function. The range of
+    // slide-wide at 63.2 is 0.14 to 0.52 mm, and each expected gap is 63.2 less the width of the lid.
+    internal static readonly Scenario GoodLid = Lid("lid-good", LidCase.Good, "good", (FitRecord.SlideWide, "good", null, 0.33), (FitRecord.Rest, "good", null, 0));
+
+    internal static readonly Scenario RubbingLid = Lid("lid-rubs", LidCase.Rubs, "refused", (FitRecord.SlideWide, "refused", FitReason.TooTight, 0.10), (FitRecord.Rest, "good", null, 0));
+
+    internal static readonly Scenario LidWithNoFunction = Lid("lid-no-function", LidCase.NoFunction, "not-verified", (null, "not-verified", FitReason.Contact, null));
+
+    private static Scenario Lid(string name, LidCase.Kept kept, string verdict, params (string? Function, string Verdict, string? Reason, double? Gap)[] lines) => new(
+        name,
+        "B1.7",
+        context => LidCase.Build(context.Session, kept),
+        [new BodiesAre([LidCase.Box, LidCase.Lid], DocumentNames: true), new FitsAre(verdict, lines), new SaveAndOpen()]);
+
+    internal static readonly IReadOnlyList<Scenario> All = [Bookcase, Lamp, BookcaseModules, Sixpack, GoodLid, RubbingLid, LidWithNoFunction];
 }
