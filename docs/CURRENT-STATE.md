@@ -625,7 +625,7 @@ program, and the hash stays with each group of processor instructions off. It fo
 No phone and no emulator ran the hash. This task did not read a run of main. New tests: 15. New diagnostic codes: none.
 Open entries: none. Open findings: none.
 
-## v0.709 — The expected answers of "pull the shape" (B9.0, TASK-1220)
+## v0.711 — The expected answers of "pull the shape" (B9.0, TASK-1220)
 
 `Design.Tests/FreeForm/Cases/` holds one file for each case C1 to C19, C28 to C33, C35 and C37 to C40 of `docs/design/sheets/forme-libre.md`.
 Each file has its inputs, its answers with a tolerance and a formula, and its planted errors. There is no code and no test yet.
@@ -640,4 +640,4 @@ Each file has its inputs, its answers with a tolerance and a formula, and its pl
 
 A second agent calculated C8 to C14, C16 to C18, C30 and C33 with its own program: 59 numbers and 19 words agree. It had seen two numbers before (C12 and C17). It found
 one high finding (the recess of C18), two medium and four low findings, and each one is corrected. C30 is by formula, not on a mesh. Android : pas encore vérifié. This task did not read a run of main.
-New tests: none. New diagnostic codes: none.
+New tests: none. New diagnostic codes: none. Open findings: none.

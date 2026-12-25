@@ -248,7 +248,7 @@ A crossing gives refusé with the place. The work limit gives pas vérifié.
 
 ## 4. Rounds
 
-- A free edge becomes round with « Pli ». The app shows the measured radius `r = d / (1/sin(angle/2) − 1)`, where d is the distance from the old edge to the skin.
+- A free edge becomes round with « Pli ». The app shows the measured radius `r = d / (1/sin(angle/2) − 1)`, where d is the distance from the old edge to the skin of level 6.
 - For two equal cells of length a at 90°:
 
 | Pli | 0 | 1 | 2 | 3 | 4 | Vif |

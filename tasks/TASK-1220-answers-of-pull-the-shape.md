@@ -1,7 +1,7 @@
 ---
 id: 1220
 title: The expected answers of "pull the shape" exist before their code
-status: Active
+status: Done
 phase: B9.0
 opened: 2026-12-25
 depends-on: [0644]
@@ -57,7 +57,7 @@ Each case of the row has one file with its inputs, its answers, its formulas and
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.711
 
 ## Method
 

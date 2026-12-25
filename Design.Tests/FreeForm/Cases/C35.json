@@ -4,7 +4,7 @@
   "source": "docs/design/sheets/forme-libre.md, case C35",
   "rows": ["B9.3"],
   "checked": "one agent: this row calculated it with a new program, and the number of the sheet agrees",
-  "note": "The mesh of rule R1 (level 5) has chords, and its nearest place gives 3.07. So the radius is measured on level 6, for the choice of the Pli only: 2.9715. Level 7 gives 2.9622. Each value gives Pli 3.",
+  "note": "The mesh of rule R1 (level 5) has chords, and its nearest place gives 3.07. So the radius is measured on level 6: 2.9715. The mesh of the part has 3.07. Level 7 gives 2.9622. Each value gives Pli 3.",
   "given": [
     { "name": "body", "value": "block 106.4 x 66.4 x 37.32, with rounds of 3 mm on its 4 upright edges. It is not box 1" },
     { "name": "measured radius", "value": "distance from the old edge to the skin / (1 / sin(45 degrees) - 1), at half height, on the limit of level 6. It is not the level of the mesh" }
