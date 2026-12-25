@@ -111,6 +111,7 @@ public static class HandlerCatalog
         new RemoveDataValueCommandHandler(), // ADR-0604 item 3, TASK-1205
         new RemoveDataSheetCommandHandler(), // ADR-0604 item 3, TASK-1205
         new SetBodyMaterialCommandHandler(), // ADR-0604 item 6, TASK-1205
+        new SetBodyMassCommandHandler(), // ADR-0805 item 1, TASK-1622
         new RemoveBodyCommandHandler(), // ADR-0246 item 1, TASK-0559
         new PlaceByConnectorsCommandHandler(),
     ];
@@ -144,6 +145,7 @@ public static class HandlerCatalog
         new GetDataSheetsQueryHandler(), // ADR-0604 item 3, TASK-1205
         new GetLibraryQueryHandler(), // ADR-0604 item 9, TASK-1207
         new GetMakingQueryHandler(), // ADR-0604 item 6, TASK-1205
+        new GetInertiaQueryHandler(), // ADR-0805 item 3, TASK-1622
         new CheckScrewsQueryHandler(), // ADR-0256, TASK-0572
         new CheckToolAccessQueryHandler(), // ADR-0264, TASK-0580
         new GetBodyDependantsQueryHandler(), // ADR-0246 item 3, TASK-0559

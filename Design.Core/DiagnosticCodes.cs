@@ -327,6 +327,9 @@ public static class DiagnosticCodes
     public const string DataSheetTooLarge = "E-DATA-SHEET-TOO-LARGE";
     public const string MakingBodyNotFound = "E-MAKING-BODY-NOT-FOUND";
 
+    // ADR-0805 item 1 (row S3.1, TASK-1622): the mass of a body that is not a value in grams.
+    public const string MakingMassInvalid = "E-MAKING-MASS-INVALID";
+
     // ADR-0605 item 7 (row B2.2, TASK-1206): an identifier that no run has, a query with no long form, too many calculations that wait,
     // and a calculation that ended with a fault.
     public const string RunNotFound = "E-RUN-NOT-FOUND";

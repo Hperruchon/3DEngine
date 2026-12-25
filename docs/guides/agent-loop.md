@@ -154,6 +154,13 @@ refused, or an answer does not have its shape, the test fails.
   below 25 %. A `filling` that is null can be below 25 %, so a part thicker than 2.4 mm is then never sure: ask the person. A low strength of a print is
   before the factor 0.66.
   Do not invent a value: a value that is not in the list is not known (ADR-0604).
+- **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
+  `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
+  `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of
+  m x y, m x z and m y z. Read `reasons`: only an empty list says that each number is sure. `SetBodyMass` gives the mass that a person weighed: `mass`,
+  `massLow` and `massHigh` as decimal texts in grams, a `state` such as `measured`, and a `source`. After a change of the shape, the state in the answer is
+  `supposed`: ask the person to weigh the part again. With a filling that is not `full`, the inertia of a typed mass can be larger than `inertiaHigh`,
+  because the matter is more in the walls (ADR-0805).
 - **Read if a thin part holds.** `CheckBending` takes a `bodyId`, the face that holds the part (`heldFeatureId`, `heldElement` and `heldItemId`, as `GetFaces`
   gives them), the place of the force (`x`, `y`, `z`), its direction (`dx`, `dy`, `dz`), and `forceLow` and `forceHigh` in newtons. With `middle` true, the
   force is in the middle of the width. The body must have its material. `verdict` is `good`, `depends`, `refused` or `not-verified`. `decides` names the value that

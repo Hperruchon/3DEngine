@@ -1,13 +1,13 @@
 ---
 id: 0604
 title: A project keeps its own data sheets, and the material and the filling of each body
-status: Accepted
+status: Amended
 topic: Contracts, calculation
 date: 2026-12-25
 supersedes: []
 superseded-by: []
 amends: ['0060', '0287', '0297']
-amended-by: []
+amended-by: ['0805']
 affects:
   - Design.Contracts/Data/**
   - Design.Contracts/Making/**

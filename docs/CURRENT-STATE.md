@@ -2179,3 +2179,25 @@ the makers in DAT-112 were not read again. The exact texts of M7-17 and M7-27 co
 
 Proofs: a script compared each number with the sheet, and each planted error misses its answer. No test was added. This task did not read a run of main.
 New diagnostic codes: none. Open findings: none.
+
+## v0.700 — A person can type the mass of a body, and one query gives its inertia (S3.1, TASK-1622)
+
+`SetBodyMass` keeps the mass that a scale gave, in grams, with its low side, its high side, its state and its source. `GetInertia` gives the mass, the centre
+in mm and the inertia in kg.m2 (ADR-0805). The point of the inertia is the centre of mass, and its axes are those of the document.
+
+- A typed mass wins over a calculated one, and `massFrom` says which one it is. With no material and no typed mass, the answer is `not-verified`, with no number.
+- A material gives the density. With the filling `full`, the answer has a low side, a typical number and a high side. With a percent, it has the two sides only.
+  With no filling, the low side is 0.
+- A move keeps the typed mass. After another change of the shape, of a known material or of a known filling, the number stays, but its state is `supposed`.
+- A union has no typed mass. An instance uses the mass of its source, until it has its own.
+- `reasons` says each thing that is not sure. Only an empty list says that each number is sure.
+- The mass is two optional fields of `MakingRecord`. Each kept old project keeps its bytes and its design.
+
+What stays: the inertia supposes the same matter at each place, and `reasons` says it for a print. The low side holds when each place has at least the typed
+filling. A volume from flat facets can be a little too small. The window has no place for the command and the query: an agent uses them.
+
+Proofs, on Windows only. MOT-15 gives its answer from a material and from a typed mass, before and after a turn. A second calculation with exact decimal numbers
+agrees on 40 random bodies. 39 planted faults each made a test fail. Another agent accepts ADR-0805. It found 3 medium and 2 low findings, and all are
+corrected: a moved body with a fault had a sure mass, a supposed density gave no reason, and the material of an instance removed the mass of its source.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. New tests: 32. New diagnostic codes: `E-MAKING-MASS-INVALID`.
+Open entries: none new. Open findings: none.

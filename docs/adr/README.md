@@ -319,7 +319,7 @@ names. Do not read all of them.
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 | [0601](0601-the-answer-card.md) | One card shows an answer near the part, and the device keeps its place | Accepted | Clients, layout | 0240 | — |
 | [0602](0602-one-place-for-each-step-that-makes-a-shape.md) | One place for each step that makes a shape | Accepted | Geometry, feature graph | — | — |
-| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Accepted | Contracts, calculation | 0060, 0287, 0297 | — |
+| [0604](0604-the-data-sheets-and-the-material-of-a-body.md) | A project keeps its own data sheets, and the material and the filling of each body | Amended | Contracts, calculation | 0060, 0287, 0297 | 0805 |
 | [0605](0605-the-results-beside-the-project-and-the-one-runner.md) | The results are beside the project, and one runner has the long calculations | Accepted | Calculation, persistence | 0205 | — |
 | [0606](0606-the-ribs-of-a-row-on-a-flat-face.md) | The ribs of a row on a flat face | Accepted | Geometry, commands | — | — |
 | [0607](0607-a-hollow-box-and-a-hollow-cylinder.md) | A hollow box and a hollow cylinder | Amended | Geometry, commands | — | 0608 |
@@ -328,6 +328,7 @@ names. Do not read all of them.
 | [0801](0801-our-own-calculation-and-the-one-form-of-a-force.md) | Our own calculation has one module, and each force has one form | Accepted | Calculation, simulation | — | — |
 | [0802](0802-the-pieces-of-the-window.md) | The new window is made of pieces, and the old window can only become shorter | Accepted | Clients, layout | 0027 | — |
 | [0803](0803-the-bar-in-a-solid-and-the-check-of-its-bending.md) | The app finds the thin bar in a part, and it says if this bar holds | Accepted | Calculation, strength | — | — |
+| [0805](0805-the-mass-and-the-inertia-of-a-body.md) | A person can type the mass of a body, and GetInertia gives the mass with its two sides, its centre and its inertia | Accepted | Contracts, calculation | 0604 | — |
 
 ## Topics
 

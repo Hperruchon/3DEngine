@@ -10,26 +10,32 @@ namespace Design.Core.Queries;
 // round face counts as its facets. Each sum is exact, and each number leaves as a double with one rounding.
 internal sealed record ShapeMoments(double Volume, Vector3D Centre, SymmetricMatrix Inertia)
 {
-    // The moments of a body, or the reason that it has none. The solid is the one of the pair check. A mesh passes MeshSolidCheck too.
-    public static (ShapeMoments? Moments, ErrorDetail? Error) Of(Document document, IGeometryBackend backend, BodyRecord record, CancellationToken ct = default)
+    // The copy of a body that the sums need, or the reason that it has none. The solid is the one of the pair check.
+    public static (CheckInterferenceQueryHandler.Part? Part, ErrorDetail? Error) Prepare(Document document, IGeometryBackend backend, BodyRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
         // The points of a mesh are rounded when a placement turns them, and the check of the edges needs the points of the file.
         var (part, error) = CheckInterferenceQueryHandler.Prepare(document, backend, record with { Placement = null });
-        if (part is null)
-            return None(error!);
-        if (part.Pieces > CheckInterferenceQueryHandler.PieceLimit)
-            return None(new ErrorDetail(DiagnosticCodes.CheckWorkLimit, $"It holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit}."));
-        if (part.Mesh is { } mesh && MeshSolidCheck.Holes(mesh) is { } hole)
-            return None(hole);
-        (var body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
-        if (body is null)
-            return None(error! with { Message = "Its triangles touch along a part of an edge, or their volumes cancel, so the check does not find its inside." });
-        if (part.Mesh is { } triangles && MeshSolidCheck.Fault(body, triangles, ct) is { } fault)
-            return None(fault);
-        return (Of(body.Solid, ct), null);
+        if (part?.Pieces > CheckInterferenceQueryHandler.PieceLimit)
+            error = new ErrorDetail(DiagnosticCodes.CheckWorkLimit, $"It holds {part.Pieces} pieces, above the limit of {CheckInterferenceQueryHandler.PieceLimit}.");
+        return error is null ? (part, null) : (null, None(record, error));
+    }
 
-        (ShapeMoments?, ErrorDetail?) None(ErrorDetail reason) => (null, reason with { Message = $"The inertia of the body '{record.Handle.Id}' is not calculated. {reason.Message}" });
+    private static ErrorDetail None(BodyRecord record, ErrorDetail reason)
+        => reason with { Message = $"The inertia of the body '{record.Handle.Id}' is not calculated. {reason.Message}" };
+
+    // The moments of the copy, or the reason that it has none. A mesh passes MeshSolidCheck too.
+    public static (ShapeMoments? Moments, ErrorDetail? Error) Of(CheckInterferenceQueryHandler.Part part, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        if (part.Mesh is { } mesh && MeshSolidCheck.Holes(mesh) is { } hole)
+            return (null, None(part.Record, hole));
+        var (body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
+        if (body is null)
+            return (null, None(part.Record, error! with { Message = "Its triangles touch along a part of an edge, or their volumes cancel, so the check does not find its inside." }));
+        if (part.Mesh is { } triangles && MeshSolidCheck.Fault(body, triangles, ct) is { } fault)
+            return (null, None(part.Record, fault));
+        return (Of(body.Solid, ct), null);
     }
 
     // The sums of the sheet. With w = a . (b x c) of each triangle and s = a + b + c: V = sum(w) / 6, C = sum(w s) / (24 V),

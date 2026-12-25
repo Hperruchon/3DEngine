@@ -16,8 +16,9 @@ public sealed record GetMakingQuery : Query
 // Some values of a sheet have the condition "full", and some have "part", which is a filling of 25 % or more. Condition is the one of the two
 // that is for this body, or null when the sheet has no such value. It is "part" for a filling that is not known. A calculation uses the values
 // with this condition or with none, and a value with another condition is only a guess here. Missing says why a value is absent, with one
-// word of MakingMissing. No other value takes its place.
-public sealed record BodyMaking(Guid BodyId, Guid? MaterialId, string? Filling, Guid? FromBodyId, string? Condition, string? Missing);
+// word of MakingMissing. No other value takes its place. Mass is the mass as a person typed it, in g. GetInertia says if it is still the one of the
+// body (ADR-0805, row S3.1).
+public sealed record BodyMaking(Guid BodyId, Guid? MaterialId, string? Filling, Guid? FromBodyId, string? Condition, string? Missing, DataValue? Mass = null);
 
 public static class MakingMissing
 {

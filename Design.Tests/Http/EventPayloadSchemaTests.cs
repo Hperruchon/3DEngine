@@ -139,6 +139,8 @@ public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
             new SetDataValueCommand { SheetId = dataSheet, Key = "density", Value = "1240", Unit = "kg/m3", State = "typed", Source = "S" },
             new SetBodyMaterialCommand { BodyId = cube, MaterialId = dataSheet },
             new SetBodyMaterialCommand { BodyId = cube, Filling = "15" },
+            new SetBodyMassCommand { BodyId = cube, Mass = "50", State = "measured", Source = "S" },
+            new SetBodyMassCommand { BodyId = cube },
             new SetBodyMaterialCommand { BodyId = cube },
             new RemoveDataSheetCommand { SheetId = dataSheet },
             new UndoCommand(), new RedoCommand(),

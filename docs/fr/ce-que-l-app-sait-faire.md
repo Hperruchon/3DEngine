@@ -2,7 +2,7 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 81 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
+L'app compte 82 commandes, qui changent le dessin, et 41 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
 commandes et 16 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -37,6 +37,7 @@ commandes et 16 questions. Le reste passe par l'agent.
 | Vis : taille, tête, longueur et place | Agent |
 | Pièce à ne pas imprimer | Agent |
 | Matière et remplissage d'une pièce, avec la fiche de la matière | Agent |
+| Masse pesée d'une pièce, et sa masse, son centre et son inertie calculés | Agent |
 | Fiche du PLA fournie avec l'app, et frottement de PLA sur PLA | Agent |
 | Liste des pièces à acheter, insert à chaud | Non |
 

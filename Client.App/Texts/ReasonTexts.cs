@@ -131,6 +131,7 @@ internal static class ReasonTexts
         Codes.DataSheetInvalid => "reason.data-sheet-invalid",
         Codes.DataSheetTooLarge => "reason.data-sheet-too-large",
         Codes.MakingBodyNotFound => "reason.making-body-not-found",
+        Codes.MakingMassInvalid => "reason.making-mass-invalid",
         Codes.RunNotFound => "reason.run-not-found",
         Codes.RunQuery => "reason.run-query",
         Codes.RunBusy => "reason.run-busy",

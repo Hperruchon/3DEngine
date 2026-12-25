@@ -68,7 +68,11 @@ public class InertiaTests
         var session = new DocumentSession(DesignHosting.CreateDefault(backend, assets: assets));
         foreach (var command in commands)
             Assert.Null((await session.Apply(command)).Error);
-        return await session.Read((document, _) => ShapeMoments.Of(SectionView.Live(document), backend, document.Bodies.Single()));
+        return await session.Read((document, _) =>
+        {
+            var (part, error) = ShapeMoments.Prepare(SectionView.Live(document), backend, document.Bodies.Single());
+            return part is null ? (null, error) : ShapeMoments.Of(part);
+        });
     }
 
     private static Task<(ShapeMoments? Moments, ErrorDetail? Error)> Imported(float[] floats, Func<Guid, Command>? next = null)
