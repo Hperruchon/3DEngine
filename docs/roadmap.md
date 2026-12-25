@@ -89,6 +89,7 @@ row that left is never used again.
 - S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
 - P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
 - B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
+- S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
 
 ## Track 0 — Foundations
 
@@ -505,7 +506,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. | 13 |
+| S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. Done at v0.667 (TASK-1615). | 13 |
 | S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. | 13 |
 | S2.3 | Tree, needed effort, joint forces. | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. | 13 |

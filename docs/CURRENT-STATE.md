@@ -1487,3 +1487,22 @@ design. Fourteen planted faults of fourteen made a test fail: two needed a stron
 low findings and one suspicion, with no critical or high one. It accepts ADR-0604 on four conditions, which are met. The app was not
 started by hand. This task did not read a run of main. Tests: 62 more. New diagnostic codes: 7 (`E-DATA-*` and `E-MAKING-BODY-NOT-FOUND`).
 Open entries: none. Open findings: none.
+
+## v0.667 — The motion of linked parts has its small maths, and a solver that refuses a weak system (S2.1, TASK-1615)
+
+The app looks and works as before. No program uses this code yet: `CheckMotion` (S3.6) is the first one, and `unused-known-cases.txt` names it.
+
+- `Design.Mechanics/Vectors.cs` gives the operations that S2.2 to S2.4 need: sums, products, length and direction of a vector, a turn about an axis, two
+  turns as one, the opposite turn, and an inertia turned into the world. A turn that does not have the length 1 is refused.
+- `Design.Mechanics/SymmetricSolver.cs` solves the equations of the joints with the factor L D LT. It estimates the error of the whole answer from the
+  matrix. Above 1e-4 it gives no solver, and the caller answers "not verified". The estimate does not change with the order or the units of the joints.
+- In 11,600 usual chains (parts of 1 g to 10 kg, 2 to 30 joints), no system was refused. A load of 100 kg on many links of 1 mg can be refused.
+
+No case file names S2.1 alone. The turned box of MOT-15 judges the turn of an inertia, with its two planted errors. The review by another agent calculated
+the turned box and the two bars of MOT-16 again, and its numbers agree. It found 1 high, 2 medium and 5 low findings: the first limit looked at each joint
+alone, and it let a machine pass with an error of 1.2 %. Its second look found 4 low ones. All are corrected. Of 54 planted faults, 53 made a test fail,
+and the task names the other one.
+
+The probe did not change. One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié
+(S3.12). These results are local, on Windows. This task did not read a run of main. New tests: 34. Open entries: 6 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low.

@@ -1,7 +1,7 @@
 ---
 id: 1615
 title: The motion of linked parts has its small maths
-status: Active
+status: Done
 phase: S2.1
 opened: 2026-12-25
 depends-on: [1610, 1612, 1614]
@@ -65,3 +65,22 @@ The row S2.1 of `docs/design/order.md`. The row S2.2 waits for it. S1.1 made a v
   is refused, and the test reads MOT-15. Of 49 planted faults, 48 made a test fail. The other one changes no result. Left: the second look at this
   correction, the lists, the checks.
 - 2026-12-25: the second look accepts the estimate and found four low findings. They are corrected. Of 54 planted faults, 53 made a test fail.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commits dfca6c33, 7bd2fbed, 25ce2953 and the commit that closes this task · v0.667
+
+## Method
+Mechanical: the operations, the factor, the lists, the roadmap, the ledger.
+Judgement:  the refusal of the solver. The sheet gives none. The estimate is size x 2^-52 x the sum of A_ii (A^-1)_ii, and its limit is 1e-4, ten times
+below the 0.1 % that S2.7 permits on an effort. Against exact numbers, the error was at most 0.57 of the estimate, in 2,040 machines and 36,455 matrices.
+The scripts of this measure are not in the repository. The sheet says "Do not hide" the factor: `Solve` gives A^-1 times any column, and this is what
+the ground needs.
+Weakest:    the estimate is measured and not proved. A number that is very small beside the others can have a larger error of its own: 11 % in one machine,
+beside a number 100 million times larger. `The_Error_Of_One_Joint_Counts_In_The_Next_Ones` holds the estimate. The move of an inertia to another centre
+is not here: S2.2 makes it with its first use.
+Self-review: a fresh agent reviewed the diff, compared the solver with exact numbers, and calculated the turned box of MOT-15 and the two bars of MOT-16
+again by its own method: its numbers agree. It found 1 high, 2 medium and 5 low findings. The high one: a limit on each number of D alone accepted a machine
+with an error of 1.2 %. Its second look, at the correction only, tried to break the estimate and did not succeed. It found 4 low findings in the tests
+and in the comments. All are corrected, except one low one that stays by choice: a matrix with two different halves is an error of the caller, and the
+comment says how to avoid it. The planted fault that no test sees is a number of D equal to 0 that passes the first test: the estimate refuses it.
