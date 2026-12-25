@@ -61,4 +61,21 @@ The row S1.2 of `docs/design/order.md`. The rows S1.3, S4.1 and S8.1 wait for it
 
 - 2026-12-25: the laws, the square root and their tests exist.
 - 2026-12-25: the findings of the review are corrected. The sheet A5 and A6 gives the range of the corner factor and the shear area.
-- 2026-12-25: a shoulder has no number, after the second look of the review.
+- 2026-12-25: a shoulder has no number, after the second look of the review. The third look added the 41 sections and the 4 %.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commits 0dba1e68, 2d3e623d, 40ed0958 and the commit that closes this task · v0.656
+
+## Method
+Mechanical: the lists, the roadmap, the ledger, the square root of `LowHigh`.
+Judgement:  the large bend above the load 0.4 is in the test only, because the sheet gives no number there and ADR-0292 refuses code that no program
+uses. The low side of the bend comes from the largest slope, so it holds for a taper too. Each piece between two sections counts with its smaller and
+its larger section. No law needs the square root: the request for this task asks for it, the judge of the large bend uses it, and S1.3 needs it for the sudden stop.
+Weakest:    the slope of 1 for 6. The exact plane solution of a wedge proves the thickness. For the width the 4 % is an estimate, and S8.13 can
+judge it. The factor 1.3 between the radius 0.5 h and h has values at its two ends only.
+Self-review: a fresh agent reviewed the diff and calculated STR-13 and STR-18 again with its own program: its numbers agree. It looked three times, and it
+found 1 critical, 5 high, 6 medium and 5 low findings. The largest ones could give a false "good": a result lost the weak state of an input, a large
+corner radius kept the factor 1.3, a shoulder was outside the high side, also with three sections only, and a pull below 0 passed. All are corrected,
+except two: a wide flange goes to S4.1 (sheet A7), because only a rectangle can make a section today, and the square root has no program yet. No agent
+looked at the last correction: 41 sections for a bar that changes, 4 % in place of 2 %, and the section that only a rectangle makes.

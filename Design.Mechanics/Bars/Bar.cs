@@ -3,16 +3,26 @@ using Design.Values;
 namespace Design.Mechanics.Bars;
 
 // A cut across a bar: the area that resists the shear, the second moment for the direction of the force, and the distance from the
-// centre to the farthest fibre in this direction.
-public sealed record BarSection(LowHigh ShearAreaMm2, LowHigh SecondMomentMm4, LowHigh FarthestFibreMm)
+// centre to the farthest fibre in this direction. Only a rectangle can make one today. A T with a wide thin flange bends more than the
+// law says, so row S4.1 checks the flange before it makes another section (docs/design/sheets/resistance.md, A7).
+public sealed class BarSection
 {
-    // Only a rectangle has 5/6 of its area for the shear, which is the factor 1.2 of the sheet. A T or a tube has less.
-    public static BarSection Rectangle(LowHigh widthMm, LowHigh thicknessMm)
+    public LowHigh ShearAreaMm2 { get; }
+
+    public LowHigh SecondMomentMm4 { get; }
+
+    public LowHigh FarthestFibreMm { get; }
+
+    // 5/6 of the area of a rectangle resists the shear. This is the factor 1.2 of the sheet.
+    private BarSection(LowHigh widthMm, LowHigh thicknessMm)
     {
         var area = widthMm.Times(thicknessMm);
-        return new(area.Times(LowHigh.Exact(5)).DividedBy(LowHigh.Exact(6)),
-            area.Times(thicknessMm).Times(thicknessMm).DividedBy(LowHigh.Exact(12)), thicknessMm.DividedBy(LowHigh.Exact(2)));
+        ShearAreaMm2 = area.Times(LowHigh.Exact(5)).DividedBy(LowHigh.Exact(6));
+        SecondMomentMm4 = area.Times(thicknessMm).Times(thicknessMm).DividedBy(LowHigh.Exact(12));
+        FarthestFibreMm = thicknessMm.DividedBy(LowHigh.Exact(2));
     }
+
+    public static BarSection Rectangle(LowHigh widthMm, LowHigh thicknessMm) => new(widthMm, thicknessMm);
 }
 
 // How far the free end moves because the bar bends and because it shears, and the largest stress of a fibre along the bar. The person
@@ -37,7 +47,8 @@ public static class Bar
     //
     // The thickness and the width change by at most 1 for each 6 of the length, as the bar of STR-13 with the shortest length. At a
     // shoulder the corners of the thick part carry nothing, so the bar is softer than the sum. A wedge with this slope is 0.83 % softer
-    // in the exact plane solution. The thickness and the width together give at most 2 %, which the high side of a changing bar holds.
+    // in the exact plane solution, and a row of ribs in this range 1.9 % above a high side with 2 % (plane elements of the review). So the
+    // high side of a bar that changes has 4 % more. Such a bar needs 41 sections (A6): fewer sections can hide a shoulder.
     //
     // The simple formula is the high side: a bar that bends brings its end nearer, so the force has a shorter arm. The low side needs
     // the largest slope p: half of the largest load F L^2 / (E I) from the bend, and at most 3 F / (E x shear area) from the shear,
@@ -55,13 +66,14 @@ public static class Bar
         var changes = sections.Zip(sections.Skip(1), Change).ToList();
         if (!(forceN.Low >= 0) || !loads.All(load => load.High <= 0.4 * (1 + OnTheLimit)) || !shears.All(shear => shear.High >= 0)
             || !slenders.All(slender => slender.Low >= 6 * (1 - OnTheLimit))
-            || !changes.All(change => change * 6 * (sections.Count - 1) <= lengthMm.Low * (1 + OnTheLimit)))
+            || !changes.All(change => change * 6 * (sections.Count - 1) <= lengthMm.Low * (1 + OnTheLimit))
+            || (changes.Max() > 0 && sections.Count < 41))
             return new(NotKnown, NotKnown, NotKnown);
 
         // The range needs each input, so each result has the weakest state of all inputs.
         var state = loads.Concat(shears).Concat(slenders).Min(number => number.State);
         var slope = LowHigh.Exact(loads.Max(load => load.High)!.Value).DividedBy(LowHigh.Exact(2)).Plus(LowHigh.Exact(shears.Max(shear => shear.High)!.Value));
-        var arm = new LowHigh(LowHigh.Exact(1).Minus(slope.Times(slope).Times(LowHigh.Exact(2)).DividedBy(LowHigh.Exact(3))).Low, 1, changes.Max() > 0 ? 1.02 : 1, state);
+        var arm = new LowHigh(LowHigh.Exact(1).Minus(slope.Times(slope).Times(LowHigh.Exact(2)).DividedBy(LowHigh.Exact(3))).Low, 1, changes.Max() > 0 ? 1.04 : 1, state);
 
         // The sums over the pieces between two sections, for a bar with the length 1. The square of the distance to the free end, over
         // one piece, has the integral ((i + 1)^3 - i^3) / 3, in pieces. The largest stress of a piece is at most its larger arm with its
@@ -89,8 +101,7 @@ public static class Bar
             moment.Times(arm).Times(stress).DividedBy(LowHigh.Exact(pieces)));
     }
 
-    // The largest change of the thickness and of the width from one section to the next, on the low sides and on the high sides. The
-    // width is that of a rectangle with the same second moment, so it also shows the end of a flange.
+    // The largest change of the thickness and of the width from one section to the next, on the low sides and on the high sides.
     private static double? Change(BarSection a, BarSection b)
     {
         static double? Width(double? moment, double? fibre) => 1.5 * moment / (fibre * fibre * fibre);

@@ -225,6 +225,8 @@ public class BarTests
         Assert.Equal(good, Words(Bar.Bend(Of(0.0004), Of(10), Of(12), Of(0.35), Sections(0.5))));
         Assert.Equal(notVerified, Words(Bar.Bend(Of(0.001), Of(10), Of(12), Of(0.35), Sections(0.5))));
         Assert.Equal((Verdict.NotVerified, Verdict.Good), Words(WithLoad(0.1, 10, 0.51)));
+        // Three sections hide a shoulder in the middle.
+        Assert.Equal(notVerified, Words(Bar.Bend(Of(0.001), Of(12), Of(1000), Of(0.35), [.. new[] { 1, 2, 2 }.Select(thickness => BarSection.Rectangle(One, Of(thickness)))])));
         Assert.Throws<ArgumentException>(() => Bar.Bend(One, One, One, One, Sections()[..1]));
         Assert.Equal(Verdict.NotVerified, Bar.Word(Bar.Lengthening(Of(-1000), Of(1000), Of(210000), Of(100)), Of(1e6)));
     }
@@ -276,6 +278,6 @@ public class BarTests
         Assert.DoesNotContain(results, result => result.Low is null || result.High is null);
         var bits = results.SelectMany(result => new[] { result.Low, result.Value ?? 0, result.High }).SelectMany(number => BitConverter.GetBytes(number!.Value)).ToArray();
         var hash = Convert.ToHexString(SHA256.HashData(bits));
-        Assert.True(hash == "801A2C3A0731D079F6D5F505940F2DED67D7A9C7E369E380A1F4949213CEF89A", $"The results changed: {hash}");
+        Assert.True(hash == "11B1E82AA66A66ECC7CE1DB97E91F55A3396DB27F3B88F174CD02989D86CC73E", $"The results changed: {hash}");
     }
 }
