@@ -778,3 +778,20 @@ New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: on
 - **Known limit.** A pose that gives each linked joint a value is checked as it is given, also when the values do not agree with the ratio.
 
 New tests: 14. New diagnostic codes: `E-MOTOR-INVALID`. Open entries: none. Open findings: none.
+
+## v0.720 — Balls, wheels and round feet touch the floor as true circles (S7.3, TASK-1625)
+
+`Design.Mechanics/Ground/GroundShapes.cs` gives a ball, a wheel and a cylinder their true touching place. No flat side of a file holds a round part.
+
+- A round edge touches at its lowest point. When its whole circle is within 0.01 mm of the plane, it lies flat, and the load goes on some of its 64 spots.
+- A part that falls flat makes a landing. `GroundRun` gives no number there before the shocks of S7.9.
+- Nobody knows how the load goes around a flat round end. When the friction depends on it, `GroundRun` gives no number (`MotionFault.Twist`). This occurs when
+  the end turns while it slides, near the friction limit with a twist, or when the part or a linked part also touches at another place with a friction.
+
+What stays: no program calls this. A disc that wobbles fast near flat gives no answer. A block that turns while it slides has the same doubt about its four
+corners (S7.2), and nobody proved that its number is right. A machine that stands on two flat round feet with a side force has no number.
+
+Proofs, on Windows only: GND-05, 06, 08, 10 and 42 pass, the long ones in `eng/long-cases`. A disc that rolls on a circle agrees with its formula. For random
+cylinders, the pushes explain the change of the two momenta. Five planted faults were each seen. Another agent looked two times and found one high, one medium and
+low findings. The high and the medium one were numbers that the choice of the spots decided. They are corrected; nobody looked again at the last correction.
+New tests: 33. New diagnostic codes: none. Open entries: none. Open findings: two low, a few more answers "no number" near a limit.

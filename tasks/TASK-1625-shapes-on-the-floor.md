@@ -1,7 +1,7 @@
 ---
 id: 1625
 title: Balls, wheels and round feet touch the floor as true circles
-status: Active
+status: Done
 phase: S7.3
 opened: 2026-12-25
 depends-on: [1623]
@@ -19,12 +19,10 @@ writes:
     - Design.Tests/Governance/unused-known-cases.txt
     - Design.Tests/Mechanics/Ground/GroundScenes.cs
     - docs/CURRENT-STATE.md
-    - docs/INDEX.md
     - docs/design/lane/done.json
     - docs/design/sheets/sol-chocs-marche.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
-    - docs/roadmap.md
     - eng/long-cases/Program.cs
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
@@ -73,7 +71,7 @@ A rim touches a plane at its true lowest point, or at the spots of its whole cir
   and two linked parts with a friction give no number. Open, from S7.2: a block that turns while it slides has the same doubt about its four corners.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.720
 
 ## Method
 Mechanical: the cases, the lists, the roadmap, the ledger.
