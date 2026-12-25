@@ -90,6 +90,7 @@ row that left is never used again.
 - P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
 - B2.1 — A project keeps its data sheets, and each body its material and its filling. v0.666, TASK-1205, ADR-0604.
 - S2.1 — The motion of linked parts has its small maths, and a solver that refuses a weak system. v0.667, TASK-1615.
+- B1.3 — The app says if the gap of a hole and its shaft is good, with the true radius. v0.668, TASK-0661, ADR-0299.
 
 ## Track 0 — Foundations
 
@@ -215,7 +216,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B1.0 | Answers: the 10 lids, hole and shaft, STL, tilted, lost face, the V hollow and the triangular hole of B1.2. The table of ranges is read in the standard (`faits-a-confirmer` 2). Done at v0.654 (TASK-0658). | 1 |
 | B1.1 | M1a. Record of the function and its commands. Done at v0.658 (TASK-0659). | 1 |
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
-| B1.3 | M1c. Hole and shaft, true radius. | 1 |
+| B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
 | B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |

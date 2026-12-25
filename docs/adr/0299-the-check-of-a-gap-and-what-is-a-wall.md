@@ -108,7 +108,7 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
 **Bad:** a hole with a slot along its whole length is "not a whole turn", also when it holds the shaft. The distance of a pair with no function, and a touch of two bodies in a place with no function when
 they have another function, wait for the row B1.4. A round pin near a flat face, and not on the axis of a hole with its shaft, stops the word "good", also when
-the pin has room.
+the pin has room. A part that a step puts inside the true circle of a hole stops the word "good" too, also when a later step takes it away.
 
 ## History
 

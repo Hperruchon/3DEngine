@@ -1506,3 +1506,19 @@ and the task names the other one.
 The probe did not change. One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié
 (S3.12). These results are local, on Windows. This task did not read a run of main. New tests: 34. Open entries: 6 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low.
+
+## v0.668 — The app says if the gap of a hole and its shaft is good, with the true radius (B1.3, TASK-0661)
+
+The window shows no change. An agent and a script can ask if the gap of a hole and its shaft is good (ADR-0299, item 8).
+
+- The radius comes from the step that made the face. The facets only prove that the face is on this curve. The error of 0.018 mm at a radius of 15 mm
+  is not in the answer.
+- "Not verified", with the reason: a shaft beside its axis, a face with no known radius (cone, ball, STL), and a hole that is open on one side.
+- The facets of a hole can hide a part that is inside its true circle. When a step can put a part there, the answer is "not verified".
+- Two bodies whose facets overlap, while their true circles do not, no longer count as an overlap in the wall of a hole.
+
+Proofs, on Windows only. Each case of the row gives its answer. Twenty-five planted faults of twenty-five made a test fail. The review of another agent
+found 3 critical, 3 high and 3 medium findings, and a second look found 1 critical and 2 high ones. They are ways to a false good word by a hidden part,
+and good forms that were refused. Each one is corrected with a test. There was no third look. The app was not started by hand. This task did not read a
+run of main. A plate with ten holes of `HoleCommand` needs 8 seconds in a debug build, and the interference check has the larger part. Tests: 51
+more. New diagnostic codes: 0.

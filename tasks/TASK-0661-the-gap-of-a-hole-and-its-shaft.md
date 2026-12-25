@@ -1,7 +1,7 @@
 ---
 id: 0661
 title: The app says if the gap of a hole and its shaft is good, with the true radius
-status: Active
+status: Done
 phase: B1.3
 opened: 2026-12-25
 depends-on: [0658, 0660]
@@ -64,8 +64,26 @@ the circle, which is as large as a fine gap.
 
 ## Acceptance criteria
 
-- [ ] Each case of this row in `round.json` and `not-verified.json` gives its answer, and its planted error fails.
-- [ ] With a radius of 15 mm, the facet error of 0.018 mm is not in the answer.
+- [x] Each case of this row in `round.json` and `not-verified.json` gives its answer, and its planted error fails.
+- [x] With a radius of 15 mm, the facet error of 0.018 mm is not in the answer.
+
+## Outcome
+
+`CheckFits` gives the gap and the word of a hole and its shaft with the radius of their steps. "Good" also needs that no step hides a part behind the
+facets of the hole. The author of the project sees three choices in `docs/fr/choix-faits-sans-toi.md`.
+
+## Method
+
+The cases were written before the code, and no case changed. Twenty-five planted faults of the code made a test fail, and each case refuses the answer of
+its planted error. The first run of these faults read the wrong output and found nothing. It was no proof, so the run was made again.
+
+Mechanical: the radius, the common axis and the whole turn. Judgement: the steps that can hide a part, and the word "not verified" when one does.
+
+Weakest: `HiddenParts`. It knows the steps of today. A new step that makes a shape in another way must be read there.
+
+Self-review: another agent read the diff and calculated FIT-13, FIT-16 and FIT-34 by itself; the numbers agree. It found 3 critical, 3 high and 3 medium
+findings. A second look at the correction found one more critical and two high findings. Each one is corrected with a test. It accepts item 8 of ADR-0299.
+It accepts the code on the condition that its three last forms are "not verified", each with a test. This is so. There was no third look.
 
 ## Progress
 
@@ -73,3 +91,4 @@ the circle, which is as large as a fine gap.
 - 2026-12-25: the review found four ways to a false good word and two wrong refusals. The class `HiddenParts` and the walls correct them, each with a test.
 - 2026-12-25: the second look accepted item 8 of ADR-0299 and found three more ways to a false good word. They are the arc of a sketch, a cut in
   the tool of a tool, and a tool that has the hole of another body beside it. Each one has its correction and its test.
+- 2026-12-25: the planted faults, the ledger, the roadmap and the pages of the owner. Done at v0.668.

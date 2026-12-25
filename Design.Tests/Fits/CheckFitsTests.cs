@@ -10,7 +10,8 @@ using Design.Tests.Queries.PlantedFaults;
 
 namespace Design.Tests.Fits;
 
-// ADR-0299 items 3 to 7 (row B1.2, TASK-0660): the gap and the word of each function between flat faces. RoundFitsTests has the round faces. The expected answers are the files of
+// ADR-0299 items 3 to 7 (row B1.2, TASK-0660): the gap and the word of each function between flat faces. RoundFitsTests has the
+// round faces. The expected answers are the files of
 // Design.Tests/Fits/Cases, written before the code. ADR-0299 names this file in enforced-by.
 public sealed class CheckFitsTests
 {
