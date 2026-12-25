@@ -52,11 +52,11 @@ Before "pas vérifié", the developer must try a low and a high value. Wear, cre
 
 ## 4. Data
 
-Each new field is optional. One ADR for each commit that changes `Engine.Contracts`.
+Each new field is optional. One ADR for each commit that changes `Design.Contracts`.
 
 ### 4.1 Sheets
 
-One small JSON file for each family, in `Engine.Values/Library/fastener/` and `Engine.Values/Library/tool/`. [R: JSON, so another program and the person can add one.]
+One small JSON file for each family, in `Design.Values/Library/fastener/` and `Design.Values/Library/tool/`. [R: JSON, so another program and the person can add one.]
 
 Header: the fields of `DataSheetRecord` (`registry.md` 3.3): id, family, standard, edition, readOn, link, licence. Each value has min, max and one of the states of `registry.md` 3.1. In this section:
 - `standard`: read in the standard or its free sample, or two independent tables that agree ("two tables" is written beside it);
@@ -106,7 +106,7 @@ Length limits (`standard`): 6: 5.76–6.24; 8: 7.71–8.29; 10: 9.71–10.29; 12
 
 **ISO 2338 pins (`standard`, sample of 1997)**: diameter m6 or h8. Chamfer 0.5, 0.63, 0.8, 1.2, 1.6, 2, 2.5 for 3, 4, 5, 6, 8, 10, 12. Length ±0.25 up to 10, ±0.5 up to 50, ±0.75 up to 200. Limits of m6: `faits-a-confirmer` 3.1, row 23.
 
-### 4.2 HardwareRecord (`Engine.Contracts/Fasteners/HardwareRecord.cs`)
+### 4.2 HardwareRecord (`Design.Contracts/Fasteners/HardwareRecord.cs`)
 
 Id; Kind (screw, nut, washer, insert, pin, bearing; row B15.8 adds `wood-screw` and `dowel`); SheetId; Size; Length (optional); BodyId; Hole and Seat (`DatumReference`, as in `ScrewRecord`); Offset along the axis; TurnX, TurnY, TurnZ (the direction of one hexagon corner in the frame of the body, never an angle); Flip.
 
@@ -152,12 +152,12 @@ One file with the document and `assets/<sha256>`. [R] It is a ZIP file with no c
 
 **A fixing is a group of steps, not one large command.** [R] Order: CutForHardware on the head part, CutForHardware on the holding part, one AddHardware for each piece, AddFastening (record only). `DocumentSession.ApplyGroup` applies all or none, and one Undo reverses all (ADR-0188 items 3 and 5). Reason: a command that consumes two bodies and makes two would break the present code. `CommandBus.cs:424-431` gives each new body the origin of the first consumed body, and `KernelProjection.End` gives one result for each consuming command.
 
-- CutForHardware works as `Hole` does (`Engine.Core/Commands/HoleCommandHandler.cs`): one body in, one body out, name, place and role kept. Its form is a list of coaxial steps, each round or hexagonal, with a diameter or flats, a start and an end. So one command makes clearance, head seat, nut pocket, insert hole and bearing seat.
+- CutForHardware works as `Hole` does (`Design.Core/Commands/HoleCommandHandler.cs`): one body in, one body out, name, place and role kept. Its form is a list of coaxial steps, each round or hexagonal, with a diameter or flats, a start and an end. So one command makes clearance, head seat, nut pocket, insert hole and bearing seat.
 - A nut pocket that opens on the side is the same form plus a straight slot.
-- SetCutForHardware rebuilds in the way of SetBoxSize (`Engine.Core/Commands/PrimitiveSize.cs`, `Regeneration.Run`). A rebuild that fails keeps the last good shape, shows the fault and gives "pas vérifié".
+- SetCutForHardware rebuilds in the way of SetBoxSize (`Design.Core/Commands/PrimitiveSize.cs`, `Regeneration.Run`). A rebuild that fails keeps the last good shape, shows the fault and gives "pas vérifié".
 - When the Document does not have the sheet, the same group starts with one `AddDataSheet` (at most 64 KiB, `registry.md` section 1 item 4). AddHardware then names it by `SheetId`. It never carries the text of a sheet.
 
-**Queries.** GetLibrary, GetHardware, GetFastenings, GetShoppingList. CheckScrews gains engagementLow, engagementHigh, needed, rule, holdLowN, holdHighN, weakest, askedN, safeTorque, skipped. CheckAssemblyOrder keeps complete, steps and stuck, and gains verdict, base, baseBy, groups, segments, poseMoves, leastGap, freeWidth, effort, reasons, tool, proof (closedCavity, enclosed, none), notVerified, stamp. `complete` becomes false when a group holds a stuck part: this is a new meaning, so its ADR says it. CheckAssemblyPlan checks a given plan with no search. CheckToolAccess gains the tool sheet, the step, the free sector and the obstacle. CheckFalls is new. Update `Engine.Tests/Queries/QueryResultShapeTests.cs`.
+**Queries.** GetLibrary, GetHardware, GetFastenings, GetShoppingList. CheckScrews gains engagementLow, engagementHigh, needed, rule, holdLowN, holdHighN, weakest, askedN, safeTorque, skipped. CheckAssemblyOrder keeps complete, steps and stuck, and gains verdict, base, baseBy, groups, segments, poseMoves, leastGap, freeWidth, effort, reasons, tool, proof (closedCavity, enclosed, none), notVerified, stamp. `complete` becomes false when a group holds a stuck part: this is a new meaning, so its ADR says it. CheckAssemblyPlan checks a given plan with no search. CheckToolAccess gains the tool sheet, the step, the free sector and the obstacle. CheckFalls is new. Update `Design.Tests/Queries/QueryResultShapeTests.cs`.
 
 **Codes** to register in `docs/diagnostics.md`: E-HARDWARE-ID-IN-USE, -NOT-FOUND, -INVALID; E-CUT-INVALID, E-CUT-NOT-FOUND; E-FASTENING-ID-IN-USE, -NOT-FOUND, -INVALID; E-PLAN-ID-IN-USE, -NOT-FOUND, -INVALID; E-CHECK-TOOL-INVALID. A bad sheet gives the codes `E-DATA-...` of row B2.1. The prefix E-SHEET is taken by the drawing sheet.
 
@@ -218,7 +218,7 @@ Low = the smallest of all modes. High = the smallest of the modes that free the 
 
 ### 6.4 Order
 
-Block `Engine.AssemblyPlanning` [R: name]. It references `Engine.Kernel` for exact fractions and `Engine.Values` for the states of a value, and nothing else (`registry.md` section 2). It receives the answers of a pair through the interface `IPairMotion` (stop, free intervals, turn stop, distance). `Engine.Core` implements it with `ExactSweep`, `PrismPassage` and the travel check. The handler stays in `Engine.Core/Queries/`.
+Block `Design.AssemblyPlanning` [R: name]. It references `Design.Kernel` for exact fractions and `Design.Values` for the states of a value, and nothing else (`registry.md` section 2). It receives the answers of a pair through the interface `IPairMotion` (stop, free intervals, turn stop, distance). `Design.Core` implements it with `ExactSweep`, `PrismPassage` and the travel check. The handler stays in `Design.Core/Queries/`.
 
 1. Take apart, then read in reverse. Judge clip, press, thread and glue as an insertion.
 2. Base: declared by the person, else proposed with "proposé par l'app" (largest volume; a tie goes to the first in the log). It never moves.
@@ -284,7 +284,7 @@ No total score. A list of counted reasons:
 
 ### 6.13 Clip and press
 
-- Clip and catch: call the functions of `Engine.Mechanics` (row S1.3). The side arms of box 1 use the law of objects.md section 3.3. A clip on a thick wall uses the clip law of `resistance`. There is no own formula here. The planning block does not reference `Engine.Mechanics`: `Engine.Core` (`CheckAssemblyOrderQueryHandler.cs`) calls it and gives the push, the bend and the hold to the block through `IPairMotion`. Overlap is excused only at the bump and only up to the calculated bend. Box 1: hold at least 0.498 N printed full and 0.188 N with a filling that is not known, opening at most 12.41 N, stretch at most 0.453 % (objects.md section 3).
+- Clip and catch: call the functions of `Design.Mechanics` (row S1.3). The side arms of box 1 use the law of objects.md section 3.3. A clip on a thick wall uses the clip law of `resistance`. There is no own formula here. The planning block does not reference `Design.Mechanics`: `Design.Core` (`CheckAssemblyOrderQueryHandler.cs`) calls it and gives the push, the bend and the hold to the block through `IPairMotion`. Overlap is excused only at the bump and only up to the calculated bend. Box 1: hold at least 0.498 N printed full and 0.188 N with a filling that is not known, opening at most 12.41 N, stretch at most 0.453 % (objects.md section 3).
 - Press: p = δE / (d (k + ν)), F = μ p π d L. Pin 3 in a ring of 8, 8 long, tightness 0 to 0.012: 0 to 191.3 N, "ça dépend du serrage obtenu". The friction of steel on PLA was not found; the PLA on PLA range is used and shown as an assumption.
 
 ## 7. Screens
@@ -372,8 +372,8 @@ Smallest useful set: B11.2 to B11.5, B11.8, B11.9, B11.12, B11.13, B11.17. Cut f
 
 ## 13. Rules and tests to change
 
-- `DependencyDirectionGateTests.cs:1214-1219`: Engine.Core may also reference Engine.AssemblyPlanning. P0.280 already amended ADR-0058 item 1.
-- Fixed lists: `DeterminismCallGateTests.cs:41-42`, `DocumentWriteGateTests.cs:43-44`, `Engine.Tests/Governance/BuiltAssemblyReferenceTests.cs`, `eng/android/check-platforms.js`.
+- `DependencyDirectionGateTests.cs:1214-1219`: Design.Core may also reference Design.AssemblyPlanning. P0.280 already amended ADR-0058 item 1.
+- Fixed lists: `DeterminismCallGateTests.cs:41-42`, `DocumentWriteGateTests.cs:43-44`, `Design.Tests/Governance/BuiltAssemblyReferenceTests.cs`, `eng/android/check-platforms.js`.
 - ADR-0200 (order), ADR-0255 (screws as data), ADR-0256 (screw check), ADR-0264 (tool), ADR-0283 (passage), ADR-0197 (roles), ADR-0044 (STL outside the file), ADR-0207 (own simulation, answered by Q66 and written by W0a).
 - `CheckAssemblyOrderTests.cs`: three expected answers change. Plate and block with zero gap (:97-112): same steps, verdict pas vérifié. Block in a closed void in one group (:114-140): refusé, closedCavity. Pin in its hole (:187-210): the base is the plate. Write the reason in the ledger.
 - The review gate counts B and S after W0b.
@@ -442,28 +442,28 @@ Not opened again: [second insert study](https://www.mdpi.com/2504-4494/7/1/42) (
 
 # PACKAGES
 1. B11.0 Answers and faults. Record Q64 to Q74 as they touch this milestone and the false 'bon' of section 9. Files: docs only. Needs: W0a, W0b, W0c, milestone 7. Proof: `eng/repo-gates` passes; a fresh agent names B11.1 from the repository only.
-2. B11.1 Measure the work. Count and time the order check on box 1, hinge box, clamp, rail and a rounded box; median of five, PC and phone. Files: Engine.Tests/Queries/AssemblyOrderWorkTests.cs (new; PairCheckWorkTests.cs exists already and stays), eng/scenario-run, a table in docs. Needs: 5a. Proof: the table exists, with one number for the limit that ends in 10 s on the phone.
-3. B11.2 Families `fastener` and `tool` of Engine.Values/Library: reader, self-check, the sheets of section 4.1. The value, the project and the store of sheets come from P0.280 and B2.1. Files: Engine.Values, DependencyDirectionGateTests, DeterminismCallGateTests, BuiltAssemblyReferenceTests, DocumentWriteGateTests, eng/android/check-platforms.js, THIRD-PARTY-NOTICES.md, one ADR. Needs: B11.0. Proof: each value of the tables read back; five planted bad sheets refused with their line.
-4. B11.3 Real sizes in CheckScrews: largest head, bearing faces, length limits, counterbore not counted, head as a volume, list skipped. Files: Engine.Core/Fasteners/ScrewTable.cs, Engine.Core/Queries/CheckScrewsQueryHandler.cs, tests, ADR that amends 0256. Needs: B11.2. Proof: C14, C15, C25 with their plants.
-5. B11.4 Hardware as data: HardwareRecord, the used DataSheetRecord, AddHardware, SetHardware, RemoveHardware, GetHardware, GetLibrary, role bought, events, Undo, save and open. The sheets come by AddDataSheet of B2.1. Files: Engine.Contracts/Fasteners, Engine.Contracts/BodyRecord.cs, Engine.Core/Commands, Engine.Core/Hosting/HandlerCatalog.cs, Engine.Core/Persistence/DocumentFile.cs, docs/diagnostics.md, one ADR. Needs: B11.2. Proof: replay equal; an old file with AddScrew opens and counts its screws; a newer sheet does not change an old project.
-6. B11.5 Hold: the six modes, low and high, weakest, asked force, safe torque. Files: Engine.Core/Fasteners/ScrewHold.cs (new), CheckScrewsQueryHandler.cs, tests, one ADR. Needs: B11.3, material sheets of milestone 7. Proof: C16 to C19 and C33 with their plants.
-7. B11.6 Fixing as a group: CutForHardware with round steps, SetCutForHardware, AddFastening, SetFastening, RemoveFastening, GetFastenings; kinds direct and through. Files: Engine.Contracts/Fasteners, Engine.Core/Commands, Engine.Core/Features/{Regeneration,KernelProjection,FeatureList}.cs, diagnostics, one ADR. Needs: B11.4. Proof: C34; a size change of the lid moves the fixing; no half fixing after a refusal.
+2. B11.1 Measure the work. Count and time the order check on box 1, hinge box, clamp, rail and a rounded box; median of five, PC and phone. Files: Design.Tests/Queries/AssemblyOrderWorkTests.cs (new; PairCheckWorkTests.cs exists already and stays), eng/scenario-run, a table in docs. Needs: 5a. Proof: the table exists, with one number for the limit that ends in 10 s on the phone.
+3. B11.2 Families `fastener` and `tool` of Design.Values/Library: reader, self-check, the sheets of section 4.1. The value, the project and the store of sheets come from P0.280 and B2.1. Files: Design.Values, DependencyDirectionGateTests, DeterminismCallGateTests, BuiltAssemblyReferenceTests, DocumentWriteGateTests, eng/android/check-platforms.js, THIRD-PARTY-NOTICES.md, one ADR. Needs: B11.0. Proof: each value of the tables read back; five planted bad sheets refused with their line.
+4. B11.3 Real sizes in CheckScrews: largest head, bearing faces, length limits, counterbore not counted, head as a volume, list skipped. Files: Design.Core/Fasteners/ScrewTable.cs, Design.Core/Queries/CheckScrewsQueryHandler.cs, tests, ADR that amends 0256. Needs: B11.2. Proof: C14, C15, C25 with their plants.
+5. B11.4 Hardware as data: HardwareRecord, the used DataSheetRecord, AddHardware, SetHardware, RemoveHardware, GetHardware, GetLibrary, role bought, events, Undo, save and open. The sheets come by AddDataSheet of B2.1. Files: Design.Contracts/Fasteners, Design.Contracts/BodyRecord.cs, Design.Core/Commands, Design.Core/Hosting/HandlerCatalog.cs, Design.Core/Persistence/DocumentFile.cs, docs/diagnostics.md, one ADR. Needs: B11.2. Proof: replay equal; an old file with AddScrew opens and counts its screws; a newer sheet does not change an old project.
+6. B11.5 Hold: the six modes, low and high, weakest, asked force, safe torque. Files: Design.Core/Fasteners/ScrewHold.cs (new), CheckScrewsQueryHandler.cs, tests, one ADR. Needs: B11.3, material sheets of milestone 7. Proof: C16 to C19 and C33 with their plants.
+7. B11.6 Fixing as a group: CutForHardware with round steps, SetCutForHardware, AddFastening, SetFastening, RemoveFastening, GetFastenings; kinds direct and through. Files: Design.Contracts/Fasteners, Design.Core/Commands, Design.Core/Features/{Regeneration,KernelProjection,FeatureList}.cs, diagnostics, one ADR. Needs: B11.4. Proof: C34; a size change of the lid moves the fixing; no half fixing after a refusal.
 8. B11.7 Hexagonal steps and side slot: nut pocket, insert hole, bearing seat with two shoulders, pin hole pressed or sliding. Files: as B11.6. Needs: B11.6, 'bloquer la rotation' of milestone 7. Proof: C13; bearing 608 with shoulders 9.9, 10.3, 11 and 12.5 gives refusé, bon, ça dépend, refusé.
-9. B11.8 List to buy: exact count through groups, instances and patterns, missing pieces, bought bodies, CSV. Files: Engine.Core/Queries/GetShoppingListQueryHandler.cs, tests, one ADR (amends ADR-0262, 0263 and 0267: the hardware of each copy counts). Needs: B11.4. Proof: C24.
-10. B11.9 Block Engine.AssemblyPlanning: IPairMotion, base, graph for each direction, groups, order inside a group, verdict words. Files: new project and the fixed lists of B11.2, CheckAssemblyOrderQueryHandler.cs, CheckAssemblyOrderTests.cs, QueryResultShapeTests.cs, ADR that amends 0200. Needs: B11.1. Proof: C3, C4; the three changed answers have their reason in the ledger.
-11. B11.10 Oblique directions from faces, edges and holes, and two moves. Files: Engine.Core/Queries/{ExactSweep,TwoMoves}.cs, planning block, tests. Needs: B11.9. Proof: C1, C10, and one round nut and one rounded block beside the boxes.
+9. B11.8 List to buy: exact count through groups, instances and patterns, missing pieces, bought bodies, CSV. Files: Design.Core/Queries/GetShoppingListQueryHandler.cs, tests, one ADR (amends ADR-0262, 0263 and 0267: the hardware of each copy counts). Needs: B11.4. Proof: C24.
+10. B11.9 Block Design.AssemblyPlanning: IPairMotion, base, graph for each direction, groups, order inside a group, verdict words. Files: new project and the fixed lists of B11.2, CheckAssemblyOrderQueryHandler.cs, CheckAssemblyOrderTests.cs, QueryResultShapeTests.cs, ADR that amends 0200. Needs: B11.1. Proof: C3, C4; the three changed answers have their reason in the ledger.
+11. B11.10 Oblique directions from faces, edges and holes, and two moves. Files: Design.Core/Queries/{ExactSweep,TwoMoves}.cs, planning block, tests. Needs: B11.9. Proof: C1, C10, and one round nut and one rounded block beside the boxes.
 12. B11.11 Joint positions with the checked movement between them, turn, screw movement. Files: planning block, TravelCells.cs, CheckTravelQueryHandler.cs shared parts, tests. Needs: B11.10, B5.11. Proof: C2, C11, C12.
-13. B11.12 Zero gap and proofs: normals, exact simplex, reachable box, closed cavity, worst sizes. Files: planning block, Engine.Core/Queries, tests, one ADR. Needs: B11.9, functions of milestone 2. Proof: C5 to C9 with exact fractions; the simplex gives the same result on the three systems of the pipeline (Windows, Linux, macOS). Android: at B11.22, the row that changes the probe.
+13. B11.12 Zero gap and proofs: normals, exact simplex, reachable box, closed cavity, worst sizes. Files: planning block, Design.Core/Queries, tests, one ADR. Needs: B11.9, functions of milestone 2. Proof: C5 to C9 with exact fractions; the simplex gives the same result on the three systems of the pipeline (Windows, Linux, macOS). Android: at B11.22, the row that changes the probe.
 14. B11.13 Hardware and STL files in the order, notVerified, stamp and périmé. Files: CheckAssemblyOrderQueryHandler.cs, PrismPassage.cs (round in round), tests, ADR that amends 0200 and 0283. Needs: B11.4, B11.9. Proof: C23, C28; no bon while notVerified has a line.
 15. B11.14 Tool and hand: stepped volumes, fit with the head, step by step, free sector. Files: CheckToolAccessQueryHandler.cs, tests, ADR that amends 0264. Needs: B11.13. Proof: C22, C23.
-16. B11.15 Effort, weight and what falls: reasons, hands, gestures, CheckFalls. Files: Engine.Core/Queries/{Effort,CheckFallsQueryHandler}.cs, HandlerCatalog.cs, tests, one ADR. Needs: B11.13, the catch of milestone 5. Proof: C27, C31, C32.
-17. B11.16 Clip and press as steps, with the permitted overlap. Files: planning block (IPairMotion), Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs (it calls the functions of Engine.Mechanics), tests. Needs: B11.15, S1.3. Proof: C20, C21.
-18. B11.17 Plan of the person: AssemblyPlanRecord, four commands, CheckAssemblyPlan, any number of segments. The four commands are AddAssemblyPlan, SetAssemblyPlan, SetAssemblyStep and RemoveAssemblyPlan. Files: Engine.Contracts/Assembly, Engine.Core/Commands, Queries, DocumentFile.cs, diagnostics, one ADR. Needs: B11.9. Proof: the clamp written by hand is accepted; the same plan with two steps exchanged is refused at the right step.
-19. B11.18 Windows Fixer, Catalogue, Liste d'achat. Files: 3DEngine.App/Ui/DesktopUi.{Screws,Card,Ring,Command,Values}.cs, new DesktopUi.Fasten.cs, Window/WindowAction.cs (before P0.289: Ui/PanelAction.cs), ScrewMarks.cs, text file in French. Needs: B11.5 to B11.8, W5. Proof: each text of section 7 seen in an image test, PC and 360 x 640; the card never covers the named part; whole path by command line too.
-20. B11.19 Window Montage and player: previous, play, next, checked movements only, dashed when not checked, 'Détail'. Files: DesktopUi.Assembly.cs (new), SceneRenderer.cs. Needs: B11.13, B11.17, B11.18. Proof: the shown place at each step equals the plan to 0.001; Arrêter works during a long calculation.
-21. B11.20 Exploded view and instructions: one step for one picture, A4 PDF and SVG. Files: 3DEngine.App/SheetPage.cs, Engine.Core/Export/{PdfExport,SvgExport}.cs, Engine.Core/Drawing, one ADR. Needs: B11.19. Proof: 3 steps for the clamp, list to buy on the first page, same bytes on each system.
-22. B11.21 Complete project with its STL files: the ZIP writer of row B7.6, .NET reader, limits, phone share. Files: Engine.Core/Persistence, Engine.Core/Assets/AssetStore.cs, 3DEngine.App/{ProjectFiles,PhoneFiles}.cs, ADR that amends 0044. Needs: B7.6. Proof: same bytes on the three systems of the pipeline (Windows, Linux, macOS), and on Android at B11.22; C35 with its plants.
-23. B11.22 Proof of the milestone. All cases C1 to C35, the good clamp and its planted faults, five test objects, PC and phone, determinism probe changed one time. Files: Engine.Tests/Scenarios, docs. Needs: all. Proof: no false bon, no false refusé, each 'pas vérifié' names its reason; the instructions of the clamp are ready to share.
+16. B11.15 Effort, weight and what falls: reasons, hands, gestures, CheckFalls. Files: Design.Core/Queries/{Effort,CheckFallsQueryHandler}.cs, HandlerCatalog.cs, tests, one ADR. Needs: B11.13, the catch of milestone 5. Proof: C27, C31, C32.
+17. B11.16 Clip and press as steps, with the permitted overlap. Files: planning block (IPairMotion), Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs (it calls the functions of Design.Mechanics), tests. Needs: B11.15, S1.3. Proof: C20, C21.
+18. B11.17 Plan of the person: AssemblyPlanRecord, four commands, CheckAssemblyPlan, any number of segments. The four commands are AddAssemblyPlan, SetAssemblyPlan, SetAssemblyStep and RemoveAssemblyPlan. Files: Design.Contracts/Assembly, Design.Core/Commands, Queries, DocumentFile.cs, diagnostics, one ADR. Needs: B11.9. Proof: the clamp written by hand is accepted; the same plan with two steps exchanged is refused at the right step.
+19. B11.18 Windows Fixer, Catalogue, Liste d'achat. Files: Client.App/Ui/WindowUi.{Screws,Card,Ring,Command,Values}.cs, new WindowUi.Fasten.cs, Window/WindowAction.cs (before P0.289: Ui/PanelAction.cs), ScrewMarks.cs, text file in French. Needs: B11.5 to B11.8, W5. Proof: each text of section 7 seen in an image test, PC and 360 x 640; the card never covers the named part; whole path by command line too.
+20. B11.19 Window Montage and player: previous, play, next, checked movements only, dashed when not checked, 'Détail'. Files: WindowUi.Assembly.cs (new), SceneRenderer.cs. Needs: B11.13, B11.17, B11.18. Proof: the shown place at each step equals the plan to 0.001; Arrêter works during a long calculation.
+21. B11.20 Exploded view and instructions: one step for one picture, A4 PDF and SVG. Files: Client.App/SheetPage.cs, Design.Core/Export/{PdfExport,SvgExport}.cs, Design.Core/Drawing, one ADR. Needs: B11.19. Proof: 3 steps for the clamp, list to buy on the first page, same bytes on each system.
+22. B11.21 Complete project with its STL files: the ZIP writer of row B7.6, .NET reader, limits, phone share. Files: Design.Core/Persistence, Design.Core/Assets/AssetStore.cs, Client.App/{ProjectFiles,PhoneFiles}.cs, ADR that amends 0044. Needs: B7.6. Proof: same bytes on the three systems of the pipeline (Windows, Linux, macOS), and on Android at B11.22; C35 with its plants.
+23. B11.22 Proof of the milestone. All cases C1 to C35, the good clamp and its planted faults, five test objects, PC and phone, determinism probe changed one time. Files: Design.Tests/Scenarios, docs. Needs: all. Proof: no false bon, no false refusé, each 'pas vérifié' names its reason; the instructions of the clamp are ready to share.
 24. ARM.1 (later) The arm on the screen: gripper volume, reach, load, place error, answer for each step. Needs: B11.22 and track S. Proof: C30.
 25. ARM.2 (later) Two arms or a turning tool for a screw step. Needs: ARM.1. A purchase is a question for him on that day.
 
@@ -478,15 +478,15 @@ Not opened again: [second insert study](https://www.mdpi.com/2504-4494/7/1/42) (
 - docs/adr/0262-an-instance-of-a-body.md:52, docs/adr/0263-a-pattern-of-a-body.md:37 and docs/adr/0267-the-bookcase-scenario.md, 'A copy of a pattern is a body with no screw': the list to buy and the order must count the hardware of each copy.
 - docs/adr/0264-the-access-of-a-tool.md:34 (item 1, one cylinder), :39 (item 2, meshes skipped) and :44 (item 3, the state is a pose; add a step of the plan).
 - docs/adr/0283-a-prism-in-a-passage-before-the-sweeps.md:42 and :45: add the 'round in round' rule beside it.
-- docs/adr/0197-the-role-of-a-body-and-the-print-export.md:50, item 1, and Engine.Contracts/BodyRecord.cs:49 (Roles): add the role 'bought'.
+- docs/adr/0197-the-role-of-a-body-and-the-print-export.md:50, item 1, and Design.Contracts/BodyRecord.cs:49 (Roles): add the role 'bought'.
 - docs/adr/0044-asset-store.md:52, item 6: a document file does not carry its assets; add the form that carries them.
-- docs/adr/0058-*.md, item 1 ("The reference"), and Engine.Tests/Governance/DependencyDirectionGateTests.cs:1214-1219 (Engine.Core references only two projects): add Engine.AssemblyPlanning; the block list near :1259 needs their class.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42, Engine.Tests/Hosting/DocumentWriteGateTests.cs:43-44, BuiltAssemblyReferenceTests.cs:45 and :53, eng/android/check-platforms.js:26: fixed lists of projects or records that must learn the new ones.
+- docs/adr/0058-*.md, item 1 ("The reference"), and Design.Tests/Governance/DependencyDirectionGateTests.cs:1214-1219 (Design.Core references only two projects): add Design.AssemblyPlanning; the block list near :1259 needs their class.
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42, Design.Tests/Hosting/DocumentWriteGateTests.cs:43-44, BuiltAssemblyReferenceTests.cs:45 and :53, eng/android/check-platforms.js:26: fixed lists of projects or records that must learn the new ones.
 - docs/limits.md, table "Opened since 2026-12-22", line "Our own simulation": his answer 66 is there. The old lines 197 to 273 of the charter do not exist any more (v0.623). No row of this milestone changes the charter.
-- Engine.Core/Queries/ExactSweep.cs:15, SweepLimit 100,000: change only with the measure of B11.1.
-- Engine.Tests/Queries/CheckAssemblyOrderTests.cs:97-112 (zero gap complete), :114-140 (sealed block complete in a group), :187-210 (round pin stuck at 0): the three expected answers change; write why in the ledger.
+- Design.Core/Queries/ExactSweep.cs:15, SweepLimit 100,000: change only with the measure of B11.1.
+- Design.Tests/Queries/CheckAssemblyOrderTests.cs:97-112 (zero gap complete), :114-140 (sealed block complete in a group), :187-210 (round pin stuck at 0): the three expected answers change; write why in the ledger.
 - docs/diagnostics.md:115-121 and :141-143: add the new codes; do not change the old meanings.
-- Engine.Tests/Governance/CodebaseReviewGateTests.cs, expression `ProductPhase`: no change; plan one codebase review inside the 22 packages.
+- Design.Tests/Governance/CodebaseReviewGateTests.cs, expression `ProductPhase`: no change; plan one codebase review inside the 22 packages.
 - docs/roadmap.md, section "Order": add the rows of track B for milestone 11; today it has no pending row for the assembly.
 - Plan file sim.md:139 ('Un clip restera pas vérifié'): replaced by his answer 70. The clip is calculated; wear is in the line « Pas compté ».
 
@@ -518,12 +518,12 @@ Not opened again: [second insert study](https://www.mdpi.com/2504-4494/7/1/42) (
 - Other assembly planners, for ideas only, no code copied: ASAP https://arxiv.org/abs/2309.16909 (MIT), Assemble Them All https://arxiv.org/abs/2211.03977 (code MIT, part of the data not commercial), Fabrica https://arxiv.org/abs/2506.05168. Extract.
 - Assembly instructions, one step on one picture: Agrawala and others 2003, https://graphics.stanford.edu/papers/assembly_instructions. Extract.
 - Small open arm, about 7 mm of place error before correction and under 1 mm after: earlier research of this plan. Extract.
-- The order has six directions, groups with no order inside, meshes refused: Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs:41-42, :112, :164, and docs/adr/0200-*.md:45-72. Read.
-- A sweep along any rational direction exists: Engine.Core/Queries/ExactSweep.cs:15-75. Read.
-- The safe turn and the box tree exist: Engine.Core/Queries/CheckTravelQueryHandler.cs. Read.
-- A screw passes with any hold above zero, meshes skipped silently: Engine.Core/Queries/CheckScrewsQueryHandler.cs:87-121, docs/adr/0256-*.md:52. Read.
-- The tool is one cylinder and meshes are skipped silently: Engine.Core/Queries/CheckToolAccessQueryHandler.cs:81-118, docs/adr/0264-*.md:34. Read.
-- The table holds the smooth head only: Engine.Core/Fasteners/ScrewTable.cs, docs/adr/0255-*.md:63-67. Read.
+- The order has six directions, groups with no order inside, meshes refused: Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs:41-42, :112, :164, and docs/adr/0200-*.md:45-72. Read.
+- A sweep along any rational direction exists: Design.Core/Queries/ExactSweep.cs:15-75. Read.
+- The safe turn and the box tree exist: Design.Core/Queries/CheckTravelQueryHandler.cs. Read.
+- A screw passes with any hold above zero, meshes skipped silently: Design.Core/Queries/CheckScrewsQueryHandler.cs:87-121, docs/adr/0256-*.md:52. Read.
+- The tool is one cylinder and meshes are skipped silently: Design.Core/Queries/CheckToolAccessQueryHandler.cs:81-118, docs/adr/0264-*.md:34. Read.
+- The table holds the smooth head only: Design.Core/Fasteners/ScrewTable.cs, docs/adr/0255-*.md:63-67. Read.
 - A project file does not carry its STL files: docs/adr/0044-asset-store.md:52-54. Read.
 - All numbers of the cases: Node.js scripts plan.js, enclose.js, enclose2.js, numbers.js, more.js and last.js in the planning folder work/asm, not part of the repository. Calculated and run on this PC.
 

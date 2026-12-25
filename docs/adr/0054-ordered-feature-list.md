@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0039']
 amended-by: ['0055', '0245', '0246']
 affects:
-  - Engine.Core/Features/**
-  - Engine.Core/Queries/GetFeaturesQuery.cs
-  - Engine.Core/Queries/GetFeaturesQueryHandler.cs
-enforced-by: Engine.Tests/Features/FeatureListTests.cs (TASK-0173 creates it)
+  - Design.Core/Features/**
+  - Design.Core/Queries/GetFeaturesQuery.cs
+  - Design.Core/Queries/GetFeaturesQueryHandler.cs
+enforced-by: Design.Tests/Features/FeatureListTests.cs (TASK-0173 creates it)
 ---
 
 # ADR-0054 — The ordered feature list, a fold of the log
@@ -42,7 +42,7 @@ same day, each with the recommended answer:
 
 ## Decision
 
-1. **The fold.** `FeatureList` in `Engine.Core/Features/` applies each entry of the log one time, in the order of the
+1. **The fold.** `FeatureList` in `Design.Core/Features/` applies each entry of the log one time, in the order of the
    log, as `StepHistory` does: an Undo moves the last step in effect to the undone list and removes what the step gave;
    a Redo applies that step again; each other entry is a new step and clears the undone list. `FeatureList.Of(document)`
    advances the list of a Document to the end of its log, inside the serial boundary of the session. The list holds no
@@ -54,7 +54,7 @@ same day, each with the recommended answer:
 3. **The states (Q of the states).** A body that a feature in effect consumes is `consumed`, with that feature. A live
    body with a fault is `failed`. A datum with a fault, and a sketch with a reference that has a fault, are
    `unresolved`. Each other feature is `correct`. A failed or an unresolved feature gives its fault (code and message).
-   The faults stay in `BodyRecord`, `DatumRecord` and `SketchReference`, so `Engine.Contracts` does not change. No command
+   The faults stay in `BodyRecord`, `DatumRecord` and `SketchReference`, so `Design.Contracts` does not change. No command
    suppresses a feature.
 4. **The readers (amends ADR-0039 item 1).** The engine reads the steps in effect, the creator, the consumer and the
    place of a handle, the distance in effect of an extrude and the identifiers of the log from the list. `FeatureGraph`

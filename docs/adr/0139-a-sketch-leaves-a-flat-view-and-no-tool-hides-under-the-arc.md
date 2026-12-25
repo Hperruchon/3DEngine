@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0136', '0137']
 amended-by: ['0152']
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.Core/Sketching/SketchCamera.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.Tests/FlatViewTests.cs
-  - 3DEngine.ImageTests/ProposalPlaceTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalPlaceTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.Core/Sketching/SketchCamera.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.Core.Tests/FlatViewTests.cs
+  - Client.App.Tests/ProposalPlaceTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Client.App.Tests/ProposalPlaceTests.cs
 ---
 
 # ADR-0139 — A sketch leaves a flat view, and a tool under an end of the arc of a proposal hides while the proposal waits

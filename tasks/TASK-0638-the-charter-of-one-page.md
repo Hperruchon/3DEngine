@@ -16,8 +16,8 @@ writes:
   modify:
     - tasks/TASK-0638-the-charter-of-one-page.md
     - CLAUDE.md
-    - Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
-    - Engine.Tests/Governance/SupportedPlatformsGateTests.cs
+    - Design.Tests/Governance/ObjectiveReferenceGateTests.cs
+    - Design.Tests/Governance/SupportedPlatformsGateTests.cs
     - README.md
     - docs/CHARTER.md
     - docs/CURRENT-STATE.md
@@ -36,14 +36,14 @@ writes:
     - docs/templates.md
     - eng/test-floor.txt
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - Engine.Kernel/**
-    - 3DEngine/**
-    - 3DEngine.App/**
-    - 3DEngine.Core/**
-    - 3DEngine.Vulkan/**
-    - 3DEngine.Android/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Design.Kernel/**
+    - Client.Desktop/**
+    - Client.App/**
+    - Client.Core/**
+    - Client.Vulkan/**
+    - Client.Android/**
 ---
 
 # TASK-0638 — The new charter of one page is in force, with its limits and the table of the old numbers
@@ -88,7 +88,7 @@ See the ledger entry v0.623.
 A script compares the French page with the validated text and the list of the changes, word for word. The words are equal. The
 English text and the table of the old numbers come from a read of each line of the old charter.
 
-The numbers of the commands and the queries come from `HandlerCatalog` and from the commands that `3DEngine.App` makes: 45 of 69
+The numbers of the commands and the queries come from `HandlerCatalog` and from the commands that `Client.App` makes: 45 of 69
 and 13 of 33.
 
 Eighteen violations were planted, one at a time, and `eng/repo-gates` ran after each one. Each file then got its saved text back, and

@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0026']
 amended-by: ['0029', '0061', '0072', '0091', '0175']
 affects:
-  - 3DEngine.App/Ui/**
-  - 3DEngine.App/3DEngine.App.csproj
-  - 3DEngine.Vulkan/Ui/**
-enforced-by: Engine.Tests/Governance/UiLibraryGateTests.cs (TASK-0084 creates it)
+  - Client.App/Ui/**
+  - Client.App/Client.App.csproj
+  - Client.Vulkan/Ui/**
+enforced-by: Design.Tests/Governance/UiLibraryGateTests.cs (TASK-0084 creates it)
 ---
 
 # ADR-0027 — Text and panels through Dear ImGui, drawn by a first-party renderer
@@ -43,17 +43,17 @@ Four facts limit the choice:
 
 ## Decision
 
-1. **The binding.** ImGui.NET 1.91.6.1. `3DEngine/3DEngine.csproj` holds its only pin. Only the files in
-   `3DEngine/Ui/` name the namespace `ImGuiNET`. `THIRD-PARTY-NOTICES.md` gives the licence texts of
+1. **The binding.** ImGui.NET 1.91.6.1. `Client.Desktop/Client.Desktop.csproj` holds its only pin. Only the files in
+   `Client.Desktop/Ui/` name the namespace `ImGuiNET`. `THIRD-PARTY-NOTICES.md` gives the licence texts of
    ImGui.NET, cimgui and Dear ImGui, with its default font.
 2. **No backend of the library.** The library sees no SDL, no Vulkan and no window. The host gives it
    input events and the size of the window, and it gives draw data back.
-3. **The renderer.** `3DEngine.Vulkan/Ui/` draws neutral 2D draw data: vertices with a position, a
+3. **The renderer.** `Client.Vulkan/Ui/` draws neutral 2D draw data: vertices with a position, a
    texture coordinate and a colour, 16-bit indices, and commands with a clip rectangle, a texture and a
    range of indices. It holds the first sampled texture with its upload, the first descriptor set and the
    first 2D pipeline: alpha blending, no depth test, no culling, and one scissor for each command. It draws
    in the render pass of the target, after the scene. It names no library of a user interface (ADR-0017
-   item 2). `3DEngine/Ui/` turns the draw data of the library into this form.
+   item 2). `Client.Desktop/Ui/` turns the draw data of the library into this form.
 4. **Input.** The host gives each sample of a frame to the user interface first. A pointer gesture that
    starts over a panel belongs to the panel until it ends; each other gesture goes to the `IntentMachine`
    (ADR-0026). While a list of the panel is open, each press belongs to the panel, so a press outside the list closes
@@ -69,18 +69,18 @@ Four facts limit the choice:
    gives the name of a body, or its kind and a short identifier, and the word "hidden"; a row selects its
    body, and the selected body has a name field and the buttons "Rename" and "Hide" or "Show", beside a
    button "Show all" (ADR-0029 item 7).
-8. **Tests.** The tests of the panel with no GPU live in `3DEngine.ImageTests`, because only that verifier
+8. **Tests.** The tests of the panel with no GPU live in `Client.App.Tests`, because only that verifier
    may reference the host (`DependencyDirectionGateTests`). They run on each runner. An image test on
-   lavapipe draws the panel offscreen. `UiLibraryGateTests` refuses the namespace outside `3DEngine/Ui/` and
-   the package outside `3DEngine/3DEngine.csproj`.
+   lavapipe draws the panel offscreen. `UiLibraryGateTests` refuses the namespace outside `Client.Desktop/Ui/` and
+   the package outside `Client.Desktop/Client.Desktop.csproj`.
 9. **The exit.** A newer Dear ImGui, or a correction of the binding, comes from a fork: the code generator
    of the ImGui.NET repository on a newer cimgui, and a native build of cimgui in this repository, as for
-   Manifold (`eng/manifold-native/`). Only `3DEngine/Ui/` changes. Nobody patches the package in place.
+   Manifold (`eng/manifold-native/`). Only `Client.Desktop/Ui/` changes. Nobody patches the package in place.
 
 This record amends ADR-0026 item 1 (item 5 above).
 
-ADR-0072 (TASK-0222) moves the user interface into the library `3DEngine.App`: in items 1, 8 and 9 read
-`3DEngine.App/Ui/` for `3DEngine/Ui/` and `3DEngine.App/3DEngine.App.csproj` for `3DEngine/3DEngine.csproj`.
+ADR-0072 (TASK-0222) moves the user interface into the library `Client.App`: in items 1, 8 and 9 read
+`Client.App/Ui/` for `Client.Desktop/Ui/` and `Client.App/Client.App.csproj` for `Client.Desktop/Client.Desktop.csproj`.
 
 ## Consequences
 

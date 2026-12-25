@@ -10,8 +10,8 @@ writes:
   create:
     - tasks/TASK-0616-long-checks-after-the-serial-section.md
     - docs/adr/0276-the-long-checks-run-after-the-serial-section.md
-    - Engine.Core/Queries/ISplitQueryHandler.cs
-    - Engine.Tests/Queries/SplitQueryTests.cs
+    - Design.Core/Queries/ISplitQueryHandler.cs
+    - Design.Tests/Queries/SplitQueryTests.cs
   modify:
     - tasks/TASK-0616-long-checks-after-the-serial-section.md
     - tasks/TASK-0615-codebase-review-2026-12-20.md
@@ -19,15 +19,15 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
-    - Engine.Core/DocumentSession.cs
-    - Engine.Core/QueryBus.cs
-    - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-    - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-    - Engine.Core/Queries/CheckTravelQueryHandler.cs
-    - Engine.Core/Queries/CheckPosesQueryHandler.cs
-    - Engine.Core/Commands/JointTree.cs
+    - Design.Core/DocumentSession.cs
+    - Design.Core/QueryBus.cs
+    - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+    - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+    - Design.Core/Queries/CheckTravelQueryHandler.cs
+    - Design.Core/Queries/CheckPosesQueryHandler.cs
+    - Design.Core/Commands/JointTree.cs
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0616 — The long checks run their long part after the serial section of the session

@@ -9,30 +9,30 @@ superseded-by: []
 amends: ['0060', '0225']
 amended-by: ['0254']
 affects:
-  - Engine.Contracts/Requirements/RequirementRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Contracts/Schema/FieldSchema.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/Commands/AddRequirementCommand.cs
-  - Engine.Core/Commands/AddRequirementCommandHandler.cs
-  - Engine.Core/Commands/SetRequirementStatusCommand.cs
-  - Engine.Core/Commands/SetRequirementStatusCommandHandler.cs
-  - Engine.Core/Commands/RemoveRequirementCommand.cs
-  - Engine.Core/Commands/RemoveRequirementCommandHandler.cs
-  - Engine.Core/Commands/RequirementResults.cs
-  - Engine.Core/Queries/GetRequirementsQuery.cs
-  - Engine.Core/Queries/GetRequirementsQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/RequirementTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-  - Engine.Tests/Http/SchemaEndpointGateTests.cs
-  - Engine.Tests/Http/EventPayloadSchemaTests.cs
-enforced-by: Engine.Tests/Commands/RequirementTests.cs
+  - Design.Contracts/Requirements/RequirementRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Contracts/Schema/FieldSchema.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/Commands/AddRequirementCommand.cs
+  - Design.Core/Commands/AddRequirementCommandHandler.cs
+  - Design.Core/Commands/SetRequirementStatusCommand.cs
+  - Design.Core/Commands/SetRequirementStatusCommandHandler.cs
+  - Design.Core/Commands/RemoveRequirementCommand.cs
+  - Design.Core/Commands/RemoveRequirementCommandHandler.cs
+  - Design.Core/Commands/RequirementResults.cs
+  - Design.Core/Queries/GetRequirementsQuery.cs
+  - Design.Core/Queries/GetRequirementsQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/RequirementTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Tests/Http/EventPayloadSchemaTests.cs
+enforced-by: Design.Tests/Commands/RequirementTests.cs
 notes: P13a. ADR-0213 item 14 (G12 item 2 A of 2026-12-06) gives the thin row; the owner chose the commands, the references, the units and the test of a requirement on 2026-12-09.
 ---
 
@@ -63,7 +63,7 @@ On 2026-12-09 the owner took the recommended option of each of four questions:
 ## Decision
 
 1. **The record.** The Document holds requirements (`Document.Requirements`, the record `RequirementRecord` in
-   `Engine.Contracts/Requirements`). A requirement takes the identifier of its command `AddRequirement`, as a joint does
+   `Design.Contracts/Requirements`). A requirement takes the identifier of its command `AddRequirement`, as a joint does
    (ADR-0193 item 1). Its text is not empty and has at most 500 characters. A record never changes: a new status gives a new
    record with the same identifier. The log holds the commands, so an open and a replay give the same records.
 2. **The references (the answer of 2026-12-09, A).** `references` is one text, because a parameter of a command is flat

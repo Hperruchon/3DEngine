@@ -10,7 +10,7 @@ writes:
   create:
     - tasks/TASK-0618-a-query-result-is-a-reference-type.md
     - docs/adr/0278-a-query-result-is-a-reference-type.md
-    - Engine.Tests/Queries/QueryResultShapeTests.cs
+    - Design.Tests/Queries/QueryResultShapeTests.cs
   modify:
     - tasks/TASK-0618-a-query-result-is-a-reference-type.md
     - tasks/TASK-0617-a-failed-command-releases-its-solids.md
@@ -18,49 +18,49 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
-    - 3DEngine.ImageTests/BodyPlaceTests.cs
-    - 3DEngine.ImageTests/FaceDragTests.cs
-    - 3DEngine.ImageTests/MeshToolTests.cs
-    - 3DEngine.ImageTests/ShelfLoopWindowTests.cs
-    - Engine.Cli/JsonRenderer.cs
-    - Engine.Contracts/QueryResult.cs
-    - Engine.Core/DocumentSession.cs
-    - Engine.Core/Preview/PreviewDifferences.cs
-    - Engine.Core/QueryBus.cs
-    - Engine.Tests/Assembly/BookcaseCaseTests.cs
-    - Engine.Tests/Assembly/BookcaseModuleCase.cs
-    - Engine.Tests/Assembly/BookcaseScenarioTests.cs
-    - Engine.Tests/Commands/BodyNameAndVisibilityTests.cs
-    - Engine.Tests/Commands/BooleanJointTests.cs
-    - Engine.Tests/Commands/EngineDebtTests.cs
-    - Engine.Tests/Commands/HoleCommandTests.cs
-    - Engine.Tests/Commands/InstanceTests.cs
-    - Engine.Tests/Commands/JointFollowTests.cs
-    - Engine.Tests/Commands/MakeIndependentTests.cs
-    - Engine.Tests/Commands/PatternTests.cs
-    - Engine.Tests/Commands/PlaceBodyTests.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - Engine.Tests/Commands/RotateCommandTests.cs
-    - Engine.Tests/Commands/UnionIntersectCommandTests.cs
-    - Engine.Tests/DocumentSessionConcurrencyTests.cs
-    - Engine.Tests/DocumentSessionReentryTests.cs
-    - Engine.Tests/Features/GetFacesTests.cs
-    - Engine.Tests/Geometry/NativeCommandSmokeTests.cs
-    - Engine.Tests/Http/DesktopSurfaceTests.cs
-    - Engine.Tests/Import/StlImportTests.cs
-    - Engine.Tests/Queries/DocumentListQueryTests.cs
-    - Engine.Tests/Queries/GetBoundingBoxQueryTests.cs
-    - Engine.Tests/Queries/MeasureQueryTests.cs
-    - Engine.Tests/QueryBusTests.cs
-    - Engine.Tests/Scenarios/ScenarioHarness.cs
-    - Engine.Tests/Sketch/ChainRebuildTests.cs
-    - Engine.Tests/Sketch/CurveProfileTests.cs
-    - Engine.Tests/Sketch/DatumTests.cs
-    - Engine.Tests/Sketch/ExtrudeDistanceTests.cs
-    - Engine.Tests/Sketch/ExtrudeTests.cs
-    - Engine.Tests/Sketch/FaceGoneTests.cs
-    - Engine.Tests/Sketch/RebuildTests.cs
-    - Engine.Tests/Sketch/SketchReferenceTests.cs
+    - Client.App.Tests/BodyPlaceTests.cs
+    - Client.App.Tests/FaceDragTests.cs
+    - Client.App.Tests/MeshToolTests.cs
+    - Client.App.Tests/ShelfLoopWindowTests.cs
+    - Design.Cli/JsonRenderer.cs
+    - Design.Contracts/QueryResult.cs
+    - Design.Core/DocumentSession.cs
+    - Design.Core/Preview/PreviewDifferences.cs
+    - Design.Core/QueryBus.cs
+    - Design.Tests/Assembly/BookcaseCaseTests.cs
+    - Design.Tests/Assembly/BookcaseModuleCase.cs
+    - Design.Tests/Assembly/BookcaseScenarioTests.cs
+    - Design.Tests/Commands/BodyNameAndVisibilityTests.cs
+    - Design.Tests/Commands/BooleanJointTests.cs
+    - Design.Tests/Commands/DesignDebtTests.cs
+    - Design.Tests/Commands/HoleCommandTests.cs
+    - Design.Tests/Commands/InstanceTests.cs
+    - Design.Tests/Commands/JointFollowTests.cs
+    - Design.Tests/Commands/MakeIndependentTests.cs
+    - Design.Tests/Commands/PatternTests.cs
+    - Design.Tests/Commands/PlaceBodyTests.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Design.Tests/Commands/RotateCommandTests.cs
+    - Design.Tests/Commands/UnionIntersectCommandTests.cs
+    - Design.Tests/DocumentSessionConcurrencyTests.cs
+    - Design.Tests/DocumentSessionReentryTests.cs
+    - Design.Tests/Features/GetFacesTests.cs
+    - Design.Tests/Geometry/NativeCommandSmokeTests.cs
+    - Design.Tests/Http/DesktopSurfaceTests.cs
+    - Design.Tests/Import/StlImportTests.cs
+    - Design.Tests/Queries/DocumentListQueryTests.cs
+    - Design.Tests/Queries/GetBoundingBoxQueryTests.cs
+    - Design.Tests/Queries/MeasureQueryTests.cs
+    - Design.Tests/QueryBusTests.cs
+    - Design.Tests/Scenarios/ScenarioHarness.cs
+    - Design.Tests/Sketch/ChainRebuildTests.cs
+    - Design.Tests/Sketch/CurveProfileTests.cs
+    - Design.Tests/Sketch/DatumTests.cs
+    - Design.Tests/Sketch/ExtrudeDistanceTests.cs
+    - Design.Tests/Sketch/ExtrudeTests.cs
+    - Design.Tests/Sketch/FaceGoneTests.cs
+    - Design.Tests/Sketch/RebuildTests.cs
+    - Design.Tests/Sketch/SketchReferenceTests.cs
     - docs/adr/README.md
     - eng/bookcase-compare/Program.cs
   forbid: []
@@ -75,7 +75,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 Finding E13 of the codebase review of 2026-09-30 (R-0028): `QueryResult<T>.Result` has the type `T?`. For a value type as
 `Aabb`, a failed query gave `default(T)`, a box of zeros, and the compiler did not make the caller check it. The owner chose on
 2026-12-20 (answer Q4 A) that `QueryResult` gives no value when it has an error, so the compiler makes each caller check. The
-answer approves the change of the public shape of `Engine.Contracts`.
+answer approves the change of the public shape of `Design.Contracts`.
 
 ## Goal
 

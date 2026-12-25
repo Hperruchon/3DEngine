@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0026', '0029', '0032']
 amended-by: ['0041', '0053', '0084', '0085', '0088', '0096', '0097']
 affects:
-  - 3DEngine.Core/Input/**
-  - 3DEngine.Core/Picking/**
-  - 3DEngine.Core/Numeric/**
-  - 3DEngine.Core/Sketching/**
-  - 3DEngine.App/Ui/**
-  - 3DEngine.App/SketchActions.cs
-  - 3DEngine.App/SketchOverlay.cs
-enforced-by: 3DEngine.Tests/SketchToolTests.cs
+  - Client.Core/Input/**
+  - Client.Core/Picking/**
+  - Client.Core/Numeric/**
+  - Client.Core/Sketching/**
+  - Client.App/Ui/**
+  - Client.App/SketchActions.cs
+  - Client.App/SketchOverlay.cs
+enforced-by: Client.Core.Tests/SketchToolTests.cs
 ---
 
 # ADR-0034 — The sketch tools of the desktop
@@ -123,19 +123,19 @@ The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A
    each other gesture has the action of `Map`. The action `SketchPoint` gives `SketchPointIntent(X, Y)` in pixels of
    the window. `Validated` permits `SketchPoint` only for a gesture of a point. A change of the mode ends the gesture
    in progress, as a lost pointer does.
-2. **The ray to a plane.** `Picker.OnPlane(ray, origin, u, v)` in `3DEngine.Core/Picking/` gives the position
+2. **The ray to a plane.** `Picker.OnPlane(ray, origin, u, v)` in `Client.Core/Picking/` gives the position
    (x, y) = (dot(p − origin, u), dot(p − origin, v)) of the point p where the ray meets the plane, with
    n = u × v. It gives null when |dot(direction, n)| < 1e-9, or when the point is behind the origin of the ray. It
-   uses `+ - * /` only. `3DEngine.Core` references no project, so the host gives the origin, u and v of the datum
-   from `Engine.Contracts/Sketch/Datums.cs`.
+   uses `+ - * /` only. `Client.Core` references no project, so the host gives the origin, u and v of the datum
+   from `Design.Contracts/Sketch/Datums.cs`.
 3. **The position of a tap (Q3).** `SketchGrid.Step(pixelsPerMillimetre)` gives the smallest step of the series
    1, 2 and 5 × 10ᵏ mm that is at least 8 pixels, for k from −3 to 6. The host measures the pixels of 1 mm on the
    plane at the hit point from two rays. Each coordinate is rounded to a multiple of the step, half away from zero.
    The minimum step is 0.001 mm.
-4. **The tools (Q2, Q6).** `3DEngine.Core/Sketching/SketchTool.cs` is a pure state machine with the tools `Line` and
+4. **The tools (Q2, Q6).** `Client.Core/Sketching/SketchTool.cs` is a pure state machine with the tools `Line` and
    `Select`. Its input is a point intent with the pixels of each point and each line of the active sketch, and the
    rounded position of the tap or null. It gives a list of steps: add a point, use a point, add a line, end the chain,
-   toggle an item. It references no command. `3DEngine/SketchActions.cs` turns each step into a command of the
+   toggle an item. It references no command. `Client.Desktop/SketchActions.cs` turns each step into a command of the
    session (`AddSketchPoint`, `AddSketchLine`), as `BodyActions` does for a body. The chain of the tool `Line`:
    - With no chain, a tap starts one at its point.
    - A tap within 22 pixels of a point uses that point. On the first point of the chain it adds the last line, and
@@ -195,7 +195,7 @@ The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A, Q4 A, Q5 A
    first point of an open chain has a ring, so that a person sees where "Close" goes. The drawing stays on the
    background list of the UI layer (ADR-0033 item 13).
 10. **The parity tests.** The parity test gets a touch script and a mouse script for `SketchPointIntent`. A test in
-    `3DEngine.ImageTests` gives a touch script and a mouse script that draw one closed rectangle to a session through
+    `Client.App.Tests` gives a touch script and a mouse script that draw one closed rectangle to a session through
     the machine, the tool and `SketchActions`, and compares the two logs. The window "Sketch" has tests of its
     controls with no GPU, as the pad has.
 11. **No new code.** K2b adds no diagnostic code. A refusal of the engine shows its code of the namespace `SKETCH`.

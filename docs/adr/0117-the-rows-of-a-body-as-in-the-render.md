@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0084', '0091', '0099']
 amended-by: ['0123']
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.ImageTests/BodyRowsRenderTests.cs
-enforced-by: 3DEngine.ImageTests/BodyRowsRenderTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App.Tests/BodyRowsRenderTests.cs
+enforced-by: Client.App.Tests/BodyRowsRenderTests.cs
 ---
 
 # ADR-0117 — The rows of a body show its name larger, the sketch that made it, and the direction and the constraint of each value

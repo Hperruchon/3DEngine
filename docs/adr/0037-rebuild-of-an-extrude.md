@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0012', '0021', '0028', '0031', '0036']
 amended-by: ['0039', '0049', '0055', '0191']
 affects:
-  - Engine.Contracts/BodyRecord.cs
-  - Engine.Core/Sketch/**
-  - Engine.Core/Commands/**
-  - Engine.Core/Queries/**
-  - Engine.Core/CommandBus.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-enforced-by: Engine.Tests/Sketch/RebuildTests.cs (TASK-0108 creates it)
+  - Design.Contracts/BodyRecord.cs
+  - Design.Core/Sketch/**
+  - Design.Core/Commands/**
+  - Design.Core/Queries/**
+  - Design.Core/CommandBus.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+enforced-by: Design.Tests/Sketch/RebuildTests.cs (TASK-0108 creates it)
 ---
 
 # ADR-0037 — The rebuild of an extrude after an edit of its sketch
@@ -38,7 +38,7 @@ each (`e4ded768:docs/reviews/2026-10-29-codebase-review.md`, section "Questions 
 
 Six facts constrain the design (section 5 of the review):
 
-- **A handle lives one time.** ADR-0021 item 1, and `Engine.Core/CommandBus.cs:332-336` refuses a handle that the
+- **A handle lives one time.** ADR-0021 item 1, and `Design.Core/CommandBus.cs:332-336` refuses a handle that the
   bus created before. So a rebuild cannot consume a body and create it again under the same handle.
 - **An undo calls no backend.** ADR-0031: "The backend never changes and never frees a body." A step records body
   records and no geometry. So a solid that changes in place breaks an undo: the record goes back, and the solid does
@@ -46,7 +46,7 @@ Six facts constrain the design (section 5 of the review):
 - **No link from a body to its sketch.** A body record holds a handle, a kind, a name and a visibility. The link is
   the `ExtrudeCommand` in the log, whose command identifier is the handle (ADR-0012 §4).
 - **The open applies each entry again.** An open refuses an entry that it does not apply
-  (`Engine.Core/Persistence/DocumentFile.cs:210-214`), and ADR-0035 says that a command that the engine accepted at
+  (`Design.Core/Persistence/DocumentFile.cs:210-214`), and ADR-0035 says that a command that the engine accepted at
   the save must not get a rejection at the open. So a rebuild never rejects an edit.
 - **Anti-objective 4.** A rebuild is a projection, and "an error lives in the cache and never in the log"
   (`docs/CHARTER.md:206-210`).
@@ -108,7 +108,7 @@ extrude now gives the new solid at the open. A missed call site fails loudly. A 
 body, and the edit is never refused.
 
 **Bad:**
-- `Engine.Contracts` changes: two fields of `BodyRecord` and one record, `BodyFault`.
+- `Design.Contracts` changes: two fields of `BodyRecord` and one record, `BodyFault`.
 - The backend keeps one more solid for each rebuild. ADR-0031 already accepts this growth.
 - Each sketch command reads the log to find its extrudes, in time that grows with the log.
 - A file of v0.105 with an edit after an extrude gives another solid at the open than it gave live. That run had no

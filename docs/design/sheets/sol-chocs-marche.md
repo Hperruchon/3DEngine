@@ -3,7 +3,7 @@
 Status: planning. No code exists. Each choice of the agent is reversible, unless the text says other.
 Lane: calculation (track S). Tasks TASK-0800 and up, ADR-0400 and up.
 Needs: C0 to C8 of the annex, and the sheet "linked parts".
-Place: project `Engine.Mechanics`. It takes plain numbers. It references only `Engine.Values`, and no package. In `DependencyDirectionGateTests.cs` it gets its own rule: one permitted reference.
+Place: project `Design.Mechanics`. It takes plain numbers. It references only `Design.Values`, and no package. In `DependencyDirectionGateTests.cs` it gets its own rule: one permitted reference.
 
 The goal is the application. The test robot, the boxes and the balls only show what the application lacks.
 
@@ -107,7 +107,7 @@ The state holds all that the next step needs: places, speeds, closed contacts, p
 
 A result never enters the log. It holds: one pose each 10 ms, contacts, slip, impulses, energy account, word, reasons, date, hash, version of the module. The client blends between two poses. The result of a run goes into the store beside the project (row B2.2) when he keeps it with « Garder l'essai ». Without that it is calculated again after an open.
 
-Units: the commands use mm. One converter in `Engine.Core` gives m, kg and s. The unit kinds ratio, time, speed, force and torque come from B2.1 (registry.md 10.1).
+Units: the commands use mm. One converter in `Design.Core` gives m, kg and s. The unit kinds ratio, time, speed, force and torque come from B2.1 (registry.md 10.1).
 
 Codes: `E-FLOOR-INVALID`, `E-FLOOR-NOT-FOUND`, `E-CONTACT-SHAPE-INVALID`, `W-FLOOR-FRICTION-UNKNOWN`, `W-MOTION-NOT-SOLVED`, `W-MOTION-OUT-OF-RANGE`, `W-MOTION-NEAR-LIMIT`, `W-MOTION-STEP`. Register them in the same change.
 
@@ -196,7 +196,7 @@ Step 4 is necessary. Without it, 6,317 of 30,000 random shocks leave a contact t
 
 ### 6.6 Shapes
 
-**True round faces.** The engine gives the module the true spheres and cylinders of the finished body, not only the first step. The repository already has closed curved forms (`Engine.Core/Queries/CurvedDistance.cs`). A wheel with an axle hole is round.
+**True round faces.** The engine gives the module the true spheres and cylinders of the finished body, not only the first step. The repository already has closed curved forms (`Design.Core/Queries/CurvedDistance.cs`). A wheel with an axle hole is round.
 - Ball on the floor: one point.
 - Rim on the floor: lowest point = centre + (width/2) a - r u, with u = n - (n.a) a made unit.
 - If the axis is parallel to n within 1e-6, u does not exist. Then use the 64 fixed points of the true circle.
@@ -303,7 +303,7 @@ The owner said yes to our own simulation (Q66) and to the use of the new charter
 - Charter, only read it: `docs/CHARTER.md`, "The choices of today" (we write the simulation; external programs only as judges in tests). `docs/limits.md`: motion, shocks and balance are in "Opened since 2026-12-22"; fluids and molecules stay out; "The rules of construction" does not change.
 - ADR-0207 items 1, 8 and 10; ADR-0157 item 3; ADR-0058 item 1: a new ADR amends them.
 - `CLAUDE.md`: determinism rule 7: parallel runs are permitted, each run is serial, results are stored by run number, no sum depends on the order. Add a gate test.
-- `DependencyDirectionGateTests.cs` and `BuiltAssemblyReferenceTests.cs`: add `Engine.Mechanics`.
+- `DependencyDirectionGateTests.cs` and `BuiltAssemblyReferenceTests.cs`: add `Design.Mechanics`.
 - `FieldSchema`, `docs/diagnostics.md`, `docs/roadmap.md`.
 
 Use only + - x / and sqrt, and the own sine and cosine of the lane.
@@ -395,8 +395,8 @@ Ideas only. No code is copied.
 - K51. Complete machine for each level: one good version and six faults: foot 2 mm too short, mass too far forward, friction 0.05, half motor, wrong order of the legs, belly 5 mm too low. Another agent changes the numbers after the freeze of the code. One 'bon' on a fault fails the level.
 
 # PACKAGES
-1. Rules for all packages. One session and one branch for each package. First, another agent writes the cases of the package as a task. Then the code. Then a third agent reviews. S1 to S9 change nothing in `Engine.Contracts`. Each package updates the table of the tested range (section 6.9). Each package runs all older cases.
-2. S0. ADR of the method, and the cases as data. Needs C0, C1 and W0a. Files: one ADR, the case files in `Engine.Tests/Mechanics/Cases/Ground/`, and the console program `eng/long-cases/`. Done when each case has a source or a formula, and a second script gives the same numbers.
+1. Rules for all packages. One session and one branch for each package. First, another agent writes the cases of the package as a task. Then the code. Then a third agent reviews. S1 to S9 change nothing in `Design.Contracts`. Each package updates the table of the tested range (section 6.9). Each package runs all older cases.
+2. S0. ADR of the method, and the cases as data. Needs C0, C1 and W0a. Files: one ADR, the case files in `Design.Tests/Mechanics/Cases/Ground/`, and the console program `eng/long-cases/`. Done when each case has a source or a formula, and a second script gives the same numbers.
    The pipeline runs a part of each long case, at most 5 s for one package: 500 shocks (K19), 20 starts (K22), 10 throws (K23, K41), one walk of 1 s (K27). `eng/long-cases` runs all of it on the PC, before the merge of the package and at each stop. The package commits the numbers, the time and the commit.
 3. S1. Contact solver with three kinds of rows, scale, loop, Newton finish and error. Needs S0. Cases K9, K19 (only the count of solved shocks). Done when at most 10 of 30,000 are unsolved and each one says so.
 4. S2. Step with contact in joint coordinates, free base, drift correction, h against h/2, servo row, dry friction row. Needs S1, C3 and C4. Cases K1, K2, K7, K11, K32, K34.
@@ -408,10 +408,10 @@ Ideas only. No code is copied.
 10. S7. Shock law in four steps, shock orders, range of the shock force. Needs S6. Cases K14 to K21, K36, K44, K45, and K51 for level 4.
 11. S8. Repeated runs: generator, seed, limits, slices, workers. Needs S7. Cases K23, K24, K48.
 12. S9. Comparison with MuJoCo on the PC. Needs S7 and C6 (same version and folder). Files: `eng/mujoco-judge/` (the program of S2.7), `eng/judges/cases/ground/`. Commit the numbers and the version. No new download.
-13. S10a. Commands and records: floor, contact shape, surface pair, codes. The unit kinds come from B2.1. Needs S4. Files: `Engine.Contracts`, `FieldSchema`, `Engine.Core/Commands/`, `HandlerCatalog.cs`, `docs/diagnostics.md`, one ADR. Done when old files give the same bytes.
+13. S10a. Commands and records: floor, contact shape, surface pair, codes. The unit kinds come from B2.1. Needs S4. Files: `Design.Contracts`, `FieldSchema`, `Design.Core/Commands/`, `HandlerCatalog.cs`, `docs/diagnostics.md`, one ADR. Done when old files give the same bytes.
 14. S10b. Query `CheckStance`, and the ground added to `CheckMotion` (runner of B2.2), true round faces from the engine, « Garder l'essai ». Needs S10a, S5b, S8 and C8. Case K48.
 15. S11. Window: Programmer > Scène > Sol, marks of the feet, card, all texts of section 4. Needs S10b and C9. Images at the four sizes of `registry.md` 13: 1440x900, 384x823, 384 on its side, 360x640. The card never hides the part that it names. G1 to G3 are then usable.
-16. S12. Test robot and walk, 3 and 2 joints. Files: `Engine.Tests/Mechanics/Ground/WalkRobot.cs`, `WalkTests.cs`, `ScenarioHarness.cs`, never the folder of the cases. Needs S7 and the orders of C7. Cases K26 to K31, K33, K35, and K51 for level 6. New criteria in the scenario harness: Walks, FootSlipBelow, NoBellyTouch, TiltBelow.
+16. S12. Test robot and walk, 3 and 2 joints. Files: `Design.Tests/Mechanics/Ground/WalkRobot.cs`, `WalkTests.cs`, `ScenarioHarness.cs`, never the folder of the cases. Needs S7 and the orders of C7. Cases K26 to K31, K33, K35, and K51 for level 6. New criteria in the scenario harness: Walks, FootSlipBelow, NoBellyTouch, TiltBelow.
 17. S13. Walk in the window: distance, slip, tilt, motor margin, « Accepter cet écart », « Corriger », 60 runs, two kept runs. Needs S11 and S12.
 18. S14. Speed on the PC. The emulator only proves that the run ends. Needs S13. One hash of a run inside a unit test, on the three systems of the pipeline. The probe and the real phone wait for S15 (row S7.17). Report the median of five runs. Above 10 s the run goes to the background.
 19. S15. The robot of the owner, and the third big stop. Needs S14. Here the probe changes one time (`CrossPlatformProbe`): one hash on four systems, the fourth on the real phone, with the speed there. The test skips when his files are absent. He makes the robot walk on a normal floor, then on a slippery floor, and says why the result changes. One false 'bon' fails the stop.
@@ -419,18 +419,18 @@ Ideas only. No code is copied.
 
 # RULES TO CHANGE
 - Read at HEAD d617d28f (v0.622). If row S1.1 already changed a decision for the linked parts, only check it. The charter needs no change any more. His answer 66 of 2026-12-23 (we write our own simulation) is the reason to cite.
-- `docs/CHARTER.md`, "The choices of today", done: the design engine computes the geometry; the separate module Engine.Mechanics computes force, time, contact and shock, outside the log. An external program only checks our tests on the PC.
+- `docs/CHARTER.md`, "The choices of today", done: the design engine computes the geometry; the separate module Design.Mechanics computes force, time, contact and shock, outside the log. An external program only checks our tests on the PC.
 - `docs/limits.md`, "Opened since 2026-12-22", done: simulation in the engine, balance of a pose, torque at a joint. "Refused, unless the owner opens it again": the closed loop.
-- Our own solver is small, in Engine.Mechanics, with the case ladder and the stop rule. Fluid dynamics and molecular dynamics stay out (`docs/limits.md`).
+- Our own solver is small, in Design.Mechanics, with the case ladder and the stop rule. Fluid dynamics and molecular dynamics stay out (`docs/limits.md`).
 - `docs/limits.md`, "The rules of construction", does not change: the result stays outside the log, and a contact shape is an explicit record or comes from the steps of the body.
 - docs/adr/0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md:43-52 (item 1), :70-72 (item 8, MuJoCo first), :75 (item 10, static balance): superseded by the new ADR. Item 8 keeps its words on download: approval of the owner, pinned version, checksum.
-- docs/adr/0157-the-foundations-and-the-order-of-the-assembly-track.md:61-63 (item 3, 'No solver is in the engine'): add that it is about the placement of parts from joints and not about Engine.Mechanics.
-- docs/adr/0058-the-engine-reads-the-owned-kernel.md:43 ('No other project of the engine does'): amended one time, by P0.280. This lane adds only Engine.Mechanics to the list of the gate. Engine.Core gives it plain numbers.
+- docs/adr/0157-the-foundations-and-the-order-of-the-assembly-track.md:61-63 (item 3, 'No solver is in the engine'): add that it is about the placement of parts from joints and not about Design.Mechanics.
+- docs/adr/0058-the-engine-reads-the-owned-kernel.md:43 ('No other project of the engine does'): amended one time, by P0.280. This lane adds only Design.Mechanics to the list of the gate. Design.Core gives it plain numbers.
 - CLAUDE.md, section "Determinism rules": add rule 7: runs may go in parallel, but each run is serial, results are stored by run number, and no sum depends on the order of the workers. Add a gate test in the same change.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42 (LogPathProjects): add Engine.Mechanics.
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1205-1207 (no package), :1216-1219 (the exact list of Engine.Core), :1259 (list): add Engine.Mechanics. It references only Engine.Values, and no package. It gets its own rule: one permitted reference.
-- Engine.Tests/Governance/BuiltAssemblyReferenceTests.cs:45 and :53, Engine.Tests/Hosting/DocumentWriteGateTests.cs:44, eng/android/check-platforms.js:20-27: add Engine.Mechanics.
-- Engine.Contracts/Schema/FieldSchema.cs:20-60 (UnitKinds): B2.1 adds all unit kinds one time, also ratio, time, speed, force and torque. This lane adds none.
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42 (LogPathProjects): add Design.Mechanics.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1205-1207 (no package), :1216-1219 (the exact list of Design.Core), :1259 (list): add Design.Mechanics. It references only Design.Values, and no package. It gets its own rule: one permitted reference.
+- Design.Tests/Governance/BuiltAssemblyReferenceTests.cs:45 and :53, Design.Tests/Hosting/DocumentWriteGateTests.cs:44, eng/android/check-platforms.js:20-27: add Design.Mechanics.
+- Design.Contracts/Schema/FieldSchema.cs:20-60 (UnitKinds): B2.1 adds all unit kinds one time, also ratio, time, speed, force and torque. This lane adds none.
 - docs/diagnostics.md: register the new codes in the same change. docs/roadmap.md:1196-1197 (rows P22a and P22b), :1429 (K29) and :1496: say that the export serves the comparison tests (P0.272 adds the rows).
 
 # CHOICES
@@ -459,10 +459,10 @@ Ideas only. No code is copied.
 - Real cube tosses, 13.5 to 25.1 % error of tuned programs. arXiv 2110.00541. From r12.txt/r13.txt, not opened again.
 - Weak points of other programs (creep, filled holes, thin boxes, peg in hole, silent reset). planning file r12.txt and r13.txt. Read.
 - Servo numbers (stall 1.91 N.m, nominal 0.49 N.m, 312.5 deg/s). Same folder, plan.md. Read in the plan, source not opened again.
-- Convex cells can come from the tree of planes: Engine.Kernel/Bsp.cs. Read. That no function gives cells today: read.
+- Convex cells can come from the tree of planes: Design.Kernel/Bsp.cs. Read. That no function gives cells today: read.
 - Gap-limited steps and the limit of 4096 samples: docs/adr/0195-the-travel-of-a-pivot.md:23, :60, :80. Read in part.
-- Split query form: Engine.Core/Queries/ISplitQueryHandler.cs:12-15. Read.
-- Unit kinds: Engine.Contracts/Schema/FieldSchema.cs:20-60 of the same repository. Read. Criteria records: Engine.Tests/Scenarios/ScenarioHarness.cs:28-83. Read.
+- Split query form: Design.Core/Queries/ISplitQueryHandler.cs:12-15. Read.
+- Unit kinds: Design.Contracts/Schema/FieldSchema.cs:20-60 of the same repository. Read. Criteria records: Design.Tests/Scenarios/ScenarioHarness.cs:28-83. Read.
 - Charter, ADR and gate lines in 'rules': read with line numbers at HEAD d617d28f, clean tree.
 
 # VERIFIED BY THE CHECKER

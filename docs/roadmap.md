@@ -33,7 +33,7 @@ row that left is never used again.
 - P0.258 — On main the judge of the write set starts at the last commit that it passed (T32). v0.610, TASK-0626.
 - P0.259 — The answers on E84 and V242: a broken journal and the read of the screws. v0.611, TASK-0627.
 - P0.260 — The session owns its command bus, and the Document holds it with no static table (E24 part 2). v0.612, TASK-0628.
-- P0.261 — The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts (C1). v0.613, TASK-0629.
+- P0.261 — The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts (C1). v0.613, TASK-0629.
 - P0.262 — The order of assembly decides a convex prism in a passage before the sweeps (E262). v0.614, TASK-0630.
 - P0.263 — The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (P1). v0.615, TASK-0631.
 - P0.264 — The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (V15). v0.616, TASK-0632.
@@ -89,7 +89,7 @@ This track removes each condition that blocks other work.
 | P0.258 | On main the judge of the write set starts at the last commit that it passed (finding T32, answer 1 of 2026-12-20, ADR-0280). Track 0. Done at v0.610 (TASK-0626). | 1 |
 | P0.259 | The answers on E84 and V242: a broken journal after a failed cut, and the read of the screws (answers 2 and 8 of 2026-12-20). Track 0. Done at v0.611 (TASK-0627). | 1 |
 | P0.260 | The session owns its command bus, and the Document holds it with no static table (finding E24 part 2, answer 3 of 2026-12-20, ADR-0281). Track 0. Done at v0.612 (TASK-0628). | 1 |
-| P0.261 | The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts (finding C1, answer 4 of 2026-12-20, ADR-0282). Track 0. Done at v0.613 (TASK-0629). | 1 |
+| P0.261 | The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts (finding C1, answer 4 of 2026-12-20, ADR-0282). Track 0. Done at v0.613 (TASK-0629). | 1 |
 | P0.262 | The order of assembly decides a convex prism in a passage of another body before the sweeps (finding E262, answer 7 of 2026-12-20, ADR-0283). Track 0. Done at v0.614 (TASK-0630). | 1 |
 | P0.263 | The pause of the snapshot of a new subscriber is measured, and the snapshot stays under the lock (finding P1, answer 6 of 2026-12-20). Track 0. Done at v0.615 (TASK-0631). | 1 |
 | P0.264 | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames (finding V15, answer 9 of 2026-12-20, ADR-0284). Track 0. Done at v0.616 (TASK-0632). | 1 |
@@ -115,8 +115,8 @@ This track removes each condition that blocks other work.
 | Phase | Content | Evenings |
 |---|---|---|
 | P8b | The container model. One document holds one part. An assembly holds references at a fixed version. | 5–8 |
-| P10 | The sheet in the Document: commands for a sheet, its views (a direction as a matrix, and a scale) and the place of each dimension; ISO first angle by default and third angle as a choice of a sheet; the lines of a view are computed and not stored (ADR-0118 items 3 and 4; Q2 A and Q3 A of 2026-11-10). It changes the public shape of `Engine.Contracts`: an ADR and a question to the owner first. After R22. The owner answered Q1 to Q8 on 2026-11-14 (ADR-0153), and the row has three parts. | 5–8 |
-| P11 | Joints in the Document: connectors, a fixed joint, a pivot and a slider between two bodies of one part, in a kinematic tree with no solver; limits as a cosine and a sine; the states tight and loose; a refusal of a joint that closes a loop; a joint declares its two parts as an intended contact; a command places a body by two connectors one time. P11.0 is its ADR: it decides the model of a move from the measure of K10 (ADR-0126 items 2 and 3, ADR-0157 items 2 to 5, R-0070). On 2026-11-25 the owner answered Q1 A: P11.0 decides a model of placements. Each body keeps its shape in its own frame, and a joint or a move changes only a stored placement, a rotation matrix and a translation, so the exact numbers do not grow (K10a measured a numerator of 2576 digits after 150 turns). It changes the public shape of `Engine.Contracts`, so its ADR comes in the same commit. P11.0 is done (row P11.0, ADR-0191, v0.458): 150 turns with `PlaceBody` give a numerator of 19 digits. Commands and queries for the AI. After K10 and K17. | 3–5 |
+| P10 | The sheet in the Document: commands for a sheet, its views (a direction as a matrix, and a scale) and the place of each dimension; ISO first angle by default and third angle as a choice of a sheet; the lines of a view are computed and not stored (ADR-0118 items 3 and 4; Q2 A and Q3 A of 2026-11-10). It changes the public shape of `Design.Contracts`: an ADR and a question to the owner first. After R22. The owner answered Q1 to Q8 on 2026-11-14 (ADR-0153), and the row has three parts. | 5–8 |
+| P11 | Joints in the Document: connectors, a fixed joint, a pivot and a slider between two bodies of one part, in a kinematic tree with no solver; limits as a cosine and a sine; the states tight and loose; a refusal of a joint that closes a loop; a joint declares its two parts as an intended contact; a command places a body by two connectors one time. P11.0 is its ADR: it decides the model of a move from the measure of K10 (ADR-0126 items 2 and 3, ADR-0157 items 2 to 5, R-0070). On 2026-11-25 the owner answered Q1 A: P11.0 decides a model of placements. Each body keeps its shape in its own frame, and a joint or a move changes only a stored placement, a rotation matrix and a translation, so the exact numbers do not grow (K10a measured a numerator of 2576 digits after 150 turns). It changes the public shape of `Design.Contracts`, so its ADR comes in the same commit. P11.0 is done (row P11.0, ADR-0191, v0.458): 150 turns with `PlaceBody` give a numerator of 19 digits. Commands and queries for the AI. After K10 and K17. | 3–5 |
 | P12 | The parametric loop: the missing edits that K10 found, and the checks that run again after a rebuild, in one window, with no STL and no manual history (capability 3). After K12 and K13, and after R37 (the owner, 2026-12-04, Q6 A, ADR-0207 item 7). It comes with the rows of the shelf, before the Spiderbot V6 (G12 item 1 A of 2026-12-06). Done at v0.542 (TASK-0558, ADR-0245): the commands `SetBoxSize` and `SetCylinderSize` change the size in effect, and the box or the cylinder and each step of its chain rebuild; `GetFeatures` gives the size in effect; "Set size" opens from a selected face of a box or a cylinder, live or consumed, with the diameter of a cylinder; after the edit the status line says what changed in the overlaps, as "Size set · 1 new overlap: Knob and Bracket". A cone, a sphere and a torus have no edit of their size yet. | 1–2 |
 | P15 | The preview of a proposal (S11 of `e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md`): the host runs the commands of a proposal on a fork of the Document, with no change of the first Document or of its log, and gives the outcome of each command and four differences: the bodies, the state of the solver, the measures (K15) and the checks (K11). Its ADR gives the design of the second Document (R-0055, ADR-0157 item 8). After K11. The owner answered Q1 to Q5 of the third codebase review of 2026-11-21 with option A on 2026-11-22 (ADR-0185), and the row has two parts. | 3–5 |
 | P22b | Mass in the export: `GetMassProperties` takes a closed mesh body (the volume, the centre and the six numbers of the inertia for a density of one, with + − × ÷ only, "exact for the mesh only"), and the export takes a density and writes the inertia of each link. The rows S2.2 and S3.1 of the plan calculate the mass, the centre and the inertia of a shape, a closed mesh included. The inertia in the URDF file waits until a person needs that file in another program. | 1–2 |
@@ -155,7 +155,7 @@ boundary and each refused rung.
 | K6 | STEP export for the analytic subset. | 6–12 |
 | K7 | General extrude and revolve of a simple curve. **Optional.** Year two. | 40–65 |
 | K9 | The edges of a view: the visible edges and the hidden edges of the live bodies seen along a direction, from the exact faces of the owned kernel, with the circle or the arc of a curved side and not its facets (ADR-0118 items 2 and 6). It needs an ADR on the feature boundary of the charter. After R21. | 4–6 |
-| K10 | The reference case in the engine: the crossbar with its two fixing points, the bracket, the arm and the knob, and the volumes of the lamp, the housing and the cable, with the commands that exist, as a builder in `Engine.Tests`; each missing feature (a revolve, the size of a primitive, a hole) gets its row; a test measures 150 turns of the arm for register entry R-0070; the bookcase of the owner is a second builder (ADR-0126, ADR-0157 items 2 and 12). After P10c. | 2–3 |
+| K10 | The reference case in the engine: the crossbar with its two fixing points, the bracket, the arm and the knob, and the volumes of the lamp, the housing and the cable, with the commands that exist, as a builder in `Design.Tests`; each missing feature (a revolve, the size of a primitive, a hole) gets its row; a test measures 150 turns of the arm for register entry R-0070; the bookcase of the owner is a second builder (ADR-0126, ADR-0157 items 2 and 12). After P10c. | 2–3 |
 | K12 | The travel: a query checks a pivot from one limit to the other on a fork of the Document, sampled with a margin so that no contact between two samples is missed, with the intended contacts exempt, and gives the first contact angle to a stated tolerance; a slider gets one exact sweep (ADR-0126 item 4, ADR-0157 items 5 and 8). After K11, P11 and P15. | 2–3 |
 | K14.0 | The ADR of the load check, with no code. It decides the method: stage 1 is a closed formula for one section of a part; stage 2 is our own calculation of the strength of a part, and a free program checks its numbers only in our tests (ADR-0288 item 4). The result gets the class "depends on data" (ADR-0157 item 7, ADR-0207). After P0.210 and R37. | 1 |
 | K14 | The load check of a printed part (ADR-0126 item 1). The ADR of K14.0 decides the method. After R24 and K14.0. | to estimate |
@@ -181,7 +181,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.284 | A gate that finds what nobody uses: code that no program names, code that only a test names, a document with no row in `docs/INDEX.md`. Track 0. Done at v0.641 (TASK-0648). | preparation |
 | P0.285 | The old documents leave the repository. Track 0. Done at v0.645 (TASK-0653). | preparation |
 | P0.286 | The projects and the classes with an unclear name get their new name, one time, before the new functions. | preparation |
-| P0.280 | Project `Engine.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. | preparation |
+| P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. | preparation |
 | P0.274 | W2. Each step records the version of the app. | preparation |
 | P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. | preparation |
 | P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. | preparation |
@@ -282,7 +282,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B7.0 | Answers, with DAT-112 and DAT-116. Case M7-23 and the catch cases use `objects.md` 3.4. | 7 |
 | B7.1 | `SetBodyProcess`, the fields ProcessId and Down of `MakingRecord`, sheets of the processes and of the other materials, with PETG Basic and PETG HF. | 7 |
-| B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Engine.Making` starts here. | 7 |
+| B7.2 | Gap with the making, `CheckMaking`, test of a surface in the air. The project `Design.Making` starts here. | 7 |
 | B7.3 | Layers, start face, catch, line of the lip of box 1. | 7 |
 | B7.4 | Plate, position, walls. | 7 |
 | B7.5 | "Bloquer la rotation" and the bit handle. | 7 |
@@ -340,14 +340,14 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 |---|---|---|
 | B11.0 | Answers C1 to C35, DAT-117 and DAT-118, and the list of the false "bon". Box 1 from `objects.md` 3. | 11 |
 | B11.1 | Measure the work of the order check. | 11 |
-| B11.2 | Families `fastener` and `tool` of `Engine.Values/Library`, with their reader. No new project. | 11 |
+| B11.2 | Families `fastener` and `tool` of `Design.Values/Library`, with their reader. No new project. | 11 |
 | B11.3 | Real sizes in `CheckScrews`. | 11 |
 | B11.4 | Hardware as data. | 11 |
 | B11.5 | Hold: six modes, low and high. | 11 |
 | B11.6 | Fixing as a group. | 11 |
 | B11.7 | Nut pocket, insert, bearing seat, pin hole. | 11 |
 | B11.8 | List to buy. The one CSV writer starts here. | 11 |
-| B11.9 | Block `Engine.AssemblyPlanning`. | 11 |
+| B11.9 | Block `Design.AssemblyPlanning`. | 11 |
 | B11.10 | Oblique directions and two moves. | 11 |
 | B11.11 | Joint positions, turn, screw movement. | 11 |
 | B11.12 | Zero gap and proofs of "refusé". | 11 |
@@ -441,7 +441,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B15.0 | Answers M1 to M31. | 15 |
-| B15.1 | `Engine.Making` learns the other ways. Optional fields for grain and stock on the record of B7.1. | 15 |
+| B15.1 | `Design.Making` learns the other ways. Optional fields for grain and stock on the record of B7.1. | 15 |
 | B15.2 | Plate reader. | 15 |
 | B15.3 | Flat rules, one `CheckMaking` for all ways. | 15 |
 | B15.4 | Cutting DXF. | 15 |
@@ -476,8 +476,8 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S1.0 | Answers: cases of M2, cases 1 to 22 of the bars, A1, A9 and A13 of `autres`, DAT-101 to DAT-105 and DAT-111. | 12 and 13, base |
-| S1.1 | Decision and empty module `Engine.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). | 12 and 13, base |
-| S1.2 | Bar laws, with the low and high values and the words of `Engine.Values`. | 12 and 13, base |
+| S1.1 | Decision and empty module `Design.Mechanics`, with the one form of a source of effort (weight, spring, motor, ground, air). | 12 and 13, base |
+| S1.2 | Bar laws, with the low and high values and the words of `Design.Values`. | 12 and 13, base |
 | S1.3 | Catch law of the side arms, clip law, tilt, sure mass, sudden stop. Own sine and cosine: merge the sine first, as its own commit. It is never parked with the catch. | 12 and 13, base |
 
 ### S2 — Own motion, levels 1 and 2 (second lane)
@@ -485,7 +485,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S2.1 | Small maths. The own sine exists since S1.3. No change of the probe here. | 13 |
-| S2.2 | Inertia of a shape. The exact sum is in `Engine.Core` with `Rational`; the module gets plain numbers, turns them and adds them. | 13 |
+| S2.2 | Inertia of a shape. The exact sum is in `Design.Core` with `Rational`; the module gets plain numbers, turns them and adds them. | 13 |
 | S2.3 | Tree, needed effort, joint forces. | 13 |
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. | 13 |
 | S2.5 | Friction, stops, solver. | 13 |
@@ -523,7 +523,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
-| S5.1 | Decision and empty module `Engine.Electric`. | step 7, electronics |
+| S5.1 | Decision and empty module `Design.Electric`. | step 7, electronics |
 | S5.2 | Solver. | step 7, electronics |
 | S5.3 | Models, sign rule, missing number. | step 7, electronics |
 | S5.4 | Fuse, short circuit, heat of a wire, battery. | step 7, electronics |
@@ -558,7 +558,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Engine.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. | 14 |
+| S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Design.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. | 14 |
 | S7.1 | Contact solver. | 14 |
 | S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. | 14 |
 | S7.3 | Shapes on the floor. | 14 |
@@ -616,7 +616,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S9.0 | Answers of P1: cases 1 to 14, 19, 21 to 26 and 33. The sheet gives only 1 to 11 and 23 to 26, but PCB6, 7, 11 and 12 need the others. | step 11 |
-| S9.1 | Decisions A and B, empty module `Engine.Boards`. | step 11 |
+| S9.1 | Decisions A and B, empty module `Design.Boards`. | step 11 |
 | S9.2 | Shapes, exact gap. | step 11 |
 | S9.3 | Footprints and first library. | step 11 |
 | S9.4 | Saved data: board, footprint, plate face. | step 11 |

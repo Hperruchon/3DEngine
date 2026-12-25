@@ -9,19 +9,19 @@ superseded-by: []
 amends: []
 amended-by: ['0212', '0261']
 affects:
-  - 3DEngine.App/BodyTurn.cs
-  - 3DEngine.App/SnapArm.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Place.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/BodyPlaceTests.cs
-enforced-by: 3DEngine.ImageTests/BodyPlaceTests.cs
-notes: Phase R27, TASK-0503. The owner told the window lane to start R27 on 2026-11-29; the choices of this ADR take the recommended option, as the standing order of 2026-11-28 did; no change of Engine.Contracts or of Engine.Core.
+  - Client.App/BodyTurn.cs
+  - Client.App/SnapArm.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Place.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/BodyPlaceTests.cs
+enforced-by: Client.App.Tests/BodyPlaceTests.cs
+notes: Phase R27, TASK-0503. The owner told the window lane to start R27 on 2026-11-29; the choices of this ADR take the recommended option, as the standing order of 2026-11-28 did; no change of Design.Contracts or of Design.Core.
 ---
 
 # ADR-0202 — The turn of a body about the axis of the view and the snap of a body to a body by two faces, in the window
@@ -39,7 +39,7 @@ The window has "Move", a pad of three offsets and the translate gizmo, which sen
 child of a held pivot "Turn", a turn handle and the pad of its angle, and took "Move" from each body that a joint holds
 (ADR-0199). The window had no tool that turns a body that no joint holds, and no tool for `PlaceByConnectors`.
 
-The record changes no file of `Engine.Contracts` and no file of `Engine.Core`.
+The record changes no file of `Design.Contracts` and no file of `Design.Core`.
 
 ## Decision
 
@@ -87,7 +87,7 @@ The record changes no file of `Engine.Contracts` and no file of `Engine.Core`.
   the windows, and the rules of ADR-0119 and ADR-0122 for a small ring change.
 - **"Turn" and "Snap" in the command line only (answer B).** The ring does not change, but a person does not find the tools.
 - **A turn handle with three rings on a body that no joint holds.** The gizmo of the move shows on that body, and the intent layer
-  of `3DEngine.Core` has one handle at a time; the task changes the window only.
+  of `Client.Core` has one handle at a time; the task changes the window only.
 - **A pad with three angles x, y and z.** The order of three turns is not visible to a person, and two orders give two places.
 - **A turn about the origin of the Document.** A body far from the origin leaves the view.
 - **A pad that sets the angle of the body.** A body has no angle, only a quaternion, and a pad that shows an angle from a
@@ -121,5 +121,5 @@ body with two taps and no number. The log gets one `PlaceBody` or one `PlaceByCo
 - 2026-12-05 · TASK-0520 · Amended by ADR-0212: a mesh body that no joint holds gets "Turn", "Snap" with no selected face and
   "Joint" (items 1 and 5).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-18 · TASK-0577 · Amended by ADR-0261 item 1: "Snap" and "Turn" that leave a small ring come back when the ring turns.

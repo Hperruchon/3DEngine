@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0033']
 amended-by: ['0052', '0156']
 affects:
-  - Engine.Core/Sketch/**
-  - Engine.Core/Queries/GetSketchQuery.cs
-  - Engine.Core/Queries/GetSketchQueryHandler.cs
-enforced-by: Engine.Tests/Sketch/SketchSolverTests.cs (TASK-0102 creates it)
+  - Design.Core/Sketch/**
+  - Design.Core/Queries/GetSketchQuery.cs
+  - Design.Core/Queries/GetSketchQueryHandler.cs
+enforced-by: Design.Tests/Sketch/SketchSolverTests.cs (TASK-0102 creates it)
 ---
 
 # ADR-0035 — The constraint solver of a sketch
@@ -89,15 +89,15 @@ first solve fails and the second one has no hold.
 - B: The residuals only, as today.
 
 **Recommended: A.** A person needs to know when a profile is fully constrained, and an agent needs the same fact
-without a computation of its own. The fields are additive, and the records of `GetSketch` live in `Engine.Core`, so
-`Engine.Contracts` does not change.
+without a computation of its own. The fields are additive, and the records of `GetSketch` live in `Design.Core`, so
+`Design.Contracts` does not change.
 
 ## Decision
 
 The decision below applies the recommended answers: Q1 A, Q2 A, Q3 A and Q4 A.
 
-1. **The place.** The solver lives in `Engine.Core/Sketch/SketchSolver.cs`. The determinism gate reads
-   `Engine.Core`, so it reads the solver. The solver is a pure function: a record and an optional held point in, a
+1. **The place.** The solver lives in `Design.Core/Sketch/SketchSolver.cs`. The determinism gate reads
+   `Design.Core`, so it reads the solver. The solver is a pure function: a record and an optional held point in, a
    record and a status out.
 2. **When it runs.** Each sketch command that gives a changed record (ADR-0033 item 8) gives it through the solver,
    in `SketchResults.Changed`. The record that the bus commits holds the solved positions. A replay runs the same

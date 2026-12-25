@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.App/ScrewMarks.cs
-  - 3DEngine.App/Ui/DesktopUi.Screws.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/ScrewMarksTests.cs
-enforced-by: 3DEngine.ImageTests/ScrewMarksTests.cs
+  - Client.App/ScrewMarks.cs
+  - Client.App/Ui/WindowUi.Screws.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/ScrewMarksTests.cs
+enforced-by: Client.App.Tests/ScrewMarksTests.cs
 notes: Row R51, TASK-0573. Q5 A of the owner of 2026-12-18 (ADR-0255 item 6). The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -41,7 +41,7 @@ holds the drawing. `GetScrews` gives each screw with its frame, the nominal diam
 
 ## Alternatives considered
 
-- **A mesh of each screw in the renderer.** It needs a new kind of shape in `3DEngine.Core` for data with no body, and a screw
+- **A mesh of each screw in the renderer.** It needs a new kind of shape in `Client.Core` for data with no body, and a screw
   then hides the faces behind it. Lines show the screw and the hole together.
 - **A switch of its own.** One more cell in the views net for a small set of lines.
 - **A thread drawn as a helix.** More lines with no new information for a check.

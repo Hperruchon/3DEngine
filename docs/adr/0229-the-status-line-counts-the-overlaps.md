@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0093', '0100', '0108', '0124', '0127', '0188']
 amended-by: ['0240', '0245']
 affects:
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - 3DEngine.App/OverlapCheck.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/Theme.cs
-  - 3DEngine.ImageTests/OverlapStatusTests.cs
-enforced-by: 3DEngine.ImageTests/OverlapStatusTests.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Client.App/OverlapCheck.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/Theme.cs
+  - Client.App.Tests/OverlapStatusTests.cs
+enforced-by: Client.App.Tests/OverlapStatusTests.cs
 notes: R49. Q5 A of the review of the phone, B9, and item 5 of the review of the owner on the PC give the row; the owner took the recommended option of three questions on 2026-12-10.
 ---
 

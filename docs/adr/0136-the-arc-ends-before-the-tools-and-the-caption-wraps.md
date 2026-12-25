@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0092', '0133']
 amended-by: ['0139', '0218']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.ImageTests/ProposalCaptionTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalCaptionTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App.Tests/ProposalCaptionTests.cs
+enforced-by: Client.App.Tests/ProposalCaptionTests.cs
 ---
 
 # ADR-0136 — The arc of a proposal ends before each tool of the ring, and the whole caption under it wraps

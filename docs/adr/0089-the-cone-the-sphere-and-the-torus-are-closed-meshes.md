@@ -9,26 +9,26 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/ISolidMeshOps.cs
-  - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Engine.Geometry.Manifold/Native/ManifoldNative.cs
-  - Engine.Core/Commands/CreateConeCommand.cs
-  - Engine.Core/Commands/CreateConeCommandHandler.cs
-  - Engine.Core/Commands/CreateSphereCommand.cs
-  - Engine.Core/Commands/CreateSphereCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Kernel/KernelSolid.cs
-  - Engine.Kernel/Bsp.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-enforced-by: Engine.Tests/Commands/CreateConeCommandTests.cs
+  - Design.Contracts/Geometry/ISolidMeshOps.cs
+  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+  - Design.Geometry.Manifold/Native/ManifoldNative.cs
+  - Design.Core/Commands/CreateConeCommand.cs
+  - Design.Core/Commands/CreateConeCommandHandler.cs
+  - Design.Core/Commands/CreateSphereCommand.cs
+  - Design.Core/Commands/CreateSphereCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Kernel/KernelSolid.cs
+  - Design.Kernel/Bsp.cs
+  - Client.App/BodyActions.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/PanelAction.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+enforced-by: Design.Tests/Commands/CreateConeCommandTests.cs
 ---
 
 # ADR-0089 — The cone, the sphere and the torus are closed meshes that the engine makes
@@ -36,12 +36,12 @@ enforced-by: Engine.Tests/Commands/CreateConeCommandTests.cs
 This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
 The owner accepted this record on 2026-11-08 with A to Q1, Q2 and Q3 (the form of decisions in the chat). It changes
-`Engine.Contracts`: one new capability, `ISolidMeshOps`.
+`Design.Contracts`: one new capability, `ISolidMeshOps`.
 
 ## Context
 
 The roadmap row K5 gives "the cylinder, the cone, the sphere and the torus". ADR-0076 made the cylinder: the prism of the
-64-gon of ADR-0040 item 2, through `IExtrudeOps`, with no change of `Engine.Contracts`. The order of the owner of
+64-gon of ADR-0040 item 2, through `IExtrudeOps`, with no change of `Design.Contracts`. The order of the owner of
 2026-11-06 puts K5 after the redesign slices that need no change of the contract; those slices ended at v0.263.
 
 What exists:
@@ -63,7 +63,7 @@ What exists:
 
 ### Q1. The capability
 
-- **A.** A new capability `ISolidMeshOps` in `Engine.Contracts`, with one method that stores a closed, oriented triangle
+- **A.** A new capability `ISolidMeshOps` in `Design.Contracts`, with one method that stores a closed, oriented triangle
   mesh as a solid: the positions (three doubles for each vertex) and the triangles (three indices for each). The engine
   computes the mesh from the sizes of the command, with the table of the 64-gon. The Manifold backend makes the solid with
   `manifold_of_meshgl64`; a backend with no such capability gives `E-GEOM-CAP-MISSING`. The solid then takes each
@@ -140,7 +140,7 @@ The owner answered A to Q1, Q2 and Q3 (2026-11-08).
 **Good:** the three primitives of K5 with no new number type, and each of them is a solid that the person can cut
 and move.
 
-**Bad:** a new capability in `Engine.Contracts`, which each backend must give or refuse. The volume of each
+**Bad:** a new capability in `Design.Contracts`, which each backend must give or refuse. The volume of each
 primitive is less than the true volume.
 
 ## History

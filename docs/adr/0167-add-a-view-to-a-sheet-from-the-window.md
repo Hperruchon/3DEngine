@@ -9,24 +9,24 @@ superseded-by: []
 amends: ['0138', '0155']
 amended-by: ['0168']
 affects:
-  - Engine.Core/Commands/ScaleSheetViewCommand.cs
-  - Engine.Core/Commands/ScaleSheetViewCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - 3DEngine.App/SheetPlacement.cs
-  - 3DEngine.App/SheetActions.cs
-  - 3DEngine.App/SessionSheets.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Sheet.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - Engine.Tests/Drawing/SheetScaleTests.cs
-  - 3DEngine.ImageTests/SheetAddTests.cs
-enforced-by: 3DEngine.ImageTests/SheetAddTests.cs
+  - Design.Core/Commands/ScaleSheetViewCommand.cs
+  - Design.Core/Commands/ScaleSheetViewCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Client.App/SheetPlacement.cs
+  - Client.App/SheetActions.cs
+  - Client.App/SessionSheets.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Sheet.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/PanelAction.cs
+  - Design.Tests/Drawing/SheetScaleTests.cs
+  - Client.App.Tests/SheetAddTests.cs
+enforced-by: Client.App.Tests/SheetAddTests.cs
 ---
 
 # ADR-0167 — A person adds the flat view or the standard views to a sheet from the window, at the place of the projection and the scale that fits, and ScaleSheetView changes the scale
@@ -84,7 +84,7 @@ command line with nine numbers, the HTTP surface or an agent made a view of a sh
    opens the same pad with the scales only, and "Apply" sends one ScaleSheetView with no view. Enter gives Add or Apply and
    Escape gives Cancel while the field of the ratio does not take the keys, and the keys of the views rest while the pad is
    open. One pad shows at a time.
-6. **No contract change.** The command and its handler are in `Engine.Core`; the controls, the place and the scale are in the
+6. **No contract change.** The command and its handler are in `Design.Core`; the controls, the place and the scale are in the
    window (ADR-0007).
 
 ## Consequences
@@ -115,4 +115,4 @@ the places, so larger views can meet; the sheet page of R30c moves them. The vie
   next to each view with a shared axis in their order (the answer Q2 A, V200), and a view of a new sheet that does not fit
   (V194).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

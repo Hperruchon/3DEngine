@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0134', '0139']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.ImageTests/ProposalPlaceTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalPlaceTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App.Tests/ProposalPlaceTests.cs
+enforced-by: Client.App.Tests/ProposalPlaceTests.cs
 ---
 
 # ADR-0152 — On a small landscape display the arc of a proposal is right of the rows on a smaller ring, and each part of a proposal hides the tools under it

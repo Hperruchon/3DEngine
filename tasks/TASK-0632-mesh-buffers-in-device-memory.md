@@ -10,14 +10,14 @@ writes:
   create:
     - tasks/TASK-0632-mesh-buffers-in-device-memory.md
     - docs/adr/0284-mesh-buffers-in-device-memory.md
-    - 3DEngine.ImageTests/DeviceMemoryTests.cs
+    - Client.App.Tests/DeviceMemoryTests.cs
   modify:
     - tasks/TASK-0632-mesh-buffers-in-device-memory.md
     - tasks/TASK-0631-the-pause-of-the-snapshot-is-measured.md
-    - 3DEngine.Vulkan/GpuBuffer.cs
-    - 3DEngine.Vulkan/GpuMesh.cs
-    - 3DEngine/DesktopSurface.cs
-    - 3DEngine/DesktopEngineHost.cs
+    - Client.Vulkan/GpuBuffer.cs
+    - Client.Vulkan/GpuMesh.cs
+    - Client.Desktop/DesktopSurface.cs
+    - Client.Desktop/DesktopHost.cs
     - docs/adr/README.md
     - eng/test-floor.txt
     - docs/roadmap.md
@@ -62,7 +62,7 @@ See the ledger entry v0.616.
 ## Method
 
 Read `GpuBuffer`, `GpuMesh`, `UiTexture` (which fills an image through a staging buffer and `GraphicsDevice.Submit`),
-`PhoneMeasure` and the loop of `DesktopEngineHost`. The measure ran the Release build of the desktop two times with each
+`PhoneMeasure` and the loop of `DesktopHost`. The measure ran the Release build of the desktop two times with each
 `GpuMesh`, in a folder of the scratchpad for the documents.
 
 Self-review: the measure is from one computer with a separate graphics card. The phone has one memory for the CPU and the GPU,

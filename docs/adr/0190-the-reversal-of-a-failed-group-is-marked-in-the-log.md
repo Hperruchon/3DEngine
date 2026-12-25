@@ -9,15 +9,15 @@ superseded-by: []
 amends: ['0188']
 amended-by: []
 affects:
-  - Engine.Contracts/Command.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Sketch/SketchRebuild.cs
-  - 3DEngine.App/StepTexts.cs
-  - Engine.Tests/History/GroupHistoryTests.cs
-enforced-by: Engine.Tests/History/GroupHistoryTests.cs
+  - Design.Contracts/Command.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Sketch/SketchRebuild.cs
+  - Client.App/StepTexts.cs
+  - Design.Tests/History/GroupHistoryTests.cs
+enforced-by: Design.Tests/History/GroupHistoryTests.cs
 notes: Finding E242 of the codebase review of 2026-11-25. The owner answered Q2 A on 2026-11-26 and R-0081 A on 2026-11-27 ("All A"), TASK-0473.
 ---
 
@@ -34,7 +34,7 @@ showed (finding E242 of the codebase review of 2026-11-25). The window offers th
 
 The owner answered Q2 A of that review on 2026-11-26: the reversal of a failed group puts nothing on the redo list, and the log
 marks it, so that each walker of the log agrees. Each walker sees an `Undo` after the steps of a group also when the person undoes
-an accept that applied, so the log needs a mark. The smallest mark gives the field `GroupId` of `Engine.Contracts` a new meaning
+an accept that applied, so the log needs a mark. The smallest mark gives the field `GroupId` of `Design.Contracts` a new meaning
 on an `Undo`, and an older app then refuses a newer file at an open. Register entry R-0081 asked the owner, and the owner answered
 A on 2026-11-27: accept the mark and its cost.
 

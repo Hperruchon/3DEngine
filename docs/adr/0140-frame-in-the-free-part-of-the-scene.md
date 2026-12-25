@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0023', '0137']
 amended-by: ['0145', '0166']
 affects:
-  - 3DEngine.Core/Models/Camera.cs
-  - 3DEngine.Core/Picking/Picker.cs
-  - 3DEngine.Core/Gizmo/TranslateGizmo.cs
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.Tests/FrameFreePartTests.cs
-  - 3DEngine.ImageTests/FrameFreePartWindowTests.cs
-enforced-by: 3DEngine.Tests/FrameFreePartTests.cs
+  - Client.Core/Models/Camera.cs
+  - Client.Core/Picking/Picker.cs
+  - Client.Core/Gizmo/TranslateGizmo.cs
+  - Client.App/SketchOverlay.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.Core.Tests/FrameFreePartTests.cs
+  - Client.App.Tests/FrameFreePartWindowTests.cs
+enforced-by: Client.Core.Tests/FrameFreePartTests.cs
 ---
 
 # ADR-0140 — Frame fits the bodies in the free part of the scene, and the centre of the picture moves there
@@ -76,4 +76,4 @@ it.
 - 2026-11-18 · TASK-0406 · ADR-0166 item 4 amends item 2: in a flat view the box, as the view shows it, fills 0.9 of the
   part on its tighter side.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

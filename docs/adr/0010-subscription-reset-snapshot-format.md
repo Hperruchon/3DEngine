@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: ['0020', '0015']
 affects:
-  - Engine.Api.Http/WebSockets/**
-enforced-by: Engine.Tests/Http/EventsEndpointWireShapeTests.cs
+  - Design.Api.Http/WebSockets/**
+enforced-by: Design.Tests/Http/EventsEndpointWireShapeTests.cs
 ---
 
 # ADR 0010 — `subscription.reset` snapshot format
@@ -38,7 +38,7 @@ This ADR settles the snapshot scope for V1.x so P6.3 can proceed. Persistence re
 
 ### 1. The snapshot is a transport projection of `Document`'s public surface
 
-A `subscription.reset` carries a `snapshot` object that is the JSON projection of `Engine.Contracts/Document` at a specific `Seq`. It is authoritative for rebuilding: a client that takes the snapshot as ground truth and resumes from `current+1` reaches an equivalent state, without needing the events between its prior cursor and `current`.
+A `subscription.reset` carries a `snapshot` object that is the JSON projection of `Design.Contracts/Document` at a specific `Seq`. It is authoritative for rebuilding: a client that takes the snapshot as ground truth and resumes from `current+1` reaches an equivalent state, without needing the events between its prior cursor and `current`.
 
 ### 2. V1.x snapshot shape
 
@@ -60,7 +60,7 @@ Field names are camelCase JSON, matching the existing HTTP-API conventions. Null
 The snapshot does NOT include:
 
 - **`Document.Log`** — the historical command list. The reset's purpose is the current state, not the history. Replay-from-disk is the persistence ADR's concern. Including Log on every reset scales linearly with command count and is wasteful for clients that only need the current state.
-- **Render-side state** (`Scene`, `Camera`, `Light`, materials). Those live in `3DEngine.Core` per ADR-0009; the engine never projects them. A rendering host derives them from the snapshot + live events.
+- **Render-side state** (`Scene`, `Camera`, `Light`, materials). Those live in `Client.Core` per ADR-0009; the engine never projects them. A rendering host derives them from the snapshot + live events.
 
 ### 3. Extensibility
 

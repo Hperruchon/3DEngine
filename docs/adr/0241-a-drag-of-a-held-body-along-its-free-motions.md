@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0026', '0038', '0199', '0240']
 amended-by: []
 affects:
-  - 3DEngine.Core/Input/Intents.cs
-  - 3DEngine.App/JointGizmo.cs
-  - 3DEngine.App/TurnHandle.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/JointGizmoTests.cs
-  - 3DEngine.Tests/IntentParityTests.cs
-enforced-by: 3DEngine.ImageTests/JointGizmoTests.cs
+  - Client.Core/Input/Intents.cs
+  - Client.App/JointGizmo.cs
+  - Client.App/TurnHandle.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/JointGizmoTests.cs
+  - Client.Core.Tests/IntentParityTests.cs
+enforced-by: Client.App.Tests/JointGizmoTests.cs
 notes: R38b2. The owner chose "Drag the body itself" and "Selected body only" on 2026-12-14 (ADR-0240, "Context").
 ---
 

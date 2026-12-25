@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0100', '0127', '0137']
 amended-by: ['0166', '0167', '0168', '0222', '0232']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Views.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.Core/Input/InputSamples.cs
-  - 3DEngine.Vulkan/SdlInput.cs
-  - 3DEngine.ImageTests/FlatViewControlsTests.cs
-  - 3DEngine.ImageTests/MixImageTests.cs
-  - 3DEngine.Tests/SdlInputTests.cs
-enforced-by: 3DEngine.ImageTests/FlatViewControlsTests.cs
+  - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.Core/Input/InputSamples.cs
+  - Client.Vulkan/SdlInput.cs
+  - Client.App.Tests/FlatViewControlsTests.cs
+  - Client.App.Tests/MixImageTests.cs
+  - Client.Core.Tests/SdlInputTests.cs
+enforced-by: Client.App.Tests/FlatViewControlsTests.cs
 ---
 
 # ADR-0138 — A button "Views" opens a net of the six flat views and the 3D view, and the keys 1, 3, 7 and 0 give them

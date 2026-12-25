@@ -9,10 +9,10 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Export/StepExport.cs
-  - Engine.Core/Export/StepRings.cs
-  - Engine.Tests/Export/StepArcTests.cs
-enforced-by: Engine.Tests/Export/StepArcTests.cs
+  - Design.Core/Export/StepExport.cs
+  - Design.Core/Export/StepRings.cs
+  - Design.Tests/Export/StepArcTests.cs
+enforced-by: Design.Tests/Export/StepArcTests.cs
 notes: Row K6f, TASK-0588. ADR-0270 keeps a part of the turn of a cylinder for a later slice. The owner ordered autonomous work until 2026-12-20. The session took the recommended option.
 ---
 
@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0270 writes a whole ring of a cylinder as one cylindrical face. An extrude of a sketch with an arc (a rounded corner, a
 slot, a bulge) has a side that is a part of the turn, so its facets stay planes. `KernelProjection.Curves` gives the exact
-cylinder of such a side for the tag of its facets. No field of `Engine.Contracts` changes.
+cylinder of such a side for the tag of its facets. No field of `Design.Contracts` changes.
 
 ## Decision
 

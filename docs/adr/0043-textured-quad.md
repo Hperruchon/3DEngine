@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.Core/Rendering/ImageQuad.cs
-  - 3DEngine.Vulkan/ImageRenderer.cs
-  - 3DEngine.Vulkan/Shaders/image.*
-  - 3DEngine.App/SceneRenderer.cs
-enforced-by: 3DEngine.Tests/ImageQuadTests.cs
+  - Client.Core/Rendering/ImageQuad.cs
+  - Client.Vulkan/ImageRenderer.cs
+  - Client.Vulkan/Shaders/image.*
+  - Client.App/SceneRenderer.cs
+enforced-by: Client.Core.Tests/ImageQuadTests.cs
 ---
 
 # ADR-0043 — An image on a flat rectangle of the scene
@@ -32,13 +32,13 @@ is Accepted. V1 has two slices: V1a, this record, on the render side only; V1b, 
 
 ## Decision
 
-1. **The quad.** `ImageQuad` in `3DEngine.Core/Rendering` is an image on a parallelogram of the scene: the identifier of
+1. **The quad.** `ImageQuad` in `Client.Core/Rendering` is an image on a parallelogram of the scene: the identifier of
    the image, the corner at the bottom left of the image, and the two edges, to the right and up, in units of the
    scene. It is render state, not design truth: V2 makes it from the Document.
 2. **The matrix.** The quad gives the model-view matrix that takes the unit square to it, relative to the eye of the
    camera: the corner moves by minus the eye in double precision before it narrows to float, as `SceneWalker` does for
    an entity (ADR-0023 item 2).
-3. **The pipeline.** `ImageRenderer` in `3DEngine.Vulkan` draws each quad in subpass 0 of the render pass, after the
+3. **The pipeline.** `ImageRenderer` in `Client.Vulkan` draws each quad in subpass 0 of the render pass, after the
    bodies. Its shaders `image.vert` and `image.frag` read a corner of the unit square and one combined image sampler.
    It tests the depth with `Greater` and writes it, as the mesh pipeline does, so a body in front hides the image and
    the image hides a body behind it. It culls no face, because a person can look at an image from behind. The image is
@@ -48,7 +48,7 @@ is Accepted. V1 has two slices: V1a, this record, on the render side only; V1b, 
    (`UiTexture`, R8G8B8A8 in memory of the device). An identifier names one content (V1b gives the SHA-256 of the
    bytes), so the renderer never replaces an image: a second upload under the same identifier does nothing. It holds
    at most 16 images. A quad whose image the renderer does not hold is not drawn.
-5. **No engine change.** No `Engine.*` project changes in V1a, and nothing enters the Document or the log.
+5. **No engine change.** No `Design.*` project changes in V1a, and nothing enters the Document or the log.
 
 ## Consequences
 

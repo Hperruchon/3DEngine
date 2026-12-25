@@ -9,15 +9,15 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Commands/AddPatternCommand.cs
-  - Engine.Core/Commands/AddPatternCommandHandler.cs
-  - Engine.Core/Commands/PatternSteps.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Tests/Commands/PatternTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Commands/PatternTests.cs
+  - Design.Core/Commands/AddPatternCommand.cs
+  - Design.Core/Commands/AddPatternCommandHandler.cs
+  - Design.Core/Commands/PatternSteps.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Tests/Commands/PatternTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Commands/PatternTests.cs
 notes: Row K21, TASK-0579. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -30,7 +30,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 Row K21 asks for a linear and a grid pattern of a body, and a radial pattern that records a quaternion for each copy, as
 `Rotate` does. With P20 each copy is an instance. P20a (ADR-0262) gives the instance: a body with the shape of its source at
 its own placement, which follows each change of that shape. The owner ordered on 2026-12-18 that the session works the list
-alone and takes the recommended option of each design choice. No field of `Engine.Contracts` changes here.
+alone and takes the recommended option of each design choice. No field of `Design.Contracts` changes here.
 
 ## Decision
 
@@ -55,7 +55,7 @@ alone and takes the recommended option of each design choice. No field of `Engin
 
 - **A quaternion for each copy in the command.** A command field holds one number, so a list needs a text of numbers. One step
   and its powers give each copy its quaternion with no list.
-- **A pattern record in the Document, with a later edit of the count.** That is a new shape of `Engine.Contracts`, and no row
+- **A pattern record in the Document, with a later edit of the count.** That is a new shape of `Design.Contracts`, and no row
   asks for it yet. A later row can add it: the copies keep their identifiers.
 - **A copy with a shape of its own.** That is row P20b.
 - **The count of copies, with no source.** CAD programs count the places with the source, and a grid then has `count` by

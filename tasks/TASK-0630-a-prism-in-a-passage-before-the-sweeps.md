@@ -10,12 +10,12 @@ writes:
   create:
     - tasks/TASK-0630-a-prism-in-a-passage-before-the-sweeps.md
     - docs/adr/0283-a-prism-in-a-passage-before-the-sweeps.md
-    - Engine.Core/Queries/PrismPassage.cs
+    - Design.Core/Queries/PrismPassage.cs
   modify:
     - tasks/TASK-0630-a-prism-in-a-passage-before-the-sweeps.md
     - tasks/TASK-0629-the-reserved-markers-leave-the-contracts.md
-    - Engine.Core/Queries/CheckAssemblyOrderQueryHandler.cs
-    - Engine.Tests/Queries/CheckAssemblyOrderTests.cs
+    - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
+    - Design.Tests/Queries/CheckAssemblyOrderTests.cs
     - docs/adr/0200-the-order-of-assembly-along-the-axes.md
     - docs/adr/README.md
     - docs/register.md

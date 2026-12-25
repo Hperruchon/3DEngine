@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0057']
 amended-by: ['0059', '0112', '0181', '0288']
 affects:
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Queries/GetFacesQuery.cs
-  - Engine.Core/Queries/GetFacesQueryHandler.cs
-  - Engine.Core/Sketch/SketchProfile.cs
-  - Engine.Kernel/Brep.cs
-enforced-by: Engine.Tests/Features/GetFacesTests.cs (TASK-0184 creates it)
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Queries/GetFacesQuery.cs
+  - Design.Core/Queries/GetFacesQueryHandler.cs
+  - Design.Core/Sketch/SketchProfile.cs
+  - Design.Kernel/Brep.cs
+enforced-by: Design.Tests/Features/GetFacesTests.cs (TASK-0184 creates it)
 ---
 
 # ADR-0058 — The engine reads the owned kernel for the faces of a body
@@ -40,8 +40,8 @@ query, so this record also makes the topology faster.
 
 ## Decision
 
-1. **The reference.** `Engine.Core` references `Engine.Kernel`. No other project of the engine does. This amends
-   ADR-0057 item 1. The dependency gate holds the rule with a fact. Later, `Engine.Core` can also reference the module of our own
+1. **The reference.** `Design.Core` references `Design.Kernel`. No other project of the engine does. This amends
+   ADR-0057 item 1. The dependency gate holds the rule with a fact. Later, `Design.Core` can also reference the module of our own
    calculation, which references no project. The first package that adds the module changes the gate (ADR-0288 item 6).
 2. **The projection.** The kernel solid of a body is a projection of the steps in effect, as the regeneration reads
    them (ADR-0055). The walk goes from the body to the command that creates it:

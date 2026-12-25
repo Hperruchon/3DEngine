@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0026', '0031']
 amended-by: ['0034', '0076', '0098']
 affects:
-  - 3DEngine.Core/Numeric/**
-  - 3DEngine.Core/Input/**
-  - 3DEngine.Vulkan/SdlInput.cs
-  - 3DEngine.App/Ui/**
-  - 3DEngine.App/BodyActions.cs
-enforced-by: 3DEngine.Tests/ExpressionTests.cs (TASK-0094 creates it)
+  - Client.Core/Numeric/**
+  - Client.Core/Input/**
+  - Client.Vulkan/SdlInput.cs
+  - Client.App/Ui/**
+  - Client.App/BodyActions.cs
+enforced-by: Client.Core.Tests/ExpressionTests.cs (TASK-0094 creates it)
 ---
 
 # ADR-0032 — The numeric pad, the expression evaluator and the keys of undo and redo
@@ -51,7 +51,7 @@ The decision sheet does not answer three questions. On 2026-10-28 the owner answ
 
 ## Decision
 
-1. **The evaluator (R10-Q3, R10-Q4).** `3DEngine.Core/Numeric/Expression.cs` evaluates one expression to a finite
+1. **The evaluator (R10-Q3, R10-Q4).** `Client.Core/Numeric/Expression.cs` evaluates one expression to a finite
    double, or gives a short error text. The grammar:
 
    ```
@@ -70,7 +70,7 @@ The decision sheet does not answer three questions. On 2026-10-28 the owner answ
    double. The log never holds the text, so a replay never evaluates. This agrees with ADR-0007: the text is a
    state of the client, as the filter of the panel is. The determinism rules of `CLAUDE.md` bind the code that
    writes the log, and the evaluator is not that code.
-3. **The pad state machine (R10-Q2).** `3DEngine.Core/Numeric/NumericPad.cs` holds one, two or three fields (ADR-0034
+3. **The pad state machine (R10-Q2).** `Client.Core/Numeric/NumericPad.cs` holds one, two or three fields (ADR-0034
    item 7), each with a name,
    a text and the unit, and the active field. Its inputs are: append a text, delete the last character, clear the
    field, go to the next field, apply and cancel. A button appends the text of its label (`7`, `+`, `pi`,

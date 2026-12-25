@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0012']
 amended-by: ['0028', '0031', '0033', '0037']
 affects:
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/**
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-enforced-by: Engine.Tests/Commands/OperandConsumptionTests.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/**
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+enforced-by: Design.Tests/Commands/OperandConsumptionTests.cs
 ---
 
 # ADR-0021 — Operand consumption and the live body set
@@ -26,7 +26,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ADR-0012 §3 gives the Document a body collection with one operation, `AddBody`. ADR-0012 §5 gives one
 event kind for bodies, `body.created`. No code removes a body. The handler result has only the list
-`CreatedBodies` (`Engine.Contracts/Handlers/ICommandHandler.cs:43-47`).
+`CreatedBodies` (`Design.Contracts/Handlers/ICommandHandler.cs:43-47`).
 
 Each operation therefore adds a body and keeps its operands:
 
@@ -84,7 +84,7 @@ mode, which no task plans.
 
 **Next:** TASK-0037 implements the decision. The projection from events to render state (roadmap
 phase R5) reads `body.created` and `body.consumed`. Register entry R-0024 holds the open question
-of the reference direction between the render projection and `Engine.Contracts` (ADR-0009 §2).
+of the reference direction between the render projection and `Design.Contracts` (ADR-0009 §2).
 
 ## History
 

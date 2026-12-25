@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0073', '0079']
 amended-by: []
 affects:
-  - 3DEngine.Android/**
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/PhoneLifecycle.cs
+  - Client.Android/**
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/PhoneLifecycle.cs
   - eng/android/smoke-emulator.sh
-enforced-by: 3DEngine.ImageTests/PhoneLifecycleTests.cs
+enforced-by: Client.App.Tests/PhoneLifecycleTests.cs
 ---
 
 # ADR-0219 — The phone keeps its document through the background, the picker and the Back key
@@ -68,7 +68,7 @@ A also covers a destroy that the person does not cause, as R-0088 shows. B leave
 
 ## Decision
 
-1. **The wait for the next engine (B1).** After the engine ends, the session waits for its next engine (`EngineWait` in
+1. **The wait for the next engine (B1).** After the engine ends, the session waits for its next engine (`ScreenWait` in
    `PhoneLifecycle.cs`). The wait ends with a new engine when no background event is open and the window has a surface of
    Android (`SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER` is not null). A background event opens the wait, and a foreground event
    closes it. A wait after a background event starts open. A wait after a lost surface does not, because the events of that
@@ -136,4 +136,4 @@ hang after "Save as..." is checked again.
   stale session ends at its next frame; the create resumes a paused earlier session; the test adds a destroy in the
   background (runs 47712817236 and 47712828799).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

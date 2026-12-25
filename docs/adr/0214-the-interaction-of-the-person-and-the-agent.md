@@ -10,7 +10,7 @@ amends: []
 amended-by: ['0213', '0215', '0223']
 affects:
   - docs/adr/0214-the-interaction-of-the-person-and-the-agent.md
-enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
+enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.216, TASK-0522. The owner took A for Q1 to Q4 on 2026-12-05 and A for Q5 on 2026-12-06. Governance only. Each row opens its own ADR when it changes the surface or the window.
 ---
 
@@ -27,7 +27,7 @@ guide for an agent says "propose first" (`docs/guides/agent-loop.md`, section 1)
 only is a rule that an agent will break (`CLAUDE.md`, "Method").
 
 The person can answer a proposal only with Accept or Reject, with no reason. The Accept looks the same for each proposal. A
-proposal holds at most 16 commands (`MostCommands` in `Engine.Api.Http/Proposals.cs`), and the queue holds at most 8
+proposal holds at most 16 commands (`MostCommands` in `Design.Api.Http/Proposals.cs`), and the queue holds at most 8
 (`MostOpen`), so a long task of an agent becomes many small proposals.
 
 TASK-0521 wrote a research report (`e4ded768:docs/proposals/2026-12-05-research-ai-interaction.md`) and one model
@@ -49,7 +49,7 @@ them".
    policy is on, `POST /commands`, `POST /document/open` and `POST /document/save` give HTTP 409 with the error envelope and a
    new code that tells the agent to send `POST /proposals`. `PUT /assets`, each query, each export and each route of the
    proposals stay open. The desktop starts with the policy on. A start option of the desktop turns it off for one run, and
-   the top bar then shows "AGENT CHANGES DIRECTLY". `engine-api-http` sets no policy. The policy adds no group, no mark and
+   the top bar then shows "AGENT CHANGES DIRECTLY". `design-api-http` sets no policy. The policy adds no group, no mark and
    no change of the log. The ADR of P17b amends ADR-0019 item 2 and ADR-0092 item 2, registers the code, and says how the
    policy agrees with the charter line "No consumer has a privilege": the commands, the queries and the events stay the same
    for each consumer, and the host decides who may commit without a review. The owner accepts that text with the ADR.
@@ -87,7 +87,7 @@ them".
 
 **Good:** the rule "propose first" becomes mechanical, and a development run keeps a named way around it. The person can
 tell the agent why a proposal is wrong, and the Accept shows the consequence only when there is one. A long task becomes one
-decision of the person, with the tools of the person active while the agent works. No change of `Engine.Contracts`, of the
+decision of the person, with the tools of the person active while the agent works. No change of `Design.Contracts`, of the
 log or of the replay.
 
 **Bad:** R37 waits for P17b and P27, and P17b waits for the merge of `constraints-record`. A draft lives in the memory of the

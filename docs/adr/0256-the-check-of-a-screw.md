@@ -9,12 +9,12 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Queries/CheckScrewsQuery.cs
-  - Engine.Core/Queries/CheckScrewsQueryHandler.cs
-  - Engine.Core/Fasteners/ScrewTable.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Tests/Queries/CheckScrewsTests.cs
-enforced-by: Engine.Tests/Queries/CheckScrewsTests.cs
+  - Design.Core/Queries/CheckScrewsQuery.cs
+  - Design.Core/Queries/CheckScrewsQueryHandler.cs
+  - Design.Core/Fasteners/ScrewTable.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Tests/Queries/CheckScrewsTests.cs
+enforced-by: Design.Tests/Queries/CheckScrewsTests.cs
 notes: Row K18, TASK-0572. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 Row K18 asks for the check of a screw of P19 (ADR-0255): each body that its axis crosses, the class of each hole from a table
 (clearance, tapped or overlap), the length of engagement, the seat of the head, and a tip that reaches the end of a blind hole.
 The owner ordered on 2026-12-18 that the session takes the recommended option of each design choice and records the options.
-The query changes no record of `Engine.Contracts`.
+The query changes no record of `Design.Contracts`.
 
 ## Decision
 

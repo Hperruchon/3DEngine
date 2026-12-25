@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0005', '0007', '0092']
 amended-by: ['0243', '0248']
 affects:
-  - Engine.Api.Http/PersonContext.cs
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Api.Http/Json/ApiJson.cs
-  - Engine.Api.Http/Endpoints/ContextEndpoint.cs
-  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Api.Http/WebSockets/EventBroadcaster.cs
-  - Engine.Tests/Http/PersonContextTests.cs
+  - Design.Api.Http/PersonContext.cs
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Api.Http/Json/ApiJson.cs
+  - Design.Api.Http/Endpoints/ContextEndpoint.cs
+  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Api.Http/WebSockets/EventBroadcaster.cs
+  - Design.Tests/Http/PersonContextTests.cs
   - docs/guides/agent-loop.md
-  - Engine.Core/Proposing/SelectionPath.cs
-  - 3DEngine.App/LocalSessionHost.cs
-enforced-by: Engine.Tests/Http/PersonContextTests.cs
+  - Design.Core/Proposing/SelectionPath.cs
+  - Client.App/LocalSessionHost.cs
+enforced-by: Design.Tests/Http/PersonContextTests.cs
 notes: P23. ADR-0213 item 8 (the owner, 2026-12-05, Q4 A). The owner answered four questions on 2026-12-14.
 ---
 
@@ -56,7 +56,7 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
    - `tool`: the name of the active tool, 1 to 64 characters with no control character, or null;
    - `proposal`: the identifier of the proposal that the client shows, or null.
 
-   The window of the host gives it to `EngineHost.SetContext`, and `PUT /context` calls the same. The host checks the form only,
+   The window of the host gives it to `DesignHost.SetContext`, and `PUT /context` calls the same. The host checks the form only,
    and does not read the Document: the message is a copy of the state of the client at its send, and a body can go before the
    message arrives. A refused message gives HTTP 400 with `E-API-BAD-REQUEST`, and the host keeps the last message. A member that
    the message does not name is refused, also in a reference of a face. The host keeps the last message only, and no history.
@@ -70,7 +70,7 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
    `subscription.reset` or after its `subscription.resume` and the replay, and no older message. A resume keeps one slot of the
    queue for it, so a replay that fills the queue gives a reset. The last message and the list of the subscribers have one lock,
    so a subscriber gets a new message either in its handshake or live, never twice and never not at all. The frame is a frame of
-   the runtime, as `heartbeat` and `subscription.*` are (section 7), not an event of the Document: `Engine.Contracts` and the
+   the runtime, as `heartbeat` and `subscription.*` are (section 7), not an event of the Document: `Design.Contracts` and the
    schema of the events do not change.
 3. **The targets (amends ADR-0092 items 2 and 4).** `POST /proposals` takes `targets`, a list of 1 to 16 paths with the form of
    item 1. The post checks each target: the form of item 1, a live body, and a face and an edge that `GetFaces` of the body gives
@@ -107,5 +107,5 @@ On 2026-12-14 the owner said "Start P23" and answered four questions that ADR-02
 - 2026-12-15 · TASK-0556 · ADR-0243 amends item 1: the desktop window sends the context through its host on each change and at
   the end of an orbit, never once for each frame.
 - 2026-12-17 · TASK-0562 · ADR-0248 item 1 amends item 3: the review of a fork takes the same targets.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

@@ -10,8 +10,8 @@ amends: []
 amended-by: ['0290']
 affects:
   - .github/workflows/ci.yml
-  - Engine.Tests/Governance/WriteSetJudgeTests.cs
-enforced-by: Engine.Tests/Governance/WriteSetJudgeTests.cs
+  - Design.Tests/Governance/WriteSetJudgeTests.cs
+enforced-by: Design.Tests/Governance/WriteSetJudgeTests.cs
 notes: Phase P0.258, TASK-0626. Finding T32; the owner, 2026-12-20, answer 1 A.
 ---
 

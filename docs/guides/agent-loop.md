@@ -6,7 +6,7 @@ This guide is for an agent that works on the Document of a person through the HT
 steps, the exact request of each step, the shape of each answer, the refusals and the limits. Row P17 (TASK-0439) wrote it,
 and ADR-0157 item 13 asks for it. The guide covers the HTTP surface only; the command line comes later.
 
-A test keeps the guide true. `Engine.Tests/Guides/AgentGuideExamplesTests.cs` reads this file and sends each example
+A test keeps the guide true. `Design.Tests/Guides/AgentGuideExamplesTests.cs` reads this file and sends each example
 request to a host in the order of the guide. It compares each answer with the shape under it. When a request of the guide is
 refused, or an answer does not have its shape, the test fails.
 
@@ -18,7 +18,7 @@ refused, or an answer does not have its shape, the test fails.
   query reads the Document and changes nothing.
 - **On the desktop, your commands go to your fork.** `POST /commands` on the desktop applies a command to your fork and never
   to the Document of the person, and `POST /queries` reads your fork while it is open. Only the accept of the person changes
-  the Document (ADR-0223). On `engine-api-http` `POST /commands` applies a command at once, with no accept: use it only on a
+  the Document (ADR-0223). On `design-api-http` `POST /commands` applies a command at once, with no accept: use it only on a
   Document that is yours. Section 13 gives the fork.
 - **An edit of the person is intent.** When the person changes the Document while your proposal waits or while you work on
   your fork, build on the change. Never propose to revert it (ADR-0214 item 2).
@@ -91,11 +91,11 @@ refused, or an answer does not have its shape, the test fails.
   `value` of the joint that reach it, and the `excluded` bodies (ADR-0201).
 - **Mark the context and export the parts to print.** `SetBodyRole` takes `bodyId` and `role`: `print` (the default),
   `context` (a volume that the design must clear, as a lamp) or `excluded` (out of the envelope). `GET /export/stl?bodyId=<id>`
-  gives the STL file of one part to print, after a check that its mesh is closed and has no degenerate triangle; `engine export
+  gives the STL file of one part to print, after a check that its mesh is closed and has no degenerate triangle; `design export
   print <document.3de> <folder>` writes one file for each part to print (ADR-0197).
 - **Export the joints for a simulator.** `GET /export/urdf` gives the URDF file of the joints of the part: the link `base`, a
   fixed joint to the root of each tree, and one link for each body that a tight joint holds, with lengths in metres. A link to
-  print uses the mesh `meshes/{id}.stl`, which `GET /export/stl?bodyId=<id>` gives. `engine export urdf <document.3de>
+  print uses the mesh `meshes/{id}.stl`, which `GET /export/stl?bodyId=<id>` gives. `design export urdf <document.3de>
   <folder>` writes the file and the meshes. A slider needs limits. The person runs the simulator; the engine does not
   (ADR-0211).
 - **Record a requirement.** `AddRequirement` takes a `text`, an optional `value` with a `unit` (`mm`, `mm2`, `mm3`, `deg`, `g`,
@@ -135,14 +135,14 @@ A block `http agent-refusal` is a request that the host refuses, and its `json a
 
 ## 3 The example document
 
-The example is the bookcase `Bibliotheque120` of the owner, the first case of K10 (`Engine.Tests/Assembly/BookcaseCase.cs`).
+The example is the bookcase `Bibliotheque120` of the owner, the first case of K10 (`Design.Tests/Assembly/BookcaseCase.cs`).
 It has 19 bodies: 14 modules and an open case of 5 panels, "Cote gauche", "Cote droit", "Bas", "Haut" and "Fond". The two
 shelves "Bas" and "Haut" are 764 mm apart. The Document also holds one sheet with a front view of the bookcase; `<sheet>` is
 its identifier.
 
 The task of the agent: add a middle shelf, "Milieu", at the same distance from "Bas" and from "Haut".
 
-The desktop serves the surface on `http://127.0.0.1:5180` by default. The program `engine-api-http` serves it too, but it
+The desktop serves the surface on `http://127.0.0.1:5180` by default. The program `design-api-http` serves it too, but it
 has no window, so no person accepts a proposal there. The examples run on a host with the rules of the desktop (ADR-0223).
 
 ## 4 Find the surface
@@ -934,7 +934,7 @@ DELETE /proposals/<proposal>
   them after the accept. Each pair is one check with its own bound of work, so a large body gives `limit` for its pair and not
   a refusal of the preview. The checks of one preview also share one bound, the bound of one check: the first pair above the
   work that it leaves, and each pair after it in the order of the identifiers, has `limit` (ADR-0188 item 8). On a host with no
-  backend for a fork the route gives HTTP 501 with `E-API-NOT-SUPPORTED`; the desktop and `engine-api-http` make a fork.
+  backend for a fork the route gives HTTP 501 with `E-API-NOT-SUPPORTED`; the desktop and `design-api-http` make a fork.
 - **A preview is compared, not replayed.** The accept applies only a result equal to the preview that the person saw (section
   8), so a change of the Document after the preview gives `held`, not another outcome. A `commandId` that the session knows
   from before is the one exception that the fork cannot see: the fork knows only the identifiers of the log. The accept stops
@@ -975,7 +975,7 @@ DELETE /proposals/<proposal>
 - **The lists give no geometry.** `GetSheets` gives no line of a view, and `GetBodies` gives no size and no fault of a body.
   Read one sheet with `GetSheet`, measure one body with the queries of section 6, and read the faults with `GetFeatures`
   (see the examples below).
-- **No person on `engine-api-http`.** That program has no window, so its proposals stay open.
+- **No person on `design-api-http`.** That program has no window, so its proposals stay open.
 - **No phone.** The phone has no HTTP surface, so it shows no proposal.
 - **No author in the log.** An accepted command is a command of the person in the log. Its `groupId` is the identifier of the
   proposal, but the log does not record that an agent proposed it.

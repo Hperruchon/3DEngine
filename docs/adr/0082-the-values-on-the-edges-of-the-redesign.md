@@ -9,16 +9,16 @@ superseded-by: []
 amends: []
 amended-by: ['0084', '0115', '0146']
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/SketchActions.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-enforced-by: 3DEngine.ImageTests/EdgeValueTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/SketchActions.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+enforced-by: Client.App.Tests/EdgeValueTests.cs
 ---
 
 # ADR-0082 — A value that a command changes sits on the edge of the selected body that it measures
@@ -105,10 +105,10 @@ and a cylinder show no chip until a command changes their sizes.
 
 - 2026-11-07 · TASK-0254 · The record, Accepted under the standing order.
 - 2026-11-07 · TASK-0254 · Shipped at v0.241.
-- 2026-11-07 · TASK-0263 · The affects field names `3DEngine.App/Ui/DesktopUi.Pad.cs`, which TASK-0254 changed for the
+- 2026-11-07 · TASK-0263 · The affects field names `Client.App/Ui/WindowUi.Pad.cs`, which TASK-0254 changed for the
   pending state of item 4 (finding T167 of the codebase review of 2026-11-07).
 - 2026-11-07 · TASK-0267 · ADR-0084 amends items 2 and 3: a chip that falls on the rows of the selected body goes under them, and a release on
-  a row gives the row only. The affects field names `3DEngine.App/Ui/DesktopUi.Rows.cs`, whose rows open the pad of a
+  a row gives the row only. The affects field names `Client.App/Ui/WindowUi.Rows.cs`, whose rows open the pad of a
   value of item 3.
 - 2026-11-10 · TASK-0340 · ADR-0115 items 1 and 2 amend item 2: a value shows three decimals, on a pill on a dimension
   line outside the outline of the body, with extension lines.

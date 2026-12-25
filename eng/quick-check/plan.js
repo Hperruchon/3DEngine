@@ -52,7 +52,7 @@ function matches(pattern, file) {
   return new RegExp(`^${expression}$`).test(file);
 }
 
-const projectOf = name => name.startsWith('ThreeDEngine.ImageTests.') ? '3DEngine.ImageTests' : name.startsWith('ThreeDEngine.') ? '3DEngine.Tests' : 'Engine.Tests';
+const projectOf = name => name.startsWith('Client.App.Tests.') ? 'Client.App.Tests' : name.startsWith('Client.') ? 'Client.Core.Tests' : 'Design.Tests';
 
 function readList(root, file) {
   const groups = {}, tests = [];
@@ -111,13 +111,13 @@ function plan(root, changed) {
     const mine = slow.filter(test => test.project === name);
     const needed = mine.filter(runs).map(test => test.name), without = mine.filter(test => !runs(test)).map(test => test.name);
     // No code of the project changed: only the tests that read the changed files.
-    const only = [...(scripts && name === 'Engine.Tests' ? ['Engine.Tests.Pipeline.'] : []), ...needed,
+    const only = [...(scripts && name === 'Design.Tests' ? ['Design.Tests.Pipeline.'] : []), ...needed,
       ...readers.filter(test => test.project === name && runs(test)).map(test => test.name)];
     if (all || touched.has(project.name)) chosen.push({ name, file: project.name, without, with: needed });
     else if (only.length) chosen.push({ name, file: project.name, only, without, with: needed });
   }
 
-  if ([...touched].some(project => project.startsWith('3DEngine.Android/')))
+  if ([...touched].some(project => project.startsWith('Client.Android/')))
     notes.push('the program of the phone holds this change, and no test of the PC starts it: read the job "Start the APK on the emulator" after the merge');
   // Each project whose tests can change in number. A change of the counts alone compares each project.
   const counts = (changed.includes('eng/test-floor.txt') ? [...graph.values()].filter(p => p.test).map(p => ({ name: path.posix.basename(p.name, '.csproj'), file: p.name })) : chosen)

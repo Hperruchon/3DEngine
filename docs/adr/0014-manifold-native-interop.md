@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Geometry.Manifold/**
-enforced-by: Engine.Tests/Geometry/ManifoldGeometryBackendTests.cs
+  - Design.Geometry.Manifold/**
+enforced-by: Design.Tests/Geometry/ManifoldGeometryBackendTests.cs
 ---
 
 # ADR 0014 — Manifold backend native-interop posture
@@ -53,13 +53,13 @@ The backend is treated as single-threaded. All Manifold calls execute inside `Co
 - **Rejected — exploiting TBB parallelism for throughput.** Reintroduces reduction-order nondeterminism and threatens the replay-determinism gate; unmotivated at V1 scale.
 - **Rejected — a bespoke lock around the backend.** Redundant given the serial commit; adds contention machinery with no caller that needs it.
 
-### 4. Project placement: a new `Engine.Geometry.Manifold`, native deps out of `Engine.Core`
+### 4. Project placement: a new `Design.Geometry.Manifold`, native deps out of `Design.Core`
 
-The Manifold backend lives in a **new project `Engine.Geometry.Manifold`** that references only `Engine.Contracts` and is wired in at the host composition roots. `Engine.Core` gains **no** native dependency.
+The Manifold backend lives in a **new project `Design.Geometry.Manifold`** that references only `Design.Contracts` and is wired in at the host composition roots. `Design.Core` gains **no** native dependency.
 
-`Engine.Core` is the design-truth kernel every client references transitively. Pulling a native `.dll`/`.so`/`.dylib`, `AllowUnsafeBlocks`, and P/Invoke into it would contaminate the pure managed core and its RID-neutrality, and force the native payload onto every downstream consumer. A sibling backend project satisfies the same capability surface, slots in exactly where `new InProcessMeshBackend()` appears today, and confines the native blast radius. The managed `InProcessMeshBackend` **stays in `Engine.Core`** as the deterministic default and replay backend. Only the host composition roots (`Engine.Api.Http/EngineHost.cs`, `Engine.Cli/Cli.cs`, and the relevant test fixtures) add the reference — client dependency rules are unchanged.
+`Design.Core` is the design-truth kernel every client references transitively. Pulling a native `.dll`/`.so`/`.dylib`, `AllowUnsafeBlocks`, and P/Invoke into it would contaminate the pure managed core and its RID-neutrality, and force the native payload onto every downstream consumer. A sibling backend project satisfies the same capability surface, slots in exactly where `new InProcessMeshBackend()` appears today, and confines the native blast radius. The managed `InProcessMeshBackend` **stays in `Design.Core`** as the deterministic default and replay backend. Only the host composition roots (`Design.Api.Http/DesignHost.cs`, `Design.Cli/Cli.cs`, and the relevant test fixtures) add the reference — client dependency rules are unchanged.
 
-- **Rejected — extending `Engine.Core/Geometry/`.** Folder-simpler, but injects native/unsafe code into the core kernel and every project that references it, against the spirit of the boundary rules (ADR-0004, CLAUDE.md dependency rules).
+- **Rejected — extending `Design.Core/Geometry/`.** Folder-simpler, but injects native/unsafe code into the core kernel and every project that references it, against the spirit of the boundary rules (ADR-0004, CLAUDE.md dependency rules).
 
 ### 5. Cross-platform and native distribution: RID-agnostic build, pinned native artifact
 
@@ -73,13 +73,13 @@ The native `manifoldc` binary ships via the standard NuGet `runtimes/<rid>/nativ
 
 Descriptive — the following are what the implementing task (TASK-0012) will touch, not commitments made by this ADR.
 
-- **New project `Engine.Geometry.Manifold` + csproj.** References only `Engine.Contracts`; enables `AllowUnsafeBlocks` (or relies on `LibraryImport` marshalling); consumes native `manifoldc` via `runtimes/<rid>/native`; keeps the warnings-as-errors posture consistent with `Engine.Core`.
+- **New project `Design.Geometry.Manifold` + csproj.** References only `Design.Contracts`; enables `AllowUnsafeBlocks` (or relies on `LibraryImport` marshalling); consumes native `manifoldc` via `runtimes/<rid>/native`; keeps the warnings-as-errors posture consistent with `Design.Core`.
 - **New `ManifoldGeometryBackend : IGeometryBackend, IMeshOps, IGeometryQuery, IDisposable`,** modelled on `InProcessMeshBackend`, storing bodies keyed by `BodyHandle.Id`.
-- **Host wiring swaps `new InProcessMeshBackend()`.** `Engine.Cli/Cli.cs` `BuildEngine()` and `Engine.Api.Http/EngineHost.cs` construct the Manifold backend and add the project reference; `EngineHost.Backend` generalises from `InProcessMeshBackend` to `IGeometryBackend` and is disposed on host shutdown.
+- **Host wiring swaps `new InProcessMeshBackend()`.** `Design.Cli/Cli.cs` `BuildEngine()` and `Design.Api.Http/DesignHost.cs` construct the Manifold backend and add the project reference; `DesignHost.Backend` generalises from `InProcessMeshBackend` to `IGeometryBackend` and is disposed on host shutdown.
 - **Replay gate posture.** The canonical `ReplayDeterminismGateTests` stays on the deterministic managed stub; the native path is exercised by a separate pinned-RID Manifold round-trip test, so the core determinism gate never depends on native floating-point reproducibility.
 - **Two new diagnostic codes** (registered in TASK-0012's change, per the same-PR rule, not by this ADR): `E-GEOM-BACKEND-INIT` (native lib not found / load failure / version mismatch, raised at backend construction or first use) and `E-GEOM-NATIVE-OP` (a native Manifold operation failed or returned a degenerate/non-manifold result). The existing `E-GEOM-CAP-MISSING`, `E-GEOM-INVALID-PARAM`, and `E-GEOM-BODY-NOT-FOUND` are reused unchanged.
 - **First native-resource tests in the repo.** The xunit fixture must dispose the backend; CI runners need the pinned `manifoldc` artifact for any test that instantiates the Manifold backend.
-- **No `Engine.Contracts` change.** The capability surface is unchanged; `ManifoldGeometryBackend` implements the interfaces shipped in v0.11. Any proposed Contracts change during implementation triggers the CLAUDE.md stop-and-ask rule.
+- **No `Design.Contracts` change.** The capability surface is unchanged; `ManifoldGeometryBackend` implements the interfaces shipped in v0.11. Any proposed Contracts change during implementation triggers the CLAUDE.md stop-and-ask rule.
 
 ## Non-goals
 
@@ -91,8 +91,8 @@ Descriptive — the following are what the implementing task (TASK-0012) will to
 
 ## Validation rules
 
-1. `Engine.Contracts` public shape is unchanged by the Manifold work. CI: contract-gate stays green with no `Engine.Contracts/**` diff.
-2. `Engine.Core` gains no native dependency. Native code, `AllowUnsafeBlocks`, and P/Invoke live only in `Engine.Geometry.Manifold`. CI: dependency-direction check; `Engine.Core.csproj` has no `runtimes/`/native reference.
+1. `Design.Contracts` public shape is unchanged by the Manifold work. CI: contract-gate stays green with no `Design.Contracts/**` diff.
+2. `Design.Core` gains no native dependency. Native code, `AllowUnsafeBlocks`, and P/Invoke live only in `Design.Geometry.Manifold`. CI: dependency-direction check; `Design.Core.csproj` has no `runtimes/`/native reference.
 3. No `RuntimeIdentifier`/`RuntimeIdentifiers` appears in any csproj.
 4. The canonical replay-determinism gate runs against the managed stub backend; the native path is covered by a separate, explicitly pinned-RID test.
 5. Capability negotiation is unchanged: handlers reach Manifold only through `backend.TryGet<T>()`; a missing capability still surfaces `E-GEOM-CAP-MISSING` (ADR-0012 rule 1).

@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0012', '0015', '0030', '0031', '0060']
 amended-by: []
 affects:
-  - Engine.Contracts/Assembly/**
-  - Engine.Core/Commands/DocumentKinds.cs
-  - Engine.Core/Commands/AddPartReference*.cs
-  - Engine.Core/Queries/GetPartReferences*.cs
-enforced-by: Engine.Tests/Assembly/ContainerModelTests.cs
+  - Design.Contracts/Assembly/**
+  - Design.Core/Commands/DocumentKinds.cs
+  - Design.Core/Commands/AddPartReference*.cs
+  - Design.Core/Queries/GetPartReferences*.cs
+enforced-by: Design.Tests/Assembly/ContainerModelTests.cs
 ---
 
 # ADR-0071 — The container model, a part or an assembly of references at a fixed version
@@ -47,12 +47,12 @@ the obvious alternatives:
    Document is made, `part` by default. A part holds the bodies, the sketches, the images and the datums of one part.
    An assembly holds references to parts only.
 2. **The commands of a kind.** A handler states the kinds of its command through `IDocumentKinds` in
-   `Engine.Core/Commands/DocumentKinds.cs`, an interface of `Engine.Core` as `ICommandEncoder` is, so
+   `Design.Core/Commands/DocumentKinds.cs`, an interface of `Design.Core` as `ICommandEncoder` is, so
    `ICommandHandler` does not change. A handler that does not implement it applies in a part only, so each command of a
    part needs no change. `Undo`, `Redo` and `NoOp` apply in each kind; `AddPartReference` applies in an assembly only.
    The bus refuses a command of another kind before its handler runs, with `E-CMD-KIND-REFUSED`; the version does not
    change, and the refusal gives `command.rejected`.
-3. **The reference.** `Engine.Contracts.Assembly.PartReference(Id, Part, Version, X, Y, Z)`. `AddPartReference` takes
+3. **The reference.** `Design.Contracts.Assembly.PartReference(Id, Part, Version, X, Y, Z)`. `AddPartReference` takes
    `part`, the name of the bytes of the part file in the store of the assets (64 lower-case hexadecimal digits,
    ADR-0044 item 1): its header and its first `version` entries. `version` is an integer of 1 or more with the new unit
    kind `count` of ADR-0060, and `x`, `y` and
@@ -69,9 +69,9 @@ the obvious alternatives:
    E154 of the codebase review of 2026-11-06 (b), Q1 A). An assembly file of TASK-0202 to TASK-0224 has the version 1
    with the field `kind`, and it still opens as an assembly. A header of the version 2 that is not an assembly, another
    kind, and an open into a session of another kind each give `E-IO-LOAD-FAILED`. A host makes the Document with the kind of
-   the header of its file (`DocumentFile.ReadKind`). `engine-api-http --kind assembly` makes a new document an
-   assembly; a file that exists keeps its kind, and another `--kind` stops the start with the exit code 6. `engine
-   apply` and `engine query` take `--kind assembly` for their one-shot Document. The desktop makes parts only.
+   the header of its file (`DocumentFile.ReadKind`). `design-api-http --kind assembly` makes a new document an
+   assembly; a file that exists keeps its kind, and another `--kind` stops the start with the exit code 6. `design
+   apply` and `design query` take `--kind assembly` for their one-shot Document. The desktop makes parts only.
 5. **The bus.** `CommandHandlerResult.CreatedReferences` gives the references that a command creates. The commit adds
    each one and emits `reference.created` with each field of the record, after the datum events. A record never
    changes. A step records its references, an `Undo` removes them with `reference.removed`, and a `Redo` gives them

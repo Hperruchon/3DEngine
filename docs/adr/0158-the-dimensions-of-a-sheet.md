@@ -9,21 +9,21 @@ superseded-by: []
 amends: ['0153']
 amended-by: ['0165']
 affects:
-  - Engine.Core/Commands/PlaceSheetDimensionCommand.cs
-  - Engine.Core/Commands/PlaceSheetDimensionCommandHandler.cs
-  - Engine.Core/Commands/RemoveSheetDimensionCommand.cs
-  - Engine.Core/Commands/RemoveSheetDimensionCommandHandler.cs
-  - Engine.Core/Commands/SheetResults.cs
-  - Engine.Core/Drawing/SheetSources.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Drawing/SheetDimensionTests.cs
-  - Engine.Tests/Http/HttpSheetScenarioTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-enforced-by: Engine.Tests/Drawing/SheetDimensionTests.cs
+  - Design.Core/Commands/PlaceSheetDimensionCommand.cs
+  - Design.Core/Commands/PlaceSheetDimensionCommandHandler.cs
+  - Design.Core/Commands/RemoveSheetDimensionCommand.cs
+  - Design.Core/Commands/RemoveSheetDimensionCommandHandler.cs
+  - Design.Core/Commands/SheetResults.cs
+  - Design.Core/Drawing/SheetSources.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Drawing/SheetDimensionTests.cs
+  - Design.Tests/Http/HttpSheetScenarioTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+enforced-by: Design.Tests/Drawing/SheetDimensionTests.cs
 ---
 
 # ADR-0158 — A dimension of a sheet shows a length or a radius of a sketch or the distance of an extrude, and a read gives its value from the design or "lost"
@@ -76,7 +76,7 @@ sheet.
    paper, or a second dimension of a source. `E-SHEET-SOURCE-NOT-FOUND` is a source that is not in the design.
    `E-SHEET-NOT-FOUND`, `E-SHEET-ID-IN-USE` and `E-SHEET-VIEW-NOT-FOUND` get new raise sites with the same meaning.
 6. **No contract change.** The commands, the list of the kinds of a source, and the result record `SheetDimensionInfo` are in
-   `Engine.Core`. The record of a dimension is the record of ADR-0153 item 5.
+   `Design.Core`. The record of a dimension is the record of ADR-0153 item 5.
 
 ## Consequences
 

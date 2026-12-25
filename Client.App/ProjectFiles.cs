@@ -1,0 +1,305 @@
+using Design.Contracts;
+using Client.App.Ui;
+using Client.Vulkan;
+
+namespace Client.App;
+
+// ADR-0102 item 2 (phase P9g, TASK-0316): what a dialog of the system was opened for. The result of the dialog gives it back,
+// so a late result of "Import STL..." never opens a project, and a late result of "Export STL..." never saves one.
+internal enum DialogPurpose
+{
+    ImportStl = 0,
+    OpenProject = 1,
+    SaveProject = 2,
+    ExportStl = 3,
+
+    // ADR-0170 item 2 (phase R30d, TASK-0412): the export of a sheet in each format.
+    ExportPdf = 4,
+    ExportSvg = 5,
+    ExportDxf = 6,
+
+    // ADR-0268 item 1 (phase K6c, TASK-0584): the STEP export of the live bodies.
+    ExportStep = 7,
+}
+
+// The dialogs of the system, apart from the window so that a test gives the results as samples.
+internal interface IFileDialogs
+{
+    // Opens the dialog for one file with the filters in their order; false when a dialog is open already.
+    bool Open(IReadOnlyList<(string Name, string Pattern)> filters, DialogPurpose purpose);
+
+    // Opens the save dialog with the filter at the default location, or where the system chooses with null; false when a
+    // dialog is open already.
+    bool Save(string filterName, string pattern, DialogPurpose purpose, string? location);
+}
+
+// The dialogs of SDL in the window (ADR-0102 item 2).
+internal sealed class WindowDialogs(Window window) : IFileDialogs
+{
+    public bool Open(IReadOnlyList<(string Name, string Pattern)> filters, DialogPurpose purpose) => window.OpenFile(filters, (int)purpose);
+
+    public bool Save(string filterName, string pattern, DialogPurpose purpose, string? location) => window.SaveFile(filterName, pattern, (int)purpose, location);
+}
+
+// The result of a step of the project path: the line of the document, or null to keep it, and a refusal that the home screen
+// shows as its message (finding V127, TASK-0271). ADR-0224 item 4 (phase R41, TASK-0536): Project is true when the refusal
+// comes from the open of a project, so that "Choose another file" opens the dialog of a project again, not of an STL file.
+internal readonly record struct FileOutcome(string? Line, (string Code, string Text)? Refusal = null, bool Project = false);
+
+// ADR-0102 (phase P9g, TASK-0316): the project path of the window, with no terminal. A person opens a project in each folder,
+// saves it in the folder that the person chooses, and exports an STL file apart from the project. The surface of an agent
+// keeps the document folder of ADR-0030 item 2.
+internal sealed class ProjectFiles(ISessionHost host, IDocumentFiles files, IFileDialogs dialogs)
+{
+    // ADR-0224 item 2 (phase R41, TASK-0536): the name of each filter gives its extension, so the dialog of the system shows
+    // the format that it accepts. Until TASK-0536 the names were "3DEngine project" and "STL file".
+    public const string ProjectFilter = "3DEngine project (.3de)";
+    public const string ProjectPattern = "3de";
+    public const string StlFilter = "STL file (.stl)";
+    public const string StlPattern = "stl";
+
+    // ADR-0268 item 1 (phase K6c, TASK-0584): the filter of the STEP export.
+    public const string StepFilter = "STEP file (.step)";
+    public const string StepPattern = "step";
+
+    // ADR-0224 item 1 (phase R41, TASK-0536, Q5 A of 2026-12-05): "Open project..." shows project files only, and "Import
+    // STL..." takes an STL file. From TASK-0328 (ADR-0106) to TASK-0536 the dialog of the open showed "Project or STL" first
+    // and sent an STL file to the import, and the review of the owner on the PC found the open confusing.
+    public static readonly IReadOnlyList<(string Name, string Pattern)> OpenFilters = [(ProjectFilter, ProjectPattern)];
+
+    public static readonly IReadOnlyList<(string Name, string Pattern)> ImportFilters = [(StlFilter, StlPattern)];
+    public const string Busy = "A file dialog is open already.";
+
+    private static readonly FileOutcome BusyOutcome = new(Busy, (string.Empty, Busy));
+
+    // Item 5 (Q3 A): the change of project that waits for the answer, or null.
+    private Func<FileOutcome>? _waiting;
+
+    // True while the question before a change of project waits for its answer.
+    public bool Asking { get; private set; }
+
+    // Finding V155 of the codebase review of 2026-11-09 (TASK-0324): true while the save dialog that "Save as..." of the
+    // question opened is open. Only the result of that dialog runs or drops the waiting change; a save that the panel or the
+    // command line opened keeps the change and the question. Until TASK-0324 each save dialog ran or dropped the change, and
+    // the question stayed with no change.
+    private bool _saveForChange;
+
+    // Item 5 (Q3 A): a change of project asks first while the document has no file and holds at least one command.
+    public bool MustAsk()
+        => host.FileName is null && host.Session.Read((document, _) => document.Version, CancellationToken.None).GetAwaiter().GetResult() > 0;
+
+    // A change of project: an open, a recent row, a new part or an import. It runs now, or after the answer to the question.
+    public FileOutcome Change(Func<FileOutcome> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        if (!MustAsk())
+            return change();
+        (_waiting, Asking) = (change, true);
+        return default;
+    }
+
+    // Item 5: "Save as..." opens the save dialog and keeps the change until the save; "Discard" leaves the journal in the folder
+    // of unsaved documents (ADR-0030 item 6) and changes; "Cancel" drops the change.
+    public FileOutcome Answer(ChangeAnswer answer)
+    {
+        Asking = false;
+        var waiting = _waiting;
+        switch (answer)
+        {
+            case ChangeAnswer.Discard:
+                _waiting = null;
+                return waiting?.Invoke() ?? default;
+            case ChangeAnswer.SaveAs:
+                var outcome = SaveAs();
+                if (outcome.Line is not null)
+                    _waiting = null;
+                else
+                    _saveForChange = true;
+                return outcome;
+            default:
+                _waiting = null;
+                return default;
+        }
+    }
+
+    // Item 1: "Open project..." in each folder, and "Import STL..." as before (phase P9c).
+    public FileOutcome OpenProject() => dialogs.Open(OpenFilters, DialogPurpose.OpenProject) ? default : BusyOutcome;
+
+    public FileOutcome ImportStl() => dialogs.Open(ImportFilters, DialogPurpose.ImportStl) ? default : BusyOutcome;
+
+    // Items 3 and 4: the save dialog starts at the file of the project, and the export dialog at its name with ".stl".
+    public FileOutcome SaveAs()
+        => dialogs.Save(ProjectFilter, ProjectPattern, DialogPurpose.SaveProject, Project()) ? default : BusyOutcome;
+
+    public FileOutcome Export()
+        => dialogs.Save(StlFilter, StlPattern, DialogPurpose.ExportStl, Project() is { } project ? Path.ChangeExtension(project, ".stl") : null) ? default : BusyOutcome;
+
+    // ADR-0268 item 1: the export dialog of a STEP file starts at the name of the project with ".step".
+    public FileOutcome ExportStep()
+        => dialogs.Save(StepFilter, StepPattern, DialogPurpose.ExportStep, Project() is { } project ? Path.ChangeExtension(project, ".step") : null) ? default : BusyOutcome;
+
+    // The path of the file of the project, or null for a document with no file.
+    private string? Project() => host.FileName is not null ? host.Session.FilePath : null;
+
+    // Item 1: the check of ADR-0030 item 5 and the next session (R14b), for a path in each folder.
+    // ADR-0224 items 3 and 4 (phase R41, TASK-0536): an STL file is refused before the check, with the way to import it, and
+    // a failed open says in words what happened and what to do. The message of the engine can name a command of the log, so
+    // it goes to the error output only. Until TASK-0536 the line and the message of the home screen gave the message of the
+    // engine, for example "The entry of version 3 (CreateBox) does not bind".
+    public FileOutcome OpenPath(string path)
+    {
+        var name = NameOf(path);
+        if (name.EndsWith(".stl", StringComparison.OrdinalIgnoreCase))
+        {
+            var stl = StlText(name);
+            return new FileOutcome(stl, (string.Empty, stl), Project: true);
+        }
+
+        var error = files.Open(path, CancellationToken.None).GetAwaiter().GetResult();
+        if (error is null)
+            return new FileOutcome($"Opening {name}");
+
+        Console.Error.WriteLine($"3DEngine: {name} did not open: {error.Code}: {error.Message}");
+        var text = FailureText(path, error.Message);
+        return new FileOutcome($"{error.Code}: {text}", (error.Code, text), Project: true);
+    }
+
+    // ADR-0224 item 3: the words for an STL file that the person chose as a project.
+    internal static string StlText(string name)
+        => $"{name} is an STL file, not a project. To make a new part from it, use \"{WindowUi.ImportStlLabel}\".";
+
+    // ADR-0224 item 4: what happened, in words, and what to do; the words name no command of the log and no code.
+    internal static string FailureText(string path, string engineMessage)
+    {
+        // ADR-0205 item 1 (TASK-0508): a content address of the phone has no folder to look in.
+        var name = NameOf(path);
+        if (!IsContent(path) && !File.Exists(path))
+            return $"{name} is not in its folder any more: it was moved, renamed or deleted. Choose the project in its new folder.";
+        if (engineMessage.Contains("could not be read", StringComparison.Ordinal))
+            return $"{name} could not be read. Choose it again, or choose a copy of it.";
+        if (engineMessage.Contains("cannot be held", StringComparison.Ordinal))
+            return $"{name} is open in another program or in another window of 3DEngine. Close it there, then open it again.";
+        if (engineMessage.Contains("already in progress", StringComparison.Ordinal))
+            return $"Another open is in progress, so {name} did not open. Wait for the other open, then try again.";
+        return $"{name} is not a project that this version of 3DEngine can open, or the file is damaged. Choose a project file (.3de).";
+    }
+
+    // Item 2: the result of a dialog that is not an import. A dialog that the person closes gives nothing; a dialog that
+    // fails gives its reason (V131).
+    public FileOutcome Take(string? path, string? failure, DialogPurpose purpose)
+    {
+        if (path is null)
+        {
+            if (purpose == DialogPurpose.SaveProject && _saveForChange)
+                (_waiting, _saveForChange) = (null, false);
+            return failure is null ? default : new FileOutcome($"The file dialog did not open: {failure}", (string.Empty, $"The file dialog did not open: {failure}"));
+        }
+
+        switch (purpose)
+        {
+            case DialogPurpose.OpenProject:
+                return OpenPath(path);
+            case DialogPurpose.SaveProject:
+                var (saved, done) = Save(path);
+                if (!_saveForChange)
+                    return saved;
+                var waiting = _waiting;
+                (_waiting, _saveForChange) = (null, false);
+                return done && waiting is not null && waiting() is { Line: not null } next ? next : saved;
+            case DialogPurpose.ExportStl:
+                return Write(path);
+            case DialogPurpose.ExportStep:
+                return WriteStep(path);
+            default:
+                return default;
+        }
+    }
+
+    // Item 3: the session moves its journal to the path (ADR-0015 item 9), and the recent projects remember it.
+    // ADR-0205 item 2 (phase R34, TASK-0508): the files of the host save; the phone writes a copy to a content address.
+    private (FileOutcome Outcome, bool Done) Save(string path)
+    {
+        path = WithExtension(path, ".3de");
+        var warnings = new List<Diagnostic>();
+        var error = files.SaveTo(host.Session, path, warnings);
+        if (error is not null)
+            return (new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message)), false);
+        files.Remember(path);
+        var saved = $"Saved as {NameOf(path)}";
+        return (new FileOutcome(warnings.Count == 0 ? saved : $"{saved}. {string.Join(" ", warnings.Select(w => $"{w.Code}: {w.Message}"))}"), true);
+    }
+
+    // ADR-0205 item 2: "Save" writes the document to its origin with no dialog; with no origin it is "Save as...".
+    public FileOutcome Save()
+    {
+        if (files.Origin is not { } origin)
+            return SaveAs();
+        return files.Save(host.Session) is { } error
+            ? new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message))
+            : new FileOutcome($"Saved {NameOf(origin)}");
+    }
+
+    // Item 4: the live bodies as one STL file at the path (ADR-0048 item 6); the file of the project does not change.
+    // ADR-0205 item 6: a content address of the phone takes the bytes through SDL, as the export of a sheet (ADR-0170 item 3).
+    private FileOutcome Write(string path)
+    {
+        path = WithExtension(path, ".stl");
+        var (content, error) = host.Session.ReadGeometry(Design.Core.Export.StlExport.Write).GetAwaiter().GetResult();
+        if (error is not null)
+            return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
+        if (WriteBytes(path, content!) is { } failed)
+            return failed;
+
+        return new FileOutcome($"Exported {(content!.Length - 84) / 50} triangles to {NameOf(path)}");
+    }
+
+    // ADR-0268 item 2: the live bodies as one STEP file at the path (ADR-0070); the file of the project does not change. A body that
+    // the export refuses gives E-EXPORT-BODY-FAILED with its reason, and no file.
+    private FileOutcome WriteStep(string path)
+    {
+        path = WithExtension(path, ".step");
+        var (content, error) = host.Session.ReadGeometry((document, _) => Design.Core.Export.StepExport.Write(document)).GetAwaiter().GetResult();
+        if (error is not null)
+            return new FileOutcome($"{error.Code}: {error.Message}", (error.Code, error.Message));
+        if (WriteBytes(path, content!) is { } failed)
+            return failed;
+
+        var bodies = host.Session.Read((document, _) => document.Bodies.Count).GetAwaiter().GetResult();
+        return new FileOutcome($"Exported {bodies} {(bodies == 1 ? "body" : "bodies")} to {NameOf(path)}");
+    }
+
+    // ADR-0205 item 6 (phase R34, TASK-0508): the bytes of an export go to a file, or through SDL to a content address of the
+    // phone, as for the export of a sheet (ADR-0170 item 3); null when the write is complete.
+    private static FileOutcome? WriteBytes(string path, byte[] content)
+    {
+        string? failure = null;
+        if (IsContent(path))
+        {
+            failure = Window.WriteFile(path, content);
+        }
+        else
+        {
+            try
+            {
+                File.WriteAllBytes(path, content);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failure = ex.Message;
+            }
+        }
+
+        return failure is null ? null : new FileOutcome($"{Design.Core.DiagnosticCodes.IoSaveFailed}: {failure}", (Design.Core.DiagnosticCodes.IoSaveFailed, failure));
+    }
+
+    // The path with the extension, which a dialog of the system can leave out. ADR-0205 item 6: a content address keeps its
+    // name, as for the export of a sheet (ADR-0170 item 3).
+    internal static string WithExtension(string path, string extension)
+        => IsContent(path) || path.EndsWith(extension, StringComparison.OrdinalIgnoreCase) ? path : path + extension;
+
+    // ADR-0205: a content address of the document picker of Android.
+    internal static bool IsContent(string path) => path.StartsWith("content:", StringComparison.Ordinal);
+
+    // The name of the file of a path or of a content address, for a message.
+    internal static string NameOf(string path) => IsContent(path) ? StlOpening.FileName(path) : Path.GetFileName(path);
+}

@@ -9,8 +9,8 @@ governed-by: [0275, 0289, 0290, 0291]
 writes:
   create:
     - tasks/TASK-0800-old-projects-open-at-each-test.md
-    - Engine.Tests/Persistence/OldProjectTests.cs
-    - Engine.Tests/Persistence/OldProjectContent.cs
+    - Design.Tests/Persistence/OldProjectTests.cs
+    - Design.Tests/Persistence/OldProjectContent.cs
     - testdata/projects/**
   modify:
     - tasks/TASK-0800-old-projects-open-at-each-test.md
@@ -25,8 +25,8 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/design/lane/done.json
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-0800 — Old projects open at each test with the same design

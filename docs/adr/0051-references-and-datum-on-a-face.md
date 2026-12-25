@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0012', '0031', '0033', '0036', '0039']
 amended-by: ['0052', '0053', '0059', '0112']
 affects:
-  - Engine.Contracts/Sketch/DatumRecord.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Commands/CreateDatumCommand.cs
-  - Engine.Core/Commands/CreateDatumCommandHandler.cs
-  - Engine.Core/Queries/GetDatumQuery.cs
-enforced-by: Engine.Tests/Sketch/DatumTests.cs (TASK-0166 creates it)
+  - Design.Contracts/Sketch/DatumRecord.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Commands/CreateDatumCommand.cs
+  - Design.Core/Commands/CreateDatumCommandHandler.cs
+  - Design.Core/Queries/GetDatumQuery.cs
+enforced-by: Design.Tests/Sketch/DatumTests.cs (TASK-0166 creates it)
 ---
 
 # ADR-0051 — The references to the elements of a feature, and a datum on a face
@@ -107,7 +107,7 @@ The owner gave the order "start K0" on 2026-11-02 and answered eight questions o
    can remove the face or cut it into parts, and before K4 the engine cannot see it. So the reference still resolves,
    and the datum stays where the face was. Since K4c the datum also gets a fault when the face is gone (ADR-0059
    item 3).
-9. **The contract.** `Engine.Contracts` gains:
+9. **The contract.** `Design.Contracts` gains:
    - `Sketch/DatumRecord.cs`: `DatumRecord`, `DatumReference`, `DatumFrame`, `DatumPoint` and `DatumFault`;
    - `Document.Datums`, and the lists `CreatedDatums` and `ChangedDatums` of `CommandHandlerResult`;
    - three event kinds: `datum.created` with `datumId` and `name`, `datum.changed` with `datumId`, and `datum.removed`
@@ -131,7 +131,7 @@ The owner gave the order "start K0" on 2026-11-02 and answered eight questions o
 - A person or an agent can sketch on a face of an extrude or a box, extrude it, and the new solid follows an edit of
   the base.
 - A face that a subtract removed still gives a datum, until K4.
-- A public shape of `Engine.Contracts` changes: a record, a collection of the Document, two lists of a result, three
+- A public shape of `Design.Contracts` changes: a record, a collection of the Document, two lists of a result, three
   event kinds, a member of the snapshot and a query.
 
 ## History

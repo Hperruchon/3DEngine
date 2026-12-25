@@ -6,9 +6,9 @@ namespace WriteSetCheck;
 // closes: each task declares a create list, a modify list and a forbid list, and
 // each change must stay inside the write set of the task that governs it.
 //
-// Until TASK-0053 these rules were a test in Engine.Tests, and the pipeline ran
+// Until TASK-0053 these rules were a test in Design.Tests, and the pipeline ran
 // that test from the build of the commit that it judged. A file under
-// Engine.Tests/ could clear the variable that the test read, so a commit could
+// Design.Tests/ could clear the variable that the test read, so a commit could
 // switch off its own judge (codebase review of 2026-10-08, finding T14). Now the
 // pipeline builds this program from main, and a commit on a branch cannot change
 // the code that judges it.
@@ -16,7 +16,7 @@ namespace WriteSetCheck;
 // Three rules came from the codebase review of 2026-09-30, finding T3. A commit
 // that names a task also changes the file of that task, so a closed task cannot
 // lend its permits to a later commit. A gate file must be named exactly, so a
-// pattern such as Engine.Tests/** does not permit a change to a gate. The
+// pattern such as Design.Tests/** does not permit a change to a gate. The
 // cut-off commit is held here, so a commit cannot move it.
 //
 // TASK-0047 added two rules from the review of 2026-10-04: the judge reads the
@@ -27,7 +27,7 @@ namespace WriteSetCheck;
 // the judged checkout (T29); a commit with no parent fails, and a merge is judged
 // against its first parent (T30); a test file cannot hold a call that redirects a
 // gate (T31); a task is found by its identifier at the commit (T33); and each
-// commit that changes Engine.Contracts/ also changes docs/adr/ (T26).
+// commit that changes Design.Contracts/ also changes docs/adr/ (T26).
 public sealed class Judge
 {
     // TASK-0026 turned the gate on at this commit. eng/write-set-cutoff.txt
@@ -40,7 +40,7 @@ public sealed class Judge
     // rule.
     public const string CommitRulesFrom = "67c564ff65d0fcd8490d7be01183d31d28513e27";
 
-    // A test file that holds one of these texts can point a gate of Engine.Tests
+    // A test file that holds one of these texts can point a gate of Design.Tests
     // at another folder or switch off a check before the gate runs (codebase
     // review of 2026-10-09, finding T31; the owner chose this option on
     // 2026-10-10). Each text is in two parts, so that this file does not hold it.
@@ -71,7 +71,7 @@ public sealed class Judge
         _git = git;
     }
 
-    // A file under Engine.Tests/Governance/, or a test class whose name ends in
+    // A file under Design.Tests/Governance/, or a test class whose name ends in
     // GateTests, or the shared helpers of the gates. Also each file that can turn
     // a gate off without a change to a gate: the project file of each test
     // project, which can remove a gate from the compilation or bring a test
@@ -110,7 +110,7 @@ public sealed class Judge
     // file, a Directory.Solution file, a file that MSBuild imports before or after a
     // solution, and the .user file of a project each decide which projects a run builds
     // and tests; until TASK-0073 none was a gate file, and each one could take
-    // Engine.Tests out of the step "Test" (finding T48 of the review of 2026-10-13).
+    // Design.Tests out of the step "Test" (finding T48 of the review of 2026-10-13).
     public static bool IsBuildInput(string file)
     {
         var name = file[(file.LastIndexOf('/') + 1)..];
@@ -360,15 +360,15 @@ public sealed class Judge
 
         var problems = new List<string>();
 
-        // CLAUDE.md, section "Stop and ask": a change to Engine.Contracts needs an
+        // CLAUDE.md, section "Stop and ask": a change to Design.Contracts needs an
         // ADR in the same commit. Until TASK-0057 a job of the workflow checked a
         // range of commits, so one ADR change in a push let each contract change
         // pass (finding T26).
         if (set.Any(f => ProjectNames.IsUnder(f, ProjectNames.ContractsProjects))
             && !set.Any(f => f.StartsWith("docs/adr/", StringComparison.Ordinal)))
         {
-            problems.Add("The change modifies Engine.Contracts/ and no file under docs/adr/. A change to the public "
-                + "shape of Engine.Contracts needs an ADR in the same commit (CLAUDE.md, section \"Stop and ask\").");
+            problems.Add("The change modifies Design.Contracts/ and no file under docs/adr/. A change to the public "
+                + "shape of Design.Contracts needs an ADR in the same commit (CLAUDE.md, section \"Stop and ask\").");
         }
 
         problems.AddRange(RedirectingTestFiles(commit, set));
@@ -427,7 +427,7 @@ public sealed class Judge
         return problems;
     }
 
-    // Each changed file under Engine.Tests/ that holds a redirecting call, read at
+    // Each changed file under Design.Tests/ that holds a redirecting call, read at
     // the commit, or in the index before a commit. A deleted file holds nothing.
     private IEnumerable<string> RedirectingTestFiles(string? commit, HashSet<string> changed)
     {
@@ -445,7 +445,7 @@ public sealed class Judge
                 continue;
 
             foreach (var call in RedirectingCalls.Where(c => text.Contains(c, StringComparison.Ordinal)))
-                yield return $"{file} holds {call}, which can redirect a gate of Engine.Tests before it runs (finding T31 of the review of 2026-10-09). Remove it.";
+                yield return $"{file} holds {call}, which can redirect a gate of Design.Tests before it runs (finding T31 of the review of 2026-10-09). Remove it.";
         }
     }
 

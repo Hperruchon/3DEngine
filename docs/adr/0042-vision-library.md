@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: ['0047', '0103']
 affects:
-  - 3DEngine.VisionTests/**
-enforced-by: Engine.Tests/Governance/DependencyDirectionGateTests.cs
+  - Client.OpenCv.Tests/**
+enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 
 # ADR-0042 — The vision library and its place
@@ -47,12 +47,12 @@ The candidates on 2026-10-31, from nuget.org and the pages of each project:
    module `imgproc`, which finds contours and edges, is in it.
 3. **The place.** Vision is input, not design truth. A vision result enters the Document only through the commands
    that exist, which record numbers: the client proposes a contour, the person accepts it, and the commands record its
-   points (V3). No `Engine.*` project and no `3DEngine.Core` reference the library, so a replay never calls it, and
+   points (V3). No `Design.*` project and no `Client.Core` reference the library, so a replay never calls it, and
    anti-objective 16 and the determinism rules of `CLAUDE.md` do not reach it.
-4. **The spike (V0).** The test project `3DEngine.VisionTests` references the library and no project of the
+4. **The spike (V0).** The test project `Client.OpenCv.Tests` references the library and no project of the
    repository. It proves on each runner that the native library loads, gives its version, and finds the contour and
    the edges of a synthetic image with exact pixel results.
-5. **The rule.** `DependencyDirectionGateTests` puts `3DEngine.VisionTests` in a class of its own that references no
+5. **The rule.** `DependencyDirectionGateTests` puts `Client.OpenCv.Tests` in a class of its own that references no
    project, and the packages of OpenCvSharp4 have their pins in that project only. A later phase that adds a library
    of vision changes this record and the gate.
 6. **The notices.** No program that the project distributes holds the library in V0. The phase that first puts it into

@@ -9,8 +9,8 @@ superseded-by: []
 amends: ['0006']
 amended-by: ['0020']
 affects:
-  - Engine.Contracts/**
-enforced-by: Engine.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Contracts/**
+enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 ---
 
 # ADR 0008 — Command, Query, Event Triad and Structured Results
@@ -176,9 +176,9 @@ Since TASK-0139 a test also holds the routes of the surface under `/schema` equa
 
 ## Consequences
 
-- **`Engine.Contracts` grows.** New types: `CommandResult`, `Outputs`, `Diagnostic`, `ErrorDetail`, `Query`, `QueryResult<T>`, `IQueryHandler`, `QueryRegistry`. These are V1 contracts; they ship in TASK-0001 (see amendment note below).
+- **`Design.Contracts` grows.** New types: `CommandResult`, `Outputs`, `Diagnostic`, `ErrorDetail`, `Query`, `QueryResult<T>`, `IQueryHandler`, `QueryRegistry`. These are V1 contracts; they ship in TASK-0001 (see amendment note below).
 - **TASK-0001 scope grows slightly.** The spine task must include the structured `CommandResult` (not the placeholder it had) and the `Query` half of the triad — at least the contracts and an empty registry. Implementation of any concrete query is out of scope for the spine.
-- **Two registries, two surfaces.** Commands and queries are separate. CLI gets two verbs (`engine apply`, `engine query`). HTTP API has two route families (`POST /commands`, `POST /queries`).
+- **Two registries, two surfaces.** Commands and queries are separate. CLI gets two verbs (`design apply`, `design query`). HTTP API has two route families (`POST /commands`, `POST /queries`).
 - **Diagnostic code registry is real work.** Discipline early pays off; sloppy codes accumulated in V1 will hurt agents and tooling later.
 - **Clients can be built schema-first.** The Blazor command submitter (ADR 0003) reads `/schema/commands` and renders forms. AI agents do the same. No hand-maintained DTOs for the dynamic surface.
 
@@ -196,7 +196,7 @@ Since TASK-0139 a test also holds the routes of the surface under `/schema` equa
 2. Every query type registered has a schema entry under `/schema/queries`. Same.
 3. `CommandResult.Status == Applied ⇒ Error == null`. Property-based test.
 4. `CommandResult.Status == Rejected ⇒ Error != null`. Same.
-5. Query handlers do not have write access to the Document or backend caches. CI dependency check: `IQueryHandler` implementations may not depend on `CommandBus` or any mutating API. Since TASK-0512 `Engine.Tests/Hosting/DocumentWriteGateTests.cs` holds the half of the Document. Only `Engine.Core/CommandBus.cs` names a write method of the Document. The Document has no public write member. `Engine.Contracts` gives its internals to `Engine.Core` and `Engine.Tests` only. Each query of the catalog leaves the Document as it was. No gate holds the half of the backend caches.
+5. Query handlers do not have write access to the Document or backend caches. CI dependency check: `IQueryHandler` implementations may not depend on `CommandBus` or any mutating API. Since TASK-0512 `Design.Tests/Hosting/DocumentWriteGateTests.cs` holds the half of the Document. Only `Design.Core/CommandBus.cs` names a write method of the Document. The Document has no public write member. `Design.Contracts` gives its internals to `Design.Core` and `Design.Tests` only. Each query of the catalog leaves the Document as it was. No gate holds the half of the backend caches.
 6. Diagnostic codes used in shipped code appear in `docs/diagnostics.md`. CI scan (string match on `E-` / `W-` / `I-` prefixes) reports unregistered codes.
 7. Command handlers do not import any client/UI assembly. (Already enforced by ADR 0004.)
 8. Queries do not appear in the event stream. Negative test asserts no event with `Kind = "query.*"` exists.

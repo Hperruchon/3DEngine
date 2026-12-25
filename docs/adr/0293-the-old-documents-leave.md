@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Tests/Governance/AdrGateTests.cs
-  - Engine.Tests/Governance/CodebaseReviewGateTests.cs
-  - Engine.Tests/Governance/TaskGovernanceGateTests.cs
-  - Engine.Tests/Governance/WriteSetGateTests.cs
-enforced-by: Engine.Tests/Governance/AdrGateTests.cs
+  - Design.Tests/Governance/AdrGateTests.cs
+  - Design.Tests/Governance/CodebaseReviewGateTests.cs
+  - Design.Tests/Governance/TaskGovernanceGateTests.cs
+  - Design.Tests/Governance/WriteSetGateTests.cs
+enforced-by: Design.Tests/Governance/AdrGateTests.cs
 notes: Phase P0.285, TASK-0653. The owner, 2026-12-24 - the old documents leave.
 ---
 

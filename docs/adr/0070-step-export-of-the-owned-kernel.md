@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Export/StepExport.cs
-enforced-by: Engine.Tests/Export/StepExportTests.cs
+  - Design.Core/Export/StepExport.cs
+enforced-by: Design.Tests/Export/StepExportTests.cs
 ---
 
 # ADR-0070 — The STEP export of the planar faces of the owned kernel
@@ -76,8 +76,8 @@ Three constraints remove the obvious alternatives:
 4. **The surface.** `GET /export/step` gives the file as `model/step`, or the envelope with 422 for
    `E-EXPORT-BODY-FAILED` and 500 for each other error. As for `GET /export/stl` (ADR-0048 item 4), the route is outside
    the triad of ADR-0008, and it reads the Document in the serial section through `DocumentSession.ReadGeometry`.
-5. **The command line.** `engine export step <document.3de> <file.step>` reads the document file as
-   `engine export stl` does (ADR-0048 item 5), writes the STEP file, and prints `{ file, bodies, warnings }` or
+5. **The command line.** `design export step <document.3de> <file.step>` reads the document file as
+   `design export stl` does (ADR-0048 item 5), writes the STEP file, and prints `{ file, bodies, warnings }` or
    `{ error }`, with the exit code 0, 1 or 2. A write that fails gives `E-EXPORT-WRITE-FAILED`.
 6. **Not in K6a and K6b.** The desktop button, the name and the colour of a body in the file, the surfaces of K5, and an
    import of any kind.

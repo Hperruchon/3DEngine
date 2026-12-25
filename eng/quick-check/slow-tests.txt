@@ -3,21 +3,21 @@
 #
 # Each line: the full name of the test method or of the test class, "|", then the files or folders that it proves. A name
 # with "@" is a group of paths. A test above 3 seconds on the computer of the owner belongs here.
-# Engine.Tests/Pipeline/QuickCheckTests.cs reads this file: each test and each path must exist.
+# Design.Tests/Pipeline/QuickCheckTests.cs reads this file: each test and each path must exist.
 
 # A test that makes a design with commands and reads it again: each part of the engine can change its answer.
-@design | Engine.Kernel Engine.Geometry.Manifold Engine.Core Engine.Contracts
+@design | Design.Kernel Design.Geometry.Manifold Design.Core Design.Contracts
 
 # The tests of one tool.
-Engine.Tests.Pipeline.JudgeToolTests | eng/judges
-Engine.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
-Engine.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
-Engine.Tests.Governance.WriteSetRangeTests | eng/write-set-check
+Design.Tests.Pipeline.JudgeToolTests | eng/judges
+Design.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
+Design.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
+Design.Tests.Governance.WriteSetRangeTests | eng/write-set-check
 
 # The same design again from its commands: one hash on each system (promise 6 of the charter).
-Engine.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geometry_And_Solved_Sketches_Gives_One_Hash | @design
+Design.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geometry_And_Solved_Sketches_Gives_One_Hash | @design
 
 # The window.
-ThreeDEngine.ImageTests.ResponsiveLayoutTests | 3DEngine.App 3DEngine 3DEngine.Core 3DEngine.Vulkan
-ThreeDEngine.ImageTests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | 3DEngine.App
-ThreeDEngine.ImageTests.ProposalPlaceTests.A_Block_That_Moves_Left_Stays_Inside_The_Inner_Circle | 3DEngine.App
+Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
+Client.App.Tests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | Client.App
+Client.App.Tests.ProposalPlaceTests.A_Block_That_Moves_Left_Stays_Inside_The_Inner_Circle | Client.App

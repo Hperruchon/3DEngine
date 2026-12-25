@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0083']
 amended-by: ['0188', '0192', '0194', '0206', '0210', '0225', '0239', '0253', '0254']
 affects:
-  - Engine.Core/Queries/CheckInterferenceQuery.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Tests/Queries/CheckInterferenceQueryTests.cs
-  - Engine.Tests/Http/HttpInterferenceScenarioTests.cs
-enforced-by: Engine.Tests/Queries/CheckInterferenceQueryTests.cs
+  - Design.Core/Queries/CheckInterferenceQuery.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Tests/Queries/CheckInterferenceQueryTests.cs
+  - Design.Tests/Http/HttpInterferenceScenarioTests.cs
+enforced-by: Design.Tests/Queries/CheckInterferenceQueryTests.cs
 notes: K11. ADR-0157 items 5 to 7 give the decisions of the owner; this record gives the shape of the query.
 ---
 
@@ -44,16 +44,16 @@ that touch on a face. The command `Intersect` consumes its two bodies and writes
 
 Two constraints remove the obvious alternatives. A query writes nothing to the log (ADR-0016), so the check computes each
 intersection in memory, in the kernel. A parameter of a query is flat, and the binder refuses the type "array" (ADR-0013 §2,
-ADR-0016): a list of identifiers as an array needs an item type in `FieldSchema` of `Engine.Contracts`, which is a change of
+ADR-0016): a list of identifiers as an array needs an item type in `FieldSchema` of `Design.Contracts`, which is a change of
 the contract for a parameter that P11 and P13 replace.
 
 ## Decision
 
-1. **One query.** `CheckInterference`, schema version 1, in `Engine.Core/Queries`, registered in `HandlerCatalog`. The route
-   `/queries` of HTTP, the command `engine query` and `DocumentSession.Query` reach it through the registry, with no new route.
+1. **One query.** `CheckInterference`, schema version 1, in `Design.Core/Queries`, registered in `HandlerCatalog`. The route
+   `/queries` of HTTP, the command `design query` and `DocumentSession.Query` reach it through the registry, with no new route.
    The query reads the solids of the owned kernel and computes each overlap with `PlanarBoolean.Intersect` in memory: it
-   writes nothing to the log, makes no body and changes no version. No record of `Engine.Contracts` changes: the result uses
-   `Aabb` and `DatumPoint`, as `GetBoundingBox` and `GetDistance` do. In `Engine.Kernel` only `PlanarBoolean.Intersect` gets
+   writes nothing to the log, makes no body and changes no version. No record of `Design.Contracts` changes: the result uses
+   `Aabb` and `DatumPoint`, as `GetBoundingBox` and `GetDistance` do. In `Design.Kernel` only `PlanarBoolean.Intersect` gets
    a form with a cancellation token (item 8, TASK-0438).
 2. **The parameters.** Two optional strings:
    - `bodyIds`: the identifiers of the bodies to check, separated by commas, two or more, each once. With no value, each live
@@ -154,7 +154,7 @@ the contract for a parameter that P11 and P13 replace.
 - **The intersection of Manifold.** Refused: it gives a flat solid of no volume for a contact on a part of a face (ADR-0181
   item 3), so it does not separate `Touching` from `Overlapping`.
 - **Lists as parameters of the type "array".** Refused for K11: the binder refuses the type, and an item type is a change of
-  `FieldSchema` in `Engine.Contracts` (ADR-0013 §2) for two parameters that P11 and P13 move into the Document.
+  `FieldSchema` in `Design.Contracts` (ADR-0013 §2) for two parameters that P11 and P13 move into the Document.
 - **A contact as a fault.** Refused: each module of the bookcase touches its neighbours by design, so the check of the
   furniture would give 48 faults with no meaning.
 - **A pair with no answer when one body is refused.** Refused for K11: one answer for each pair, or a refusal that names

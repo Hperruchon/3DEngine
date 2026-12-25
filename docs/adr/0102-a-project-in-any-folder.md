@@ -9,29 +9,29 @@ superseded-by: []
 amends: ['0030', '0083']
 amended-by: ['0100', '0106', '0174', '0205']
 affects:
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/ISessionHost.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/PhoneFiles.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.Vulkan/Window.FileDialog.cs
-  - 3DEngine/DesktopDocument.cs
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine/DesktopSurface.cs
-  - 3DEngine/RecentProjects.cs
-  - 3DEngine.ImageTests/ProjectPathTests.cs
-  - 3DEngine.ImageTests/DesktopDocumentTests.cs
-  - 3DEngine.ImageTests/FileDialogStateTests.cs
-  - 3DEngine.ImageTests/NumericPadUiTests.cs
-  - 3DEngine.ImageTests/StlNameTests.cs
-  - 3DEngine.ImageTests/StlOpenTests.cs
-enforced-by: 3DEngine.ImageTests/ProjectPathTests.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/ISessionHost.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/PhoneFiles.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.Vulkan/Window.FileDialog.cs
+  - Client.Desktop/DesktopDocument.cs
+  - Client.Desktop/DesktopSession.cs
+  - Client.Desktop/DesktopSurface.cs
+  - Client.Desktop/RecentProjects.cs
+  - Client.App.Tests/ProjectPathTests.cs
+  - Client.App.Tests/DesktopDocumentTests.cs
+  - Client.App.Tests/FileDialogStateTests.cs
+  - Client.App.Tests/NumericPadUiTests.cs
+  - Client.App.Tests/StlNameTests.cs
+  - Client.App.Tests/StlOpenTests.cs
+enforced-by: Client.App.Tests/ProjectPathTests.cs
 ---
 
 # ADR-0102 — The window opens and saves a project in any folder, through the dialogs of the system
@@ -113,5 +113,5 @@ the dialogs of the system need a person: the tests give their results as samples
   file chosen there goes to the import.
 - 2026-11-19 · TASK-0419 · ADR-0174 item 4 amends item 1: the four file controls are in the file menu on the file name.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-04 · TASK-0508 · ADR-0205 amends item 9: the phone has project files through a private working file.

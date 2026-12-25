@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0029']
 amended-by: ['0121', '0129', '0187']
 affects:
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/SessionBodies.cs
-  - 3DEngine.Vulkan/EdgeLines.cs
-  - 3DEngine.Vulkan/EdgePipeline.cs
-  - 3DEngine.Vulkan/GpuMesh.cs
-  - 3DEngine.Vulkan/RenderPipeline.cs
-  - 3DEngine.Vulkan/Shaders/edge.vert
-  - 3DEngine.Vulkan/Shaders/edge.frag
-  - 3DEngine.Vulkan/Shaders/highlight.frag
-  - 3DEngine.ImageTests/BodyEdgesImageTests.cs
-enforced-by: 3DEngine.ImageTests/BodyEdgesImageTests.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/SessionBodies.cs
+  - Client.Vulkan/EdgeLines.cs
+  - Client.Vulkan/EdgePipeline.cs
+  - Client.Vulkan/GpuMesh.cs
+  - Client.Vulkan/RenderPipeline.cs
+  - Client.Vulkan/Shaders/edge.vert
+  - Client.Vulkan/Shaders/edge.frag
+  - Client.Vulkan/Shaders/highlight.frag
+  - Client.App.Tests/BodyEdgesImageTests.cs
+enforced-by: Client.App.Tests/BodyEdgesImageTests.cs
 ---
 
 # ADR-0109 — The edges of a body are lines, and the selected body is transparent with dashed hidden edges

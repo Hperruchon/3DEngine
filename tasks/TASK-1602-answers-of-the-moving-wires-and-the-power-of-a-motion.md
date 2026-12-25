@@ -9,10 +9,10 @@ governed-by: [0289, 0291]
 writes:
   create:
     - tasks/TASK-1602-answers-of-the-moving-wires-and-the-power-of-a-motion.md
-    - Engine.Tests/Electric/Cases/**
+    - Design.Tests/Electric/Cases/**
   modify:
     - tasks/TASK-1602-answers-of-the-moving-wires-and-the-power-of-a-motion.md
-    - Engine.Tests/Electric/Cases/**
+    - Design.Tests/Electric/Cases/**
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/roadmap.md
@@ -20,8 +20,8 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-1602 — The expected answers of the sensors, of a wire through a joint and of the power of a motion

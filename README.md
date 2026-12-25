@@ -21,11 +21,11 @@ Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0), ver
 avec Vulkan 1.3. Dans le dossier du projet :
 
 ```powershell
-dotnet run --project 3DEngine/3DEngine.csproj
+dotnet run --project Client.Desktop/Client.Desktop.csproj
 ```
 
 La page d'accueil propose une nouvelle pièce, un projet existant ou un modèle STL. Les autres options sont dans
-[le guide de lancement](3DEngine/Documentation/Running.md), en anglais.
+[le guide de lancement](Client.Desktop/Documentation/Running.md), en anglais.
 
 **Lancer l'app sur un téléphone Android**
 
@@ -43,11 +43,11 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), v
 with Vulkan 1.3. In the folder of the project:
 
 ```powershell
-dotnet run --project 3DEngine/3DEngine.csproj
+dotnet run --project Client.Desktop/Client.Desktop.csproj
 ```
 
 The home screen offers a new part, an existing project or an STL model. [The guide to run the
-app](3DEngine/Documentation/Running.md) gives the other options.
+app](Client.Desktop/Documentation/Running.md) gives the other options.
 
 **Run the app on an Android phone**
 

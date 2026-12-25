@@ -54,12 +54,12 @@ internal static class DiscardedTasks
     // using, and no gate file names System.Threading, so Task, Thread and SemaphoreSlim did not bind
     // in a real gate file, and each check of a task saw nothing; the self check passed because each
     // of its forms named its usings. The compilation now has the implicit usings of the SDK and the
-    // item Using of Xunit, as RepoGates.csproj and Engine.Tests.csproj compile the files, and a gate
+    // item Using of Xunit, as RepoGates.csproj and Design.Tests.csproj compile the files, and a gate
     // file with an error of the compiler fails the run, so a name that does not bind cannot hide a
     // form again.
     // The implicit usings of the SDK are the list of ConstantStrings (TASK-0132).
     internal static readonly string GlobalUsings =
-        string.Concat(Engine.Tests.Governance.ConstantStrings.ImplicitUsings.Append("Xunit").Select(name => $"global using global::{name};\n"));
+        string.Concat(Design.Tests.Governance.ConstantStrings.ImplicitUsings.Append("Xunit").Select(name => $"global using global::{name};\n"));
 
     private static IEnumerable<string> Problems(IReadOnlyList<SyntaxTree> checkedTrees, IReadOnlyList<SyntaxTree> allTrees)
     {

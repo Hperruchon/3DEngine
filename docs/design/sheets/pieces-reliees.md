@@ -35,9 +35,9 @@ The person can do each action by hand. The assistant writes the same records wit
 
 ### 3.1 The module
 
-Create the project `Engine.Mechanics`. It references only `Engine.Values`, and no package (`registry.md` 2): in `DependencyDirectionGateTests.cs` it gets its own rule, one permitted reference. `Engine.Core` references it. It takes numbers and gives numbers, in kg, m, s, N and rad. It uses `+ - * /`, `sqrt` and comparisons only. So each platform gives the same bits, and another program can use the module.
+Create the project `Design.Mechanics`. It references only `Design.Values`, and no package (`registry.md` 2): in `DependencyDirectionGateTests.cs` it gets its own rule, one permitted reference. `Design.Core` references it. It takes numbers and gives numbers, in kg, m, s, N and rad. It uses `+ - * /`, `sqrt` and comparisons only. So each platform gives the same bits, and another program can use the module.
 
-The reader in `Engine.Core/Mechanics` converts mm to m and degrees to radians. One degree is the constant 0.017453292519943295.
+The reader in `Design.Core/Mechanics` converts mm to m and degrees to radians. One degree is the constant 0.017453292519943295.
 
 ### 3.2 The unknowns
 
@@ -81,7 +81,7 @@ For each triangle a, b, c with `w = a . (b x c)` and `s = a + b + c`:
 - `Qc = Q - V * centre centreT`
 - `I = density * (trace(Qc) * 1 - Qc)`
 
-**Where the sum is.** The exact sum of volume, centre and six second moments is in `Engine.Core` (`Engine.Core/Queries/ShapeMoments.cs`, new, beside `GetMassPropertiesQueryHandler.Of`). It uses `Rational` of `Engine.Kernel` and rounds one time at the end. `Engine.Mechanics` cannot reference the kernel: it receives plain numbers, turns them, moves them to another centre and adds them.
+**Where the sum is.** The exact sum of volume, centre and six second moments is in `Design.Core` (`Design.Core/Queries/ShapeMoments.cs`, new, beside `GetMassPropertiesQueryHandler.Of`). It uses `Rational` of `Design.Kernel` and rounds one time at the end. `Design.Mechanics` cannot reference the kernel: it receives plain numbers, turns them, moves them to another centre and adds them.
 
 A round solid uses its facets for the inertia. A closed STL uses the exact solid of the pair check. An open STL has no mass: pas vérifié.
 
@@ -289,7 +289,7 @@ A mean over the list never gives bon: rests hide the overload. If the sheet or t
 
 ## 6. Data
 
-The owner accepted that the agent adds optional data to the project files alone. Each change of `Engine.Contracts` still needs its decision record in the same commit. An old project opens with no change. A project with no motion keeps the same bytes.
+The owner accepted that the agent adds optional data to the project files alone. Each change of `Design.Contracts` still needs its decision record in the same commit. An old project opens with no change. A project with no motion keeps the same bytes.
 
 **Numbers** are decimal texts with a unit, as the person typed them. Angles are decimal degrees with full turns. Reason: the own sine is the same on each platform, and going back from a cosine and a sine to an angle needs a forbidden function. CLAUDE.md, determinism rule 2, needs an exception for angles of the calculation. Places of parts do not change.
 
@@ -374,7 +374,7 @@ Package W0 may move the line numbers. Search for the sentence.
 |---|---|
 | `docs/adr/0207`, items 1 (43-52), 8 (70-72), 10 (75-76) | the engine calculates forces and motion itself; MuJoCo only checks in tests |
 | `docs/CHARTER.md`, "The choices of today"; `docs/limits.md`, "Opened since 2026-12-22" | done in `main` (v0.624): our own simulation is permitted. Only read them |
-| `docs/adr/0058:43` and four test files | the new project `Engine.Mechanics` |
+| `docs/adr/0058:43` and four test files | the new project `Design.Mechanics` |
 | `docs/adr/0157:61-63`, `CLAUDE.md:107-108` | exception for angles of the calculation |
 | `CLAUDE.md:130-132`, `FieldSchema.cs` | new unit kinds and codes |
 | `CLAUDE.md:175-176` | a new command changes more files than the rule says: 26 files in commit 442399c9 |
@@ -477,25 +477,25 @@ These are small choices of taste. The recommended answer is taken.
 
 # PACKAGES
 1. RULES FOR ALL. One package = one session, one branch, one task. Lane numbers: TASK-0800 and up, ADR-0400 and up. Packages run one after the other. W0 (charter and rules) and W2 (app version in each line) come first, W5 (language file) before M16. M replaces C0 to C9 of the annex. M1 to M9 change no saved file. Each package adds its cases, plants its errors and follows the merge rule of `order.md`, section 2.
-2. M1. Decision and empty module. Project Engine.Mechanics, solution, decision record for method and words, INDEX. Tests: DependencyDirectionGateTests.cs (1193-1220 and 1259), DeterminismCallGateTests.cs (41-42), BuiltAssemblyReferenceTests.cs (45, 53), DocumentWriteGateTests.cs (43-44). Done: a call of Math.Sin in the module and a reference to Engine.Core both fail a test.
-3. M2. Expected answers. Another agent writes Engine.Tests/Mechanics/Cases/*.json from the list of cases, with formula and tolerance, and calculates each number again. Done: each case has a file, and no engine code was read.
-4. M3. Small maths: vectors, 3 x 3 matrices, SineCosine, factor L D LT. Files: Engine.Mechanics, Engine.Values. The sine itself comes from S1.3. Done: sine error below 1e-12 against 256-bit numbers, one fixed hash in a unit test on the three systems of the pipeline. The row of the stop changes the probe, not this package.
-5. M4. Inertia of a shape and query GetInertia. Files: Engine.Core/Queries/ShapeMoments.cs (new, the exact sum), Engine.Mechanics (turn and add plain numbers). Case 15, a tetrahedron, an open mesh. Done: exact on the box; case 15b on `testdata/stl/bracket.stl`; an open mesh gives its reason. If `ENGINE_ROBOT_FILES` names a folder, run also on the closed files of his robots and write the result as local. No folder: write « pas essayé sur son robot ». This does not stop the package.
+2. M1. Decision and empty module. Project Design.Mechanics, solution, decision record for method and words, INDEX. Tests: DependencyDirectionGateTests.cs (1193-1220 and 1259), DeterminismCallGateTests.cs (41-42), BuiltAssemblyReferenceTests.cs (45, 53), DocumentWriteGateTests.cs (43-44). Done: a call of Math.Sin in the module and a reference to Design.Core both fail a test.
+3. M2. Expected answers. Another agent writes Design.Tests/Mechanics/Cases/*.json from the list of cases, with formula and tolerance, and calculates each number again. Done: each case has a file, and no engine code was read.
+4. M3. Small maths: vectors, 3 x 3 matrices, SineCosine, factor L D LT. Files: Design.Mechanics, Design.Values. The sine itself comes from S1.3. Done: sine error below 1e-12 against 256-bit numbers, one fixed hash in a unit test on the three systems of the pipeline. The row of the stop changes the probe, not this package.
+5. M4. Inertia of a shape and query GetInertia. Files: Design.Core/Queries/ShapeMoments.cs (new, the exact sum), Design.Mechanics (turn and add plain numbers). Case 15, a tetrahedron, an open mesh. Done: exact on the box; case 15b on `testdata/stl/bracket.stl`; an open mesh gives its reason. If `ENGINE_ROBOT_FILES` names a folder, run also on the closed files of his robots and write the result as local. No folder: write « pas essayé sur son robot ». This does not stop the package.
 6. M5. Tree, needed effort, joint forces, mass matrix, held body that is not the root. Cases 16, 25 (peaks), 27, 43 and the matrix part of 20. This is the SMALLER SCOPE: useful alone.
 7. M6. Step, springs, dampers, list of efforts, halving, self checks. Cases 1, 2, 3, 6, 7, 18, 19, 29, 30, 31, 32 (the fall), 33.
 8. M7. Friction, stops, cuts, solver. Cases 4, 5, 17, 20, 21, 22, 49. Done: measured values for the limits 8 and 2,000 are in the decision record.
 9. M8. Motor line, stepper, rotor, ratio, loss on the motor side, driver, low and high runs, words. Cases 8 to 14, 23, 24, 25 (times and word), 26, 28, 32 (the motor), 35 to 42, 46, 48, 50. Extra: one motor that drives 2 joints with loss, against the list of states.
 10. M9. Outside judge and speed. MuJoCo on the PC only, in tests, after the start message of the owner that names its download, pinned version with checksum. Allowed difference 0.1 % on efforts and 1 % on free motion. Speed on the phone in PhoneMeasure.cs. Case 34. Done: a table of times on PC and phone. No phone: write 'pas essayé sur le téléphone', and the next stop row measures it.
-11. M10. SetBodyMass, density. The units and the value come from B2.1. Files: Engine.Contracts/Mechanics, Engine.Core/Commands, HandlerCatalog.cs, DocumentFork.cs, PreviewDifferences.cs, Proposing/PreviewContent.cs, docs/diagnostics.md, decision record. Done: undo, redo, save, open; an old project keeps its bytes.
+11. M10. SetBodyMass, density. The units and the value come from B2.1. Files: Design.Contracts/Mechanics, Design.Core/Commands, HandlerCatalog.cs, DocumentFork.cs, PreviewDifferences.cs, Proposing/PreviewContent.cs, docs/diagnostics.md, decision record. Done: undo, redo, save, open; an old project keeps its bytes.
 12. M11. Records of motor, spring and transmission, and the joint state waiting. Same files, plus JointRecord.cs, JointTree.cs, AddJointCommandHandler.cs. Done: a connecting rod can stay as a waiting joint after E-JOINT-PARENT-IN-USE; the travel check and the robot export ignore it.
 13. M12. Motion with its orders, with the stored form of the sheet of orders. Done: 13 decimal texts come back exact; 370 degrees stays 370; case 47.
-14. M13. Reader from project to numbers, Engine.Core/Mechanics. Table 3.2 of the sheet. Case 44. Done: a test project made by commands gives its tree and a list of what is held. It is « Robot six pattes d'essai » of `objects.md` 10.2 (a trunk, six legs of three links, 18 pivots) with 9 more parts on fixed joints: 28 bodies. If `ENGINE_ROBOT_FILES` names a folder, run also on his robot and write the result as local. No folder: write « pas essayé sur son robot ». This does not stop the package.
-15. M14. Result file, key, perime. Files: Engine.Core/Persistence, ProjectFiles.cs, 3DEngine.App/PhoneFiles.cs. Done: a change of the screw gives perime; a change of a name does not; a cut in the middle of a write leaves the old file; no byte enters the log.
+14. M13. Reader from project to numbers, Design.Core/Mechanics. Table 3.2 of the sheet. Case 44. Done: a test project made by commands gives its tree and a list of what is held. It is « Robot six pattes d'essai » of `objects.md` 10.2 (a trunk, six legs of three links, 18 pivots) with 9 more parts on fixed joints: 28 bodies. If `ENGINE_ROBOT_FILES` names a folder, run also on his robot and write the result as local. No folder: write « pas essayé sur son robot ». This does not stop the package.
+15. M14. Result file, key, perime. Files: Design.Core/Persistence, ProjectFiles.cs, Client.App/PhoneFiles.cs. Done: a change of the screw gives perime; a change of a name does not; a cut in the middle of a write leaves the old file; no byte enters the log.
 16. M15. Queries for command line and agent, contact line, cancel below 0.2 s, docs/guides/agent-loop.md. Case 45. Done: an agent finds a weak motor with commands only.
-17. M16. Window: place a motor, a spring, a transmission. The card of Transmission has the five kinds of 3.9. Files: DesktopUi.Ring, DesktopUi.Joint, DesktopUi.Card, SessionJoints. Needs the mock-up that the owner tried. Done: pictures on PC and at 384 x 823; each target at least 48.
+17. M16. Window: place a motor, a spring, a transmission. The card of Transmission has the five kinds of 3.9. Files: WindowUi.Ring, WindowUi.Joint, WindowUi.Card, SessionJoints. Needs the mock-up that the owner tried. Done: pictures on PC and at 384 x 823; each target at least 48.
 18. M17. Window: Jouer, card, move, dock right and bottom, curve. Done: pictures at PC, 384 x 823, on its side, and 360 x 640; the place comes back after a restart; the card never hides the part.
 19. M18. Voir and Corriger, at most 3 proposals, each calculated on a copy. Done: each shown proposal gives the word that it promises.
-20. M19. FIRST BIG STOP, milestone 13. Engine.Tests/Scenarios, eng/scenario-run, two sets of planted faults by a fresh agent, his phone. Pass rules in section 9 of the sheet. The report gives the true effort spent.
+20. M19. FIRST BIG STOP, milestone 13. Design.Tests/Scenarios, eng/scenario-run, two sets of planted faults by a fresh agent, his phone. Pass rules in section 9 of the sheet. The report gives the true effort spent.
 21. M20. Several motors, group of low and high runs, comparison of two tests. Done: the leg of case 25 gives its list with the worst motor first.
 22. M21. Leg, then the test robot of 28 bodies of M13, held by its base; his robot too if `ENGINE_ROBOT_FILES` names a folder. Cases 25 to 28 and 50 in the window. Text: 'Tenu par son socle, sans toucher le sol'. End of milestone 14.
 23. D0, LATER, first step of the drones. Propeller as a source of effort on a held arm, case 33. No change of the step is allowed: if the step must change, stop and report.
@@ -508,14 +508,14 @@ These are small choices of taste. The recommended answer is taken.
 - `docs/limits.md`, "Opened since 2026-12-22": played motion in the view, static balance and torque are permitted. "Refused, unless the owner opens it again": a solver for a closed loop stays refused.
 - `docs/limits.md`, "Limits that the owner reads again": fluids stay out. The place for an outside effort is kept.
 - `docs/limits.md`, "The rules of construction": results stay outside the log. This decides the result file beside the project.
-- docs/adr/0058:43 item 1: amended one time, by P0.280. This lane only adds Engine.Mechanics to the list of the gate. Test: Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219 holds the exact list.
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1205 (no package) and 1259 (list): add Engine.Mechanics. It references only Engine.Values, and no package. It gets its own rule: one permitted reference.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42, BuiltAssemblyReferenceTests.cs:45 and 53, Engine.Tests/Hosting/DocumentWriteGateTests.cs:43-44: lists written by hand. Without the new name the gate passes and proves nothing.
+- docs/adr/0058:43 item 1: amended one time, by P0.280. This lane only adds Design.Mechanics to the list of the gate. Test: Design.Tests/Governance/DependencyDirectionGateTests.cs:1219 holds the exact list.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1205 (no package) and 1259 (list): add Design.Mechanics. It references only Design.Values, and no package. It gets its own rule: one permitted reference.
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42, BuiltAssemblyReferenceTests.cs:45 and 53, Design.Tests/Hosting/DocumentWriteGateTests.cs:43-44: lists written by hand. Without the new name the gate passes and proves nothing.
 - docs/adr/0157:61-63 item 3: 'No solver is in the engine', a loop is refused. New sentence: it speaks of the PLACES of the parts; the bounded solver of the motion is another thing. The refusal of a loop stays.
 - CLAUDE.md, section "Determinism rules", rule 2, "Do not store a rotation as an angle". Exception: an angle that is an input of a calculation (order, free place of a spring) is a decimal text in degrees with its turns, and it places no geometry.
-- CLAUDE.md, section "Stop and ask", "You must change the public shape of Engine.Contracts", and Engine.Contracts/Schema/FieldSchema.cs:20-60: new unit kinds and records need the decision text in the same commit, and the answer of the owner on data added to saved files.
+- CLAUDE.md, section "Stop and ask", "You must change the public shape of Design.Contracts", and Design.Contracts/Schema/FieldSchema.cs:20-60: new unit kinds and records need the decision text in the same commit, and the answer of the owner on data added to saved files.
 - CLAUDE.md, section "Method", "A new command changes no host": done in `main` (P0.271). The sentence now permits the contract, the records, the tests and the documents of a command. The real commit 442399c9 (limits of a joint) changed 26 files.
-- docs/adr/0215 item 4 (20 poses in CheckPoses, Engine.Core/Queries/CheckPosesQueryHandler.cs): the contact check of a gesture must choose at most 20 instants, or use several calls. Write which instants: start, end, each change of an order, the worst instant.
+- docs/adr/0215 item 4 (20 poses in CheckPoses, Design.Core/Queries/CheckPosesQueryHandler.cs): the contact check of a gesture must choose at most 20 instants, or use several calls. Write which instants: start, end, each change of an order, the worst instant.
 - docs/diagnostics.md: register the new codes in the same change.
 
 # CHOICES
@@ -546,7 +546,7 @@ These are small choices of taste. The recommended answer is taken.
 - Thrust and torque with the square of the speed, valid near hover: arXiv 1601.00733 and others: search result only.
 - Servo STS3215, screw formulas, sheet states, orders, texts of the screen: five/moteurs.txt, ordres.txt, ecrans.txt and their drafts : read. The rotor inertia 0.022 to 0.026 kg·m² is inferred there, not on the sheet.
 - Corrections of the cases: r12.txt and r13.txt : read.
-- Repository at d617d28f, v0.622 : read. Engine.Core/Commands/JointTree.cs and AddJointCommandHandler.cs:206 (loop refused); Engine.Core/Queries/GetMassPropertiesQueryHandler.cs, MeasureCurve.cs, ISplitQueryHandler.cs, CheckPosesQueryHandler.cs; Engine.Core/Persistence/DocumentFile.cs; 3DEngine.App/PhoneFiles.cs, ProjectFiles.cs, PhoneMeasure.cs; the gates; docs/CHARTER.md; docs/adr/0058, 0157, 0207; commit 442399c9 (26 files for one joint command).
+- Repository at d617d28f, v0.622 : read. Design.Core/Commands/JointTree.cs and AddJointCommandHandler.cs:206 (loop refused); Design.Core/Queries/GetMassPropertiesQueryHandler.cs, MeasureCurve.cs, ISplitQueryHandler.cs, CheckPosesQueryHandler.cs; Design.Core/Persistence/DocumentFile.cs; Client.App/PhoneFiles.cs, ProjectFiles.cs, PhoneMeasure.cs; the gates; docs/CHARTER.md; docs/adr/0058, 0157, 0207; commit 442399c9 (26 files for one joint command).
 - Air density low, normal, high: calculated with p/(287.05·T).
 
 # VERIFIED BY THE CHECKER

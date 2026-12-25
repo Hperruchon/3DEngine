@@ -9,8 +9,8 @@ superseded-by: []
 amends: ['0030']
 amended-by: []
 affects:
-  - Engine.Api.Http/Endpoints/DocumentEndpoint.cs
-enforced-by: Engine.Tests/Http/DocumentEndpointTests.cs
+  - Design.Api.Http/Endpoints/DocumentEndpoint.cs
+enforced-by: Design.Tests/Http/DocumentEndpointTests.cs
 ---
 
 # ADR-0090 — The HTTP answer of a save lists its warnings
@@ -44,7 +44,7 @@ The owner asked for the field; the recommended shape A follows the form of `Diag
    "message", "path" } ] }` with HTTP 200 when the save succeeds. The list is empty when the save gives no warning. This
    amends ADR-0030 item 4.
 2. **The warnings.** The list holds each warning that `DocumentSession.SaveAs` gives, today only `W-IO-OLD-FILE-KEPT`.
-3. **No change of `Engine.Contracts`.** The record of the answer is in `Engine.Api.Http`.
+3. **No change of `Design.Contracts`.** The record of the answer is in `Design.Api.Http`.
 
 ## Consequences
 

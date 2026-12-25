@@ -9,14 +9,14 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - 3DEngine.App/FaceDrag.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.Core/Input/Intents.cs
-  - 3DEngine.ImageTests/FaceDragTests.cs
-enforced-by: 3DEngine.ImageTests/FaceDragTests.cs
+  - Client.App/FaceDrag.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.Core/Input/Intents.cs
+  - Client.App.Tests/FaceDragTests.cs
+enforced-by: Client.App.Tests/FaceDragTests.cs
 notes: Row R29, TASK-0582. ADR-0157 item 15 asks for the drag of a face. The session took the recommended option of each choice in the loop of the owner of 2026-12-18.
 ---
 
@@ -29,7 +29,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0157 item 15 asks for the drag of a face as a change of the value that owns the face: the distance of an extrude or the size
 of a primitive. P12 (ADR-0245) gives `SetBoxSize` and `SetCylinderSize`, and the window already sends `SetExtrudeDistance`. The
 window has the translate gizmo (ADR-0038) and the turn handle (ADR-0199), which drag through the intents of the gizmo. No field
-of `Engine.Contracts` changes, and no command is new.
+of `Design.Contracts` changes, and no command is new.
 
 ## Decision
 
@@ -54,7 +54,7 @@ of `Engine.Contracts` changes, and no command is new.
 - **A change about the centre in each case.** It is simple, but the face that the person holds moves by half of the drag only,
   and the opposite face moves too. The person expects the face under the pointer to follow the pointer.
 - **A new command that changes a size and keeps one face.** It is exact for each body, but it is a new command and a new record
-  of the log. `PlaceBody` in one group gives the same result for the common case with no change of `Engine.Contracts`.
+  of the log. `PlaceBody` in one group gives the same result for the common case with no change of `Design.Contracts`.
 - **A drag of the face itself, with no arrow.** A press on a face selects it, and a drag of the body moves the body (ADR-0240).
   An arrow keeps the two gestures apart.
 

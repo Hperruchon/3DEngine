@@ -9,25 +9,25 @@ superseded-by: []
 amends: ['0092', '0109', '0125', '0185']
 amended-by: ['0188', '0218', '0246', '0247', '0249']
 affects:
-  - Engine.Core/Preview/PreviewShape.cs
-  - Engine.Core/Preview/DocumentFork.cs
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Core/Proposing/Proposals.Preview.cs
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/ProposalPreview.cs
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.Vulkan/RenderPipeline.cs
-  - 3DEngine.Vulkan/DrawListExecutor.cs
-  - 3DEngine.Vulkan/Shaders/highlight.frag
-  - Engine.Tests/Http/ProposalPreviewTests.cs
-  - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
+  - Design.Core/Preview/PreviewShape.cs
+  - Design.Core/Preview/DocumentFork.cs
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Core/Proposing/Proposals.Preview.cs
+  - Client.Desktop/DesktopSession.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/ProposalPreview.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.Vulkan/RenderPipeline.cs
+  - Client.Vulkan/DrawListExecutor.cs
+  - Client.Vulkan/Shaders/highlight.frag
+  - Design.Tests/Http/ProposalPreviewTests.cs
+  - Client.App.Tests/ProposalPreviewWindowTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Client.App.Tests/ProposalPreviewWindowTests.cs
 notes: R25 (TASK-0462). ADR-0157 item 8 and gap G12 of e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md give the row; the owner ordered "Start R25" on 2026-11-23.
 ---
 
@@ -51,10 +51,10 @@ What exists:
   changes. Item 5: "A preview holds records and results, not geometry; the backend of a fork lives only during the fork."
 - ADR-0092 item 5: the window shows the summary and the text of each command, and "no simulated result". The window reads the
   queue through `HostedSession` (`IProposalDesk`), with the lock of the queue only, so the frame never waits for the session.
-- ADR-0009: a host that draws projects the state of `Engine.Core` into the state of `3DEngine.Core`; a client does not read
+- ADR-0009: a host that draws projects the state of `Design.Core` into the state of `Client.Core`; a client does not read
   the internal state of the engine. ADR-0007: a tessellation is presentation, and no Document holds it.
 - ADR-0109: the edge lines of a body, a visible pipeline and a hidden pipeline, each with a dash in pixels. The amber of a
-  proposal is `DesktopUi.DimensionColour`, `#ffa040` (ADR-0125 item 1).
+  proposal is `WindowUi.DimensionColour`, `#ffa040` (ADR-0125 item 1).
 
 **The question.** The preview holds records, and the backend of a fork lives only during the fork. So how does the window get
 the shape after the commands, to draw it in dashed amber lines?
@@ -67,7 +67,7 @@ the shape after the commands, to draw it in dashed amber lines?
    values of ADR-0185 items 8 to 10 and before its session closes, the triangles of each body with a new solid: an added body,
    or a changed body whose geometry key or fault changes (the rule of the same solid, ADR-0185 item 9). The body must be
    visible after the commands and have no fault. The fork reads them with the query `GetTessellation`, in the order of the
-   body identifiers (`PreviewShape`). A body that the query refuses has no shape. `engine-api-http` does not set the flag, so
+   body identifiers (`PreviewShape`). A body that the query refuses has no shape. `design-api-http` does not set the flag, so
    its forks read no shape. The answer of `GET /proposals/{id}/preview` does not change: a shape is presentation, for the
    window of the host only.
 2. **The bound.** One preview keeps at most `PreviewShape.MostTriangles`, 100,000 triangles. A body whose shape passes the
@@ -116,7 +116,7 @@ the shape after the commands, to draw it in dashed amber lines?
    how many. A failed preview shows "The preview failed" and its code.
 7. **Desktop first.** A portrait display, a window smaller than 1024 by 600 and the sheet page show no panel, and the scene
    then draws "Both". The phone shows no proposal (ADR-0092 item 8).
-8. **No change of the contract.** No change of `Engine.Contracts`, of the log, of a query or of an event kind, and no new
+8. **No change of the contract.** No change of `Design.Contracts`, of the log, of a query or of an event kind, and no new
    diagnostic code.
 9. **The colours while a preview shows (R33, TASK-0470; amends ADR-0109 item 3 and ADR-0125 item 1).** The owner answered
    Q6 A and Q7 A on 2026-11-25 (TASK-0464).
@@ -187,5 +187,5 @@ authority diagram stays: the host projects a result of the engine into the rende
 - 2026-12-16 · TASK-0560 · ADR-0247 item 3 amends item 6: under the row of each body a line gives its size, "Size 1164 x 394 x 18".
 - 2026-12-17 · TASK-0564 · ADR-0249 item 4 amends item 6: the panel gives each joint whose limits change in amber, "Joint Hip 1:
   -40° to 40°", and the limits before on a quiet line under it.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

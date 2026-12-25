@@ -9,32 +9,32 @@ superseded-by: []
 amends: ['0157', '0191']
 amended-by: ['0194', '0209', '0227', '0228', '0231', '0232', '0235', '0237', '0249', '0259']
 affects:
-  - Engine.Contracts/Joints/JointRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Commands/AddJointCommand.cs
-  - Engine.Core/Commands/AddJointCommandHandler.cs
-  - Engine.Core/Commands/SetJointValueCommand.cs
-  - Engine.Core/Commands/SetJointValueCommandHandler.cs
-  - Engine.Core/Commands/RemoveJointCommand.cs
-  - Engine.Core/Commands/RemoveJointCommandHandler.cs
-  - Engine.Core/Commands/JointResults.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Commands/PlaceBodyCommandHandler.cs
-  - Engine.Core/Queries/GetJointsQuery.cs
-  - Engine.Core/Queries/GetJointsQueryHandler.cs
-  - Engine.Core/Queries/GetConnectorsQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Tests/Commands/JointTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-enforced-by: Engine.Tests/Commands/JointTests.cs
+  - Design.Contracts/Joints/JointRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Commands/AddJointCommand.cs
+  - Design.Core/Commands/AddJointCommandHandler.cs
+  - Design.Core/Commands/SetJointValueCommand.cs
+  - Design.Core/Commands/SetJointValueCommandHandler.cs
+  - Design.Core/Commands/RemoveJointCommand.cs
+  - Design.Core/Commands/RemoveJointCommandHandler.cs
+  - Design.Core/Commands/JointResults.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Commands/PlaceBodyCommandHandler.cs
+  - Design.Core/Queries/GetJointsQuery.cs
+  - Design.Core/Queries/GetJointsQueryHandler.cs
+  - Design.Core/Queries/GetConnectorsQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Tests/Commands/JointTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+enforced-by: Design.Tests/Commands/JointTests.cs
 notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md).
 ---
 
@@ -48,13 +48,13 @@ ADR-0157 items 3 to 5 give the frame of the joints: a part has connectors, a joi
 kinematic tree with one parent for each part, the engine computes each place from the tree with `+ - * /` only and has no
 solver, a joint that closes a loop is refused, and the first kinds are fixed, revolute and slider. ADR-0191 (P11.0) gave each
 body a placement and the absolute command `PlaceBody`. The joints are a new record of the Document, new commands and new
-events, so they change the public shape of `Engine.Contracts`. The proposal `e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md`
+events, so they change the public shape of `Design.Contracts`. The proposal `e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md`
 gave the facts and the questions Q1 to Q7, and the owner answered "Yes, all A" on 2026-11-28.
 
 ## Decision
 
 1. **The record.** The Document of a part holds joints (`Document.Joints`, the record `JointRecord` of
-   `Engine.Contracts/Joints/JointRecord.cs`). A joint has the identifier of its command `AddJoint`, a kind (`fixed`, `pivot` or
+   `Design.Contracts/Joints/JointRecord.cs`). A joint has the identifier of its command `AddJoint`, a kind (`fixed`, `pivot` or
    `slider`), a parent body and a child body, a connector on each, a value and optional limits. A record never changes: a new
    value gives a new record with the same identifier, as for a sheet (ADR-0153 item 1). An assembly holds no joint, because
    the commands of a joint apply in a part only (ADR-0071 item 2).
@@ -119,7 +119,7 @@ gave the facts and the questions Q1 to Q7, and the owner answered "Yes, all A" o
    `PlaceBody` commands only. So the solid of a body, a regeneration, a boolean and the chain of a datum take the placement that
    a joint gave. A replay, an open and a fork apply each command through a bus, so they make the same table.
 10. **The order (Q5 A, Q6 A and Q7 A).** P11a is this ADR with the record, the three kinds, the values, the limits, the tree,
-    the refusals and a test of each rule (`Engine.Tests/Commands/JointTests.cs`). P11b adds the loose state of a joint (Q5 A),
+    the refusals and a test of each rule (`Design.Tests/Commands/JointTests.cs`). P11b adds the loose state of a joint (Q5 A),
     the intended pair of each joint in `CheckInterference` (ADR-0157 item 5), and the command `PlaceByConnectors`, which places a
     child by two connectors one time and records no joint (Q6 A).
 

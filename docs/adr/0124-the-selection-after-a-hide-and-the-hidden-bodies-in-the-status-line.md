@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0029', '0093']
 amended-by: ['0129', '0178', '0229']
 affects:
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.ImageTests/HiddenBodiesTests.cs
-  - 3DEngine.ImageTests/BodyActionsTests.cs
-enforced-by: 3DEngine.ImageTests/HiddenBodiesTests.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App.Tests/HiddenBodiesTests.cs
+  - Client.App.Tests/BodyActionsTests.cs
+enforced-by: Client.App.Tests/HiddenBodiesTests.cs
 ---
 
 # ADR-0124 — The selection after a hide, and the hidden bodies in the status line

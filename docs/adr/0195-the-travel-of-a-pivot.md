@@ -9,15 +9,15 @@ superseded-by: []
 amends: []
 amended-by: ['0196', '0206', '0239']
 affects:
-  - Engine.Core/Queries/CheckTravelQuery.cs
-  - Engine.Core/Queries/CheckTravelQueryHandler.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Queries/CheckTravelTests.cs
-enforced-by: Engine.Tests/Queries/CheckTravelTests.cs
-notes: Phase K12a, TASK-0490. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Engine.Contracts.
+  - Design.Core/Queries/CheckTravelQuery.cs
+  - Design.Core/Queries/CheckTravelQueryHandler.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Queries/CheckTravelTests.cs
+enforced-by: Design.Tests/Queries/CheckTravelTests.cs
+notes: Phase K12a, TASK-0490. The standing order of the owner of 2026-11-28 answers the choices of this ADR with the recommended option; no change of Design.Contracts.
 ---
 
 # ADR-0195 — The query CheckTravel turns a pivot from limit to limit in memory and gives its first contact, with a step that passes no contact
@@ -32,7 +32,7 @@ one exact sweep. ADR-0126 item 4 (D4) gives the guarantee: at each sample the ga
 of the bodies that turn before the next sample, and the report states the step, the radius and the tolerance. ADR-0157 item 5
 exempts the pair of a joint. P11a and P11b (ADR-0193, ADR-0194) gave the joints, their limits and the pairs of the joints.
 
-The query changes no file of `Engine.Contracts`: its records are in `Engine.Core/Queries`. The standing order of the owner of
+The query changes no file of `Design.Contracts`: its records are in `Design.Core/Queries`. The standing order of the owner of
 2026-11-28 answers the choices below with the recommended option.
 
 ## Decision

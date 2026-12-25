@@ -13,11 +13,11 @@ affects:
   - .github/workflows/ci.yml
   - eng/lost-runner.js
   - eng/report-failed-tests.js
-  - Engine.Tests/Pipeline/**
-  - Engine.Tests/Http/EngineHostSubscriptionTests.cs
-  - Engine.Tests/Http/HttpConcurrencyTests.cs
-  - Engine.Tests/Http/HostGuardTests.cs
-enforced-by: Engine.Tests/Pipeline/LostRunnerTests.cs
+  - Design.Tests/Pipeline/**
+  - Design.Tests/Http/DesignHostSubscriptionTests.cs
+  - Design.Tests/Http/HttpConcurrencyTests.cs
+  - Design.Tests/Http/HostGuardTests.cs
+enforced-by: Design.Tests/Pipeline/LostRunnerTests.cs
 ---
 
 # ADR-0173 — A run of CI whose only failures are faults of the GitHub service gets one automatic re-run, and no time limit decides a test that passes
@@ -94,7 +94,7 @@ a red run with no fault of the code stops the work until the owner sees it.
 - A failed install of the Android emulator (run 44416434810 on 2026-11-18) is a failed step, so it gets no re-run. A later
   task can decide on it with its own evidence.
 - A crash of a test host is a failed step, so it gets no re-run. On Windows the step "Test" collects a mini dump of the crash,
-  and a failed job keeps it as an artifact (finding T184, TASK-0426); `Engine.Tests/Pipeline/TestStepTests.cs` reads the step.
+  and a failed job keeps it as an artifact (finding T184, TASK-0426); `Design.Tests/Pipeline/TestStepTests.cs` reads the step.
   Since TASK-0435 the step collects the dump on Linux and macOS too, with createdump of the .NET runtime, and a failed job on
   each system keeps each dump and each sequence file as the artifact `test-host-crash-<system>`. `eng/report-failed-tests.js`
   names each test that was running, the dumps, and the report of the runtime at the end of the error output of the test host

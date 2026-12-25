@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0051', '0053', '0055', '0058']
 amended-by: ['0112']
 affects:
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/FaceGone.cs
-  - Engine.Core/Sketch/FaceFinder.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Commands/SubtractCommandHandler.cs
-  - Engine.Core/Commands/CreateDatumCommandHandler.cs
-enforced-by: Engine.Tests/Sketch/FaceGoneTests.cs (TASK-0185 creates it)
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/FaceGone.cs
+  - Design.Core/Sketch/FaceFinder.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Commands/SubtractCommandHandler.cs
+  - Design.Core/Commands/CreateDatumCommandHandler.cs
+enforced-by: Design.Tests/Sketch/FaceGoneTests.cs (TASK-0185 creates it)
 ---
 
 # ADR-0059 — The references by the identity of a face, and a datum on a face that a cut removed

@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0108']
 amended-by: []
 affects:
-  - 3DEngine.Vulkan/SdlInput.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.Tests/SdlInputTests.cs
-  - 3DEngine.ImageTests/CommandKeyTests.cs
-enforced-by: 3DEngine.ImageTests/CommandKeyTests.cs
+  - Client.Vulkan/SdlInput.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.Core.Tests/SdlInputTests.cs
+  - Client.App.Tests/CommandKeyTests.cs
+enforced-by: Client.App.Tests/CommandKeyTests.cs
 ---
 
 # ADR-0150 — On macOS the Command key gives the modifier of the shortcuts, and the command line shows "Cmd K"

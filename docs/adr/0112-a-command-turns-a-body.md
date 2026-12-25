@@ -9,24 +9,24 @@ superseded-by: []
 amends: ['0012', '0039', '0051', '0058', '0059', '0060']
 amended-by: ['0114', '0191']
 affects:
-  - Engine.Contracts/Geometry/Rotation.cs
-  - Engine.Contracts/Geometry/ITransformOps.cs
-  - Engine.Contracts/Schema/FieldSchema.cs
-  - Engine.Core/Commands/RotateCommand.cs
-  - Engine.Core/Commands/RotateCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Engine.Kernel/KernelSolid.cs
-  - Engine.Kernel/Polygon.cs
-  - Engine.Tests/Commands/RotateCommandTests.cs
-  - Engine.Tests/Http/SchemaEndpointGateTests.cs
-  - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-enforced-by: Engine.Tests/Commands/RotateCommandTests.cs
+  - Design.Contracts/Geometry/Rotation.cs
+  - Design.Contracts/Geometry/ITransformOps.cs
+  - Design.Contracts/Schema/FieldSchema.cs
+  - Design.Core/Commands/RotateCommand.cs
+  - Design.Core/Commands/RotateCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+  - Design.Kernel/KernelSolid.cs
+  - Design.Kernel/Polygon.cs
+  - Design.Tests/Commands/RotateCommandTests.cs
+  - Design.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+enforced-by: Design.Tests/Commands/RotateCommandTests.cs
 ---
 
 # ADR-0112 — A command turns a body by a quaternion about the origin of the Document
@@ -73,7 +73,7 @@ the frame of a datum on a face (ADR-0051) and the check of a gone face (ADR-0059
    zero or not finite, or an entry that is not finite gives `E-GEOM-INVALID-PARAM`. This check comes before the check of
    the capability. The four parameters have the new unit kind `quaternion`, a component of the quaternion of a turn with
    no unit. A client shows the four as one turn. This amends ADR-0060 item 2.
-3. **The turn.** `Engine.Contracts.Geometry.Rotation` holds the nine numbers of the turn: the images of the x, y and z
+3. **The turn.** `Design.Contracts.Geometry.Rotation` holds the nine numbers of the turn: the images of the x, y and z
    axes. Each reader takes the turn of the command from `RotateCommandHandler.Turn`, so the backend, the owned kernel and
    the frame of a datum use the same nine doubles.
 4. **The backend.** `ITransformOps` gets `Rotate(result, source, rotation)`, with the contract of `Translate`. This

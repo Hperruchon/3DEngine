@@ -8,14 +8,15 @@
 const fs = require('fs');
 const path = require('path');
 
-const PROGRAM = '3DEngine';
-const SHORTCUT = `${PROGRAM}.lnk`;
+const NAME = '3DEngine';
+const PROGRAM = 'Client.Desktop';
+const SHORTCUT = `${NAME}.lnk`;
 const APP = 'app';
 // Windows reads this path from the folder of the shortcut, so a copy of the folder starts its own program.
 const RELATIVE = `.\\${APP}\\${PROGRAM}.exe`;
 
 // The names of the files that make-windows-folder.js put into "app". A file with no line in this list belongs to a person.
-const LIST = `${PROGRAM}.files.json`;
+const LIST = `${NAME}.files.json`;
 
 const X64 = 0x8664, I386 = 0x14c;
 const SUBSYSTEM_WINDOW = 2;
@@ -93,7 +94,7 @@ function check(folder) {
   return faults;
 }
 
-module.exports = { check, others, writeList, PROGRAM, SHORTCUT, APP };
+module.exports = { check, others, writeList, NAME, PROGRAM, SHORTCUT, APP };
 
 if (require.main === module) {
   const [folder, ...rest] = process.argv.slice(2);

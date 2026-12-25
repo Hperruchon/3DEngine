@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0143', '0145']
 amended-by: []
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Tests/Drawing/ViewPlaceTests.cs
-  - Engine.Tests/Drawing/ViewCurvesTests.cs
-enforced-by: Engine.Tests/Drawing/ViewPlaceTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Tests/Drawing/ViewPlaceTests.cs
+  - Design.Tests/Drawing/ViewCurvesTests.cs
+enforced-by: Design.Tests/Drawing/ViewPlaceTests.cs
 ---
 
 # ADR-0147 — An end within 1e-9 of across the view is one line on its diameter

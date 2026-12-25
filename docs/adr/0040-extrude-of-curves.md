@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0036']
 amended-by: ['0050']
 affects:
-  - Engine.Core/Sketch/SketchProfile.cs
-  - Engine.Core/Commands/ExtrudeCommandHandler.cs
-enforced-by: Engine.Tests/Sketch/CurveProfileTests.cs (TASK-0126 creates it)
+  - Design.Core/Sketch/SketchProfile.cs
+  - Design.Core/Commands/ExtrudeCommandHandler.cs
+enforced-by: Design.Tests/Sketch/CurveProfileTests.cs (TASK-0126 creates it)
 ---
 
 # ADR-0040 — The extrude of a profile with arcs and circles
@@ -21,7 +21,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 ADR-0036 extrudes one closed loop of the lines of a sketch. K2d (TASK-0117) gave the sketch the circle and the arc,
-and an extrude refuses a sketch with a curve (`Engine.Core/Sketch/SketchProfile.cs:15`). The reason is determinism:
+and an extrude refuses a sketch with a curve (`Design.Core/Sketch/SketchProfile.cs:15`). The reason is determinism:
 the backend takes a polygon, and the polygon of an arc needs the points of the arc between its start and its end.
 The usual way computes them with a sine and a cosine, and determinism rule 1 forbids a transcendental function in
 code that writes to the log. The polygon decides the solid of a command of the log, and a rebuild (ADR-0037,
@@ -57,7 +57,7 @@ Q2 A and Q3 A below are the answers of the owner, and this record is Accepted.
    polygon of an arc and of a circle runs on the three runners: win-x64, linux-x64 and osx-arm64. Until TASK-0512 this
    item said "on x64 and arm64", but no runner proves win-arm64 or linux-arm64.
 4. **The contract.** `IExtrudeOps` and `ExtrudeParameters` do not change (ADR-0036 item 5): the loop is a list of
-   (x, y). No public shape of `Engine.Contracts` changes. The polygon is not in the Document (ADR-0007): the log holds
+   (x, y). No public shape of `Design.Contracts` changes. The polygon is not in the Document (ADR-0007): the log holds
    the command, and the engine computes the polygon at each apply and each rebuild.
 5. **The refusals (Q3).** A profile that breaks item 1 gives `E-SKETCH-PROFILE-INVALID`, with a message that names
    the reason, as for lines.
@@ -71,7 +71,7 @@ Q2 A and Q3 A below are the answers of the owner, and this record is Accepted.
 - B: A, and also loops inside the outer loop as holes, for example a circle inside a rectangle.
 
 **Recommended: A.** A hole needs a polygon with several loops in `ExtrudeParameters`, which is a change of the public
-shape of `Engine.Contracts`, and a later task can add it.
+shape of `Design.Contracts`, and a later task can add it.
 
 **Q2. The number of segments.**
 - A: 64 for a full turn, the number of the overlay; an arc has the part of them that its sweep needs, rounded up to a

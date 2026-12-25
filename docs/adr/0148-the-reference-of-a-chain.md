@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0146']
 amended-by: ['0149', '0151']
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.ImageTests/ChainReferenceTests.cs
-  - 3DEngine.ImageTests/FlatViewValuesTests.cs
-enforced-by: 3DEngine.ImageTests/ChainReferenceTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App.Tests/ChainReferenceTests.cs
+  - Client.App.Tests/FlatViewValuesTests.cs
+enforced-by: Client.App.Tests/ChainReferenceTests.cs
 ---
 
 # ADR-0148 — A line that closes a chain of the design shows its reference in parentheses, and each value keeps its row in each view

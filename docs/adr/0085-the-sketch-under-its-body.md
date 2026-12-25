@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0034']
 amended-by: ['0120']
 affects:
-  - 3DEngine.App/SketchLift.cs
-  - 3DEngine.App/SketchActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-enforced-by: 3DEngine.ImageTests/SketchLiftTests.cs
+  - Client.App/SketchLift.cs
+  - Client.App/SketchActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+enforced-by: Client.App.Tests/SketchLiftTests.cs
 ---
 
 # ADR-0085 — The active sketch of a live extrude moves out of its body, and the camera stays
@@ -100,4 +100,4 @@ another feature consumed opens as before.
 - 2026-11-11 · TASK-0347 · ADR-0120 item 5 amends item 2: the active sketch is a plate with its label, and, under its body,
   the caption "SKETCH · UNDER THE BODY IT MAKES".
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

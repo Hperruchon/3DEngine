@@ -9,24 +9,24 @@ superseded-by: []
 amends: ['0153', '0155', '0159', '0160', '0161']
 amended-by: []
 affects:
-  - Engine.Contracts/Drawing/SheetRecord.cs
-  - Engine.Core/Commands/SetSheetTitleCommand.cs
-  - Engine.Core/Commands/SetSheetTitleCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Drawing/TitleBlock.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - 3DEngine.App/SheetPlacement.cs
-  - 3DEngine.App/SessionSheets.cs
-  - Engine.Tests/Drawing/SheetTitleTests.cs
-enforced-by: Engine.Tests/Drawing/SheetTitleTests.cs
+  - Design.Contracts/Drawing/SheetRecord.cs
+  - Design.Core/Commands/SetSheetTitleCommand.cs
+  - Design.Core/Commands/SetSheetTitleCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Drawing/TitleBlock.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/PdfExport.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Client.App/SheetPlacement.cs
+  - Client.App/SessionSheets.cs
+  - Design.Tests/Drawing/SheetTitleTests.cs
+enforced-by: Design.Tests/Drawing/SheetTitleTests.cs
 notes: R30i. The answers Q4 A to Q7 A of the codebase review of 2026-11-20, by the standing order of the owner of 2026-11-20.
 ---
 
@@ -39,7 +39,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0162 item 15 (D18 A of the owner of 2026-11-18) puts the fields of ISO 7200 in the sheet record, set by one command: the
 title, the identification number, the revision, the date of issue, the sheet number, the legal owner, the material, the
 creator and a note of the general tolerances. The block shows the symbol of the projection of ISO 5456-2, and the frame gets the
-centring marks. Item 17 says that this slice, R30i, writes the exact shape of its change of `Engine.Contracts` in the same
+centring marks. Item 17 says that this slice, R30i, writes the exact shape of its change of `Design.Contracts` in the same
 commit as the code. Item 20 puts the note of the general tolerances in the scope of the drawing of a part.
 
 The codebase review of 2026-11-20 (v0.408), sections 5 and 6, examined R30i and gave four questions. Under the standing order
@@ -65,7 +65,7 @@ marks of ISO 5457. The review marked the fields of ISO 7200 as inferred.
 
 ## Decision
 
-1. **The contract (Q4 A; amends ADR-0153 item 1).** `Engine.Contracts/Drawing/SheetRecord.cs` gets the record
+1. **The contract (Q4 A; amends ADR-0153 item 1).** `Design.Contracts/Drawing/SheetRecord.cs` gets the record
    `SheetTitleBlock` with eleven fields, each a `string`: `Title`, `IdentificationNumber`, `Revision`, `IssueDate`,
    `SheetNumber`, `LegalOwner`, `Material`, `Creator`, `GeneralTolerances`, `ApprovalPerson` and `DocumentType`. An empty text
    is an absent field. `SheetTitleBlock.Empty` has each field empty. `SheetRecord` gets the field `SheetTitleBlock? TitleBlock
@@ -82,13 +82,13 @@ marks of ISO 5457. The review marked the fields of ISO 7200 as inferred.
    - a block that is the block of the sheet already, so the command changes nothing (`E-SHEET-TITLE-INVALID`; finding E227,
      Q6 A of the codebase review of 2026-11-21). The empty block on a sheet with no block is a change.
    The command does not check the form of a date: `IssueDate` is the text of the client, and the engine reads no clock, so a
-   replay gives the same record on each platform (anti-objective 16). The command lives in `Engine.Core/Commands` and
+   replay gives the same record on each platform (anti-objective 16). The command lives in `Design.Core/Commands` and
    `HandlerCatalog` (ADR-0016).
 3. **The events and the read (amends ADR-0155 item 5).** `sheet.created` and `sheet.changed` carry the field `titleBlock`: an
    object with the eleven fields in camel case, or null for a sheet with no block. `/schema/events` gives it as an object that
    is not required. GetSheet gives `titleBlock`, an object that is never null: the block of the sheet, or the empty block.
    `/schema/queries` lists it.
-4. **The block (Q6 A; amends ADR-0159 item 4).** One function, `TitleBlock.Layout` in `Engine.Core/Drawing`, gives the lines
+4. **The block (Q6 A; amends ADR-0159 item 4).** One function, `TitleBlock.Layout` in `Design.Core/Drawing`, gives the lines
    and the texts of the frame, the centring marks, the block and the symbol in millimetres of the paper. The block is 180 mm
    wide and 44 mm high, in the lower right corner of the frame. Its left side and its top are thick lines; the lines between its
    rows and its cells are thin. It has four rows; the lowest row is the identification zone of ISO 7200:
@@ -178,4 +178,4 @@ The answers Q4 to Q7 do not decide these points. The session took the smallest o
 - 2026-11-21 · TASK-0431 · Item 2 refuses a block with no change (E227, Q6 A of the codebase review of 2026-11-21); item 4 gives a
   character with no width the width of "@" and says that a view goes over the block (E229); item 7 writes "%" as "%%%" in DXF
   (E228) and clips each text of the page to its cell (V224); "Bad" names the font of the DXF file (E228); `affects` names
-  `3DEngine.App/SessionSheets.cs`, whose copy of a sheet reads the block of the event (V223).
+  `Client.App/SessionSheets.cs`, whose copy of a sheet reads the block of the event (V223).

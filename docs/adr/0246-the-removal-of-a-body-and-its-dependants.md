@@ -9,45 +9,45 @@ superseded-by: []
 amends: ['0054', '0122', '0131', '0187', '0218']
 amended-by: ['0247']
 affects:
-  - Engine.Core/Commands/RemoveBodyCommand.cs
-  - Engine.Core/Commands/RemoveBodyCommandHandler.cs
-  - Engine.Core/Features/Dependants.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Queries/GetBodyDependantsQuery.cs
-  - Engine.Core/Queries/GetBodyDependantsQueryHandler.cs
-  - Engine.Core/Preview/DocumentFork.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Proposing/Proposals.Preview.cs
-  - Engine.Core/Proposing/PreviewContent.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/DependantTexts.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/ProposalPreview.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Card.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Remove.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - Engine.Tests/Commands/RemoveBodyTests.cs
-  - Engine.Tests/Http/ProposalAcceptTests.cs
-  - 3DEngine.ImageTests/RemoveBodyUiTests.cs
-  - 3DEngine.ImageTests/WindowDispatchTests.cs
-  - 3DEngine.ImageTests/RingDimensionsTests.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-  - 3DEngine.ImageTests/CornerRingLabelsTests.cs
-  - 3DEngine.ImageTests/DimensionOverlayTests.cs
-  - 3DEngine.ImageTests/AcceptConsequenceTests.cs
-  - 3DEngine.App/QueueDesk.cs
-enforced-by: Engine.Tests/Commands/RemoveBodyTests.cs
+  - Design.Core/Commands/RemoveBodyCommand.cs
+  - Design.Core/Commands/RemoveBodyCommandHandler.cs
+  - Design.Core/Features/Dependants.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Queries/GetBodyDependantsQuery.cs
+  - Design.Core/Queries/GetBodyDependantsQueryHandler.cs
+  - Design.Core/Preview/DocumentFork.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Proposing/Proposals.Preview.cs
+  - Design.Core/Proposing/PreviewContent.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App/BodyActions.cs
+  - Client.App/DependantTexts.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/ProposalPreview.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Card.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Remove.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/PanelAction.cs
+  - Design.Tests/Commands/RemoveBodyTests.cs
+  - Design.Tests/Http/ProposalAcceptTests.cs
+  - Client.App.Tests/RemoveBodyUiTests.cs
+  - Client.App.Tests/WindowDispatchTests.cs
+  - Client.App.Tests/RingDimensionsTests.cs
+  - Client.App.Tests/RingToolsTests.cs
+  - Client.App.Tests/CornerRingLabelsTests.cs
+  - Client.App.Tests/DimensionOverlayTests.cs
+  - Client.App.Tests/AcceptConsequenceTests.cs
+  - Client.App/QueueDesk.cs
+enforced-by: Design.Tests/Commands/RemoveBodyTests.cs
 notes: P25. The owner answered four questions on 2026-12-15, each with the recommended option, and the place of "Remove" on a small ring on 2026-12-16.
 ---
 
@@ -142,7 +142,7 @@ and the new row R50 makes a ring that turns.
 11. **The codes.** No new code. `E-GEOM-BODY-NOT-FOUND`, `W-DATUM-REFERENCE-FAILED` and `W-SKETCH-REFERENCE-FAILED` get a
     line "Since TASK-0559 also" in `docs/diagnostics.md`.
 12. **The exception to the rule of a new command.** `CLAUDE.md` says that a new command changes no file outside
-    `Engine.Core/Commands/` and `Engine.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A consumer with no output also changes the
+    `Design.Core/Commands/` and `Design.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A consumer with no output also changes the
     readers of the consumers: `FeatureList`, `DatumResolver`, `Regeneration` and `DocumentFork`. ADR-0076 item 6 and ADR-0245
     item 4 give the same kind of exception. No host names the command, and `DispatchSurfaceGateTests` does not change.
 
@@ -174,5 +174,5 @@ and the new row R50 makes a ring that turns.
   writes "Joint fixed with Bas".
 - 2026-12-17 · TASK-0561 · No decision changes. The window now gives the group of "Remove with its joints" to the texts of
   its steps, so its label of Undo counts the group as one step, as item 8 says. The run of R45 of 2026-12-17 found the error.
-- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Engine.Core/Proposing/` and the
-  parts of the desk that read it to `3DEngine.App/QueueDesk.cs`, and the affects field names the new files.
+- 2026-12-18 · TASK-0567 · No decision changes. ADR-0251 moves the queue of the proposals to `Design.Core/Proposing/` and the
+  parts of the desk that read it to `Client.App/QueueDesk.cs`, and the affects field names the new files.

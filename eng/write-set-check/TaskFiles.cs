@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 namespace WriteSetCheck;
 
 // The reader of a task file and of the path patterns of a write set. The judge
-// of the write set and the gates of Engine.Tests use this one reader, so the two
+// of the write set and the gates of Design.Tests use this one reader, so the two
 // cannot read a write set in two ways. Until TASK-0053 it was a part of
-// Engine.Tests/Governance/RepositoryFiles.cs; the rules did not change.
+// Design.Tests/Governance/RepositoryFiles.cs; the rules did not change.
 public static class TaskFiles
 {
     // A minimal front-matter reader. It handles a scalar, an inline list and a

@@ -23,7 +23,7 @@ names. Do not read all of them.
 | [0006](0006-command-execution-model.md) | Command execution model | Amended | Contracts, runtime | — | 0008, 0020, 0031 |
 | [0007](0007-ui-ephemeral-state-boundary.md) | UI ephemeral state boundary | Amended | Boundary, clients | — | 0242 |
 | [0008](0008-command-query-event-triad.md) | Command, query and event triad with structured results | Amended | Contracts | 0006 | 0020 |
-| [0009](0009-3dengine-core-peer-render-kernel.md) | 3DEngine.Core is a peer render kernel | Amended | Boundary, clients | — | 0022, 0025 |
+| [0009](0009-3dengine-core-peer-render-kernel.md) | Client.Core is a peer render kernel | Amended | Boundary, clients | — | 0022, 0025 |
 | [0010](0010-subscription-reset-snapshot-format.md) | subscription.reset snapshot format | Amended | Contracts, observability | — | 0020, 0015 |
 | [0012](0012-geometry-backend-wiring.md) | Geometry backend wiring | Amended | Boundary, geometry, contracts | — | 0018, 0021, 0028, 0015, 0033, 0037, 0045, 0051, 0071, 0112, 0181, 0192, 0282 |
 | [0013](0013-command-query-schema-declaration.md) | Command and query schema declaration | Amended | Contracts, observability | — | 0060 |
@@ -287,7 +287,7 @@ names. Do not read all of them.
 | [0279](0279-a-read-of-the-session-gets-a-view.md) | A read of the session gets a view of the Document that the end of the section closes | Accepted | Document session, contracts | — | — |
 | [0280](0280-on-main-the-judge-starts-at-the-last-green-judge.md) | On main the judge of the write set starts at the last commit that it passed | Amended | Pipeline | — | 0290 |
 | [0281](0281-the-session-owns-its-command-bus.md) | The session owns its command bus, and the Document holds it with no static table | Accepted | Document session, contracts | — | — |
-| [0282](0282-the-reserved-boundary-capabilities-leave-the-contracts.md) | The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts | Accepted | Boundary, geometry, contracts | 0001, 0012 | — |
+| [0282](0282-the-reserved-boundary-capabilities-leave-the-contracts.md) | The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts | Accepted | Boundary, geometry, contracts | 0001, 0012 | — |
 | [0283](0283-a-prism-in-a-passage-before-the-sweeps.md) | The order of assembly decides a convex prism in a passage of another body before the sweeps of the features | Accepted | Kernel, queries, assembly | 0200 | — |
 | [0284](0284-mesh-buffers-in-device-memory.md) | The buffers of a mesh are in the memory of the device, and the desktop has a measure of its frames | Accepted | Rendering, clients | — | — |
 | [0285](0285-a-gate-follows-each-value-to-a-code.md) | A gate follows each value that becomes a diagnostic code back to a registered code, and the code stays a string | Accepted | Diagnostics, governance | — | — |
@@ -304,14 +304,14 @@ names. Do not read all of them.
 
 ## Topics
 
-- **Contracts** — 0005, 0006, 0008, 0012, 0013, 0015, 0018, 0020, 0021, 0028, 0033, 0045, 0060, 0071, 0112. Read these before changing `Engine.Contracts/**`.
+- **Contracts** — 0005, 0006, 0008, 0012, 0013, 0015, 0018, 0020, 0021, 0028, 0033, 0045, 0060, 0071, 0112. Read these before changing `Design.Contracts/**`.
 - **Boundary** — 0001, 0004, 0007, 0012, 0014, 0017, 0022, 0025. Read these before changing project references or adding clients.
 - **Workflow** — 0002. Read before adding a client or skipping CLI.
 - **Clients** — 0002, 0007, 0019, 0024, 0026, 0027, 0029, 0030, 0032, 0034, 0060, 0061, 0072. Read before changing UI/CLI/host code.
 - **Deployment** — 0004, 0019, 0030, 0061. Read these before changing where a session runs or which transport a host uses.
 - **Geometry** — 0001, 0012, 0014, 0018, 0021, 0028, 0076, 0112. Read before adding a capability or backend.
 - **Observability** — 0005, 0010, 0013, 0020, 0021. Read before changing event ordering, retention, subscription, or schema endpoints.
-- **Rendering** — 0009, 0017, 0018, 0022, 0023, 0024, 0025, 0026, 0027, 0029, 0061, 0072. Read these before changing `3DEngine.Core`, `3DEngine.Vulkan`, `3DEngine.App` or `3DEngine`.
+- **Rendering** — 0009, 0017, 0018, 0022, 0023, 0024, 0025, 0026, 0027, 0029, 0061, 0072. Read these before changing `Client.Core`, `Client.Vulkan`, `Client.App` or `Client.Desktop`.
 
 ## Adding an ADR
 

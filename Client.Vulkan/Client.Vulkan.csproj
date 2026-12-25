@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The first-party Vulkan layer. ADR-0017 gives the rules:
+    - It references no Design.* project. Only a host that draws references it.
+    - This file holds the only pin of the Vulkan binding and of the SDL binding.
+      A host receives both through its reference to this project.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Client.Vulkan</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Finding T166 of the codebase review of 2026-11-07 (TASK-0263): CA1416 was a warning only here, and no step of
+         the pipeline failed on a warning. The phone reaches this project. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The compiled shaders (ADR-0022). Shaders/compile.js makes each .spv file and
+       Shaders/shaders.lock; ShaderLibrary reads each one as a resource. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Shaders/*.spv" LogicalName="Shaders/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1002.1" />
+    <PackageReference Include="Vortice.Vulkan" Version="3.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The draw list of the render kernel (ADR-0023 item 4). ADR-0017 item 2 permits
+         this reference and no other project reference. -->
+    <ProjectReference Include="../Client.Core/Client.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Finding V234 of the codebase review of 2026-11-23 (TASK-0461): the image test makes a start of a pipeline fail at each
+       object, so it sees each object freed. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Client.App.Tests" />
+  </ItemGroup>
+
+  <!-- Phase R14f2 (TASK-0229): the APK of the phone holds this assembly, so the analyzer of platform compatibility (CA1416)
+       refuses an API that Android does not have. The third run of the emulator ended on Console.ForegroundColor. -->
+  <ItemGroup>
+    <SupportedPlatform Include="android" />
+  </ItemGroup>
+</Project>

@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0081']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.ImageTests/CornerRingLabelsTests.cs
-enforced-by: 3DEngine.ImageTests/CornerRingLabelsTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App.Tests/CornerRingLabelsTests.cs
+enforced-by: Client.App.Tests/CornerRingLabelsTests.cs
 ---
 
 # ADR-0132 — A label of the corner ring is drawn smaller until it lies on no other label and fits inside the display

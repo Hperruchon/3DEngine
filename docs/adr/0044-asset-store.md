@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0083', '0294']
 affects:
-  - Engine.Core/Assets/**
-  - Engine.Api.Http/Endpoints/AssetsEndpoint.cs
-enforced-by: Engine.Tests/Assets/AssetStoreTests.cs
+  - Design.Core/Assets/**
+  - Design.Api.Http/Endpoints/AssetsEndpoint.cs
+enforced-by: Design.Tests/Assets/AssetStoreTests.cs
 ---
 
 # ADR-0044 — The store of the assets of an account
@@ -33,7 +33,7 @@ recommendation for each other question, so this record is Accepted.
 1. **The name.** The name of an asset is the SHA-256 of its bytes, in 64 lower-case hexadecimal digits. One name holds
    one content, so a command that records a name (V2) records the content too. SHA-256 uses integer operations only,
    so a name is the same on each platform.
-2. **The store.** `AssetStore` in `Engine.Core/Assets` keeps each asset in one file of its folder, under its name. A put
+2. **The store.** `AssetStore` in `Design.Core/Assets` keeps each asset in one file of its folder, under its name. A put
    writes a scratch file of the folder, flushes it to the disk, and moves it to the name, so a reader never sees a part
    of an asset; a name that the store holds is not written again. A read computes the name of the bytes again and
    refuses a file whose bytes changed. The codes are `E-ASSET-BAD-NAME`, `E-ASSET-NOT-FOUND`, `E-ASSET-CORRUPT` and
@@ -46,7 +46,7 @@ recommendation for each other question, so this record is Accepted.
    is the bytes and whose reply is `{ asset, size }`, and `GET /assets/{name}`, which gives the bytes. An error gives
    the envelope of the transport with the status 400, 404, 413 or 500. The two routes are outside the triad of
    ADR-0008: they are not a command and not a query, and the two registries do not change.
-5. **The command line.** `engine asset put <file>` and `engine asset get <name> <file>`, each with `--folder <path>`,
+5. **The command line.** `design asset put <file>` and `design asset get <name> <file>`, each with `--folder <path>`,
    print `{ asset, size }` or `{ error }`, with the exit code 0, 1 or 2. The command line keeps no state of a session
    between two runs; the store is a folder of the account, as a document file is.
 6. **Not in V1b.** No command names an asset, no event tells of one, and nothing removes one. A document file that a
@@ -55,7 +55,7 @@ recommendation for each other question, so this record is Accepted.
 
 ## Consequences
 
-- No change of `Engine.Contracts` and no change of the document file.
+- No change of `Design.Contracts` and no change of the document file.
 - The store grows until a later phase removes the assets that no document names.
 
 ## History

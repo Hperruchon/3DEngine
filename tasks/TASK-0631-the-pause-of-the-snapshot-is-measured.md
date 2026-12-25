@@ -24,7 +24,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 ## Context
 
 Finding P1 of the codebase review of 2026-09-23 (R-0027): a new subscriber builds the full snapshot while it holds the lock of
-the broadcaster, which each commit needs (`Engine.Api.Http/WebSockets/EventBroadcaster.cs`, `AttachAndPrime`). The pause grows
+the broadcaster, which each commit needs (`Design.Api.Http/WebSockets/EventBroadcaster.cs`, `AttachAndPrime`). The pause grows
 with the count of bodies. Answer 6 of the owner on 2026-12-20 (TASK-0624): A, measure it on a large scene first, and move the
 snapshot out of the lock only if the pause is long.
 

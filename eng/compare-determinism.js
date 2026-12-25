@@ -11,7 +11,7 @@
 // desktop runners for it (T152).
 //
 // The folder holds one subfolder for each artifact "determinism-<os>" of the job "Gate", each with
-// the file hash.txt that Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs writes: the hash on
+// the file hash.txt that Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs writes: the hash on
 // the first line, then a line for each body and each solved point. The script fails when a runner
 // gave no file, or when two hashes differ; it then gives each line that differs, as an annotation,
 // so a person with no sign-in can read it.

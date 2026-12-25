@@ -10,8 +10,8 @@ writes:
   create:
     - tasks/TASK-0617-a-failed-command-releases-its-solids.md
     - docs/adr/0277-a-failed-command-releases-its-solids.md
-    - Engine.Core/Geometry/RecordingBackend.cs
-    - Engine.Tests/Commands/ReleaseOnFailureTests.cs
+    - Design.Core/Geometry/RecordingBackend.cs
+    - Design.Tests/Commands/ReleaseOnFailureTests.cs
   modify:
     - tasks/TASK-0617-a-failed-command-releases-its-solids.md
     - tasks/TASK-0616-long-checks-after-the-serial-section.md
@@ -20,26 +20,26 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
     - eng/test-floor.txt
-    - Engine.Contracts/Geometry/IGeometryBackend.cs
-    - Engine.Core/CommandBus.cs
-    - Engine.Core/Geometry/InProcessMeshBackend.cs
-    - Engine.Core/Geometry/NullGeometryBackend.cs
-    - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-    - Engine.Tests/Commands/BodyNameAndVisibilityTests.cs
-    - Engine.Tests/Commands/EngineDebtTests.cs
-    - Engine.Tests/Commands/OperandConsumptionTests.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - Engine.Tests/Commands/UndoRedoTests.cs
-    - Engine.Tests/CommandBusBackendFailureTests.cs
-    - Engine.Tests/Export/StlExportTests.cs
-    - Engine.Tests/Features/RegenerationTests.cs
-    - Engine.Tests/History/GroupHistoryTests.cs
-    - Engine.Tests/Http/AgentForkTests.cs
-    - Engine.Tests/Http/EngineHostStopTests.cs
-    - Engine.Tests/Http/ProposalPreviewTests.cs
-    - Engine.Tests/Persistence/DocumentFileTests.cs
-    - Engine.Tests/Queries/GetTessellationQueryTests.cs
-    - Engine.Tests/Sketch/DatumTests.cs
+    - Design.Contracts/Geometry/IGeometryBackend.cs
+    - Design.Core/CommandBus.cs
+    - Design.Core/Geometry/InProcessMeshBackend.cs
+    - Design.Core/Geometry/NullGeometryBackend.cs
+    - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+    - Design.Tests/Commands/BodyNameAndVisibilityTests.cs
+    - Design.Tests/Commands/DesignDebtTests.cs
+    - Design.Tests/Commands/OperandConsumptionTests.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Design.Tests/Commands/UndoRedoTests.cs
+    - Design.Tests/CommandBusBackendFailureTests.cs
+    - Design.Tests/Export/StlExportTests.cs
+    - Design.Tests/Features/RegenerationTests.cs
+    - Design.Tests/History/GroupHistoryTests.cs
+    - Design.Tests/Http/AgentForkTests.cs
+    - Design.Tests/Http/DesignHostStopTests.cs
+    - Design.Tests/Http/ProposalPreviewTests.cs
+    - Design.Tests/Persistence/DocumentFileTests.cs
+    - Design.Tests/Queries/GetTessellationQueryTests.cs
+    - Design.Tests/Sketch/DatumTests.cs
   forbid: []
 ---
 
@@ -52,7 +52,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 Finding E21 of the codebase review of 2026-10-04 (R-0033): a handler that makes a solid and then fails leaves the solid in the
 backend, and the same command is then refused. The owner chose on 2026-12-20 (answer Q3 A) a release method on
 `IGeometryBackend`, with an ADR, and a release by the session of each solid of a handler that fails. The answer approves the
-change of the public shape of `Engine.Contracts`.
+change of the public shape of `Design.Contracts`.
 
 ## Goal
 

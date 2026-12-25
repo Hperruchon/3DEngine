@@ -12,8 +12,8 @@ affects:
   - .github/workflows/ci.yml
   - eng/quick-check/**
   - eng/repo-gates/Program.cs
-  - Engine.Tests/OneSystem.cs
-enforced-by: Engine.Tests/Pipeline/QuickCheckTests.cs
+  - Design.Tests/OneSystem.cs
+enforced-by: Design.Tests/Pipeline/QuickCheckTests.cs
 notes: Phase P0.292, TASK-0643. The owner, 2026-12-24 - merge as soon as the quick tests pass on his PC.
 ---
 
@@ -28,8 +28,8 @@ macOS runner. Of 16 runs, 7 had no macOS runner at the first attempt. Each test 
 change could not touch. On 2026-12-24 the owner said that he sees no interest in such a test, and he decided: "fusion des que les
 tests rapides passent sur mon pc".
 
-Measures of 2026-12-24 on the computer of the owner: about 50 tests of 3802 took more than 60 % of the time of `Engine.Tests` and
-`3DEngine.ImageTests`. 13 of these slow tests were gates that the program `eng/repo-gates` runs too. Two parts ran on one processor
+Measures of 2026-12-24 on the computer of the owner: about 50 tests of 3802 took more than 60 % of the time of `Design.Tests` and
+`Client.App.Tests`. 13 of these slow tests were gates that the program `eng/repo-gates` runs too. Two parts ran on one processor
 of 28: the program of the gates (75 s) and the tests of the window (94 s).
 
 ## Decision

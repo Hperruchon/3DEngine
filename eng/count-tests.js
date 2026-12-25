@@ -13,7 +13,7 @@
 //
 // The file of counts: one line for each test project, the name of its assembly and
 // its count, and an optional count for one platform, for example
-// "3DEngine.ImageTests 6 linux=7". A line that starts with # is a comment.
+// "Client.App.Tests 6 linux=7". A line that starts with # is a comment.
 //
 // Usage: node eng/count-tests.js <folder of the .trx files> <file of counts> [platform]
 // The platform is linux, windows or macos; by default, the platform of the run.

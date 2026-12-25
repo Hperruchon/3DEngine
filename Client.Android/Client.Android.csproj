@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Phase R14e2 (ADR-0061 item 9, ADR-0072, TASK-0226): the Android program. It composes a session of its own with
+    LocalSessionHost and draws it with the application Client.App. It mounts no surface (ADR-0061 item 4). The
+    runtime identifiers hold no 32-bit x86 (CLAUDE.md, determinism rule 5; finding V88). The solution does not hold
+    this project, because the runners of the pipeline have no workload of .NET for Android; R14f adds the job.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>33</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Client.Android</RootNamespace>
+    <ApplicationId>org.threedengine.phone</ApplicationId>
+    <ApplicationTitle>3DEngine</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Finding T168 of the codebase review of 2026-11-07 (b) (TASK-0272): the host of the phone treated CA1416 as a warning,
+         and no step failed on it. The Android SDK can give warnings that are not ours, so the host makes this one rule an
+         error, as each project that it reaches does with TreatWarningsAsErrors. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CA1416</WarningsAsErrors>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <!-- Phase R14f2 (TASK-0229): the APK holds the assemblies, so that a person installs it with adb or from a file. A Debug
+         build of .NET for Android left them out for the fast deployment of an IDE, and the program could not start. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Client.App\Client.App.csproj" />
+    <ProjectReference Include="..\Client.Vulkan\Client.Vulkan.csproj" />
+    <ProjectReference Include="..\Design.Geometry.Manifold\Design.Geometry.Manifold.csproj" />
+  </ItemGroup>
+  <!-- The native cimgui of R14d for Android (ADR-0061 item 6). ImGui.NET has no Android library. -->
+  <ItemGroup>
+    <PackageReference Include="Client.Native.DearImGui" Version="1.91.6.2" />
+  </ItemGroup>
+</Project>

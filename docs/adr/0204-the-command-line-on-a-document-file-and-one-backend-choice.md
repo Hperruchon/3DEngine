@@ -9,21 +9,21 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Cli/Cli.cs
-  - Engine.Cli/Usage.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DocumentSession.cs
-  - Engine.Api.Http/Endpoints/CommandsEndpoint.cs
-  - Engine.Api.Http.Server/ServerEngine.cs
-  - Engine.Api.Http.Server/Program.cs
-  - Engine.Geometry.Manifold/BackendChoice.cs
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine.Android/PhoneHost.cs
-  - Engine.Tests/Cli/CliDocumentFileTests.cs
-  - Engine.Tests/Hosting/UnknownCommandBusTests.cs
-  - Engine.Tests/Hosting/BackendSelectionTests.cs
-enforced-by: Engine.Tests/Cli/CliDocumentFileTests.cs
-notes: Phase P0.206, TASK-0507. The owner answered "Work on a file" (E6 (c), (e)) and "One shared function" (E39) on 2026-11-30 (P0.205). No change of Engine.Contracts, of a command or of an event kind.
+  - Design.Cli/Cli.cs
+  - Design.Cli/Usage.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DocumentSession.cs
+  - Design.Api.Http/Endpoints/CommandsEndpoint.cs
+  - Design.Api.Http.Server/ServerDesign.cs
+  - Design.Api.Http.Server/Program.cs
+  - Design.Geometry.Manifold/BackendChoice.cs
+  - Client.Desktop/DesktopSession.cs
+  - Client.Android/PhoneHost.cs
+  - Design.Tests/Cli/CliDocumentFileTests.cs
+  - Design.Tests/Hosting/UnknownCommandBusTests.cs
+  - Design.Tests/Hosting/BackendSelectionTests.cs
+enforced-by: Design.Tests/Cli/CliDocumentFileTests.cs
+notes: Phase P0.206, TASK-0507. The owner answered "Work on a file" (E6 (c), (e)) and "One shared function" (E39) on 2026-11-30 (P0.205). No change of Design.Contracts, of a command or of an event kind.
 ---
 
 # ADR-0204 — The command line on a document file, an unknown command name through the bus, and one choice of the backend
@@ -34,8 +34,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Three findings of earlier codebase reviews stayed open in R-0027 and R-0036:
 
-- **E6 (e)** (review of 2026-09-23). Each run of `engine apply` and `engine query` built an empty Document. A query never found
-  a body, and a second command could not build on the first. This contradicts the charter rule for `Engine.Cli`, and ADR-0002
+- **E6 (e)** (review of 2026-09-23). Each run of `design apply` and `design query` built an empty Document. A query never found
+  a body, and a second command could not build on the first. This contradicts the charter rule for `Design.Cli`, and ADR-0002
   item 3 makes the command line the test client.
 - **E6 (c)** (the same review). The command line and `POST /commands` refused an unknown command name outside the bus. That
   refusal had no event and no sequence number (`Seq`), but each other refusal of the bus has both (ADR-0020 item 2).
@@ -46,8 +46,8 @@ Three findings of earlier codebase reviews stayed open in R-0027 and R-0036:
 On 2026-11-30 the owner answered "Work on a file" for E6 (c) and (e), and "One shared function" for E39 (TASK-0506, P0.205).
 
 Two constraints remove the obvious designs. First, `Command` is abstract, and TASK-0002 and TASK-0007 refused a sentinel type
-of `Command`, so the bus cannot get an unknown name as a `Command`. Second, `Engine.Geometry.Manifold` references
-`Engine.Contracts` only (ADR-0014 section 4), and the constant `E-GEOM-BACKEND-INIT` is in `Engine.Core`. Finding E37 also
+of `Command`, so the bus cannot get an unknown name as a `Command`. Second, `Design.Geometry.Manifold` references
+`Design.Contracts` only (ADR-0014 section 4), and the constant `E-GEOM-BACKEND-INIT` is in `Design.Core`. Finding E37 also
 stays: with no native library, a misspelled name gives its own error and not the exit code 3.
 
 ## Decision
@@ -72,20 +72,20 @@ stays: with no native library, a misspelled name gives its own error and not the
    journal writes nothing. A name that a handler holds throws `ArgumentException`. The command line and `POST /commands` use
    it. With no native library the command line has no bus, so it gives `E-CMD-UNKNOWN` itself with the version 0 (E37). An
    unknown query name stays outside the bus, because a query gives no event.
-6. `BackendChoice` in `Engine.Geometry.Manifold` is the one choice of the backend. `Choose` gives the factory of the backend,
+6. `BackendChoice` in `Design.Geometry.Manifold` is the one choice of the backend. `Choose` gives the factory of the backend,
    or null and the reason of the stop. The command line, the server, the desktop and the phone call it, and each host writes
    `E-GEOM-BACKEND-INIT` before the reason. A test gives a factory of the managed backend, or a probe that answers false. No
    argument and no setting of a host gives either one, so anti-objective 9 holds. A test refuses a call of
-   `IsNativeAvailable` or `UnavailableReason` in a production file outside `Engine.Geometry.Manifold`.
+   `IsNativeAvailable` or `UnavailableReason` in a production file outside `Design.Geometry.Manifold`.
 
 The alternatives:
 
-- A positional path, `engine apply <document.3de> <command>`. Refused: it breaks each script and each test that uses the
+- A positional path, `design apply <document.3de> <command>`. Refused: it breaks each script and each test that uses the
   current form, and the one-shot check of a command stays useful.
 - `apply` refuses a file that does not exist, and a new verb makes a file. Refused: it adds a verb for one case, and the
   server does the same as item 3 for its `--file` (ADR-0015 item 10).
 - A sentinel `Command` for an unknown name. Refused by TASK-0002 and TASK-0007; a name in the bus is smaller.
-- The code `E-GEOM-BACKEND-INIT` as a literal in `Engine.Geometry.Manifold`. Refused: a second definition of a code can drift,
+- The code `E-GEOM-BACKEND-INIT` as a literal in `Design.Geometry.Manifold`. Refused: a second definition of a code can drift,
   and the host already writes its own exit code.
 
 ## Consequences

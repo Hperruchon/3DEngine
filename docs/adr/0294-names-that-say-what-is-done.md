@@ -12,11 +12,11 @@ affects:
   - eng/write-set-check/ProjectNames.cs
   - eng/repo-gates/DiscardedTasks.cs
   - eng/rename/**
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Tests/Diagnostics/DiagnosticsScanner.cs
-  - Engine.Tests/Governance/DependencyDirectionGateTests.cs
-  - Engine.Tests/Governance/WriteSetJudgeTests.cs
-enforced-by: Engine.Tests/Governance/WriteSetJudgeTests.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Tests/Diagnostics/DiagnosticsScanner.cs
+  - Design.Tests/Governance/DependencyDirectionGateTests.cs
+  - Design.Tests/Governance/WriteSetJudgeTests.cs
+enforced-by: Design.Tests/Governance/ProjectNamesGateTests.cs
 notes: Phase P0.286, TASK-0654. The owner, 2026-12-24 - the list of names in docs/design/registry.md, section 2.1.
 ---
 

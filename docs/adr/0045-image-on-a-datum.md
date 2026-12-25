@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0012', '0031', '0033']
 amended-by: ['0083']
 affects:
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Contracts/Images/**
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/Commands/PlaceImageCommand.cs
-  - Engine.Core/Commands/PlaceImageCommandHandler.cs
-  - Engine.Core/Commands/CalibrateImageCommand.cs
-  - Engine.Core/Commands/CalibrateImageCommandHandler.cs
-  - Engine.Core/Commands/ImageResults.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-enforced-by: Engine.Tests/Images/ImageCommandTests.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Contracts/Images/**
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/Commands/PlaceImageCommand.cs
+  - Design.Core/Commands/PlaceImageCommandHandler.cs
+  - Design.Core/Commands/CalibrateImageCommand.cs
+  - Design.Core/Commands/CalibrateImageCommandHandler.cs
+  - Design.Core/Commands/ImageResults.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+enforced-by: Design.Tests/Images/ImageCommandTests.cs
 ---
 
 # ADR-0045 — An image on a datum, and its calibration
@@ -42,7 +42,7 @@ the command records its width and its height). This record is Accepted.
 
 ## Decision
 
-1. **The record.** `ImageRecord` in `Engine.Contracts/Images` holds the identifier of the image, the name of its asset
+1. **The record.** `ImageRecord` in `Design.Contracts/Images` holds the identifier of the image, the name of its asset
    (ADR-0044 item 1), the identifier of its datum, the origin `(OriginU, OriginV)` in the frame of the datum, the width
    and the height in pixels, and the scale in millimetres for each pixel. A record never changes: an edit gives a new
    record with the same identifier. The identifier of an image is the identifier of the command that places it.
@@ -86,7 +86,7 @@ the command records its width and its height). This record is Accepted.
 
 ## Consequences
 
-- A change of the public shape of `Engine.Contracts`: a new record, a new collection of the Document, two new lists of
+- A change of the public shape of `Design.Contracts`: a new record, a new collection of the Document, two new lists of
   `CommandHandlerResult` and three new event kinds. No field changes its meaning.
 - The document file does not change its form: it holds the two new commands as entries.
 - A record holds the name of an asset, so a later phase can remove each asset that no document names.

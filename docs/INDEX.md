@@ -3,8 +3,8 @@
 One page that says where things live. Each row gives a path and one line of purpose. This page
 **points**; it does not explain. For *why*, read the relevant ADR. For *what exists today*, read
 [CURRENT-STATE.md](CURRENT-STATE.md). For *your position and the rules*, read
-[CLAUDE.md](../CLAUDE.md). `Engine.Tests/Governance/DocumentPathGateTests.cs` fails when a path on
-this page does not exist. `Engine.Tests/Governance/UnusedGateTests.cs` fails when a document has no row here.
+[CLAUDE.md](../CLAUDE.md). `Design.Tests/Governance/DocumentPathGateTests.cs` fails when a path on
+this page does not exist. `Design.Tests/Governance/UnusedGateTests.cs` fails when a document has no row here.
 
 The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md](../CLAUDE.md).
 
@@ -12,31 +12,31 @@ The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md]
 
 | Path | Purpose |
 |---|---|
-| `Engine.Contracts/` | Design-truth contracts: the wire and record types that every consumer shares. Zero project references. A change to its public shape needs an ADR ([templates.md](templates.md), section 1). |
-| `Engine.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, `BackendCapabilities`). |
-| `Engine.Contracts/Handlers/` | Handler abstractions (`ICommandHandler`, `IQueryHandler`) and their result records. |
-| `Engine.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
-| `Engine.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Engine.Contracts` and `Engine.Kernel` only. |
-| `Engine.Core/Commands/` and `Engine.Core/Queries/` | One file for each command or query, with its handler ([templates.md](templates.md), section 4). |
-| `Engine.Core/Geometry/` | In-process backends (`InProcessMeshBackend`, `NullGeometryBackend`). |
-| `Engine.Core/Hosting/` | `HandlerCatalog`, the one list of handlers, and `ParameterBinder` (ADR-0016). |
-| `Engine.Geometry.Manifold/` | Native geometry backend: `ManifoldGeometryBackend` over the `manifoldc` C API. References only `Engine.Contracts`; wired in at a host composition root (ADR-0014). |
-| `Engine.Kernel/` | The owned kernel of identity (ADR-0057, phase K4a): exact rational planar solids, the predicate `Orient3D`, the subtract by a binary space partition with the provenance of each face, and the B-Rep of a result. References no project; `Engine.Core` references it for the query `GetFaces` (ADR-0058, phase K4b). |
-| `Engine.Cli/` | The approved embedded host and the approved test client. `apply` and `query` verbs, JSON in and out, exit codes (ADR-0002, ADR-0019). |
-| `Engine.Api.Http/` | The HTTP and WebSocket surface as a library: `POST /commands`, `POST /queries`, `GET /events` (WebSocket), `GET /schema/*`. A host mounts it on a document session that it owns, through `Engine.Api.Http/EngineSurface.cs`, which also holds the address checks of each host. It references `Engine.Core` and `Engine.Contracts` only (ADR-0019, TASK-0038). |
-| `Engine.Api.Http.Server/` | The program `engine-api-http`, the approved deployment process. It chooses the geometry backend, composes one session and mounts the surface library (ADR-0019 item 4, TASK-0038). |
-| `Engine.Tests/` | The verifier of authority: unit tests and the gates. It may reference any `Engine.*` project. |
-| `Engine.Tests/Governance/` | The gates that read the documents ([templates.md](templates.md), section 5). |
-| `3DEngine.Core/` | Peer **render** kernel (`Scene`, `Entity`, the orbit `Camera`, the draw list in `3DEngine.Core/Rendering/`, and the intent layer in `3DEngine.Core/Input/`, ADR-0026). Not design truth. Never referenced by, and never references, an `Engine.*` project (ADR-0009, ADR-0023). |
-| `3DEngine.Vulkan/` | First-party **Vulkan layer**: the core of the device (`GraphicsDevice`, with a window or none), the presentation to a window (`Presenter`, `Swapchain`, the SDL `Window` that owns the surface), the `OffscreenTarget`, the first pipeline (`RenderPipeline`, `RenderPasses`, `MeshVertex`, `GpuBuffer`), and in `3DEngine.Vulkan/Ui/` the renderer of the 2D draw data of the user interface (ADR-0027). Holds the only pin of `Vortice.Vulkan` and `ppy.SDL3-CS` (ADR-0061 item 5). Only a host that draws, `3DEngine.Tests` and `3DEngine.ImageTests` reference it (ADR-0017, ADR-0022, ADR-0025). |
-| `3DEngine.Vulkan/Shaders/` | The GLSL source, the SPIR-V and `shaders.lock` of each shader. `node 3DEngine.Vulkan/Shaders/compile.js` compiles each one with the Vulkan SDK; run it after each change of a shader (ADR-0022). |
-| `3DEngine.Tests/` | The tests of the render side, with no GPU. It may reference `3DEngine.Core` and `3DEngine.Vulkan` only (ADR-0022). |
-| `3DEngine.ImageTests/` | The image test of the first demonstration: a Vulkan device with no window draws the cut, and the test compares the picture by structure. It may reference the host `3DEngine` and the projects of that host. The pipeline runs it on Ubuntu with lavapipe (ADR-0025). |
-| `3DEngine.VisionTests/` | The verification spike of the vision library (phase V0): OpenCvSharp5 loads on each runner and finds the contour and the edges of a synthetic image. It references no project, and it holds the only pins of OpenCvSharp5 (ADR-0042). |
+| `Design.Contracts/` | Design-truth contracts: the wire and record types that every consumer shares. Zero project references. A change to its public shape needs an ADR ([templates.md](templates.md), section 1). |
+| `Design.Contracts/Geometry/` | Opaque geometry handles and capability interfaces (`IGeometryBackend`, `IMeshOps`, `IGeometryQuery`, `ITransformOps`, `IBooleanOps`, `BackendCapabilities`). |
+| `Design.Contracts/Handlers/` | Handler abstractions (`ICommandHandler`, `IQueryHandler`) and their result records. |
+| `Design.Contracts/Schema/` | `FieldSchema`: the handler-declared schema vocabulary that the `/schema` endpoints project. |
+| `Design.Core/` | Design-truth scene kernel: `CommandBus`, `QueryBus`, registries, event sink, `IdempotencyCache`, `Replay`, `DiagnosticCodes`. References `Design.Contracts` and `Design.Kernel` only. |
+| `Design.Core/Commands/` and `Design.Core/Queries/` | One file for each command or query, with its handler ([templates.md](templates.md), section 4). |
+| `Design.Core/Geometry/` | In-process backends (`InProcessMeshBackend`, `NullGeometryBackend`). |
+| `Design.Core/Hosting/` | `HandlerCatalog`, the one list of handlers, and `ParameterBinder` (ADR-0016). |
+| `Design.Geometry.Manifold/` | Native geometry backend: `ManifoldGeometryBackend` over the `manifoldc` C API. References only `Design.Contracts`; wired in at a host composition root (ADR-0014). |
+| `Design.Kernel/` | The owned kernel of identity (ADR-0057, phase K4a): exact rational planar solids, the predicate `Orient3D`, the subtract by a binary space partition with the provenance of each face, and the B-Rep of a result. References no project; `Design.Core` references it for the query `GetFaces` (ADR-0058, phase K4b). |
+| `Design.Cli/` | The approved embedded host and the approved test client. `apply` and `query` verbs, JSON in and out, exit codes (ADR-0002, ADR-0019). |
+| `Design.Api.Http/` | The HTTP and WebSocket surface as a library: `POST /commands`, `POST /queries`, `GET /events` (WebSocket), `GET /schema/*`. A host mounts it on a document session that it owns, through `Design.Api.Http/DesignSurface.cs`, which also holds the address checks of each host. It references `Design.Core` and `Design.Contracts` only (ADR-0019, TASK-0038). |
+| `Design.Api.Http.Server/` | The program `design-api-http`, the approved deployment process. It chooses the geometry backend, composes one session and mounts the surface library (ADR-0019 item 4, TASK-0038). |
+| `Design.Tests/` | The verifier of authority: unit tests and the gates. It may reference any `Design.*` project. |
+| `Design.Tests/Governance/` | The gates that read the documents ([templates.md](templates.md), section 5). |
+| `Client.Core/` | Peer **render** kernel (`Scene`, `Entity`, the orbit `Camera`, the draw list in `Client.Core/Rendering/`, and the intent layer in `Client.Core/Input/`, ADR-0026). Not design truth. Never referenced by, and never references, an `Design.*` project (ADR-0009, ADR-0023). |
+| `Client.Vulkan/` | First-party **Vulkan layer**: the core of the device (`GraphicsDevice`, with a window or none), the presentation to a window (`Presenter`, `Swapchain`, the SDL `Window` that owns the surface), the `OffscreenTarget`, the first pipeline (`RenderPipeline`, `RenderPasses`, `MeshVertex`, `GpuBuffer`), and in `Client.Vulkan/Ui/` the renderer of the 2D draw data of the user interface (ADR-0027). Holds the only pin of `Vortice.Vulkan` and `ppy.SDL3-CS` (ADR-0061 item 5). Only a host that draws, `Client.Core.Tests` and `Client.App.Tests` reference it (ADR-0017, ADR-0022, ADR-0025). |
+| `Client.Vulkan/Shaders/` | The GLSL source, the SPIR-V and `shaders.lock` of each shader. `node Client.Vulkan/Shaders/compile.js` compiles each one with the Vulkan SDK; run it after each change of a shader (ADR-0022). |
+| `Client.Core.Tests/` | The tests of the render side, with no GPU. It may reference `Client.Core` and `Client.Vulkan` only (ADR-0022). |
+| `Client.App.Tests/` | The image test of the first demonstration: a Vulkan device with no window draws the cut, and the test compares the picture by structure. It may reference the host `Client.Desktop` and the projects of that host. The pipeline runs it on Ubuntu with lavapipe (ADR-0025). |
+| `Client.OpenCv.Tests/` | The verification spike of the vision library (phase V0): OpenCvSharp5 loads on each runner and finds the contour and the edges of a synthetic image. It references no project, and it holds the only pins of OpenCvSharp5 (ADR-0042). |
 | `scripts/first-demonstration.js` | Sends the four commands of the first demonstration over HTTP to the desktop: `node scripts/first-demonstration.js [address]` (ADR-0025 items 1 and 7). |
-| `3DEngine/` | The Vulkan desktop host. Draws through `3DEngine.App` and `3DEngine.Vulkan`, which uses SDL3. It owns a document session and serves the surface library on 127.0.0.1, port 5180 by default, so that an agent works on the document that the person has open (ADR-0019, TASK-0054). It gives the session to the application through `HostedSession` and its document folder through `DesktopDocument` (ADR-0072). Change it only when a task gives that scope. Track R changes it. |
-| `3DEngine.App/` | The application of a host that draws: the scene, the user interface and the actions on the session of a document (ADR-0072, TASK-0222). It references `Engine.Contracts`, `Engine.Core` and the render side only, and no surface, so that a program for Android can reference it. `3DEngine.App/Ui/` holds the user interface: the only files that name the library Dear ImGui (ADR-0027, `UiLibraryGateTests`). Track R changes it. |
-| `3DEngine.Android/` | The Android program (ADR-0061, ADR-0072, TASK-0226): an activity of SDL, and a session of its own with no surface that `3DEngine.App` draws. Its runtime identifiers are `android-arm64` and `android-x64`. The solution does not hold it, because the runners of the pipeline have no workload of .NET for Android; build it with `dotnet build 3DEngine.Android`. Track R changes it. |
+| `Client.Desktop/` | The Vulkan desktop host. Draws through `Client.App` and `Client.Vulkan`, which uses SDL3. It owns a document session and serves the surface library on 127.0.0.1, port 5180 by default, so that an agent works on the document that the person has open (ADR-0019, TASK-0054). It gives the session to the application through `HostedSession` and its document folder through `DesktopDocument` (ADR-0072). Change it only when a task gives that scope. Track R changes it. |
+| `Client.App/` | The application of a host that draws: the scene, the user interface and the actions on the session of a document (ADR-0072, TASK-0222). It references `Design.Contracts`, `Design.Core` and the render side only, and no surface, so that a program for Android can reference it. `Client.App/Ui/` holds the user interface: the only files that name the library Dear ImGui (ADR-0027, `UiLibraryGateTests`). Track R changes it. |
+| `Client.Android/` | The Android program (ADR-0061, ADR-0072, TASK-0226): an activity of SDL, and a session of its own with no surface that `Client.App` draws. Its runtime identifiers are `android-arm64` and `android-x64`. The solution does not hold it, because the runners of the pipeline have no workload of .NET for Android; build it with `dotnet build Client.Android`. Track R changes it. |
 
 ## The old documents
 
@@ -77,9 +77,9 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 | `docs/design/notes/` | Rules of the plan that somebody tried in the engine, with their result. |
 | `docs/design/review-2026-12-24.md` | The review of the plan by nine readers: each finding with its state. |
 | `docs/design/lane/` | The data of `docs/design/order.md`: the rows of each lane, the parked rows, the template, `docs/design/lane/check.js`, which plays the four lanes, `docs/design/lane/done.json`, which holds the rows that are Done, and `docs/design/lane/parked-rows.json`, which holds the rows that wait. Only `eng/lane/lane.js` changes the last two. |
-| `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
-| `3DEngine.Core/Documentation/Architecture.md` and `3DEngine/Documentation/Architecture.md` | What belongs in the render kernel and in the desktop host, and what does not. |
-| `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
+| `docs/images/window.png` | The picture of `README.md`, from `Client.App.Tests/MixImageTests.cs`. |
+| `Client.Core/Documentation/Architecture.md` and `Client.Desktop/Documentation/Architecture.md` | What belongs in the render kernel and in the desktop host, and what does not. |
+| `Client.Desktop/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
 | `.ignore` | The folders that a search with ripgrep does not read: the review and the tasks. A search that names one of these folders reads it (TASK-0637). |
 | `docs/templates.md` | The forms for an ADR, a task, a commit and a codebase review; the code conventions; the gate table; the rule for rules. |
 | `docs/register.md` | Known problems, questions, accepted compromises and temporary mechanisms. Each entry has a date and a time limit. |
@@ -90,7 +90,7 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 | `docs/android-test-sheet.md` | The test of the owner on the reference phone: build, install, the steps and a table of results (ADR-0061, ADR-0073, TASK-0227). The row R14e closes after it. |
 | `docs/demo-stl-test-sheet.md` | The run of the owner for the demonstration "Open the same STL on desktop and Android": setup, six steps, ten criteria and an observation sheet for the S23 (ADR-0083, TASK-0266). The rows P9c to P9e close after it. |
 | `docs/guides/r45-the-shelf-with-the-agent.md` | The run of the owner for R45: the four examples of the review of the owner on the PC in the window, with a real agent, the words to type, the conditions to pass and a table of results (ADR-0247, TASK-0560). The row R45 closed at v0.547 (TASK-0563). |
-| `docs/guides/agent-loop.md` | The guide for an agent on the HTTP surface: the loop read, measure, propose and check, with the bookcase of K10a as its example, the refusals and the limits (ADR-0157 item 13, TASK-0439). `Engine.Tests/Guides/AgentGuideExamplesTests.cs` sends each example of the guide to a host. |
+| `docs/guides/agent-loop.md` | The guide for an agent on the HTTP surface: the loop read, measure, propose and check, with the bookcase of K10a as its example, the refusals and the limits (ADR-0157 item 13, TASK-0439). `Design.Tests/Guides/AgentGuideExamplesTests.cs` sends each example of the guide to a host. |
 | `docs/adr/` | Architectural decisions, the *why*. Start at [adr/README.md](adr/README.md); read only the ones that `governed-by` names. |
 | `docs/reviews/` | The last review of the code. A review is a record and not the authority. A task, a register entry or an ADR closes a finding; an edit to the review does not. |
 | `tasks/` | Sized work units: the tasks since the last review, and the older ones that an open row names. Read only the task that you advance. |
@@ -110,15 +110,15 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 | `eng/quick-check/slow-tests.txt` | The few slow tests that have no small form, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
 | `eng/windows-folder/make-windows-folder.js` | The command that makes the folder that starts the desktop with a double click on Windows x64, with no .NET and no console. It downloads nothing (P0.276). |
 | `eng/windows-folder/check-windows-folder.js` | The check of that folder: no 32-bit file, no console, no need of an installed .NET, no absent file, and a shortcut that a copy keeps. `WindowsFolderTests` holds it. |
-| `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
+| `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Design.Tests/`, which also runs them as tests. |
 | `eng/bookcase-compare/` | The program that compares the builder of the bookcase of K10a with the document file of the owner, which is not in the repository. The owner runs it with `dotnet run --project eng/bookcase-compare [-- <file.3de>]`; the pipeline builds it and does not run it (TASK-0431, finding T186). |
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |
-| `Engine.Tests/Scenarios/` | The scenario harness: the kinds of criteria, the fixtures and the report that `eng/scenario-run` compiles (ADR-0244). |
-| `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Engine.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
-| `Engine.Tests/Data/Cases/` | The expected answers of block B2: the units, the bad data sheets with their texts, and the thin wall. Two agents calculated them from the plan. The rows B2.1 and B2.4 read them and must not change them (B2.0, TASK-0649). |
-| `Engine.Tests/Rounds/Cases/` | The expected answers of milestone 3: chamfers, rounds, corners, edits and refusals. The rows B3.1 to B3.4 read them and must not change them (B3.0, TASK-0650). |
-| `Engine.Tests/Hollow/Cases/` | The expected answers of milestone 4: hollow bodies, changes, walls and refusals. The rows B4.1 to B4.4 read them and must not change them (B4.0, TASK-0651). |
-| `Engine.Tests/Electric/Cases/` | The expected answers of the electric calculation: networks, motors, fuses, heat of a wire, box, path of a wire and wiring picture. One file for each case, with its formula. The rows S5.2 to S5.16, S6.2, S6.3 and S6.5 read them and must not change them (S5.0, TASK-1611; S6.0, TASK-1602). |
+| `Design.Tests/Scenarios/` | The scenario harness: the kinds of criteria, the fixtures and the report that `eng/scenario-run` compiles (ADR-0244). |
+| `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Design.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
+| `Design.Tests/Data/Cases/` | The expected answers of block B2: the units, the bad data sheets with their texts, and the thin wall. Two agents calculated them from the plan. The rows B2.1 and B2.4 read them and must not change them (B2.0, TASK-0649). |
+| `Design.Tests/Rounds/Cases/` | The expected answers of milestone 3: chamfers, rounds, corners, edits and refusals. The rows B3.1 to B3.4 read them and must not change them (B3.0, TASK-0650). |
+| `Design.Tests/Hollow/Cases/` | The expected answers of milestone 4: hollow bodies, changes, walls and refusals. The rows B4.1 to B4.4 read them and must not change them (B4.0, TASK-0651). |
+| `Design.Tests/Electric/Cases/` | The expected answers of the electric calculation: networks, motors, fuses, heat of a wire, box, path of a wire and wiring picture. One file for each case, with its formula. The rows S5.2 to S5.16, S6.2, S6.3 and S6.5 read them and must not change them (S5.0, TASK-1611; S6.0, TASK-1602). |
 | `testdata/projects/README.md` | What each of these projects holds, and how to write them again. |
 | `eng/step-reader/` | The check that reads each STEP file of `StepSampleFilesTests` with Open CASCADE Technology (the npm package `occt-import-js`, pinned in `eng/step-reader/package-lock.json`) and compares its solids, faces and volume with the list. The step "Read the STEP files with Open CASCADE" of the pipeline runs it (ADR-0273, TASK-0592). |
 | `eng/report-failed-tests.js` | Writes the name and the message of each failed test as a public annotation when the step "Test" of the pipeline fails (TASK-0045). |
@@ -128,5 +128,5 @@ there, that commit has it. A citation that starts with `e4ded768:` is the name t
 | `eng/android/smoke-emulator.sh` | The smoke test of the APK on the x86-64 emulator: it installs and starts the program and reads the log of Android for the lines of `PhoneHost`. The job "Start the APK on the emulator" runs it (TASK-0229). |
 | `eng/android/picker-loop.sh` | It repeats the start, the picker and Back on a phone or an emulator, and says for each run if a new engine came or the same engine drew on (P0.283). |
 | `eng/manifold-native/manifold-ref.txt` | The pin of the native build: the Manifold reference and the package version. A push that changes it starts `.github/workflows/build-manifold-native.yml`, which pushes the package to the branch native-package/<version> (TASK-0048). |
-| `nuget/` | The local package feed for the native payload: Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.1 (register entry R-0007, TASK-0226). `THIRD-PARTY-NOTICES.md` gives the checksum of each file. |
+| `nuget/` | The local package feed for the native payload: Manifold 3.5.2.2 and the native cimgui of Android 1.91.6.2 (register entry R-0007, TASK-0226). `THIRD-PARTY-NOTICES.md` gives the checksum of each file. |
 | `THIRD-PARTY-NOTICES.md` | Each third-party component, its licence and its checksum. `NativePackageGateTests` reads the checksums. |

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The image test of the first demonstration (ADR-0025, TASK-0076). It drives a
+       session, the live body set, the tessellation and an offscreen frame of a Vulkan
+       device with no window, and compares the picture by structure. It may reference
+       the projects that a host that draws references, and the host Client.Desktop, whose
+       internals it reads; DependencyDirectionGateTests holds the rule. The pipeline
+       runs it on ubuntu-latest with lavapipe, and skips it on Windows and macOS. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Client.App.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Client.Desktop\Client.Desktop.csproj" />
+    <ProjectReference Include="..\Client.Core\Client.Core.csproj" />
+    <ProjectReference Include="..\Client.Vulkan\Client.Vulkan.csproj" />
+    <ProjectReference Include="..\Design.Api.Http\Design.Api.Http.csproj" />
+    <ProjectReference Include="..\Design.Contracts\Design.Contracts.csproj" />
+    <ProjectReference Include="..\Design.Core\Design.Core.csproj" />
+    <ProjectReference Include="..\Design.Geometry.Manifold\Design.Geometry.Manifold.csproj" />
+  </ItemGroup>
+
+</Project>

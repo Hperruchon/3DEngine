@@ -9,8 +9,8 @@ superseded-by: []
 amends: ['0037']
 amended-by: ['0049', '0051', '0054', '0055', '0112']
 affects:
-  - Engine.Core/Sketch/**
-enforced-by: Engine.Tests/Sketch/ChainRebuildTests.cs (TASK-0116 creates it)
+  - Design.Core/Sketch/**
+enforced-by: Design.Tests/Sketch/ChainRebuildTests.cs (TASK-0116 creates it)
 ---
 
 # ADR-0039 — The rebuild of the chain of a consumed extrude
@@ -27,13 +27,13 @@ slice on 2026-10-30:
 - **KQ1 A.** The first slice is the chain of a consumed extrude: after a rebuild of an extrude, each `Translate` and
   `Subtract` in effect that descends from it runs again in log order under new keys, and the live result keeps its
   handle. No new command.
-- **KQ2 A.** The feature graph is a projection of the log, computed in `Engine.Core`, with no new field of the
+- **KQ2 A.** The feature graph is a projection of the log, computed in `Design.Core`, with no new field of the
   Document and no change of the document file.
 - **KQ3 A.** A reference is the body handle and the command identifier in the log. It resolves at the rebuild. An
   unresolved or failed step gives the fault `W-SKETCH-REBUILD-FAILED` on the result body, and the edit applies
   (anti-objective 4, ADR-0037 item 6).
 - **KQ4 A.** These answers are the acceptance of this record, because it holds exactly them and changes no public
-  shape of `Engine.Contracts`.
+  shape of `Design.Contracts`.
 
 The codebase review of 2026-10-30 (sections 5 and 6) gave the research, and the owner answered its questions on
 2026-10-30:
@@ -48,7 +48,7 @@ The codebase review of 2026-10-30 (sections 5 and 6) gave the research, and the 
 
 ## Decision
 
-1. **The graph.** `FeatureGraph.Of(log)` in `Engine.Core/Sketch/` is a pure function of the steps in effect
+1. **The graph.** `FeatureGraph.Of(log)` in `Design.Core/Sketch/` is a pure function of the steps in effect
    (`SketchRebuild.InEffect`). It gives the command that creates each handle and the command that consumes it. A
    `CreateBox`, an `Extrude`, a `Translate` and a `Subtract` create the body whose handle is their command
    identifier; a `Translate` consumes its body, and a `Subtract` consumes its two operands (ADR-0021 item 3). One

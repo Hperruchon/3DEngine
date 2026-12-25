@@ -9,15 +9,15 @@ superseded-by: []
 amends: ['0113', '0175']
 amended-by: []
 affects:
-  - 3DEngine.Android/**
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/PhoneMeasure.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Density.cs
-  - 3DEngine.Vulkan/Window.cs
-  - 3DEngine.Vulkan/SdlInput.cs
+  - Client.Android/**
+  - Client.App/SessionScreen.cs
+  - Client.App/PhoneMeasure.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Density.cs
+  - Client.Vulkan/Window.cs
+  - Client.Vulkan/SdlInput.cs
   - eng/android/smoke-emulator.sh
-enforced-by: 3DEngine.ImageTests/PhoneTargetTests.cs
+enforced-by: Client.App.Tests/PhoneTargetTests.cs
 ---
 
 # ADR-0221 — The window of the phone takes the scale of the display, and each target of the phone is at least 48 dp
@@ -53,7 +53,7 @@ A keeps the sizes of the layout tests and the dp of Android. **Recommended: A.**
    a fraction of the window, so it needs no change. `PixelExtent` and the swapchain keep the pixels, and the frame gives
    the ratio of the two to Dear ImGui (`DisplayFramebufferScale`), as on a display of a high density. The S23 Ultra gives
    384 by 823 units and the emulator 411 by 858. Each other host keeps the scale 1.
-2. **The targets of a phone.** `DesktopUi` gets the flag `phone`. With it, each control is at least 48 units high
+2. **The targets of a phone.** `WindowUi` gets the flag `phone`. With it, each control is at least 48 units high
    (`LeastControlHeight`), and each target is at least 48 units on each side (`TargetSize`): the target of a tool of the
    ring, the chip of a value, a node of the history, a row of a selected body, the path line, the pad, the home screen and
    each list. The vertical frame padding is 11 units, so a button with one line of text of 26 units is 48 units high. The

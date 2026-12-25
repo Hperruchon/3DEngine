@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0159']
 amended-by: ['0258']
 affects:
-  - Engine.Core/Drawing/DimensionLines.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Queries/ProposeSheetDimensionsQuery.cs
-  - Engine.Core/Queries/ProposeSheetDimensionsQueryHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Tests/Drawing/SheetDimensionLineTests.cs
-enforced-by: Engine.Tests/Drawing/SheetDimensionLineTests.cs
-notes: Phase R22d, TASK-0504. The owner told the window lane to start R22d on 2026-11-29; the choices take the recommended option. No change of Engine.Contracts, of a command or of an event kind.
+  - Design.Core/Drawing/DimensionLines.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Queries/ProposeSheetDimensionsQuery.cs
+  - Design.Core/Queries/ProposeSheetDimensionsQueryHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Tests/Drawing/SheetDimensionLineTests.cs
+enforced-by: Design.Tests/Drawing/SheetDimensionLineTests.cs
+notes: Phase R22d, TASK-0504. The owner told the window lane to start R22d on 2026-11-29; the choices take the recommended option. No change of Design.Contracts, of a command or of an event kind.
 ---
 
 # ADR-0203 — The line of a dimension of a sheet, with the ends of its edge and the flag true length, and the places that the engine proposes for an agent
@@ -38,8 +38,8 @@ ADR-0177). But nothing gives the agent the values that a view can show or a good
 no line of a dimension: the SVG has the text only (ADR-0159 item 5). The window finds the measured edge of a value from the faces
 of a body and tests its true length (`EdgeValues`, ADR-0146 item 1), but the engine has no such code.
 
-`SheetDimensionInfo` is a type of `Engine.Core/Queries`, not of `Engine.Contracts`. The record changes no file of
-`Engine.Contracts`, no command and no event kind.
+`SheetDimensionInfo` is a type of `Design.Core/Queries`, not of `Design.Contracts`. The record changes no file of
+`Design.Contracts`, no command and no event kind.
 
 ## Decision
 
@@ -100,7 +100,7 @@ of a body and tests its true length (`EdgeValues`, ADR-0146 item 1), but the eng
   agent must guess; the engine knows the faces of each edge.
 - **A command that places each proposed dimension.** The place is a choice of the person, so it must go through a proposal and
   its accept (ADR-0092), not straight into the log.
-- **The line stored in the record of the dimension.** It then needs a new field of `Engine.Contracts` and the owner, and it is
+- **The line stored in the record of the dimension.** It then needs a new field of `Design.Contracts` and the owner, and it is
   wrong after a change of the design; a read gives it from the design now.
 - **A line also for a dimension that is not true.** The drawing then shows a length that is not the length on the paper; ADR-0146
   item 1 shows a value only where its length is true.

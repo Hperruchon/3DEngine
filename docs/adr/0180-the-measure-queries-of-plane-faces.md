@@ -9,21 +9,21 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Queries/GetMassPropertiesQuery.cs
-  - Engine.Core/Queries/GetMassPropertiesQueryHandler.cs
-  - Engine.Core/Queries/GetDistanceQuery.cs
-  - Engine.Core/Queries/GetDistanceQueryHandler.cs
-  - Engine.Core/Queries/GetAngleQuery.cs
-  - Engine.Core/Queries/GetAngleQueryHandler.cs
-  - Engine.Core/Queries/MeasureTarget.cs
-  - Engine.Core/Queries/NearestPoints.cs
-  - Engine.Core/Queries/MeasureCurve.cs
-  - Engine.Core/Queries/CurvedDistance.cs
-  - Engine.Core/Queries/RevolvedDistance.cs
-  - Engine.Core/Queries/CutMass.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Tests/Queries/MeasureQueryTests.cs
-enforced-by: Engine.Tests/Queries/MeasureQueryTests.cs
+  - Design.Core/Queries/GetMassPropertiesQuery.cs
+  - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
+  - Design.Core/Queries/GetDistanceQuery.cs
+  - Design.Core/Queries/GetDistanceQueryHandler.cs
+  - Design.Core/Queries/GetAngleQuery.cs
+  - Design.Core/Queries/GetAngleQueryHandler.cs
+  - Design.Core/Queries/MeasureTarget.cs
+  - Design.Core/Queries/NearestPoints.cs
+  - Design.Core/Queries/MeasureCurve.cs
+  - Design.Core/Queries/CurvedDistance.cs
+  - Design.Core/Queries/RevolvedDistance.cs
+  - Design.Core/Queries/CutMass.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Tests/Queries/MeasureQueryTests.cs
+enforced-by: Design.Tests/Queries/MeasureQueryTests.cs
 notes: K15a, K15b, K15c and K15d. The answers Q1 A to Q4 A of the codebase review of 2026-11-21, by the standing order of the owner of 2026-11-20.
 ---
 
@@ -55,8 +55,8 @@ answer, and `+`, `-`, `*`, `/` and `sqrt` give it on each platform.
 
 ## Decision
 
-1. **One path.** Three queries of `Engine.Core/Queries`, registered in `HandlerCatalog`: `GetMassProperties`,
-   `GetDistance` and `GetAngle`. The route `/queries` of HTTP, the command `engine query` and `DocumentSession.Query` reach
+1. **One path.** Three queries of `Design.Core/Queries`, registered in `HandlerCatalog`: `GetMassProperties`,
+   `GetDistance` and `GetAngle`. The route `/queries` of HTTP, the command `design query` and `DocumentSession.Query` reach
    them through the registry, with no new route (ADR-0016). Each query reads the solid of the owned kernel through
    `KernelProjection.OfRecord`, so it needs no capability of the backend. A query writes nothing to the log.
 2. **The names (Q3 A).** A body is its id. A face is the reference that `GetFaces` gives: the feature, the element, and the
@@ -98,7 +98,7 @@ answer, and `+`, `-`, `*`, `/` and `sqrt` give it on each platform.
    last step is one `Math.Sqrt` of a double that is the nearest double to an exact square: the distance, the cosine and the
    sine. Since K15b a value of the curve (items 10 to 12) is computed in doubles from the values of the commands with `+`,
    `-`, `*`, `/` and `Math.Sqrt`, the constant `Math.PI`, and the angle of an arc of item 13. No transcendental function of
-   the framework is called, the gate of the determinism rules scans these files as each file of `Engine.Core`, and a query
+   the framework is called, the gate of the determinism rules scans these files as each file of `Design.Core`, and a query
    writes nothing to the log. Three steps of the distance from a curved face (item 11) compare doubles and not exact
    rationals: the choice of the nearest piece, the test of a point inside the solid, which runs only when the lowest
    distance is above 0, and the refusal when the bound past an end of a cylinder is below the best distance. Each gives the
@@ -109,7 +109,7 @@ answer, and `+`, `-`, `*`, `/` and `sqrt` give it on each platform.
    each new case on exact rationals, and item 24 gives the precision of each new value.
 9. **The kernel does not change.** The queries read the public members `KernelSolid.Polygons`, `KernelSolid.Volume`,
    `KernelSolid.Box`, `KernelSolid.Translate`, `PlanarBoolean.Subtract`, `Brep.Of`, `PlaneR` and `Vector3R`. K15b reads the
-   values of the design through `KernelProjection` of `Engine.Core` (items 10 and 11), and the kernel does not change. K15c
+   values of the design through `KernelProjection` of `Design.Core` (items 10 and 11), and the kernel does not change. K15c
    reads the same members and `KernelProjection.Of` of the body before a Subtract; the kernel does not change. K15d
    reads the same members; the kernel does not change.
 10. **The volume of the curve (K15b).** `GetMassProperties` gives the volume and the centre of the curve of the design,
@@ -158,7 +158,7 @@ answer, and `+`, `-`, `*`, `/` and `sqrt` give it on each platform.
 13. **The angle of an arc.** The sweep θ of an arc in item 10 comes from `MeasureCurve.Angle`, which uses `+`, `-`, `*`, `/`
    and `Math.Sqrt` only: each step tan(φ / 2) = tan φ / (1 + √(1 + tan² φ)) halves the angle until its tangent is below
    1e-3, a series of four terms gives that angle, and the halvings double it back. `Math.Atan2` is not used, because the
-   gate of determinism rule 1 scans each file of `Engine.Core`, and because a measure must give the same bits on each
+   gate of determinism rule 1 scans each file of `Design.Core`, and because a measure must give the same bits on each
    platform as the queries of K15a do. Each halving rounds, so the angle is at most about ten units of the last place from
    the true angle: 8.8 in the probe of the second codebase review of 2026-11-21 against a reference of 240 bits, and
    `MeasureQueryTests` holds ten against `Math.Atan`. The angle is in [0, 2π]: a direction just under the axis x, as
@@ -329,7 +329,7 @@ answer, and `+`, `-`, `*`, `/` and `sqrt` give it on each platform.
 
 **Good:** The window, an agent, the checks of K11 and the preview of P15 can measure by one query, with one answer on each
 platform. A gap of the bookcase of K10a is one query. No contract changes: the results use `DatumPoint` of
-`Engine.Contracts.Sketch`, as `GetFaces` does.
+`Design.Contracts.Sketch`, as `GetFaces` does.
 
 **Bad:** The exact numbers have a cost. After 150 exact turns the first read of a solid took about 2 s (ledger entry v0.413),
 and a measure of such a body pays it. The count of the pairs of pieces is the product of the counts of the two sides; the

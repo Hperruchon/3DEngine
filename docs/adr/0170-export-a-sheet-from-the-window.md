@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0168']
 amended-by: []
 affects:
-  - 3DEngine.App/SheetExports.cs
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.SheetPage.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.Vulkan/Window.FileDialog.cs
-  - 3DEngine.ImageTests/SheetExportTests.cs
-enforced-by: 3DEngine.ImageTests/SheetExportTests.cs
+  - Client.App/SheetExports.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.SheetPage.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.Vulkan/Window.FileDialog.cs
+  - Client.App.Tests/SheetExportTests.cs
+enforced-by: Client.App.Tests/SheetExportTests.cs
 ---
 
 # ADR-0170 — The sheet page and the command line export a sheet as PDF, SVG or DXF through the save dialog of the system, off the frame thread
@@ -30,7 +30,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0162 item 9 (the answer D9 A of the owner of 2026-11-18) decides one button "Export" on the sheet page, with PDF, SVG and
 DXF, the save dialog of the desktop and the save or share of the phone, and the words "Export PDF", "Export SVG" and "Export
 DXF" in the command line of the window. Row R30d holds this slice; the owner ordered "and r30d" on 2026-11-18. Until this slice
-only the HTTP routes (`GET /export/{pdf,svg,dxf}`) and the command line of the engine (`engine export`) wrote the files of a
+only the HTTP routes (`GET /export/{pdf,svg,dxf}`) and the command line of the engine (`design export`) wrote the files of a
 sheet (ADR-0159 to ADR-0161).
 
 ## Decision
@@ -58,7 +58,7 @@ sheet (ADR-0159 to ADR-0161).
    reason of SDL. The file of the project does not change.
    Finding V209 of the codebase review of 2026-11-18 (b) (TASK-0416): for a content URI the text names the file of its decoded
    last segment, the part after the last "/" or ":", so `…/document/primary%3ADocuments%2Fplate.pdf` gives "plate.pdf".
-4. **No contract change.** The window calls the three writers of `Engine.Core/Export` as they are.
+4. **No contract change.** The window calls the three writers of `Design.Core/Export` as they are.
 
 ## Consequences
 
@@ -83,4 +83,4 @@ owner.
 - 2026-11-18 · TASK-0412 · Shipped at v0.395, after R30h took v0.394.
 - 2026-11-20 · TASK-0416 · Item 1: one open row (V204, V205); item 3: the name of a content URI (V209) (P0.167).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

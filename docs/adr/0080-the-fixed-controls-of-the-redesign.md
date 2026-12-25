@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0030', '0031']
 amended-by: ['0093']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.Vulkan/Window.cs
-enforced-by: 3DEngine.ImageTests/FixedControlsTests.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.Vulkan/Window.cs
+enforced-by: Client.App.Tests/FixedControlsTests.cs
 ---
 
 # ADR-0080 — The title of the document, Undo, Redo and the status line are fixed controls of the redesign

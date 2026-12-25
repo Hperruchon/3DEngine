@@ -13,18 +13,18 @@ writes:
   modify:
     - tasks/TASK-0635-units-of-outputs-and-results.md
     - tasks/TASK-0634-a-frozen-body-reads-the-sketch-at-its-step.md
-    - Engine.Contracts/Schema/FieldSchema.cs
-    - Engine.Core/Commands/CalibrateImageCommandHandler.cs
-    - Engine.Core/Queries/GetBoundingBoxQueryHandler.cs
-    - Engine.Core/Queries/GetTessellationQueryHandler.cs
-    - Engine.Core/Queries/GetBodyInfoQueryHandler.cs
-    - Engine.Core/Queries/GetSketchQueryHandler.cs
-    - Engine.Core/Queries/GetSheetQueryHandler.cs
-    - Engine.Core/Queries/GetMassPropertiesQueryHandler.cs
-    - Engine.Core/Queries/GetDistanceQueryHandler.cs
-    - Engine.Core/Queries/GetAngleQueryHandler.cs
-    - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-    - Engine.Tests/Http/SchemaEndpointGateTests.cs
+    - Design.Contracts/Schema/FieldSchema.cs
+    - Design.Core/Commands/CalibrateImageCommandHandler.cs
+    - Design.Core/Queries/GetBoundingBoxQueryHandler.cs
+    - Design.Core/Queries/GetTessellationQueryHandler.cs
+    - Design.Core/Queries/GetBodyInfoQueryHandler.cs
+    - Design.Core/Queries/GetSketchQueryHandler.cs
+    - Design.Core/Queries/GetSheetQueryHandler.cs
+    - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
+    - Design.Core/Queries/GetDistanceQueryHandler.cs
+    - Design.Core/Queries/GetAngleQueryHandler.cs
+    - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+    - Design.Tests/Http/SchemaEndpointGateTests.cs
     - docs/adr/0060-unit-kind-in-the-command-schema.md
     - docs/adr/README.md
     - docs/register.md
@@ -41,7 +41,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 ## Context
 
 R-0053: the outputs of a command and the result of a query declared no unit (ADR-0060 item 7). On 2026-11-09 the owner chose
-the exit "an ADR gives the units of results and outputs", with the change of `Engine.Contracts` that it needs (TASK-0317). The
+the exit "an ADR gives the units of results and outputs", with the change of `Design.Contracts` that it needs (TASK-0317). The
 roadmap order has no row, and the owner said "next" on 2026-12-20.
 
 ## Goal

@@ -10,7 +10,7 @@ writes:
   create:
     - tasks/TASK-0623-no-32-bit-native-file-in-the-desktop-output.md
     - Directory.Build.targets
-    - 3DEngine.ImageTests/BuildOutputRuntimeTests.cs
+    - Client.App.Tests/BuildOutputRuntimeTests.cs
   modify:
     - tasks/TASK-0623-no-32-bit-native-file-in-the-desktop-output.md
     - tasks/TASK-0622-the-steps-of-the-phone-run-by-adb.md
@@ -27,7 +27,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 ## Context
 
-Finding V88 of the codebase review of 2026-11-06 (low): `3DEngine/bin/Debug/net10.0/runtimes/` holds `win-x86`, `linux-x86`,
+Finding V88 of the codebase review of 2026-11-06 (low): `Client.Desktop/bin/Debug/net10.0/runtimes/` holds `win-x86`, `linux-x86`,
 `android-x86`, `android-arm` and `linux-arm`, from the packages of SDL and of Dear ImGui. CLAUDE.md, determinism rule 5, and
 ADR-0061 item 5: no program ships a file of 32-bit x86. The phone part is fixed (the APK names `android-arm64;android-x64`).
 On 2026-12-20 the owner asked for the findings of a desktop package ("1 and 2").
@@ -40,7 +40,7 @@ No build output of the solution holds a native file of a 32-bit runtime, and a t
 
 1. `Directory.Build.targets`: after each build, remove the folders of `win-x86`, `linux-x86`, `android-x86`, `android-arm`,
    `linux-arm` and `win-arm` from `runtimes/` of the output, also a folder that an earlier build left.
-2. `3DEngine.ImageTests/BuildOutputRuntimeTests.cs`: the output of the test project and of the desktop hold none of these
+2. `Client.App.Tests/BuildOutputRuntimeTests.cs`: the output of the test project and of the desktop hold none of these
    folders, and hold `win-x64`.
 
 ## Scope (out)
@@ -49,7 +49,7 @@ No build output of the solution holds a native file of a 32-bit runtime, and a t
 
 ## Acceptance criteria
 
-- [x] A clean build of `3DEngine` gives `runtimes/` with no folder of a 32-bit runtime.
+- [x] A clean build of `Client.Desktop` gives `runtimes/` with no folder of a 32-bit runtime.
 - [x] With an empty `Directory.Build.targets`, both rows of the test fail; with the file, both pass.
 - [x] The write-set check and `eng/repo-gates` pass, and continuous integration passes on the branch.
 

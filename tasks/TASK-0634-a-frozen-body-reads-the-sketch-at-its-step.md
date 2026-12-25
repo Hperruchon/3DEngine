@@ -10,15 +10,15 @@ writes:
   create:
     - tasks/TASK-0634-a-frozen-body-reads-the-sketch-at-its-step.md
     - docs/adr/0286-a-frozen-body-reads-the-sketch-at-its-step.md
-    - Engine.Core/Features/FrozenState.cs
+    - Design.Core/Features/FrozenState.cs
   modify:
     - tasks/TASK-0634-a-frozen-body-reads-the-sketch-at-its-step.md
     - tasks/TASK-0633-a-gate-follows-each-value-to-a-code.md
-    - Engine.Core/CommandBus.cs
-    - Engine.Core/Features/FeatureList.cs
-    - Engine.Core/Features/KernelProjection.cs
-    - Engine.Core/Sketch/FeatureGraph.cs
-    - Engine.Tests/Commands/MakeIndependentTests.cs
+    - Design.Core/CommandBus.cs
+    - Design.Core/Features/FeatureList.cs
+    - Design.Core/Features/KernelProjection.cs
+    - Design.Core/Sketch/FeatureGraph.cs
+    - Design.Tests/Commands/MakeIndependentTests.cs
     - docs/adr/0265-an-instance-becomes-independent.md
     - docs/adr/README.md
     - docs/register.md
@@ -26,7 +26,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0634 — The owned kernel builds a body of MakeIndependent from the sketches and the datums at its step
@@ -37,7 +37,7 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 R-0103: a `MoveSketchPoint` on the sketch of the source after a `MakeIndependent` changed the kernel solid of the frozen body,
 and the backend kept the old shape. The roadmap order had no row, so the owner said "next" on 2026-12-20 and this task took the
-first open register entry with no change of `Engine.Contracts`.
+first open register entry with no change of `Design.Contracts`.
 
 ## Goal
 

@@ -57,7 +57,7 @@ Box 1 needs part 1 only. Parts 2 and 3 belong to the milestone. Do part 4 only i
 
 ## 6.4 The records
 
-All records go in `Engine.Core/Commands`. They hold what the person typed, never a calculated place. Schema version 1.
+All records go in `Design.Core/Commands`. They hold what the person typed, never a calculated place. Schema version 1.
 
 **`RepeatShape`**
 
@@ -86,7 +86,7 @@ All records go in `Engine.Core/Commands`. They hold what the person typed, never
 
 **`MirrorBody`** (part 3): `bodyId`, `mode` = `new` or `joined`, and one plane: a datum, a face name, or an origin plane `xy`, `xz` or `yz`. **`SetMirror`** changes the plane. To remove a `joined` mirror, use `RemoveFeature`. For `new`, use `RemoveBody`.
 
-**Decisions to write**: one ADR for the repeat and one for the mirror, in the same commit as the code. Each ADR names the files outside `Engine.Core/Commands` that it changes, as ADR-0076 item 6 and ADR-0245 item 4 did.
+**Decisions to write**: one ADR for the repeat and one for the mirror, in the same commit as the code. Each ADR names the files outside `Design.Core/Commands` that it changes, as ADR-0076 item 6 and ADR-0245 item 4 did.
 
 **Codes to register**
 
@@ -109,7 +109,7 @@ Keep the existing codes for a mesh, a body with a fault and a failure of the bac
 
 ## 6.5 The calculation
 
-Put the row in one pure function with no dependency: `Engine.Kernel/RepeatLayout.cs`. Other programs can use it.
+Put the row in one pure function with no dependency: `Design.Kernel/RepeatLayout.cs`. Other programs can use it.
 
 **The row.** L = length of the face along the direction. U = L - 2 x margin. w = width. p = wish.
 
@@ -253,7 +253,7 @@ Supports, filling, speed, weight and time stay in the printing program.
 
 ## 7.3 The records
 
-A process and a material are data sheets of the common store: **`DataSheetRecord`** in `Engine.Contracts/Data/`, with the family `process` or `material` (`registry.md` 3.3). B2.1 makes the record and the store. Each value is a **`DataValue`** (`registry.md` 3.1). This milestone adds sheets and no record for a sheet.
+A process and a material are data sheets of the common store: **`DataSheetRecord`** in `Design.Contracts/Data/`, with the family `process` or `material` (`registry.md` 3.3). B2.1 makes the record and the store. Each value is a **`DataValue`** (`registry.md` 3.1). This milestone adds sheets and no record for a sheet.
 
 One table in the code gives the known names, with unit and permitted range:
 - Process: `gradeBestInside`, `gradeBestOutside`, `gradeWorstInside`, `gradeWorstOutside` (6 to 14), or measured `insideLow`, `insideHigh`, `outsideLow`, `outsideHigh` (mm). Then `firstLayer`, `layer`, `line`, `minWall`, `lipDrop` (how far a lip with nothing under it goes down, mm; no starting sheet has it), `plateX`, `plateY`, `plateZ`, `cornerX`, `cornerY`.
@@ -396,7 +396,7 @@ Correction of `annex.md`: "257 mm is refused on 256" is true only if the width i
 - Walls: `CheckPrintMeasures` with `minWall`. The typed limit of a requirement wins.
 - If the check is not complete: pas vérifié.
 - If it finds no opposite side (thickness `null`): pas vérifié. B1.5 already gives this word in the query. `CheckMaking` repeats it.
-- Surface in the air (information only): n . b < 0 and 2 x (n . b)² > n . n, and not on the plate. This is the 45 degree rule with no angle. n is the normal of the face, b is the direction away from the plate. B7.2 makes this function in `Engine.Making`, because the line of the lip needs it (7.5).
+- Surface in the air (information only): n . b < 0 and 2 x (n . b)² > n . n, and not on the plate. This is the 45 degree rule with no angle. n is the normal of the face, b is the direction away from the plate. B7.2 makes this function in `Design.Making`, because the line of the lip needs it (7.5).
 
 ## 7.8 "Bloquer la rotation" and the bit handle
 
@@ -440,9 +440,9 @@ The other objects of this milestone: the hinge box, and the rail. The rail of 44
 
 **PC.** "Tous les fichiers…" opens a folder dialog. **Phone.** One .zip file through the save dialog. The installed window library is 3.5.0, and the folder dialog of Android comes in 3.6.0. The Android program has no share code today, so sharing is a later part.
 
-**Command line and HTTP:** `engine export make <document.3de> <folder>`, and one HTTP route with the body id, as for the present exports.
+**Command line and HTTP:** `design export make <document.3de> <folder>`, and one HTTP route with the body id, as for the present exports.
 
-**Picture.** PNG, 1920 x 1080, from a saved view (row B7.13), with its light and its shadow, no controls. [TASTE] Move the PNG writer from `3DEngine.ImageTests/Png.cs` to `3DEngine.Core/Imaging`. Do not compare the pixels between systems.
+**Picture.** PNG, 1920 x 1080, from a saved view (row B7.13), with its light and its shadow, no controls. [TASTE] Move the PNG writer from `Client.App.Tests/Png.cs` to `Client.Core/Imaging`. Do not compare the pixels between systems.
 
 ## 7.10 The small measuring piece
 
@@ -517,7 +517,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - ADR-0197 items 3, 5 and 6: face down, French letters, version in the name. 3MF stays for later.
 - ADR-0048 (lines 31 and 32): the start of the header stays.
 - ADR-0070 (line 69) and ADR-0268 (lines 40 and 41): the STEP of the whole project still refuses at the first bad body. The export of each part is an addition.
-- `CLAUDE.md`, section "Stop and ask", "You must change the public shape of `Engine.Contracts/**`": an ADR goes in the same commit. Section "Method", "A new command changes no host": the ADR names each file outside `Commands` that the command changes.
+- `CLAUDE.md`, section "Stop and ask", "You must change the public shape of `Design.Contracts/**`": an ADR goes in the same commit. Section "Method", "A new command changes no host": the ADR names each file outside `Commands` that the command changes.
 - `docs/roadmap.md`, "Waiting for the owner", "The mirrored STL files": `MirrorBody` can later close this row.
 - `docs/diagnostics.md`: the codes of sections 6.4 and 7.3.
 - Annex 2, section 10: "257 mm" becomes "257 x 120 mm".
@@ -546,7 +546,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 
 # CASES
 - Rule for all: write these cases before the code, by another agent. Tolerance is 0.000001 mm if no other value is given. Each planted error must make its case fail.
-- The answers of milestone 6 are in `Engine.Tests/Repeat/Cases/repeat.json` (row B6.0). M6-1 to M6-21 are REP-1 to REP-21. REP-22 to REP-31 are new cases for the rules that had none. The field "row" of a case names the row that proves it. Each package below proves its cases and also each case whose field "row" names its row.
+- The answers of milestone 6 are in `Design.Tests/Repeat/Cases/repeat.json` (row B6.0). M6-1 to M6-21 are REP-1 to REP-21. REP-22 to REP-31 are new cases for the rules that had none. The field "row" of a case names the row that proves it. Each package below proves its cases and also each case whose field "row" names its row.
 - M7-1. Sides of box 1, 63.20 and 62.87, IT11: 0.140 to 0.520. Bon, limits included.
 - M7-2. Same sides, printing sheet: best 0.256 to 0.404, worst -0.410 to 1.070. Ça dépend, ±0.095 for each size. With IT12 for best and worst: 0.030 to 0.630, refused.
 - M7-3. Same sides, precise machining: 0.3055 to 0.3545. Bon.
@@ -580,28 +580,28 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 
 # PACKAGES
 1. Rule: the answers task goes first and another agent writes it. The programmer's task has the case files in `forbid`. Each package ends with the build, all the tests, the two gate programs, the ledger and the page 'où on en est'.
-2. M6-0 Answers for milestone 6. Files: Engine.Tests/Repeat/Cases/ (new). Needs: nothing. Proof: a second agent calculates each number again; each planted error is listed.
-3. M6-1 Row function. Files: Engine.Kernel/RepeatLayout.cs (new) and its tests. Needs: M6-0. Proof: M6-1, 2, 4, 5, 7, 8 and the outline part of M6-6.
-4. M6-2 RepeatShape for a raised rib, and the speed. Files: Engine.Core/Commands/RepeatShapeCommand.cs and its handler (new), HandlerCatalog.cs, Features/FeatureList.cs, Features/FeatureGraph, Features/KernelProjection.cs, Features/Regeneration.cs, Queries/CutMass.cs, Sketch/DatumResolver.cs, DiagnosticCodes.cs, docs/diagnostics.md, ADR, Engine.Tests/Persistence/DocumentFileTests.cs, Engine.Tests/Hosting/DocumentWriteGateTests.cs. In KernelProjection, put the new case in a method of its own, because the recursive walk is near the limit of the stack. Needs: M6-1. Proof: M6-3, 6, 16, 17, 18, 19, and the time for 22 and 60 ribs on PC and phone, median of five.
+2. M6-0 Answers for milestone 6. Files: Design.Tests/Repeat/Cases/ (new). Needs: nothing. Proof: a second agent calculates each number again; each planted error is listed.
+3. M6-1 Row function. Files: Design.Kernel/RepeatLayout.cs (new) and its tests. Needs: M6-0. Proof: M6-1, 2, 4, 5, 7, 8 and the outline part of M6-6.
+4. M6-2 RepeatShape for a raised rib, and the speed. Files: Design.Core/Commands/RepeatShapeCommand.cs and its handler (new), HandlerCatalog.cs, Features/FeatureList.cs, Features/FeatureGraph, Features/KernelProjection.cs, Features/Regeneration.cs, Queries/CutMass.cs, Sketch/DatumResolver.cs, DiagnosticCodes.cs, docs/diagnostics.md, ADR, Design.Tests/Persistence/DocumentFileTests.cs, Design.Tests/Hosting/DocumentWriteGateTests.cs. In KernelProjection, put the new case in a method of its own, because the recursive walk is near the limit of the stack. Needs: M6-1. Proof: M6-3, 6, 16, 17, 18, 19, and the time for 22 and 60 ribs on PC and phone, median of five.
 5. M6-3 SetRepeat, rebuild, faults, undo, and RemoveFeature for a repeat. The command RemoveFeature exists since B3.4. Files: the same feature files, the GetFeatures query, ADR. Needs: M6-2 and row B3.4. Proof: M6-2 after a size change, M6-21, a lost face, no room after a size change, save and open.
-6. M6-4 Card in the window. Files: 3DEngine.App/Ui/DesktopUi.Repeat.cs (new), the ring, the number pad, the history, the language file, 3DEngine.ImageTests. Needs: M6-3 and the common card (row B2.3). Proof: pictures of each state of section 6.7 on PC and phone size; the same command list by touch, mouse and agent.
+6. M6-4 Card in the window. Files: Client.App/Ui/WindowUi.Repeat.cs (new), the ring, the number pad, the history, the language file, Client.App.Tests. Needs: M6-3 and the common card (row B2.3). Proof: pictures of each state of section 6.7 on PC and phone size; the same command list by touch, mouse and agent.
 7. M6-5 Groove, hole, grid, left-out copies. Files: as M6-2 and M6-4. Needs: M6-4. Proof: M6-9, M6-17; grid of 13 x 4 on 106.4 x 37.32 with a shape of 3 x 3 and a wish of 8, real pitch 8.0833 and 9.3067; `skip` = `0:0,12:3` leaves out two opposite corners, 50 shapes stay. Planted error: the count starts at 1, and `12:3` is another place.
-8. M6-6 Mirror. Files: Engine.Kernel (function Mirror), Engine.Core/Commands/MirrorBodyCommand.cs and SetMirror (new), Commands/InstanceFollow.cs, CommandBus.cs, the feature files, the readers of an instance in KernelProjection, docs/limits.md (one word), ADR. Needs: M6-3. Proof: M6-10, 11, 12, 20.
+8. M6-6 Mirror. Files: Design.Kernel (function Mirror), Design.Core/Commands/MirrorBodyCommand.cs and SetMirror (new), Commands/InstanceFollow.cs, CommandBus.cs, the feature files, the readers of an instance in KernelProjection, docs/limits.md (one word), ADR. Needs: M6-3. Proof: M6-10, 11, 12, 20.
 9. M6-7 Outline and axis. It can wait. Files: RepeatLayout.cs, RepeatShape, card. Needs: M6-6 green. Proof: M6-13, 14.
-10. M6-8 End of milestone 6. Files: Engine.Tests/Scenarios, eng/scenario-run. Needs: M6-4 and M6-6. Proof: a fresh agent plants ten faults and finds zero false bon; the five tasks of the mock-up run on PC and phone size; box 1 with 70 ribs; M6-15. The determinism probe changes only at the big stop.
-11. M7-0 Answers for milestone 7. Files: Engine.Tests/Making/Cases/ (new). Needs: nothing. Proof: the 117 class widths agree in two public tables that do not copy each other; a cell that does not agree answers pas vérifié.
-12. M7-1 SetBodyProcess, two fields, starting sheets. Files: the MakingRecord of B2.1 (fields ProcessId and Down), Engine.Core/Commands/SetBodyProcess (new, the only new command), HandlerCatalog.cs, Engine.Values/Library/process/, diagnostics, ADR. Needs: M7-0. Proof: M7-27, first part; an old file opens with no change; a missing value stays missing.
-13. M7-2 Gap with the making, CheckMaking, and the test of a surface in the air (section 7.7). Files: Engine.Making (new project), Engine.Core/Queries/CheckMakingQuery (new), ADR. Needs: M7-1 and the functions of milestone 1. Proof: M7-1 to M7-7; the directions of M7-16; M7-20 with no process and no material; M7-30.
-14. M7-3 Layers, start face, catch, line of the lip. Files: Engine.Making. Needs: M7-2 and the catch of milestone 5. Proof: M7-8, 9, 23, 25, 28, and the box of M7-20 (its gap needs the layers).
-15. M7-4 Plate, position, walls. Files: Engine.Making, one ADR (amends ADR-0213 and ADR-0250: the face on the plate, and the overhang as information). Needs: M7-2. Proof: M7-10, 11, 12, 21, 24; the rail of 440 refused and its halves accepted.
-16. M7-5 'Bloquer la rotation' and the bit handle. Files: Engine.Making, the query of row B1.2, the card. No new field: the record of row B1.1 already has the function `lock-turn` (`registry.md` 11.6). If a field of `FitRecord` must change, stop: the row then needs the lock D and one ADR. Needs: M7-2. Proof: M7-22; a pocket with a different number of sides gives pas vérifié.
-17. M7-6 Files. Files: Engine.Core/Export/StlExport.cs, StepExport.cs, MakingSheetExport.cs (new), Engine.Cli/Cli.cs, Engine.Api.Http/Endpoints/ExportEndpoint.cs, 3DEngine.App/ProjectFiles.cs, PhoneFiles.cs, 3DEngine.Vulkan/Window.FileDialog.cs, ADR. Needs: M7-2 (a refused part), M7-3 (the face on the plate), row B2.6. A line of M7-4 or M7-5 that does not exist yet is "pas vérifié" in the sheet. Proof: M7-17, 18, 19, 21, 26, and the second part of M7-27; the header test stays green.
-18. M7-7 Page 'Fabriquer'. Files: 3DEngine.App/Ui/DesktopUi.Making.cs (new), the language file, 3DEngine.ImageTests. Needs: M7-3, 4, 5, 6. Proof: pictures of each state of section 7.11 on PC and phone size; the file output task of the mock-up.
-19. M7-8 Picture. Files: 3DEngine.ImageTests/Png.cs moves to 3DEngine.Core/Imaging, OffscreenTarget.cs is used, the page. Needs: M7-7 and row B7.13 (saved views with their light). Proof: one PNG of 1920 x 1080 opens in another program, with no controls on it. It equals the saved view, with its light and its shadow, within the limit of the picture tests.
-20. M7-9 Measuring piece. Files: Engine.Making, the page. Needs: M7-6. Proof: M7-13, 14, 15; each answer works with no measure.
-21. M7-10 Surfaces in the air: areas and marks. M7-2 already has the test of one face. Files: Engine.Making, marks in the view. Needs: M7-4. Proof: the areas of M7-16.
-22. M7-11 End of milestone 7. Files: Engine.Tests/Scenarios. Needs: all of the above, except M7-9 and M7-10. Proof: a fresh agent plants ten faults (layer 0.20 on box 1, no process, closed corner, new name, old file, groove through a wall, lid gap at layers of 0.20, pocket 6.74, mirrored part counted two times, wall with no opposite side). Zero false bon. It gives milestone 8 the three smallest margins of box 1.
-23. Option « lèvre en biais à 45° » (row B8.4, milestone 8). Files: the family step of B5.2 (field lipRise of CutForLid and SetLid), Engine.Making, the page, the language file, ADR. Needs: M7-3, M7-7, the catch of milestone 5. Proof: M7-29. If it fails, the lip stays flat. No other package needs it.
+10. M6-8 End of milestone 6. Files: Design.Tests/Scenarios, eng/scenario-run. Needs: M6-4 and M6-6. Proof: a fresh agent plants ten faults and finds zero false bon; the five tasks of the mock-up run on PC and phone size; box 1 with 70 ribs; M6-15. The determinism probe changes only at the big stop.
+11. M7-0 Answers for milestone 7. Files: Design.Tests/Making/Cases/ (new). Needs: nothing. Proof: the 117 class widths agree in two public tables that do not copy each other; a cell that does not agree answers pas vérifié.
+12. M7-1 SetBodyProcess, two fields, starting sheets. Files: the MakingRecord of B2.1 (fields ProcessId and Down), Design.Core/Commands/SetBodyProcess (new, the only new command), HandlerCatalog.cs, Design.Values/Library/process/, diagnostics, ADR. Needs: M7-0. Proof: M7-27, first part; an old file opens with no change; a missing value stays missing.
+13. M7-2 Gap with the making, CheckMaking, and the test of a surface in the air (section 7.7). Files: Design.Making (new project), Design.Core/Queries/CheckMakingQuery (new), ADR. Needs: M7-1 and the functions of milestone 1. Proof: M7-1 to M7-7; the directions of M7-16; M7-20 with no process and no material; M7-30.
+14. M7-3 Layers, start face, catch, line of the lip. Files: Design.Making. Needs: M7-2 and the catch of milestone 5. Proof: M7-8, 9, 23, 25, 28, and the box of M7-20 (its gap needs the layers).
+15. M7-4 Plate, position, walls. Files: Design.Making, one ADR (amends ADR-0213 and ADR-0250: the face on the plate, and the overhang as information). Needs: M7-2. Proof: M7-10, 11, 12, 21, 24; the rail of 440 refused and its halves accepted.
+16. M7-5 'Bloquer la rotation' and the bit handle. Files: Design.Making, the query of row B1.2, the card. No new field: the record of row B1.1 already has the function `lock-turn` (`registry.md` 11.6). If a field of `FitRecord` must change, stop: the row then needs the lock D and one ADR. Needs: M7-2. Proof: M7-22; a pocket with a different number of sides gives pas vérifié.
+17. M7-6 Files. Files: Design.Core/Export/StlExport.cs, StepExport.cs, MakingSheetExport.cs (new), Design.Cli/Cli.cs, Design.Api.Http/Endpoints/ExportEndpoint.cs, Client.App/ProjectFiles.cs, PhoneFiles.cs, Client.Vulkan/Window.FileDialog.cs, ADR. Needs: M7-2 (a refused part), M7-3 (the face on the plate), row B2.6. A line of M7-4 or M7-5 that does not exist yet is "pas vérifié" in the sheet. Proof: M7-17, 18, 19, 21, 26, and the second part of M7-27; the header test stays green.
+18. M7-7 Page 'Fabriquer'. Files: Client.App/Ui/WindowUi.Making.cs (new), the language file, Client.App.Tests. Needs: M7-3, 4, 5, 6. Proof: pictures of each state of section 7.11 on PC and phone size; the file output task of the mock-up.
+19. M7-8 Picture. Files: Client.App.Tests/Png.cs moves to Client.Core/Imaging, OffscreenTarget.cs is used, the page. Needs: M7-7 and row B7.13 (saved views with their light). Proof: one PNG of 1920 x 1080 opens in another program, with no controls on it. It equals the saved view, with its light and its shadow, within the limit of the picture tests.
+20. M7-9 Measuring piece. Files: Design.Making, the page. Needs: M7-6. Proof: M7-13, 14, 15; each answer works with no measure.
+21. M7-10 Surfaces in the air: areas and marks. M7-2 already has the test of one face. Files: Design.Making, marks in the view. Needs: M7-4. Proof: the areas of M7-16.
+22. M7-11 End of milestone 7. Files: Design.Tests/Scenarios. Needs: all of the above, except M7-9 and M7-10. Proof: a fresh agent plants ten faults (layer 0.20 on box 1, no process, closed corner, new name, old file, groove through a wall, lid gap at layers of 0.20, pocket 6.74, mirrored part counted two times, wall with no opposite side). Zero false bon. It gives milestone 8 the three smallest margins of box 1.
+23. Option « lèvre en biais à 45° » (row B8.4, milestone 8). Files: the family step of B5.2 (field lipRise of CutForLid and SetLid), Design.Making, the page, the language file, ADR. Needs: M7-3, M7-7, the catch of milestone 5. Proof: M7-29. If it fails, the lip stays flat. No other package needs it.
 
 # RULES TO CHANGE
 - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md:144: print orientation and supports stay outside the roadmap. New text: the face on the plate serves the calculation and the file; supports and the final position stay in the printing program.
@@ -610,11 +610,11 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - docs/adr/0263-a-pattern-of-a-body.md:58: a later edit of the count waits for a row. Add a link: RepeatShape and SetRepeat do it for a shape on a face; AddPattern stays as it is.
 - docs/adr/0262-an-instance-of-a-body.md:65: a boolean of an instance is refused. It stays true. Add that a repeat on a face makes no instance.
 - docs/adr/0191-the-placement-of-a-body.md, item 1 (line 68): a placement is a turn and an offset. It stays true. The ADR of MirrorBody must say that the reflection is in the shape.
-- docs/adr/0112-a-command-turns-a-body.md:85 and Engine.Kernel/KernelSolid.cs:331-335: a map with a determinant of zero or less is refused. Keep it for Rotate; the mirror gets its own function.
+- docs/adr/0112-a-command-turns-a-body.md:85 and Design.Kernel/KernelSolid.cs:331-335: a map with a determinant of zero or less is refused. Keep it for Rotate; the mirror gets its own function.
 - docs/adr/0197-the-role-of-a-body-and-the-print-export.md:58 (item 3), :68 (item 5) and :71 (item 6): placement of the drawing, names in ASCII only or the identifier, 3MF later. New: chosen face down, French letters changed to plain letters, version in the name. 3MF stays later.
-- docs/adr/0048-stl-export.md:31-32 and Engine.Core/Export/StlExport.cs (constant Header): the header is one fixed text. New: the same start, then version and fingerprint. Engine.Tests/Export/StlExportTests.cs:58 compares the start and must stay green.
+- docs/adr/0048-stl-export.md:31-32 and Design.Core/Export/StlExport.cs (constant Header): the header is one fixed text. New: the same start, then version and fingerprint. Design.Tests/Export/StlExportTests.cs:58 compares the start and must stay green.
 - docs/adr/0070-step-export-of-the-owned-kernel.md:69 (item 3) and docs/adr/0268-export-step-from-the-window.md:40-41: one bad body stops the whole STEP file. Keep it for the file of the whole project. Add the export for each part, where one bad part does not stop the others.
-- CLAUDE.md, section "Stop and ask", "You must change the public shape of `Engine.Contracts/**`" (an ADR in the same commit): applies to the two new fields of MakingRecord. F1 (Q71 A) permits this added data.
+- CLAUDE.md, section "Stop and ask", "You must change the public shape of `Design.Contracts/**`" (an ADR in the same commit): applies to the two new fields of MakingRecord. F1 (Q71 A) permits this added data.
 - CLAUDE.md, section "Method", "A new command changes no host" (corrected by row P0.271): it permits the handler, the catalogue, the contract, the records, the tests and the documents. The ADR names each other file, as docs/adr/0076-the-cylinder.md:117 and docs/adr/0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md:95.
 - docs/roadmap.md, "Waiting for the owner": the row of the mirrored STL files waits. MirrorBody on an imported STL can close this line later; it is not in these packages.
 - docs/diagnostics.md: add each new code of the two milestones in the same change.
@@ -637,16 +637,16 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 
 # SOURCES
 - A pattern copies a whole body as instances with a fixed count; a later edit of the count has no row. docs/adr/0263-a-pattern-of-a-body.md:37-62. Read.
-- Limit of 1000 copies. Engine.Core/Commands/PatternSteps.cs:11. Read (search of the line).
+- Limit of 1000 copies. Design.Core/Commands/PatternSteps.cs:11. Read (search of the line).
 - A boolean of an instance is refused. docs/adr/0262-an-instance-of-a-body.md:65. Read.
-- Hole is the model of a step on a face, and the places that a new step touches. Engine.Core/Commands/HoleCommand.cs, HoleCommandHandler.cs, Features/FeatureList.cs:84-183, KernelProjection.cs:211-773, Regeneration.cs:316-380. Read in parts.
+- Hole is the model of a step on a face, and the places that a new step touches. Design.Core/Commands/HoleCommand.cs, HoleCommandHandler.cs, Features/FeatureList.cs:84-183, KernelProjection.cs:211-773, Regeneration.cs:316-380. Read in parts.
 - The change of a size of a step and the rebuild. docs/adr/0245, items 3 and 4 (lines 86 and 95). Read.
-- The kernel refuses a map with a determinant of zero or less, so no mirror exists. Engine.Kernel/KernelSolid.cs:331-335. Read.
-- Print export for each body, names in ASCII or the identifier, no version, placement of the drawing. Engine.Core/Export/StlExport.cs and docs/adr/0197, lines 58-72. Read.
-- STEP can take a list of solids, so one part alone is possible. Engine.Core/Export/StepExport.cs:65-73. Read (signatures).
-- An undo adds a step, so the count of steps never goes back. docs/adr/0031, lines 26-52, and Engine.Contracts/Document.cs:39. Read.
+- The kernel refuses a map with a determinant of zero or less, so no mirror exists. Design.Kernel/KernelSolid.cs:331-335. Read.
+- Print export for each body, names in ASCII or the identifier, no version, placement of the drawing. Design.Core/Export/StlExport.cs and docs/adr/0197, lines 58-72. Read.
+- STEP can take a list of solids, so one part alone is possible. Design.Core/Export/StepExport.cs:65-73. Read (signatures).
+- An undo adds a step, so the count of steps never goes back. docs/adr/0031, lines 26-52, and Design.Contracts/Document.cs:39. Read.
 - Orientation and supports outside the roadmap. docs/adr/0213:144, docs/adr/0250:29 and :109. Read.
-- A writer of PNG exists in the image tests only. 3DEngine.ImageTests/Png.cs:11-41. An off-screen target exists: 3DEngine.Vulkan/OffscreenTarget.cs. Read.
+- A writer of PNG exists in the image tests only. Client.App.Tests/Png.cs:11-41. An off-screen target exists: Client.Vulkan/OffscreenTarget.cs. Read.
 - Sizes of box 1, IT11 test process, plate, wall limit 1.2. `five/objets.txt`. Read.
 - Plate 256 x 256, height 250 for the P1S with a 0.4 nozzle, closed corner 18 x 28; A1 mini 180 x 180 x 180; MK4 250 x 210 x 220. https://github.com/bambulab/BambuStudio (resources/profiles/BBL/machine) and https://github.com/SoftFever/OrcaSlicer (resources/profiles/Prusa/machine). Read in the files. BambuStudio is AGPL-3.0 (read from the site). Facts only, no file copied.
 - Usual layers 0.08 to 0.28 and first layer 0.2. https://github.com/bambulab/BambuStudio, resources/profiles/BBL/process. Read in the files.

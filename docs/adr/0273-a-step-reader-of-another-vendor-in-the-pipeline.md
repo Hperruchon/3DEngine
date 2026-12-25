@@ -13,8 +13,8 @@ affects:
   - eng/step-reader/check.js
   - eng/step-reader/package.json
   - eng/step-reader/package-lock.json
-  - Engine.Tests/Export/StepSampleFilesTests.cs
-enforced-by: Engine.Tests/Export/StepSampleFilesTests.cs
+  - Design.Tests/Export/StepSampleFilesTests.cs
+enforced-by: Design.Tests/Export/StepSampleFilesTests.cs
 notes: Phase P0.226, TASK-0592. On 2026-12-19 the session offered three next steps; the owner answered "a", a reader of another vendor in continuous integration, which downloads a package from outside the repository. The session took the recommended form.
 ---
 

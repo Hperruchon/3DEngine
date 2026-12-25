@@ -9,35 +9,35 @@ superseded-by: []
 amends: ['0193', '0232']
 amended-by: ['0237']
 affects:
-  - Engine.Contracts/Groups/GroupRecord.cs
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Commands/AddGroupCommand.cs
-  - Engine.Core/Commands/AddGroupCommandHandler.cs
-  - Engine.Core/Commands/RemoveGroupCommand.cs
-  - Engine.Core/Commands/RemoveGroupCommandHandler.cs
-  - Engine.Core/Commands/GroupResults.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Commands/JointFollow.cs
-  - Engine.Core/Queries/GetGroupsQuery.cs
-  - Engine.Core/Queries/GetGroupsQueryHandler.cs
-  - Engine.Core/Queries/GetJointsQueryHandler.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Tests/Commands/GroupTests.cs
-  - Engine.Tests/Http/EventPayloadSchemaTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-  - 3DEngine.App/SessionJoints.cs
-  - 3DEngine.App/ConstraintTree.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Constraints.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.ImageTests/GroupRowTests.cs
-enforced-by: Engine.Tests/Commands/GroupTests.cs
+  - Design.Contracts/Groups/GroupRecord.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Commands/AddGroupCommand.cs
+  - Design.Core/Commands/AddGroupCommandHandler.cs
+  - Design.Core/Commands/RemoveGroupCommand.cs
+  - Design.Core/Commands/RemoveGroupCommandHandler.cs
+  - Design.Core/Commands/GroupResults.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Commands/JointFollow.cs
+  - Design.Core/Queries/GetGroupsQuery.cs
+  - Design.Core/Queries/GetGroupsQueryHandler.cs
+  - Design.Core/Queries/GetJointsQueryHandler.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Tests/Commands/GroupTests.cs
+  - Design.Tests/Http/EventPayloadSchemaTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+  - Client.App/SessionJoints.cs
+  - Client.App/ConstraintTree.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Constraints.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App.Tests/GroupRowTests.cs
+enforced-by: Design.Tests/Commands/GroupTests.cs
 notes: P18. ADR-0157 item 1 makes a group rigid by default; G9 A of 2026-12-06 (ADR-0213) makes the rigidity a fixed joint as placed from each member to the first member; the owner took the recommended option of four questions on 2026-12-12.
 ---
 
@@ -69,7 +69,7 @@ On 2026-12-12 the owner took the recommended option of four questions:
 ## Decision
 
 1. **The record (Q1 A, amends ADR-0193 item 1).** The Document holds groups (`Document.Groups`, the record `GroupRecord` of
-   `Engine.Contracts/Groups/GroupRecord.cs`): the identifier of the command `AddGroup`, a name, the members in the order of the
+   `Design.Contracts/Groups/GroupRecord.cs`): the identifier of the command `AddGroup`, a name, the members in the order of the
    command, `Rigid`, and the identifiers of the joints of the group. A record never changes. The name has the rules of a body
    name (ADR-0028 item 3) and is not empty. A member that is a body is its identity: the identifier of the first body of its
    chain of consumers (`BodyRecord.Origin`, ADR-0227 item 5). So the member stays when a later command consumes its body, as a

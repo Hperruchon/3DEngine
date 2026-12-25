@@ -80,7 +80,7 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
 The project owns a geometry kernel. Its purpose is identity, and not computation. It gives each face, edge and vertex a name that
 stays the same. Manifold computes each boolean, each transform and each mesh. Manifold cannot tell where a face comes from.
 
-- **One tolerance.** One length of 0.01 mm for the checks (`Engine.Core/Exact/LengthTolerance.cs`, ADR-0225), and one chord value
+- **One tolerance.** One length of 0.01 mm for the checks (`Design.Core/Exact/LengthTolerance.cs`, ADR-0225), and one chord value
   for the triangles of a curve.
 - **Surfaces, a closed list of five:** plane, cylinder, cone, sphere, torus. Each one is analytic and exact.
 - **Curves, a closed list of three:** line, circle, ellipse. A fourth type records an approximate intersection, and it says so.
@@ -100,7 +100,7 @@ column gives the record of a rule, and the test with the part that the test hold
 
 | Rule | Held by |
 |---|---|
-| The two kernels, `Engine.*` and `3DEngine.Core`, never reference each other. A host that draws projects the events from one to the other. A camera and a light never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
+| The two kernels, `Design.*` and `Client.Core`, never reference each other. A host that draws projects the events from one to the other. A camera and a light never enter the design. | `DependencyDirectionGateTests` and `BuiltAssemblyReferenceTests` for the references; ADR-0009 and judgement for the rest |
 | Engine code knows nothing about HTTP or processes, and it starts no external program. | `DependencyDirectionGateTests` for the references; ADR-0207 item 1 and judgement for the rest |
 | The HTTP surface binds to localhost only. | `HostGuardTests`, ADR-0019 |
 | A query changes no state, writes nothing to the log, never replays and never streams. | `DocumentWriteGateTests` for the state and the log; judgement for the rest |
@@ -117,13 +117,13 @@ column gives the record of a rule, and the test with the part that the test hold
 | The engine publishes the schema of its commands, queries and events while it runs. | `SchemaEndpointGateTests`, `EventPayloadSchemaTests` |
 | A handler reaches geometry only through a capability. | ADR-0012 |
 | Each domain keeps its own model. One structure never holds CAD, electricity, chemistry and living things together. | Judgement |
-| `Engine.Cli` is the test client: one client, no state between two runs, JSON in and JSON out. A capability that does not work there is not built. | Judgement |
+| `Design.Cli` is the test client: one client, no state between two runs, JSON in and JSON out. A capability that does not work there is not built. | Judgement |
 | A face keeps its name when the design changes. | ADR-0059 |
 | A session classifies a request by its effect on the design, and not by the word that the person used. It reads `docs/CURRENT-STATE.md` first. | `CLAUDE.md` |
 
 ## The platforms
 
-`Engine.Tests/Governance/SupportedPlatformsGateTests.cs` compares this section with the projects, the pipeline and the native
+`Design.Tests/Governance/SupportedPlatformsGateTests.cs` compares this section with the projects, the pipeline and the native
 manifest. This is the old anti-objective 16.
 
 **A replay gives the same result on each supported platform.** The supported platforms are win-x64, linux-x64, osx-arm64 and

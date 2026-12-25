@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0012', '0182', '0189']
 amended-by: []
 affects:
-  - Engine.Core/LogOrder.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Core/Queries/GetBodiesQueryHandler.cs
-  - Engine.Tests/Queries/BodyLogOrderTests.cs
-enforced-by: Engine.Tests/Queries/BodyLogOrderTests.cs
+  - Design.Core/LogOrder.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Core/Queries/GetBodiesQueryHandler.cs
+  - Design.Tests/Queries/BodyLogOrderTests.cs
+enforced-by: Design.Tests/Queries/BodyLogOrderTests.cs
 notes: Phase K25, TASK-0478. Register entry R-0080; the owner answered "task fixes" on 2026-11-26 (TASK-0472).
 ---
 
@@ -34,7 +34,7 @@ that the snapshot has another order. Register entry R-0080 held the risk, and on
 
 ## Decision
 
-1. **One order.** `Engine.Core/LogOrder.cs` gives the live bodies in the order of the log: the place in `Document.Log` of the
+1. **One order.** `Design.Core/LogOrder.cs` gives the live bodies in the order of the log: the place in `Document.Log` of the
    command that made each one, as ADR-0189 item 3 says. A rename, a change of the visibility and a `PlaceBody` do not move a
    body; an `Undo` of a consume gives the record back at its place. A body whose handle is not the identifier of a command, which
    no command makes today, comes after the others in the order of its identifier.
@@ -49,7 +49,7 @@ that the snapshot has another order. Register entry R-0080 held the risk, and on
 
 ## Alternatives considered
 
-- **An ordered collection in `Document`.** `Engine.Contracts/Document.cs` would change for an order that only three readers
+- **An ordered collection in `Document`.** `Design.Contracts/Document.cs` would change for an order that only three readers
   need, and each command that adds or removes a body would keep it.
 - **The order of the identifier.** A client chooses the identifier of a command, so the order would not be the order of the
   work.

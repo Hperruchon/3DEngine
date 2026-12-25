@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0082']
 amended-by: ['0148', '0149']
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.ImageTests/FlatViewValuesTests.cs
-enforced-by: 3DEngine.ImageTests/FlatViewValuesTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App.Tests/FlatViewValuesTests.cs
+enforced-by: Client.App.Tests/FlatViewValuesTests.cs
 ---
 
 # ADR-0146 — In a flat view a value shows only where its length is true, and row R22 splits into four slices

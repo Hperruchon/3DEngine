@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0082', '0105', '0110']
 amended-by: []
 affects:
-  - 3DEngine.App/EdgeValues.cs
-  - 3DEngine.App/SketchValues.cs
-  - 3DEngine.App/Ui/DesktopUi.Values.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/DimensionLineTests.cs
-enforced-by: 3DEngine.ImageTests/DimensionLineTests.cs
+  - Client.App/EdgeValues.cs
+  - Client.App/SketchValues.cs
+  - Client.App/Ui/WindowUi.Values.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/DimensionLineTests.cs
+enforced-by: Client.App.Tests/DimensionLineTests.cs
 ---
 
 # ADR-0115 — A value shows three decimals on a pill on its dimension line, outside the outline of the body

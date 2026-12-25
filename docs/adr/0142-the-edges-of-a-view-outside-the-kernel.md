@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0143']
 affects:
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Tests/Drawing/ViewEdgesTests.cs
-enforced-by: Engine.Tests/Drawing/ViewEdgesTests.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Tests/Drawing/ViewEdgesTests.cs
+enforced-by: Design.Tests/Drawing/ViewEdgesTests.cs
 ---
 
 # ADR-0142 — The visible and the hidden edges of a view are computed outside the owned kernel, from its faces and its edges
@@ -35,7 +35,7 @@ the recommended option of ADR-0118 item 6 under that order; the owner can change
 
 ## Decision
 
-1. **Outside the kernel (ADR-0118 item 6, answered by the standing order of 2026-11-14).** `Engine.Core` computes the lines
+1. **Outside the kernel (ADR-0118 item 6, answered by the standing order of 2026-11-14).** `Design.Core` computes the lines
    of a view from the faces and the edges of `Brep`. The six operations of the charter stay, and the charter does not
    change. The lines are presentation, as a tessellation is: no command, no event and no Document holds them (ADR-0007,
    ADR-0118 item 3).
@@ -63,8 +63,8 @@ the recommended option of ADR-0118 item 6 under that order; the owner can change
 7. **The slices.** K9a gives items 1 to 6, with the outline of the facets of a curved side. K9b gives the circle or the arc
    of a curved side in place of its facets, and the outline of a cylinder, a cone and a sphere from its axis and its radius.
    No client reads the lines before R22.
-8. **No contract change.** The lines are internal to `Engine.Core`. R22 or P10 exposes them, with its own ADR when it
-   changes the public shape of `Engine.Contracts`.
+8. **No contract change.** The lines are internal to `Design.Core`. R22 or P10 exposes them, with its own ADR when it
+   changes the public shape of `Design.Contracts`.
 
 ## Consequences
 

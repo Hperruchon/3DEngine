@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Tests/Assembly/SixpackScenarioTests.cs
-  - Engine.Tests/Assembly/SixpackCase.cs
-enforced-by: Engine.Tests/Assembly/SixpackScenarioTests.cs
+  - Design.Tests/Assembly/SixpackScenarioTests.cs
+  - Design.Tests/Assembly/SixpackCase.cs
+enforced-by: Design.Tests/Assembly/SixpackScenarioTests.cs
 notes: Phase R37, TASK-0525. The owner took the recommended option of the four questions of R37 on 2026-12-06 and confirmed the picture of the arrangement ("Arrangement correct"). Items 3 to 6 hold choices of the session that the owner can change.
 ---
 
@@ -95,5 +95,5 @@ Spiderbot V6, P22b, K29, K14.0 and R24 (ADR-0207).
 ## History
 
 - 2026-12-06 · TASK-0525 · Accepted. The owner answered Q1 to Q4 with the recommended option and confirmed the arrangement.
-- 2026-12-15 · TASK-0557 · The arrangement and the builder moved into `Engine.Tests/Assembly/SixpackCase.cs`, so the scenario
+- 2026-12-15 · TASK-0557 · The arrangement and the builder moved into `Design.Tests/Assembly/SixpackCase.cs`, so the scenario
   harness and its program compile them (ADR-0244 item 4). No change of the decision.

@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0075', '0077', '0093', '0099', '0102']
 amended-by: ['0101', '0138', '0174', '0229']
 affects:
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/DocumentPathTests.cs
-  - 3DEngine.ImageTests/BodyActionsTests.cs
-enforced-by: 3DEngine.ImageTests/DocumentPathTests.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/DocumentPathTests.cs
+  - Client.App.Tests/BodyActionsTests.cs
+enforced-by: Client.App.Tests/DocumentPathTests.cs
 ---
 
 # ADR-0100 — A path line from the document to the selection, and the rows of the document
@@ -120,4 +120,4 @@ line in this window yet.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 2 amends item 4: the first row gives the state of the status line, with the
   count of the overlaps (phase R49).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -10,58 +10,58 @@ writes:
   create:
     - tasks/TASK-0558-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
     - docs/adr/0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
-    - Engine.Core/Commands/SetBoxSizeCommand.cs
-    - Engine.Core/Commands/SetBoxSizeCommandHandler.cs
-    - Engine.Core/Commands/SetCylinderSizeCommand.cs
-    - Engine.Core/Commands/SetCylinderSizeCommandHandler.cs
-    - Engine.Core/Commands/PrimitiveSize.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - 3DEngine.App/SizeNote.cs
-    - 3DEngine.ImageTests/PrimitiveSizeUiTests.cs
+    - Design.Core/Commands/SetBoxSizeCommand.cs
+    - Design.Core/Commands/SetBoxSizeCommandHandler.cs
+    - Design.Core/Commands/SetCylinderSizeCommand.cs
+    - Design.Core/Commands/SetCylinderSizeCommandHandler.cs
+    - Design.Core/Commands/PrimitiveSize.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Client.App/SizeNote.cs
+    - Client.App.Tests/PrimitiveSizeUiTests.cs
   modify:
     - tasks/TASK-0558-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
     - docs/adr/0245-the-size-of-a-box-or-a-cylinder-and-the-checks-after-a-rebuild.md
     - docs/adr/0054-ordered-feature-list.md
     - docs/adr/0229-the-status-line-counts-the-overlaps.md
     - docs/adr/README.md
-    - Engine.Core/Commands/SetBoxSizeCommand.cs
-    - Engine.Core/Commands/SetBoxSizeCommandHandler.cs
-    - Engine.Core/Commands/SetCylinderSizeCommand.cs
-    - Engine.Core/Commands/SetCylinderSizeCommandHandler.cs
-    - Engine.Core/Commands/PrimitiveSize.cs
-    - Engine.Core/Commands/CreateCylinderCommandHandler.cs
-    - Engine.Core/Features/FeatureList.cs
-    - Engine.Core/Features/Regeneration.cs
-    - Engine.Core/Sketch/FeatureGraph.cs
-    - Engine.Core/Queries/GetFeaturesQuery.cs
-    - Engine.Core/Queries/GetFeaturesQueryHandler.cs
-    - Engine.Core/DiagnosticCodes.cs
-    - Engine.Core/Hosting/HandlerCatalog.cs
-    - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-    - Engine.Tests/Commands/PrimitiveSizeTests.cs
-    - Engine.Tests/Persistence/DocumentFileTests.cs
-    - 3DEngine.App/SizeNote.cs
-    - 3DEngine.App/OverlapCheck.cs
-    - 3DEngine.App/BodyActions.cs
-    - 3DEngine.App/StepTexts.cs
-    - 3DEngine.App/WindowDispatch.cs
-    - 3DEngine.App/NativeThreeDEngine.cs
-    - 3DEngine.App/Ui/DesktopUi.cs
-    - 3DEngine.App/Ui/DesktopUi.Command.cs
-    - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-    - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-    - 3DEngine.App/Ui/DesktopUi.Pad.cs
-    - 3DEngine.App/Ui/DesktopUi.Ring.cs
-    - 3DEngine.App/Ui/PanelAction.cs
-    - 3DEngine.ImageTests/PrimitiveSizeUiTests.cs
-    - 3DEngine.ImageTests/WindowDispatchTests.cs
+    - Design.Core/Commands/SetBoxSizeCommand.cs
+    - Design.Core/Commands/SetBoxSizeCommandHandler.cs
+    - Design.Core/Commands/SetCylinderSizeCommand.cs
+    - Design.Core/Commands/SetCylinderSizeCommandHandler.cs
+    - Design.Core/Commands/PrimitiveSize.cs
+    - Design.Core/Commands/CreateCylinderCommandHandler.cs
+    - Design.Core/Features/FeatureList.cs
+    - Design.Core/Features/Regeneration.cs
+    - Design.Core/Sketch/FeatureGraph.cs
+    - Design.Core/Queries/GetFeaturesQuery.cs
+    - Design.Core/Queries/GetFeaturesQueryHandler.cs
+    - Design.Core/DiagnosticCodes.cs
+    - Design.Core/Hosting/HandlerCatalog.cs
+    - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+    - Design.Tests/Commands/PrimitiveSizeTests.cs
+    - Design.Tests/Persistence/DocumentFileTests.cs
+    - Client.App/SizeNote.cs
+    - Client.App/OverlapCheck.cs
+    - Client.App/BodyActions.cs
+    - Client.App/StepTexts.cs
+    - Client.App/WindowDispatch.cs
+    - Client.App/SessionScreen.cs
+    - Client.App/Ui/WindowUi.cs
+    - Client.App/Ui/WindowUi.Command.cs
+    - Client.App/Ui/WindowUi.Fixed.cs
+    - Client.App/Ui/WindowUi.Orbit.cs
+    - Client.App/Ui/WindowUi.Pad.cs
+    - Client.App/Ui/WindowUi.Ring.cs
+    - Client.App/Ui/PanelAction.cs
+    - Client.App.Tests/PrimitiveSizeUiTests.cs
+    - Client.App.Tests/WindowDispatchTests.cs
     - docs/diagnostics.md
     - eng/test-floor.txt
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - Engine.Kernel/**
-    - Engine.Contracts/**
+    - Design.Kernel/**
+    - Design.Contracts/**
 ---
 
 # TASK-0558 — The size of a box or a cylinder, and the checks after its rebuild
@@ -104,7 +104,7 @@ the edit changed in the overlaps.
 - [x] The status line says what the edit changed in the overlaps, after the first check that ended after the edit.
 - [x] The turn of the pad "Turn" starts from the placement in the session (V247).
 - [x] An injection for each rule makes a named test fail.
-- [x] A clean build, `dotnet build 3DEngine.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
+- [x] A clean build, `dotnet build Client.Android`, `dotnet test`, the write-set check and `eng/repo-gates` pass, and
       continuous integration passes (run 49569822773).
 
 ## Decisions

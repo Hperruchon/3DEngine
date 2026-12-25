@@ -10,7 +10,7 @@ amends: ['0207']
 amended-by: []
 affects:
   - eng/judges/**
-enforced-by: Engine.Tests/Pipeline/JudgeToolTests.cs
+enforced-by: Design.Tests/Pipeline/JudgeToolTests.cs
 notes: Phase P0.282, TASK-1200. The owner permitted the three downloads in the go of 2026-12-24.
 ---
 
@@ -43,7 +43,7 @@ one of them has no published checksum.
    `get.js`.
 7. **A judge stays outside each repository**, in the folder that the setting `ENGINE_JUDGE_TOOLS` names. `get.js` refuses a folder
    inside a repository, also behind a link. No program, library or file of a judge is ever committed.
-8. **A judge runs by hand, on the development PC only.** A program in `eng/` starts it; code of `Engine.*` starts no external program
+8. **A judge runs by hand, on the development PC only.** A program in `eng/` starts it; code of `Design.*` starts no external program
    (ADR-0207 item 1). Its numbers go into the repository with the program, the version, the SHA-256, the date, the case and the
    tolerance. The usual tests compare our result with these numbers. No usual test starts a judge, and no test is skipped because
    a judge is absent.

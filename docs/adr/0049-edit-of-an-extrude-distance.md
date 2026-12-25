@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0028', '0037', '0039']
 amended-by: []
 affects:
-  - Engine.Core/Commands/SetExtrudeDistanceCommand.cs
-  - Engine.Core/Commands/SetExtrudeDistanceCommandHandler.cs
-  - Engine.Core/Sketch/SketchRebuild.cs
-  - Engine.Core/Queries/GetBodyInfoQuery.cs
-  - Engine.Core/Queries/GetBodyInfoQueryHandler.cs
-enforced-by: Engine.Tests/Sketch/ExtrudeDistanceTests.cs (TASK-0163 creates it)
+  - Design.Core/Commands/SetExtrudeDistanceCommand.cs
+  - Design.Core/Commands/SetExtrudeDistanceCommandHandler.cs
+  - Design.Core/Sketch/SketchRebuild.cs
+  - Design.Core/Queries/GetBodyInfoQuery.cs
+  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
+enforced-by: Design.Tests/Sketch/ExtrudeDistanceTests.cs (TASK-0163 creates it)
 ---
 
 # ADR-0049 — The edit of the distance of an extrude

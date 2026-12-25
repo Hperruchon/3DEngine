@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0153', '0155', '0158', '0159', '0160', '0161']
 amended-by: ['0169']
 affects:
-  - Engine.Contracts/Drawing/SheetRecord.cs
-  - Engine.Core/Commands/SetSheetViewLinesCommand.cs
-  - Engine.Core/Commands/SetSheetViewLinesCommandHandler.cs
-  - Engine.Core/Drawing/ViewEdges.cs
-  - Engine.Core/Drawing/SheetLayout.cs
-  - Engine.Core/Drawing/SheetSources.cs
-  - Engine.Core/Queries/GetSheetQuery.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Export/SvgExport.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Tests/Drawing/SheetViewTests.cs
-enforced-by: Engine.Tests/Drawing/SheetViewTests.cs
+  - Design.Contracts/Drawing/SheetRecord.cs
+  - Design.Core/Commands/SetSheetViewLinesCommand.cs
+  - Design.Core/Commands/SetSheetViewLinesCommandHandler.cs
+  - Design.Core/Drawing/ViewEdges.cs
+  - Design.Core/Drawing/SheetLayout.cs
+  - Design.Core/Drawing/SheetSources.cs
+  - Design.Core/Queries/GetSheetQuery.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Export/SvgExport.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Core/Export/PdfExport.cs
+  - Design.Tests/Drawing/SheetViewTests.cs
+enforced-by: Design.Tests/Drawing/SheetViewTests.cs
 ---
 
 # ADR-0165 — Each view of a sheet has a flag for its hidden lines and one for its centre lines, the read gives the centre lines, and a whole circle reads as a diameter
@@ -33,7 +33,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0162 records the answers of the owner of 2026-11-18 on the 2D views. Items 11, 12 and 14 of it (D14 A, D15 A and D17 A)
 ask for a flag of the hidden lines of each view, on by default and off for a section; for centre lines and centre marks in
 GetSheet and in the three files, with a flag of each view; and for ⌀ and the diameter of a whole circle. Row R30g of the
-roadmap holds them. ADR-0162 item 17 says that this slice writes the exact shape of its change of `Engine.Contracts`. On
+roadmap holds them. ADR-0162 item 17 says that this slice writes the exact shape of its change of `Design.Contracts`. On
 2026-11-18 the owner ordered "start R30g".
 
 A view of a sheet goes into the events `sheet.created` and `sheet.changed` as its whole record, and a Document rebuilds its
@@ -42,7 +42,7 @@ gives the same views with the default.
 
 ## Decision
 
-1. **The contract (D14 A, D15 A; amends ADR-0153 item 4).** `SheetView` in `Engine.Contracts/Drawing/SheetRecord.cs` gets
+1. **The contract (D14 A, D15 A; amends ADR-0153 item 4).** `SheetView` in `Design.Contracts/Drawing/SheetRecord.cs` gets
    two fields at its end: `bool HiddenLines = true` and `bool CentreLines = true`. Each is true by default, so AddSheetView
    and each log before this record give a view that shows its hidden lines and its centre lines. The events carry the two
    fields as `hiddenLines` and `centreLines` in each view of a sheet. No field is required, no name changes, and no event
@@ -50,7 +50,7 @@ gives the same views with the default.
 2. **The command (D14 A).** SetSheetViewLines takes the sheet, the view and the two flags, all required, and gives a new
    record of the sheet with the two flags of the view and the views in the same order: one step of undo. It refuses a sheet
    that is not live (`E-SHEET-NOT-FOUND`) and a view that the sheet does not have (`E-SHEET-VIEW-NOT-FOUND`), as
-   MoveSheetView does. It lives in `Engine.Core/Commands` (ADR-0016).
+   MoveSheetView does. It lives in `Design.Core/Commands` (ADR-0016).
 3. **The centre lines (D15 A; amends ADR-0155 item 5).** GetSheet gives each view its two flags. A view with `HiddenLines`
    false gives no hidden line. A view with `CentreLines` true also gives its centre lines, of the kind "centre": a cross on
    each whole circle, its diameter along the right and along the up of the view; and the axis of each cylinder and each cone

@@ -9,50 +9,50 @@ superseded-by: []
 amends: ['0044', '0045', '0048']
 amended-by: ['0102', '0127', '0182', '0209', '0222']
 affects:
-  - Engine.Contracts/Geometry/IMeshImportOps.cs
-  - Engine.Core/Commands/ImportStlCommand.cs
-  - Engine.Core/Commands/ImportStlCommandHandler.cs
-  - Engine.Core/Import/StlReader.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Geometry.Manifold/ManifoldGeometryBackend.cs
-  - Engine.Core/Geometry/InProcessMeshBackend.cs
-  - 3DEngine.Vulkan/Window.FileDialog.cs
-  - 3DEngine.App/StlOpening.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine/DesktopDocument.cs
-  - 3DEngine/DesktopSession.cs
-  - 3DEngine.Android/PhoneHost.cs
-  - 3DEngine.App/ISessionHost.cs
-  - 3DEngine.App/LocalSessionHost.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/PhoneFiles.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/PanelAction.cs
+  - Design.Contracts/Geometry/IMeshImportOps.cs
+  - Design.Core/Commands/ImportStlCommand.cs
+  - Design.Core/Commands/ImportStlCommandHandler.cs
+  - Design.Core/Import/StlReader.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Geometry.Manifold/ManifoldGeometryBackend.cs
+  - Design.Core/Geometry/InProcessMeshBackend.cs
+  - Client.Vulkan/Window.FileDialog.cs
+  - Client.App/StlOpening.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.Desktop/DesktopDocument.cs
+  - Client.Desktop/DesktopSession.cs
+  - Client.Android/PhoneHost.cs
+  - Client.App/ISessionHost.cs
+  - Client.App/LocalSessionHost.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/PhoneFiles.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/PanelAction.cs
   - eng/android/check-apk.sh
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http.Server/ServerEngine.cs
-  - Engine.Cli/Cli.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Assets/IAssetSource.cs
-  - Engine.Core/Commands/AddSketchReferenceCommandHandler.cs
-  - Engine.Core/Commands/CreateDatumCommandHandler.cs
-  - Engine.Core/Commands/SubtractCommandHandler.cs
-  - Engine.Core/Commands/TranslateCommandHandler.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Core/Export/StepExport.cs
-  - Engine.Core/Hosting/EngineHosting.cs
-  - Engine.Core/Persistence/DocumentFile.cs
-  - Engine.Core/Queries/GetFaceAtQueryHandler.cs
-  - Engine.Core/Queries/GetFacesQueryHandler.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-enforced-by: Engine.Tests/Import/StlImportTests.cs (TASK-0258 creates it)
+  - Design.Api.Http/DesignHost.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http.Server/ServerDesign.cs
+  - Design.Cli/Cli.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Assets/IAssetSource.cs
+  - Design.Core/Commands/AddSketchReferenceCommandHandler.cs
+  - Design.Core/Commands/CreateDatumCommandHandler.cs
+  - Design.Core/Commands/SubtractCommandHandler.cs
+  - Design.Core/Commands/TranslateCommandHandler.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Core/Export/StepExport.cs
+  - Design.Core/Hosting/DesignHosting.cs
+  - Design.Core/Persistence/DocumentFile.cs
+  - Design.Core/Queries/GetFaceAtQueryHandler.cs
+  - Design.Core/Queries/GetFacesQueryHandler.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+enforced-by: Design.Tests/Import/StlImportTests.cs (TASK-0258 creates it)
 ---
 
 # ADR-0083 — An STL file opens as a mesh body of a new part, through one import command
@@ -148,7 +148,7 @@ So the handler of the import reads the bytes of its asset.
    recent files, in the theme of ADR-0078. The rows P9c and P9d give it; its layout can change in a later slice of the
    redesign. A start of the desktop with the setting `file` opens that file and shows no home screen (the owner,
    2026-11-08, TASK-0290).
-8. **The contract.** `Engine.Contracts/Geometry/IMeshImportOps.cs` is new: a capability of a backend that stores the
+8. **The contract.** `Design.Contracts/Geometry/IMeshImportOps.cs` is new: a capability of a backend that stores the
    triangles of a mesh under a handle and gives them back in `Tessellate` with the exact values of the floats. The
    event of a new body is `body.created`, with the kind `Mesh`; no event kind is new.
 
@@ -200,7 +200,7 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
 - 2026-11-07 · TASK-0271 · D6: the home screen gives the scene no sample and no key, and no gizmo shows behind it; a
   refusal of an open from a recent row and a dialog that fails give a message there (findings V127, V130 and V131 of the
   codebase review of 2026-11-07 (b)). Item 4: a mesh body shows no gizmo and no Move on its ring; the affects field names
-  3DEngine.App/Ui/DesktopUi.Ring.cs.
+  Client.App/Ui/WindowUi.Ring.cs.
 - 2026-11-07 · TASK-0272 · Item 3: a text file whose name is not UTF-8 gives `E-STL-SYNTAX`, and a cut binary file of fewer
   than 84 bytes gives `E-STL-TRUNCATED` (finding E178 of the codebase review of 2026-11-07 (b)); each was a refusal
   before and stays one. D3: the client refuses a file of more than 84 + 512 times the limit of triangles bytes with
@@ -226,4 +226,4 @@ desktop row P9c, the phone row P9d, and the test sheet P9e.
 - 2026-12-06 · TASK-0532 · ADR-0222 item 1: the control "Home" of the desktop part of TASK-0259 says "Start", and the home
   screen that it opens has "Back to the document" (phase R48).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

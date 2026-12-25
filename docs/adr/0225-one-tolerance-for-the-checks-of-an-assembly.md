@@ -9,11 +9,11 @@ superseded-by: []
 amends: ['0182']
 amended-by: ['0226']
 affects:
-  - Engine.Core/Exact/LengthTolerance.cs
-  - Engine.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Engine.Tests/Queries/LengthToleranceTests.cs
-  - Engine.Tests/Http/PoseSequenceTests.cs
-enforced-by: Engine.Tests/Queries/LengthToleranceTests.cs
+  - Design.Core/Exact/LengthTolerance.cs
+  - Design.Core/Queries/CheckInterferenceQueryHandler.cs
+  - Design.Tests/Queries/LengthToleranceTests.cs
+  - Design.Tests/Http/PoseSequenceTests.cs
+enforced-by: Design.Tests/Queries/LengthToleranceTests.cs
 notes: K33. ADR-0213 items 5 and 6 and G7 A of 2026-12-06 give the row; the owner chose the value and the rule of a mesh pair on 2026-12-08.
 ---
 
@@ -51,7 +51,7 @@ the facets of their curves, and not from the rounding of a turn. The exact inter
 
 ## Decision
 
-1. **The global length value.** `LengthTolerance.Length` in `Engine.Core/Exact` is 0.01 mm (the owner, 2026-12-08). It is
+1. **The global length value.** `LengthTolerance.Length` in `Design.Core/Exact` is 0.01 mm (the owner, 2026-12-08). It is
    the default gap of a contact of `CheckTravel` (ADR-0195 item 1). The rounding of a placement moves a point by about
    1e-13 mm, and the joined overlaps of the SIXpack have a mean thickness of at most 0.0056 mm, so both are below the value.
    A 3D printer works to about 0.1 mm, so the value is below each gap that a print can make. `HoleTool.Tolerance`

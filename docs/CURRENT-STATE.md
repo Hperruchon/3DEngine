@@ -11,17 +11,17 @@ The owner asked on 2026-12-19 why the pipeline takes so long, and took Q1 A on 2
 **What changed.** Off Linux, the step "Test" of the job "Gate" runs `dotnet test` with the filter
 `FullyQualifiedName!~.Governance.&Systems!=Linux`, so the runners of Windows and macOS skip the gates of the repository and
 eight members with the trait `Systems` = `Linux`: seven tests of the engine of 30 to 64 seconds each, and the registry gate of
-the diagnostic codes. `Engine.Tests/OneSystem.cs` lists the members, and `OneSystemListTests` compares the list with the traits
+the diagnostic codes. `Design.Tests/OneSystem.cs` lists the members, and `OneSystemListTests` compares the list with the traits
 and reads the filter in `ci.yml`. `TestStepTests` now permits the one use of the system in the step, for the filter. The test
-floor gives 1799 for `Engine.Tests` off Linux and 2464 on Linux. ADR-0275 item 4: after a merge, a session does not wait for
+floor gives 1799 for `Design.Tests` off Linux and 2464 on Linux. ADR-0275 item 4: after a merge, a session does not wait for
 the run on `main` when `main` did not change during the task, and reads that run before its next merge.
 
 **Proof.** With a trait removed, or with the filter removed from `ci.yml`, both tests of `OneSystemListTests` failed. A local
-run of `Engine.Tests` with the filter took 56 seconds, against 95 seconds with no filter. A local run on Windows passed each test
+run of `Design.Tests` with the filter took 56 seconds, against 95 seconds with no filter. A local run on Windows passed each test
 of the solution, and a clean build gave 0 warnings. The run of the branch gives the times of the jobs, in the next entry.
 
-New tests: 2. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`), on Linux. Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium
+New tests: 2. The test list holds 4086 (2464 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`), on Linux. Open entries: 9 of 15. New diagnostic codes: none. Open findings: 0 critical, 1 high, 6 medium
 and 20 low. The failed runs since the entry v0.597: none. Run 50554390616 of the branch of P0.246 (`8982ae89`) passed at
 attempt 1; TASK-0613 gets a line. The run of its merge `6ef081bc` on `main` follows in the next entry.
 
@@ -42,8 +42,8 @@ records the answers, and R-0028 and R-0033 get a progress line.
 **Proof.** `CodebaseReviewGateTests`, `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: no probe of the
 window ran.
 
-New tests: 0. The test list holds 4086 (2464 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 6 medium and 19 low.
+New tests: 0. The test list holds 4086 (2464 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 6 medium and 19 low.
 The failed runs since the entry v0.598: none. Run 50557720674 of the merge `6ef081bc` of P0.246 on `main` and run 50558492655 of
 the branch of P0.247 (`3733614e`) passed at attempt 1; TASK-0614 gets a line. The run of the merge `70728a98` on `main` follows in
 the next entry.
@@ -72,8 +72,8 @@ the body away). Two injections failed the tests: the long part run inside the se
 change. A clean build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: no test
 times a check on the lamp support case with a command in parallel.
 
-New tests: 10. The test list holds 4096 (2474 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 5 medium and 19 low
+New tests: 10. The test list holds 4096 (2474 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 5 medium and 19 low
 (E275 is fixed). The failed runs since the entry v0.599: none. Run 50559738980 of the branch of the review (`0ff8c67d`), run
 50559146163 of the merge `70728a98` of P0.247 and run 50560406271 of the merge `c60be715` of the review on `main` passed at
 attempt 1; TASK-0615 gets a line.
@@ -83,7 +83,7 @@ attempt 1; TASK-0615 gets a line.
 Finding E21 of the codebase review of 2026-10-04 (R-0033): a handler makes its solids in the backend before the commit. When
 the handler then failed, the Document did not change, but the backend kept the solids, and the same command was refused with
 `E-GEOM-NATIVE-OP`. The owner chose on 2026-12-20 (answer Q3 A) a release method on `IGeometryBackend`, with an ADR; the answer
-approves the change of the public shape of `Engine.Contracts`. ADR-0277 records it.
+approves the change of the public shape of `Design.Contracts`. ADR-0277 records it.
 
 `IGeometryBackend.Release(BodyHandle)` frees the solid or the mesh under a handle; a handle that the backend does not hold
 changes nothing, and the method must not throw. The native, the managed and the null backend implement it, and so does each
@@ -94,14 +94,14 @@ the solids stay. The log, the events and the replay do not change.
 
 **Proof.** `ReleaseOnFailureTests` (five tests): a rejected command and a handler that throws leave no solid in the backend; a
 command that commits keeps its solid; the native backend frees a solid and takes its handle again; the view records each of the
-six interfaces of `Engine.Contracts.Geometry` with an operation that makes a solid. Three injections failed the tests: the
+six interfaces of `Design.Contracts.Geometry` with an operation that makes a solid. Three injections failed the tests: the
 handler given the backend of the bus (both tests of a failure), one interface out of the list of the view (the test of the
 list), and a native release that frees nothing (the test of the native backend). A clean build gives 0 warnings; `dotnet test`,
 the write-set check and `eng/repo-gates` pass. Not verified: no test runs a native boolean that fails after it made its placed
 operands.
 
-New tests: 5. The test list holds 4101 (2479 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 4 medium and 19 low
+New tests: 5. The test list holds 4101 (2479 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 4 medium and 19 low
 (E21 is fixed). The failed runs since the entry v0.600: none. Run 50561490193 of the branch of P0.248 (`43b73a20`) passed at
 attempt 1; TASK-0616 gets a line. The run of the merge `c37e437a` on `main` follows in the next entry.
 
@@ -111,7 +111,7 @@ Finding E13 of the codebase review of 2026-09-30 (R-0028): `QueryResult<T>.Resul
 `Aabb`, `T?` in an open generic type is `T` itself, so a failed `GetBoundingBox` gave a box of zeros with the error, and the
 compiler did not make the caller check it. The owner chose on 2026-12-20 (answer Q4 A) that `QueryResult` gives no value when
 it has an error, so the compiler makes each caller check; the answer approves the change of the public shape of
-`Engine.Contracts`. ADR-0278 records it.
+`Design.Contracts`. ADR-0278 records it.
 
 `QueryResult<T>` has the constraint `where T : class`, and so have `QueryBus.Query`, `QueryBus.Begin`, `DocumentSession.Query`
 and `JsonRenderer.WriteQueryResult`. A caller of a query with a result of a value type asks for `object` and reads the value
@@ -125,8 +125,8 @@ the shape). `A_Result_Of_Another_Type_Gives_E_QRY_RESULT_TYPE` now asks for a `T
 build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` pass. Not verified: a client of the surface
 library outside this repository that reads a box through `Query<Aabb>` does not compile now; no such client is known.
 
-New tests: 2. The test list holds 4103 (2481 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 3 medium and 19 low
+New tests: 2. The test list holds 4103 (2481 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 3 medium and 19 low
 (E13 is fixed). The failed runs since the entry v0.601: none. Run 50562176498 of the merge `c37e437a` of P0.248 on `main` and run
 50562359593 of the branch of P0.249 (`01b9019e`) passed at attempt 1; TASK-0617 gets a line. The run of the merge `4e8d1a3e` on
 `main` follows in the next entry.
@@ -136,9 +136,9 @@ New tests: 2. The test list holds 4103 (2481 in `Engine.Tests`, 405 in `3DEngine
 Finding E19 of the codebase review of 2026-10-04 (R-0033): `DocumentSession.Read` gave the live Document and the writable event
 sink, and `ReadGeometry` gave the live Document too. A reference that left the section was a reader with no lock, and a
 function could append an event. The owner chose on 2026-12-20 (answer Q5 A) that a read of the session gets a read-only view of
-the Document; the answer approves the change of the public shape of `Engine.Contracts`. ADR-0279 records it.
+the Document; the answer approves the change of the public shape of `Design.Contracts`. ADR-0279 records it.
 
-`IDocumentView` in `Engine.Contracts` holds the members of the Document that a reader can see, and `Document` implements it.
+`IDocumentView` in `Design.Contracts` holds the members of the Document that a reader can see, and `Document` implements it.
 `IEventLog` holds `Snapshot` and `Count`, and `IEventSink` extends it with `Append`. `Read` takes a
 `Func<IDocumentView, IEventLog, T>`, and `ReadGeometry` a `Func<IDocumentView, IGeometryBackend, T>`. For each call the session
 gives a new `SectionView` and closes it when the section ends: after that, each member, each collection that it gave, each
@@ -156,8 +156,8 @@ build gives 0 warnings; `dotnet test`, the write-set check and `eng/repo-gates` 
 manual session; its reads of the session copy their values, and the window tests pass. `ReadGeometry` still gives the live
 backend (ADR-0279, Consequences).
 
-New tests: 4. The test list holds 4107 (2485 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 2 medium and 19 low
+New tests: 4. The test list holds 4107 (2485 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 2 medium and 19 low
 (E19 is fixed). The failed runs since the entry v0.602: none. Run 50563144761 of the merge `4e8d1a3e` of P0.249 on `main` and run
 50563567951 of the branch of P0.250 (`26442d7f`) passed at attempt 1; TASK-0618 gets a line. The run of the merge `15d16b0b` on
 `main` follows in the next entry.
@@ -168,7 +168,7 @@ Finding T37 of the codebase review of 2026-10-11 was open in part since TASK-006
 the steps of the workflow that build and run the judge of the write set had no test. A review agent turned the failure into a
 skip in `eng/write-set-check/Judge.cs`, and each test of the judge passed. The judge and the workflow do not change.
 
-**Proof.** `WriteSetJudgeTests` gets three tests: a failed read of a changed file under `Engine.Tests/` is a failure, by
+**Proof.** `WriteSetJudgeTests` gets three tests: a failed read of a changed file under `Design.Tests/` is a failure, by
 `ls-tree` and by `show`; the workflow builds the judge from `origin/main` or from the tip of `main` before the push, runs it with
 `--range "$PUSH_BEFORE" --strict` on `main` and `--merge-base origin/main` on a branch, and exits with its code. Two injections
 failed the tests: the skip of the review in `Judge.cs` (both cases of the failed read), and `--strict` out of the step of `main`
@@ -176,8 +176,8 @@ failed the tests: the skip of the review in `Judge.cs` (both cases of the failed
 verified: the test of the steps reads the text of the workflow; it does not run the workflow. The part of finding T32 on `main`
 stays.
 
-New tests: 3, on Linux only, as each test of the governance (ADR-0275). The test list holds 4110 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 1 medium and 19 low
+New tests: 3, on Linux only, as each test of the governance (ADR-0275). The test list holds 4110 (2488 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 1 high, 1 medium and 19 low
 (T37 is fixed). The failed runs since the entry v0.603: none. Run 50564248074 of the merge `15d16b0b` of P0.250 on `main` and run
 50564642866 of the branch of P0.251 (`872069ff`) passed at attempt 1; TASK-0619 gets a line. Run 50565690680 of this branch (`b851cff7`) failed in the count
 of the tests on Windows and macOS: the floor gave 1823 off Linux, and the new tests run on Linux only; the floor gives 1820
@@ -200,8 +200,8 @@ started yet. No run crashed or lost its process, and a screenshot after a relaun
 V143 (the race between the check of the turn and a new create) gave no crash in the same runs, and stays open as a window that no
 run showed. Not verified: the emulator of the pipeline did not run the loop.
 
-New tests: 0. The test list holds 4110 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1214 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 19 low
+New tests: 0. The test list holds 4110 (2488 in `Design.Tests`, 405 in `Client.Core.Tests`, 1214 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 8 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 19 low
 (V141 is fixed). The failed runs since the entry v0.604: run 50565690680 of the branch of P0.252, which the entry v0.604 names.
 Run 50565386813 of the merge `e7e00119` of P0.251 and run 50567085537 of the merge `db58a5ec` of P0.252 on `main`, and run
 50566424377 of the branch of P0.252 (`e6ce19b5`), passed at attempt 1; TASK-0620 gets a line.
@@ -230,16 +230,16 @@ branch of P0.253 (`0e825261`) and run 50611184659 of the merge `4123e328` on `ma
 
 ## v0.607 — The build output of the desktop holds no native file of a 32-bit runtime (P0.255, TASK-0623)
 
-Finding V88 of the codebase review of 2026-11-06 (low): `3DEngine/bin/Debug/net10.0/runtimes/` held `win-x86`, `linux-x86`,
+Finding V88 of the codebase review of 2026-11-06 (low): `Client.Desktop/bin/Debug/net10.0/runtimes/` held `win-x86`, `linux-x86`,
 `android-x86`, `android-arm` and `linux-arm`, from the packages of SDL and of Dear ImGui. CLAUDE.md, determinism rule 5: no program
 ships a file of 32-bit x86. The owner asked on 2026-12-20 for the findings of a desktop package.
 
 `Directory.Build.targets` (new) removes the folders of `win-x86`, `linux-x86`, `android-x86`, `android-arm`, `linux-arm` and
 `win-arm` from `runtimes/` of each output after the build, also a folder that an earlier build left. A filter of the copied items
-needs an item kind that no gate reads, so the target removes folders. `3DEngine.ImageTests/BuildOutputRuntimeTests.cs` (new, 2
+needs an item kind that no gate reads, so the target removes folders. `Client.App.Tests/BuildOutputRuntimeTests.cs` (new, 2
 rows) reads the output of the test project and of the desktop: no such folder, and `win-x64` present.
 
-**Proof.** With an empty `Directory.Build.targets`, both rows failed; with the file, both passed. A clean build of `3DEngine` gives
+**Proof.** With an empty `Directory.Build.targets`, both rows failed; with the file, both passed. A clean build of `Client.Desktop` gives
 `android-arm64`, `android-x64`, `ios`, `linux-arm64`, `linux-x64`, `osx`, `osx-arm64`, `osx-x64`, `win-arm64` and `win-x64`. V88 is
 fixed. A desktop package (`dotnet publish`) does not exist yet.
 
@@ -247,8 +247,8 @@ fixed. A desktop package (`dotnet publish`) does not exist yet.
 "Face on face" and "Fix here" came into view (R50, v0.561). The arrow of a face and the dialog of "Export STEP..." still have no
 run.
 
-New tests: 2. The test list holds 4112 (2488 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1216 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 16 low
+New tests: 2. The test list holds 4112 (2488 in `Design.Tests`, 405 in `Client.Core.Tests`, 1216 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 9 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 16 low
 (V88 is fixed). No run failed since the entry v0.606: run 50618758996 of the branch of P0.254 (`83e26bde`) passed at attempt 1;
 TASK-0622 gets a line.
 
@@ -257,7 +257,7 @@ TASK-0622 gets a line.
 On 2026-12-20 the session put thirteen questions to the owner, one for each open finding that needs a choice, and the owner
 answered "tout a" (all A). `tasks/TASK-0624-the-answers-on-the-open-findings.md` lists each answer. In order of work: the tests of
 V84, V246, T209 and T207 (answer 11); T32 (1); E84 (2); E262 (7); V242 (8); E24 part 2 (3); C1 (4), whose removal of `IBRepOps` and
-`IFeatureIdMap` from `Engine.Contracts` the owner approved with an ADR; T143 (5); and the measures of P1 (6) and V15 (9).
+`IFeatureIdMap` from `Design.Contracts` the owner approved with an ADR; T143 (5); and the measures of P1 (6) and V15 (9).
 
 Question 1 named by error the part of T32 that TASK-0057 fixed: a branch is judged from its merge base with `main`. The open part
 is on `main`, where the job judges the commits of the push only; its correction judges each commit after the last commit of
@@ -292,7 +292,7 @@ and the host keeps one call of each, as for the screws of R51 that the review of
   item 6). Injection: a different text of `E-HOLE-FACE-NOT-FOUND`; the test failed.
 - `WindowDispatchTests.The_Pad_Of_The_Angle_Keeps_Its_Text_When_The_Limit_Refuses_It`: a pivot with limits of a quarter turn each
   way; 135 degrees is refused with `E-JOINT-LIMIT`, and the pad stays open with "135" and the reason; 45 degrees closes the pad and
-  logs one SetJointValue. `DesktopUi.OpenTurnPad` is internal now for the test. Injection: the dispatch closed the pad after each
+  logs one SetJointValue. `WindowUi.OpenTurnPad` is internal now for the test. Injection: the dispatch closed the pad after each
   send; the test failed.
 - "No gizmo on a body that a joint holds" is replaced: ADR-0240 (R38b1) gives a held body the joint gizmo, and
   `JointGizmoTests.The_Host_Choices_Of_The_Gizmo_And_Of_The_Ring` holds the choice.
@@ -300,14 +300,14 @@ and the host keeps one call of each, as for the screws of R51 that the review of
   gives no turn is refused at its own command. The session found no sequence of commands that reaches the branch, so it stays a
   defence. **[Inferred]**
 
-**T207, fixed.** A host in the environment Development has no limit for the subscribe frame (`EngineSurface`, History line of
+**T207, fixed.** A host in the environment Development has no limit for the subscribe frame (`DesignSurface`, History line of
 ADR-0005). The test factory `WebApplicationFactory<Program>` gives each host that environment; a program in the environment
-Production keeps 30 s, and the Kestrel test of the limit sets 200 ms. A module initializer in `Engine.Tests` was the first form; the
+Production keeps 30 s, and the Kestrel test of the limit sets 200 ms. A module initializer in `Design.Tests` was the first form; the
 write-set judge refuses it (finding T31), so the rule went into the surface. `TestHostSubscribeLimitTests` holds both sides.
 Injection: the old registration; two of the four tests failed.
 
-New tests: 7. The test list holds 4119 (2493 in `Engine.Tests`, 405 in `3DEngine.Tests`, 1218 in `3DEngine.ImageTests`, 3 in
-`3DEngine.VisionTests`). Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 10 low.
+New tests: 7. The test list holds 4119 (2493 in `Design.Tests`, 405 in `Client.Core.Tests`, 1218 in `Client.App.Tests`, 3 in
+`Client.OpenCv.Tests`). Open entries: 7 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 1 medium and 10 low.
 No run failed since the entry v0.608: run 50620731176 of the branch of P0.256 (`2dbc4900`) and run 50620565598 of the merge
 `4298815c` on `main` passed at attempt 1; TASK-0624 gets a line.
 
@@ -357,40 +357,40 @@ printed the base of its range, `27221833`, the newest commit whose job of the wr
 ## v0.612 — The session owns its command bus, and the Document holds it with no static table (P0.260, TASK-0628)
 
 Finding E24 part 2 of the codebase review of 2026-10-04 (R-0033), answer 3 of the owner (TASK-0624): A. A static table of
-`CommandBus` held the bus of each Document, and the public `EngineKit.CreateCommandBus` threw when a session existed (ADR-0281).
+`CommandBus` held the bus of each Document, and the public `DesignKit.CreateCommandBus` threw when a session existed (ADR-0281).
 
 - The Document holds its bus: `Document.Claim` gives the Document to the first bus and refuses each later bus, and `Document.Bus`
-  gives it. Both are internal, so the public shape of `Engine.Contracts` does not change. The type is `object`, because
-  `Engine.Contracts` does not reference `Engine.Core`.
+  gives it. Both are internal, so the public shape of `Design.Contracts` does not change. The type is `object`, because
+  `Design.Contracts` does not reference `Design.Core`.
 - The static table is gone. `CommandBus.PlacedBy`, which the feature list reads (ADR-0193 item 9), reads the bus of the Document.
-- The constructors of `CommandBus` and `EngineKit.CreateCommandBus` are internal. Only `Engine.Core` and `Engine.Tests` made a
+- The constructors of `CommandBus` and `DesignKit.CreateCommandBus` are internal. Only `Design.Core` and `Design.Tests` made a
   bus; a host gets the bus through its `DocumentSession`.
 - The rule of E10 stays: a Document has one bus for its whole life.
 
-`EngineHostingTests.Only_The_Engine_Makes_A_Command_Bus_And_The_Document_Holds_It` holds the three points. Injection: the old
-`CommandBus` and `EngineHosting`; the test failed. R-0033 closes: each finding of it is corrected or accepted.
+`DesignHostingTests.Only_The_Engine_Makes_A_Command_Bus_And_The_Document_Holds_It` holds the three points. Injection: the old
+`CommandBus` and `DesignHosting`; the test failed. R-0033 closes: each finding of it is corrected or accepted.
 
-New tests: 1. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings:
+New tests: 1. The test list holds 4120 (2494 in `Design.Tests`). Open entries: 6 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 7 low. No run failed since the entry v0.611: run 50623871119 of the branch of P0.259 (`ba8ab4cd`)
 and run 50623559292 of the merge `09bd9f76` on `main` passed at attempt 1; TASK-0627 gets a line. Two earlier pushes of that
 branch were replaced by a force push: `1b35c717` was refused by the local judge after its commit (a chain with no pipefail), and its
 run was cancelled before it ended.
 
-## v0.613 — The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts (P0.261, TASK-0629)
+## v0.613 — The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts (P0.261, TASK-0629)
 
 Finding C1 of the codebase review of 2026-09-23 (R-0027), answer 4 of the owner (TASK-0624): A, with an ADR. The owner approved
-this change of the public shape of `Engine.Contracts` (ADR-0282).
+this change of the public shape of `Design.Contracts` (ADR-0282).
 
-- `Engine.Contracts/Geometry/IBRepOps.cs` and `Engine.Contracts/Geometry/IFeatureIdMap.cs` are gone. They were empty interfaces
+- `Design.Contracts/Geometry/IBRepOps.cs` and `Design.Contracts/Geometry/IFeatureIdMap.cs` are gone. They were empty interfaces
   that no backend implemented and no handler asked for. No command, event or saved document named them.
 - The three tests that asked a backend for them and got null are gone: two in `InProcessMeshBackendTests` and one in
   `ManifoldGeometryBackendTests`.
 - `InProcessMeshBackendTests.No_Public_Interface_Of_The_Contracts_Is_An_Empty_Marker` refuses a public interface of
-  `Engine.Contracts` with no member. Injection: `IBRepOps` back; the test failed and named it.
+  `Design.Contracts` with no member. Injection: `IBRepOps` back; the test failed and named it.
 - ADR-0001 item 2 and ADR-0012 name the two markers as removed, with a History line. The glossary and `docs/INDEX.md` no longer
   name them. The flags `BRep` and `FaceIds` of `BackendCapabilities` stay (ADR-0282 item 3).
 
-New tests: 1, and 3 removed. The test list holds 4118 (2492 in `Engine.Tests`). Open entries: 6 of 15. New diagnostic codes: 0.
+New tests: 1, and 3 removed. The test list holds 4118 (2492 in `Design.Tests`). Open entries: 6 of 15. New diagnostic codes: 0.
 Open findings: 0 critical, 0 high, 0 medium and 6 low. No run failed since the entry v0.612: run 50624841121 of the branch of
 P0.260 (`de7fdf38`) and run 50624553345 of the merge `34dda2ee` on `main` passed at attempt 1; TASK-0628 gets a line.
 
@@ -399,7 +399,7 @@ P0.260 (`de7fdf38`) and run 50624553345 of the merge `34dda2ee` on `main` passed
 Finding E262 of the codebase review of 2026-11-29 (R-0089), answer 7 of the owner (TASK-0624): A. A round pin in a through hole
 needed 5,458,464 tests of the sweeps of `CheckAssemblyOrder`, and the order was refused with `E-CHECK-WORK-LIMIT` (ADR-0283).
 
-- `Engine.Core/Queries/PrismPassage.cs` finds a prism: a convex solid whose faces are parallel or perpendicular to one axis and
+- `Design.Core/Queries/PrismPassage.cs` finds a prism: a convex solid whose faces are parallel or perpendicular to one axis and
   whose vertices are on its two ends. A cylinder is a prism along its axis; a box is a prism along x.
 - Before the sweeps, each pair of a prism and another body gets the rule of a passage. When the section of the prism, extended
   along its axis over both bodies, shares no volume with the other body, that body never stops the prism along the axis, and it
@@ -411,7 +411,7 @@ The pin of radius 2.5 of E262 now gets a complete order: the plate leaves up, an
 stuck at 0, because its facets go past the facets of the hole. Three tests replace the test of the refusal. Injections: the rule
 off (the pin test failed with the refusal), and the distances of a stuck part not computed (the peg test failed). R-0089 closes.
 
-New tests: 3, and 1 removed. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 5 of 15. New diagnostic codes: 0.
+New tests: 3, and 1 removed. The test list holds 4120 (2494 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0.
 Open findings: 0 critical, 0 high, 0 medium and 5 low. No run failed since the entry v0.613: run 50625986591 of the branch of
 P0.261 (`0260e471`) and run 50625696802 of the merge `9b33930a` on `main` passed at attempt 1; TASK-0629 gets a line.
 
@@ -427,7 +427,7 @@ snapshot out of the lock of the broadcaster only if the pause is long.
 - The pause is short against a frame of 16 ms, so `EventBroadcaster.AttachAndPrime` does not change. R-0027 closes: E5, E6, E12,
   V4, T2 and C1 are fixed, and P1 is measured and accepted.
 
-New tests: 0. The test list holds 4120 (2494 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4120 (2494 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 4 low. No run failed since the entry v0.614: run 50627191595 of the branch of P0.262
 (`abc6ae3b`) and run 50626685830 of the merge `6fd9cfd0` on `main` passed at attempt 1; TASK-0630 gets a line.
 
@@ -449,28 +449,28 @@ the device with a staging copy (ADR-0284).
 (the start did not stop); each test failed. V15 is closed as answered; the wait for an idle device at each consumed body, one
 allocation for each buffer and the frames with no limit stay, because the measure shows no need now.
 
-New tests: 2. The test list holds 4122 (1220 in `3DEngine.ImageTests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
+New tests: 2. The test list holds 4122 (1220 in `Client.App.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 3 low. No run failed since the entry v0.615: run 50628319859 of the branch of P0.263
 (`560ada9e`) and run 50628006813 of the merge `6a1ae168` on `main` passed at attempt 1; TASK-0631 gets a line.
 
 ## v0.617 — A gate follows each value that becomes a diagnostic code back to a registered code (P0.265, TASK-0633)
 
 Finding T143 of the codebase review of 2026-12-13. Answer 5 of 2026-12-20 first recorded A (a type for a code); the owner then
-chose B on 2026-12-20: keep the string, and add a semantic gate (ADR-0285). `Engine.Contracts` does not change.
+chose B on 2026-12-20: keep the string, and add a semantic gate (ADR-0285). `Design.Contracts` does not change.
 
 - `CodeFlow` starts at each property or field of type string whose name ends in `Code` in the Engine projects, and goes back
   through each argument, assignment, initializer, return, conditional, `??`, `?.` and switch. Each value at the end must be a
   registered code or null. The gate reads 563 values and finds 0, and it fails below 400 values.
-- `DiagnosticsRegistryGateTests.Each_Value_That_Becomes_A_Code_Is_A_Registered_Code` runs in `Engine.Tests` and in `repo-gates`.
-- `ConstantStrings` kept the mark of a project in work after its compilation, so `Engine.Core` did not get `Engine.Contracts`
-  when `Engine.Api.Http` came first, and its names did not bind. The first run of the walk read 174 values for that reason. The
+- `DiagnosticsRegistryGateTests.Each_Value_That_Becomes_A_Code_Is_A_Registered_Code` runs in `Design.Tests` and in `repo-gates`.
+- `ConstantStrings` kept the mark of a project in work after its compilation, so `Design.Core` did not get `Design.Contracts`
+  when `Design.Api.Http` came first, and its names did not bind. The first run of the walk read 174 values for that reason. The
   mark now goes; each gate that reads `ConstantStrings` passes.
 
 Injection: `DiagnosticCodes.GeomInvalidParam.Replace("PARAM", "PARAMS", ...)` in `CreateBoxCommandHandler` failed the new gate
 and passed the gate of the parts of a code. `CodeFlowTests` holds 5 forms that pass and 8 forms of T143 that each give one
 finding. T143 is closed.
 
-New tests: 14. The test list holds 4136 (2508 in `Engine.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
+New tests: 14. The test list holds 4136 (2508 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.616: run 50630186272 of the branch of P0.264
 (`aff3989f`) and run 50630888156 of the merge `09b86d74` on `main` passed at attempt 1; TASK-0632 gets a line.
 
@@ -481,7 +481,7 @@ which amends ADR-0265 item 2).
 
 - At the commit of a `MakeIndependent`, the bus records the sketches and the frames of the datums of the Document, with the
   place of the entry in the log as the key, as it records the placements of a step. The type `FrozenState` is internal to
-  `Engine.Core`; `Engine.Contracts` does not change.
+  `Design.Core`; `Design.Contracts` does not change.
 - The feature list keeps the state of each such step, and `FeatureGraph.Frozen` gives it. The owned kernel builds the frozen body
   with the sketch of each extrude and the frame of each datum of that state.
 - Before the change, two moves of the points of the sketch of the source after the step gave a kernel box of 100 to 120 and a
@@ -489,7 +489,7 @@ which amends ADR-0265 item 2).
 
 Injection: the feature list did not keep the state; the new test failed. R-0103 is closed.
 
-New tests: 1. The test list holds 4137 (2509 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+New tests: 1. The test list holds 4137 (2509 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.617: run 50679036270 of the branch of P0.265
 (`cb0199da`) and run 50679910208 of the merge `db1399e7` on `main` passed at attempt 1; TASK-0633 gets a line.
 
@@ -499,7 +499,7 @@ The roadmap order has no row; this task takes the open register entry R-0053, wh
 (ADR-0287, which amends ADR-0060 items 2 and 7).
 
 - The vocabulary gets `volume` (`UnitKinds.Volume`), a volume in the cube of the length unit of the document. This is the change
-  of `Engine.Contracts` that the answer of the owner covers.
+  of `Design.Contracts` that the answer of the owner covers.
 - 19 numbers and integers of 10 handlers declare a unit: `CalibrateImage.scale`, the six fields of `GetBoundingBox`,
   `GetBodyInfo.distance`, `GetDistance.distance`, `GetTessellation.vertexCount` and `triangleCount`, `GetSketch.freedom`,
   `CheckPrintMeasures.contacts`, `GetMassProperties.volume`, `GetAngle.cosine` and `sine`, and `GetSheet.width` and `height`.
@@ -508,7 +508,7 @@ The roadmap order has no row; this task takes the open register entry R-0053, wh
 
 Injection: `GetDistance.distance` with no unit failed the new gate. R-0053 is closed.
 
-New tests: 1. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 2 of 15. New diagnostic codes: 0. Open findings:
+New tests: 1. The test list holds 4138 (2510 in `Design.Tests`). Open entries: 2 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.618, run 50681502716 of the branch of P0.266 (`80678e16`) failed at
 attempt 1: the upload of the artifact of the determinism hash of the macOS gate timed out; attempt 2 passed. TASK-0634 gets a
 line.
@@ -518,11 +518,11 @@ line.
 The owner asked for R-0100 on 2026-12-21. The Release build of v0.619 ran with a proposal from `POST /proposals`. With full
 control of the screen, computer use tapped Reject three times: the reasons opened, closed and opened again. A tap on "Wrong value"
 rejected the proposal, and the server recorded the reason `wrong-value`. The background clicks of computer use do not reach the
-window, which takes real input only. `DesktopUi.Proposal.cs` has no change since the run of R45 of 2026-12-17, so the cause is
+window, which takes real input only. `WindowUi.Proposal.cs` has no change since the run of R45 of 2026-12-17, so the cause is
 not found; a click that arrives two times opens and closes the list, which fits what the run saw. The owner accepted the close
 as not reproduced. No code changes.
 
-New tests: 0. The test list holds 4138 (2510 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4138 (2510 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.619: run 50683178170 of the branch of P0.267
 (`a3dcf954`) and run 50683888671 of the merge `a16d3a27` on `main` passed at attempt 1; TASK-0635 gets a line.
 
@@ -537,7 +537,7 @@ SDL holds the session while the activity is paused, so the pause of the activity
 passed: Save as, Save, the write at the pause and in the background, and Open project with the saved document. The session ran
 the phone by adb with the owner's permission of the day. R-0056 closes.
 
-New tests: 10. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+New tests: 10. The test list holds 4148 (2510 in `Design.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. No run failed since the entry v0.620: run 50791619958 of the branch of P0.268
 (`3e1c425f`) and run 50792744369 of the merge `b489d78b` on `main` passed at attempt 1; TASK-0636 gets a line. Run 50800932662 of this branch (`0ae9db83`) failed: two tests of
 `PhoneLifecycleTests` read the old text of `OnPause` and of the end of the session. The end keeps its pinned form, and the test
@@ -554,13 +554,13 @@ The owner approved the first step of the review of the documents on 2026-12-22. 
 - `.ignore` keeps the tasks, the reviews, the archive and the history map out of a search with ripgrep. A search that names one
   of these folders reads it.
 - The false sentences that the review of the documents found are corrected in 13 files, for example the five jobs of `ci.yml` and
-  the folder `3DEngine.App/Ui/`. The charter does not change: one sentence about `Engine.Api.Http` waits for the owner.
+  the folder `Client.App/Ui/`. The charter does not change: one sentence about `Design.Api.Http` waits for the owner.
 
 Three known faults of the checks are now on the page of the owner, and no code corrects them yet: the check of the gap skips two
 bodies that touch and passes, the check of a screw passes a very short engagement, and the checks of a screw and of its tool skip
 an imported mesh with no message.
 
-New tests: 0. The test list holds 4148 (2510 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4148 (2510 in `Design.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.621, run 50803236852 of the branch of R34 (`89880664`) passed at
 attempt 2, and run 50807585974 of the merge `ad691f6c` on `main` passed at attempt 1.
 
@@ -582,11 +582,11 @@ The owner validated a charter of one page on 2026-12-22, and he put it in force 
   in `docs/limits.md`. Eighteen planted violations each failed a gate.
 - No code of the app starts before the owner says that the whole plan is finished. `CLAUDE.md` says so.
 
-A refusal of `Engine.Api.Http` for an address other than localhost still names the section "Target consumers" of the old charter.
+A refusal of `Design.Api.Http` for an address other than localhost still names the section "Target consumers" of the old charter.
 Some comments of the code name other old sections or numbers of `docs/CHARTER.md`, and `docs/charter-numbers.md` gives their new
 place. Register entry R-0105 holds them, with four lines of the roadmap that still follow the old plan.
 
-New tests: 3. The test list holds 4151 (2513 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 3. The test list holds 4151 (2513 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.622, these runs failed at attempts 1 and 2 only because GitHub gave no
 macOS runner: run 51141922927 (`fced1f4a`), run 51149843522 (`0c825c8b`) and run 51181493315 of the merge `d617d28f` on `main`. The
 comparison of the determinism hashes did not run in them. Run 51149333252 (`cdeb11a0`) failed at attempt 1 for the same reason and
@@ -606,7 +606,7 @@ The owner read the charter in `main` and corrected it on 2026-12-24. No program 
 - "The present stage" leaves the charter, because a charter says what lasts. The section "Order" of `docs/roadmap.md` and the page
   `docs/fr/ou-on-en-est.md` give the stage. Item 1 of ADR-0288 says so.
 
-New tests: 0. The test list holds 4151 (2513 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4151 (2513 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Since the entry v0.623, run 51438539407 of `77f14c9c` failed at attempt 1 on the emulator:
 "after the picker: the engine drew no frame in 60 seconds". That commit changed no program. Run 51440570925 of the same commit
 passed, and run 51442622204 of the merge `084e8ec2` passed. The cause is not known.
@@ -630,7 +630,7 @@ the app can start. No program of the app changes in this entry.
 - `CLAUDE.md` gives the date of the go and the file of the order. It says that another agent accepts a decision during the run on
   three conditions, and that a ledger entry is permanent with two exceptions: the rename of P0.286 and a cleaning row.
   `docs/fr/choix-faits-sans-toi.md` lists each choice that an agent makes for the owner.
-- A correction: `CLAUDE.md` said that a new command changes no file outside `Engine.Core/Commands/` and `HandlerCatalog.cs`.
+- A correction: `CLAUDE.md` said that a new command changes no file outside `Design.Core/Commands/` and `HandlerCatalog.cs`.
   The gate that it named fails only when a host names a command or a query. The sentence now says so.
 
 The first form of the tool had 22 findings from another agent: three high. A list `done.json` that did not parse was read as empty
@@ -641,7 +641,7 @@ copies with no fault passed. `[BS]\d+\.\d+` in the expression of the gate made 3
 Not shown: no real session was started by `restart.js`. The gate `AffectsCitationGateTests` fails in a checkout that holds old
 worktrees in `.claude/worktrees/`, because it reads their files. It passes in a clean checkout.
 
-New tests: 37. The test list holds 4188 (2550 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 37. The test list holds 4188 (2550 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51476469510 failed at attempts 1 and 2: GitHub gave no macOS runner.
 
 ## v0.626 — The gate of the citations does not read the worktrees of other sessions (P0.290, TASK-0641)
@@ -650,7 +650,7 @@ New tests: 37. The test list holds 4188 (2550 in `Engine.Tests`). Open entries: 
 offences, all of older commits. The gate now leaves `.claude/` out, as four other gates do. The two lanes can then use worktrees in
 that folder. No program changes.
 
-New tests: 1. The test list holds 4189 (2551 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 1. The test list holds 4189 (2551 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51652191038 of `b61ff519` passed at attempt 1.
 
 ## v0.627 — Two scheduled tasks of the Claude app start the lanes again (P0.291, TASK-0642)
@@ -681,7 +681,7 @@ failure, with rows that fail, and with visits of the owner that come 120 to 300 
 left had a parked row before it. 98 planted faults of 98 made a test of `LaneToolTests` fail, and the copies with no fault passed.
 No real scheduled session is shown.
 
-New tests: 25, and 8 leave. The test list holds 4206 (2568 in `Engine.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
+New tests: 25, and 8 leave. The test list holds 4206 (2568 in `Design.Tests`). Open entries: 1 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low. Run 51654552394 of `8f63beb2` failed on Windows: a test of `restart.js` could not
 delete a folder that its program still used, and this test left. GitHub gave no macOS runner to this run. Run 51655133029 of
 `5f2c6d7c` failed: the download of the Android tools stopped before its end. Run 51654063420 of `f112630f` on main passed at
@@ -710,7 +710,7 @@ The first run of the quick check found a fault of this change: three files cited
 51667566065 on a branch `ci/p0292` found a second one: the counts held the four tests that need files of the owner. Two reviews by
 other agents gave 19 findings, and this change corrects each of them.
 
-New tests: 39. The test list holds 4245 (2607 in `Engine.Tests`). 27 planted faults of 27 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
+New tests: 39. The test list holds 4245 (2607 in `Design.Tests`). 27 planted faults of 27 made a test fail. Open entries: 1 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51664561231 of `5dd887bf` and run 51664845361 of `478fe3be` on main passed.
 
 ## v0.629 — The plan, its sheets and the accepted mock-up are in the repository (P0.272, TASK-0644)
@@ -732,7 +732,7 @@ The entry v0.326 says that electrical schematics have no date. The plan now give
 Seven agents applied the findings. Two fresh readers and a last one then read the result. The first reader knew only the repository,
 and it named the next row of each lane and its stop rule. The numbers of the sheets were not all calculated again.
 
-New tests: 0. The test list holds 4245 (2607 in `Engine.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4245 (2607 in `Design.Tests`). Open entries: 0 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51668908048 of `478fe3be` on main passed. Run 51671519496 of `943cfda1` goes on.
 
 ## v0.630 — Four lanes work at the same time, two for each list of rows (P0.294, TASK-0646)
@@ -753,7 +753,7 @@ need the permission of the owner. Without the tasks, a person starts these lanes
 A review by another agent found 9 faults, and this change corrects each of them. The worst: the tool saw the preparations of the two
 lists as one block, so lane B left its own preparations for later.
 
-New tests: 15. The test list holds 4260 (2622 in `Engine.Tests`). 20 planted faults of 20 made a test fail. Open entries: 0 of 15.
+New tests: 15. The test list holds 4260 (2622 in `Design.Tests`). 20 planted faults of 20 made a test fail. Open entries: 0 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51671519496 of `943cfda1` and run 51672125688 of
 `354bd337` on main passed.
 
@@ -770,7 +770,7 @@ item 6, already asked for the correct result, so the code changes and the decisi
 - Three findings that this change does not correct are in the register: R-0106 (the length of a chain), R-0107 (a bar in a hole) and
   R-0108 (an independent copy in a Union).
 
-New tests: 5 (two tests, with three shapes and two shapes). The test list holds 4265 (2627 in `Engine.Tests`). Each of the five failed
+New tests: 5 (two tests, with three shapes and two shapes). The test list holds 4265 (2627 in `Design.Tests`). Each of the five failed
 before the correction. The review by another agent found the second fault. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
 2 low. Run 51672125688 of `354bd337` on main passed. The run of `ba49a69c` goes on.
 
@@ -792,7 +792,7 @@ amends ADR-0207 item 8). No program of the app changes.
 A review by another agent found no critical and no high fault. It gave 4 medium and 9 low findings, and this change corrects each one.
 The most important: a changed program in the unpacked folder still counted as the pinned one.
 
-New tests: 12, with 16 cases in Node.js. The test list holds 4277 (2639 in `Engine.Tests`). 50 planted faults of 50 made a case fail.
+New tests: 12, with 16 cases in Node.js. The test list holds 4277 (2639 in `Design.Tests`). 50 planted faults of 50 made a case fail.
 Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c`
 on main passed at its second attempt, because GitHub gave no macOS runner to the first one. Run 51680107455 of `654170fc` goes on, for the same reason.
 
@@ -818,8 +818,8 @@ A `.3de` file that a person drops on the program is ignored with no word, becaus
 exists already, and the script is in `eng/windows-folder/`. The texts of a failed start are in English until P0.278.
 
 A review by another agent found 2 high, 2 medium and 6 low findings, then 1 medium and 5 low ones on the corrections. The most
-important: the command could delete a file of a person in the old folder. New tests: 37 (30 in `Engine.Tests` and 7 in
-`3DEngine.ImageTests`). The test list holds 4314 (2669 in `Engine.Tests`). 35 planted faults of 35 made a test fail. Open entries:
+important: the command could delete a file of a person in the old folder. New tests: 37 (30 in `Design.Tests` and 7 in
+`Client.App.Tests`). The test list holds 4314 (2669 in `Design.Tests`). 35 planted faults of 35 made a test fail. Open entries:
 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51677655338 of `ba49a69c` on main passed.
 Run 51680107455 of `654170fc` goes on.
 
@@ -845,7 +845,7 @@ A review by another agent found 2 high, 4 medium and 4 low findings, then 6 low 
 another place was not seen, and the setting changed the count of the tests on the PC of the owner. Each high and medium finding is
 corrected. Two low ones stay: no stored screw has a fault, and no file has the undo of a group that failed (ADR-0190).
 
-New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Engine.Tests`). 6 planted faults of 6 made the test fail. Open
+New tests: 23, about 5 seconds in all. The test list holds 4337 (2692 in `Design.Tests`). 6 planted faults of 6 made the test fail. Open
 entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51683880108 of `e6f8f6ea`, the
 first form with seven projects, passed on Linux and on Windows; macOS was not complete at the merge. Run 51680107455 of `654170fc` on
 main passed at attempt 2.
@@ -875,7 +875,7 @@ These guards are weaker or gone now:
 - The early release of the section by four methods of the session has no guard.
 - The rebuild of a hole on a body that has its own placement had no guard before, and it has none now.
 
-Test list: 16 fewer tests, so it holds 4325 (2680 in `Engine.Tests`). The entries of v0.633 and v0.634 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+Test list: 16 fewer tests, so it holds 4325 (2680 in `Design.Tests`). The entries of v0.633 and v0.634 gave 4 tests too few. Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low. Run 51683110324 of `4b537a48` on main goes on. The runs of `86046833` and of `ab8a2ca9` go on.
 
 ## v0.636 — Five rules make the run fast and stop work that is done two times (P0.296, TASK-0652)
@@ -894,11 +894,11 @@ The owner asked on 2026-12-25 how to be fast, do much and make nothing two times
 A review by another agent found 1 high, 2 medium and 1 low finding, all corrected. The high one: blocks that wait for the owner or for a
 parked row kept the three near places, so the lanes stopped beside work.
 
-New tests: 2. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+New tests: 2. The test list holds 4327 (2682 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 
 ## v0.637 — The expected answers of block B2 exist before its code (B2.0, TASK-0649)
 
-The rows B2.1 and B2.4 get their answers from `Engine.Tests/Data/Cases/`. Their programmer must not change them. No program of the app
+The rows B2.1 and B2.4 get their answers from `Design.Tests/Data/Cases/`. Their programmer must not change them. No program of the app
 changes, and no test reads these files yet.
 
 - `units.json`: the 44 units of `docs/design/registry.md` 10.2 with their exact factors, 13 conversions, and the dimension of each
@@ -915,12 +915,12 @@ why they stay out: the first four are finite decimals in the units of the table,
 by a fourth agent asked for the refusal of another dimension. The second agent calculated these cases too. It gave a text value the unit 1,
 and the file takes this stricter reading.
 
-New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4327 (2682 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
 
 ## v0.638 — The expected answers of the rounds and the chamfers exist before their code (B3.0, TASK-0650)
 
-`Engine.Tests/Rounds/Cases/` holds 46 cases for the rows B3.1 to B3.4, each with its calculation and one planted error. Their programmer
+`Design.Tests/Rounds/Cases/` holds 46 cases for the rows B3.1 to B3.4, each with its calculation and one planted error. Their programmer
 must not change them. No program of the app changes, and no test reads these files yet.
 
 - The four proofs of the sheet (`docs/design/annex.md`, section 7) came out again: 50, 57.942496, 58.282977 and 178,568.282763 mm3.
@@ -933,12 +933,12 @@ must not change them. No program of the app changes, and no test reads these fil
 A review by another agent asked for corrections, and the most important was the interval of a ball with facets: it did not catch
 its own planted error. The review read the corrections one time and found nothing more.
 
-New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4327 (2682 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
 
 ## v0.639 — The expected answers of a hollow part exist before its code (B4.0, TASK-0651)
 
-`Engine.Tests/Hollow/Cases/` holds 65 cases for the rows B4.1 to B4.4, each with its row, its calculation and one planted error: 19 hollow
+`Design.Tests/Hollow/Cases/` holds 65 cases for the rows B4.1 to B4.4, each with its row, its calculation and one planted error: 19 hollow
 bodies, 10 changes, 14 walls and 22 refusals. Their programmer must not change them. No program of the app changes, and no test reads
 these files yet.
 
@@ -951,13 +951,13 @@ these files yet.
 The sheet does not say if a round that breaks through a wall is refused or shown as a fault (HOL-W13), and how thick a wall is where a
 round meets the rim (HOL-W14). B4.3 decides these two.
 
-New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
+New tests: 0. The test list holds 4327 (2682 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings:
 0 critical, 0 high, 0 medium and 2 low.
 
 ## v0.640 — The expected answers of "Répéter" and "Miroir" exist before their code (B6.0, TASK-1201)
 
 The function "Répéter" will put ribs on a flat face. A programmer who also writes the expected numbers can put the same error in the
-two. So `Engine.Tests/Repeat/Cases/repeat.json` now holds 31 cases, each with its given values, its answer and the faults that must make
+two. So `Design.Tests/Repeat/Cases/repeat.json` now holds 31 cases, each with its given values, its answer and the faults that must make
 it fail. No program of the app changes, and no test reads the file yet: the rows B6.1 to B6.8 do it.
 
 - REP-1 to REP-21 are the cases of the sheet `docs/design/sheets/nervures-fabrication.md`. No number of the sheet was wrong.
@@ -971,7 +971,7 @@ A second agent calculated each number again from the sheet, with its own program
 programs of the row and of the openings. The first file let 15 of them pass, and the merged file catches each one. Its findings on the texts
 (1 critical, 11 high, 19 medium and 10 low) are corrected, and it accepted the change. It also proposed most words of the two changed checks.
 
-New tests: 0. The test list holds 4327 (2682 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+New tests: 0. The test list holds 4327 (2682 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. Run 51683583383 of `86046833` on main passed. The runs of
 `4b537a48`, `ab8a2ca9` and `649dfa01` go on.
 
@@ -981,11 +981,11 @@ The owner said on 2026-12-24 that nothing unused stays (ADR-0292). No check read
 
 - `UnusedGateTests` reads each C# source with the compiler and follows the names from the start of each program. A type, a method, a
   property or a field that no program uses fails, also when a test uses it. A helper of the tests fails when nobody uses it.
-- The list `Engine.Tests/Governance/unused-known-cases.txt` holds the 143 known cases that only a test uses, 67 of them in the user interface.
+- The list `Design.Tests/Governance/unused-known-cases.txt` holds the 143 known cases that only a test uses, 67 of them in the user interface.
   It can only become shorter. The line "name : used by row X" permits code that an open row will use.
 - A document with no row in `docs/INDEX.md` fails. Four documents got their row.
 - The code with no user at all left. TASK-0648 lists each item. The largest: the catalogue of resources, the light of the scene and
-  the interface `IThreeDEngine`. One public list left `Engine.Contracts`: no saved file and no message holds it.
+  the interface `IThreeDEngine`. One public list left `Design.Contracts`: no saved file and no message holds it.
 
 The gate reads no package. So an unused member with a common name, such as `Name`, can pass when its type has a user.
 
@@ -993,12 +993,12 @@ A review by another agent found 1 high, 2 medium and 3 low findings. The high on
 name. This is corrected, and the review accepts ADR-0292. One low finding stays: `docs/design/registry.md` still gives the removal of
 `IThreeDEngine` to P0.286.
 
-New tests: 49. The test list holds 4376 (2731 in `Engine.Tests`). Each planted fault of the row made the gate fail. Open entries: 3 of 15.
+New tests: 49. The test list holds 4376 (2731 in `Design.Tests`). Each planted fault of the row made the gate fail. Open entries: 3 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51686681385 of `c3914885` on main passed.
 
 ## v0.642 — The expected answers of the electric calculation exist before its code (S5.0, TASK-1611)
 
-`Engine.Tests/Electric/Cases/` holds 43 files for the rows S5.2 to S5.16: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and
+`Design.Tests/Electric/Cases/` holds 43 files for the rows S5.2 to S5.16: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and
 `DAT-119`. They hold 176 numbers, 72 words, 16 lists and properties, 24 networks and 56 planted errors, each answer with its formula.
 Their programmer must not change them. No program of the app changes, and no test reads these files yet.
 
@@ -1015,7 +1015,7 @@ first correct run gives.
 
 A review by another agent found no wrong number, 2 medium and 2 low findings. All four are corrected.
 
-New tests: 0. The test list holds 4376 (2731 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+New tests: 0. The test list holds 4376 (2731 in `Design.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. Run 51704032180 of `e4ded768` on main waits for a machine.
 
 ## v0.643 — The test of the emulator waits before Back, so Android does not lose the key (P0.283, TASK-1601)
@@ -1034,13 +1034,13 @@ script pressed Back in that time, and Android lost the key. The picker stayed in
 The log of run 51438539407 needs a sign-in, and nobody read it. Its public lines agree with this cause and do not prove it. In the bad run
 of the loop, a second Back after 20 seconds did not bring the program back, and the cause of that is not known. No program changes.
 
-New tests: 1. The test list holds 4377 (2732 in `Engine.Tests`). Two planted faults of two made it fail. A review by another agent of this
+New tests: 1. The test list holds 4377 (2732 in `Design.Tests`). Two planted faults of two made it fail. A review by another agent of this
 row and of S6.0 found 2 high, 2 medium and 4 low findings. Each one is corrected. Open entries: 3 of 15. New diagnostic codes: 0. Open
 findings: 0 critical, 0 high, 0 medium and 2 low. Run 51686681385 of `c3914885` on main passed.
 
 ## v0.644 — The expected answers of a moving wire and of the power of a motion exist before their code (S6.0, TASK-1602)
 
-`Engine.Tests/Electric/Cases/` gets ten files for the rows S6.2, S6.3 and S6.5: `ELE-36` to `ELE-44` and `ELE-50`. Their programmer must
+`Design.Tests/Electric/Cases/` gets ten files for the rows S6.2, S6.3 and S6.5: `ELE-36` to `ELE-44` and `ELE-50`. Their programmer must
 not change them. No program of the app changes, and no test reads these files yet. Two agents calculated cases 37 to 44 and 50 with
 separate programs, and the numbers agree.
 
@@ -1053,7 +1053,7 @@ separate programs, and the numbers agree.
 - The sheet says that the arcs are at most 1.65 times larger than the natural shape. A search found 1.769. The factor 2 of the rule
   holds in each shape that was tried, and nothing proves it. S6.3 tests it.
 
-New tests: 0. The test list holds 4377 (2732 in `Engine.Tests`). The review is the one of v0.643: it found that two words of case 42 did not
+New tests: 0. The test list holds 4377 (2732 in `Design.Tests`). The review is the one of v0.643: it found that two words of case 42 did not
 use the spread, and this is corrected. Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and
 2 low. Run 51686681385 of `c3914885` on main passed.
 

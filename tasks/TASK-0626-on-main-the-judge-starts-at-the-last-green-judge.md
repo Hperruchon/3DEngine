@@ -14,7 +14,7 @@ writes:
     - tasks/TASK-0626-on-main-the-judge-starts-at-the-last-green-judge.md
     - tasks/TASK-0625-the-missing-tests-of-the-open-findings.md
     - .github/workflows/ci.yml
-    - Engine.Tests/Governance/WriteSetJudgeTests.cs
+    - Design.Tests/Governance/WriteSetJudgeTests.cs
     - docs/adr/README.md
     - docs/roadmap.md
     - docs/CURRENT-STATE.md

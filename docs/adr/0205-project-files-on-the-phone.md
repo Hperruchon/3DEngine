@@ -9,23 +9,23 @@ superseded-by: []
 amends: ['0102']
 amended-by: []
 affects:
-  - 3DEngine.App/PhoneFiles.cs
-  - 3DEngine.App/ISessionHost.cs
-  - 3DEngine.App/LocalSessionHost.cs
-  - 3DEngine.App/ProjectFiles.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Part.cs
-  - 3DEngine.Android/PhoneHost.cs
-  - 3DEngine.Android/MainActivity.cs
-  - 3DEngine.App/StlOpening.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.ImageTests/PhoneFilesTests.cs
-  - 3DEngine.ImageTests/DesktopDocumentTests.cs
-enforced-by: 3DEngine.ImageTests/PhoneFilesTests.cs
-notes: Phase R34, TASK-0508. The owner answered Q1 A, Q2 A, Q3 A and Q4 A on 2026-12-04 ("a a a a"). No change of Engine.Contracts, of Engine.Core, of a command or of an event kind.
+  - Client.App/PhoneFiles.cs
+  - Client.App/ISessionHost.cs
+  - Client.App/LocalSessionHost.cs
+  - Client.App/ProjectFiles.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Part.cs
+  - Client.Android/PhoneHost.cs
+  - Client.Android/MainActivity.cs
+  - Client.App/StlOpening.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App.Tests/PhoneFilesTests.cs
+  - Client.App.Tests/DesktopDocumentTests.cs
+enforced-by: Client.App.Tests/PhoneFilesTests.cs
+notes: Phase R34, TASK-0508. The owner answered Q1 A, Q2 A, Q3 A and Q4 A on 2026-12-04 ("a a a a"). No change of Design.Contracts, of Design.Core, of a command or of an event kind.
 ---
 
 # ADR-0205 — Project files on the phone through a private working file
@@ -75,7 +75,7 @@ append, and a write that fails in the middle of a commit can damage the file. Th
    (ADR-0170 item 3). A content address gets no extension, because the dialog of Android made the document with its name.
 7. **The desktop does not change.** `IDocumentFiles` gets `Origin`, `SaveTo` and `Save` with the desktop behaviour as the default:
    no origin, and "Save as..." moves the journal.
-8. **No contract change.** No command, no event, no diagnostic code and no field of `Engine.Contracts` is new. The phone is a
+8. **No contract change.** No command, no event, no diagnostic code and no field of `Design.Contracts` is new. The phone is a
    client of the existing session.
 9. **The shown name of a content address.** The provider of the downloads gives an address with a number and no name
    (`content://.../document/8409`, the run of 2026-12-21). So the phone asks the provider for the column `_display_name` of the

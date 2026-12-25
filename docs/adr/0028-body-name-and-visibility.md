@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0012', '0021']
 amended-by: ['0037', '0049']
 affects:
-  - Engine.Contracts/BodyRecord.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/**
-  - Engine.Core/Queries/**
-enforced-by: Engine.Tests/Commands/BodyNameAndVisibilityTests.cs (TASK-0085 creates it)
+  - Design.Contracts/BodyRecord.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/**
+  - Design.Core/Queries/**
+enforced-by: Design.Tests/Commands/BodyNameAndVisibilityTests.cs (TASK-0085 creates it)
 ---
 
 # ADR-0028 — The name and the visibility of a body
@@ -55,7 +55,7 @@ state today other than its handle and its kind (ADR-0012 §3), and a commit give
 8. **Replay.** The log does not change form: a rename is a command in the log, so a replay gives the same
    names and visibilities.
 9. **The exception to the rule of a new command.** `CLAUDE.md` says that a new command changes no file
-   outside `Engine.Core/Commands/` and `Engine.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A change of a
+   outside `Design.Core/Commands/` and `Design.Core/Hosting/HandlerCatalog.cs` (ADR-0016). A change of a
    body is a new kind of output of a commit, so this phase also changes `BodyRecord`,
    `CommandHandlerResult`, the bus, the snapshot and the schema of the events, one time. A later command
    that changes a body uses `ChangedBodies` and changes no central file. The rule of
@@ -71,7 +71,7 @@ of the events).
 a log comparison of touch and mouse (anti-objective 7) has commands to compare. A later change of a body
 reuses `ChangedBodies`.
 
-**Bad:** A public shape of `Engine.Contracts` changes: two fields of `BodyRecord`, one list of
+**Bad:** A public shape of `Design.Contracts` changes: two fields of `BodyRecord`, one list of
 `CommandHandlerResult`, one event kind, and two fields of `body.created` and of the snapshot. A client that
 reads the payloads strictly must accept the new fields. The rule of a new command has one recorded exception.
 

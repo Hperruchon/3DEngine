@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0092', '0133']
 amended-by: ['0152']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.ImageTests/ProposalPlaceTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalPlaceTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App.Tests/ProposalPlaceTests.cs
+enforced-by: Client.App.Tests/ProposalPlaceTests.cs
 ---
 
 # ADR-0134 — The arc of a proposal moves right of the rows of the selected body, and its lines keep off the tools of the ring

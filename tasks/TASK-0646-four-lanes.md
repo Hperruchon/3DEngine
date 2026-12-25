@@ -13,7 +13,7 @@ writes:
   modify:
     - tasks/TASK-0646-four-lanes.md
     - CLAUDE.md
-    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - Design.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0289-the-go-of-the-owner-and-the-rules-of-the-run.md
@@ -35,8 +35,8 @@ writes:
     - eng/lane/store.js
     - eng/test-floor.txt
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
+    - Design.Core/**
+    - Design.Contracts/**
 ---
 
 # TASK-0646 — Four lanes work at the same time, two for each list of rows

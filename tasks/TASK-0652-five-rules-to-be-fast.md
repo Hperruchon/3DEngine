@@ -12,7 +12,7 @@ writes:
   modify:
     - tasks/TASK-0652-five-rules-to-be-fast.md
     - tasks/TASK-0645-no-slow-tests.md
-    - Engine.Tests/Pipeline/LaneToolTests.cs
+    - Design.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
     - docs/adr/0291-four-lanes-two-for-each-list.md
     - docs/design/lane/order.template.md
@@ -22,8 +22,8 @@ writes:
     - eng/lane/lane.js
     - eng/test-floor.txt
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-0652 — Five rules make the run fast and stop work that is done two times

@@ -12,7 +12,7 @@
 const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { check, others, writeList, PROGRAM, SHORTCUT, APP } = require('./check-windows-folder.js');
+const { check, others, writeList, NAME, PROGRAM, SHORTCUT, APP } = require('./check-windows-folder.js');
 
 const root = path.resolve(__dirname, '..', '..');
 
@@ -36,7 +36,7 @@ function remove(folder) {
 }
 
 // The one source of packages is the folder of the repository, so a package that is not on the PC is an error and no download.
-const publishArguments = folder => ['publish', path.join(root, '3DEngine', '3DEngine.csproj'), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
+const publishArguments = folder => ['publish', path.join(root, 'Client.Desktop', 'Client.Desktop.csproj'), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
   `-p:RestoreSources=${path.join(root, 'nuget')}`, '-o', folder, '--nologo', '-v', 'q'];
 
 function publish(folder) {
@@ -101,7 +101,7 @@ function make(target) {
 module.exports = { publishArguments, replace };
 
 if (require.main === module) {
-  const [folder = path.join(root, 'artifacts', PROGRAM), ...rest] = process.argv.slice(2);
+  const [folder = path.join(root, 'artifacts', NAME), ...rest] = process.argv.slice(2);
   try {
     if (rest.length > 0 || folder.startsWith('-')) stop('Usage: node eng/windows-folder/make-windows-folder.js [folder]');
     const target = path.resolve(folder);

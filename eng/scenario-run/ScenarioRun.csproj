@@ -2,7 +2,7 @@
 
   <!-- ADR-0244 item 3 (phase P28, TASK-0557): the program that builds one scenario of the harness and prints the outcome of each
        criterion, which the owner runs. The pipeline builds it with the solution and does not run it. The program compiles the
-       harness, the report, the fixtures and the builders of Engine.Tests, so the program and the tests use one harness. -->
+       harness, the report, the fixtures and the builders of Design.Tests, so the program and the tests use one harness. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -16,13 +16,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioHarness.cs" Link="ScenarioHarness.cs" />
-    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioReport.cs" Link="ScenarioReport.cs" />
-    <Compile Include="..\..\Engine.Tests\Scenarios\ScenarioFixtures.cs" Link="ScenarioFixtures.cs" />
-    <Compile Include="..\..\Engine.Tests\Assembly\BookcaseCase.cs" Link="BookcaseCase.cs" />
-    <Compile Include="..\..\Engine.Tests\Assembly\LampSupportCase.cs" Link="LampSupportCase.cs" />
-    <Compile Include="..\..\Engine.Tests\Assembly\SixpackCase.cs" Link="SixpackCase.cs" />
-    <Compile Include="..\..\Engine.Tests\Assembly\BookcaseModuleCase.cs" Link="BookcaseModuleCase.cs" />
+    <Compile Include="..\..\Design.Tests\Scenarios\ScenarioHarness.cs" Link="ScenarioHarness.cs" />
+    <Compile Include="..\..\Design.Tests\Scenarios\ScenarioReport.cs" Link="ScenarioReport.cs" />
+    <Compile Include="..\..\Design.Tests\Scenarios\ScenarioFixtures.cs" Link="ScenarioFixtures.cs" />
+    <Compile Include="..\..\Design.Tests\Assembly\BookcaseCase.cs" Link="BookcaseCase.cs" />
+    <Compile Include="..\..\Design.Tests\Assembly\LampSupportCase.cs" Link="LampSupportCase.cs" />
+    <Compile Include="..\..\Design.Tests\Assembly\SixpackCase.cs" Link="SixpackCase.cs" />
+    <Compile Include="..\..\Design.Tests\Assembly\BookcaseModuleCase.cs" Link="BookcaseModuleCase.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,10 +35,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Engine.Contracts\Engine.Contracts.csproj" />
-    <ProjectReference Include="..\..\Engine.Core\Engine.Core.csproj" />
+    <ProjectReference Include="..\..\Design.Contracts\Design.Contracts.csproj" />
+    <ProjectReference Include="..\..\Design.Core\Design.Core.csproj" />
     <!-- The composition root of a program: the native backend, as the tests of the fixtures use it (ADR-0014 section 4). -->
-    <ProjectReference Include="..\..\Engine.Geometry.Manifold\Engine.Geometry.Manifold.csproj" />
+    <ProjectReference Include="..\..\Design.Geometry.Manifold\Design.Geometry.Manifold.csproj" />
   </ItemGroup>
 
 </Project>

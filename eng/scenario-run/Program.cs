@@ -1,5 +1,5 @@
-using Engine.Geometry.Manifold;
-using Engine.Tests.Scenarios;
+using Design.Geometry.Manifold;
+using Design.Tests.Scenarios;
 
 // ADR-0244 item 3 (phase P28, TASK-0557): builds one scenario of the harness on the native backend and prints one line for each
 // criterion, "pass" or "FAIL", and a last line with the count. The exit code is 0 when each criterion passes, 1 when a criterion

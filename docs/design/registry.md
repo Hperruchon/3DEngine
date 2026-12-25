@@ -28,45 +28,45 @@ Marks: [REPO] exists today, read on disk. [NEW] does not exist, checked by a sea
 9. **Each record can be read by one query.** The sheets forgot this for motors, springs, transmissions, motions, stocks, dowels, strength checks and plans. Section 6 adds them.
 10. **Version.** Each new command and query has schema version 1. A new optional field keeps version 1. Precedent [REPO]: `AddJoint.asPlaced`, `CheckInterference.gapRequirementId`.
 11. **A step makes at most one new body.** It can consume several, as `Subtract` does today. `CommandBus.cs:424-431` [REPO] gives each new body the origin of the first consumed body, so two new bodies would have one origin. An action that needs more is a group: `DocumentSession.ApplyGroup` [REPO], one undo for all.
-12. **The word "sheet" alone means the drawing sheet** (`SheetRecord`, `E-SHEET-*`) [REPO]. A sheet of values is a "data sheet": `DataSheetRecord`, `E-DATA-*`. The type name `SheetValue` is not used: `DesktopUi.Pad.cs:253` [REPO] has a method with this name for the drawing sheet.
+12. **The word "sheet" alone means the drawing sheet** (`SheetRecord`, `E-SHEET-*`) [REPO]. A sheet of values is a "data sheet": `DataSheetRecord`, `E-DATA-*`. The type name `SheetValue` is not used: `WindowUi.Pad.cs:253` [REPO] has a method with this name for the drawing sheet.
 13. **One general word is not a code.** `E-SHAPE-INVALID`, `E-SURFACE-INVALID` and `E-TEXT-...` are too wide. A code names its thing.
-14. **A change of `Engine.Contracts` needs its ADR in the same commit** (`CLAUDE.md`, section "Stop and ask", first item). The owner accepted additions to saved data by an agent (Q71 A). Two conditions: all test projects open with the same drawing, and another agent reviewed.
+14. **A change of `Design.Contracts` needs its ADR in the same commit** (`CLAUDE.md`, section "Stop and ask", first item). The owner accepted additions to saved data by an agent (Q71 A). Two conditions: all test projects open with the same drawing, and another agent reviewed.
 
 ## 2. Projects and folders
 
-Today `Engine.Core` references exactly `Engine.Contracts` and `Engine.Kernel` (`DependencyDirectionGateTests.cs:1214-1220`) [REPO].
+Today `Design.Core` references exactly `Design.Contracts` and `Design.Kernel` (`DependencyDirectionGateTests.cs:1214-1220`) [REPO].
 
 | Project | State | Package that makes it | References | Holds |
 |---|---|---|---|---|
-| `Engine.Values` | [NEW] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B2.1) |
-| `Engine.Mechanics` | [NEW] | S1.1 | `Engine.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
-| `Engine.AssemblyPlanning` | [NEW] | B11.9 | `Engine.Kernel`, `Engine.Values` | order of assembly, `IPairMotion` |
-| `Engine.Making` | [NEW] | B7.2 | `Engine.Values` | the print rules first; from B15.1 the rules of flat, wood, milling and bend |
-| `Engine.Electric` | [NEW] | S5.1 | `Engine.Values` | solver of circuits |
-| `Engine.Boards` | [NEW] | S9.1 | `Engine.Values` | board rules, KiCad, maker files |
+| `Design.Values` | [NEW] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B2.1) |
+| `Design.Mechanics` | [NEW] | S1.1 | `Design.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
+| `Design.AssemblyPlanning` | [NEW] | B11.9 | `Design.Kernel`, `Design.Values` | order of assembly, `IPairMotion` |
+| `Design.Making` | [NEW] | B7.2 | `Design.Values` | the print rules first; from B15.1 the rules of flat, wood, milling and bend |
+| `Design.Electric` | [NEW] | S5.1 | `Design.Values` | solver of circuits |
+| `Design.Boards` | [NEW] | S9.1 | `Design.Values` | board rules, KiCad, maker files |
 
-- No block references another block. `Engine.Core` passes plain numbers between them.
+- No block references another block. `Design.Core` passes plain numbers between them.
 - **Fields of `ForceRecord`** (S1.1), written only here: `body`, `point` (in the frame of the body), `force` (in the world), `moment` (in the world), `damping` (3x3, optional), `turnDamping` (3x3, optional), `source`, `status`. The other texts cite this line.
-- Reason for `Engine.Values`: six sheets each made their own low and high value, their own words and their own rule for the worst word. Six copies of one rule drift, and one of them then gives a false "bon". A block stays usable alone, because `Engine.Values` references nothing. [AGENT]
-- `Engine.Contracts` references none of these projects. It holds the saved form, as texts. `Engine.Core` converts.
-- P0.280 stays small: no library, no sine. Each part enters with its first use. `SineCosine` is here and not in `Engine.Mechanics`, because the bend of a sheet needs the same function. S1.3 makes it with its proof (error below 1e-12, one fixed hash in a unit test on three systems; Android at S3.12): the tilt of the box needs it before S2.1.
+- Reason for `Design.Values`: six sheets each made their own low and high value, their own words and their own rule for the worst word. Six copies of one rule drift, and one of them then gives a false "bon". A block stays usable alone, because `Design.Values` references nothing. [AGENT]
+- `Design.Contracts` references none of these projects. It holds the saved form, as texts. `Design.Core` converts.
+- P0.280 stays small: no library, no sine. Each part enters with its first use. `SineCosine` is here and not in `Design.Mechanics`, because the bend of a sheet needs the same function. S1.3 makes it with its proof (error below 1e-12, one fixed hash in a unit test on three systems; Android at S3.12): the tilt of the box needs it before S2.1.
 - P0.280 is a new row, in the first lane, after P0.272. Two rows need it: B1.1 and S1.1. Reason: S1.2 and B1.2 both need `LowHigh` and `Verdict`, and both come before B2.1.
 - B11.2 makes no project. It adds the family `fastener` to the library, with its reader and its first sheets.
-- The readers of a shape for the making (`PlateReader`, `BendReader`, `MillingReach`) are in `Engine.Core/Queries/`.
-- Dropped: `Engine.Catalogue`, `Engine.Core/Making`, `Engine.Mechanics.Tests`, `Engine.Core/Components/Library/`, `Engine.Making/Sheets/`, `Engine.Boards/Library/`, `Engine.Mechanics/Bars/LowHigh.cs`, `Engine.Mechanics/Bars/Verdict.cs`, `Engine.Core/Analysis/StrengthRunner.cs`.
+- The readers of a shape for the making (`PlateReader`, `BendReader`, `MillingReach`) are in `Design.Core/Queries/`.
+- Dropped: `Design.Catalogue`, `Design.Core/Making`, `Design.Mechanics.Tests`, `Design.Core/Components/Library/`, `Design.Making/Sheets/`, `Design.Boards/Library/`, `Design.Mechanics/Bars/LowHigh.cs`, `Design.Mechanics/Bars/Verdict.cs`, `Design.Core/Analysis/StrengthRunner.cs`.
 
-**Folders of `Engine.Contracts`** [NEW]: `Look`, `Fits`, `Data`, `Making`, `Strength`, `FreeForm`, `Mechanics`, `Components`, `Wiring`, `Boards`, `View`. Existing and used again [REPO]: `Fasteners`, `Assembly`, `Joints`, `Requirements`, `Groups`.
+**Folders of `Design.Contracts`** [NEW]: `Look`, `Fits`, `Data`, `Making`, `Strength`, `FreeForm`, `Mechanics`, `Components`, `Wiring`, `Boards`, `View`. Existing and used again [REPO]: `Fasteners`, `Assembly`, `Joints`, `Requirements`, `Groups`.
 
-**Folders of `Engine.Core`** [NEW]: `Sizes`, `Analysis`, `Mechanics`, `FreeForm`, `Outlines`, `Electric`, `Boards`. Existing [REPO]: `Import`, `Fasteners`, `Export`, `Persistence`, `Sketch`, `Features`. **Folders of `Engine.Api.Http`** [NEW]: `Access`, `Mcp` (B16). The class `Engine.Core/AppIdentity.cs` (B16.1) holds the name of the app one time.
+**Folders of `Design.Core`** [NEW]: `Sizes`, `Analysis`, `Mechanics`, `FreeForm`, `Outlines`, `Electric`, `Boards`. Existing [REPO]: `Import`, `Fasteners`, `Export`, `Persistence`, `Sketch`, `Features`. **Folders of `Design.Api.Http`** [NEW]: `Access`, `Mcp` (B16). The class `Design.Core/AppIdentity.cs` (B16.1) holds the name of the app one time.
 
-**Expected answers**: `Engine.Tests/<Area>/Cases/`, where Area is `Fits`, `Data`, `Rounds`, `Hollow`, `Objects`, `Repeat`, `Making`, `FreeForm`, `Assembly`, `Mechanics`, `Electric`, `Boards`, `Install`, `Access`, `Features`, `Sketch`, `Sizes`, `Look`, `Import` or `Joints`. This one folder is in `forbid` of the task that writes the code. The tests themselves stay one level up. A large area can have folders inside `Cases/`, for example `Mechanics/Cases/Ground/`. Dropped: `testdata/making`, `Engine.Tests/Boards/Expected/`, `Engine.Tests/Sheets/`.
+**Expected answers**: `Design.Tests/<Area>/Cases/`, where Area is `Fits`, `Data`, `Rounds`, `Hollow`, `Objects`, `Repeat`, `Making`, `FreeForm`, `Assembly`, `Mechanics`, `Electric`, `Boards`, `Install`, `Access`, `Features`, `Sketch`, `Sizes`, `Look`, `Import` or `Joints`. This one folder is in `forbid` of the task that writes the code. The tests themselves stay one level up. A large area can have folders inside `Cases/`, for example `Mechanics/Cases/Ground/`. Dropped: `testdata/making`, `Design.Tests/Boards/Expected/`, `Design.Tests/Sheets/`.
 
 **List to change for each new project**, in the package that makes it, all in one commit. This is the lock P of `order.md`:
-1. `3DEngine.sln`, `Engine.Core/Engine.Core.csproj`.
-2. `Engine.Tests/Governance/DependencyDirectionGateTests.cs`: rule of a project with no reference (near 1193-1199), no package (1205-1212), exact list of `Engine.Core` (1214-1220), class list (near 1259). Then the lists near 1319, 1373 and 1482, if the program that they name loads the block.
-3. `Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42` (`LogPathProjects`).
-4. `Engine.Tests/Governance/BuiltAssemblyReferenceTests.cs:45` and `:53`.
-5. `Engine.Tests/Hosting/DocumentWriteGateTests.cs:43-44`.
+1. `3DEngine.sln`, `Design.Core/Design.Core.csproj`.
+2. `Design.Tests/Governance/DependencyDirectionGateTests.cs`: rule of a project with no reference (near 1193-1199), no package (1205-1212), exact list of `Design.Core` (1214-1220), class list (near 1259). Then the lists near 1319, 1373 and 1482, if the program that they name loads the block.
+3. `Design.Tests/Governance/DeterminismCallGateTests.cs:41-42` (`LogPathProjects`).
+4. `Design.Tests/Governance/BuiltAssemblyReferenceTests.cs:45` and `:53`.
+5. `Design.Tests/Hosting/DocumentWriteGateTests.cs:43-44`.
 6. `eng/android/check-platforms.js:20-27`.
 7. `docs/INDEX.md`. `THIRD-PARTY-NOTICES.md` only if a text of another party enters.
 Proof each time: put `Math.Sin` in the new project and see the gate fail. Without the new name in the list, the gate passes and proves nothing.
@@ -150,7 +150,7 @@ A project and a namespace never have the name `Window`: `3DEngine.Vulkan` has a 
 
 ## 3. One form for a value, one form for a data sheet
 
-### 3.1 `DataValue` (`Engine.Contracts/Data/DataValue.cs`, package B2.1)
+### 3.1 `DataValue` (`Design.Contracts/Data/DataValue.cs`, package B2.1)
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -164,7 +164,7 @@ A project and a namespace never have the name `Window`: `3DEngine.Vulkan` has a 
 | `Source` | text | address, page, or the reason |
 | `Date` | text | yyyy-mm-dd |
 
-A missing value is absent. It is never 0. `LowHigh` in `Engine.Values` is the same thing as numbers: `Low?`, `Value?`, `High?`, `State`.
+A missing value is absent. It is never 0. `LowHigh` in `Design.Values` is the same thing as numbers: `Low?`, `Value?`, `High?`, `State`.
 
 ### 3.2 The states of a value: one list
 
@@ -194,7 +194,7 @@ A missing value is absent. It is never 0. `LowHigh` in `Engine.Values` is the sa
 | loi, norme, minimum garanti, recommandé, étude, typique, supposé | autres | `standard`, `standard`, `sheet` with `Low`, `sheet`, `published`, `sheet` with `Value` only, `supposed` |
 | publié, atelier, mesuré, tapé, à confirmer | autres | `sheet` or `published`, `sheet`, `measured`, `typed`, `unconfirmed` |
 
-### 3.3 `DataSheetRecord` (`Engine.Contracts/Data/DataSheetRecord.cs`, package B2.1)
+### 3.3 `DataSheetRecord` (`Design.Contracts/Data/DataSheetRecord.cs`, package B2.1)
 
 `Id` (identifier of the command), `Family`, `Key`, `Version`, `Name`, `Hash` (SHA-256 of the canonical text), `Text` (JSON), `Changes` (list of `DataValue` typed or measured by the person).
 
@@ -227,7 +227,7 @@ Members of the JSON text: `format` (1), `family`, `kind`, `key`, `version`, `nam
 - The key of a surface pair is the two surface names in alphabetical order with `+` between them: `pla+rubber`. The surface of a foot is `Surface` of its `ContactShapeRecord`. Without it: the family of its material (`pla`, `petg`, `steel`). No material and no field, or no sheet for the pair: friction 0 to 1.0. Never take the nearest pair.
 - « Mon sol accroche assez » writes a value: the sheet `surface-pair` of this floor gets `friction` with Low = the necessary friction that the card shows, rounded up to 0.01, state `typed` (`AddDataSheet`, `SetDataValue`). It is never stored as yes or no.
 - A limit of a process has two keys, `<name>.cannot` and `<name>.advised`. A physical value has one key with two sides. The exception is a component whose sheet gives two limits: the pairs `voltsLow` and `voltsHigh`, `ohmLow` and `ohmHigh`, `voltsOutLow` and `voltsOutHigh` stay two keys (`electronique` 3.2, and `led` above). The key with "Low" gives only `Low`, and the key with "High" gives only `High`. [AGENT]
-- The library is `Engine.Values/Library/<family>/<key>.json`, embedded. `GetLibrary` reads it. `AddDataSheet` copies one sheet into the project.
+- The library is `Design.Values/Library/<family>/<key>.json`, embedded. `GetLibrary` reads it. `AddDataSheet` copies one sheet into the project.
 - Facts are typed again by hand. No text, drawing or whole table of a maker or of a standard is copied.
 
 ## 4. Records
@@ -492,13 +492,13 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 
 | Thing | Form | Package |
 |---|---|---|
-| Long run | `POST /runs` {query, parameters} gives an id. `GET /runs/{id}` gives state, percent, partial and result. `DELETE /runs/{id}` stops it. Class `Engine.Core/Analysis/CalculationRunner.cs`. The window calls the class directly, also on the phone. S3.6, S7.12 and S8.10 use it and make no runner | B2.2 |
-| Export for making | `engine export make`, `GET /export/make` | B7.6 |
-| Cutting file | `engine export cut-dxf`, `GET /export/cut-dxf` | B15.4 |
-| Board | `engine export board`, `GET /export/board` | S9.19 |
+| Long run | `POST /runs` {query, parameters} gives an id. `GET /runs/{id}` gives state, percent, partial and result. `DELETE /runs/{id}` stops it. Class `Design.Core/Analysis/CalculationRunner.cs`. The window calls the class directly, also on the phone. S3.6, S7.12 and S8.10 use it and make no runner | B2.2 |
+| Export for making | `design export make`, `GET /export/make` | B7.6 |
+| Cutting file | `design export cut-dxf`, `GET /export/cut-dxf` | B15.4 |
+| Board | `design export board`, `GET /export/board` | S9.19 |
 | Picture of the view, requests of the person | `GET /picture`, `GET /requests`. A GET never changes a state: reading the requests does not empty the list | B16.12, B16.2 |
 | Door with a key, for an assistant | `http://127.0.0.1:5181/mcp`. 15 tools, a closed list. The port 5180 keeps its present rules, and since B16.2 it checks `Origin` on each request, and each route that takes a body checks its type (`JsonRequest.Refusal`) | B16.13 to B16.15 |
-| Reading of a STEP file | `POST /step-readings`, `engine step read`, `engine step import`. A route and not a query, because it writes assets | B19.9 |
+| Reading of a STEP file | `POST /step-readings`, `design step read`, `design step import`. A route and not a query, because it writes assets | B19.9 |
 | Save dialog | `DialogPurpose` has the values 0 to 7 today [REPO, `ProjectFiles.cs:9-23`]. The next value is 8. The package that merges first takes it | B2.6 or B7.6 |
 
 - No `/strength/runs`. A client never asks for one slice after the other. The slices of `CheckMotion` are inside the runner, and the bytes of a result do not depend on their size.
@@ -601,18 +601,18 @@ Dropped names: "duration" (= `time`), "turn speed", "surface". `RequirementRecor
 
 ### 10.2 Unit texts of a `DataValue`
 
-One closed table in `Engine.Values/Units.cs`, each with its exact factor: mm, m, g, kg, N, N.mm, N.m, Pa, MPa, s, ms, deg, turn, 1/min, mm/s, m/s, V, mV, A, mA, ohm, ohm/m, Ah, mAh, W, C, K, kg/m3, g/cm3, N/m, N/mm, N.m/rad, N.s/m, N.m.s/rad, m/s2, kg.m2, kg.mm2, mm2, F, uF, 1/K, W/(m2.K), 1, %.
+One closed table in `Design.Values/Units.cs`, each with its exact factor: mm, m, g, kg, N, N.mm, N.m, Pa, MPa, s, ms, deg, turn, 1/min, mm/s, m/s, V, mV, A, mA, ohm, ohm/m, Ah, mAh, W, C, K, kg/m3, g/cm3, N/m, N/mm, N.m/rad, N.s/m, N.m.s/rad, m/s2, kg.m2, kg.mm2, mm2, F, uF, 1/K, W/(m2.K), 1, %.
 B2.0 compares this table with each key of 3.3 and 12.1, and it adds each unit that is absent. Two are known: the inductance of a stepper (mH), and a speed in deg/s in the sheet of a maker.
-B2.0 did it (TASK-0649). Six units join the table: mH, deg/s, deg/m (`twistMax` of a wire), K/W (heat resistance of a chip or a motor), N.m/A (torque of a servo for each ampere), mT (magnet of an angle sensor). `Engine.Tests/Data/Cases/units.json` gives each factor and each reason.
+B2.0 did it (TASK-0649). Six units join the table: mH, deg/s, deg/m (`twistMax` of a wire), K/W (heat resistance of a chip or a motor), N.m/A (torque of a servo for each ampere), mT (magnet of an angle sensor). `Design.Tests/Data/Cases/units.json` gives each factor and each reason.
 The project keeps the unit that the person typed. The screen can show another unit of the same dimension.
 
 ### 10.3 Units inside the modules
 
-- `Engine.Mechanics/Motion`, `Ground` and `Air`: m, kg, s, N, N.m.
-- `Engine.Mechanics/Bars` and `Solid`: mm, N, MPa. A parameter there ends with its unit (`lengthMm`, `stiffnessMPa`).
-- `Engine.Making`: mm. `Engine.Electric`: V, A, ohm, s. `Engine.Boards`: whole half-nanometres.
-- One converter: `Engine.Values/Units.cs`. No other file holds a factor.
-- g = 9.81 m/s2, one constant in `Engine.Mechanics`. All sheets use this value.
+- `Design.Mechanics/Motion`, `Ground` and `Air`: m, kg, s, N, N.m.
+- `Design.Mechanics/Bars` and `Solid`: mm, N, MPa. A parameter there ends with its unit (`lengthMm`, `stiffnessMPa`).
+- `Design.Making`: mm. `Design.Electric`: V, A, ohm, s. `Design.Boards`: whole half-nanometres.
+- One converter: `Design.Values/Units.cs`. No other file holds a factor.
+- g = 9.81 m/s2, one constant in `Design.Mechanics`. All sheets use this value.
 
 ## 11. The words of an answer, and the rules that combine them
 
@@ -631,7 +631,7 @@ Field `verdict` of each new line and each new result:
 - "pas choisie" is not a verdict. It is the state of the making with no process. In the data: `verdict` = `not-verified` and `missing` = `process`.
 - « tient », « tombe », « s'ouvre », « glisse », « moteur trop faible » are causes in the sentence. They are not verdicts.
 - Old checks keep `outcome` with `pass`, `fail`, `undecided` [REPO, `CheckPrintMeasuresQuery.cs:48-50`]. The window reads them as `good`, `refused`, `depends`, and `not-verified` when the item list is empty.
-- One type: `Verdict` in `Engine.Values`. The autres sheet called the field `Outcome`, the resistance sheet "word". The new name is `verdict`.
+- One type: `Verdict` in `Design.Values`. The autres sheet called the field `Outcome`, the resistance sheet "word". The new name is `verdict`.
 
 ### 11.2 Order inside one line
 
@@ -802,9 +802,9 @@ Effects on the first nine sheets:
 - « Calcul en cours » alone does not exist: the running text gives a time or a count.
 - « L'air n'est pas compté » and « Air : pas compté » become one item of « Pas compté : sol, air, chocs. »
 - « Sortir quand même » becomes « Récupérer quand même ». This is one rule for STL, DXF and board files: the app shows the refused lines first, then the person can take the files, and each file name says it (`_refuse`). The assistant never presses it. The line of circuit-imprime that says "maker files are blocked" is wrong.
-- The language files are `3DEngine.App/Texts/fr.json` and `en.json` (P0.277). A key is `<area>.<name>`.
+- The language files are `Client.App/Texts/fr.json` and `en.json` (P0.277). A key is `<area>.<name>`.
 - The card is built one time, at B2.3. The Bilan is B2.9. Milestone 1 uses the present panel. No other package builds a card: B5.7, B6.4, B7.7, S3.9, S7.13, S5.8 and S9.10 fill it.
-- Sizes for the image tests: 1440 x 900, 384 x 823, 384 on its side, 360 x 640. Not 390 x 844, not 1920 x 1080. 1440 x 900 is the reference of `screens.md`, and the image tests use it today [REPO, `3DEngine.ImageTests`]. 1920 x 1080 is the size of the exported picture of B7.8 only.
+- Sizes for the image tests: 1440 x 900, 384 x 823, 384 on its side, 360 x 640. Not 390 x 844, not 1920 x 1080. 1440 x 900 is the reference of `screens.md`, and the image tests use it today [REPO, `Client.App.Tests`]. 1920 x 1080 is the size of the exported picture of B7.8 only.
 - Touch target: 48. Row on the PC: 30. Not 44.
 
 ## 14. Numbers and old names
@@ -833,7 +833,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | Old | New |
 |---|---|
 | W0a, W0b, W0c, W1, W2, W3, W4, W5 | P0.270, P0.271, P0.272, P0.273, P0.274, P0.275, P0.276, P0.277 to P0.279 |
-| none | **P0.280, new:** `Engine.Values`, the open list of references, and the test of the names |
+| none | **P0.280, new:** `Design.Values`, the open list of references, and the test of the names |
 | package 1 of `faits-a-confirmer` (its first number P0.281 is taken) | **P0.282, new:** the three judges |
 | none | **P0.284 to P0.289, new (2026-12-24):** gate for what nobody uses, old documents, names, one way to record a kind, one place for a step, frame of the new window |
 | `CheckPrintMeasures` | `CheckWallsAndGaps` from B1.2: the check also serves wood and metal, and it gives the thinnest wall and the smallest gap. `CheckFits` gives the gap of each pair that has a function. The rows after B1.2 that say `CheckPrintMeasures` or `CheckWalls` mean it |
@@ -876,12 +876,12 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.12, S8.10, B11.9 |
 | Card; Bilan | B2.3; B2.9 | all windows of the two lists |
 | `RemoveFeature` | B3.4 | B4, B5, B6, B10, B11 |
-| `SineCosine` | S1.3, in `Engine.Values` | S2.1, S2.3, B15.13 |
+| `SineCosine` | S1.3, in `Design.Values` | S2.1, S2.3, B15.13 |
 | Bars and catch law | S1.2, S1.3 | B5.6, B11.15, B11.16 |
 | `SetBodyProcess`, `CheckMaking` | B7.1, B7.2 | B15 |
 | `HardwareRecord` | B11.4 | B15.8 |
 
-- A new file in `Engine.Values` needs no lock. A change of `Units.cs`, `Verdict.cs` or `LowHigh.cs` needs the lock D.
+- A new file in `Design.Values` needs no lock. A change of `Units.cs`, `Verdict.cs` or `LowHigh.cs` needs the lock D.
 - A lane never makes a second version of a thing of this table because it waits. It takes its next row.
 
 ### 14.4 Names of cases
@@ -928,7 +928,7 @@ Each place with a line number was read at d617d28f. `CLAUDE.md`, `docs/templates
 | P0.272 (W0c) | `docs/roadmap.md`: a row for each milestone and level; :1170, :1196-1197, :1429, :1462, :1496 and the list of the order; the rows P22b, K22 and K29. `docs/INDEX.md`. The finding on `docs/CURRENT-STATE.md:9768-9769` goes in a new entry |
 | The present stage | It is not in the charter. It is in `docs/roadmap.md`, section "Order", "The stage", and in `docs/fr/ou-on-en-est.md`. A row that changes the stage changes these two files |
 | P0.282 (new) | ADR-0207 item 8: the agent runs the judges after the go, not the owner. Item 1 does not change |
-| P0.280 (new) | ADR-0058 item 1 (:43): "`Engine.Core` references `Engine.Contracts`, `Engine.Kernel`, `Engine.Values` and the calculation blocks. The gate holds the exact list." The new text also replaces the sentence of v0.623 that starts with "Later, `Engine.Core` can also reference the module". The same ADR amends ADR-0288 item 6: the module of our own calculation references `Engine.Values`. `CLAUDE.md`, section "Authority diagram", the paragraph that starts with "`Engine.Kernel` is the owned kernel of identity": the same in one sentence. The Python sentence that P0.271 left. `docs/templates.md` section 5: the row of `RegistryNamesGateTests` |
+| P0.280 (new) | ADR-0058 item 1 (:43): "`Design.Core` references `Design.Contracts`, `Design.Kernel`, `Design.Values` and the calculation blocks. The gate holds the exact list." The new text also replaces the sentence of v0.623 that starts with "Later, `Design.Core` can also reference the module". The same ADR amends ADR-0288 item 6: the module of our own calculation references `Design.Values`. `CLAUDE.md`, section "Authority diagram", the paragraph that starts with "`Design.Kernel` is the owned kernel of identity": the same in one sentence. The Python sentence that P0.271 left. `docs/templates.md` section 5: the row of `RegistryNamesGateTests` |
 
 After P0.280 no package amends ADR-0058 item 1 or the diagram again. It only adds its project to the lists of section 2. Six sheets each planned this amendment.
 
@@ -997,13 +997,13 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 
 | # | Subject | Places | Decision |
 |---|---|---|---|
-| 1 | Place of the library of data sheets | `Engine.Catalogue` (vis), `Engine.Core/Components/Library` (electronique), `Engine.Making/Sheets` (autres), `Engine.Boards/Library` (circuit) | `Engine.Values/Library/<family>/` |
+| 1 | Place of the library of data sheets | `Design.Catalogue` (vis), `Design.Core/Components/Library` (electronique), `Design.Making/Sheets` (autres), `Design.Boards/Library` (circuit) | `Design.Values/Library/<family>/` |
 | 2 | Record of a data sheet | `DataSheetRecord` (nervures), `CatalogueSheetRecord` (vis), `ComponentSheetRecord` (electronique), `FootprintRecord` (circuit), copy of the used values (autres), copied values (circuit, maker) | `DataSheetRecord` |
 | 3 | Form of one value | `SheetValue` with two different forms (nervures, pieces), `LowHigh` (resistance), `values[]` (electronique, autres), min and max (vis) | `DataValue` |
 | 4 | States of a value | eight lists of words | nine states, section 3.2 |
 | 5 | Matter, process, mass, grain of a part | `MakingRecord` (nervures), `BodyRecord.Making` (rules of nervures), `BodyMassRecord` (pieces), `SetBodyMaking` (autres), "small record" of milestone 5 (annex) | one `MakingRecord` by origin, five commands that each change their own fields |
 | 6 | Union of two parts | takes the first body (nervures), empties the value (autres) | keeps equal values, empties the others |
-| 7 | `CheckMaking` two times, and its home | `Engine.Core/Making` at milestone 7 (nervures), `Engine.Making` at milestone 15 (autres) | one query, made at B7.2 with the project `Engine.Making` |
+| 7 | `CheckMaking` two times, and its home | `Design.Core/Making` at milestone 7 (nervures), `Design.Making` at milestone 15 (autres) | one query, made at B7.2 with the project `Design.Making` |
 | 8 | Motor | sheet inside `MotorRecord` (pieces), component sheet (electronique) | one component sheet, the record points to it |
 | 9 | Body that is held | field of the motion (pieces), `SetBodyHold` (sol), "no joint = fixed" (annex C8) | list of the motion; free only with a floor |
 | 10 | Query for a motion with floor | `CheckMotion` (pieces), `RunScene` in slices (sol) | `CheckMotion` |
@@ -1028,7 +1028,7 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 | 29 | Files with a refused line | blocked (choices of circuit), out with a mark (circuit §8, nervures) | out with a mark |
 | 30 | Fields of the board link | `ItemId`, `FootprintId` | `ComponentId`, `FootprintSheetId` |
 | 31 | Names of unit kinds | "turn speed", "duration" (electronique, pieces) | `turn-speed`, `time` |
-| 32 | Tests of the module | `Engine.Mechanics.Tests` (sol), `Engine.Tests/Mechanics` (pieces, resistance) | `Engine.Tests/Mechanics` |
+| 32 | Tests of the module | `Design.Mechanics.Tests` (sol), `Design.Tests/Mechanics` (pieces, resistance) | `Design.Tests/Mechanics` |
 | 33 | Clip formula | own formula in vis §6.13, function in resistance | the functions of S1.3: law of `objects.md` 3.3 for the arms, `resistance` A5 for a clip on a thick wall |
 | 34 | First package of the drones | A1 (autres), D0 (pieces) | one package, later, not in the order |
 | 35 | Speed of the pair search | 5a (annex), B11.1 (vis) | B5.1 changes, B11.1 measures. For a turn: B5.11 changes, S11.5 adds two and three movements |
@@ -1038,7 +1038,7 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 | 39 | Who changes ADR-0118 | electronique and circuit | S5.1, one time |
 | 40 | Who changes the charter | the first nine sheets | P0.270 did it. No later row changes the charter without the owner. Two rows have his yes. B19.11 adds one sentence on free surfaces (Q76 A). P0.286 removes from `docs/fr/charte.md` the sentence on the old name of the code (the go names it) |
 | 41 | Word basis | "Facets" and "Bounds" (forme), field `Basis` of a body | `Bounds` for a measure, `SurfaceForm` for a body |
-| 42 | `SheetValue` clashes | method in `DesktopUi.Pad.cs` | `DataValue` |
+| 42 | `SheetValue` clashes | method in `WindowUi.Pad.cs` | `DataValue` |
 | 43 | The rule on rounds "stays" (now `docs/limits.md`, "The geometry") | rules of resistance and forme-libre; Q74 A changes it | W0a changes it: our own rounds at a corner with one radius. No variable radius, no round between a free and an exact face |
 | 44 | Marks [WAITS] | annex §0, §5, §7 | Q71 to Q82 are answered. Q81 is the go. Q82 permits the two scheduled tasks (ADR-0289 item 6). `annex.md` section 0 gives the answers and the next free number, and no other file gives it |
 | 45 | Two worlds of numbers "M1", "C1", "K1", "S1" | seven files | sections 14.2 and 14.4 |
@@ -1046,7 +1046,7 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 | 47 | 1 part = 1 command that takes 8 KB of sheet | vis §5 | `AddDataSheet` first, in the same group |
 | 48 | Reading a record | no query in pieces, sol, autres, resistance | section 6 |
 | 49 | Numbers of the packages | the first version of this file (S101 to S523), `order.md` (S1.1 to S10.9) | `order.md`. Section 14.2 gives the map |
-| 50 | Home of `LowHigh` and `Verdict` | `Engine.Mechanics/Bars` at S1.2 (resistance, order); B1.2 needs the words before that and cannot reference the mechanics | `Engine.Values`, new row P0.280 |
+| 50 | Home of `LowHigh` and `Verdict` | `Design.Mechanics/Bars` at S1.2 (resistance, order); B1.2 needs the words before that and cannot reference the mechanics | `Design.Values`, new row P0.280 |
 | 51 | Unit kinds | four or five packages (sheets), all in B2.1 (order); but S2.2 makes `GetInertia` before B2.1 | all in B2.1. The query `GetInertia` moves to S3.1 |
 | 52 | First need of the body record | S3.1 (mass) can come before B5.4 (material) | B2.1 makes `MakingRecord` |
 | 53 | Decision on a pair that touches | B1.1 amends ADR-0252 and ADR-0253 (annex, order), but the code changes in B1.2 and B1.4 | B1.2 and B1.4. If not, the decision and the code disagree during three rows |
@@ -1056,7 +1056,7 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 | 58 | « Couper » | a mode of « Réunir » for two parts, and a tool of a sketch | both stay. The sketch tool exists only with a sketch in hand, the mode only inside « Réunir ». In code: `Subtract`, and `ProposeSketchCut` |
 | 59 | « Cotes » | dimensions in the view, and named sizes | one button. It shows the dimensions and opens the panel of the named sizes |
 | 60 | "Assembly path" | `path` of `CheckTravel`, `pathId` of `SweepSketch` | two different things in two commands. No shared type |
-| 55 | First use of the own sine | S2.1 makes it (pieces, order), S1.3 needs it before that (resistance A4, step 10) | S1.3 makes it in `Engine.Values` |
+| 55 | First use of the own sine | S2.1 makes it (pieces, order), S1.3 needs it before that (resistance A4, step 10) | S1.3 makes it in `Design.Values` |
 
 ## 17. Old name, new name
 
@@ -1089,17 +1089,17 @@ The probe of determinism follows the lock H of `order.md`: only a stop row or a 
 | `CheckPrintMeasures`, `CheckWalls` | `CheckWallsAndGaps`, from B1.2 |
 | `FractionNumber` | `Fraction` |
 | `Window/ProposalCard.cs`, `Window/ProposalPreview.cs` | `Window/ProposalPanel.cs`, `Window/ProposalView.cs` |
-| `Engine.Mechanics/Contact/` | `Engine.Mechanics/Ground/` |
+| `Design.Mechanics/Contact/` | `Design.Mechanics/Ground/` |
 | a sensor record (S6.2) | `Settings` of `ComponentRecord` |
 | `E-SHAPE-INVALID` | `E-CONTACT-SHAPE-INVALID` |
 | `E-FACE-TOO-CURVED`, `E-TEXT-GLYPH-MISSING` | `E-FACETEXT-TOO-CURVED`, `E-FACETEXT-GLYPH-MISSING` |
 | `E-BOARD-FILES-REFUSED` | `E-EXPORT-BOARD-REFUSED` |
-| `Engine.Tests/Sheets/Cases/`, `testdata/making/` | `Engine.Tests/Data/Cases/`, `Engine.Tests/Making/Cases/` |
+| `Design.Tests/Sheets/Cases/`, `testdata/making/` | `Design.Tests/Data/Cases/`, `Design.Tests/Making/Cases/` |
 
 ## 18. What this register does not prove
 
 - The fields marked [RESERVED] come from two lines of the annex. Milestones 2 to 5 and 8 have no detailed sheet in `sheets/`. The names are fixed; the sizes of the lid family are not listed here.
-- `Engine.Values` and the change of the reference list were not compiled. No code was written.
+- `Design.Values` and the change of the reference list were not compiled. No code was written.
 - The numbers of the catch come from two programs of two agents that use one law. Row S1.0 gives the law itself to a second author before S1.3.
 - The rule "an arm up to 2.4 mm thick counts as filled" is a choice with a reason and no measure. A fault in B5.0 tests it.
 - The sizes 0.60 and 1.3 for wood come from `five/matieres.txt`. They were not read again in their source.

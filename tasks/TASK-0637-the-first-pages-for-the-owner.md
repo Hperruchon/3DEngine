@@ -16,9 +16,9 @@ writes:
     - docs/images/window.png
   modify:
     - tasks/TASK-0637-the-first-pages-for-the-owner.md
-    - 3DEngine.Core/Documentation/Architecture.md
-    - 3DEngine/Documentation/Architecture.md
-    - 3DEngine/Documentation/Running.md
+    - Client.Core/Documentation/Architecture.md
+    - Client.Desktop/Documentation/Architecture.md
+    - Client.Desktop/Documentation/Running.md
     - CLAUDE.md
     - THIRD-PARTY-NOTICES.md
     - docs/CURRENT-STATE.md
@@ -32,9 +32,9 @@ writes:
     - docs/roadmap.md
     - docs/templates.md
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - 3DEngine.App/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Client.App/**
 ---
 
 # TASK-0637 — The first pages for the owner exist, and the documents hold no known false sentence
@@ -69,12 +69,12 @@ See the ledger entry v0.622.
 
 ## Method
 
-The counts come from `HandlerCatalog` and from the names of the commands and queries in `3DEngine.App`. The faults of the checks come from a
+The counts come from `HandlerCatalog` and from the names of the commands and queries in `Client.App`. The faults of the checks come from a
 read of `CheckScrewsQueryHandler`, `CheckToolAccessQueryHandler` and `CheckPrintMeasuresQueryHandler`; no test of this task runs them.
 The picture is an output of `MixImageTests`.
 
 Self-review: no gate holds the two pages in French, so a change of the program can make them false. The charter still calls
-`Engine.Api.Http` a deployment process; only the owner changes the charter.
+`Design.Api.Http` a deployment process; only the owner changes the charter.
 
 ## Progress
 

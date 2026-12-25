@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0026', '0034']
 amended-by: []
 affects:
-  - 3DEngine.Core/Sketching/**
-  - 3DEngine.App/SketchOverlay.cs
-  - 3DEngine.Core/Input/**
-enforced-by: 3DEngine.Tests/SketchToolTests.cs
+  - Client.Core/Sketching/**
+  - Client.App/SketchOverlay.cs
+  - Client.Core/Input/**
+enforced-by: Client.Core.Tests/SketchToolTests.cs
 ---
 
 # ADR-0041 — The snap of a tap of the sketch

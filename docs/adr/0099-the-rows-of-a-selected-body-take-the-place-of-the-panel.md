@@ -9,21 +9,21 @@ superseded-by: []
 amends: ['0084', '0093', '0098']
 amended-by: ['0100', '0117', '0131', '0172']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.ImageTests/BodyRowsTests.cs
-  - 3DEngine.ImageTests/FixedControlsTests.cs
-  - 3DEngine.ImageTests/NumericPadUiTests.cs
-  - 3DEngine.ImageTests/DesktopUiTests.cs
-  - 3DEngine.ImageTests/FaceSelectionTests.cs
-  - 3DEngine.ImageTests/CutUiTests.cs
-  - 3DEngine.ImageTests/DimensionOverlayTests.cs
-  - 3DEngine.ImageTests/DesktopFormsTests.cs
-  - 3DEngine.ImageTests/DimensionImageTests.cs
-  - 3DEngine.ImageTests/EdgeValueTests.cs
-enforced-by: 3DEngine.ImageTests/BodyRowsTests.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App.Tests/BodyRowsTests.cs
+  - Client.App.Tests/FixedControlsTests.cs
+  - Client.App.Tests/NumericPadUiTests.cs
+  - Client.App.Tests/WindowUiTests.cs
+  - Client.App.Tests/FaceSelectionTests.cs
+  - Client.App.Tests/CutUiTests.cs
+  - Client.App.Tests/DimensionOverlayTests.cs
+  - Client.App.Tests/DesktopFormsTests.cs
+  - Client.App.Tests/DimensionImageTests.cs
+  - Client.App.Tests/EdgeValueTests.cs
+enforced-by: Client.App.Tests/BodyRowsTests.cs
 ---
 
 # ADR-0099 — The rows of a selected body take the place of the panel at the upper left

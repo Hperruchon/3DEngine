@@ -9,23 +9,23 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Commands/HoleCommand.cs
-  - Engine.Core/Commands/HoleCommandHandler.cs
-  - Engine.Core/Hosting/HandlerCatalog.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Features/Regeneration.cs
-  - Engine.Core/Sketch/DatumResolver.cs
-  - Engine.Core/Queries/CutMass.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - Engine.Kernel/KernelSolid.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Tests/Commands/HoleCommandTests.cs
-  - Engine.Tests/Persistence/DocumentFileTests.cs
-  - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-enforced-by: Engine.Tests/Commands/HoleCommandTests.cs
-notes: Phase K23, TASK-0496. No change of Engine.Contracts. The open choices were answered by the standing order of 2026-11-28 with the recommended option.
+  - Design.Core/Commands/HoleCommand.cs
+  - Design.Core/Commands/HoleCommandHandler.cs
+  - Design.Core/Hosting/HandlerCatalog.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Features/Regeneration.cs
+  - Design.Core/Sketch/DatumResolver.cs
+  - Design.Core/Queries/CutMass.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Design.Kernel/KernelSolid.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Tests/Commands/HoleCommandTests.cs
+  - Design.Tests/Persistence/DocumentFileTests.cs
+  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+enforced-by: Design.Tests/Commands/HoleCommandTests.cs
+notes: Phase K23, TASK-0496. No change of Design.Contracts. The open choices were answered by the standing order of 2026-11-28 with the recommended option.
 ---
 
 # ADR-0198 — The command Hole makes a round hole of a diameter and a depth, blind or through, on a plane face at a point, as one step of the log
@@ -34,7 +34,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-Row K23 of `docs/roadmap.md` asks for a hole command. The lamp case of K10b (`Engine.Tests/Assembly/LampSupportCase.cs`) makes
+Row K23 of `docs/roadmap.md` asks for a hole command. The lamp case of K10b (`Design.Tests/Assembly/LampSupportCase.cs`) makes
 each hole by a `Subtract` of a cylinder. `CreateCylinder` centres the cylinder on the origin (ADR-0076), so each hole needs a
 `Translate` or a `Rotate` of the cylinder first, and a blind hole needs a move that the client computes from the face. The log
 then holds three or four steps for one hole, and no step says "hole". A new command is a new record of the log (ADR-0016), so
@@ -42,7 +42,7 @@ this ADR comes in the same commit as the command. The row also asks if the threa
 
 The engine has the parts already: the owned kernel gives the exact plane of each face (ADR-0058), GetConnectors gives the
 centre and the outward normal of a plane face (ADR-0183), the backend makes a prism of a circle (`IExtrudeOps`, ADR-0076) and a
-subtract (`IBooleanOps`). So the command needs no change of `Engine.Contracts`, and the standing order of 2026-11-28 answered
+subtract (`IBooleanOps`). So the command needs no change of `Design.Contracts`, and the standing order of 2026-11-28 answered
 each open choice with the recommended option.
 
 ## Decision

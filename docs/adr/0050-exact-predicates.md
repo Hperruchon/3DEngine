@@ -9,9 +9,9 @@ superseded-by: []
 amends: ['0036', '0040']
 amended-by: []
 affects:
-  - Engine.Core/Exact/**
-  - Engine.Core/Sketch/SketchProfile.cs
-enforced-by: Engine.Tests/Exact/PredicateTests.cs (TASK-0164 creates it)
+  - Design.Core/Exact/**
+  - Design.Core/Sketch/SketchProfile.cs
+enforced-by: Design.Tests/Exact/PredicateTests.cs (TASK-0164 creates it)
 ---
 
 # ADR-0050 — The exact predicates of the profile of a sketch
@@ -55,7 +55,7 @@ a sign, not a solid. Manifold still computes each solid.
 
 ## Decision
 
-1. **The place.** `Engine.Core/Exact/Predicates.cs`, the namespace `Engine.Core.Exact`. It is not a new project:
+1. **The place.** `Design.Core/Exact/Predicates.cs`, the namespace `Design.Core.Exact`. It is not a new project:
    a later move to a kernel project is a change of namespace only.
 2. **`Orient2D(a, b, c)`.** It gives the sign of (b − a) × (c − a). It first computes the rounded value, and its
    permanent |left| + |right|. When the permanent is at least 1e-270 and the absolute rounded value is more than

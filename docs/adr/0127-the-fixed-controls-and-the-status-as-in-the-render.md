@@ -9,25 +9,25 @@ superseded-by: []
 amends: ['0083', '0093', '0098']
 amended-by: ['0129', '0138', '0222', '0229']
 affects:
-  - 3DEngine.App/StepTexts.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/ISessionHost.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Home.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.Core/Input/InputSamples.cs
-  - 3DEngine.Vulkan/SdlInput.cs
-  - Engine.Api.Http/EngineHost.cs
-  - 3DEngine.ImageTests/FixedStatusTests.cs
-  - 3DEngine.ImageTests/FixedControlsTests.cs
-  - 3DEngine.ImageTests/HiddenBodiesTests.cs
-  - 3DEngine.ImageTests/StlOpenTests.cs
-  - 3DEngine.Tests/SdlInputTests.cs
-  - Engine.Tests/Http/EngineHostListenersTests.cs
-enforced-by: 3DEngine.ImageTests/FixedStatusTests.cs
+  - Client.App/StepTexts.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/ISessionHost.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Home.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.Core/Input/InputSamples.cs
+  - Client.Vulkan/SdlInput.cs
+  - Design.Api.Http/DesignHost.cs
+  - Client.App.Tests/FixedStatusTests.cs
+  - Client.App.Tests/FixedControlsTests.cs
+  - Client.App.Tests/HiddenBodiesTests.cs
+  - Client.App.Tests/StlOpenTests.cs
+  - Client.Core.Tests/SdlInputTests.cs
+  - Design.Tests/Http/DesignHostListenersTests.cs
+enforced-by: Client.App.Tests/FixedStatusTests.cs
 ---
 
 # ADR-0127 — The row of the anchors holds Undo, Redo and the step of Undo, and the status gives the log, the agent and the save
@@ -55,7 +55,7 @@ history to a client. The owner answered four questions on 2026-11-12, each with 
 
 1. **The count of the log (amends ADR-0093 item 3).** The status line starts with "log N", the count of the entries of
    the log of the Document, in place of the count of the live bodies, which the rows show. The host reads the log of
-   the Document and subscribes to the events of the session in one read of the session (`EngineHost.Subscribe`), so no
+   the Document and subscribes to the events of the session in one read of the session (`DesignHost.Subscribe`), so no
    event is lost and no event counts two times. Each later `command.applied` adds one. An Undo and a Redo are entries of
    the log too (ADR-0031 item 1). A document that the host opens starts a new session, and its log holds the entries of
    its file.
@@ -73,7 +73,7 @@ history to a client. The owner answered four questions on 2026-11-12, each with 
    A rejected or cancelled command with that name removes it, and the host forgets each text that no command took after
    the send.
 3. **The agent (amends ADR-0093 item 3).** While at least one client listens to the event stream of the surface, the
-   status line has "agent connected" after the state. `EngineHost.Listeners` gives the count of those clients; a
+   status line has "agent connected" after the state. `DesignHost.Listeners` gives the count of those clients; a
    subscription of the host to its own session is not a client, so the window does not count itself. A host with no
    surface, as the phone, has none. A narrow room drops the address first, then "agent connected", then the line.
    "AGENT IS WAITING" beside the command line stays as it is.
@@ -127,4 +127,4 @@ change in the window.
 - 2026-12-10 · TASK-0541 · ADR-0229 item 3 amends items 1 and 3: the state after the count of the log holds the count of
   the overlaps, from a check that the host runs after each change of the bodies (phase R49).
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

@@ -2,7 +2,7 @@
 
   <!-- The judge of the write set (TASK-0053). The pipeline builds it from main,
        so it references no other project of the repository: it must build alone
-       from a checkout of main. Engine.Tests references it for the reader of the
+       from a checkout of main. Design.Tests references it for the reader of the
        task files and for the tests of the rules. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

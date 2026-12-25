@@ -3,25 +3,25 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine", "3DEngine\3DEngine.csproj", "{C21A5AEB-30EE-49AD-BE8F-588E3149724E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Desktop", "Client.Desktop\Client.Desktop.csproj", "{C21A5AEB-30EE-49AD-BE8F-588E3149724E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.Core", "3DEngine.Core\3DEngine.Core.csproj", "{857150AA-E523-4F9D-8949-A60107CB8316}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Core", "Client.Core\Client.Core.csproj", "{857150AA-E523-4F9D-8949-A60107CB8316}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Contracts", "Engine.Contracts\Engine.Contracts.csproj", "{58999D52-0E1A-4D67-866F-D681B555FA50}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Contracts", "Design.Contracts\Design.Contracts.csproj", "{58999D52-0E1A-4D67-866F-D681B555FA50}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Core", "Engine.Core\Engine.Core.csproj", "{322CE0AA-16EB-4DE6-9BEC-F66B63B358E8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Core", "Design.Core\Design.Core.csproj", "{322CE0AA-16EB-4DE6-9BEC-F66B63B358E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Tests", "Engine.Tests\Engine.Tests.csproj", "{D228B9AA-593C-4B05-A7DC-CAFA1EC64F88}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Tests", "Design.Tests\Design.Tests.csproj", "{D228B9AA-593C-4B05-A7DC-CAFA1EC64F88}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Cli", "Engine.Cli\Engine.Cli.csproj", "{43AA1CE3-E4F4-4EE5-B62E-1E548BE18E40}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Cli", "Design.Cli\Design.Cli.csproj", "{43AA1CE3-E4F4-4EE5-B62E-1E548BE18E40}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Api.Http", "Engine.Api.Http\Engine.Api.Http.csproj", "{0D3AFBEA-D183-41F9-A9E9-26D4364A484B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Api.Http", "Design.Api.Http\Design.Api.Http.csproj", "{0D3AFBEA-D183-41F9-A9E9-26D4364A484B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Geometry.Manifold", "Engine.Geometry.Manifold\Engine.Geometry.Manifold.csproj", "{529B1C18-47AE-4757-8298-CB4BBEB87127}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Geometry.Manifold", "Design.Geometry.Manifold\Design.Geometry.Manifold.csproj", "{529B1C18-47AE-4757-8298-CB4BBEB87127}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.Vulkan", "3DEngine.Vulkan\3DEngine.Vulkan.csproj", "{D0DF613B-3E7F-4D1D-814F-9626A3549658}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Vulkan", "Client.Vulkan\Client.Vulkan.csproj", "{D0DF613B-3E7F-4D1D-814F-9626A3549658}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Api.Http.Server", "Engine.Api.Http.Server\Engine.Api.Http.Server.csproj", "{E556FCC8-DEF5-4B12-B7EB-8EEA5CFC64A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Api.Http.Server", "Design.Api.Http.Server\Design.Api.Http.Server.csproj", "{E556FCC8-DEF5-4B12-B7EB-8EEA5CFC64A2}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "eng", "eng", "{7525B257-249C-EE79-B10A-65D0BC27ABA9}"
 EndProject
@@ -33,15 +33,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "write-set-check", "write-se
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WriteSetCheck", "eng\write-set-check\WriteSetCheck.csproj", "{FB553485-F87C-45B2-9F7C-EE14DD0AED23}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.Tests", "3DEngine.Tests\3DEngine.Tests.csproj", "{BE7158D9-41A0-45A4-B5BB-434672392D8F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.Core.Tests", "Client.Core.Tests\Client.Core.Tests.csproj", "{BE7158D9-41A0-45A4-B5BB-434672392D8F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.ImageTests", "3DEngine.ImageTests\3DEngine.ImageTests.csproj", "{2E5CC20D-E3F2-4725-912D-B49745E79DA9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.App.Tests", "Client.App.Tests\Client.App.Tests.csproj", "{2E5CC20D-E3F2-4725-912D-B49745E79DA9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.VisionTests", "3DEngine.VisionTests\3DEngine.VisionTests.csproj", "{48A94111-C910-4B36-AD3A-36239724E5F8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.OpenCv.Tests", "Client.OpenCv.Tests\Client.OpenCv.Tests.csproj", "{48A94111-C910-4B36-AD3A-36239724E5F8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Kernel", "Engine.Kernel\Engine.Kernel.csproj", "{B7DEAC6D-0795-4503-A003-FF30012B71DC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Design.Kernel", "Design.Kernel\Design.Kernel.csproj", "{B7DEAC6D-0795-4503-A003-FF30012B71DC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3DEngine.App", "3DEngine.App\3DEngine.App.csproj", "{CD536707-86C2-4A64-830B-FA62B822546E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client.App", "Client.App\Client.App.csproj", "{CD536707-86C2-4A64-830B-FA62B822546E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BookcaseCompare", "eng\bookcase-compare\BookcaseCompare.csproj", "{C680E484-8A19-4163-A8C9-FAEBD864B189}"
 EndProject

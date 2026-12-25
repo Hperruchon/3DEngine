@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0081', '0104']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.History.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/GestureFadeTimer.cs
-  - 3DEngine.ImageTests/RingTapTests.cs
-enforced-by: 3DEngine.ImageTests/RingTapTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.History.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/GestureFadeTimer.cs
+  - Client.App.Tests/RingTapTests.cs
+enforced-by: Client.App.Tests/RingTapTests.cs
 ---
 
 # ADR-0116 — Only the icon and the label of a segment of a body ring take a tap, and the ring fades while the view moves

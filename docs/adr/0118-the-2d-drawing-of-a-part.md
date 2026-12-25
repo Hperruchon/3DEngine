@@ -10,7 +10,7 @@ amends: []
 amended-by: ['0153', '0162', '0288']
 affects:
   - docs/CHARTER.md
-enforced-by: Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
+enforced-by: Design.Tests/Governance/ObjectiveReferenceGateTests.cs
 ---
 
 # ADR-0118 — The 2D drawing of a part has a date, and its work starts with a flat view
@@ -21,13 +21,13 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Objective 18 of the charter kept 2D drawing, technical drawing and electrical schematics as directions with no date, and
 the list of the non-goals named them. On 2026-11-10 the owner asked if the app has a 2D drawing export for persons who
-need a drawing or documentation. It has none: the exports are STL and STEP (`Engine.Core/Export/`).
+need a drawing or documentation. It has none: the exports are STL and STEP (`Design.Core/Export/`).
 
 The owner then asked for renders of a drawing of the Bracket and of the right dimensions on it, and for a comparison with
 the app (`https://claude.ai/artifact/Vt9NaHWhekzbHk6nV2HaAn`). The comparison found:
 
 - The log holds the values of the design: the constraints of a sketch and the distance of an extrude.
-- The camera has a perspective projection only (`3DEngine.Core/Models/Camera.cs`).
+- The camera has a perspective projection only (`Client.Core/Models/Camera.cs`).
 - R18b draws the feature edges and the hidden edges of the selected body, on the GPU, as presentation (ADR-0109).
 - The owned kernel holds each face as a polygon of exact rationals, and a curved side as facets that know their arc or
   circle (ADR-0057 item 4).
@@ -53,7 +53,7 @@ recommended order, and Q5 A.
 3. **The sheet is in the Document (Q2 A).** A sheet, its views, the scale of each view and the place of each dimension
    are decisions of a person, so they are commands in the log, and a replay gives the same sheet. The lines of a view are
    computed from the bodies and are not stored, as a tessellation is not (determinism rule 6). The direction of a view is
-   a matrix and not an angle (determinism rule 2). P10 changes the public shape of `Engine.Contracts`, so it needs its own
+   a matrix and not an angle (determinism rule 2). P10 changes the public shape of `Design.Contracts`, so it needs its own
    ADR and a question to the owner before its code.
 4. **The projection (Q3 A).** A sheet uses ISO first angle by default: the top view goes under the front view, and the view
    from the left goes on the right. Third angle is a choice for each sheet.

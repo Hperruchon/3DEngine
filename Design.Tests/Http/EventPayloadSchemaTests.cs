@@ -1,0 +1,213 @@
+using System.Text.Json;
+using Design.Api.Http;
+using Design.Api.Http.Endpoints;
+using Design.Contracts;
+using Design.Core.Commands;
+using Design.Geometry.Manifold;
+using Design.Tests.Geometry; // NativeManifoldFact
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Design.Tests.Http;
+
+// The payload fields of /schema/events (ADR-0008 §9, ADR-0005 validation rule 5,
+// TASK-0055). Until TASK-0055 each entry gave its kind only, and an agent could not
+// learn what an event carries without the ADRs.
+public class EventPayloadSchemaTests(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    [Fact]
+    public async Task The_Schema_Gives_The_Payload_Fields_Of_Each_Body_Event()
+    {
+        var http = factory.CreateClient();
+
+        var entries = JsonDocument.Parse(await http.GetStringAsync("/schema/events")).RootElement.EnumerateArray()
+            .ToDictionary(entry => entry.GetProperty("kind").GetString()!, entry => entry.GetProperty("payload"));
+
+        Assert.Equal("guid", entries["body.consumed"].GetProperty("bodyId").GetProperty("type").GetString());
+        Assert.Equal("guid", entries["body.removed"].GetProperty("bodyId").GetProperty("type").GetString());
+        Assert.Equal("guid", entries["body.created"].GetProperty("bodyId").GetProperty("type").GetString());
+        Assert.Equal("string", entries["body.created"].GetProperty("kind").GetProperty("type").GetString());
+        Assert.Empty(entries["heartbeat"].EnumerateObject());
+    }
+
+    // Each event that the bus emits in a scenario of each outcome has the fields of its
+    // entry, with their types, and no other field. A new field of a payload with no
+    // entry fails here (ADR-0008 §9).
+    [NativeManifoldFact]
+    public async Task Each_Payload_That_The_Bus_Emits_Agrees_With_Its_Entry()
+    {
+        using var host = new DesignHost(new ManifoldGeometryBackend());
+        var records = new List<EventRecord>();
+        using var subscription = host.Subscribe(records.Add);
+
+        var first = await host.Session.Apply(new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 });
+        var second = await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
+        Assert.True(first.Outputs.TryGet<Guid>("bodyId", out var minuend));
+        Assert.True(second.Outputs.TryGet<Guid>("bodyId", out var subtrahend));
+        // A name, so that body.created of the cut carries a string, and a cleared name, so
+        // that body.changed carries a null (ADR-0028, TASK-0085).
+        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new RenameBodyCommand { BodyId = minuend, NewName = "A" })).Status);
+        var cut = await host.Session.Apply(new SubtractCommand { MinuendBodyId = minuend, SubtrahendBodyId = subtrahend });
+        Assert.Equal(CommandStatus.Applied, cut.Status);
+        Assert.True(cut.Outputs.TryGet<Guid>("bodyId", out var result));
+        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new SetBodyVisibilityCommand { BodyId = result, Visible = false })).Status);
+        Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new RenameBodyCommand { BodyId = result, NewName = "" })).Status);
+        await host.Session.Apply(new CreateBoxCommand { SizeX = 0, SizeY = 1, SizeZ = 1 });
+
+        // Three undos reverse the rename, the hide and the cut, so body.removed comes too
+        // (ADR-0031 item 6, TASK-0093), and a redo cuts again.
+        foreach (var move in new Command[] { new UndoCommand(), new UndoCommand(), new UndoCommand(), new RedoCommand() })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(move)).Status);
+
+        // A sketch with a name and one with none, a point, then two undos and a redo, so that
+        // each sketch event comes (ADR-0033 item 9, TASK-0100).
+        var named = await host.Session.Apply(new CreateSketchCommand { DatumId = Design.Contracts.Sketch.Datums.XY.Id, SketchName = "S" });
+        Assert.True(named.Outputs.TryGet<Guid>("sketchId", out var sketch));
+        foreach (var step in new Command[]
+        {
+            new AddSketchPointCommand { SketchId = sketch, X = 1, Y = 2 },
+            new CreateSketchCommand { DatumId = Design.Contracts.Sketch.Datums.YZ.Id },
+            new UndoCommand(), new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
+        // A datum with no name on the end of an extrude, a new distance that moves it, a datum with a
+        // name on a box, then an undo and a redo, so that each datum event comes (ADR-0051 item 9, TASK-0166).
+        var square = await host.Session.Apply(new CreateSketchCommand { DatumId = Design.Contracts.Sketch.Datums.XY.Id });
+        Assert.True(square.Outputs.TryGet<Guid>("sketchId", out var profile));
+        var corners = new List<Guid>();
+        foreach (var (x, y) in new[] { (0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0) })
+        {
+            var point = await host.Session.Apply(new AddSketchPointCommand { SketchId = profile, X = x, Y = y });
+            Assert.True(point.Outputs.TryGet<Guid>("pointId", out var corner));
+            corners.Add(corner);
+        }
+        for (var i = 0; i < corners.Count; i++)
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new AddSketchLineCommand { SketchId = profile, StartPointId = corners[i], EndPointId = corners[(i + 1) % corners.Count] })).Status);
+        var extrude = await host.Session.Apply(new ExtrudeCommand { SketchId = profile, Distance = 1 });
+        Assert.True(extrude.Outputs.TryGet<Guid>("bodyId", out var solid));
+        var block = await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
+        Assert.True(block.Outputs.TryGet<Guid>("bodyId", out var cube));
+        foreach (var step in new Command[]
+        {
+            new CreateDatumCommand { FeatureId = solid, Element = "end" },
+            new SetExtrudeDistanceCommand { ExtrudeId = solid, Distance = 2 },
+            new CreateDatumCommand { FeatureId = cube, Element = "+z", DatumName = "D" },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
+        // A requirement with a value and one with none, a test with no note, a removal, then an undo and a redo, so that each
+        // requirement event comes with each optional field once as null (ADR-0226 item 5, TASK-0538).
+        var need = await host.Session.Apply(new AddRequirementCommand { Text = "R", Value = 1, Unit = "mm", References = $"body:{cube},face:{cube}:+z", Status = "to-verify" });
+        Assert.True(need.Outputs.TryGet<Guid>("requirementId", out var requirement));
+        foreach (var step in new Command[]
+        {
+            new AddRequirementCommand { Text = "S", Status = "estimated" },
+            new SetRequirementStatusCommand { RequirementId = requirement, Status = "verified", Date = "2026-12-09", Result = "pass" },
+            new RemoveRequirementCommand { RequirementId = requirement },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
+        // A group of two boxes with no joints, its removal, then an undo and a redo, so that each group event comes (ADR-0235
+        // item 5, TASK-0547). A rigid group gives joint events too, and GroupTests reads them.
+        var other = await host.Session.Apply(new CreateBoxCommand { SizeX = 1, SizeY = 1, SizeZ = 1 });
+        Assert.True(other.Outputs.TryGet<Guid>("bodyId", out var pair));
+        var grouped = await host.Session.Apply(new AddGroupCommand { GroupName = "G", MemberIds = $"{cube},{pair}", Rigid = false });
+        Assert.True(grouped.Outputs.TryGet<Guid>("groupId", out var group));
+        foreach (var step in new Command[] { new RemoveGroupCommand { BodyGroupId = group }, new UndoCommand(), new RedoCommand() })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
+        // Finding T217 of the codebase review of 2026-12-18 (b) (TASK-0601): a slider as placed, its limits, a value, a move of
+        // its parent that the child follows, its removal, then an undo and a redo, so that each joint event comes with "limits"
+        // once absent and once present (ADR-0193 item 6, ADR-0231 item 1, ADR-0232 item 1).
+        var rail = await host.Session.Apply(new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 2 });
+        Assert.True(rail.Outputs.TryGet<Guid>("bodyId", out var parent));
+        var carriage = await host.Session.Apply(new CreateBoxCommand { SizeX = 2, SizeY = 2, SizeZ = 2 });
+        Assert.True(carriage.Outputs.TryGet<Guid>("bodyId", out var child));
+        var slider = await host.Session.Apply(new AddJointCommand
+        {
+            Kind = Design.Contracts.Joints.JointRecord.Slider, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+z", ChildBodyId = child, AsPlaced = true,
+        });
+        Assert.Equal(CommandStatus.Applied, slider.Status);
+        Assert.True(slider.Outputs.TryGet<Guid>("jointId", out var joint));
+        foreach (var step in new Command[]
+        {
+            new SetJointLimitsCommand { JointId = joint, LowerDistance = -2, UpperDistance = 4 },
+            new SetJointValueCommand { JointId = joint, Distance = 3 },
+            new PlaceBodyCommand { BodyId = parent, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 5, Dy = 0, Dz = 0 },
+            new RemoveJointCommand { JointId = joint },
+            new UndoCommand(), new RedoCommand(),
+        })
+            Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(step)).Status);
+
+        Assert.Equal(
+            ["body.changed", "body.consumed", "body.created", "body.removed", "command.applied", "command.rejected",
+                "datum.changed", "datum.created", "datum.removed", "group.created", "group.removed", "joint.changed", "joint.created", "joint.removed",
+                "requirement.changed", "requirement.created", "requirement.removed",
+                "sketch.changed", "sketch.created", "sketch.removed"],
+            records.Select(record => record.Kind).Distinct().Order(StringComparer.Ordinal));
+        var problems = records.SelectMany(PayloadProblems).ToList();
+        Assert.True(problems.Count == 0, string.Join("\n  ", problems));
+    }
+
+    // The check of the test above finds a field that the schema does not list.
+    [Fact]
+    public void A_Payload_Field_That_The_Schema_Does_Not_List_Is_A_Problem()
+    {
+        var record = new EventRecord(1, DateTime.UtcNow, Guid.NewGuid(), Guid.NewGuid(), "body.consumed",
+            new Dictionary<string, object?> { ["bodyId"] = Guid.NewGuid(), ["extra"] = 1 });
+
+        var problem = Assert.Single(PayloadProblems(record));
+        Assert.Contains("extra", problem, StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<string> PayloadProblems(EventRecord record)
+    {
+        var entry = SchemaEventsEndpoint.Kinds.SingleOrDefault(kind => kind.Kind == record.Kind);
+        if (entry is null)
+        {
+            yield return $"{record.Kind} has no entry in /schema/events";
+            yield break;
+        }
+
+        var payload = record.Payload as IReadOnlyDictionary<string, object?> ?? new Dictionary<string, object?>();
+        foreach (var (name, value) in payload)
+        {
+            if (!entry.Payload.TryGetValue(name, out var field))
+                yield return $"{record.Kind} carries the field '{name}', which its entry does not list";
+            else if (TypeOf(value) != field.Type && !(value is null && !field.Required))
+                yield return $"{record.Kind} carries '{name}' as {TypeOf(value)}, and its entry gives {field.Type}";
+        }
+
+        foreach (var name in entry.Payload.Keys.Where(name => !payload.ContainsKey(name)))
+            yield return $"{record.Kind} lacks the field '{name}' of its entry";
+    }
+
+    // A null passes only a field whose entry is not required (ADR-0028 item 7).
+    [Fact]
+    public void A_Null_In_A_Required_Field_Is_A_Problem()
+    {
+        var record = new EventRecord(1, DateTime.UtcNow, Guid.NewGuid(), Guid.NewGuid(), "body.changed",
+            new Dictionary<string, object?> { ["bodyId"] = Guid.NewGuid(), ["name"] = null, ["visible"] = null, ["geometry"] = Guid.NewGuid(), ["fault"] = null, ["placement"] = null, ["role"] = "print" });
+
+        var problem = Assert.Single(PayloadProblems(record));
+        Assert.Contains("'visible' as null", problem, StringComparison.Ordinal);
+    }
+
+    private static string TypeOf(object? value) => value switch
+    {
+        Guid => "guid",
+        string => "string",
+        int or long => "integer",
+        double or float => "number",
+        bool => "boolean",
+        null => "null",
+        // ADR-0226 item 5 (TASK-0538): a requirement event carries a list and a record, the first such fields of this test.
+        System.Collections.IDictionary or IReadOnlyDictionary<string, object?> => "object",
+        System.Collections.IEnumerable => "array",
+        { } when value.GetType().IsClass => "object",
+        _ => value.GetType().Name,
+    };
+}

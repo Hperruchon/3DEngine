@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0092']
 amended-by: []
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: 3DEngine.ImageTests/ProposalArcTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Client.App.Tests/ProposalArcTests.cs
 ---
 
 # ADR-0107 — With no ring of a body, the arc of a proposal is in the room right of the panel

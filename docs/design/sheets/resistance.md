@@ -40,7 +40,7 @@ The law, its formulas, its errors and its range are in objects.md section 3.3. U
 1. Pull of the lid at tilt t (0 = upside down and flat, 90 = opening side down): g [mL sin t + mc min(muC cos t, sin t)] - mu low (mL + mc) g cos t. The friction of the contents never exceeds what the slope asks. The slider "Pencher la boîte" uses it.
 2. Sure mass = (low hold / 1.2 - weight of the lid) / g. This is safe at any place and with any friction, because the arms do not bend up or down. Not valid for the slanted lip (B8.4): there the contents bend the arms. See `nervures-fabrication` 7.5.
 If the bump face locks itself (1 - mu tan a is zero or less): "Ne s'ouvre pas en tirant". Never show a negative force.
-Own sine, cosine and tangent of Engine.Values (made here, S1.3). No system function.
+Own sine, cosine and tangent of Design.Values (made here, S1.3). No system function.
 
 Low and high values, each with its reason:
 | value | low | high | reason |
@@ -95,7 +95,7 @@ A7. LIMITS
 - **A load that stays.** The stiffness comes from a short test, and printed plastic bends more with days. So each hold, bend and sure content is for a load of minutes. The card adds « pour une charge courte » to a sure content and to a bend, and always « charge longue » in the line « Pas compté ». If he asks about a load of days, the answer is "pas vérifié". There is no number for days, so no word "bon" may speak of days. The closed catch of a box that stands on its floor carries nothing, so its word does not change. A part whose use is a long load (a hook, a clip that stays bent) has the line « Charge longue » with the word "pas vérifié" (`registry.md` 11.4).
 
 A8. DATA, QUERIES, COMMANDS
-Module Engine.Mechanics comes from row S1.1: plain numbers in and out, no package, one reference (Engine.Values). New files: Engine.Mechanics/Bars/Bar.cs, Catch.cs, Section.cs, Plate.cs. LowHigh and Verdict come from Engine.Values (P0.280).
+Module Design.Mechanics comes from row S1.1: plain numbers in and out, no package, one reference (Design.Values). New files: Design.Mechanics/Bars/Bar.cs, Catch.cs, Section.cs, Plate.cs. LowHigh and Verdict come from Design.Values (P0.280).
 - The saved form of a value is `DataValue` (registry.md 3.1), with its states.
 - Query CheckCatch: lidBodyId, boxBodyId, catchId, contentsMass (optional). Result: weight, hold low/high, open low/high, strain low/high, sureMass, worstTilt, four words, decidingValue, unverified list.
 - Query CheckBending: bodyId, heldFaces, forcePoint, forceDirection, forceLow, forceHigh, ends (held, resting, unknown), materialId. Result: length, width, thickness, bend, strain, word, decidingValue, unverified list.
@@ -185,7 +185,7 @@ B5. LAYERS OF A PRINT
 - A hollow part is a solid with low values. The skin and the filling are not separate. The card says it.
 
 B6. ERROR AND THE WORD "BON"
-- Three nested grids, spacing divided by 2. Ratio r = (f2 - f1) / (f3 - f2). Error = 1.25 |f3 - f2| / (r - 1). No logarithm and no power is calculated: the gate forbids them in `Engine.Mechanics`. The order p = log2(r) is only a word of this sheet: where the sheet gives a limit on p, the code compares r with 2^p as a typed number (p 0.5 is r 1.4142; p 1.09 is r 2.1287).
+- Three nested grids, spacing divided by 2. Ratio r = (f2 - f1) / (f3 - f2). Error = 1.25 |f3 - f2| / (r - 1). No logarithm and no power is calculated: the gate forbids them in `Design.Mechanics`. The order p = log2(r) is only a word of this sheet: where the sheet gives a limit on p, the code compares r with 2^p as a typed number (p 0.5 is r 1.4142; p 1.09 is r 2.1287).
 - With a sharp inner corner, use the smaller of p and 1.09 (2 x 0.5445). Reason: on box 1 the coarse set gave p 1.47 and an error of 1.3 %, but the real one was 1.5 %. With 1.09 it says 2.1 %.
 - Steps that change sign or grow, or p < 0.5: no number, "pas vérifié".
 - Highest stress: read it from the brick with more material at each point. A stress that still grows by more than 20 % at the last step is a sharp corner (theory 1.371 for each halving).
@@ -210,7 +210,7 @@ B8. DATA AND COMMANDS
 - AddStrengthCheck with kind `whole`: supports (face, kind), loads (face and force, or joint id, or motion run id, or pressure list), printDirection, grids.
 - `CheckStrength` in the CalculationRunner of B2.2, with POST, GET and DELETE /runs. No own runner and no own route. The hand and the agent use the same path.
 - Result file: the three values, error, order, worst zone, word, reasons, forces used, versions, time. There is no file of colours: the app calculates them again from the kept result (`registry.md`). Colours never enter the document.
-- Files: Engine.Mechanics/Solid/Grid.cs, Element27.cs, Front.cs, Loads.cs, GridStudy.cs, CutCell.cs, Pieces.cs, Corner.cs, Layers.cs.
+- Files: Design.Mechanics/Solid/Grid.cs, Element27.cs, Front.cs, Loads.cs, GridStudy.cs, CutCell.cs, Pieces.cs, Corner.cs, Layers.cs.
 
 B9. SCREENS
 Same card. Rows: "Plie de a à b mm", "Zone la plus chargée", the word, "Ce qui décide". The button Détail shows the three calculations.
@@ -238,9 +238,9 @@ Still to change:
 - ADR-0207 items 1, 8, 10, 14; ADR-0126 item 1; ADR-0157 item 3.
 Row S1.1 amends these decisions. ADR-0058 item 1 is amended one time, by P0.280.
 Then, in this lane (TASK-0800 and ADR-0400 upward):
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1202-1220, 1259, 1319, 1373, 1482: add Engine.Mechanics. It references only Engine.Values, and no package. It gets its own rule: one permitted reference.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42 (LogPathProjects): add Engine.Mechanics.
-- Engine.Contracts/Schema/FieldSchema.cs (UnitKinds): B2.1 does it for all.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1202-1220, 1259, 1319, 1373, 1482: add Design.Mechanics. It references only Design.Values, and no package. It gets its own rule: one permitted reference.
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42 (LogPathProjects): add Design.Mechanics.
+- Design.Contracts/Schema/FieldSchema.cs (UnitKinds): B2.1 does it for all.
 Plan texts: the changes that this sheet asked for are in plan.md and annex.md.
 
 =====================================================
@@ -324,14 +324,14 @@ PART F. SOURCES
 # PACKAGES
 0. The numbers of order.md replace the numbers of this sheet. The map is in registry.md 14.2.
 1. Rules for all packages. Lane of the calculation: TASK-0800 and ADR-0400 upward, track letter S. One package = one session, one branch, one task. First another agent writes the answers in its own 'answers' task, and a second one calculates them again. The programmer never changes them. Plant one error, watch the test fail, then repair. A fresh agent reviews. Order: S20 to S26 with the boxes, S50 to S61 after the walking robot.
-2. S20 (row S1.2). Low and high values, words, bar laws. Files: Engine.Mechanics/Bars/Bar.cs; Engine.Tests/Mechanics. Needs: S1.1 and P0.280. Proof: cases 13, 17, 18, 19, 20 and one fixed hash in a unit test on the three systems of the pipeline.
-3. S21 (row S1.3). First commit: the own sine, alone, `Engine.Values/SineCosine.cs`. Then catch and clip law, tilt, sure mass, sudden stop (objects.md 3.3, item 10). File: Engine.Mechanics/Bars/Catch.cs. Needs: S20. Proof: cases 1 to 12 and 14 to 16, each planted error watched.
+2. S20 (row S1.2). Low and high values, words, bar laws. Files: Design.Mechanics/Bars/Bar.cs; Design.Tests/Mechanics. Needs: S1.1 and P0.280. Proof: cases 13, 17, 18, 19, 20 and one fixed hash in a unit test on the three systems of the pipeline.
+3. S21 (row S1.3). First commit: the own sine, alone, `Design.Values/SineCosine.cs`. Then catch and clip law, tilt, sure mass, sudden stop (objects.md 3.3, item 10). File: Design.Mechanics/Bars/Catch.cs. Needs: S20. Proof: cases 1 to 12 and 14 to 16, each planted error watched.
 4. S22 (row B5.5). Shape of the catch in the step 'Fermer sans vis': two arms, two slits with round ends, notches, two bumps in the groove, finger notch. Areas: the family of milestone 5; existing commands ExtrudeCommand, SubtractCommand, UnionCommand, AddSketchArcCommand. Needs: the slide 5b. Proof: sizes of objects.md 3.2 within 0.01 mm; smallest wall 1.6; free room 100 x 60 x 30 untouched; closed state with no overlap; travel overlap only between hook and bump and at most 1.125; the arms stay 55 long when the box changes from 100 to 140.
-5. S23 (milestone 5c). Query CheckCatch, commands AddStrengthCheck, SetStrengthCheck and RemoveStrengthCheck, results file in the store of B2.2. Files: Engine.Core/Queries/CheckCatchQuery.cs and its handler, Engine.Core/Commands, Engine.Core/Hosting/HandlerCatalog.cs, Engine.Contracts/Schema/FieldSchema.cs, docs/diagnostics.md, one ADR. Needs: S21, S22, small material record. Proof: box 1 gives the four words through Engine.Tests/Scenarios/ScenarioHarness.cs; the faults of case 15; 'périmé' after a change; each old test project opens with the same design.
-6. S24. The rows of this check in the answer card of milestone 2, and the tilt slider. Areas: 3DEngine.App, 3DEngine, 3DEngine.Android. Needs: S23 and the frozen mock-up. Proof: pictures of the 9 states on both devices, also 360 x 640; card moved, docked right and bottom, and remembered; texts outside the code; keyboard path.
-7. S25. Sections from any solid, tap by hand. Files: Engine.Mechanics/Bars/Section.cs, Engine.Core/Queries/CheckBendingQuery.cs and its handler, 3DEngine.App/Ui/DesktopUi.Bending.cs (new). Needs: S20, the sheet of the material (B5.4), the store (B2.2) and the card (B2.3). Proof: a tapered bar, a T, a tube and one arm of the lid of box 1 give area, second moment and length within 0.01 %; a curved arm, a large hole, a thin body behind the root and L/h 2 are refused.
-8. S26. Plates, compression, thin zones. Files: Engine.Mechanics/Bars/Plate.cs, Engine.Core/Queries/GetThinZonesQuery.cs and its handler. Needs: S25, and box 1 with its catch (B5.5). Proof: cases 21 and 22; box 1 gives four walls, one floor, one lid and two arms with the right number of held edges.
-9. S50. Brick with 27 nodes on a straight grid, direct solver. Files: Engine.Mechanics/Solid/Grid.cs, Element27.cs, Front.cs. Needs: S20 green. Proof: cases 23, 24, 34, patch test on whole bricks, case 39 on case 23.
+5. S23 (milestone 5c). Query CheckCatch, commands AddStrengthCheck, SetStrengthCheck and RemoveStrengthCheck, results file in the store of B2.2. Files: Design.Core/Queries/CheckCatchQuery.cs and its handler, Design.Core/Commands, Design.Core/Hosting/HandlerCatalog.cs, Design.Contracts/Schema/FieldSchema.cs, docs/diagnostics.md, one ADR. Needs: S21, S22, small material record. Proof: box 1 gives the four words through Design.Tests/Scenarios/ScenarioHarness.cs; the faults of case 15; 'périmé' after a change; each old test project opens with the same design.
+6. S24. The rows of this check in the answer card of milestone 2, and the tilt slider. Areas: Client.App, Client.Desktop, Client.Android. Needs: S23 and the frozen mock-up. Proof: pictures of the 9 states on both devices, also 360 x 640; card moved, docked right and bottom, and remembered; texts outside the code; keyboard path.
+7. S25. Sections from any solid, tap by hand. Files: Design.Mechanics/Bars/Section.cs, Design.Core/Queries/CheckBendingQuery.cs and its handler, Client.App/Ui/WindowUi.Bending.cs (new). Needs: S20, the sheet of the material (B5.4), the store (B2.2) and the card (B2.3). Proof: a tapered bar, a T, a tube and one arm of the lid of box 1 give area, second moment and length within 0.01 %; a curved arm, a large hole, a thin body behind the root and L/h 2 are refused.
+8. S26. Plates, compression, thin zones. Files: Design.Mechanics/Bars/Plate.cs, Design.Core/Queries/GetThinZonesQuery.cs and its handler. Needs: S25, and box 1 with its catch (B5.5). Proof: cases 21 and 22; box 1 gives four walls, one floor, one lid and two arms with the right number of held edges.
+9. S50. Brick with 27 nodes on a straight grid, direct solver. Files: Design.Mechanics/Solid/Grid.cs, Element27.cs, Front.cs. Needs: S20 green. Proof: cases 23, 24, 34, patch test on whole bricks, case 39 on case 23.
 10. S51. Supports, loads, balance, refusals, pressure list. File: Solid/Loads.cs. Needs: S50. Proof: the refusals of cases 33 and 34, sums within 1e-6, 'posé' on three points.
 11. S52. Three grids and the error. File: Solid/GridStudy.cs. Needs: S51. Proof: case 36 with its planted order, case 33 refused.
 12. S53. Cut bricks: weights, pieces, links, node groups, one owner for each node. First for a drawing pulled along one axis. Files: Solid/CutCell.cs, Pieces.cs. Needs: S52. First tests: cases 25, 26, 28, each watched failing with its planted error. Then 29 in the plane and 31. Then 0.2 and 0.4 in place of 0.3.
@@ -340,24 +340,24 @@ PART F. SOURCES
 15. S56. Layers. File: Solid/Layers.cs. Needs: S52. Proof: case 35, exchanged directions, unknown direction gives the worst answer.
 16. S57. Forces from joints, contacts and motion; free part. Needs: S51 and the results of levels 2 to 4. Proof: a bar thrown and turning with no support has reactions of zero within 1e-6 and the known inner force; the same instants on two devices.
 17. S58. Speed, memory forecast, cancel. Needs: S50. Proof: memory forecast within 5 %, stop within 0.5 s, case 39 complete, times of case 36 on the PC and on the reference phone in the ledger. No phone: write 'pas essayé sur le téléphone', and the next stop row measures it.
-18. S59. CheckStrength in the runner and the store of B2.2. Files: Engine.Core/Queries. Needs: S52, S58. Proof: the hand and an agent get the same file; 'périmé' works; a stop leaves no half file.
+18. S59. CheckStrength in the runner and the store of B2.2. Files: Design.Core/Queries. Needs: S52, S58. Proof: the hand and an agent get the same file; 'périmé' works; a stop leaves no half file.
 19. S60. Card, colours, bent shape, phone. Needs: S59, S24. Proof: pictures of each state on both devices; a model too big for the phone gives 'pas vérifié' and continues on the PC.
 20. S61. Buckling and compressed thin walls. Needs: S55. Proof: case 22 at 2 %; a compressed thin wall is 'pas vérifié' before this package and answered after it.
-21. S62 (after the 'feu vert'; the go message names the download; answer 53 is yes). CalculiX as a judge in tests on the development PC only, with 20 node bricks, for cases 20, 26, 27, 32, 36 and 41. Commit its numbers and its version. No code of Engine.* starts it. If the download is refused, another agent writes a second calculation with another element.
+21. S62 (after the 'feu vert'; the go message names the download; answer 53 is yes). CalculiX as a judge in tests on the development PC only, with 20 node bricks, for cases 20, 26, 27, 32, 36 and 41. Commit its numbers and its version. No code of Design.* starts it. If the download is refused, another agent writes a second calculation with another element.
 
 # RULES TO CHANGE
 - All paths are in the repository (`main` at d617d28f, v0.622). The owner accepted the new charter (Q72 A). It is in `main` (v0.623, corrected in v0.624). No row of this sheet changes it.
 - The charter, done in `main`, only read it: `docs/CHARTER.md`, "The choices of today" (own calculation of forces; external programs only as judges in tests).
 - `docs/limits.md`, "Opened since 2026-12-22": simulation, a field on a body in the view, static balance and torque are permitted. The record of an external run in the Document is not planned: a result names its source (promise 4).
-- `docs/limits.md`, "The rules of construction": the code of Engine.* starts no external program. Fluids stay out for now (owner answer 67), with a place kept for pressures as a load.
+- `docs/limits.md`, "The rules of construction": the code of Design.* starts no external program. Fluids stay out for now (owner answer 67), with a place kept for pressures as a load.
 - `docs/limits.md`, "The geometry": rounds that meet at a corner with one radius are permitted (Q74 A). The round end of a slit is an arc in a sketch.
 - `docs/limits.md`, "The platforms", and promise 6: the replay stays. A result of a calculation is not in the log.
 - docs/adr/0207 items 1, 8, 10 and 14 (engine computes no stress, external program calculates): amended by the ADR of row S1.1.
 - docs/adr/0157 item 3: read again and amend with ADR-0207.
-- docs/adr/0058 item 1 (Engine.Core references only Engine.Contracts and Engine.Kernel): amended one time by P0.280. This lane adds only its project to the lists.
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1202-1220, 1259, 1319, 1373, 1482: add Engine.Mechanics by hand; no package; Engine.Core may reference it; it references only Engine.Values.
-- Engine.Tests/Governance/DeterminismCallGateTests.cs near line 41 (LogPathProjects): add Engine.Mechanics, so sine, cosine, fused multiply-add and native vector calls are refused there.
-- Engine.Contracts/Schema/FieldSchema.cs (UnitKinds has no force, pressure, mass): B2.1 adds all unit kinds one time.
+- docs/adr/0058 item 1 (Design.Core references only Design.Contracts and Design.Kernel): amended one time by P0.280. This lane adds only its project to the lists.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1202-1220, 1259, 1319, 1373, 1482: add Design.Mechanics by hand; no package; Design.Core may reference it; it references only Design.Values.
+- Design.Tests/Governance/DeterminismCallGateTests.cs near line 41 (LogPathProjects): add Design.Mechanics, so sine, cosine, fused multiply-add and native vector calls are refused there.
+- Design.Contracts/Schema/FieldSchema.cs (UnitKinds has no force, pressure, mass): B2.1 adds all unit kinds one time.
 - The old sentences of the plan on clips (« pas vérifié ») are corrected in plan.md.
 - Rule of the materials page 'Une valeur typique ne donne jamais bon': add the sentence on a low and a high value with sources (this sheet, end of A8).
 
@@ -385,14 +385,14 @@ PART F. SOURCES
 - Slow creep of printed PLA below its softening point: https://arxiv.org/abs/2302.11240 ; abstract only, no number.
 - Beam 0.1081 and 0.4321, LE1, LE10, thick tube, shaft, corner exponent 0.5445, factor 1.25 for three grids: planning research files r12.txt and r13.txt; checked there.
 - The charter of before v0.623, at d617d28f, and the new one with `docs/limits.md` at v0.624.
-- No fillet command in Engine.Core/Commands: listing of the folder at d617d28f; read today (first 80 names) and a search of 'fillet' in the code.
+- No fillet command in Design.Core/Commands: listing of the folder at d617d28f; read today (first 80 names) and a search of 'fillet' in the code.
 
 # VERIFIED BY THE CHECKER
 - Calculated again with own scripts (planning folder work/strength-check): lid weight, tilt angles, draft catch, front tongue low and high (now replaced by objects.md section 3), planted errors, sure mass, clip examples, guide example, taper, large bending, shear, plates, Euler column, shaft formula, bars of `annex.md`.
 - Draft scripts run again, same results: element comparison, MacNeal beam, box 1 (three grids, memory, times), thick tube, strip with hole, turned bar in the plane, two leaves, sharp corner, layers, part not held, root radius.
 - New runs: patch test on cut bricks turned in three directions (fails with the draft rule, passes with one owner for each node), bar turned in three directions, sphere shell, tongue in the real lid with round slit ends on three grids, lid held by a thumb behind the root, softness law on 12 lids, held end on a thick body, round inner corners.
 - New fault found and repaired in the prototype: node shared across an empty slit, 0.143 in place of 2.057. The same two lids give 2.073 and 2.774 on the finer grid with and without the repair, and 2.057 and 2.766 on the coarse grid only with it.
-- Repository read at d617d28f, clean: docs/CHARTER.md lines cited, DependencyDirectionGateTests.cs lines cited, DeterminismCallGateTests.cs:41-42, ISplitQueryHandler (ADR-0276), UnitKinds and RequirementValue in FieldSchema.cs, PlanarBoolean.Cut at PlanarBoolean.cs:119, ScenarioHarness.cs, the commands cited, no Engine.Core/Analysis folder, ADR-0207 items 1, 8, 10, 14.
+- Repository read at d617d28f, clean: docs/CHARTER.md lines cited, DependencyDirectionGateTests.cs lines cited, DeterminismCallGateTests.cs:41-42, ISplitQueryHandler (ADR-0276), UnitKinds and RequirementValue in FieldSchema.cs, PlanarBoolean.Cut at PlanarBoolean.cs:119, ScenarioHarness.cs, the commands cited, no Design.Core/Analysis folder, ADR-0207 items 1, 8, 10, 14.
 - Sources opened again: maker sheet of the PLA, Bayer guide, Li 2024 strengths, abstract page of arXiv 2602.14561 (it does not show the claim of the draft).
 - Owner answers read in the memory file: 53, 59, 64 to 74. The CalculiX question of the draft was already answered (53, yes), so no question stays.
 - Not verified: LE1, LE10 and the shaft in the prototype; the 25 % filling study, the access rule page, the ABS study, the notch law and the cut cell papers were not opened again; no independent program judged the tongue or box 1; two pieces inside one brick for a general solid; C# and phone times. The new charter came after this reading (v0.623).

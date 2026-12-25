@@ -20,14 +20,14 @@ No touch, no background and no other step of section 3 runs there, and the emula
 1. In the root folder of the repository, build the program:
 
    ```bash
-   dotnet build 3DEngine.Android
+   dotnet build Client.Android
    ```
 
-2. The file of the program is `3DEngine.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk`.
+2. The file of the program is `Client.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk`.
 3. With the cable and USB debugging, install it:
 
    ```bash
-   "/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" install -r 3DEngine.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
+   "/c/Program Files (x86)/Android/android-sdk/platform-tools/adb.exe" install -r Client.Android/bin/Debug/net10.0-android/org.threedengine.phone-Signed.apk
    ```
 
 4. With no cable, copy the file to the phone, open it there, and permit the install of an unknown app for that one

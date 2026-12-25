@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0029']
 amended-by: ['0077', '0100']
 affects:
-  - Engine.Core/Queries/GetFacesQuery.cs
-  - Engine.Core/Queries/GetFacesQueryHandler.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/FaceOverlay.cs
-  - 3DEngine.Core/Input/IntentMachine.cs
-  - 3DEngine.App/FaceArm.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.App/Ui/DesktopUi.Overlay.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-enforced-by: 3DEngine.ImageTests/FaceSelectionTests.cs
+  - Design.Core/Queries/GetFacesQuery.cs
+  - Design.Core/Queries/GetFacesQueryHandler.cs
+  - Client.App/BodyActions.cs
+  - Client.App/FaceOverlay.cs
+  - Client.Core/Input/IntentMachine.cs
+  - Client.App/FaceArm.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.App/Ui/WindowUi.Overlay.cs
+  - Client.App/Ui/PanelAction.cs
+enforced-by: Client.App.Tests/FaceSelectionTests.cs
 ---
 
 # ADR-0075 — A second tap on the selected body selects the face under the point

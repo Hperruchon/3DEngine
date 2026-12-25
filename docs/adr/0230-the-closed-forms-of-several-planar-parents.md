@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Commands/PlanarForms.cs
-  - Engine.Tests/Commands/PlanarFormsTests.cs
-enforced-by: Engine.Tests/Commands/PlanarFormsTests.cs
+  - Design.Core/Commands/PlanarForms.cs
+  - Design.Tests/Commands/PlanarFormsTests.cs
+enforced-by: Design.Tests/Commands/PlanarFormsTests.cs
 notes: P11d1. G6 A of 2026-12-06 and ADR-0213 item 4 give the row; the owner took the recommended option of two questions on 2026-12-10.
 ---
 
@@ -32,7 +32,7 @@ with tests, before row P11c2 fixes the record of `planar`. ADR-0225 gives the gl
 
 On 2026-12-10 the owner took the recommended option of two questions:
 
-- **Q1 A:** the code goes into `Engine.Core` as an internal class with no caller until P11d2, so the determinism gate scans it.
+- **Q1 A:** the code goes into `Design.Core` as an internal class with no caller until P11d2, so the determinism gate scans it.
 - **Q2 A:** when the second face fixes the turn but cannot hold, the turn brings it nearest to its target, and the constraint
   gets the state "fails". The edit is not refused.
 
@@ -41,7 +41,7 @@ On 2026-12-10 the owner took the recommended option of two questions:
 1. **The input (Q1 A).** `PlanarForms.Place` takes the place that the first constraint gives and the list of the constraints in
    the order of the log. Each constraint gives the point and the normal of the face of the child, in the frame of the child; the
    point and the normal of the face of the parent, in the Document with the parent placed; the alignment; and the offset along
-   the normal of the parent. The class is internal in `Engine.Core/Commands`, and no command calls it before P11d2.
+   the normal of the parent. The class is internal in `Design.Core/Commands`, and no command calls it before P11d2.
 2. **The turn.** The first constraint turns the normal of its child face onto its target: the normal of the parent, negative for
    the alignment "opposite". The first later constraint whose child normal and target are each not parallel to the first ones
    fixes the turn about that target. The turn maps an orthonormal basis of the two child normals onto the basis of the two
@@ -69,7 +69,7 @@ On 2026-12-10 the owner took the recommended option of two questions:
 
 ## Alternatives considered
 
-- **The code in the test project (Q1 B).** P11d2 would move it into `Engine.Core`, and the gate would scan it only after the move.
+- **The code in the test project (Q1 B).** P11d2 would move it into `Design.Core`, and the gate would scan it only after the move.
 - **A refusal for a turn that cannot hold (Q2 B).** A later command would refuse the edit with a new code. ADR-0213 item 4
   refuses no edit for a failed check, and a board that is not square would then have no place.
 - **The body origin as the start of the move.** The start would then depend on where the shape of the child puts its origin. The

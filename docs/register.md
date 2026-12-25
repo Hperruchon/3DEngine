@@ -90,7 +90,7 @@ Exit: state the condition that closes this entry.
 - opened: 2026-12-24
 - due: 2027-06-22
 - extended: no
-- refs: `Engine.Core/Features/KernelProjection.cs` (the method `Solid`), TASK-0647
+- refs: `Design.Core/Features/KernelProjection.cs` (the method `Solid`), TASK-0647
 The exact solid of a body comes from a method that calls itself one time for each step of the body. An agent measured about 3 KB of
 the stack for each step on 2026-12-24, so about 550 steps fill it, and .NET then stops the program. No design has so many steps in
 one body now. The measurement was not repeated.
@@ -101,7 +101,7 @@ Exit: the walk uses a list in place of calls, or the engine refuses the step wit
 - opened: 2026-12-24
 - due: 2027-06-22
 - extended: no
-- refs: `Engine.Core/Queries/PrismPassage.cs` (the method `PrismOf`), TASK-0647
+- refs: `Design.Core/Queries/PrismPassage.cs` (the method `PrismOf`), TASK-0647
 A box is a prism along each of its three axes, and `PrismOf` always takes the first one, X. When the box goes in a round hole
 along Z, the quick rule does not apply, and the slow method can pass its limit of work. The answer is then `E-CHECK-WORK-LIMIT`: the
 app says that it does not know. It never says "good" when this is false. An agent saw it with a bar of 3 mm × 3 mm × 6 mm.
@@ -112,7 +112,7 @@ Exit: the rule tries each axis of a box, and the bar in the hole gets its answer
 - opened: 2026-12-24
 - due: 2027-06-22
 - extended: no
-- refs: `Engine.Core/Features/Regeneration.cs` (the method `Evaluate`), ADR-0265, TASK-0647
+- refs: `Design.Core/Features/Regeneration.cs` (the method `Evaluate`), ADR-0265, TASK-0647
 `MakeIndependent` gives an instance its own shape. When this body is a part of a Union and the other part changes, the rebuild does
 not know the step. The triangles stay as before, and the body gets a fault that names the step. The result is not silent.
 Exit: the rebuild knows the step, and the triangles agree with the exact solid.
@@ -126,8 +126,8 @@ These are conditions that the project keeps permanently and by decision. They do
 - opened: 2026-12-06
 - due: 2027-01-05
 - extended: no
-- refs: `docs/adr/0215-the-pair-check-of-a-sequence-of-poses.md` ("Bad" and "Next"), `Engine.Core/Queries/CheckPosesQueryHandler.cs`,
-  `Engine.Core/DocumentSession.cs` (`Query`), TASK-0524, row R37
+- refs: `docs/adr/0215-the-pair-check-of-a-sequence-of-poses.md` ("Bad" and "Next"), `Design.Core/Queries/CheckPosesQueryHandler.cs`,
+  `Design.Core/DocumentSession.cs` (`Query`), TASK-0524, row R37
 The query `CheckPoses` took 205 s for 5 poses of the SIXpack walk, and a query holds the serial lock of the session. While it
 runs, a command of the person in the window waits; a query of 20 such poses holds the Document for about 14 minutes.
 Exit: R37 measures the walk with the corrected order of the legs, and a task makes one pose of the SIXpack faster or runs the
@@ -206,7 +206,7 @@ support comes. ADR-0191 decided the model of a move on 2026-11-28, so no part of
 - opened: 2026-05-11
 - due: 2027-05-11
 - extended: no
-- refs: `Engine.Cli/ArgParser.cs:3-5`
+- refs: `Design.Cli/ArgParser.cs:3-5`
 The parser reads `--param k=v` pairs. The file says that the wire-format task replaces it with
 JSON input.
 Exit: JSON input dispatch exists. Or: accept the parser permanently.
@@ -214,7 +214,7 @@ Accepted 2026-09-22 - TASK-0025, v0.26
 The project keeps the parser. The convention `--param k=v` is normal for a command line. ADR-0016
 gave type coercion and validation to `ParameterBinder`, therefore the parser splits text and makes
 no decision about a value. JSON input on the command line would copy the HTTP surface and give
-nothing that the HTTP surface does not give. The comment in `Engine.Cli/ArgParser.cs` no longer
+nothing that the HTTP surface does not give. The comment in `Design.Cli/ArgParser.cs` no longer
 says that a later task replaces the file.
 
 ### R-0038 · A commit that names the workflow file exactly can change the job that judges it
@@ -238,7 +238,7 @@ needs a deliberate act.
 - opened: 2026-10-14
 - due: 2027-10-14
 - extended: no
-- refs: `3DEngine.ImageTests/VulkanImageFactAttribute.cs`, ADR-0025 item 4, TASK-0076, R-0022
+- refs: `Client.App.Tests/VulkanImageFactAttribute.cs`, ADR-0025 item 4, TASK-0076, R-0022
 The images of `windows-latest` and `macos-latest` give no usable Vulkan device, so the image test skips
 there by decision of the owner (question Q2 of the codebase review of 2026-10-13, D3). A defect of the
 Vulkan layer that only Windows or macOS shows passes the pipeline. The computer of the owner runs the test
@@ -288,7 +288,7 @@ change of the pin is a change of ADR-0061 item 5.
 - opened: 2026-09-25
 - due: 2027-03-24
 - extended: no
-- refs: `3DEngine.Vulkan/GraphicsDevice.cs:377-379`, `3DEngine.Vulkan/Swapchain.cs:174`, `e4ded768:docs/reviews/2026-09-23-codebase-review.md` findings V1, V2 and V3
+- refs: `Client.Vulkan/GraphicsDevice.cs:377-379`, `Client.Vulkan/Swapchain.cs:174`, `e4ded768:docs/reviews/2026-09-23-codebase-review.md` findings V1, V2 and V3
 V1: the host treats `VK_SUBOPTIMAL_KHR` as a failure and gives a semaphore back to the pool while its
 signal is pending. V2: the special extent value `0xFFFFFFFF` passes the size check, and the fallback
 reads the window size in logical units. V3: the instance and the device set no portability flag, so
@@ -310,7 +310,7 @@ device on macOS, and a job with MoltenVK costs more than the check is worth befo
 - opened: 2026-09-30
 - due: 2027-03-29
 - extended: no
-- refs: `3DEngine.Vulkan/GraphicsDevice.cs:149-170`, `3DEngine.Vulkan/GraphicsDevice.cs:636-639`, `e4ded768:docs/reviews/2026-09-30-codebase-review.md` findings V5, V6 and V7, R-0022
+- refs: `Client.Vulkan/GraphicsDevice.cs:149-170`, `Client.Vulkan/GraphicsDevice.cs:636-639`, `e4ded768:docs/reviews/2026-09-30-codebase-review.md` findings V5, V6 and V7, R-0022
 When no device is suitable, the host calls Vulkan with a null handle, and the process stops in native
 code with no message (V5). Byte arrays and pointers from a `fixed` block go to Vulkan with no pin
 (V6). Six smaller findings are in V7. The host only clears the screen on one computer today, therefore
@@ -323,10 +323,10 @@ goes to Vulkan from native memory. The findings of V7 stay.
 Progress 2026-11-09: TASK-0319 fixed parts 1 to 5 of V7: one queue family that draws and presents comes first, and two
 families share the images of the swapchain; the surface format needs the colour space of sRGB; the desktop disposes its
 window and ends SDL; the resets of a fence and of a command pool check their results; the time step of the desktop and of
-the phone comes from the monotonic clock. Part 6 stays: `Scene` and `Entity` of `3DEngine.Core` give `IList`, which a
+the phone comes from the monotonic clock. Part 6 stays: `Scene` and `Entity` of `Client.Core` give `IList`, which a
 second thread could change while the render loop reads it; only the render loop writes them today.
 Accepted 2026-11-10 · TASK-0331 · the owner answered Q4 A of the codebase reviews of 2026-11-09: part 6 of V7 stays, because
-only the render loop writes `Scene` and `Entity` of `3DEngine.Core`. V5, V6 and parts 1 to 5 of V7 are fixed.
+only the render loop writes `Scene` and `Entity` of `Client.Core`. V5, V6 and parts 1 to 5 of V7 are fixed.
 
 ---
 

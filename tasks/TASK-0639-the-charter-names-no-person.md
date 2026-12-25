@@ -22,10 +22,10 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
   forbid:
-    - Engine.Core/**
-    - Engine.Contracts/**
-    - 3DEngine/**
-    - 3DEngine.App/**
+    - Design.Core/**
+    - Design.Contracts/**
+    - Client.Desktop/**
+    - Client.App/**
 ---
 
 # TASK-0639 — The charter names no person and no company

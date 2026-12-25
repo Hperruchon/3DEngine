@@ -9,20 +9,20 @@ superseded-by: []
 amends: ['0202']
 amended-by: ['0228', '0233']
 affects:
-  - 3DEngine.Core/Picking/Picker.cs
-  - 3DEngine.App/MeshTap.cs
-  - 3DEngine.App/SnapArm.cs
-  - 3DEngine.App/JointArm.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Place.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-enforced-by: 3DEngine.ImageTests/MeshToolTests.cs
-notes: Phase R36, TASK-0520. The owner answered the two questions of R36 with the recommended option on 2026-12-05. Items 3, 5 and 6 hold choices of the session that the owner can change. No change of Engine.Contracts or of Engine.Core.
+  - Client.Core/Picking/Picker.cs
+  - Client.App/MeshTap.cs
+  - Client.App/SnapArm.cs
+  - Client.App/JointArm.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Place.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/PanelAction.cs
+enforced-by: Client.App.Tests/MeshToolTests.cs
+notes: Phase R36, TASK-0520. The owner answered the two questions of R36 with the recommended option on 2026-12-05. Items 3, 5 and 6 hold choices of the session that the owner can change. No change of Design.Contracts or of Design.Core.
 ---
 
 # ADR-0212 — The mesh tools of the window: Turn, Snap on the tapped triangle and a Joint tool from three taps on each rim
@@ -131,4 +131,4 @@ with six taps and one choice. The log gets one `PlaceBody`, one `PlaceByConnecto
   other body makes a joint as placed.
 - 2026-12-11 · TASK-0545 · Amended by ADR-0233 item 1: "Face on face" and then "Fix here" leave a small ring before "Joint".
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

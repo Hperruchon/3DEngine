@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: ['0018', '0021', '0028', '0015', '0033', '0037', '0045', '0051', '0071', '0112', '0181', '0192', '0282']
 affects:
-  - Engine.Contracts/Geometry/**
-  - Engine.Core/Commands/**
-enforced-by: Engine.Tests/Commands/CreateBoxCommandTests.cs
+  - Design.Contracts/Geometry/**
+  - Design.Core/Commands/**
+enforced-by: Design.Tests/Commands/CreateBoxCommandTests.cs
 ---
 
 # ADR 0012 — Geometry backend wiring (V1)
@@ -80,7 +80,7 @@ public readonly record struct Aabb(double MinX, double MinY, double MinZ,
 
 Notes:
 
-- `BoxParameters` and `Aabb` are POCO value types in `Engine.Contracts.Geometry`. They are NOT generic geometry POCOs (rejected by ADR-0001 §Non-goals); they are command-input and query-output value types.
+- `BoxParameters` and `Aabb` are POCO value types in `Design.Contracts.Geometry`. They are NOT generic geometry POCOs (rejected by ADR-0001 §Non-goals); they are command-input and query-output value types.
 - `IMeshOps.CreateBox` takes a pre-computed `BodyHandle` and is responsible for storing the body under it. The handler chooses the handle; see §4.
 - A later capability gets its own interface when a backend can be unable to honour it, under its own task and a change to this ADR.
 - `IBRepOps` and `IFeatureIdMap` remain reserved markers per ADR-0001 §1. ADR-0282 removed them (TASK-0629).
@@ -122,7 +122,7 @@ Task<CommandHandlerResult> Handle(
     CancellationToken ct);
 ```
 
-This is a breaking change to `Engine.Contracts`. Existing handlers (`NoOpCommandHandler`) accept the parameter and ignore it. The bus passes its configured backend on every call; rules:
+This is a breaking change to `Design.Contracts`. Existing handlers (`NoOpCommandHandler`) accept the parameter and ignore it. The bus passes its configured backend on every call; rules:
 
 - `CommandBus` constructor gains a non-optional `IGeometryBackend backend` parameter. There is always a backend — even if it is an empty `NullGeometryBackend` whose `Capabilities = None` and `TryGet<T>()` always returns null. This avoids null-checking inside handlers.
 - A handler that needs `IMeshOps` calls `backend.TryGet<IMeshOps>()` and fails fast with a structured `ErrorDetail` (`E-GEOM-CAP-MISSING`) if null. No silent fallbacks (ADR-0001 §4).
@@ -210,13 +210,13 @@ This is *not* the Manifold backend — it is the wiring slice. A follow-on TASK 
 
 ## Consequences
 
-- **`Engine.Contracts` evolves.** Capability interfaces gain methods; `ICommandHandler.Handle` gains a parameter; `Document` gains `Bodies`; `BodyRecord`, `BoxParameters`, `Aabb`, `BackendCapabilities` are new public types. All gated by this ADR per CLAUDE.md.
-- **`CommandBus` and `Replay` evolve.** Both take a backend parameter. Existing call sites in `Engine.Cli`, `Engine.Api.Http`, and tests update to pass one (the V1.x first slice wires the stub; the NoOp-only paths get a `NullGeometryBackend`).
+- **`Design.Contracts` evolves.** Capability interfaces gain methods; `ICommandHandler.Handle` gains a parameter; `Document` gains `Bodies`; `BodyRecord`, `BoxParameters`, `Aabb`, `BackendCapabilities` are new public types. All gated by this ADR per CLAUDE.md.
+- **`CommandBus` and `Replay` evolve.** Both take a backend parameter. Existing call sites in `Design.Cli`, `Design.Api.Http`, and tests update to pass one (the V1.x first slice wires the stub; the NoOp-only paths get a `NullGeometryBackend`).
 - **`NoOpCommandHandler` updates.** Adds the new parameter, ignores it. No behavioural change.
 - **Replay determinism gate continues to hold.** Body handles are functions of `CommandId`; replay produces byte-identical events and Document state (modulo `Timestamp`/`DocumentId`). The canonical gate stays on the managed stub. `ManifoldReplayRoundTripTests` replays create, create, translate and subtract twice on the native backend and compares the state (ADR-0014 keeps the reproducibility of the native library across platforms out of the canonical gate).
 - **Snapshot grows.** ADR-0010 §3 anticipated this; the snapshot-shape gate test in P6.3 updates to permit the new `bodies` array.
 - **Manifold deferred.** The decision to use Manifold (vs. alternatives), the wrapper choice, native lifecycle, threading, build/distribution — all become a follow-on ADR sized when the stub backend has shipped. The V1.x slice does not block on it.
-- **One backend per process for V1.x.** Per ADR-0011, `engine-api-http` is one process; one backend per process is the V1 deployment. Multi-backend (mesh + B-Rep concurrent) is V2 territory; the capability dispatch in `IGeometryBackend.TryGet<T>()` already allows it without further ADR change.
+- **One backend per process for V1.x.** Per ADR-0011, `design-api-http` is one process; one backend per process is the V1 deployment. Multi-backend (mesh + B-Rep concurrent) is V2 territory; the capability dispatch in `IGeometryBackend.TryGet<T>()` already allows it without further ADR change.
 
 ## Non-goals
 
@@ -244,7 +244,7 @@ This is *not* the Manifold backend — it is the wiring slice. A follow-on TASK 
 - **Multi-body commands.** The `Guid.Create(commandId, ordinal)` sketch for handle derivation is uncontroversial but unproven — pin down when the first such command (e.g. boolean producing two pieces) lands.
 - **Backend hot-swap.** Today's "swap by replay" is cold (build a new bus + replay). Hot-swap (running engine accepts a new backend mid-session) is plausible but unmotivated — defer until a real workload asks.
 - **Concurrent backends.** A future workload may want mesh and B-Rep simultaneously. `IGeometryBackend.TryGet<T>()` accommodates it; the question is whether the bus passes a single backend or a catalog. Defer until V2 motivates it.
-- **Tessellation-for-clients.** Render-capable clients (`3DEngine`, `BlazorApp.Client`) eventually need triangulated previews. Whether that lives on `IGeometryQuery.Tessellate(handle)` or `IMeshOps.Tessellate(handle)` is open; ADR-0001 §Open challenges flagged it. Decided when the first client actually consumes it.
+- **Tessellation-for-clients.** Render-capable clients (`Client.Desktop`, `BlazorApp.Client`) eventually need triangulated previews. Whether that lives on `IGeometryQuery.Tessellate(handle)` or `IMeshOps.Tessellate(handle)` is open; ADR-0001 §Open challenges flagged it. Decided when the first client actually consumes it.
 
 ## History
 

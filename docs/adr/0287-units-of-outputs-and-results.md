@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0060']
 amended-by: []
 affects:
-  - Engine.Contracts/Schema/FieldSchema.cs
-  - Engine.Core/Commands/CalibrateImageCommandHandler.cs
-  - Engine.Core/Queries/GetBoundingBoxQueryHandler.cs
-  - Engine.Core/Queries/GetTessellationQueryHandler.cs
-  - Engine.Core/Queries/GetBodyInfoQueryHandler.cs
-  - Engine.Core/Queries/GetSketchQueryHandler.cs
-  - Engine.Core/Queries/GetSheetQueryHandler.cs
-  - Engine.Core/Queries/GetMassPropertiesQueryHandler.cs
-  - Engine.Core/Queries/GetDistanceQueryHandler.cs
-  - Engine.Core/Queries/GetAngleQueryHandler.cs
-  - Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-  - Engine.Tests/Http/SchemaEndpointGateTests.cs
-enforced-by: Engine.Tests/Http/SchemaEndpointGateTests.cs
+  - Design.Contracts/Schema/FieldSchema.cs
+  - Design.Core/Commands/CalibrateImageCommandHandler.cs
+  - Design.Core/Queries/GetBoundingBoxQueryHandler.cs
+  - Design.Core/Queries/GetTessellationQueryHandler.cs
+  - Design.Core/Queries/GetBodyInfoQueryHandler.cs
+  - Design.Core/Queries/GetSketchQueryHandler.cs
+  - Design.Core/Queries/GetSheetQueryHandler.cs
+  - Design.Core/Queries/GetMassPropertiesQueryHandler.cs
+  - Design.Core/Queries/GetDistanceQueryHandler.cs
+  - Design.Core/Queries/GetAngleQueryHandler.cs
+  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Tests/Http/SchemaEndpointGateTests.cs
+enforced-by: Design.Tests/Http/SchemaEndpointGateTests.cs
 notes: Phase P0.267, TASK-0635. Register entry R-0053; the owner chose this exit on 2026-11-09 (TASK-0317).
 ---
 
@@ -34,12 +34,12 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 R-0053: since ADR-0060 each number parameter declares its unit kind, but item 7 left out the outputs of a command and the result
 of a query. `CalibrateImage` gave `scale` and `GetBoundingBox` gave six lengths with no stated meaning. Some later queries
 (`CheckTravel`, `CheckPoses`, `CheckEnvelope`) declared units on their results with no rule. On 2026-11-09 the owner chose the
-exit "an ADR gives the units of results and outputs", with the change of `Engine.Contracts` that it needs.
+exit "an ADR gives the units of results and outputs", with the change of `Design.Contracts` that it needs.
 
 ## Decision
 
 1. **Volume.** The vocabulary of ADR-0060 item 2 gets `volume`: a volume in the cube of the length unit of the document, as the
-   volume of `GetMassProperties`. `UnitKinds.Volume` holds the name. This is the only change of `Engine.Contracts`.
+   volume of `GetMassProperties`. `UnitKinds.Volume` holds the name. This is the only change of `Design.Contracts`.
 2. **The rule.** Each `number` and each `integer` field of `Outputs` of a registered command and of `Result` of a registered
    query declares `Unit` or `UnitBy`, as a parameter does (ADR-0060 item 6). The gate
    `Each_Number_Of_An_Output_Or_A_Result_Declares_One_Unit_Of_The_Vocabulary` holds it.

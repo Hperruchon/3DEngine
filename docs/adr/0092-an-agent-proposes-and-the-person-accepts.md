@@ -9,20 +9,20 @@ superseded-by: []
 amends: []
 amended-by: ['0107', '0108', '0110', '0111', '0113', '0130', '0133', '0134', '0135', '0136', '0177', '0185', '0187', '0188', '0217', '0218', '0220', '0223', '0242', '0243', '0251']
 affects:
-  - Engine.Core/Proposing/Proposals.cs
-  - Engine.Api.Http/Endpoints/ProposalsEndpoint.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Api.Http/EngineHost.cs
-  - Engine.Tests/Http/ProposalsEndpointTests.cs
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine/HostedSession.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-  - 3DEngine.App/QueueDesk.cs
-  - 3DEngine.App/LocalSessionHost.cs
-enforced-by: Engine.Tests/Http/ProposalsEndpointTests.cs
+  - Design.Core/Proposing/Proposals.cs
+  - Design.Api.Http/Endpoints/ProposalsEndpoint.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Api.Http/DesignHost.cs
+  - Design.Tests/Http/ProposalsEndpointTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.Desktop/HostedSession.cs
+  - Client.App.Tests/ProposalArcTests.cs
+  - Client.App/QueueDesk.cs
+  - Client.App/LocalSessionHost.cs
+enforced-by: Design.Tests/Http/ProposalsEndpointTests.cs
 ---
 
 # ADR-0092 — An agent proposes commands, and the person accepts or rejects them
@@ -50,10 +50,10 @@ What exists:
 
 ### Q1. Where a proposal lives
 
-- **A.** In the surface of the host (`Engine.Api.Http`), outside the log. An agent posts a proposal: a summary and a list of
+- **A.** In the surface of the host (`Design.Api.Http`), outside the log. An agent posts a proposal: a summary and a list of
   command envelopes, as `POST /commands` takes them. The desktop shows it; an accept applies the commands in their order
-  through the session, as the commands of a person; a reject drops it. `Engine.Core` and `Engine.Contracts` do not change.
-- **B.** In the session of `Engine.Core`, with new events `proposal.created` and `proposal.closed` for each client.
+  through the session, as the commands of a person; a reject drops it. `Design.Core` and `Design.Contracts` do not change.
+- **B.** In the session of `Design.Core`, with new events `proposal.created` and `proposal.closed` for each client.
 
 A follows ADR-0047 and changes no contract of the engine; B lets each client see a proposal, at the cost of new event kinds.
 **Recommended: A.**
@@ -86,8 +86,8 @@ B changes the log. **Recommended: A.**
 
 The owner chose A for Q1, Q2 and Q4, and B for Q3.
 
-1. **The place (Q1 A).** A proposal lives in the queue of the host, `EngineHost.Proposals`, in `Engine.Api.Http`, outside
-   the log. `Engine.Contracts` does not change, and nothing enters the log before an accept. `Engine.Core` gets only the
+1. **The place (Q1 A).** A proposal lives in the queue of the host, `DesignHost.Proposals`, in `Design.Api.Http`, outside
+   the log. `Design.Contracts` does not change, and nothing enters the log before an accept. `Design.Core` gets only the
    constants of the three new codes of item 3, beside the other codes of the surface.
 2. **The routes.** The surface serves five routes, with the checks of `POST /commands` (the Host filter and the open of a
    file, ADR-0030 item 4):
@@ -186,11 +186,11 @@ first one.
   its fork, `POST /queries` reads the fork while one is open, and `POST /document/open` and `POST /document/save` give
   `E-API-PERSON-ONLY`.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
 - 2026-12-14 · TASK-0555 · ADR-0242 amends items 2, 4 and 6: a proposal can name up to 16 targets, which the post checks; a
   proposal with targets has from 0 to 16 envelopes, and the accept of a proposal with no command applies nothing.
 - 2026-12-15 · TASK-0556 · ADR-0243 amends items 5 and 7: the desktop window draws the targets of the shown proposal in amber,
   and shows a proposal with targets and no command as the question "Is this the piece?".
-- 2026-12-18 · TASK-0567 · ADR-0251 amends items 7 and 8: the queue of the proposals is in the session layer of `Engine.Core`, and
+- 2026-12-18 · TASK-0567 · ADR-0251 amends items 7 and 8: the queue of the proposals is in the session layer of `Design.Core`, and
   the host with no surface (the phone) keeps a queue and gives the window the desk of the proposals. The affects field names the
   new files.

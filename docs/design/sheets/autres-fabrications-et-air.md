@@ -4,7 +4,7 @@ State: repository the repository, main d617d28f, v0.622, read only. Nothing was 
 
 ## 0. How to use this sheet
 
-- Milestone 15 starts after milestone 7 (records of material and process) and big stop 3. Wood also uses the material sheets of milestone 7, and milestone 11 for screws. Air is in the calculation lane (`Engine.Mechanics`, C0 to C9).
+- Milestone 15 starts after milestone 7 (records of material and process) and big stop 3. Wood also uses the material sheets of milestone 7, and milestone 11 for screws. Air is in the calculation lane (`Design.Mechanics`, C0 to C9).
 - Milestones 7 and 11 create records first. Use THEIR names. The names below serve only if they have none. Read the last entry of `docs/CURRENT-STATE.md` first.
 - [HIS] Words: bon, refusé, ça dépend, pas vérifié, périmé. "Refusé" needs a proof. The worst fault is a false "bon". The gap comes from the function (ISO 286); the process gives only the error. Calculate with a low and a high value before "pas vérifié".
 - [HIS] New optional data in saved files: the agent adds it alone (Q71). The new charter is in force (Q72). Air: no calculation now, a place now, its own step at the start of the drones (Q67).
@@ -32,7 +32,7 @@ Order: 15a block and flat cut (smallest rules, one clear file), 15b wood (the pl
 
 ## 3. The block
 
-Project `Engine.Making` (made in row B7.2): one project reference, Engine.Values, no package, plain records in and out. Reason: his charter names "fabrication" as a block that another program can use alone. If milestone 7 already made such a block for printing, put the new families there; printing is then the family "print". `Engine.Core` references it and holds the reader of the shape (`Engine.Core/Queries/`). In the same decision text and the same commit, change `Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219`, its class list (near :1259), its list of projects with no package, `DeterminismCallGateTests.cs:41`, and `3DEngine.sln`.
+Project `Design.Making` (made in row B7.2): one project reference, Design.Values, no package, plain records in and out. Reason: his charter names "fabrication" as a block that another program can use alone. If milestone 7 already made such a block for printing, put the new families there; printing is then the family "print". `Design.Core` references it and holds the reader of the shape (`Design.Core/Queries/`). In the same decision text and the same commit, change `Design.Tests/Governance/DependencyDirectionGateTests.cs:1219`, its class list (near :1259), its list of projects with no package, `DeterminismCallGateTests.cs:41`, and `3DEngine.sln`.
 
 ```csharp
 public interface IMakingRules {
@@ -44,14 +44,14 @@ public interface IMakingRules {
 
 - `MakingShape`: plain numbers of the shape. `Box`, `Volume`, `Lumps`; `Faces[]` (tag, kind plane | cylinder | cone | sphere | other, normal or axis, true radius, concave or not); `InsideCorners[]` (two face tags, radius or 0, depth); `Holes[]` (tag, axis, diameter, depth, through); `Plate` or null (axis, thickness, contours of lines and arcs, outside and inside); `Reach` and `Bends`, filled only for the families that need them. Lengths are doubles in mm. Exact tests stay in the reader.
 - `MakingChoice`: process values, material, stock, grain, tools.
-- `IWork`: `bool Add(long)`, false at the limit. Engine.Core adapts its own counter, because `NearestPoints.WorkCount` is internal.
+- `IWork`: `bool Add(long)`, false at the limit. Design.Core adapts its own counter, because `NearestPoints.WorkCount` is internal.
 - `MakingFinding(Rule, Verdict, FaceTags, Points, MeasuredLow, MeasuredHigh, LimitLow, LimitHigh, Unit, SourceIndex, DecidingKey, Args)`. No sentence inside: the client makes the text from its language file.
 - A new process of a known family = one JSON file, no code. A new family = one class + one JSON file + its cases.
 - An unknown family gives one finding "pas vérifié", never an empty list.
 
 ## 4. Data and commands
 
-**Process sheet** (JSON in `Engine.Values/Library/process/`; the person copies one and changes it):
+**Process sheet** (JSON in `Design.Values/Library/process/`; the person copies one and changes it):
 - `format`, `id`, `version`, `family`, `name` (language key), `source`, `readOn`.
 - `values[]`: `key`, `low`, `high`, `unit`, `condition`, `kind` (loi | norme | minimum garanti | recommandé | étude | typique | supposé), `state` (publié | atelier | mesuré | tapé | à confirmer), `source`.
 - `errors[]`: `feature` (outside | inside | hole | thickness | depth | bendToEdge | angle), `sizeFrom`, `sizeTo`, `low` = best half width, `high` = worst half width, `kind`, `source`. A size through a sheet or a board has the error of the stock thickness, not of the cut.
@@ -86,7 +86,7 @@ A limit has two keys, `<name>.cannot` and `<name>.advised` (section 6). A physic
 
 ## 5. Reading the shape
 
-Source: `KernelSolid`, `Brep`, and the true curves (`KernelProjection.Curves`, `Engine.Core/Features/KernelProjection.cs:399`). The solid has flat facets; a facet whose tag has a Cylinder curve is a round face with the TRUE radius. Never measure a radius on facets.
+Source: `KernelSolid`, `Brep`, and the true curves (`KernelProjection.Curves`, `Design.Core/Features/KernelProjection.cs:399`). The solid has flat facets; a facet whose tag has a Cylinder curve is a round face with the TRUE radius. Never measure a radius on facets.
 
 - **Plate**: try each flat face, largest first; its normal is the axis. It is a plate when each face is (a) flat on one of exactly two planes at right angles to the axis, (b) flat and parallel to the axis, or (c) a cylinder with a parallel axis. Exact tests. Holes are permitted. `PrismPassage.PrismOf` takes only convex prisms: reuse the idea, not the function.
 - **Contours**: the loops of the top face; neighbour edges whose side face has the same round tag become one arc. A flat side has no tolerance: two flat sides stay two lines.
@@ -126,8 +126,8 @@ Smallest width: smallest distance between two non-neighbour pieces (line or arc)
 
 **Corner relief**: "Dégager les coins". Circle of tool radius R, centre at R/√2 along each side, so it passes through the corner. Shown before the accept. Existing cylinder and subtract commands in one proposal.
 
-**DXF for cutting**, new file `Engine.Core/Export/CutDxfExport.cs`. The present `DxfExport.cs` is a drawing (frame, texts, open lines, paper scale): a shop refuses it. New file: AC1009, mm, scale 1, lower left at 0,0, one CLOSED POLYLINE (group 70 = 1) with bulges for each contour, one CIRCLE for a full hole, one layer CUT, nothing else. Reuse `CircleArc`, `Bulge`, `N` of `DxfExport`. Do not reuse its constant `CutLayer`: there it means the line of a section. Before writing: contours closed, no crossing. Two separate lumps: two files. The app shows "120 x 80 mm" to compare with the preview of the shop.
-Entry points: `Engine.Cli/Cli.cs:229` (`export cut <document> <file> --body <id>`), route `/export/cut-dxf?bodyId=` in `ExportEndpoint.cs` and `Engine.Api.Http/EngineSurface.cs` (near :174), `DialogPurpose` (next value 8) in `3DEngine.App/ProjectFiles.cs`.
+**DXF for cutting**, new file `Design.Core/Export/CutDxfExport.cs`. The present `DxfExport.cs` is a drawing (frame, texts, open lines, paper scale): a shop refuses it. New file: AC1009, mm, scale 1, lower left at 0,0, one CLOSED POLYLINE (group 70 = 1) with bulges for each contour, one CIRCLE for a full hole, one layer CUT, nothing else. Reuse `CircleArc`, `Bulge`, `N` of `DxfExport`. Do not reuse its constant `CutLayer`: there it means the line of a section. Before writing: contours closed, no crossing. Two separate lumps: two files. The app shows "120 x 80 mm" to compare with the preview of the shop.
+Entry points: `Design.Cli/Cli.cs:229` (`export cut <document> <file> --body <id>`), route `/export/cut-dxf?bodyId=` in `ExportEndpoint.cs` and `Design.Api.Http/DesignSurface.cs` (near :174), `DialogPurpose` (next value 8) in `Client.App/ProjectFiles.cs`.
 
 ## 8. 15b, wood
 
@@ -172,7 +172,7 @@ Directions: normals of the flat faces and axes of the holes, both ways, at most 
 9. **Holding**: two parallel flat faces, distance and height. No typed vice: pas vérifié, "donne l'ouverture et la hauteur de ton étau".
 10. **Error**: IT6 best, IT8 worst when the shop promises it. The guide gives 0.1 typical and 0.02 feasible: at most ça dépend.
 
-Files: STEP (exists, AP214, `Engine.Core/Export/StepExport.cs`) and the PDF sheet.
+Files: STEP (exists, AP214, `Design.Core/Export/StepExport.cs`) and the PDF sheet.
 
 ## 10. 15d, bent sheet
 
@@ -186,14 +186,14 @@ File: flat DXF, layer CUT + layer BEND dashed at each bend centre, + STEP + tabl
 
 ## 11. 15f, many parts
 
-Equal parts = instances (`AddInstance`, `AddPattern`, ADR-0262, ADR-0265) or equal shape, material and process: one check, one line, one file with its count. Measure the bookcase scenario (ADR-0267, `Engine.Tests/Assembly/BookcaseModuleCase.cs`, `Brief.Modules`) with 1, 10, 100 and 1000 modules on PC and phone, and write the numbers. The limit is the speed rule of the run (1 s, 10 s, cancel), not a count of parts. Over the work limit: "pas vérifié", with the number of parts not checked. Very large scenes stay closed (his charter).
+Equal parts = instances (`AddInstance`, `AddPattern`, ADR-0262, ADR-0265) or equal shape, material and process: one check, one line, one file with its count. Measure the bookcase scenario (ADR-0267, `Design.Tests/Assembly/BookcaseModuleCase.cs`, `Brief.Modules`) with 1, 10, 100 and 1000 modules on PC and phone, and write the numbers. The limit is the speed rule of the run (1 s, 10 s, cancel), not a count of parts. Over the work limit: "pas vérifié", with the number of parts not checked. Very large scenes stay closed (his charter).
 
 ## 12. Screens
 
 Space "Fabriquer". The card opens near the part; he moves it or docks it right or bottom [HIS, Q69]; the place is kept on each device; it never hides the marked place.
 **PC**: card = process, material, stock, the two answers, findings (worst first). A click turns the view and marks the place. "Comparer" = table of processes for this part. Cut plan = own view, zoom, drag or arrow keys.
 **Phone**: card at the bottom, one line when closed ("Laser : refusé (1)"), 48 dp targets, "Comparer" as a list, one sheet per screen. Same functions, test at 360 x 640. Word and sign, never colour alone.
-**Files on the phone**: today `ProjectFiles` exists only when `HasFolder` is true (`3DEngine.App/NativeThreeDEngine.cs:118`, `PhoneFiles.cs:123`). If an earlier milestone gave the phone an export of STL or STEP, use its way. Else add one implementation of `IFileDialogs` in `3DEngine.Android` that opens the "create a document" screen of Android and writes the bytes there. No new permission. Not tried on a device.
+**Files on the phone**: today `ProjectFiles` exists only when `HasFolder` is true (`Client.App/SessionScreen.cs:118`, `PhoneFiles.cs:123`). If an earlier milestone gave the phone an export of STL or STEP, use its way. Else add one implementation of `IFileDialogs` in `Client.Android` that opens the "create a document" screen of Android and writes the bytes there. No new permission. Not tried on a device.
 
 | State | Text |
 |---|---|
@@ -323,7 +323,7 @@ PC: the line opens a small table (thrust, power, density, source). Phone: the sa
 - ADR-0264: the result must name the skipped bodies.
 - ADR-0160 and `docs/roadmap.md`, row P10b: the DXF of a sheet is a drawing, not a cutting file.
 - ADR-0207 item 1: replaced by Q66 at v0.623. It does not name the air yet. The decision of row S1.1 names it (Q67).
-- Gates: `DependencyDirectionGateTests.cs:1219` and its lists, `DeterminismCallGateTests.cs:41`, for `Engine.Making` and `Engine.Mechanics`.
+- Gates: `DependencyDirectionGateTests.cs:1219` and its lists, `DeterminismCallGateTests.cs:41`, for `Design.Making` and `Design.Mechanics`.
 - `RequirementRecord.cs`: add no m/s and no W.
 - `docs/diagnostics.md`: the codes of section 4.
 - Plan: order 15a to 15f, and "l'app n'envoie aucun ordre à une machine".
@@ -411,27 +411,27 @@ PC: the line opens a small table (thrust, power, density, source). Phone: the sa
 - A18. Last judge: the propeller of A2 and A5, at rest and at J 0.438, with an error announced before the run. Not ready: the real blade shape is missing. Error: tune on the same propeller.
 
 # PACKAGES
-1. 15-0 Answers first. First step: look for a second source for rows 45 and 46 of `faits-a-confirmer` 3.1 (laser bridge and thickness). Files: `Engine.Tests/Making/Cases/`. M1 to M31 as data by one agent, calculated again by a second agent. Needs milestone 7. The coding tasks must not write in this folder.
-2. 15a-1 The block. Enlarge the project `Engine.Making`, made in row B7.2 (IMakingRules, MakingShape, MakingFinding, IWork, two thresholds, gap; the sheets are in `Engine.Values/Library/process/`); records in `Engine.Contracts`; commands SetBodyStock and SetGrainDirection; the carry in the Translate, Rotate, Hole, Subtract, MakeIndependent and boolean handlers; `DependencyDirectionGateTests.cs`, `DeterminismCallGateTests.cs`, `3DEngine.sln`, one decision text, `docs/diagnostics.md`. Needs 15-0. Proof: M1 to M6, M28, M29; a new JSON sheet in a test answers with no code; a planted project reference makes the gate fail.
-3. 15a-2 Plate reader. File `Engine.Core/Queries/PlateReader.cs`. Needs 15a-1. Proof: contours, thickness, volume and cut length of M8; a slanted face, a countersunk hole, a turned body, two lumps, an STL.
-4. 15a-3 Flat rules and the query. Files `Engine.Making/FlatRules.cs`, `Engine.Core/Queries/CheckMaking*.cs`, `Engine.Core/Hosting/HandlerCatalog.cs`. Needs 15a-2. Look for the page of the laser thickness range; else leave 'à confirmer'. Proof: M7, M8; below 1 s for 200 holes; cancel works.
-5. 15a-4 Cutting DXF. Files `Engine.Core/Export/CutDxfExport.cs`, `Engine.Cli/Cli.cs`, `ExportEndpoint.cs`, `Engine.Api.Http/EngineSurface.cs`, tests, one new ADR for the form of the cutting file. It amends nothing: ADR-0160 stays, and the DXF of a sheet is a drawing. Needs 15a-2. Proof: M9, M12; the same bytes on three systems; open in a free CAD program that is already on the PC, else write 'pas essayé'.
-6. 15a-5 Window. Files `3DEngine.App/Ui/DesktopUi.Making.cs`, `ProjectFiles.cs`, the language file, `3DEngine.Android` for the save screen if the phone still has none, `3DEngine.Tests`, `3DEngine.ImageTests`; the common card (row B2.3). Needs 15a-3 and 15a-4. Proof: 9 states on PC, 360 x 640 and 384 x 823; keyboard and finger; 'Comparer' shows three answers for M8; one DXF leaves the phone.
-7. 15a-6 Corner relief. File `3DEngine.App/BodyActions.cs`, existing CreateCylinder and Subtract. Needs 15a-5. Proof: M10, M11; undo removes it; the finding turns to bon alone.
-8. 15b-1 Boards, stock, movement of wood. Files in `Engine.Contracts`, commands AddStock, SetStock, RemoveStock, `Engine.Making/WoodRules.cs`. Needs 15a-1 and the material sheets of milestone 7. Proof: M5, M16, M17, M18.
+1. 15-0 Answers first. First step: look for a second source for rows 45 and 46 of `faits-a-confirmer` 3.1 (laser bridge and thickness). Files: `Design.Tests/Making/Cases/`. M1 to M31 as data by one agent, calculated again by a second agent. Needs milestone 7. The coding tasks must not write in this folder.
+2. 15a-1 The block. Enlarge the project `Design.Making`, made in row B7.2 (IMakingRules, MakingShape, MakingFinding, IWork, two thresholds, gap; the sheets are in `Design.Values/Library/process/`); records in `Design.Contracts`; commands SetBodyStock and SetGrainDirection; the carry in the Translate, Rotate, Hole, Subtract, MakeIndependent and boolean handlers; `DependencyDirectionGateTests.cs`, `DeterminismCallGateTests.cs`, `3DEngine.sln`, one decision text, `docs/diagnostics.md`. Needs 15-0. Proof: M1 to M6, M28, M29; a new JSON sheet in a test answers with no code; a planted project reference makes the gate fail.
+3. 15a-2 Plate reader. File `Design.Core/Queries/PlateReader.cs`. Needs 15a-1. Proof: contours, thickness, volume and cut length of M8; a slanted face, a countersunk hole, a turned body, two lumps, an STL.
+4. 15a-3 Flat rules and the query. Files `Design.Making/FlatRules.cs`, `Design.Core/Queries/CheckMaking*.cs`, `Design.Core/Hosting/HandlerCatalog.cs`. Needs 15a-2. Look for the page of the laser thickness range; else leave 'à confirmer'. Proof: M7, M8; below 1 s for 200 holes; cancel works.
+5. 15a-4 Cutting DXF. Files `Design.Core/Export/CutDxfExport.cs`, `Design.Cli/Cli.cs`, `ExportEndpoint.cs`, `Design.Api.Http/DesignSurface.cs`, tests, one new ADR for the form of the cutting file. It amends nothing: ADR-0160 stays, and the DXF of a sheet is a drawing. Needs 15a-2. Proof: M9, M12; the same bytes on three systems; open in a free CAD program that is already on the PC, else write 'pas essayé'.
+6. 15a-5 Window. Files `Client.App/Ui/WindowUi.Making.cs`, `ProjectFiles.cs`, the language file, `Client.Android` for the save screen if the phone still has none, `Client.Core.Tests`, `Client.App.Tests`; the common card (row B2.3). Needs 15a-3 and 15a-4. Proof: 9 states on PC, 360 x 640 and 384 x 823; keyboard and finger; 'Comparer' shows three answers for M8; one DXF leaves the phone.
+7. 15a-6 Corner relief. File `Client.App/BodyActions.cs`, existing CreateCylinder and Subtract. Needs 15a-5. Proof: M10, M11; undo removes it; the finding turns to bon alone.
+8. 15b-1 Boards, stock, movement of wood. Files in `Design.Contracts`, commands AddStock, SetStock, RemoveStock, `Design.Making/WoodRules.cs`. Needs 15a-1 and the material sheets of milestone 7. Proof: M5, M16, M17, M18.
 9. 15b-2 Wood screws and dowels. Two new kinds of `HardwareRecord`, no new command; the assembly and tool checks read them. Needs 15b-1 and milestone 11. Proof: M25, M26; the metric screws of old projects do not change.
 10. 15b-3 Cut list and drill list. Queries, CSV writer, reuse of the PDF writer. Needs 15b-1. Proof: M31 by hand numbers; the areas equal the model.
-11. 15b-4 Cut plan. Files `Engine.Making/CutPlan.cs`, query GetCutPlan, its view. Needs 15b-3. Proof: M23, M24, M31; a full search as judge in the tests; the same plan on three systems and on the phone; 1000 random lists with no overlap.
-12. 15c-1 Directions and set-ups. File `Engine.Core/Queries/MillingReach.cs` with ExactSweep and PlanarBoolean. Needs 15a-1. Start with the ribbed box, to learn the real cost. Proof: M14, M15; the work limit gives pas vérifié; cancel below 1 s.
-13. 15c-2 Milling rules. File `Engine.Making/MillingRules.cs`. Needs 15c-1. Proof: M2, M8, M13; no typed vice gives pas vérifié.
-14. 15d-1 Bent sheet reader and flat length. Files `Engine.Core/Queries/BendReader.cs`, `Engine.Making/FlatLength.cs` with its own arc function. Needs 15a-1. Proof: M19, M20, M21; a part with two thicknesses is refused.
-15. 15d-2 Bend rules and flat DXF. Files `Engine.Making/BendRules.cs`, `CutDxfExport.cs` with the layer BEND. Needs 15d-1 and 15a-4. Proof: M22; a flat contour that crosses itself is refused; the box of the file equals the calculated length.
+11. 15b-4 Cut plan. Files `Design.Making/CutPlan.cs`, query GetCutPlan, its view. Needs 15b-3. Proof: M23, M24, M31; a full search as judge in the tests; the same plan on three systems and on the phone; 1000 random lists with no overlap.
+12. 15c-1 Directions and set-ups. File `Design.Core/Queries/MillingReach.cs` with ExactSweep and PlanarBoolean. Needs 15a-1. Start with the ribbed box, to learn the real cost. Proof: M14, M15; the work limit gives pas vérifié; cancel below 1 s.
+13. 15c-2 Milling rules. File `Design.Making/MillingRules.cs`. Needs 15c-1. Proof: M2, M8, M13; no typed vice gives pas vérifié.
+14. 15d-1 Bent sheet reader and flat length. Files `Design.Core/Queries/BendReader.cs`, `Design.Making/FlatLength.cs` with its own arc function. Needs 15a-1. Proof: M19, M20, M21; a part with two thicknesses is refused.
+15. 15d-2 Bend rules and flat DXF. Files `Design.Making/BendRules.cs`, `CutDxfExport.cs` with the layer BEND. Needs 15d-1 and 15a-4. Proof: M22; a flat contour that crosses itself is refused; the box of the file equals the calculated length.
 16. 15f Many parts. Grouping in CheckMaking and GetCutList, measure with `eng/scenario-run`. Needs 15a-3 and 15b-3. Proof: M30, M31; times for 1, 10, 100 and 1000 modules on PC and phone written in the ledger.
-17. 15e Proof of the milestone. Files `Engine.Tests/Scenarios`, `docs/guides`. Needs 15a, 15b, 15f, and 15c and 15d if they passed. Proof: M27 on both devices; planted faults (small hole, thin bridge, sharp corner, grain across, saw forgotten, STL, wrong thickness, long dowel, kerf two times, grain not turned): zero false bon.
-18. A0 Place for the air, inside C0. Files `Engine.Mechanics` and both gates. Needs W0. Proof: a wind source of the test project moves a body with no change in C2 and C3; a source with memory gives the same bits after a restore; A9.
-19. A0b Line 'Air' and the high estimate. Files `Engine.Mechanics`, the card of C9. Needs C8 and C9. Proof: A1, A13 with its four known shapes; a case where the air changes the answer gives ça dépend.
-20. A1 Propeller. File `Engine.Mechanics/Propeller.cs`, its record, a small form. Needs C4, C7, A0. Proof: A2 to A8.
-21. A2 Drag of simple shapes. File `Engine.Mechanics/ShapeDrag.cs`, table of 32 rows for each decade. Needs A0. Proof: A9 to A12; the energy never grows in still air.
+17. 15e Proof of the milestone. Files `Design.Tests/Scenarios`, `docs/guides`. Needs 15a, 15b, 15f, and 15c and 15d if they passed. Proof: M27 on both devices; planted faults (small hole, thin bridge, sharp corner, grain across, saw forgotten, STL, wrong thickness, long dowel, kerf two times, grain not turned): zero false bon.
+18. A0 Place for the air, inside C0. Files `Design.Mechanics` and both gates. Needs W0. Proof: a wind source of the test project moves a body with no change in C2 and C3; a source with memory gives the same bits after a restore; A9.
+19. A0b Line 'Air' and the high estimate. Files `Design.Mechanics`, the card of C9. Needs C8 and C9. Proof: A1, A13 with its four known shapes; a case where the air changes the answer gives ça dépend.
+20. A1 Propeller. File `Design.Mechanics/Propeller.cs`, its record, a small form. Needs C4, C7, A0. Proof: A2 to A8.
+21. A2 Drag of simple shapes. File `Design.Mechanics/ShapeDrag.cs`, table of 32 rows for each decade. Needs A0. Proof: A9 to A12; the energy never grows in still air.
 22. A3 Choice of the full calculation, at the start of the drones. Test project and one decision text. Needs A2. Proof: A14 and A15 with two methods at three cell sizes; then a new sheet for A16 to A18.
 
 # RULES TO CHANGE
@@ -441,14 +441,14 @@ PC: the line opens a small table (thrust, power, density, source). Phone: the sa
 - docs/limits.md, "The rules of construction": a result of a simulation never enters the log. Findings, cut plans and air results follow the same rule.
 - docs/adr/0197-the-role-of-a-body-and-the-print-export.md:50-58: the role 'print' means a part to print. Keep the stored word (old projects), but show 'pièce à fabriquer', and let the print export take only parts whose process is a print or is not chosen. A new decision amends item 3.
 - docs/adr/0252-the-limits-of-the-print-measures.md:55-58: a gap check with no item passes, and touching pairs are not judged. Milestone 1 corrects it. Milestone 15 must not reuse the old outcome.
-- docs/adr/0255-a-screw-as-data.md:63 and Engine.Core/Fasteners/ScrewTable.cs: table of metric machine screws only. A new decision adds the wood screw as another kind, with no change of the old rows.
-- docs/adr/0264-the-access-of-a-tool.md:39-44 and Engine.Core/Queries/CheckToolAccessQueryHandler.cs: a body with no exact solid is skipped with no word. The result must name the skipped bodies before milling reuses the method.
+- docs/adr/0255-a-screw-as-data.md:63 and Design.Core/Fasteners/ScrewTable.cs: table of metric machine screws only. A new decision adds the wood screw as another kind, with no change of the old rows.
+- docs/adr/0264-the-access-of-a-tool.md:39-44 and Design.Core/Queries/CheckToolAccessQueryHandler.cs: a body with no exact solid is skipped with no word. The result must name the skipped bodies before milling reuses the method.
 - docs/adr/0160-the-dxf-export-of-a-sheet.md and docs/roadmap.md, row P10b: the DXF of a sheet is announced for a laser cutter. It is a drawing with frame and texts, not a cutting file. The new decision says so, and the roadmap row gets a note.
 - docs/adr/0207-the-geometry-of-a-motion-in-the-engine-and-its-physics-outside.md, item 1: since v0.623 it says that we write the physics ourselves (Q66). It does not name the air. The decision of row S1.1 names it (Q67).
 - CLAUDE.md, section "Determinism rules", rules 1 and 2: stay. The bend turn is stored as cosine and sine, the grain as three numbers. The arc length needs our own function.
-- Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219 and :1259: B7.2 adds the project Engine.Making to the lists. Engine.Mechanics must enter the class lists (package C0).
-- Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42: add Engine.Mechanics (package C0). Power functions for the ball formula are then forbidden there: use our own.
-- Engine.Contracts/Requirements/RequirementRecord.cs:26: units are mm, mm2, mm3, deg, g, N. Do not add m/s or W there; the air values have their own record.
+- Design.Tests/Governance/DependencyDirectionGateTests.cs:1219 and :1259: B7.2 adds the project Design.Making to the lists. Design.Mechanics must enter the class lists (package C0).
+- Design.Tests/Governance/DeterminismCallGateTests.cs:41-42: add Design.Mechanics (package C0). Power functions for the ball formula are then forbidden there: use our own.
+- Design.Contracts/Requirements/RequirementRecord.cs:26: units are mm, mm2, mm3, deg, g, N. Do not add m/s or W there; the air values have their own record.
 - docs/diagnostics.md: add the new codes of section 4 of the sheet in the same change as their code.
 - `docs/design/plan.md`, line "15. Autres fabrications et grands objets", and `docs/design/annex.md` section 11: add the order 15a to 15e, and the sentence that the app sends no command to a machine.
 
@@ -465,12 +465,12 @@ PC: the line opens a small table (thrust, power, density, source). Phone: the sa
 - Proposed method for the full calculation of air: slices for a propeller, then our own lattice Boltzmann on the PC. Decided only at the start of the drones, after a trial of two methods. A judge program for air needs his yes at that time.
 
 # SOURCES
-- No code for wood, laser, milling, bending or air in Engine.*: repository search at d617d28f: read
-- The present DXF is a drawing of a sheet (release 12, mm header, frame, text and view layers): Engine.Core/Export/DxfExport.cs:9, :56, :62, :168-174: read
-- True curves of round faces: Engine.Core/Features/KernelProjection.cs:399; Engine.Core/Drawing/ViewEdges.cs:140; Engine.Core/Export/StepRings.cs: read
-- Convex prism only: Engine.Core/Queries/PrismPassage.cs:23-48: read
-- Tool cylinder and skipped bodies: Engine.Core/Queries/CheckToolAccessQueryHandler.cs; docs/adr/0264: read
-- Reference rule of Engine.Core and class list: Engine.Tests/Governance/DependencyDirectionGateTests.cs:1219, :1259; Engine.Tests/Governance/DeterminismCallGateTests.cs:41-42: read
+- No code for wood, laser, milling, bending or air in Design.*: repository search at d617d28f: read
+- The present DXF is a drawing of a sheet (release 12, mm header, frame, text and view layers): Design.Core/Export/DxfExport.cs:9, :56, :62, :168-174: read
+- True curves of round faces: Design.Core/Features/KernelProjection.cs:399; Design.Core/Drawing/ViewEdges.cs:140; Design.Core/Export/StepRings.cs: read
+- Convex prism only: Design.Core/Queries/PrismPassage.cs:23-48: read
+- Tool cylinder and skipped bodies: Design.Core/Queries/CheckToolAccessQueryHandler.cs; docs/adr/0264: read
+- Reference rule of Design.Core and class list: Design.Tests/Governance/DependencyDirectionGateTests.cs:1219, :1259; Design.Tests/Governance/DeterminismCallGateTests.cs:41-42: read
 - The limits on air, on the geometry and on results: docs/limits.md at v0.624: read
 - Milestone 15 test, two tables, wood row counts humidity: `plan.md`, line "15. Autres fabrications et grands objets", and section « Les normes qui existent »: read. Gap ranges, words, general force record, Q67: `annex.md` sections 0, 2, 5, 11, 12: read. The annex says that most ISO cells still need a check
 - IT values (IT8 0.046, IT9 0.074, IT14 0.74 for 50 to 80 mm): saved public table of ISO 286 (French PDF): read
@@ -507,7 +507,7 @@ PC: the line opens a small table (thrust, power, density, source). Phone: the sa
 - Calculated again, air: A1 to A7, A9 to A15, the memory of A17, the hover speed 5275.90 rpm and 177.45 W of A6, the order 2 and order 4 steps of A10. The zero of A5 (10.92 m/s) and the plan of M24 are by hand.
 - Tried by script: the new high estimate of the air against a ball from Re 0.01 to 10^6, a thin plate along the wind, a square plate across it and a long cylinder. It stayed above all of them. This is a trial on known shapes, not a proof for each shape.
 - Counted by hand or by reason only: M14 (set-ups), M12 (content of the file), M18, M25, M26, A8. Not run: M27 to M30, which need the code.
-- Repository lines opened at d617d28f: DxfExport.cs, StepExport.cs, KernelProjection.cs, ViewEdges.cs, PrismPassage.cs, ExactSweep.cs, CheckToolAccessQueryHandler.cs, ISplitQueryHandler.cs, both gates, the Rotate, Translate, Hole, Subtract, MakeIndependent and boolean handlers, BodyRecord.cs, ScrewRecord.cs, ScrewTable.cs, RequirementRecord.cs, Cli.cs, EngineSurface.cs, ProjectFiles.cs, NativeThreeDEngine.cs, PhoneFiles.cs, BookcaseModuleCase.cs, CHARTER.md, roadmap.md:1170, and the ADRs named in the sheet.
+- Repository lines opened at d617d28f: DxfExport.cs, StepExport.cs, KernelProjection.cs, ViewEdges.cs, PrismPassage.cs, ExactSweep.cs, CheckToolAccessQueryHandler.cs, ISplitQueryHandler.cs, both gates, the Rotate, Translate, Hole, Subtract, MakeIndependent and boolean handlers, BodyRecord.cs, ScrewRecord.cs, ScrewTable.cs, RequirementRecord.cs, Cli.cs, DesignSurface.cs, ProjectFiles.cs, SessionScreen.cs, PhoneFiles.cs, BookcaseModuleCase.cs, CHARTER.md, roadmap.md:1170, and the ADRs named in the sheet.
 - Files opened again: the text of the Wood Handbook ch. 3 (formula, beech, spruce, spread, table 3-4) and of the Eurocode 5 guide (table 10.2).
 - Web pages opened again as extracts: the shop pages for sheet cutting, bending, bend table, tolerances, router and water jet; the CNC guide; the UIUC propeller files; both featflow benchmark pages; the ball formula in a second text.
 - Search results only, page not opened: kerf 0.18 to 0.25 mm, the shop corrects the kerf, plywood 0.15 %, saw accuracy 0.1 mm, propeller spread 2.7 %, licences of OpenFOAM, SU2 and OpenLB.

@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0203']
 amended-by: []
 affects:
-  - Engine.Core/Export/PdfExport.cs
-  - Engine.Core/Export/DxfExport.cs
-  - Engine.Tests/Export/PdfExportTests.cs
-  - Engine.Tests/Export/DxfExportTests.cs
-enforced-by: Engine.Tests/Export/DxfExportTests.cs
-notes: Phase P0.222, TASK-0574. The test of the PDF file is in Engine.Tests/Export/PdfExportTests.cs. Closes register entry R-0087. The session took the recommended option in the loop of the owner of 2026-12-18.
+  - Design.Core/Export/PdfExport.cs
+  - Design.Core/Export/DxfExport.cs
+  - Design.Tests/Export/PdfExportTests.cs
+  - Design.Tests/Export/DxfExportTests.cs
+enforced-by: Design.Tests/Export/DxfExportTests.cs
+notes: Phase P0.222, TASK-0574. The test of the PDF file is in Design.Tests/Export/PdfExportTests.cs. Closes register entry R-0087. The session took the recommended option in the loop of the owner of 2026-12-18.
 ---
 
 # ADR-0258 — The PDF and the DXF file draw the dimension lines and put the text of a dimension beside its line, as the SVG file

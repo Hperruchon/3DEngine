@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Export/StepExport.cs
-  - Engine.Tests/Export/StepExportTests.cs
-enforced-by: Engine.Tests/Export/StepExportTests.cs
+  - Design.Core/Export/StepExport.cs
+  - Design.Tests/Export/StepExportTests.cs
+enforced-by: Design.Tests/Export/StepExportTests.cs
 notes: Row K6d, TASK-0586. ADR-0070 item 6 keeps the name and the colour of a body in the file for a later slice of K6. The review of 2026-12-18 (b) recommends the name first. The session took the recommended option under the autonomous order of the owner of 2026-12-18.
 ---
 
@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0070 writes each live body as a `MANIFOLD_SOLID_BREP` or a `BREP_WITH_VOIDS` whose name is the identifier of the body. A
 program that reads the file shows a list of identifiers, not the names that the person gave ("Shelf", "Left side"). ADR-0070
 item 6 keeps the name and the colour of a body for a later slice. A body has a name in the Document (`BodyRecord.Name`) and no
-colour, so a colour needs a change of `Engine.Contracts` first. A body can have a name with any character, and the file is
+colour, so a colour needs a change of `Design.Contracts` first. A body can have a name with any character, and the file is
 ASCII (ISO 10303-21).
 
 ## Decision

@@ -8,6 +8,6 @@
 
 # Structurally significant surfaces. Touching these implies a decision that
 # should be visible in the PR description (linked ADR or TASK).
-/Engine.Contracts/ @Hperruchon
+/Design.Contracts/ @Hperruchon
 /docs/adr/         @Hperruchon
 /CLAUDE.md         @Hperruchon

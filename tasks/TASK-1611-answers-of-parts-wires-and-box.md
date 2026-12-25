@@ -9,10 +9,10 @@ governed-by: [0275, 0289, 0291]
 writes:
   create:
     - tasks/TASK-1611-answers-of-parts-wires-and-box.md
-    - Engine.Tests/Electric/Cases/**
+    - Design.Tests/Electric/Cases/**
   modify:
     - tasks/TASK-1611-answers-of-parts-wires-and-box.md
-    - Engine.Tests/Electric/Cases/**
+    - Design.Tests/Electric/Cases/**
     - eng/test-floor.txt
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
@@ -22,8 +22,8 @@ writes:
     - docs/fr/choix-faits-sans-toi.md
     - docs/design/lane/done.json
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-1611 — The expected answers of parts, wires and box
@@ -72,7 +72,7 @@ known formula can check needs one calculation only.
 
 See the ledger entry v0.642. The details:
 
-- `Engine.Tests/Electric/Cases/` has 43 files: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and `DAT-119`. They hold
+- `Design.Tests/Electric/Cases/` has 43 files: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and `DAT-119`. They hold
   176 numbers, 72 words, 16 lists and properties, 24 networks with their lowest and highest voltage, and 56 planted errors. No code reads them yet.
 - The proof "Two sets of numbers agree" is there for 152 numbers: the number of the sheet, and the calculation of this task, which did not use
   the programs of the sheet. 24 numbers have one set, because the sheet does not give them. They are one line of arithmetic each.

@@ -9,12 +9,12 @@ superseded-by: []
 amends: ['0012']
 amended-by: []
 affects:
-  - Engine.Contracts/Geometry/**
-  - Engine.Core/Queries/**
-  - Engine.Geometry.Manifold/**
-  - Engine.Cli/Cli.cs
-  - Engine.Api.Http/Endpoints/QueriesEndpoint.cs
-enforced-by: Engine.Tests/Queries/GetTessellationQueryTests.cs
+  - Design.Contracts/Geometry/**
+  - Design.Core/Queries/**
+  - Design.Geometry.Manifold/**
+  - Design.Cli/Cli.cs
+  - Design.Api.Http/Endpoints/QueriesEndpoint.cs
+enforced-by: Design.Tests/Queries/GetTessellationQueryTests.cs
 ---
 
 # ADR-0018 — The tessellation capability
@@ -44,12 +44,12 @@ Five facts limit the choice:
    `manifold_meshgl64_vert_properties` and `manifold_meshgl64_tri_verts`, in each of the seven native
    libraries for `linux-x64`, `osx-arm64` and `win-x64`. A name that does not exist was absent, which
    proves that the search can fail. R2 therefore needs no new native build.
-4. Both hosts fix the result type of a query to `Aabb` (`Engine.Cli/Cli.cs:157`,
-   `Engine.Api.Http/Endpoints/QueriesEndpoint.cs:81`). The bus casts the result of the handler to
+4. Both hosts fix the result type of a query to `Aabb` (`Design.Cli/Cli.cs:157`,
+   `Design.Api.Http/Endpoints/QueriesEndpoint.cs:81`). The bus casts the result of the handler to
    that type, therefore a `Tessellation` result fails in each host. On 2026-09-23 a probe called the
    bus with the type `object` and wrote the result with the options of `ApiJson`. The JSON held the
    real fields of each record. The correction is one type argument in each host.
-5. The change adds a type, an interface and a flag to `Engine.Contracts/Geometry/`. `CLAUDE.md`,
+5. The change adds a type, an interface and a flag to `Design.Contracts/Geometry/`. `CLAUDE.md`,
    section "Stop and ask", gives that decision to the owner.
 
 The first draft of this record, of 2026-09-23, had two errors. It said that the hosts were generic
@@ -60,13 +60,13 @@ corrects them. The owner accepted the corrected record on 2026-09-25.
 
 ## Decision
 
-1. **A separate capability.** `Engine.Contracts/Geometry/ITessellationOps.cs` declares one method:
+1. **A separate capability.** `Design.Contracts/Geometry/ITessellationOps.cs` declares one method:
    `Tessellation Tessellate(BodyHandle handle)`. `BackendCapabilities` gains
    `Tessellation = 1 << 4`. The interface is separate from `IMeshOps` and from `IGeometryQuery`, as
    `ITransformOps` and `IBooleanOps` are (ADR-0012 Amendment 1). No existing backend changes, and a
    backend that cannot tessellate gives `E-GEOM-CAP-MISSING`. This closes the open challenge of
    ADR-0012.
-2. **A query-output value type.** `Engine.Contracts/Geometry/Tessellation.cs` is a record, in the
+2. **A query-output value type.** `Design.Contracts/Geometry/Tessellation.cs` is a record, in the
    same way as `Aabb`: `double[] Positions` holds x, y and z of each vertex in sequence, and
    `uint[] Indices` holds three vertex indices for each triangle. It also gives `VertexCount` and
    `TriangleCount`. It has no identity and no operation. It never enters a command, an event, the
@@ -80,11 +80,11 @@ corrects them. The owner accepted the corrected record on 2026-09-25.
 5. **No normal and no tolerance.** A Manifold body is a triangle mesh, therefore the export is exact.
    The chord tolerance in the charter has nothing to control until the owned kernel gives curved
    surfaces (track K). A host computes flat normals.
-6. **One query.** `Engine.Core/Queries/GetTessellationQuery.cs` gives `GetTessellation`, version 1.
+6. **One query.** `Design.Core/Queries/GetTessellationQuery.cs` gives `GetTessellation`, version 1.
    Parameter: `bodyId` (guid, required). Result: `vertexCount` (integer), `triangleCount` (integer),
    `positions` (array of number) and `indices` (array of integer). The errors are
    `E-GEOM-CAP-MISSING` and `E-GEOM-BODY-NOT-FOUND`, which exist. No new diagnostic code.
-7. **Generic results in the hosts.** `Engine.Cli` and `Engine.Api.Http` call `Query<object>`, and
+7. **Generic results in the hosts.** `Design.Cli` and `Design.Api.Http` call `Query<object>`, and
    they write the result as JSON. A caller in the same process keeps the typed call
    `Query<Tessellation>`. Each later query then needs no change to a host. The schema gives
    `positions` and `indices` the type `array`. The item type of an array waits: ADR-0013 §2 gives the
@@ -106,7 +106,7 @@ corrects them. The owner accepted the corrected record on 2026-09-25.
 triangles from the same query. The capability is typed, as anti-objective 9 requires. No native
 rebuild is needed.
 
-**Bad:** `Engine.Contracts` grows by one type, one interface and one flag. The schema says `array`
+**Bad:** `Design.Contracts` grows by one type, one interface and one flag. The schema says `array`
 for `positions` and `indices`, and it does not say the type of an item. A JSON array of doubles is
 large: a finely carved body can give megabytes, and a later version must change
 the form. A host with no native payload shows no geometry, because the managed backend refuses. When

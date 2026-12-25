@@ -336,3 +336,4 @@ No choice changes the form of a saved file.
 - 2026-12-25: merge 1 is on `main` at `a8b71055`. The findings of the review for merge 2 are in the script and in this file.
 - 2026-12-25: GitHub gave no macOS runner to the build of the Manifold package. A change of the pin file starts it again.
 - 2026-12-25: the package of Manifold leaves merge 2. It gets its new name in a small merge.
+- 2026-12-25: the rename is made (merge 2). Build, Android build, 4382 tests, quick check and 20 planted faults pass. The determinism hash is the same as on `main`. The PC opens an old project with an STL mesh and one with an image; the phone was not started.

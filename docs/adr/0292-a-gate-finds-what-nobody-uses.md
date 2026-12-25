@@ -9,9 +9,9 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Tests/Governance/UnusedGateTests.cs
-  - Engine.Tests/Governance/unused-known-cases.txt
-enforced-by: Engine.Tests/Governance/UnusedGateTests.cs
+  - Design.Tests/Governance/UnusedGateTests.cs
+  - Design.Tests/Governance/unused-known-cases.txt
+enforced-by: Design.Tests/Governance/UnusedGateTests.cs
 notes: Phase P0.284, TASK-0648. The owner, 2026-12-24 - no unused code and no unused document stays.
 ---
 
@@ -32,14 +32,14 @@ name in a comment, and it does not separate two methods with one name.
 2. **An item that no program uses fails the gate**, also when a test uses it. A test uses what the program uses. An item that only an
    unused item names is unused too.
 3. An item of a test project or of a tool in `eng/` fails only when nobody uses it.
-4. **The list of the known cases** is `Engine.Tests/Governance/unused-known-cases.txt`. It holds the code that only a test used on
+4. **The list of the known cases** is `Design.Tests/Governance/unused-known-cases.txt`. It holds the code that only a test used on
    2026-12-25. It can only become shorter. The gate has its own copy of the first names, so a new name fails.
 5. **One exception.** The line "name : used by row X" permits code that an open row of the plan will use. The gate refuses the line
    when the row is Done.
 6. An item that not even a test uses is never a known case. It leaves in the task that finds it.
 7. **Each document has a row in `docs/INDEX.md`.** A document is a Markdown file, or a `.txt` or `.html` file of `docs/`. The row gives its own path, or its folder for a folder below `docs/` and for `tasks/`. The row of
    a folder of code gives no row to a document in it.
-8. `RequirementReference.Kinds` leaves `Engine.Contracts`. No code read this list. No saved file and no message holds it, so
+8. `RequirementReference.Kinds` leaves `Design.Contracts`. No code read this list. No saved file and no message holds it, so
    each old project opens with the same design.
 
 ## Alternatives considered

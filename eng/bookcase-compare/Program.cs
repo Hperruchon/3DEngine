@@ -1,10 +1,10 @@
-using Engine.Contracts.Geometry;
-using Engine.Core;
-using Engine.Core.Hosting;
-using Engine.Core.Persistence;
-using Engine.Core.Queries;
-using Engine.Geometry.Manifold;
-using Engine.Tests.Assembly;
+using Design.Contracts.Geometry;
+using Design.Core;
+using Design.Core.Hosting;
+using Design.Core.Persistence;
+using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Design.Tests.Assembly;
 
 // Finding T186 of the codebase review of 2026-11-21 (TASK-0431, Q7 A of the owner): the comparison of the builder of the
 // bookcase (row K10a, TASK-0429) with the document file of the owner. The file is on the computer of the owner and not in the
@@ -15,7 +15,7 @@ using Engine.Tests.Assembly;
 // With no argument the file is 3DProjects/Bibliotheque120/Bibliotheque120.3de in the documents folder of the person. The
 // program replays the file and runs the builder, each in a new session with the native backend, and compares the name and the
 // box of each live body. The exit code is 0 when each body agrees, 1 when a body differs, and 2 when the file is absent.
-// Until TASK-0431 a test of Engine.Tests made this comparison, and it passed with no comparison where the file was absent.
+// Until TASK-0431 a test of Design.Tests made this comparison, and it passed with no comparison where the file was absent.
 
 var file = args.Length > 0
     ? args[0]
@@ -29,7 +29,7 @@ if (!File.Exists(file))
 SortedDictionary<string, Aabb> replayed;
 using (var backend = new ManifoldGeometryBackend())
 {
-    var reader = new DocumentSession(EngineHosting.CreateDefault(backend));
+    var reader = new DocumentSession(DesignHosting.CreateDefault(backend));
     await DocumentFile.Read(reader, file);
     replayed = await Boxes(reader);
     reader.Close();
@@ -38,7 +38,7 @@ using (var backend = new ManifoldGeometryBackend())
 SortedDictionary<string, Aabb> built;
 using (var backend = new ManifoldGeometryBackend())
 {
-    var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+    var session = new DocumentSession(DesignHosting.CreateDefault(backend));
     await BookcaseCase.Build(session);
     built = await Boxes(session);
     session.Close();

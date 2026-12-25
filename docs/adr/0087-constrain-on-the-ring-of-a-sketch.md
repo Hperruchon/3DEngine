@@ -9,10 +9,10 @@ superseded-by: []
 amends: ['0086']
 amended-by: ['0097']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Sketch.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-enforced-by: 3DEngine.ImageTests/ToolRingTests.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Sketch.cs
+  - Client.App/Ui/WindowUi.cs
+enforced-by: Client.App.Tests/ToolRingTests.cs
 ---
 
 # ADR-0087 — "Constrain" on the ring of a sketch opens the constraints that fit the selection

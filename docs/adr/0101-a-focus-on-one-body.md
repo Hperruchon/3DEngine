@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0081', '0098', '0100']
 amended-by: []
 affects:
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Fixed.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/PanelAction.cs
-  - 3DEngine.ImageTests/BodyFocusTests.cs
-enforced-by: 3DEngine.ImageTests/BodyFocusTests.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Fixed.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/PanelAction.cs
+  - Client.App.Tests/BodyFocusTests.cs
+enforced-by: Client.App.Tests/BodyFocusTests.cs
 ---
 
 # ADR-0101 — A focus on one body is a state of the client that draws one body and writes nothing to the log
@@ -91,4 +91,4 @@ narrower. No person used a focus in this window yet.
   items 4, 6, 7 and 8.
 - 2026-11-10 · TASK-0315 · Shipped at v0.323.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

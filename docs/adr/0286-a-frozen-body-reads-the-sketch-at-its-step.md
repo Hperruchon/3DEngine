@@ -9,13 +9,13 @@ superseded-by: []
 amends: [0265]
 amended-by: []
 affects:
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Features/FrozenState.cs
-  - Engine.Core/Features/FeatureList.cs
-  - Engine.Core/Features/KernelProjection.cs
-  - Engine.Core/Sketch/FeatureGraph.cs
-  - Engine.Tests/Commands/MakeIndependentTests.cs
-enforced-by: Engine.Tests/Commands/MakeIndependentTests.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Features/FrozenState.cs
+  - Design.Core/Features/FeatureList.cs
+  - Design.Core/Features/KernelProjection.cs
+  - Design.Core/Sketch/FeatureGraph.cs
+  - Design.Tests/Commands/MakeIndependentTests.cs
+enforced-by: Design.Tests/Commands/MakeIndependentTests.cs
 notes: Phase P0.266, TASK-0634. Register entry R-0103.
 ---
 
@@ -35,7 +35,7 @@ edit of the source, which is the purpose of an independent copy, so this ADR tak
 
 1. At the commit of a `MakeIndependent`, the bus records the sketches and the frames of the datums of the Document, with the
    place of the entry in the log as the key, as it records the placements of a step (ADR-0193 item 9). The type is
-   `FrozenState`, internal to `Engine.Core`. `Engine.Contracts` does not change.
+   `FrozenState`, internal to `Design.Core`. `Design.Contracts` does not change.
 2. The feature list of a Document keeps that state for each `MakeIndependent` step in effect, and the graph gives it
    (`FeatureGraph.Frozen`).
 3. The owned kernel builds the frozen body with the sketch of each extrude and the frame of each datum from that state. An origin
@@ -47,7 +47,7 @@ edit of the source, which is the purpose of an independent copy, so this ADR tak
 
 - Refuse a sketch edit that a frozen body reads. It keeps the source fixed after each copy is made independent.
 - Replay the sketch commands of the log to the step. It needs the handlers and a backend for each read.
-- Keep the state in the command payload or the Document. It changes the public shape of `Engine.Contracts`.
+- Keep the state in the command payload or the Document. It changes the public shape of `Design.Contracts`.
 
 ## Consequences
 

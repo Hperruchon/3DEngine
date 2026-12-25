@@ -9,28 +9,28 @@ superseded-by: []
 amends: ['0193', '0209', '0212', '0227']
 amended-by: ['0232', '0233']
 affects:
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/Commands/AddJointCommand.cs
-  - Engine.Core/Commands/AddJointCommandHandler.cs
-  - Engine.Core/Commands/JointTree.cs
-  - Engine.Core/Commands/JointResults.cs
-  - Engine.Core/Commands/JointFollow.cs
-  - Engine.Core/Determinism/CrossPlatformProbe.cs
-  - 3DEngine.App/JointArm.cs
-  - 3DEngine.App/BodyActions.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/WindowDispatch.cs
-  - 3DEngine.App/Ui/DesktopUi.Place.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - Engine.Tests/Commands/JointAsPlacedTests.cs
-  - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
-  - Engine.Tests/Commands/MeshConnectorTests.cs
-  - 3DEngine.ImageTests/MeshToolTests.cs
-  - 3DEngine.ImageTests/RingToolsTests.cs
-  - 3DEngine.ImageTests/RingImageTests.cs
-  - 3DEngine.ImageTests/ProposalArcTests.cs
-enforced-by: Engine.Tests/Commands/JointAsPlacedTests.cs
+  - Design.Core/CommandBus.cs
+  - Design.Core/Commands/AddJointCommand.cs
+  - Design.Core/Commands/AddJointCommandHandler.cs
+  - Design.Core/Commands/JointTree.cs
+  - Design.Core/Commands/JointResults.cs
+  - Design.Core/Commands/JointFollow.cs
+  - Design.Core/Determinism/CrossPlatformProbe.cs
+  - Client.App/JointArm.cs
+  - Client.App/BodyActions.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/WindowDispatch.cs
+  - Client.App/Ui/WindowUi.Place.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Design.Tests/Commands/JointAsPlacedTests.cs
+  - Design.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
+  - Design.Tests/Commands/MeshConnectorTests.cs
+  - Client.App.Tests/MeshToolTests.cs
+  - Client.App.Tests/RingToolsTests.cs
+  - Client.App.Tests/RingImageTests.cs
+  - Client.App.Tests/ProposalArcTests.cs
+enforced-by: Design.Tests/Commands/JointAsPlacedTests.cs
 notes: P11c1. Q2 A and C1 A of 2026-12-05, G5 A of 2026-12-06 and Q6 A of the review of the phone give the row; the owner took the recommended option of four questions on 2026-12-10.
 ---
 
@@ -135,4 +135,4 @@ segment is narrower. The hash of the probe changes, and the proof on the phone w
 - 2026-12-11 · TASK-0545 · Amended by ADR-0233 items 1 and 2: "Fix here" arms a joint as placed of the kind "fixed" with no
   choice of the kind.
 - 2026-12-13 · TASK-0551 · The code of this decision for the actions and the armed taps of the window moves from
-  `NativeThreeDEngine.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.
+  `SessionScreen.cs` to `WindowDispatch.cs` (ADR-0238), and the affects field names the new file. No decision changes.

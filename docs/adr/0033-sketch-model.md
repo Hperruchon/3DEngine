@@ -9,17 +9,17 @@ superseded-by: []
 amends: ['0012', '0021', '0031']
 amended-by: ['0035', '0045', '0051', '0052']
 affects:
-  - Engine.Contracts/Document.cs
-  - Engine.Contracts/Handlers/ICommandHandler.cs
-  - Engine.Contracts/Sketch/**
-  - Engine.Core/CommandBus.cs
-  - Engine.Core/StepHistory.cs
-  - Engine.Core/Sketch/**
-  - Engine.Core/Commands/**
-  - Engine.Core/Queries/**
-  - Engine.Api.Http/Endpoints/SchemaEventsEndpoint.cs
-  - Engine.Api.Http/WebSockets/WireMessage.cs
-enforced-by: Engine.Tests/Sketch/SketchModelTests.cs
+  - Design.Contracts/Document.cs
+  - Design.Contracts/Handlers/ICommandHandler.cs
+  - Design.Contracts/Sketch/**
+  - Design.Core/CommandBus.cs
+  - Design.Core/StepHistory.cs
+  - Design.Core/Sketch/**
+  - Design.Core/Commands/**
+  - Design.Core/Queries/**
+  - Design.Api.Http/Endpoints/SchemaEventsEndpoint.cs
+  - Design.Api.Http/WebSockets/WireMessage.cs
+enforced-by: Design.Tests/Sketch/SketchModelTests.cs
 ---
 
 # ADR-0033 — The sketch model in the engine
@@ -35,9 +35,9 @@ research.
 
 Four conditions make this a decision and not a preference:
 
-- **The Document holds bodies only.** The events, the snapshot, the step of an undo (`Engine.Core/StepHistory.cs`)
+- **The Document holds bodies only.** The events, the snapshot, the step of an undo (`Design.Core/StepHistory.cs`)
   and the result of a handler know body records only. A sketch as a body breaks anti-objective 9 (no universal body
-  type) and the consumption of ADR-0021. So the public shape of `Engine.Contracts` changes, which needs this record.
+  type) and the consumption of ADR-0021. So the public shape of `Design.Contracts` changes, which needs this record.
 - **A parameter is a scalar.** The binder, the codec of the document file and the command line pass scalars only
   (ADR-0016). A command with a whole sketch needs objects and arrays; a command for each item does not (Q2).
 - **Determinism.** A command must not store an angle, and code of the log path must not call a transcendental
@@ -58,7 +58,7 @@ Four conditions make this a decision and not a preference:
    | YZ | `00000000-0000-0000-0000-000000000003` | +Y | +Z | +X |
 
    The origin of each one is (0, 0, 0). A sketch records the identifier of its datum, so a later command that makes
-   a datum plane is additive (Q4). `Engine.Contracts/Sketch/Datums.cs` holds the three. Since ADR-0051 a sketch can
+   a datum plane is additive (Q4). `Design.Contracts/Sketch/Datums.cs` holds the three. Since ADR-0051 a sketch can
    also lie on a datum of `CreateDatum`, on a face of a feature, with an origin that is not (0, 0, 0).
 2. **The five entities.** The point, the line segment, the frame of a sketch, the circle and the arc (Q1). K2a gives
    the point, the line and the frame; phase K2 gives the circle and the arc after K2b. The ellipse of
@@ -106,7 +106,7 @@ Four conditions make this a decision and not a preference:
    command that adds it (ADR-0012 §4). No edit changes an identifier, and each command names an item by its
    identifier, never by its place in a list. A sketch is not consumed as a body is (ADR-0021): an edit replaces the
    record and keeps the identifier, so a later feature that references the sketch stays valid.
-6. **The commands of K2a.** Each one has scalar fields only, lives in `Engine.Core/Commands/`, and has an encoder for
+6. **The commands of K2a.** Each one has scalar fields only, lives in `Design.Core/Commands/`, and has an encoder for
    the document file (ADR-0015 item 11). Each one is a step of the history.
 
    | Command | Fields | Effect |
@@ -143,7 +143,7 @@ Four conditions make this a decision and not a preference:
     (`sketch.changed`); a redo does the reverse (`sketch.created`, `sketch.changed`). So a sketch command gets undo
     with no inverse, as a body command does (ADR-0031). One undo reverses one command: a rectangle of four points,
     four lines and four constraints is twelve steps. A group of steps waits for a measured need.
-11. **Determinism.** The sketch code lives in `Engine.Core/Sketch/` and `Engine.Core/Commands/`, which the
+11. **Determinism.** The sketch code lives in `Design.Core/Sketch/` and `Design.Core/Commands/`, which the
     determinism gate reads. It uses `+ - * / sqrt` only.
 12. **The exception to the rule of a new command.** A sketch is a new kind of output of a commit, so K2a also
     changes `Document`, `CommandHandlerResult`, the bus, the history, the snapshot and the schema of the events, one
@@ -152,7 +152,7 @@ Four conditions make this a decision and not a preference:
     `CreateSketch` and watches the gate fail.
 13. **The desktop.** The desktop draws each live sketch, read only, as lines of the UI layer over the scene: each
     point and each line, projected with the camera from the frame of its datum (Q9). The UI code stays in
-    `3DEngine/Ui/` (ADR-0027). K2b gives the tools.
+    `Client.Desktop/Ui/` (ADR-0027). K2b gives the tools.
 
 This record amends ADR-0012 §6 (the snapshot), ADR-0021 item 5 (the order of the events of a commit) and ADR-0031
 items 3 to 5 (a step records sketch records, and an undo gives sketch events).
@@ -164,7 +164,7 @@ of its sketch (Q7), and K0b needs no new command and no migration. The commands 
 command line of today. An undo of a sketch command needs no inverse. The fourteen constraints have records now, so
 phase K2 is additive.
 
-**Bad:** A public shape of `Engine.Contracts` changes: a collection of the Document, the records of a sketch, two
+**Bad:** A public shape of `Design.Contracts` changes: a collection of the Document, the records of a sketch, two
 lists of `CommandHandlerResult`, three event kinds, and a field of the snapshot. A client that reads the payloads
 strictly must accept them. The rule of a new command has a second recorded exception. A tool that adds many items
 gives many steps of undo. Each edit copies the record of its sketch, so the cost of an edit grows with the size of
@@ -179,14 +179,14 @@ the circle, the arc and the kinds 6 to 14.
 - 2026-10-28 · TASK-0100 · Proposed, with the answers Q1 to Q9 of the owner of 2026-10-28 to the second codebase
   review of that date.
 - 2026-10-28 · TASK-0100 · The owner accepted the record on 2026-10-28 with no change.
-- 2026-10-28 · TASK-0100 · The contract lands: `Engine.Contracts/Sketch/`, `Document.Sketches` and the two lists of
+- 2026-10-28 · TASK-0100 · The contract lands: `Design.Contracts/Sketch/`, `Document.Sketches` and the two lists of
   `CommandHandlerResult`. Item 6 gains `E-SKETCH-NAME-INVALID`, because item 4 gives a name its rules and the record
   named no code; the code of a body name keeps its meaning. A position that is not finite gives `E-GEOM-INVALID-PARAM`.
 - 2026-10-29 · TASK-0102 · ADR-0035 amends items 4 and 7: the solver writes the positions of each changed record,
   and `GetSketch` gives `solved` and `freedom`.
 - 2026-10-30 · TASK-0110 · Phase K2c gives the kinds 6 (a point and a line), 7, 8, 9, 10 (two lines), 12 and 14.
   The owner approved the plan of 2026-10-30, and its answer Q2 A permits this line with no new record, because no
-  public shape of `Engine.Contracts` changes. A point of `pointOn` or `midpoint` is not an end of its line, a point
+  public shape of `Design.Contracts` changes. A point of `pointOn` or `midpoint` is not an end of its line, a point
   of `symmetric` is not an end of its line, the two lines of a kind are two lines, and the two points of `symmetric`
   are two points; each other form gives `E-SKETCH-CONSTRAINT-INVALID`. The residual of `GetSketch` has the unit of
   the equation of ADR-0035. Phase K2d gives the circle, the arc, `tangent`, `radius`, and `pointOn` and `equal` on
@@ -198,7 +198,7 @@ the circle, the arc and the kinds 6 to 14.
   each circle and each arc that references it, and `DeleteSketchItem` takes a circle and an arc. The kinds 6 and 10 on
   a circle or an arc, 11 and 13 are given. The radius of an arc is the distance from its centre to its start, and a
   point of `pointOn` on an arc lies on the circle of the arc. The answer Q2 A of the plan of 2026-10-30 permits this
-  line with no new record, because no public shape of `Engine.Contracts` changes.
+  line with no new record, because no public shape of `Design.Contracts` changes.
 - 2026-10-31 · TASK-0152 · ADR-0045 amends items 8 and 9: `CommandHandlerResult` gains `CreatedImages` and
   `ChangedImages`, and the image events come after the sketch events.
 - 2026-11-02 · TASK-0166 · ADR-0051 amends items 1 and 9: a sketch can lie on a datum of the Document, and the

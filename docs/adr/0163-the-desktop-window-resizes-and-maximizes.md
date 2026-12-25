@@ -9,14 +9,14 @@ superseded-by: []
 amends: ['0113']
 amended-by: ['0172']
 affects:
-  - 3DEngine/DesktopEngineHost.cs
-  - 3DEngine.Vulkan/Window.cs
-  - 3DEngine.Vulkan/Presenter.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Image.cs
-  - 3DEngine.ImageTests/ResponsiveLayoutTests.cs
-enforced-by: 3DEngine.ImageTests/ResponsiveLayoutTests.cs
+  - Client.Desktop/DesktopHost.cs
+  - Client.Vulkan/Window.cs
+  - Client.Vulkan/Presenter.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Image.cs
+  - Client.App.Tests/ResponsiveLayoutTests.cs
+enforced-by: Client.App.Tests/ResponsiveLayoutTests.cs
 ---
 
 # ADR-0163 — The desktop window resizes and maximizes, down to a minimum size, and the layout follows each step of a drag
@@ -40,7 +40,7 @@ A probe of TASK-0404 found four more facts:
    The test counted only a row with its top below the panel as "scrolled out of view".
 3. On Windows a drag of the border runs a modal loop of the system, and `SDL_PollEvent` does not return until the drag
    ends. The window showed its last frame, cut at the new edge, until the person released the button.
-4. `NativeThreeDEngine.Render` read `Swapchain.Extent` for the aspect of the camera and the scale of the window before
+4. `SessionScreen.Render` read `Swapchain.Extent` for the aspect of the camera and the scale of the window before
    `Presenter.RenderFrame` made the swapchain again. So the first frame after each change of size used the old aspect.
    The window of the images kept its first place (`ImGuiCond.FirstUseEver`), so a smaller window cut it.
 
@@ -49,7 +49,7 @@ A probe of TASK-0404 found four more facts:
 1. **Resize and maximize.** The desktop host makes its window with `WindowFlags.Resizable`. A person can drag each
    border, maximize, minimize and restore. The window starts at 1280 by 720, centred, as before.
 2. **The minimum size.** The window is at least 360 by 560 in the units of the window (`SDL_SetWindowMinimumSize`).
-   `DesktopUi.MinimumWindowWidth` and `DesktopUi.MinimumWindowHeight` hold the two numbers, and the host and the test
+   `WindowUi.MinimumWindowWidth` and `WindowUi.MinimumWindowHeight` hold the two numbers, and the host and the test
    read them. The width is the smallest width of ADR-0113 item 1, so a narrow window beside a terminal stays possible.
    Until TASK-0418 the height was 600: the edge of fact 1 (570) and a margin of 30 pixels. ADR-0172 fixed the faults
    below 570 in each state, and the owner chose 560 (ADR-0172 item 5). The other choice was 750 by 360, which keeps a

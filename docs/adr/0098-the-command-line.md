@@ -9,16 +9,16 @@ superseded-by: []
 amends: ['0032', '0084']
 amended-by: ['0099', '0101', '0108', '0113', '0119', '0120', '0127', '0128']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Command.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Rows.cs
-  - 3DEngine.App/Ui/DesktopUi.Panel.cs
-  - 3DEngine.Core/Input/InputSamples.cs
-  - 3DEngine.Vulkan/SdlInput.cs
-  - 3DEngine.Tests/SdlInputTests.cs
-  - 3DEngine.ImageTests/CommandLineTests.cs
-  - 3DEngine.ImageTests/BodyRowsTests.cs
-enforced-by: 3DEngine.ImageTests/CommandLineTests.cs
+  - Client.App/Ui/WindowUi.Command.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Rows.cs
+  - Client.App/Ui/WindowUi.Panel.cs
+  - Client.Core/Input/InputSamples.cs
+  - Client.Vulkan/SdlInput.cs
+  - Client.Core.Tests/SdlInputTests.cs
+  - Client.App.Tests/CommandLineTests.cs
+  - Client.App.Tests/BodyRowsTests.cs
+enforced-by: Client.App.Tests/CommandLineTests.cs
 ---
 
 # ADR-0098 — The command line at the upper right runs the commands of the state with Control and K

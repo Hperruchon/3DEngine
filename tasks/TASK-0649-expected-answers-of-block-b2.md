@@ -9,10 +9,10 @@ governed-by: [0289, 0291]
 writes:
   create:
     - tasks/TASK-0649-expected-answers-of-block-b2.md
-    - Engine.Tests/Data/Cases/**
+    - Design.Tests/Data/Cases/**
   modify:
     - tasks/TASK-0649-expected-answers-of-block-b2.md
-    - Engine.Tests/Data/Cases/**
+    - Design.Tests/Data/Cases/**
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
@@ -21,8 +21,8 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
   forbid:
-    - Engine.Contracts/**
-    - Engine.Core/**
+    - Design.Contracts/**
+    - Design.Core/**
 ---
 
 # TASK-0649 — The expected answers of block B2 exist before its code
@@ -40,7 +40,7 @@ The list of the units, five bad data sheets and the wall of 1.0 mm have answers 
 
 ## Scope
 
-In: the case files in `Engine.Tests/Data/Cases/`, and the units that the table of `docs/design/registry.md` 10.2 does not have.
+In: the case files in `Design.Tests/Data/Cases/`, and the units that the table of `docs/design/registry.md` 10.2 does not have.
 
 Out: each program. The rows B2.1 and B2.4 write the tests that read these files.
 

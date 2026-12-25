@@ -9,8 +9,8 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/**
-enforced-by: Engine.Tests/Governance/DependencyDirectionGateTests.cs
+  - Design.Core/**
+enforced-by: Design.Tests/Governance/DependencyDirectionGateTests.cs
 ---
 
 # ADR 0004 — Engine Runtime is the Authoritative Application Controller
@@ -50,12 +50,12 @@ The Document is already defined as the source of truth for *data* (commands + ma
 3. **Same command system for all clients.** A command issued from the desktop is indistinguishable to the engine from one issued by an AI agent over HTTP. There is no privileged client.
 
 4. **Deployment shapes (ADR-0019).** The Engine Runtime runs in three shapes:
-   - In the desktop host `3DEngine`. The desktop owns the document session in its own process, and it
+   - In the desktop host `Client.Desktop`. The desktop owns the document session in its own process, and it
      mounts the HTTP and WebSocket surface on 127.0.0.1, so that an agent works live on the document
      of the person. This is the shape for a person.
-   - In the program `engine-api-http`, a standalone process for headless work: continuous
+   - In the program `design-api-http`, a standalone process for headless work: continuous
      integration, scripts, and a shared server later.
-   - In-process with no HTTP surface: in the command line `Engine.Cli`, with one session for each
+   - In-process with no HTTP surface: in the command line `Design.Cli`, with one session for each
      invocation, and in test harnesses.
 
    The authority rule holds in all shapes.
@@ -85,8 +85,8 @@ The Document is already defined as the source of truth for *data* (commands + ma
 
 ## Validation rules
 
-1. `Engine.Core` references no UI assembly. CI checks the dependency graph.
-2. No client assembly references the geometry backend directly. Clients depend on `Engine.Contracts` (and the HTTP client where applicable). CI enforces this.
+1. `Design.Core` references no UI assembly. CI checks the dependency graph.
+2. No client assembly references the geometry backend directly. Clients depend on `Design.Contracts` (and the HTTP client where applicable). CI enforces this.
 3. Every state mutation observable to other clients is traceable to a command in the log. A reviewer's smell test: "Could two clients see different versions of this?" If yes, it must go through a command.
 4. The CI "headless smoke" job (ADR 0002) is also the test that the Engine Runtime stands alone.
 
@@ -102,5 +102,5 @@ The Document is already defined as the source of truth for *data* (commands + ma
   current shapes were in two other records: ADR-0011 made the server the default on 2026-05-12, and
   ADR-0019 replaced that default with the hybrid topology on 2026-09-25. Items 2 and 5 lose Blazor,
   which TASK-0033 removed.
-- 2026-12-04 · TASK-0512 · `Engine.Tests/Hosting/DocumentWriteGateTests.cs` holds the rule that only the `CommandBus`
+- 2026-12-04 · TASK-0512 · `Design.Tests/Hosting/DocumentWriteGateTests.cs` holds the rule that only the `CommandBus`
   changes the Document (finding C1 of the council of 2026-12-04, ADR-0008 validation rule 5).

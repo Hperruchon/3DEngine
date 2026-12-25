@@ -9,13 +9,13 @@ superseded-by: []
 amends: []
 amended-by: []
 affects:
-  - Engine.Core/Export/UrdfExport.cs
-  - Engine.Core/DiagnosticCodes.cs
-  - Engine.Api.Http/Endpoints/ExportEndpoint.cs
-  - Engine.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Engine.Api.Http/EngineSurface.cs
-  - Engine.Cli/Cli.cs
-enforced-by: Engine.Tests/Export/UrdfExportTests.cs
+  - Design.Core/Export/UrdfExport.cs
+  - Design.Core/DiagnosticCodes.cs
+  - Design.Api.Http/Endpoints/ExportEndpoint.cs
+  - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
+  - Design.Api.Http/DesignSurface.cs
+  - Design.Cli/Cli.cs
+enforced-by: Design.Tests/Export/UrdfExportTests.cs
 notes: Phase P22a, TASK-0518. The owner answered the four questions of P22a with the recommended option on 2026-12-05. Items 4, 5 and 7 hold choices of the session that the owner can change.
 ---
 
@@ -78,8 +78,8 @@ motion last: the child link is at `parent link · origin · motion(q)`. So the l
    Document. So the origin of the mesh is `inLink(body) · placement(body)⁻¹`. The file writes the same mesh in `<visual>` and in
    `<collision>`, because a simulator can discard the visual element. A body with another role, for example a servo with the
    role context (ADR-0207 item 13), gives a link with no mesh.
-6. **The surface (the answer 1 of the owner).** `engine export urdf <document.3de> <folder>` writes `robot.urdf` and
-   `meshes/{id}.stl` for each link to print, through `StlExport.Part`, as `engine export print` writes its folder. A mesh that
+6. **The surface (the answer 1 of the owner).** `design export urdf <document.3de> <folder>` writes `robot.urdf` and
+   `meshes/{id}.stl` for each link to print, through `StlExport.Part`, as `design export print` writes its folder. A mesh that
    the check of the print export refuses gives its reason in `refused` and the exit code 1, and the verb writes no file,
    because a URDF file that names a mesh that is not there, or an older mesh, does not load or loads the wrong part.
    `GET /export/urdf` gives the file with the type `application/xml`. A client takes each mesh from `GET /export/stl?bodyId=`.

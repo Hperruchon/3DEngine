@@ -9,19 +9,19 @@ superseded-by: []
 amends: ['0174']
 amended-by: []
 affects:
-  - 3DEngine.App/SectionMesh.cs
-  - 3DEngine.App/SectionView.cs
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/SessionBodies.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/Ui/DesktopUi.Section.cs
-  - 3DEngine.App/Ui/DesktopUi.Part.cs
-  - 3DEngine.App/Ui/DesktopUi.Ring.cs
-  - 3DEngine.App/Ui/DesktopUi.Orbit.cs
-  - 3DEngine.App/Ui/DesktopUi.Pad.cs
-  - 3DEngine.ImageTests/SectionViewTests.cs
-enforced-by: 3DEngine.ImageTests/SectionViewTests.cs
+  - Client.App/SectionMesh.cs
+  - Client.App/SectionView.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/SessionBodies.cs
+  - Client.App/SessionScreen.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/Ui/WindowUi.Section.cs
+  - Client.App/Ui/WindowUi.Part.cs
+  - Client.App/Ui/WindowUi.Ring.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
+  - Client.App/Ui/WindowUi.Pad.cs
+  - Client.App.Tests/SectionViewTests.cs
+enforced-by: Client.App.Tests/SectionViewTests.cs
 notes: R26. ADR-0157 item 15 and card N7 give the row; this record gives the choices that the row leaves open, by the standing order of the owner of 2026-11-20.
 ---
 
@@ -39,7 +39,7 @@ read what a check reports. The card names "a button Section" and no engine chang
 Three constraints remove the obvious alternatives:
 
 - **Presentation only.** ADR-0007 keeps a state of the client out of the Document and the log. A query of the engine that gives a
-  cut mesh is a new shape of `Engine.Contracts`, which the row does not ask for.
+  cut mesh is a new shape of `Design.Contracts`, which the row does not ask for.
 - **The cap is a real face.** A clip plane of the GPU hides the part in front of the plane and leaves each body open: the person
   looks into an empty shell. A cap needs the region of the plane inside each body.
 - **The owned kernel cuts a solid by a plane already.** P0.178 (TASK-0445) gave `PlanarBoolean.Cut(solid, point, normal, cap)`
@@ -130,7 +130,7 @@ to learn. The ring of the part has one segment more, so a portrait ring with "Im
 - **A clip plane of the GPU and a cap mesh from the kernel.** The clip needs a change of `mesh.vert` and of each pipeline, the
   feature `shaderClipDistance` on each device, and a new compile of the locked shaders on a computer with the Vulkan SDK. The cap
   still needs the cut of the kernel, which gives the kept part too. One path is smaller.
-- **The cut in the engine, by a query.** A change of `Engine.Contracts` and of the HTTP surface for a state of the client, against
+- **The cut in the engine, by a query.** A change of `Design.Contracts` and of the HTTP surface for a state of the client, against
   ADR-0007.
 - **The cut on the thread of the frame.** The bodies of plane faces cut in milliseconds, but a sphere takes a part of a second,
   and the frame stops for that time.

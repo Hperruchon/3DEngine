@@ -10,13 +10,13 @@ writes:
   create:
     - tasks/TASK-0633-a-gate-follows-each-value-to-a-code.md
     - docs/adr/0285-a-gate-follows-each-value-to-a-code.md
-    - Engine.Tests/Diagnostics/CodeFlow.cs
-    - Engine.Tests/Diagnostics/CodeFlowTests.cs
+    - Design.Tests/Diagnostics/CodeFlow.cs
+    - Design.Tests/Diagnostics/CodeFlowTests.cs
   modify:
     - tasks/TASK-0633-a-gate-follows-each-value-to-a-code.md
     - tasks/TASK-0632-mesh-buffers-in-device-memory.md
-    - Engine.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
-    - Engine.Tests/Governance/ConstantStrings.cs
+    - Design.Tests/Diagnostics/DiagnosticsRegistryGateTests.cs
+    - Design.Tests/Governance/ConstantStrings.cs
     - eng/repo-gates/RepoGates.csproj
     - eng/repo-gates/DiscardedTasks.cs
     - docs/adr/README.md
@@ -24,7 +24,7 @@ writes:
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid:
-    - Engine.Contracts/**
+    - Design.Contracts/**
 ---
 
 # TASK-0633 — A gate follows each value that becomes a diagnostic code back to a registered code
@@ -45,7 +45,7 @@ A gate that reads the compiled meaning of each value that becomes a code, and na
 In: `CodeFlow`, the gate in `DiagnosticsRegistryGateTests` and in `repo-gates`, 13 tests of the walk, and the correction of the
 compilations of `ConstantStrings` that the gate needs.
 
-Out: a type for a code in `Engine.Contracts` (option A).
+Out: a type for a code in `Design.Contracts` (option A).
 
 ## Acceptance criteria
 
@@ -62,7 +62,7 @@ See the ledger entry v0.617.
 ## Method
 
 Read `DiagnosticsRegistryGateTests`, `DiagnosticsScanner`, `ConstantStrings` and the project file of `repo-gates`. A first run
-read 174 values only: the compilation of `Engine.Core` had no `Engine.Contracts`. The mark of a project in work stayed after its
+read 174 values only: the compilation of `Design.Core` had no `Design.Contracts`. The mark of a project in work stayed after its
 compilation; the fix removes it.
 
 Self-review: the walk follows members by name. A value that reaches a property named `Code` through a path that the walk does

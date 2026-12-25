@@ -1,6 +1,6 @@
 ---
 id: 0629
-title: The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts
+title: The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts
 status: Done
 phase: P0.261
 opened: 2026-12-20
@@ -13,10 +13,10 @@ writes:
   modify:
     - tasks/TASK-0629-the-reserved-markers-leave-the-contracts.md
     - tasks/TASK-0628-the-session-owns-its-command-bus.md
-    - Engine.Contracts/Geometry/IBRepOps.cs
-    - Engine.Contracts/Geometry/IFeatureIdMap.cs
-    - Engine.Tests/Geometry/InProcessMeshBackendTests.cs
-    - Engine.Tests/Geometry/ManifoldGeometryBackendTests.cs
+    - Design.Contracts/Geometry/IBRepOps.cs
+    - Design.Contracts/Geometry/IFeatureIdMap.cs
+    - Design.Tests/Geometry/InProcessMeshBackendTests.cs
+    - Design.Tests/Geometry/ManifoldGeometryBackendTests.cs
     - docs/adr/0001-kernel-abstraction-capabilities.md
     - docs/adr/0012-geometry-backend-wiring.md
     - docs/adr/README.md
@@ -29,7 +29,7 @@ writes:
   forbid: []
 ---
 
-# TASK-0629 — The reserved markers IBRepOps and IFeatureIdMap leave Engine.Contracts
+# TASK-0629 — The reserved markers IBRepOps and IFeatureIdMap leave Design.Contracts
 
 This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
 
@@ -37,16 +37,16 @@ This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, secti
 
 Finding C1 of the codebase review of 2026-09-23 (R-0027): two empty interfaces, `IBRepOps` and `IFeatureIdMap`, reserve a
 backend of boundary representation in the public contract, and nothing implements them. Answer 4 of the owner on 2026-12-20
-(TASK-0624): A, remove both, with an ADR. The owner approved this change of the public shape of `Engine.Contracts`.
+(TASK-0624): A, remove both, with an ADR. The owner approved this change of the public shape of `Design.Contracts`.
 
 ## Goal
 
-`Engine.Contracts` holds no empty marker interface.
+`Design.Contracts` holds no empty marker interface.
 
 ## Scope
 
 In: the two files, the two tests that asked a backend for them, ADR-0282, the notes in ADR-0001 and ADR-0012, the glossary,
-`docs/INDEX.md`, and a test that refuses an empty public interface in `Engine.Contracts`.
+`docs/INDEX.md`, and a test that refuses an empty public interface in `Design.Contracts`.
 
 Out: the flags `BRep` and `FaceIds` of `BackendCapabilities` (ADR-0282 item 3), and finding P1 (TASK-0630).
 

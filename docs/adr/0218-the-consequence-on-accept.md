@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0092', '0136', '0187']
 amended-by: ['0243', '0246', '0260']
 affects:
-  - 3DEngine.App/Ui/DesktopUi.Proposal.cs
-  - 3DEngine.App/Ui/DesktopUi.Preview.cs
-  - 3DEngine.App/Ui/DesktopUi.cs
-  - 3DEngine.App/SceneRenderer.cs
-  - 3DEngine.App/NativeThreeDEngine.cs
-  - 3DEngine.ImageTests/AcceptConsequenceTests.cs
-enforced-by: 3DEngine.ImageTests/AcceptConsequenceTests.cs
+  - Client.App/Ui/WindowUi.Proposal.cs
+  - Client.App/Ui/WindowUi.Preview.cs
+  - Client.App/Ui/WindowUi.cs
+  - Client.App/SceneRenderer.cs
+  - Client.App/SessionScreen.cs
+  - Client.App.Tests/AcceptConsequenceTests.cs
+enforced-by: Client.App.Tests/AcceptConsequenceTests.cs
 notes: Phase R43, TASK-0527. The owner took Q3 A of R-0094, corrected by the second check, on 2026-12-05 (ADR-0214 item 4). Items 1 to 3 hold choices of the session about the place of the counts, the text of the header and the look of a body that goes; the owner can change them.
 ---
 
@@ -77,7 +77,7 @@ What exists:
    host gives that place before each frame, from the corners of the box in front of the eye. "Before", "After" and the
    sheet page show no outline and no word. ADR-0260 item 1 amends this item: since TASK-0576 a word that meets a text or a
    control of the proposal moves up past it.
-4. **No change of the contract.** No change of `Engine.Contracts`, of the surface, of the log, of a query or of an event
+4. **No change of the contract.** No change of `Design.Contracts`, of the surface, of the log, of a query or of an event
    kind, and no new diagnostic code. The counts and the outline are presentation (ADR-0007).
 
 ## Alternatives considered

@@ -7,7 +7,7 @@ replaced that charter on 2026-12-23. Each old number stays valid: this page give
 
 - A document that cites an old number keeps its text. If the old text and the new place differ, the new place is correct.
 - A new document cites a promise ("promise 4") or a section of [limits.md](limits.md). It gives no new meaning to an old number.
-- `Engine.Tests/Governance/ObjectiveReferenceGateTests.cs` reads the numbers here. It fails when a cited old number is absent, and
+- `Design.Tests/Governance/ObjectiveReferenceGateTests.cs` reads the numbers here. It fails when a cited old number is absent, and
   when a cited promise does not exist.
 - `git show e4ded768:docs/archive/charter-of-2026-09-20.md` gives the complete old text.
 
@@ -71,7 +71,7 @@ the owner changed the rule on the date. "Left" means that the charter does not h
 | Mission: the surface describes itself | limits.md, "The rules of construction" | Kept |
 | Mission: a backend changes by replay | None | Left 2026-12-22: it was not true, because a replay uses the recorded backend |
 | The long objective | Charter, "Purpose", and roadmap, "The stage" | Left 2026-12-22: the objectives said the same |
-| Target consumers | Promise 8, and limits.md, "The rules of construction" for `Engine.Cli`, the handlers and the hosts that draw; ADR-0019 for `Engine.Api.Http` | Kept |
+| Target consumers | Promise 8, and limits.md, "The rules of construction" for `Design.Cli`, the handlers and the hosts that draw; ADR-0019 for `Design.Api.Http` | Kept |
 | What exists | `docs/CURRENT-STATE.md` | Left 2026-12-22: a copy of the ledger |
 | Direction: the tracks | `docs/roadmap.md` | Left 2026-12-22: a copy of the roadmap |
 | The kernel boundary: the surfaces, the curves, the topology, the operations and the tolerance | limits.md, "The geometry" | Kept |

@@ -12,9 +12,9 @@ writes:
   modify:
     - tasks/TASK-0627-two-small-answers-e84-and-v242.md
     - tasks/TASK-0626-on-main-the-judge-starts-at-the-last-green-judge.md
-    - Engine.Tests/Persistence/DocumentFileTests.cs
-    - 3DEngine.App/NativeThreeDEngine.cs
-    - 3DEngine.ImageTests/JointGizmoTests.cs
+    - Design.Tests/Persistence/DocumentFileTests.cs
+    - Client.App/SessionScreen.cs
+    - Client.App.Tests/JointGizmoTests.cs
     - docs/roadmap.md
     - docs/CURRENT-STATE.md
   forbid: []
@@ -59,7 +59,7 @@ See the ledger entry v0.611.
 ## Method
 
 Read `DocumentJournal.Append`, `CommandBus` (the refusal of a broken journal), `DocumentSession.SaveAs`, `ShapeChanges` and the
-reads of the frame in `NativeThreeDEngine`.
+reads of the frame in `SessionScreen`.
 
 Self-review: the code of `DocumentJournal` already set `Broken` before the cut; the question of 2026-12-20 said that it did not.
 

@@ -21,10 +21,10 @@ Form A splits a pair that fails, and reaches the limit of 150,000 tests. Form B 
 Not tried: free forms, an imported STL, a large body, Linux and macOS, the speed.
 
 ```diff
-diff --git a/Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs b/Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+diff --git a/Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs b/Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
 index 948b5107..ea4f8d0a 100644
---- a/Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
-+++ b/Engine.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+--- a/Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
++++ b/Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
 @@ -278,10 +278,42 @@ public sealed class CheckPrintMeasuresQueryHandler : IQueryHandler, ISplitQueryH
                  var whole = NearestPoints.Between(pieceP, pieceQ);
                  if (Exact.LengthTolerance.IsContactGap(whole.Squared))
