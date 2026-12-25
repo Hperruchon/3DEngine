@@ -22,9 +22,8 @@ public sealed class GroundStep
     // A point that comes to its plane faster than this gets a landing, in m/s.
     private const double Closing = 1e-9;
 
-    // A point that goes down and up again in one piece is looked at when its lowest gap is below this part of its move. The curve of its gap comes from its two
-    // places and its two speeds, and its error is much smaller than this for a turn below the limit.
-    private const double PartOfDip = 1.0 / 16;
+    // A point that comes down slower than this does not count for the lowest gap, in m/s. It moves by 1 micrometre in 1 s.
+    private const double ComesDown = 1e-6;
 
     // A spot of a flat rim that goes into its plane faster than this gets its own push, in m/s: the largest error of the pushes.
     private const double Enters = -PushAnswer.LargestError;
@@ -128,7 +127,7 @@ public sealed class GroundStep
         if (Status == ValueState.Unknown)
             return null;
 
-        var (pieces, step) = (new List<GroundPiece>(), end - state.Time);
+        var (pieces, step, tests) = (new List<GroundPiece>(), end - state.Time, 0);
         while (state.Time < end)
         {
             if (pieces.Count == MostPieces)
@@ -146,7 +145,7 @@ public sealed class GroundStep
                 for (var halvings = 0; halvings <= MostHalvings && piece is null; halvings++)
                 {
                     var time = halvings == 0 ? end : state.Time + (end - state.Time) / (1 << halvings);
-                    piece = UpToLanding(state, gaps, closed, time, step, out fault);
+                    piece = UpToLanding(state, gaps, closed, time, step, ref tests, out fault);
                 }
                 if (piece is null)
                     return null;
@@ -182,43 +181,65 @@ public sealed class GroundStep
         return new(closed, flat, low);
     }
 
-    // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4), or where a point is the lowest: a point
-    // that turns can go in and come out in one piece, and the gaps at its two ends do not show it.
-    private GroundPiece? UpToLanding(GroundState state, double[] gaps, Touching closed, double end, double whole, out MotionFault? fault)
+    // A piece that ends at the given time, or at the instant when the first open point comes to its plane (section 6.4). A point can go in and come out in one
+    // piece, and the gaps at its two ends do not show it: the walk looks along the way.
+    private GroundPiece? UpToLanding(GroundState state, double[] gaps, Touching closed, double end, double whole, ref int tests, out MotionFault? fault)
     {
         for (var trial = 1; trial <= MostTrials; trial++)
         {
             if (UpToPlane(state, gaps, closed, end, whole, out var after, out fault) is not { } piece)
                 return null;
-            if (Lowest(piece, gaps, after, closed) is not { } time)
+            if (gaps.All(double.IsPositiveInfinity))
                 return piece;
-            end = time;
+            var walk = Walk(piece, after, closed);
+            var time = walk.In(state.Time, gaps, end, after);
+            tests += walk.Tests;
+            if (tests > GapWalk.MostTests)
+                break;
+            if (time is not { } instant)
+                return piece with { LowestGap = Lowest(piece, gaps, after, closed) };
+            end = instant;
         }
         fault = MotionFault.Limits;
         return null;
     }
 
-    // The first instant when an open point is the lowest, if it can be below its plane there. Null: no point goes down and up.
-    private double? Lowest(GroundPiece piece, double[] before, double[] after, Touching closed)
+    // The way of a piece: each speed changes in a straight line. The correction at its end comes little by little, so its two ends have the gaps of the step.
+    private GapWalk Walk(GroundPiece piece, double[] after, Touching closed)
     {
-        if (before.All(double.IsPositiveInfinity))
-            return null;
-        var (start, end, lowest) = (piece.Start.Time, piece.End.Time, double.PositiveInfinity);
-        var (first, last) = (GapSpeeds(start, Bodies(piece.Start), closed), GapSpeeds(end, Bodies(piece.End), closed));
+        var (start, size, before) = (piece.Start.Time, piece.End.Time - piece.Start.Time, piece.Start.Groups);
+        double[][] first = [.. before.Select(group => group.Speeds)], last = [.. piece.End.Groups.Select(group => group.Speeds)];
+        double[] Way(double part)
+        {
+            var speeds = Mean(first, [.. first.Zip(last, (one, two) => one.Zip(two, (from, to) => from + (to - from) * part).ToArray())]);
+            return Gaps(start + part * size, Bodies(Moved(before, speeds, part * size)), closed);
+        }
+        PathLimit[][] limits = [.. groups.Select((group, i) => group.Linked.Limits(before[i].Values, first[i], last[i], size, group.IsFree))];
+        var (bodies, end) = (Bodies(before), new Lazy<double[]>(() => Way(1)));
+        return new([.. points.Select((_, i) => closed.Closed[i] && !closed.IsOnEdge(i) ? 0 : shapes.GapLimit(i, closed.IsOnEdge(i), start, size, bodies, limits))], Arrived,
+            time => [.. Way((time - start) / size).Select((gap, i) => double.IsPositiveInfinity(gap) ? gap : gap + (time - start) / size * (after[i] - end.Value[i]))]);
+    }
+
+    // The lowest gap of the points that come down: at the end of the piece, or between its ends for a point that goes up again.
+    private double Lowest(GroundPiece piece, double[] before, double[] after, Touching closed)
+    {
+        var (size, lowest) = (piece.End.Time - piece.Start.Time, double.PositiveInfinity);
+        var (first, last) = (GapSpeeds(piece.Start.Time, Bodies(piece.Start.Groups), closed), GapSpeeds(piece.End.Time, Bodies(piece.End.Groups), closed));
         for (var i = 0; i < before.Length; i++)
         {
-            if (!(first[i] < 0 && last[i] > 0))
+            if (!(first[i] < -ComesDown))
+                continue;
+            lowest = Math.Min(lowest, after[i]);
+            if (!(last[i] > 0))
                 continue;
 
             // The curve of degree 3 through the two gaps, with the two speeds. Its slope goes from below 0 to above 0, so it has one lowest place.
-            var (move, down, up) = (after[i] - before[i], first[i] * (end - start), last[i] * (end - start));
+            var (move, down, up) = (after[i] - before[i], first[i] * size, last[i] * size);
             var (square, cube) = (3 * move - 2 * down - up, down + up - 2 * move);
             var at = down / (-square - Math.Sqrt(Math.Max(0, square * square - 3 * cube * down)));
-            var gap = before[i] + at * (down + at * (square + at * cube));
-            if (gap <= PartOfDip * (Math.Min(before[i], after[i]) - gap))
-                lowest = Math.Min(lowest, start + at * (end - start));
+            lowest = Math.Min(lowest, before[i] + at * (down + at * (square + at * cube)));
         }
-        return lowest > start && lowest < end ? lowest : null;
+        return lowest;
     }
 
     private GroundPiece? UpToPlane(GroundState state, double[] gaps, Touching closed, double end, double whole, out double[] after, out MotionFault? fault)

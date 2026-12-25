@@ -19,6 +19,9 @@ public static class GroundRun
     private const double CorrectionError = 0.001;
     private const double SmallMove = 1e-6;
 
+    // A point that never comes nearer than this has this lowest gap, in m. All other points are far, so nothing comes near.
+    private const double Far = 1;
+
     // shortest  the shortest time in which an order or a floor changes, in s, or the duration when nothing changes. A floor that shakes one time in each step
     //           stands still for the calculation. An order that jumps is not for this run.
     // margins   for each number, the distance to the limit that decides the word.
@@ -33,29 +36,35 @@ public static class GroundRun
         var first = (long)Math.Ceiling(duration / Math.Min(LongestStep, shortest / StepsInShortest) * (1 - 1e-12));
         double[]? before = null;
         var changes = Array.Empty<double>();
+
+        // One number more: the lowest gap of a point that comes down, and its limit is the plane. A point that passes near its plane can touch it in the true
+        // motion, so this gap must also settle: a machine with a landing that no run saw has no number.
+        var count = margins.Count;
         for (var times = 1; ; times *= 2)
         {
-            var numbers = new double[margins.Count];
-            var fault = Run(motion, start, duration, first * times, numbers, read, stop);
+            var result = new double[count];
+            var fault = Run(motion, start, duration, first * times, result, read, stop, out var lowest);
+            double[] settling = [.. result, lowest];
             var lastChanges = changes;
-            changes = before is null ? [] : [.. numbers.Zip(before, (now, last) => Math.Abs(now - last))];
+            changes = before is null ? [] : [.. settling.Zip(before, (now, last) => Math.Abs(now - last))];
 
             // A run whose energy has too large an error has numbers to compare, but it is never the last one. Two runs can agree by accident, so the rule of
             // the held machines asks for three.
-            if (fault is null && lastChanges.Length > 0 && margins.Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
-                return new(numbers, changes, first * times, motion.Status, null);
+            if (fault is null && lastChanges.Length > 0 && margins.Append(lowest).Select((margin, i) => SettledMotion.HasSettled(changes[i], lastChanges[i], margin)).All(settled => settled))
+                return new(result, changes[..count], first * times, motion.Status, null);
             if (fault is MotionFault.Stopped or MotionFault.UnknownValue or MotionFault.Shock or MotionFault.Twist || times == MostTimes)
-                return new(null, changes, first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
+                return new(null, [.. changes.Take(count)], first * times, ValueState.Unknown, fault ?? MotionFault.NotSettled);
             if (fault is null or MotionFault.Energy)
-                before = numbers;
+                before = settling;
             else
                 (before, changes) = (null, []);
         }
     }
 
     private static MotionFault? Run(
-        GroundStep motion, GroundState start, double duration, long steps, double[] numbers, Action<GroundPiece, double[]> read, CancellationToken stop)
+        GroundStep motion, GroundState start, double duration, long steps, double[] numbers, Action<GroundPiece, double[]> read, CancellationToken stop, out double lowest)
     {
+        lowest = Far;
         var (state, first) = (start, motion.Kinetic(start));
         var (work, corrections, largest, error) = (0.0, 0.0, motion.OwnKinetic(start), 0.0);
         for (var i = 1L; i <= steps; i++)
@@ -74,6 +83,7 @@ public static class GroundRun
                 if (piece.HasUnknownTwist)
                     return MotionFault.Twist;
                 read(piece, numbers);
+                lowest = Math.Min(lowest, piece.LowestGap);
                 state = piece.End;
                 work += piece.Work.Weight + piece.Work.Pushes;
                 corrections += Math.Abs(piece.Work.Corrections);

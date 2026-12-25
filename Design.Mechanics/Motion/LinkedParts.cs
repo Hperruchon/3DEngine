@@ -112,6 +112,44 @@ public sealed class LinkedParts
         return sum;
     }
 
+    // The limits of each part between two states, when each speed changes in a straight line from the first list to the last one. The way is that of Move, with
+    // sizes in place of vectors. IsFree: the held part has the last six speeds of each list. Its place then goes with its mass centre, and one straight move turns
+    // it (UnitQuaternion.Turned), which adds less than the square of its turn rate.
+    internal PathLimit[] Limits(double[] values, double[] first, double[] last, double time, bool isFree)
+    {
+        double Most(int joint) => Math.Max(Math.Abs(first[joint]), Math.Abs(last[joint]));
+        double Change(int joint) => Math.Abs(last[joint] - first[joint]) / time;
+
+        // Turn change: the largest change of the turn rate alone.
+        var (limits, changes) = (new PathLimit[parts.Length], new double[parts.Length]);
+        if (isFree)
+        {
+            static Vector3D At(double[] speeds, int from) => new(speeds[from], speeds[from + 1], speeds[from + 2]);
+            var (speed, turn) = (joints.Length, joints.Length + 3);
+            var rate = Math.Max(At(first, turn).Length(), At(last, turn).Length());
+            changes[held] = (At(last, turn) - At(first, turn)).Length() / time + rate * rate;
+            limits[held] = new PathLimit(Math.Max(At(first, speed).Length(), At(last, speed).Length()), (At(last, speed) - At(first, speed)).Length() / time, rate, changes[held] + rate * rate)
+                .At(parts[held].Mass.Centre.Length());
+        }
+        foreach (var (index, near, far) in order)
+        {
+            var joint = joints[index];
+            var (one, two) = far == joint.Child ? (joint.InParent, joint.InChild) : (joint.InChild, joint.InParent);
+            var ((speed, change), (turn, turnChange)) = joint.Kind switch
+            {
+                JointKind.Slider => ((Most(index), Change(index)), (0.0, 0.0)),
+                JointKind.Pivot => ((0.0, 0.0), (Most(index), Change(index))),
+                _ => default,
+            };
+            var slide = joint.Kind == JointKind.Slider ? Math.Abs(values[index]) + speed * time : 0;
+            var limit = limits[near].At(one.Position.Length() + slide);
+            var rate = limit.Turn + turn;
+            changes[far] = changes[near] + turnChange + limit.Turn * turn;
+            limits[far] = new PathLimit(limit.Speed + speed, limit.Acceleration + change + 2 * limit.Turn * speed, rate, changes[far] + rate * rate).At(two.Position.Length());
+        }
+        return limits;
+    }
+
     private bool Exists(int part) => part >= 0 && part < parts.Length;
 
     // A mass and an inertia of 0 or more. Two points in one part have no inertia about their line, and a turn can round this 0 to a little less.

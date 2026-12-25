@@ -1,0 +1,190 @@
+using Design.Mechanics;
+using Design.Mechanics.Ground;
+using Design.Mechanics.Motion;
+using Design.Values;
+using Xunit;
+using static Design.Tests.Mechanics.Ground.GroundScenes;
+
+namespace Design.Tests.Mechanics.Ground;
+
+// A second way to find the instant of a landing (row S7.6). A machine moves far from its floor with steps that are 16 times smaller, and this file measures the
+// gaps itself, from the places of the parts. The floor is then put a small distance above or below the lowest gap.
+public class GroundInstantJudgeTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    private const double Duration = 0.008;
+    private const int Steps = 8, Smaller = 16, Machines = 16;
+
+    // What the small steps say. Lands: the first instant in the floor.
+    private sealed record Truth(double? Lands, Func<GroundState, double> Gap);
+
+    [Theory]
+    [InlineData(12)]
+    [InlineData(14)]
+    public void No_Landing_Passes_With_No_Word(int seed)
+    {
+        var random = new Random(seed);
+        var faults = new List<string>();
+        for (var i = 0; i < Machines; i++)
+        {
+            if (Try(random) is not { } found)
+                continue;
+            var (motion, start, truth, kind) = found;
+            var run = GroundRun.Of(motion, start, Duration, Duration, [1], (_, _) => { });
+            faults.Add($"{(truth.Lands is null ? "over" : "lands")}: {run.Fault}");
+            if (truth.Lands is { } lands && run.Numbers is not null)
+                Assert.Fail($"machine {i}, {kind}: it lands at {lands} s, and the run gives numbers after {run.Steps} steps");
+            var (lowest, landing) = OnTheWay(motion, start, truth.Gap);
+            Assert.True(lowest > -2e-8 && landing <= 1e-7, $"machine {i}, {kind}: lowest gap {lowest} m with no landing, {landing} m at the landing");
+        }
+        foreach (var group in faults.GroupBy(fault => fault))
+            output.WriteLine($"{group.Key} {group.Count()}");
+        Assert.Contains("over: ", faults);
+        Assert.Contains("lands: Shock", faults);
+    }
+
+    // The lowest gap on the way of the steps of 1 ms, up to the first landing, and the gap there. Each speed changes in a straight line in a step. There are 40 looks in each piece.
+    private static (double Lowest, double AtLanding) OnTheWay(GroundStep motion, GroundState start, Func<GroundState, double> gap)
+    {
+        var (state, lowest) = (start, double.PositiveInfinity);
+        for (var i = 1; i <= Steps && motion.Next(state, Duration * i / Steps, out _) is { } pieces; i++)
+        {
+            foreach (var piece in pieces)
+            {
+                if (piece.IsLanding)
+                    return (lowest, Math.Abs(gap(piece.Start)));
+                var (group, last, time) = (piece.Start.Groups[0], piece.End.Groups[0].Speeds, piece.End.Time - piece.Start.Time);
+                var joints = group.Values.Length;
+                for (var look = 1; look <= 40; look++)
+                {
+                    double[] move = [.. group.Speeds.Zip(last, (from, to) => (from + (to - from) * look / 80) * time * look / 40)];
+                    var ((position, turn), values) = (group.Base, group.Values.Zip(move, (value, more) => value + more).ToArray());
+                    if (move.Length > joints)
+                        (position, turn) = (position + new Vector3D(move[joints], move[joints + 1], move[joints + 2]), turn.Turned(new(move[joints + 3], move[joints + 4], move[joints + 5]), 1));
+                    lowest = Math.Min(lowest, gap(new(piece.Start.Time + time * look / 40, [new(new(position, turn), values, group.Speeds)], [], [])));
+                }
+            }
+            state = pieces[^1].End;
+        }
+        return (lowest, 0);
+    }
+
+    private static double Between(Random random, double low, double high) => low + (high - low) * random.NextDouble();
+
+    private static Vector3D Any(Random random, double size) => new(Between(random, -size, size), Between(random, -size, size), Between(random, -size, size));
+
+    private static UnitQuaternion AnyTurn(Random random)
+    {
+        while (true)
+        {
+            var (w, v) = (Between(random, -1, 1), Any(random, 1));
+            var length = Math.Sqrt(w * w + v.Dot(v));
+            if (length is > 0.1 and < 1)
+                return new(w / length, v.X / length, v.Y / length, v.Z / length);
+        }
+    }
+
+    private static (GroundStep Motion, GroundState Start, Truth Truth, string Kind)? Try(Random random)
+    {
+        LinkedPart Part() => new(Solid(Between(random, 0.05, 0.5), new(Between(random, 0.01, 0.1), Between(random, 0.01, 0.1), Between(random, 0.01, 0.1)), Any(random, 0.02)), ValueState.Measured);
+        var (parts, joints, values, speeds) = (new List<LinkedPart> { Part() }, new List<LinkedJoint>(), new List<double>(), new List<double>());
+        var isFree = random.Next(4) > 0;
+        var more = isFree ? random.Next(3) : 1 + random.Next(2);
+        for (var i = 0; i < more; i++)
+        {
+            var kind = random.Next(3) == 0 ? JointKind.Slider : JointKind.Pivot;
+            var near = random.Next(parts.Count);
+            var (one, two) = (new JointFrame(Any(random, 0.05), AnyTurn(random)), new JointFrame(Any(random, 0.05), AnyTurn(random)));
+            joints.Add(random.Next(2) == 0 ? new($"j{i}", kind, near, parts.Count, one, two) : new($"j{i}", kind, parts.Count, near, one, two));
+            parts.Add(Part());
+            values.Add(kind == JointKind.Pivot ? Between(random, -3, 3) : Between(random, -0.02, 0.02));
+            speeds.Add(kind == JointKind.Pivot ? Between(random, -200, 200) : Between(random, -2, 2));
+        }
+        var linked = new LinkedParts(parts, joints, 0, new(Any(random, 0.1), AnyTurn(random)), Weight);
+        var still = new LinkedParts(parts, joints, 0, new(default, NoTurn), Weight);
+        if (isFree)
+        {
+            var (speed, turn) = (Any(random, 1), Any(random, random.Next(2) == 0 ? 20 : 170));
+            speeds.AddRange([speed.X, speed.Y, speed.Z, turn.X, turn.Y, turn.Z]);
+        }
+
+        // A floor that stands, one that goes up and down while it tilts, or a face on a part.
+        var (rate, size, tilt) = (Between(random, 50, 600), Between(random, 0, 0.002), Between(random, 0, 0.1));
+        BodyMotion Shaken(double time)
+        {
+            var angle = tilt * Math.Sin(rate * time);
+            return new(new(0, 0, size * Math.Cos(rate * time)), new(Math.Cos(angle / 2), Math.Sin(angle / 2), 0, 0), new(0, 0, -size * rate * Math.Sin(rate * time)), new(tilt * rate * Math.Cos(rate * time), 0, 0));
+        }
+        var kindOf = parts.Count > 1 && random.Next(3) == 0 ? 2 : random.Next(2);
+        var (face, normal) = (random.Next(parts.Count), Any(random, 1).Unit());
+        GroundPlane Plane(double height) => kindOf switch
+        {
+            0 => new(null, new(0, 0, height), new(0, 0, 1)),
+            1 => new(null, new(0, 0, height), new(0, 0, 1), Shaken),
+            _ => new(new GroundPart(0, face), normal * height, normal),
+        };
+        var shapes = new List<(int Part, Vector3D Centre, double Radius, Vector3D? Axis)>();
+        for (var i = 1 + random.Next(6); i > 0; i--)
+        {
+            var part = random.Next(parts.Count);
+            if (kindOf == 2 && part == face)
+                part = (part + 1) % parts.Count;
+            var shape = random.Next(3);
+            shapes.Add((part, Any(random, 0.1), shape == 0 ? 0 : Between(random, 0.001, 0.03), shape == 2 ? Any(random, 1).Unit() : null));
+        }
+        GroundStep Machine(double height) => new([new(linked, isFree)],
+            [.. shapes.Select((shape, i) => new GroundPoint($"p{i}", new(0, shape.Part), shape.Centre, shape.Radius, Plane(height), 0.3, ValueState.Measured, shape.Axis))], []);
+
+        // The lowest gap over a plane through the origin of its frame.
+        double Gap(GroundState state)
+        {
+            var (at, turn) = state.Groups[0].Base;
+            var root = at - turn * parts[0].Mass.Centre;
+            var bodies = still.Bodies([.. state.Groups[0].Values.Select(value => new JointMotion(value, 0, 0))])
+                .Select(body => (Position: root + turn * body.Position, Turn: turn * body.Turn)).ToArray();
+            var (floor, up) = kindOf switch
+            {
+                0 => (default, new Vector3D(0, 0, 1)),
+                1 => (Shaken(state.Time).Position, Shaken(state.Time).Turn * new Vector3D(0, 0, 1)),
+                _ => (bodies[face].Position, bodies[face].Turn * normal),
+            };
+            return shapes.Min(shape =>
+            {
+                var lean = shape.Axis is { } axis ? (bodies[shape.Part].Turn * axis).Dot(up) : 0;
+                return up.Dot(bodies[shape.Part].Position + bodies[shape.Part].Turn * shape.Centre - floor) - shape.Radius * Math.Sqrt(Math.Max(0, 1 - lean * lean));
+            });
+        }
+        var free = Machine(-1000);
+        var start = free.Start([[.. values]], [[.. speeds]]);
+        var gaps = new List<(double Time, double Gap)> { (0, Gap(start)) };
+        try
+        {
+            Run(free, start, Duration, Steps * Smaller, piece =>
+            {
+                gaps.Add((piece.End.Time, Gap(piece.End)));
+                return true;
+            });
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+        var least = gaps.Min(gap => gap.Gap);
+        var depth = Math.Pow(10, Between(random, -7, -3)) * (random.Next(3) == 0 ? -1 : 1);
+
+        // The parabola through three places of the small steps gives the lowest gap between them.
+        var lowest = gaps.FindIndex(gap => gap.Gap == least);
+        if (lowest > 0 && lowest < gaps.Count - 1)
+        {
+            var (a, b, c) = (gaps[lowest - 1].Gap, least, gaps[lowest + 1].Gap);
+            least -= (a - c) * (a - c) / (8 * (a - 2 * b + c));
+        }
+        var height = least + depth;
+        if (gaps[0].Gap - height < 2e-6)
+            return null;
+        var into = gaps.FindIndex(gap => gap.Gap <= height);
+        double? lands = depth < 0 ? null : into < 0 ? gaps[lowest].Time
+            : gaps[into - 1].Time + (gaps[into].Time - gaps[into - 1].Time) * (gaps[into - 1].Gap - height) / (gaps[into - 1].Gap - gaps[into].Gap);
+        var motion = Machine(height);
+        return (motion, motion.Start([[.. values]], [[.. speeds]]), new(lands, state => Gap(state) - height), $"free {isFree}, {parts.Count} parts, plane {kindOf}");
+    }
+}
