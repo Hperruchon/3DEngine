@@ -1,6 +1,4 @@
-using System.Text.Json;
 using Design.Electric;
-using Design.Tests.Governance;
 using Design.Values;
 
 namespace Design.Tests.Electric;
@@ -18,30 +16,7 @@ public class CircuitSolverTests
     [InlineData("ELE-10")]
     [InlineData("ELE-17")]
     public void Each_Answer_Of_The_Case_Holds_And_Each_Planted_Error_Fails(string name)
-    {
-        var file = JsonDocument.Parse(RepositoryFiles.Read("Design.Tests", "Electric", "Cases", name + ".json")).RootElement;
-        // The number under the root is a step of the formula by hand. The solver has no such number.
-        var answers = file.GetProperty("answers").EnumerateArray().Where(answer => answer.GetProperty("name").GetString() != "number under the root").ToDictionary(answer => answer.GetProperty("name").GetString()!);
-        var results = Results(name);
-        Assert.Equal(answers.Keys.Order(), results.Keys.Order());
-        Assert.All(results, result => Assert.True(Passes(answers[result.Key], result.Value), $"{result.Key}: {result.Value}"));
-
-        // A planted error is the result of a program with this error. It must not pass.
-        foreach (var planted in file.GetProperty("plantedErrors").EnumerateArray())
-        {
-            object wrong = planted.TryGetProperty("value", out var value) ? value.GetDouble() : Word(planted.GetProperty("verdict"));
-            Assert.False(Passes(answers[planted.GetProperty("name").GetString()!], wrong), planted.GetProperty("error").GetString());
-        }
-    }
-
-    private static Verdict Word(JsonElement word) => Enum.Parse<Verdict>(word.GetString()!, ignoreCase: true);
-
-    private static bool Passes(JsonElement answer, object result) => result switch
-    {
-        double number => Math.Abs(number - answer.GetProperty("value").GetDouble()) <= answer.GetProperty("tolerance").GetDouble(),
-        Verdict word => answer.TryGetProperty("notVerdict", out var not) ? word != Word(not) : word == Word(answer.GetProperty("verdict")),
-        _ => false,
-    };
+        => ElectricCase.Check(name, Results(name), name == "ELE-05" ? ["number under the root"] : []);
 
     // A battery between net 0 (minus) and net 1 (plus), one wire on each side, and the load between net 3 (minus) and net 2 (plus).
     private static Circuit Line(double volts, double battery, double plusWire, double minusWire, params Load[] loads)

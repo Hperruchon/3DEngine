@@ -8,6 +8,11 @@ public static class CircuitChecks
     // Two numbers that differ by less than this part of the larger one are equal: in binary, 3 x 4.2 gives 12.600000000000001.
     internal const double EqualPart = 1e-9;
 
+    // The largest open voltage of a source that the app permits, with the battery full and a supply at its highest (section 1.1 of the sheet).
+    public const double MostSourceVolts = 30;
+
+    public static Verdict SourceVoltage(double volts) => AtMost(volts, MostSourceVolts) ? Verdict.Good : Verdict.Refused;
+
     // Equal to the limit is permitted.
     public static bool AtMost(double value, double limit)
         => value <= limit || Math.Abs(value - limit) < EqualPart * Math.Max(Math.Abs(value), Math.Abs(limit));

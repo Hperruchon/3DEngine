@@ -176,13 +176,14 @@ A regulator output is solved first, then its input. Input below `Vout + dropVolt
 *Voltage at a load: the sign rule.*
 1. Solve with all resistances high and all motors of the group blocked.
 2. Solve the same matrix with only 1 A drawn at the checked load and the sources at 0.
-3. For each resistance: if its two currents have the same direction, take the high value. If not, take the low value.
-4. For each other load: if its voltage falls in step 2, it is on. If its voltage rises, it is idle.
+3. For each resistance: if its two currents have the same direction, take the high value. If not, take the low value. When the product of the two currents is below 1e-12, keep the former choice.
+4. For each other load: if its voltage falls in step 2, it is on. If its voltage rises, it is idle. For each source: if it gives current in step 2, take the empty battery. If it takes current, take the full one.
 5. Repeat until nothing changes, at most 6 turns. If it does not settle: pas vérifié.
+6. Another load of constant power counts as a current from 0 to its power over its own lowest voltage (S5.3). Reason: its current falls when its voltage rises, so the voltage of the checked load can go down at both ends of one number, and the signs then find only one end. The error was 6 mV of 4.5 V in 1 of 9,600 random machines. These lowest voltages follow from each other: repeat until they stay, at most 60 times. The answer is a proven limit. With several strong loads it is more careful than the true lowest voltage.
 
 Use battery empty for the lowest voltage. For the highest voltage, use battery full and the opposite choices. Reason: each step is the exact sign of the change. On 1,600 random networks, with 1 or 2 sources and with loops, 150 random choices each never gave a lower voltage. "All high, all blocked" was beaten in more than half of them.
 
-*Current in a conductor.* Low = solver with battery full, low resistances, motors blocked. High = the sum of the loads whose current can go through it, each at the full battery voltage with no loss (for a constant power: at the lowest voltage). High below the limit: bon. Low above the limit: judged by section 4.6. Between: ça dépend. Two wires in parallel: each one must support the whole sum, because one contact can be loose.
+*Current in a conductor.* Low = solver with battery full, low resistances, motors blocked. High = the sum of the loads whose current can go through it, each at the full battery voltage with no loss, or at the higher voltage that a second source with a common minus can give it (for a constant power: at the lowest voltage). High below the limit: bon. Low above the limit: judged by section 4.6. Between: ça dépend. Two wires in parallel: each one must support the whole sum, because one contact can be loose.
 
 *A number is missing.* Calculate with its best value (0 ohm, 0 mm).
 - It fails: refusé.
@@ -191,8 +192,8 @@ Use battery empty for the lowest voltage. For the highest voltage, use battery f
 
 **4.6 Verdict of a motor line**
 - All motors of the group blocked, and the line passes: bon.
-- One blocked motor alone fails: refusé.
-- One alone passes, all together fail: the motion decides. Motion passes: ça dépend, with both numbers. Motion fails: refusé, with the instant. No motion yet: ça dépend.
+- One blocked motor alone fails, also with the best side of each number that nobody knows (a contact, the tolerance of a supply): refusé. The two ends of a battery are not such numbers: a battery is full, then empty, so a failure at one end is a proof (S5.3).
+- In each other case the motion decides. Motion passes: ça dépend, with both numbers. Motion fails: refusé, with the instant. No motion yet: ça dépend.
 
 This line speaks of the supply only. The line "mouvement" is separate, and is "pas vérifié" until E7 runs.
 
@@ -364,7 +365,7 @@ Pass: each fault found with the right word and place, no good machine refused, z
 
 ## 9. LIMITS
 
-At most 60 components, 200 connections, 200 nets. Reason: one solve of 200 unknowns is about 2.7 million multiplications. EL-04 measures it on both devices and corrects the limit. Above: `E-WIRING-LIMIT` with the numbers.
+At most 60 components, 200 connections, 200 nets. S5.3 measured it on the PC: one solve takes less than 1 ms. All words of a machine of 100 nets and 49 loads take about 1 s, and of 200 nets and 58 loads about 5 s. The phone was not tried: the next stop row measures it. Above: `E-WIRING-LIMIT` with the numbers.
 
 Speed: under 1 s no sign, above 1 s "calcul en cours", above 10 s in the background with Arrêter. Work limit reached: pas vérifié.
 

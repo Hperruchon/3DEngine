@@ -1,0 +1,79 @@
+---
+id: 0804
+title: Each load and each wire of a circuit gets a word that holds for each value inside its sides
+status: Active
+phase: S5.3
+opened: 2026-12-25
+depends-on: [0803]
+governed-by: [0275, 0289, 0290, 0291, 0292, 0400]
+writes:
+  create:
+    - tasks/TASK-0804-the-words-of-a-circuit.md
+    - Design.Electric/CircuitExtremes.cs
+    - Design.Electric/CircuitLines.cs
+    - Design.Electric/CircuitRange.cs
+    - Design.Electric/MissingNumber.cs
+    - Design.Electric/MotorRow.cs
+    - Design.Tests/Electric/CircuitLinesTests.cs
+    - Design.Tests/Electric/ElectricCase.cs
+  modify:
+    - Design.Electric/Circuit.cs
+    - Design.Electric/CircuitChecks.cs
+    - Design.Electric/CircuitGraph.cs
+    - Design.Electric/CircuitIsland.cs
+    - Design.Electric/CircuitSolver.cs
+    - Design.Tests/Electric/CircuitSolverTests.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/INDEX.md
+    - docs/design/lane/done.json
+    - docs/design/sheets/electronique.md
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/roadmap.md
+    - eng/quick-check/readers.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Tests/Electric/Cases/**
+---
+
+# TASK-0804 — Each load and each wire of a circuit gets a word that holds for each value inside its sides
+
+This task uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, section "Language".
+
+## Context
+
+The row S5.3 of `docs/design/order.md`. The solver of S5.2 gives the voltages for exact numbers. A real battery, contact or motor has a low and a
+high side, and motors can be blocked together or alone.
+
+## Goal
+
+`CircuitLines` gives the word of each load and of each conductor, with the numbers that prove it.
+
+## Scope (in)
+
+- The lowest and the highest voltage of a load over each choice inside the sides, and the largest current of a conductor.
+- The words of section 4.6: all motors blocked, one motor blocked.
+- The constants of a motor from its sheet, its spread of 10 %, and a motor that turns behind its driver.
+- The limit of a number that is missing, and the limit of 30 V.
+
+## Scope (out)
+
+- The regulator with its efficiency, and the numbers from a data sheet: S5.6 makes the elements of the circuit.
+- The motion, a motor between two rows of its sheet, and braking: S6.5.
+- A fuse, heat, battery time, signals: S5.4.
+
+## Acceptance criteria
+
+- [x] The cases `ELE-06`, `07`, `09`, `11` to `16`, `45`, `47` and `49` pass, and no planted answer of these files passes.
+- [x] No choice inside the sides goes past the lowest or the highest voltage, in 1,600 random machines with 150 choices each.
+- [x] The time for 200 nets is measured on the PC.
+
+## Progress
+
+- 2026-12-25: a first form followed the signs of the sheet only. In 1 of 9,600 random machines with loads of constant power, a choice was 6 mV below its
+  answer. The search now uses a proven limit for these loads.
+- 2026-12-25: with no constant power, the answer equals the best of all choices: 14,052 loads, 10,195,884 circuits, at most 1.6E-14 V of difference. With
+  constant power: 2,808,052 circuits, no choice past the answer. The program of this search is not in the repository.
+- 2026-12-25: twenty-one planted faults of twenty-one make a test fail.
