@@ -72,6 +72,7 @@ row that left is never used again.
 - S1.0 — The expected answers of the bars, the catch and the own motion exist before their code. v0.647, TASK-1610.
 - P0.280 — The calculations share one project of values, and a gate holds the names of the register. v0.648, TASK-0655, ADR-0295.
 - P0.274 — Each step of a saved project records the version of the app. v0.649, TASK-0656, ADR-0296.
+- P0.277 — The texts of the window have one file for each language, and the first screen is in French and in English. v0.650, TASK-1603, ADR-0800.
 
 ## Track 0 — Foundations
 
@@ -470,7 +471,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.275 | W3. A fresh agent plants at least ten faults in the print checks. It also runs the good objects of `objects.md` 3, 4 and 5. | preparation |
 | P0.276 | W4. Double-click start. Track 0. Done at v0.633 (TASK-1600). | preparation |
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
-| P0.277 | W5a. Texts out of the code: mechanism and one screen. | preparation |
+| P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
 | P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. | preparation |
 | P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
 | P0.279 | W5c. English, one time, on the new window. | preparation |

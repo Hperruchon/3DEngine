@@ -1,7 +1,7 @@
 ---
 id: 1603
 title: The texts of the window are in language files, with one screen in French and in English
-status: Active
+status: Done
 phase: P0.277
 opened: 2026-12-25
 depends-on: []
@@ -79,7 +79,7 @@ window (R-0700).
 
 ## Outcome
 
-Status: Active
+Status: Done · see the ledger entry v0.650
 
 ## Method
 
@@ -97,6 +97,7 @@ loop draws. No code has this form. The finding on the space before "?" was wrong
 
 ## Progress
 
+- 2026-12-25: done at v0.650.
 - 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: the files, the gate and the question work. The desktop showed the question in both languages.
 - 2026-12-25: opened on the branch `p0277-texts`.
