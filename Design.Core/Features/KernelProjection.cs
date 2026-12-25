@@ -269,7 +269,7 @@ internal static class KernelProjection
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(record);
-        if (record.Fault is { } fault)
+        if (record.OwnFault() is { } fault)
             return (null, $"The body '{record.Handle.Id}' has the fault {fault.Code}, so its solid comes from an earlier state.");
         var key = (document.DocumentId, record.GeometryKey, local ? null : record.Placement);
         lock (Gate)

@@ -46,7 +46,7 @@ internal static class MeasureTarget
         if (record.Kind == Commands.ImportStlCommandHandler.MeshKind)
             return (null, new ErrorDetail(DiagnosticCodes.MeshUnsupported,
                 $"The body '{bodyId}' is a mesh body of an STL file, which the owned kernel does not hold."));
-        if (record.Fault is { } fault)
+        if (record.OwnFault() is { } fault)
             return (null, new ErrorDetail(DiagnosticCodes.GeomBodyFaulted,
                 $"The body '{bodyId}' has the fault {fault.Code}, so its solid comes from an earlier state and it has no measure."));
         // ADR-0215 item 2: the record of a pose differs from the record of the Document in its placement only. OfRecord keeps a

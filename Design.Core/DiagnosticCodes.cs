@@ -74,6 +74,9 @@ public static class DiagnosticCodes
 
     // ADR-0058 item 3: GetFaces of a body with a fault, and of a body that the owned kernel cannot build.
     public const string GeomBodyFaulted = "E-GEOM-BODY-FAULTED";
+
+    // ADR-0401 item 1 (P0.501, TASK-0807): the fault of a body that a step made from a body with a fault.
+    public const string GeomOperandFaulted = "W-GEOM-OPERAND-FAULTED";
     public const string GeomFacesFailed = "E-GEOM-FACES-FAILED";
 
     // ADR-0028 item 3: a name of a body that breaks the rules of a name.

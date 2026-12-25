@@ -21,6 +21,6 @@ public sealed record CheckToolAccessQuery : Query
 // nearest material of the body in the cylinder, in mm.
 public sealed record ToolObstacle(Guid BodyId, double Distance);
 
-// ADR-0264 items 1 and 2: Outcome is pass, fail or undecided (a screw with no place now; Fault says why). Obstacles are in the
+// ADR-0264 items 1 and 2: Outcome is pass, fail or undecided (a screw with no place now, or a body that the check cannot read; Fault says why). Obstacles are in the
 // order of Distance.
 public sealed record ToolAccessInfo(Guid ScrewId, string Outcome, IReadOnlyList<ToolObstacle> Obstacles, string? Fault);

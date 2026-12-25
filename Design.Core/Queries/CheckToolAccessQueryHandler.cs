@@ -95,14 +95,23 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
 
         var axis = new Axis(origin, direction, -top - check.Length + Touch, -top - Touch, (check.Diameter / 2) - Touch);
 
+        // ADR-0401 item 2: a body with no exact solid that can be where the tool is.
+        var zone = new UnreadBodies.Zone(axis.Point(axis.From), axis.Point(axis.To), axis.Radius);
+        var unread = new List<Guid>();
+
         var obstacles = new List<ToolObstacle>();
-        foreach (var other in document.Bodies)
+        foreach (var other in LogOrder.Bodies(document))
         {
             ct.ThrowIfCancellationRequested();
             var record = placed.TryGetValue(other.Handle.Id, out var posed) ? other with { Placement = Placements.Stored(posed) } : other;
             var (solid, _) = MeasureTarget.SolidOf(document, record);
             if (solid is null)
+            {
+                if (UnreadBodies.CanBeIn(document, backend, record, zone))
+                    unread.Add(other.Handle.Id);
                 continue;
+            }
+
             double? nearest = null;
             foreach (var piece in solid.Polygons)
             {
@@ -115,7 +124,8 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
         }
 
         obstacles.Sort((x, y) => x.Distance.CompareTo(y.Distance));
-        return Success(new ToolAccessInfo(screw.Id, obstacles.Count == 0 ? CheckScrewsQueryHandler.Pass : CheckScrewsQueryHandler.Fail, obstacles, null));
+        var outcome = obstacles.Count > 0 ? CheckScrewsQueryHandler.Fail : unread.Count > 0 ? CheckScrewsQueryHandler.Undecided : CheckScrewsQueryHandler.Pass;
+        return Success(new ToolAccessInfo(screw.Id, outcome, obstacles, UnreadBodies.Text(unread)));
     }
 
     // The axis of the tool: a point, the direction with the length 1, the range of distances along it and the radius.
@@ -123,6 +133,8 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
     {
         public double At((double X, double Y, double Z) p)
             => ((p.X - Origin.X) * Direction.X) + ((p.Y - Origin.Y) * Direction.Y) + ((p.Z - Origin.Z) * Direction.Z);
+
+        public (double X, double Y, double Z) Point(double at) => (Origin.X + (at * Direction.X), Origin.Y + (at * Direction.Y), Origin.Z + (at * Direction.Z));
     }
 
     // Item 2: the largest distance along the axis (the nearest to the head) of a point of the piece in the cylinder, or null when

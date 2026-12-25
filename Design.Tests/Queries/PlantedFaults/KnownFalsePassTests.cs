@@ -44,7 +44,8 @@ public sealed class KnownFalsePassTests
         Assert.Equal((LimitCheck.Pass, 10), (wall.Outcome, Assert.Single(info.Walls).Thickness!.Value));
     }
 
-    // G1 in the pair check: the lid of 63.20 has no gap on its two sides. The rule of the gap has no item for a contact, and passes.
+    // G1 in the pair check: the lid of 63.20 has no gap on its two sides. The rule of the gap has no item for this contact, and one more
+    // body far away is enough for a pass.
     [NativeManifoldFact]
     [Trait(Mark, "B1.4")]
     public async Task A_Contact_With_No_Function_Passes_The_Pair_Check()
@@ -52,11 +53,12 @@ public sealed class KnownFalsePassTests
         using var objects = new PlantedObjects();
         await objects.Box1();
         await objects.Lid1(63.20);
+        await objects.Block(200, 210, 0, 10, 0, 10);
 
         var info = await objects.Asked<InterferenceInfo>(new CheckInterferenceQuery { GapRequirementId = await objects.Limit(0.07) });
 
-        Assert.Equal((PairClass.Touching, false), (Assert.Single(info.Pairs).Class, info.Pairs[0].Fault));
-        Assert.Equal((LimitCheck.Pass, 0), (info.Gaps!.Outcome, info.Gaps.Items.Count));
+        Assert.Equal((PairClass.Touching, false), (info.Pairs[0].Class, info.Pairs[0].Fault));
+        Assert.Equal((LimitCheck.Pass, 2), (info.Gaps!.Outcome, info.Gaps.Items.Count));
     }
 
     // S2: a screw of 10.5 goes through 10 of plate, so 0.5 of it is in the tapped hole. One turn of an M5 is 0.8.
@@ -105,22 +107,6 @@ public sealed class KnownFalsePassTests
         Assert.DoesNotContain(check.Bodies, crossing => crossing.BodyId == bar);
     }
 
-    // S5: a cube of an STL file, with no hole, fills the axis between the two plates. The check skips a mesh body and does not say it.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.5")]
-    public async Task A_Screw_Through_A_Mesh_With_No_Hole_Passes()
-    {
-        using var objects = new PlantedObjects();
-        await objects.Tapped(-25, -15);
-        await objects.Screwed(25);
-        var cube = await objects.MeshCube(-5, -5, -15, 10);
-
-        var check = await Screw(objects);
-
-        Assert.Equal(CheckScrewsQueryHandler.Pass, check.Outcome);
-        Assert.DoesNotContain(check.Bodies, crossing => crossing.BodyId == cube);
-    }
-
     // T2: the plate has a closed room of 30 x 30 x 35 above the screw, in one piece with it. The tool has its place in the room, but no
     // opening lets it in. T3: the material of a cap in one piece with the plate starts at the top of the head (z = 10). No face of it
     // is in the cylinder of the tool, so the check does not see that the cylinder is full of material.
@@ -134,18 +120,6 @@ public sealed class KnownFalsePassTests
         var (plate, screw) = await objects.Screwed(8);
         var inside = room ? await objects.Block(-15, 15, -15, 15, 0, 40) : await objects.Block(-4.5, 4.5, -4.5, 4.5, 0, 10);
         await objects.Joined(plate, await objects.Cut(await objects.Block(-20, 20, -20, 20, 5, 45), inside));
-
-        Assert.Equal(CheckScrewsQueryHandler.Pass, await Tool(objects, screw));
-    }
-
-    // T4: a cube of an STL file stands on the axis, 5 above the head. The same cube made of faces blocks the tool.
-    [NativeManifoldFact]
-    [Trait(Mark, "B1.5")]
-    public async Task A_Mesh_On_The_Axis_Does_Not_Block_The_Tool()
-    {
-        using var objects = new PlantedObjects();
-        var (_, screw) = await objects.Screwed(8);
-        await objects.MeshCube(-5, -5, 15, 10);
 
         Assert.Equal(CheckScrewsQueryHandler.Pass, await Tool(objects, screw));
     }

@@ -1,13 +1,13 @@
 ---
 id: 0256
 title: The check of a screw reads the line of its axis through each body, with the holes on the axis and the material on it
-status: Accepted
+status: Amended
 topic: Queries, assembly
 date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: ['0401']
 affects:
   - Design.Core/Queries/CheckScrewsQuery.cs
   - Design.Core/Queries/CheckScrewsQueryHandler.cs
@@ -50,7 +50,8 @@ The query changes no record of `Design.Contracts`.
 5. **The head.** `HeadSeated` is true when the hole of the screw is smaller than the head diameter dk and no body has material on
    the axis in the span of the head.
 6. **The outcome.** `pass` when the head is seated, the tip is free, no crossing is an overlap and the engagement (the length of
-   the shank in tapped holes) is above zero; `fail` otherwise.
+   the shank in tapped holes) is above zero; `fail` otherwise. A body that the check cannot read gives `undecided` in place of `pass`
+   (ADR-0401 item 2).
 
 ## Alternatives considered
 
@@ -68,7 +69,7 @@ The query changes no record of `Design.Contracts`.
 **Good:** an agent can check each screw of an assembly with one query, with the class, the engagement and the faults.
 
 **Bad:**
-- The query reads no mesh body and no body with a fault.
+- The query reads no mesh body and no body with a fault. It names each one that can be in the way of the screw (ADR-0401 item 2).
 - The check reads the axis line only. A thread that cuts the wall of a hole that is not on the axis, or a head that cuts a body
   beside the axis, gives no fault.
 - The values of ISO 273 come from data sheets, not from the purchased standard.
@@ -78,3 +79,4 @@ The query changes no record of `Design.Contracts`.
 ## History
 
 - 2026-12-18 · TASK-0572 · Accepted.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 6: a body that the check cannot read gives `undecided`.
