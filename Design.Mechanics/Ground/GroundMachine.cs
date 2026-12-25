@@ -35,6 +35,9 @@ public sealed record GroundMotor(double Stall, double FreeSpeed, Func<double, Jo
     public double Brake => Stall / FreeSpeed;
 }
 
+// A push from outside on a part of one group. It is the same at each time, and it acts at the same place of the part.
+public readonly record struct GroundPush(int Group, ForceRecord Force);
+
 // One group at one instant. Base is the place of the mass centre of its held part, and the turn of this part. Values has one number for each joint. Speeds has
 // one for each joint, then the speed of this mass centre and the turn rate for a free group, in the world.
 public sealed record GroupState(JointFrame Base, double[] Values, double[] Speeds);
@@ -49,11 +52,12 @@ public readonly record struct ContactState(bool IsClosed, Vector3D Force, Vector
 // then the orders of the joints, gave in the last step: the search of the next pushes starts there. Nobody changes its lists.
 public sealed record GroundState(double Time, GroupState[] Groups, ContactState[] Contacts, double[] Efforts);
 
-// The work in one piece of a step, in J. Pushes: the contacts, the frictions and the motors. Landings: what a point loses when it comes to its plane.
+// The work in one piece of a step, in J. Pushes: the contacts, the frictions, the motors and the pushes from outside. Landings: what a point loses when it comes to its plane.
 // Corrections: what the weight gives when the step puts a point back on its plane. It is an error, not a part of the motion.
 public readonly record struct GroundWork(double Weight, double Pushes, double Landings, double Corrections);
 
 // One piece of a step: the whole step, or what is between two instants when a point comes to its plane. A landing has no duration. It has no bounce: the shocks
 // come with the row S7.9. Until then, GroundRun gives no number for a motion with a landing. Kinetic is the energy of the motion at its end, in J.
 // HasUnknownTwist: the friction of a flat rim depends on how the load goes around it (MotionFault.Twist), so GroundRun gives no number.
-public sealed record GroundPiece(GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic, bool HasUnknownTwist = false);
+// HasSlip: a contact slides, or lands. Without it, the same forces hold with a higher friction (FrictionRuns).
+public sealed record GroundPiece(GroundState Start, GroundState End, bool IsLanding, GroundWork Work, double Kinetic, bool HasUnknownTwist = false, bool HasSlip = false);

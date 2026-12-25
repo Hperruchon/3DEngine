@@ -1,0 +1,76 @@
+---
+id: 1628
+title: Does a machine stand, and the friction that it needs
+status: Active
+phase: S7.4
+opened: 2026-12-25
+depends-on: [1625]
+governed-by: [0275, 0289, 0290, 0291, 0292, 0402, 0801]
+writes:
+  create:
+    - tasks/TASK-1628-does-a-machine-stand.md
+    - Design.Mechanics/Ground/FrictionRuns.cs
+    - Design.Mechanics/Ground/LoadDivision.cs
+    - Design.Mechanics/Ground/MachineStand.cs
+    - Design.Tests/Mechanics/Ground/MachineStandJudgeTests.cs
+    - Design.Tests/Mechanics/Ground/MachineStandTests.cs
+  modify:
+    - Design.Mechanics/Ground/GroundMachine.cs
+    - Design.Mechanics/Ground/GroundStep.cs
+    - Design.Tests/Governance/unused-known-cases.txt
+    - docs/CURRENT-STATE.md
+    - docs/design/lane/done.json
+    - docs/fr/choix-faits-sans-toi.md
+    - docs/fr/ou-on-en-est.md
+    - docs/roadmap.md
+    - eng/quick-check/readers.txt
+    - eng/test-floor.txt
+  forbid:
+    - Design.Contracts/**
+    - Design.Core/**
+    - Design.Tests/Mechanics/Cases/**
+---
+
+# TASK-1628 — Does a machine stand, and the friction that it needs
+
+## Context
+
+The row S7.4 of `docs/design/order.md`. S7.1 to S7.3 move machines on a floor. A machine that only stands needs an answer without a motion.
+
+## Goal
+
+The word is "good" only when the machine stands for each possible division of its load between its feet.
+
+## Scope (in)
+
+- One machine with joints that motors hold, on one flat floor, with constant pushes: the margin before it tips, the friction that it needs, the effort of each
+  motor, the foot that does not touch and the tilt that it gives, the belly that touches.
+- The number that the card "My floor grips enough" writes. One run when nothing slides, and each friction when something slides.
+- A constant push in `GroundStep`.
+
+## Scope (out)
+
+- Two floors, a floor that moves, and a joint with no motor: "not verified". The low and the high friction of the materials: S7.6. The commands: S7.12.
+
+## Acceptance criteria
+
+- [x] GND-03, 04, 12, 25, 46, 47 and 51 (3a) have each answer.
+- [x] A second way draws divisions of the load for random machines. It finds no fault in a machine with the word "good".
+- [x] Five planted faults each make a test fail.
+- [ ] Another agent reviewed the range.
+
+## Progress
+
+- 2026-12-25: the code, the cases and the judge exist. The judge tried 80 000 random machines before the first commit: 19 756 are "good", and none has a fault. It finds a
+  bad division in about half of the machines with the word "depends".
+- 2026-12-25: planted faults, each one seen: the mean division for a turn, no push between the feet, the moment of the height left out, a foot that touches at
+  1 mm, the best friction for the sure one. The first and the last were not seen at first. The judge now draws more turns and more machines on one friction.
+
+## Outcome
+Status: Active
+
+## Method
+Mechanical: the cases, the lists, the roadmap, the ledger.
+Judgement:  each foot needs enough friction alone. A machine with one slippery foot is then "depends", also when the other feet can hold it.
+Weakest:    the parts are rigid. A frame that bends puts the load in another place, but always in a division that this row counts.
+Self-review: the diff was read before the review.
