@@ -1,7 +1,7 @@
 ---
 id: 0809
 title: One solver finds the pushes of all contacts, stops and motors at one instant
-status: Active
+status: Done
 phase: S7.1
 opened: 2026-12-25
 depends-on: [0808]
@@ -59,7 +59,7 @@ Out: the step in time (S7.2), the shapes (S7.3), the bounce of a shock and its t
 - [x] The case GND-09 passes.
 - [x] The case GND-19 passes: at most 10 of 30,000 shocks have no solution, and each one says so. The pipeline runs 500, and `eng/long-cases` runs all.
 - [x] A second program reads the law again from the speeds.
-- [ ] Another agent reviewed the change.
+- [x] Another agent reviewed the change.
 
 ## Progress
 
@@ -69,3 +69,12 @@ Out: the step in time (S7.2), the shapes (S7.3), the bounce of a shock and its t
   limit that is not a number was accepted. All are corrected. A second weight of the loop solves each of the 24,001 machines with legs of the reviewer, and it
   leaves 7 of 300,000 shocks.
 - 2026-12-25: the second look accepts the solver. The long case now fails when one of the 30,000 shocks has no solution, so it holds the second weight.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.681
+
+## Method
+Mechanical: a second program reads the law from the speeds, and it shares no line with the solver. A fixed hash holds the bits on each system.
+Judgement:  the two weights of the loop come from a measure on shocks, random machines and machines with six legs, and not from a proof.
+Weakest:    a few machines have no answer, and nobody knows if a right answer exists for them. The solver says so each time.
+Self-review: an agent that did not write the code read the solver and then its correction. It found a floor that pulls, which no test of the author saw.
