@@ -58,7 +58,8 @@ The phone has no agent and no command line. Nobody has tried the zoom with two f
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
-  are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` gives the thinnest place of each of them.
+  are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
+  One facet that a cut leaves alone from a torus counts as flat.
 - "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
   the gaps, the screws and the assembly.
 

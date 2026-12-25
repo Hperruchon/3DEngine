@@ -30,12 +30,12 @@ public sealed class WallRangeTests
     };
 
     // Each place of a case: the two ends of the wall along one axis.
-    private static readonly Dictionary<string, (int Axis, double Low, double High)> Places = new()
+    private static readonly Dictionary<string, (int Axis, double Low, double High, string Face)> Places = new()
     {
-        ["HOL-W02 thickest"] = (0, 100, 102.3),
-        ["HOL-W03 thinnest"] = (0, -2.3, 0),
-        ["HOL-W05 thinnest"] = (2, 0, 2),
-        ["HOL-W05 thickest"] = (2, 0, 2),
+        ["HOL-W02 thickest"] = (0, 100, 102.3, "+x"),
+        ["HOL-W03 thinnest"] = (0, -2.3, 0, "-x"),
+        ["HOL-W05 thinnest"] = (2, 0, 2, "-z"),
+        ["HOL-W05 thickest"] = (2, 0, 2, "-z"),
     };
 
     [NativeManifoldTheory]
@@ -62,6 +62,8 @@ public sealed class WallRangeTests
             if (!Places.TryGetValue($"{id} {name}", out var place))
                 continue;
             double[] ends = place.Axis == 0 ? [wall!.PointA.X, wall.PointB.X] : [wall!.PointA.Z, wall.PointB.Z];
+            Assert.Equal([place.Face, place.Face], [wall.FaceA.Element, wall.FaceB.Element]);
+            Assert.NotEqual(wall.FaceA.FeatureId, wall.FaceB.FeatureId);
             Assert.Equal([place.Low, place.High], ends.Order().Select(end => Math.Round(end, 9)));
         }
     }
@@ -87,6 +89,65 @@ public sealed class WallRangeTests
         var body = await objects.Joined(await objects.Block(0, 5, 0, 20, 0, 8), await objects.Block(5, 10, 0, 20, 0, 8));
 
         Assert.Equal((8, 8, true), Values(await Range(objects, body)));
+    }
+
+    // Item 2: the turn leaves a step far below 0.000001 mm between the two faces, and it is still one face. The same for a step of 1e-9.
+    [NativeManifoldTheory]
+    [InlineData(true, 8)]
+    [InlineData(false, 8.000000001)]
+    public async Task A_Seam_With_The_Step_Of_A_Rounding_Does_Not_Cut_A_Face(bool turned, double height)
+    {
+        using var objects = new PlantedObjects();
+        var (one, two) = (await objects.Block(0, 5, 0, 20, 0, 8), await objects.Block(5, 10, 0, 20, 0, height));
+        if (turned)
+        {
+            RotateCommand Turn(Guid body) => new() { BodyId = body, Qw = 0.8, Qx = 0.3, Qy = 0.1, Qz = 0.5 };
+
+            // The first column of the matrix of the turn, times 10: the second block is made at -6..0 and goes to 4..10.
+            (double X, double Y, double Z) move = (10 * (0.64 + 0.09 - 0.01 - 0.25) / 0.99, 20 * ((0.3 * 0.1) + (0.8 * 0.5)) / 0.99, 20 * ((0.3 * 0.5) - (0.8 * 0.1)) / 0.99);
+            one = await objects.Made(Turn(one));
+            two = await objects.Moved(await objects.Made(Turn(await objects.Block(-6, 0, 0, 20, 0, 8))), move.X, move.Y, move.Z);
+        }
+
+        Assert.Equal((8, 8, true), Values(await Range(objects, await objects.Joined(one, two))));
+    }
+
+    // A tunnel along x touches the seam of two joined blocks with its top edge. The circle of 10 fits beside the tunnel.
+    [NativeManifoldFact]
+    public async Task A_Hollow_That_Touches_A_Seam_Leaves_The_Wall_Beside_It()
+    {
+        using var objects = new PlantedObjects();
+        var body = await objects.Joined(await objects.Block(0, 60, 0, 70, 0, 10), await objects.Block(0, 60, 70, 78, 0, 10));
+        var tunnel = await objects.Made(new RotateCommand { BodyId = await objects.Profile(80, (65, 7), (70, 4), (75, 7), (70, 10)), Qw = 1, Qx = 1, Qy = 1, Qz = 1 });
+
+        var range = await Range(objects, await objects.Cut(body, await objects.Moved(tunnel, -10, 0, 0)));
+
+        Assert.Equal((10, true), (Math.Round(range.Thickest!.Thickness, 6), range.Complete));
+    }
+
+    // A copy of a tool keeps the names of its faces. The two pockets leave 2 between them, 15 at one end and a floor of 3.
+    [NativeManifoldFact]
+    public async Task A_Name_On_Two_Pockets_Is_Not_Round()
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Block(5, 30, 5, 35, 3, 30);
+        var copy = await objects.Made(new MakeIndependentCommand { BodyId = await objects.Made(new AddInstanceCommand { SourceId = tool, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 27, Dy = 0, Dz = 0 }) });
+
+        Assert.Equal((2, 15, true), Values(await Range(objects, await objects.Cut(await objects.Block(0, 72, 0, 40, 0, 20), tool, copy))));
+    }
+
+    // Item 2: two faces are parallel up to a sine of 0.000001. The low face leans by 7.6e-7, so it is not a hollow in front of itself.
+    [NativeManifoldFact]
+    public async Task Two_Faces_That_Are_Almost_Parallel_Are_A_Wall()
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Block(-6, 6, -6, 6, 0, 10);
+        var half = 7.6e-7 / 2;
+        var tool = await objects.Made(new RotateCommand { BodyId = await objects.Block(-20, 20, -20, 20, -10, 0), Qw = 1, Qx = half, Qy = 0, Qz = 0 });
+
+        var range = await Range(objects, await objects.Cut(block, await objects.Moved(tool, 0, 0, 0.00001)));
+
+        Assert.Equal((10, 10, true), (Math.Round(range.Thinnest!.Thickness, 4), Math.Round(range.Thickest!.Thickness, 4), range.Complete));
     }
 
     // A block of 40 x 40 x 10 with a closed hollow from z 3 to z 6, 2 from each side. The two outside faces are no wall.

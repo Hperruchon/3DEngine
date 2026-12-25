@@ -37,13 +37,25 @@ internal static class FlatWalls
         return new WallRangeInfo(body, thinnest, thickest, thin && thick);
     }
 
-    // Item 2: the flat faces. The design says which face is round, because a cut can leave one flat facet of a round face.
+    // Item 2: the flat faces. The design says which face is round, because a cut can leave one flat facet of a round face. Facets of one name that
+    // meet at an edge and are not parallel are round too. A copy of a tool keeps the names, so a name on two planes is not enough.
     private static List<Plane> Planes(KernelSolid solid, IReadOnlySet<FaceTag> round, CancellationToken ct)
     {
-        var flat = solid.Polygons.Select(polygon => polygon.Tag).Distinct().Where(tag => !round.Contains(tag) && !MeasureTarget.IsCurved(solid, tag)).ToHashSet();
+        var brep = Brep.Of(solid);
+        var normals = brep.Faces.Select(face => face.Plane.Normal.ToDoubles()).ToList();
+        var bent = round.ToHashSet();
+        foreach (var edge in brep.Edges)
+        {
+            foreach (var (one, two) in edge.Faces.SelectMany((one, i) => edge.Faces.Skip(i + 1).Select(two => (one, two))))
+            {
+                if (brep.Faces[one].Tag == brep.Faces[two].Tag && LengthTolerance.Parallel(normals[one], normals[two]) == Direction.NotParallel)
+                    bent.Add(brep.Faces[one].Tag);
+            }
+        }
+
         var planes = new List<Plane>();
         var known = new Dictionary<PlaneR, Plane>();
-        foreach (var polygon in solid.Polygons.Where(polygon => flat.Contains(polygon.Tag)))
+        foreach (var polygon in solid.Polygons.Where(polygon => !bent.Contains(polygon.Tag)))
         {
             ct.ThrowIfCancellationRequested();
             if (!known.TryGetValue(polygon.Plane, out var plane))
@@ -59,19 +71,81 @@ internal static class FlatWalls
             plane.Polygons.Add(polygon);
         }
 
-        // The outline of a plane: each edge that does not have the plane on its two sides.
-        var brep = Brep.Of(solid);
-        var of = brep.Faces.Select(face => flat.Contains(face.Tag) ? known[face.Plane] : null).ToList();
+        // The outline of a plane: each edge that does not have the plane on its two sides, less the seams.
+        var of = brep.Faces.Select(face => bent.Contains(face.Tag) ? null : known[face.Plane]).ToList();
+        var seen = new Dictionary<Plane, List<List<Place>>>();
         foreach (var edge in brep.Edges)
         {
             foreach (var plane in edge.Faces.Select(face => of[face]).OfType<Plane>().Distinct())
             {
-                if (edge.Faces.Count < 2 || edge.Faces.Any(face => of[face] != plane))
-                    plane.Outline.Add((FlatGap.Point.Of(brep.Vertices[edge.From]), FlatGap.Point.Of(brep.Vertices[edge.To])));
+                if (edge.Faces.Count == 2 && edge.Faces.All(face => of[face] == plane))
+                    continue;
+                ct.ThrowIfCancellationRequested();
+                if (!seen.TryGetValue(plane, out var areas))
+                    seen.Add(plane, areas = Areas(plane, plane.View));
+                plane.Outline.AddRange(NoSeam(plane.View, areas, FlatGap.Point.Of(brep.Vertices[edge.From]), FlatGap.Point.Of(brep.Vertices[edge.To])));
             }
         }
 
         return planes;
+    }
+
+    // The convex pieces of a plane in a view, counter-clockwise.
+    private static List<List<Place>> Areas(Plane plane, FlatGap view)
+        => [.. plane.Polygons.Select(polygon => Turned([.. polygon.Vertices.Select(vertex => view.Seen(FlatGap.Point.Of(vertex)).At)]))];
+
+    // The parts of an edge that do not have the plane on their two sides. Two blocks that are joined can leave a step below 0.000001 mm between
+    // their faces, and a hollow can touch the seam from below. The edge there cuts no face that a person sees.
+    private static IEnumerable<(FlatGap.Point From, FlatGap.Point To)> NoSeam(FlatGap view, List<List<Place>> areas, FlatGap.Point from, FlatGap.Point to)
+    {
+        var (a, b) = (view.Seen(from).At, view.Seen(to).At);
+        var (ds, dt) = (b.S - a.S, b.T - a.T);
+        var length = Math.Sqrt((ds * ds) + (dt * dt));
+        if (length == 0)
+            return [];
+
+        // The parts of the edge, moved to one side by two times the step, that an area covers.
+        List<(double From, double To)> Covered(int side)
+        {
+            var (s, t) = (a.S - (side * 2 * FitTable.OnLimit * dt / length), a.T + (side * 2 * FitTable.OnLimit * ds / length));
+            var parts = new List<(double From, double To)>();
+            foreach (var area in areas)
+            {
+                var (low, high) = (0.0, 1.0);
+                for (var i = 0; i < area.Count && low < high; i++)
+                {
+                    var (p, q) = (area[i], area[(i + 1) % area.Count]);
+                    var (es, et) = (q.S - p.S, q.T - p.T);
+                    var (at, along) = ((es * (t - p.T)) - (et * (s - p.S)), (es * dt) - (et * ds));
+                    if (Math.Abs(along) <= 1e-12 * length * Math.Sqrt((es * es) + (et * et)))
+                        high = at < 0 ? low : high;
+                    else if (along > 0)
+                        low = Math.Max(low, -at / along);
+                    else
+                        high = Math.Min(high, -at / along);
+                }
+
+                if (low < high)
+                    parts.Add((low, high));
+            }
+
+            return parts;
+        }
+
+        var (left, right) = (Covered(1), Covered(-1));
+        var seams = left.SelectMany(one => right.Select(two => (From: Math.Max(one.From, two.From), To: Math.Min(one.To, two.To)))).Where(part => part.From < part.To).Order().ToList();
+        var kept = new List<(double From, double To)>();
+        var done = 0.0;
+        foreach (var part in seams.Append((From: 1.0, To: 1.0)))
+        {
+            // A rest at most ten times the step long is the rounding at the end of a piece.
+            if ((part.From - done) * length > 10 * FitTable.OnLimit || (seams.Count == 0 && part.From > done))
+                kept.Add((done, part.From));
+            done = Math.Max(done, part.To);
+        }
+
+        FlatGap.Point On(double part) => new(from.X + ((to.X - from.X) * part), from.Y + ((to.Y - from.Y) * part), from.Z + ((to.Z - from.Z) * part));
+        return kept.Select(part => (On(part.From), On(part.To)));
     }
 
     private static double Height(Plane plane, Vector3R point) => plane.View.Seen(FlatGap.Point.Of(point)).Height;
@@ -141,16 +215,24 @@ internal static class FlatWalls
         var view = pair.A.View;
         List<(Place From, Place To)> outlineA = [.. pair.A.Outline.Select(edge => (view.Seen(edge.From).At, view.Seen(edge.To).At))];
         List<(Place From, Place To)> outlineB = [.. pair.B.Outline.Select(edge => (view.Seen(edge.From).At, view.Seen(edge.To).At))];
+        var (areasA, areasB) = (Areas(pair.A, view), Areas(pair.B, view));
         var between = Between(pair, pieces, work);
-        var edges = outlineA.Count + outlineB.Count + between.Sum(area => area.Count);
+        var edges = outlineA.Count + outlineB.Count + areasA.Sum(area => area.Count) + areasB.Sum(area => area.Count) + between.Sum(area => area.Count);
 
         double Clearance(Place at)
         {
             work.Add(edges);
-            var clearance = Math.Min(Inside(outlineA, at), Inside(outlineB, at));
+            var clearance = Math.Min(On(areasA, outlineA, at), On(areasB, outlineB, at));
             foreach (var area in between)
                 clearance = Math.Min(clearance, -Inside(area, at));
             return clearance;
+        }
+
+        // The pieces say if the place is on the face, because the outline can have a gap where a seam ends.
+        static double On(List<List<Place>> areas, List<(Place From, Place To)> outline, Place at)
+        {
+            var distance = Math.Abs(Inside(outline, at));
+            return FlatGap.Within(areas, at) ? distance : -distance;
         }
 
         var cells = new PriorityQueue<(Place Middle, double HalfS, double HalfT, double Clearance), (double Clearance, long Order)>();
@@ -185,13 +267,16 @@ internal static class FlatWalls
     // A face along the view has no area there, and the faces at its ends have one.
     private static List<List<(Place From, Place To)>> Between(Pair pair, List<List<FlatGap.Point>> pieces, NearestPoints.WorkCount work)
     {
+        // The heights over the plane of B, and not over one point of it: two parallel faces can differ by the global sine value.
+        var view = pair.A.View;
         var top = Height(pair.A, pair.A.Polygons[0].Vertices[0]) - FitTable.OnLimit;
-        var bottom = top - pair.Thickness + (2 * FitTable.OnLimit);
+        var other = FlatGap.Face.Of(pair.B.Polygons);
         var areas = new List<List<(Place From, Place To)>>();
         foreach (var piece in pieces)
         {
             work.Add(piece.Count);
-            var seen = Under(Under([.. piece.Select(pair.A.View.Seen)], top, 1), -bottom, -1).Select(point => point.At).ToList();
+            var under = Under([.. piece.Select(view.Seen)], top);
+            var seen = Under([.. under.Select(point => (point.At, view.Height(other, point.At) - point.Height))], -FitTable.OnLimit).Select(point => point.At).ToList();
             if (seen.Count < 3)
                 continue;
             var (low, high) = Box(seen);
@@ -203,14 +288,14 @@ internal static class FlatWalls
         return areas;
     }
 
-    // The part of a convex piece whose height, times the sign, is at most a value.
-    private static List<(Place At, double Height)> Under(List<(Place At, double Height)> piece, double most, int sign)
+    // The part of a convex piece whose height is at most a value.
+    private static List<(Place At, double Height)> Under(List<(Place At, double Height)> piece, double most)
     {
         var kept = new List<(Place At, double Height)>();
         for (var i = 0; i < piece.Count; i++)
         {
             var (p, q) = (piece[i], piece[(i + 1) % piece.Count]);
-            var (overP, overQ) = ((sign * p.Height) - most, (sign * q.Height) - most);
+            var (overP, overQ) = (p.Height - most, q.Height - most);
             if (overP <= 0)
                 kept.Add(p);
             if ((overP < 0 && overQ > 0) || (overP > 0 && overQ < 0))
@@ -246,7 +331,7 @@ internal static class FlatWalls
     private static FlatWall? Segment(Pair pair, Place at, NearestPoints.Tree tree)
     {
         var view = pair.A.View;
-        KernelPolygon? At(Plane plane) => plane.Polygons.FirstOrDefault(polygon => FlatGap.Within([Turned([.. polygon.Vertices.Select(vertex => view.Seen(FlatGap.Point.Of(vertex)).At)])], at));
+        KernelPolygon? At(Plane plane) => plane.Polygons.Zip(Areas(plane, view)).FirstOrDefault(piece => FlatGap.Within([piece.Second], at)).First;
         if (At(pair.A) is not { } faceA || At(pair.B) is not { } faceB)
             return null;
         var (nA, nB) = (faceA.Plane.Normal, faceB.Plane.Normal);

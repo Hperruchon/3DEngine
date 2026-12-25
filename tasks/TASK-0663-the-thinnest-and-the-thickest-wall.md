@@ -69,3 +69,5 @@ One query gives the thinnest and the thickest flat wall of a body, with their pl
 ## Progress
 
 - 2026-12-25: opened on the branch `b4-3-walls`, from main at v0.666. The query, ADR-0302 and the tests of the cases.
+- 2026-12-25: the review found four ways to a wrong complete answer: a copied tool, a turned seam, a leaning face and a hollow at a seam. They are
+  corrected, each with a test.
