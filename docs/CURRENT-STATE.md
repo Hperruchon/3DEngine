@@ -1265,3 +1265,18 @@ The other sentences of section 4 of the annex have no case here, because the row
 contact with no function, and the hold of a screw. The rows B1.4 and B1.5 need those answers.
 
 New tests: 0. New diagnostic codes: 0. This task did not read a run of main.
+
+## v0.655 — The calculation of electricity has its module, and the wiring has no schematic (S5.1, TASK-0802)
+
+A person sees no change in the app, and the form of a saved file does not change (ADR-0400).
+
+- The new project `Design.Electric` references `Design.Values` only, and no package. `Design.Core` references it. It is empty: S5.2 to S5.4 write
+  the calculation, and `CheckElectric` (S5.6) is the first program that uses it.
+- The list of connections between pins is the one truth. The wiring of a machine has no schematic: the person connects the components, and a
+  picture shows the real connectors. The circuit board has a schematic, made from the same list.
+- An answer with no voltage gives a state and no number.
+- The entry v0.629 gives electrical schematics to the rows S5, S9 and S10. This changes: S5 draws none, and S9 and S10 draw the one of the board.
+
+Three planted faults of three made their gate fail: `Math.Pow`, a package, and a reference to `Design.Mechanics`. A review by another agent found
+3 medium and 5 low findings. Seven are corrected, and the task gives the reason for the other one. It accepted ADR-0400. New tests: 0 (two gates
+read one more project). New diagnostic codes: 0. These results are local, on Windows.

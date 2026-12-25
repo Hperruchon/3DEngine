@@ -1,7 +1,7 @@
 ---
 id: 0802
 title: The calculation of electricity has its module, and the form of its drawing is decided
-status: Active
+status: Done
 phase: S5.1
 opened: 2026-12-25
 depends-on: [1612]
@@ -68,3 +68,16 @@ The empty module `Design.Electric` is in each list of projects, and ADR-0400 say
 - 2026-12-25: the project is in each list, and ADR-0400 is written.
 - 2026-12-25: three planted faults of three made their gate fail: `Math.Pow`, a package, and a reference to `Design.Mechanics`.
 - 2026-12-25: the review of another agent accepted ADR-0400 with corrections. The units, the list of connections and the schematic of the board are corrected.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commit 0ba502b8 and the commit that closes this task · v0.655
+
+## Method
+Mechanical: the lists of projects, the solution file, the index.
+Judgement:  the wiring of a machine has no schematic, and the board has one. The plan already had the wiring picture and the view "Schéma"; ADR-0400
+says how the two get their connections.
+Weakest:    the module is empty, so no test shows that the units and the states of ADR-0400 are sufficient. The cases of S5.2 show it.
+Self-review: a fresh agent reviewed the diff and accepted ADR-0400. It found 0 critical, 0 high, 3 medium and 5 low findings. Seven are corrected.
+The last one asked for `Design.Electric` in the list of `eng/android/check-apk.sh`. `docs/design/registry.md`, section 2, gives this change to the first
+row whose code in `Design.Core` uses a type of the module.
