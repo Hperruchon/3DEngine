@@ -10,6 +10,7 @@ Design.Tests.Data.DataSheetTests | Design.Tests/Data/Cases
 Design.Tests.Making.MakingTests | Design.Tests/Data/Cases/sheets
 Design.Tests.Fits.CheckFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.FitTableTests | Design.Tests/Fits/Cases
+Design.Tests.Fits.RoundFitsTests | Design.Tests/Fits/Cases
 Design.Tests.Fits.WallCaseTests | Design.Tests/Fits/Cases
 Design.Tests.Governance.BuiltAssemblyReferenceTests | Client.Core Client.Vulkan Client.App **.csproj
 Design.Tests.Governance.NativeCrashPatternTests | eng/android

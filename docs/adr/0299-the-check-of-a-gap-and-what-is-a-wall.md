@@ -12,16 +12,19 @@ affects:
   - Design.Core/Queries/CheckFitsQuery.cs
   - Design.Core/Queries/CheckFitsQueryHandler.cs
   - Design.Core/Queries/FlatGap.cs
+  - Design.Core/Queries/RoundGap.cs
+  - Design.Core/Queries/HiddenParts.cs
   - Design.Core/Queries/NearestPlaces.cs
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Values/Verdict.cs
   - Design.Tests/Fits/CheckFitsTests.cs
+  - Design.Tests/Fits/RoundFitsTests.cs
   - Design.Tests/Fits/WallCaseTests.cs
   - Design.Core/Commands/FitResults.cs
   - Design.Core/Hosting/HandlerCatalog.cs
 enforced-by: Design.Tests/Fits/CheckFitsTests.cs
-notes: Row B1.2, TASK-0660. WallCaseTests holds item 2, and WallAndGapLimitsTests holds item 1. Another agent reviewed it (ADR-0289).
+notes: Row B1.2, TASK-0660. WallCaseTests holds item 2, WallAndGapLimitsTests holds item 1, and RoundFitsTests holds item 8 (row B1.3, TASK-0661). Another agent reviewed it (ADR-0289).
 ---
 
 # ADR-0299 — The check of the gap of a function, and what is a wall
@@ -74,6 +77,23 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
    A limit of the work is "not verified".
 7. **A pair with no function** has a line "not verified". An excluded body has none.
+8. **A hole and its shaft.** The function names two cylinders, one that turns toward its axis and one that turns away. The size is the
+   diameter of the hole, and the total gap is this diameter less the diameter of the shaft. Each side has the half.
+   1. The radius is the radius of the step that made the face. The facets only prove that the whole face is on this curve. If they do not, or
+      if the face is a cone, a ball or a torus, the answer is "no known radius".
+   2. The two axes are at most 0.000001 mm apart at each end of the common length, else "axes not in line".
+   3. At one height at least, each face goes all the way round, else "not a whole turn". A hole that is open on one side along its whole
+      length does not hold the shaft on that side.
+   4. For "good", no other place of the two bodies has a smaller gap away from the axis. A face on the same axis has its true radius, but the
+      wall of a hole has it only when it is clean (point 6). For `never-touch` each direction counts. Two other faces whose own function has
+      a gap of this length or more do not count.
+   5. Between the facets of a clean wall and its true circle, at the heights where the wall exists, the body of the hole has no material. A
+      drawn overlap there is no overlap. An overlap between the two circles of a `press` is the fault of this function only.
+   6. A wall is clean when no step can hide a part behind its facets. Two steps can do it: a step joins a part to the body of the hole, or a
+      step takes a part away from the tool. The wall is not clean when this part comes inside the true circle, or when `MakeIndependent` froze
+      the step. The answer is then "a part can be hidden by the facets of the hole".
+   7. The test of item 6.2 leaves out a round face on the axis of a hole with its shaft, when point 4 holds for the length of that test. For a
+      flat function other than `rest`, point 4 then counts each direction.
 
 ## Alternatives considered
 
@@ -86,9 +106,11 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 
 **Good:** the ten lids of the annex have their answers. The good box, the good lid and a pin have a complete answer.
 
-**Bad:** round faces wait for the row B1.3. The distance of a pair with no function, and a touch of two bodies in a place with no function when
-they have another function, wait for the row B1.4. A round pin near a flat face stops the word "good", also when the pin has room.
+**Bad:** a hole with a slot along its whole length is "not a whole turn", also when it holds the shaft. The distance of a pair with no function, and a touch of two bodies in a place with no function when
+they have another function, wait for the row B1.4. A round pin near a flat face, and not on the axis of a hole with its shaft, stops the word "good", also when
+the pin has room. A part that a step puts inside the true circle of a hole stops the word "good" too, also when a later step takes it away.
 
 ## History
 
 - 2026-12-25 · TASK-0660 · Written.
+- 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Its point 7 changes the test of item 6.2.

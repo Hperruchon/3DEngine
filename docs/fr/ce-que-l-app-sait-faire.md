@@ -41,7 +41,7 @@ commandes et 13 questions. Le reste passe par l'agent.
 |---|---|
 | Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
 | Paroi trop fine, jeu trop petit | Agent |
-| Jeu entre deux faces plates, selon sa fonction (poser, glisser, centrer) | Agent |
+| Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) | Agent |
 | Vis, et passage du tournevis | Agent |
 | Ordre de montage, sans les vis | Agent |
 | Volume et centre d'une pièce | Agent |

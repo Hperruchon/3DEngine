@@ -116,7 +116,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Read if each gap is good.** `CheckFits` gives one line for each function: `verdict` is `good`, `refused` or `not-verified`, with the
   `reason`, the `size`, the range, the `totalGap` and the `sideGaps`. A pair of bodies with no function is `not-verified`. A slide with two
   faces gives its `opposite` faces: show the two widths to the person before you send `SetFit` with four faces. The word is for the drawn
-  place, and `notCounted` names what it leaves out. Round faces are `not-verified` for now (ADR-0299).
+  place, and `notCounted` names what it leaves out. A hole and its shaft take two
+  faces, and the gap uses their true diameters (ADR-0299).
 - **Give a body its material and its filling.** `AddDataSheet` copies a data sheet into the project: `sheet` is its JSON text, with `format` 1,
   `family` `material`, `key`, `version`, `name` and `values`. A value has `key`, `unit`, `state`, `source`, and `value`, `low` or `high` as decimal
   texts. `SetBodyMaterial` takes the `materialId` and the `filling`, which is `full` or a percent such as `15`. It gives the two fields again: an absent
