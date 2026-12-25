@@ -12,8 +12,9 @@ public static class Signals
     // The smallest high level of the output, and what the input still reads as high.
     public static Verdict HighLevel(double? lowestOutput, double? lowestInput, double rise) => Below(lowestInput, lowestOutput - Math.Abs(rise));
 
-    // The voltage at a pin and the largest one that it accepts.
-    public static Verdict PinVoltage(double? volts, double? accepted) => Below(volts, accepted);
+    // The lowest and the highest voltage at a pin, and those that it accepts. The rise of a minus moves the voltage up or down.
+    public static Verdict PinVoltage(double? lowest, double? highest, double? lowestAccepted, double? highestAccepted, double rise)
+        => Verdicts.Worst([Below(highest + Math.Abs(rise), highestAccepted), Below(lowestAccepted, lowest - Math.Abs(rise))]);
 
     // The current of each output of one card. The card has a limit for one pin, and another one for all pins together.
     public static Verdict PinCurrents(IReadOnlyCollection<double> amps, double? ofOnePin, double? ofAllPins)

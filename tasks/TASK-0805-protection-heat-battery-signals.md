@@ -10,6 +10,7 @@ writes:
   create:
     - tasks/TASK-0805-protection-heat-battery-signals.md
     - Design.Electric/Battery.cs
+    - Design.Electric/CurrentCycle.cs
     - Design.Electric/Fuse.cs
     - Design.Electric/Signals.cs
     - Design.Electric/WireHeat.cs
@@ -18,6 +19,7 @@ writes:
     - Design.Electric/CircuitExtremes.cs
     - Design.Electric/CircuitLines.cs
     - Design.Electric/CircuitPaths.cs
+    - Design.Electric/CircuitRange.cs
     - Design.Electric/Wire.cs
     - Design.Tests/Electric/ElectricCase.cs
     - Design.Tests/Governance/unused-known-cases.txt
@@ -74,3 +76,8 @@ a signal can still be wrong.
 - 2026-12-25: a program compared the two currents of a short circuit with 26 million circuits, and none was outside. Its first runs found four gaps in
   this calculation: a fault between two plus wires, a constant power while its voltage falls, a card beside the wire, and a motor that sends
   its current back.
+- 2026-12-25: the review of another agent found 4 high, 5 medium and 1 low finding. All are corrected. A supply has a current limit, a fault can be at each place
+  of a cable, a long part of a cycle heats a thin wire as a constant current, and "refused" needs a proof for each current.
+- 2026-12-25: with these parts, 18,965,097 circuits gave no current outside of the two limits. The program found four more gaps before that: a card at the
+  end of the cable, a motor that lifts its neighbours, and two in its own questions. The word of a fuse had no false answer in 1,680,000
+  random cases. Sixty-five planted faults of sixty-five make a test fail.

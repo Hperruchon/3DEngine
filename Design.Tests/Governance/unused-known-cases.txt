@@ -161,6 +161,7 @@ Design.Electric.CircuitState : used by row S5.6
 Design.Electric.Conductor : used by row S5.6
 Design.Electric.ConductorRange : used by row S5.6
 Design.Electric.CurrentLine : used by row S5.6
+Design.Electric.CurrentCycle : used by row S5.6
 Design.Electric.CurrentPart : used by row S5.6
 Design.Electric.FuseCheck : used by row S5.6
 Design.Electric.FuseInAir : used by row S5.6

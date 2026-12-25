@@ -33,12 +33,13 @@ public class ProtectionTests
     [InlineData("DAT-119")]
     public void Each_Answer_Of_The_Case_Holds_And_Each_Planted_Error_Fails(string name)
     {
-        // The wiring picture is of row S5.16. The published law is a judge from outside: no code has it, and the range must hold its number.
-        ElectricCase.Check(name, Results(name), [.. ElectricCase.Names(name).Where(answer => answer.StartsWith("picture") || answer.Contains("published correlation"))]);
+        // The wiring picture is of row S5.16. The published law is a judge from outside: no code has it, and the range must hold its number. The
+        // straight line between two rows of a fuse is above its curve, so it proves nothing, and the check uses the next row.
+        ElectricCase.Check(name, Results(name), [.. ElectricCase.Names(name).Where(answer => answer.StartsWith("picture") || answer.Contains("published correlation") || answer.Contains("straight line"))]);
     }
 
     private static FuseModel Atof(double amps, double at135 = 600, params FuseInAir[] air)
-        => new(amps, 32, 1000, [new(110, 360000), new(135, at135), new(160, 50), new(200, 5), new(350, 0.5), new(600, 0.1)], air);
+        => new(amps, 32, 1000, [new(110, 360000, 360000), new(135, 0.75, at135), new(160, 0.25, 50), new(200, 0.15, 5), new(350, 0.08, 0.5), new(600, 0, 0.1)], air);
 
     // The rules of the sheet that no case holds.
     [Fact]
@@ -68,21 +69,81 @@ public class ProtectionTests
         Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.Refused], [At5(Verdict.Good), At5(Verdict.Depends), At5(Verdict.Refused)]);
     }
 
+    // The time of a fuse is between its two rows. A wire is refused only when it is damaged before the next row, for each current that is possible.
+    [Fact]
+    public void A_Fuse_Refuses_A_Wire_Only_With_A_Proof()
+    {
+        Verdict Of(double lowest, double highest, Func<double, double> seconds, Verdict longWord = Verdict.Depends, params FuseModel[] more) => FuseCheck.ShortCircuit([Atof(5), .. more], lowest, highest, seconds, _ => longWord);
+        // At 12 A, 240 %, the fuse opens between 0.5 and 5 s. Above 600 %, it opens before 0.1 s, and nobody knows how early.
+        Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.Refused, Verdict.Depends], [Of(12, 12, _ => 5), Of(12, 12, _ => 0.6), Of(12, 12, _ => 0.4), Of(40, 40, _ => 0.01)]);
+        // From 0 A: a small current damages nothing, so it is no proof.
+        Assert.Equal(Verdict.Depends, Of(0, 12, amps => 0.4 * 144 / (amps * amps)));
+        // At 145 % the next row is 50 s. A wire of 20 s loses heat, so only the word for a long time is a proof.
+        Assert.Equal([Verdict.Depends, Verdict.Refused, Verdict.Good, Verdict.Refused], [Of(7.25, 7.25, _ => 20), Of(7.25, 7.25, _ => 20, Verdict.Refused), Of(7.25, 7.25, _ => 20, Verdict.Good), Of(7.25, 7.25, _ => 4.9)]);
+        // From 112 to 140 %, the fuse can need 100 hours. A wire that supports 6 A for a long time does not support 6.7 A.
+        Assert.Equal(Verdict.Depends, FuseCheck.ShortCircuit([Atof(5)], 5.6, 7, _ => 700, amps => amps <= 6 ? Verdict.Good : Verdict.Depends));
+        Assert.Equal(Verdict.NotVerified, FuseCheck.NormalCurrent([Atof(5), Atof(5, 600, new FuseInAir(65, 4))], 1, 60));
+        Assert.Throws<ArgumentException>(() => Of(113, 9.9, _ => 5));
+    }
+
     [Fact]
     public void A_Wire_Outside_The_Law_Of_The_Heat_Has_No_Number()
     {
-        Assert.Equal(default, WireHeat.Temperature(Awg22, 1, 20, 25, 25));
-        Assert.Equal(default, WireHeat.Temperature(Awg22, 1, 1, 25, 71));
-        Assert.Equal(default, WireHeat.Temperature(Awg22, 1, 1, -1, 25));
-        Assert.Equal(default, WireHeat.Temperature(Awg22 with { OuterDiameterMm = 0.9 }, 1, 1, 25, 25));
-        Assert.Equal(default, WireHeat.Temperature(Awg22 with { OuterDiameterMm = 3.1 }, 1, 19, 25, 25));
-        Assert.Equal(Verdict.NotVerified, WireHeat.Word(default, PlaGood, PlaRefused));
-        Assert.Equal(Verdict.Depends, WireHeat.Word(new(50, null), PlaGood, PlaRefused));
+        Assert.Null(WireHeat.Temperature(Awg22, 1, 20, 25, 25));
+        Assert.Null(WireHeat.Temperature(Awg22, 1, 1, 25, 71));
+        Assert.Null(WireHeat.Temperature(Awg22, 1, 1, -1, 25));
+        Assert.Null(WireHeat.Temperature(Awg22 with { OuterDiameterMm = 0.9 }, 1, 1, 25, 25));
+        Assert.Null(WireHeat.Temperature(Awg22 with { OuterDiameterMm = 3.1 }, 1, 19, 25, 25));
+        Assert.Equal(Verdict.NotVerified, WireHeat.Word(null, PlaGood, PlaRefused));
+        // Between 54 and 57 °C it depends. A wire that gets hotter with no limit, also with the strongest cooling, is refused.
+        Assert.Equal([Verdict.Depends, Verdict.Depends, Verdict.Refused, Verdict.Refused], [WireHeat.Word(new(50, null), PlaGood, PlaRefused), WireHeat.Word(new(56, 56), PlaGood, PlaRefused),
+            WireHeat.Word(new(57.1, 60), PlaGood, PlaRefused), WireHeat.Word(WireHeat.Temperature(Awg28, 20, 2, 25, 25), PlaGood, PlaRefused)]);
+        // The circle around 3, 4, 5 and 8 equal wires is 2.155, 2.414, 2.701 and 5 times as wide as one of them. A bundle as wide as one thick wire has its cooling.
+        foreach (var (together, factor) in new[] { (3, 2.155), (4, 2.414), (5, 2.701), (8, 5.0), (19, 5.0) })
+        {
+            var bundle = WireHeat.Temperature(Awg22 with { OuterDiameterMm = 1.2 }, 1, together, 25, 25)!.Value;
+            var thick = WireHeat.Temperature(Awg22 with { OuterDiameterMm = 1.2 * factor, OhmPerMetre20 = together * Copper }, 1, 1, 25, 25)!.Value;
+            Assert.Equal(thick.Low!.Value, bundle.Low!.Value, 1e-9);
+        }
         // In a closed box, the air has two sides, and the warm one is on the high side only.
-        var room = WireHeat.Temperature(Awg22, 3, 2, 25, 25);
-        var box = WireHeat.Temperature(Awg22, 3, 2, 25, 45);
+        var room = WireHeat.Temperature(Awg22, 3, 2, 25, 25)!.Value;
+        var box = WireHeat.Temperature(Awg22, 3, 2, 25, 45)!.Value;
         Assert.Equal(room.Low, box.Low);
         Assert.True(box.High > room.High + 20);
+    }
+
+    // A thin wire follows a long part of the cycle. The judge is the same law with the exponential function of the system.
+    [Fact]
+    public void A_Long_Part_Of_A_Cycle_Heats_The_Wire_As_A_Constant_Current()
+    {
+        CurrentPart[] servo = [new(1, 6), new(9, 1)], slow = [new(60, 6), new(540, 1)], fast = [new(0.01, 6), new(0.09, 1)];
+        var time = WireHeat.TimeConstant(Awg28, 1)!.Value;
+        // 15.99 degrees for each W, 3.45 J for each mm2 and 0.081 mm2.
+        Assert.Equal(15.98606 * 3.45 * 0.081, time, 1e-4);
+        Assert.Null(WireHeat.TimeConstant(Awg28, 20));
+        double Judge(CurrentPart[] cycle)
+        {
+            var (now, most) = (0.0, 0.0);
+            for (var repeat = 0; repeat < 2000; repeat++)
+            {
+                most = 0;
+                foreach (var part in cycle)
+                {
+                    now = part.Amps * part.Amps + (now - part.Amps * part.Amps) * Math.Exp(-part.Seconds / time);
+                    most = Math.Max(most, now);
+                }
+            }
+            return Math.Sqrt(most);
+        }
+        foreach (var cycle in new[] { servo, slow, fast, [new(2, 1), new(0.5, 4), new(3, 2), new(0.1, 9)] })
+            Assert.InRange(CurrentCycle.HeatAmps(cycle, time), Judge(cycle), Judge(cycle) * 1.01);
+        Assert.Equal(6, CurrentCycle.HeatAmps(slow, time), 1e-3);
+        Assert.Equal(CurrentCycle.RootMeanSquare(fast), CurrentCycle.HeatAmps(fast, time), 0.02);
+        // 6 A on a fuse of 3 A is 200 %: it can open after 0.15 s, and it is open after 5 s.
+        FuseModel[] fuse = [Atof(3)];
+        Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.Refused], [FuseCheck.Peaks(fuse, [new(0.1, 6), new(9, 1)]), FuseCheck.Peaks(fuse, servo), FuseCheck.Peaks(fuse, slow)]);
+        // At 210 % the fuse can be as fast as at 350 %: 0.08 s. Above 600 %, nothing is certain.
+        Assert.Equal([Verdict.Depends, Verdict.Depends], [FuseCheck.Peaks(fuse, [new(0.1, 6.3)]), FuseCheck.Peaks(fuse, [new(0.05, 19)])]);
     }
 
     [Fact]
@@ -93,6 +154,10 @@ public class ProtectionTests
         Assert.Equal(160, pack.Low, 1e-9);
         Assert.Equal([Verdict.Good, Verdict.Depends, Verdict.Refused], [pack.Word(160), pack.Word(161), pack.Word(221)]);
         Assert.Equal([Verdict.Good, Verdict.Refused, Verdict.NotVerified], [Signals.HighLevel(3, 2.5, 0.5), Signals.HighLevel(3, 2.5, -0.6), Signals.HighLevel(null, 2.5, 0)]);
+        Assert.Equal(Verdict.Refused, Signals.LowLevel(0.5, 0.8, -0.4));
+        // 3.3 V on a pin that accepts 0 to 3.6 V: a minus that moves by 0.4 V breaks the highest limit, and 5 V with exchanged pins breaks the lowest one.
+        Assert.Equal([Verdict.Good, Verdict.Refused, Verdict.Refused, Verdict.NotVerified],
+            [Signals.PinVoltage(0.2, 3.3, 0, 3.6, 0.2), Signals.PinVoltage(0.5, 3.3, 0, 3.6, 0.4), Signals.PinVoltage(-5, 0, 0, 3.6, 0), Signals.PinVoltage(0, 3.3, null, 3.6, 0)]);
         Assert.Equal([Verdict.Good, Verdict.Good, Verdict.Good, Verdict.Refused], [Signals.Addresses([1, 2]), Signals.PullUp(1), Signals.PinCurrents([], null, null), Signals.PinCurrents([13], 12, 50)]);
     }
 
@@ -111,6 +176,8 @@ public class ProtectionTests
         Between(12, 42, Of([battery], [wire]));
         // A load at the battery takes 2 A of the empty battery: (6 - 2 * 0.2) / 0.5.
         Between(11.2, 42, Of([battery], [wire], new LoadRange(new Load(1, 0, LoadKind.Amps, 2))));
+        // A motor of 12 ohm there: V = 6 - 0.2 * (V / 0.3 + V / 12). It cannot send current back, so the highest current stays.
+        Between(6 / (1 + 0.2 / 0.3 + 0.2 / 12) / 0.3, 42, Of([battery], [wire], new LoadRange(new Load(1, 0, LoadKind.Ohm, 12))));
         // A constant power of 2 W at the battery takes its largest current at its lowest voltage, with the low resistance of the wire:
         // V = 6 - 0.2 * (V / 0.1 + 2 / V), so 3 V * V - 6 V + 0.4 = 0. The wire then has (6 - 0.2 * 2 / V) / 0.5.
         var volts = (6 + Math.Sqrt(36 - 4.8)) / 6;
@@ -154,6 +221,26 @@ public class ProtectionTests
         var amps = CircuitSolver.Solve(new(5, [new(1, 2, 0.2), new(3, 0, 0.3), new(2, 4, 0), new(4, 0, 0)], [new(1, 0, 8.4, 0.05)], [new(1, 3, LoadKind.Ohm, 1), new(2, 3, LoadKind.Ohm, 0.2)])).ConductorAmps[2]!.Value;
         Assert.True(amps > 8.4 / 0.25);
         Assert.True(new CircuitLines(lifted).ShortCircuit(2, 4, 0).Highest >= amps);
+        // A supply of 12 V that lowers its voltage at 6 to 7 A. Beside a motor of 12 ohm, 5 A are certain for the fault. Beside a card, nothing is certain.
+        SourceRange supply = new(1, 0, 12, 12, 0, 0, false, 6, 7);
+        Between(6, 7, Of([supply], [wire]));
+        Between(5, 7, Of([supply], [wire], new LoadRange(new Load(1, 0, LoadKind.Ohm, 12))));
+        Between(0, 7, Of([supply], [wire], new LoadRange(new Load(1, 0, LoadKind.Watts, 5))));
+        Between(0, 14, Of([supply, supply], [wire]));
+        // Below its limit, the supply is as a battery.
+        Between(40, 120, Of([supply with { LowLimitAmps = 121, HighLimitAmps = 130 }], [wire]));
+        // Two wires of 0.2 ohm to the load can touch anywhere: at their end 8.4 / 0.5, and at their start 8.4 / 0.1.
+        ConductorRange[] cable = [new(1, 2, 0.2, 0.2), new(3, 0, 0.2, 0.2)];
+        CircuitLines pair = new(new(4, cable, [battery], []));
+        Between(10, 16.8, pair.ShortCircuit(0, 2, 3));
+        Between(10, 84, pair.ShortCircuit(0, 2, 3, 0, 1));
+        // A card from the end of the plus wire to the battery: when the fault is at its end, the minus wire gives the card its voltage. Nearer, nothing is certain.
+        CircuitLines carded = new(new(4, cable, [battery], [new(new Load(2, 0, LoadKind.Watts, 0.5))]));
+        Assert.True(carded.ShortCircuit(1, 2, 3).Lowest > 9);
+        Assert.Equal(0, carded.ShortCircuit(1, 2, 3, 0, 1).Lowest);
+        // A motor that turns has 7.5 V and 0.1 ohm. When the pins of the battery touch, it sends 7.5 / 0.12 A back through its wire.
+        var generator = new CircuitLines(new(3, [new(1, 2, 0.02, 0.02)], [battery with { LowOhm = 0.16 }], [new(new Load(2, 0, LoadKind.Ohm, 0.1, 7.5))])).ShortCircuit(0, 1, 0);
+        Assert.True(generator.Highest >= 7.5 / 0.12);
         // The wire is outside of the fault, and it keeps its usual current.
         Assert.Equal(new(0, 2), new CircuitLines(new(4, [new(1, 2, 0.1, 0.1), new(1, 3, 0.1, 0.1)], [battery], [new(new Load(2, 0, LoadKind.Amps, 2))])).ShortCircuit(0, 3, 0));
     }
@@ -167,7 +254,7 @@ public class ProtectionTests
         Dictionary<string, object> results = [];
         void Heat(string item, WireKind wire, double amps, int together = 1, double air = 25, bool hasWord = true)
         {
-            var hot = WireHeat.Temperature(wire, amps, together, air, air);
+            var hot = WireHeat.Temperature(wire, amps, together, air, air)!.Value;
             results[$"{item}: low temperature"] = hot.Low!.Value;
             results[$"{item}: high temperature"] = hot.High is { } high ? high : "no limit";
             if (hasWord)
@@ -206,8 +293,6 @@ public class ProtectionTests
                     results[$"{amps} A fuse: current for the rating"] = thin / amps * 100;
                     if (amps != 5)
                         results[amps == 10 ? "10 A fuse: longest time, row below" : "2 A fuse: longest time"] = Atof(amps).LongestSeconds(thin);
-                    if (amps != 2)
-                        results[$"{amps} A fuse: time of the straight line"] = Atof(amps).StraightLineSeconds(thin);
                     results[amps == 2 ? "2 A fuse: word of this test" : $"{amps} A fuse: word"] = Burns([Atof(amps)], thin, thin, one => WireHeat.SecondsOfShortCircuit(Awg28.CoreMm2, one));
                 }
                 break;
@@ -246,15 +331,15 @@ public class ProtectionTests
                 double[] outputs = [12, 12, 12, 12, 12];
                 results["part 1: current of all pins"] = outputs.Sum();
                 results["part 1: word"] = Signals.PinCurrents(outputs, 12, 50);
-                results["part 2: word"] = Signals.PinVoltage(5, 3.6);
+                results["part 2: word"] = Signals.PinVoltage(0, 5, 0, 3.6, 0);
                 results["part 3: word"] = Signals.Addresses([0x36, 0x36]);
                 results["part 4: word"] = Signals.Addresses([1, 1, 1, 1]);
                 results["part 5: word"] = Signals.PullUp(0);
                 break;
             case "ELE-28":
                 CurrentPart[] cycle = [new(1, 6), new(9, 1)];
-                results["mean current, for the battery"] = Battery.Mean(cycle);
-                results["root mean square, for the heat"] = Battery.RootMeanSquare(cycle);
+                results["mean current, for the battery"] = CurrentCycle.Mean(cycle);
+                results["root mean square, for the heat"] = CurrentCycle.RootMeanSquare(cycle);
                 foreach (var amps in new[] { 0.6, 1.2 })
                 {
                     results[FormattableString.Invariant($"{amps} A: shortest time")] = Battery.Minutes(2.2, null, amps).Low;
@@ -273,7 +358,6 @@ public class ProtectionTests
                 results["fuse time at 35 A, 700 %"] = Atof(5).LongestSeconds(35);
                 results["wire time at 17.5 A"] = Seconds(17.5);
                 results["fuse time just below 17.5 A, row below"] = Atof(5).LongestSeconds(17.49);
-                results["fuse time at 17.5 A, straight line"] = Atof(5).StraightLineSeconds(17.5);
                 results["current above which the wire supports less than 5 s"] = Math.Sqrt(Seconds(1) / 5);
                 results["word"] = Burns([Atof(5)], 10, 35, Seconds);
                 break;

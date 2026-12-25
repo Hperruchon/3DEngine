@@ -2,8 +2,8 @@ using Design.Values;
 
 namespace Design.Electric;
 
-// One row of the time table of a fuse: from this part of its rating up to the next row, it opens in LongestSeconds at most.
-public readonly record struct FuseRow(double Percent, double LongestSeconds);
+// One row of the time table of a fuse. At this part of its rating it opens between the two times.
+public readonly record struct FuseRow(double Percent, double ShortestSeconds, double LongestSeconds);
 
 // The largest long current of the fuse in warm air, from its sheet.
 public readonly record struct FuseInAir(double Celsius, double Amps);
@@ -12,19 +12,13 @@ public readonly record struct FuseInAir(double Celsius, double Amps);
 public sealed record FuseModel(double Amps, double MostVolts, double BreakingAmps, IReadOnlyList<FuseRow> Rows, IReadOnlyList<FuseInAir> InAir)
 {
     // The time of the last row that the current reaches. Infinite: the fuse never opens.
-    public double LongestSeconds(double amps)
-        => Rows.LastOrDefault(row => CircuitChecks.AtMost(row.Percent, amps / Amps * 100), new(0, double.PositiveInfinity)).LongestSeconds;
+    public double LongestSeconds(double amps) => LastRow(amps)?.LongestSeconds ?? double.PositiveInfinity;
 
-    // The straight line between two rows. The curve of a fuse is below it.
-    public double StraightLineSeconds(double amps)
-    {
-        var (percent, seconds) = (amps / Amps * 100, LongestSeconds(amps));
-        var next = Rows.FirstOrDefault(row => !CircuitChecks.AtMost(row.Percent, percent));
-        if (next.Percent == 0 || double.IsInfinity(seconds))
-            return seconds;
-        var from = Rows.Last(row => CircuitChecks.AtMost(row.Percent, percent));
-        return seconds + (percent - from.Percent) / (next.Percent - from.Percent) * (next.LongestSeconds - seconds);
-    }
+    // Not more than the time of any fuse of this model: the shortest time of the first row above the current. 0 above the last row.
+    public double ShortestSeconds(double amps)
+        => LastRow(amps) is null ? double.PositiveInfinity : Rows.FirstOrDefault(row => CircuitChecks.AtMost(amps / Amps * 100, row.Percent)).ShortestSeconds;
+
+    private FuseRow? LastRow(double amps) => Rows.Where(row => CircuitChecks.AtMost(row.Percent, amps / Amps * 100)).Select(row => (FuseRow?)row).LastOrDefault();
 }
 
 // The six tests of a fuse (docs/design/sheets/electronique.md, section 4.7). A fuse protects the wire. It does not protect a plug, a motor or
@@ -37,6 +31,9 @@ public static class FuseCheck
 
     // At this part of its rating, the fuse can need 600 s to open.
     public const double LongOverload = 1.35;
+
+    // Up to this time, a wire in a short circuit keeps its heat.
+    private const double HeatStays = 5;
 
     // The air for which the rating is true.
     private const double SheetCelsius = 25;
@@ -70,36 +67,35 @@ public static class FuseCheck
             : !CircuitChecks.AtMost(amps, RefusedPart * colder.Amps) ? Verdict.Refused : Verdict.Depends;
     });
 
-    // Tests 3 and 4: a short circuit at an end of the wire gives a current from the lowest to the highest one, and the fuse must open before the
-    // wire is damaged. SupportsLong says if the wire supports a current with no limit of time.
+    // A peak of the normal current can open the fuse. "Good": each part is shorter than the shortest time. "Refused": one part is longer than the
+    // longest time.
+    public static Verdict Peaks(IReadOnlyList<FuseModel> models, IReadOnlyCollection<CurrentPart> cycle) => EachModel(models, fuse
+        => cycle.All(part => part.Seconds < fuse.ShortestSeconds(part.Amps)) ? Verdict.Good
+            : cycle.Any(part => part.Seconds > fuse.LongestSeconds(part.Amps)) ? Verdict.Refused : Verdict.Depends);
+
+    // Tests 3 and 4: a short circuit gives a current from the lowest to the highest one, and the fuse must open before the wire is damaged. "Good": it does
+    // for each current. "Refused": it does for none. SupportsLong says if the wire supports a current with no limit of time.
     public static Verdict ShortCircuit(IReadOnlyList<FuseModel> models, double lowestAmps, double highestAmps, Func<double, double> secondsOfWire, Func<double, Verdict> supportsLong)
-        => EachModel(models, fuse =>
+        => !CircuitChecks.AtMost(lowestAmps, highestAmps) ? throw new ArgumentException("The lowest current is above the highest one.") : EachModel(models, fuse =>
         {
-            var word = Verdict.Good;
+            var (isGood, isRefused) = (true, true);
             for (var i = -1; i < fuse.Rows.Count; i++)
             {
                 // Below the first row, the fuse never opens.
                 var from = Math.Max(lowestAmps, i < 0 ? 0 : fuse.Rows[i].Percent / 100 * fuse.Amps);
                 var next = i + 1 < fuse.Rows.Count ? fuse.Rows[i + 1].Percent / 100 * fuse.Amps : double.PositiveInfinity;
-                var to = Math.Min(highestAmps, next);
                 // A current that is equal to the next row belongs to it.
                 if (from > highestAmps || CircuitChecks.AtMost(next, from))
                     continue;
-                var seconds = i < 0 ? double.PositiveInfinity : fuse.Rows[i].LongestSeconds;
-                // The wire supports less time when the current is larger, so the end of the row decides.
-                if (secondsOfWire(to) >= seconds || supportsLong(to) == Verdict.Good)
-                    continue;
-                word = Verdict.Depends;
-                // A wire that is damaged before the straight line has no protection. Above 5 s, the wire loses heat, so its time alone proves nothing.
-                for (var step = 0; step <= 17; step++)
-                {
-                    var amps = from + (to - from) * step / 17;
-                    var ofWire = secondsOfWire(amps);
-                    if (ofWire < fuse.StraightLineSeconds(amps) && (ofWire <= 5 || supportsLong(amps) == Verdict.Refused))
-                        return Verdict.Refused;
-                }
+                // The wire supports less time when the current is larger, so the end of the interval decides for "good".
+                var to = Math.Min(highestAmps, next);
+                isGood &= secondsOfWire(to) >= (i < 0 ? double.PositiveInfinity : fuse.Rows[i].LongestSeconds) || supportsLong(to) == Verdict.Good;
+                // The time of the fuse is between the two rows. So only a wire that is damaged before the time of the next row has no protection, and the
+                // start of the interval decides. Above 5 s, the wire loses heat, so its time alone proves nothing.
+                var ofWire = secondsOfWire(from);
+                isRefused &= i + 1 < fuse.Rows.Count && ofWire < fuse.Rows[i + 1].LongestSeconds && (ofWire <= HeatStays || supportsLong(from) == Verdict.Refused);
             }
-            return word;
+            return isGood ? Verdict.Good : isRefused ? Verdict.Refused : Verdict.Depends;
         });
 
     // Test 5: the full voltage. Test 6: the largest current that a short circuit can give.
