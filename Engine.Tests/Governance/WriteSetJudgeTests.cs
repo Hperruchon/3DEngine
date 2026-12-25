@@ -180,10 +180,9 @@ public class WriteSetJudgeTests
     [Fact]
     public void A_Task_That_Is_Done_Before_And_After_The_Commit_Governs_Nothing()
     {
-        var file = TaskFile("TASK-0049");
-        var judge = new Judge(FakeGit(before: File.ReadAllText(file), after: File.ReadAllText(file)));
+        var judge = new Judge(FakeGit(before: DoneTask, after: DoneTask));
 
-        var problems = judge.Check("abc1234", [RepositoryFiles.Relative(file)], "TASK-0049");
+        var problems = judge.Check("abc1234", [DoneTaskPath], "TASK-0049");
 
         Assert.Contains("is Done before this commit and after it", Assert.Single(problems), StringComparison.Ordinal);
     }
@@ -191,20 +190,18 @@ public class WriteSetJudgeTests
     [Fact]
     public void A_Commit_Before_The_Rules_Of_TASK_0047_Keeps_The_Earlier_Rule()
     {
-        var file = TaskFile("TASK-0049");
-        var judge = new Judge(FakeGit(File.ReadAllText(file), File.ReadAllText(file), beforeTheRules: true));
+        var judge = new Judge(FakeGit(DoneTask, DoneTask, beforeTheRules: true));
 
-        Assert.Empty(judge.Check("abc1234", [RepositoryFiles.Relative(file)], "TASK-0049"));
+        Assert.Empty(judge.Check("abc1234", [DoneTaskPath], "TASK-0049"));
     }
 
     [Fact]
     public void A_Task_That_Closes_In_The_Commit_Governs_It()
     {
-        var file = TaskFile("TASK-0049");
-        var closed = File.ReadAllText(file);
+        var closed = DoneTask;
         var judge = new Judge(FakeGit(before: closed.Replace("status: Done", "status: Active"), after: closed));
 
-        Assert.Empty(judge.Check("abc1234", [RepositoryFiles.Relative(file), "eng/manifold-native/build.sh"], "TASK-0049"));
+        Assert.Empty(judge.Check("abc1234", [DoneTaskPath, "eng/manifold-native/build.sh"], "TASK-0049"));
     }
 
     [Fact]
@@ -225,7 +222,7 @@ public class WriteSetJudgeTests
         var judge = new Judge(FakeGit(null, null));
 
         var none = judge.Check("abc1234", ["docs/roadmap.md"], null);
-        var two = judge.Check("abc1234", [RepositoryFiles.Relative(TaskFile("TASK-0048")), RepositoryFiles.Relative(TaskFile("TASK-0049"))], null);
+        var two = judge.Check("abc1234", [OtherTaskPath, DoneTaskPath], null);
 
         Assert.Contains("names no task and touches no task file", Assert.Single(none), StringComparison.Ordinal);
         Assert.Contains("touches several task files and names none", Assert.Single(two), StringComparison.Ordinal);
@@ -237,18 +234,17 @@ public class WriteSetJudgeTests
     [Fact]
     public void A_Failed_Read_Of_The_Task_Before_The_Commit_Is_A_Failure()
     {
-        var file = TaskFile("TASK-0049");
-        var after = File.ReadAllText(file);
+        var after = DoneTask;
         Func<string[], string?> git = arguments => arguments switch
         {
             ["ls-tree", "-r", "-z", "--name-only", _, "--", "tasks"]
-                => string.Concat(RepositoryFiles.TaskFiles().Select(f => RepositoryFiles.Relative(f) + "\0")),
+                => $"{OtherTaskPath}\0{DoneTaskPath}\0",
             ["ls-tree", "-z", "--name-only", var tree, "--", _] when tree.EndsWith('^') => null,
             ["show", _] => after,
             _ => null,
         };
 
-        var problems = new Judge(git).Check("abc1234", [RepositoryFiles.Relative(file)], "TASK-0049");
+        var problems = new Judge(git).Check("abc1234", [DoneTaskPath], "TASK-0049");
 
         Assert.Contains("cannot read", Assert.Single(problems), StringComparison.Ordinal);
     }
@@ -370,18 +366,35 @@ public class WriteSetJudgeTests
         return process.ExitCode;
     }
 
-    private static string TaskFile(string id)
-        => RepositoryFiles.TaskFiles().Single(f => Path.GetFileName(f).StartsWith(id + "-", StringComparison.Ordinal));
+    // The two task files of the fake commit. Until TASK-0653 these tests read two real task files, which a cleaning removes.
+    private const string OtherTaskPath = "tasks/TASK-0048-other.md";
+
+    private const string DoneTaskPath = "tasks/TASK-0049-example.md";
+
+    private const string DoneTask = """
+        ---
+        id: 0049
+        title: An example
+        status: Done
+        writes:
+          create:
+            - tasks/TASK-0049-example.md
+          modify:
+            - eng/manifold-native/**
+        ---
+
+        # TASK-0049
+        """;
 
     // A git that answers the three questions of the judge: which task files the
-    // commit holds (the files of the working tree), is the commit before the
+    // commit holds (the two files above), is the commit before the
     // rules of TASK-0047, and what is the task file after and before the commit.
     // Each other question gets no answer.
     private static Func<string[], string?> FakeGit(string? before, string? after, bool beforeTheRules = false)
         => arguments => arguments switch
         {
             ["ls-tree", "-r", "-z", "--name-only", _, "--", "tasks"]
-                => string.Concat(RepositoryFiles.TaskFiles().Select(f => RepositoryFiles.Relative(f) + "\0")),
+                => $"{OtherTaskPath}\0{DoneTaskPath}\0",
             ["ls-tree", "-z", "--name-only", var tree, "--", var path]
                 => (tree.EndsWith('^') ? before : after) is null ? string.Empty : path + "\0",
             ["merge-base", "--is-ancestor", _, Judge.CommitRulesFrom] => beforeTheRules ? string.Empty : null,

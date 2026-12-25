@@ -1011,6 +1011,8 @@ The owner said on 2026-12-24 that the old documents leave. The app does not chan
 
 The section "History of the order" of the roadmap stays: the row does not name it.
 
+The tests of the judge (`WriteSetJudgeTests`) read two old task files. They now hold their own example.
+
 A review by another agent found 2 medium and 4 low findings. ADR-0157 pointed to a proposal for its criteria C1 to C11, and it now holds
 them. The other findings are corrected.
 

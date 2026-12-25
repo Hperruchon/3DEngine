@@ -42,6 +42,7 @@ writes:
     - Engine.Tests/Governance/ObjectiveReferenceGateTests.cs
     - Engine.Tests/Governance/TaskGovernanceGateTests.cs
     - Engine.Tests/Governance/WriteSetGateTests.cs
+    - Engine.Tests/Governance/WriteSetJudgeTests.cs
     - eng/test-floor.txt
   forbid:
     - docs/CHARTER.md
@@ -100,3 +101,4 @@ that depends on no task, a task with no front matter, a citation of an objective
 - 2026-12-25: the task is open.
 - 2026-12-25: the old files left, the gates and the citations agree.
 - 2026-12-25: the findings of the review are corrected.
+- 2026-12-25: six tests of the judge read two old task files. They now hold their own example, and a planted fault in the judge makes one fail.
