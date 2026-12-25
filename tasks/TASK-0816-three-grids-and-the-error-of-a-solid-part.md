@@ -1,7 +1,7 @@
 ---
 id: 0816
 title: Three grids of a solid part give the error of its movement, or a reason
-status: Active
+status: Done
 phase: S8.3
 opened: 2026-12-25
 depends-on: [0814]
@@ -60,9 +60,9 @@ Out: the error of a stress and the rule of 20 % (S8.6), the choice of the first 
 
 ## Acceptance criteria
 
-- [ ] Two grids of the case 36 pass in the pipeline, and each grid passes in `eng/long-cases`. The error holds the movement with no grid error.
-- [ ] Grids that do not halve each brick, steps that grow, an order that is not credible, and a fault of one grid each give a reason and no number.
-- [ ] Planted faults each make a test fail.
+- [x] Two grids of the case 36 pass in the pipeline, and each grid passes in `eng/long-cases`. The error holds the movement with no grid error.
+- [x] Grids that do not halve each brick, steps that grow, an order that is not credible, and a fault of one grid each give a reason and no number.
+- [x] Planted faults each make a test fail.
 
 ## Progress
 
@@ -76,8 +76,12 @@ Out: the error of a stress and the rule of 20 % (S8.6), the choice of the first 
 
 ## Outcome
 
-Status: Active.
+Status: Done · the commit that closes this task · v0.732
 
 ## Method
 
-Not closed yet.
+Self-review: another agent read the calculation two times. It judged the error with a fourth grid and with its own solver. The first look found two high faults
+and one low one: an error that was too small for a part that partly lifts from its support, and for a support that ends near a line, and places that were
+not compared face by face. The second look read the correction, closed the three, and found two low ones, which are corrected in the texts.
+- SOL-36 with all its grids ran on the code of the correction, in `eng/long-cases`. After it, only comments, texts and documents of this task changed.
+- Not verified: an outside program (row S8.13), and the other systems before the run of GitHub on `main`.

@@ -956,3 +956,20 @@ Proofs, on Windows only. Two tests compare the result with a second way. Five pl
 hand, agreed, and accepts ADR-0617. Its three medium and two low findings are corrected. No agent read the correction. Nobody opened the STEP, STL or 3MF file of a copy.
 
 New tests: 25. New diagnostic codes: three. Open entries: R-0116. Open findings: none.
+
+## v0.732 — A solid part has the error of its movement, from three grids (S8.3, TASK-0816)
+
+`Design.Mechanics/Solid/GridStudy.cs` answers one question on three grids. It gives the movement of the finest one and its error, or one reason and no number.
+`Grid.Halved` cuts each brick in two. Three new reasons have a text in both languages: the grids are not one part, the grids do not
+settle, and the part lifts from a piece of its support.
+
+- **Decision (ADR-0404):** the error is about three times the last step. The rule of the sheet was too small for about one random plane part in thirteen.
+- **Case SOL-36:** box 1 moves 0.2148 mm with an error of 0.0223 mm. Two grids run in the pipeline, and all of them in `eng/long-cases` (30 s, 13 GB of memory).
+- **Judge:** two finer grids. 5 of 2402 and 1 of 3091 plane answers had an error that was too small, the worst one by a factor of 2.9. On 200 random solid
+  parts, 126 had an answer and no error was too small.
+- **Review:** two high findings and three low ones, all corrected. The error was too small for a part that partly lifts from its support, and a support that
+  ended near a line was read at the wrong place. Both give a reason now. A second look closed them.
+
+What stays: the error is an estimate and not a proof. Only 27 of 1105 random laid parts have an error now. The grid does not see a small gap in a support.
+No program uses this yet: row S8.10 does. No outside program checked the error, and it ran on Windows only.
+New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none in this row.
