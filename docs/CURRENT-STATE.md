@@ -20166,3 +20166,23 @@ A review by another agent found no wrong number, 2 medium and 2 low findings. Al
 
 New tests: 0. The test list holds 4376 (2731 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. Run 51704032180 of `e4ded768` on main waits for a machine.
+
+## v0.643 — The test of the emulator waits before Back, so Android does not lose the key (P0.283, TASK-1601)
+
+Run 51438539407 failed at attempt 1 on the emulator: "after the picker: the engine drew no frame in 60 seconds" (entry v0.624). The
+fault was in the test, not in the program. The picker is the activity in front some seconds before its window takes the keys. The
+script pressed Back in that time, and Android lost the key. The picker stayed in front, and no engine came.
+
+- `eng/android/picker-loop.sh` repeats the start, the picker and Back. Run 51703982982 ran it on the emulator of the pipeline.
+- With Back as soon as the picker is in front: 19 of 20 starts gave a new engine, and 1 failed as the old run did. The log of that start
+  says "Dropping KEY event because there is no focused window".
+- With Back after the stop of the activity: 20 of 20 starts gave a new engine. The smoke test after them passed too.
+- The smoke test now waits for the stop of the activity before Back. Android stops the program after the picker is drawn.
+- A failure of the life cycle also gives the activity in front and the life cycle of SDL.
+
+The log of run 51438539407 needs a sign-in, and nobody read it. Its public lines agree with this cause and do not prove it. In the bad run
+of the loop, a second Back after 20 seconds did not bring the program back, and the cause of that is not known. No program changes.
+
+New tests: 1. The test list holds 4377 (2732 in `Engine.Tests`). Two planted faults of two made it fail. A review by another agent of this
+row and of S6.0 found 2 high, 2 medium and 4 low findings. Each one is corrected. Open entries: 3 of 15. New diagnostic codes: 0. Open
+findings: 0 critical, 0 high, 0 medium and 2 low. Run 51686681385 of `c3914885` on main passed.
