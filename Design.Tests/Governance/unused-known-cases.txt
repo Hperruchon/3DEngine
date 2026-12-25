@@ -33,7 +33,6 @@ Design.Core.Proposing.Proposals.Behind
 Design.Core.Proposing.Proposals.KeptPreviews
 Design.Core.Proposing.Proposals.Stopped
 Design.Core.Proposing.Proposals.WaitersOf(System.Guid)
-Design.Core.Queries.NearestPoints.WorkCount.Over
 Design.Core.QueryRegistry.Registered
 Design.Core.Replay.Checked(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Contracts.Geometry.BackendIdentity)
 Design.Core.Replay.ReplayLog(System.Collections.Generic.IEnumerable<Design.Contracts.LogEntry>, Design.Core.CommandRegistry, Design.Contracts.Geometry.IGeometryBackend, System.Threading.CancellationToken)
@@ -183,6 +182,3 @@ Design.Values.FitTable.WideDeviations : used by row B1.2
 Design.Values.LowHigh : used by row B1.2
 Design.Values.SineCosine : used by row B5.6
 Design.Values.Units : used by row B2.1
-Design.Values.ValueState : used by row B1.2
-Design.Values.Verdict : used by row B1.2
-Design.Values.Verdicts : used by row B1.2

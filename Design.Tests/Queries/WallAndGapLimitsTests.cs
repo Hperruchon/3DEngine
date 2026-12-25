@@ -9,9 +9,9 @@ using Design.Tests.Geometry;
 
 namespace Design.Tests.Queries;
 
-// Row K30b (TASK-0568): the limits of the print measures (ADR-0252). ADR-0252 names this file in enforced-by. Each expected wall
-// and gap comes from the faces of boxes placed by hand, as in CheckPrintMeasuresTests.
-public sealed class CheckPrintLimitsTests
+// Row K30b (TASK-0568): the limits of the walls and gaps (ADR-0252). ADR-0252 names this file in enforced-by. Each expected wall
+// and gap comes from the faces of boxes placed by hand, as in CheckWallsAndGapsTests.
+public sealed class WallAndGapLimitsTests
 {
     private static async Task<CommandResult> Applied(DocumentSession session, Command command)
     {
@@ -48,9 +48,9 @@ public sealed class CheckPrintLimitsTests
             Status = RequirementRecord.Estimated,
         }), "requirementId");
 
-    private static async Task<PrintMeasuresInfo> Measures(DocumentSession session, Guid? wall = null, Guid? gap = null)
+    private static async Task<WallsAndGapsInfo> Measures(DocumentSession session, Guid? wall = null, Guid? gap = null)
     {
-        var result = await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { WallRequirementId = wall, GapRequirementId = gap });
+        var result = await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { WallRequirementId = wall, GapRequirementId = gap });
         Assert.True(result.Error is null, $"{result.Error?.Code} {result.Error?.Message}");
         return result.Result!;
     }
@@ -104,6 +104,28 @@ public sealed class CheckPrintLimitsTests
         Assert.All(both.Limits[0].Items, wall => Assert.Equal(LimitCheck.Fail, wall.Outcome));
     }
 
+    // ADR-0299 item 1: two boxes that touch and one that is 3 from them. The smallest gap passes, and the contact leaves the check undecided.
+    // An overlap fails, until the Document declares it. The planted error, a contact with no item, gives a pass.
+    [NativeManifoldFact]
+    public async Task A_Contact_Does_Not_Pass_And_An_Overlap_Fails()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(DesignHosting.CreateDefault(backend));
+        var a = await Box(session, 10, 10, 10);
+        var b = await Box(session, 10, 10, 10, 10, 0, 0);
+        await Box(session, 10, 10, 10, 23, 0, 0);
+        var limit = await Requirement(session, 2);
+
+        var touch = Assert.Single((await Measures(session, gap: limit)).Limits);
+        Assert.Equal([LimitCheck.Pass, LimitCheck.Undecided], touch.Items.Select(item => item.Outcome));
+        Assert.Equal((LimitCheck.Undecided, a, (Guid?)b, (double?)0), (touch.Outcome, touch.Items[1].BodyId, touch.Items[1].BodyIdB, touch.Items[1].Value));
+
+        var c = await Box(session, 10, 10, 10, 0, 9, 0);
+        Assert.Equal(LimitCheck.Fail, Assert.Single((await Measures(session, gap: limit)).Limits).Outcome);
+        await Applied(session, new AddIntendedContactCommand { BodyIdA = a, BodyIdB = c, Note = "A hook." });
+        Assert.DoesNotContain(Assert.Single((await Measures(session, gap: limit)).Limits).Items, item => item.BodyId == a && item.Outcome == LimitCheck.Fail);
+    }
+
     // Item 4: one body has no gap, so the gap check has no item and passes. A query with no requirement gives no check.
     [NativeManifoldFact]
     public async Task No_Gap_Passes_And_No_Requirement_Gives_No_Check()
@@ -130,7 +152,7 @@ public sealed class CheckPrintLimitsTests
         var none = await Requirement(session, null);
 
         async Task<string?> Code(Guid? wall, Guid? gap)
-            => (await session.Query<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { WallRequirementId = wall, GapRequirementId = gap })).Error?.Code;
+            => (await session.Query<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { WallRequirementId = wall, GapRequirementId = gap })).Error?.Code;
 
         Assert.Equal(DiagnosticCodes.RequirementNotFound, await Code(Guid.NewGuid(), null));
         Assert.Equal(DiagnosticCodes.CheckLimitInvalid, await Code(mass, null));
@@ -145,9 +167,9 @@ public sealed class CheckPrintLimitsTests
         var body = Guid.NewGuid();
         WallMeasure Wall(double? thickness, bool complete) => new(body, thickness, null, null, complete, false);
 
-        Assert.Equal(LimitCheck.Fail, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(1, false), 2));
-        Assert.Equal(LimitCheck.Undecided, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(3, false), 2));
-        Assert.Equal(LimitCheck.Pass, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(3, true), 2));
-        Assert.Equal(LimitCheck.Pass, CheckPrintMeasuresQueryHandler.WallOutcome(Wall(null, true), 2));
+        Assert.Equal(LimitCheck.Fail, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(1, false), 2));
+        Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, false), 2));
+        Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, true), 2));
+        Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, true), 2));
     }
 }

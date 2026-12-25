@@ -69,7 +69,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
         intended.UnionWith(Commands.ContactResults.Pairs(document, ids));
 
         // ADR-0253 item 1 (row P13b, TASK-0569): the requirement of the rule of a gap, checked before the geometry.
-        var (gapRule, ruleError) = CheckPrintMeasuresQueryHandler.LimitOf(document, check.GapRequirementId, "gapRequirementId");
+        var (gapRule, ruleError) = CheckWallsAndGapsQueryHandler.LimitOf(document, check.GapRequirementId, "gapRequirementId");
         if (ruleError is not null)
             return Refused(ruleError);
 
@@ -139,7 +139,7 @@ public sealed class CheckInterferenceQueryHandler : IQueryHandler, ISplitQueryHa
 
         // ADR-0253 items 2 and 3: each pair that is Apart, against the value of the requirement.
         var gaps = gapRule is { } rule
-            ? CheckPrintMeasuresQueryHandler.Verdict(rule.Id, LimitCheck.Gap, rule.Limit, [.. pairs
+            ? CheckWallsAndGapsQueryHandler.Verdict(rule.Id, LimitCheck.Gap, rule.Limit, [.. pairs
                 .Where(pair => pair.Class == PairClass.Apart)
                 .Select(pair => new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair.Gap < rule.Limit ? LimitCheck.Fail : LimitCheck.Pass, pair.MeshOnly))])
             : null;

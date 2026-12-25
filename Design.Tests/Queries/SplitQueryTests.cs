@@ -20,7 +20,7 @@ public sealed class SplitQueryTests
     public static TheoryData<Type> LongChecks => new()
     {
         typeof(CheckInterferenceQueryHandler),
-        typeof(CheckPrintMeasuresQueryHandler),
+        typeof(CheckWallsAndGapsQueryHandler),
         typeof(CheckTravelQueryHandler),
         typeof(CheckPosesQueryHandler),
     };

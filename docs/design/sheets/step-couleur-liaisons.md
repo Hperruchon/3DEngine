@@ -522,7 +522,7 @@ Assistant\: same commands. The guide `docs/guides/agent-loop.md` gets the two ki
 
 # 4. EFFECTS ON THE REST
 
-- `CheckInterference`, `CheckPrintMeasures`, sheets and STL export: no change for colours and joints. For a STEP solid: as an own body. For an incomplete one: as an STL mesh.
+- `CheckInterference`, `CheckWallsAndGaps`, sheets and STL export: no change for colours and joints. For a STEP solid: as an own body. For an incomplete one: as an STL mesh.
 - 30 places treat a mesh body apart at d617d28f [REPO]. 23 test the kind: 16 in `Design.Core` (for example `Commands/BooleanStep.cs:33`, `Queries/CheckInterferenceQueryHandler.cs:414`, `Export/StepExport.cs:39`) and 7 in the app. 6 name `ImportStlCommand` (`FeatureList.cs`, `Regeneration.cs` three times, `KernelProjection.cs:656`, `DatumResolver.cs`). One is `Client.App/HistorySteps.cs:113`. Each one must say if it takes a STEP solid. B19.5 makes the list again as a test.
 - A project with STEP parts needs its assets. On another device: the ZIP of B11.21. Without it: `E-STEP-ASSET` and « Il manque le fichier d'origine de {pièce} ».
 - The probe `CrossPlatformProbe.cs` changes only in rows that `order.md` permits: one STEP shape, one ball, one turning slide.

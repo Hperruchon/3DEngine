@@ -9,13 +9,13 @@ superseded-by: []
 amends: ['0250']
 amended-by: []
 affects:
-  - Design.Core/Queries/CheckPrintMeasuresQuery.cs
-  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/DiagnosticCodes.cs
   - Design.Api.Http/Endpoints/SchemaDiagnosticsEndpoint.cs
-  - Design.Tests/Queries/CheckPrintLimitsTests.cs
-enforced-by: Design.Tests/Queries/CheckPrintLimitsTests.cs
+  - Design.Tests/Queries/WallAndGapLimitsTests.cs
+enforced-by: Design.Tests/Queries/WallAndGapLimitsTests.cs
 notes: Row K30b, TASK-0568. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here.
 ---
 
@@ -38,7 +38,7 @@ for each choice below and records the other options.
 
 ## Decision
 
-1. **The query names the requirement (choice C1, option A).** `CheckPrintMeasures` takes two more parameters, each optional:
+1. **The query names the requirement (choice C1, option A).** `CheckWallsAndGaps` takes two more parameters, each optional:
    `wallRequirementId`, the requirement whose value is the least thickness of each wall, and `gapRequirementId`, the
    requirement whose value is the least gap between two bodies. The record of a requirement does not change, so
    `Design.Contracts` and each saved Document do not change. A query without the two parameters gives the answer of ADR-0250.

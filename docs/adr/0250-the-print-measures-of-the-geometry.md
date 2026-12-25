@@ -9,11 +9,11 @@ superseded-by: []
 amends: []
 amended-by: ['0252']
 affects:
-  - Design.Core/Queries/CheckPrintMeasuresQuery.cs
-  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckWallsAndGapsQuery.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Core/Hosting/HandlerCatalog.cs
-  - Design.Tests/Queries/CheckPrintMeasuresTests.cs
-enforced-by: Design.Tests/Queries/CheckPrintMeasuresTests.cs
+  - Design.Tests/Queries/CheckWallsAndGapsTests.cs
+enforced-by: Design.Tests/Queries/CheckWallsAndGapsTests.cs
 notes: Row K30a, TASK-0565. The owner ordered autonomous work on 2026-12-18; the session took the recommended option for each choice and records the options here.
 ---
 
@@ -37,7 +37,7 @@ for each choice below and records the other options.
 
 ## Decision
 
-1. **One query (choice C1, option A).** The query `CheckPrintMeasures` gives the two measures in one answer. It reads the
+1. **One query (choice C1, option A).** The query `CheckWallsAndGaps` gives the two measures in one answer. It reads the
    Document and writes nothing to the log. It is a query of `Design.Core`, as `CheckInterference` is, so `Design.Contracts` does
    not change.
 2. **The bodies.** The parameter `bodyIds` is a text of identifiers separated by commas, one or more, each once. With no value the

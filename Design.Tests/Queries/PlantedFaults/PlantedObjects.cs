@@ -115,6 +115,13 @@ internal sealed class PlantedObjects : IDisposable
         return await Joined(box, near, far);
     }
 
+    // The two arms of the catch and the finger notch, cut from the lid of box 1 (section 3.2).
+    public async Task<Guid> Catches(Guid lid)
+        => await Cut(lid,
+            await Block(0, 58.6, 7.365, 8.965, 30, 40), await Bar(5.6, 58.6, 10.165, 30, 40), await Block(3.6, 6.8, 0, 3.165, 30, 40),
+            await Block(0, 58.6, 57.435, 59.035, 30, 40), await Bar(5.6, 58.6, 56.235, 30, 40), await Block(3.6, 6.8, 63.235, 70, 30, 40),
+            await Block(80, 90, 23.2, 43.2, 34, 40));
+
     // A screw M5 with a socket head (8.5 wide, 5 high) on the face z = 5 of a plate of 40 x 40 x 10 about the origin, in a
     // hole of 5.5 through the plate. The axis is the z axis, and the screw goes down.
     public async Task<(Guid Plate, Guid Screw)> Screwed(double length)
@@ -131,10 +138,10 @@ internal sealed class PlantedObjects : IDisposable
     // A block of 40 x 40 under the screw, from z0 to z1, with a tapped hole of 4.2 through it.
     public async Task<Guid> Tapped(double z0, double z1) => await Cut(await Block(-20, 20, -20, 20, z0, z1), await Bar(4.2, 0, 0, z0 - 1, z1 + 1));
 
-    // The print measures of each body, with a least wall of 1.2 and a least gap of 0.07 on each side of a lid (section 4.2).
-    public async Task<(LimitCheck Wall, LimitCheck Gap, PrintMeasuresInfo Info)> Measures()
+    // The walls and gaps of each body, with a least wall of 1.2 and a least gap of 0.07 on each side of a lid (section 4.2).
+    public async Task<(LimitCheck Wall, LimitCheck Gap, WallsAndGapsInfo Info)> Measures()
     {
-        var info = await Asked<PrintMeasuresInfo>(new CheckPrintMeasuresQuery { WallRequirementId = await Limit(1.2), GapRequirementId = await Limit(0.07) });
+        var info = await Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { WallRequirementId = await Limit(1.2), GapRequirementId = await Limit(0.07) });
         return (info.Limits[0], info.Limits[1], info);
     }
 

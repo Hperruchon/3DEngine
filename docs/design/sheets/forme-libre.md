@@ -207,7 +207,7 @@ Rule W replaces item 3 of ADR-0250 for each body made of facets, and for an impo
 A segment from a on piece P to b on piece Q is a wall when it starts into the matter, ends from the matter, crosses no other piece, and one of these is true:
 
 1. **Facing each other.** `nP · nQ < −0.70711`: the two faces make an angle below 45°.
-2. **Nearest place.** Each piece that touches a has its nearest point to b at a, within 1e-9 mm. The same is true for b. Which point to test, and which pair is never split: `registry.md` 6, `CheckPrintMeasures`, clause (2).
+2. **Nearest place.** Each piece that touches a has its nearest point to b at a, within 1e-9 mm. The same is true for b. Which point to test, and which pair is never split: `registry.md` 6, `CheckWallsAndGaps`, clause (2).
 
 Value:
 
@@ -335,7 +335,7 @@ Only inputs are saved. Each step has a command to set it and one to remove it. U
 - An instance and each copy of a pattern follow the freed source. MakeIndependent freezes the cage too.
 - The Document gets `FreeFormRecord {FeatureId, StartCells, Offsets, Creases, Keep, Deforms}`. BodyRecord gets an optional `SurfaceForm` with the value null or "facets". The owner allowed new optional data (71 A) with two conditions: all test projects open with the same drawing, and another agent reviews the change.
 - New backend capability: `IProvenanceOps.Trace(handle)` gives positions, indices, and for each triangle the source and the face.
-- New queries: GetCage, GetUnfreedZones. CheckPrintMeasures gives basis "Bounds" for these bodies. GetFaces gives the exact faces and one face "free".
+- New queries: GetCage, GetUnfreedZones. CheckWallsAndGaps gives basis "Bounds" for these bodies. GetFaces gives the exact faces and one face "free".
 - New codes, in docs/diagnostics.md: E-CAGE-INVALID, E-CAGE-ITEM-NOT-FOUND, E-CAGE-LIMIT, E-FREE-UNSUPPORTED, W-FREE-FACE-GONE, E-MESH-REPAIR-FAILED, E-FACETEXT-GLYPH-MISSING, E-FACETEXT-TOO-CURVED, E-EXPORT-FACET-LIMIT.
 - Four decision records: D1 free form with exact zones last; D2 wall and gap on facets; D3 repair and cut of a mesh; D4 text, patterns and bends. Take the next free number at the start of the task.
 
@@ -498,7 +498,7 @@ Milestone 10 waits for boxes stop 2 (row B8.2). It waits for no print (Q78). Mil
 3. 3. Smooth surface. New folder Design.Core/FreeForm: Cage, CageRefiner, CageLimit, CageDeviation, rule R1. Done when C1 to C6 and the factor table for 3 to 24 edges pass.
 4. 4. Free, pull and crease. Files: Design.Core/Commands (FreeBase, UnfreeBase, MoveCagePoints, SetCageCrease), Hosting/HandlerCatalog.cs, Features (FeatureList, Regeneration, KernelProjection), Document/BodyRecord, Persistence, docs/diagnostics.md. Needs 3. Done when C3, C7, C15, C31, C32, C35 pass and all test projects open with the same drawing.
 5. 5. Exact zones last. New MixedShape in Design.Core/FreeForm; BooleanStep, the handlers of Subtract, Union and Hole; KeepMatter; GetUnfreedZones; crossing test. Needs 1 and 4. Done when C8, C12, C13, C14, C16, C33 pass.
-6. 6. Walls, gap and mass, decision D2. Files: Design.Core/Queries (CheckPrintMeasures, CheckInterference, NearestPoints, GetMassProperties, CutMass, GetFaces, GetFaceAt, MeasureTarget). Needs 5, and the limit record of milestone 7 or test data. Done when C9 to C12, C17, C18, C29, C30 pass and no planted fault gets bon. Packages 1 to 6 need no window.
+6. 6. Walls, gap and mass, decision D2. Files: Design.Core/Queries (CheckWallsAndGaps, CheckInterference, NearestPoints, GetMassProperties, CutMass, GetFaces, GetFaceAt, MeasureTarget). Needs 5, and the limit record of milestone 7 or test data. Done when C9 to C12, C17, C18, C29, C30 pass and no planted fault gets bon. Packages 1 to 6 need no window.
 7. 7. PC tool. Files: Client.App/Ui (WindowUi.Ring, Command, Card, Overlay, new WindowUi.Cage), new CageDrag, SceneRenderer, SessionBodies; Client.Core input, gizmo and picking; the language file. Needs 6. The owner accepted the mock-up on 2026-12-24 (Q80). Done when a scripted run frees, pulls, types a value, reads the card, docks it and undoes.
 8. 8. Phone tool. Files: PhoneMeasure.cs, WindowUi.Pad, IntentMachine.cs (mode Cage), docs/android-test-sheet.md. Needs 7. Done when the same run passes by adb with screenshots, and the time of one release is written down.
 9. 9. Export. Files: Design.Core/Export (StepExport, StepRings, StlExport), eng/step-reader, one ADR (amends ADR-0070 item 3). Needs 6. Done when C19 passes.

@@ -59,7 +59,7 @@ The value of the sheet is not on the safe side. No size of a front tongue gives 
 
 **Another false sentence:** "Ces chiffres sont le pire cas, sans rien savoir de ton impression." The sheet lets the bump and the thickness change by IT14, but it keeps the play at 0.06 to 0.18.
 
-**Another defect of form 3.** Its chamfer leaves a lip 0.6 wide and its crest is 0.4 wide between two opposite faces. The present wall check (ADR-0250 item 3, `CheckPrintMeasuresQueryHandler.cs`, two faces are opposite when the dot product is below zero) would refuse box 1 itself.
+**Another defect of form 3.** Its chamfer leaves a lip 0.6 wide and its crest is 0.4 wide between two opposite faces. The present wall check (ADR-0250 item 3, `CheckWallsAndGapsQueryHandler.cs`, two faces are opposite when the dot product is below zero) would refuse box 1 itself.
 
 **The front tongue is not lost.** It can come back as a variant after the level "whole solid part", with a contact on one side. Until then the app answers "pas vérifié" for it. Cases 26 and 27 of `resistance` stay as tests of the program ("plate glued on a strip"). They are not the support of the lid.
 

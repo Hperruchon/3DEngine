@@ -13,7 +13,7 @@ affects:
   - Design.Core/QueryBus.cs
   - Design.Core/Queries/ISplitQueryHandler.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
-  - Design.Core/Queries/CheckPrintMeasuresQueryHandler.cs
+  - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
   - Design.Core/Queries/CheckTravelQueryHandler.cs
   - Design.Core/Queries/CheckPosesQueryHandler.cs
   - Design.Core/Commands/JointTree.cs
@@ -28,8 +28,8 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 `DocumentSession.Query` holds the serial section of the session while the handler of the query runs. The checks
-`CheckInterference`, `CheckPrintMeasures`, `CheckTravel` and `CheckPoses` can take many seconds: on the lamp support case
-`CheckPrintMeasures` took about 34 seconds (finding E275 of the codebase review of 2026-12-18). Each command of the person
+`CheckInterference`, `CheckWallsAndGaps`, `CheckTravel` and `CheckPoses` can take many seconds: on the lamp support case
+`CheckWallsAndGaps` took about 34 seconds (finding E275 of the codebase review of 2026-12-18). Each command of the person
 waits for that time. On the desktop the query of an agent goes to its fork (ADR-0223), but a query from the program
 `design-api-http`, from the command line or from the person holds the one session.
 

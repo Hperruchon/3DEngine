@@ -86,7 +86,7 @@ A6. HOW THE APP FINDS LENGTH, WIDTH AND THICKNESS
    - Compute area, center, second moments and farthest fibre from the segments. Use + - x / and sqrt only.
    - The root is the first section whose area is twice the last one, or the held face.
    - Bend = sum of M m / (E I) plus V v / (G x shear area). This covers a taper, a T and a tube. The shear area of a rectangle is A / 1.2. A T or a tube has less: S4.1 calculates it. A neck between two planes is not in the sum: S4.1 looks for it.
-3. Automatic list: pairs of parallel opposite faces with material between them. One held edge = tongue. Two opposite = bridge. Three = wall of an open box. Four = panel. CheckPrintMeasures gives only the thinnest wall of a body: use it as a test of this list.
+3. Automatic list: pairs of parallel opposite faces with material between them. One held edge = tongue. Two opposite = bridge. Three = wall of an open box. Four = panel. CheckWallsAndGaps gives only the thinnest wall of a body: use it as a test of this list.
 
 A7. LIMITS
 - L/h at least 5: bar with its shear part. 3 to 5: same, with "large marge". Below 3: "pas vérifié", propose level 5.

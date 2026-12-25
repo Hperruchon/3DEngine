@@ -393,7 +393,7 @@ Correction of `annex.md`: "257 mm is refused on 256" is true only if the width i
 
 ## 7.7 Walls and surfaces in the air
 
-- Walls: `CheckPrintMeasures` with `minWall`. The typed limit of a requirement wins.
+- Walls: `CheckWallsAndGaps` with `minWall`. The typed limit of a requirement wins.
 - If the check is not complete: pas vérifié.
 - If it finds no opposite side (thickness `null`): pas vérifié. B1.5 already gives this word in the query. `CheckMaking` repeats it.
 - Surface in the air (information only): n . b < 0 and 2 x (n . b)² > n . n, and not on the plate. This is the 45 degree rule with no angle. n is the normal of the face, b is the direction away from the plate. B7.2 makes this function in `Design.Making`, because the line of the lip needs it (7.5).
@@ -671,7 +671,7 @@ The new charter is in force since v0.623 (his answer to Q72). It has no list of 
 - The factor k: nine values and the NIST example 2.217 found again.
 - The class widths IT6 to IT14 up to 500 mm (117 values): the draft table is equal to the Wikipedia table. Since then the 117 values were read in the standard (`faits-a-confirmer` 2.1).
 - The catch: the first form (one tongue) was calculated here, then replaced. The numbers of the two side arms were calculated again on 2026-12-24 by another program, with the low stiffness 893 MPa.
-- Repository read only, main at v0.622, nothing changed: Hole and its places, SetBoxSize, InstanceFollow, CommandBus (follow step), RecordingBackend, GeometryKeys, ISolidMeshOps, Tessellate, StlExport, StepExport, CheckPrintMeasures line 176, BodyRecord, IntendedContactRecord, the diagnostic codes, the PNG writer, the file dialogs, the phone files.
+- Repository read only, main at v0.622, nothing changed: Hole and its places, SetBoxSize, InstanceFollow, CommandBus (follow step), RecordingBackend, GeometryKeys, ISolidMeshOps, Tessellate, StlExport, StepExport, CheckWallsAndGaps line 176, BodyRecord, IntendedContactRecord, the diagnostic codes, the PNG writer, the file dialogs, the phone files.
 - The new code families E-REPEAT, E-MIRROR, E-DATA and E-MAKING are free in docs/diagnostics.md. E-SHEET is taken by the drawing sheets.
 - The installed window library gives its version as 3.5.0 in the Windows and Android files. The source found gives 3.6.0 for the folder dialog of Android.
 - Machine profiles read: P1S plate corner 18 x 28, A1 mini 180 x 180 x 180, MK4 250 x 210 with no closed corner.
