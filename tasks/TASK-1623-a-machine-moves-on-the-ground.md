@@ -86,6 +86,12 @@ verified".
   - Low: the speed of the whole machine hid the error of the energy. Now the margin uses the motion without that speed.
 - 2026-12-25: 12 more planted errors, and each one makes a test fail. Two rules have no test of their own: the correction of a point that carries no load, and
   the check that a run with a fault gives no number to the comparison.
+- 2026-12-25: the second look closed the four findings. It found an older high fault: when each push is almost 0, a point that lifts counted as loaded, and
+  the correction held the body on the floor. A block on a floor that shakes with 1.1 g stayed on it, and its exact jump is 0.414 mm. The weight now also says what
+  a load is. The reviewer tried this correction on 40 shaken floors, 800 machines and 2,500 random starts.
+- 2026-12-25: four more planted errors, and each one makes a test fail: the load of rounding, the direction of a floor that turns, the lowest gap, the work in the
+  limit of the energy.
+- Limit: a free body that turns fast can touch the floor by less than 0.1 mm with no landing (3 of 175 random bodies). Section 6.4 of the sheet says it.
 
 ## Outcome
 Status: Active

@@ -235,7 +235,7 @@ public sealed class GroundStep
         var bodies = Bodies(places);
         after = Gaps(end, bodies);
         var fall = Fall(bodies);
-        if (Corrected(places, rows, answer, after) is not { } corrected)
+        if (Corrected(places, rows, answer, after, size) is not { } corrected)
         {
             fault = MotionFault.TooFast;
             return null;
@@ -455,11 +455,12 @@ public sealed class GroundStep
         return after;
     }
 
-    // Puts the points that carry load, and those that are below their plane, back on it. It changes no speed. Null: the step is too long for the motion.
-    private GroupState[]? Corrected(GroupState[] places, List<Row> rows, Answer answer, double[] gaps)
+    // Puts the points that carry load, and those that are below their plane, back on it. It changes no speed. When each push is almost 0, their sum
+    // is only rounding, so the weight also says what a load is: a body that must leave the floor is not pulled back. Null: the step is too long for the motion.
+    private GroupState[]? Corrected(GroupState[] places, List<Row> rows, Answer answer, double[] gaps, double size)
     {
         var load = rows.Select((row, i) => row.IsNormal ? Math.Abs(answer.Pushes[i]) : 0).Sum();
-        int[] used = [.. Enumerable.Range(0, rows.Count).Where(i => rows[i].IsNormal && (answer.Pushes[i] > 1e-9 * load || gaps[rows[i].Point!.Value] < 0))];
+        int[] used = [.. Enumerable.Range(0, rows.Count).Where(i => rows[i].IsNormal && (answer.Pushes[i] > 1e-9 * Math.Max(load, WeightSize * size) || gaps[rows[i].Point!.Value] < 0))];
         if (used.Length == 0)
             return places;
         if (!used.All(i => Math.Abs(gaps[rows[i].Point!.Value]) <= LargestCorrection))

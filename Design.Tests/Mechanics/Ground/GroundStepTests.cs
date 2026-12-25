@@ -368,21 +368,23 @@ public class GroundStepTests
 
     // A body turns in the air with no weight. Its energy must stay. The number that it gives is the same at each step size, so
     // only the energy asks for smaller steps: at 0.25 ms it is wrong by more than 1 %, at 0.125 ms by less. The speed of the whole body hides
-    // nothing.
+    // nothing. The work of its weight counts: 29 J, when it goes up fast.
     [Theory]
-    [InlineData(0)]
-    [InlineData(10)]
-    public void A_Wrong_Energy_Asks_For_Smaller_Steps(double speed)
+    [InlineData(0, 0, 2400)]
+    [InlineData(10, 0, 2400)]
+    [InlineData(100, -9.81, 1200)]
+    public void A_Wrong_Energy_Asks_For_Smaller_Steps(double speed, double gravity, long steps)
     {
-        var body = new GroundStep([new(Alone(new(0.1, default, new(1e-5, 2e-5, 2.8e-5, 0, 0, 0)), default, NoTurn, new Vector3D(0, 0, 0)), true)], [], []);
-        var start = body.Start([[]], [[speed, 0, 0, 380, 380, 38]]);
+        var body = new GroundStep([new(Alone(new(0.1, default, new(1e-5, 2e-5, 2.8e-5, 0, 0, 0)), default, NoTurn, new Vector3D(0, 0, gravity)), true)], [], []);
+        var start = body.Start([[]], [[0, 0, speed, 380, 380, 38]]);
         const double Turning = (1e-5 * 380 * 380 + 2e-5 * 380 * 380 + 2.8e-5 * 38 * 38) / 2;
         double Error(int steps)
         {
-            var error = 0.0;
+            var (error, work) = (0.0, 0.0);
             Run(body, start, 0.3, steps, piece =>
             {
-                error = Math.Max(error, Math.Abs(piece.Kinetic - body.Kinetic(start)) / Turning);
+                work += piece.Work.Weight;
+                error = Math.Max(error, Math.Abs(piece.Kinetic - body.Kinetic(start) - work) / Turning);
                 return true;
             });
             return error;
@@ -390,7 +392,7 @@ public class GroundStepTests
         Assert.InRange(Error(1200), 0.011, 0.03);
         Assert.InRange(Error(2400), 0, 0.009);
         var run = GroundRun.Of(body, start, 0.3, 0.3, [1], (_, _) => { });
-        Assert.Equal((null, 2400L), (run.Fault, run.Steps));
+        Assert.Equal((null, steps), (run.Fault, run.Steps));
     }
 
     // A block starts 5 micrometres in the floor. The correction lifts it: a work that no force gave, larger than the limit.
@@ -426,6 +428,65 @@ public class GroundStepTests
         Assert.Equal(0.1 * (9.81 + 1), end.Contacts.Sum(contact => contact.Force.Z), 1e-6);
     }
 
+    // The floor shakes with 5 Hz and 1.1 g at the top. The block leaves it when the floor slows down by more than 1 g, and it flies.
+    [Theory]
+    [InlineData(200)]
+    [InlineData(1600)]
+    public void A_Floor_That_Shakes_Throws_The_Block(int steps)
+    {
+        const double Rate = 10 * Math.PI, Size = 1.1 * 9.81 / (Rate * Rate);
+        var floor = new GroundPlane(null, default, new(0, 0, 1), time => new(new(0, 0, Size * (1 - Math.Cos(Rate * time))), NoTurn, new(0, 0, Size * Rate * Math.Sin(Rate * time)), default));
+        var block = new GroundStep([new(Alone(Solid(0.1, BlockSize), new(0, 0, 0.01), NoTurn), true)], [.. Corners(0, BlockSize, floor, 0.3)], []);
+        double Height(double time) => Size * (1 - Math.Cos(Rate * time));
+        var (highest, lands) = (0.0, 0.0);
+        Run(block, block.Start([[]]), 0.2, steps, piece =>
+        {
+            highest = Math.Max(highest, Place(piece.End).Z - 0.01 - Height(piece.End.Time));
+            lands = piece.IsLanding ? piece.End.Time : 0;
+            return lands == 0;
+        });
+
+        // The second way: a free flight that starts at the instant when the floor has -1 g.
+        var leaves = (Math.PI - Math.Acos(1 / 1.1)) / Rate;
+        double Gap(double time) => Height(leaves) + Size * Rate * Math.Sin(Rate * leaves) * (time - leaves) - 9.81 / 2 * (time - leaves) * (time - leaves) - Height(time);
+        var flight = Enumerable.Range(1, 100_000).Select(i => leaves + i * 1e-6).TakeWhile(time => Gap(time) > 0).ToList();
+        Assert.Equal(414.3e-6, flight.Max(Gap), 1e-7);
+        Assert.Equal(flight.Max(Gap), highest, 0.02 * 200 / steps * 414e-6 + 1e-6);
+        Assert.Equal(flight[^1], lands, 0.2 / steps + 1e-5);
+    }
+
+    // A wheel with its weight 1.06 mm from its axis turns with 876 rad/s: it pulls with 16.3 N, and the cart weighs 6.4 N. The cart is hard to
+    // turn, so its four corners leave together. It jumps, so there is no number.
+    [Fact]
+    public void A_Wheel_Out_Of_Balance_Throws_Its_Cart()
+    {
+        var axis = new UnitQuaternion(Math.Sqrt(0.5), -Math.Sqrt(0.5), 0, 0);
+        var size = new Vector3D(0.1, 0.1, 0.02);
+        var linked = new LinkedParts(
+            [new(new(0.63, default, new(1, 1, 1, 0, 0, 0)), ValueState.Measured), new(new(0.02, new(0.00106, 0, 0), new(1e-6, 1e-6, 2e-6, 0, 0, 0)), ValueState.Measured)],
+            [new("wheel", JointKind.Pivot, 0, 1, new(default, axis), new(default, axis))], 0, new(new(0, 0, 0.01), NoTurn), Weight);
+        var cart = new GroundStep([new(linked, true)], [.. Corners(0, size, Floor, 0.3)], []);
+        var start = cart.Start([[0]], [[876, 0, 0, 0, 0, 0, 0]]);
+        var run = GroundRun.Of(cart, start, 0.012, 0.012, [1e-6], (piece, numbers) => numbers[0] = Math.Max(numbers[0], Place(piece.End).Z - 0.01));
+        Assert.Equal((MotionFault.Shock, null), (run.Fault, run.Numbers));
+    }
+
+    // A bead slides with no friction on a floor that turns about a line in it: r'' = w2 r - g sin(w t).
+    [Fact]
+    public void A_Bead_Slides_On_A_Floor_That_Tilts()
+    {
+        const double Rate = 2;
+        var floor = new GroundPlane(null, default, new(0, 0, 1), time => new(default, new(Math.Cos(Rate * time / 2), 0, -Math.Sin(Rate * time / 2), 0), default, new(0, -Rate, 0)));
+        var bead = new GroundStep([new(Alone(Solid(0.1, new(0.01, 0.01, 0.01)), new(0.1, 0, 0), NoTurn), true)], [new("bead", new(0, 0), default, 0, floor, 0, ValueState.Measured)], []);
+        double Error(int steps)
+        {
+            var place = Place(Run(bead, bead.Start([[]], [[0, 0, 0.2, 0, 0, 0]]), 0.2, steps));
+            return Math.Sqrt(place.X * place.X + place.Z * place.Z) - (0.1 * Math.Cosh(0.4) + 9.81 / 8 * (Math.Sin(0.4) - Math.Sinh(0.4)));
+        }
+        Assert.Equal(0, Error(200), 5e-6);
+        Assert.Equal(0, Error(400), 2.5e-6);
+    }
+
     // A motor pushes the tip of an arm on the plate that carries the arm, in the air with no weight. The forces stay in the machine, so it does not move.
     [Fact]
     public void An_Arm_That_Pushes_On_Its_Own_Plate_Moves_Nothing()
@@ -447,6 +508,7 @@ public class GroundStepTests
     [Theory]
     [InlineData(1e-4)]
     [InlineData(1e-5)]
+    [InlineData(1e-6)]
     public void A_Fast_Point_Does_Not_Jump_Through_The_Floor(double depth)
     {
         var axis = new UnitQuaternion(Math.Sqrt(0.5), -Math.Sqrt(0.5), 0, 0);
@@ -457,6 +519,9 @@ public class GroundStepTests
         var motion = Wheel(-0.102 + depth);
         for (var i = 0; i < 40; i++)
             Assert.Equal(MotionFault.Shock, GroundRun.Of(motion, motion.Start([[Math.PI / 2 + 0.05 + 0.1 * i]], [[300]]), 0.022, 0.022, [3], (_, _) => { }).Fault);
+
+        // The lowest place is in the middle of one step. The curve through the ends is then 2 micrometres too high there.
+        Assert.Contains(motion.Next(motion.Start([[Math.PI / 2 - 0.15]], [[300]]), 0.001, out _)!, piece => piece.IsLanding);
 
         // It passes 0.01 mm over the floor.
         var over = Wheel(-0.102 - 1e-5);
