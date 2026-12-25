@@ -40,8 +40,17 @@ two lanes, one session does the rows of the boxes one after the other, although 
    again. The owner changed it: « je veux surtout accelerer la depense de token ce soir, en travaillant sur plus de chose ».
 6. **Fast, and no work two times.** On 2026-12-25 the owner asked how to be fast, do much and make nothing two times, and he
    accepted five rules (`docs/design/order.md`, section 2, "Fast"): the rows that open the way go first; the answers are written for
-   the first three blocks with work only, and the tool holds it; two agents calculate only the answers on gaps, contacts and lids;
+   the first four blocks with work only, and the tool holds it; two agents calculate only the answers on gaps, contacts and lids;
    small rows that change the same files go together; and no task or check runs that is not strictly necessary. Another agent still reviews each change before its merge.
+   The number of blocks was three until the evening of 2026-12-25. The blocks B3 and B4 then had one row left each, and both rows
+   waited for the window (B2.8). They kept two of the three places, so the answers of B5 waited, and with them all the code of B5.
+   With four, one block more can start, and the answers are still near their code.
+   On 2026-12-25 the owner also freed far answers by name (« on augmente la cadence », then « oui »). B7.0 has no end. B9.0, B10.0,
+   B17.0, S8.0, S9.0 and S10.0 are free until his weekly quantity of use starts again, on 2026-12-27 at 09:00 UTC. The tool holds
+   the list (`FREED_ANSWERS`). These rows only fill an empty place: each other free row of the list goes first. Only the owner adds a name.
+7. **A row waits only for what it uses.** On 2026-12-25 the owner asked if work can go forward while the window is made. The commands
+   that change and remove a chamfer and a round are now a row of their own (B3.5), so B6.3 does not wait for the window. The typed mass
+   (S3.1) waits for the inertia of a shape (S2.2) and not for the judge of the motion (S2.7). S3.2 and S3.3 still wait for this judge.
 
 ## Alternatives considered
 
@@ -67,3 +76,4 @@ lanes merge rows while it runs. A wrong answer with one calculation can stay unt
 
 - 2026-12-24 · TASK-0646 · Accepted, from the words of the owner of 2026-12-24.
 - 2026-12-25 · TASK-0652 · Item 6: five rules to be fast, from the words of the owner of 2026-12-25.
+- 2026-12-25 · TASK-1212 · Item 6: the answers are written for four blocks in place of three, and the owner freed seven far answers. Item 7.

@@ -42,7 +42,14 @@ const REPAIR = /^P0\.\d+$/;
 // The answers of a far block can be old before its code starts. So a lane writes the answers only of the first blocks of a list that
 // still have work (the owner, 2026-12-25; docs/design/order.md, section 2, "Fast").
 const ANSWERS = /^[BS]\d+\.0$/;
-const NEAR_BLOCKS = 3;
+const NEAR_BLOCKS = 4;
+// The answers of a far block that the owner freed by name on 2026-12-25, each with its end (docs/design/order.md, section 2, "Fast").
+// They fill an empty place: each other free row of the list goes first. Only the owner adds a name.
+const FILLERS_END = Date.parse('2026-12-27T09:00:00Z');
+const FREED_ANSWERS = {
+  'B7.0': Infinity, 'B9.0': FILLERS_END, 'B10.0': FILLERS_END, 'B17.0': FILLERS_END, 'S8.0': FILLERS_END, 'S9.0': FILLERS_END, 'S10.0': FILLERS_END,
+};
+const freed = id => now < (FREED_ANSWERS[id] ?? 0);
 // A lane that waits gets one session in this time. It looks for an answer of the owner, a due date or a red run.
 const WAITING_LOOK_MS = 24 * 60 * 60 * 1000;
 // A session that did not give its lane back can still live, for example after a sleep of the PC. It has this time to say so. When
@@ -156,7 +163,7 @@ function held(p, lane, row) {
   const left = p.left[row.id];
   if (left && left.lane !== lane) return `lane ${left.lane} left it in the branch ${left.branch}`;
   if (p.parked[row.id]) return 'it is parked: ' + p.parked[row.id];
-  const why = lacks(p, row) ?? (left ? null : tooFar(p, row.id));
+  const why = lacks(p, row) ?? (left || freed(row.id) ? null : tooFar(p, row.id));
   if (why !== null) return why;
   const alone = every.find(open => ALONE.includes(open.id));
   if (alone) return alone.id + ' runs alone';
@@ -175,8 +182,10 @@ function choices(p, lane) {
   const apart = id => !busy.includes(p.all[id].block);
   const own = left(p.order[listOf(lane)]);
   const canCome = id => !p.parked[id] && !LANES.some(each => has(p.open[each], id)) && (p.left[id] ?? { lane }).lane === lane;
-  if (own.some(canCome)) return [...own.filter(apart), ...own.filter(id => !apart(id))];
-  return left(p.order[otherList(lane)]).filter(apart);
+  const filler = id => freed(id) && tooFar(p, id) !== null;
+  const fillersLast = rows => [...rows.filter(id => !filler(id)), ...rows.filter(filler)];
+  if (own.some(canCome)) return fillersLast([...own.filter(apart), ...own.filter(id => !apart(id))]);
+  return fillersLast(left(p.order[otherList(lane)]).filter(apart));
 }
 
 // If a lane of each list wants the same shared files, the boxes go first: the lane of the calculation leaves them to the row that

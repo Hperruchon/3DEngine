@@ -312,9 +312,9 @@ Common: each command has the optional identifier of its command as its thing's `
 | `AddSavedView`, `SetSavedView`, `RemoveSavedView` | the fields of `SavedViewRecord`; viewId | B7.13 |
 | `ChamferEdges` | bodyId, edges, size | B3.1 |
 | `RoundEdges` | bodyId, edges, radius | B3.2 |
-| `SetChamfer` [RESERVED] | chamferId, edges, size | B3.4 |
-| `SetRound` [RESERVED] | roundId, edges, radius | B3.4 |
-| `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again | B3.4 |
+| `SetChamfer` [RESERVED] | chamferId, edges, size | B3.5 |
+| `SetRound` [RESERVED] | roundId, edges, radius | B3.5 |
+| `RemoveFeature` | featureId. The step stays in the history and adds nothing. Later steps run again | B3.5 |
 | `HollowBody` | bodyId, thickness, openFaces, keep (`inside`, `outside`), as in ADR-0607 and ADR-0608 | B4.1 box and cylinder, B4.2 drawn contour |
 | `SetHollow` [RESERVED] | hollowId, thickness, openFaces, keep | B4.4 |
 | `CutForLid` [RESERVED] | bodyId, kind (`slide`, `hinge`, `rim`, `clip`), openFace, directionX, directionY, directionZ, the sizes of the family (below), catch (`none`, `arms`), armLength, armWidth, slitWidth, hookLength, notchLength, notchDepth, bumpHeight, bumpCrest | B5.2 slide, B5.5 catch, B5.8 hinge, B5.13 rim, B5.10 clip |
@@ -532,7 +532,7 @@ Dropped queries: `GetCatalogue`, `GetComponentLibrary`, `GetComponentSheets`, `L
 | Token | Codes | Package |
 |---|---|---|
 | `FIT` | `E-FIT-INVALID`, `E-FIT-NOT-FOUND`, `E-FIT-ID-IN-USE` | B1.1 |
-| `FEATURE` [REPO] | `E-FEATURE-NOT-REMOVABLE` (this step cannot be removed, or a live step reads it; the message names the step). `E-FEATURE-NOT-FOUND` [REPO] is used again: its text in the register gets one more use, its meaning does not change | B3.4 |
+| `FEATURE` [REPO] | `E-FEATURE-NOT-REMOVABLE` (this step cannot be removed, or a live step reads it; the message names the step). `E-FEATURE-NOT-FOUND` [REPO] is used again: its text in the register gets one more use, its meaning does not change | B3.5 |
 | `EDGE` | `E-EDGE-INVALID` (not an edge of two flat faces, inside edge, STL), `E-EDGE-CORNER` (another radius or not square), `E-EDGE-NO-ROOM` | B3.1, B3.3 |
 | `HOLLOW` | `E-HOLLOW-INVALID`, `E-HOLLOW-FORM`, `W-HOLLOW-SHARP-CORNER` | B4.1, B4.2 |
 | `LID` | `E-LID-INVALID`, `E-LID-NO-ROOM`, `E-LID-NOT-FOUND` | B5.2 |
@@ -881,7 +881,7 @@ A name such as `S1`, `M1`, `C1` or `K1` means different things in seven files. I
 | `DataValue`, data sheets, unit kinds, `MakingRecord` | B2.1 | B5.4, S3.1, S3.2, S5.5, S7.5, S9.3, B7.1, B11.2 |
 | Runner, `/runs`, store of results | B2.2 | B5.6, S3.5, S3.6, S7.12, S8.10, B11.9 |
 | Card; Bilan | B2.3; B2.9 | all windows of the two lists |
-| `RemoveFeature` | B3.4 | B4, B5, B6, B10, B11 |
+| `RemoveFeature` | B3.5 | B4, B5, B6, B10, B11 |
 | `SineCosine` | S1.3, in `Design.Values` | S2.1, S2.3, B15.13 |
 | Bars and catch law | S1.2, S1.3 | B5.6, B11.15, B11.16 |
 | `SetBodyProcess`, `CheckMaking` | B7.1, B7.2 | B15 |

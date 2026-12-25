@@ -2112,3 +2112,18 @@ get their lines in their rows. Each command starts all the checks again (R-0113)
 
 Proofs, on Windows only. Twenty-one planted faults each made a test fail. The pictures of the two sizes were read. The app was not started by hand, and no phone ran it.
 This task did not read a run of main. Tests: 18 more, and one of them needs a Vulkan device. New diagnostic codes: none. Open entries: R-0113. Open findings: none.
+
+## v0.697 — More rows can start while the window is made (P0.505, TASK-1212)
+
+The owner asked on 2026-12-25 if work can go forward while the window is made. The plan and the tool of the lanes change, and the app does not (ADR-0291, items 6 and 7).
+
+- The tool permits the answers of the first four blocks with work, in place of three. B3 and B4 have one row left each, and both rows wait for the window. So B5.0 can start.
+- The owner freed seven far answers by name: B7.0 with no end, and B9.0, B10.0, B17.0, S8.0, S9.0 and S10.0 until 2026-12-27 at 09:00 UTC. In `lane.js next`, each other
+  free row of the list goes before them.
+- The new row B3.5 has the commands `SetChamfer`, `SetRound` and `RemoveFeature`. B3.4 keeps the window. B6.3 needs B3.5 and not B3.4. The plan has 339 rows.
+- The typed mass (S3.1) needs S2.2 and not the judge of the motion (S2.7). S3.2 and S3.3 now name S2.7.
+
+What stays: the number four is fixed. A block whose last row waits for a row that is not finished still keeps its place. The cases of B3.5 are in `edits.json`, which names them B3.4.
+
+Proofs, on Windows only. `check.js` finds no fault in the new plan. Each planted fault of the number, of the names, of the end date and of the order made a test fail.
+This task did not read a run of main. Tests: one more, and two changed. New diagnostic codes: none. Open entries: none. Open findings: none.
