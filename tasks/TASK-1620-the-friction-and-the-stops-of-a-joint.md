@@ -71,6 +71,7 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 
 - 2026-12-25: the task is open. The step, its cuts, the pushes, the shocks, the seven cases and the judge exist. 700 random machines agree with the judge. In one of them the judge had too long steps, and with short ones it agrees too. One other gave no number. Left: the planted errors, the review, the lists, the checks.
 - 2026-12-25: the list of code that waits for S3.6 has the limits of a joint.
+- 2026-12-25: the review found two false numbers and one drift of the time. The rate of an effort did not move the speeds, a peak between the two ends of a part was not seen, and the time of the steps added up. The three are corrected with their tests. The comparison program of the reviewer runs again: 600 carts, 1,800 peaks and 1,600 machines give no false number.
 
 ## Outcome
 Status: Active
@@ -78,4 +79,4 @@ Status: Active
 ## Method
 Mechanical: the formulas of the sheet, the tests of the cases, the lists.
 Judgement:  the module does not use the solver of the contacts of S7.1: its speeds are near 0 and not 0.
-Weakest:    a joint that turns back and returns inside one step is not seen in this step.
+Weakest:    the search between the ends of a part supposes a curve with one bend. Only the smaller steps see a curve with some bends.

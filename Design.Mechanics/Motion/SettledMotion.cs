@@ -93,11 +93,12 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
         var (state, first) = (start, 0.0);
         var (gross, largest, error) = (0.0, 0.0, 0.0);
         var works = new double[6];
-        foreach (var size in parts.SelectMany(part => Equal(part.Duration / part.Steps, part.Steps)))
+        foreach (var (time, size) in EachStep(start.Time, parts))
         {
             if (stop.IsCancellationRequested)
                 return MotionFault.Stopped;
-            if (motion.Next(state, size, out var fault) is not { } partsOfStep)
+            // The time comes from the start of its part and does not add up: many small errors would put a step on the two sides of an instant of the ends.
+            if (motion.Next(state with { Time = time }, size, out var fault) is not { } partsOfStep)
                 return fault;
             if (ReferenceEquals(state, start))
                 first = motion.Kinetic(start);
@@ -123,9 +124,13 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
         return error <= EnergyError * largest + Rounding * gross ? null : MotionFault.Energy;
     }
 
-    private static IEnumerable<double> Equal(double size, long count)
+    private static IEnumerable<(double Time, double Size)> EachStep(double start, (double Duration, long Steps)[] parts)
     {
-        for (var i = 0L; i < count; i++)
-            yield return size;
+        foreach (var (duration, steps) in parts)
+        {
+            for (var i = 0L; i < steps; i++)
+                yield return (start + duration * i / steps, duration / steps);
+            start += duration;
+        }
     }
 }

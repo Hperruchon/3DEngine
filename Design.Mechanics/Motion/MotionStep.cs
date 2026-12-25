@@ -85,6 +85,9 @@ public sealed class MotionStep
     // the step must not feel what comes after it.
     private const double Inside = 1e-6;
 
+    // The rate of an effort comes from this part of the time between two cuts.
+    private const double Near = 1e-3;
+
     // In rad or in m. Our own sine refuses an angle a little above it.
     private const double LargestValue = 1e6;
 
@@ -130,9 +133,6 @@ public sealed class MotionStep
             if (Grip(state, left, started, out fault) is not { } grip || Until(state, left, step, grip, out var broken, out fault) is not { } part)
                 return null;
             started = broken is { Kind: RuleKind.Holds } ? broken.Joint : null;
-            // The joint starts at once.
-            if (part.Size == 0)
-                continue;
             if (Closed(part, broken, part.Size < left ? state.Time + part.Size : start.Time + step, out fault) is not { } result)
                 return null;
             parts.Add(result);
@@ -174,26 +174,37 @@ public sealed class MotionStep
         if (limits.Joints.All(joint => state.Speeds[joint] != 0))
             return new([.. linked.Moves.Select(moves => !moves)], direction, [.. ranges.Select(range => range.Low)], new double[count], new double[count]);
 
-        if (At(state, Inside * left, out var matrix, out var efforts, out var slack, out var weakest) is false)
-            return Without<JointGrip>(MotionFault.TooLarge, out fault);
         for (var joint = 0; joint < count; joint++)
             if (!linked.Moves[joint])
                 ranges[joint] = PushRange.Held;
-        double[] permitted = [.. slack.Select((number, joint) => joint == started ? number / 2 : number)];
-        if (BoundedPushes.Of(matrix, efforts, ranges, permitted, out fault) is not { } answer)
-            return Without<JointGrip>(weakest == ValueState.Unknown ? MotionFault.UnknownValue : fault!.Value, out fault);
-        foreach (var joint in limits.Joints.Where(joint => state.Speeds[joint] == 0))
-            direction[joint] = Sign(answer.Moves[joint]);
-        return new(answer.Held, direction, answer.Pushes, answer.Moves, slack);
+
+        // A joint that starts has an effort that rises by almost nothing in so short a time. So the machine then moves too, with the accelerations that the
+        // first pass found: with the time of the orders only, an order that falls would hold a joint that the other parts pull more and more.
+        var accelerations = new double[count];
+        for (var pass = 1; ; pass++)
+        {
+            if (At(state, accelerations, Inside * left, out var matrix, out var efforts, out var slack, out var weakest) is false)
+                return Without<JointGrip>(MotionFault.TooLarge, out fault);
+            double[] permitted = [.. slack.Select((number, joint) => joint == started ? number / 2 : number)];
+            if (BoundedPushes.Of(matrix, efforts, ranges, permitted, out fault) is not { } answer)
+                return Without<JointGrip>(weakest == ValueState.Unknown ? MotionFault.UnknownValue : fault!.Value, out fault);
+            accelerations = answer.Moves;
+            if (pass == 1 && started is not null)
+                continue;
+            foreach (var joint in limits.Joints.Where(joint => state.Speeds[joint] == 0))
+                direction[joint] = Sign(answer.Moves[joint]);
+            return new(answer.Held, direction, answer.Pushes, answer.Moves, slack);
+        }
     }
 
     // It has no exception for a number that is not a number: the step gives its reason.
     private static double Sign(double number) => number > 0 ? 1 : number < 0 ? -1 : 0;
 
-    // The matrix and the efforts at one instant, without the frictions and the stops. The slack is the rounding of each effort.
-    private bool At(MotionState state, double later, out double[,] matrix, out double[] efforts, out double[] slack, out ValueState weakest)
+    // The matrix and the efforts a very short time after an instant or before it, without the frictions and the stops. The places and the speeds move together:
+    // an effort that depends on the two would give a false rate. The slack is the rounding of each effort.
+    private bool At(MotionState state, double[] accelerations, double later, out double[,] matrix, out double[] efforts, out double[] slack, out ValueState weakest)
     {
-        var motions = Motions(state.Values, state.Speeds, later);
+        var motions = Motions(state.Values, [.. state.Speeds.Zip(accelerations, (speed, acceleration) => speed + later * acceleration)], later);
         var bodies = linked.Bodies(motions);
         var outside = new List<ForceRecord>();
         Evaluate(state.Time + later, bodies, state.Memory, outside);
@@ -207,23 +218,32 @@ public sealed class MotionStep
         return efforts.All(double.IsFinite) || weakest == ValueState.Unknown;
     }
 
-    // The part from a state to the first instant at which a joint breaks its rule, or to the end of the step. Its size is 0 when a joint starts at once.
+    // The part from a state to the first instant at which a joint breaks its rule, or to the end of the step.
     private Part? Until(MotionState state, double left, double whole, JointGrip grip, out Rule? cut, out MotionFault? fault)
     {
         cut = null;
         var part = PartOf(state, left, whole, grip, out fault);
         for (var cuts = 0; part is not null; cuts++)
         {
+            Part? dip = null;
             if (Broken(part, grip) is not { } rule)
-                return part;
+            {
+                dip = Dip(part, grip, out fault);
+                if (fault is not null)
+                    return null;
+                if (dip is null)
+                    return part;
+                part = dip;
+                rule = Broken(part, grip)!;
+            }
             if (cuts == MostCuts)
                 return Without<Part>(MotionFault.Limits, out fault);
             cut = rule;
 
             // The secant method, between a size that keeps the rule and one that breaks it. A place has a curve: near the turn of a joint, a straight line
-            // does not find the instant of its stop.
+            // does not find the instant of its stop. The end of a dip is its lowest place, so the first trial takes a parabola that turns there.
             var (low, high, last, lastRoom, lastSpeed) = (0.0, part.Size, 0.0, RoomAtStart(state, rule, grip), Math.Abs(state.Speeds[rule.Joint]));
-            var (size, room) = (part.Size, Room(part, rule, grip, out _));
+            var (size, room) = (part.Size, Room(part, rule, grip, null, out _));
             for (var trial = 0; ; trial++)
             {
                 if (trial == MostTrials)
@@ -231,16 +251,15 @@ public sealed class MotionStep
                 var speed = Math.Abs(part.End.Speeds[rule.Joint]);
                 var next = rule.Kind == RuleKind.Stops
                     ? size + Back(room, speed, (speed - lastSpeed) / (size - last), trial == 0 ? 1 : (lastRoom - room) / ((size - last) * (speed + lastSpeed) / 2))
+                    : dip is not null && trial == 0 ? size * (1 - Math.Sqrt(room / (room - lastRoom)))
                     : size - room * ((size - last) / (room - lastRoom));
-                if (rule.Kind == RuleKind.Holds && next <= CutError * left)
-                    return part with { Size = 0 };
                 if (!(next > low && next < high))
                     next = (low + high) / 2;
                 part = PartOf(state, next, whole, grip, out fault);
                 if (part is null)
                     return null;
                 (last, lastRoom, lastSpeed, size) = (size, room, speed, next);
-                room = Room(part, rule, grip, out var error);
+                room = Room(part, rule, grip, null, out var error);
                 if (Math.Abs(room) <= error)
                     break;
                 (low, high) = room > 0 ? (size, high) : (low, size);
@@ -258,16 +277,87 @@ public sealed class MotionStep
 
     private Rule? Broken(Part part, JointGrip grip)
     {
+        var look = limits.Joints.Any(joint => grip.Held[joint]) ? LookAtEnd(part, grip) : null;
         foreach (var kind in Enum.GetValues<RuleKind>())
             foreach (var joint in limits.Joints)
-                if (grip.Held[joint] == (kind == RuleKind.Holds) && !(Room(part, new(joint, kind), grip, out var error) >= -error))
+                if (grip.Held[joint] == (kind == RuleKind.Holds) && !(Room(part, new(joint, kind), grip, look, out var error) >= -error))
                     return new(joint, kind);
+        return null;
+    }
+
+    // The accelerations at one instant with the state of each joint, and how far each held joint is from its start.
+    private sealed record Look(double[] Accelerations, double[] Rooms, double[] Slack);
+
+    private Look LookAt(MotionState state, double[] accelerations, double later, JointGrip grip)
+    {
+        At(state, accelerations, later, out var matrix, out var efforts, out var slack, out _);
+        double[] free = [.. efforts.Select((effort, row) => grip.Held[row] ? 0 : effort + grip.Pushes[row])];
+        double[] none = [.. efforts.Select(_ => double.NaN)];
+        if (SymmetricSolver.Of(BoundedPushes.Without(matrix, grip.Held))?.Solve(free) is not { } moves)
+            return new(none, none, slack);
+        double[] rooms = [.. none.Select((_, joint) => grip.Held[joint]
+            ? RoomToHold(state.Values[joint], joint, moves.Select((move, column) => matrix[joint, column] * move).Sum() - efforts[joint], slack[joint])
+            : double.NaN)];
+        return new(moves, rooms, slack);
+    }
+
+    private Look LookAtEnd(Part part, JointGrip grip) =>
+        LookAt(part.End, [.. part.End.Speeds.Zip(part.Start.Speeds, (after, before) => (after - before) / part.Size)], -Inside * part.Size, grip);
+
+    // The room of each joint near one end of a part, and its rate: for a held joint, the room to its start, and for a joint that moves, its speed. Side is
+    // the time to the other end: it is negative at the end of a part.
+    private (double[] Rooms, double[] Rates) RatesOf(MotionState state, double side, JointGrip grip)
+    {
+        var first = LookAt(state, new double[state.Values.Length], Inside * side, grip);
+        var second = first;
+        if (limits.Joints.Any(joint => grip.Held[joint]))
+        {
+            first = LookAt(state, first.Accelerations, Inside * side, grip);
+            second = LookAt(state, first.Accelerations, Near * side, grip);
+        }
+        return ([.. first.Rooms.Select((room, joint) => grip.Held[joint] ? room : grip.Direction[joint] * state.Speeds[joint])],
+            [.. first.Rooms.Select((room, joint) => grip.Held[joint] ? (second.Rooms[joint] - room) / ((Near - Inside) * side) : grip.Direction[joint] * first.Accelerations[joint])]);
+    }
+
+    // The two ends of a part keep each rule, and a joint can break one between them: its effort goes above the hold and comes back, or its speed goes through 0
+    // two times. Its room then falls at the start and rises at the end. The two tangents give the smallest room that a curve with one bend can have. While it
+    // is less than nothing, the search goes nearer to the lowest place. The answer is a part that ends where a rule is broken, or null.
+    private Part? Dip(Part part, JointGrip grip, out MotionFault? fault)
+    {
+        fault = null;
+        if (limits.Joints.Count == 0)
+            return null;
+        var end = RatesOf(part.End, -part.Size, grip);
+        int[] rises = [.. limits.Joints.Where(joint => end.Rates[joint] > 0 && (grip.Held[joint] || part.Start.Speeds[joint] != 0))];
+        if (rises.Length == 0)
+            return null;
+        var start = RatesOf(part.Start, part.Size, grip);
+        foreach (var joint in rises)
+        {
+            var (low, room, rate) = (0.0, start.Rooms[joint], start.Rates[joint]);
+            var (high, lastRoom, lastRate) = (part.Size, end.Rooms[joint], end.Rates[joint]);
+            for (var trial = 0; trial < MostTrials && rate < 0 && lastRate > 0; trial++)
+            {
+                var meeting = (lastRoom - room - lastRate * (high - low)) / (rate - lastRate);
+                if (!(room + rate * meeting < 0))
+                    break;
+                var middle = low + (high - low) * (rate / (rate - lastRate));
+                var nearer = PartOf(part.Start, middle, part.Whole, grip, out fault);
+                if (nearer is null || Broken(nearer, grip) is not null)
+                    return nearer;
+                var (rooms, rates) = RatesOf(nearer.End, -middle, grip);
+                if (rates[joint] < 0)
+                    (low, room, rate) = (middle, rooms[joint], rates[joint]);
+                else
+                    (high, lastRoom, lastRate) = (middle, rooms[joint], rates[joint]);
+            }
+        }
         return null;
     }
 
     // How far a joint is from breaking its rule at the end of a part. Error is what the end of a cut can leave. A joint that starts from rest has the
     // speed 0 at the two ends of a turn, so its mean acceleration says when it turns.
-    private double Room(Part part, Rule rule, JointGrip grip, out double error)
+    private double Room(Part part, Rule rule, JointGrip grip, Look? look, out double error)
     {
         var joint = rule.Joint;
         var speed = CutError * part.Largest / part.Roots[joint];
@@ -281,16 +371,9 @@ public sealed class MotionStep
                 error = PlaceError(part, joint);
                 return limits.Room(joint, part.End.Values[joint]);
             default:
-                At(part.End, -Inside * part.Size, out var matrix, out var efforts, out var slack, out _);
-                error = CutError / HoldError * slack[joint];
-                double[] free = [.. efforts.Select((effort, row) => grip.Held[row] ? 0 : effort + grip.Pushes[row])];
-                var moves = SymmetricSolver.Of(BoundedPushes.Without(matrix, grip.Held))?.Solve(free);
-                if (moves is null)
-                    return double.NaN;
-                var push = -efforts[joint];
-                for (var column = 0; column < moves.Length; column++)
-                    push += matrix[joint, column] * moves[column];
-                return RoomToHold(part.End.Values[joint], joint, push, slack[joint]);
+                look ??= LookAtEnd(part, grip);
+                error = CutError / HoldError * look.Slack[joint];
+                return look.Rooms[joint];
         }
     }
 

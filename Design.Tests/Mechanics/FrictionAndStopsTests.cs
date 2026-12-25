@@ -232,12 +232,12 @@ public class FrictionAndStopsTests
     }
 
     // A push along x that grows: Rate x time.
-    private sealed class GrowingPush(double rate) : IForceSource
+    private sealed class TimedPush(Func<double, double> force) : IForceSource
     {
         public int StateSize => 0;
 
         public void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, ReadOnlySpan<double> state, List<ForceRecord> forces) =>
-            forces.Add(new(1, null, default, new(rate * time, 0, 0), default, null, null, null, "growing push", ValueState.Typed));
+            forces.Add(new(1, null, default, new(force(time), 0, 0), default, null, null, null, "timed push", ValueState.Typed));
 
         public void Advance(double time, double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state)
         {
@@ -249,7 +249,7 @@ public class FrictionAndStopsTests
     [InlineData(-1)]
     public void A_Stop_Lets_Go_At_The_Instant_When_It_Has_Nothing_To_Push(int side)
     {
-        var motion = new MotionStep(Sliding(1, -3 * side), [], [new GrowingPush(10 * side)], null, null, [side > 0 ? Range(0) : Range(double.NegativeInfinity, 0)]);
+        var motion = new MotionStep(Sliding(1, -3 * side), [], [new TimedPush(time => 10 * side * time)], null, null, [side > 0 ? Range(0) : Range(double.NegativeInfinity, 0)]);
         var parts = Parts(motion, Start([0]), 1, 1);
         Assert.Equal((2, 0), (parts.Count, parts[0].End.Speeds[0]));
         Assert.Equal(0.3, parts[0].End.Time, 1e-6);
@@ -258,15 +258,126 @@ public class FrictionAndStopsTests
     }
 
     // The friction holds 3 N, and it is 2 N in motion: the acceleration jumps from 0 to 1 m/s2 at 0.3 s.
-    [Fact]
-    public void A_Block_Starts_At_The_Instant_When_Its_Friction_No_Longer_Holds()
+    // The push goes from -10 N to 10 N. The stop holds it at first, and then the friction of 3 N.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Block_On_Its_Stop_Starts_At_The_Instant_When_Its_Friction_No_Longer_Holds(int side)
     {
-        var parts = Parts(new(Sliding(1), [], [new GrowingPush(10)], null, [Friction(3, 2)]), Start([0]), 1, 1);
+        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => side * (10 * time - 10))], null, [Friction(3, 2)], [side > 0 ? Range(0) : Range(double.NegativeInfinity, 0)]), Start([0]), 2, 1);
         Assert.Equal((2, 0), (parts.Count, parts[0].End.Speeds[0]));
-        Assert.Equal(0.3, parts[0].End.Time, 1e-6);
-        Assert.Equal(5 * 0.7 * 0.7 + 0.7, parts[1].End.Speeds[0], 1e-6);
-        Assert.Equal(-2, parts[1].Pushes[0]);
+        Assert.Equal(1.3, parts[0].End.Time, 1e-5);
+        Assert.Equal(side * (5 * 0.7 * 0.7 + 0.7), parts[1].End.Speeds[0], 1e-5);
+        Assert.Equal(-2 * side, parts[1].Pushes[0]);
     }
+
+    // The two ends of the step hold. The peak is above the hold value by one part in 10,000, and the friction is then two times smaller.
+    [Theory]
+    [InlineData(0.6794, 1)]
+    [InlineData(0.6794, -1)]
+    [InlineData(0.55, 1)]
+    [InlineData(0.9, 1)]
+    public void A_Peak_Inside_A_Step_Starts_The_Block(double peak, int side)
+    {
+        const double Hold = 2.9997;
+        var motion = new MotionStep(Sliding(1), [], [new TimedPush(time => side * 3 * Math.Cos(2 * (time - peak)))], null, [Friction(Hold, Hold / 2)]);
+        var settled = SettledMotion.Of(motion, Start([0]), [1.2], Math.PI / 4, [0.01], (part, numbers) => numbers[0] = part.End.Values[0]);
+        var early = -Math.Acos(Hold / 3) / 2;
+        var (late, time) = (1.2 - peak, 1.2 - peak - early);
+        var place = 0.75 * (Math.Cos(2 * early) - Math.Cos(2 * late)) - 1.5 * Math.Sin(2 * early) * time - Hold / 4 * time * time;
+        Assert.True(settled.Numbers is not null && place > 0.05, $"{settled.Fault} {place}");
+        Assert.Equal(side * place, settled.Numbers[0], 1e-3);
+    }
+
+    // The speed is 1 - 8.5 t + 17 t^2, and it is the same at the two ends of the step. It comes to 0 two times, but the friction at rest holds from the first.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Block_That_Stops_Inside_A_Step_Stays(int side)
+    {
+        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => side * (34 * (time - 0.25) + 1))], null, [Friction(10, 1)]), Start([0], [side]), 0.5, 1);
+        Assert.Equal((8.5 - Math.Sqrt(4.25)) / 34, parts[0].End.Time, 1e-9);
+        Assert.Equal((2, 0, parts[0].End.Values[0]), (parts.Count, parts[1].End.Speeds[0], parts[1].End.Values[0]));
+    }
+
+    // It starts at once, and it turns back in the same step. Its speed is 3 t - 5 t^2 until 0.6 s. The push is then -2 N, and it grows.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_Block_Starts_And_Turns_Back_In_One_Step(int side)
+    {
+        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => side * (4 - 10 * time))], null, [Friction(1, 1)]), Start([0]), 1, 1);
+        Assert.Equal((2, 0), (parts.Count, parts[0].End.Speeds[0]));
+        Assert.Equal(0.6, parts[0].End.Time, 1e-9);
+        Assert.Equal(-1.2 * side, parts[1].End.Speeds[0], 1e-9);
+    }
+
+    // An order jumps between two steps. Its value at the instant of the jump is the one before or the one after.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_Push_That_Jumps_Between_Two_Steps_Starts_The_Block_There(bool isEarly)
+    {
+        var parts = Parts(new(Sliding(1), [], [new TimedPush(time => time < 0.5 || time == 0.5 && !isEarly ? 2.9 : 4)], null, [Friction(3, 2)]), Start([0]), 1, 2);
+        Assert.Equal([0, 1], parts.Select(part => part.End.Speeds[0]));
+    }
+
+    // A load swings on a cart, which its friction holds. It pulls the cart with m g sin q (3 cos q - 2 cos 0.8): this comes from its energy. An order pushes
+    // the cart too, and it becomes smaller while the load pulls more.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.5)]
+    public void A_Swinging_Load_Starts_Its_Cart(double fall)
+    {
+        var linked = Row(new(0, -Gravity, 0), (JointKind.Slider, new(default, AlongX), Point(1, default)), (JointKind.Pivot, At(0), Point(0.5, new(0, -0.2, 0))));
+        double Order(double time) => fall * (0.5 - time);
+        var parts = Parts(new(linked, [], [new TimedPush(Order)], null, [Friction(2.9, 2)]), Start([0, 0.8]), 0.5, 500);
+        var start = parts.First(part => part.End.Speeds[0] != 0).Start;
+        Assert.True(start.Time > 0.01, $"{start.Time}");
+        var angle = start.Values[1];
+        Assert.Equal(2.9, 0.5 * Gravity * Math.Sin(angle) * (3 * Math.Cos(angle) - 2 * Math.Cos(0.8)) + Order(start.Time), 1e-4);
+    }
+
+    // The damper of the second cart pulls the first one with 4 N.
+    [Fact]
+    public void A_Damper_Starts_The_Cart_That_Its_Friction_Holds()
+    {
+        List<StepResult> Carts(double hold) => Parts(new(Row(default, (JointKind.Slider, new(default, AlongX), Point(1, default)), (JointKind.Slider, new(default, AlongX), Point(1, default))),
+            [new(1, 0, 0, 1, ValueState.Typed)], [], null, [Friction(hold, 1)]), Start([0, 0], [0, 4]), 0.1, 10);
+        Assert.Equal(0, Carts(4.1)[^1].End.Speeds[0]);
+        var first = Carts(3.9)[0];
+        Assert.Equal((4 - 1) * 0.01, first.End.Speeds[0], 1e-3);
+    }
+
+    // Each block comes to rest after v s, at v^2 / 2 m, and all this is in one step.
+    [Fact]
+    public void One_Step_Has_Some_Cuts()
+    {
+        var parts = Parts(new(Beside(6), [], [], null, [.. Enumerable.Range(0, 6).Select(i => Friction(1, 1, i))]), Start(new double[6], [0, 1, 2, 3, 4, 5]), 6, 1);
+        Assert.Equal(6, parts.Count);
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.Equal(0, parts[^1].End.Speeds[i]);
+            Assert.Equal(i * i / 2.0, parts[^1].End.Values[i], 1e-9);
+        }
+    }
+
+    // The numbers see each part of a step that is cut, and also the part of the shock.
+    [Fact]
+    public void The_Numbers_See_Each_Part()
+    {
+        var motion = new MotionStep(Sliding(1), [], [], null, [Friction(1, 1)], [Range(-1, 0.1)]);
+        var settled = SettledMotion.Of(motion, Start([0], [1]), [1], 1, [0.01, 0.01], (part, numbers) =>
+        {
+            numbers[0] += part.End.Time - part.Start.Time;
+            numbers[1] += part.Shocks.Sum(shock => shock.Speed);
+        });
+        Assert.Equal(1, settled.Numbers![0], 1e-12);
+        Assert.Equal(Math.Sqrt(0.8), settled.Numbers[1], 1e-9);
+    }
+
+    private static LinkedParts Beside(int count) => new([Base, .. Enumerable.Range(0, count).Select(_ => Point(1, default))],
+        [.. Enumerable.Range(0, count).Select(i => new LinkedJoint($"mass {i}", JointKind.Slider, 0, i + 1, At(0), At(0)))], 0, At(0), default);
 
     // A mass goes up and comes back in one step. Its highest place is 1 nm above the stop, or 1 nm below it.
     [Fact]
@@ -295,6 +406,11 @@ public class FrictionAndStopsTests
         Assert.Equal(1.5, loose[^1].End.Values[1], 1e-9);
         Assert.Equal(-9, loose.Sum(part => part.Work.Friction), 1e-9);
 
+        // A fixed part has the speed of its cart.
+        var fixedLoad = Row(default, (JointKind.Slider, new(default, AlongX), Point(1, default)), (JointKind.Fixed, At(0.1), Point(2, default)));
+        Assert.Equal(-9, Parts(new(fixedLoad, [], [], null, null, [Range(-1, 0.1)]), Start([0, 0], [3, 0]), 1, 1).SelectMany(part => part.Shocks).Single().Impulse, 1e-9);
+        Assert.Throws<ArgumentException>(() => new MotionStep(fixedLoad, [], [], null, [Friction(1, 1, 1)]));
+
         // The second cart is on its own stop: the two stop, and the stop of the first cart feels the two.
         var both = Parts(new(carts, [], [], null, null, [Range(-1, 0.1), Range(-1, 0, 1)]), Start([0, 0], [3, 0]), 1, 1);
         Assert.Equal([(0, -9.0), (1, -6.0)], both.SelectMany(part => part.Shocks).Select(hit => (hit.Joint, Math.Round(hit.Impulse, 9))));
@@ -306,7 +422,7 @@ public class FrictionAndStopsTests
     [Fact]
     public void A_Block_Sticks_And_Slips()
     {
-        var parts = Parts(new(Sliding(1), [Spring(100)], [new GrowingPush(10)], null, [Friction(3, 2)]), Start([0]), 1, 1000);
+        var parts = Parts(new(Sliding(1), [Spring(100)], [new TimedPush(time => 10 * time)], null, [Friction(3, 2)]), Start([0]), 1, 1000);
         var stops = parts.Where(part => part.Start.Speeds[0] != 0 && part.End.Speeds[0] == 0).Select(part => part.End).ToList();
         Assert.Equal(0.3, parts.First(part => part.End.Speeds[0] != 0).Start.Time, 1e-9);
         // From the start, 0.01 m and 0.1 m/s: the spring comes back to this speed after an angle of 2 (180 - 45) degrees.
@@ -319,9 +435,7 @@ public class FrictionAndStopsTests
     [Fact]
     public void A_Step_With_Too_Many_Cuts_Has_No_Number()
     {
-        var masses = new LinkedParts([Base, .. Enumerable.Range(0, 10).Select(_ => Point(1, default))],
-            [.. Enumerable.Range(0, 10).Select(i => new LinkedJoint($"mass {i}", JointKind.Slider, 0, i + 1, At(0), At(0)))], 0, At(0), default);
-        var motion = new MotionStep(masses, [], [], null, [.. Enumerable.Range(0, 10).Select(i => Friction(1, 1, i))]);
+        var motion = new MotionStep(Beside(10), [], [], null, [.. Enumerable.Range(0, 10).Select(i => Friction(1, 1, i))]);
         var start = Start(new double[10], [.. Enumerable.Range(0, 10).Select(i => 1.0 + i)]);
         Assert.Null(motion.Next(start, 100, out var fault));
         Assert.Equal(MotionFault.Limits, fault);
@@ -357,7 +471,7 @@ public class FrictionAndStopsTests
     {
         foreach (var friction in new[] { Friction(1, 2), Friction(-1, -1), Friction(double.PositiveInfinity, 1), Friction(double.NaN, 1), Friction(1, 1, 1), Friction(1, 1, -1) })
             Assert.Throws<ArgumentException>(() => new MotionStep(Sliding(1), [], [], null, [friction]));
-        foreach (var range in new[] { Range(1, 0), Range(double.NaN), Range(double.PositiveInfinity), Range(0, 1, 1) })
+        foreach (var range in new[] { Range(1, 0), Range(double.NaN), Range(double.PositiveInfinity), Range(double.NegativeInfinity, double.NegativeInfinity), Range(0, 1, 1) })
             Assert.Throws<ArgumentException>(() => new MotionStep(Sliding(1), [], [], null, null, [range]));
         Assert.Throws<ArgumentException>(() => new MotionStep(Sliding(1), [], [], null, [Friction(1, 1), Friction(2, 2)]));
         var stops = new MotionStep(Sliding(1), [], [], null, null, [Range(0, 1)]);
@@ -408,6 +522,6 @@ public class FrictionAndStopsTests
         double[] numbers = [.. parts.SelectMany(part => (double[])[.. part.End.Values, .. part.End.Speeds, .. part.Pushes, part.End.Time, part.Work.Friction, part.Work.Shocks]),
             .. shocks.SelectMany(shock => new[] { shock.Joint, shock.Time, shock.Speed, shock.Impulse, shock.Lost })];
         var hash = Convert.ToHexString(SHA256.HashData(numbers.SelectMany(BitConverter.GetBytes).ToArray()));
-        Assert.True(hash == "109E600DD03BFB7AFF0E4AC64B330B723448AB176AFEBD24ADE171ED5A77150F", $"The results changed: {hash}");
+        Assert.True(hash == "2C276F2EC20E7642D9E1E4074DB611C2C012D86F470B59D00325AF9DEC47DE33", $"The results changed: {hash}");
     }
 }

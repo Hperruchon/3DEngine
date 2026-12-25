@@ -153,6 +153,19 @@ public class MotionInTimeTests
         MotionCase.Judge("MOT-18.json", new() { ["slow swing"] = Speed(Math.Sqrt(2)), ["fast swing"] = Speed(-Math.Sqrt(2)) });
     }
 
+    // 0.7 s in many steps is not 0.7 s when the steps add up.
+    [Fact]
+    public void Each_End_Is_An_Instant_Of_The_Motion()
+    {
+        var instants = new HashSet<double>();
+        SettledMotion.Of(new(Sliding(1, 1), [], []), Start([0]), [0.7, 1.7], 0.1, [0.01], (part, numbers) =>
+        {
+            instants.Add(part.Start.Time);
+            numbers[0] = part.End.Values[0];
+        });
+        Assert.Equal(0.7, Assert.Single(instants, time => Math.Abs(time - 0.7) < 1e-9));
+    }
+
     [Fact]
     public void A_Double_Pendulum_Falls_As_In_Case_MOT_19()
     {
