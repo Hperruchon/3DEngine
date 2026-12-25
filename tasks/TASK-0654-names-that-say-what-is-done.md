@@ -1,7 +1,7 @@
 ---
 id: 0654
 title: Each project and each class has a name that says what it does
-status: Active
+status: Done
 phase: P0.286
 opened: 2026-12-25
 depends-on: [0648, 0653]
@@ -204,7 +204,7 @@ The row P0.286 of `docs/design/order.md`.
 
 ## The plan: three merges, and a small one for a package
 
-The task stays `Active` until the last merge. One ledger entry comes at the last merge. No other row runs. The branch of P0.275 gets the names later.
+One ledger entry comes at the last merge. No other row runs. The branch of P0.275 gets the names later.
 
 ### Merge 1 — the judge and the gates know both names, and the packages get their new name
 
@@ -310,6 +310,10 @@ The package of Manifold gets its new name in a later task (R-0109).
 - [x] The phone app starts on the emulator of GitHub (run 51720785837).
 - [x] A type with the planted name `BodyHelper` fails a test.
 
+## Outcome
+
+Status: Done · v0.646. See the ledger entry v0.646.
+
 ## Method
 
 Mechanical: a script moved the files and changed the names, and its second run changed nothing.
@@ -340,3 +344,4 @@ NuGet) and two names that stayed. Each one is corrected. The author read the dif
 - 2026-12-25: the package of Manifold leaves merge 2. It gets its new name in a small merge.
 - 2026-12-25: the rename is made (merge 2). Build, Android build, 4382 tests, quick check and 20 planted faults pass. The determinism hash is the same as on `main`. The PC opens an old project with an STL mesh and one with an image; the phone was not started.
 - 2026-12-25: the old names left the judge, the gates and `eng/rename/`. The new Manifold package stays out: its files of Windows and Linux have other machine code.
+- 2026-12-25: the task is done.
