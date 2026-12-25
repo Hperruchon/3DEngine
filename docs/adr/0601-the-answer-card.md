@@ -19,6 +19,7 @@ affects:
   - Client.App/Ui/Theme.cs
   - Client.App/Ui/WindowUi.cs
   - Client.App/Ui/WindowUi.Views.cs
+  - Client.App/Ui/WindowUi.Orbit.cs
   - Client.Desktop/DesktopSession.cs
   - Client.Android/PhoneHost.cs
 enforced-by: Client.App.Tests/AnswerCardTests.cs
@@ -55,7 +56,7 @@ the card "Status" of a body that a joint holds (ADR-0240 item 5). It had a fixed
 **Good:** each later row gives only its answer. The old file `WindowUi.Card.cs` is gone.
 
 **Bad:** until B2.8 the old ring is around the part, so the card has fewer places. On a phone of 360 x 640 the open card, the ring and the
-rows of the body are close together. The text of 15 is smaller than the text of the old window.
+rows of the body are close together. On a phone on its side the folded card covers a corner of a tool of the old ring. The text of 15 is smaller than the text of the old window.
 
 **Next:** B2.4 opens the card from a check. The curve, the action buttons and « Corriger » come with the rows that need them.
 

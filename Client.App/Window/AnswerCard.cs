@@ -114,7 +114,8 @@ internal sealed class AnswerCard(WindowTexts texts)
             return free;
         if (Place == AnswerPlace.Bottom)
             return free with { W = Math.Min(free.W, docked.Y - 8f) };
-        return _folded ? free with { Y = Math.Max(free.Y, docked.W + 8f) } : free with { Z = Math.Min(free.Z, docked.X - 16f) };
+        // On a low display the folded card also takes its column: under it no room stays for the part and its tools.
+        return _folded && free.W - docked.W > LeastForOpen / 2f ? free with { Y = Math.Max(free.Y, docked.W + 8f) } : free with { Z = Math.Min(free.Z, docked.X - 16f) };
     }
 
     // Draws the card, and gives its rectangle, or null when no answer shows.

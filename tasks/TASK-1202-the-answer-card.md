@@ -29,6 +29,7 @@ writes:
     - Client.App/Ui/Theme.cs
     - Client.App/Ui/WindowUi.Card.cs
     - Client.App/Ui/WindowUi.Command.cs
+    - Client.App/Ui/WindowUi.Orbit.cs
     - Client.App/Ui/WindowUi.Remove.cs
     - Client.App/Ui/WindowUi.Ring.cs
     - Client.App/Ui/WindowUi.Views.cs
@@ -89,4 +90,5 @@ Out: the curve, the action buttons and « Corriger » (the rows that need them),
 
 ## Progress
 
+- 2026-12-25: four planted faults make their tests fail (move, dock, restart, card over the part). The desktop starts.
 - 2026-12-25: opened on the branch `b2-3-card`. The card works, and "Status" uses it.

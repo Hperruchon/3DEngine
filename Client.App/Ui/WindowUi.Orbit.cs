@@ -50,7 +50,7 @@ internal sealed unsafe partial class WindowUi
         var caption = Spaced($"TOOLS FOR {name}");
         var size = ImGui.CalcTextSize(caption);
         var place = new Vector2(ring.Centre.X + ring.Outer + 24f, ring.Centre.Y - (size.Y / 2f));
-        if (place.X + size.X > displaySize.X - 16f - _inset.Z)
+        if (place.X + size.X > Pieces.AnswerCard.Room(new(0f, 0f, displaySize.X - 16f - _inset.Z, displaySize.Y)).Z)
             return;
         list.AddText(place, ImGui.GetColorU32(ImGui.GetStyle().Colors[(int)ImGuiCol.TextDisabled]), caption);
         _items[RingCaptionItem] = new Vector4(place.X, place.Y, place.X + size.X, place.Y + size.Y);
