@@ -42,8 +42,8 @@ A hollow part has walls of a wanted thickness. `CheckWallsAndGaps` gives the thi
 
    The parts of one plane are one flat face, also when they come from two steps, because a person sees one face. A step of at most
    0.000001 mm between two parts is the rounding of a turn, and the seam there does not cut the circle. A round face is no flat face, also when a cut leaves
-   one facet of it: the design says what is round. Facets of one name that meet at an edge and are not parallel are round too. A name on two
-   planes is not enough, because a copy of a tool keeps the names of its faces. Two faces with at most 0.01 mm between them touch, and they are no wall (ADR-0225).
+   one facet of it: the design says what is round. The one face of a ball or a torus is round too.
+   A name on two planes says nothing, because a copy of a tool keeps the names of its faces. Two faces with at most 0.01 mm between them touch, and they are no wall (ADR-0225).
 3. **The search.** The pairs of planes go from the thinnest to the thickest, then from the thickest to the thinnest. For each pair, a search of cells
    finds a centre that is far enough from each edge, or it proves that no centre exists. The circle can be 0.000001 mm smaller in radius, for the rounding of
    a turned body. The search uses `+ - * /` and the square root on doubles. The segment and the thickness come from exact numbers.
@@ -64,8 +64,8 @@ A hollow part has walls of a wanted thickness. `CheckWallsAndGaps` gives the thi
 **Good:** the wall of 2.3 mm is found, with its place and its faces.
 
 **Bad:** the query does not see the thin place at a round: `CheckWallsAndGaps` gives it. It does not see a wall that is narrower than its thickness, or a wall
-between faces that are not parallel. The design does not say that a torus is round, so one facet that a cut leaves alone from a torus counts as flat.
-Two blocks that a turn leaves 1e-15 mm apart have a real cut between them, and each side of it is a face, as for `CheckWallsAndGaps`.
+between faces that are not parallel.
+Two blocks that a turn leaves 1e-15 mm apart can have a real cut between them. The two sides of the cut can then be faces of a wall.
 
 ## History
 

@@ -136,6 +136,21 @@ public sealed class WallRangeTests
         Assert.Equal((2, 15, true), Values(await Range(objects, await objects.Cut(await objects.Block(0, 72, 0, 40, 0, 20), tool, copy))));
     }
 
+    // The copy of the pocket is turned by 90 degrees, and its face meets the same face of the source at an edge. The wall of 3 is on that face.
+    [NativeManifoldFact]
+    public async Task A_Turned_Copy_That_Meets_Its_Source_Is_Not_Round()
+    {
+        using var objects = new PlantedObjects();
+        var block = await objects.Cut(await objects.Block(-5, 35, -5, 35, 0, 30), await objects.Block(-10, 17, 13, 40, -1, 31));
+        var tool = await objects.Block(0, 30, 0, 10, 6, 40);
+        var root = Math.Sqrt(0.5);
+        var copy = await objects.Made(new MakeIndependentCommand { BodyId = await objects.Made(new AddInstanceCommand { SourceId = tool, Qw = root, Qx = 0, Qy = 0, Qz = root, Dx = 30, Dy = 0, Dz = 0 }) });
+
+        var range = await Range(objects, await objects.Cut(block, tool, copy));
+
+        Assert.Equal((3, true), (Math.Round(range.Thinnest!.Thickness, 6), range.Complete));
+    }
+
     // Item 2: two faces are parallel up to a sine of 0.000001. The low face leans by 7.6e-7, so it is not a hollow in front of itself.
     [NativeManifoldFact]
     public async Task Two_Faces_That_Are_Almost_Parallel_Are_A_Wall()
@@ -188,16 +203,29 @@ public sealed class WallRangeTests
         Assert.Equal((null, null, true), Values(await Range(objects, body)));
     }
 
-    // The same for a body whose design gives no round face: six facets with one name are still one round side.
-    [Fact]
-    public void Facets_With_One_Name_Are_Round()
+    // The list of the curves of a design leaves out a torus, so its name says that it is round. The same block with another name has a wall of 3.
+    [Theory]
+    [InlineData("surface", null)]
+    [InlineData("side", 3.0)]
+    public void A_Facet_Of_A_Torus_Is_No_Flat_Face(string element, double? wall)
     {
-        static KernelSolid Hexagon(int size, int height)
-            => KernelSolid.Cylinder(Guid.NewGuid(), [(2 * size, 0), (size, 2 * size), (-size, 2 * size), (-2 * size, 0), (-size, -2 * size), (size, -2 * size)], height);
+        var points = Enumerable.Range(0, 8).Select(c => new Vector3R((c & 1) * 20, ((c >> 1) & 1) * 20, (c >> 2) * 3)).ToList();
+        var facet = KernelSolid.Mesh(Guid.NewGuid(), element, points, [.. PlantedObjects.BoxTriangles.SelectMany(triangle => triangle)]);
 
-        var tube = PlanarBoolean.Subtract(Hexagon(50, 20), Hexagon(48, 22))!;
+        Assert.Equal((wall, wall, true), Values(FlatWalls.Range(Guid.NewGuid(), facet, new HashSet<FaceTag>(), FlatWalls.WorkLimit, default)));
+    }
 
-        Assert.Equal((null, null, true), Values(FlatWalls.Range(Guid.NewGuid(), tube, new HashSet<FaceTag>(), FlatWalls.WorkLimit, default)));
+    // A plate with three corners. Each corner is the first one of the drawing in turn, because the box of a face must hold the three.
+    [NativeManifoldTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task A_Plate_With_Three_Corners_Has_Its_Wall(int first)
+    {
+        using var objects = new PlantedObjects();
+        (double X, double Y)[] corners = [(0, 0), (60, 0), (0, 60)];
+
+        Assert.Equal((3, 3, true), Values(await Range(objects, await objects.Profile(3, [.. corners[first..], .. corners[..first]]))));
     }
 
     // A block of 40 x 40 x 10 with a step of 36 x 36 x 5 on one side. The frame around the step is 2 wide, so only the step makes a wall.

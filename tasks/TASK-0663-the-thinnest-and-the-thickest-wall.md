@@ -1,7 +1,7 @@
 ---
 id: 0663
 title: An agent can read the thinnest and the thickest flat wall of a part
-status: Active
+status: Done
 phase: B4.3
 opened: 2026-12-25
 depends-on: [0651, 0660]
@@ -66,8 +66,25 @@ One query gives the thinnest and the thickest flat wall of a body, with their pl
 - [x] Each planted error of these cases fails a test.
 - [x] An answer that a work limit cuts says that it is not complete.
 
+## Outcome
+
+`GetWallRange` gives the two walls with their places and their faces. The thickest wall works, so the smaller result of the row was not necessary.
+
+## Method
+
+The cases were written before the code, and no case changed. The record is in `Design.Contracts`, as the row says.
+
+Weakest: the faces that come from several steps. The rounding of a turn leaves small steps between them, and each fault of the review was near this
+place. `NoSeam` in `FlatWalls.cs` holds the rule. One planted fault, the sign of a place from the outline alone, made no test fail.
+
+Self-review: another agent read the diff and calculated HOL-W02 and HOL-W03 from their sizes; the numbers agree. It found 2 high, 3 medium and 3 low findings.
+Its second look at the correction found 1 high, 1 medium and 2 low ones. Each high and medium finding is corrected with a test that failed before.
+It accepts ADR-0302 on the condition of the last corrections, which are made. No third look. Two low findings on the time stay, and the ledger entry names them.
+
 ## Progress
 
 - 2026-12-25: opened on the branch `b4-3-walls`, from main at v0.666. The query, ADR-0302 and the tests of the cases.
 - 2026-12-25: the review found four ways to a wrong complete answer: a copied tool, a turned seam, a leaning face and a hollow at a seam. They are
   corrected, each with a test.
+- 2026-12-25: the second look found a lost corner of a face with three corners, and a turned copy of a tool that counted as round. They are corrected.
+- 2026-12-25: the ledger, the roadmap and the pages of the owner. Done at v0.671.

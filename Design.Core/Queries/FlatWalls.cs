@@ -37,25 +37,15 @@ internal static class FlatWalls
         return new WallRangeInfo(body, thinnest, thickest, thin && thick);
     }
 
-    // Item 2: the flat faces. The design says which face is round, because a cut can leave one flat facet of a round face. Facets of one name that
-    // meet at an edge and are not parallel are round too. A copy of a tool keeps the names, so a name on two planes is not enough.
+    // Item 2: the flat faces. The design says which face is round, because a cut can leave one flat facet of a round face. The list of its curves
+    // leaves out a torus, and "surface" is the one face of a ball or a torus. The planes of a name say nothing: a copy of a tool keeps the names.
     private static List<Plane> Planes(KernelSolid solid, IReadOnlySet<FaceTag> round, CancellationToken ct)
     {
-        var brep = Brep.Of(solid);
-        var normals = brep.Faces.Select(face => face.Plane.Normal.ToDoubles()).ToList();
-        var bent = round.ToHashSet();
-        foreach (var edge in brep.Edges)
-        {
-            foreach (var (one, two) in edge.Faces.SelectMany((one, i) => edge.Faces.Skip(i + 1).Select(two => (one, two))))
-            {
-                if (brep.Faces[one].Tag == brep.Faces[two].Tag && LengthTolerance.Parallel(normals[one], normals[two]) == Direction.NotParallel)
-                    bent.Add(brep.Faces[one].Tag);
-            }
-        }
+        bool Flat(FaceTag tag) => !round.Contains(tag) && tag.Element != "surface";
 
         var planes = new List<Plane>();
         var known = new Dictionary<PlaneR, Plane>();
-        foreach (var polygon in solid.Polygons.Where(polygon => !bent.Contains(polygon.Tag)))
+        foreach (var polygon in solid.Polygons.Where(polygon => Flat(polygon.Tag)))
         {
             ct.ThrowIfCancellationRequested();
             if (!known.TryGetValue(polygon.Plane, out var plane))
@@ -72,7 +62,8 @@ internal static class FlatWalls
         }
 
         // The outline of a plane: each edge that does not have the plane on its two sides, less the seams.
-        var of = brep.Faces.Select(face => bent.Contains(face.Tag) ? null : known[face.Plane]).ToList();
+        var brep = Brep.Of(solid);
+        var of = brep.Faces.Select(face => Flat(face.Tag) ? known[face.Plane] : null).ToList();
         var seen = new Dictionary<Plane, List<List<Place>>>();
         foreach (var edge in brep.Edges)
         {
@@ -164,10 +155,10 @@ internal static class FlatWalls
                     return null;
                 if (LengthTolerance.Parallel(a.Normal, b.Normal) != Direction.Opposite)
                     continue;
-                if (work.Add(a.Outline.Count + b.Outline.Count))
+                if (work.Add(2 * (a.Outline.Count + b.Outline.Count)))
                     return null;
-                var (lowA, highA) = Box(a.Outline.Select(edge => a.View.Seen(edge.From).At));
-                var (lowB, highB) = Box(b.Outline.Select(edge => a.View.Seen(edge.From).At));
+                var (lowA, highA) = Box(a.Outline.SelectMany(edge => new[] { a.View.Seen(edge.From).At, a.View.Seen(edge.To).At }));
+                var (lowB, highB) = Box(b.Outline.SelectMany(edge => new[] { a.View.Seen(edge.From).At, a.View.Seen(edge.To).At }));
                 var (low, high) = ((S: Math.Max(lowA.S, lowB.S), T: Math.Max(lowA.T, lowB.T)), (S: Math.Min(highA.S, highB.S), T: Math.Min(highA.T, highB.T)));
                 var thickness = Height(a, a.Polygons[0].Vertices[0]) - a.View.Height(FlatGap.Face.Of(b.Polygons), ((low.S + high.S) / 2, (low.T + high.T) / 2));
 
