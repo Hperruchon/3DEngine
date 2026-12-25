@@ -42,15 +42,15 @@ public sealed class EmulatorLifeCycleTests
         }
     }
 
-    // P0.283 (TASK-1601): SDL ends the engine at the stop of the activity. Back came one time before the stop, the same engine drew
-    // on, and the check waited for a new engine (run 51438539407). So each key that leaves or cancels waits for the stop.
+    // P0.283 (TASK-1601): Android loses a Back that comes before the picker is drawn, the picker stays, and the check waits for an
+    // engine that does not come (run 51438539407). The stop of the activity comes after that moment, so Back waits for it.
     [Fact]
     public void Back_And_Home_Wait_For_The_Stop_Of_The_Activity()
     {
         var lines = Lines().Select(line => line.Trim()).Where(line => !line.StartsWith('#')).ToList();
         var back = Assert.Single(lines, line => line.Contains("KEYCODE_BACK", StringComparison.Ordinal));
         var before = lines.Take(lines.IndexOf(back)).ToList();
-        var stop = before.FindIndex(line => line.StartsWith("if stopped_after \"3DEngine: the picker of Android opens for the test.\"", StringComparison.Ordinal));
+        var stop = before.FindIndex(line => line.StartsWith("if stopped_after \"3DEngine: the first frame is drawn.\"", StringComparison.Ordinal));
         Assert.True(stop > before.FindIndex(line => line.StartsWith("[ -n \"$picker\" ] ||", StringComparison.Ordinal)));
         Assert.Contains("[ \"$stopped\" = 1 ] || lifecycle_fail", string.Join("\n", before.Skip(stop)), StringComparison.Ordinal);
 

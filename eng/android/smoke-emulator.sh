@@ -182,12 +182,13 @@ if [ "$drawn" = 1 ]; then
     sleep 2
   done
   [ -n "$picker" ] || lifecycle_fail "the picker of Android did not open in 30 seconds"
-  # P0.283 (TASK-1601): the picker is in front before Android stops the activity, and SDL pauses only at the stop. If Back came
-  # before the stop, the same engine drew on, and the check below waited for a new engine that does not come (run 51438539407).
+  # P0.283 (TASK-1601): the picker is the activity in front seconds before its window takes the keys, and Android stops the
+  # program only when that window is drawn. A Back in that time is lost: the picker stays, and no engine comes (run 51438539407).
+  # So Back comes after the stop.
   stopped=0
   for _ in $(seq 1 15); do
     timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
-    if stopped_after "3DEngine: the picker of Android opens for the test."; then
+    if stopped_after "3DEngine: the first frame is drawn."; then
       stopped=1
       break
     fi
