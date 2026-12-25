@@ -973,3 +973,10 @@ settle, and the part lifts from a piece of its support.
 What stays: the error is an estimate and not a proof. Only 27 of 1105 random laid parts have an error now. The grid does not see a small gap in a support.
 No program uses this yet: row S8.10 does. No outside program checked the error, and it ran on Windows only.
 New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none in this row.
+
+## v0.733 — A test of the kept results changes only the angle of its order (P0.511, TASK-0817)
+
+The test `MotionInputsTests.A_Changed_Input_Makes_The_Kept_Result_Out_Of_Date_And_A_Name_Does_Not` (S3.5) failed about one time in ten. It changed each "30" of the
+text of an order to "31", also a "30" inside the random identifier of the joint. The program then refused the order, and it was right. The test now changes only the angle.
+
+The fault was in the test only, and no program changed. It ran on Windows only. New tests: 0. New diagnostic codes: none. Open entries: none. Open findings: none.
