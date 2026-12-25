@@ -54,6 +54,7 @@ The row S2.2 of `docs/design/order.md`. The row S2.3 waits for it: the effort of
 - The query `GetInertia`, the typed mass, the density, and the low and the high value: S3.1.
 - The tree and the needed effort: S2.3. The numbers of a whole project: S3.4.
 - The pair check: it still takes a mesh whose shell crosses itself (ADR-0182, "Bad").
+- A good file with a corner in the middle of an edge, and two good bodies that share an edge: they are refused, and the reason names this.
 
 ## Acceptance criteria
 
@@ -71,3 +72,5 @@ The row S2.2 of `docs/design/order.md`. The row S2.3 waits for it: the effort of
 - 2026-12-25: the review found closed STL files with a false inertia and no reason. `MeshSolidCheck` now refuses them. The numbers are those of the
   shape before its placement. Of 68 faults planted in the code, 67 made a test fail. The other one changes only the time.
   Left: the second look at this correction, the lists, the checks.
+- 2026-12-25: the second look found no false number. A round hollow no longer needs the slow intersection, and each reason is true. Of 83 planted
+  faults, 81 made a test fail. The two others change only the time. Left: the close.

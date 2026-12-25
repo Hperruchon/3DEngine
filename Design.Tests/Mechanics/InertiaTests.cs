@@ -154,7 +154,7 @@ public class InertiaTests
             ["yz about the centre"] = moments.Inertia.YZ,
         });
 
-        await Refused(Bracket()[9..], "do not close a solid: the edge from (0, 0, 0) to (0, 4, 4) is in one triangle only.");
+        await Refused(Bracket()[9..], "The edge from (0, 0, 0) to (0, 4, 4) is in one triangle only: the mesh has a hole");
     }
 
     // Each of these files closes, and its sums give a number. The number is false: a volume counts two times, or it is taken away from nothing.
@@ -167,12 +167,17 @@ public class InertiaTests
         await Refused([.. Cube(0, 10), .. TurnedOver(Cube(8, 13))], shells);
         await Refused([.. Cube(0, 20), .. TurnedOver(Cube(2, 8)), .. TurnedOver(Cube(4, 10))], shells);
         var folds = "crosses itself or folds on itself";
+        // Six triangles, each edge in two of them. The sums give a volume of 1/3 and an inertia below 0.
+        await Refused([4, 2, 3, 0, 2, 0, 1, 2, 0, 0, 2, 0, 0, 0, 2, 1, 2, 0, 0, 0, 2, 4, 2, 3, 1, 2, 0, 0, 2, 0, 4, 2, 3, 4, 0, 4, 0, 0, 2, 0, 2, 0, 4, 0, 4, 4, 2, 3, 0, 0, 2, 4, 0, 4], folds);
         await Refused(Prism((0, 0), (20, 0), (20, 10), (5, -5), (0, 10)), folds);
         await Refused([.. Cube(-30, 50), .. TurnedOver(Prism((0, 0), (20, 0), (20, 10), (5, -5), (0, 10)))], folds);
-        // The two walls cross at a corner of each one, and the walls of the other loop have twice the height.
-        await Refused(Prism((0, 0), (10, 10), (20, 20), (20, 0), (10, 10), (0, 20)), "in more than two triangles");
+        // Two walls cross at a corner of each one, so four walls have this edge.
+        await Refused(Prism((25, 10), (20, 0), (10, 10), (0, 20), (0, 0), (10, 10), (20, 20)), "in more than two triangles");
         // The top and the bottom of an L fold in their planes when the fan starts at this corner.
         await Refused(Prism((20, 0), (20, 10), (10, 10), (10, 30), (0, 30), (0, 0)), folds);
+        await Refused([.. Cube(0, 10), .. TurnedOver(Cube(20, 30))], "their volumes cancel");
+        await Refused(Cube(0, 10)[..^9], "in one triangle only");
+        await Refused([.. Cube(0, 10), 0, 0, 0, 0, 0, 0, 10, 10, 0], "The triangle 12 has no area");
         await Refused([.. Cube(0, 10)[9..], .. TurnedOver(Cube(0, 10)[..9])], "in more than two triangles, or a triangle beside it is turned over");
         await Refused([.. Enumerable.Repeat(Cube(0, 10), 3334).SelectMany(cube => cube)], "40008 pieces", DiagnosticCodes.CheckWorkLimit);
     }
@@ -181,6 +186,7 @@ public class InertiaTests
     [Theory]
     [InlineData(true, 1, 1, -1, 1, 1, 1, 2, 2, 1)] // It goes through the inside.
     [InlineData(true, 1, 1, 0, 2, 1, 0, 1, 1, 3)] // An edge lies inside.
+    [InlineData(true, 0, 0, 0, 1, 1, -1, 2, 2, 1)] // It goes through the inside from a common corner.
     [InlineData(true, 1, 0, 0, 2, 0, 0, 1, 0, 3)] // An edge lies on a part of an edge.
     [InlineData(true, 0, 0, 0, 4, 0, 0, 1, 1, 0)] // They fold on their common edge.
     [InlineData(true, 1, 1, 0, 2, 1, 0, 1, 2, 0)]
@@ -200,8 +206,8 @@ public class InertiaTests
             Vector3R[] Triangle(int[] numbers, int[] order) => [.. order.Select(i => new Vector3R(numbers[3 * i + axis], numbers[3 * i + (axis + 1) % 3], numbers[3 * i + (axis + 2) % 3]))];
             foreach (var (p, q) in orders.SelectMany(p => orders.Select(q => (Triangle(first, p), Triangle(second, q)))))
             {
-                Assert.Equal(refused, MeshSolidCheck.Contacts([[p, q]], 100, default) is not null);
-                Assert.Equal(refused, MeshSolidCheck.Contacts([[q, p]], 100, default) is not null);
+                Assert.Equal(refused, MeshSolidCheck.Contacts(MeshSolidCheck.Trees([[p, q]]), new(100), default) is not null);
+                Assert.Equal(refused, MeshSolidCheck.Contacts(MeshSolidCheck.Trees([[q, p]]), new(100), default) is not null);
             }
         }
     }
@@ -211,24 +217,43 @@ public class InertiaTests
     public void The_Search_Finds_One_Crossing_Among_The_Triangles_And_Stops_At_Its_Limit()
     {
         static IReadOnlyList<Vector3R> Triangle(int place, int height) => [new(10 * place, 0, 0), new(10 * place + 4, 0, height), new(10 * place, 4, height)];
+        static ErrorDetail? Contacts(long limit, CancellationToken ct, params IReadOnlyList<Vector3R>[][] shells) => MeshSolidCheck.Contacts(MeshSolidCheck.Trees(shells), new(limit), ct);
         var apart = Enumerable.Range(0, 12).Select(place => Triangle(place, 0)).ToArray();
-        Assert.Null(MeshSolidCheck.Contacts([apart, apart], 1000, default));
+        Assert.Null(Contacts(1000, default, apart, apart));
         for (var place = 0; place < 12; place++)
         {
             IReadOnlyList<Vector3R> crossing = [new(10 * place + 1, 1, -1), new(10 * place + 1, 1, 1), new(10 * place + 2, 2, 1)];
             for (var at = 0; at <= 12; at++)
-                Assert.Equal(DiagnosticCodes.MeshUnsupported, MeshSolidCheck.Contacts([apart, [.. apart[..at], crossing, .. apart[at..]]], 1000, default)?.Code);
+                Assert.Equal(DiagnosticCodes.MeshUnsupported, Contacts(1000, default, apart, [.. apart[..at], crossing, .. apart[at..]])?.Code);
         }
 
-        Assert.Equal(DiagnosticCodes.CheckWorkLimit, MeshSolidCheck.Contacts([apart], 5, default)?.Code);
-        Assert.Throws<OperationCanceledException>(() => MeshSolidCheck.Contacts([apart], 1000, new CancellationToken(true)));
+        var tests = new NearestPoints.WorkCount(1000);
+        Assert.Null(MeshSolidCheck.Contacts(MeshSolidCheck.Trees([apart]), tests, default));
+        // Ten pairs of boxes, and 3 x 3 pairs of triangles in each of the 4 leaves.
+        Assert.Equal(46, tests.Used);
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, Contacts(5, default, apart)?.Code);
+        Assert.Throws<OperationCanceledException>(() => Contacts(1000, new CancellationToken(true), apart));
+    }
 
-        float[] cubes = [.. Cube(0, 10), .. Cube(5, 15)];
-        var mesh = new Tessellation([.. cubes.Select(number => (double)number)], [.. Enumerable.Range(0, cubes.Length / 3).Select(i => (uint)i)]);
-        var record = new BodyRecord(new BodyHandle(Guid.NewGuid()), "Mesh", null);
-        var (body, _) = CheckInterferenceQueryHandler.Resolve(new(record.Handle.Id, record, null, mesh, cubes.Length / 9));
-        Assert.Equal(DiagnosticCodes.CheckWorkLimit, MeshSolidCheck.Volumes(body!, 0, default)?.Code);
-        Assert.Equal(DiagnosticCodes.MeshUnsupported, MeshSolidCheck.Volumes(body!, 1000, default)?.Code);
+    // Two cubes that overlap need the exact intersection, and a cube in another one needs one point. Each has its limit.
+    [Fact]
+    public void The_Comparison_Of_The_Shells_Stops_At_Its_Limits()
+    {
+        static ErrorDetail? Volumes(float[] floats, long tests, long cuts, CancellationToken ct = default)
+        {
+            var mesh = new Tessellation([.. floats.Select(number => (double)number)], [.. Enumerable.Range(0, floats.Length / 3).Select(i => (uint)i)]);
+            var record = new BodyRecord(new BodyHandle(Guid.NewGuid()), "Mesh", null);
+            var (body, _) = CheckInterferenceQueryHandler.Resolve(new(record.Handle.Id, record, null, mesh, floats.Length / 9));
+            var shells = body!.Shells.Concat(body.Voids).Select(shell => shell.Solid.Polygons.Select(polygon => polygon.Vertices).ToArray()).ToArray();
+            return MeshSolidCheck.Volumes(body, MeshSolidCheck.Trees(shells), new(tests), new(cuts), ct);
+        }
+
+        float[] overlap = [.. Cube(0, 10), .. Cube(5, 15)], hollow = [.. Cube(0, 10), .. TurnedOver(Cube(3, 7))];
+        Assert.Equal(DiagnosticCodes.MeshUnsupported, Volumes(overlap, 1000, 1000)?.Code);
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, Volumes(overlap, 1000, 0)?.Code);
+        Assert.Null(Volumes(hollow, 1000, 0));
+        Assert.Equal(DiagnosticCodes.CheckWorkLimit, Volumes(hollow, 10, 1000)?.Code);
+        Assert.Throws<OperationCanceledException>(() => Volumes(overlap, 1000, 1000, new CancellationToken(true)));
     }
 
     // Two cubes apart: 2 (1000 x 200 / 12 + 1000 x 200) about an axis, and -2 x 1000 x 10 x 10 at the side. A cube of 30 with a hollow of 20 and a cube

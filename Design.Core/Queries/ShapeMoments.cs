@@ -24,7 +24,7 @@ internal sealed record ShapeMoments(double Volume, Vector3D Centre, SymmetricMat
             return None(hole);
         (var body, error) = CheckInterferenceQueryHandler.Resolve(part, ct);
         if (body is null)
-            return None(error!);
+            return None(error! with { Message = "Its triangles touch along a part of an edge, or their volumes cancel, so the check does not find its inside." });
         if (part.Mesh is { } triangles && MeshSolidCheck.Fault(body, triangles, ct) is { } fault)
             return None(fault);
         return (Of(body.Solid, ct), null);
