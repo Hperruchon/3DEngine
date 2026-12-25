@@ -1,7 +1,7 @@
 ---
 id: 0404
 title: The error of three grids comes from the whole part and the slowest order
-status: Proposed
+status: Accepted
 topic: Calculation, strength
 date: 2026-12-25
 supersedes: []
@@ -56,7 +56,8 @@ A judge compared the rules on random plane parts with a held face, before the fi
 - A result near its limit is "ça dépend" more often. A finer first grid makes the error smaller.
 - A part that lifts from a piece of its table has no error yet. The row that needs it must first find a rule with a judge.
 - The first grid must have a line at each edge of a support and of a load. A round support or load on straight bricks has no error.
-- `Grid.Surface` cannot see a place that is so small that it holds none of the nine points of a face.
+- `Grid.Surface` cannot see a place that holds none of the nine points of a face, or a gap in a place between these points. The review found areas that were wrong by up
+  to 9 % of a face, and no error that was too small.
 - The 20 % rule for a stress stays in B6, for row S8.6.
 
 ## Alternatives considered

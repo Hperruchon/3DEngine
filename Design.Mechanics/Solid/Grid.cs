@@ -94,7 +94,9 @@ public sealed class Grid
     }
 
     // The points of each face of a full brick that no other full brick covers, where isThere says so for the middle of the face and its direction out of
-    // the material. The other eight points of the face, a little inside it, say if the place ends between two lines. A face has nine points with 1, 4 and 1 sixths each way, thus the sums of a load that changes evenly over the face are exact.
+    // the material. The other eight points of the face, a little inside it, say if the place ends between two lines. So the whole place must be in isThere: a
+    // caller that removes points later hides an end from this look. A face has nine points with 1, 4 and 1 sixths each way, thus the sums of a load that
+    // changes evenly over the face are exact.
     public SurfacePoint[] Surface(Func<Vector3D, Vector3D, bool> isThere)
     {
         var (points, endsOnLines) = (new List<SurfacePoint>(), true);
