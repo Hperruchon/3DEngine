@@ -31,7 +31,8 @@ name in a comment, and it does not separate two methods with one name.
    start of each program.
 2. **An item that no program uses fails the gate**, also when a test uses it. A test uses what the program uses. An item that only an
    unused item names is unused too.
-3. An item of a test project or of a tool in `eng/` fails only when nobody uses it.
+3. An item of a test project or of a tool in `eng/` fails only when nobody uses it. The program `eng/long-cases` judges the code, as a test
+   does (ADR-0402). So it is no user of the code.
 4. **The list of the known cases** is `Design.Tests/Governance/unused-known-cases.txt`. It holds the code that only a test used on
    2026-12-25. It can only become shorter. The gate has its own copy of the first names, so a new name fails.
 5. **One exception.** The line "name : used by row X" permits code that an open row of the plan will use. The gate refuses the line
@@ -65,3 +66,4 @@ window, and the last names of the window leave the list.
 ## History
 
 - 2026-12-25 · TASK-0648 · Accepted during the run (ADR-0289), after the review of another agent.
+- 2026-12-25 · TASK-0809 · Item 3: `eng/long-cases` is no user of the code.

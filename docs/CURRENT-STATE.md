@@ -1779,3 +1779,20 @@ Of 86 faults planted in the code, 86 made a test fail. One of them, a friction t
 One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
 hand. This task did not read a run of main. Two double rows left the page of the owner. New tests: 13. New diagnostic codes: 0. Open entries: 8 of 15.
 Open findings: 0 critical, 0 high, 0 medium and 1 low, in the task.
+
+## v0.681 — One solver finds the pushes of all contacts, stops and motors at one instant (S7.1, TASK-0809)
+
+A person sees no change. This is the first code of the ground. `CheckStance` (S7.12) is the first program that uses it.
+
+- `ContactSolver` in `Design.Mechanics/Ground/` finds the pushes of a hard contact with friction, of a stop or a wire, and of a dry friction or a motor. It says when it has
+  no right answer, and its error is a speed: at most 1e-7 m/s, which is 0.001 mm in 10 s.
+- The stacks of the case `GND-09` are exact: 10 kg stand on three blocks of 10 g. Of the 30,000 random shocks of `GND-19`, none is open. The case permits ten.
+- A measure changed two rules of the plan (`sol-chocs-marche`, section 6.2). The solver is shorter, and it leaves 7 of 300,000 shocks open in place of 38.
+- `eng/long-cases` runs the 30,000 shocks in less than 1 s. The gate of the unused code does not count this program as a user, because it judges the code (ADR-0292).
+
+The review by another agent found 1 critical, 2 high, 1 medium and some low findings. With no friction the floor could pull on a part, so a part under a ceiling "stood". A
+part that rises straight up had no answer. A limit that is no number was accepted. All are corrected, each one with its test. The second look solved 32,001
+machines with six legs and 87,000 random ones with no wrong answer, and it accepts the solver.
+Twenty-eight planted faults: a test sees 25. The other three change only the number of rounds, because the error decides.
+
+New tests: 22. New diagnostic codes: 0. Open entries: none. Nobody measured the time on a phone. These results are local, on Windows.

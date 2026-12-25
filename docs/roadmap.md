@@ -103,6 +103,7 @@ row that left is never used again.
 - S2.2 — A shape has its volume, its centre and its inertia, and a mesh that is not one solid gives its reason. v0.678, TASK-1616.
 - S7.0 — The expected answers of the ground, the shocks and the walk exist before their code. v0.679, TASK-0808, ADR-0402.
 - S2.3 — A wanted motion of linked parts gives the effort of each motor and the force in each joint. v0.680, TASK-1618.
+- S7.1 — One solver finds the pushes of all contacts, stops and motors at one instant. v0.681, TASK-0809.
 
 ## Track 0 — Foundations
 
@@ -597,7 +598,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Design.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. Done at v0.679 (TASK-0808). | 14 |
-| S7.1 | Contact solver. | 14 |
+| S7.1 | Contact solver. Done at v0.681 (TASK-0809). | 14 |
 | S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. | 14 |
 | S7.3 | Shapes on the floor. | 14 |
 | S7.4 | Does it stand? Friction needed. | 14 |

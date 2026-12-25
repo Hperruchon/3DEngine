@@ -259,6 +259,15 @@ public class UnusedGateTests
         Assert.Equal(found.Select(item => item.Name).Distinct().Count(), CodeProblems(found, "", [], [], []).Count);
     }
 
+    // The program of the long cases judges the code, as a test does. So it keeps no code alive.
+    [Fact]
+    public void An_Item_That_Only_The_Long_Cases_Use_Fails()
+    {
+        var found = Find([("Design.Core/Probe.cs", "namespace Design.Core; public static class Planted { public static void Run() { } }"), ("eng/long-cases/Probe.cs", "Design.Core.Planted.Run();")]);
+
+        Assert.Equal("Design.Core.Planted", Assert.Single(found).Name);
+    }
+
     // A helper of a test project that no test names has no user, and a helper that a test names has one.
     [Fact]
     public void A_Helper_Of_The_Tests_That_No_Test_Names_Fails()
@@ -387,6 +396,8 @@ public class UnusedGateTests
     // A test project, and a tool of eng/, whose user can be a gate or a test.
     private static bool IsTest(string path) => path.Split('/')[0].EndsWith("Tests", StringComparison.Ordinal);
 
+    private static bool IsLongCases(string path) => path.StartsWith("eng/long-cases/", StringComparison.Ordinal);
+
     private static bool TestsAreUsers(string path) => IsTest(path) || path.StartsWith("eng/", StringComparison.Ordinal);
 
     private static List<Unused> Find(IEnumerable<(string Path, string Text)> sources)
@@ -423,7 +434,7 @@ public class UnusedGateTests
             return reached;
         }
 
-        var byProgram = Reached(path => !IsTest(path));
+        var byProgram = Reached(path => !IsTest(path) && !IsLongCases(path));
         var byAny = Reached(_ => true);
         bool HasUser(Item item) => (TestsAreUsers(item.File) ? byAny : byProgram).Contains(item);
         // The members of an unused type leave with it, so the type stands for them.
