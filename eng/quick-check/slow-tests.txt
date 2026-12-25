@@ -5,63 +5,17 @@
 # with "@" is a group of paths. A test above 3 seconds on the computer of the owner belongs here.
 # Engine.Tests/Pipeline/QuickCheckTests.cs reads this file: each test and each path must exist.
 
-@geometry | Engine.Kernel Engine.Geometry.Manifold Engine.Core/Geometry Engine.Core/Exact Engine.Contracts/Geometry
 # A test that makes a design with commands and reads it again: each part of the engine can change its answer.
 @design | Engine.Kernel Engine.Geometry.Manifold Engine.Core Engine.Contracts
 
 # The tests of one tool.
+Engine.Tests.Pipeline.JudgeToolTests | eng/judges
 Engine.Tests.Pipeline.LaneToolTests | eng/lane docs/design/lane docs/design/order.md
 Engine.Tests.Governance.WriteSetJudgeTests | eng/write-set-check eng/count-tests.js .github/workflows/ci.yml tasks/TASK-004*
 Engine.Tests.Governance.WriteSetRangeTests | eng/write-set-check
 
-# The exact calculations of shapes, distances and contacts.
-Engine.Tests.Kernel.SideFilterTests.The_Filter_Gives_The_Exact_Side_Of_Each_Vertex_Of_A_Sphere | Engine.Kernel Engine.Core/Commands
-Engine.Tests.Drawing.SectionCutTests | @geometry Engine.Core/Drawing Engine.Core/Commands
-Engine.Tests.Drawing.SheetViewTests.A_Read_Of_Three_Views_Of_A_Sphere_Gives_Its_Circles | @geometry Engine.Core/Drawing
-Engine.Tests.Drawing.SheetViewTests.A_View_Of_Any_Length_Gives_The_Curves_Of_The_Design | @geometry Engine.Core/Drawing
-Engine.Tests.Drawing.ViewCurvesTests.The_Outline_Of_A_Sphere_Is_One_Whole_Circle | @geometry Engine.Core/Drawing
-Engine.Tests.Queries.CheckInterferenceQueryTests.Two_Spheres_Apart_Need_Few_Tests_And_A_Check_Stops_At_Its_Limit | @geometry Engine.Core/Queries
-Engine.Tests.Queries.MeasureQueryTests.A_Cone_Or_A_Sphere_Through_A_Plate_Gives_The_Volume_Of_The_Curve | @geometry Engine.Core/Queries
-Engine.Tests.Queries.MeasureQueryTests.The_Distance_Between_A_Sphere_And_The_Side_Of_A_Cylinder_Or_A_Cone | @geometry Engine.Core/Queries
-Engine.Tests.Queries.MeasureQueryTests.The_Distance_From_A_Sphere_To_Faces_Bodies_And_Spheres | @geometry Engine.Core/Queries
-Engine.Tests.Queries.MeshCrossingsTests.The_Class_Of_Each_Pair_With_The_Bracket_Is_The_Class_Of_The_Exact_Intersection | @geometry Engine.Core/Queries
-Engine.Tests.Queries.PairCheckWorkTests.The_Tree_Gives_The_Pair_Of_The_Loop_Over_Each_Pair_Of_Pieces | @geometry Engine.Core/Queries
-Engine.Tests.Queries.CheckTravelTests.A_Body_Under_The_Child_Turns_With_It | @geometry Engine.Core/Queries Engine.Contracts/Joints
-Engine.Tests.Queries.CheckTravelTests.A_Travel_Just_Below_A_Whole_Turn_Meets_A_Body_On_Its_Way | @geometry Engine.Core/Queries Engine.Contracts/Joints
-Engine.Tests.Queries.CheckTravelTests.Limits_Of_One_Direction_Have_One_Sample_And_A_Travel_Crosses_A_Half_Turn | @geometry Engine.Core/Queries Engine.Contracts/Joints
-Engine.Tests.Queries.CheckPosesTests.Each_Pose_Gives_The_Answer_Of_The_Commands | @geometry Engine.Core/Queries Engine.Contracts/Joints
-Engine.Tests.Queries.CheckAssemblyOrderTests.A_Round_Pin_In_Its_Hole_Leaves_Along_Its_Axis | @geometry Engine.Core/Queries
-Engine.Tests.Queries.CheckToolAccessTests.A_Body_Beside_The_Axis_Blocks_Only_A_Tool_That_Reaches_It | @geometry Engine.Core/Queries Engine.Core/Fasteners
-Engine.Tests.Queries.CheckScrewsTests.The_Head_Needs_A_Smaller_Hole_And_Room_Above_The_Seat | @geometry Engine.Core/Queries Engine.Core/Fasteners
-Engine.Tests.Queries.GetConnectorsQueryTests.An_Extrude_Of_A_Circle_Gives_Its_Axis_And_Each_Other_Curved_Face_Has_No_Frame | @geometry Engine.Core/Queries
-Engine.Tests.Commands.JointTests.A_Curved_Face_That_Is_Not_The_Side_Of_A_Cylinder_Is_No_Connector | @geometry Engine.Core/Commands
-Engine.Tests.Commands.PlaceBodyTests.The_Mass_Of_A_Cut_Of_A_Placed_Result_Of_A_Step_Has_Its_Centre_In_Its_Place | @geometry Engine.Core/Commands Engine.Core/Queries
-Engine.Tests.Commands.PlaceBodyTests.The_Section_Of_A_Sheet_Cuts_A_Placed_Body_In_Its_Place | @geometry Engine.Core/Commands Engine.Core/Drawing
-Engine.Tests.Commands.CreateSphereAndTorusCommandTests.A_Sphere_Cuts_A_Hole_Of_One_Name | @geometry Engine.Core/Commands
-Engine.Tests.Export.StepSampleFilesTests.Each_Sample_Has_The_Counts_Of_Its_List | @geometry Engine.Core/Export
-
-# The same design again from its commands.
-Engine.Tests.Features.RegenerationTests.Each_Live_Body_Has_The_Solid_That_A_Build_From_Nothing_Gives_After_Each_Command | @design
-Engine.Tests.Features.FeatureListTests.The_Fold_Gives_What_A_Walk_Of_The_Whole_Log_Gives_After_Each_Command | @design
+# The same design again from its commands: one hash on each system (promise 6 of the charter).
 Engine.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geometry_And_Solved_Sketches_Gives_One_Hash | @design
-Engine.Tests.Hosting.DocumentWriteGateTests.Each_Query_Of_The_Catalog_Leaves_The_Document_And_The_Events_As_They_Were | @design
-Engine.Tests.DocumentSessionConcurrencyTests.Commands_Queries_And_Snapshot_Copies_In_Parallel_Never_Overlap | Engine.Core/Hosting Engine.Core/DocumentSession.cs Engine.Core/CommandBus.cs Engine.Core/QueryBus.cs
-
-# The surface and the agent.
-Engine.Tests.Http.PoseSequenceTests.Twenty_Poses_Through_The_Preview_Give_The_Overlap_Of_One_Pose_And_Change_Nothing | @geometry Engine.Api.Http Engine.Core/Preview Engine.Core/Queries
-Engine.Tests.Http.ProposalPreviewTests.A_Pair_Above_The_Bound_Of_Work_Has_The_State_Limit | @geometry Engine.Api.Http Engine.Core/Preview Engine.Core/Queries
-Engine.Tests.Http.AgentForkTests | Engine.Api.Http @design
-Engine.Tests.Http.DocumentEndpointTests.A_Name_That_Is_Not_A_Plain_File_Name_Is_Refused | Engine.Api.Http Engine.Core/Persistence
-Engine.Tests.Http.HttpConcurrencyTests.Queries_And_Commands_In_Parallel_Get_No_Http_500 | Engine.Api.Http Engine.Core/Hosting
-Engine.Tests.Http.HostGuardTests.A_Change_Of_The_Configuration_File_After_The_Start_Starts_No_Endpoint | Engine.Api.Http Engine.Api.Http.Server
-Engine.Tests.Http.EngineHostStopTests.A_Stop_Frees_The_Backend_Only_After_The_Running_Command_Ends | Engine.Api.Http Engine.Api.Http.Server Engine.Core/Hosting
-
-# The old lamp support and the old bookcase. P0.293 replaces them with small parts.
-Engine.Tests.Commands.PrimitiveSizeTests.A_New_Diameter_Of_The_Collar_Rebuilds_The_Knob_And_The_Check_Reads_It | @design Engine.Tests/Assembly/LampSupportCase.cs
-Engine.Tests.Assembly.BookcaseScenarioTests | @design Engine.Api.Http Engine.Tests/Assembly/BookcaseCase.cs
-Engine.Tests.Assembly.BookcaseCaseTests.One_Hundred_And_Fifty_Turns_Of_A_Module_About_Its_Hinge_Keep_Its_Box_And_Replay_The_Same | @design Engine.Tests/Assembly/BookcaseModuleCase.cs
-Engine.Tests.Assembly.LampSupportCaseTests | @design Engine.Tests/Assembly/LampSupportCase.cs
-Engine.Tests.Scenarios.ScenarioHarnessTests.The_Lamp_Support_Meets_Each_Criterion | @design eng/scenario-run Engine.Tests/Assembly/LampSupportCase.cs Engine.Tests/Scenarios
 
 # The window.
 ThreeDEngine.ImageTests.ResponsiveLayoutTests | 3DEngine.App 3DEngine 3DEngine.Core 3DEngine.Vulkan

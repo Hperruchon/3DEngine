@@ -60,7 +60,6 @@ internal static partial class ManifoldNative
     [LibraryImport(Lib)] internal static partial nint manifold_get_meshgl64(nint mem, nint manifold);
     [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_num_prop(nint mesh);
     [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_num_vert(nint mesh);
-    [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_num_tri(nint mesh);
     [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_vert_properties_length(nint mesh);
     [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_tri_length(nint mesh);
     [LibraryImport(Lib)] internal static partial nuint manifold_meshgl64_merge_length(nint mesh);

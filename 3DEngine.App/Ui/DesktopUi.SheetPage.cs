@@ -69,8 +69,6 @@ internal sealed unsafe partial class DesktopUi
     private SheetProposal? _sheetProposal;
     private Guid? _sheetProposalSeen;
 
-    internal SheetProposal? SheetProposalShown => _sheetProposal;
-
     // ADR-0177 item 3: the boxes of the proposed views and the places of the proposed values on the screen in the last frame, for
     // a test: the rectangle (left, top, right, bottom) of each box, and the pixel of the middle of the base line of each value.
     internal IReadOnlyList<(Guid View, Vector4 Rectangle)> ProposedBoxes { get; private set; } = [];
@@ -135,8 +133,6 @@ internal sealed unsafe partial class DesktopUi
     internal Guid? PageView => _pageView;
 
     internal (double X, double Y)? PagePlace => _pagePlace;
-
-    internal bool KeepAligned => _keepAligned;
 
     internal (Guid View, string Look, double? Cut)? PageSection => _pageSection;
 

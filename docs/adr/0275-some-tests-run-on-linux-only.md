@@ -36,8 +36,8 @@ system. A session waits for the run of its branch and for the run of its merge o
    `FullyQualifiedName!~.Governance.&Systems!=Linux`. On Linux it runs each test, except the gates that the program
    `eng/repo-gates` runs in the same run (ADR-0290). The one call of `dotnet test`
    keeps its flags of the dumps on each system.
-2. **The members.** The trait `Systems` = `Linux` is on the members of the list `OneSystem.Members` only: seven slow tests of the
-   engine and the registry gate of the diagnostic codes. `OneSystemListTests` compares the list with the traits in the
+2. **The members.** The trait `Systems` = `Linux` is on the members of the list `OneSystem.Members` only: the registry gate of
+   the diagnostic codes. Until TASK-0645 the list also held seven slow tests of the engine, which are gone (ADR-0290 item 3). `OneSystemListTests` compares the list with the traits in the
    assembly, and reads the filter in `ci.yml`.
 3. **The counts.** `eng/test-floor.txt` gives the count of `Engine.Tests` off Linux and on Linux.
 4. **The wait of a session.** After a merge, a session does not wait for the run on `main`. It reads the last complete run before
@@ -60,3 +60,4 @@ determinism hash still compares each system (ADR-0074), and the other tests of t
 
 - 2026-12-20 · TASK-0614 · Accepted, by the answer Q1 A of the owner.
 - 2026-12-24 · TASK-0643 · Amended by ADR-0290: the gates run one time on Linux, and no merge waits for a run.
+- 2026-12-24 · TASK-0645 · Item 2: the seven slow tests of the engine are gone. The filter stays for the gates.

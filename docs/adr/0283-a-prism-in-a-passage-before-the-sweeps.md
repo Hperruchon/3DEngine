@@ -59,11 +59,12 @@ result of the order: it gives the same stops as the sweeps, with fewer tests.
 
 ## Consequences
 
-- The pin of radius 2.5 in the hole of E262 gives an order. The test of the two pins of E262 takes about one second on the
-  computer of the owner. A part whose distances need the sweeps of a round
-  pin can still pass the bound when it is stuck.
+- The pin of radius 2.5 in the hole of E262 gives an order. The test of the two pins of E262 took about one second on the
+  computer of the owner. `CheckAssemblyOrderTests` holds the rule on a peg of four sides since TASK-0645. A part whose
+  distances need the sweeps of a round pin can still pass the bound when it is stuck.
 - A pair of a prism and a body beside it costs up to five intersections, and no sweep.
 
 ## History
 
 - 2026-12-20 · TASK-0630 · Created.
+- 2026-12-24 · TASK-0645 · The test of the round pin is gone (ADR-0290 item 3). Small tests hold the direction, the refusal and the five intersections.

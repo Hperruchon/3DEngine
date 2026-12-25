@@ -23,19 +23,8 @@ public sealed class StepSampleFilesTests
     [NativeManifoldFact]
     public async Task Each_Sample_Has_The_Counts_Of_Its_List()
     {
-        var samples = new List<Sample>();
-        foreach (var (name, volume, build) in Shapes())
-        {
-            using var backend = new ManifoldGeometryBackend();
-            var session = new DocumentSession(EngineHosting.CreateDefault(backend));
-            await build(session);
-            var (content, error) = await session.ReadGeometry((document, _) => StepExport.Write(document));
-            Assert.True(error is null, $"{name}: {error?.Code} {error?.Message}");
-            var file = StepReader.Parse(content!);
-            var solids = file.Solids().Count;
-            var faces = file.Count("ADVANCED_FACE");
-            samples.Add(new Sample(name, solids, faces, file.Count("CYLINDRICAL_SURFACE"), volume, content!));
-        }
+        // Each shape has a backend and a session of its own, so the test makes the shapes at the same time. The result keeps their order.
+        var samples = await Task.WhenAll(Shapes().Select(shape => Task.Run(() => Make(shape.Name, shape.Volume, shape.Build))));
 
         Assert.Equal(
             [("box", 1, 6, 0), ("hollow-box", 1, 12, 0), ("named-box", 1, 6, 0), ("cylinder", 1, 3, 1), ("plate-with-hole", 1, 7, 1),
@@ -47,16 +36,28 @@ public sealed class StepSampleFilesTests
         {
             Directory.CreateDirectory(folder);
             var list = new StringBuilder("[\n");
-            for (var i = 0; i < samples.Count; i++)
+            for (var i = 0; i < samples.Length; i++)
             {
                 var sample = samples[i];
                 File.WriteAllBytes(Path.Combine(folder, sample.Name + ".step"), sample.Content);
                 list.Append($"  {{\"file\": \"{sample.Name}.step\", \"solids\": {sample.Solids}, \"faces\": {sample.Faces}, \"volume\": {sample.Volume.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}}}")
-                    .Append(i + 1 < samples.Count ? ",\n" : "\n");
+                    .Append(i + 1 < samples.Length ? ",\n" : "\n");
             }
 
             File.WriteAllText(Path.Combine(folder, "samples.json"), list.Append("]\n").ToString());
         }
+    }
+
+    // One shape through the commands, with its file and the counts that the reader of the tests finds in it.
+    private static async Task<Sample> Make(string name, double volume, Func<DocumentSession, Task> build)
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
+        await build(session);
+        var (content, error) = await session.ReadGeometry((document, _) => StepExport.Write(document));
+        Assert.True(error is null, $"{name}: {error?.Code} {error?.Message}");
+        var file = StepReader.Parse(content!);
+        return new Sample(name, file.Solids().Count, file.Count("ADVANCED_FACE"), file.Count("CYLINDRICAL_SURFACE"), volume, content!);
     }
 
     // The exact volume of each shape. A half disc of radius 5 is 12.5 pi; the flat at x = 7 of a disc of radius 10 cuts a segment

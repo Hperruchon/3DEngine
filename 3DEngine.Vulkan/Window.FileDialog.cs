@@ -118,11 +118,8 @@ public static class FileDialogState
 
 public sealed unsafe partial class Window
 {
-    // Opens the dialog for one file with the filter, for example "STL file" and "stl". False when a dialog is open already.
-    // ADR-0102 item 2 (TASK-0316): the purpose comes back with the result.
-    public bool OpenFile(string filterName, string pattern, int purpose = 0) => OpenFile([(filterName, pattern)], purpose);
-
-    // ADR-0106 (TASK-0328): the dialog for one file with the filters in their order; the system shows the first one first.
+    // Opens the dialog for one file. False when a dialog is open already. ADR-0102 item 2 (TASK-0316): the purpose comes back with
+    // the result. ADR-0106 (TASK-0328): the system shows the filters in their order, the first one first.
     public bool OpenFile(IReadOnlyList<(string Name, string Pattern)> filters, int purpose)
     {
         if (FileDialogState.Begin(filters, purpose) is not { } dialog)

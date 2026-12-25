@@ -10,6 +10,7 @@ using Engine.Core;
 using Engine.Core.Commands;
 using Engine.Core.Determinism;
 using Engine.Core.Hosting;
+using Engine.Core.Queries;
 using Engine.Geometry.Manifold;
 using Engine.Tests.Geometry;
 using Engine.Tests.Governance;
@@ -29,7 +30,8 @@ namespace Engine.Tests.Hosting;
 // 2. Reflection: the Document has no public method, no setter and no field that is not private, and `Engine.Contracts`
 //    gives its internals to `Engine.Core` and to `Engine.Tests` only.
 // 3. Behaviour: each query of `HandlerCatalog` runs with its required parameters on a Document with bodies, a joint, a
-//    datum, a sketch and a sheet. The version, the log, the events and the value of each record stay the same.
+//    datum, a sketch and a sheet, or on a plate with a screw. The version, the log, the events, the value of each record and
+//    the geometry stay the same.
 //
 // It runs engine code, so it is a test only, as DispatchSurfaceGateTests: eng/repo-gates does not compile it.
 //
@@ -45,7 +47,7 @@ public class DocumentWriteGateTests
 
     // The reads of the internal scope. Each other internal or public method of the Document is a write, so a new method is a
     // write until this list names it.
-    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "HasBody", "HasSketch" };
+    private static readonly HashSet<string> Reads = new(StringComparer.Ordinal) { "HasBody" };
 
     internal static HashSet<string> WriteMethods() => typeof(Document)
         .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
@@ -170,46 +172,8 @@ public class DocumentWriteGateTests
         Assert.Equal(["Engine.Core", "Engine.Tests"], friends);
     }
 
-    // The value of each required parameter of a query, by its name. A new query with a new required parameter fails here
-    // until this table gives a value, so the test runs each query of the catalog.
-    private static Dictionary<string, object?> Values(Scene scene) => new(StringComparer.Ordinal)
-    {
-        ["bodyId"] = scene.Parent,
-        ["featureId"] = scene.Parent,
-        ["element"] = "+z",
-        ["bodyIdA"] = scene.Parent,
-        ["featureIdA"] = scene.Parent,
-        ["elementA"] = "+x",
-        ["bodyIdB"] = scene.Child,
-        ["featureIdB"] = scene.Child,
-        ["elementB"] = "-z",
-        ["jointId"] = scene.Joint,
-        ["poses"] = $"|{scene.Joint}:0:1",
-        ["datumId"] = scene.Datum,
-        ["sketchId"] = scene.Sketch,
-        ["sheetId"] = scene.Sheet,
-        ["viewId"] = scene.View,
-        ["x"] = 20.0,
-        ["y"] = 0.0,
-        ["z"] = 0.0,
-        ["nx"] = 1.0,
-        ["ny"] = 0.0,
-        ["nz"] = 0.0,
-        ["rightX"] = 1.0,
-        ["rightY"] = 0.0,
-        ["rightZ"] = 0.0,
-        ["upX"] = 0.0,
-        ["upY"] = 1.0,
-        ["upZ"] = 0.0,
-        ["eyeX"] = 0.0,
-        ["eyeY"] = 0.0,
-        ["eyeZ"] = 1.0,
-        ["screwId"] = scene.Screw,
-        ["diameter"] = 4.0,
-        ["length"] = 10.0,
-    };
-
-    private sealed record Scene(DocumentSession Session, ManifoldGeometryBackend Backend, Guid Parent, Guid Child, Guid Joint, Guid Datum, Guid Sketch, Guid Sheet, Guid View, Guid Screw);
+    // A Document, and the value of each required parameter of the queries that run on it, by its name.
+    private sealed record Scene(DocumentSession Session, ManifoldGeometryBackend Backend, IReadOnlyDictionary<string, object?> Values);
 
     private static async Task<Guid> Applied(DocumentSession session, Command command, string output)
     {
@@ -219,8 +183,8 @@ public class DocumentWriteGateTests
     }
 
     // A parent box of 40 x 30 x 10 and a child box of 20 x 10 x 6 on a pivot from the face "+x" of the parent to the face "-z"
-    // of the child (the scene of CheckTravelTests), a datum on the face "+z" of the parent, a closed sketch with its extrude, and
-    // a sheet with one view that a command moved, and a plate with a screw.
+    // of the child, a datum on the face "+z" of the parent, a closed sketch with its extrude, and a sheet with one view that a
+    // command moved. The pivot turns about 1 degree, so the check of its travel has few steps.
     private static async Task<Scene> NewScene()
     {
         var backend = new ManifoldGeometryBackend();
@@ -231,7 +195,7 @@ public class DocumentWriteGateTests
         {
             Kind = JointRecord.Pivot, ParentBodyId = parent, ParentFeatureId = parent, ParentElement = "+x",
             ChildBodyId = child, ChildFeatureId = child, ChildElement = "-z",
-            Cos = 1, Sin = 0, LowerCos = 1, LowerSin = 0, UpperCos = 0, UpperSin = 1,
+            Cos = 1, Sin = 0, LowerCos = 1, LowerSin = 0, UpperCos = 50, UpperSin = 1,
         }, "jointId");
 
         var datum = await Applied(session, new CreateDatumCommand { FeatureId = parent, Element = "+z" }, "datumId");
@@ -254,24 +218,66 @@ public class DocumentWriteGateTests
         // cast can change in place.
         await Applied(session, new MoveSheetViewCommand { SheetId = sheet, ViewId = view, X = 210, Y = 150 }, "viewId");
 
-        // ADR-0264 item 1 (phase K20, TASK-0580): a plate with a screw, apart from the other bodies, for CheckToolAccess.
+        return new Scene(session, backend, new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["bodyId"] = parent,
+            ["featureId"] = parent,
+            ["element"] = "+z",
+            ["bodyIdA"] = parent,
+            ["featureIdA"] = parent,
+            ["elementA"] = "+x",
+            ["bodyIdB"] = child,
+            ["featureIdB"] = child,
+            ["elementB"] = "-z",
+            ["jointId"] = joint,
+            ["poses"] = $"|{joint}:50:1",
+            ["datumId"] = datum,
+            ["sketchId"] = sketch,
+            ["sheetId"] = sheet,
+            ["viewId"] = view,
+            ["x"] = 20.0,
+            ["y"] = 0.0,
+            ["z"] = 0.0,
+            ["nx"] = 1.0,
+            ["ny"] = 0.0,
+            ["nz"] = 0.0,
+            ["rightX"] = 1.0,
+            ["rightY"] = 0.0,
+            ["rightZ"] = 0.0,
+            ["upX"] = 0.0,
+            ["upY"] = 1.0,
+            ["upZ"] = 0.0,
+            ["eyeX"] = 0.0,
+            ["eyeY"] = 0.0,
+            ["eyeZ"] = 1.0,
+        });
+    }
+
+    // ADR-0264 item 1 (phase K20, TASK-0580): a plate with a screw, for the queries of the screws.
+    private static async Task<Scene> NewScrewScene()
+    {
+        var backend = new ManifoldGeometryBackend();
+        var session = new DocumentSession(EngineHosting.CreateDefault(backend));
         var plate = await Applied(session, new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 10 }, "bodyId");
-        var moved = await Applied(session, new TranslateCommand { BodyId = plate, Dx = 0, Dy = 200, Dz = 0 }, "bodyId");
-        var holed = await Applied(session, new HoleCommand { BodyId = moved, FeatureId = plate, Element = "+z", X = 0, Y = 200, Z = 5, Diameter = 5.5 }, "bodyId");
+        var holed = await Applied(session, new HoleCommand { BodyId = plate, FeatureId = plate, Element = "+z", X = 0, Y = 0, Z = 5, Diameter = 5.5 }, "bodyId");
         var screw = await Applied(session, new AddScrewCommand
         {
             BodyId = holed, HoleFeatureId = holed, HoleElement = "wall", SeatFeatureId = plate, SeatElement = "+z", Size = "M5", Length = 8,
             Head = ScrewRecord.SocketHead,
         }, "screwId");
 
-        return new Scene(session, backend, parent, child, joint, datum, sketch, sheet, view, screw);
+        return new Scene(session, backend, new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["screwId"] = screw,
+            ["diameter"] = 4.0,
+            ["length"] = 10.0,
+        });
     }
 
     // The state that a query must not change: the version, the count of the log and of the events, the time of the last
-    // change, each record of the Document by reference (a Replace gives a new reference) and by value as JSON (a sketch and a
-    // sheet hold lists, which a cast can change in place), and the hash of the bits of each mesh, sketch point and datum frame
-    // of the determinism probe (ADR-0074).
-    private sealed record State(long Version, int Log, int Events, DateTime UpdatedAt, IReadOnlyList<object> Records, IReadOnlyList<string> Values, string Hash);
+    // change, and each record of the Document by reference (a Replace gives a new reference) and by value as JSON (a sketch and
+    // a sheet hold lists, which a cast can change in place).
+    private sealed record State(long Version, int Log, int Events, DateTime UpdatedAt, IReadOnlyList<object> Records, IReadOnlyList<string> Values);
 
     private static async Task<State> Read(Scene scene)
     {
@@ -280,50 +286,57 @@ public class DocumentWriteGateTests
             document.Log.Count,
             events.Count,
             document.UpdatedAt,
-            [.. document.Bodies, .. document.Sketches, .. document.Images, .. document.Datums, .. document.References, .. document.Sheets, .. document.Joints],
-            [],
-            ""));
-        state = state with { Values = [.. state.Records.Select(record => JsonSerializer.Serialize(record, record.GetType()))] };
-        var hash = await scene.Session.ReadGeometry((document, backend) => CrossPlatformProbe.State(SectionView.Live(document), backend).Hash);
-        return state with { Hash = hash };
+            [.. document.Bodies, .. document.Sketches, .. document.Images, .. document.Datums, .. document.References, .. document.Sheets, .. document.Joints, .. document.Screws],
+            []));
+        return state with { Values = [.. state.Records.Select(record => JsonSerializer.Serialize(record, record.GetType()))] };
     }
 
+    // The hash of the bits of each mesh, sketch point and datum frame of the determinism probe (ADR-0074).
+    private static Task<string> Geometry(Scene scene)
+        => scene.Session.ReadGeometry((document, backend) => CrossPlatformProbe.State(SectionView.Live(document), backend).Hash);
+
+    // The queries of the screws run on their own scene. The facets of a hole make each other check much slower.
+    private static bool IsOfScrews(IQueryHandler handler) => handler is GetScrewsQueryHandler or CheckScrewsQueryHandler or CheckToolAccessQueryHandler;
+
     [NativeManifoldFact]
-    public async Task Each_Query_Of_The_Catalog_Leaves_The_Document_And_The_Events_As_They_Were()
+    public async Task No_Query_Of_The_Catalog_Changes_The_Document_The_Events_Or_The_Geometry()
+        => await NoneChanges(await NewScene(), [.. HandlerCatalog.QueryHandlers().Where(handler => !IsOfScrews(handler))]);
+
+    [NativeManifoldFact]
+    public async Task No_Query_Of_The_Screws_Changes_The_Document_The_Events_Or_The_Geometry()
+        => await NoneChanges(await NewScrewScene(), [.. HandlerCatalog.QueryHandlers().Where(IsOfScrews)]);
+
+    // Each query runs one time. The records are compared after each query, and the geometry one time at the end, because a read
+    // of each mesh after each query took most of the time.
+    private static async Task NoneChanges(Scene scene, IReadOnlyList<IQueryHandler> handlers)
     {
-        var scene = await NewScene();
         using var backend = scene.Backend;
-        var values = Values(scene);
         var before = await Read(scene);
+        var geometry = await Geometry(scene);
         var refused = new List<string>();
 
-        foreach (var handler in HandlerCatalog.QueryHandlers())
+        foreach (var handler in handlers)
         {
-            var missing = handler.Parameters.Where(p => p.Value.Required && !values.ContainsKey(p.Key)).Select(p => p.Key).ToList();
-            Assert.True(missing.Count == 0, $"{handler.QueryName}: the table Values gives no value for {string.Join(", ", missing)}.");
+            // A new query with a new required parameter fails here until its scene gives a value, so each query of the catalog runs.
+            var required = handler.Parameters.Where(p => p.Value.Required).Select(p => p.Key).ToList();
+            var missing = required.Where(name => !scene.Values.ContainsKey(name)).ToList();
+            Assert.True(missing.Count == 0, $"{handler.QueryName}: the scene gives no value for {string.Join(", ", missing)}.");
 
-            var parameters = handler.Parameters.Where(p => p.Value.Required).ToDictionary(p => p.Key, p => values[p.Key]);
-            var query = handler.Create(new QueryInput(parameters, Guid.NewGuid()));
-            var result = await scene.Session.Query<object>(query);
+            var result = await scene.Session.Query<object>(handler.Create(new QueryInput(required.ToDictionary(name => name, name => scene.Values[name]), Guid.NewGuid())));
             if (result.Error is not null)
                 refused.Add($"{handler.QueryName}: {result.Error.Code}");
 
             var after = await Read(scene);
-            Assert.True(before.Version == after.Version, $"{handler.QueryName} changed the version.");
-            Assert.True(before.Log == after.Log, $"{handler.QueryName} changed the log.");
-            Assert.True(before.Events == after.Events, $"{handler.QueryName} wrote an event.");
-            Assert.True(before.UpdatedAt == after.UpdatedAt, $"{handler.QueryName} changed the time of the last change.");
-            Assert.True(before.Records.Count == after.Records.Count, $"{handler.QueryName} added or removed a record.");
-            for (var i = 0; i < before.Records.Count; i++)
-            {
-                Assert.True(ReferenceEquals(before.Records[i], after.Records[i]), $"{handler.QueryName} replaced the record {before.Records[i]}.");
-                Assert.True(before.Values[i] == after.Values[i], $"{handler.QueryName} changed the value of the record {before.Records[i]}.");
-            }
-            Assert.True(before.Hash == after.Hash, $"{handler.QueryName} changed the geometry of a body, a sketch point or a datum.");
+            Assert.True(
+                (before.Version, before.Log, before.Events, before.UpdatedAt) == (after.Version, after.Log, after.Events, after.UpdatedAt),
+                $"{handler.QueryName} changed the version, the log, the events or the time of the last change.");
+            Assert.True(before.Records.SequenceEqual(after.Records, ReferenceEqualityComparer.Instance), $"{handler.QueryName} added, removed or replaced a record.");
+            Assert.True(before.Values.SequenceEqual(after.Values), $"{handler.QueryName} changed the value of a record.");
         }
 
         // Each query must succeed with its required parameters, so a refusal at the first check does not make this test pass.
         // The optional parameters do not run (see the comment of the class).
         Assert.True(refused.Count == 0, "Each query of the catalog must succeed on the scene:\n  " + string.Join("\n  ", refused));
+        Assert.True(geometry == await Geometry(scene), "A query changed the geometry of a body, a sketch point or a datum.");
     }
 }

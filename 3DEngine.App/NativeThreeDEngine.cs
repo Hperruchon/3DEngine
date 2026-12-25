@@ -1,7 +1,6 @@
 using System.Numerics;
 using Engine.Contracts.Sketch;
 using SDL;
-using ThreeDEngine.Core.Abstractions;
 using ThreeDEngine.Core.Gizmo;
 using ThreeDEngine.Core.Input;
 using ThreeDEngine.Core.Measuring;
@@ -20,7 +19,7 @@ namespace ThreeDEngine.Desktop;
 // camera and keep the point of a selection (ADR-0026). Until R7 the host read a left drag
 // and the wheel itself. The user interface takes each sample first, and the host draws its
 // panel after the scene, in the same render pass (ADR-0027, TASK-0084).
-public sealed class NativeThreeDEngine : IThreeDEngine, IDisposable
+public sealed class NativeThreeDEngine : IDisposable
 {
     private readonly SdlInput _input = new();
     private readonly IntentMachine _intents;

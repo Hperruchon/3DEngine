@@ -105,44 +105,64 @@ public sealed class PairCheckWorkTests
         }
     }
 
-    // Item 2: the search on the trees gives the pair of the loop over each piece of a, then each piece of b, that the search had
-    // until TASK-0493: the least square of the distance, and of those the first pair in the order of a, then of b. The scenes: a
-    // pin in a hole, a pin above the plate, and two boxes on one edge (many pairs at the distance zero).
+    // Item 2: the search on the trees gives the pair of the loop over each piece of a, then each piece of b: the least square of
+    // the distance, and of those the first pair in the order of a, then of b. In the first scene, each of 12 segments of a has a
+    // segment of b at the distance 3, and the order of the pieces is not the order of their places, so the walk meets a later
+    // pair first. In the second scene, two boxes on one edge have many pairs at the distance zero. The third scene has one pair,
+    // so its last test is the test of two pieces. Item 3: each limit below the work stops the search, and a limit equal to the
+    // work gives the pair.
     [Fact]
-    public void The_Tree_Gives_The_Pair_Of_The_Loop_Over_Each_Pair_Of_Pieces()
+    public void Of_Pairs_At_One_Distance_The_Tree_Gives_The_First_Of_The_Loop_And_Each_Lower_Limit_Stops_It()
     {
-        var plate = HoledPlate().JoinedTiles();
-        (KernelSolid A, KernelSolid B)[] scenes =
+        static List<NearestPoints.Piece> Row(int step, int y)
+            => [.. Enumerable.Range(0, 12).Select(i => 10 * (i * step % 12)).Select(x => new NearestPoints.Piece([new Vector3R(x, y, 0), new Vector3R(x + 4, y, 0)]))];
+        (List<NearestPoints.Piece> A, List<NearestPoints.Piece> B)[] scenes =
         [
-            (plate, Cylinder(Pin, 5, 30, -10, -10, 0)),
-            (Cylinder(Pin, 5, 30, 10, 10, 0), plate),
-            (plate, Cylinder(Pin, 5, 4, 3, 2, 9)),
-            (KernelSolid.Box(Plate, 10, 10, 10), KernelSolid.Box(Pin, 10, 10, 10).Translate(new Vector3R(10, 10, 0))),
+            (Row(5, 0), Row(7, 3)),
+            (Pieces(KernelSolid.Box(Plate, 10, 10, 10)), Pieces(KernelSolid.Box(Pin, 10, 10, 10).Translate(new Vector3R(10, 10, 0)))),
+            (Row(5, 0)[..1], Row(7, 3)[..1]),
         ];
 
         foreach (var (a, b) in scenes)
         {
-            var (pa, pb) = (Pieces(a), Pieces(b));
-            NearestPoints.Pair? loop = null;
-            for (var i = 0; i < pa.Count; i++)
-            {
-                for (var j = 0; j < pb.Count; j++)
-                {
-                    var pair = NearestPoints.Between(pa[i], pb[j]);
-                    if (loop is not { } known || pair.Squared < known.Squared)
-                        loop = pair;
-                }
-            }
-
+            var loop = a.SelectMany(p => b.Select(q => NearestPoints.Between(p, q))).MinBy(pair => pair.Squared);
+            var (left, right) = (new NearestPoints.Tree(a), new NearestPoints.Tree(b));
             var work = new NearestPoints.WorkCount(long.MaxValue);
-            var tree = NearestPoints.Nearest(new NearestPoints.Tree(pa), new NearestPoints.Tree(pb), work, default);
-            Assert.Equal(loop, tree);
-            Assert.True(work.Used > 0 && work.Used < (long)pa.Count * pb.Count * 9, $"The search counted {work.Used} tests.");
+            Assert.Equal(loop, NearestPoints.Nearest(left, right, work, default));
 
-            // Item 3: a limit of one test less than the work stops the search.
-            var short1 = new NearestPoints.WorkCount(work.Used - 1);
-            Assert.Null(NearestPoints.Nearest(new NearestPoints.Tree(pa), new NearestPoints.Tree(pb), short1, default));
-            Assert.True(short1.Over);
+            Assert.Equal(loop, NearestPoints.Nearest(left, right, new NearestPoints.WorkCount(work.Used), default));
+            for (var limit = 0; limit < work.Used; limit++)
+            {
+                var less = new NearestPoints.WorkCount(limit);
+                Assert.Null(NearestPoints.Nearest(left, right, less, default));
+                Assert.True(less.Over);
+            }
+        }
+    }
+
+    // Item 2: a far piece costs no test with each piece of the other side. Two rows of 32 segments go up side by side, and the
+    // second row bends away from the first one. They have 1024 pairs of pieces, and a loop over them needs 1024 tests of boxes or
+    // more. The rows are along x, y or z, and the order of the pieces is not the order of their places, so the tree must sort them
+    // along the longest side of its box. The nearest pair is segment 20 of the first row and segment 16 of the second: 80 up and 35
+    // along. Each row can be the first.
+    [Fact]
+    public void Far_Pieces_Cost_Few_Tests()
+    {
+        static NearestPoints.Tree Row(int axis, Func<int, int> up)
+        {
+            Vector3R At(int along, int height) => axis == 0 ? new(along, height, 0) : axis == 1 ? new(0, along, height) : new(height, 0, along);
+            return new([.. Enumerable.Range(0, 32).Select(i => 7 * i % 32).Select(k => new NearestPoints.Piece([At(10 * k, up(k)), At((10 * k) + 5, up(k))]))]);
+        }
+
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var (first, second) = (Row(axis, k => 5 * k), Row(axis, k => (5 * k) + 100 + (5 * Math.Abs(k - 16))));
+            foreach (var (a, b) in new[] { (first, second), (second, first) })
+            {
+                var work = new NearestPoints.WorkCount(long.MaxValue);
+                Assert.Equal((Rational)7625, NearestPoints.Nearest(a, b, work, default)!.Value.Squared);
+                Assert.InRange(work.Used, 1, 300);
+            }
         }
     }
 

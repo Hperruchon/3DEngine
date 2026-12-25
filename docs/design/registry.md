@@ -603,6 +603,7 @@ Dropped names: "duration" (= `time`), "turn speed", "surface". `RequirementRecor
 
 One closed table in `Engine.Values/Units.cs`, each with its exact factor: mm, m, g, kg, N, N.mm, N.m, Pa, MPa, s, ms, deg, turn, 1/min, mm/s, m/s, V, mV, A, mA, ohm, ohm/m, Ah, mAh, W, C, K, kg/m3, g/cm3, N/m, N/mm, N.m/rad, N.s/m, N.m.s/rad, m/s2, kg.m2, kg.mm2, mm2, F, uF, 1/K, W/(m2.K), 1, %.
 B2.0 compares this table with each key of 3.3 and 12.1, and it adds each unit that is absent. Two are known: the inductance of a stepper (mH), and a speed in deg/s in the sheet of a maker.
+B2.0 did it (TASK-0649). Six units join the table: mH, deg/s, deg/m (`twistMax` of a wire), K/W (heat resistance of a chip or a motor), N.m/A (torque of a servo for each ampere), mT (magnet of an angle sensor). `Engine.Tests/Data/Cases/units.json` gives each factor and each reason.
 The project keeps the unit that the person typed. The screen can show another unit of the same dimension.
 
 ### 10.3 Units inside the modules
@@ -892,6 +893,8 @@ A case has a prefix that is not a phase. Two sheets both use "M1", three use "C1
 | `FIT-` | annex §4 | Fits |
 | `DAT-` | bad sheets, units (B2.0) | Data |
 | `REP-` | nervures M6-n | Repeat |
+| `RND-` | annex §7 | Rounds |
+| `HOL-` | annex §8 | Hollow |
 | `MAK-` | nervures M7-n | Making |
 | `FAM-` | autres M1 to M31 | Making |
 | `FREE-` | forme-libre C1 to C40 | FreeForm |

@@ -4,7 +4,7 @@ namespace Engine.Tests.Kernel;
 
 // ADR-0057 item 10 (TASK-0445, phase P0.178, finding E222): the cut of a solid of the owned kernel by a plane. The side that
 // stays, the cap and its tag, the exact split of a polygon that crosses the plane, a face on the plane, and a cap with two
-// pieces and with a hole. Engine.Tests/Drawing/SectionCutTests.cs compares the cut with the subtract of a box.
+// pieces and with a hole.
 public sealed class PlaneCutTests
 {
     private static readonly Guid A = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");

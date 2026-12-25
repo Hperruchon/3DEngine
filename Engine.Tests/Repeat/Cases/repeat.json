@@ -1,0 +1,848 @@
+{
+  "about": "The expected answers of milestone 6, written before the code (row B6.0). REP-1 to REP-21 are M6-1 to M6-21 of docs/design/sheets/nervures-fabrication.md. B6.0 added REP-22 to REP-31, for the rules that had no case. Lengths in mm, volumes in mm3. A number in quotation marks is exact: a decimal or a fraction. A number with no quotation marks is a count, or a value rounded to 6 decimals. \"row\" is the row of docs/design/order.md whose code the case proves. The tolerance is 0.000001 mm where a case gives no other one. \"planted\" gives the faults that must make a test of the case fail. The task that writes the code does not change this file.",
+  "cases": [
+    {
+      "id": "REP-1",
+      "row": "B6.1",
+      "text": "Spacing mode on the long side of box 1.",
+      "given": {"face": "106.4", "margin": "3.2", "width": "1.2", "wish": "4.8"},
+      "answer": {
+        "copies": 22,
+        "pitch": "494/105",
+        "space": "368/105",
+        "first": "3.2",
+        "lastEnd": "103.2",
+        "pitchNear": 4.704762,
+        "spaceNear": 3.504762
+      },
+      "planted": ["The real pitch is not calculated: the wish 4.8 stays, and the last end is 105.2 in place of 103.2."]
+    },
+    {
+      "id": "REP-2",
+      "row": "B6.1, and B6.3 after a size change",
+      "text": "The face grows from 106.4 to 146.4. Both ends stay 3.2.",
+      "given": {"face": "146.4", "margin": "3.2", "width": "1.2", "wish": "4.8"},
+      "answer": {
+        "copies": 30,
+        "pitch": "694/145",
+        "space": "104/29",
+        "first": "3.2",
+        "lastEnd": "143.2",
+        "pitchNear": 4.786207,
+        "spaceNear": 3.586207,
+        "freeEnds": ["3.2", "3.2"]
+      },
+      "planted": ["The old places stay: the free length at the right end is 43.2."]
+    },
+    {
+      "id": "REP-3",
+      "row": "B6.2",
+      "text": "Added volume of whole ribs. The tool starts at height / 8 inside the body.",
+      "given": {"length": "37.32", "width": "1.2", "height": "0.8"},
+      "answer": [
+        {"copies": 22, "addedVolume": "788.1984", "toolVolume": "886.7232", "hiddenVolume": "98.5248"},
+        {"copies": 30, "addedVolume": "1074.816", "toolVolume": "1209.168", "hiddenVolume": "134.352"}
+      ],
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": ["The volume of the tool is counted in full."]
+    },
+    {
+      "id": "REP-4",
+      "row": "B6.1",
+      "text": "Other faces. 96.4 is an exact tie, and a tie goes up.",
+      "given": {"faces": ["66.4", "96.4", "86.4"], "margin": "3.2", "width": "1.2", "wish": "4.8"},
+      "answer": [
+        {
+          "face": "66.4",
+          "copies": 13,
+          "pitch": "4.9",
+          "space": "3.7",
+          "first": "3.2",
+          "lastEnd": "63.2",
+          "pitchNear": 4.9,
+          "spaceNear": 3.7
+        },
+        {
+          "face": "96.4",
+          "copies": 20,
+          "pitch": "444/95",
+          "space": "66/19",
+          "first": "3.2",
+          "lastEnd": "93.2",
+          "pitchNear": 4.673684,
+          "spaceNear": 3.473684
+        },
+        {
+          "face": "86.4",
+          "copies": 17,
+          "pitch": "4.925",
+          "space": "3.725",
+          "first": "3.2",
+          "lastEnd": "83.2",
+          "pitchNear": 4.925,
+          "spaceNear": 3.725
+        }
+      ],
+      "planted": ["The tie goes down: 19 ribs on 96.4."]
+    },
+    {
+      "id": "REP-5",
+      "row": "B6.1",
+      "text": "Count mode and fixed mode.",
+      "given": {"margin": "3.2", "width": "1.2"},
+      "answer": [
+        {
+          "face": "146.4",
+          "mode": "count",
+          "count": 22,
+          "copies": 22,
+          "pitch": "694/105",
+          "space": "568/105",
+          "first": "3.2",
+          "lastEnd": "143.2",
+          "pitchNear": 6.609524,
+          "spaceNear": 5.409524
+        },
+        {"face": "106.4", "mode": "fixed", "wish": "4.8", "count": 22, "refused": "E-REPEAT-NO-ROOM", "needs": "102", "has": "100"},
+        {
+          "face": "106.4",
+          "mode": "fixed",
+          "wish": "4.8",
+          "count": 20,
+          "copies": 20,
+          "pitch": "4.8",
+          "first": "7",
+          "lastEnd": "99.4",
+          "pitchNear": 4.8
+        },
+        {
+          "face": "108.4",
+          "mode": "fixed",
+          "wish": "4.8",
+          "count": 22,
+          "copies": 22,
+          "pitch": "4.8",
+          "first": "3.2",
+          "lastEnd": "105.2",
+          "pitchNear": 4.8
+        },
+        {"face": "106.4", "mode": "count", "count": 1, "copies": 1, "first": "52.6", "lastEnd": "53.8"},
+        {"face": "12.4", "mode": "count", "count": 5, "refused": "E-REPEAT-NO-ROOM", "pitch": "1.2", "pitchNear": 1.2}
+      ],
+      "planted": [
+        "The count mode makes fewer copies in place of a refusal, on 12.4. There, the calculated pitch 1.2 is not larger than the width.",
+        "The fixed row starts at the margin and is not centred: first at 3.2."
+      ]
+    },
+    {
+      "id": "REP-6",
+      "row": "B6.1 for the pieces, B6.2 for the volume and the message",
+      "text": "An opening of 10 x 10 in the centre of the face of REP-1. The first copy is 0. \"pieces\" counts the whole row: 20 whole ribs and 4 pieces.",
+      "given": {
+        "face": "106.4",
+        "length": "37.32",
+        "opening": [["48.2", "13.66"],["58.2", "13.66"],["58.2", "23.66"],["48.2", "23.66"]],
+        "clearance": "1.2",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": {
+        "copies": 22,
+        "cutCopies": [10,11],
+        "leftOutCopies": [],
+        "pieces": 24,
+        "totalLength": "796.24",
+        "addedVolume": "764.3904",
+        "places": [
+          {"copy": 10, "fromTo": [["0", "12.46"],["24.86", "37.32"]]},
+          {"copy": 11, "fromTo": [["0", "12.46"],["24.86", "37.32"]]}
+        ],
+        "message": "W-REPEAT-CUT"
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        {
+          "error": "The clearance is forgotten.",
+          "gives": {"cutCopies": [10,11], "leftOutCopies": [], "pieces": 24, "totalLength": "801.04", "addedVolume": "768.9984"}
+        }
+      ]
+    },
+    {
+      "id": "REP-7",
+      "row": "B6.1",
+      "text": "Small faces. 10.0 and 14.8 are exact ties. 14.7999995 and 7.5999995 are less than 0.000001 below a limit, so they count as on the limit. The test must also give each value as a double, as the record does: without the margin, 10.0 then gives 1 rib.",
+      "given": {
+        "faces": ["7.0", "7.6", "8.8", "9.9", "10.0", "12.4", "14.8", "14.799", "14.7999995", "7.5999995", "7.59999"],
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": [
+        {"face": "7.0", "refused": "E-REPEAT-NO-ROOM", "needs": "1.2", "has": "0.6"},
+        {"face": "7.6", "copies": 1, "first": "3.2", "lastEnd": "4.4"},
+        {"face": "8.8", "copies": 1, "first": "3.8", "lastEnd": "5"},
+        {"face": "9.9", "copies": 1, "first": "4.35", "lastEnd": "5.55"},
+        {
+          "face": "10.0",
+          "copies": 2,
+          "pitch": "2.4",
+          "space": "1.2",
+          "first": "3.2",
+          "lastEnd": "6.8",
+          "pitchNear": 2.4,
+          "spaceNear": 1.2
+        },
+        {
+          "face": "12.4",
+          "copies": 2,
+          "pitch": "4.8",
+          "space": "3.6",
+          "first": "3.2",
+          "lastEnd": "9.2",
+          "pitchNear": 4.8,
+          "spaceNear": 3.6
+        },
+        {
+          "face": "14.8",
+          "copies": 3,
+          "pitch": "3.6",
+          "space": "2.4",
+          "first": "3.2",
+          "lastEnd": "11.6",
+          "pitchNear": 3.6,
+          "spaceNear": 2.4
+        },
+        {
+          "face": "14.799",
+          "copies": 2,
+          "pitch": "7.199",
+          "space": "5.999",
+          "first": "3.2",
+          "lastEnd": "11.599",
+          "pitchNear": 7.199,
+          "spaceNear": 5.999
+        },
+        {
+          "face": "14.7999995",
+          "copies": 3,
+          "pitch": "3.59999975",
+          "space": "2.39999975",
+          "first": "3.2",
+          "lastEnd": "11.5999995",
+          "pitchNear": 3.6,
+          "spaceNear": 2.4
+        },
+        {"face": "7.5999995", "copies": 1, "first": "3.19999975", "lastEnd": "4.39999975"},
+        {"face": "7.59999", "refused": "E-REPEAT-NO-ROOM", "needs": "1.2", "has": "1.19999"}
+      ],
+      "planted": [
+        "A comparison of plain doubles refuses 7.6, because 7.6 - 6.4 is below 1.2.",
+        "A program with no margin of 0.000001 gives 2 ribs on 14.7999995 and refuses 7.5999995.",
+        "A program that always makes two ribs: on 8.8 the pitch is 1.2 and the space is 0."
+      ]
+    },
+    {
+      "id": "REP-8",
+      "row": "B6.1",
+      "text": "The largest difference between the real pitch and the wish, when step 5 of the row does not act. With k intervals it is 1/(2k) of the wish. Each face here is a tie, so it reaches this value.",
+      "given": {"faces": ["10.0", "29.2", "53.2"], "margin": "3.2", "width": "1.2", "wish": "4.8"},
+      "answer": [
+        {"face": "10.0", "copies": 2, "pitch": "2.4", "differencePercent": "50"},
+        {"face": "29.2", "copies": 6, "pitch": "4.32", "differencePercent": "10"},
+        {"face": "53.2", "copies": 11, "pitch": "4.56", "differencePercent": "5"}
+      ],
+      "planted": ["The tie goes down: 5 copies on 29.2, with a pitch of 5.4."]
+    },
+    {
+      "id": "REP-9",
+      "row": "B6.5",
+      "text": "A groove in the side of box 1, behind the groove of the lid. The wall is 1.6 there and 3.2 beside it. Limit 1.2.",
+      "given": {"wall": "1.6", "wallBeside": "3.2", "limit": "1.2"},
+      "answer": [{"depth": "0.8", "stays": "0.8", "word": "refusé"},{"depth": "0.4", "stays": "1.2", "word": "bon"}],
+      "planted": [{"error": "The thickness is measured beside the groove of the lid.", "gives": {"depth": "0.8", "stays": "2.4"}}]
+    },
+    {
+      "id": "REP-10",
+      "row": "B6.6",
+      "text": "The mirror of a point.",
+      "given": {"point": ["5", "1", "3"], "normal": ["1", "2", "2"], "distance": "9"},
+      "answer": {"mirrored": ["37/9", "-7/9", "11/9"], "twice": ["5", "1", "3"]},
+      "tolerance": "exact",
+      "planted": [{"error": "The factor 1 / (n . n) is forgotten.", "gives": {"mirrored": ["-3", "-15", "-13"]}}]
+    },
+    {
+      "id": "REP-11",
+      "row": "B6.6",
+      "text": "The volume of a mirrored tetrahedron with the corners (0, 0, 0), (4, 0, 0), (0, 5, 0) and (0, 0, 6).",
+      "given": {"edges": ["4", "5", "6"]},
+      "answer": {"volume": "20", "mirroredVolume": "20"},
+      "tolerance": "exact",
+      "planted": [{"error": "The order of the points of each polygon is not reversed.", "gives": {"mirroredVolume": "-20"}}]
+    },
+    {
+      "id": "REP-12",
+      "row": "B6.6",
+      "text": "Half a block, joined to its mirror. The distance is from the face of 40 x 10 of the half to the plane. A distance of 0.000001 or less counts as 0.",
+      "given": {"half": ["50", "40", "10"]},
+      "answer": [
+        {"distanceToPlane": "0", "size": ["100", "40", "10"], "volume": "40000", "shells": 1},
+        {"distanceToPlane": "0.0000005", "shells": 1},
+        {"distanceToPlane": "1", "refused": "E-MIRROR-APART"},
+        {
+          "distanceToPlane": "0",
+          "hole": "diameter 6 through the half, its centre 10 from the plane",
+          "centresFromThePlane": ["10", "-10"]
+        }
+      ],
+      "tolerance": "exact",
+      "planted": [
+        "Two shells are accepted: the volume is also 40000 at a distance of 1.",
+        "The half is moved and not mirrored: the second hole is at -40."
+      ]
+    },
+    {
+      "id": "REP-13",
+      "row": "B6.7",
+      "text": "A closed row along the outline 106.4 x 66.4 with corners of radius 4. A whole circle has 64 facets.",
+      "given": {"outline": ["106.4", "66.4"], "radius": "4", "facets": 64, "wish": "4.8"},
+      "answer": {"curveLength": 338.732741, "lengthWithFacets": 338.722649, "copies": 71, "pitch": 4.770742},
+      "tolerance": "0.000001",
+      "planted": [
+        "The function of the open row is used with margin 0: 71 copies, but a pitch of 4.821752.",
+        "One copy too many, as at the end of an open row: 72 copies.",
+        "The pitch is calculated from the true curve: 4.770884."
+      ]
+    },
+    {
+      "id": "REP-14",
+      "row": "B6.7",
+      "text": "Seven steps of 1/7 turn around an axis come back to the start.",
+      "given": {"steps": 7, "turn": "1/7"},
+      "answer": {"sameAsStart": true, "afterOneStep": {"point": ["1", "0", "0"], "axis": "z", "at": [0.62349,0.781831,0]}},
+      "tolerance": "1e-12 on each part of the quaternion after seven steps, and the quaternion with each sign changed is the same turn. 0.000001 for the point after one step",
+      "planted": [
+        "The step is 1/8 turn.",
+        {
+          "error": "The half angle of the quaternion is forgotten: seven steps also come back to the start.",
+          "gives": {"at": [-0.222521,0.974928,0]}
+        }
+      ]
+    },
+    {
+      "id": "REP-15",
+      "row": "B6.8",
+      "text": "Old projects and other systems.",
+      "given": {},
+      "answer": [
+        "Each old project opens with the same bodies and the same hash.",
+        "The new steps give the same result on Windows, Linux, macOS and the phone, after save, open, undo and redo."
+      ],
+      "planted": ["The key of a new step depends on the time or on the system."]
+    },
+    {
+      "id": "REP-16",
+      "row": "B6.2",
+      "text": "Ribs on the four upright sides of box 1. The groove of the lid is open at the front from z 32.40, so the outline of the front has a hollow there. This hollow counts as an opening: the clearance 1.2 stays free below it.",
+      "given": {
+        "box": ["106.4", "66.4", "37.32"],
+        "frontGrooveFrom": "32.40",
+        "clearance": "1.2",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": {
+        "sides": [
+          {
+            "side": "front",
+            "copies": 13,
+            "pitch": "4.9",
+            "space": "3.7",
+            "first": "3.2",
+            "lastEnd": "63.2",
+            "pitchNear": 4.9,
+            "spaceNear": 3.7,
+            "ribLength": "31.2",
+            "addedVolume": "389.376",
+            "cutCopies": [0,1,2,3,4,5,6,7,8,9,10,11,12],
+            "message": "W-REPEAT-CUT"
+          },
+          {
+            "side": "back",
+            "copies": 13,
+            "pitch": "4.9",
+            "space": "3.7",
+            "first": "3.2",
+            "lastEnd": "63.2",
+            "pitchNear": 4.9,
+            "spaceNear": 3.7,
+            "ribLength": "37.32",
+            "addedVolume": "465.7536"
+          },
+          {
+            "side": "left",
+            "copies": 22,
+            "pitch": "494/105",
+            "space": "368/105",
+            "first": "3.2",
+            "lastEnd": "103.2",
+            "pitchNear": 4.704762,
+            "spaceNear": 3.504762,
+            "ribLength": "37.32",
+            "addedVolume": "788.1984"
+          },
+          {
+            "side": "right",
+            "copies": 22,
+            "pitch": "494/105",
+            "space": "368/105",
+            "first": "3.2",
+            "lastEnd": "103.2",
+            "pitchNear": 4.704762,
+            "spaceNear": 3.504762,
+            "ribLength": "37.32",
+            "addedVolume": "788.1984"
+          }
+        ],
+        "copies": 70,
+        "addedVolume": "2431.5264",
+        "ribsInTheGroove": 0
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        {
+          "error": "The hollow at the front counts as an edge of the face, with no clearance.",
+          "gives": {"front": {"ribLength": "32.4", "addedVolume": "404.352"}}
+        }
+      ]
+    },
+    {
+      "id": "REP-17",
+      "row": "B6.5",
+      "text": "A groove as deep as the wall. The volume is right, but the floor is not whole. The second groove is in the side y = 0 of box 1, x 50 to 51.2: behind it, the groove of the lid goes from z 32.40 to 34.92.",
+      "given": {"depth": "1.6", "width": "1.2", "length": "37.32"},
+      "answer": [
+        {
+          "place": "a wall of 1.6 everywhere",
+          "removedVolume": "71.6544",
+          "volumeCheck": true,
+          "floorArea": "0",
+          "wholeFloor": "44.784",
+          "floorCheck": false,
+          "refused": "E-REPEAT-NOT-WHOLE"
+        },
+        {
+          "place": "the side of box 1",
+          "removedVolume": "71.6544",
+          "volumeCheck": true,
+          "floorArea": "41.76",
+          "wholeFloor": "44.784",
+          "floorCheck": false,
+          "refused": "E-REPEAT-NOT-WHOLE"
+        }
+      ],
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        "The volume check runs alone: the two grooves are accepted.",
+        "The floor check asks only if a floor exists: the second groove is accepted."
+      ]
+    },
+    {
+      "id": "REP-18",
+      "row": "B6.2",
+      "text": "The wall check of a narrow rib. Limit 1.2.",
+      "given": {"limit": "1.2"},
+      "answer": [
+        {"width": "1.0", "word": "refusé"},
+        {"width": "1.2", "word": "bon"},
+        {"width": "1.1999", "word": "refusé"},
+        {"width": "1.2", "calculatedWidth": "1.1999999999", "word": "bon"}
+      ],
+      "planted": [
+        "The calculated width is compared with no tolerance: 1.1999999999 is refused.",
+        "The tolerance is 0.01: 1.1999 is accepted."
+      ]
+    },
+    {
+      "id": "REP-19",
+      "row": "B6.2",
+      "text": "The ribs of REP-1 on a body that the command Rotate turns by the quaternion (1, 2, 3, 4), not normalised. PlaceBody does not turn the shape, so it proves nothing here. The turned axes are rounded to doubles, so their length is not exactly 1.",
+      "given": {
+        "quaternion": ["1", "2", "3", "4"],
+        "length": "37.32",
+        "height": "0.8",
+        "face": "106.4",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": {
+        "copies": 22,
+        "volumeCheck": "The change of the volume is equal, as fractions, to the sum of the exact volumes of the prisms above the face, calculated from their own corners.",
+        "addedVolumeNear": 788.1984
+      },
+      "tolerance": "none between the two sides of the check. 0.000001 mm3 between each side and addedVolumeNear",
+      "planted": [
+        "The corners of the tool are rounded to doubles, and the sum uses the corners that are not rounded: the two sides differ."
+      ]
+    },
+    {
+      "id": "REP-20",
+      "row": "B6.6",
+      "text": "A mirrored copy as a new part.",
+      "given": {
+        "source": "a box of 50 x 40 x 10 with a hole of diameter 6, 5 deep from the top, at (10, 10). No turn makes it equal to its mirror",
+        "sourceSize": {"from": "50", "to": "70"}
+      },
+      "answer": {"copySize": "70", "copyIsMirrored": true, "keyIsTheKeyOfTheSource": false, "cutOnTheCopy": "refused"},
+      "planted": ["The copy keeps the key of the source, so it is not mirrored."]
+    },
+    {
+      "id": "REP-21",
+      "row": "B6.3",
+      "text": "A second row on the same face stops at the ribs of the first one. First row: 5 ribs in count mode along 106.4. Second row: the direction is square to the first one, along 37.32, so its copies lie along 106.4. A piece of 2.0 at each end is shorter than 2 x 1.2, so it is dropped.",
+      "given": {
+        "face": ["106.4", "37.32"],
+        "clearance": "1.2",
+        "height": "0.8",
+        "first": {"mode": "count", "count": 5},
+        "second": {"mode": "spacing"},
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": {
+        "first": {"copies": 5, "pitch": "24.7", "addedVolume": "179.136"},
+        "second": {
+          "copies": 7,
+          "pitch": "743/150",
+          "pitchNear": 4.953333,
+          "pieces": 28,
+          "pieceLength": "21.1",
+          "addedVolume": "567.168",
+          "cutCopies": [0,1,2,3,4,5,6],
+          "message": "W-REPEAT-CUT"
+        },
+        "afterRemoveFeature": [
+          {"removed": "the second row", "addedVolume": "179.136"},
+          {"removed": "the two rows", "addedVolume": "0"},
+          {"removed": "the first row only", "copies": 7, "pieces": 7, "cutCopies": [], "addedVolume": "715.008"}
+        ]
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles. A removed step gives back the same volume, as a fraction",
+      "planted": [
+        "The second row uses the outline of the box before the first row: the ribs cross.",
+        "The short pieces at the ends stay: 42 pieces.",
+        "The second row does not run again after the first one is removed: 28 pieces stay."
+      ]
+    },
+    {
+      "id": "REP-22",
+      "row": "B6.1",
+      "text": "Added by B6.0: step 5 of the row, where the copies would touch. The sheet gives the step and no case.",
+      "given": {"margin": "3.2"},
+      "answer": [
+        {"face": "8.4", "width": "1.2", "wish": "1.5", "copies": 1, "first": "3.6", "lastEnd": "4.8"},
+        {
+          "face": "11",
+          "width": "1.2",
+          "wish": "1.3",
+          "copies": 3,
+          "pitch": "1.7",
+          "space": "0.5",
+          "first": "3.2",
+          "lastEnd": "7.8",
+          "pitchNear": 1.7,
+          "spaceNear": 0.5
+        },
+        {
+          "face": "10",
+          "width": "1.2",
+          "wish": "1.3",
+          "copies": 2,
+          "pitch": "2.4",
+          "space": "1.2",
+          "first": "3.2",
+          "lastEnd": "6.8",
+          "pitchNear": 2.4,
+          "spaceNear": 1.2
+        }
+      ],
+      "planted": [
+        "Step 5 is left out: 2 copies with a pitch of 0.8 on 8.4, and 4 copies with a pitch of 17/15 on 11.",
+        "Step 5 accepts a pitch that is equal to the width: on 10, 3 copies with a pitch of 1.2, and they touch."
+      ]
+    },
+    {
+      "id": "REP-23",
+      "row": "B6.5",
+      "text": "A grid of shapes of 3 x 3. The first direction is along 106.4. The margin and the wish are the same in the two directions. The numbers of \"skip\" start at 0, first direction then second direction.",
+      "given": {"face": ["106.4", "37.32"], "margin": "3.2", "shape": ["3", "3"], "wish": "8", "skip": "0:0,12:3"},
+      "answer": {
+        "copies": [13,4],
+        "pitch": ["97/12", "698/75"],
+        "pitchNear": [8.083333,9.306667],
+        "shapes": 50,
+        "skippedStarts": [["3.2", "3.2"],["100.2", "31.12"]]
+      },
+      "planted": ["The count starts at 1: `12:3` is another place, and `0:0` is no copy, so 51 shapes stay."]
+    },
+    {
+      "id": "REP-24",
+      "row": "B6.1 for the pieces, B6.2 for the volume and the message",
+      "text": "The opening of REP-6 with a clearance that is not equal to the width. The clearance is also free beside the rib.",
+      "given": {
+        "face": "106.4",
+        "length": "37.32",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8",
+        "opening": [["48.2", "13.66"],["58.2", "13.66"],["58.2", "23.66"],["48.2", "23.66"]],
+        "clearance": "2"
+      },
+      "answer": {
+        "copies": 22,
+        "cutCopies": [9,10,11,12],
+        "leftOutCopies": [],
+        "pieces": 26,
+        "totalLength": "765.04",
+        "addedVolume": "734.4384",
+        "places": [{"copy": 9, "fromTo": [["0", "11.66"],["25.66", "37.32"]]}]
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        {
+          "error": "The strip of the copy is not made wider.",
+          "gives": {"cutCopies": [10,11], "leftOutCopies": [], "pieces": 24, "totalLength": "793.04", "addedVolume": "761.3184"}
+        },
+        {
+          "error": "The width is used as the clearance.",
+          "gives": {"cutCopies": [10,11], "leftOutCopies": [], "pieces": 24, "totalLength": "796.24", "addedVolume": "764.3904"}
+        }
+      ]
+    },
+    {
+      "id": "REP-25",
+      "row": "B6.1 for the pieces, B6.2 for the volume and the message",
+      "text": "The opening of REP-6 with marginLow 3 and marginHigh 1. A margin counts at an edge of the face and not at an opening.",
+      "given": {
+        "face": "106.4",
+        "length": "37.32",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8",
+        "opening": [["48.2", "13.66"],["58.2", "13.66"],["58.2", "23.66"],["48.2", "23.66"]],
+        "clearance": "1.2",
+        "marginLow": "3",
+        "marginHigh": "1"
+      },
+      "answer": {
+        "copies": 22,
+        "cutCopies": [10,11],
+        "leftOutCopies": [],
+        "pieces": 24,
+        "totalLength": "708.24",
+        "addedVolume": "679.9104",
+        "places": [{"copy": 0, "fromTo": [["3", "36.32"]]},{"copy": 10, "fromTo": [["3", "12.46"],["24.86", "36.32"]]}]
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        "marginLow and marginHigh change places: the total is the same, but the whole ribs go from 1 to 34.32.",
+        "The margin is also taken off at the opening."
+      ]
+    },
+    {
+      "id": "REP-26",
+      "row": "B6.1 for the pieces, B6.2 for the volume and the message",
+      "text": "Short pieces. A piece shorter than 2 x 1.2 is dropped, and a piece of exactly 2.4 stays. A copy with no piece is left out.",
+      "given": {"face": "106.4", "length": "37.32", "height": "0.8", "margin": "3.2", "width": "1.2", "wish": "4.8", "clearance": "1.2"},
+      "answer": [
+        {
+          "opening": [["48.2", "3.5"],["58.2", "3.5"],["58.2", "34"],["48.2", "34"]],
+          "copies": 22,
+          "cutCopies": [],
+          "leftOutCopies": [10,11],
+          "pieces": 20,
+          "totalLength": "746.4",
+          "addedVolume": "716.544",
+          "places": [{"copy": 10, "fromTo": []}]
+        },
+        {
+          "opening": [["48.2", "3.6"],["58.2", "3.6"],["58.2", "34.02"],["48.2", "34.02"]],
+          "copies": 22,
+          "cutCopies": [10,11],
+          "leftOutCopies": [],
+          "pieces": 22,
+          "totalLength": "751.2",
+          "addedVolume": "721.152",
+          "places": [{"copy": 10, "fromTo": [["0", "2.4"]]}]
+        }
+      ],
+      "message": "W-REPEAT-CUT, with the numbers of the cut copies and of the copies that are left out",
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": ["A copy with no piece is not in the message.", "The piece of exactly 2.4 is dropped."]
+    },
+    {
+      "id": "REP-27",
+      "row": "B6.1 for the pieces, B6.2 for the volume and the message",
+      "text": "An opening that is not a rectangle.",
+      "given": {
+        "face": "106.4",
+        "length": "37.32",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8",
+        "opening": [["48.2", "10"],["58.2", "10"],["58.2", "20"]],
+        "clearance": "1.2"
+      },
+      "answer": {
+        "copies": 22,
+        "cutCopies": [10,11],
+        "leftOutCopies": [],
+        "pieces": 24,
+        "totalLength": "802.64",
+        "addedVolume": "770.5344",
+        "places": [
+          {"copy": 10, "fromTo": [["0", "8.8"],["1643/105", "37.32"]]},
+          {"copy": 11, "fromTo": [["0", "8.8"],["2137/105", "37.32"]]}
+        ]
+      },
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": [
+        {
+          "error": "The outer box of the opening is used.",
+          "gives": {"cutCopies": [10,11], "leftOutCopies": [], "pieces": 24, "totalLength": "796.24", "addedVolume": "764.3904"}
+        }
+      ]
+    },
+    {
+      "id": "REP-28",
+      "row": "B6.2",
+      "text": "Ribs under a bridge of the same body. The bridge goes over x 48.2 to 58.2 and over the full length, so it covers ribs 10 and 11. It does not touch the face, so it is no opening. It goes up to 4 above the face, and its legs are outside the length 0 to 37.32.",
+      "given": {
+        "face": "106.4",
+        "length": "37.32",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8",
+        "bridge": ["48.2", "58.2"]
+      },
+      "answer": [
+        {"underside": "0.5", "addedVolume": "761.328", "volumeCheck": false, "refused": "E-REPEAT-NOT-WHOLE"},
+        {
+          "underside": "0.8",
+          "addedVolume": "788.1984",
+          "volumeCheck": true,
+          "topCheck": false,
+          "missingTops": [10,11],
+          "refused": "E-REPEAT-NOT-WHOLE"
+        },
+        {"underside": "0.9", "addedVolume": "788.1984", "volumeCheck": true, "topCheck": true}
+      ],
+      "tolerance": "exact between the two sides of the check, as fractions. The number of this file has 0.000001 mm3, because the record holds doubles",
+      "planted": ["The volume check runs alone: the bridge at 0.8 is accepted."]
+    },
+    {
+      "id": "REP-29",
+      "row": "B6.6",
+      "text": "The place of a mirrored copy of a turned body, mode new. The quaternion (w 2, x 0, y 0, z 1) is a turn with cosine 3/5 and sine 4/5. The plane is x = 50 of the document. One point of the shape is followed.",
+      "given": {
+        "quaternion": {"w": "2", "x": "0", "y": "0", "z": "1"},
+        "offset": ["10", "20", "0"],
+        "plane": {"normal": ["1", "0", "0"], "distance": "50"},
+        "shapePoint": ["7", "1", "2"]
+      },
+      "answer": {
+        "pointInTheDocument": ["13.4", "26.2", "2"],
+        "mirroredShapePoint": ["2.92", "6.44", "2"],
+        "copyTurn": "the turn of the source",
+        "copyOffset": ["90", "20", "0"],
+        "copyPointInTheDocument": ["86.6", "26.2", "2"],
+        "check": ["86.6", "26.2", "2"]
+      },
+      "tolerance": "0.000001 mm. The turn holds doubles, so 3/5 and 4/5 are rounded",
+      "planted": [
+        {
+          "error": "The normal of the document is used and not (R transposed) x m.",
+          "gives": {"copyPointInTheDocument": ["85", "15", "2"]}
+        },
+        {"error": "R is used in place of R transposed.", "gives": {"copyPointInTheDocument": ["96.2", "16.6", "2"]}},
+        {"error": "The offset is not reflected.", "gives": {"copyPointInTheDocument": ["6.6", "26.2", "2"]}}
+      ]
+    },
+    {
+      "id": "REP-30",
+      "row": "B6.2 for the first four, B6.5 for skip",
+      "text": "Limits and refusals.",
+      "given": {"margin": "3.2", "width": "1.2"},
+      "answer": [
+        {"what": "the wish is equal to the width", "face": "106.4", "wish": "1.2", "refused": "E-REPEAT-VALUE-INVALID"},
+        {"what": "the face is a cylinder", "refused": "E-REPEAT-FACE-CURVED"},
+        {"what": "the largest number of copies", "face": "4802.8", "wish": "4.8", "copies": 1000},
+        {"what": "one copy more", "face": "4807.6", "wish": "4.8", "copies": 1001, "refused": "E-REPEAT-TOO-MANY"},
+        {"what": "skip in one row of 22", "face": "106.4", "wish": "4.8", "skip": "2,5", "copiesThatStay": 20},
+        {
+          "what": "skip names each of the 2 copies",
+          "face": "12.4",
+          "wish": "4.8",
+          "skip": "0,1",
+          "refused": "E-REPEAT-VALUE-INVALID"
+        },
+        {
+          "what": "the grid of REP-23 after a size change to 66.4 x 37.32: skip 0:0,12:3 names one copy that does not exist",
+          "copies": [8,4],
+          "shapes": 31,
+          "message": "W-REPEAT-CUT, with 12:3"
+        }
+      ],
+      "planted": ["1001 copies are accepted.", "The size change is refused because of 12:3."]
+    },
+    {
+      "id": "REP-31",
+      "row": "B6.2",
+      "text": "The frame and the names of the faces, on the side y = 0 of box 1. Its normal is (0, -1, 0). The first copy and the first piece are 0. The low piece is the first one, and only the pieces that stay have a number.",
+      "given": {
+        "normal": ["0", "-1", "0"],
+        "face": "106.4",
+        "length": "37.32",
+        "height": "0.8",
+        "margin": "3.2",
+        "width": "1.2",
+        "wish": "4.8"
+      },
+      "answer": [
+        {
+          "direction": ["1", "0", "0"],
+          "e1": ["1", "0", "0"],
+          "e2": ["0", "0", "1"],
+          "topNames": ["r0/0/top", "r1/0/top", "...", "r21/0/top"],
+          "facesOfTheFirstRib": {"r0/0/side-a": "x 3.2", "r0/0/side-b": "x 4.4", "r0/0/end-a": "z 0", "r0/0/end-b": "z 37.32"}
+        },
+        {
+          "direction": ["1", "3", "0"],
+          "e1": ["1", "0", "0"],
+          "e2": ["0", "0", "1"],
+          "text": "The direction is projected on the face: the same ribs as with (1, 0, 0)."
+        },
+        {"direction": ["0", "1", "0"], "refused": "E-REPEAT-VALUE-INVALID"},
+        {
+          "direction": ["1", "0", "0"],
+          "normal": ["0", "1", "0"],
+          "e2": ["0", "0", "-1"],
+          "text": "On the side y = 66.4 the low end of the second direction is at the top of the box. The client exchanges marginLow and marginHigh there, so that « Bas » is always the lower end."
+        }
+      ],
+      "planted": [
+        "e2 is e1 x n: the low end is at the top on the side y = 0.",
+        "The direction is not projected: the ribs leave the face."
+      ]
+    }
+  ]
+}

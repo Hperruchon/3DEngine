@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-0466-the-lamp-support-case.md
     - Engine.Tests/Assembly/LampSupportCase.cs
-    - Engine.Tests/Assembly/LampSupportCaseTests.cs
     - docs/proposals/2026-11-25-the-lamp-support-case-of-k10.md
   modify:
     - eng/test-floor.txt
@@ -98,3 +97,5 @@ Weakest:    the stand-in sizes are not measurements, so the case shows the gaps 
 - 2026-11-25: opened on the order of the owner "use the stand-in sizes, start K10b after R32a", branch `k10b-lamp-support`
   from the close of R32a.
 - 2026-11-25: run 45576431753 of `edbf5715` passed on each job. Closed at v0.450.
+- 2026-12-24: TASK-0645 removed `Engine.Tests/Assembly/LampSupportCaseTests.cs`, because the owner wanted no slow test of a whole
+  object. The file left the list `create`, and the builder `LampSupportCase.cs` stays.

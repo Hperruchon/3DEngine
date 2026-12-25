@@ -164,20 +164,6 @@ public sealed class ShelfLoopWindowTests
 
         public Task<List<Command>> Log() => Session.Read((document, _) => document.Log.Select(entry => entry.Command).ToList());
 
-        // A scripted agent posts a proposal to the surface, as a real agent does, and gets its id.
-        public async Task<Guid> Propose(string json)
-        {
-            using var client = new HttpClient { BaseAddress = new Uri(Address) };
-            using var content = new StringContent(json, Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync("/proposals", content);
-            var text = await response.Content.ReadAsStringAsync();
-            Assert.True(response.StatusCode == System.Net.HttpStatusCode.Created, text);
-            var id = JsonDocument.Parse(text).RootElement.GetProperty("id").GetGuid();
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            Assert.NotNull(await _surface.Host.Proposals.Preview(id, limit.Token));
-            return id;
-        }
-
         public void Dispose()
         {
             foreach (var mesh in _meshes.Values)

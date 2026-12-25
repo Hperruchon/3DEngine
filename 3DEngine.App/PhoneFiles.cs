@@ -51,9 +51,6 @@ internal sealed class PhoneFiles : IDocumentFiles
     // The working file of an accepted open and its origin, for the next session.
     internal sealed record OpenRequest(string Path, string Origin);
 
-    // The private folder of the working files, or null for a phone with no project files.
-    public string? Folder => _folder;
-
     // ADR-0205 item 1: the folder of the journal of a new part, inside the private folder.
     public string? UnsavedFolder => _folder is null ? null : Path.Combine(_folder, "unsaved");
 

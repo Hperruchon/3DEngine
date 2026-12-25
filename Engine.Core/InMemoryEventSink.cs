@@ -23,8 +23,6 @@ public sealed class InMemoryEventSink : IEventSink
         _ring = new Queue<EventRecord>(capacity);
     }
 
-    public int Capacity => _capacity;
-
     public int Count
     {
         get

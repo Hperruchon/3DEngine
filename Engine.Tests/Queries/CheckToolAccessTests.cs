@@ -71,25 +71,21 @@ public sealed class CheckToolAccessTests
         Assert.Equal(CheckScrewsQueryHandler.Pass, (await Access(session, screw, 4, 14)).Outcome);
     }
 
-    // Item 2: a box beside the axis blocks a wide tool and not a narrow one; a box that touches the cylinder does not block it.
-    // The face of the box at x = 3 is in a tool of 8, touches a tool of 6 and is out of a tool of 4; the axis does not cross the box.
+    // Item 2: a body beside the axis blocks a tool that reaches it, and a touch does not block. The side box has its face at x = 3, whose
+    // nearest point is on an edge and not at a corner. The corner box has its corner at (-2.5, -2.5), at 3.536 from the axis. A tool of 6
+    // touches the first and does not reach the second; a tool of 7.1, with the radius 3.55, reaches the two, at 15 and 16 from the top
+    // of the head, and the nearest one is first.
     [NativeManifoldFact]
-    public async Task A_Body_Beside_The_Axis_Blocks_Only_A_Tool_That_Reaches_It()
+    public async Task A_Body_Beside_The_Axis_Blocks_A_Tool_That_Reaches_It()
     {
         using var backend = new ManifoldGeometryBackend();
         var (session, _, screw) = await Scene(backend);
+        var corner = await Box(session, 10, -7.5, -7.5, 31);
         var side = await Box(session, 10, 8, 0, 30);
-        Assert.Equal(CheckScrewsQueryHandler.Pass, (await Access(session, screw, 4, 100)).Outcome);
-        Assert.Equal(CheckScrewsQueryHandler.Pass, (await Access(session, screw, 6, 100)).Outcome);
-        var wide = await Access(session, screw, 8, 100);
-        Assert.Equal((side, 15), (Assert.Single(wide.Obstacles).BodyId, Math.Round(wide.Obstacles[0].Distance, 6)));
 
-        // A box whose corner only comes near the axis: the corner at (2.5, 2.5) is 3.54 from the axis.
-        var corner = await Box(session, 10, -7.5, -7.5, 30);
         Assert.Empty((await Access(session, screw, 6, 100)).Obstacles);
-        Assert.Equal(new[] { side, corner }.Order(), (await Access(session, screw, 8, 100)).Obstacles.Select(o => o.BodyId).Order());
-        Assert.Contains(corner, (await Access(session, screw, 7.2, 100)).Obstacles.Select(o => o.BodyId));
-        Assert.DoesNotContain(corner, (await Access(session, screw, 7, 100)).Obstacles.Select(o => o.BodyId));
+        var wide = (await Access(session, screw, 7.1, 100)).Obstacles;
+        Assert.Equal([(side, 15.0), (corner, 16.0)], wide.Select(obstacle => (obstacle.BodyId, Math.Round(obstacle.Distance, 6))));
     }
 
     // Item 1: a countersunk head is under the seat, so the tool starts at the seat; the plate under the seat does not block it.

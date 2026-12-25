@@ -4,7 +4,7 @@ One page that says where things live. Each row gives a path and one line of purp
 **points**; it does not explain. For *why*, read the relevant ADR. For *what exists today*, read
 [CURRENT-STATE.md](CURRENT-STATE.md). For *your position and the rules*, read
 [CLAUDE.md](../CLAUDE.md). `Engine.Tests/Governance/DocumentPathGateTests.cs` fails when a path on
-this page does not exist.
+this page does not exist. `Engine.Tests/Governance/UnusedGateTests.cs` fails when a document has no row here.
 
 The canonical boundary diagram is the section "Authority diagram" in [CLAUDE.md](../CLAUDE.md). An
 older one-page map is archived at [archive/engine-runtime-boundaries.md](archive/engine-runtime-boundaries.md);
@@ -29,7 +29,7 @@ it is not correct and it must not be used.
 | `Engine.Api.Http.Server/` | The program `engine-api-http`, the approved deployment process. It chooses the geometry backend, composes one session and mounts the surface library (ADR-0019 item 4, TASK-0038). |
 | `Engine.Tests/` | The verifier of authority: unit tests and the gates. It may reference any `Engine.*` project. |
 | `Engine.Tests/Governance/` | The gates that read the documents ([templates.md](templates.md), section 5). |
-| `3DEngine.Core/` | Peer **render** kernel (`Scene`, `Entity`, the orbit `Camera`, `Light`, materials, the draw list in `3DEngine.Core/Rendering/`, and the intent layer in `3DEngine.Core/Input/`, ADR-0026). Not design truth. Never referenced by, and never references, an `Engine.*` project (ADR-0009, ADR-0023). |
+| `3DEngine.Core/` | Peer **render** kernel (`Scene`, `Entity`, the orbit `Camera`, the draw list in `3DEngine.Core/Rendering/`, and the intent layer in `3DEngine.Core/Input/`, ADR-0026). Not design truth. Never referenced by, and never references, an `Engine.*` project (ADR-0009, ADR-0023). |
 | `3DEngine.Vulkan/` | First-party **Vulkan layer**: the core of the device (`GraphicsDevice`, with a window or none), the presentation to a window (`Presenter`, `Swapchain`, the SDL `Window` that owns the surface), the `OffscreenTarget`, the first pipeline (`RenderPipeline`, `RenderPasses`, `MeshVertex`, `GpuBuffer`), and in `3DEngine.Vulkan/Ui/` the renderer of the 2D draw data of the user interface (ADR-0027). Holds the only pin of `Vortice.Vulkan` and `ppy.SDL3-CS` (ADR-0061 item 5). Only a host that draws, `3DEngine.Tests` and `3DEngine.ImageTests` reference it (ADR-0017, ADR-0022, ADR-0025). |
 | `3DEngine.Vulkan/Shaders/` | The GLSL source, the SPIR-V and `shaders.lock` of each shader. `node 3DEngine.Vulkan/Shaders/compile.js` compiles each one with the Vulkan SDK; run it after each change of a shader (ADR-0022). |
 | `3DEngine.Tests/` | The tests of the render side, with no GPU. It may reference `3DEngine.Core` and `3DEngine.Vulkan` only (ADR-0022). |
@@ -68,6 +68,7 @@ it is not correct and it must not be used.
 | `docs/design/review-2026-12-24.md` | The review of the plan by nine readers: each finding with its state. |
 | `docs/design/lane/` | The data of `docs/design/order.md`: the rows of each lane, the parked rows, the template, `docs/design/lane/check.js`, which plays the four lanes, `docs/design/lane/done.json`, which holds the rows that are Done, and `docs/design/lane/parked-rows.json`, which holds the rows that wait. Only `eng/lane/lane.js` changes the last two. |
 | `docs/images/window.png` | The picture of `README.md`, from `3DEngine.ImageTests/MixImageTests.cs`. |
+| `3DEngine.Core/Documentation/Architecture.md` and `3DEngine/Documentation/Architecture.md` | What belongs in the render kernel and in the desktop host, and what does not. |
 | `3DEngine/Documentation/Running.md` | How to build and start the desktop, its options and its exit codes. |
 | `.ignore` | The folders that a search with ripgrep does not read: the reviews, the tasks, the archive and the history map. A search that names one of these folders reads it (TASK-0637). |
 | `docs/templates.md` | The forms for an ADR, a task, a commit and a codebase review; the code conventions; the gate table; the rule for rules. |
@@ -92,17 +93,29 @@ it is not correct and it must not be used.
 | `eng/write-set-check/` | The judge of the write set of each commit. The pipeline builds it from `main`, and a person runs it with `--staged` before a commit (TASK-0053). With `--gate-sources` it tells the pipeline whether the gates come from `main` or from the judged commit (TASK-0066). `eng/write-set-check/Judge.cs` holds the rules, and `eng/write-set-check/TaskFiles.cs` reads the task files for the judge and for the gates. |
 | `eng/lane/lane.js` | The tool of the lanes: it takes a lane with a lock in the common git folder, says if the lane is still yours, prints the next free row, and tells a scheduled task if a session is necessary (ADR-0289). `LaneToolTests` runs it. |
 | `eng/lane/store.js` | The files of the locks: one program at a time, and a write that no reader sees in part (ADR-0289). |
+| `eng/judges/judges.json` | The pins of the three programs that check our numbers: MuJoCo, CalculiX and KiCad, each with its address, its size and its checksum (ADR-0600). |
+| `eng/judges/get.js` | Downloads one of these programs to the folder of the setting `ENGINE_JUDGE_TOOLS`, checks it and unpacks it. A person runs it with `node eng/judges/get.js mujoco` (ADR-0600). |
+| `eng/judges/check.js` | Says which of these programs is on the PC, with the pinned download, the pinned program and the pinned version. It uses no network (ADR-0600). |
+| `eng/judges/cases/` | The cases of the programs that check our numbers. `eng/judges/cases/get-and-check.js` holds those of the download and the check, and `JudgeToolTests` runs them (ADR-0600). |
 | `eng/quick-check/quick-check.js` | The quick check of the PC before a merge: it builds, then it runs the gates and the tests that the change touches at the same time (ADR-0290). `--plan` prints the choice, and `--all` runs each test. `QuickCheckTests` holds it. |
 | `eng/quick-check/plan.js` | The choice of the tests from the changed files and from the references of the projects (ADR-0290). |
 | `eng/quick-check/readers.txt` | The tests that read files of the repository as text, each with these files. The quick check runs one when such a file changes (ADR-0290). |
-| `eng/quick-check/slow-tests.txt` | The slow tests, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
+| `eng/quick-check/slow-tests.txt` | The few slow tests that have no small form, each with the files that it proves. The quick check runs one only when the change touches these files (ADR-0290). |
+| `eng/windows-folder/make-windows-folder.js` | The command that makes the folder that starts the desktop with a double click on Windows x64, with no .NET and no console. It downloads nothing (P0.276). |
+| `eng/windows-folder/check-windows-folder.js` | The check of that folder: no 32-bit file, no console, no need of an installed .NET, no absent file, and a shortcut that a copy keeps. `WindowsFolderTests` holds it. |
 | `eng/repo-gates/` | The program that runs each gate class that reads only files of the repository. The pipeline builds it from `main` and runs it on the judged checkout, and a person runs it with `--root .` before a commit (TASK-0064). The gate files stay under `Engine.Tests/`, which also runs them as tests. |
 | `eng/bookcase-compare/` | The program that compares the builder of the bookcase of K10a with the document file of the owner, which is not in the repository. The owner runs it with `dotnet run --project eng/bookcase-compare [-- <file.3de>]`; the pipeline builds it and does not run it (TASK-0431, finding T186). |
 | `eng/scenario-run/` | The program that builds one fixture of the scenario harness (the bookcase, the lamp or the SIXpack) and prints each criterion with "pass" or "FAIL". The owner runs it with `dotnet run --project eng/scenario-run -- <scenario> [--robot-files <folder>]`; the pipeline builds it and does not run it (TASK-0557, ADR-0244). |
 | `Engine.Tests/Scenarios/` | The scenario harness: the kinds of criteria, the fixtures and the report that `eng/scenario-run` compiles (ADR-0244). |
+| `testdata/projects/` | Projects that the program of v0.622 wrote, each with the design that it read. `Engine.Tests/Persistence/OldProjectTests.cs` opens each one at each test (TASK-0800). |
+| `Engine.Tests/Data/Cases/` | The expected answers of block B2: the units, the bad data sheets with their texts, and the thin wall. Two agents calculated them from the plan. The rows B2.1 and B2.4 read them and must not change them (B2.0, TASK-0649). |
+| `Engine.Tests/Rounds/Cases/` | The expected answers of milestone 3: chamfers, rounds, corners, edits and refusals. The rows B3.1 to B3.4 read them and must not change them (B3.0, TASK-0650). |
+| `Engine.Tests/Hollow/Cases/` | The expected answers of milestone 4: hollow bodies, changes, walls and refusals. The rows B4.1 to B4.4 read them and must not change them (B4.0, TASK-0651). |
+| `testdata/projects/README.md` | What each of these projects holds, and how to write them again. |
 | `eng/step-reader/` | The check that reads each STEP file of `StepSampleFilesTests` with Open CASCADE Technology (the npm package `occt-import-js`, pinned in `eng/step-reader/package-lock.json`) and compares its solids, faces and volume with the list. The step "Read the STEP files with Open CASCADE" of the pipeline runs it (ADR-0273, TASK-0592). |
 | `eng/report-failed-tests.js` | Writes the name and the message of each failed test as a public annotation when the step "Test" of the pipeline fails (TASK-0045). |
 | `eng/manifold-native/` | The packaging project for the native Manifold payload. |
+| `eng/manifold-native/README.md` | How to build and to pack the native Manifold payload. |
 | `eng/android/check-apk.sh` | The check of the APK of the phone: the ABIs `arm64-v8a` and `x86_64` only, and the native libraries of SDL, cimgui and Manifold with the checksums of `THIRD-PARTY-NOTICES.md`, and the assemblies of the program (TASK-0229). The job "Build the APK of the phone" runs it (TASK-0228). |
 | `eng/android/smoke-emulator.sh` | The smoke test of the APK on the x86-64 emulator: it installs and starts the program and reads the log of Android for the lines of `PhoneHost`. The job "Start the APK on the emulator" runs it (TASK-0229). |
 | `eng/manifold-native/manifold-ref.txt` | The pin of the native build: the Manifold reference and the package version. A push that changes it starts `.github/workflows/build-manifold-native.yml`, which pushes the package to the branch native-package/<version> (TASK-0048). |

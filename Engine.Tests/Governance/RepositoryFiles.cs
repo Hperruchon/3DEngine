@@ -47,8 +47,6 @@ internal static class RepositoryFiles
 
     public static List<TaskRecord> Tasks() => WriteSetCheck.TaskFiles.Tasks(Root);
 
-    public static TaskRecord? ParseTask(string file, string text) => WriteSetCheck.TaskFiles.ParseTask(file, text);
-
     public static Regex PathPattern(string pattern) => WriteSetCheck.TaskFiles.PathPattern(pattern);
 
     public static bool PatternsIntersect(string first, string second) => WriteSetCheck.TaskFiles.PatternsIntersect(first, second);

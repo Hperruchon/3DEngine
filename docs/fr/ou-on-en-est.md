@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 24 décembre 2026, à la version v0.630.
+Mis à jour le 25 décembre 2026, à la version v0.641.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -18,7 +18,10 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | Les documents | Première étape faite et relue, le ménage vient avec les premières tâches |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
-| Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir |
+| Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir. Depuis le 25, aucune tâche et aucun contrôle qui n'est pas strictement nécessaire |
+| Les programmes qui vérifient nos calculs | Vérifiés sur le PC : MuJoCo et CalculiX sont prêts, KiCad est téléchargé et s'installe plus tard |
+| Démarrer d'un double-clic | Fait : `node eng/windows-folder/make-windows-folder.js` crée le dossier `artifacts/3DEngine`, avec un raccourci. Le PC n'a pas besoin de .NET |
+| Les anciens projets | Huit projets écrits par la version v0.622 s'ouvrent à chaque test, avec le même dessin. Ceux de l'auteur n'ont pas encore été essayés |
 | La règle du jeu entre deux pièces | Décidée : dix fonctions, chacune avec son jeu |
 | Les cinq objets d'essai | Fiches écrites, quelques valeurs restent à confirmer |
 
@@ -71,8 +74,8 @@ pas de l'auteur.
 - Le contrôle des vis et celui du tournevis sautent un modèle STL importé sans le dire.
 - L'ordre de montage ne connaît pas les vis.
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
-- Quelques très anciens projets ne s'ouvrent plus, ou donnent un dessin un peu différent. Aucun essai automatique ne le vérifie
-  encore.
+- Quelques très anciens projets ne s'ouvrent plus, ou donnent un dessin un peu différent. Un essai automatique
+  garde maintenant les projets de la version v0.622. Les projets plus anciens n'ont pas encore d'essai.
 
 ## Après les petits objets
 

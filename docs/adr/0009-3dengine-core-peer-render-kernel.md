@@ -76,7 +76,7 @@ Both kernels are independent of each other. Clients reference whichever they nee
 | Mutated by | Commands via `CommandBus` | Host code, in response to engine events |
 | Source of truth? | Yes — replayable, persistable | No — derivable from the event stream |
 | Crosses processes? | Yes (HTTP transport in V1.x) | No — render state lives in the host |
-| Examples | `Document.Version`, `BodyHandle`, feature ids, command/event log | `Camera` pose, `Light` rig, active material, current `Scene` graph |
+| Examples | `Document.Version`, `BodyHandle`, feature ids, command/event log | `Camera` pose, current `Scene` graph |
 
 "Design truth" and "render state" become the canonical vocabulary. Where existing docs (CLAUDE.md, earlier ADRs) say only "truth," the distinction is additive and the existing text still applies.
 
@@ -138,3 +138,5 @@ Mechanical enforcement of these rules is out of phase scope — the dependency-d
   the render kernel, the projects of a host that draws, and that host.
 - 2026-11-09 · TASK-0317 · The owner keeps §2 and §4 (R-0024, answer A): the projection is in the host library
   `3DEngine.App`, which reads `Engine.Core` and `Engine.Contracts`, and `3DEngine.Core` reads neither.
+- 2026-12-25 · TASK-0648 · The light, the materials, the catalogue of resources and `IThreeDEngine` left the project: no program
+  used them (ADR-0292). The older texts of this record that name them describe the day of the record.

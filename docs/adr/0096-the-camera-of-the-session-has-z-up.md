@@ -54,9 +54,9 @@ The owner chose the slices and the render as the target; the recommendations ans
 1. **Z up (Q1 A, amends ADR-0023 item 2 and ADR-0034, "The camera").** `Camera.ZUp` is false by default. When it is
    true, a yaw of 0 puts the eye on the negative y side of the target, the yaw turns about the z axis, the pitch is above
    the plane of x and y, a pan moves the target in the plane of the view, and the view draws z up on the screen.
-   `ToWorld` and `FromWorld` turn a direction between the frame of y up and the world. `UpAxis` is z or y.
+   `ToWorld` and `FromWorld` turn a direction between the frame of y up and the world. The up axis is z or y.
 2. **One up axis for each frame of the screen.** The ray of a pick (`Picker.RayThrough`), the overlay of a sketch and the
-   gizmo take the right of the screen from the forward direction and `UpAxis`, as `Camera.View` does, so a pick, a line
+   gizmo take the right of the screen from the forward direction and the up axis, as `Camera.View` does, so a pick, a line
    of a sketch and a handle agree with the picture.
 3. **The turn to a sketch.** `SketchCamera.Face` turns the normal into the frame of y up first, so a camera with z up looks
    down on a sketch on the plane of x and y, with the pitch limit of the camera (ADR-0034 item 6).
@@ -74,3 +74,4 @@ The owner chose the slices and the render as the target; the recommendations ans
 
 - 2026-11-08 · TASK-0307 · The record, with the slice.
 - 2026-11-08 · TASK-0307 · Shipped at v0.292.
+- 2026-12-25 · TASK-0648 · `Camera.UpAxis` left, because no program used it (ADR-0292). The rule does not change.

@@ -5,7 +5,7 @@ namespace Engine.Tests.Features;
 // static store of the process, at most KernelProjection.BooleanLimit, and the result of the oldest use goes first (ADR-0059
 // item 2). A test that adds more results than the limit pushes out the results of a test that runs at the same time, and a
 // reader of a pushed-out result makes the boolean again: the same result, but one boolean more. In run 45021528072 on main,
-// A_Sphere_Cuts_A_Hole_Of_One_Name counted two booleans for this reason.
+// a test of the cut of a plate by a sphere counted two booleans for this reason (P0.293 removed this test).
 //
 // With parallel runs off, xUnit runs this collection after the parallel collections and alone, as the collection "real host"
 // (Engine.Tests/Http/RealHostCollection.cs). KeptBooleanCollectionGateTests holds the rule: each type whose own code names

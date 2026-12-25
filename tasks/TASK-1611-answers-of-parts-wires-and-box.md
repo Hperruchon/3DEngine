@@ -64,6 +64,7 @@ known formula can check needs one calculation only.
 - 2026-12-25: the first calculation of the 43 cases.
 - 2026-12-25: each file says how its answers were checked. The 24 networks of ELE-16 were solved again with a second program.
 - 2026-12-25: the four findings of the review are corrected.
+- 2026-12-25: main at v0.641 is merged.
 
 ## Outcome
 

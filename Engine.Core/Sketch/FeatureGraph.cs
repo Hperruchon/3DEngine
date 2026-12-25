@@ -53,9 +53,6 @@ public sealed class FeatureGraph
     // R-0103 (ADR-0286, TASK-0634): the sketches and the frames of the datums at a MakeIndependent step, or null.
     internal FrozenState? Frozen(Guid step) => _list.Frozen(step);
 
-    // The kinds of command that create a body, which the graph knows.
-    public static bool Creates(Command command) => FeatureList.Creates(command);
-
     // The bodies that a command consumes, in the order of its fields.
     public static IReadOnlyList<Guid> Operands(Command command) => FeatureList.Operands(command);
 

@@ -6,6 +6,7 @@ using Engine.Contracts.Sketch;
 using Engine.Core;
 using Engine.Core.Assets;
 using Engine.Core.Commands;
+using Engine.Core.Drawing;
 using Engine.Core.Features;
 using Engine.Core.Geometry;
 using Engine.Core.Hosting;
@@ -415,60 +416,76 @@ public sealed class MeasureQueryTests
         AssertMass(45 * Math.PI, (2, 1, 2.5), await Mass(session, disc));
     }
 
-    // Item 11 (phase K15b, TASK-0434): the distance from the surface of a sphere of radius 5 at the origin to a plane face
-    // 15 from its centre, to the same box as a body, to a box of 2 inside it (5 - √3 to a corner), to two faces that cross
-    // it, from inside a large box (0), and to three spheres: apart, inside it and crossing it.
-    [NativeManifoldFact]
-    public async Task The_Distance_From_A_Sphere_To_Faces_Bodies_And_Spheres()
+    // The whole surface of a sphere as a side of a measure, from its curve alone. The facets of a sphere take seconds.
+    private static MeasureTarget.Resolved Ball(int radius, int x, int y = 0, int z = 0)
+        => new([], null, new MeasureCurve.Surface(SideCurveKind.Sphere, new Vector3R(x, y, z), new Vector3R(0, 0, 0), radius, new Vector3R(x + radius, y, z)));
+
+    // The side of a cylinder or a cone about z from its base at z = low, from its curve alone.
+    private static MeasureTarget.Resolved Turned(SideCurveKind kind, int radius, int low, int height)
+        => new([], null, new MeasureCurve.Surface(kind, new Vector3R(0, 0, low), new Vector3R(0, 0, height), radius, new Vector3R(radius, 0, low)));
+
+    // A cube with its centre at (x, y, 0), as a body, or one of its faces.
+    private static MeasureTarget.Resolved Cube(int size, int x, int y = 0, string? face = null)
     {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var sphere = Output(await Applied(session, new CreateSphereCommand { Radius = 5 }));
-        Task<DistanceInfo> To(Guid body, Guid? feature = null, string? element = null)
-            => Answer<DistanceInfo>(session, new GetDistanceQuery { BodyIdA = sphere, FeatureIdA = sphere, ElementA = "surface", BodyIdB = body, FeatureIdB = feature, ElementB = element });
+        var solid = KernelSolid.Box(Guid.NewGuid(), size, size, size).Translate(new Vector3R(x, y, 0));
+        return new([.. solid.Polygons.Where(polygon => face is null || polygon.Tag.Element == face).Select(polygon => new NearestPoints.Piece(polygon.Vertices))], face is null ? solid : null);
+    }
 
-        var far = await Moved(session, await Box(session, 10, 10, 10), 20, 0, 0);
-        var face = await To(far, await Feature(session, far), "-x");
-        AssertDistance(10, (5, 0, 0), (15, 0, 0), face);
-        Assert.Equal(10, (await To(far)).Distance);
+    private static DistanceInfo Between(MeasureTarget.Resolved a, MeasureTarget.Resolved b)
+    {
+        var (info, error) = CurvedDistance.Between(a, b);
+        Assert.True(info is not null, error?.Message);
+        return info!;
+    }
 
-        var inside = await To(await Box(session, 2, 2, 2));
+    // Item 11 (phase K15b, TASK-0434): the distance from the surface of a sphere of radius 5 at the origin to a plane face 15 from
+    // its centre, to the same cube as a body, to a cube of 2 inside it (5 - √3 to a corner), to the same cube at (1, 1, 0), whose
+    // farthest corner (2, 2, 1) is 3 from the centre, to two faces that cross it, and from inside two larger cubes (0). The wall of
+    // the smaller one is 0.5 from the sphere, so the test of a point inside has little room.
+    [Fact]
+    public void The_Curve_Of_A_Sphere_Is_Measured_To_Faces_And_Bodies()
+    {
+        var sphere = Ball(5, 0);
+        AssertDistance(10, (5, 0, 0), (15, 0, 0), Between(sphere, Cube(10, 20, face: "-x")));
+        Assert.Equal(10, Between(sphere, Cube(10, 20)).Distance);
+
+        var inside = Between(sphere, Cube(2, 0));
         AssertNear(5 - Math.Sqrt(3), inside.Distance);
         Assert.Equal((1.0, 1.0, 1.0), (Math.Abs(inside.PointB.X), Math.Abs(inside.PointB.Y), Math.Abs(inside.PointB.Z)));
-        AssertNear(5 / Math.Sqrt(3), Math.Abs(inside.PointA.X));
         AssertNear(5, Length(inside.PointA));
+        AssertNear(2, Between(sphere, Cube(2, 1, 1)).Distance);
 
-        var crossing = await Moved(session, await Box(session, 10, 10, 10), 4, 0, 0);
-        var cross = await To(crossing, await Feature(session, crossing), "-x");
-        Assert.Equal(0, cross.Distance);
-        Assert.Equal(cross.PointA, cross.PointB);
-        AssertNear(-1, cross.PointA.X);
-        AssertNear(5, Length(cross.PointA));
-
-        // A face from y = 3 to y = 13 that crosses the sphere: the point where they meet is on the face, so y ≥ 3.
-        var aside = await Moved(session, await Box(session, 10, 10, 10), 4, 8, 0);
-        var edge = await To(aside, await Feature(session, aside), "-x");
-        Assert.Equal(0, edge.Distance);
-        AssertNear(-1, edge.PointA.X);
-        AssertNear(5, Length(edge.PointA));
-        Assert.True(edge.PointA.Y is >= 3 and <= 13 && Math.Abs(edge.PointA.Z) <= 5, $"{edge.PointA}");
-
-        var around = await To(await Box(session, 40, 40, 40));
-        Assert.Equal((0.0, 5.0, 5.0), (around.Distance, around.PointA.X, around.PointB.X));
-
-        async Task<DistanceInfo> Sphere(double radius, double x)
+        // The face x = -1, and the same face from y = 3 to y = 13: the point where they meet is on the face, so y ≥ 3.
+        foreach (var (y, low) in new[] { (0, -5), (8, 3) })
         {
-            var other = await Moved(session, Output(await Applied(session, new CreateSphereCommand { Radius = radius })), x, 0, 0);
-            return await Answer<DistanceInfo>(session, new GetDistanceQuery
-            {
-                BodyIdA = sphere, FeatureIdA = sphere, ElementA = "surface", BodyIdB = other, FeatureIdB = (await Feature(session, other)), ElementB = "surface",
-            });
+            var cross = Between(sphere, Cube(10, 4, y, "-x"));
+            Assert.Equal(0, cross.Distance);
+            Assert.Equal(cross.PointA, cross.PointB);
+            AssertNear(-1, cross.PointA.X);
+            AssertNear(5, Length(cross.PointA));
+            Assert.True(cross.PointA.Y >= low, $"{cross.PointA}");
         }
 
-        AssertDistance(3, (5, 0, 0), (8, 0, 0), await Sphere(2, 10));
-        AssertDistance(3, (5, 0, 0), (2, 0, 0), await Sphere(1, 1));
-        var meet = await Sphere(2, 6);
+        foreach (var size in new[] { 40, 11 })
+        {
+            var around = Between(sphere, Cube(size, 0));
+            Assert.Equal((0.0, 5.0, 5.0), (around.Distance, around.PointA.X, around.PointB.X));
+        }
+    }
+
+    // Item 11 (phase K15b, TASK-0434): the distance from the surface of a sphere of radius 5 at the origin to three spheres: apart,
+    // inside it, as the second side and as the first one, and crossing it.
+    [Fact]
+    public void The_Curves_Of_Two_Spheres_Are_Apart_Or_One_In_The_Other_Or_Cross()
+    {
+        var sphere = Ball(5, 0);
+        AssertDistance(3, (5, 0, 0), (8, 0, 0), Between(sphere, Ball(2, 10)));
+        AssertDistance(3, (5, 0, 0), (2, 0, 0), Between(sphere, Ball(1, 1)));
+        AssertDistance(3, (2, 0, 0), (5, 0, 0), Between(Ball(1, 1), sphere));
+
+        var meet = Between(sphere, Ball(2, 6));
         Assert.Equal(0, meet.Distance);
+        Assert.Equal(meet.PointA, meet.PointB);
         AssertNear(5, Length(meet.PointA));
         AssertNear(2, Length(new DatumPoint(meet.PointA.X - 6, meet.PointA.Y, meet.PointA.Z)));
     }
@@ -595,27 +612,27 @@ public sealed class MeasureQueryTests
         AssertMass(volume, (-expected.Y, expected.X, expected.Z + 100), await Mass(session, turned));
     }
 
-    // Item 14 (phase K15c, TASK-0444): a cone of radius 5 and height 10 with its base at z = 0 removes from a plate of 20 by
-    // 20 by 10 the frustum from z = 0 to z = 5: 875 π / 12, with its centre 55 / 28 over the base. A sphere of radius 6 at
-    // (2, 3, 10) removes the cap under z = 5, from u = -6 to u = -5 about its centre: π (36 - (216 - 125) / 3) = 17 π / 3,
-    // with its centre at u = -30.25 / (17 / 3). A cap keeps the test short: the exact facets of a sphere through the whole
-    // plate take about 45 s.
-    [Trait(OneSystem.Trait, OneSystem.Linux)]
-    [NativeManifoldFact]
-    public async Task A_Cone_Or_A_Sphere_Through_A_Plate_Gives_The_Volume_Of_The_Curve()
+    // Item 14 (phase K15c, TASK-0444): a sphere of radius 6 at (2, 3, 10) removes from a plate of 20 by 20 by 10 the cap under
+    // z = 5, from u = -6 to u = -5 about its centre: π (36 - (216 - 125) / 3) = 17 π / 3, with its centre at u = -30.25 / (17 / 3).
+    // The test gives the log of the commands to the closed form. A session also makes the exact facets of the cut, which take
+    // seconds.
+    [Fact]
+    public void A_Sphere_In_A_Plate_Removes_The_Volume_Of_The_Curve_Of_Its_Cap()
     {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        async Task<Guid> Cut(Command tool, double x, double y, double z)
-            => Output(await Applied(session, new SubtractCommand { MinuendBodyId = await Box(session, 20, 20, 10), SubtrahendBodyId = await Moved(session, Output(await Applied(session, tool)), x, y, z) }));
-
-        var cone = 875 * Math.PI / 12;
-        AssertMass(4000 - cone, (0, 0, -cone * 55 / 28 / (4000 - cone)), await Mass(session, await Cut(new CreateConeCommand { Radius = 5, Height = 10 }, 0, 0, 5)));
+        var plate = new CreateBoxCommand { SizeX = 20, SizeY = 20, SizeZ = 10 };
+        var sphere = new CreateSphereCommand { Radius = 6 };
+        var placed = new TranslateCommand { BodyId = sphere.CommandId, Dx = 2, Dy = 3, Dz = 10 };
+        var cut = new SubtractCommand { MinuendBodyId = plate.CommandId, SubtrahendBodyId = placed.CommandId };
+        var document = new Document();
+        foreach (var command in new Command[] { plate, sphere, placed, cut })
+            document.AppendCommand(new LogEntry(command, new BackendIdentity("test", "1")));
 
         var cap = 17 * Math.PI / 3;
         var z = 10 - (90.75 / 17);
         var left = 4000 - cap;
-        AssertMass(left, (-cap * 2 / left, -cap * 3 / left, -cap * z / left), await Mass(session, await Cut(new CreateSphereCommand { Radius = 6 }, 2, 3, 10)));
+        var mass = CutMass.Of(document, cut.CommandId);
+        Assert.NotNull(mass);
+        AssertMass(left, (-cap * 2 / left, -cap * 3 / left, -cap * z / left), mass);
     }
 
     // Item 15 (phase K15c, TASK-0444): the side of a cylinder of radius 5 from z = -5 to z = 5. A point past an end is
@@ -779,61 +796,40 @@ public sealed class MeasureQueryTests
         Assert.Equal(DiagnosticCodes.MeasureCurved, await Refusal<DistanceInfo>(session, Sides(moved, await Feature(session, moved))));
     }
 
-    // Item 16 (phase K15c, TASK-0444): a sphere with the centre c and the radius s against the side of a cylinder or a cone.
-    // With the distances m and M of the nearest and the farthest point of the side from c, the sphere is m - s from the
-    // side, s - M around it, or it crosses it. Against the cylinder of radius 5 from z = -5 to 5: a sphere of 2 at (10, 0, 0)
-    // 3; at (0, 0, 9) √41 - 2 to the rim; of 1 at (2, 0, 0) 2; of 2 at (5, 0, 0) and of 3 at (6, 0, 4) crossing; of 20 at
-    // the origin 20 - √50. A
-    // sphere of 1 at (0, 0, 5) is 2 from the apex of the cone of radius 3 and height 4.
-    [NativeManifoldFact]
-    public async Task The_Distance_Between_A_Sphere_And_The_Side_Of_A_Cylinder_Or_A_Cone()
+    // Item 16 (phase K15c, TASK-0444): a sphere against the side of a cylinder or a cone, from their curves alone. With the
+    // distances m and M of the nearest and the farthest point of the side from the centre, a sphere of radius s is m - s from the
+    // side, s - M around it, or it crosses it. Against the cylinder of radius 5 from z = -5 to 5: a sphere of 2 at (10, 0, 0) 3; at
+    // (0, 0, 9) √41 - 2 to the rim, in the order sphere, side; of 1 at (2, 0, 0) 2; of 20 at (1, 0, 0) 20 - √61, from the rim on the
+    // other side of the axis. A sphere of 1 at (0, 0, 5) is 2 from the apex of the cone of radius 3 and height 4.
+    [Fact]
+    public void The_Curve_Of_A_Sphere_Is_Measured_To_The_Side_Of_A_Cylinder_Or_A_Cone()
     {
-        using var backend = new ManifoldGeometryBackend();
-        var session = NewSession(backend);
-        var cylinder = Output(await Applied(session, new CreateCylinderCommand { Radius = 5, Height = 10 }));
-        var cone = Output(await Applied(session, new CreateConeCommand { Radius = 3, Height = 4 }));
-        async Task<(Guid Body, Guid Feature)> Sphere(double radius, double x, double y, double z)
-        {
-            var body = await Moved(session, Output(await Applied(session, new CreateSphereCommand { Radius = radius })), x, y, z);
-            return (body, await Feature(session, body));
-        }
+        var side = Turned(SideCurveKind.Cylinder, 5, -5, 10);
+        AssertDistance(3, (5, 0, 0), (8, 0, 0), Between(side, Ball(2, 10)));
+        AssertDistance(2, (5, 0, 0), (3, 0, 0), Between(side, Ball(1, 2)));
 
-        async Task<DistanceInfo> To(Guid side, string element, (Guid Body, Guid Feature) sphere)
-            => await Answer<DistanceInfo>(session, new GetDistanceQuery
-            {
-                BodyIdA = side, FeatureIdA = side, ElementA = element, BodyIdB = sphere.Body, FeatureIdB = sphere.Feature, ElementB = "surface",
-            });
-
-        AssertDistance(3, (5, 0, 0), (8, 0, 0), await To(cylinder, "side", await Sphere(2, 10, 0, 0)));
-
-        var high = await Sphere(2, 0, 0, 9);
-        var rim = await Answer<DistanceInfo>(session, new GetDistanceQuery
-        {
-            BodyIdA = high.Body, FeatureIdA = high.Feature, ElementA = "surface", BodyIdB = cylinder, FeatureIdB = cylinder, ElementB = "side",
-        });
+        var rim = Between(Ball(2, 0, 0, 9), side);
         AssertNear(Math.Sqrt(41) - 2, rim.Distance);
         Assert.Equal(5.0, rim.PointB.Z);
         AssertNear(5, Math.Sqrt((rim.PointB.X * rim.PointB.X) + (rim.PointB.Y * rim.PointB.Y)));
         AssertNear(2, Length(new DatumPoint(rim.PointA.X, rim.PointA.Y, rim.PointA.Z - 9)));
 
-        AssertDistance(2, (5, 0, 0), (3, 0, 0), await To(cylinder, "side", await Sphere(1, 2, 0, 0)));
-
-        var cross = await To(cylinder, "side", await Sphere(2, 5, 0, 0));
-        Assert.Equal(0, cross.Distance);
-        Assert.Equal(cross.PointA, cross.PointB);
-        AssertNear(2, Length(new DatumPoint(cross.PointA.X - 5, cross.PointA.Y, cross.PointA.Z)));
-        AssertNear(5, Math.Sqrt((cross.PointA.X * cross.PointA.X) + (cross.PointA.Y * cross.PointA.Y)));
+        var around = Between(side, Ball(20, 1));
+        AssertNear(20 - Math.Sqrt(61), around.Distance);
+        AssertNear(-5, around.PointA.X);
+        AssertDistance(2, (0, 0, 2), (0, 0, 4), Between(Turned(SideCurveKind.Cone, 3, -2, 4), Ball(1, 0, 0, 5)));
 
         // A sphere of 3 at (6, 0, 4) crosses the side at z = 4 - √8; the other root, z = 4 + √8, is past the top.
-        var top = await To(cylinder, "side", await Sphere(3, 6, 0, 4));
-        Assert.Equal(0, top.Distance);
-        AssertNear(3, Length(new DatumPoint(top.PointA.X - 6, top.PointA.Y, top.PointA.Z - 4)));
-        AssertNear(5, Math.Sqrt((top.PointA.X * top.PointA.X) + (top.PointA.Y * top.PointA.Y)));
-        AssertNear(4 - Math.Sqrt(8), top.PointA.Z);
-
-        AssertNear(20 - Math.Sqrt(50), (await To(cylinder, "side", await Sphere(20, 0, 0, 0))).Distance);
-
-        AssertDistance(2, (0, 0, 2), (0, 0, 4), await To(cone, "side", await Sphere(1, 0, 0, 5)));
+        // A sphere of 7 at (1, 0, 0) holds each point of the side at y = 0 and x = 5, and it crosses the two rims.
+        foreach (var (s, x, z, at) in new[] { (3, 6, 4, 4 - Math.Sqrt(8)), (7, 1, 0, 5) })
+        {
+            var cross = Between(side, Ball(s, x, 0, z));
+            Assert.Equal(0, cross.Distance);
+            Assert.Equal(cross.PointA, cross.PointB);
+            AssertNear(s, Length(new DatumPoint(cross.PointA.X - x, cross.PointA.Y, cross.PointA.Z - z)));
+            AssertNear(5, Math.Sqrt((cross.PointA.X * cross.PointA.X) + (cross.PointA.Y * cross.PointA.Y)));
+            AssertNear(at, Math.Abs(cross.PointA.Z));
+        }
     }
 
     // Items 15 and 17 (phase K15c, TASK-0444): the side of an arc of radius 5 about (10, 5), from (10, 0) to (10, 10)

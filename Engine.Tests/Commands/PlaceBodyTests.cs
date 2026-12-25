@@ -326,32 +326,27 @@ public sealed class PlaceBodyTests : IDisposable
         Assert.Equal(Text(moved), Text(placed));
     }
 
-    // Item 7 and T204 (TASK-0477): a section of a sheet through a placed cylinder cuts it in its place (ViewEdges.Section and
-    // SectionCut), so the lines of each view of the sheet are the lines of the moved cylinder. One body only: the scene of the
-    // moves gives each new body a new random identifier, and two bodies that overlap gave lines in the order of their identifiers.
-    [NativeManifoldFact]
-    public async Task The_Section_Of_A_Sheet_Cuts_A_Placed_Body_In_Its_Place()
+    // Item 7 and T204 (TASK-0477): a section of a sheet cuts a placed body in its place. A box of 20 by 10 by 6 has a quarter turn
+    // about z and its centre at x = 30, and the plane x = 30 cuts it in the middle. The cut face is 20 wide and 6 high. A box that
+    // did not move is behind that plane, and it has no cut face.
+    [Fact]
+    public async Task A_Section_Cuts_A_Placed_Body_In_Its_Place()
     {
-        var (moved, placed) = await Both(async (session, move) =>
+        var session = NewSession(new InProcessMeshBackend());
+        await ByPlacement(session, await Box(session, BoxId, 20, 10, 6), new BodyPlacement(1, 0, 0, 1, 30, 0, 0));
+        var sheet = Output(await Applied(session, new CreateSheetCommand { SheetName = "Placed", Paper = "A3" }), "sheetId");
+        var front = Output(await Applied(session, new AddSheetViewCommand
         {
-            var cylinder = Output(await Applied(session, new CreateCylinderCommand { CommandId = OtherId, Radius = 3, Height = 8 }));
-            await move(session, cylinder, There);
-            var sheet = Output(await Applied(session, new CreateSheetCommand { SheetName = "Placed", Paper = "A3" }), "sheetId");
-            var top = Output(await Applied(session, new AddSheetViewCommand
-            {
-                SheetId = sheet, RightX = 1, RightY = 0, RightZ = 0, UpX = 0, UpY = 1, UpZ = 0, EyeX = 0, EyeY = 0, EyeZ = 1,
-                ScaleNumerator = 1, ScaleDenominator = 1, X = 200, Y = 200,
-            }), "viewId");
-            await Applied(session, new AddSheetSectionCommand { SheetId = sheet, ViewId = top, Look = "up", PointX = There.Dx, PointY = There.Dy, PointZ = There.Dz, X = 200, Y = 100 });
-            return await Read<SheetInfo>(session, new GetSheetQuery { SheetId = sheet });
-        });
+            SheetId = sheet, RightX = 1, RightY = 0, RightZ = 0, UpX = 0, UpY = 0, UpZ = 1, EyeX = 0, EyeY = -1, EyeZ = 0,
+            ScaleNumerator = 1, ScaleDenominator = 1, X = 100, Y = 100,
+        }), "viewId");
+        await Applied(session, new AddSheetSectionCommand { SheetId = sheet, ViewId = front, Look = "left", PointX = 30, PointY = 0, PointZ = 0, X = 200, Y = 100 });
 
-        static string Text(SheetInfo info) => string.Join("\n", info.Views.SelectMany(view => view.Lines)
-            .Select(line => FormattableString.Invariant($"{Math.Round(line.FromX, 6)} {Math.Round(line.FromY, 6)} {Math.Round(line.ToX, 6)} {Math.Round(line.ToY, 6)} {line.Visible} {line.Kind}"))
-            .Order(StringComparer.Ordinal));
-        Assert.Equal(2, placed.Views.Count);
-        Assert.NotEmpty(placed.Views[1].Lines);
-        Assert.Equal(Text(moved), Text(placed));
+        var section = (await Read<SheetInfo>(session, new GetSheetQuery { SheetId = sheet })).Views[1];
+
+        Assert.Contains(section.Lines, line => line.Kind == "hatch");
+        var ends = section.Lines.Where(line => line.Kind == "edge").SelectMany(line => new[] { (X: line.FromX, Y: line.FromY), (X: line.ToX, Y: line.ToY) }).ToList();
+        Assert.Equal((190.0, 97.0, 210.0, 103.0), (ends.Min(p => p.X), ends.Min(p => p.Y), ends.Max(p => p.X), ends.Max(p => p.Y)));
     }
 
     // Item 7, the export to STEP: the exact solid is the same, so the file is the same but for the identifier of the body.
@@ -493,42 +488,66 @@ public sealed class PlaceBodyTests : IDisposable
         Near(moved.Mass.Centre, placed.Mass.Centre, 1e-9, "centre");
     }
 
-    // Finding E246 of the codebase review of 2026-11-28 (TASK-0476): the design mass of a cut by a cylinder (CutMass) of a body
-    // that a step made and that has its own PlaceBody. The step is a Subtract by a box, which gives no curved tool, a Subtract by
-    // a cylinder, a Union or an Intersect. Until TASK-0476 the case of a Subtract by a box moved the cut two times, and the probe
-    // of the review gave the centre x = 203.0 mm in place of 99.6 mm.
+    // Finding E246 of the codebase review of 2026-11-28 (TASK-0476): the design mass (CutMass) of a cut of a body that a step made
+    // and that has its own PlaceBody. The step joins a box of 20 by 20 by 10 and a box of 5 by 5 by 20 at (6, 6, 0). It has no
+    // curved tool, so its result is a first body, and its solid has its placement already. The parameters are the volume of the
+    // step, the moment of that volume along x and y, and the place of a hole of radius 1 along the two axes. Until TASK-0476 the
+    // placement moved the cut two times.
     [NativeManifoldTheory]
-    [InlineData("box")]
-    [InlineData("cylinder")]
-    [InlineData("union")]
-    [InlineData("intersect")]
-    public async Task The_Mass_Of_A_Cut_Of_A_Placed_Result_Of_A_Step_Has_Its_Centre_In_Its_Place(string step)
+    [InlineData("Subtract", 3750, -1500, 0, -4)]
+    [InlineData("Union", 4250, 1500, 0, -4)]
+    [InlineData("Intersect", 250, 1500, 6, 6)]
+    public async Task The_Mass_Of_A_Cut_Of_A_Placed_Step_Moves_One_Time(string step, double volume, double moment, double x, double y)
     {
-        var (moved, placed) = await Both(async (session, move) =>
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        var first = await Box(session, BoxId, 20, 20, 10);
+        var second = Output(await Applied(session, new TranslateCommand { BodyId = await Box(session, OtherId, 5, 5, 20), Dx = 6, Dy = 6, Dz = 0 }));
+        var made = Output(await Applied(session, step switch
         {
-            var first = await Box(session, BoxId, 20, 20, 10);
-            var tool = step == "cylinder"
-                ? Output(await Applied(session, new CreateCylinderCommand { CommandId = OtherId, Radius = 1.5, Height = 30 }))
-                : await Box(session, OtherId, 5, 5, 20);
-            var second = Output(await Applied(session, new TranslateCommand { BodyId = tool, Dx = 6, Dy = 6, Dz = step == "intersect" ? 2 : 0 }));
-            Command made = step switch
-            {
-                "union" => new UnionCommand { FirstBodyId = first, SecondBodyId = second },
-                "intersect" => new IntersectCommand { FirstBodyId = first, SecondBodyId = second },
-                _ => new SubtractCommand { MinuendBodyId = first, SubtrahendBodyId = second },
-            };
-            var result = await move(session, Output(await Applied(session, made)), new BodyPlacement(1, 0, 0, 0, 100, 0, 0));
-            var hole = Output(await Applied(session, new TranslateCommand
-            {
-                BodyId = Output(await Applied(session, new CreateCylinderCommand { CommandId = FixedId, Radius = 1, Height = 40 })),
-                Dx = step == "intersect" ? 106 : 100, Dy = step == "intersect" ? 6 : -4, Dz = 0,
-            }));
-            var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = result, SubtrahendBodyId = hole }));
-            return await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = cut });
-        });
+            "Subtract" => new SubtractCommand { MinuendBodyId = first, SubtrahendBodyId = second },
+            "Union" => new UnionCommand { FirstBodyId = first, SecondBodyId = second },
+            _ => (Command)new IntersectCommand { FirstBodyId = first, SecondBodyId = second },
+        }));
+        await ByPlacement(session, made, new BodyPlacement(1, 0, 0, 0, 100, 0, 0));
+        var tool = Output(await Applied(session, new CreateCylinderCommand { CommandId = FixedId, Radius = 1, Height = 40 }));
+        tool = Output(await Applied(session, new TranslateCommand { BodyId = tool, Dx = 100 + x, Dy = y, Dz = 0 }));
+        var cut = Output(await Applied(session, new SubtractCommand { MinuendBodyId = made, SubtrahendBodyId = tool }));
 
-        Near(moved.Volume, placed.Volume, 1e-6, "volume");
-        Near(moved.Centre, placed.Centre, 1e-6, "centre");
+        var mass = await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = cut });
+
+        var (hole, left) = (10 * Math.PI, volume - (10 * Math.PI));
+        Near(left, mass.Volume, 1e-9, "volume");
+        Near(new DatumPoint(100 + ((moment - (hole * x)) / left), (moment - (hole * y)) / left, 0), mass.Centre, 1e-9, "centre");
+    }
+
+    // Finding E246 (TASK-0476): a Subtract of a cylinder gives its cut in the place of its first body at that step, and a later
+    // PlaceBody moves the cut from there. A box of 20 by 20 by 10 has a quarter turn about z and an offset of (-7, -1). A hole of
+    // radius 0.25 at (-5, 0) of the Document is at (1, -2) of the box. Then the result has a half turn about x and an offset of 50
+    // along z, so the hole goes to (1, 2). A second hole of that radius goes through (-5, 0), where the first hole was. The first
+    // hole has moved, so the two holes do not meet, and the body keeps the closed form. Each hole is 10 long, with its centre at z = 50.
+    [NativeManifoldFact]
+    public async Task The_Mass_Of_A_Placed_Cut_Moves_From_The_Place_Of_Its_First_Body()
+    {
+        using var backend = new ManifoldGeometryBackend();
+        var session = NewSession(backend);
+        async Task<Guid> Holed(Guid body, Guid tool)
+        {
+            var cylinder = Output(await Applied(session, new CreateCylinderCommand { CommandId = tool, Radius = 0.25, Height = 140 }));
+            cylinder = Output(await Applied(session, new TranslateCommand { BodyId = cylinder, Dx = -5, Dy = 0, Dz = 0 }));
+            return Output(await Applied(session, new SubtractCommand { MinuendBodyId = body, SubtrahendBodyId = cylinder }));
+        }
+
+        var box = await ByPlacement(session, await Box(session, BoxId, 20, 20, 10), new BodyPlacement(1, 0, 0, 1, -7, -1, 0));
+        var first = await ByPlacement(session, await Holed(box, OtherId), new BodyPlacement(0, 1, 0, 0, 0, 0, 50));
+        var second = await Holed(first, FixedId);
+
+        var mass = await Read<MassProperties>(session, new GetMassPropertiesQuery { BodyId = second });
+
+        var hole = 0.25 * 0.25 * Math.PI * 10;
+        var left = 4000 - (2 * hole);
+        Near(left, mass.Volume, 1e-9, "volume");
+        Near(new DatumPoint(4 * hole / left, -2 * hole / left, 50), mass.Centre, 1e-9, "centre");
     }
 
     // Item 3: the refusals. The bus refuses an unknown body, a quaternion that gives no turn and an offset that is not finite.

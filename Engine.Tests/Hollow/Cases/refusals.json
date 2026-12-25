@@ -1,0 +1,237 @@
+{
+  "about": "Expected refusals of milestone 4, hollow a part. Source: docs/design/annex.md, section 8, and docs/design/registry.md for the codes. Units: mm. The task that writes the code must not change this file.",
+  "rule": "Each refusal gives its code and a reason. The body, its volume and the document do not change.",
+  "readings": [
+    "R10. The registry gives the two codes E-HOLLOW-INVALID and E-HOLLOW-FORM, and not their exact use. Here INVALID is a value that is not possible, and FORM is a form that the step does not accept.",
+    "R11. The sheet does not say if a hollow with no open face is accepted. The answer with fewer results 'bon' is a refusal (case HOL-N07). If the owner wants it, the box 104 x 64 x 32 with a wall of 2 has 212,992 - 100 * 60 * 28 = 44,992 mm3.",
+    "R12. A round along the edge of the open face is accepted when keep = outside and its radius is less than the wall: the rim keeps a flat part (HOL-H18). With a radius equal to the wall or larger, the rim has no flat part, so the hollow is refused (HOL-N17, HOL-N18). The sheet does not say this limit. With keep = inside the sheet does not say what form the rim gets, so the answer with fewer results \"bon\" is a refusal (HOL-N22). A round that only ends at the open face is accepted (HOL-H09, HOL-H16). The sheet does not say if the curved side of a cylinder can be open: refused (HOL-N08).",
+    "R13. The sheet accepts a body with its rounds and refuses the rest. So a chamfer, a hole and a second hollow are refused.",
+    "R15. When a wall closes a narrow part, and other parts of the space stay, the space is in two pieces. The sheet does not say if this is accepted. The answer with fewer results \"bon\" is a refusal (HOL-N20)."
+  ],
+  "plantedError": "For each case: the command is accepted, or it gives another code, or the document changes.",
+  "cases": [
+    {
+      "id": "HOL-N01",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32",
+      "thickness": 0,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "A wall is above zero."
+    },
+    {
+      "id": "HOL-N02",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32",
+      "thickness": -2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "A wall is above zero."
+    },
+    {
+      "id": "HOL-N03",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 100",
+      "thickness": 32,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "The inside width is 64 - 2 * 32 = 0. The two other inside sizes are above zero: 40 and 68."
+    },
+    {
+      "id": "HOL-N04",
+      "row": "B4.1",
+      "body": "box 200 x 200 x 32",
+      "thickness": 32,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "The inside height is 32 - 32 = 0. The two other inside sizes are above zero: 136 and 136."
+    },
+    {
+      "id": "HOL-N05",
+      "row": "B4.1",
+      "body": "cylinder of radius 20 and height 40",
+      "thickness": 20,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "The inside radius is 20 - 20 = 0. The inside height is above zero: 20."
+    },
+    {
+      "id": "HOL-N06",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32",
+      "thickness": 2,
+      "open": ["+x", "-x", "+y", "-y", "+z", "-z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "Each face is open, so no wall and no material stay."
+    },
+    {
+      "id": "HOL-N07",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32",
+      "thickness": 2,
+      "open": [],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "Reading R11."
+    },
+    {
+      "id": "HOL-N08",
+      "row": "B4.1",
+      "body": "cylinder of radius 20 and height 40",
+      "thickness": 2,
+      "open": ["side"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "Reading R12."
+    },
+    {
+      "id": "HOL-N09",
+      "row": "B4.1",
+      "body": "cone",
+      "thickness": 2,
+      "open": ["-z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "A cone is not in the list of the sheet."
+    },
+    {
+      "id": "HOL-N10",
+      "row": "B4.1",
+      "body": "sphere",
+      "thickness": 2,
+      "open": [],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "A sphere is not in the list of the sheet. The form is wrong before the open faces are read."
+    },
+    {
+      "id": "HOL-N11",
+      "row": "B4.1",
+      "body": "torus",
+      "thickness": 2,
+      "open": [],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "A torus is not in the list of the sheet. The form is wrong before the open faces are read."
+    },
+    {
+      "id": "HOL-N12",
+      "row": "B4.1",
+      "body": "an STL file of a box 104 x 64 x 32",
+      "thickness": 2,
+      "open": ["one face"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "A mesh has no exact form."
+    },
+    {
+      "id": "HOL-N13",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32 with a hole of diameter 5 through the floor",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "Reading R13."
+    },
+    {
+      "id": "HOL-N14",
+      "row": "B4.1",
+      "body": "the Union of two boxes",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "The body is not one box and not one extruded contour."
+    },
+    {
+      "id": "HOL-N15",
+      "row": "B4.1",
+      "body": "the body of HOL-H02, already hollow",
+      "thickness": 1,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "Reading R13."
+    },
+    {
+      "id": "HOL-N16",
+      "row": "B4.1",
+      "body": "box 104 x 64 x 32 with a chamfer of 1 on one vertical edge",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "Reading R13."
+    },
+    {
+      "id": "HOL-N17",
+      "row": "B4.2",
+      "body": "box 104 x 64 x 32 with a round of radius 5 on each of its 12 edges",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "reasonSays": "take the edges of the open side out of the round",
+      "how": "Reading R12. Four of the rounds are along the edge of the open face, and 5 is larger than the wall 2."
+    },
+    {
+      "id": "HOL-N18",
+      "row": "B4.2",
+      "body": "box 104 x 64 x 32 with a round of radius 2 on each of its 12 edges",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "reasonSays": "take the edges of the open side out of the round",
+      "how": "Reading R12. The radius is equal to the wall, so the flat part of the rim is 2 - 2 = 0."
+    },
+    {
+      "id": "HOL-N19",
+      "row": "B4.2",
+      "body": "the contour of HOL-H14, height 20",
+      "thickness": 15,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "Each arm of the L is 30 wide: 30 - 2 * 15 = 0. No space stays, but the inside height 20 - 15 = 5 is above zero. So a check of the height or of the size of 60 does not find it: 60 - 30 = 30."
+    },
+    {
+      "id": "HOL-N20",
+      "row": "B4.2",
+      "body": "contour, height 20: two squares 40 x 40 with a neck between them, 20 long and 10 wide. Points: (-50,-20), (-10,-20), (-10,-5), (10,-5), (10,-20), (50,-20), (50,20), (10,20), (10,5), (-10,5), (-10,20), (-50,20)",
+      "thickness": 6,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-INVALID",
+      "how": "Reading R15. The neck closes: 10 - 12 = -2. Each square keeps a space of 40 - 12 = 28."
+    },
+    {
+      "id": "HOL-N21",
+      "row": "B4.2",
+      "body": "the contour of HOL-H09, height 32, with a hole of diameter 10 through it along z",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "outside",
+      "code": "E-HOLLOW-FORM",
+      "how": "Reading R13. A profile is one closed line (ADR-0040 item 1), so the hole is a second step on the body."
+    },
+    {
+      "id": "HOL-N22",
+      "row": "B4.2",
+      "body": "box 104 x 64 x 32 with a round of radius 1 on each of its 12 edges",
+      "thickness": 2,
+      "open": ["+z"],
+      "keep": "inside",
+      "code": "E-HOLLOW-FORM",
+      "reasonSays": "take the edges of the open side out of the round",
+      "how": "Reading R12, with keep = inside. The same block with keep = outside is accepted (HOL-H18)."
+    }
+  ]
+}

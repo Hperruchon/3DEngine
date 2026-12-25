@@ -88,7 +88,8 @@ public sealed class InstanceTests : IDisposable
         var record = await Record(session, instance);
         var source = await Record(session, box);
         Assert.Equal(new BodyRecord(new BodyHandle(instance), BodyRecord.InstanceKind, Geometry: source.GeometryKey, Placement: Where, Source: box), record);
-        Assert.Equal(box, (await Read<BodyInfo>(session, new GetBodyInfoQuery { BodyId = instance })).Source);
+        var info = await Read<BodyInfo>(session, new GetBodyInfoQuery { BodyId = instance });
+        Assert.Equal((box, Where), (info.Source, info.Placement));
 
         var twin = Output(await Applied(session, new CreateBoxCommand { SizeX = 40, SizeY = 30, SizeZ = 10 }));
         await Applied(session, Place(twin, Where));
@@ -106,6 +107,17 @@ public sealed class InstanceTests : IDisposable
         Assert.NotNull(solid.Solid);
         Assert.Equal(twinSolid.Solid!.Polygons.Count, solid.Solid!.Polygons.Count);
         Assert.Equal(twinSolid.Solid.Polygons.SelectMany(polygon => polygon.Vertices), solid.Solid.Polygons.SelectMany(polygon => polygon.Vertices));
+    }
+
+    // Item 3: a preview measures an instance whose shape follows its source, and it checks its pairs.
+    [Fact]
+    public void A_Preview_Measures_An_Instance_Whose_Shape_Changes()
+    {
+        var source = new BodyRecord(new BodyHandle(Guid.NewGuid()), "Solid");
+        var instance = new BodyRecord(new BodyHandle(Guid.NewGuid()), BodyRecord.InstanceKind, Geometry: source.GeometryKey, Placement: Where, Source: source.Handle.Id);
+        var plan = Engine.Core.Preview.PreviewPlan.Of([source, instance], [source, instance with { Geometry = Guid.NewGuid() }], [], []);
+        Assert.Equal([instance.Handle.Id], plan.Measured);
+        Assert.Single(plan.Pairs);
     }
 
     // Item 3: an edit of the size of the source and a move of the source by a Translate change the shape of the instance in the same
