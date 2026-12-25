@@ -7,9 +7,10 @@ date: 2026-10-27
 supersedes: []
 superseded-by: []
 amends: ['0026']
-amended-by: ['0029', '0061', '0072', '0091', '0175']
+amended-by: ['0029', '0061', '0072', '0091', '0175', '0802']
 affects:
   - Client.App/Ui/**
+  - Client.App/Window/**
   - Client.App/Client.App.csproj
   - Client.Vulkan/Ui/**
 enforced-by: Design.Tests/Governance/UiLibraryGateTests.cs (TASK-0084 creates it)
@@ -82,6 +83,9 @@ This record amends ADR-0026 item 1 (item 5 above).
 ADR-0072 (TASK-0222) moves the user interface into the library `Client.App`: in items 1, 8 and 9 read
 `Client.App/Ui/` for `Client.Desktop/Ui/` and `Client.App/Client.App.csproj` for `Client.Desktop/Client.Desktop.csproj`.
 
+ADR-0802 (TASK-1604): in items 1, 8 and 9 read `Client.App/Ui/` and `Client.App/Window/`, because the pieces of the new window draw with the
+library too.
+
 ## Consequences
 
 **Good:** The application gets text, panels and a text field for R8 with no work on glyphs. The Vulkan
@@ -110,3 +114,4 @@ the package of the desktop must leave it out. A gesture that starts over a panel
   Mono; the two font files and their licences enter the repository.
 - 2026-11-20 · TASK-0420 · ADR-0175 item 1 amends item 6 for the rows of the structure view: in the density "Compact"
   a row is 30 pixels high, for a mouse or a pen. Each other control keeps 44 pixels.
+- 2026-12-25 · TASK-1604 · ADR-0802 amends items 1, 8 and 9: the files of `Client.App/Window/` can name the library too.

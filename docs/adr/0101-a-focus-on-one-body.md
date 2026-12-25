@@ -17,7 +17,7 @@ affects:
   - Client.App/Ui/WindowUi.Fixed.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App.Tests/BodyFocusTests.cs
 enforced-by: Client.App.Tests/BodyFocusTests.cs
 ---

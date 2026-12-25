@@ -15,7 +15,7 @@ affects:
   - Client.App/WindowDispatch.cs
   - Client.App/Ui/WindowUi.SheetPage.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.Vulkan/Window.FileDialog.cs
   - Client.App.Tests/SheetExportTests.cs
 enforced-by: Client.App.Tests/SheetExportTests.cs

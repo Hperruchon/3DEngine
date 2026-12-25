@@ -8,9 +8,9 @@ using Xunit;
 namespace Design.Tests.Governance;
 
 // The gate of ADR-0027 items 1 and 8 (TASK-0084): the library of the user interface
-// lives in one host folder. Only the files in Client.App/Ui/ name the namespace ImGuiNET,
+// lives in two folders of one host. Only the files in Client.App/Ui/ and Client.App/Window/ name the namespace ImGuiNET,
 // and only Client.App/Client.App.csproj pins the package ImGui.NET. A fork or a first-party
-// user interface then replaces one folder (ADR-0027 item 9).
+// user interface then replaces these folders (ADR-0027 item 9).
 //
 // The gate reads text, not the semantic model: a name in a comment, in a string or in a
 // global using of a project file is an offence too, because each one is a way to reach
@@ -18,7 +18,9 @@ namespace Design.Tests.Governance;
 public class UiLibraryGateTests
 {
     // ADR-0072 (TASK-0222): the user interface moved with the application into Client.App.
+    // ADR-0802 item 5 (TASK-1604): the pieces of the new window draw with the library too.
     private const string UiFolder = "Client.App/Ui/";
+    private const string PieceFolder = "Client.App/Window/";
     private const string PinningProject = "Client.App/Client.App.csproj";
 
     // This file names the namespace in its injected forms, so the scan of the repository
@@ -43,7 +45,7 @@ public class UiLibraryGateTests
 
         Assert.True(
             offences.Length == 0,
-            "ADR-0027 items 1 and 8: only the files in Client.App/Ui/ name the namespace ImGuiNET, and only "
+            "ADR-0027 items 1 and 8: only the files in Client.App/Ui/ and Client.App/Window/ name the namespace ImGuiNET, and only "
             + "Client.App/Client.App.csproj pins the package ImGui.NET. Offences:\n  " + string.Join("\n  ", offences));
     }
 
@@ -51,6 +53,7 @@ public class UiLibraryGateTests
     // another folder.
     [Theory]
     [InlineData("Client.App/SessionScreen.cs", "using ImGuiNET;\ninternal static class C { }", "names the namespace ImGuiNET")]
+    [InlineData("Client.App/Other/Piece.cs", "using ImGuiNET;\ninternal static class C { }", "names the namespace ImGuiNET")]
     [InlineData("Client.Vulkan/Ui/UiRenderer.cs", "internal static class C { static void F() => ImGuiNET.ImGui.NewFrame(); }", "names the namespace ImGuiNET")]
     [InlineData("Client.App.Tests/PanelTests.cs", "using Gui = ImGuiNET.ImGui;\ninternal static class C { }", "names the namespace ImGuiNET")]
     [InlineData("Client.App/Client.App.csproj", "<Project><ItemGroup><Using Include=\"ImGuiNET\" /></ItemGroup></Project>", "names the namespace ImGuiNET")]
@@ -160,22 +163,26 @@ public class UiLibraryGateTests
     public void The_Ui_Folder_And_The_Project_Of_The_Host_Are_Not_Offences()
     {
         Assert.Empty(NamespaceOffences([("Client.App/Ui/WindowUi.cs", "using ImGuiNET;\ninternal static class C { }")]));
+        Assert.Empty(NamespaceOffences([("Client.App/Window/Piece.cs", "using ImGuiNET;\ninternal static class C { }")]));
         Assert.Empty(PackageOffences([(PinningProject, "<PackageReference Include=\"ImGui.NET\" Version=\"1.91.6.1\" />")]));
     }
+
+    private static bool InUiFolder(string path)
+        => path.StartsWith(UiFolder, StringComparison.Ordinal) || path.StartsWith(PieceFolder, StringComparison.Ordinal);
 
     private static IEnumerable<string> NamespaceOffences(IEnumerable<(string Path, string Text)> files)
     {
         var list = files.ToList();
         foreach (var (path, text) in list)
         {
-            var inUiFolder = path.StartsWith(UiFolder, StringComparison.Ordinal);
+            var inUiFolder = InUiFolder(path);
             if (!inUiFolder)
             {
                 var lines = text.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n');
                 for (var i = 0; i < lines.Length; i++)
                 {
                     if (Namespace.IsMatch(lines[i]))
-                        yield return $"{path}:{i + 1} names the namespace ImGuiNET outside {UiFolder}";
+                        yield return $"{path}:{i + 1} names the namespace ImGuiNET outside {UiFolder} and {PieceFolder}";
                 }
             }
 
@@ -203,7 +210,7 @@ public class UiLibraryGateTests
             foreach (var token in root.DescendantTokens())
             {
                 if (token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "ImGuiNET" && token.Text != "ImGuiNET")
-                    yield return $"{path}:{Line(token.Parent!)} names the namespace ImGuiNET with an escape outside {UiFolder}";
+                    yield return $"{path}:{Line(token.Parent!)} names the namespace ImGuiNET with an escape outside {UiFolder} and {PieceFolder}";
             }
         }
 
@@ -215,8 +222,8 @@ public class UiLibraryGateTests
         var sources = list.Where(file => IsSource(file.Path));
         foreach (var (path, line, value) in ConstantStrings.Values(sources).Distinct())
         {
-            if (!path.StartsWith(UiFolder, StringComparison.Ordinal) && value.Contains("cimgui", StringComparison.OrdinalIgnoreCase))
-                yield return $"{path}:{line} names the native library cimgui outside {UiFolder}";
+            if (!InUiFolder(path) && value.Contains("cimgui", StringComparison.OrdinalIgnoreCase))
+                yield return $"{path}:{line} names the native library cimgui outside {UiFolder} and {PieceFolder}";
         }
     }
 

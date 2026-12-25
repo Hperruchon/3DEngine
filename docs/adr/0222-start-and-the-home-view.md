@@ -12,7 +12,7 @@ affects:
   - Client.App/Ui/WindowUi.Home.cs
   - Client.App/Ui/WindowUi.Views.cs
   - Client.App/Ui/WindowUi.Command.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
   - Client.App/SessionScene.cs

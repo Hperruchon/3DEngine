@@ -14,7 +14,7 @@ affects:
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.Place.cs
   - Client.App/Ui/WindowUi.Ring.cs
   - Client.App/Ui/WindowUi.Command.cs

@@ -36,7 +36,7 @@ affects:
   - Client.App/Ui/WindowUi.Proposal.cs
   - Client.App/Ui/WindowUi.Remove.cs
   - Client.App/Ui/WindowUi.Ring.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Design.Tests/Commands/RemoveBodyTests.cs
   - Design.Tests/Http/ProposalAcceptTests.cs
   - Client.App.Tests/RemoveBodyUiTests.cs

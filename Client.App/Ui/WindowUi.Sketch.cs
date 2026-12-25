@@ -356,7 +356,7 @@ internal sealed unsafe partial class WindowUi
             ImGui.PopStyleColor();
     }
 
-    private void SketchButton(string label, PanelAction action)
+    private void SketchButton(string label, WindowAction action)
     {
         if (ImGui.Button(label))
             _actions.Add(action);

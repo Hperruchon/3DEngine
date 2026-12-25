@@ -21,7 +21,7 @@ namespace Client.App.Ui;
 // body, and the selected body has a name field and the buttons Rename and Hide or Show, beside
 // Show all (ADR-0029 item 7). ADR-0131 item 1 (phase R18k, TASK-0360): the rows of a selected body and the tool ring hold
 // those controls now, and the panel shows only with no selected body. The panel changes nothing itself: each press of a
-// control gives a PanelAction, which the host applies as a command or as a change of the selection.
+// control gives a WindowAction, which the host applies as a command or as a change of the selection.
 //
 // Dear ImGui keeps one current context for the whole process, not one for each thread, so each
 // public method makes this context current first, and only one thread may use the library at a
@@ -201,6 +201,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
 
     // ADR-0800: the texts of the language of the person.
     private readonly WindowTexts _texts;
+    internal WindowFrame Pieces { get; } = new(); // ADR-0802 item 4
 
     // ADR-0015 item 7 and ADR-0032 item 7: the length unit of the document, which the pad shows beside
     // each field. The host gives the unit of its session, which the header of the file gave (P8e,
@@ -223,7 +224,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     private readonly List<string> _shown = new();
     private readonly (uint Width, uint Height, byte[] Rgba) _atlas;
     private string _filter = string.Empty;
-    private readonly List<PanelAction> _actions = new();
+    private readonly List<WindowAction> _actions = new();
 
     // The text of the name field of the rows (ADR-0099 item 2). ADR-0131 item 1 (phase R18k, TASK-0360): until TASK-0360 the
     // panel had a name field too, and a field held the body that it was filled for.
@@ -251,7 +252,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // ADR-0032 items 3 and 4, ADR-0034 items 7 and 8: the open pad, the action that its numbers
     // give, and where it opens: beside the panel, or to the left of the window of the sketch.
     private NumericPad? _pad;
-    private Func<double[], PanelAction>? _padApply;
+    private Func<double[], WindowAction>? _padApply;
     private bool _padBySketch;
 
     // ADR-0032 item 4: the selection that the open pad names, as a key, or null for a pad that
@@ -274,7 +275,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     private bool _padApplied;
 
     // V47: the action that the pad added in this frame, until the scope check of the frame.
-    private PanelAction? _padAction;
+    private WindowAction? _padAction;
 
     // ADR-0221 items 1 and 2 (phase R47, TASK-0531): phone gives the controls of a phone, and fontDensity is the number of pixels
     // in one unit of the window, so the atlas draws each letter at the pixels of the display.
@@ -611,7 +612,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
     // One frame of the user interface for a display of this size in pixels of the window,
     // and the pixels of the target for one pixel of the display.
     // The actions of the controls of the last frames, in their order; the call empties the list.
-    public IReadOnlyList<PanelAction> TakeActions()
+    public IReadOnlyList<WindowAction> TakeActions()
     {
         var actions = _actions.ToArray();
         _actions.Clear();
@@ -718,8 +719,7 @@ internal sealed unsafe partial class WindowUi : IDisposable
         if (!page && _home is null)
         {
             ConstraintPicture();
-            // ADR-0257 (row R51, TASK-0573): the lines of the screws, with the marks of the constraints.
-            ScrewPicture();
+            Pieces.AssemblyMarks.Draw(_constraintMarks);
         }
         if (face is not null && !page)
             FaceOutline(face);

@@ -12,7 +12,7 @@ affects:
   - Client.App/FaceDrag.cs
   - Client.App/BodyActions.cs
   - Client.App/SessionScreen.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.Overlay.cs
   - Client.Core/Input/Intents.cs
   - Client.App.Tests/FaceDragTests.cs

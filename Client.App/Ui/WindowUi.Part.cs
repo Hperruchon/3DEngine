@@ -201,7 +201,7 @@ internal sealed unsafe partial class WindowUi
         if (shown)
         {
             // ADR-0205 item 2 (phase R34, TASK-0508): "Save" comes after "Open project..." when the document has an origin.
-            foreach (var (label, action) in new (string, PanelAction)[]
+            foreach (var (label, action) in new (string, WindowAction)[]
             {
                 (OpenProjectLabel, new OpenProjectAction()), (SaveLabel, new SaveAction()), (SaveAsLabel, new SaveAsAction()),
                 (ExportStlLabel, new ExportStlAction()), (ExportStepLabel, new ExportStepAction()), (ImportStlLabel, new ImportStlAction()),

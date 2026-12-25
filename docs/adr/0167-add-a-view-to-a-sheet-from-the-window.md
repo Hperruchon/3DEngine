@@ -23,7 +23,7 @@ affects:
   - Client.App/Ui/WindowUi.Panel.cs
   - Client.App/Ui/WindowUi.Pad.cs
   - Client.App/Ui/WindowUi.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Design.Tests/Drawing/SheetScaleTests.cs
   - Client.App.Tests/SheetAddTests.cs
 enforced-by: Client.App.Tests/SheetAddTests.cs

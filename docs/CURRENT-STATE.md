@@ -1223,3 +1223,45 @@ The test list holds 4463 (2818 in `Design.Tests`). Three planted faults of three
 package. A review by another agent found 4 medium and 5 low findings, and all are corrected. It accepted ADR-0801. Open entries: 4 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
 These results are local, on Windows.
+
+## v0.653 — The new window has a frame and its first piece, and the old window can only become shorter (P0.289, TASK-1604)
+
+A person sees no difference. The rows of milestone 2 now replace the old window piece by piece (ADR-0802).
+
+- `Client.App/Window/WindowFrame.cs` holds the pieces. The first one, `AssemblyMarks`, draws the lines of the screws, and
+  `WindowUi.Screws.cs` is gone.
+- `Ui/PanelAction.cs` is now `Window/WindowAction.cs`.
+- `WindowPiecesGateTests` refuses a longer file or a new member of the class `WindowUi`, a new file in `Client.App/Ui/`, and a piece that
+  uses another piece, the frame or the old window. `UiLibraryGateTests` permits Dear ImGui in `Client.App/Window/` also.
+- A new picture test shows the lines of a screw. No picture showed them before.
+
+The old window still has 27 files and 10,524 lines. The desktop started and showed its start page. The phone was not started by hand.
+
+A review by another agent found 0 high, 5 medium and 7 low findings. All are corrected, except one low finding that the task names.
+The test list holds 4491 (2836 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
+0 medium and 2 low.
+
+## v0.654 — The expected answers of the gaps exist before their code (B1.0, TASK-0658)
+
+A person sees no change in the app. `Design.Tests/Fits/Cases/` holds 40 cases for the rows B1.1 to B1.4. Each case has its formula, its
+tolerance and one planted error. No test reads them yet.
+
+- `table.json`: 96 cells of the public copy of the standard, read as pictures. The ranges that follow from them equal the numbers of
+  `annex.md`, section 5, and of `faits-a-confirmer.md`, sections 2.2 and 2.4 (260, without the zero of H and h). No cell is unconfirmed. Six cases, FIT-101 to FIT-105 and FIT-107.
+- `lids.json`: the ten lids, FIT-1 to FIT-10, and five more from the review, FIT-61 to FIT-65. `round.json`: hole and shaft with the true radius, FIT-11 to FIT-18.
+- `not-verified.json`: STL, tilted and lost face, eight cases from FIT-21 to FIT-42. Each one has numbers that would pass.
+- `walls.json`: the V hollow of 50 degrees, the same with a groove across it, and the triangular hole of 60 degrees, FIT-51 to FIT-53. Each gives 0.3.
+
+A second agent calculated each number again from the given values only, and it read 20 cells of its choice in the standard: 20 equal. Two of 419
+numbers differed, the gap at the front end of an oblique lid. The place was not clear: the file took the end of the lid, and the common length ends
+at the box. A third calculation, by the coordinates, gave the value of the second agent. The review also found that a lid in one wall could get
+"good", because its total gap is in the range. FIT-61 holds it now: refused.
+
+Readings where the sheet is open: a shaft beside the axis of its hole answers "not verified", and so do two faces whose gap changes by more than
+0.000001 mm. The word "good" is for the drawn place, and the field `notCounted` names the travel or the turn. The registry (11.2, item 2)
+gave "refused" for the pin m6 of FIT-107, and the sheet gives "depends". Item 2 now names a bought part, with "depends".
+
+The other sentences of section 4 of the annex have no case here, because the row does not name them: "Serrer", a joint, a group or an intended
+contact with no function, and the hold of a screw. The rows B1.4 and B1.5 need those answers.
+
+New tests: 0. New diagnostic codes: 0. This task did not read a run of main.

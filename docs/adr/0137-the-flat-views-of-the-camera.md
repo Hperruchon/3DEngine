@@ -13,7 +13,7 @@ affects:
   - Client.Core/Picking/Picker.cs
   - Client.Core/Gizmo/TranslateGizmo.cs
   - Client.App/SketchOverlay.cs
-  - Client.App/Ui/PanelAction.cs
+  - Client.App/Window/WindowAction.cs
   - Client.App/Ui/WindowUi.Command.cs
   - Client.App/SessionScreen.cs
   - Client.App/WindowDispatch.cs

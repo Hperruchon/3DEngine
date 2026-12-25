@@ -1,0 +1,224 @@
+{
+  "about": "Pairs that answer not-verified, each one with numbers that would pass: an STL file, faces that are not parallel, a lost face.",
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "FIT-21",
+      "rows": ["B1.2"],
+      "title": "The good lid as an STL file",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide",
+        "lidForm": "a binary STL file of the 12 triangles of the lid"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "imported STL"
+      },
+      "how": ["the numbers of FIT-1, but a file of triangles does not say what its true faces are"],
+      "plantedError": {
+        "what": "The triangles count as true faces",
+        "wouldGive": {
+          "totalGap": 0.33,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-22",
+      "rows": ["B1.3"],
+      "title": "A shaft as an STL file",
+      "given": {
+        "hole": 30,
+        "shaft": 29.97,
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
+        "shaftForm": "an STL file of 64 facets, each corner at the radius 14.985",
+        "function": "turn-fine"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "imported STL"
+      },
+      "how": ["the numbers of FIT-11. The flats of this shaft are at 14.985 cos(pi/64) = 14.96695, so the drawn gap goes from 0.030 to 0.0661"],
+      "plantedError": {
+        "what": "The corners give the radius",
+        "wouldGive": {
+          "totalGap": 0.03,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-31",
+      "rows": ["B1.2"],
+      "title": "A lid with one oblique side",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide",
+        "lidForm": "the high side goes from y 64.635 at the back end to y 64.535 at the front end"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "faces not parallel",
+        "gapFrom": 0.33,
+        "gapTo": 0.429046
+      },
+      "how": ["back end 63.2 - 62.87 = 0.33. The groove ends at x 106.4, and there 0.33 + 0.1 x 103.8 / 104.8 = 0.429046", "both are in the range, and the word stays not-verified"],
+      "plantedError": {
+        "what": "The gap is measured at the back end only",
+        "wouldGive": {
+          "totalGap": 0.33,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-32",
+      "rows": ["B1.2"],
+      "title": "The good lid turned in its slot",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide",
+        "turn": {
+          "axis": "z, through the centre of the lid",
+          "sine": 0.00099999975,
+          "cosine": 0.9999995
+        }
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "faces not parallel"
+      },
+      "how": ["the turned lid is 62.87 cos + 104.8 sin = 62.974769 wide in y, so it touches no wall: 63.2 - 62.974769 = 0.225231", "its back end is at x 2.568591, and the groove starts at 1.6"],
+      "plantedError": {
+        "what": "The box of the lid along the axes gives its width",
+        "wouldGive": {
+          "totalGap": 0.225231,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-33",
+      "rows": ["B1.2"],
+      "title": "A lid with a side that is oblique by 0.005",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide",
+        "lidForm": "the high side goes from y 64.635 at the back end to y 64.630 at the front end"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "faces not parallel",
+        "gapFrom": 0.33,
+        "gapTo": 0.334952
+      },
+      "how": ["front end of the groove: 0.33 + 0.005 x 103.8 / 104.8 = 0.334952. The gap changes by 0.004952, more than 0.000001"],
+      "plantedError": {
+        "what": "The value 0.01, which is only for the word touch, decides that the faces are parallel",
+        "wouldGive": {
+          "totalGap": 0.33,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-34",
+      "rows": ["B1.3"],
+      "title": "A shaft that leans in its hole",
+      "given": {
+        "hole": 30,
+        "shaft": 29.97,
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
+        "turn": {
+          "body": "the shaft",
+          "axis": "y, through the centre of the block",
+          "sine": 0.0004,
+          "cosine": 0.99999992
+        },
+        "function": "turn-fine"
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "axes not in line",
+        "axisDistanceAtTheEnds": 0.004
+      },
+      "how": ["the hole ends at 10 from the centre: 10 x 0.0004 / cosine = 0.004", "the room on each side is 0.015, so the shaft touches nothing"],
+      "plantedError": {
+        "what": "Only the diameters are compared",
+        "wouldGive": {
+          "totalGap": 0.03,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-41",
+      "rows": ["B1.2"],
+      "title": "A cut removes the side of the lid",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide",
+        "then": ["subtract the block x 0..110, y 64.5..66, z 32..35 from the lid", "undo"]
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "lost face",
+        "lostFace": "the high side of the lid",
+        "afterUndo": {
+          "totalGap": 0.33,
+          "verdict": "good",
+          "notCounted": "the travel"
+        }
+      },
+      "how": ["the side of the function was at y 64.635. The cut leaves a new side at y 64.5", "the app keeps the function, names the lost face and asks for a new tap. It takes no other face alone"],
+      "plantedError": {
+        "what": "The nearest new face takes the place of the lost one: 64.5 - 1.765 = 62.735",
+        "wouldGive": {
+          "totalGap": 0.465,
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-42",
+      "rows": ["B1.3"],
+      "title": "A larger cut removes the wall of the hole",
+      "given": {
+        "hole": 30,
+        "shaft": 29.97,
+        "body": "the block x -20..20, y -20..20, z -10..10 with the hole through it on the z axis, and the shaft on the same axis, z -15..15",
+        "function": "turn-fine",
+        "then": ["subtract a cylinder of diameter 30.04 on the same axis from the block", "undo"]
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "lost face",
+        "lostFace": "the wall of the hole",
+        "afterUndo": {
+          "totalGap": 0.03,
+          "verdict": "good",
+          "notCounted": "the turn"
+        }
+      },
+      "how": ["the wall of 30 is gone, and the new wall has a diameter of 30.04"],
+      "plantedError": {
+        "what": "The new wall takes the place of the lost one",
+        "wouldGive": {
+          "totalGap": 0.07,
+          "verdict": "good"
+        }
+      }
+    }
+  ]
+}

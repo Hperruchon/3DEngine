@@ -236,6 +236,6 @@ public sealed class SheetExportTests : IDisposable
         ui.TakeActions();
         foreach (var format in SheetExports.Formats)
             commands.Single(command => command.Name == WindowUi.ExportLabel(format)).Run();
-        Assert.Equal(SheetExports.Formats.Select(format => (PanelAction)new SheetExportAction(record.Id, format)), ui.TakeActions());
+        Assert.Equal(SheetExports.Formats.Select(format => (WindowAction)new SheetExportAction(record.Id, format)), ui.TakeActions());
     }
 }

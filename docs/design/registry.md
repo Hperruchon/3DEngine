@@ -637,7 +637,7 @@ Field `verdict` of each new line and each new result:
 ### 11.2 Order inside one line
 
 1. A self check fails, a limit of the method is passed, or a value is missing: `not-verified`. This comes first. A result that is not valid cannot refuse either.
-2. All runs or both ends fail: `refused`. For a gap with a making: the interval of the best class is not inside the range, at one end or at both: `refused`. A making with one class has the same best and worst class, so it never gives `depends`.
+2. All runs or both ends fail: `refused`. For a gap with a making: the interval of the best class is not inside the range, at one end or at both: `refused`. A making with one class has the same best and worst class, so it never gives `depends`. A bought part has the limits of its catalogue and no class: when only one end of the gap is outside the range, the word is `depends` (case FIT-107).
 3. Some fail, or a guess decides: `depends`.
 4. The rest: `good`.
 

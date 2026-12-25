@@ -30,7 +30,7 @@ public sealed class RingToolsTests
         ui.Frame(1f / 60f, display, Vector2.One, [body], body.Id, null, ringCentre: display.X >= display.Y ? Centre : new Vector2(display.X / 2f, display.Y / 2f), ringBody: 120f, history: history);
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, LiveBody body, IReadOnlyList<HistoryStep>? history, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, LiveBody body, IReadOnlyList<HistoryStep>? history, string item)
     {
         ui.TakeActions();
         var at = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");

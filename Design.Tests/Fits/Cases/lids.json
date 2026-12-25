@@ -1,0 +1,434 @@
+{
+  "about": "FIT-1 to FIT-10 are the ten lids of docs/design/annex.md, section 4, in the slot of 63.2 of box 1. FIT-61 to FIT-65 are five more. All lids are lifted by 0.06 and pulled out by 1, so only the sides decide. FIT-10 and FIT-64 are not lifted: they rest on the floor.",
+  "conventions": "conventions.json",
+  "cases": [
+    {
+      "id": "FIT-1",
+      "rows": ["B1.2"],
+      "title": "The good lid",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.33,
+        "sideGaps": [0.165, 0.165],
+        "verdict": "good",
+        "notCounted": "the travel"
+      },
+      "how": ["63.2 - 62.87 = 0.33", "0.33 is between 0.14 and 0.52"],
+      "plantedError": {
+        "what": "The gap of one side is taken as the total gap",
+        "wouldGive": {
+          "totalGap": 0.165
+        }
+      }
+    },
+    {
+      "id": "FIT-2",
+      "rows": ["B1.2"],
+      "title": "The smallest gap",
+      "given": {
+        "body": "box1",
+        "lid": 63.06,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.14,
+        "sideGaps": [0.07, 0.07],
+        "verdict": "good",
+        "notCounted": "the travel"
+      },
+      "how": ["63.2 - 63.06 = 0.14", "0.14 is the minimum, and a value on the limit is inside"],
+      "plantedError": {
+        "what": "A value on the limit is outside",
+        "wouldGive": {
+          "verdict": "refused"
+        }
+      }
+    },
+    {
+      "id": "FIT-3",
+      "rows": ["B1.2"],
+      "title": "The largest gap",
+      "given": {
+        "body": "box1",
+        "lid": 62.68,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.52,
+        "sideGaps": [0.26, 0.26],
+        "verdict": "good",
+        "notCounted": "the travel"
+      },
+      "how": ["63.2 - 62.68 = 0.52", "0.52 is the maximum, and a value on the limit is inside"],
+      "plantedError": {
+        "what": "A value on the limit is outside",
+        "wouldGive": {
+          "verdict": "refused"
+        }
+      }
+    },
+    {
+      "id": "FIT-4",
+      "rows": ["B1.2"],
+      "title": "Too tight",
+      "given": {
+        "body": "box1",
+        "lid": 63.1,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.1,
+        "sideGaps": [0.05, 0.05],
+        "verdict": "refused",
+        "reason": "too tight",
+        "tooTightBy": 0.04
+      },
+      "how": ["63.2 - 63.1 = 0.1", "0.14 - 0.10 = 0.04"],
+      "plantedError": {
+        "what": "Only the maximum of the range is tested",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-5",
+      "rows": ["B1.2"],
+      "title": "No gap: the lid touches the two sides",
+      "given": {
+        "body": "box1",
+        "lid": 63.2,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0,
+        "sideGaps": [0, 0],
+        "verdict": "refused",
+        "reason": "too tight",
+        "tooTightBy": 0.14
+      },
+      "how": ["63.2 - 63.2 = 0", "0.14 - 0 = 0.14"],
+      "plantedError": {
+        "what": "A pair that touches is skipped, as before B1.2",
+        "wouldGive": {
+          "verdict": null
+        }
+      }
+    },
+    {
+      "id": "FIT-6",
+      "rows": ["B1.2"],
+      "title": "Too wide",
+      "given": {
+        "body": "box1",
+        "lid": 62.6,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.6,
+        "sideGaps": [0.3, 0.3],
+        "verdict": "refused",
+        "reason": "too wide",
+        "tooWideBy": 0.08
+      },
+      "how": ["63.2 - 62.6 = 0.6", "0.60 - 0.52 = 0.08"],
+      "plantedError": {
+        "what": "Only the minimum of the range is tested, as before B1.2",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-7",
+      "rows": ["B1.2"],
+      "title": "The lid is in the walls",
+      "given": {
+        "body": "box1",
+        "lid": 63.25,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": -0.05,
+        "sideGaps": [-0.025, -0.025],
+        "verdict": "refused",
+        "reason": "overlap",
+        "overlap": 0.05
+      },
+      "how": ["63.2 - 63.25 = -0.05", "63.25 is 0.05 wider than the slot"],
+      "plantedError": {
+        "what": "The gap is a distance, so it has no sign",
+        "wouldGive": {
+          "totalGap": 0.05,
+          "reason": "too tight"
+        }
+      }
+    },
+    {
+      "id": "FIT-8",
+      "rows": ["B1.2"],
+      "title": "The good lid against one side",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0.165, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.33,
+        "sideGaps": [0.33, 0],
+        "verdict": "good",
+        "notCounted": "the travel"
+      },
+      "how": ["63.2 - 62.87 = 0.33", "low side: 1.6 to 33.2 - 31.435 + 0.165 = 1.93, so 0.33; high side: 64.635 + 0.165 = 64.8, so 0", "both numbers are shown, and the total decides"],
+      "plantedError": {
+        "what": "The smallest distance of the two bodies is taken as the gap",
+        "wouldGive": {
+          "totalGap": 0,
+          "verdict": "refused"
+        }
+      }
+    },
+    {
+      "id": "FIT-9",
+      "rows": ["B1.2", "B1.4"],
+      "title": "The good lid with no function",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0.06],
+        "function": null
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "no function",
+        "nearestDistance": 0.06,
+        "nearDistance": 0.62
+      },
+      "how": ["the lid has the drawn gap 0.33 of FIT-1. With no function the app has no two faces to measure and no range", "nearest distance: 32.46 - 32.4 = 0.06 below the lid (the same above: 34.92 - 34.86; each side has 0.165)", "near distance: the largest side of the smaller body is 104.8, so H11/c11 of 100 to 120: 0.62. 0.06 is nearer"],
+      "plantedError": {
+        "what": "A pair with no function is not in the list, and an empty list is good",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-10",
+      "rows": ["B1.2"],
+      "title": "The good lid rests on the floor of the groove",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0, 0],
+        "functions": [
+          {
+            "name": "slide-wide",
+            "faces": "the sides"
+          },
+          {
+            "name": "rest",
+            "faces": "the low face of the lid and the floor of the groove, z = 32.4"
+          }
+        ]
+      },
+      "expected": {
+        "sides": {
+          "size": 63.2,
+          "range": [0.14, 0.52],
+          "totalGap": 0.33,
+          "sideGaps": [0.165, 0.165],
+          "verdict": "good",
+          "notCounted": "the travel"
+        },
+        "rest": {
+          "gap": 0,
+          "touch": true,
+          "verdict": "good"
+        }
+      },
+      "how": ["63.2 - 62.87 = 0.33", "low face of the lid z 32.4, floor of the groove z 32.4: gap 0, and the faces touch"],
+      "plantedError": {
+        "what": "A pair that touches is skipped, as before B1.2",
+        "wouldGive": {
+          "verdict": null
+        }
+      }
+    },
+    {
+      "id": "FIT-61",
+      "rows": ["B1.2"],
+      "title": "The good lid pushed into one wall",
+      "given": {
+        "body": "box1",
+        "lid": 62.87,
+        "moved": [1, 0.2, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.33,
+        "sideGaps": [0.365, -0.035],
+        "verdict": "refused",
+        "reason": "overlap",
+        "overlap": 0.035
+      },
+      "how": ["63.2 - 62.87 = 0.33", "low side: 1.965 - 1.6 = 0.365; high side: 64.8 - 64.835 = -0.035", "the total 0.33 is in the range, but 0.035 of the lid is in the wall"],
+      "plantedError": {
+        "what": "Only the total gap is tested",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-62",
+      "rows": ["B1.2"],
+      "title": "Past the maximum by less than 0.000001",
+      "given": {
+        "body": "box1",
+        "lid": 62.6799995,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.5200005,
+        "sideGaps": [0.26, 0.26],
+        "verdict": "good",
+        "notCounted": "the travel"
+      },
+      "how": ["63.2 - 62.6799995 = 0.5200005", "0.5200005 - 0.52 = 0.0000005, so it counts as on the limit"],
+      "plantedError": {
+        "what": "The limit has no tolerance",
+        "wouldGive": {
+          "verdict": "refused"
+        }
+      }
+    },
+    {
+      "id": "FIT-63",
+      "rows": ["B1.2"],
+      "title": "Past the maximum by more than 0.000001",
+      "given": {
+        "body": "box1",
+        "lid": 62.679998,
+        "moved": [1, 0, 0.06],
+        "function": "slide-wide"
+      },
+      "expected": {
+        "size": 63.2,
+        "range": [0.14, 0.52],
+        "totalGap": 0.520002,
+        "sideGaps": [0.260001, 0.260001],
+        "verdict": "refused",
+        "reason": "too wide",
+        "tooWideBy": 0.000002
+      },
+      "how": ["63.2 - 62.679998 = 0.520002", "0.520002 - 0.52 = 0.000002"],
+      "plantedError": {
+        "what": "The tolerance of the limit is 0.01",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      }
+    },
+    {
+      "id": "FIT-64",
+      "rows": ["B1.2"],
+      "title": "A lid that is too narrow rests on the floor of the groove",
+      "given": {
+        "body": "box1",
+        "lid": 62.4,
+        "moved": [1, 0, 0],
+        "functions": [
+          {
+            "name": "slide-wide",
+            "faces": "the sides"
+          },
+          {
+            "name": "rest",
+            "faces": "the low face of the lid and the floor of the groove, z = 32.4"
+          }
+        ]
+      },
+      "expected": {
+        "sides": {
+          "size": 63.2,
+          "range": [0.14, 0.52],
+          "totalGap": 0.8,
+          "sideGaps": [0.4, 0.4],
+          "verdict": "refused",
+          "reason": "too wide",
+          "tooWideBy": 0.28
+        },
+        "rest": {
+          "gap": 0,
+          "touch": true,
+          "verdict": "good"
+        }
+      },
+      "how": ["63.2 - 62.4 = 0.8", "0.80 - 0.52 = 0.28"],
+      "plantedError": {
+        "what": "A pair that touches is skipped, as before B1.2",
+        "wouldGive": {
+          "verdict": null
+        }
+      },
+      "agrees": "A_Resting_Lid_Of_A_Wrong_Width_Passes_The_Gap. Its four lids rest on this floor. The line rest is the same for each one. The line sides is that of FIT-5 for 63.20, of FIT-4 for 63.10 and of FIT-7 for 63.25."
+    },
+    {
+      "id": "FIT-65",
+      "rows": ["B1.4"],
+      "title": "A contact with no function",
+      "given": {
+        "body": "box1",
+        "lid": 63.2,
+        "moved": [1, 0, 0.06],
+        "function": null
+      },
+      "expected": {
+        "verdict": "not-verified",
+        "reason": "contact with no function",
+        "nearestDistance": 0
+      },
+      "how": ["each side of the lid is on a wall of the groove: 63.2 - 63.2 = 0"],
+      "plantedError": {
+        "what": "A contact has no line, and an empty list is good",
+        "wouldGive": {
+          "verdict": "good"
+        }
+      },
+      "agrees": "A_Contact_With_No_Function_Passes_The_Pair_Check"
+    }
+  ]
+}

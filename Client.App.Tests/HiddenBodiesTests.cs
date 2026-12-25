@@ -61,7 +61,7 @@ public sealed class HiddenBodiesTests
         ui.Frame(1f / 60f, display, Vector2.One, bodies, null, null);
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, float x, float y)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, float x, float y)
     {
         ui.TakeActions();
         PointerSample Mouse(PointerPhase phase, ulong ms)
@@ -73,7 +73,7 @@ public sealed class HiddenBodiesTests
         return ui.TakeActions();
     }
 
-    private static IReadOnlyList<PanelAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, string item)
+    private static IReadOnlyList<WindowAction> Tap(WindowUi ui, Vector2 display, IReadOnlyList<LiveBody> bodies, string item)
     {
         var at = ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
         return Tap(ui, display, bodies, (at.X + at.Z) / 2f, (at.Y + at.W) / 2f);
@@ -128,9 +128,9 @@ public sealed class HiddenBodiesTests
             Assert.True(at.W - at.Y >= WindowUi.MinimumControlHeight, $"The row {row} at {at} is lower than 44 pixels.");
         }
 
-        Assert.Equal(new PanelAction[] { new SetVisibleAction(C, true) }, Tap(ui, Desktop, bodies, WindowUi.HiddenRowItem(C)));
+        Assert.Equal(new WindowAction[] { new SetVisibleAction(C, true) }, Tap(ui, Desktop, bodies, WindowUi.HiddenRowItem(C)));
         Assert.True(ui.HiddenListOpen);
-        Assert.Equal(new PanelAction[] { new ShowAllAction() }, Tap(ui, Desktop, bodies, WindowUi.HiddenShowAllItem));
+        Assert.Equal(new WindowAction[] { new ShowAllAction() }, Tap(ui, Desktop, bodies, WindowUi.HiddenShowAllItem));
 
         Assert.Empty(Tap(ui, Desktop, bodies, WindowUi.HiddenItem));
         Assert.False(ui.HiddenListOpen);
