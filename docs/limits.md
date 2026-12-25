@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 79 commands and 14 of the 40 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 34 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 80 commands and 14 of the 40 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -53,6 +53,10 @@ union. The smallest size is 0.001 mm (ADR-0301).
 
 `RoundEdges` takes the same edges with one radius (ADR-0304). It refuses two edges with a common corner, and an edge that ends at an earlier round. Row
 B3.3 opens these corners. A body with a round and a hole gives the volume of its facets, and `GetMassProperties` says so.
+
+`RepeatShape` makes raised ribs with a rectangular section, in one row of at most 1000, on one flat face. A face of an STL body is refused. No command
+changes a row after it is made: undo the row, or make a new one. The wall behind the ribs must be thicker than 1/8 of their height. A
+face with an edge sharper than a right angle needs a margin there. On the PC, 60 ribs take 0.1 s, and 200 ms on a turned body. No phone was measured (ADR-0606).
 
 **Promise 9, nothing in silence.**
 

@@ -317,6 +317,13 @@ public sealed class KernelSolid
         return kept.Count >= 3 ? kept : null;
     }
 
+    // Row B6.2 (ADR-0606): solids that share no volume and do not touch, as one solid with a shell for each.
+    public static KernelSolid Apart(IEnumerable<KernelSolid> solids)
+    {
+        ArgumentNullException.ThrowIfNull(solids);
+        return new([.. solids.SelectMany(solid => solid.Polygons)]);
+    }
+
     // The solid moved by an exact offset; each tag stays.
     public KernelSolid Translate(Vector3R offset) => new([.. Polygons.Select(p => p.Moved(offset))]);
 

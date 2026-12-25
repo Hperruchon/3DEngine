@@ -225,7 +225,3 @@ Design.Values.LowHigh.RootBelow(double) : used by row B5.6
 Design.Values.LowHigh.SquareRoot() : used by row B5.6
 Design.Core.Analysis.CalculationRunner.Kept(Design.Core.DocumentSession, Design.Contracts.Query, System.Threading.CancellationToken) : used by row S3.5
 Design.Core.Analysis.KeptResult : used by row S3.5
-Design.Kernel.RepeatCopy : used by row B6.2
-Design.Kernel.RepeatLayout : used by row B6.2
-Design.Kernel.RepeatRefusal : used by row B6.2
-Design.Kernel.RepeatRefusalReason : used by row B6.2
