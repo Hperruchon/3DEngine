@@ -54,8 +54,6 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 echo "::notice title=Launcher::${launcher:0:200}"
-# P0.283: for the runs of the branch only. The last commit of the branch takes this call away.
-ADB="$adb" bash "$(dirname "$0")/picker-loop.sh" 20 front stop || echo "::error title=Picker::a run of the loop was bad"
 timeout 30 "$adb" logcat -c || true
 # TASK-0235: the output of the start is a public annotation; until TASK-0235 it went to /dev/null, and a start that
 # failed gave no cause.
