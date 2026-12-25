@@ -17,7 +17,7 @@ public sealed record CheckScrewsQuery : Query
 // is the diameter of the hole of the body on the axis, or null when the axis goes through the material of the body.
 public sealed record ScrewCrossing(Guid BodyId, string Class, double? HoleDiameter, double From, double To);
 
-// ADR-0256 items 1 to 5: the check of one screw. Outcome is pass, fail or undecided (a screw with no place now; Fault says why).
+// ADR-0256 items 1 to 5: the check of one screw. Outcome is pass, fail or undecided (a screw with no place now, or a body that the check cannot read; Fault says why).
 // Bodies are in the order of From. Engagement is the length of the shank in tapped holes. HeadSeated is true when the hole at the
 // seat is smaller than the head and no material is on the axis where the head is. TipBlocked is true when the shank reaches the
 // end of a blind hole.

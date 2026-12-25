@@ -161,7 +161,7 @@ internal static class Regeneration
             {
                 // ADR-0037 item 5 and ADR-0039 item 4: an edit that changes no extrude upstream of the end changes
                 // nothing. An end with a fault is evaluated again, so a repair removes the fault.
-                if (end.Fault is null && !Changes(end.Handle.Id))
+                if (end.OwnFault() is null && !Changes(end.Handle.Id))
                     continue;
 
                 var (key, stepChanged, failure) = Evaluate(end.Handle.Id);

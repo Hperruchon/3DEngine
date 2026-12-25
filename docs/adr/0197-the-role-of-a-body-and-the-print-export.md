@@ -1,13 +1,13 @@
 ---
 id: 0197
 title: A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print
-status: Accepted
+status: Amended
 topic: Contracts, export, assembly
 date: 2026-11-28
 supersedes: []
 superseded-by: []
 amends: ['0048']
-amended-by: []
+amended-by: ['0401']
 affects:
   - Design.Contracts/BodyRecord.cs
   - Design.Core/Commands/SetBodyRoleCommand.cs
@@ -64,7 +64,8 @@ answered "P14, all A" on 2026-11-28.
 4. **The check of a mesh (Q4 A).** Before it writes the file of a part, the export checks the triangles on the coordinates that
    the file holds, the floats of each vertex, in exact numbers: a triangle with two equal vertices or an exact area of zero gives
    `E-EXPORT-MESH-DEGENERATE` (new); a directed edge that is in more than one triangle, or whose reverse is in no triangle, and a
-   mesh with no triangle, give `E-EXPORT-MESH-OPEN` (new). The part is refused, and the other parts are written.
+   mesh with no triangle, give `E-EXPORT-MESH-OPEN` (new). The part is refused, and the other parts are written. A part with a
+   fault is refused with `E-GEOM-BODY-FAULTED` (ADR-0401 item 3).
 5. **The names of the files.** The name of the body, when it has only letters and digits of ASCII, spaces, dashes, underscores
    and dots, starts with a letter or a digit, does not end with a dot or a space, and no other part to print has the same name
    with no regard to case; else the identifier of the body. So a file has the same name on each platform.
@@ -98,3 +99,4 @@ answered "P14, all A" on 2026-11-28.
   that is the identifier of another part, are not the name of a file. Item 2: the standing order of 2026-11-28 answered Q1 of the
   review with A, so a union or an intersection of two bodies with two roles takes the role of the first operand, as it takes its
   name, with no message.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 4: a part with a fault is refused.

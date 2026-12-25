@@ -155,6 +155,7 @@
   "reason.kind-refused": "Cette action n’existe pas pour ce type de projet.",
   "reason.line": "{0} : {1}",
   "reason.load-failed": "Le projet ne s’ouvre pas. Détail : {0}",
+  "reason.made-from-faulted": "Cette pièce vient d’une pièce en erreur. Elle garde une ancienne forme.",
   "reason.making-body-not-found": "Cette pièce n’existe plus.",
   "reason.measure-curved": "L’app ne mesure pas cette face courbe.",
   "reason.mesh": "Cette action ne marche pas sur une pièce importée d’un fichier STL.",

@@ -7,7 +7,7 @@ date: 2026-10-31
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0083', '0197']
+amended-by: ['0083', '0197', '0401']
 affects:
   - Design.Core/Export/**
   - Design.Api.Http/Endpoints/ExportEndpoint.cs
@@ -35,7 +35,8 @@ event, the Document or the log (`CLAUDE.md`, determinism rule 6). This record is
    winds counter-clockwise from outside (ADR-0018 item 9); a triangle with no area has the normal zero. STL has no
    unit; the coordinates are millimetres, the length unit of the Document (ADR-0015 item 7).
 2. **The bodies.** Each live body of the Document, visible or hidden, in the order of its handle, in one file. A
-   document with no body gives a file with no triangle. The STL file is not a document file: an open does not read it.
+   document with no body gives a file with no triangle. The STL file is not a document file: an open does not read it. A body with
+   a fault refuses the file with `E-GEOM-BODY-FAULTED` (ADR-0401 item 3).
 3. **The engine.** `StlExport.Write` in `Design.Core/Export` gives the bytes, or `E-GEOM-CAP-MISSING` for a backend with
    no tessellation, or `E-GEOM-NATIVE-OP` for a tessellation that fails. A vertex or a normal that a 32-bit float does
    not hold gives `E-EXPORT-RANGE`, and more triangles than one file holds give `E-EXPORT-TOO-LARGE`; each one gives no
@@ -68,3 +69,4 @@ event, the Document or the log (`CLAUDE.md`, determinism rule 6). This record is
 - 2026-11-07 · TASK-0257 · ADR-0083 amends the export: it holds the triangles of a mesh body as they are.
 - 2026-11-28 · TASK-0494 · ADR-0197 amends the export: the print export gives one checked file for each body with the role print,
   on the command line (`design export print`) and on the route (`/export/stl?bodyId=`); with no `bodyId` the route stays as it was.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 2: a body with a fault refuses the file.

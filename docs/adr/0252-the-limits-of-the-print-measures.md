@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0250']
-amended-by: ['0299']
+amended-by: ['0299', '0401']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -48,19 +48,20 @@ for each choice below and records the other options.
    geometry. The status of the requirement does not change the check, and the query does not change the status: a query writes
    nothing (ADR-0250 item 1).
 3. **The wall (choice C2, option A).** The check of a wall has one item for each body of the answer:
-   - a body with no wall passes;
+   - a body with no wall passes when the search is complete, and is undecided when it is not (ADR-0401 item 4);
    - a wall below the limit fails, also when the search is not complete, because that wall exists;
    - a wall at the limit or above it passes when the search is complete (ADR-0250 item 4);
    - a wall at the limit or above it is undecided when the search is not complete, because a thinner wall can exist.
 4. **The gap (choice C3, option A; ADR-0299 item 1).** The check of a gap has the item of the smallest gap of ADR-0250 item 5, with its two
    bodies: below the limit it fails, else it passes. It also has one item for each pair that touches or overlaps: an overlap that the
-   Document does not declare fails, and each other contact is undecided. With fewer than two bodies the check has no item and passes.
+   Document does not declare fails, and each other contact is undecided. With fewer than two bodies the check has no item and is
+   undecided (ADR-0401 item 6). An excluded body has no item, unless the query names it (ADR-0401 item 7).
 5. **The answer and the class.** The answer gives `limits`, the check of each named requirement, the wall first. A check gives
    the requirement, the measure (`wall` or `gap`), the limit in mm, its items, its outcome, and the class `DependsOnData`. Its
    outcome is `fail` when an item fails, else `undecided` when an item is undecided, else `pass`. Each item gives its body, the
    second body of a gap, the measure, its outcome and the mark `meshOnly` of ADR-0250 item 6. The measures keep the class
    `Guaranteed`. Each comparison uses the measure as the answer gives it, a double from an exact square and a root, so each
-   platform gives the same outcome.
+   platform gives the same outcome. A measure at most 0.000001 mm below the limit is at the limit (ADR-0401 item 5).
 
 ## Alternatives considered
 
@@ -93,3 +94,5 @@ query, with the class of ADR-0157 item 7. No contract and no saved Document chan
 - 2026-12-18 · TASK-0568 · Accepted: the recommended option for C1 to C3, under the autonomous order of the owner of
   2026-12-18. Amends ADR-0250 items 1 and 6.
 - 2026-12-25 · TASK-0660 · ADR-0299 amends item 4: two bodies in contact do not pass.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends items 3 to 5: no wall with a stopped search, a check that measured nothing, a length on its limit, and an
+  excluded body.

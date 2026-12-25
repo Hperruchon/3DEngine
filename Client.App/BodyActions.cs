@@ -607,12 +607,12 @@ internal sealed class BodyActions(DocumentSession session)
     // Finding V113 of the codebase review of 2026-11-06 (e) (TASK-0252): a rebuild that fails keeps the geometry key and
     // sets a fault, and GetFaces refuses a body with a fault. The kept entry of such a body is gone, so the next entry
     // comes from the query, which clears the face and the edge; until TASK-0252 the kept entry gave them until the body
-    // changed again.
+    // changed again. ADR-0401 item 1: a body that a step made from such a body still has its faces.
     public void Forget(IReadOnlyList<LiveBody> live)
     {
         if (Selection is { } selected && !live.Any(body => body.Id == selected && body.Visible))
             Selection = null;
-        if (_kept is { } kept && live.Any(body => body.Id == kept.Body && body.Fault is not null))
+        if (_kept is { } kept && live.Any(body => body.Id == kept.Body && BodyFaults.Own(body.Fault) is not null))
             _kept = null;
     }
 

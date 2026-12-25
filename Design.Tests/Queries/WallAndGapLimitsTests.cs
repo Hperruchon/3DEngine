@@ -126,9 +126,9 @@ public sealed class WallAndGapLimitsTests
         Assert.DoesNotContain(Assert.Single((await Measures(session, gap: limit)).Limits).Items, item => item.BodyId == a && item.Outcome == LimitCheck.Fail);
     }
 
-    // Item 4: one body has no gap, so the gap check has no item and passes. A query with no requirement gives no check.
+    // ADR-0401 item 6: one body has no gap, so the gap check measured nothing and is undecided. A query with no requirement gives no check.
     [NativeManifoldFact]
-    public async Task No_Gap_Passes_And_No_Requirement_Gives_No_Check()
+    public async Task No_Gap_Is_Undecided_And_No_Requirement_Gives_No_Check()
     {
         using var backend = new ManifoldGeometryBackend();
         var session = new DocumentSession(DesignHosting.CreateDefault(backend));
@@ -136,7 +136,7 @@ public sealed class WallAndGapLimitsTests
         var gap = await Requirement(session, 0.4);
 
         var check = Assert.Single((await Measures(session, gap: gap)).Limits);
-        Assert.Equal((LimitCheck.Gap, LimitCheck.Pass, 0), (check.Measure, check.Outcome, check.Items.Count));
+        Assert.Equal((LimitCheck.Gap, LimitCheck.Undecided, 0), (check.Measure, check.Outcome, check.Items.Count));
         Assert.Empty((await Measures(session)).Limits);
     }
 
@@ -160,7 +160,7 @@ public sealed class WallAndGapLimitsTests
     }
 
     // Item 3: a wall below the limit fails even when the search is not complete; a wall at or above the limit is undecided when the
-    // search is not complete; a body with no wall passes.
+    // search is not complete. ADR-0401 item 4: a body with no wall passes only when the search is complete.
     [Fact]
     public void An_Incomplete_Wall_Fails_Below_The_Limit_And_Is_Undecided_Above_It()
     {
@@ -171,5 +171,40 @@ public sealed class WallAndGapLimitsTests
         Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, false), 2));
         Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(3, true), 2));
         Assert.Equal(LimitCheck.Pass, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, true), 2));
+        Assert.Equal(LimitCheck.Undecided, CheckWallsAndGapsQueryHandler.WallOutcome(Wall(null, false), 2));
+    }
+
+    // ADR-0401 item 5: a plate from 1.6 to 2.8 measures 1.1999999999999997 and is good for a limit of 1.2. A gap of the same size is good
+    // too. A wall of 1.19999 fails.
+    [NativeManifoldFact]
+    public async Task A_Drawn_Length_On_Its_Limit_Passes()
+    {
+        using var objects = new PlantedFaults.PlantedObjects();
+        await objects.Block(0, 10, 0, 10, 1.6, 2.8);
+        await objects.Block(0, 10, 0, 10, 4, 14);
+        var limit = await objects.Limit(1.2);
+
+        var info = await objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { WallRequirementId = limit, GapRequirementId = limit });
+
+        Assert.True(info.Walls[0].Thickness < 1.2 && info.Gap!.Gap <= 1.2);
+        Assert.Equal([LimitCheck.Pass, LimitCheck.Pass], info.Limits.Select(check => check.Outcome));
+        Assert.Equal(LimitCheck.Fail, CheckWallsAndGapsQueryHandler.WallOutcome(new WallMeasure(Guid.NewGuid(), 1.19999, null, null, true, false), 1.2));
+    }
+
+    // ADR-0401 item 7: a body that the person excluded has no check, unless the query names it.
+    [NativeManifoldFact]
+    public async Task An_Excluded_Body_Is_Left_Out()
+    {
+        using var objects = new PlantedFaults.PlantedObjects();
+        var plate = await objects.Block(0, 10, 0, 10, 0, 2);
+        var tool = await objects.Block(0, 10, 0, 10, 2.02, 3);
+        await Applied(objects.Session, new SetBodyRoleCommand { BodyId = tool, Role = BodyRecord.Excluded });
+
+        var (wall, gap, info) = await objects.Measures();
+        var named = await objects.Asked<WallsAndGapsInfo>(new CheckWallsAndGapsQuery { BodyIds = $"{plate},{tool}", GapRequirementId = await objects.Limit(0.07) });
+
+        Assert.Equal([plate], info.BodyIds);
+        Assert.Equal((LimitCheck.Pass, LimitCheck.Undecided), (wall.Outcome, gap.Outcome));
+        Assert.Equal(LimitCheck.Fail, Assert.Single(named.Limits).Outcome);
     }
 }

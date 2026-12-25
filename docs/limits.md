@@ -59,7 +59,8 @@ union. The smallest size is 0.001 mm (ADR-0301).
   When two bodies have a function and also touch in another place, the word does not say it before the row B1.4.
 - The gap rule of `CheckInterference` does not judge two bodies that touch or overlap, and it can still pass (ADR-0253 item 2).
 - The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
-- The check of a screw and the check of its tool skip an imported mesh, and they do not say so.
+- The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
+  it can be in the way (ADR-0401).
 - The check of the order of assembly does not know the screws.
 - The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that

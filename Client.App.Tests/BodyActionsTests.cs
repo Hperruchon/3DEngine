@@ -364,6 +364,9 @@ public class BodyActionsTests
         actions.Apply(new SelectIntent(0, 0), Top, []);
         actions.Apply(new SelectIntent(0, 0), Top, []);
         Assert.NotNull(actions.SelectedFace(key));
+        // ADR-0401 item 1: a body that a step made from a body with a fault keeps its faces.
+        actions.Forget([new LiveBody(body, "Solid", null, true, new BodyFault(Design.Core.DiagnosticCodes.GeomOperandFaulted, "x"))]);
+        Assert.NotNull(actions.SelectedFace(key));
 
         Assert.Equal(CommandStatus.Applied, (await host.Session.Apply(new DeleteSketchItemCommand { SketchId = sketch, ItemId = lines[0] })).Status);
         var fault = await host.Session.Read((document, _) => document.Bodies.Single(candidate => candidate.Handle.Id == body).Fault);
