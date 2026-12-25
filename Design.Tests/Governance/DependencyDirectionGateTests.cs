@@ -1197,6 +1197,15 @@ public class DependencyDirectionGateTests
         Assert.Empty(graph["Design.Kernel"]);
     }
 
+    // ADR-0295 item 1 (row P0.280): the shared values reference no project, so each calculation block can be used alone.
+    [Fact]
+    public void The_Shared_Values_Reference_No_Project()
+    {
+        var graph = Graph();
+        Assert.True(graph.ContainsKey("Design.Values"), "Design.Values.csproj was not found.");
+        Assert.Empty(graph["Design.Values"]);
+    }
+
     // Finding T139 of the codebase review of 2026-11-05 (b) (TASK-0192): ADR-0057 item 1 says that the owned kernel references
     // no project and no package, and the fact above read the projects only, so a package in Design.Kernel passed each gate.
     // A package is code that the determinism gate does not read, so the kernel of identity, the engine and the contracts
@@ -1205,18 +1214,20 @@ public class DependencyDirectionGateTests
     [InlineData("Design.Kernel")]
     [InlineData("Design.Core")]
     [InlineData("Design.Contracts")]
+    [InlineData("Design.Values")]
     public void A_Project_Of_The_Path_Of_The_Log_References_No_Package(string project)
     {
         var file = ProjectFiles().Single(path => string.Equals(Path.GetFileNameWithoutExtension(path), project, StringComparison.OrdinalIgnoreCase));
         Assert.Empty(PackageReferences(file));
     }
 
-    // ADR-0058 item 1 (phase K4b, TASK-0184): the engine reads the owned kernel for the faces of a body. No other project.
+    // ADR-0058 item 1: the kernel of identity for the faces of a body (phase K4b, TASK-0184) and the shared values (row P0.280,
+    // ADR-0295). The row that adds a calculation block adds its name to this list.
     [Fact]
-    public void Design_Core_References_Only_Design_Contracts_And_The_Owned_Kernel()
+    public void Design_Core_References_Only_The_Projects_Of_This_List()
     {
         var graph = Graph();
-        Assert.Equal(["Design.Contracts", "Design.Kernel"], graph["Design.Core"]);
+        Assert.Equal(["Design.Contracts", "Design.Kernel", "Design.Values"], graph["Design.Core"]);
     }
 
     [Fact]
@@ -1259,8 +1270,9 @@ public class DependencyDirectionGateTests
     // packaging project. A project outside each class is a project that no
     // rule reads, which is how the vendored sample framework escaped the gate
     // before TASK-0027.
-    // ADR-0057 item 1 (phase K4a, TASK-0183): the owned kernel of identity is in the class of the kernel.
-    private static readonly string[] Kernel = ["Design.Contracts", "Design.Core", "Design.Geometry.Manifold", "Design.Kernel"];
+    // ADR-0057 item 1 (phase K4a, TASK-0183): the owned kernel of identity is in the class of the kernel. ADR-0295 (row
+    // P0.280): the shared values too.
+    private static readonly string[] Kernel = ["Design.Contracts", "Design.Core", "Design.Geometry.Manifold", "Design.Kernel", "Design.Values"];
 
     private static readonly string[] RenderSide = ["Client.Core", "Client.Vulkan"];
 

@@ -92,7 +92,8 @@ reference each other. A host that draws subscribes to `Design.Core` events and p
 each dependency rule.
 
 `Design.Kernel` is the owned kernel of identity (ADR-0057). It is on the design-truth side and
-references no project. `Design.Core` references it for the faces of a body (ADR-0058).
+references no project. `Design.Core` references `Design.Contracts`, `Design.Kernel`, `Design.Values` and the calculation
+blocks (ADR-0058, ADR-0295). `Design.Values` holds the values, the units and the verdicts that the calculation blocks share.
 
 The topology is the hybrid topology of ADR-0019 (TASK-0038, TASK-0054). `Design.Api.Http` is the
 surface library: a host mounts the HTTP and WebSocket surface on a document session that it owns. Two
@@ -184,7 +185,7 @@ Each rule here came from an error in an earlier session.
   `tail`.
 - Count warnings with a clean build: `dotnet build 3DEngine.sln --no-incremental`.
 - An absent tool gives an empty result, and an empty result is not evidence. Write a script in
-  Node.js. The computer of the owner has no Python.
+  Node.js.
 - When you change a gate, first inject a violation that no other rule permits and watch the gate
   fail. Then show what catches the violation after the change.
 - End each commit message with the trailer line `TASK-nnnn`. The write-set gate reads it. Put one

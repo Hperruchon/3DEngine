@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.647.
+Mis à jour le 25 décembre 2026, à la version v0.648.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -17,6 +17,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 | La charte, en une page | Validée le 22 décembre, dans le projet depuis le 23 : [la lire](charte.md) |
 | Les documents | Le ménage est fait : 698 anciens fichiers ont quitté le projet. Git les garde, et `docs/INDEX.md` dit comment les relire |
 | Les noms dans le code | Faits : chaque projet et chaque classe a un nom qui dit ce qu'il fait. Un contrôle refuse un ancien nom |
+| Les chiffres prudents | L'outil est prêt : il garde un minimum et un maximum, toujours arrondis du côté prudent. Aucun calcul de l'app ne l'utilise encore ; le premier sera celui des jeux (B1.2). Un contrôle refuse une commande dont le nom n'est pas dans le plan |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
 | Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir. Depuis le 25, aucune tâche et aucun contrôle qui n'est pas strictement nécessaire |

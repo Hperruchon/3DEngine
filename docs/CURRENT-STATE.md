@@ -1127,3 +1127,20 @@ use a value that this task chose, and their files say so. The planted error "old
 
 New tests: 0. The test list holds 4390 (2745 in `Design.Tests`). Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical,
 0 high, 0 medium and 2 low. Run 51720785837 of `42efd26c` on main passed.
+
+## v0.648 — The calculations share one project of values, and a gate holds the names of the register (P0.280, TASK-0655)
+
+The app looks and works as before, and the form of a saved file does not change (ADR-0295).
+
+- The new project `Design.Values` references no project and no package. `Design.Core` references it. No program uses its types yet: B1.2 and
+  B2.1 are the first rows that use them, and `unused-known-cases.txt` names these rows.
+- `LowHigh` holds a low side, a typical number, a high side and a state. Each operation moves a side that is not exact to the safe side.
+- `Units` holds the 50 units of the register and one exact change of unit. `DecimalText` keeps a number as the person typed it.
+- `Verdict` holds the four words of an answer, and `Verdicts.Worst` gives the word of a whole.
+- `RegistryNamesGateTests` refuses a command, a query or a code that did not exist at `d617d28f` and that `docs/design/registry.md` does not name.
+- The sentence of `CLAUDE.md` that said that the computer has no Python was false. It left. A script stays in Node.js.
+
+The test list holds 4457 (2812 in `Design.Tests`). Six planted faults of six made their test fail. A review by another agent calculated 600,000
+results of `LowHigh` and 150,014 changes of unit again with exact fractions and found no fault. It accepted ADR-0295. It found 3 medium and
+4 low findings. Five are corrected, and the task file gives the reason for the other two. Open entries: 4 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.
+These results are local, on Windows.

@@ -145,3 +145,9 @@ Client.Vulkan.GraphicsDevice.ValidationMessageCount
 Client.Vulkan.GraphicsDevice.ValidationMessages
 Client.Vulkan.OffscreenTarget
 Client.Vulkan.ShaderLibrary.Names
+Design.Values.DecimalText : used by row B2.1
+Design.Values.LowHigh : used by row B1.2
+Design.Values.Units : used by row B2.1
+Design.Values.ValueState : used by row B1.2
+Design.Values.Verdict : used by row B1.2
+Design.Values.Verdicts : used by row B1.2

@@ -7,7 +7,7 @@ date: 2026-12-23
 supersedes: []
 superseded-by: []
 amends: ['0058', '0118', '0126', '0157', '0207', '0208']
-amended-by: ['0289']
+amended-by: ['0289', '0295']
 affects:
   - docs/CHARTER.md
   - docs/limits.md
@@ -53,8 +53,7 @@ rounds of a part can meet in a square corner, with one radius for each step (que
    closes a loop is still refused. The calculation of motion is a separate thing, and it is our own. A general calculation of the
    loops of joints stays refused.
 6. **The references (amends ADR-0058 item 1).** Later, `Design.Core` can also reference the module of our own calculation, and that
-   module references no project. The dependency gate does not change now. The first package that adds the module changes the gate
-   in the same commit.
+   module references `Design.Values` only (ADR-0295 item 2). The first package that adds the module changes the gate in the same commit.
 7. **The rounds (amends ADR-0157 item 15).** The rounds of a part can meet in a square corner, with one radius for each step. We
    write this calculation ourselves. Several radii at the same corner, and rounds on a free form, stay refused. The same answer
    opens the chamfers of edges that meet. A corner that is not square needs a question to the owner first.
@@ -94,3 +93,4 @@ until a task can change that code (register entry R-0105).
 
 - 2026-12-23 · TASK-0638 · Accepted, from the answers of the owner of 2026-12-22 and 2026-12-23.
 - 2026-12-24 · TASK-0640 · ADR-0289 amends item 10: the owner gave the go, so the code of the app can start.
+- 2026-12-25 · TASK-0655 · ADR-0295 amends item 6: the module of our own calculation references `Design.Values`.
