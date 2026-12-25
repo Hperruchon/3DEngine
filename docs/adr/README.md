@@ -299,6 +299,7 @@ names. Do not read all of them.
 | [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
 | [0293](0293-the-old-documents-leave.md) | The old documents leave the repository, and git keeps them | Accepted | Process | — | — |
 | [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
+| [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
 
 ## Topics

@@ -7,7 +7,7 @@ namespace Engine.Api.Http;
 // function of a host that opens another file (item 4; since R14b the desktop opens it in a next session of the same
 // process, ADR-0061 item 9). A host
 // registers its own folder before AddEngineSurface; with none, the surface reads the
-// setting Engine:DocumentFolder, or takes the default.
+// setting Design:DocumentFolder, or takes the default.
 public sealed class DocumentFolder
 {
     public DocumentFolder(string path, Func<string, CancellationToken, Task<ErrorDetail?>>? reopen = null)

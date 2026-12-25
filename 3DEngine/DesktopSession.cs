@@ -15,7 +15,7 @@ namespace ThreeDEngine.Desktop;
 // The document file (ADR-0030, TASK-0092): the setting "file" (--file) names it, and the session opens it, or makes it
 // when it does not exist. With no file the session writes into the folder of unsaved documents
 // ("Desktop:UnsavedFolder") from its first command. A save and an open by name use the document folder
-// ("Desktop:DocumentFolder"). The store of the assets is the folder of the setting "Engine:AssetFolder", or the default.
+// ("Desktop:DocumentFolder"). The store of the assets is the folder of the setting "Design:AssetFolder", or the default.
 //
 // The desktop is a composition root, so it chooses the native backend here (ADR-0014 section 4). As each host does, it
 // stops when the native library does not load (TASK-0036).
@@ -54,7 +54,7 @@ internal sealed class DesktopSession : IDisposable
         if (BackendChoice.Native.Choose(out var reason) is not { } create)
             return (null, DesktopSurface.ExitBackendUnavailable, $"{DiagnosticCodes.GeomBackendInit}: {reason}");
 
-        var assets = new AssetStore(configuration["Engine:AssetFolder"] is { Length: > 0 } folder ? folder : AssetStore.Default);
+        var assets = new AssetStore(EngineSurface.FolderSetting(configuration, "AssetFolder") ?? AssetStore.Default);
         var unsavedFolder = configuration[DesktopSurface.UnsavedFolderSetting] is { Length: > 0 } unsaved ? unsaved : DocumentFile.DefaultUnsavedFolder;
         // ADR-0102 item 6 (Q2 A, TASK-0316): the recent projects of this desktop.
         var recent = new RecentProjects(configuration[DesktopSurface.RecentFileSetting] is { Length: > 0 } list ? list : RecentProjects.Beside(unsavedFolder));

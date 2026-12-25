@@ -11,7 +11,7 @@ call the same scripts, so the two recipes cannot differ (TASK-0049).
 | `manifold-ref.txt` | The pin: the Manifold reference and the package version. A push that changes it starts the workflow. |
 | `build.sh` | Builds, stages and checks the libraries on Linux and macOS. |
 | `build.ps1` | Builds and stages the libraries on Windows. |
-| `Engine.Geometry.Manifold.Native.csproj` | Packs the libraries of each platform into one NuGet package. |
+| `Design.Geometry.Manifold.Native.csproj` | Packs the libraries of each platform into one NuGet package. |
 
 ## Two kinds of build
 

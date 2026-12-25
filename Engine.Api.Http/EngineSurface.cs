@@ -36,6 +36,11 @@ public static class EngineSurface
     // stop also waits for a command that still runs (DocumentSession.Close, TASK-0079).
     public static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(2);
 
+    // The folder that the setting "Design:<name>" gives, or null. Row P0.286 (ADR-0294 item 4): until this row the group of the
+    // settings had the name "Engine", and an old settings file of a person can hold it. The new key wins.
+    public static string? FolderSetting(IConfiguration configuration, string name)
+        => new[] { "Design", "Engine" }.Select(group => configuration[$"{group}:{name}"]).FirstOrDefault(folder => folder is { Length: > 0 });
+
     // Before the build. The host composes its session in the given function, and
     // the surface serves it. The function runs one time, when the first service
     // asks for the session.
@@ -80,11 +85,11 @@ public static class EngineSurface
 
         // ADR-0030 item 2: a host that registered its own folder keeps it.
         builder.Services.TryAddSingleton(services => new DocumentFolder(
-            services.GetRequiredService<IConfiguration>()["Engine:DocumentFolder"] is { Length: > 0 } folder ? folder : DocumentFolder.Default));
+            FolderSetting(services.GetRequiredService<IConfiguration>(), "DocumentFolder") ?? DocumentFolder.Default));
         // ADR-0044 item 4: the store of the assets of the account, or the folder of the setting
-        // Engine:AssetFolder. A host registers its own store before AddEngineSurface.
+        // Design:AssetFolder. A host registers its own store before AddEngineSurface.
         builder.Services.TryAddSingleton(services => new Engine.Core.Assets.AssetStore(
-            services.GetRequiredService<IConfiguration>()["Engine:AssetFolder"] is { Length: > 0 } assets ? assets : Engine.Core.Assets.AssetStore.Default));
+            FolderSetting(services.GetRequiredService<IConfiguration>(), "AssetFolder") ?? Engine.Core.Assets.AssetStore.Default));
 
         // The Host header must name a loopback host. Without this filter a page
         // that resolves a name to 127.0.0.1 can post a command from a browser. The

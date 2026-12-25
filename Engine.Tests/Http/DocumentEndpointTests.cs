@@ -10,6 +10,7 @@ using Engine.Core.Hosting;
 using Engine.Core.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Engine.Tests.Http;
@@ -303,15 +304,35 @@ public sealed class DocumentEndpointTests : IDisposable
         Assert.Equal(DiagnosticCodes.ApiNotSupported, body.GetProperty("error").GetProperty("code").GetString());
     }
 
+    // Row P0.286 (ADR-0294 item 4): a settings file of before the new names holds the group "Engine". A host still reads it, and the
+    // new key wins.
+    [Fact]
+    public void An_Old_Settings_File_Still_Gives_The_Folders()
+    {
+        Directory.CreateDirectory(_folder);
+        IConfiguration Settings(string text)
+        {
+            var file = Path.Combine(_folder, "settings.json");
+            File.WriteAllText(file, text);
+            return new ConfigurationBuilder().AddJsonFile(file).Build();
+        }
+
+        var old = Settings("""{ "Engine": { "AssetFolder": "C:/old/assets", "DocumentFolder": "C:/old/documents" } }""");
+        Assert.Equal(("C:/old/assets", "C:/old/documents"), (EngineSurface.FolderSetting(old, "AssetFolder"), EngineSurface.FolderSetting(old, "DocumentFolder")));
+        var both = Settings("""{ "Engine": { "AssetFolder": "C:/old/assets" }, "Design": { "AssetFolder": "C:/new/assets" } }""");
+        Assert.Equal("C:/new/assets", EngineSurface.FolderSetting(both, "AssetFolder"));
+        Assert.Null(EngineSurface.FolderSetting(both, "DocumentFolder"));
+    }
+
     // ADR-0030 item 2: a host with no folder of its own, as engine-api-http, reads the
-    // setting Engine:DocumentFolder and cannot start itself again.
+    // setting Design:DocumentFolder and cannot start itself again.
     [Fact]
     public async Task A_Surface_With_No_Folder_Of_Its_Own_Reads_The_Setting_And_Refuses_An_Open()
     {
         var host = new EngineHost(new InProcessMeshBackend(), new DocumentFileOptions(null, Path.Combine(_folder, "unsaved")));
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
-        builder.Configuration["Engine:DocumentFolder"] = Documents;
+        builder.Configuration["Design:DocumentFolder"] = Documents;
         builder.AddEngineSurface(_ => host);
         await using var app = builder.Build();
         app.MapEngineSurface();

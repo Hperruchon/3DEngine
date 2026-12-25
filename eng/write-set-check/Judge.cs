@@ -71,15 +71,6 @@ public sealed class Judge
         _git = git;
     }
 
-    // The project file of each test project; MSBuild reads the case of a path as
-    // the file system does.
-    private static readonly HashSet<string> TestProjectFiles = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Engine.Tests/Engine.Tests.csproj",
-        "3DEngine.Tests/3DEngine.Tests.csproj",
-        "3DEngine.ImageTests/3DEngine.ImageTests.csproj",
-    };
-
     // A file under Engine.Tests/Governance/, or a test class whose name ends in
     // GateTests, or the shared helpers of the gates. Also each file that can turn
     // a gate off without a change to a gate: the project file of each test
@@ -93,10 +84,10 @@ public sealed class Judge
     // input of a build (IsBuildInput).
     public static bool IsGateFile(string file)
     {
-        return file.StartsWith("Engine.Tests/Governance/", StringComparison.Ordinal)
-            || (file.StartsWith("Engine.Tests/", StringComparison.Ordinal) && file.EndsWith("GateTests.cs", StringComparison.Ordinal))
-            || file.StartsWith("Engine.Tests/Diagnostics/", StringComparison.Ordinal)
-            || TestProjectFiles.Contains(file)
+        return ProjectNames.IsUnder(file, ProjectNames.GateProjects, "Governance/")
+            || (ProjectNames.IsUnder(file, ProjectNames.GateProjects) && file.EndsWith("GateTests.cs", StringComparison.Ordinal))
+            || ProjectNames.IsUnder(file, ProjectNames.GateProjects, "Diagnostics/")
+            || ProjectNames.TestProjectFiles.Contains(file)
             || IsBuildInput(file)
             || file == "eng/write-set-cutoff.txt"
             || file == "eng/count-tests.js"
@@ -147,8 +138,8 @@ public sealed class Judge
     public static bool IsGateProgramSource(string file)
         => file.StartsWith("eng/repo-gates/", StringComparison.Ordinal)
         || file.StartsWith("eng/write-set-check/", StringComparison.Ordinal)
-        || file.StartsWith("Engine.Tests/Governance/", StringComparison.Ordinal)
-        || file.StartsWith("Engine.Tests/Diagnostics/", StringComparison.Ordinal)
+        || ProjectNames.IsUnder(file, ProjectNames.GateProjects, "Governance/")
+        || ProjectNames.IsUnder(file, ProjectNames.GateProjects, "Diagnostics/")
         || IsBuildInput(file);
 
     // The full path of git from the folders of PATH, never from the judged
@@ -373,7 +364,7 @@ public sealed class Judge
         // ADR in the same commit. Until TASK-0057 a job of the workflow checked a
         // range of commits, so one ADR change in a push let each contract change
         // pass (finding T26).
-        if (set.Any(f => f.StartsWith("Engine.Contracts/", StringComparison.Ordinal))
+        if (set.Any(f => ProjectNames.IsUnder(f, ProjectNames.ContractsProjects))
             && !set.Any(f => f.StartsWith("docs/adr/", StringComparison.Ordinal)))
         {
             problems.Add("The change modifies Engine.Contracts/ and no file under docs/adr/. A change to the public "
@@ -440,7 +431,7 @@ public sealed class Judge
     // the commit, or in the index before a commit. A deleted file holds nothing.
     private IEnumerable<string> RedirectingTestFiles(string? commit, HashSet<string> changed)
     {
-        foreach (var file in changed.Where(f => f.StartsWith("Engine.Tests/", StringComparison.Ordinal)).OrderBy(f => f, StringComparer.Ordinal))
+        foreach (var file in changed.Where(f => ProjectNames.IsUnder(f, ProjectNames.GateProjects)).OrderBy(f => f, StringComparer.Ordinal))
         {
             var (read, text) = ReadFile(commit, file);
             if (!read)

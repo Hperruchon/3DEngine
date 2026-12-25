@@ -13,7 +13,7 @@ on:
     paths:
       - eng/cimgui-native/cimgui-ref.txt
       - eng/cimgui-native/build-android.sh
-      - eng/cimgui-native/Engine.Native.DearImGui.csproj
+      - eng/cimgui-native/Client.Native.DearImGui.csproj
       - .github/workflows/build-cimgui-native.yml
   workflow_dispatch:
 
@@ -130,7 +130,7 @@ jobs:
           VERSION: ${{ needs.pin.outputs.package_version }}
           CIMGUI_COMMIT: ${{ needs.pin.outputs.cimgui_commit }}
         run: >
-          dotnet pack eng/cimgui-native/Engine.Native.DearImGui.csproj
+          dotnet pack eng/cimgui-native/Client.Native.DearImGui.csproj
           -c Release
           "-p:Version=$VERSION"
           -p:RepositoryType=git
@@ -143,7 +143,7 @@ jobs:
       - name: Upload nupkg
         uses: actions/upload-artifact@v4
         with:
-          name: Engine.Native.DearImGui.${{ needs.pin.outputs.package_version }}
+          name: Client.Native.DearImGui.${{ needs.pin.outputs.package_version }}
           path: nupkg/*.nupkg
           if-no-files-found: error
 

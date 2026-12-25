@@ -10,4 +10,4 @@
 # package_version must be new for each build, because each computer keeps an extracted package in its NuGet cache.
 cimgui_ref=1.91.6dock
 cimgui_commit=970c614802935f51f451aa21ae06e838bdcf9349
-package_version=1.91.6.1
+package_version=1.91.6.2
