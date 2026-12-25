@@ -1,0 +1,45 @@
+{
+  "case": "GND-22",
+  "title": "Thin block against a thin wall",
+  "source": "sol-chocs-marche, case K22; 6.4",
+  "rows": ["S7.8"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "wall", "value": "200 x 200 x 1 mm, fixed. Its near side is at x = 0" },
+    { "name": "block", "value": "20 x 20 x 1.2 mm, solid, 0.01 kg. It moves along x, its thin direction, to the middle of the wall" },
+    { "name": "speed", "value": 4.4294, "unit": "m/s" },
+    { "name": "gravity", "value": "none" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "step", "value": 1, "unit": "ms" },
+    {
+      "name": "start places",
+      "value": "1,000. x' = 48271 * x modulo 2147483647, u = x' / 2147483647, start with x = 271828. The front side of the block starts at -(10 + 4.4294 u) mm. One u for each start"
+    }
+  ],
+  "answers": [
+    {
+      "name": "blocks that stop at the wall",
+      "unit": "1",
+      "value": 1000,
+      "tolerance": 0,
+      "sheet": "1,000",
+      "how": "each block touches the wall between 2.25 and 3.26 ms"
+    },
+    {
+      "name": "largest depth of the block in the wall",
+      "unit": "mm",
+      "atMost": 0.0001,
+      "added": true,
+      "how": "the limit of a closed contact, 1e-7 m (6.3)"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The contact is tested only at the end of a step.", "name": "blocks that stop at the wall", "value": 493, "unit": "1" }
+  ],
+  "readings": [
+    "A step moves the block by 4.4294 mm. The block and the wall together are 2.2 mm thick. So the fault stops 49.7 % of the blocks, and 493 of these 1,000.",
+    "The first 20 starts are for the pipeline.",
+    "No program with contacts ran this case yet. The answer 1,000 is a rule."
+  ]
+}

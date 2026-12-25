@@ -1,0 +1,50 @@
+{
+  "case": "GND-34",
+  "title": "Motors off",
+  "source": "sol-chocs-marche, case K34; 6.2, \"bounded\"",
+  "rows": ["S7.2"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    {
+      "name": "pose",
+      "value": "the orders at 0.25 s: group A is on the floor, group B is 20 mm higher, and each foot is at the x of its hip. The robot is at rest"
+    },
+    { "name": "motors", "value": "off: no torque and no brake B" },
+    { "name": "dry friction of each joint", "value": "0.3 N.m for 10 s. Then 0.05 N.m until the trunk touches the floor" }
+  ],
+  "answers": [
+    {
+      "name": "0.3 N.m: move of the trunk in 10 s",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.001,
+      "sheet": "0",
+      "how": "the pose needs between 0.15 and 0.2 N.m in its joints"
+    },
+    {
+      "name": "0.05 N.m: the trunk touches the floor after",
+      "unit": "s",
+      "value": 0.198,
+      "tolerance": 0.01,
+      "sheet": "0.43",
+      "differs": true,
+      "how": "steps of 1, 0.5, 0.25 and 0.125 ms: 0.200, 0.199, 0.19875 and 0.19838"
+    },
+    { "name": "0.05 N.m: longest time before the trunk touches the floor", "unit": "s", "atMost": 1, "sheet": "1", "how": "the limit of the sheet" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The friction of the joint is a smoothed curve: 0.3 N.m x speed / 0.01 rad/s. The trunk goes down.",
+      "name": "0.3 N.m: move of the trunk in 10 s",
+      "value": 2.07,
+      "unit": "mm"
+    },
+    { "error": "Same, with 0.001 rad/s.", "name": "0.3 N.m: move of the trunk in 10 s", "value": 0.206, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet does not say the pose. With all six feet on the floor and a floor friction of 0.1 or more, 0.05 N.m holds this robot. The floor pushes the feet inward, and that helps the joints.",
+    "So the pose with three feet is a choice of this file. The time 0.43 s of the sheet is for another pose or another leg.",
+    "The row S7.2 has no ball shape yet. The foot can be a point with radius 0 for the answer 0.3 N.m. Put the time of 0.05 N.m after S7.3."
+  ]
+}

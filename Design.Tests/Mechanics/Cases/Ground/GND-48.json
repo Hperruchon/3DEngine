@@ -1,0 +1,44 @@
+{
+  "case": "GND-48",
+  "title": "Same bytes for each size of slice",
+  "source": "sol-chocs-marche, case K48; 5; 6.8",
+  "rows": ["S7.10", "S7.12"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance. Nobody has run the slices and the workers: no code exists",
+  "given": [
+    { "name": "run A", "value": "the walk of GND-27, 1 s, 1,000 steps of 1 ms" },
+    { "name": "slices of run A", "value": "1 slice of 1,000 steps, 4 slices of 250, and 40 slices of 25" },
+    { "name": "run B", "value": "the first 60 throws of GND-23" },
+    { "name": "workers of run B", "value": "1, then 8" },
+    { "name": "time of a step", "value": "the number of the step multiplied by the step" }
+  ],
+  "answers": [
+    {
+      "name": "run A: the results of 1, 4 and 40 slices",
+      "property": "the same bytes",
+      "how": "the state holds the places, the speeds, the closed contacts, the loaded points and the last impulses"
+    },
+    {
+      "name": "run B: the results of 1 and 8 workers",
+      "property": "the same bytes, in the order of the run numbers",
+      "how": "each run is serial, and no sum depends on the order"
+    },
+    { "name": "time after 1,000 steps", "unit": "s", "value": 1, "tolerance": 0, "added": true, "how": "1000 * 0.001" }
+  ],
+  "plantedErrors": [
+    { "error": "The time is a sum of steps.", "name": "time after 1,000 steps", "value": 1.0000000000000007, "unit": "s" },
+    {
+      "error": "The state of a slice does not hold the closed contacts.",
+      "name": "run A: the results of 1, 4 and 40 slices",
+      "property": "other bytes"
+    },
+    {
+      "error": "The results are stored in the order in which the workers end.",
+      "name": "run B: the results of 1 and 8 workers",
+      "property": "another order"
+    }
+  ],
+  "readings": [
+    "The right bytes are in no file. The first correct run gives the hash.",
+    "The walk of GND-27 comes with S7.14. Before it, S7.10 can use the first 40 throws of GND-23 as run A, with the same sizes of slice."
+  ]
+}

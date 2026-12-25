@@ -1,0 +1,65 @@
+{
+  "case": "GND-20",
+  "title": "Random shocks: no contact still closes",
+  "source": "sol-chocs-marche, case K20; 6.5, step 4",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "shocks", "value": "the 30,000 shocks of GND-19, with the same row of random numbers" },
+    {
+      "name": "row of random numbers",
+      "value": "x' = 48271 * x modulo 2147483647, and u = x' / 2147483647. Start with x = 1088497718. Each number below takes one new u, in the order of this list. The shocks follow each other in one row"
+    },
+    { "name": "shocks", "value": 30000, "unit": "1" },
+    { "name": "for each shock, first", "value": "bodies = 1 + whole part of 3 u, then contacts = 1 + whole part of 4 u" },
+    {
+      "name": "then for each body",
+      "value": "mass 0.1 / (0.01 + 0.99 u) kg. Three sizes x, y, z of 0.02 + 0.18 u m. Four numbers 2 u - 1: the quaternion w, x, y, z. Three speeds 4.43 (2 u - 1) m/s. Three turning speeds 20 (2 u - 1) rad/s"
+    },
+    {
+      "name": "body",
+      "value": "a solid block. The quaternion is divided by its length and turns the block to the world. If the sum of its four squares is below 0.01, it is 1, 0, 0, 0. All speeds are in world axes"
+    },
+    {
+      "name": "then for each contact, the bodies",
+      "value": "A = whole part of (bodies * u). j = whole part of (bodies * u). If j = A, the other body is the fixed floor. If not, it is j. The numbers start at 0"
+    },
+    {
+      "name": "then the normal",
+      "value": "three numbers 2 u - 1, divided by their length. If the sum of the squares is below 0.01, it is 0, 0, 1. It goes from the other body to A"
+    },
+    {
+      "name": "then the points",
+      "value": "three numbers 2 u - 1, each times the half size of A on that axis, turned as A: the arm from the mass centre of A. Then three numbers in the same way for the other body. The floor also takes its three numbers, and does not use them"
+    },
+    { "name": "then the surface", "value": "friction 1.5 u, then bounce 0.9 u" },
+    { "name": "gravity during a shock", "value": "none" }
+  ],
+  "answers": [
+    {
+      "name": "largest closing speed of a contact after a solved shock",
+      "unit": "m/s",
+      "atMost": 1e-7,
+      "sheet": "1e-7",
+      "how": "the program of this agent gives 1.3e-9"
+    },
+    {
+      "name": "solved shocks where a contact still closes faster than 1e-7 m/s",
+      "unit": "1",
+      "value": 0,
+      "tolerance": 0,
+      "sheet": "0",
+      "how": "step 4 solves one more time with no bounce"
+    },
+    { "name": "shocks with no solution", "unit": "1", "atMost": 10, "sheet": "10", "how": "see GND-19" }
+  ],
+  "plantedErrors": [
+    { "error": "No third solve.", "name": "solved shocks where a contact still closes faster than 1e-7 m/s", "value": 5489, "unit": "1" },
+    { "error": "No third solve.", "name": "largest closing speed of a contact after a solved shock", "value": 15.177861026, "unit": "m/s" }
+  ],
+  "readings": [
+    "The counts 6,317 and 7.9 m/s of the sheet are for a generator that was not kept. The counts of this file are for the generator of GND-19.",
+    "In the first 500 shocks, the fault leaves 99 shocks that still close, and the largest speed is 8.93976435726 m/s.",
+    "These numbers use the guard of the reading of GND-19."
+  ]
+}

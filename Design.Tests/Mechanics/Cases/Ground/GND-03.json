@@ -1,0 +1,35 @@
+{
+  "case": "GND-03",
+  "title": "High block: tips before it slips",
+  "source": "sol-chocs-marche, case K3; 6.8, 6.9",
+  "rows": ["S7.4"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "1 kg, 40 x 40 x 200 mm, solid, 200 mm high" },
+    { "name": "direction of the slope", "value": "along a side of the block" },
+    { "name": "friction", "value": 0.3, "unit": "1" }
+  ],
+  "answers": [
+    {
+      "name": "slope where it tips",
+      "unit": "degree",
+      "value": 11.309932474,
+      "tolerance": 0.05,
+      "sheet": "11.310",
+      "how": "angle whose tangent is 20 / 100"
+    },
+    {
+      "name": "slope where it would slip",
+      "unit": "degree",
+      "value": 16.699244234,
+      "tolerance": 0.05,
+      "sheet": "16.699",
+      "how": "angle whose tangent is 0.3"
+    },
+    { "name": "what comes first", "property": "it tips", "how": "11.31 is less than 16.70" }
+  ],
+  "plantedErrors": [
+    { "error": "The mass centre is 5 mm too low.", "name": "slope where it tips", "value": 11.8886580396, "unit": "degree" }
+  ]
+}

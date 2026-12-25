@@ -1,0 +1,38 @@
+{
+  "case": "GND-01",
+  "title": "Block held by friction",
+  "source": "sol-chocs-marche, case K1; 6.1, 6.3",
+  "rows": ["S7.2"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "0.1 kg, 40 x 40 x 20 mm, solid. A side of 40 x 40 mm lies on the slope" },
+    { "name": "slope", "value": 10, "unit": "degree" },
+    { "name": "direction of the slope", "value": "along a side of the block" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest" },
+    { "name": "time", "value": 10, "unit": "s" }
+  ],
+  "answers": [
+    {
+      "name": "move down the slope",
+      "unit": "mm",
+      "value": 0,
+      "tolerance": 0.001,
+      "sheet": "0",
+      "how": "tan 10 = 0.17633 is less than 0.3, so nothing moves"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Smoothed friction: below 1 mm/s the friction force is 0.3 N x speed / (1 mm/s).",
+      "name": "move down the slope",
+      "value": 5.87736322929,
+      "unit": "mm"
+    }
+  ],
+  "readings": [
+    "The sheet gives about 5.9 mm for the fault and no smoothing speed. A speed of 1 mm/s gives this number: tan 10 / 0.3 = 0.58776 mm/s during 10 s."
+  ]
+}

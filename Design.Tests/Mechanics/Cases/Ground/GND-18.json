@@ -1,0 +1,92 @@
+{
+  "case": "GND-18",
+  "title": "Walker with two legs",
+  "source": "sol-chocs-marche, case K18; 7",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    {
+      "name": "model",
+      "value": "two stiff legs of length 1 with no mass. A mass of 1 at the hip. A very small mass at each foot, which does not move the hip. Gravity 1. No motor"
+    },
+    { "name": "angles", "value": "a: angle of the leg on the floor from the normal of the slope. b: angle between the two legs. s: slope" },
+    { "name": "movement", "value": "a'' = sin(a - s) and b'' = a'' + a'^2 sin b - cos(a - s) sin b" },
+    {
+      "name": "contact of the other foot",
+      "value": "when b = 2 a and a is negative. The foot that passes the leg in the middle of the step does not touch"
+    },
+    { "name": "shock", "value": "the legs change their role: a = -a before, a' = a' before x cos(2 a), b = 2 a, b' = (1 - cos(2 a)) a'" },
+    { "name": "step that repeats", "value": "the state just after the shock is the same after each step" },
+    { "name": "largest factor", "value": "the largest size of the two eigenvalues of the change of (a, a') over one step" },
+    { "name": "slopes", "value": "0.009, 0.0150 and 0.0152 rad" }
+  ],
+  "answers": [
+    {
+      "name": "0.009: angle at the start of a step",
+      "unit": "rad",
+      "value": 0.200310900544,
+      "tolerance": 0.000001,
+      "sheet": "0.2003109",
+      "how": "the step that repeats, by Newton steps"
+    },
+    {
+      "name": "0.009: time of a step",
+      "unit": "1",
+      "value": 3.88246375285,
+      "tolerance": 0.000001,
+      "sheet": "3.8824638",
+      "how": "same; unit sqrt(length / gravity)"
+    },
+    {
+      "name": "0.009: turning speed at the start of a step",
+      "unit": "1",
+      "value": -0.199832473005,
+      "tolerance": 0.000001,
+      "sheet": "-0.1998325",
+      "how": "same"
+    },
+    {
+      "name": "0.009: largest factor",
+      "unit": "1",
+      "value": 0.5891131855,
+      "tolerance": 0.0001,
+      "sheet": "0.5890",
+      "differs": true,
+      "how": "the pair -0.1900998 +- 0.5575988 i"
+    },
+    {
+      "name": "0.0150: largest factor",
+      "unit": "1",
+      "value": 0.980464398,
+      "tolerance": 0.0001,
+      "sheet": "0.9809",
+      "differs": true,
+      "how": "below 1: a small push goes away"
+    },
+    {
+      "name": "0.0152: largest factor",
+      "unit": "1",
+      "value": 1.024126404,
+      "tolerance": 0.0001,
+      "sheet": "1.0246",
+      "differs": true,
+      "how": "above 1: the step does not come back"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The other foot starts with no speed after the shock.",
+      "name": "0.009: angle at the start of a step",
+      "value": 0.20075503414,
+      "unit": "rad"
+    },
+    { "error": "The other foot starts with no speed after the shock.", "name": "0.009: time of a step", "value": 3.96795885442, "unit": "1" }
+  ],
+  "readings": [
+    "Two steps repeat on this slope. This case is the slow one. The fast one has at 0.009 a time of 3.0961 and a largest factor of 4.004.",
+    "The factors differ from the sheet by 0.0001 to 0.0005. Two ways give the numbers of this file. The words \"below 1\" and \"above 1\" do not change.",
+    "The tolerance of the factor is 0.0001. The nearest distance to 1 is 0.0195.",
+    "A person must decide: the feet have almost no mass, so the mass ratio is above the 100 of the tested range (6.9). This case tests the equations, the instant and the shock. The solver with real bodies cannot reach 0.000001 here.",
+    "The sheet names no fault. The planted error is a choice of this file."
+  ]
+}

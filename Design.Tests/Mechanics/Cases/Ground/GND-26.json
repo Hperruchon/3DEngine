@@ -1,0 +1,46 @@
+{
+  "case": "GND-26",
+  "title": "Walk, legs with no mass, point feet",
+  "source": "sol-chocs-marche, case K26; 7",
+  "rows": ["S7.14"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    { "name": "mass", "value": "trunk 1.5 kg, legs 0 kg. The program of this agent uses 0.0001 kg for each leg" },
+    { "name": "foot", "value": "a point, radius 0. It is 80 mm below the hip in the middle of its step" },
+    { "name": "friction", "value": "0.5. Then the lower values of the answers" }
+  ],
+  "answers": [
+    { "name": "distance after 4 s", "unit": "mm", "value": 320, "tolerance": 0.05, "sheet": "320", "how": "8 * 40 mm; the program gives 320.00002" },
+    {
+      "name": "friction where a foot starts to slip",
+      "unit": "1",
+      "value": 0.0978593272171,
+      "tolerance": 0.000979,
+      "sheet": "0.0978593",
+      "how": "largest acceleration for gravity: 6 * 0.040 / (0.5^2 * 9.81)"
+    },
+    {
+      "name": "friction where a foot slips 0.5 mm in one step",
+      "unit": "1",
+      "value": 0.0767765657,
+      "tolerance": 0.000768,
+      "added": true,
+      "how": "the body follows the orders with an acceleration of at most friction x 9.81. The first step decides"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The mean acceleration of the first half is used: 3 S / T^2.",
+      "name": "friction where a foot starts to slip",
+      "value": 0.0489296636086,
+      "unit": "1"
+    },
+    { "error": "The step of 40 mm is counted one time for each full cycle of 1 s: 4 * 40.", "name": "distance after 4 s", "value": 160, "unit": "mm" }
+  ],
+  "readings": [
+    "A person must decide which number is the \"necessary friction\" of a walk. Section 3 permits a slip of 0.5 mm in a step: this gives 0.0768. The sheet and its card use 0.0979 and 0.10: the first slip.",
+    "This file has both numbers. The answers of GND-46 use the first slip, which is the safe side.",
+    "The sheet names no fault. The planted errors are choices of this file."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "case": "GND-07",
+  "title": "Ball thrown flat",
+  "source": "sol-chocs-marche, case K7; 6.6",
+  "rows": ["S7.2"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "ball", "value": "radius 20 mm, solid, 0.1 kg, inertia 2/5 m r^2" },
+    { "name": "start", "value": "it touches a flat floor, 1 m/s, no spin" },
+    { "name": "friction", "value": 0.2, "unit": "1" }
+  ],
+  "answers": [
+    { "name": "time until it rolls", "unit": "s", "value": 0.145623998835, "tolerance": 0.00001, "sheet": "0.145624", "how": "2 / (7 * 0.2 * 9.81)" },
+    {
+      "name": "speed when it rolls",
+      "unit": "m/s",
+      "value": 0.714285714286,
+      "tolerance": 0.00001,
+      "sheet": "0.714286",
+      "how": "5/7 of the start speed"
+    },
+    {
+      "name": "move after 0.5 s",
+      "unit": "mm",
+      "value": 377.946285548,
+      "tolerance": 0.01,
+      "sheet": "377.94629",
+      "how": "t - 0.2 * 9.81 t^2 / 2 + 5/7 (0.5 - t), with t the time until it rolls"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Inertia of a hollow ball, 2/3 m r^2.", "name": "move after 0.5 s", "value": 340.774719674, "unit": "mm" },
+    { "error": "The ball never rolls: the friction acts for the whole time.", "name": "move after 0.5 s", "value": 254.75, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet names no fault. The two planted errors are choices of this file. The numbers do not depend on the radius and the mass."
+  ]
+}

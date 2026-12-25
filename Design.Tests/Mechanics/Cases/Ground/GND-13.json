@@ -1,0 +1,31 @@
+{
+  "case": "GND-13",
+  "title": "Fall from 1 m",
+  "source": "sol-chocs-marche, case K13; 6.4",
+  "rows": ["S7.6"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "0.1 kg, 40 x 40 x 20 mm. Its lowest side is flat and 1 m over the floor" },
+    { "name": "start", "value": "at rest" },
+    { "name": "step", "value": 1, "unit": "ms" }
+  ],
+  "answers": [
+    { "name": "instant of the contact", "unit": "s", "value": 0.451523640986, "tolerance": 0.000001, "sheet": "0.451524", "how": "sqrt(2 / 9.81)" },
+    { "name": "speed at the contact", "unit": "m/s", "value": 4.42944691807, "tolerance": 0.00001, "sheet": "4.429447", "how": "sqrt(2 * 9.81)" },
+    { "name": "height after 451 full steps", "unit": "mm", "value": 2.318095, "tolerance": 0.001, "added": true, "how": "1000 - 4905 * 0.451^2" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the end speed moves the part: place = place + step x new speed.",
+      "name": "height after 451 full steps",
+      "value": 0.10594,
+      "unit": "mm"
+    },
+    { "error": "Only the end speed moves the part.", "name": "instant of the contact", "value": 0.451023892001, "unit": "s" }
+  ],
+  "readings": [
+    "The sheet gives an error of 4.4 mm for the fault. With a step of 1 ms the error is 2.2 mm. It is 4.4 mm with a step of 2 ms. This file uses 1 ms, the step of 6.3.",
+    "The sheet gives no tolerance. 0.000001 s is 1/500 of the error of the fault, which is 0.0005 s."
+  ]
+}

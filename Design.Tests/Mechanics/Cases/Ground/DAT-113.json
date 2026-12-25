@@ -1,0 +1,70 @@
+{
+  "case": "DAT-113",
+  "title": "PLA on steel: the condition decides",
+  "source": "faits-a-confirmer, case DAT-113; 3.1 rows 15 to 17; registry.md 11.3",
+  "rows": ["S7.5"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "PLA on steel, start of the slip", "value": "0.20 to 0.30, smooth steel, dry, 30 to 70 N. State: published" },
+    { "name": "PLA on PLA, start of the slip", "value": "0.12 to 0.38. State: published" },
+    { "name": "part", "value": "a block that lies flat on a slope. It does not tip. It pushes on the slope with 50 N, inside the condition of the value" },
+    { "name": "margin for good", "value": 1.2, "unit": "1" },
+    { "name": "slopes on steel", "value": "9, 10, 11 and 17 degrees" }
+  ],
+  "answers": [
+    {
+      "name": "PLA on steel: lowest slope where it can slip",
+      "unit": "degree",
+      "value": 11.309932474,
+      "tolerance": 0.0113,
+      "sheet": "11.31",
+      "how": "angle whose tangent is 0.20"
+    },
+    {
+      "name": "PLA on steel: slope where it slips for sure",
+      "unit": "degree",
+      "value": 16.699244234,
+      "tolerance": 0.0167,
+      "sheet": "16.70",
+      "how": "angle whose tangent is 0.30"
+    },
+    {
+      "name": "PLA on steel: good up to",
+      "unit": "degree",
+      "value": 9.46232220803,
+      "tolerance": 0.00946,
+      "sheet": "9.46",
+      "how": "angle whose tangent is 0.20 / 1.2"
+    },
+    {
+      "name": "PLA on PLA: good up to",
+      "unit": "degree",
+      "value": 5.7105931375,
+      "tolerance": 0.00571,
+      "sheet": "5.71",
+      "how": "angle whose tangent is 0.12 / 1.2"
+    },
+    { "name": "steel, 9 degrees: word", "verdict": "good", "how": "tan 9 = 0.1584, for at most 0.1667" },
+    { "name": "steel, 10 degrees: word", "verdict": "depends", "how": "tan 10 = 0.1763, between 0.1667 and 0.30" },
+    {
+      "name": "steel, 11 degrees: word",
+      "verdict": "depends",
+      "place": "the friction of the pair",
+      "how": "tan 11 = 0.1944, between 0.1667 and 0.30"
+    },
+    { "name": "steel, 17 degrees: word", "verdict": "refused", "how": "tan 17 = 0.3057, above 0.30" },
+    { "name": "painted steel, 9 degrees: word", "verdict": "not-verified", "how": "the condition of the value is smooth dry steel" },
+    { "name": "PLA on PLA, 5 degrees: word", "verdict": "good", "how": "tan 5 = 0.0875, for at most 0.10" },
+    { "name": "PLA on PLA, 6 degrees: word", "verdict": "depends", "how": "tan 6 = 0.1051, between 0.10 and 0.38" },
+    { "name": "foot with no material and no surface", "property": "friction 0 to 1.0, never the nearest pair", "how": "sol-chocs-marche, section 5" }
+  ],
+  "plantedErrors": [
+    { "error": "The margin of 1.2 is forgotten.", "name": "steel, 11 degrees: word", "verdict": "good" },
+    { "error": "The margin of 1.2 is forgotten.", "name": "PLA on steel: good up to", "value": 11.309932474, "unit": "degree" },
+    { "error": "The value of smooth steel is used for painted steel.", "name": "painted steel, 9 degrees: word", "verdict": "good" }
+  ],
+  "readings": [
+    "A person must decide: two sheets give two words for a pair with no value. This case says not-verified for painted steel. sol-chocs-marche, section 5, says friction 0 to 1.0, which gives depends.",
+    "The tolerance of each angle is 0.1 %. The slope 9 degrees is 0.46 degrees below its limit."
+  ]
+}

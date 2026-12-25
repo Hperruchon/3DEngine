@@ -1,0 +1,36 @@
+{
+  "case": "GND-31",
+  "title": "Mass centre too far forward",
+  "source": "sol-chocs-marche, case K31; 7",
+  "rows": ["S7.14"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance. The two words of the 22.0 mm and the 26 mm are those of the sheet. The second agent has another word for each one, and the notes say why",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    { "name": "mass", "value": "trunk 1.5 kg, legs 0 kg, as GND-26" },
+    { "name": "foot", "value": "a point, radius 0, as GND-26" },
+    { "name": "mass centre", "value": "moved forward in the trunk, 80 mm over the floor: 22.0 mm, then 26 mm" }
+  ],
+  "answers": [
+    {
+      "name": "limit before it tips",
+      "unit": "mm",
+      "value": 22.1712538226,
+      "tolerance": 0.01,
+      "sheet": "22.171",
+      "how": "50 - 20 - 80 * 0.0978593. 50: half width of the three feet at y 0. 20: half a step. 80 * 0.0978593: the stop at the end of the step"
+    },
+    { "name": "22.0 mm: word", "verdict": "depends", "sentence": "à la limite", "how": "0.17 mm before the limit" },
+    { "name": "26 mm: word", "verdict": "refused", "place": "the front feet", "how": "the mass leaves the support, and the robot starts to tip" }
+  ],
+  "plantedErrors": [
+    { "error": "The acceleration is not counted.", "name": "limit before it tips", "value": 30, "unit": "mm" },
+    { "error": "The acceleration is not counted.", "name": "26 mm: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The second agent writes \"good\" for 22.0 mm, because the margin of 0.17 mm is more than 10 times the error, and \"depends\" for 26 mm, because the robot does not fall. This file keeps the two words of the sheet: they say \"good\" less often.",
+    "A person must decide the word at 26 mm. The mass is outside the support for a short time at the end of each step. In the program the robot tilts by 0.091 degrees, the next feet land, and it walks 320.5 mm. It does not fall.",
+    "The word refused follows the text of section 7: \"when the mass leaves the support and it tips\".",
+    "The program walks with no belly contact also at 35 mm: the tilt is 1.1 degrees.",
+    "The tolerance 0.01 mm is below 1/10 of 0.17 mm."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "case": "GND-15",
+  "title": "Block that rocks",
+  "source": "sol-chocs-marche, case K15; 6.5",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "block", "value": "40 x 40 x 200 mm, 200 mm high, solid, 1 kg" },
+    {
+      "name": "start",
+      "value": "at rest, it stands on one lower edge, and it is tilted by 5.6549662370 degrees. This is half of the angle where it falls over"
+    },
+    { "name": "friction", "value": 0.6, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "step", "value": 1, "unit": "ms" }
+  ],
+  "answers": [
+    {
+      "name": "instant of the first flat contact",
+      "unit": "s",
+      "value": 0.15522497092,
+      "tolerance": 0.0001,
+      "sheet": "0.1552250",
+      "how": "solve a'' = -(3 * 9.81 / (4 R)) sin(11.3099325 degrees - a), with R = 101.980390 mm, until the tilt a is 0"
+    },
+    {
+      "name": "turning speed after the shock for the speed before",
+      "unit": "1",
+      "value": 0.942307692308,
+      "tolerance": 0.005,
+      "sheet": "0.942308",
+      "how": "1 - 3/2 sin^2(11.3099325 degrees) = 49/52"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The first corner is glued to the floor: the block stops flat.",
+      "name": "turning speed after the shock for the speed before",
+      "value": 0,
+      "unit": "1"
+    }
+  ],
+  "readings": [
+    "The sheet gives no block and no start angle. The ratio 0.942308 gives a block with a width of 1/5 of its height. The time then gives a start at half of the limit angle, and R = 102 mm.",
+    "So these inputs were found from the result. The two numbers prove the method, not the inputs.",
+    "The block does not slip: it needs a friction of 0.147 while it turns and 0.149 in the shock."
+  ]
+}

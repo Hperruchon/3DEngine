@@ -1,0 +1,37 @@
+{
+  "case": "GND-24",
+  "title": "Counts of runs",
+  "source": "sol-chocs-marche, case K24; 6.8",
+  "rows": ["S7.10"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "one-sided limit for 0 of n", "value": "1 - 0.05^(1/n), at 95 %. The n-th root comes from Newton steps on x^n = 0.05" },
+    { "name": "other counts", "value": "the limits of Wilson at 95 %, two-sided, z = 1.959964" },
+    { "name": "counts", "value": "0 of 60, 0 of 20, 0 of 100, and 97 of 100" }
+  ],
+  "answers": [
+    { "name": "0 of 60: highest true risk", "unit": "%", "value": 4.87029133101, "tolerance": 0.001, "sheet": "4.87", "how": "1 - 0.05^(1/60)" },
+    { "name": "0 of 20: highest true risk", "unit": "%", "value": 13.9108340668, "tolerance": 0.001, "sheet": "13.91", "how": "1 - 0.05^(1/20)" },
+    { "name": "0 of 100: highest true risk", "unit": "%", "value": 2.9513049607, "tolerance": 0.001, "sheet": "2.95", "how": "1 - 0.05^(1/100)" },
+    {
+      "name": "97 of 100: low end",
+      "unit": "%",
+      "value": 91.5480635101,
+      "tolerance": 0.001,
+      "sheet": "91.5",
+      "how": "(p + z^2/2n - z sqrt(p (1 - p)/n + z^2/4n^2)) / (1 + z^2/n), p = 0.97"
+    },
+    { "name": "97 of 100: high end", "unit": "%", "value": 98.9745476056, "tolerance": 0.001, "sheet": "99.0", "how": "same, with +" },
+    {
+      "name": "0 falls of 60 runs: word",
+      "verdict": "depends",
+      "how": "the 60 runs start only when a small change of the start changes the word (6.8)"
+    },
+    { "name": "60 falls of 60 runs: word", "verdict": "refused", "how": "6.8" }
+  ],
+  "plantedErrors": [
+    { "error": "60 runs with no fall give good.", "name": "0 falls of 60 runs: word", "verdict": "good" },
+    { "error": "The normal curve in place of Wilson.", "name": "97 of 100: high end", "value": 100.343448122, "unit": "%" },
+    { "error": "Wilson for 0 of n.", "name": "0 of 60: highest true risk", "value": 6.01718530342, "unit": "%" }
+  ]
+}

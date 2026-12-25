@@ -1,0 +1,66 @@
+{
+  "case": "GND-05",
+  "title": "Ball on a slope",
+  "source": "sol-chocs-marche, case K5; 6.6",
+  "rows": ["S7.3"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "ball", "value": "radius 20 mm, solid, 0.1 kg, inertia 2/5 m r^2" },
+    { "name": "slope", "value": 15, "unit": "degree" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest" },
+    { "name": "time", "value": 1, "unit": "s" },
+    { "name": "friction", "value": "two variants: 0.3 and 0.05" }
+  ],
+  "answers": [
+    {
+      "name": "0.3: move of the centre",
+      "unit": "mm",
+      "value": 906.791011591,
+      "tolerance": 0.01,
+      "sheet": "906.7910",
+      "how": "5/7 * 9.81 sin 15 / 2"
+    },
+    {
+      "name": "0.3: turning speed",
+      "unit": "rad/s",
+      "value": 90.6791011591,
+      "tolerance": 0.001,
+      "sheet": "90.6791",
+      "how": "5/7 * 9.81 sin 15 / 0.02. The top of the ball goes down the slope"
+    },
+    {
+      "name": "0.05: move of the centre",
+      "unit": "mm",
+      "value": 1032.61410733,
+      "tolerance": 0.01,
+      "sheet": "1032.6141",
+      "how": "9.81 (sin 15 - 0.05 cos 15) / 2"
+    },
+    {
+      "name": "0.05: turning speed",
+      "unit": "rad/s",
+      "value": 59.2233272243,
+      "tolerance": 0.001,
+      "sheet": "59.2233",
+      "how": "5/2 * 0.05 * 9.81 cos 15 / 0.02"
+    },
+    {
+      "name": "rolls with no slip from a friction of",
+      "unit": "1",
+      "value": 0.0765569121232,
+      "tolerance": 0.0000766,
+      "sheet": "0.07656",
+      "how": "2/7 tan 15"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "Inertia of a hollow ball, 2/3 m r^2.", "name": "0.3: move of the centre", "value": 761.704449737, "unit": "mm" },
+    { "error": "Inertia of a hollow ball, 2/3 m r^2.", "name": "0.05: turning speed", "value": 35.5339963346, "unit": "rad/s" },
+    { "error": "Wrong sign of the spin.", "name": "0.3: turning speed", "value": -90.6791011591, "unit": "rad/s" }
+  ],
+  "readings": [
+    "The tolerance 0.01 mm of the sheet is for the moves. The tolerance 0.001 rad/s is a choice: at radius 20 mm it is 0.02 mm/s."
+  ]
+}

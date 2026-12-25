@@ -1,0 +1,120 @@
+{
+  "case": "GND-44",
+  "title": "Lid that opens in a sudden stop",
+  "source": "sol-chocs-marche, case K44; objects.md 3.3, items 1 to 3 and 10; objects.md 3.7",
+  "rows": ["S7.9"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "lid", "value": "18.711 g, two side arms" },
+    { "name": "arm", "value": "55 mm long, 5.6 mm wide in the bend, 2.4 mm high" },
+    { "name": "bump", "value": "1.0 mm high, crest 0.4 mm, hook 2.0 mm, faces at 45 degrees" },
+    { "name": "spread of the print", "value": "length 0.37 mm, width 0.15 mm, height and bump 0.125 mm" },
+    { "name": "side play of the lid, both sides together", "value": "0.14 to 0.52 mm" },
+    { "name": "loss of two printed corners", "value": 0.12, "unit": "mm" },
+    { "name": "stiffness, filled", "value": "2360 to 2910 MPa" },
+    { "name": "stiffness, filling not known", "value": "893.24 to 2910 MPa" },
+    { "name": "friction", "value": "0.12 to 0.38" },
+    { "name": "Poisson number", "value": 0.43, "unit": "1" },
+    { "name": "highest bounce", "value": 0.9, "unit": "1" },
+    { "name": "way of the lid until it is free", "value": 4.8, "unit": "mm" },
+    { "name": "margin on the work", "value": 1.2, "unit": "1" },
+    { "name": "box", "value": "it lies flat, moves in the opening direction, and stops at once. Nothing is in front of the lid" },
+    {
+      "name": "low law",
+      "value": "one arm. K = k0 E b t^3 / (4 L^3), k0 = 1 / (1 + 5.6/55.37)^5, E low, b 2.275, t 5.45, L 55.37. T = 1.0 - 0.125 - 0.26 - 0.12. W = K T^2 / 2 x (1 + 0.12) / (1 - 0.12)"
+    },
+    {
+      "name": "high law",
+      "value": "two arms. K = E b t^3 / (4 L^3 (1 - 0.43^2)), E 2910, b 2.525, t 5.75, L 54.63. x = 1.0 + 0.125 - 0.07. W = K x^2 (1.38 / 0.62) + 2 x 0.38 K x (2.0 + 0.4) + 0.38 x weight x 4.8"
+    }
+  ],
+  "answers": [
+    { "name": "low overlap", "unit": "mm", "value": 0.495, "tolerance": 0.0025, "sheet": "0.495", "how": "1.0 - 0.125 - 0.26 - 0.12" },
+    { "name": "high overlap", "unit": "mm", "value": 1.055, "tolerance": 0.0053, "sheet": "1.055", "how": "1.0 + 0.125 - 0.07" },
+    {
+      "name": "filled: low work of the catch",
+      "unit": "mJ",
+      "value": 0.12328400775,
+      "tolerance": 0.000616,
+      "sheet": "0.1233",
+      "how": "low law, K 0.790662 N/mm"
+    },
+    {
+      "name": "high work of the catch",
+      "unit": "mJ",
+      "value": 11.9016163488,
+      "tolerance": 0.0595,
+      "sheet": "11.90",
+      "how": "high law, K 2.627807 N/mm"
+    },
+    {
+      "name": "filled: stays shut below",
+      "unit": "m/s",
+      "value": 0.0551538262358,
+      "tolerance": 0.000276,
+      "sheet": "0.0552",
+      "how": "sqrt(2 (W / 1.2) / m) / 1.9"
+    },
+    { "name": "filled: number on the card", "unit": "m/s", "value": 0.05, "tolerance": 0, "sheet": "0.05", "how": "rounded down to 0.01" },
+    { "name": "opens above", "unit": "m/s", "value": 1.12789707849, "tolerance": 0.00564, "sheet": "1.128", "how": "sqrt(2 W / m), no bounce" },
+    {
+      "name": "filling not known: low work of the catch",
+      "unit": "mJ",
+      "value": 0.0466619521536,
+      "tolerance": 0.000233,
+      "sheet": "0.0467",
+      "how": "low law, K 0.299259 N/mm"
+    },
+    {
+      "name": "filling not known: stays shut below",
+      "unit": "m/s",
+      "value": 0.033931552166,
+      "tolerance": 0.00017,
+      "sheet": "0.0339",
+      "how": "same as filled"
+    },
+    { "name": "filling not known: number on the card", "unit": "m/s", "value": 0.03, "tolerance": 0, "sheet": "0.03", "how": "rounded down to 0.01" },
+    {
+      "name": "filled, opening down: stays shut below",
+      "unit": "m/s",
+      "value": 0.0187528008611,
+      "tolerance": 0.000094,
+      "sheet": "0.0188",
+      "how": "W / 1.2 - weight x T in place of W / 1.2"
+    },
+    {
+      "name": "filled, opening down: number on the card",
+      "unit": "m/s",
+      "value": 0.01,
+      "tolerance": 0,
+      "sheet": "0.01",
+      "how": "rounded down to 0.01"
+    },
+    { "name": "filling not known, opening down", "property": "no speed is sure", "how": "W / 1.2 - weight x T = -0.05197 mJ, below 0" },
+    { "name": "filled, 0.05 m/s: word", "verdict": "good", "how": "below 0.0552" },
+    { "name": "filled, 0.08 m/s: word", "verdict": "depends", "how": "between 0.0552 and 1.128" },
+    { "name": "filled, 1.2 m/s: word", "verdict": "refused", "how": "above 1.128" }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Overlap 0.615 mm (the printed corners are forgotten) and two arms.",
+      "name": "filled: stays shut below",
+      "value": 0.0969082076441,
+      "unit": "m/s"
+    },
+    { "error": "Overlap 0.615 mm (the printed corners are forgotten) and two arms.", "name": "filled, 0.08 m/s: word", "verdict": "good" },
+    { "error": "The margin of 1.2 on the work is forgotten.", "name": "filled: stays shut below", "value": 0.0604179895241, "unit": "m/s" },
+    {
+      "error": "Overlap 0.615 mm and two arms, filling not known.",
+      "name": "filling not known: stays shut below",
+      "value": 0.0596195427845,
+      "unit": "m/s"
+    }
+  ],
+  "readings": [
+    "The tolerance 0.5 % is the one of the catch in objects.md 3.7.",
+    "The calculation is a formula of work. No program of contacts proves it yet.",
+    "The word for \"filled\" uses the side values of a full print. They already hold the margin of 1.2 on the work."
+  ]
+}

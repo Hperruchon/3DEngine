@@ -1,0 +1,40 @@
+{
+  "case": "GND-29",
+  "title": "Walk on a slippery floor",
+  "source": "sol-chocs-marche, case K29; 7",
+  "rows": ["S7.14"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "robot, orders and start", "value": "those of GND-27, with the changes below" },
+    { "name": "friction", "value": "0.09, 0.07, 0.06 and 0.05" }
+  ],
+  "answers": [
+    {
+      "name": "0.09: distance after 4 s",
+      "unit": "mm",
+      "value": 320.91,
+      "tolerance": 0.5,
+      "sheet": "321.1",
+      "how": "steps of 1, 0.5 and 0.25 ms: 320.970, 320.930 and 320.910"
+    },
+    { "name": "0.07: distance after 4 s", "unit": "mm", "value": 319.82, "tolerance": 0.5, "sheet": "319.7", "how": "319.899, 319.853 and 319.822" },
+    { "name": "0.06: distance after 4 s", "unit": "mm", "value": 317.68, "tolerance": 0.5, "sheet": "317.7", "how": "317.851, 317.745 and 317.684" },
+    { "name": "0.05: distance after 4 s", "unit": "mm", "value": 315.15, "tolerance": 0.5, "sheet": "315.3", "how": "315.346, 315.231 and 315.147" },
+    { "name": "0.09: longest path of slip of a foot", "unit": "mm", "value": 3.2, "tolerance": 0.4, "sheet": "3.3", "how": "0.25 ms" },
+    { "name": "0.07: longest path of slip of a foot", "unit": "mm", "value": 7.63, "tolerance": 0.8, "sheet": "7.0", "how": "0.25 ms" },
+    { "name": "0.05: longest path of slip of a foot", "unit": "mm", "value": 23.99, "tolerance": 2, "sheet": "23", "how": "0.25 ms" },
+    {
+      "name": "0.05, friction typed: word before the person accepts the gap",
+      "verdict": "depends",
+      "how": "the gap is 4.9 mm, and the robot does not fall"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The friction 0.5 is used.", "name": "0.05: distance after 4 s", "value": 320.72, "unit": "mm" },
+    { "error": "The friction 0.5 is used.", "name": "0.05: longest path of slip of a foot", "value": 2.625, "unit": "mm" }
+  ],
+  "readings": [
+    "The sheet asks for a new calculation at 0.5 and 0.25 ms. These are the new numbers. All four are within 0.2 mm of the sheet.",
+    "At 0.05 the number still falls by 0.08 mm from 0.5 to 0.25 ms. The tolerance holds this."
+  ]
+}

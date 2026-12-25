@@ -1,0 +1,46 @@
+{
+  "case": "GND-40",
+  "title": "Three turned cubes on a slope",
+  "source": "sol-chocs-marche, case K40; 6.6",
+  "rows": ["S7.7"],
+  "checked": "two agents calculated it apart, each one with its own programs, and their answers agree inside each tolerance.",
+  "given": [
+    { "name": "gravity", "value": 9.81, "unit": "m/s2" },
+    { "name": "cubes", "value": "three cubes of 40 mm, solid, 0.1 kg each, one on the other" },
+    { "name": "middle of each cube, along the slope and across it", "value": "(0, 0), (5, 3) and (-4, 6) mm, from the lowest cube up" },
+    { "name": "turn about the normal of the slope", "value": "0, 30 and -20 degrees" },
+    { "name": "slope", "value": "5 degrees, along x" },
+    { "name": "friction", "value": 0.3, "unit": "1" },
+    { "name": "bounce", "value": 0, "unit": "1" },
+    { "name": "start", "value": "at rest" },
+    { "name": "time", "value": 1, "unit": "s" }
+  ],
+  "answers": [
+    { "name": "move of each cube", "unit": "mm", "value": 0, "tolerance": 0.001, "sheet": "0", "how": "tan 5 = 0.0875 is less than 0.3" },
+    { "name": "force on the slope", "unit": "N", "value": 2.93180099648, "tolerance": 0.00294, "sheet": "2.93180", "how": "3 * 0.981 * cos 5" },
+    {
+      "name": "force between the first and the second cube",
+      "unit": "N",
+      "value": 1.95453399766,
+      "tolerance": 0.00196,
+      "sheet": "1.95453",
+      "how": "2 * 0.981 * cos 5"
+    },
+    {
+      "name": "force between the second and the third cube",
+      "unit": "N",
+      "value": 0.977266998828,
+      "tolerance": 0.000981,
+      "sheet": "0.97727",
+      "how": "1 * 0.981 * cos 5"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The slope is forgotten in the force.", "name": "force on the slope", "value": 2.943, "unit": "N" },
+    { "error": "A cube carries only itself.", "name": "force on the slope", "value": 0.977266998828, "unit": "N" }
+  ],
+  "readings": [
+    "The sheet gives the turns and no shifts. The shifts are a choice of this file. The mass of the upper cubes stays above the side that carries it.",
+    "The tolerance of the forces is 0.1 %, as in case 9."
+  ]
+}
