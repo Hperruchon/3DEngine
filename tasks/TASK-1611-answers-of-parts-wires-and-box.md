@@ -65,10 +65,11 @@ known formula can check needs one calculation only.
 - 2026-12-25: each file says how its answers were checked. The 24 networks of ELE-16 were solved again with a second program.
 - 2026-12-25: the four findings of the review are corrected.
 - 2026-12-25: main at v0.641 is merged.
+- 2026-12-25: the ledger entry v0.642, the roadmap, the index and the pages of the owner.
 
 ## Outcome
 
-Text for the ledger:
+See the ledger entry v0.642. The details:
 
 - `Engine.Tests/Electric/Cases/` has 43 files: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and `DAT-119`. They hold
   176 numbers, 72 words, 16 lists and properties, 24 networks with their lowest and highest voltage, and 56 planted errors. No code reads them yet.
