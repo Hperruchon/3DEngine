@@ -1,0 +1,50 @@
+{
+  "case": "ELE-26",
+  "title": "The motor current moves the minus of a signal",
+  "source": "electronique, case 26; 4.11",
+  "rows": ["S5.4", "S6.2"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "current in the shared minus wire", "value": 3, "unit": "A" },
+    { "name": "variant A", "value": "0.5 m of AWG 22, and a contact of 0.010 ohm" },
+    { "name": "variant B", "value": "1 m of AWG 28, and a contact of 0.010 ohm" },
+    { "name": "AWG 22", "value": 0.05315, "unit": "ohm/m" },
+    { "name": "AWG 28", "value": 0.2129, "unit": "ohm/m" },
+    { "name": "highest low level of the output", "value": 0.5, "unit": "V" },
+    { "name": "highest voltage that the input reads as low", "value": 0.8, "unit": "V" }
+  ],
+  "answers": [
+    {
+      "name": "variant A: rise of the minus",
+      "unit": "V",
+      "value": 0.109725,
+      "tolerance": 1.1e-10,
+      "sheet": "0.110",
+      "how": "3 * (0.5*0.053150 + 0.010) = 3 * 0.036575"
+    },
+    {
+      "name": "variant A: low level at the input",
+      "unit": "V",
+      "value": 0.609725,
+      "tolerance": 6.1e-10,
+      "sheet": "0.610",
+      "how": "0.5 + 0.109725"
+    },
+    { "name": "variant A: word of the low-level test", "verdict": "good", "how": "0.610 <= 0.8" },
+    {
+      "name": "variant B: rise of the minus",
+      "unit": "V",
+      "value": 0.6687,
+      "tolerance": 6.69e-10,
+      "sheet": "0.669",
+      "how": "3 * (1*0.2129 + 0.010) = 3 * 0.2229"
+    },
+    { "name": "variant B: low level at the input", "unit": "V", "value": 1.1687, "tolerance": 1.17e-9, "sheet": "1.169", "how": "0.5 + 0.6687" },
+    { "name": "variant B: word", "verdict": "refused", "place": "the signal wire", "how": "1.169 > 0.8" }
+  ],
+  "plantedErrors": [
+    { "error": "The minus is 0 V everywhere.", "name": "variant B: low level at the input", "unit": "V", "value": 0.5 },
+    { "error": "The minus is 0 V everywhere.", "name": "variant B: word", "verdict": "good" }
+  ],
+  "readings": ["The case gives no high level. So the second test of 4.11, highOutMin - rise >= highInMin, has no number here. The word of variant A is for the first test only, and not for the signal."]
+}

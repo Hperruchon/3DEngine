@@ -1,0 +1,77 @@
+{
+  "case": "ELE-23",
+  "title": "One wire of AWG 28 in still air",
+  "source": "electronique, case 23; 4.8",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    {
+      "name": "formula",
+      "value": "4.8: for each metre and for each wire, P = I*I*R. N wires together have the diameter N-factor * D. rise = P*(N/(pi*Db*h) + inside), and R grows with the heat"
+    },
+    { "name": "AWG 28", "value": "0.2129 ohm/m, outside 1.2 mm, stranded conductor 0.38 mm" },
+    { "name": "wires together", "value": 1 },
+    { "name": "air", "value": 25, "unit": "C" },
+    { "name": "current", "value": "two variants: 3 A and 1 A" },
+    {
+      "name": "correlation",
+      "value": "Nu = 1.02*Ra^0.148 for a level cylinder in still air, with air at the mean of the two temperatures, Pr = 0.71, and radiation with an emissivity of 0.9. Balance for each metre: I*I*R*(1 + 0.00393*(T - 20)) = (Nu*k/D + 0.9*5.670e-8*(Ts^2 + Ta^2)*(Ts + Ta))*pi*D*(Ts - Ta), in kelvin. T = Ts + the drop in the insulation at 0.2 W/m.K"
+    },
+    { "name": "plastic that the wire touches", "value": "PLA: 54 C for good, 57 C for refused" }
+  ],
+  "answers": [
+    {
+      "name": "3 A: low temperature",
+      "unit": "C",
+      "value": 34.2430184157,
+      "tolerance": 0.0924,
+      "sheet": "34.2",
+      "how": "Bundle 1.2 mm. Strongest: h = 0.0416/0.0012 + 23.4 = 58.0667, 1/(pi*0.0012*h) = 4.56817 K.m/W. Weakest: h = 0.0182/0.0012 + 4.0 = 19.1667, 1/(pi*0.0012*h) = 13.83956, insulation (D/d - 1)/(2*pi*0.16) = 2.1465, together 15.98606 K.m/W. A = 1.9161 W/m * 4.56817 K.m/W = 8.75307. rise = A*1.01965/(1 - 0.00393*A) = 9.243 K, + 25"
+    },
+    {
+      "name": "3 A: high temperature",
+      "unit": "C",
+      "value": 60.507105726,
+      "tolerance": 0.355,
+      "sheet": "60.5",
+      "how": "A = 1.9161 W/m * 15.98606 K.m/W = 30.63089. rise = A*1.01965/(1 - 0.00393*A) = 35.5071 K, + 25"
+    },
+    { "name": "3 A: word", "verdict": "depends", "how": "The low side, 34.2 C, passes. The high side, 60.5 C, is above 54 C." },
+    {
+      "name": "3 A: published correlation, surface of the wire",
+      "unit": "C",
+      "value": 42.3788366198,
+      "tolerance": 0.521,
+      "sheet": "42.3",
+      "how": "Ts = 42.38: Ra = 2.56, Nu = 1.172, 26.14 + 5.90 = 32.04 W/m2.K, 32.04*pi*0.0012*17.38 = 2.099 W/m = 9*0.2129*1.0955"
+    },
+    {
+      "name": "3 A: correlation inside the range",
+      "property": "low temperature < correlation < high temperature",
+      "how": "The surface has 42.4 C and the conductor 44.3 C. Both are inside."
+    },
+    {
+      "name": "1 A: low temperature",
+      "unit": "C",
+      "value": 25.9954785323,
+      "tolerance": 0.00995,
+      "sheet": "26.0",
+      "how": "Bundle 1.2 mm. Strongest: h = 0.0416/0.0012 + 23.4 = 58.0667, 1/(pi*0.0012*h) = 4.56817 K.m/W. Weakest: h = 0.0182/0.0012 + 4.0 = 19.1667, 1/(pi*0.0012*h) = 13.83956, insulation (D/d - 1)/(2*pi*0.16) = 2.1465, together 15.98606 K.m/W. A = 0.2129 W/m * 4.56817 K.m/W = 0.97256. rise = A*1.01965/(1 - 0.00393*A) = 0.9955 K, + 25"
+    },
+    {
+      "name": "1 A: high temperature",
+      "unit": "C",
+      "value": 28.5173554924,
+      "tolerance": 0.0352,
+      "sheet": "28.5",
+      "how": "A = 0.2129 W/m * 15.98606 K.m/W = 3.40343. rise = A*1.01965/(1 - 0.00393*A) = 3.5174 K, + 25"
+    },
+    { "name": "1 A: word", "verdict": "good", "how": "28.5 C is below 54 C." }
+  ],
+  "plantedErrors": [
+    { "error": "Only the strongest cooling is used: 34.2 C.", "name": "3 A: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet does not give the emissivity or the values of the air for its correlation. With an emissivity of 0.9 and the values of dry air, the surface has the four numbers of the sheet within 1 % of the rise. The tolerance is 3 % of the rise. This number is a check from outside: the app never holds it."
+  ]
+}

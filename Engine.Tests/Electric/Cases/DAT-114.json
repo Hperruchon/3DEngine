@@ -1,0 +1,34 @@
+{
+  "case": "DAT-114",
+  "title": "The name of the fuse decides",
+  "source": "faits-a-confirmer, case DAT-114; 3.1 rows 33 and 35; 3.2 F",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "fuse", "value": 5, "unit": "A" },
+    { "name": "current for a long time", "value": 6.75, "unit": "A" },
+    { "name": "ATOF at 135 %", "value": "shortest 0.75 s, longest 600 s" },
+    { "name": "fuse with no maker name at 135 %", "value": "longest 1,800 s" },
+    { "name": "time that the wire supports at 6.75 A", "value": "two variants: 900 s and 0.5 s" }
+  ],
+  "answers": [
+    { "name": "current for the rating", "unit": "%", "value": 135, "tolerance": 1.35e-7, "sheet": "135", "how": "6.75/5 * 100" },
+    { "name": "longest time, ATOF", "unit": "s", "value": 600, "tolerance": 6e-7, "sheet": "600", "how": "row 135 %" },
+    { "name": "longest time, no maker name", "unit": "s", "value": 1800, "tolerance": 0.0000018, "sheet": "1,800", "how": "row 35 of the table" },
+    { "name": "wire of 900 s, ATOF: word", "verdict": "good", "how": "900 s is longer than 600 s." },
+    {
+      "name": "wire of 900 s, no maker name: word",
+      "verdict": "depends",
+      "place": "the fuse",
+      "how": "The ATOF passes (600 s) and the other model does not (1,800 s). The answer names the fuse."
+    },
+    { "name": "wire of 0.5 s, ATOF: word", "verdict": "refused", "how": "The wire burns before the shortest time, 0.75 s." },
+    { "name": "wire of 0.5 s, no maker name: word", "verdict": "refused", "how": "The same." }
+  ],
+  "plantedErrors": [
+    { "error": "A fuse with no maker name gets the times of the ATOF.", "name": "wire of 900 s, no maker name: word", "verdict": "good" }
+  ],
+  "readings": [
+    "A wire that supports from 0.75 s to 600 s at 135 % with an ATOF has no case. Test 4 of electronique 4.7 says \"refused\" there, because the straight line at the row itself is 600 s. ELE-20 agrees with this: its 5 A fuse is refused although the wire supports more than the shortest time."
+  ]
+}

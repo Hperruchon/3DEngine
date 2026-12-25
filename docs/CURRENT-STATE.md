@@ -20144,3 +20144,25 @@ name. This is corrected, and the review accepts ADR-0292. One low finding stays:
 
 New tests: 49. The test list holds 4376 (2731 in `Engine.Tests`). Each planted fault of the row made the gate fail. Open entries: 3 of 15.
 New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low. Run 51686681385 of `c3914885` on main passed.
+
+## v0.642 — The expected answers of the electric calculation exist before its code (S5.0, TASK-1611)
+
+`Engine.Tests/Electric/Cases/` holds 43 files for the rows S5.2 to S5.16: `ELE-01` to `ELE-35`, `ELE-45` to `ELE-49`, `DAT-114`, `DAT-115` and
+`DAT-119`. They hold 176 numbers, 72 words, 16 lists and properties, 24 networks and 56 planted errors, each answer with its formula.
+Their programmer must not change them. No program of the app changes, and no test reads these files yet.
+
+- Two sets of numbers agree for 152 numbers: the number of the sheet, and the calculation of this task with its own programs. In four of them
+  the last digit of the sheet is different, and no word changes: ELE-23, two in ELE-24, and ELE-31.
+- One set exists for 24 numbers that the sheet does not give, and for the 24 networks of ELE-16. The owner decided on 2026-12-25 that a case
+  that a known formula can check needs one calculation. For ELE-16, the sign rule and a search of all choices agree.
+- The sign rule needs a limit for a current of zero. Without it, up to 5 % of the networks of one kind do not settle.
+- The crossed cable of the sheet gives -6 V only when plus and minus are at the two ends of the plug. The STS3215 has another order, so there
+  the minus wire is absent. Both are refused.
+
+Three things have no case: the absent fuse of section 1.2 of the sheet, a wire with an ATOF fuse at 135 %, and the number of ELE-46, which the
+first correct run gives.
+
+A review by another agent found no wrong number, 2 medium and 2 low findings. All four are corrected.
+
+New tests: 0. The test list holds 4376 (2731 in `Engine.Tests`). Open entries: 3 of 15. New diagnostic codes: 0. Open findings: 0 critical,
+0 high, 0 medium and 2 low. Run 51704032180 of `e4ded768` on main waits for a machine.

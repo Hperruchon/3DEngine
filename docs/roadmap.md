@@ -868,6 +868,7 @@ sufficient. An idea of an agent stays one line until the owner agrees.
 - B3.0 — The expected answers of the rounds and the chamfers. v0.638, TASK-0650.
 - B4.0 — The expected answers of a hollow part. v0.639, TASK-0651.
 - B6.0 — The expected answers of "Répéter" and "Miroir" exist before their code. v0.640, TASK-1201.
+- S5.0 — The expected answers of parts, wires and box exist before their code. v0.642, TASK-1611.
 - P0.284 — A gate finds the code and the documents that nobody uses. v0.641, TASK-0648, ADR-0292.
 - Review — The codebase review of 2026-11-14 (c). v0.351, TASK-0366.
 - P0.143 — The low findings of the codebase review of 2026-11-11: a triangle of zero area adds no edge, and a mesh of
@@ -1835,7 +1836,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 
 | Phase | Content | Milestone |
 |---|---|---|
-| S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. | step 7, electronics |
+| S5.0 | Answers of E1 to E4: cases 1 to 35 and 45 to 49, and DAT-114, 115 and 119. Done at v0.642 (TASK-1611). | step 7, electronics |
 | S5.1 | Decision and empty module `Engine.Electric`. | step 7, electronics |
 | S5.2 | Solver. | step 7, electronics |
 | S5.3 | Models, sign rule, missing number. | step 7, electronics |

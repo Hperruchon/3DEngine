@@ -1,0 +1,46 @@
+{
+  "case": "ELE-17",
+  "title": "Two sources on one plus net",
+  "source": "electronique, case 17; 4.1 item 4",
+  "rows": ["S5.2", "S5.6"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "source 1", "value": "5.1 V, 0.1 ohm" },
+    { "name": "source 2, first variant", "value": "5.0 V, 0.1 ohm" },
+    { "name": "source 2, second variant", "value": "4.0 V, 0.1 ohm" },
+    { "name": "connections", "value": "plus with plus, minus with minus, no load" }
+  ],
+  "answers": [
+    {
+      "name": "current from source 1 into source 2, first variant",
+      "unit": "A",
+      "value": 0.5,
+      "tolerance": 5e-10,
+      "sheet": "0.5",
+      "how": "(5.1 - 5.0)/(0.1 + 0.1)"
+    },
+    {
+      "name": "current from source 1 into source 2, second variant",
+      "unit": "A",
+      "value": 5.5,
+      "tolerance": 5.5e-9,
+      "sheet": "5.5",
+      "how": "(5.1 - 4.0)/(0.1 + 0.1)"
+    },
+    {
+      "name": "word, first variant",
+      "verdict": "refused",
+      "how": "Two sources are on one plus net, and no sheet says that the inputs are separated."
+    },
+    { "name": "word, second variant", "verdict": "refused", "how": "The same rule." }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The two voltages are averaged: 5.05 V and 4.55 V, and no current goes from one source to the other.",
+      "name": "current from source 1 into source 2, second variant",
+      "unit": "A",
+      "value": 0
+    },
+    { "error": "The two voltages are averaged.", "name": "word, second variant", "verdict": "good" }
+  ]
+}
