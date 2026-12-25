@@ -36,7 +36,7 @@ internal sealed class DimensionLines
         _edges = [];
         foreach (var record in _document.Bodies)
         {
-            if (record.Kind == Commands.ImportStlCommandHandler.MeshKind || record.Fault is not null)
+            if (record.Kind == Commands.ImportStlCommandHandler.MeshKind || record.OwnFault() is not null)
                 continue;
             var (solid, _) = KernelProjection.OfRecord(_document, record);
             if (solid is null)

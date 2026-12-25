@@ -70,7 +70,7 @@ public sealed class GetFacesQueryHandler : IQueryHandler
                 DiagnosticCodes.MeshUnsupported, $"The body '{faces.BodyId}' is a mesh body of an STL file, which has no named faces (ADR-0083 item 4).")));
 
         // Item 3: a body with a fault keeps the solid of an earlier state, which the steps in effect no longer give.
-        if (record.Fault is { } fault)
+        if (record.OwnFault() is { } fault)
             return Task.FromResult(QueryHandlerResult.Failure(new ErrorDetail(DiagnosticCodes.GeomBodyFaulted,
                 $"The body '{faces.BodyId}' has the fault {fault.Code}, so its solid comes from an earlier state and its faces are not known.")));
 

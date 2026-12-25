@@ -94,7 +94,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             var (solid, _) = MeasureTarget.SolidOf(document, other);
             if (solid is null)
             {
-                if (UnreadBodies.CanBeIn(backend, other, zone))
+                if (UnreadBodies.CanBeIn(document, backend, other, zone))
                     unread.Add(other.Handle.Id);
                 continue;
             }

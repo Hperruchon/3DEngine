@@ -82,7 +82,8 @@ Six facts constrain the design (section 5 of the review):
 6. **A profile that breaks (Q2 A).** When the new record is not solved, when its lines are not one closed loop, or
    when the backend fails, the body keeps its `Geometry` and gets the fault `W-SKETCH-REBUILD-FAILED` with the reason.
    The edit applies, and the result gives the same code as a diagnostic. A later edit that makes the profile valid
-   rebuilds the body and clears the fault. A step that makes a body from such a body keeps its fault (ADR-0401 item 1).
+   rebuilds the body and clears the fault. A body that a step makes from such a body gets
+   the fault `W-GEOM-OPERAND-FAULTED` (ADR-0401 item 1).
 7. **A consumed extrude (Q3 A).** An extrude in effect whose body is not live was consumed by a later command in
    effect. It does not rebuild. The edit applies, and the result gives `W-SKETCH-EXTRUDE-CONSUMED` with the body
    identifier. An extrude that an undo removed is not in effect, so it gives no warning. The chain of a consumed body
@@ -135,4 +136,4 @@ body, and the edit is never refused.
   body or null at the identity.
 - 2026-11-28 · TASK-0477 · ADR-0191 item 8 (finding E247 of the codebase review of 2026-11-28): a client reads the mesh again
   when `geometry` or `placement` differs from what it holds, because a `PlaceBody` keeps the key and moves the triangles.
-- 2026-12-25 · TASK-0807 · ADR-0401 amends item 6: a step keeps the fault of the body that it consumes.
+- 2026-12-25 · TASK-0807 · ADR-0401 amends item 6: the body that a step makes from a body with a fault has a fault too.

@@ -107,7 +107,7 @@ public sealed class CheckToolAccessQueryHandler : IQueryHandler
             var (solid, _) = MeasureTarget.SolidOf(document, record);
             if (solid is null)
             {
-                if (UnreadBodies.CanBeIn(backend, record, zone))
+                if (UnreadBodies.CanBeIn(document, backend, record, zone))
                     unread.Add(other.Handle.Id);
                 continue;
             }

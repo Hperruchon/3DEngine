@@ -1,5 +1,6 @@
 using Design.Contracts;
 using Design.Contracts.Fits;
+using Design.Contracts.Geometry;
 using Design.Contracts.Joints;
 using Design.Contracts.Sketch;
 using Design.Core;
@@ -45,8 +46,8 @@ public sealed class BodyWithAFaultTests : IDisposable
 
     private Task<BodyRecord> Body(Guid id) => _objects.Session.Read((document, _) => document.Bodies.Single(body => body.Handle.Id == id));
 
-    // Item 1: each step that makes a body from bodies. The faulted body is the first or the second operand. The repair of the sketch
-    // builds the last body again, and it has no fault.
+    // Item 1: each step that makes a body from bodies. The faulted body is the first or the second operand. A second step keeps
+    // the fault. The repair of the sketch builds the last body again, and it has no fault.
     [NativeManifoldTheory]
     [InlineData("Translate")]
     [InlineData("Rotate")]
@@ -72,24 +73,68 @@ public sealed class BodyWithAFaultTests : IDisposable
             _ => new IntersectCommand { FirstBodyId = a, SecondBodyId = b },
         });
 
-        Assert.Equal(DiagnosticCodes.SketchRebuildFailed, (await Body(made)).Fault?.Code);
+        var fault = (await Body(made)).Fault!;
+        Assert.Equal(DiagnosticCodes.GeomOperandFaulted, fault.Code);
+        Assert.Contains(part.Body.ToString(), fault.Message, StringComparison.Ordinal);
+        var last = await _objects.Moved(made, 0, 0, 1);
+        Assert.Equal(fault, (await Body(last)).Fault);
         await Mend(part);
-        Assert.Null((await Body(made)).Fault);
+        Assert.Null((await Body(last)).Fault);
     }
 
-    // Item 1: a hole on such a body was refused before too, because the owned kernel does not build the body. So no old project holds it.
+    // Item 1: an old project can hold a step on such a body, so no command refuses it for this fault. When the owned kernel does not build
+    // the body, a command that needs its solid says so, as before.
     [NativeManifoldFact]
-    public async Task A_Hole_In_A_Moved_Body_With_A_Fault_Is_Refused()
+    public async Task A_Hole_In_A_Moved_Body_Asks_The_Owned_Kernel()
     {
         var part = await Sketched();
         await Break(part);
         var moved = await _objects.Moved(part.Body, 0, 0, 1);
 
         var result = await _objects.Session.Apply(new HoleCommand { BodyId = moved, FeatureId = part.Body, Element = "end", X = 105, Y = 5, Z = 11, Diameter = 2 });
-        var (solid, _) = await _objects.Session.Read((document, _) => Design.Core.Features.KernelProjection.Local(SectionView.Live(document), moved));
 
-        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, result.Error?.Code);
-        Assert.Null(solid);
+        Assert.Equal(DiagnosticCodes.GeomFacesFailed, result.Error?.Code);
+    }
+
+    // Item 1, the first old project of the review: an instance loses the fault of its source when a step moves the source, and a person makes
+    // the instance independent. Each step applies, and the new body still says that its triangles are old.
+    [NativeManifoldFact]
+    public async Task An_Instance_Of_A_Moved_Body_Becomes_Independent()
+    {
+        var part = await Sketched();
+        var instance = await _objects.Made(new AddInstanceCommand { SourceId = part.Body, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 50, Dz = 0 });
+        await Break(part);
+        await _objects.Moved(part.Body, 0, 0, 1);
+
+        var own = await _objects.Made(new MakeIndependentCommand { BodyId = instance });
+
+        Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(own)).Fault?.Code);
+    }
+
+    // Item 1, the second old project of the review: the union of a part with an independent copy never builds again, so it has a fault, and
+    // the owned kernel still builds it. A joint, a function and a hole on the moved union apply. The checks read its exact solid.
+    [NativeManifoldFact]
+    public async Task Each_Command_Takes_A_Moved_Body_That_The_Owned_Kernel_Builds()
+    {
+        var part = await Sketched();
+        var box = await _objects.Block(105, 125, 0, 10, 0, 10);
+        var copy = await _objects.Made(new AddInstanceCommand { SourceId = box, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = 0, Dy = 0, Dz = 0 });
+        var union = await _objects.Joined(part.Body, await _objects.Made(new MakeIndependentCommand { BodyId = copy }));
+        await Mend(part);
+        Assert.Equal(DiagnosticCodes.SketchRebuildFailed, (await Body(union)).Fault?.Code);
+        var other = await _objects.Block(200, 210, 0, 10, 0, 10);
+
+        var moved = await _objects.Moved(union, 0, 0, 1);
+        await _objects.Made(new AddJointCommand
+        {
+            Kind = JointRecord.Slider, ParentBodyId = other, ParentFeatureId = await First(other), ParentElement = "-x", ChildBodyId = moved, ChildFeatureId = part.Body, ChildElement = "end", Distance = 5,
+        }, "jointId");
+        await CheckFitsTests.Fit(_objects, FitRecord.SlideWide, $"face:{part.Body}:end", await CheckFitsTests.Face(_objects, other, 'x', -1, 200));
+        var face = (await _objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = moved })).Faces.Single(item => item.Reference.FeatureId == part.Body && item.Reference.Element == "end");
+        var holed = await _objects.Made(new HoleCommand { BodyId = moved, FeatureId = part.Body, Element = "end", X = face.Point.X, Y = face.Point.Y, Z = face.Point.Z, Diameter = 2 });
+
+        Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(holed)).Fault?.Code);
+        Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await _objects.Session.ReadGeometry(StlExport.Write)).Error?.Code);
     }
 
     // Item 2: each query whose name starts with "Check", with its answer about a Document that holds a body with a fault: the code of the
@@ -137,6 +182,11 @@ public sealed class BodyWithAFaultTests : IDisposable
             Assert.StartsWith(expected, $"{await ask()}", StringComparison.Ordinal);
         Assert.Contains(part.Body.ToString(), await checks["CheckScrews"].Ask(), StringComparison.Ordinal);
         Assert.Contains(part.Body.ToString(), await checks["CheckToolAccess"].Ask(), StringComparison.Ordinal);
+
+        // A step on this body changes nothing: the owned kernel does not build the new body, and the two checks name it.
+        var moved = await _objects.Moved(part.Body, 0, 0, 1);
+        Assert.StartsWith(CheckScrewsQueryHandler.Undecided, await checks["CheckScrews"].Ask(), StringComparison.Ordinal);
+        Assert.Contains(moved.ToString(), await checks["CheckToolAccess"].Ask(), StringComparison.Ordinal);
     }
 
     // The feature that names the faces of a box that a Translate moved: the box itself.
@@ -188,6 +238,31 @@ public sealed class BodyWithAFaultTests : IDisposable
         Assert.True(screwPasses || check.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
         Assert.True(toolPasses || tool.Fault!.Contains(cube.ToString(), StringComparison.Ordinal));
     }
+
+    // Item 2: an instance of an STL model has the box of the model at its own place. The model itself is far away.
+    [NativeManifoldTheory]
+    [InlineData(500, true)]
+    [InlineData(-1000, false)]
+    public async Task An_Instance_Of_A_Mesh_Counts_At_Its_Own_Place(double dx, bool passes)
+    {
+        var (_, screw) = await _objects.Screwed(8);
+        var cube = await _objects.MeshCube(995, -5, 15, 10);
+        await _objects.Made(new AddInstanceCommand { SourceId = cube, Qw = 1, Qx = 0, Qy = 0, Qz = 0, Dx = dx, Dy = 0, Dz = 0 });
+
+        var tool = await _objects.Asked<ToolAccessInfo>(new CheckToolAccessQuery { ScrewId = screw, Diameter = 4, Length = 25 });
+
+        Assert.Equal(passes ? CheckScrewsQueryHandler.Pass : CheckScrewsQueryHandler.Undecided, tool.Outcome);
+    }
+
+    // Item 2: a cylinder about a slanted axis, from (0, 0, 0) to (10, 0, 10), of radius 2. Its end reaches 2 / sqrt(2) = 1.4142 beyond 10 along x,
+    // and 2 along y. A box that only touches it is apart.
+    [Theory]
+    [InlineData(11.41, 0, false)]
+    [InlineData(11.42, 0, true)]
+    [InlineData(5, 1.99, false)]
+    [InlineData(5, 2, true)]
+    public void A_Slanted_Cylinder_Has_Its_True_Box(double x, double y, bool apart)
+        => Assert.Equal(apart, new UnreadBodies.Zone((0, 0, 0), (10, 0, 10), 2).IsApart(new(x, y, 0, x + 10, y + 10, 10)));
 
     // Item 2: a pose that moves an STL model to the axis of the screw. The model is at 90 beside the axis, and a slider carries it.
     [NativeManifoldFact]

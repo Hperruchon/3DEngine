@@ -32,7 +32,7 @@ public sealed record PreviewShape(Guid BodyId, Tessellation Triangles)
         var (triangles, leftOut) = (0, 0);
         foreach (var id in plan.Measured)
         {
-            if (plan.SameSolid.Contains(id) || !records.TryGetValue(id, out var record) || !record.Visible || record.Fault is not null)
+            if (plan.SameSolid.Contains(id) || !records.TryGetValue(id, out var record) || !record.Visible || record.OwnFault() is not null)
                 continue;
             var result = await session.Query<Tessellation>(new GetTessellationQuery { BodyId = id }, ct).ConfigureAwait(false);
             if (result.Error is not null || result.Result is not { TriangleCount: > 0 } tessellation)

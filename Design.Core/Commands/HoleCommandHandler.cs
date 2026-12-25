@@ -91,7 +91,7 @@ public sealed class HoleCommandHandler : ICommandHandler, ICommandEncoder
             return Failure(DiagnosticCodes.GeomBodyNotFound, $"No body with id '{hole.BodyId}' exists in the Document.");
         if (operand.Kind == ImportStlCommandHandler.MeshKind)
             return Failure(DiagnosticCodes.MeshUnsupported, $"The body '{operand.Handle.Id}' is a mesh body of an STL file, which takes no part in a cut, as for a Subtract.");
-        if (operand.Fault is { } fault)
+        if (operand.OwnFault() is { } fault)
             return Failure(DiagnosticCodes.GeomBodyFaulted, $"The body '{operand.Handle.Id}' has the fault {fault.Code}, so its solid comes from an earlier state and it takes no hole.");
         var (local, reason) = Features.KernelProjection.OfRecord(document, operand, local: true);
         if (local is null)
