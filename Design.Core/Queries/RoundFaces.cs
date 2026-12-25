@@ -13,6 +13,8 @@ internal sealed class RoundFaces
     private readonly Dictionary<FaceTag, double> _outward = [];
     private readonly Dictionary<FaceTag, double> _inward = [];
     private readonly HashSet<FaceTag> _whole = [];
+    private readonly Dictionary<KernelPolygon, double> _out = [];
+    private readonly Dictionary<KernelPolygon, double> _in = [];
 
     // The curves are null for a file of triangles, which does not say which of its faces is round.
     public RoundFaces(KernelSolid solid, IReadOnlyDictionary<FaceTag, SideCurve>? curves)
@@ -33,9 +35,18 @@ internal sealed class RoundFaces
             if (turns is [false] && curve is not null && pieces.All(piece => piece.Vertices.All(vertex => Between(curve, vertex))))
                 _whole.Add(face.Key);
         }
+
+        if (_outward.Count + _inward.Count == 0)
+            return;
+        (_out, _in) = (CutRoundEdge.Reaches(solid, _outward), CutRoundEdge.Reaches(solid, _inward));
+        foreach (var (reaches, faces) in new[] { (_out, _outward), (_in, _inward) })
+        {
+            foreach (var face in reaches.GroupBy(facet => facet.Key.Tag))
+                faces[face.Key] = face.Max(facet => facet.Value);
+        }
     }
 
-    // The faces whose true surface can be nearer to another body than their facets.
+    // The faces whose true surface can be nearer to another body than their facets, each with the longest distance of its facets (CutRoundEdge).
     public IReadOnlyDictionary<FaceTag, double> Outward => _outward;
 
     // The faces whose true surface can be farther than their facets. A face with no curve, as a torus, is in the two lists.
@@ -43,6 +54,14 @@ internal sealed class RoundFaces
 
     // The curve of an outward face whose facets are all on it and between its two ends, or null.
     public SideCurve? Whole(FaceTag tag) => _whole.Contains(tag) ? _curves[tag] : null;
+
+    // How far the true body can come out of one facet, and how far it can be behind one facet.
+    public double Out(KernelPolygon facet) => _out.TryGetValue(facet, out var reach) ? reach : _outward.GetValueOrDefault(facet.Tag);
+
+    public double Behind(KernelPolygon facet) => _in.TryGetValue(facet, out var reach) ? reach : _inward.GetValueOrDefault(facet.Tag);
+
+    // The longest distance of a round face from its facets, on each side.
+    public double Reach(FaceTag tag) => Math.Max(_outward.GetValueOrDefault(tag), _inward.GetValueOrDefault(tag));
 
     public double Depth => _outward.Values.Concat(_inward.Values).DefaultIfEmpty(0).Max();
 

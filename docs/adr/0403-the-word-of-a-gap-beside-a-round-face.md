@@ -11,6 +11,7 @@ amended-by: []
 affects:
   - Design.Core/Queries/GapLimit.cs
   - Design.Core/Queries/RoundFaces.cs
+  - Design.Core/Queries/CutRoundEdge.cs
   - Design.Core/Queries/RoundGap.cs
   - Design.Core/Queries/CheckFitsQueryHandler.cs
   - Design.Core/Queries/CheckInterferenceQuery.cs
@@ -42,6 +43,8 @@ function on such a body.
    - Outside a hole, the true surface can be nearer than the facets. In a hole, it can only be farther.
    - The depth is 0.00125 of the radius for a cylinder and a cone, and 0.0025 for a ball. The true values are 0.0012045 and 0.00241. `CheckFits`
      uses the same numbers. They replace 0.0025 and 0.035 of ADR-0299 item 6.2, which refused to judge good parts.
+   - At a sharp edge where another face cuts a round face, the true edge is farther from the drawn edge. The distance is the depth divided by the sine
+     of the angle of the edge. At a point of two cuts it is longer. `CutRoundEdge` gives this distance for each facet.
    - A round face with no curve in the design, as a torus, has a depth of 0.01 of its size, and it counts for the two sides.
 2. **Only the faces of the near place count.** A large round face far from the gap does not change the word of two flat faces. When the drawing
    and the depth do not decide, the curve of the design does: the centre of a ball or the axis of a shaft with the radius, and the two ends of the axis.
@@ -67,12 +70,13 @@ function on such a body.
 
 ## Consequences
 
-**Good.** No round part passes because of its drawing. A shaft, a ball and a round have the same depth in the three checks.
+**Good.** No round part passes because of its drawing, with the one exception of the last item below. A shaft, a ball and a round have the same depth in the three checks.
 
 **Bad.**
 
 - A gap that is within the depth of its limit can be "undecided" when neither the axis nor the centre decides. An example is the limit 0.38 mm for a
   shaft of radius 30 in a hole, with a true gap of 0.4 mm.
+- The thin sharp edge of a cut round part has a longer distance, so its word is "undecided" more often.
 - A torus that a cut makes very small can have a depth that is too small, because its size gives the depth.
 - A true round surface that comes out of a flat face by less than the depth, where the drawing is all inside, is not seen.
 

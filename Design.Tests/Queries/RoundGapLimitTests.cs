@@ -1,7 +1,9 @@
 using Design.Contracts;
+using Design.Contracts.Fits;
 using Design.Contracts.Joints;
 using Design.Core.Commands;
 using Design.Core.Queries;
+using Design.Tests.Fits;
 using Design.Tests.Geometry;
 using Design.Tests.Queries.PlantedFaults;
 
@@ -16,6 +18,9 @@ public sealed class RoundGapLimitTests
 
     private static Task<Guid> Turned(PlantedObjects objects, Guid body, double angle)
         => objects.Made(new RotateCommand { BodyId = body, Qw = Math.Cos(angle / 2), Qx = 0, Qy = 0, Qz = Math.Sin(angle / 2) });
+
+    private static Task<Guid> Common(PlantedObjects objects, Guid first, Guid second)
+        => objects.Made(new IntersectCommand { FirstBodyId = first, SecondBodyId = second });
 
     // The word of CheckInterference for the two bodies of the Document.
     private static async Task<string> PairWord(PlantedObjects objects, double limit)
@@ -172,6 +177,92 @@ public sealed class RoundGapLimitTests
 
     // ADR-0403 item 3: the smallest gap of the drawing is 0.3, between two blocks on the limit. The drawing gives 0.3205 to the shaft, whose true gap
     // is 0.2, so its pair is the one that decides.
+    // A flat cut that meets the round face at a small angle moves its sharp edge by more than the depth of a facet. The slice of the radius 100 is
+    // 1.082 high: the block is 0.1 from its true edge and 0.921 from the drawn one. The last cut has a larger angle, and its word is sure.
+    [NativeManifoldTheory]
+    [InlineData(100, 1.5, 0.1, 0.5, LimitCheck.Undecided)]
+    [InlineData(15, 1.5, 0.05, 0.15, LimitCheck.Undecided)]
+    [InlineData(100, 5.5, 0.6, 0.3, LimitCheck.Pass)]
+    public async Task The_Sharp_Edge_Of_A_Cut_Shaft_Decides(double radius, double facets, double gap, double limit, string word)
+    {
+        using var objects = new PlantedObjects();
+        var (across, half) = (radius * Math.Cos(facets * 2 * HalfFacet), radius * Math.Sin(facets * 2 * HalfFacet));
+        await Common(objects, await objects.Bar(2 * radius, 0, 0, -5, 5), await objects.Block(across, radius + 10, -radius, radius, -5, 5));
+        await objects.Block(across - 1, radius + 1, half + gap, half + gap + 5, -5, 5);
+
+        Assert.Equal(word, await Word(objects, limit));
+    }
+
+    // Two flat cuts at small angles make a point on the round face. The point goes out by more than each of its two edges: the block across it is
+    // 0.05 from the true point and 1.19 from the drawn one.
+    [NativeManifoldFact]
+    public async Task The_Sharp_Point_Of_Two_Cuts_Decides()
+    {
+        using var objects = new PlantedObjects();
+        var (turn, small) = (3 * HalfFacet, 0.15);
+        var (across, half) = (100 * Math.Cos(turn), 100 * Math.Sin(turn));
+        var slice = await Common(objects, await objects.Bar(200, 0, 0, -20, 20), await objects.Block(across, 110, -100, 100, -20, 20));
+        var (cosine, sine) = (Math.Cos((Math.PI / 4) - (small / 2)), Math.Sin((Math.PI / 4) - (small / 2)));
+        var below = await objects.Made(new RotateCommand { BodyId = await objects.Block(-300, 300, -300, 300, -300, 0), Qw = cosine, Qx = sine * Math.Sin(turn), Qy = -sine * Math.Cos(turn), Qz = 0 });
+        await Common(objects, slice, await objects.Moved(below, across, half, 0));
+        var height = (half * Math.Sqrt(0.5)) + 0.05;
+        await objects.Made(new RotateCommand { BodyId = await objects.Block(80, 120, -30, 30, height, height + 5), Qw = Math.Cos(Math.PI / 8), Qx = -Math.Sin(Math.PI / 8), Qy = 0, Qz = 0 });
+
+        Assert.Equal(LimitCheck.Undecided, await PairWord(objects, 0.2));
+    }
+
+    // The same sharp edge in CheckFits: it is 0.3 from a plate that it must never touch by less than 0.5, and the drawn edge is 1.12 from it.
+    [NativeManifoldFact]
+    public async Task A_Function_Is_Not_Good_Beside_The_Sharp_Edge_Of_A_Cut_Shaft()
+    {
+        using var objects = new PlantedObjects();
+        var (across, plate) = (100 * Math.Cos(3 * HalfFacet), (100 * Math.Sin(3 * HalfFacet)) + 0.3);
+        var slice = await Common(objects, await objects.Bar(200, 0, 0, -5, 5), await objects.Block(across, 110, -100, 100, -5, 5));
+        var part = await objects.Joined(await objects.Block(60, 70, -20, plate - 0.502, -5, 5), await objects.Block(60, across, -20, 0, -5, 5), slice);
+        var other = await objects.Block(50, 120, plate, plate + 5, -5, 5);
+        await CheckFitsTests.Fit(objects, FitRecord.NeverTouch, 0.5, null, await CheckFitsTests.Face(objects, part, 'y', 1, plate - 0.502, 0.001), await CheckFitsTests.Face(objects, other, 'y', -1, plate));
+
+        var line = Assert.Single((await CheckFitsTests.Check(objects)).Lines);
+
+        Assert.Equal(("not-verified", FitReason.RoundFaceNear), (line.Verdict, line.Reason));
+    }
+
+    // The tip of a bar with an end on a slope is 0.0439 below a plate. The slope and the other end do not touch, so they make no corner with a facet.
+    [NativeManifoldFact]
+    public async Task The_Tip_Of_A_Bar_With_A_Slope_Passes()
+    {
+        using var objects = new PlantedObjects();
+        var slope = 0.75;
+        var below = await objects.Made(new RotateCommand { BodyId = await objects.Block(-400, 400, -400, 400, -800, 0), Qw = Math.Cos(slope / 2), Qx = 0, Qy = Math.Sin(slope / 2), Qz = 0 });
+        await Common(objects, await objects.Bar(20, 0, 0, -20, 20), below);
+        var top = 10 * Math.Tan(slope);
+        await objects.Block(-20, 20, -20, 20, top + 0.0439, top + 5);
+
+        Assert.Equal(LimitCheck.Pass, await Word(objects, 0.001));
+    }
+
+    // The two tips of a hole that is open at a side. The drawing brings them 0.8 nearer: the true gap is 1.073 and the drawn gap 0.252.
+    [NativeManifoldFact]
+    public async Task The_Tips_Of_An_Open_Hole_Do_Not_Fail_With_The_Gap_Of_Their_Drawing()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(-110, 100 * Math.Cos(3 * HalfFacet), -110, 110, -5, 5), await objects.Bar(200, 0, 0, -6, 6));
+        await objects.Block(98, 105, -13.6, 13.6, -5, 5);
+
+        Assert.Equal(LimitCheck.Undecided, await Word(objects, 0.9));
+    }
+
+    // The crossings with a file of triangles have no box. A hole that is far from the two bodies does not change the word.
+    [NativeManifoldFact]
+    public async Task A_Mesh_In_A_Plate_Fails_Far_From_The_Hole_Of_The_Plate()
+    {
+        using var objects = new PlantedObjects();
+        await objects.Cut(await objects.Block(0, 60, 0, 20, 0, 5), await objects.Bar(10, 10, 10, -1, 6));
+        await objects.MeshCube(50, 5, 2, 10);
+
+        Assert.Equal(LimitCheck.Fail, await Word(objects, 0.005));
+    }
+
     [NativeManifoldFact]
     public async Task The_Pair_With_The_Worst_Word_Decides_And_Not_The_Smallest_Drawn_Gap()
     {

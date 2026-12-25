@@ -78,6 +78,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
         public IReadOnlyDictionary<FaceTag, double> Outward => Faces.Outward;
 
+        public double Reach(FaceTag tag) => Faces.Reach(tag);
+
         private static double Diagonal((Vector3R Low, Vector3R High) box) => Math.Sqrt((box.High - box.Low).Dot(box.High - box.Low).ToDouble());
 
         private static (Vector3R Low, Vector3R High) BoxOf(Tessellation mesh)
@@ -690,7 +692,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
 
                 if (!holes && !body.Outward.ContainsKey(face.Key))
                     continue;
-                var reach = Rational.FromDouble(length + RoundGap.FacetDepth(curve, pieces));
+                var reach = Rational.FromDouble(length + Math.Max(RoundGap.FacetDepth(curve, pieces), body.Reach(face.Key)));
                 foreach (var piece in pieces)
                 {
                     foreach (var near in other.Tree.Pieces)

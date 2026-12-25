@@ -45,11 +45,12 @@ internal static class GapLimit
         return Clear(pair, a, b, least, ct) ? LimitCheck.Pass : LimitCheck.Undecided;
     }
 
-    // How far the true body can be behind a point of the drawn body: the depth of each hole whose true wall can go past the point.
+    // How far the true body can be behind a point of the drawn body: the distance of each hole whose true wall can go past the point.
     private static double Behind(Side side, DatumPoint point)
     {
         var at = new FlatGap.Point(point.X, point.Y, point.Z);
-        return side.Faces.Inward.Where(face => side.Drawn.Holds(face.Key, at, face.Value + LengthTolerance.Length)).Sum(face => face.Value);
+        return side.Drawn.Around(side.Faces.Inward.Keys, at, facet => side.Faces.Behind(facet) + LengthTolerance.Length)
+            .GroupBy(facet => facet.Tag).Sum(face => face.Max(side.Faces.Behind));
     }
 
     // True when no true round face can be nearer than the least gap. Only the two faces of a place count, so a large round face far from the gap
@@ -81,14 +82,14 @@ internal static class GapLimit
                 return false;
             var length = Math.Sqrt(curve.Axis.Dot(curve.Axis).ToDouble());
             var along = other.Vertices.Select(vertex => (vertex - curve.Base).Dot(curve.Axis).ToDouble() / length).ToList();
-            return Math.Max(along.Min() - length, -along.Max()) - side.Faces.Outward.GetValueOrDefault(other.Tag) >= least;
+            return Math.Max(along.Min() - length, -along.Max()) - side.Faces.Out(other) >= least;
         }
     }
 
     // The shapes that hold the true face of a piece: its core and how far the face can be from it.
     private static List<(NearestPoints.Piece Core, double More)> Shapes(Side side, KernelPolygon piece)
     {
-        var shapes = new List<(NearestPoints.Piece Core, double More)> { (new NearestPoints.Piece(piece.Vertices), side.Faces.Outward.GetValueOrDefault(piece.Tag)) };
+        var shapes = new List<(NearestPoints.Piece Core, double More)> { (new NearestPoints.Piece(piece.Vertices), side.Faces.Out(piece)) };
         if (side.Faces.Whole(piece.Tag) is { } curve)
             shapes.Add((new NearestPoints.Piece([curve.Base, curve.Base + curve.Axis]), curve.Radius.ToDouble()));
         return shapes;
@@ -100,18 +101,26 @@ internal static class GapLimit
     private static bool Overlap(PairCheck pair, Side a, Side b, double least)
     {
         var (apart, layers) = (0.0, 0.0);
+        var place = pair.Box ?? Common(a.Body.Tree.Nodes[0], b.Body.Tree.Nodes[0]);
         foreach (var side in new[] { a, b })
         {
             foreach (var face in side.Body.Solid.Polygons.Where(polygon => side.Faces.Inward.ContainsKey(polygon.Tag)).GroupBy(polygon => polygon.Tag))
             {
-                var depth = side.Faces.Inward[face.Key];
-                var near = face.Select(polygon => new NearestPoints.Piece(polygon.Vertices)).Where(piece => pair.Box is not { } box || Near(piece, box, depth)).ToList();
-                apart += near.Count > 0 ? depth : 0;
-                layers += near.Sum(piece => Math.Sqrt(piece.Normal.Dot(piece.Normal).ToDouble()) / 2 * depth);
+                var near = face.Select(polygon => (Piece: new NearestPoints.Piece(polygon.Vertices), Depth: side.Faces.Behind(polygon))).Where(facet => Near(facet.Piece, place, facet.Depth)).ToList();
+                apart += near.Select(facet => facet.Depth).DefaultIfEmpty(0).Max();
+                layers += near.Sum(facet => Math.Sqrt(facet.Piece.Normal.Dot(facet.Piece.Normal).ToDouble()) / 2 * facet.Depth);
             }
         }
 
         return apart < least || pair.Volume > layers;
+    }
+
+    // The place that two boxes share. The crossings of two surfaces are in it, and they give no box of their own.
+    private static Aabb Common(NearestPoints.Tree.Node a, NearestPoints.Tree.Node b)
+    {
+        var ((x0, y0, z0), (x1, y1, z1)) = (a.Low.ToDoubles(), a.High.ToDoubles());
+        var ((x2, y2, z2), (x3, y3, z3)) = (b.Low.ToDoubles(), b.High.ToDoubles());
+        return new Aabb(Math.Max(x0, x2), Math.Max(y0, y2), Math.Max(z0, z2), Math.Min(x1, x3), Math.Min(y1, y3), Math.Min(z1, z3));
     }
 
     private static bool Near(NearestPoints.Piece piece, Aabb box, double distance)

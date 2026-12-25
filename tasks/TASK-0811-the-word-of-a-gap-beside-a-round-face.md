@@ -11,6 +11,7 @@ writes:
     - tasks/TASK-0811-the-word-of-a-gap-beside-a-round-face.md
     - Design.Core/Queries/GapLimit.cs
     - Design.Core/Queries/RoundFaces.cs
+    - Design.Core/Queries/CutRoundEdge.cs
     - Design.Tests/Queries/RoundGapLimitTests.cs
     - docs/adr/0403-the-word-of-a-gap-beside-a-round-face.md
   modify:
@@ -20,6 +21,7 @@ writes:
     - Design.Core/Queries/CheckInterferenceQueryHandler.cs
     - Design.Core/Queries/CheckWallsAndGapsQuery.cs
     - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
+    - Design.Core/Queries/DrawnPieces.cs
     - Design.Core/Queries/RoundGap.cs
     - Design.Tests/Fits/NoFunctionTests.cs
     - docs/adr/0253-the-rule-of-a-gap-in-the-pair-check.md
@@ -78,6 +80,8 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 ## Progress
 
 - 2026-12-25: the shared function, the two checks, the tests and ADR-0403 are written.
+- 2026-12-25: a reviewer found a false "pass" at the sharp edge of a cut shaft, a false "fail" in an open hole, a needless "undecided" far from a hole
+  and a limit that no text named. `CutRoundEdge` and the texts correct them, with eight more tests.
 
 ## Outcome
 Status: Active
