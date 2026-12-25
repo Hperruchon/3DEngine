@@ -138,6 +138,8 @@ public sealed class DocumentFileTests : IDisposable
             BodyId = Guid.NewGuid(), FeatureId = Guid.NewGuid(), Element = "side", ItemId = Guid.NewGuid(), Shape = "rib", Section = "rectangle", Width = 1.2, Height = 0.8,
             DirectionX = 0.1 + 0.2, DirectionY = -2, DirectionZ = 3.5, Mode = "fixed", Pitch = 4.8, Count = 7, Margin = 3.2, MarginLow = 0.5, MarginHigh = 0.25, Clearance = 1.5,
         },
+        // ADR-0607 item 1 (TASK-1210).
+        ["HollowBody"] = new HollowBodyCommand { BodyId = Guid.NewGuid(), Thickness = 0.1 + 0.2, OpenFaces = "+z|-x", Keep = "inside" },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },
         ["Undo"] = new UndoCommand { ExpectedDocumentVersion = 4 },

@@ -1654,7 +1654,7 @@ The findings V251, V252 and V253 of the codebase review of 2026-12-25 are correc
 - A file with a damaged end opens with a notice. The original keeps its bytes until the person changes the project.
 - The gate of the texts does not count the name of a file as a text of the window.
 
-Proofs, on Windows only. Sixteen planted faults of sixteen made a test fail, and five of them put the old behaviour back. The review of another agent found
+Proofs, on Windows only. Seventeen planted faults of seventeen made a test fail, and five of them put the old behaviour back. The review of another agent found
 1 critical, 1 high, 4 medium and 3 low findings. The critical one: the same file, opened again after a failed write, showed its old content as "saved".
 Six tests of these findings failed before their correction. Its second look found four low ones. Each finding is corrected, and nobody read the last correction again.
 The Android host builds, and nobody ran it on a phone or on the emulator. No test covers the two threads or the loop of the Android host. Step 18 of
@@ -1926,3 +1926,22 @@ Nobody else read these last corrections.
 
 The phone was not measured, and the app was not started by hand. This task did not read a run of main. New tests: 28. New diagnostic codes: 7. Open entries: none.
 Open findings: 0 critical, 0 high, 2 medium and 1 low, in the task and in `docs/limits.md`.
+
+## v0.688 — A command makes a box or a cylinder hollow, and the walls keep their thickness (B4.1, TASK-1210)
+
+The command `HollowBody` exists for the agent and for the command line. The window has no button for it: this is row B4.4.
+
+- The person gives the thickness and the open faces. `keep` says if the outside stays, or if the body becomes the space.
+- The walls keep their thickness after a change of size, an undo and an open. An impossible size keeps the last good shape with a fault, and a
+  check of this body gives no answer.
+- The volume of a cylinder comes from its two circles, not from their 64 facets.
+- A closed space, two separate walls, a space that is too small, and a body that is not a whole box or a whole cylinder are refused with the reason.
+
+Proofs, on Windows only. Each case of row B4.1 gives its answer: 104 x 64 x 32 mm outside with walls of 2 mm has exactly 32,992 mm3. A second
+calculation with cells agrees on 800 random boxes. Sixteen planted faults of sixteen make a test fail.
+
+Another agent reviewed the row and calculated HOL-H05 and HOL-H08 again. Its own program agreed on 272 hollow bodies. It found 4 low findings, and all are
+corrected: a thin wall far from the origin is now refused, and the texts say three things that were not written. Nobody else read these corrections.
+
+The app was not started by hand. This task did not read a run of main. New tests: 40. New diagnostic codes: 2. Open entries: none.
+Open findings: none.

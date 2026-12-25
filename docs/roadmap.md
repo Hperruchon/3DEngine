@@ -110,6 +110,7 @@ row that left is never used again.
 - P0.503 — The second codebase review of 2026-12-25 is a record. v0.685, TASK-0810.
 - S2.4 — Linked parts move in time, and a motion that does not settle gives its reason and no number. v0.686, TASK-1619.
 - B6.2 — A command puts a row of raised ribs on a flat face, and refuses a rib that is not whole. v0.687, TASK-1209, ADR-0606.
+- B4.1 — A command makes a box or a cylinder hollow, and the walls keep their thickness. v0.688, TASK-1210, ADR-0607.
 
 ## Track 0 — Foundations
 
@@ -284,7 +285,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | B4.0 | Answers of milestone 4. Done at v0.639 (TASK-0651). | 4 |
-| B4.1 | Hollow a box and a cylinder. | 4 |
+| B4.1 | Hollow a box and a cylinder. Done at v0.688 (TASK-1210). | 4 |
 | B4.2 | Hollow a drawn contour, with its rounds. | 4 |
 | B4.3 | Thinnest and thickest wall. Another agent than B4.1. Done at v0.671 (TASK-0663). | 4 |
 | B4.4 | Window, change and remove, end of milestone 4. | 4 |

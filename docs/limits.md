@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 80 commands and 14 of the 40 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 35 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 45 of the 81 commands and 14 of the 40 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window:
 
-- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
@@ -60,6 +60,10 @@ or round wall needs a margin there. The wall behind the ribs must be thicker tha
 sharper than a right angle needs a margin there. Two faces that differ by the rounding only, as on two blocks that make one wall, and a wall that leans by less than 0.01 mm can
 refuse a good row, with a reason that is not the true one. A margin or a clearance helps. On the PC, 60 ribs take 0.1 s, and 0.2 s on a turned body. A body
 with round holes is slower: with ten holes, 23 ribs take 3 s and 60 ribs take 5 s. No phone was measured (ADR-0606).
+
+`HollowBody` makes a whole box or a whole cylinder hollow (ADR-0607). A body with a hole, a round, a chamfer or a second body is refused, and so is a drawn
+contour until row B4.2. One face at least is open, and the side of a cylinder is never open. All walls have one thickness. The smallest wall and the smallest space are
+0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
 
 **Promise 9, nothing in silence.**
 

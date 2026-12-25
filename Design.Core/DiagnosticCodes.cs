@@ -355,4 +355,8 @@ public static class DiagnosticCodes
     public const string RepeatTooMany = "E-REPEAT-TOO-MANY";
     public const string RepeatNotWhole = "E-REPEAT-NOT-WHOLE";
     public const string RepeatCut = "W-REPEAT-CUT";
+
+    // ADR-0607 items 4 and 5 (row B4.1, TASK-1210): the refusals of HollowBody.
+    public const string HollowInvalid = "E-HOLLOW-INVALID";
+    public const string HollowForm = "E-HOLLOW-FORM";
 }
