@@ -35,7 +35,7 @@ public sealed class GetMotionsQueryHandler : IQueryHandler
 
     private static bool MissesBody(Document document, Guid id) => document.Bodies.All(body => body.Handle.Id != id);
 
-    private static List<string> Missing(Document document, MotionRecord motion) =>
+    internal static List<string> Missing(Document document, MotionRecord motion) =>
     [
         .. OrderText.Joints(motion.Orders).Where(joint => Gone(document, joint)).Select(joint => "joint:" + joint),
         .. motion.HeldBodyIds.Where(body => MotionResults.BodyOf(document, body) is null).Select(body => "body:" + body),

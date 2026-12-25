@@ -1,0 +1,55 @@
+using Design.Contracts;
+using Design.Contracts.Geometry;
+using Design.Core.Commands;
+using Design.Core.Queries;
+using Design.Kernel;
+using Design.Mechanics;
+
+namespace Design.Core.Mechanics;
+
+// ADR-0809 item 3: no point of a moving part leaves a ball about the first joint that moves it. Joint is the place of the last joint before the part, and this place stays at
+// most at Arm from Centre. In m. The ball is much larger than the travel: it only proves that a body far away is not touched.
+internal sealed record MachineReach(Vector3D Centre, Vector3D Joint, double Arm)
+{
+    // The kernel draws a circle with flat facets inside it. With 8 facets or more, the circle is at most 8 % of its radius outside them.
+    private const double ForFacets = 0.1;
+
+    // The rounding of the sums.
+    private const double ForRounding = 1 + 1e-9;
+
+    // The part after one more joint, at a place, with a travel in m. A pivot has the travel 0.
+    public static MachineReach After(MachineReach? before, Vector3D joint, double travel)
+        => before is null ? new(joint, joint, travel) : new(before.Centre, joint, before.Arm + (joint - before.Joint).Length() + travel);
+
+    // The box of the body at its place, or null when no shape gives one.
+    public static (Vector3D Low, Vector3D High)? BoxOf(Document document, IGeometryBackend backend, BodyRecord body)
+    {
+        if (body.Fault is not null || CheckInterferenceQueryHandler.Prepare(document, backend, body).Part is not { } part)
+            return null;
+        if (part.Solid is { } solid)
+        {
+            var (least, most) = CheckInterferenceQueryHandler.BoxOf(solid);
+            var (from, to) = (At(least), At(most));
+            var more = MeasureTarget.HasCurve(solid) ? (to - from).Length() * ForFacets : 0;
+            return (from - new Vector3D(more, more, more), to + new Vector3D(more, more, more));
+        }
+
+        var points = part.Mesh!.Positions.Chunk(3).ToList();
+        return points.Count == 0 ? null
+            : (new Vector3D(points.Min(at => at[0]), points.Min(at => at[1]), points.Min(at => at[2])) * 1e-3, new Vector3D(points.Max(at => at[0]), points.Max(at => at[1]), points.Max(at => at[2])) * 1e-3);
+    }
+
+    private static Vector3D At(Vector3R point) => new Vector3D(point.X.ToDouble(), point.Y.ToDouble(), point.Z.ToDouble()) * 1e-3;
+
+    // False only when the ball of the moving part does not come to the box of the other body. A box that is not known proves nothing.
+    public static bool CanTouch((Vector3D Low, Vector3D High)? body, MachineReach reach, (Vector3D Low, Vector3D High)? part)
+    {
+        if (body is not { } still || part is not { } moving)
+            return true;
+        static double Most(double low, double high, double at) => Math.Max(Math.Abs(low - at), Math.Abs(high - at));
+        static double Least(double low, double high, double at) => Math.Max(0, Math.Max(low - at, at - high));
+        static Vector3D Of(Func<double, double, double, double> side, (Vector3D Low, Vector3D High) box, Vector3D at)
+            => new(side(box.Low.X, box.High.X, at.X), side(box.Low.Y, box.High.Y, at.Y), side(box.Low.Z, box.High.Z, at.Z));
+        return !(Of(Least, still, reach.Centre).Length() > (reach.Arm + Of(Most, moving, reach.Joint).Length()) * ForRounding);
+    }
+}

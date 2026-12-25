@@ -24,7 +24,7 @@ public sealed record HeldBar
     private const double Margin = 1.2;
 
     // Newtons for 1 mm3 of 1 kg/m3, and 10 % more for the errors of the sizes (choice).
-    private const double WeightPerDensity = 1.1 * 9.81e-9;
+    private const double WeightPerDensity = 1.1 * (FreeFall.Gravity / 1e9);
 
     // The size, and half of its range IT14 (ISO 286-1), as the sheet uses it for a print that is not known.
     private static readonly (double UpTo, double Error)[] Errors =

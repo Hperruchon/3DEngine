@@ -36,10 +36,10 @@ public sealed class MotorRecordTests
 
     private static string Library(string family, string key) => RepositoryFiles.Read("Design.Values", "Library", family, key + ".json").Replace("\r", "", StringComparison.Ordinal);
 
-    private static string Text(string family, string values = "", string reference = "")
+    internal static string Text(string family, string values = "", string reference = "")
         => $$"""{"format":1,"family":"{{family}}",{{(family == "component" ? "\"kind\":\"servo\"," : "")}}"key":"k-{{Guid.NewGuid():N}}","version":1,"name":"Test",{{reference}}"values":[{{values}}]}""";
 
-    private static string Value(string key, string value, string unit, string? condition = null, string state = "sheet", bool sides = true)
+    internal static string Value(string key, string value, string unit, string? condition = null, string state = "sheet", bool sides = true)
         => $$"""{"key":"{{key}}",{{(sides ? $"\"low\":\"{value}\"," : "")}}"value":"{{value}}",{{(sides ? $"\"high\":\"{value}\"," : "")}}"unit":"{{unit}}",{{(condition is null ? "" : $"\"condition\":\"{condition}\",")}}"state":"{{state}}","source":"Written for the test."}""";
 
     // The numbers of the version C046, as its specification of 2025-04-15 prints them.

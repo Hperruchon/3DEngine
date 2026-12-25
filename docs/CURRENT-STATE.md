@@ -898,3 +898,17 @@ volumes, 220 random sliders and 150 random pivots in its own way, and it accepts
 correction, but the random sliders and pivots ran again on it with the same results. Nobody opened the app.
 
 New tests: 12. New diagnostic codes: three. Open entries: none. Open findings: none.
+
+## v0.728 — A project gives the numbers of its machine (S3.4, TASK-1629)
+
+- **What exists.** `MachineReader` in `Design.Core/Mechanics` follows the tight joints from the held bodies. It gives the parts, the masses, the joints, the
+  motors, the springs and the transmissions in kg, m, s, N and rad.
+- **The names.** `Machine.Findings` names each thing that the numbers do not show, with the best word that it permits (ADR-0809). A later row takes
+  `Machine.Best` and cannot give a better word.
+- **Corrected: E288 of the last review.** `FreeFall.Gravity` in `Design.Mechanics` is the one constant of the free fall.
+- **The review.** Three looks gave five high, five medium and three low findings, each corrected. A gear limit, a value of another voltage and a loose joint could
+  disappear with no word.
+- **Not here.** S3.5 keeps the result. S3.6 calculates the motion and gives the word. No command or query uses the reader now.
+- **Not verified.** Pas essayé sur son robot: `ENGINE_ROBOT_FILES` is absent. The checks ran on Windows only.
+
+New tests: 30. New diagnostic codes: none. Open entries: none. Open findings: none.
