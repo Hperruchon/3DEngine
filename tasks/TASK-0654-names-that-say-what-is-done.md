@@ -318,3 +318,4 @@ No choice changes the form of a saved file.
 - 2026-12-25: the last trial passes: build, 4377 tests, quick check and `--check`. The 20 planted faults ran on the trial before it, which differs only in texts.
 - 2026-12-25: two statements of this file are corrected.
 - 2026-12-25: merge 1 is on `main` at `a8b71055`. The findings of the review for merge 2 are in the script and in this file.
+- 2026-12-25: GitHub gave no macOS runner to the build of the Manifold package. A change of the pin file starts it again.
