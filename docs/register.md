@@ -52,7 +52,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | Block | Lane | Highest used number, 2026-12-25 |
 |---|---|---|
 | R-0001 to R-0105 | before the lanes | R-0105 |
-| R-0106 to R-0299 | B | R-0110 |
+| R-0106 to R-0299 | B | R-0111 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | R-0701 |
@@ -131,20 +131,28 @@ newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux ca
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
 
-### R-0110 · Two readers of a true cylinder can be wrong: the check of the screws, and the STEP file of a hole beside an edge
+### R-0110 · The STEP file of a hole beside an edge can be wrong
 - class: debt
 - opened: 2026-12-25
 - due: 2027-06-23
 - extended: no
-- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Holes`), `Design.Core/Export/StepRings.cs` (`Part`), TASK-0666, ADR-0304 items 4 and 7
-`Holes` reads each cylinder of the body on the axis of the screw, also a round or an arc that turns outward. A round with the diameter of a tapped hole then
-adds a length of thread that does not exist. The body must also have no matter on the axis there, so the case is rare. An arc of an
-extrude has had this fault since ADR-0256. TASK-0807 changed this file at the same time, so TASK-0666 did not correct it.
+- refs: `Design.Core/Export/StepRings.cs` (`Part`), TASK-0666, ADR-0304 items 4 and 7
+The first half of this entry, the check of the screws that read an outward round as a hole, is corrected by TASK-0667 (ADR-0305 item 3.3).
 The true circle of a hole goes past its facets by 0.0012 of the radius, and more at a shallow groove. When an edge or the slope of a chamfer is
 nearer than that, two sides of a plane face cross in the STEP file, and nothing says it. `RoundEdges` refuses this case beside its cut, but a file can hold a chamfer there,
 and a hole can come after the cut.
-Exit: `Holes` reads only a face that turns inward, with a test of a round on the axis of a screw. The STEP export keeps the facets of a hole whose circle
+Exit: the STEP export keeps the facets of a hole whose circle
 crosses another edge, with a test of a chamfer beside a hole.
+
+### R-0111 · The check of a screw passes a countersunk head in a hole with no countersink
+- class: risk
+- opened: 2026-12-25
+- due: 2027-01-24
+- extended: no
+- refs: `Design.Core/Queries/CheckScrewsQueryHandler.cs` (`Check`), TASK-0667, ADR-0256 item 5, ADR-0305
+The head of a countersunk screw is under the seat, and the check reads only the diameter of the hole. In a plain hole the true head stands out by
+2.48 mm for the planted fault 4-C of `docs/design/objects.md`, and the check answers "pass". This word is false. A test of ADR-0256 holds it, so row B1.5 did not change it.
+Exit: a countersunk head whose cone meets material is refused or undecided, and the fault 4-C has its word.
 
 ### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
 - class: debt

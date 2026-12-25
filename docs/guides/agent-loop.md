@@ -66,7 +66,7 @@ refused, or an answer does not have its shape, the test fails.
   (ADR-0607).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
-  distance from the head (ADR-0264). `pose` gives the state of the joints to check, as one pose of
+  distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
   `CheckPoses`.
 - **Connect two parts with a joint.** `AddJoint` takes a `kind` (`fixed`, `pivot` or `slider`), a `parentBodyId` and a
   `childBodyId`, and a connector on each: a face (`parentFeatureId` and `parentElement`, as `GetConnectors` names it) or a

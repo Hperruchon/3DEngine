@@ -7,13 +7,15 @@ using Design.Core.Commands;
 using Design.Core.Fasteners;
 using Design.Core.Features;
 using Design.Kernel;
+using Design.Values;
 
 namespace Design.Core.Queries;
 
 // ADR-0256 (row K18, TASK-0572): the check of a screw. For each live body the query reads the line of the axis of the screw: the
 // holes on the axis (the cylinders of the design whose axis is the axis of the screw) and the parts of the line in the material.
 // The crossings of the line with the faces of the solid are exact; only the frame of the screw and the projections of the
-// results are doubles. The query writes nothing to the log.
+// results are doubles. ADR-0305 item 3 (row B1.5, TASK-0667): the query reads also the space of the head and of the shank beside the axis,
+// in doubles. The query writes nothing to the log.
 public sealed class CheckScrewsQueryHandler : IQueryHandler
 {
     public string QueryName => "CheckScrews";
@@ -25,6 +27,9 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
 
     // ADR-0256 item 4: the tolerance of the end of a hole and the start of the material at its bottom, in mm.
     public const double Bottom = 1e-6;
+
+    // ADR-0305 item 3: a face that enters the head or the shank by at most this length, in mm, touches it.
+    private const double Touch = CheckToolAccessQueryHandler.Touch;
 
     public const string Pass = "pass";
     public const string Fail = "fail";
@@ -63,7 +68,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         return Task.FromResult(QueryHandlerResult.Success(new ScrewChecksInfo([.. screws.Select(screw => Check(document, backend, screw, ct))])));
     }
 
-    private static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, CancellationToken ct)
+    internal static ScrewCheck Check(Document document, IGeometryBackend backend, ScrewRecord screw, CancellationToken ct)
     {
         var size = ScrewTable.SizeOf(screw.Size)!;
         var head = ScrewTable.HeadOf(screw.Head, screw.Size)!;
@@ -87,7 +92,8 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var unread = new List<Guid>();
 
         var crossings = new List<ScrewCrossing>();
-        var (headBlocked, tipBlocked) = (false, false);
+        var (headBlocked, tipBlocked, held) = (false, false, false);
+        var turn = size.Pitch - FitTable.OnLimit;
         foreach (var other in LogOrder.Bodies(document))
         {
             ct.ThrowIfCancellationRequested();
@@ -100,12 +106,29 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             }
 
             var holes = Holes(document, other.Handle.Id, solid, line, o, n);
-            foreach (var (from, to, diameter) in holes)
+            foreach (var (from, to, diameter, _) in holes)
             {
                 var (a, b) = (Math.Max(from, start), Math.Min(to, end));
-                if (b > a)
-                    crossings.Add(new ScrewCrossing(other.Handle.Id, ScrewTable.ClassOf(size, diameter), diameter, a, b));
+                if (b <= a)
+                    continue;
+                var crossing = new ScrewCrossing(other.Handle.Id, ScrewTable.ClassOf(size, diameter), diameter, a, b);
+                crossings.Add(crossing);
+
+                // ADR-0305 item 3: a thread holds with one whole turn or more in one hole.
+                held |= crossing.Class == ScrewTable.Tapped && b - a >= turn;
             }
+
+            // ADR-0305 item 3: the space of a head above the seat, and of the shank. A hole on the axis that is as wide as the head has room for it.
+            // A tapped hole gives its room one turn before and after it too, for the cone where the thread starts.
+            if (!countersunk)
+            {
+                var rooms = holes.Where(hole => hole.Diameter >= head.Diameter - Touch).Select(hole => (hole.From, hole.To, hole.Inner));
+                headBlocked |= Entered(solid, o, n, headFrom, headTo, head.Diameter / 2, [.. rooms]) is not null;
+            }
+
+            var around = holes.Select(hole => ScrewTable.ClassOf(size, hole.Diameter) == ScrewTable.Tapped
+                ? (hole.From - size.Pitch, hole.To + size.Pitch, hole.Inner) : (hole.From, hole.To, hole.Inner));
+            var side = Entered(solid, o, n, start, end, size.Diameter / 2, [.. around]);
 
             foreach (var (from, to) in Material(solid, line))
             {
@@ -120,7 +143,11 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
                     tipBlocked = true;
                 else
                     crossings.Add(new ScrewCrossing(other.Handle.Id, ScrewTable.Overlap, null, a, b));
+                side = null;
             }
+
+            if (side is var (low, high))
+                crossings.Add(new ScrewCrossing(other.Handle.Id, ScrewTable.Overlap, null, low, high));
         }
 
         crossings.Sort((x, y) => x.From.CompareTo(y.From));
@@ -128,7 +155,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
         var seated = place.HoleDiameter < head.Diameter && !headBlocked;
 
         // ADR-0401 item 2: a fault that the check sees stays a fault. The thread can be in a body that the check does not read.
-        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (engagement <= 0 && unread.Count == 0) ? Fail
+        var outcome = !seated || tipBlocked || crossings.Any(crossing => crossing.Class == ScrewTable.Overlap) || (!held && unread.Count == 0) ? Fail
             : unread.Count > 0 ? Undecided
             : Pass;
         return new ScrewCheck(screw.Id, outcome, crossings, engagement, seated, tipBlocked, UnreadBodies.Text(unread));
@@ -137,17 +164,41 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     private static (double X, double Y, double Z) At(Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, double t)
         => (o.X + (t * n.X), o.Y + (t * n.Y), o.Z + (t * n.Z));
 
-    private readonly record struct Line(Vector3R Origin, Vector3R Direction)
+    internal readonly record struct Line(Vector3R Origin, Vector3R Direction)
     {
         public Rational At(Vector3R p) => (p - Origin).Dot(Direction);
     }
 
+    // ADR-0305 item 3: the part along the axis, from From to To, in which a face of the solid enters the cylinder of the radius about the axis,
+    // or null. In each room the radius is at most the inner radius of its hole, because the wall of the hole itself is no obstacle. The ends
+    // are the ends of the faces that enter, so the part can be longer than the true one.
+    private static (double Low, double High)? Entered(
+        KernelSolid solid, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n, double from, double to, double radius, IReadOnlyList<(double From, double To, double Inner)> rooms)
+    {
+        var cuts = rooms.SelectMany(room => new[] { room.From, room.To }).Where(at => at > from && at < to).Concat([from, to]).Distinct().Order().ToList();
+        (double Low, double High)? found = null;
+        for (var i = 0; i + 1 < cuts.Count; i++)
+        {
+            var middle = (cuts[i] + cuts[i + 1]) / 2;
+            var free = rooms.Where(room => room.From < middle && middle < room.To).Select(room => room.Inner).Append(radius).Min();
+            var space = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), cuts[i] + Touch, cuts[i + 1] - Touch, free - Touch);
+            foreach (var piece in solid.Polygons)
+            {
+                if (space.Entered([.. piece.Vertices.Select(vertex => vertex.ToDoubles())], piece.Plane.Normal.ToDoubles()) is var (_, low, high))
+                    found = found is var (first, last) ? (Math.Min(first, low), Math.Max(last, high)) : (low, high);
+            }
+        }
+
+        return found;
+    }
+
     // Item 2: each hole of the body on the axis, as its span along the axis (the projections of the vertices of its wall) and its
-    // diameter.
-    private static List<(double From, double To, double Diameter)> Holes(
+    // diameter. Inner is the least distance of its flat pieces from the axis.
+    private static List<(double From, double To, double Diameter, double Inner)> Holes(
         Document document, Guid body, KernelSolid solid, Line line, Contracts.Sketch.DatumPoint o, Contracts.Sketch.DatumAxis n)
     {
-        var holes = new List<(double, double, double)>();
+        var holes = new List<(double, double, double, double)>();
+        var axis = new AxisCylinder((o.X, o.Y, o.Z), (n.X, n.Y, n.Z), 0, 0, 0);
         foreach (var (tag, curve) in KernelProjection.Curves(document, body))
         {
             if (curve.Kind != Drawing.SideCurveKind.Cylinder)
@@ -160,9 +211,17 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
             var along = (wx * n.X) + (wy * n.Y) + (wz * n.Z);
             if ((wx * wx) + (wy * wy) + (wz * wz) - (along * along) > OnAxis * OnAxis)
                 continue;
-            var at = solid.Polygons.Where(polygon => polygon.Tag == tag).SelectMany(polygon => polygon.Vertices).Select(line.At).ToList();
-            if (at.Count > 0)
-                holes.Add((at.Min().ToDouble(), at.Max().ToDouble(), 2 * curve.Radius.ToDouble()));
+            // ADR-0305 item 3.3: a round face that turns outward is a bar or a round edge, and no hole.
+            var wall = solid.Polygons.Where(polygon => polygon.Tag == tag && (polygon.Vertices[0] - curve.Base).Dot(polygon.Plane.Normal).Sign < 0).ToList();
+            if (wall.Count == 0)
+                continue;
+            var at = wall.SelectMany(polygon => polygon.Vertices).Select(line.At).ToList();
+            var inner = wall.Min(polygon =>
+            {
+                var points = polygon.Vertices.Select(vertex => vertex.ToDoubles()).ToList();
+                return points.Select((point, i) => axis.NearestOf(point, points[(i + 1) % points.Count]).Distance).Min();
+            });
+            holes.Add((at.Min().ToDouble(), at.Max().ToDouble(), 2 * curve.Radius.ToDouble(), inner));
         }
 
         return holes;
@@ -172,7 +231,7 @@ public sealed class CheckScrewsQueryHandler : IQueryHandler
     // in or on the border; a piece parallel to the line gives no crossing. Two pieces with the same crossing and the same side
     // (one edge of two pieces) give one crossing. At one place the line enters before it leaves, so a touch at an edge gives a
     // part of no length, which the walk drops.
-    private static List<(double From, double To)> Material(KernelSolid solid, Line line)
+    internal static List<(double From, double To)> Material(KernelSolid solid, Line line)
     {
         var crossings = new SortedSet<(Rational At, int Side)>(Comparer<(Rational At, int Side)>.Create((x, y) =>
         {

@@ -113,6 +113,7 @@ row that left is never used again.
 - B4.1 — A command makes a box or a cylinder hollow, and the walls keep their thickness. v0.688, TASK-1210, ADR-0607.
 - S2.5 — A joint holds, slides and comes to its stop at the true instant. v0.689, TASK-1620.
 - B3.3 — The rounds of one step meet at a corner: two on a mitre, three on an eighth of a ball. v0.690, TASK-0668, ADR-0304.
+- B1.5 — The checks no longer say "good" for the known bad objects. v0.691, TASK-0667, ADR-0305.
 
 ## Track 0 — Foundations
 
@@ -244,7 +245,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B1.2 | M1b. Gap of flat faces, two taps and four faces. Two faces make a wall only when their normals are at least 120 degrees apart, or when they are at their nearest place (`registry.md` 6). Done at v0.663 (TASK-0660). | 1 |
 | B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. Done at v0.682 (TASK-0664). | 1 |
-| B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. | 1 |
+| B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. Done at v0.691 (TASK-0667). | 1 |
 | B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |
 | B1.7 | M1g. Pictures and phone, end of milestone 1. | 1 |
 

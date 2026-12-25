@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0401']
+amended-by: ['0401', '0305']
 affects:
   - Design.Core/Queries/CheckScrewsQuery.cs
   - Design.Core/Queries/CheckScrewsQueryHandler.cs
@@ -40,16 +40,16 @@ The query changes no record of `Design.Contracts`.
    is parallel to the axis of the screw (1 - |cos| at most 1e-6) and at most 1e-3 mm from it is a hole on the axis. Its span is
    the smallest and the largest t of the vertices of its faces in the solid, so a cut of the wall shortens it. The part of the
    shank in the span is a crossing of the body with the class of the hole.
-3. **The classes (the table).** A hole at least the fine clearance hole of ISO 273 (M2 2.2 to M12 13) is `clearance`. A hole from
+3. **The classes (the table; ADR-0305 item 3 adds the space beside the axis).** A hole at least the fine clearance hole of ISO 273 (M2 2.2 to M12 13) is `clearance`. A hole from
    d - 1.5 P to d - 0.5 P, about the tap drill d - P, is `tapped`. Each other hole is `overlap`. The line in the material of a
    body, with no hole, is an `overlap` with no diameter. The engine finds the material with the exact crossings of the line with
    the convex pieces of the solid: a piece that the line meets in it or on its border gives a crossing, the side of its normal
    says if the line enters or leaves, and the same crossing of two pieces counts one time.
 4. **The tip.** Material of a body that starts where a hole of the same body ends (within 1e-6 mm) is the bottom of a blind hole.
    When the shank reaches it, `TipBlocked` is true. That material is not also an overlap.
-5. **The head.** `HeadSeated` is true when the hole of the screw is smaller than the head diameter dk and no body has material on
+5. **The head (amended by ADR-0305 item 3).** `HeadSeated` is true when the hole of the screw is smaller than the head diameter dk and no body has material on
    the axis in the span of the head.
-6. **The outcome.** `pass` when the head is seated, the tip is free, no crossing is an overlap and the engagement (the length of
+6. **The outcome (amended by ADR-0305 item 3: one whole turn in one hole, not each engagement above zero).** `pass` when the head is seated, the tip is free, no crossing is an overlap and the engagement (the length of
    the shank in tapped holes) is above zero; `fail` otherwise. A body that the check cannot read gives `undecided` in place of `pass`
    (ADR-0401 item 2).
 
@@ -80,3 +80,4 @@ The query changes no record of `Design.Contracts`.
 
 - 2026-12-18 · TASK-0572 · Accepted.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends item 6: a body that the check cannot read gives `undecided`.
+- 2026-12-25 · TASK-0667 · ADR-0305 amends items 3, 5 and 6: one whole turn in one hole, and the space of the head and of the shank beside the axis.

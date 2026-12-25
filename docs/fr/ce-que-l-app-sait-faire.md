@@ -50,7 +50,7 @@ commandes et 14 questions. Le reste passe par l'agent.
 | Paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place | Agent |
 | Pièces qui se touchent ou se frôlent sans fonction : la liste, et « poser » pour toutes en une fois | Agent |
 | Vis, et passage du tournevis | Agent |
-| Ordre de montage, sans les vis | Agent |
+| Ordre de montage. Les vis se mettent à la fin, sinon l'app dit « pas vérifié » | Agent |
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |

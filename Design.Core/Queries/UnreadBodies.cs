@@ -33,18 +33,22 @@ internal static class UnreadBodies
     // True when a body with no exact solid can have material in the zone. The triangles of an STL model give its true box. The triangles of
     // a body with a fault show an earlier state, so nobody knows where the body is.
     public static bool CanBeIn(Document document, IGeometryBackend backend, BodyRecord body, Zone zone)
+        => Box(document, backend, body) is not { } box || !zone.IsApart(box);
+
+    // The box that holds the body, or null when nobody knows where it is.
+    public static Aabb? Box(Document document, IGeometryBackend backend, BodyRecord body)
     {
         // An instance of an STL model has the triangles of its source.
         var shape = document.Bodies.FirstOrDefault(source => source.Handle.Id == body.Source) ?? body;
         if (shape.Kind != ImportStlCommandHandler.MeshKind || body.Fault is not null || backend.TryGet<IGeometryQuery>() is not { } query)
-            return true;
+            return null;
         try
         {
-            return !zone.IsApart(Placements.Box(backend, query, body));
+            return Placements.Box(backend, query, body);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return true;
+            return null;
         }
     }
 

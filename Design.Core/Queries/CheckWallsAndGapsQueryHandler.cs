@@ -176,11 +176,11 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
     }
 
     // ADR-0252 item 3: a wall below the limit fails, even when the search is not complete, because the wall exists. A wall at or
-    // above the limit passes when the search is complete, and is undecided when it is not, because a thinner wall can exist. ADR-0401
-    // item 4: so a body with no wall passes only when the search is complete.
+    // above the limit passes when the search is complete, and is undecided when it is not, because a thinner wall can exist. ADR-0305
+    // item 1: a body with no wall was not measured, so it is undecided.
     internal static string WallOutcome(WallMeasure wall, double limit)
         => wall.Thickness is { } thickness && IsBelow(thickness, limit) ? LimitCheck.Fail
-            : wall.Complete ? LimitCheck.Pass
+            : wall.Complete && wall.Thickness is not null ? LimitCheck.Pass
             : LimitCheck.Undecided;
 
     // ADR-0401 item 5: a length on a limit counts as inside, as for a gap of CheckFits.
@@ -218,7 +218,9 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
     // 2. comes to Q from the material: (b - a) · nQ > 0;
     // 3. goes through no piece of the solid strictly inside it.
     // The answer is the shortest wall. Two pieces that meet (a gap of at most the global length value, ADR-0250 item 3) give no
-    // wall: they meet at an edge or at a corner. Null when the work passes its limit.
+    // wall: they meet at an edge or at a corner. ADR-0305 item 2: at an edge of at most 60 degrees of material (NearestPlaces.Wide), and at a
+    // place where the solid holds by an edge or by a point only (PinchedPlaces), the material goes down to nothing, so the answer is not
+    // complete. Null when the work passes its limit.
     //
     // Item 4: the search takes the nearest item first. An item is a pair of nodes of the tree, with the gap of their boxes; a pair
     // of pieces, with the gap of their boxes; or a pair of parts of two pieces, with the exact square of the distance of its
@@ -237,7 +239,9 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
         var queue = new PriorityQueue<Item, (Rational Bound, long Order)>(ItemOrder.Instance);
         long made = 0;
         void Add(Item item, Rational bound) => queue.Enqueue(item, (bound, made++));
-        var complete = true;
+        if (PinchedPlaces.Any(tree, work) is not { } pinched)
+            return null;
+        var complete = !pinched;
 
         Add(new Item(0, 0, -1, -1, null, null, 0, null), Rational.Zero);
         while (queue.TryDequeue(out var item, out _))
@@ -287,7 +291,11 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
                     return null;
                 var whole = NearestPoints.Between(pieceP, pieceQ);
                 if (Exact.LengthTolerance.IsContactGap(whole.Squared))
+                {
+                    complete &= !NearestPlaces.Wide(pieceP.Normal, pieceQ.Normal);
                     continue;
+                }
+
                 Add(item with { Part = pieceP, Other = pieceQ, Nearest = whole }, whole.Squared);
                 continue;
             }

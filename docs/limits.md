@@ -72,14 +72,18 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
   The word is for the drawn place.
   Two bodies that have a function, and that are near in another place and do not touch there, have no line for this place (ADR-0303).
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
-- The check of a screw passes each engagement above zero, also a tenth of a millimetre (ADR-0256 item 6).
+- The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
+  countersunk head stands out of a hole with no countersink (R-0111).
+- The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).
-- The check of the order of assembly does not know the screws.
-- The check of the thinnest wall does not count the thin tip of an acute edge (ADR-0250), and the result does not say so.
 - The gap limit of `CheckWallsAndGaps` and of `CheckInterference` measures the 64 flat faces of a round part. The true gap can be smaller: by
   0.0012 x the radius for a cylinder and about 0.0024 x for a sphere, and the errors of the two parts add. The word can be "pass" for two parts that touch (E290 of the review of 2026-12-25-b). `CheckFits` does not have this fault.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
+- The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
+  part slides with no gap (ADR-0305 item 5).
+- The check of the thinnest wall says "undecided" for a body with an edge of 60 degrees or less, a body that holds by an edge or a point, and a body with no
+  opposite faces (ADR-0305 items 1 and 2). It gives no thickness of the tip.
 - `GetWallRange` gives flat walls only. It does not see the thin place at a round, a wall narrower than its thickness, or a wall between faces that
   are not parallel, and it refuses an STL body (ADR-0302). `CheckWallsAndGaps` also reads these places, and it gives the thinnest one of the body.
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are

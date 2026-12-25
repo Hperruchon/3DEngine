@@ -7,7 +7,7 @@ date: 2026-11-29
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0206', '0283']
+amended-by: ['0206', '0283', '0305']
 affects:
   - Design.Core/Queries/CheckAssemblyOrderQuery.cs
   - Design.Core/Queries/CheckAssemblyOrderQueryHandler.cs
@@ -50,13 +50,13 @@ joint, which has no direction to leave, and wrong for an order of assembly.
 2. **The family of moves.** A part is one body, or one group. A part moves along one of the six axis directions of the Document,
    in this order: `+x`, `-x`, `+y`, `-y`, `+z`, `-z`, by any distance from zero, with no turn. The screw axes wait for P19; their
    moves join this family when a screw exists.
-3. **The order and the answer.** A part is free in a direction when no body of another part that stays shares a volume with it
+3. **The order and the answer (amended by ADR-0305 item 5).** A part is free in a direction when no body of another part that stays shares a volume with it
    at any distance of the move. The first part in the order of the bodies that is free in some direction leaves in the first such
    direction, and the query continues with the parts that stay. The last part is the base and has no direction. A part that is
    free stays free when another part leaves, so when this family has an order, the query finds one. The answer gives
    `complete`, the `steps` in the order in which the parts leave (the order of assembly is the reverse), and, when the order is
    not complete, each part that stays with the first body that stops it in each direction and the distance of that stop.
-4. **The rule of a touch (recommended: an exact intersection between two events).** The sweep of ADR-0196 item 2 gives each
+4. **The rule of a touch (amended by ADR-0305 item 6; recommended: an exact intersection between two events).** The sweep of ADR-0196 item 2 gives each
    distance at which the two solids touch. Between two such distances the solids keep the same faces in contact, so they share a
    volume at each distance of the interval or at none. The exact intersection of the kernel at the middle of each interval
    decides, and a stop is at the start of the first interval with a shared volume. So a touch that slides along a face or leaves
@@ -109,3 +109,4 @@ joint, which has no direction to leave, and wrong for an order of assembly.
   pair check does not apply. Finding E262 stays open in R-0089.
 - 2026-12-20 · TASK-0630 · ADR-0283 amends items 3 to 5: a convex prism in a passage of another body is decided before the
   sweeps, and a stuck part gets the distances of those stops from the sweeps. Finding E262 is fixed; R-0089 closes.
+- 2026-12-25 · TASK-0667 · ADR-0305 amends items 3 and 4: a pinched slide or a held screw makes the order undecided, and a layer of rounding is a touch.

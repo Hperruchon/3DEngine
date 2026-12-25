@@ -1993,3 +1993,22 @@ Proofs, on Windows only. The cases of B3.3 give their answers, and the old proje
 a test fail. A second calculation adds columns of matter in random boxes and gives the same volume and centre.
 The app was not started by hand, no other program read the STEP file, and this task did not read a run of main. Tests: 33 more. New diagnostic codes: none.
 Open entries: none new. Open findings: none.
+
+## v0.691 — The checks no longer say "good" for the known bad objects (B1.5, TASK-0667)
+
+Eight bad objects had the word "good", and one good object had the word "refused". Each one has its right word now (ADR-0305).
+
+- A body with no measured wall is "not verified". A sharp edge of 60 degrees or less, or a solid that holds by an edge or a point only, is never "good".
+  This corrects the finding E291 of `docs/reviews/2026-12-25-b-codebase-review.md`.
+- A screw holds with one whole turn of thread in one hole. Material beside the axis blocks its head or its shank. A round bar on the axis is no hole, which
+  corrects the first half of R-0110.
+- A tool needs a straight way from outside to its place. With no such way, the answer is "not verified".
+- The order of assembly has a word: "pass", "undecided" or "fail". A part that slides with no gap, and a screw that cannot leave first, give "undecided".
+- The rounding of a number does not make an overlap in this check any more.
+
+Some good designs are "not verified" now: a wedge, a drawn slide with no gap, a tool that must come with a tilt, and a screw that a later part covers.
+Not covered: a countersunk head in a hole with no countersink is still "good" (R-0111), and the calculation of the screws, the tools and the order (B5).
+The gap of two round parts (E290) is the next task of lane S.
+
+Proofs, on Windows only. Five judges compare the rules with a second method on random objects. 33 planted faults of the code each made a test fail.
+The app was not started by hand, and no phone ran it. This task did not read a run of main. Tests: 36 more. New diagnostic codes: none.

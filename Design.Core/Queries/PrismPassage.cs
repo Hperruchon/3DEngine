@@ -67,14 +67,14 @@ internal static class PrismPassage
         if (!work.Add((long)column.Polygons.Count * q.Polygons.Count))
             return (null, false);
         var blocked = new bool[CheckAssemblyOrderQueryHandler.Directions.Length];
-        if (PlanarBoolean.Intersect(column, q, ct) is not null)
+        if (CheckAssemblyOrderQueryHandler.ShareVolume(column, q, ct))
         {
             // ADR-0283 item 4: a prism that already shares a volume with the other body, such as a round pin whose facets go
             // past the facets of its hole.
             var prism = Extrude(p.Section, p.Axis, p.Low, p.High);
             if (!work.Add((long)prism.Polygons.Count * q.Polygons.Count))
                 return (null, false);
-            if (PlanarBoolean.Intersect(prism, q, ct) is null)
+            if (!CheckAssemblyOrderQueryHandler.ShareVolume(prism, q, ct))
                 return (null, true);
             for (var d = 0; d < blocked.Length; d++)
                 blocked[d] = reach(d) is not null;
@@ -91,7 +91,7 @@ internal static class PrismPassage
             var swept = Extrude(Hull([.. p.Section, .. p.Section.Select(s => (s.U + step.U, s.V + step.V))]), p.Axis, p.Low, p.High);
             if (!work.Add((long)swept.Polygons.Count * q.Polygons.Count))
                 return (null, false);
-            blocked[d] = PlanarBoolean.Intersect(swept, q, ct) is not null;
+            blocked[d] = CheckAssemblyOrderQueryHandler.ShareVolume(swept, q, ct);
         }
 
         return (new Passage(blocked, Overlap: false), true);
