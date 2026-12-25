@@ -9,7 +9,7 @@ superseded-by: []
 amends: []
 amended-by: ['0213', '0215', '0223']
 affects:
-  - docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md
+  - docs/adr/0214-the-interaction-of-the-person-and-the-agent.md
 enforced-by: Engine.Tests/Governance/TaskGovernanceGateTests.cs
 notes: Phase P0.216, TASK-0522. The owner took A for Q1 to Q4 on 2026-12-05 and A for Q5 on 2026-12-06. Governance only. Each row opens its own ADR when it changes the surface or the window.
 ---
@@ -30,8 +30,8 @@ The person can answer a proposal only with Accept or Reject, with no reason. The
 proposal holds at most 16 commands (`MostCommands` in `Engine.Api.Http/Proposals.cs`), and the queue holds at most 8
 (`MostOpen`), so a long task of an agent becomes many small proposals.
 
-TASK-0521 wrote a research report (`docs/proposals/2026-12-05-research-ai-interaction.md`) and one model
-(`docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md`). Two facts remove the obvious alternative,
+TASK-0521 wrote a research report (`e4ded768:docs/proposals/2026-12-05-research-ai-interaction.md`) and one model
+(`e4ded768:docs/proposals/2026-12-05-the-interaction-of-the-person-and-the-agent.md`). Two facts remove the obvious alternative,
 "the agent acts and the person undoes", which most products of 2026 use (report, section 8.1):
 
 - The undo of this engine is linear. Persons edit while the agent works (31.8 % of turns in one study, report section 8.2).

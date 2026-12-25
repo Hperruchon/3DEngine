@@ -23,7 +23,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ## Context
 
 Roadmap phase R9 gives the desktop a gizmo: handles on the selected body that a person drags to move it. The owner
-chose the defaults R9-Q1 to Q8 on 2026-10-27 (`docs/proposals/2026-10-27-path-to-cad-decision-sheet.md`, part 2),
+chose the defaults R9-Q1 to Q8 on 2026-10-27 (`e4ded768:docs/proposals/2026-10-27-path-to-cad-decision-sheet.md`, part 2),
 and put R9 after the milestone "CAD on one part" (KD2). The sheet has no row R9-Q3; the roadmap row gives "a
 constant screen size". The owner approved the plan of 2026-10-30, and its answer Q2 A permits a record of these
 decisions as Accepted, because no public shape of `Engine.Contracts` changes.

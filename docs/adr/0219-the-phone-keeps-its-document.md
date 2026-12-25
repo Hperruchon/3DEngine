@@ -23,7 +23,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The review of the phone of 2026-12-06 (`docs/proposals/2026-12-06-owner-review-phone.md`) found two faults on the S23 Ultra:
+The review of the phone of 2026-12-06 (`e4ded768:docs/proposals/2026-12-06-owner-review-phone.md`) found two faults on the S23 Ultra:
 
 - **B1.** After the picker of "Import STL..." or the Home key, the app stayed black (R-0096). The log gave "the surface of
   the window is lost" just after `onResume()`, and then no line "in the foreground again".

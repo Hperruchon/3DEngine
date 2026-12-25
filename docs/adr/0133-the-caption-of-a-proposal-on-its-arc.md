@@ -21,7 +21,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The comparison at the other sizes of the brief (R18j, `docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H1)
+The comparison at the other sizes of the brief (R18j, `e4ded768:docs/proposals/2026-11-14-the-render-at-other-sizes.md`, gap H1)
 found that at 1280 by 720 the room above the arc of a proposal is under the top bar. So the caption "AGENT · summary" was
 the first line inside the ring, and the box of the caption and the command lines lay on the chip of the width: the person
 could not read "60.000 → 75.000 mm", the value that the proposal changes. The render gives the caption on the arc, above the

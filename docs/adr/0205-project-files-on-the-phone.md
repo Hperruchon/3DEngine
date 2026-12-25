@@ -47,7 +47,7 @@ failed creates of the activity).
 
 These facts remove the obvious alternative, a journal on the content address (Q1 C): a provider such as Drive may not permit an
 append, and a write that fails in the middle of a commit can damage the file. The proposal
-`docs/proposals/2026-12-04-project-files-on-the-phone.md` gives the facts with their sources and the four questions.
+`e4ded768:docs/proposals/2026-12-04-project-files-on-the-phone.md` gives the facts with their sources and the four questions.
 
 ## Decision
 

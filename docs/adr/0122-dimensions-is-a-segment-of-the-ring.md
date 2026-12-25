@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The UX test of 2026-11-10 (`docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`, problem 2) found that the
+The UX test of 2026-11-10 (`e4ded768:docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`, problem 2) found that the
 dimensions are hard to find. The toggle "Dimensions" is in the panel (ADR-0056 item 2) and in the command line (ADR-0099
 item 4). The ring of a body has none, so a person must open the panel to show the dimensions. The owner took improvement B
 on 2026-11-10 (roadmap row R20b). On 2026-11-11 the owner asked again: "i want the dimention option on the wheel".

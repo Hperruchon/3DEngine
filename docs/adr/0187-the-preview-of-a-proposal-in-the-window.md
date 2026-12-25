@@ -28,7 +28,7 @@ affects:
   - 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
   - 3DEngine.App/QueueDesk.cs
 enforced-by: 3DEngine.ImageTests/ProposalPreviewWindowTests.cs
-notes: R25 (TASK-0462). ADR-0157 item 8 and gap G12 of docs/proposals/2026-11-10-gaps-to-the-render.md give the row; the owner ordered "Start R25" on 2026-11-23.
+notes: R25 (TASK-0462). ADR-0157 item 8 and gap G12 of e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md give the row; the owner ordered "Start R25" on 2026-11-23.
 ---
 
 # ADR-0187 — The preview of a proposal in the window, the new shapes in dashed amber lines with a switch and a panel of the differences

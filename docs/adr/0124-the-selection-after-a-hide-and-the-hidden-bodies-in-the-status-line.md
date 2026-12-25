@@ -24,7 +24,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The UX test of 2026-11-10 (`docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`, problem 5) found that a hidden
+The UX test of 2026-11-10 (`e4ded768:docs/proposals/2026-11-10-ux-test-of-a-multi-part-project.md`, problem 5) found that a hidden
 body is hard to bring back. Hide ends the selection (ADR-0029 item 3), so the list of the bodies comes back over the model.
 The status line (ADR-0093 item 3) counts the live bodies and does not say that some are hidden. The only way back is the
 button "Show all" at the end of the list (ADR-0029 item 7), and it shows each hidden body.

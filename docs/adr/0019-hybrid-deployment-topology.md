@@ -4,7 +4,7 @@ title: The hybrid deployment topology
 status: Amended
 topic: Clients, deployment
 date: 2026-09-25
-supersedes: ['0011']
+supersedes: []
 superseded-by: []
 amends: []
 amended-by: ['0024', '0223']
@@ -35,7 +35,7 @@ The product is a desktop CAD application for one person. For that product, ADR-0
 
 A topology with no HTTP removes the costs, but then an agent can only work on saved files. On
 2026-09-25 the owner decided that an agent must work live on the document that the person has open.
-The answer was option C, the hybrid. `docs/reviews/2026-09-23-architecture-challenge.md`, section
+The answer was option C, the hybrid. `e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`, section
 "Decisions of the owner, 2026-09-25", item 1, gives the question and the answer.
 
 Two facts make the hybrid possible with no new rule for authority:
@@ -111,3 +111,4 @@ named a section of `CLAUDE.md` that does not exist (finding E57 of the review of
 - 2026-12-07 · TASK-0533 · ADR-0223 item 1 amends item 2: on the desktop each command of an agent from the surface goes to the
   fork of the agent, and only the accept of the person changes the Document. Each consumer keeps the same commands, queries
   and events (ADR-0223 item 5).
+- 2026-12-25 · TASK-0653 · ADR-0011 left the repository (ADR-0293), so the field `supersedes` is empty.

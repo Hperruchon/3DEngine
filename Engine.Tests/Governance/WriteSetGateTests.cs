@@ -16,12 +16,6 @@ namespace Engine.Tests.Governance;
 // T14). WriteSetJudgeTests tests the rules of the judge.
 public class WriteSetGateTests
 {
-    // Task files 0001 to 0013 predate docs/templates.md and carry no front
-    // matter. The gate exempts them and fails when the count grows, in the same
-    // way as the budget for an unenforced ADR. A new task must declare its
-    // write set.
-    private const int TasksWithoutFrontMatterBudget = 13;
-
     [Fact]
     public void The_Cut_Off_Commit_Is_The_One_That_Turned_The_Gate_On()
     {
@@ -38,18 +32,18 @@ public class WriteSetGateTests
     }
 
     [Fact]
-    public void The_Count_Of_Tasks_Without_A_Write_Set_Does_Not_Grow()
+    public void Each_Task_File_Has_Front_Matter()
     {
+        // Until ADR-0293 thirteen old task files had none, and a budget permitted them. They left the repository.
         var bare = RepositoryFiles.TaskFiles()
             .Where(f => RepositoryFiles.ReadFrontMatter(File.ReadAllText(f)) is null)
             .Select(RepositoryFiles.Relative)
             .ToArray();
 
         Assert.True(
-            bare.Length <= TasksWithoutFrontMatterBudget,
-            $"The count of task files with no front matter is {bare.Length} and the budget is "
-            + $"{TasksWithoutFrontMatterBudget}. A new task must declare a write set. See "
-            + $"docs/templates.md, section 2. Files:\n  {string.Join("\n  ", bare)}");
+            bare.Length == 0,
+            "Each task file has front matter and declares a write set. See docs/templates.md, section 2. Files:\n  "
+            + string.Join("\n  ", bare));
     }
 
     [Fact]

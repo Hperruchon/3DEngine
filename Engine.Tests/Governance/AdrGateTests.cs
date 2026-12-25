@@ -9,8 +9,7 @@ namespace Engine.Tests.Governance;
 // deployment default in ADR-0004 and the index recorded nothing, and ADR-0012
 // carried an in-file amendment that the index did not mention.
 //
-// The research behind docs/working-agreement.md gives the reason. An ADR with
-// no enforcement decays without a signal, and a hand-maintained index drifts.
+// An ADR with no enforcement decays without a signal, and a hand-maintained index drifts.
 public class AdrGateTests
 {
     // The set agrees with docs/templates.md, section "Field rules", and with the
@@ -34,13 +33,9 @@ public class AdrGateTests
         string Affects,
         string EnforcedBy);
 
-    // The heading of the list of archived numbers in docs/adr/README.md. A
-    // withdrawn or superseded record moves to docs/adr/archive/, and its number
-    // stays in that list (docs/templates.md, section 1, rule 4). The gate does not
-    // read the archive: an archived record is history, and no rule applies to its
-    // text. Until TASK-0040 the gate had no archive, therefore a withdrawn record
-    // stayed in the index and a reader had to skip it.
-    private const string ArchivedHeading = "## Archived";
+    // A withdrawn or superseded record leaves the repository (ADR-0293). Its number stays in one line of docs/adr/README.md,
+    // so that nobody uses it again (docs/templates.md, section 1, rule 4). Until ADR-0293 the file moved to an archive.
+    private static readonly Regex RemovedLine = new(@"^Removed numbers: (?<ids>\d{4}(?:, \d{4})*)\.$", RegexOptions.Compiled | RegexOptions.Multiline);
 
     // The count of ADRs with no enforcement, at the moment this gate was built.
     // The gate fails when the count grows. It does not fail on the present count,
@@ -114,41 +109,26 @@ public class AdrGateTests
     {
         var plans = RepositoryFiles.Tasks().Select(t => new PlannedAdrs(t.Id, t.Status, t.Create));
 
-        var problems = PlannedNumberProblems(plans, RecordNames()).ToArray();
+        var problems = PlannedNumberProblems(plans, AdrFiles().Select(f => Path.GetFileName(f)), RemovedNumbers()).ToArray();
 
         Assert.True(problems.Length == 0, "Give each planned ADR a free number (register entry R-0052):\n  "
             + string.Join("\n  ", problems));
     }
 
-    // An archived number stays taken (docs/templates.md, section 1, rule 4), so the
-    // names hold the files of docs/adr/ and of docs/adr/archive/.
-    [Fact]
-    public void The_Record_Names_Of_A_Plan_Hold_The_Records_In_Force_And_The_Archive()
-    {
-        var names = RecordNames().ToArray();
-
-        Assert.Contains("0003-blazor-as-thin-viewer.md", names);
-        Assert.Contains("0059-references-by-the-identity-of-a-face.md", names);
-    }
-
-    private static IEnumerable<string> RecordNames()
-    {
-        var archive = RepositoryFiles.Path("docs", "adr", "archive");
-        return AdrFiles()
-            .Concat(Directory.Exists(archive) ? Directory.EnumerateFiles(archive, "0*.md") : [])
-            .Select(f => Path.GetFileName(f));
-    }
+    // The numbers of the records that left. A README with no such line, or with two, fails here.
+    private static string[] RemovedNumbers()
+        => Assert.Single(RemovedLine.Matches(RepositoryFiles.Read("docs", "adr", "README.md").Replace("\r", string.Empty)))
+            .Groups["ids"].Value.Split(", ");
 
     internal sealed record PlannedAdrs(string Task, string Status, IReadOnlyList<string> Create);
 
     private static readonly Regex PlannedAdr = new(@"^docs/adr/(?<name>(?<id>\d{4})-[^/]+\.md)$");
 
-    // A planned ADR is a path under create: of a task that is not Done, in docs/adr/
-    // and not in its archive. Its number is free when no file in docs/adr/ or in
-    // docs/adr/archive/ has it with another name, and when no earlier plan has it
-    // with another name. An Active task that made its record has the file of its
+    // A planned ADR is a path under create: of a task that is not Done, in docs/adr/.
+    // Its number is free when no record that left had it, and when no file in
+    // docs/adr/ and no earlier plan has it with another name. An Active task that made its record has the file of its
     // own name, and that is no problem. A Done task is history.
-    internal static IEnumerable<string> PlannedNumberProblems(IEnumerable<PlannedAdrs> plans, IEnumerable<string> fileNames)
+    internal static IEnumerable<string> PlannedNumberProblems(IEnumerable<PlannedAdrs> plans, IEnumerable<string> fileNames, IReadOnlyCollection<string> removed)
     {
         var files = fileNames
             .GroupBy(n => n[..4], StringComparer.Ordinal)
@@ -168,6 +148,9 @@ public class AdrGateTests
                 if (files.TryGetValue(id, out var existing) && !existing.Contains(name, StringComparer.Ordinal))
                     yield return $"{plan.Task} plans {path}, and the number {id} is the file {string.Join(", ", existing)}";
 
+                if (removed.Contains(id))
+                    yield return $"{plan.Task} plans {path}, and the number {id} belongs to a record that left";
+
                 if (planned.TryGetValue(id, out var other) && other.Name != name)
                     yield return $"{plan.Task} plans {path}, and {other.Task} plans docs/adr/{other.Name} with the same number";
                 else
@@ -178,18 +161,18 @@ public class AdrGateTests
 
     [Theory]
     [InlineData("an existing file", "and the number 0059 is the file 0059-references-by-the-identity-of-a-face.md")]
-    [InlineData("an archived file", "and the number 0003 is the file 0003-blazor-as-thin-viewer.md")]
+    [InlineData("a removed number", "and the number 0003 belongs to a record that left")]
     [InlineData("two open tasks", "and TASK-0186 plans docs/adr/0060-unit-kind.md with the same number")]
     [InlineData("its own file", null)]
     [InlineData("a done task", null)]
     [InlineData("a path that is no record", null)]
     public void Each_Form_Of_Register_Entry_R0052_Is_A_Problem(string form, string? expected)
     {
-        string[] files = ["0003-blazor-as-thin-viewer.md", "0059-references-by-the-identity-of-a-face.md"];
+        string[] files = ["0059-references-by-the-identity-of-a-face.md"];
         PlannedAdrs[] plans = form switch
         {
             "an existing file" => [new("TASK-0186", "Ready", ["docs/adr/0059-unit-kind.md"])],
-            "an archived file" => [new("TASK-0186", "Ready", ["docs/adr/0003-a-new-record.md"])],
+            "a removed number" => [new("TASK-0186", "Ready", ["docs/adr/0003-a-new-record.md"])],
             "two open tasks" =>
             [
                 new("TASK-0186", "Ready", ["docs/adr/0060-unit-kind.md"]),
@@ -201,7 +184,7 @@ public class AdrGateTests
             _ => throw new ArgumentOutOfRangeException(nameof(form)),
         };
 
-        var problems = PlannedNumberProblems(plans, files).ToArray();
+        var problems = PlannedNumberProblems(plans, files, ["0003", "0011"]).ToArray();
 
         if (expected is null)
             Assert.Empty(problems);
@@ -214,7 +197,6 @@ public class AdrGateTests
     {
         // This check is the one that would have caught register entry R-0006.
         var byId = Parse().ToDictionary(a => a.Id, StringComparer.Ordinal);
-        var archived = IndexRows().Archived.Select(RowId).ToHashSet(StringComparer.Ordinal);
         var problems = new List<string>();
 
         foreach (var adr in byId.Values)
@@ -236,10 +218,7 @@ public class AdrGateTests
             {
                 if (!byId.TryGetValue(to, out var target))
                 {
-                    // An archived record is not read, therefore its side of the
-                    // pair is not checked. ADR-0019 supersedes the archived ADR-0011.
-                    if (!archived.Contains(to))
-                        problems.Add($"{from}: {field} names {to}, which is not in docs/adr/ and is not archived");
+                    problems.Add($"{from}: {field} names {to}, which is not in docs/adr/");
                     continue;
                 }
 
@@ -300,12 +279,12 @@ public class AdrGateTests
         // docs/templates.md says that a generated index is the correct end state.
         // A tool does not exist yet, therefore this test verifies agreement. The
         // protection is the same: drift fails the build.
-        var (inForce, archived) = IndexRows();
+        var rows = IndexRows();
         var problems = new List<string>();
 
         foreach (var adr in Parse())
         {
-            var row = inForce
+            var row = rows
                 .FirstOrDefault(l => l.StartsWith($"| [{adr.Id}]", StringComparison.Ordinal));
 
             if (row is null)
@@ -328,22 +307,16 @@ public class AdrGateTests
                 problems.Add($"{adr.Id}: the index row gives Amends '{cells[^3]}' and Amended by '{cells[^2]}', and the front matter gives '{AmendColumn(adr.Amends)}' and '{AmendColumn(adr.AmendedBy)}'");
         }
 
-        foreach (var id in inForce.Select(RowId))
+        foreach (var id in rows.Select(RowId))
         {
             if (Parse().All(a => a.Id != id))
                 problems.Add($"the index has a row for {id}, which has no file");
         }
 
-        foreach (var id in archived.Select(RowId))
-        {
-            if (Parse().Any(a => a.Id == id))
-                problems.Add($"{id}: the index lists it under \"Archived\", but its file is still in docs/adr/; move the file to docs/adr/archive/");
-
-            if (inForce.Any(l => RowId(l) == id))
-                problems.Add($"{id}: the index lists it in force and under \"Archived\"");
-        }
-
-        problems.AddRange(ArchiveProblems(archived, ArchivedFile));
+        // A record or a row with the number of a record that left.
+        problems.AddRange(RemovedNumbers()
+            .Where(id => Parse().Any(a => a.Id == id) || rows.Any(row => RowId(row) == id))
+            .Select(id => $"{id}: the number is in \"Removed numbers\", and a record or a row of the index has it"));
 
         Assert.True(problems.Count == 0, string.Join("\n  ", problems));
     }
@@ -357,25 +330,18 @@ public class AdrGateTests
     {
         var problems = Parse()
             .Where(a => a.Status is "Withdrawn" or "Superseded")
-            .Select(a => $"{a.Id}: the status is {a.Status}; move the file to docs/adr/archive/ and list "
-                + "the number under \"Archived\" in docs/adr/README.md")
+            .Select(a => $"{a.Id}: the status is {a.Status}; delete the file and its row, and add "
+                + "the number to the line \"Removed numbers\" of docs/adr/README.md")
             .ToArray();
 
         Assert.True(problems.Length == 0, string.Join("\n  ", problems));
     }
 
-    // The rows of the index in docs/adr/README.md: the rows above the heading
-    // "Archived" are the records in docs/adr/, and the rows below it are the
-    // archived numbers.
-    private static (string[] InForce, string[] Archived) IndexRows()
-    {
-        var lines = RepositoryFiles.Read("docs", "adr", "README.md").Replace("\r", string.Empty).Split('\n');
-        var heading = Array.FindIndex(lines, l => l.TrimEnd() == ArchivedHeading);
-        var end = heading < 0 ? lines.Length : heading;
-
-        static bool IsRow(string line) => line.StartsWith("| [0", StringComparison.Ordinal);
-        return (lines[..end].Where(IsRow).ToArray(), lines[end..].Where(IsRow).ToArray());
-    }
+    // The rows of the index in docs/adr/README.md.
+    private static string[] IndexRows()
+        => RepositoryFiles.Read("docs", "adr", "README.md").Replace("\r", string.Empty).Split('\n')
+            .Where(line => line.StartsWith("| [0", StringComparison.Ordinal))
+            .ToArray();
 
     private static string RowId(string row) => Regex.Match(row, @"\[(\d{4})\]").Groups[1].Value;
 
@@ -384,126 +350,6 @@ public class AdrGateTests
 
     private static IEnumerable<string> AdrFiles()
         => Directory.EnumerateFiles(RepositoryFiles.Path("docs", "adr"), "0*.md").OrderBy(f => f);
-
-    // Finding T65 of the codebase review of 2026-10-28 (TASK-0089): an archived number must
-    // have its file in docs/adr/archive/, with the status Withdrawn or Superseded, and the row
-    // must give that status. Until TASK-0089 a deleted record with its row moved under
-    // "Archived" passed the gate. The function is pure, so a test gives it each form.
-    //
-    // Finding T75 of the second codebase review of 2026-10-28 (TASK-0098): a file with the status
-    // only passed, so a deleted record could leave a stub. The file keeps the identifier of its
-    // number, the title of its row, and a body with its sections "## Context" and "## Decision".
-    internal sealed record ArchiveFile(string Status, string Id, string Title, string Body);
-
-    internal static IEnumerable<string> ArchiveProblems(IEnumerable<string> archivedRows, Func<string, ArchiveFile?> archiveFile)
-    {
-        foreach (var row in archivedRows)
-        {
-            var id = RowId(row);
-            var file = archiveFile(id);
-            var title = row.Split('|', StringSplitOptions.TrimEntries) is { Length: > 2 } cells ? cells[2] : string.Empty;
-            if (file is null)
-                yield return $"{id}: the index lists it under \"Archived\", and docs/adr/archive/ has no file of it";
-            else if (file.Status is not ("Withdrawn" or "Superseded"))
-                yield return $"{id}: its file in docs/adr/archive/ has the status {file.Status}; an archived record is Withdrawn or Superseded";
-            else if (!row.Contains($"| {file.Status} |", StringComparison.Ordinal))
-                yield return $"{id}: the row under \"Archived\" does not give the status {file.Status} of its file";
-            else if (file.Id != id)
-                yield return $"{id}: its file in docs/adr/archive/ gives the id '{file.Id}'";
-            else if (file.Title.Length == 0 || file.Title != title)
-                yield return $"{id}: its file in docs/adr/archive/ gives the title '{file.Title}', and its row gives '{title}'";
-            else if (!Regex.IsMatch(file.Body, @"^## Context\s*$", RegexOptions.Multiline) || !Regex.IsMatch(file.Body, @"^## Decision\s*$", RegexOptions.Multiline))
-                yield return $"{id}: its file in docs/adr/archive/ has no body with the sections \"## Context\" and \"## Decision\"";
-            else if (EmptySection(file.Body) is { } empty)
-                yield return $"{id}: its file in docs/adr/archive/ has no paragraph under \"## {empty}\"";
-        }
-    }
-
-    // Finding T85 of the codebase review of 2026-10-29 (TASK-0107): a file with the two
-    // headings and no text below them passed. Each section holds a line of text that is not a
-    // heading before the next heading of its level; ADR-0011 starts its decision with "### 1.".
-    // The name of the first empty section, or null.
-    private static string? EmptySection(string body)
-    {
-        var lines = body.Split('\n');
-        foreach (var name in new[] { "Context", "Decision" })
-        {
-            var start = Array.FindIndex(lines, line => line.TrimEnd() == $"## {name}");
-            var text = lines.Skip(start + 1)
-                .TakeWhile(line => !line.StartsWith("# ", StringComparison.Ordinal) && !line.StartsWith("## ", StringComparison.Ordinal))
-                .Any(line => line.Trim().Length > 0 && !line.StartsWith('#'));
-            if (!text)
-                return name;
-        }
-        return null;
-    }
-
-    // The file of a number in docs/adr/archive/, or null when it has none.
-    private static ArchiveFile? ArchivedFile(string id)
-    {
-        var folder = RepositoryFiles.Path("docs", "adr", "archive");
-        var file = Directory.Exists(folder) ? Directory.EnumerateFiles(folder, $"{id}-*.md").FirstOrDefault() : null;
-        if (file is null)
-            return null;
-
-        var text = File.ReadAllText(file).Replace("\r", string.Empty, StringComparison.Ordinal);
-        var fields = RepositoryFiles.ReadFrontMatter(text) ?? new Dictionary<string, string>(StringComparer.Ordinal);
-        var end = text.StartsWith("---\n", StringComparison.Ordinal) ? text.IndexOf("\n---\n", 4, StringComparison.Ordinal) : -1;
-        return new ArchiveFile(
-            fields.GetValueOrDefault("status") ?? string.Empty,
-            fields.GetValueOrDefault("id") ?? string.Empty,
-            fields.GetValueOrDefault("title") ?? string.Empty,
-            end < 0 ? string.Empty : text[(end + 5)..]);
-    }
-
-    private const string ArchivedRow = "| [0042](archive/0042-x.md) | X | Withdrawn | — | today |";
-
-    private static readonly ArchiveFile Complete = new("Withdrawn", "0042", "X", "# ADR-0042 — X\n\n## Context\n\nA reason.\n\n## Decision\n\nA rule.\n");
-
-    [Theory]
-    [InlineData(null, "has no file of it")]
-    [InlineData("Accepted", "has the status Accepted")]
-    [InlineData("Superseded", "does not give the status Superseded")]
-    public void Each_Form_Of_Finding_T65_Is_A_Problem(string? status, string expected)
-    {
-        var problems = ArchiveProblems([ArchivedRow], _ => status is null ? null : Complete with { Status = status }).ToList();
-
-        Assert.Contains(problems, problem => problem.Contains(expected, StringComparison.Ordinal));
-    }
-
-    // The forms of finding T75. The first one is the file of the review: front matter with the
-    // status only.
-    [Theory]
-    [InlineData("", "", "", "gives the id ''")]
-    [InlineData("0042", "", "# A stub\n", "gives the title ''")]
-    [InlineData("0042", "Y", "# A stub\n", "its row gives 'X'")]
-    [InlineData("0042", "X", "", "has no body")]
-    [InlineData("0042", "X", "## Context\n\nA reason.\n", "has no body")]
-    public void Each_Form_Of_Finding_T75_Is_A_Problem(string id, string title, string body, string expected)
-    {
-        var problems = ArchiveProblems([ArchivedRow], _ => new ArchiveFile("Withdrawn", id, title, body)).ToList();
-
-        Assert.Contains(problems, problem => problem.Contains(expected, StringComparison.Ordinal));
-    }
-
-    // The form of finding T85: the two headings with no paragraph, the second heading with no
-    // paragraph, and a section that holds a heading only.
-    [Theory]
-    [InlineData("## Context\n\n## Decision\n", "under \"## Context\"")]
-    [InlineData("## Context\n\nA reason.\n\n## Decision\n\n", "under \"## Decision\"")]
-    [InlineData("## Context\n\n### A part\n\n## Decision\n\nA rule.\n", "under \"## Context\"")]
-    public void Each_Form_Of_Finding_T85_Is_A_Problem(string body, string expected)
-    {
-        var problems = ArchiveProblems([ArchivedRow], _ => Complete with { Body = body }).ToList();
-
-        Assert.Contains(problems, problem => problem.Contains(expected, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void An_Archived_Record_With_Its_File_And_Its_Status_Is_No_Problem()
-    {
-        Assert.Empty(ArchiveProblems([ArchivedRow], _ => Complete));
-    }
 
     private static List<Adr> Parse()
     {

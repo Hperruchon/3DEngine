@@ -126,6 +126,7 @@ function permittedLines(file, lines) {
   return kept;
 }
 
+const DECISION = 'docs/adr/0294-names-that-say-what-is-done.md';
 const isPermitted = file => PERMITTED.some(rule => rule.test(file));
 const isText = bytes => !bytes.subarray(0, 8000).includes(0);
 
@@ -211,6 +212,7 @@ const EDITS = [
   ['eng/quick-check/readers.txt', 'BuildOutputRuntimeTests | 3DEngine', 'BuildOutputRuntimeTests | Client.Desktop'],
   ['eng/quick-check/slow-tests.txt', 'Client.App 3DEngine Client.Core', 'Client.App Client.Desktop Client.Core'],
   ['eng/quick-check/quick-check.js', '(?:Engine|ThreeDEngine)\\.', '(?:Design|Client)\\.'],
+  [DECISION, 'enforced-by: Design.Tests/Governance/WriteSetJudgeTests.cs', 'enforced-by: Design.Tests/Governance/ProjectNamesGateTests.cs'],
   ['docs/fr/charte.md', ' ; dans le code, elle s’appelle encore 3DEngine.', '.'],
 ];
 
@@ -325,11 +327,13 @@ function run() {
     if (now !== next) git('mv', now, next);
   }
   let changed = 0;
-  for (const file of list().filter(one => !isPermitted(one))) {
+  for (const file of list().filter(one => !isPermitted(one) || one === DECISION)) {
     const bytes = fs.readFileSync(at(file));
     if (!isText(bytes)) continue;
     const text = bytes.toString('utf8');
-    const next = rename(file, text);
+    // The decision gives the old names in its text. The paths of its head follow the files.
+    const end = file === DECISION ? text.indexOf('\n---', 4) : text.length;
+    const next = rename(file, text.slice(0, end)) + text.slice(end);
     if (next !== text) { fs.writeFileSync(at(file), next); changed++; }
   }
   edit();

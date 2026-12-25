@@ -25,7 +25,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Row K17 of the roadmap asks for the connectors of a body. ADR-0157 item 4 (answer A4 of the owner of 2026-11-15) says what a
 connector is: "a named datum of a body, or an implicit frame that a query gives from the faces of the body: the centre and the
-normal of a plane face, and the axis of a cylinder face." Card N8 of `docs/proposals/2026-11-15-assembly-and-agent-design.md`
+normal of a plane face, and the axis of a cylinder face." Card N8 of `e4ded768:docs/proposals/2026-11-15-assembly-and-agent-design.md`
 names the query `GetConnectors(bodyId)`. The joints of P11 connect two connectors, so an agent needs the connectors of a body
 before it can name "the top of A" with no pick of a face.
 

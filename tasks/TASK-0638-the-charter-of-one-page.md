@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-0638-the-charter-of-one-page.md
     - docs/adr/0288-the-charter-in-ten-promises-and-our-own-simulation.md
-    - docs/archive/charter-of-2026-09-20.md
     - docs/charter-numbers.md
     - docs/fr/charte.md
     - docs/limits.md
@@ -117,3 +116,4 @@ R24" of K22 and the run of MuJoCo in "Waiting for the owner" still follow the ol
 ## Progress
 
 - 2026-12-23: opened and closed at v0.623 on the branch `charter-in-force`.
+- 2026-12-25: `docs/archive/charter-of-2026-09-20.md` left with TASK-0653, so it left the list `create`.

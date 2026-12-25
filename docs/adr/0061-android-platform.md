@@ -24,14 +24,14 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-On 2026-09-23 the owner answered "yes" to Android (`docs/reviews/2026-09-23-architecture-challenge.md`, line 530).
+On 2026-09-23 the owner answered "yes" to Android (`e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`, line 530).
 Register entry R-0020 recorded the answer as a question: the platform list needed a study before objective 8 changed.
 On 2026-11-05 the owner gave the Android order: Android becomes a requirement, with eight decisions and the phases a to g.
 A feasibility analysis of 2026-11-05 found no blocker in `Engine.*`. The blockers are in the host and in the native
 libraries.
 
 The order requires a check of each library fact on disk before this record. The check of 2026-11-05 read the packages
-and built a throwaway app (`docs/reviews/2026-11-05-b-codebase-review.md`, section 5):
+and built a throwaway app (`e4ded768:docs/reviews/2026-11-05-b-codebase-review.md`, section 5):
 
 - `ppy.SDL3-CS` 2026.1002.1 holds `lib/net8.0-android34.0`, a `libSDL3.so` for `android-arm64` and `android-x64` with
   pages of 16 KB, and the Java class `org.libsdl.app.SDLActivity`. A `net10.0-android` app with the minimum API 33 and

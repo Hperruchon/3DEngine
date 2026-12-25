@@ -29,7 +29,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The codebase review of 2026-11-10 (`docs/reviews/2026-11-10-codebase-review.md`) found one medium finding and three low
+The codebase review of 2026-11-10 (`e4ded768:docs/reviews/2026-11-10-codebase-review.md`) found one medium finding and three low
 findings. TASK-0339 (P0.141) holds them.
 
 - **E201 (low).** `Rotation.FromQuaternion` refused only a zero, a value that is not finite and an entry that is not

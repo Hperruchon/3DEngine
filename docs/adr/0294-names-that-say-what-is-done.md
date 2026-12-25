@@ -11,6 +11,8 @@ amended-by: []
 affects:
   - eng/write-set-check/ProjectNames.cs
   - eng/repo-gates/DiscardedTasks.cs
+  - eng/rename/**
+  - Engine.Api.Http/EngineSurface.cs
   - Engine.Tests/Diagnostics/DiagnosticsScanner.cs
   - Engine.Tests/Governance/DependencyDirectionGateTests.cs
   - Engine.Tests/Governance/WriteSetJudgeTests.cs

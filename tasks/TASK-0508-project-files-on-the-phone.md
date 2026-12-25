@@ -10,7 +10,6 @@ writes:
   create:
     - tasks/TASK-0508-project-files-on-the-phone.md
     - docs/adr/0205-project-files-on-the-phone.md
-    - docs/proposals/2026-12-04-project-files-on-the-phone.md
   modify:
     - tasks/TASK-0508-project-files-on-the-phone.md
     - docs/adr/0205-project-files-on-the-phone.md
@@ -133,3 +132,4 @@ pause that comes during a change of document waits for the lock of the phone hos
   the return (item 11, the write at the pause). Item 10: a kept document keeps its working file. Step 17 passed.
 - 2026-12-21: run 50800932662 of `0ae9db83` failed on two source tests of `PhoneLifecycleTests`; the test pins the write at
   the pause now, and the removal of the write makes it fail.
+- 2026-12-25: `docs/proposals/2026-12-04-project-files-on-the-phone.md` left with TASK-0653, so it left the list `create`.

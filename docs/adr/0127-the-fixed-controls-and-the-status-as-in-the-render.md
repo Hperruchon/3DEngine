@@ -36,7 +36,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The study of the gaps to the render (`docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G9, slice S7) compared the
+The study of the gaps to the render (`e4ded768:docs/proposals/2026-11-10-gaps-to-the-render.md`, gap G9, slice S7) compared the
 window with the render "Mix 1". The render has only Undo and Redo at the lower left, and "Undo: C3 = 75" beside them after
 an apply. Its status line is "log 7 · all correct · agent connected · 127.0.0.1:5180", and its top bar ends with "mm ·
 saved" or "mm · not saved". The window had "Frame" and "Home" beside Undo and Redo (ADR-0083, TASK-0259), the status line

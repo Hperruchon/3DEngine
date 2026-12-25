@@ -33,7 +33,7 @@ Document. The owner decided three rules on 2026-11-15 (ADR-0157):
 - item 7 (A7): each result of a check states one class: guaranteed from the nominal geometry, depends on data, or a physical
   test only.
 
-Card N3 of `docs/proposals/2026-11-15-assembly-and-agent-design.md` names the query `CheckInterference(bodyIds?)`, with the
+Card N3 of `e4ded768:docs/proposals/2026-11-15-assembly-and-agent-design.md` names the query `CheckInterference(bodyIds?)`, with the
 fields `class`, `volume`, the box, `gap`, `intended` and `exact`, and gives the cost to watch: 19 bodies give 171 pairs, and a
 first test of the boxes removes most of them.
 

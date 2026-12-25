@@ -9,7 +9,7 @@ replaced that charter on 2026-12-23. Each old number stays valid: this page give
 - A new document cites a promise ("promise 4") or a section of [limits.md](limits.md). It gives no new meaning to an old number.
 - `Engine.Tests/Governance/ObjectiveReferenceGateTests.cs` reads the numbers here. It fails when a cited old number is absent, and
   when a cited promise does not exist.
-- [archive/charter-of-2026-09-20.md](archive/charter-of-2026-09-20.md) holds the complete old text.
+- `git show e4ded768:docs/archive/charter-of-2026-09-20.md` gives the complete old text.
 
 The column "State" has three words. "Kept" means that the rule did not change, only its words or its place. "Changed" means that
 the owner changed the rule on the date. "Left" means that the charter does not hold it any more, with the reason.

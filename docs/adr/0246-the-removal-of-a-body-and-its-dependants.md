@@ -57,7 +57,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-Row P25 comes from item 2 of the review of the owner on the PC (`docs/proposals/2026-12-04-owner-review-pc.md`) and G8 A of
+Row P25 comes from item 2 of the review of the owner on the PC (`e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`) and G8 A of
 2026-12-06 (ADR-0213). Until this record no command removed a body. Hide (`SetBodyVisibility`) keeps the body in each check, and
 an agent that wants to remove the back panel of the shelf had no command for it. The acceptance of the row: "a proposal removes
 the back panel of the shelf, and the preview names the joints and the dimensions that become unresolved". Row R45, the shelf

@@ -27,7 +27,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 Roadmap phase K0b makes the solid of an extrude follow an edit of its sketch. It completes the engine part of the
 milestone "CAD on one part". The owner answered Q1 to Q6 of the codebase review of 2026-10-29 on 2026-10-29, A to
-each (`docs/reviews/2026-10-29-codebase-review.md`, section "Questions for the owner"):
+each (`e4ded768:docs/reviews/2026-10-29-codebase-review.md`, section "Questions for the owner"):
 
 - Q1 A: a body keeps its handle, and a rebuild gives it a new geometry key.
 - Q2 A: an edit that breaks the profile applies; the body keeps its last solid and gets a fault.

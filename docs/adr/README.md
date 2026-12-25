@@ -7,9 +7,9 @@ names. Do not read all of them.
 
 - **Accepted** — in force. The text agrees with the code.
 - **Amended** — a later ADR gives the reason for a change, see "Amended by". This record holds the current decision.
-- **Superseded** — replaced by a later ADR; do not apply. The record is in the archive.
+- **Superseded** — replaced by a later ADR; do not apply. `docs/INDEX.md` gives the commit that holds the record.
 - **Proposed** — not yet accepted; informational.
-- **Withdrawn** — the author took a proposal back, or the owner took back a decision that no later ADR replaces; do not apply. The record is in the archive.
+- **Withdrawn** — the author took a proposal back, or the owner took back a decision that no later ADR replaces; do not apply. `docs/INDEX.md` gives the commit that holds the record.
 - **Rejected** — the project examined the proposal and refused it; do not apply.
 
 ## Index
@@ -297,6 +297,7 @@ names. Do not read all of them.
 | [0289](0289-the-go-of-the-owner-and-the-rules-of-the-run.md) | The go of the owner, the two lanes with their locks, and the decisions that another agent accepts during the run | Amended | Process, run | 0288 | 0291 |
 | [0291](0291-four-lanes-two-for-each-list.md) | Four lanes work at the same time, two for each list of rows | Accepted | Process, run | 0289 | — |
 | [0292](0292-a-gate-finds-what-nobody-uses.md) | A gate finds the code and the documents that nobody uses | Accepted | Process, code | — | — |
+| [0293](0293-the-old-documents-leave.md) | The old documents leave the repository, and git keeps them | Accepted | Process | — | — |
 | [0290](0290-a-merge-waits-for-the-quick-check-of-the-pc.md) | A merge waits for the quick check of the PC, and GitHub runs each test after the merge | Accepted | Pipeline, run | 0074, 0275, 0280 | — |
 | [0294](0294-names-that-say-what-is-done.md) | A name says what the project or the class does | Accepted | Process, code | — | — |
 | [0600](0600-the-pins-of-the-three-judges.md) | The pins of the three programs that check our numbers, and their checked download | Accepted | Simulation, tests | 0207 | — |
@@ -323,14 +324,9 @@ names. Do not read all of them.
    with the code").
 4. Update this index in the same commit. `AdrGateTests` fails when a row and a record disagree.
 
-## Archived
+## Removed
 
-A withdrawn or superseded record moves to `docs/adr/archive/`, and its number stays in this list so
-that the number is never used again. Do not apply an archived record. `AdrGateTests` fails when a
-number in this list still has a file in `docs/adr/`, and when a record in `docs/adr/` is withdrawn or
-superseded.
+A withdrawn or superseded record leaves the repository (ADR-0293). Its number is in the line below, and it is never used again.
+`AdrGateTests` reads this line. `docs/INDEX.md` gives the commit that holds the records.
 
-| # | Title | Status | Replaced by | Archived |
-|---|---|---|---|---|
-| [0003](archive/0003-blazor-as-thin-viewer.md) | Blazor as thin viewer | Withdrawn | — | 2026-10-27, TASK-0040 |
-| [0011](archive/0011-server-default-deployment-topology.md) | Server-default deployment, embed for offline | Superseded | 0019 | 2026-10-27, TASK-0040 |
+Removed numbers: 0003, 0011.

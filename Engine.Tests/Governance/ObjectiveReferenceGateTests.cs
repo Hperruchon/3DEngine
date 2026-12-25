@@ -215,8 +215,7 @@ public class ObjectiveReferenceGateTests
         return problems;
     }
 
-    // Each document that a person or an agent reads for a decision. The archive
-    // is excluded, because its header forbids its use.
+    // Each document that a person or an agent reads for a decision.
     private static IEnumerable<string> Documents()
     {
         yield return RepositoryFiles.Path("CLAUDE.md");
@@ -224,10 +223,7 @@ public class ObjectiveReferenceGateTests
         foreach (var root in new[] { "docs", "tasks" })
         {
             foreach (var file in Directory.EnumerateFiles(RepositoryFiles.Path(root), "*.md", SearchOption.AllDirectories))
-            {
-                if (!RepositoryFiles.Relative(file).StartsWith("docs/archive/", StringComparison.Ordinal))
-                    yield return file;
-            }
+                yield return file;
         }
     }
 

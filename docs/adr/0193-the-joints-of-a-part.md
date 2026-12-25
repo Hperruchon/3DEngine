@@ -35,7 +35,7 @@ affects:
   - Engine.Core/Determinism/CrossPlatformProbe.cs
   - Engine.Tests/ReplayDeterminism/CrossPlatformHashTests.cs
 enforced-by: Engine.Tests/Commands/JointTests.cs
-notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (docs/proposals/2026-11-28-the-joints-of-p11.md).
+notes: Phase P11a, TASK-0479. The owner answered "Yes, all A" for Q1 to Q7 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md).
 ---
 
 # ADR-0193 — A joint connects two bodies of a part in a tree with no solver, and its commands place the child and each body under it
@@ -48,7 +48,7 @@ ADR-0157 items 3 to 5 give the frame of the joints: a part has connectors, a joi
 kinematic tree with one parent for each part, the engine computes each place from the tree with `+ - * /` only and has no
 solver, a joint that closes a loop is refused, and the first kinds are fixed, revolute and slider. ADR-0191 (P11.0) gave each
 body a placement and the absolute command `PlaceBody`. The joints are a new record of the Document, new commands and new
-events, so they change the public shape of `Engine.Contracts`. The proposal `docs/proposals/2026-11-28-the-joints-of-p11.md`
+events, so they change the public shape of `Engine.Contracts`. The proposal `e4ded768:docs/proposals/2026-11-28-the-joints-of-p11.md`
 gave the facts and the questions Q1 to Q7, and the owner answered "Yes, all A" on 2026-11-28.
 
 ## Decision

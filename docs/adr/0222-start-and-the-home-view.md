@@ -28,10 +28,10 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 
 ## Context
 
-The review of the phone of 2026-12-06 (`docs/proposals/2026-12-06-owner-review-phone.md`, B5) found that the control
+The review of the phone of 2026-12-06 (`e4ded768:docs/proposals/2026-12-06-owner-review-phone.md`, B5) found that the control
 "Home" beside "Frame" opens the home screen of the app over the model (ADR-0083, TASK-0259), not a home view. The home
 screen has no way back to the document, and the Back key of the phone then leaves the app. The review of the owner on the
-PC (`docs/proposals/2026-12-04-owner-review-pc.md`, item 8) asks for reliable front, top, side and home views.
+PC (`e4ded768:docs/proposals/2026-12-04-owner-review-pc.md`, item 8) asks for reliable front, top, side and home views.
 
 The owner answered Q3 A: row R48 names the control for what it does, for example "Start", and the views get a home view, the
 view of a new document. The ADR says if the home screen also gets a way back to the open document.

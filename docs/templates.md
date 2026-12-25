@@ -85,14 +85,14 @@ a Ready task implements is the one exception, until that task closes.
 3. Write a separate ADR when a decision is new, or when the change needs its own context. It then
    supersedes the old record, or it amends the old record and the old text changes in the same
    commit. "Amended" means: the amending ADR holds the why, and the base ADR holds the current what.
-4. An ADR that no decision needs gets the status `Withdrawn` or `Superseded`. Its file moves to
-   `docs/adr/archive/`. `docs/adr/README.md` lists the number under "Archived", so that the number
-   is never used again.
+4. An ADR that no decision needs is deleted, and its row leaves the index. Correct the amendment fields and the field
+   `supersedes` of the other records. Add the number to the line "Removed numbers" of `docs/adr/README.md`, so that it is never
+   used again. Git keeps the text (ADR-0293).
 
 A change to the public shape of `Engine.Contracts/**` needs an ADR in the same commit. The judge
 `eng/write-set-check` fails a commit that changes `Engine.Contracts/**` with no change under
-`docs/adr/` (TASK-0057). Read the rejected decisions and the closed register entries before you
-propose a decision. Do not propose a decision that the project refused.
+`docs/adr/` (TASK-0057). Before you propose a decision, search the rejected ones and the closed register entries, also in the
+old documents (`docs/INDEX.md`). Do not propose a decision that the project refused.
 
 ---
 
@@ -140,7 +140,7 @@ writes:
 | Field | Rule |
 |---|---|
 | `status` | Use one value: `Ready`, `Active`, `Done` or `Deferred`. The task file is the authority for the question "did this phase ship". |
-| `depends-on` | Give task identifiers. `TaskGovernanceGateTests` fails when an identifier names no task. A session takes the first Ready task in roadmap order whose dependencies are Done. |
+| `depends-on` | Give task identifiers. `TaskGovernanceGateTests` fails when an identifier of an open task names no task. Do not name a task that left the repository: it is Done. A session takes the first Ready task in roadmap order whose dependencies are Done. |
 | `governed-by` | Give ADR identifiers. This list must equal the set of ADRs in force whose `affects` patterns intersect `writes`. `TaskGovernanceGateTests` verifies it for a Ready or Active task. Therefore an absent ADR causes an error and not an assumption. |
 | `writes` | This field is the write set. The judge `eng/write-set-check` reads it for each commit, and the pipeline builds that judge from `main`, so a branch cannot change its own judge (TASK-0053). The judge fails if a changed path is outside the set. `Engine.Tests/Governance/WriteSetGateTests.cs` checks the form of each write set. A gate file must be named exactly; a pattern does not permit it. A gate file is a file under `Engine.Tests/Governance/`, under `Engine.Tests/Diagnostics/` or under `eng/write-set-check/`, a file with a name that ends in `GateTests.cs`, the project file of each test project (TASK-0097), an input of a build (`global.json`, a NuGet configuration, a file under `nuget/`, a `Directory.Build`, `Directory.Packages` or `Directory.Solution` file, a solution file, a file `*.sln.targets` or a `.user` file), `eng/write-set-cutoff.txt`, `eng/count-tests.js`, `eng/test-floor.txt`, `eng/compare-determinism.js` and `eng/android/smoke-emulator.sh` (TASK-0512), a file under `eng/repo-gates/`, or a workflow. |
 | `forbid` | Give the paths that this task must not touch. This field is inexpensive, and it stops the most frequent increase of scope. A forbid binds the task that declares it. |
@@ -176,9 +176,7 @@ to write incorrectly. It is necessary for each change that an agent made.
 **The self-review (the owner, 2026-12-04, Q1 A, TASK-0509).** Before the merge, the task reviews its own diff
 one time, for example with a review agent that did not write the change. The task corrects each real finding in
 the same branch. A finding that the task does not correct goes into the line "Self-review" with its reason.
-`CodebaseReviewGateTests` fails for a Done task that the ledger entry of TASK-0509, or a later entry, names, when its
-block "Method" has no line "Self-review:". A task number does not mark the start, because parallel sessions merge in
-another order than they take numbers.
+`CodebaseReviewGateTests` fails for a task that a ledger heading names, when its block "Method" has no line "Self-review:".
 
 ---
 
@@ -272,11 +270,11 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 
 | Gate | It reads | It fails when |
 |---|---|---|
-| `AdrGateTests` | the ADR front matter in `docs/adr/` and the index, not `docs/adr/archive/`; the names of the files in `docs/adr/` and in `docs/adr/archive/`, and the `create:` list of each task that is not Done | a field is absent, a status is outside the set, a supersession or an amendment is not reciprocal or names a number that is neither in `docs/adr/` nor archived, the index disagrees, an archived number still has a file in `docs/adr/`, a record in `docs/adr/` is withdrawn or superseded, the count of unenforced ADRs grows, or a task that is not Done plans an ADR file whose number another file or another plan has with another name (R-0052, TASK-0187) |
+| `AdrGateTests` | the ADR front matter in `docs/adr/`, the index, the line "Removed numbers" of the index, and the `create:` list of each task that is not Done | a field is absent, a status is outside the set, a supersession or an amendment is not reciprocal or names a number that is not in `docs/adr/`, the index disagrees, a removed number has a file or a row or a plan, a record is withdrawn or superseded, the count of unenforced ADRs grows, or a task that is not Done plans an ADR file whose number another file or another plan has with another name (R-0052, TASK-0187) |
 | `AdrEnforcementExistsGateTests` | `enforced-by` of each ADR in force | the file is absent and no Ready task creates it |
-| `TaskGovernanceGateTests` | `status`, `governed-by`, `depends-on` and `writes` of each task | a status is outside the set, an identifier differs from the file name, `governed-by` differs from the intersection rule on an open task, or `depends-on` names no task |
+| `TaskGovernanceGateTests` | `status`, `governed-by`, `depends-on` and `writes` of each task | a status is outside the set, an identifier differs from the file name, `governed-by` differs from the intersection rule on an open task, or `depends-on` of an open task names no task |
 | `AffectsCitationGateTests` | each code file outside `docs/`, `tasks/`, `.claude/` and the test projects, as text (also each shader and each PowerShell file), and the `affects` field of each ADR | a file cites ADR-0082 or a later ADR in a comment, and the `affects` field of that ADR does not match the file, or no ADR has that number (T167, TASK-0263; T171, TASK-0272) |
-| `WriteSetGateTests` | the `writes` block of each task and the cut-off file | a task forbids what it writes, a path has a backslash, a Done task names a file that is absent, the cut-off moved, or the count of tasks without front matter grows |
+| `WriteSetGateTests` | the `writes` block of each task and the cut-off file | a task forbids what it writes, a path has a backslash, a Done task names a file that is absent, the cut-off moved, or a task has no front matter |
 | `eng/write-set-check` (a program, not a test; `WriteSetJudgeTests` and `WriteSetRangeTests` test it) | each commit, its changed paths, its governing task at the commit, and the text of each changed test file | a changed path is outside the write set of the governing task, a gate file is not named exactly, the named task is not changed, the task is Done before and after the commit, a commit has no parent, a merge differs from the automatic merge of its parents, with no detection of renames, in a file that its task does not permit, a contract change has no ADR in the same commit, or a test file holds one of four calls that can redirect a gate |
 | `eng/repo-gates` (a program, not a test) | the gate files of its own build, and the checkout that `--root` gives | a check of a gate class fails, a check has a form that the program cannot run, is skipped or is `async void`, an async method or lambda of the build returns void, or the build holds no check |
 | `DependencyDirectionGateTests` | each project file and each file that MSBuild reads for it (the `.user` file, each Directory file, each import), read as XML with no regard to the case of a name, as MSBuild reads it | a reference breaks the authority diagram, a project is in no class, the judge of the write set references a project, a binding has two pins, an import does not name one file that exists, an `Include` holds a property or an item list, a project reference holds a wildcard, a `Reference` item exists, a property imports a file or moves the Directory files or `obj/`, an SDK is not one of the two of the repository, or a file in `obj/` that NuGet did not write is a file that MSBuild imports; and, for a project that the phone reaches, a form silences CA1416 (a `SupportedPlatform` that is absent, removed or under a Condition, CA1416 in a property, a pragma or an analyzer file, a `#pragma warning disable` with no code, the severity of a category or of each rule in an analyzer file, a line of its code that names CA1416), or the project does not set `TreatWarningsAsErrors` to true, sets it under a Condition or to another value, or sets `CodeAnalysisTreatWarningsAsErrors`, an `AnalysisMode` or an `AnalysisLevel` (T162, T165, T166, T169, T170) |
@@ -292,7 +290,7 @@ assembly of the test run, so it is a test only (T136, TASK-0192).
 | `NativePackageGateTests` | `THIRD-PARTY-NOTICES.md` and the native package | a checksum differs, or a binary has no checksum |
 | `ObjectiveReferenceGateTests` | `docs/charter-numbers.md`, `docs/CHARTER.md`, `docs/fr/charte.md`, each document, and the list "Next" of `docs/roadmap.md` | the table does not give a new place and a state ("Kept", or "Changed" or "Left" with a date) to each old objective from 1 to 21 and each old anti-objective from 1 to 16, one of the two texts of the charter does not hold ten promises in order (TASK-0638), a citation (also in the plural, as "Objectives 9 and 11") names an objective or a promise that does not exist, or a line of the list "Next" cites no promise and no objective and does not say "Track 0" (TASK-0534) |
 | `ShippedGateTests` | the tables of phases and the section "Shipped" of `docs/roadmap.md`, and the `status` and `phase` of each task | a row says "Done at", or a Done task names it as its phase, and no line of "Shipped" names it; or a line of "Shipped" has no label "- <row> — " (TASK-0535) |
-| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a Done task of the ledger entry of TASK-0509 or of a later entry has no line "Self-review:" |
+| `CodebaseReviewGateTests` | `docs/reviews/*-codebase-review.md`, the ledger and the task files | a field, a measure or the value of a measure is absent (TASK-0451), a finding of the previous review has no state, the previous review has a later date or a ledger version that is not lower, a declared ledger version has no entry in the ledger, more than fifteen product milestones follow the last review (TASK-0509), or the block "Method" of a task that a ledger heading names has no line "Self-review:" |
 | `DocumentPathGateTests` | `docs/INDEX.md` and this table | a path does not exist, or a gate class has no row |
 | `DispatchSurfaceGateTests` | each source of each host of the classes of `DependencyDirectionGateTests` (each headless client, the surface library and each host that draws; TASK-0451) and `HandlerCatalog` | a host names a command or a query |
 | `DocumentWriteGateTests` | each source of the `Engine.*` projects other than the tests, compiled with Roslyn and with no build; the members of the Document and the friend assemblies of `Engine.Contracts`, by reflection; and the result of each query of `HandlerCatalog` on a scene | a file other than `Engine.Core/CommandBus.cs` calls a write method of the Document, the Document has a public write member, `Engine.Contracts` gives its internals to a third assembly, or a query changes the version, the log, the events, a record or the geometry of the Document (ADR-0008 rule 5, TASK-0512) |
@@ -352,9 +350,11 @@ dotnet run --project eng/write-set-check -- --staged --task TASK-nnnn &&
 3. A text rule that an agent broke two times becomes a gate, or the rule is deleted.
 4. Each rule has one home. A second file points at the home in one line. It does not repeat the
    rule.
-5. Each codebase review repeats three measures of `docs/reviews/2026-09-25-rules-review.md`, section 1, with
-   the method of that section: the lines in the rule files, the sentences with "must" and the sentences with
-   "do not". So growth is visible. `CodebaseReviewGateTests` requires the three rows in each review after
+5. Each codebase review repeats three measures: the lines in the rule files, the sentences with "must" and the sentences with "do not".
+   The rule files are `CLAUDE.md`, `docs/CHARTER.md`, `docs/templates.md`, `docs/INDEX.md`, `docs/glossary.md`, `docs/register.md`,
+   `docs/diagnostics.md`, `docs/roadmap.md`, `docs/adr/README.md` and `.github/PULL_REQUEST_TEMPLATE.md`. The method is `wc -l` for
+   the lines, `grep -o -w -i must <file> | wc -l`, and `grep -o -i -E '\bdo not\b' <file> | wc -l`. The cleaning of TASK-0653 made
+   these files much shorter, so compare a new value only with a value after that task. So growth is visible. `CodebaseReviewGateTests` requires the three rows in each review after
    TASK-0098 (the owner, 2026-10-28). The inventory of the rules is a separate review when the owner asks for it.
 
 ---
@@ -389,7 +389,7 @@ into a separate ledger entry.
 date: YYYY-MM-DD
 commit: <the hash of the commit that the review examines>
 ledger: v0.nn
-previous: <the file name of the previous review, or none>
+previous: <the file name of the previous review, or none when it left the repository>
 ---
 
 # Codebase review — YYYY-MM-DD

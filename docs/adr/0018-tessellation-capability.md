@@ -55,7 +55,7 @@ Five facts limit the choice:
 The first draft of this record, of 2026-09-23, had two errors. It said that the hosts were generic
 already, and fact 4 disproves that. It also added the field `Items` to `FieldSchema`. That field adds
 `"items": null` to each field in `/schema`, and R2 does not need it. The architecture challenge of
-2026-09-23 (`docs/reviews/2026-09-23-architecture-challenge.md`) found both errors. This text
+2026-09-23 (`e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`) found both errors. This text
 corrects them. The owner accepted the corrected record on 2026-09-25.
 
 ## Decision

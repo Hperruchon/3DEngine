@@ -38,8 +38,8 @@ read, and a dimension whose source is not in the Document is "lost". Item 6 name
 PlaceSheetDimension and RemoveSheetDimension. P10.2 (ADR-0155) gave the views and the read GetSheet.
 
 A side session wrote the plan of P10.3 with seven questions
-(`docs/proposals/2026-11-15-plan-p10-3-the-dimensions-of-a-sheet.md`). On 2026-11-15 the owner answered them with option A,
-as D1 to D7 of the answer sheet (`docs/proposals/2026-11-15-answer-sheet.md`). ADR-0157 records the other answers of that
+(`e4ded768:docs/proposals/2026-11-15-plan-p10-3-the-dimensions-of-a-sheet.md`). On 2026-11-15 the owner answered them with option A,
+as D1 to D7 of the answer sheet (`e4ded768:docs/proposals/2026-11-15-answer-sheet.md`). ADR-0157 records the other answers of that
 sheet.
 
 ## Decision

@@ -18,7 +18,7 @@ using Xunit.Abstractions;
 namespace Engine.Tests.Assembly;
 
 // Row K10a (TASK-0429): the bookcase of the owner as the first case of K10, and the measure of 150 placements for
-// register entry R-0070. The builder is BookcaseCase. docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
+// register entry R-0070. The builder is BookcaseCase. e4ded768:docs/proposals/2026-11-21-the-bookcase-case-of-k10.md gives the table of the
 // bodies; the fixture ScenarioFixtures.Bookcase holds the same table as criteria, apart from the builder, so a wrong size or
 // place in the builder fails a criterion (ADR-0244).
 //

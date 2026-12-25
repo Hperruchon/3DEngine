@@ -30,7 +30,7 @@ affects:
   - Engine.Tests/Http/HttpBodyNameScenarioTests.cs
   - Engine.Tests/Persistence/DocumentFileTests.cs
 enforced-by: Engine.Tests/Export/PrintExportTests.cs
-notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
+notes: Phase P14, TASK-0494. The owner answered "P14, all A" for Q1 to Q5 on 2026-11-28 (e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md).
 ---
 
 # ADR-0197 — A body has a role, print, context or excluded, and the print export gives one checked STL file for each part to print
@@ -42,7 +42,7 @@ This document uses Simplified Technical English (ASD-STE100). See `CLAUDE.md`, s
 ADR-0126 items 6 and 7 ask for the role of a body (a part to print, a context volume, or excluded from an envelope) and for a print
 export: one STL file for each chosen part, in millimetres, after a check that its mesh is closed and has no degenerate triangle.
 The role is a new field of `BodyRecord`, so it changes the public shape of `Engine.Contracts`. The proposal
-`docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md` gave the facts and the questions Q1 to Q5, and the owner
+`e4ded768:docs/proposals/2026-11-28-the-role-of-a-body-and-the-print-export.md` gave the facts and the questions Q1 to Q5, and the owner
 answered "P14, all A" on 2026-11-28.
 
 ## Decision

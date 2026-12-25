@@ -39,7 +39,7 @@ decides which bodies are the model, which is a decision about design truth in a 
 1 forbids a second source of truth, and anti-objective 2 forbids business logic in a client.
 
 On 2026-09-25 the owner decided that an edit consumes its operands in the engine and not in the host.
-`docs/reviews/2026-09-23-architecture-challenge.md`, section "Decisions of the owner, 2026-09-25",
+`e4ded768:docs/reviews/2026-09-23-architecture-challenge.md`, section "Decisions of the owner, 2026-09-25",
 item 8, gives the question and the answer.
 
 The change adds a field to the handler result and a new event kind. `CLAUDE.md`, section "Stop and

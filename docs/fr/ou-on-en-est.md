@@ -1,10 +1,10 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.644.
+Mis à jour le 25 décembre 2026, à la version v0.645.
 
 ## L'étape en cours : de petits objets imprimés
 
-Des boîtes et des outils, en PLA ou en PETG. L'étape est finie quand un objet choisi se monte à l'écran, comme l'app l'avait
+Des boîtes et des outils. L'étape est finie quand un objet choisi se monte à l'écran, comme l'app l'avait
 prédit. Aucune impression n'est demandée. Seul l'auteur dit que l'étape est finie.
 
 **Le plan est fini et l'auteur a donné le feu vert le 24 décembre 2026.** Le code de l'app commence, dans l'ordre du plan.
@@ -15,7 +15,7 @@ L'ordre des tâches est dans `docs/design/order.md`. Les choix qu'un agent fait 
 |---|---|
 | Le but | Validé le 22 décembre |
 | La charte, en une page | Validée le 22 décembre, dans le projet depuis le 23 : [la lire](charte.md) |
-| Les documents | Première étape faite et relue, le ménage vient avec les premières tâches |
+| Les documents | Le ménage est fait : 698 anciens fichiers ont quitté le projet. Git les garde, et `docs/INDEX.md` dit comment les relire |
 | Le plan entier | Fini et accepté le 24 décembre : 338 tâches, chacune avec son ordre, sa preuve et sa règle d'arrêt |
 | La maquette de la fenêtre, pour PC et téléphone | Essayée et acceptée le 24 décembre : c'est le modèle de la nouvelle fenêtre |
 | Les règles du travail autonome | Faites : les files de travail, leurs verrous et la relance automatique. Quatre files depuis le 24 décembre au soir. Depuis le 25, aucune tâche et aucun contrôle qui n'est pas strictement nécessaire |
@@ -74,6 +74,11 @@ pas de l'auteur.
 - Le contrôle des vis et celui du tournevis sautent un modèle STL importé sans le dire.
 - L'ordre de montage ne connaît pas les vis.
 - Le zoom à deux doigts n'a jamais été essayé sur le téléphone.
+- La flèche qui déplace une face et la fenêtre « Export STEP... » n'ont jamais été essayées dans l'app ouverte. Leurs calculs ont
+  des tests.
+- Un dessin avec environ 550 étapes sur une même pièce peut arrêter le programme. Aucun projet n'en a autant.
+- Une barre carrée dans un trou rond peut recevoir « je ne sais pas » pour l'ordre de montage.
+- Une pièce unie à une copie indépendante ne se recalcule pas quand l'autre partie change. L'app montre un défaut.
 - Quelques très anciens projets ne s'ouvrent plus, ou donnent un dessin un peu différent. Un essai automatique
   garde maintenant les projets de la version v0.622. Les projets plus anciens n'ont pas encore d'essai.
 
