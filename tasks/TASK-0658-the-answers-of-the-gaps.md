@@ -1,7 +1,7 @@
 ---
 id: 0658
 title: The expected answers of the gaps
-status: Active
+status: Done
 phase: B1.0
 opened: 2026-12-25
 depends-on: [0644, 0801]
@@ -16,6 +16,7 @@ writes:
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/design/lane/done.json
+    - docs/design/registry.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
     - docs/roadmap.md
@@ -52,14 +53,32 @@ and the triangular hole.
 
 ## Acceptance criteria
 
-- [ ] Each number has its formula beside it, and each case has a tolerance, a planted error and the row that reads it.
-- [ ] Each cell of the table was read in the public copy of the standard, and a second agent read 20 cells again.
-- [ ] A second agent calculated each number again from the given values only.
-- [ ] The answers agree with the planted faults of P0.275.
+- [x] Each number has its formula beside it, and each case has a tolerance, a planted error and the row that reads it.
+- [x] Each cell of the table was read in the public copy of the standard, and a second agent read 20 cells again.
+- [x] A second agent calculated each number again from the given values only.
+- [x] The answers agree with the planted faults of P0.275.
+
+## Outcome
+
+The ledger entry v0.654 of `docs/CURRENT-STATE.md` holds the result: 40 cases in five files, and the rules in `conventions.json`.
+
+Differences with the sheets: none in the numbers. Two readings and one conflict:
+
+- FIT-18: a shaft beside the axis answers "not verified", and a lid beside the middle stays "good".
+- FIT-33: the sheet gives no limit for "parallel". The file takes 0.000001 mm.
+- FIT-107, pin m6: the sheet gives "depends", and `docs/design/registry.md`, section 11.2, item 2, gave "refused". The file keeps the sheet, and item 2 now names a bought part.
 
 ## Method
 
 Two calculations for each number, because no other program judges a gap (rule 3 of "Fast").
+
+Mechanical: the cells, the ranges, the gaps, the walls.
+Judgement:  the readings above, the sizes that the sheet does not give (the groove of FIT-52, the block of FIT-53, the cuts of FIT-41 and FIT-42),
+and the field `notCounted`.
+Weakest:    the word "good" for a lid whose travel is not calculated. The sheet gives this word.
+Self-review: another agent calculated the numbers and reviewed the change. It found one high and eight medium findings. All are corrected. It
+read the correction one time and found one more: the number of an overlap on one side. The rule in `conventions.json` is corrected, and nobody
+read that sentence again.
 
 ## Progress
 
@@ -69,3 +88,4 @@ Two calculations for each number, because no other program judges a gap (rule 3 
 - 2026-12-25: the V hollow and the triangular hole are written.
 - 2026-12-25: the lists, the ledger entry and the choices are written. The second calculation is next.
 - 2026-12-25: the review found one high and eight medium findings. They are corrected, with five more lids.
+- 2026-12-25: the rule for the number of an overlap is corrected. Done at v0.654.

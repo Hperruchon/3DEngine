@@ -197,7 +197,7 @@
       ],
       "tolerance": 0.000001,
       "plantedError": { "what": "m6 read as minus: -8 to -2", "wouldGive": { "m6": { "gap": [0.0775, 0.1585], "verdict": "good" } } },
-      "reading": "annex.md, section 9, and faits-a-confirmer.md give depends for m6. Registry.md, section 11.2, item 2, gives refused for a making with one class. The pin is bought, so the sheet of the case decides. Neither word is good."
+      "reading": "annex.md, section 9, and faits-a-confirmer.md give depends for m6. Registry.md, section 11.2, item 2, gives refused for a making with one class, and depends for a bought part. Neither word is good."
     }
   ]
 }

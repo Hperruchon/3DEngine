@@ -1241,7 +1241,7 @@ A review by another agent found 0 high, 5 medium and 7 low findings. All are cor
 The test list holds 4491 (2836 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
 0 medium and 2 low.
 
-## v0.655 — The expected answers of the gaps exist before their code (B1.0, TASK-0658)
+## v0.654 — The expected answers of the gaps exist before their code (B1.0, TASK-0658)
 
 A person sees no change in the app. `Design.Tests/Fits/Cases/` holds 40 cases for the rows B1.1 to B1.4. Each case has its formula, its
 tolerance and one planted error. No test reads them yet.
@@ -1258,8 +1258,8 @@ at the box. A third calculation, by the coordinates, gave the value of the secon
 "good", because its total gap is in the range. FIT-61 holds it now: refused.
 
 Readings where the sheet is open: a shaft beside the axis of its hole answers "not verified", and so do two faces whose gap changes by more than
-0.000001 mm. The word "good" is for the drawn place, and the field `notCounted` names the travel or the turn. The registry (11.2, item 2) gives "refused" for the
-pin m6 of FIT-107, and the sheet gives "depends": the file keeps the sheet.
+0.000001 mm. The word "good" is for the drawn place, and the field `notCounted` names the travel or the turn. The registry (11.2, item 2)
+gave "refused" for the pin m6 of FIT-107, and the sheet gives "depends". Item 2 now names a bought part, with "depends".
 
 The other sentences of section 4 of the annex have no case here, because the row does not name them: "Serrer", a joint, a group or an intended
 contact with no function, and the hold of a screw. The rows B1.4 and B1.5 need those answers.

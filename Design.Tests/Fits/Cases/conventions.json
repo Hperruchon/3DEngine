@@ -8,7 +8,7 @@
   "sideGaps": "Flat faces only: the gap at the low y, then the gap at the high y.",
   "tooTightBy": "minimum of the range - totalGap",
   "tooWideBy": "totalGap - maximum of the range",
-  "overlap": "There is an overlap when totalGap or one of the two side gaps is below -0.000001. The word is then refused with the reason overlap, also when totalGap is in the range. The number is - totalGap when totalGap is below zero, else the size of the negative side gap.",
+  "overlap": "There is an overlap when totalGap or one of the two side gaps is below -0.000001. The word is then refused with the reason overlap, also when totalGap is in the range. The number of flat faces is the sum of the negative side gaps, without the sign: 0.025 + 0.025 = 0.05 for FIT-7, and 0.125 if that lid moves by 0.1 to one side. The number of round faces is - totalGap.",
   "limit": "A value past a limit by 0.000001 or less counts as on the limit, and a value on the limit is inside. This is also true for a size on the edge of a range of the table. The value 0.01 is only for the word touch and for the score of a stop.",
   "tolerance": { "lids.json": 0.01, "each other file": 0.000001, "a word": "exact" },
   "notCounted": "The answer names this check as not counted, beside the word.",
