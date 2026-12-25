@@ -2,8 +2,8 @@
 
 État de la version v0.621, relu dans le code le 22 décembre 2026.
 
-L'app compte 81 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 45
-commandes et 14 questions. Le reste passe par l'agent.
+L'app compte 81 commandes, qui changent le dessin, et 40 questions, qui le lisent ou le vérifient. La fenêtre utilise 47
+commandes et 16 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
 - **Agent** : cela existe, mais sans place dans la fenêtre. Il faut le demander à l'agent.
@@ -46,17 +46,17 @@ commandes et 14 questions. Le reste passe par l'agent.
 |---|---|
 | Deux pièces qui se traversent, à l'arrêt ou pendant un mouvement | Fenêtre |
 | Paroi trop fine, jeu trop petit | Agent |
-| Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) | Agent |
+| Jeu entre deux faces plates, ou entre un trou et son axe, selon sa fonction (poser, glisser, tourner, centrer) : la réponse, et le choix de la fonction en touchant les deux faces | Fenêtre |
 | Paroi plate la plus fine et la plus épaisse d'une pièce, avec leur place | Agent |
-| Pièces qui se touchent ou se frôlent sans fonction : la liste, et « poser » pour toutes en une fois | Agent |
+| Pièces qui se touchent ou se frôlent sans fonction : la liste, et « poser » pour toutes en une fois | Fenêtre |
 | Vis, et passage du tournevis | Agent |
 | Ordre de montage. Les vis se mettent à la fin, sinon l'app dit « pas vérifié » | Agent |
 | Volume et centre d'une pièce | Agent |
 | Une partie mince qui plie sous une force : elle tient ou non (« Ça tient ? ») | Fenêtre |
 | Taille du plateau, porte-à-faux, solidité d'une pièce entière | Non |
 
-**À savoir avant d'imprimer.** Dans la fenêtre, « all correct » veut dire deux choses seulement : aucune étape n'a échoué, et
-aucune pièce n'en traverse une autre. Ces mots ne disent rien sur les parois, les jeux, les vis ou le montage.
+**À savoir avant d'imprimer.** La fenêtre compte les jeux : bon, refusé, pas vérifié. Le vert ne parle que des jeux. Il ne dit
+rien sur les parois, les vis ou le montage, et la fenêtre l'écrit : « Autres contrôles : pas lancés ».
 
 ## Fabriquer et partager
 

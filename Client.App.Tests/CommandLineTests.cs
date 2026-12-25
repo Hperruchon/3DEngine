@@ -66,7 +66,8 @@ public sealed class CommandLineTests
     [Fact]
     public void The_State_Of_The_Status_Line_Has_Its_Colour()
     {
-        Assert.Equal(new (string, uint?)[] { ("1 body · ", null), ("all correct", Theme.Correct), (" · 127.0.0.1:5180", null) }, WindowUi.StatusParts("1 body · all correct · 127.0.0.1:5180"));
+        // ADR-0306 item 1: no text of the line is a good word, so nothing in it is green.
+        Assert.Equal(new (string, uint?)[] { ("log 3 · 127.0.0.1:5180", null) }, WindowUi.StatusParts("log 3 · 127.0.0.1:5180"));
         Assert.Equal(new (string, uint?)[] { ("3 bodies · ", null), ("2 failed", WindowUi.FailedColour), (string.Empty, null) }, WindowUi.StatusParts("3 bodies · 2 failed"));
     }
 

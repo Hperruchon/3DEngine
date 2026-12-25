@@ -1082,6 +1082,9 @@ public sealed class SessionScreen : IDisposable
         var askedBody = _renderer.LiveBodies.FirstOrDefault(live => live.Id == Selection);
         _dispatch!.Bending.Show(_ui.Pieces, _host.Session, _steps.LogCount, askedBody, askedBody is null ? Design.Contracts.BodyPlacement.Identity : _renderer.PlacementOf(askedBody.Id),
             Camera, window.width, window.height, askedBody is null ? null : ScreenBox(askedBody.Id));
+        // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check, which starts again only after an event
+        // that changes a shape, a place or a function.
+        _dispatch!.Fits.Show(_ui.Pieces, _host.Session, _shapes.Count, _renderer.LiveBodies, Selection, Camera, window.width, window.height, ScreenBox);
         // ADR-0257 items 1 to 3 (row R51, TASK-0573): the lines of the screws, from a read off the frame thread.
         // Finding V242, answer 8 of 2026-12-20 (TASK-0627): the read starts again only after an event that changes a shape, a place,
         // a joint or a screw. Until TASK-0627 its key held the count of the log too, so a hide, a rename, a sheet, a requirement and

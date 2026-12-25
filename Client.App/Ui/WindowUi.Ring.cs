@@ -578,7 +578,7 @@ internal sealed unsafe partial class WindowUi
             labels.Add(FocusLabel);
             // ADR-0122 item 1 (phase R20b, TASK-0348): "Dimensions" after Focus, so a person turns the dimensions on and off with
             // no visit to the panel. On a small ring it leaves after "Rename" and "Edit sketch" (ADR-0119 item 2).
-            labels.AddRange(Mesh(body) ? [DimensionsLabel] : [DimensionsLabel, BendingTool.Label(_texts)]);
+            labels.AddRange(Mesh(body) ? [DimensionsLabel] : [DimensionsLabel, BendingTool.Label(_texts), FunctionTool.Label(_texts)]);
             // ADR-0119 item 1: "Rename" after them on a landscape display, where it opens the name field of the rows. ADR-0131
             // item 1 (phase R18k, TASK-0360): a portrait display has no "Rename" on the thumb ring; a tap on the first row of the
             // rows under the part opens the name field. Until TASK-0360 the panel kept the name field on a portrait display.
@@ -590,7 +590,7 @@ internal sealed unsafe partial class WindowUi
 
         // ADR-0261 item 1 (row R50, TASK-0577): each tool of the ring of the body, in its order, with "Remove" after Hide, before the
         // rules below take tools out of a small ring.
-        List<string>? full = null;
+        List<string>? full = null; string[] first = _face is null ? [BendingTool.Label(_texts), FunctionTool.Label(_texts)] : [BendingTool.Label(_texts)]; // ADR-0306 item 8
         if (!_sketchActive && body is not null && !ChoosesJoint(body))
         {
             full = [.. labels];
@@ -613,7 +613,7 @@ internal sealed unsafe partial class WindowUi
         // ADR-0233 item 1 (phase R38c, TASK-0545): "Face on face" and then "Fix here" leave before "Joint".
         if (!_sketchActive && body is not null && !ChoosesJoint(body))
         {
-            var spares = Places(body) ? new[] { BendingTool.Label(_texts), FaceOnFaceLabel, FixHereLabel, JointLabel, SnapLabel, TurnLabel } : [BendingTool.Label(_texts)];
+            string[] spares = Places(body) ? [.. first, FaceOnFaceLabel, FixHereLabel, JointLabel, SnapLabel, TurnLabel, FunctionTool.Label(_texts)] : [BendingTool.Label(_texts), FunctionTool.Label(_texts)];
             var without = Layout(displaySize, at, labels.Count(label => !spares.Contains(label)), size, _inset, _anchorsTop, TargetSize);
             foreach (var spare in spares)
             {
@@ -626,7 +626,7 @@ internal sealed unsafe partial class WindowUi
 
         if (!_sketchActive && body is not null && !Portrait(displaySize))
         {
-            foreach (var spare in new[] { BendingTool.Label(_texts), RenameLabel, EditSketchLabel, DimensionsLabel })
+            foreach (var spare in (string[])[.. first, RenameLabel, EditSketchLabel, DimensionsLabel, FunctionTool.Label(_texts)])
             {
                 var trial = Layout(displaySize, at, labels.Count, size, _inset, _anchorsTop, TargetSize);
                 if ((labels.Count * trial.Segment) + ((labels.Count - 1) * RingGap) <= RingSpan + 0.001f)
@@ -647,7 +647,7 @@ internal sealed unsafe partial class WindowUi
             var trial = Layout(displaySize, at, labels.Count + 1, size, _inset, _anchorsTop, TargetSize);
             if (trial.Inner == now.Inner && ((labels.Count + 1) * trial.Segment) + (labels.Count * RingGap) <= RingSpan + 0.001f)
                 labels.Insert(after, RemoveBodyLabel);
-            else if (labels.Remove(BendingTool.Label(_texts)) || labels.Remove(DimensionsLabel))
+            else if (labels.Remove(BendingTool.Label(_texts)) || (_face is null && labels.Remove(FunctionTool.Label(_texts))) || labels.Remove(DimensionsLabel))
                 labels.Insert(after, RemoveBodyLabel);
         }
 
@@ -655,7 +655,7 @@ internal sealed unsafe partial class WindowUi
         // that the rules keep, in their order, then the tools that they take out, in their order, so with no turn the ring is the
         // ring of before R50. It keeps its count of segments, and shows the tools of the cycle from the turn on, around the end of
         // the cycle. A new cycle starts at no turn.
-        _ringTurnable = full is not null && full.Except(labels).Any(label => Phone || label != BendingTool.Label(_texts)); // ADR-0803 item 10
+        _ringTurnable = full is not null && full.Except(labels).Any(label => Phone || !first.Contains(label)); // ADR-0803 item 10, ADR-0306 item 8
         if (full is not null)
         {
             full = [.. labels, .. full.Where(label => !labels.Contains(label))];
@@ -889,7 +889,7 @@ internal sealed unsafe partial class WindowUi
         else if (label == TurnLabel && Places(body))
             OpenBodyTurnPad(body);
         // ADR-0240 item 5 (phase R38b1, TASK-0553): "Status" opens the card of the body, and closes it.
-        else if (label == ConstraintCard.Label(_texts) && Held(body)) Pieces.AnswerCard.Toggle(body.Id);
+        else if (label == ConstraintCard.Label(_texts) && Held(body)) Pieces.AnswerCard.Toggle(body.Id); else if (label == FunctionTool.Label(_texts)) _actions.Add(new StartFunctionAction(body.Id));
         else if (label == BendingTool.Label(_texts)) OpenPad(new NumericPad(label, _texts.Get("strength.newton"), new PadField(_texts.Get("strength.force"), SketchText.Number(Pieces.BendingTool.ForceN))), values => new AskBendingAction(body.Id, values[0]), scope: PadScope.Body);
         else if (label == SnapLabel && Places(body))
             _actions.Add(new SnapBodyAction(body.Id));

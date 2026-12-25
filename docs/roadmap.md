@@ -115,6 +115,7 @@ row that left is never used again.
 - B3.3 — The rounds of one step meet at a corner: two on a mitre, three on an eighth of a ball. v0.690, TASK-0668, ADR-0304.
 - B1.5 — The checks no longer say "good" for the known bad objects. v0.691, TASK-0667, ADR-0305.
 - P0.504 — The word of a gap holds for the true round faces, in the two checks. v0.692, TASK-0811, ADR-0403.
+- B1.6 — The window has the tool "Fonction" on the ring, and three counts for the gaps. v0.693, TASK-0669, ADR-0306.
 
 ## Track 0 — Foundations
 
@@ -248,7 +249,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B1.3 | M1c. Hole and shaft, true radius. Done at v0.668 (TASK-0661). | 1 |
 | B1.4 | M1d. Near parts with no function, groups, "Poser" for all. Done at v0.682 (TASK-0664). | 1 |
 | B1.5 | M1e. Remove each "known false pass" and each "known false refusal" of W3. Done at v0.691 (TASK-0667). | 1 |
-| B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. | 1 |
+| B1.6 | M1f. Window: "Fonction" on the ring, three counts. They are the first pieces of the new frame, shown inside the present window, not the movable card. Done at v0.693 (TASK-0669). | 1 |
 | B1.7 | M1g. Pictures and phone, end of milestone 1. | 1 |
 
 ### B2 — Common blocks of the two lanes, then everything in the window (first lane)

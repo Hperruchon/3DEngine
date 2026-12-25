@@ -1,0 +1,190 @@
+using System.Globalization;
+using System.Numerics;
+using ImGuiNET;
+
+namespace Client.App.Ui;
+
+// Annex 4, "Window" (row B1.6, TASK-0669): "Jeux :" and three counts of the same size, then the words that say that no other check ran. A
+// touch opens the lines. The words "all correct" went away: the list never says more than the check of the gaps says.
+internal sealed class CheckList(WindowTexts texts)
+{
+    public enum Sign
+    {
+        Good,
+        Refused,
+        NotVerified,
+    }
+
+    // One line of the check, and what a touch on it does, or null.
+    public sealed record Row(Sign Sign, string Text, WindowAction? Action);
+
+    // The counts of the check. Current is false while a check runs, so no count of an older document shows. Whole is false when the
+    // check did not end with an answer.
+    public sealed record State(bool Current, bool Whole, IReadOnlyList<Row> Rows)
+    {
+        public int Count(Sign sign) => Rows.Count(row => row.Sign == sign);
+
+        // Green is only for a check that ended and that has nothing but good lines.
+        public bool Green => Current && Whole && Rows.Count > 0 && Rows.All(row => row.Sign == Sign.Good);
+    }
+
+    public const string CountsItem = "CheckList";
+
+    // The height of the counts, with the words under them.
+    public const float LeastHeight = 120f;
+
+    private const float LineWidth = 2f;
+    private const float Gap = 12f;
+
+    private State? _state;
+    private bool _open, _front;
+
+    public Vector4? Rectangle { get; private set; }
+
+    // For a test: the three counts as they show, and true when the good count is green.
+    public IReadOnlyList<string> Shown { get; private set; } = [];
+
+    public bool Green { get; private set; }
+
+    // For a test: the texts of the lines that the open list drew last.
+    public IReadOnlyList<string> Texts { get; private set; } = [];
+
+    public static string Item(int index) => $"CheckList {index}";
+
+    public void Show(State? state) => _state = state;
+
+    // A question that takes the scene closes the lines.
+    public void Fold() => _open = false;
+
+    public bool Covers(double x, double y) => Rectangle is { } box && x >= box.X && x < box.Z && y >= box.Y && y < box.W;
+
+    // The open lines go over the other controls down to the bottom, because a phone has no free place for them.
+    public void Draw(Vector4? free, float bottom, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        if (_state is not { } state || free is not { } room)
+        {
+            (Rectangle, Shown, Green) = (null, [], false);
+            return;
+        }
+
+        var padding = 2f * ImGui.GetStyle().WindowPadding.X;
+        var width = Math.Min(room.Z - room.X, Math.Max(Title() + Enum.GetValues<Sign>().Sum(Cell) - Gap + padding, _open ? 360f : 320f));
+        var most = _open ? Math.Max(bottom, room.W) : room.W;
+        if (_open && !_front)
+            ImGui.SetNextWindowFocus();
+        _front = _open;
+        ImGui.SetNextWindowBgAlpha(1f);
+        ImGui.SetNextWindowPos(new Vector2(room.X, room.Y), ImGuiCond.Always);
+        ImGui.SetNextWindowSizeConstraints(new Vector2(width, 0f), new Vector2(width, Math.Max(most - room.Y, LeastHeight)));
+        if (ImGui.Begin("###CheckList", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings
+            | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
+        {
+            var inner = width - padding;
+            Counts(state, inner, least, items);
+            if (_open && state.Current)
+                Lines(state, inner, Math.Max((most - room.Y) * 0.55f, 2f * least), least, actions, items);
+            var (at, size) = (ImGui.GetWindowPos(), ImGui.GetWindowSize());
+            Rectangle = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+        }
+
+        ImGui.End();
+    }
+
+    private string Word(Sign sign) => texts.Get(sign switch { Sign.Good => "gaps.good", Sign.Refused => "gaps.refused", _ => "gaps.not-verified" });
+
+    private float Title() => ImGui.CalcTextSize(texts.Get("gaps.title")).X + 12f;
+
+    // The place of one count: its word, or its sign and two digits.
+    private float Cell(Sign sign) => Math.Max(ImGui.CalcTextSize(Word(sign)).X, ImGui.GetTextLineHeight() + 2f + ImGui.CalcTextSize("00").X) + Gap;
+
+    private void Counts(State state, float width, float least, IDictionary<string, Vector4> items)
+    {
+        var (start, line, list) = (ImGui.GetCursorScreenPos(), ImGui.GetTextLineHeight(), ImGui.GetWindowDrawList());
+        var height = Math.Max((3f * line) + 10f, least);
+        if (ImGui.InvisibleButton(CountsItem, new Vector2(width, height)))
+            _open = !_open;
+        items[CountsItem] = new Vector4(start.X, start.Y, start.X + width, start.Y + height);
+        var ink = ImGui.GetColorU32(ImGuiCol.Text);
+        list.AddText(start, ink, texts.Get("gaps.title"));
+        var left = Title();
+        var shown = new List<string>();
+        foreach (var sign in Enum.GetValues<Sign>())
+        {
+            var count = state.Count(sign);
+            var number = !state.Current ? "…" : !state.Whole ? "?" : count.ToString(CultureInfo.InvariantCulture);
+            var word = Word(sign);
+            var at = start + new Vector2(left, 0f);
+            left += Cell(sign);
+            var colour = sign switch
+            {
+                Sign.Good when state.Green => Theme.Correct,
+                Sign.Refused when state.Current && count > 0 => Theme.Refused,
+                Sign.NotVerified when state.Current && (count > 0 || !state.Whole) => ink,
+                _ => Theme.Quiet,
+            };
+            Draw(list, sign, at + new Vector2(0f, 2f), line - 4f, colour);
+            list.AddText(at + new Vector2(line + 2f, 0f), colour, number);
+            list.AddText(at + new Vector2(0f, line + 2f), colour, word);
+            shown.Add($"{number} {word}");
+        }
+
+        list.AddText(start + new Vector2(0f, (2f * line) + 8f), Theme.Quiet, texts.Get("gaps.others"));
+        (Shown, Green) = (shown, state.Green);
+    }
+
+    private void Lines(State state, float width, float most, float least, ICollection<WindowAction> actions, IDictionary<string, Vector4> items)
+    {
+        var line = ImGui.GetTextLineHeight();
+        var wrap = width - line - 22f;
+        float Height(Row row) => Math.Max(least, ImGui.CalcTextSize(row.Text, false, wrap).Y + 12f);
+        var rows = state.Rows.Count == 0 ? [new Row(Sign.NotVerified, texts.Get("gaps.none"), null)] : state.Rows;
+        Texts = [.. rows.Select(row => row.Text)];
+        var spacing = ImGui.GetStyle().ItemSpacing.Y;
+        ImGui.BeginChild("Lines", new Vector2(width, Math.Min(most, rows.Sum(row => Height(row) + spacing))));
+        // A finger moves the lines as it moves a page, and then the release opens no line.
+        var moved = ImGui.GetIO().MouseDragMaxDistanceSqr[0] > 64f;
+        if (moved && ImGui.IsMouseDown(ImGuiMouseButton.Left) && ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem))
+            ImGui.SetScrollY(ImGui.GetScrollY() - ImGui.GetIO().MouseDelta.Y);
+        var (low, high) = (ImGui.GetWindowPos().Y, ImGui.GetWindowPos().Y + ImGui.GetWindowSize().Y);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var (row, at, size) = (rows[i], ImGui.GetCursorScreenPos(), new Vector2(width, Height(rows[i])));
+            var next = ImGui.GetCursorPos() + new Vector2(0f, size.Y + spacing);
+            if (ImGui.InvisibleButton(Item(i), size) && !moved && row.Action is { } action)
+                actions.Add(action);
+            if (row.Action is not null && ImGui.IsItemHovered())
+                ImGui.GetWindowDrawList().AddRectFilled(at, at + size, ImGui.GetColorU32(ImGuiCol.HeaderHovered), 6f);
+            if (at.Y >= low && at.Y + size.Y <= high + 1f)
+                items[Item(i)] = new Vector4(at.X, at.Y, at.X + size.X, at.Y + size.Y);
+            var colour = row.Sign switch { Sign.Good => Theme.Correct, Sign.Refused => Theme.Refused, _ => Theme.Quiet };
+            Draw(ImGui.GetWindowDrawList(), row.Sign, at + new Vector2(6f, 8f), line - 4f, colour);
+            ImGui.SetCursorScreenPos(at + new Vector2(line + 12f, 6f));
+            ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + wrap);
+            ImGui.TextUnformatted(row.Text);
+            ImGui.PopTextWrapPos();
+            ImGui.SetCursorPos(next);
+        }
+
+        ImGui.Dummy(Vector2.Zero);
+        ImGui.EndChild();
+    }
+
+    // The fonts of the window have no check mark and no cross, so the signs are lines.
+    private static void Draw(ImDrawListPtr list, Sign sign, Vector2 at, float size, uint colour)
+    {
+        switch (sign)
+        {
+            case Sign.Good:
+                list.AddLine(at + new Vector2(0f, size * 0.55f), at + new Vector2(size * 0.38f, size * 0.9f), colour, LineWidth);
+                list.AddLine(at + new Vector2(size * 0.38f, size * 0.9f), at + new Vector2(size, size * 0.1f), colour, LineWidth);
+                break;
+            case Sign.Refused:
+                list.AddLine(at, at + new Vector2(size, size), colour, LineWidth);
+                list.AddLine(at + new Vector2(0f, size), at + new Vector2(size, 0f), colour, LineWidth);
+                break;
+            default:
+                list.AddText(at + new Vector2(size * 0.25f, -2f), colour, "?");
+                break;
+        }
+    }
+}

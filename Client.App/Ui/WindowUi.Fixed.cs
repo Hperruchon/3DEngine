@@ -309,7 +309,7 @@ internal sealed unsafe partial class WindowUi
         var parts = new List<string>(5);
         if (_status.Log is { } log)
             parts.Add($"log {log}");
-        parts.Add(string.Join(StatusSeparator, StateParts(bodies)));
+        parts.AddRange(StateParts(bodies));
         // ADR-0245 item 8 (phase P12, TASK-0558): what the last edit of a size changed, after the state.
         if (_status.Change is { } change)
             parts.Add(change);
@@ -324,7 +324,7 @@ internal sealed unsafe partial class WindowUi
     public const string AgentText = "agent connected";
 
     // ADR-0229 items 1 and 2 (phase R49, TASK-0541): the parts of the state, the same in the status line and in the first row of
-    // the panel. "all correct" only when no feature failed and no pair overlaps; else "N failed" when a feature failed, then
+    // the panel. No text when nothing failed and no pair overlaps (ADR-0306 item 1); "N failed" when a feature failed, then
     // "N overlaps" when a pair of bodies with no joint between them overlaps, or the text of a check that did not end.
     internal IReadOnlyList<string> StateParts(IReadOnlyList<LiveBody> bodies)
     {
@@ -336,11 +336,8 @@ internal sealed unsafe partial class WindowUi
             parts.Add(NotCheckedText);
         else if (overlaps > 0)
             parts.Add(overlaps == 1 ? "1 overlap" : $"{overlaps} overlaps");
-        return parts.Count == 0 ? [CorrectText] : parts;
+        return parts;
     }
-
-    // ADR-0108 item 5: the state when nothing failed.
-    public const string CorrectText = "all correct";
 
     // ADR-0229 item 3: the part of the state when the check of the overlaps did not end, for example at its limit of work.
     public const string NotCheckedText = "overlaps not checked";
@@ -492,7 +489,7 @@ internal sealed unsafe partial class WindowUi
             if (ImGui.Begin("##Status", FixedFlags))
             {
                 // The text colour of the panels: the dim colour gives 2.9:1 on the clear, below the 3:1 of large text.
-                // ADR-0108 item 5 (phase R18a, TASK-0332): the state in its colour, "all correct" in green and "failed" in red.
+                // ADR-0108 item 5 (phase R18a, TASK-0332): the state in its colour, "failed" in red.
                 ImGui.PushFont(_monoFont);
                 // ADR-0124 item 2: the part of the hidden bodies is as high as the anchors, so the text is in the middle of it.
                 var top = hidden is null ? 0f : (AnchorSize - ImGui.GetTextLineHeight()) / 2f;
@@ -694,7 +691,6 @@ internal sealed unsafe partial class WindowUi
             parts.Add((status[from..match.Index], null));
             var colour = match.Value switch
             {
-                CorrectText => Theme.Correct,
                 NotCheckedText => Theme.Quiet,
                 _ => FailedColour,
             };
@@ -708,7 +704,7 @@ internal sealed unsafe partial class WindowUi
         return parts;
     }
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"all correct|overlaps not checked|\d+ failed|\d+ overlaps?")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"overlaps not checked|\d+ failed|\d+ overlaps?")]
     private static partial System.Text.RegularExpressions.Regex StatePattern();
 
     private void AddWindowRectangle()

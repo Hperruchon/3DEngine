@@ -191,7 +191,7 @@ internal sealed unsafe partial class WindowUi
                 // ADR-0246 item 8 (phase P25, TASK-0559): "Remove", as on the ring.
                 commands.Add((RemoveBodyLabel, () => Use(RemoveBodyLabel, body)));
                 // ADR-0101 item 3 (phase R17b, TASK-0315): "Focus" starts a focus on the body, and ends it again.
-                commands.AddRange(Mesh(body) ? [(FocusLabel, () => Use(FocusLabel, body))] : [(FocusLabel, () => Use(FocusLabel, body)), (BendingTool.Label(_texts), () => Use(BendingTool.Label(_texts), body))]);
+                commands.AddRange(Mesh(body) ? [(FocusLabel, () => Use(FocusLabel, body))] : [(FocusLabel, () => Use(FocusLabel, body)), (BendingTool.Label(_texts), () => Use(BendingTool.Label(_texts), body)), (FunctionTool.Label(_texts), () => Use(FunctionTool.Label(_texts), body))]);
             }
 
             commands.Add((ShowAllLabel, () => _actions.Add(new ShowAllAction())));

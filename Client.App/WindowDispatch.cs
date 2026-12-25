@@ -108,6 +108,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     // ADR-0803 item 10 (row S4.1, TASK-1617): the question "does it hold". The frame shows its answer.
     public BendingChecks Bending { get; } = new();
 
+    // Annex 4, "Window" (row B1.6, TASK-0669): the function of a gap and the counts of the check of the gaps.
+    public FitChecks Fits { get; } = new();
+
     // ADR-0092 item 6 (TASK-0326): the accept that runs, or null. The frame shows its outcome and sets it to null.
     public Task<ProposalOutcome>? ProposalAccept { get; set; }
 
@@ -136,6 +139,34 @@ internal sealed partial class WindowDispatch(WindowParts parts)
     private Camera Camera => _port.Camera;
 
     private Guid? Selection => _actions.Selection;
+
+    // Row B1.6: a new question ends each other question and each arm.
+    private void EndArms()
+    {
+        SnapArm.End();
+        JointArm.End();
+        FaceArm.End();
+        Bending.End();
+        _line.Text = null;
+    }
+
+    // Row B1.6: "rest" for each contact of the list, as one step of Undo.
+    private string? RestContacts()
+    {
+        var group = Guid.NewGuid();
+        var commands = Fits.Rest(group);
+        if (commands.Count == 0)
+            return null;
+        _steps.ExpectGroup([.. commands.Select(command => command.CommandId)], group, WindowTexts.Say("step.rest-contacts"));
+        if (_actions.SendGroup(commands) is not { } refused)
+        {
+            Fits.End();
+            return null;
+        }
+
+        _steps.Forget();
+        return refused;
+    }
 
     // ADR-0238 item 3: an armed tap of the mode Scene: a sketch on a face, "Snap", "Joint" and "Face on face". True when an arm
     // took the intent. While an accept runs (held), a tap sends nothing.
@@ -185,6 +216,15 @@ internal sealed partial class WindowDispatch(WindowParts parts)
             return true;
         }
 
+        // Row B1.6: a tap of the question "Fonction". The tap of the last opposite face sends one SetFit.
+        if (Fits.Take(intent, out var fitTap))
+        {
+            _line.Text = fitTap is null ? null : held ? AcceptHold.Text : Fits.Tap(Pick(fitTap.X, fitTap.Y), _actions.FaceAt, _host.Session, _actions.Send);
+            if (fitTap is not null && Fits.Body is { } next)
+                _actions.Select(next);
+            return true;
+        }
+
         return false;
     }
 
@@ -194,6 +234,9 @@ internal sealed partial class WindowDispatch(WindowParts parts)
         ArgumentNullException.ThrowIfNull(actions);
         foreach (var action in actions)
         {
+            // Row B1.6: a tool that takes the next tap ends the question "Fonction".
+            if (action is SketchOnFaceAction or SnapBodyAction or JointArmAction or FixHereAction or FaceOnFaceAction)
+                Fits.End();
             if (AcceptHold.Held(action, ProposalAccept))
             {
                 _line.Text = AcceptHold.Text;
@@ -466,10 +509,43 @@ internal sealed partial class WindowDispatch(WindowParts parts)
                         SnapArm.End();
                         JointArm.End();
                         FaceArm.End();
+                        Fits.End();
                         _line.Text = null;
                         Bending.Ask(ask.Body, ask.ForceN, _scene.PlacementOf(ask.Body));
                     }
 
+                    break;
+                // Annex 4, "Window" (row B1.6): the steps of the question "Fonction". A choice sends one command, as an agent sends it.
+                case StartFunctionAction start:
+                    EndArms();
+                    Fits.Start(start.Body, Selection == start.Body ? _actions.Face : null);
+                    break;
+                case ChooseFunctionAction choose:
+                    _line.Text = Fits.Choose(choose.Function, _host.Session, _actions.Send);
+                    break;
+                case UseOppositeFacesAction:
+                    _line.Text = Fits.UseOpposite(_host.Session, _actions.Send);
+                    break;
+                case TouchOppositeFacesAction:
+                    _line.Text = null;
+                    if (Fits.TouchOpposite() is { } firstBody)
+                        _actions.Select(firstBody);
+                    break;
+                case OpenFitLineAction open:
+                    EndArms();
+                    if (Fits.Open(open.Line, live) is { } opened)
+                        _actions.Select(opened);
+                    break;
+                case ListContactsAction:
+                    EndArms();
+                    Fits.ListContacts();
+                    break;
+                case RestContactsAction:
+                    _line.Text = RestContacts();
+                    break;
+                case CloseFunctionAction:
+                    Fits.End();
+                    _line.Text = null;
                     break;
                 case SnapBodyAction snapBody:
                     _line.Text = ArmSnap(snapBody.Body);

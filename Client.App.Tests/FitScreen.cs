@@ -1,0 +1,294 @@
+using System.Numerics;
+using Client.App.Ui;
+using Client.Core.Input;
+using Client.Core.Models;
+using Client.Core.Picking;
+using Client.Vulkan;
+using Design.Contracts;
+using Design.Contracts.Geometry;
+using Design.Contracts.Sketch;
+using Design.Core.Commands;
+using Design.Core.Queries;
+using Design.Geometry.Manifold;
+using Vortice.Vulkan;
+
+namespace Client.App.Tests;
+
+// Row B1.6 (TASK-0669): the window with a box, its lid in a slot of 63.2, and a button on the lid. No GPU, but for a picture.
+internal sealed class FitScreen : IDisposable
+{
+    private sealed class Port(Camera camera, uint width, uint height) : IWindowPort, IFileDialogs
+    {
+        public VkExtent2D Extent => new(width, height);
+
+        public Camera Camera => camera;
+
+        public IFileDialogs Dialogs => this;
+
+        public bool Open(IReadOnlyList<(string Name, string Pattern)> filters, DialogPurpose purpose) => false;
+
+        public bool Save(string filterName, string pattern, DialogPurpose purpose, string? location) => false;
+    }
+
+    // The bodies with their triangles.
+    private sealed class Parts(IReadOnlyList<(LiveBody Body, Tessellation Shape)> parts) : IWindowScene
+    {
+        public IReadOnlyList<LiveBody> LiveBodies { get; } = [.. parts.Select(part => part.Body)];
+
+        public IEnumerable<PickBody> PickBodies => parts.Select(part => new PickBody(part.Body.Id, part.Shape.Positions, part.Shape.Indices, true));
+
+        public BodyPlacement PlacementOf(Guid bodyId) => BodyPlacement.Identity;
+
+        public (double X, double Y, double Z)? Pivot(Guid bodyId) => null;
+
+        public Guid? KeyOf(Guid bodyId) => null;
+
+        public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? BoxOf(Guid bodyId) => Box(parts.Where(part => part.Body.Id == bodyId));
+
+        public ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max)? Bounds => Box(parts);
+
+        public SheetPlacement.Box? SheetBox => null;
+
+        private static ((double X, double Y, double Z) Min, (double X, double Y, double Z) Max) Box(IEnumerable<(LiveBody Body, Tessellation Shape)> of)
+        {
+            var all = of.SelectMany(part => part.Shape.Positions.Chunk(3)).ToList();
+            return ((all.Min(at => at[0]), all.Min(at => at[1]), all.Min(at => at[2])), (all.Max(at => at[0]), all.Max(at => at[1]), all.Max(at => at[2])));
+        }
+    }
+
+    private readonly LocalSessionHost _host = new(new ManifoldGeometryBackend());
+    private readonly List<IDisposable> _owned = [];
+    private readonly uint _width, _height;
+    private readonly bool _phone;
+    private BodyActions _actions = null!;
+    private WindowDispatch _dispatch = null!;
+    private Parts _parts = null!;
+    private UiDrawData _data = UiDrawData.Empty;
+    private ulong _time;
+    private readonly ShapeChanges _changes = new();
+    private readonly Scene _drawn = SessionScene.Create();
+
+    private FitScreen(uint width, uint height, bool phone) => (_width, _height, _phone) = (width, height, phone);
+
+    public Guid Box { get; private set; }
+
+    public Guid Lid { get; private set; }
+
+    public Guid Button { get; private set; }
+
+    public Guid? Selection => _actions.Selection;
+
+    public WindowUi Ui { get; private set; } = null!;
+
+    public Camera Camera { get; } = new() { ZUp = true, FarPlane = 20000f };
+
+    public FitChecks Fits => _dispatch.Fits;
+
+    public MessageLine Line { get; } = new();
+
+    public StepTexts Steps { get; } = new();
+
+    public string Label => FunctionTool.Label(Ui.Pieces.Texts);
+
+    // The lid is in the middle of the slot when shift is 0.
+    public static async Task<FitScreen> Open(uint width, uint height, bool phone, double lid = 62.87, double shift = 0, bool button = true)
+    {
+        var screen = new FitScreen(width, height, phone);
+        screen._owned.Add(screen._host.Subscribe(record =>
+        {
+            screen._changes.Take(record);
+            screen.Steps.Take(record);
+        }));
+        var (left, right) = (31.6 - (lid / 2) + shift, 31.6 + (lid / 2) + shift);
+        screen.Box = await screen.Bar("Boîte", 40, (-5, 0), (68.2, 0), (68.2, 20), (63.2, 20), (63.2, 10), (0, 10), (0, 20), (-5, 20));
+        screen.Lid = await screen.Bar("Couvercle", 50, (left, 10), (right, 10), (right, 14), (left, 14));
+        if (button)
+            screen.Button = await screen.Bar("Bouton", 10, (25, 14), (35, 14), (35, 22), (25, 22));
+        var parts = new List<(LiveBody, Tessellation)>();
+        foreach (var (id, name) in new[] { (screen.Box, "Boîte"), (screen.Lid, "Couvercle"), (screen.Button, "Bouton") }.Where(part => part.Item1 != Guid.Empty))
+            parts.Add((new LiveBody(id, "Extrude", name, true), (await screen._host.Session.Query<Tessellation>(new GetTessellationQuery { BodyId = id })).Result!));
+        screen._parts = new Parts(parts);
+        screen.Start();
+        return screen;
+    }
+
+    private async Task<Guid> Bar(string name, double length, params (double X, double Z)[] corners)
+    {
+        var sketch = await Made(new CreateSketchCommand { DatumId = Datums.XZ.Id }, "sketchId");
+        var points = new List<Guid>();
+        foreach (var (x, z) in corners)
+            points.Add(await Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = z }, "pointId"));
+        for (var i = 0; i < points.Count; i++)
+            await Send(new AddSketchLineCommand { SketchId = sketch, StartPointId = points[i], EndPointId = points[(i + 1) % points.Count] });
+        var body = await Made(new ExtrudeCommand { SketchId = sketch, Distance = length }, "bodyId");
+        await Send(new RenameBodyCommand { BodyId = body, NewName = name });
+        return body;
+    }
+
+    private void Start()
+    {
+        T Own<T>(T one) where T : IDisposable
+        {
+            _owned.Add(one);
+            return one;
+        }
+
+        var session = _host.Session;
+        _actions = new BodyActions(session);
+        Ui = Own(new WindowUi(string.Empty, Document.Millimetre, _phone));
+        _dispatch = new WindowDispatch(new WindowParts(_host, _parts, new Port(Camera, _width, _height), Ui, _actions, Line, Steps,
+            new TurnActions(session), Own(new SessionSketches(_host)), new SketchActions(session), Own(new SessionSheets(_host)), new SheetActions(session),
+            new SheetCommandQueue(), Own(new SessionImages(_host, null)), new ImageActions(session, null)));
+        Look(-50, 35);
+    }
+
+    public async Task<CommandResult> Send(Command command)
+    {
+        var result = await _host.Session.Apply(command with { CommandId = Guid.NewGuid() });
+        Assert.True(result.Status == CommandStatus.Applied, result.Error?.Message);
+        return result;
+    }
+
+    public async Task<Guid> Made(Command command, string key)
+        => (await Send(command)).Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
+
+    public IReadOnlyList<Design.Contracts.Fits.FitRecord> Records()
+        => [.. _host.Session.Query<FitsInfo>(new GetFitsQuery()).GetAwaiter().GetResult().Result!.Fits.Select(entry => entry.Fit)];
+
+    public IReadOnlyList<Command> Log() => _host.Session.Read((document, _) => (IReadOnlyList<Command>)[.. document.Log.Select(entry => entry.Command)]).GetAwaiter().GetResult();
+
+    // The person selects a part, with a face or with none.
+    public void Select(Guid? body)
+    {
+        _actions.Select(body);
+        Frame();
+    }
+
+    public void Look(double yaw, double pitch)
+    {
+        (Camera.YawDegrees, Camera.PitchDegrees) = (yaw, pitch);
+        for (var i = 0; i < 3; i++)
+            Frame();
+        _dispatch.FrameBodies();
+        for (var i = 0; i < 3; i++)
+            Frame();
+    }
+
+    public void Frame(params InputSample[] samples)
+    {
+        Ui.Route(samples);
+        Vector4? Part(Guid body) => _parts.BoxOf(body) is { } solid ? SessionScreen.ScreenBox(Camera, _width, _height, solid) : null;
+        Fits.Show(Ui.Pieces, _host.Session, _changes.Count, _parts.LiveBodies, Selection, Camera, _width, _height, Part);
+        var box = Selection is { } selected ? Part(selected) : null;
+        _data = Ui.Frame(1f / 60f, new Vector2(_width, _height), Vector2.One, _parts.LiveBodies, Selection, new DocumentLine("boite.3de", null),
+            ringCentre: box is { } on ? new Vector2(on.X + on.Z, on.Y + on.W) / 2f : null, ringBody: box is { } of ? Vector2.Distance(new(of.X, of.Y), new(of.Z, of.W)) / 2f : 0f);
+        _dispatch.Apply(Ui.TakeActions(), _parts.LiveBodies);
+    }
+
+    public void Do(WindowAction action)
+    {
+        _dispatch.Apply([action], _parts.LiveBodies);
+        Frame();
+    }
+
+    private void Press(Vector2 at)
+    {
+        foreach (var phase in new[] { PointerPhase.Down, PointerPhase.Up })
+            Frame(new PointerSample(_phone ? DeviceKind.Touch : DeviceKind.Mouse, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, (_time += 50) * 1_000_000));
+        // A new window takes its size and its place in its first frames.
+        for (var i = 0; i < 4; i++)
+            Frame();
+    }
+
+    public void Press(string item)
+    {
+        var box = Ui.ItemRectangle(item) ?? throw new InvalidOperationException($"No item {item}.");
+        Assert.True(box.Y >= 0 && box.W <= _height && box.X >= 0 && box.Z <= _width && box.W - box.Y >= Ui.LeastControlHeight - 1, $"{item} at {box} is not a place for a finger.");
+        Press(new Vector2(box.X + box.Z, box.Y + box.W) / 2f);
+    }
+
+    // "Fonction" on the ring, which turns when it has no room.
+    public void Ask()
+    {
+        for (var i = 0; i < Ui.RingTools.Count && !Ui.RingLabels.Contains(Label); i++)
+            TurnRing();
+        var at = Ui.RingTarget(Label) ?? throw new InvalidOperationException("The ring has no tool.");
+        Press(new Vector2(at.X + at.Z, at.Y + at.W) / 2f);
+    }
+
+    // The choice with this first word.
+    public void Choose(string start)
+    {
+        var index = Ui.Pieces.FunctionTool.Choices.ToList().FindIndex(label => label.StartsWith(start, StringComparison.Ordinal));
+        Assert.True(index >= 0, $"No choice {start}.");
+        Press(FunctionTool.Item(index));
+    }
+
+    private void TurnRing()
+    {
+        var (ring, start) = (Ui.RingLayoutOfFrame!, Ui.RingTarget(Ui.RingLabels[1])!.Value);
+        var from = new Vector2(start.X + start.Z, start.Y + start.W) / 2f;
+        var angle = MathF.Atan2(from.Y - ring.Centre.Y, from.X - ring.Centre.X) - (ring.Segment + 0.04f);
+        var to = ring.Centre + (new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * Vector2.Distance(from, ring.Centre));
+        foreach (var (at, phase) in new[] { (from, PointerPhase.Down), (Vector2.Lerp(from, to, 0.5f), PointerPhase.Move), (to, PointerPhase.Up) })
+            Frame(new PointerSample(DeviceKind.Touch, 1, 0, at.X, at.Y, 1, PointerButtons.Left, KeyModifiers.None, phase, (_time += 50) * 1_000_000));
+        Frame();
+        Frame();
+    }
+
+    // A tap on a place of a part. A picture of the window shows if the place is hidden: then the tap takes the part in front.
+    public bool Tap(double x, double y, double z)
+    {
+        var at = SketchOverlay.Segment(Camera, _width, _height, (x, y, z), (x, y, z))!.Value.A;
+        var taken = _dispatch.TakeTap(new SelectIntent(at.X, at.Y), false);
+        // A new window takes its size in its first frames.
+        for (var i = 0; i < 3; i++)
+            Frame();
+        return taken;
+    }
+
+    public bool Escape()
+    {
+        var taken = _dispatch.TakeTap(new CancelIntent(ByKey: true), false);
+        Frame();
+        return taken;
+    }
+
+    // The frames until the check of the present document ends.
+    public async Task Wait()
+    {
+        Frame();
+        for (var i = 0; i < 400 && Ui.Pieces.CheckList.Shown is [var first, ..] && first.StartsWith('…'); i++)
+        {
+            await Task.Delay(5);
+            Frame();
+        }
+
+        Frame();
+        Frame();
+    }
+
+    public void Picture(GraphicsDevice device, string name)
+    {
+        for (var i = 0; i < 4; i++)
+            Frame();
+        using var target = new OffscreenTarget(device, new VkExtent2D(_width, _height));
+        using var renderer = new SceneRenderer(device, target.RenderPass, _host);
+        using var panel = new UiRenderer(device, target.RenderPass);
+        var (atlasWidth, atlasHeight, rgba) = Ui.FontAtlas();
+        Ui.SetFontTexture(panel.CreateTexture(atlasWidth, atlasHeight, rgba));
+        renderer.Update(_drawn, new Camera { ZUp = true }, (float)_width / _height);
+        Frame();
+        var pixels = target.Render((commandBuffer, framebuffer, extent) =>
+            renderer.Record(commandBuffer, framebuffer, extent, _drawn, Camera, overlay => panel.Record(overlay, extent, _data, 0), Selection));
+        var folder = Environment.GetEnvironmentVariable("IMAGE_TEST_OUTPUT") is { Length: > 0 } output ? output : Path.Combine(AppContext.BaseDirectory, "pictures");
+        Directory.CreateDirectory(folder);
+        Png.Write(Path.Combine(folder, $"function-{_width}x{_height}-{name}.png"), (int)_width, (int)_height, pixels);
+    }
+
+    public void Dispose()
+    {
+        _owned.ForEach(one => one.Dispose());
+        _host.Dispose();
+    }
+}

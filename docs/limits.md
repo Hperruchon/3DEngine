@@ -27,14 +27,14 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 45 of the 81 commands and 14 of the 40 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 36 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 47 of the 81 commands and 16 of the 40 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 34 commands have no place in the window:
 
 - bodies: `Hole`, `ChamferEdges`, `RoundEdges`, `RepeatShape`, `HollowBody`, `Union`, `Intersect`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - checks and screws: `AddRequirement`, `SetRequirementStatus`, `AddIntendedContact`, `RemoveIntendedContact`, `AddScrew`,
-  `RemoveScrew`, `AddFit`, `SetFit`, `RemoveFit`;
+  `RemoveScrew`, `RemoveFit`;
 - data: `AddDataSheet`, `SetDataValue`, `RemoveDataValue`, `RemoveDataSheet`, `SetBodyMaterial`;
 - sheets: `RenameSheet`, `RemoveSheet`, `MoveSheetView`, `SetSheetTitle`;
 - `NoOp`, which changes nothing and is for the tests.
@@ -96,8 +96,8 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
 - `CheckBending` judges one thin bar with one held end, such as a clip or a lid arm (ADR-0803). A plate, a tooth, a hole, a curve, a step and a thin base are
   "not verified", with the reason. The word is for one short load. It does not count wear, dust, a long load, a fall and heat, and the answer says so.
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
-- "All correct" in the window means that no step failed and no body crosses another (ADR-0229). It says nothing about the walls,
-  the gaps, the screws and the assembly.
+- The green count of the window is for the gaps only (ADR-0306). It says nothing about the walls, the screws and the assembly, and the window says that
+  these checks did not run. The window cannot remove a function, and it cannot give "lock the rotation" and "never touch".
 
 ## Limits that the owner reads again
 

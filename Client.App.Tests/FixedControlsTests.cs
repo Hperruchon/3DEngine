@@ -40,7 +40,7 @@ public sealed class FixedControlsTests
         Assert.True(Math.Abs(status.Z - (Display.X - 16f)) <= 1f, $"The status line at {status} does not end 16 pixels inside the right edge.");
         // ADR-0127 item 1 (TASK-0354): the count of the log replaces the count of the bodies; before the first state of the
         // session the line has no count.
-        Assert.Equal("all correct · http://127.0.0.1:5180", ui.StatusText([]));
+        Assert.Equal("http://127.0.0.1:5180", ui.StatusText([]));
     }
 
     // Item 1, with ADR-0093 item 1 (TASK-0304): the top bar names the program, the file or "unsaved", and the unit; a host
