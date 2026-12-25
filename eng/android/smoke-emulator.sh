@@ -81,7 +81,15 @@ if [ "$drawn" = 1 ]; then
 fi
 
 # ADR-0219 (TASK-0528): the life cycle, after the first frame only, because the engine draws document 1 after each return.
+# P0.283 (TASK-1601): a failure also gives the activity in front and the life cycle of SDL. Without them, no line of run
+# 51438539407 told if the activity had stopped. GitHub shows ten warnings of a step, so each of the two is one warning.
 lifecycle_fail() {
+  local front sdl
+  front=$(timeout 30 "$adb" shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -iE "(mResumedActivity|topResumedActivity)" | head -1 || true)
+  echo "::warning title=In front::${front:0:200}"
+  sdl=$(grep -E "3DEngineSmoke: step|SDL *: (on(Pause|Stop|Start|Resume|Destroy)|surface|onWindowFocusChanged)" "$report" | tail -n 20 \
+    | sed -E 's/^[0-9-]+ //; s/ +[0-9]+ +[0-9]+ [VDIWE] / /' | cut -c1-80 | paste -sd '|' - || true)
+  echo "::warning title=Life cycle of SDL::$sdl"
   grep "3DEngine:" "$report" | grep -v "3DEngine: determinism-line \|3DEngine: | " | tail -n 6 \
     | while IFS= read -r line; do echo "::warning title=Last lines::${line:0:300}"; done || true
   fail "$1"
@@ -147,6 +155,10 @@ press_home() {
   done
   lifecycle_fail "the Home key did not stop the activity in 30 seconds"
 }
+# stopped_after <text>: true if the activity stopped after the first line with the text.
+stopped_after() {
+  awk -v m="$1" 'index($0, m) { f = 1 } f && /SDL *: onStop\(\)/ { n = 1 } END { exit !n }' "$report"
+}
 if [ "$drawn" = 1 ]; then
   component=org.threedengine.phone/org.threedengine.phone.MainActivity
   first_pid=$(timeout 30 "$adb" shell pidof org.threedengine.phone 2>/dev/null | tr -d '\r' || true)
@@ -168,6 +180,19 @@ if [ "$drawn" = 1 ]; then
     sleep 2
   done
   [ -n "$picker" ] || lifecycle_fail "the picker of Android did not open in 30 seconds"
+  # P0.283 (TASK-1601): the picker is the activity in front seconds before its window takes the keys, and Android stops the
+  # program only when that window is drawn. A Back in that time is lost: the picker stays, and no engine comes (run 51438539407).
+  # So Back comes after the stop.
+  stopped=0
+  for _ in $(seq 1 15); do
+    timeout 30 "$adb" logcat -d > "$report" 2>&1 || true
+    if stopped_after "3DEngine: the first frame is drawn."; then
+      stopped=1
+      break
+    fi
+    sleep 2
+  done
+  [ "$stopped" = 1 ] || lifecycle_fail "the picker did not stop the activity in 30 seconds"
   step "the picker"
   timeout 30 "$adb" shell input keyevent KEYCODE_BACK || true
   wait_draw "after the picker"

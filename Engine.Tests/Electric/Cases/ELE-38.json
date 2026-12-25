@@ -1,0 +1,51 @@
+{
+  "case": "ELE-38",
+  "title": "The largest distance is in the middle of the travel",
+  "source": "electronique, case 38; 4.15",
+  "rows": ["S6.3", "S6.4"],
+  "checked": "one calculation, with its formula beside each answer",
+  "given": [
+    { "name": "distance of each clamp to the axis", "value": 20, "unit": "mm" },
+    { "name": "travel of the joint", "value": "from 90 to 270 degrees" },
+    { "name": "free length of the wire", "value": 30, "unit": "mm" }
+  ],
+  "answers": [
+    {
+      "name": "distance at each end",
+      "unit": "mm",
+      "value": 28.284271247,
+      "tolerance": 0.001,
+      "sheet": "28.284",
+      "how": "2 * 20 * sin(45 degrees)"
+    },
+    {
+      "name": "largest distance, at 180 degrees",
+      "unit": "mm",
+      "value": 40,
+      "tolerance": 0.001,
+      "sheet": "40.000",
+      "how": "The straight position is in the travel: 20 + 20"
+    },
+    {
+      "name": "missing length",
+      "unit": "mm",
+      "value": 10,
+      "tolerance": 0.001,
+      "sheet": "10",
+      "how": "40 - 30"
+    },
+    {
+      "name": "word of the wire",
+      "verdict": "refused",
+      "sentence": "À 180°, il manque 10 mm de fil.",
+      "how": "L is less than the largest distance, which is certain (4.15)."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the two ends of the travel are tested.",
+      "name": "word of the wire",
+      "verdict": "good"
+    }
+  ]
+}

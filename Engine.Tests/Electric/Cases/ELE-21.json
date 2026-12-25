@@ -1,0 +1,143 @@
+{
+  "case": "ELE-21",
+  "title": "Long overload of a fuse, two wires together",
+  "source": "electronique, case 21; 4.7 test 2; 4.8",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    {
+      "name": "formula",
+      "value": "4.8: for each metre and for each wire, P = I*I*R. N wires together have the diameter N-factor * D. rise = P*(N/(pi*Db*h) + inside), and R grows with the heat"
+    },
+    { "name": "AWG 20", "value": "0.032415 ohm/m, outside 1.9 mm, stranded conductor 0.96 mm" },
+    { "name": "AWG 22", "value": "0.05315 ohm/m, outside 1.7 mm, stranded conductor 0.76 mm" },
+    { "name": "AWG 28", "value": "0.2129 ohm/m, outside 1.2 mm, stranded conductor 0.38 mm" },
+    { "name": "wires together", "value": 2 },
+    { "name": "factor of the bundle, 2 wires", "value": 2 },
+    { "name": "air", "value": 25, "unit": "C" },
+    { "name": "plastic that the wire touches", "value": "PLA: 54 C for good, 57 C for refused" },
+    { "name": "current", "value": "1.35 times the fuse: 4.05 A for 3 A, 6.75 A for 5 A, 13.5 A for 10 A" }
+  ],
+  "answers": [
+    {
+      "name": "3 A fuse, AWG 20: low temperature",
+      "unit": "C",
+      "value": 27.6715248271,
+      "tolerance": 0.0267,
+      "sheet": "27.7",
+      "how": "Bundle 3.8 mm. Strongest: h = 0.0416/0.0038 + 23.4 = 34.3474, 2/(pi*0.0038*h) = 4.87756 K.m/W. Weakest: h = 0.0182/0.0038 + 4.0 = 8.7895, 2/(pi*0.0038*h) = 19.06047, insulation (D/d - 1)/(2*pi*0.16) = 0.974, still air 2/(4*pi*0.026) = 6.12134, together 26.15581 K.m/W. A = 0.531687 W/m * 4.87756 K.m/W = 2.59334. rise = A*1.01965/(1 - 0.00393*A) = 2.6715 K, + 25"
+    },
+    {
+      "name": "3 A fuse, AWG 20: high temperature",
+      "unit": "C",
+      "value": 39.9997597635,
+      "tolerance": 0.15,
+      "sheet": "40.0",
+      "how": "A = 0.531687 W/m * 26.15581 K.m/W = 13.90671. rise = A*1.01965/(1 - 0.00393*A) = 14.9998 K, + 25"
+    },
+    { "name": "3 A fuse, AWG 20: word", "verdict": "good", "how": "40 C is below 54 C." },
+    {
+      "name": "3 A fuse, AWG 22: low temperature",
+      "unit": "C",
+      "value": 29.7563609325,
+      "tolerance": 0.0476,
+      "sheet": "29.8",
+      "how": "Bundle 3.4 mm. Strongest: h = 0.0416/0.0034 + 23.4 = 35.6353, 2/(pi*0.0034*h) = 5.25437 K.m/W. Weakest: h = 0.0182/0.0034 + 4.0 = 9.3529, 2/(pi*0.0034*h) = 20.01949, insulation (D/d - 1)/(2*pi*0.16) = 1.23031, still air 2/(4*pi*0.026) = 6.12134, together 27.37114 K.m/W. A = 0.871793 W/m * 5.25437 K.m/W = 4.58072. rise = A*1.01965/(1 - 0.00393*A) = 4.7564 K, + 25"
+    },
+    {
+      "name": "3 A fuse, AWG 22: high temperature",
+      "unit": "C",
+      "value": 51.8486560637,
+      "tolerance": 0.268,
+      "sheet": "51.8",
+      "how": "A = 0.871793 W/m * 27.37114 K.m/W = 23.86197. rise = A*1.01965/(1 - 0.00393*A) = 26.8487 K, + 25"
+    },
+    { "name": "3 A fuse, AWG 22: word", "verdict": "good", "how": "51.8 C is below 54 C." },
+    {
+      "name": "3 A fuse, AWG 28: low temperature",
+      "unit": "C",
+      "value": 50.4632797117,
+      "tolerance": 0.255,
+      "sheet": "50.5",
+      "how": "Bundle 2.4 mm. Strongest: h = 0.0416/0.0024 + 23.4 = 40.7333, 2/(pi*0.0024*h) = 6.51207 K.m/W. Weakest: h = 0.0182/0.0024 + 4.0 = 11.5833, 2/(pi*0.0024*h) = 22.89999, insulation (D/d - 1)/(2*pi*0.16) = 2.1465, still air 2/(4*pi*0.026) = 6.12134, together 31.16783 K.m/W. A = 3.492092 W/m * 6.51207 K.m/W = 22.74074. rise = A*1.01965/(1 - 0.00393*A) = 25.4633 K, + 25"
+    },
+    {
+      "name": "3 A fuse, AWG 28: high temperature",
+      "unit": "C",
+      "value": 218.933929102,
+      "tolerance": 1.94,
+      "sheet": "218.9",
+      "how": "A = 3.492092 W/m * 31.16783 K.m/W = 108.84095. rise = A*1.01965/(1 - 0.00393*A) = 193.9339 K, + 25"
+    },
+    { "name": "3 A fuse, AWG 28: word", "verdict": "depends", "how": "The low side, 50.5 C, passes. The high side, 218.9 C, is above 54 C." },
+    {
+      "name": "5 A fuse, AWG 20: low temperature",
+      "unit": "C",
+      "value": 32.5592775433,
+      "tolerance": 0.0756,
+      "sheet": "32.6",
+      "how": "Bundle 3.8 mm. Strongest: h = 0.0416/0.0038 + 23.4 = 34.3474, 2/(pi*0.0038*h) = 4.87756 K.m/W. Weakest: h = 0.0182/0.0038 + 4.0 = 8.7895, 2/(pi*0.0038*h) = 19.06047, insulation (D/d - 1)/(2*pi*0.16) = 0.974, still air 2/(4*pi*0.026) = 6.12134, together 26.15581 K.m/W. A = 1.476908 W/m * 4.87756 K.m/W = 7.20372. rise = A*1.01965/(1 - 0.00393*A) = 7.5593 K, + 25"
+    },
+    {
+      "name": "5 A fuse, AWG 20: high temperature",
+      "unit": "C",
+      "value": 71.4389334696,
+      "tolerance": 0.464,
+      "sheet": "71.4",
+      "how": "A = 1.476908 W/m * 26.15581 K.m/W = 38.62974. rise = A*1.01965/(1 - 0.00393*A) = 46.4389 K, + 25"
+    },
+    { "name": "5 A fuse, AWG 20: word", "verdict": "depends", "how": "The low side, 32.6 C, passes. The high side, 71.4 C, is above 54 C." },
+    {
+      "name": "5 A fuse, AWG 22: low temperature",
+      "unit": "C",
+      "value": 38.6572118094,
+      "tolerance": 0.137,
+      "sheet": "38.7",
+      "how": "Bundle 3.4 mm. Strongest: h = 0.0416/0.0034 + 23.4 = 35.6353, 2/(pi*0.0034*h) = 5.25437 K.m/W. Weakest: h = 0.0182/0.0034 + 4.0 = 9.3529, 2/(pi*0.0034*h) = 20.01949, insulation (D/d - 1)/(2*pi*0.16) = 1.23031, still air 2/(4*pi*0.026) = 6.12134, together 27.37114 K.m/W. A = 2.421647 W/m * 5.25437 K.m/W = 12.72423. rise = A*1.01965/(1 - 0.00393*A) = 13.6572 K, + 25"
+    },
+    {
+      "name": "5 A fuse, AWG 22: high temperature",
+      "unit": "C",
+      "value": 116.392945172,
+      "tolerance": 0.914,
+      "sheet": "116.4",
+      "how": "A = 2.421647 W/m * 27.37114 K.m/W = 66.28324. rise = A*1.01965/(1 - 0.00393*A) = 91.3929 K, + 25"
+    },
+    { "name": "5 A fuse, AWG 22: word", "verdict": "depends", "how": "The low side, 38.7 C, passes. The high side, 116.4 C, is above 54 C." },
+    {
+      "name": "5 A fuse, AWG 28: low temperature",
+      "unit": "C",
+      "value": 110.680426026,
+      "tolerance": 0.857,
+      "sheet": "110.7",
+      "how": "Bundle 2.4 mm. Strongest: h = 0.0416/0.0024 + 23.4 = 40.7333, 2/(pi*0.0024*h) = 6.51207 K.m/W. Weakest: h = 0.0182/0.0024 + 4.0 = 11.5833, 2/(pi*0.0024*h) = 22.89999, insulation (D/d - 1)/(2*pi*0.16) = 2.1465, still air 2/(4*pi*0.026) = 6.12134, together 31.16783 K.m/W. A = 9.700256 W/m * 6.51207 K.m/W = 63.16873. rise = A*1.01965/(1 - 0.00393*A) = 85.6804 K, + 25"
+    },
+    {
+      "name": "5 A fuse, AWG 28: high temperature",
+      "property": "no limit",
+      "how": "A = 9.700256 W/m * 31.16783 K.m/W = 302.33597. 0.00393*A = 1.188, so the value has no limit."
+    },
+    { "name": "5 A fuse, AWG 28: word", "verdict": "refused", "how": "110.7 C is above 57 C." },
+    {
+      "name": "10 A fuse, AWG 22: low temperature",
+      "unit": "C",
+      "value": 89.873354696,
+      "tolerance": 0.649,
+      "sheet": "89.9",
+      "how": "Bundle 3.4 mm. Strongest: h = 0.0416/0.0034 + 23.4 = 35.6353, 2/(pi*0.0034*h) = 5.25437 K.m/W. Weakest: h = 0.0182/0.0034 + 4.0 = 9.3529, 2/(pi*0.0034*h) = 20.01949, insulation (D/d - 1)/(2*pi*0.16) = 1.23031, still air 2/(4*pi*0.026) = 6.12134, together 27.37114 K.m/W. A = 9.686587 W/m * 5.25437 K.m/W = 50.89694. rise = A*1.01965/(1 - 0.00393*A) = 64.8734 K, + 25"
+    },
+    {
+      "name": "10 A fuse, AWG 22: high temperature",
+      "property": "no limit",
+      "how": "A = 9.686587 W/m * 27.37114 K.m/W = 265.13297. 0.00393*A = 1.042, so the value has no limit."
+    },
+    { "name": "10 A fuse, AWG 22: word", "verdict": "refused", "how": "89.9 C is above 57 C." }
+  ],
+  "plantedErrors": [
+    { "error": "One wire only is counted.", "name": "5 A fuse, AWG 20: high temperature", "unit": "C", "value": 46.7248598227 },
+    { "error": "One wire only is counted.", "name": "5 A fuse, AWG 20: word", "verdict": "good" }
+  ],
+  "readings": [
+    "The sheet writes \"Add N/(4*pi*0.026) inside\" with P for one wire. A bundle that makes N*P in its volume has N*P/(4*pi*k) from its axis to its surface, so the term with P for one wire is N/(4*pi*k). The numbers of the sheet agree with this."
+  ]
+}

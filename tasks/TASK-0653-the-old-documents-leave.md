@@ -86,9 +86,10 @@ TASK-0019 had the status `Deferred`. P8a (TASK-0091) did its work, so it left to
 
 Mechanical: scripts removed the files, the entries and the rows, and they changed the citations.
 Judgement: the coordinator decided that a citation of a source is not a need, so all the proposals leave.
-Weakest: a decision can still point to a proposal for a rule. The review read six decisions and found one, ADR-0157.
-Self-review: a fresh agent read the change one time. It found 2 medium and 4 low findings, all corrected except one: the coordinator gives
-the free version number at the merge. The agent opened one old task and one old review with `docs/INDEX.md` only.
+Weakest: a decision can still point to a proposal for a rule. The review read six decisions and found one, ADR-0157. A script then listed each
+decision that says that an old file gives something: each one holds its rule in its own text.
+Self-review: a fresh agent read the change one time. It found 2 medium and 4 low findings, all corrected. The version is
+v0.645 since the merge of `main`. It accepted ADR-0293 after the corrections. The agent opened one old task and one old review with `docs/INDEX.md` only.
 
 ## Planted faults
 
@@ -103,3 +104,4 @@ that depends on no task, a task with no front matter, a citation of an objective
 - 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: six tests of the judge read two old task files. They now hold their own example, and a planted fault in the judge makes one fail.
 - 2026-12-25: ADR-0280 governs the tests of the judge.
+- 2026-12-25: `main` at v0.644 is in the branch, and the conflict in three lists is corrected. The version is v0.645.

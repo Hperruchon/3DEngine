@@ -1,0 +1,29 @@
+{
+  "case": "ELE-30",
+  "title": "A wall behind a plug",
+  "source": "electronique, case 30; EL-13",
+  "rows": ["S5.12"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "plug", "value": "a box of 10 x 9.8 x 5.7 mm: x from 0 to 10, y from -4.9 to 4.9, z from -2.85 to 2.85" },
+    { "name": "way out", "value": "straight, in the direction +x" },
+    { "name": "travel that frees the plug", "value": "10 mm, the length of the plug" },
+    { "name": "wall, variant A", "value": "a box of 2 x 40 x 40 mm: x from 15 to 17, y from -20 to 20, z from -20 to 20" },
+    { "name": "wall, variant B", "value": "no wall" }
+  ],
+  "answers": [
+    { "name": "variant A: travel until the plug touches the wall", "unit": "mm", "value": 5, "tolerance": 0.001, "sheet": "5", "how": "15 - 10" },
+    { "name": "variant A: word", "verdict": "refused", "place": "the wall behind the plug", "how": "The plug needs 10 mm and has 5 mm." },
+    { "name": "variant B: word", "verdict": "good", "how": "Nothing is on the way." }
+  ],
+  "plantedErrors": [
+    {
+      "error": "Only the final place is tested: 5 mm of air are between the plug and the wall.",
+      "name": "variant A: word",
+      "verdict": "good"
+    }
+  ],
+  "readings": [
+    "The sheet gives the 5 mm and no size of the plug along its axis. The length of 10 mm and the rule \"the travel is the length of the plug\" are choices of this file. Each travel above 5 mm gives the same word."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "case": "ELE-36",
+  "title": "Orders that wait for a sensor",
+  "source": "electronique, case 36; 4.1 item 3; EL-18",
+  "rows": ["S6.2"],
+  "checked": "a rule of the sheet, no calculation that needs a second one",
+  "given": [
+    { "name": "order", "value": "\"Attends Butée\". It holds the identifier of the sensor, and the window shows its name." }
+  ],
+  "answers": [
+    {
+      "name": "word of the order, with no component of that identifier",
+      "verdict": "refused",
+      "sentence": "L'ordre attend Butée. Ce capteur n'est pas branché.",
+      "how": "The order needs a component that does not exist."
+    },
+    {
+      "name": "word of the order, with the minus of the sensor not connected",
+      "verdict": "refused",
+      "sentence": "L'ordre attend Butée. Ce capteur n'est pas branché.",
+      "how": "A component with a plus and no return is refused (4.1 item 3), so it gives no signal."
+    },
+    {
+      "name": "word of the order, with the sensor connected and then renamed to \"Fin de course\"",
+      "verdict": "good",
+      "sentence": "Attends Fin de course",
+      "how": "The identifier did not change. The order shows the new name."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The order holds the name of the sensor.",
+      "name": "word of the order, with the sensor connected and then renamed to \"Fin de course\"",
+      "verdict": "refused"
+    }
+  ]
+}

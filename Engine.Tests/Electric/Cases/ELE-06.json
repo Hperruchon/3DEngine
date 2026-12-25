@@ -1,0 +1,105 @@
+{
+  "case": "ELE-06",
+  "title": "Constants of a motor from one row of its sheet",
+  "source": "electronique, case 6; 4.13",
+  "rows": ["S5.3"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "voltage of the row", "value": 7.4, "unit": "V" },
+    { "name": "blocked current", "value": 2.5, "unit": "A" },
+    { "name": "blocked torque", "value": 1.9123, "unit": "N.m" },
+    { "name": "free current", "value": 0.15, "unit": "A" },
+    { "name": "free speed", "value": 312.5, "unit": "deg/s" }
+  ],
+  "answers": [
+    { "name": "resistance Rm", "unit": "ohm", "value": 2.96, "tolerance": 2.96e-9, "sheet": "2.960", "how": "V/I_stall = 7.4/2.5" },
+    {
+      "name": "torque constant K",
+      "unit": "N.m/A",
+      "value": 0.813744680851,
+      "tolerance": 8.14e-10,
+      "sheet": "0.81374",
+      "how": "T_stall/(I_stall - I0) = 1.9123/2.35"
+    },
+    {
+      "name": "speed constant Ke",
+      "unit": "V.s/rad",
+      "value": 1.27535821534,
+      "tolerance": 1.28e-9,
+      "sheet": "1.27536",
+      "how": "w0 = 312.5*pi/180 = 5.45415391 rad/s. (V - I0*Rm)/w0 = (7.4 - 0.444)/5.45415391"
+    },
+    {
+      "name": "speed of the sheet line at 0 % of the blocked torque",
+      "unit": "deg/s",
+      "value": 312.5,
+      "tolerance": 3.13e-7,
+      "sheet": "312.5",
+      "how": "312.5 * (1 - 0)"
+    },
+    {
+      "name": "voltage needed at 0 % of the blocked torque and at this speed",
+      "unit": "V",
+      "value": 7.4,
+      "tolerance": 7.4e-9,
+      "sheet": "7.4",
+      "how": "(I0 + T/K)*Rm + Ke*w = (0.15 + 0*2.35)*2.96 + 1*6.956 = 0.444 + 6.956"
+    },
+    {
+      "name": "speed of the sheet line at 25 % of the blocked torque",
+      "unit": "deg/s",
+      "value": 234.375,
+      "tolerance": 2.34e-7,
+      "sheet": "234.4",
+      "how": "312.5 * (1 - 0.25)"
+    },
+    {
+      "name": "voltage needed at 25 % of the blocked torque and at this speed",
+      "unit": "V",
+      "value": 7.4,
+      "tolerance": 7.4e-9,
+      "sheet": "7.4",
+      "how": "(I0 + T/K)*Rm + Ke*w = (0.15 + 0.25*2.35)*2.96 + 0.75*6.956 = 2.183 + 5.217"
+    },
+    {
+      "name": "speed of the sheet line at 50 % of the blocked torque",
+      "unit": "deg/s",
+      "value": 156.25,
+      "tolerance": 1.56e-7,
+      "sheet": "156.3",
+      "how": "312.5 * (1 - 0.5)"
+    },
+    {
+      "name": "voltage needed at 50 % of the blocked torque and at this speed",
+      "unit": "V",
+      "value": 7.4,
+      "tolerance": 7.4e-9,
+      "sheet": "7.4",
+      "how": "(I0 + T/K)*Rm + Ke*w = (0.15 + 0.5*2.35)*2.96 + 0.5*6.956 = 3.922 + 3.478"
+    },
+    {
+      "name": "speed of the sheet line at 100 % of the blocked torque",
+      "unit": "deg/s",
+      "value": 0,
+      "tolerance": 1e-9,
+      "sheet": "0",
+      "how": "312.5 * (1 - 1)"
+    },
+    {
+      "name": "voltage needed at 100 % of the blocked torque and at this speed",
+      "unit": "V",
+      "value": 7.4,
+      "tolerance": 7.4e-9,
+      "sheet": "7.4",
+      "how": "(I0 + T/K)*Rm + Ke*w = (0.15 + 1*2.35)*2.96 + 0*6.956 = 7.4 + 0"
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The free current is left out of the needed voltage. The table then gives this speed with no load at 7.4 V.",
+      "name": "speed of the sheet line at 0 % of the blocked torque",
+      "unit": "deg/s",
+      "value": 332.446808511
+    }
+  ]
+}

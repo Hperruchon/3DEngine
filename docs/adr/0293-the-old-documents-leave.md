@@ -58,3 +58,5 @@ needed the old files: a review names the review before it, a withdrawn decision 
 ## History
 
 - 2026-12-25 · TASK-0653 · First version.
+- 2026-12-25 · TASK-0653 · Another agent accepted this record and the changes in ADR-0157 and ADR-0207 (ADR-0289). It compared the
+  criteria C1 to C11 with the design file: the meaning is the same.

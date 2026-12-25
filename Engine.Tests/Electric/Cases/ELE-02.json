@@ -1,0 +1,37 @@
+{
+  "case": "ELE-02",
+  "title": "Two wires, plus and minus",
+  "source": "electronique, case 2; 4.2 wire",
+  "rows": ["S5.2", "S5.8"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    { "name": "wire", "value": "AWG 22" },
+    { "name": "resistance of the wire at 20 C", "value": 0.05315, "unit": "ohm/m" },
+    { "name": "length of the plus wire", "value": 0.5, "unit": "m" },
+    { "name": "length of the minus wire", "value": 0.5, "unit": "m" },
+    { "name": "current", "value": 2, "unit": "A" },
+    { "name": "growth of the resistance with heat", "value": 0.00393, "unit": "1/K" }
+  ],
+  "answers": [
+    {
+      "name": "resistance of both wires at 20 C",
+      "unit": "ohm",
+      "value": 0.05315,
+      "tolerance": 5.32e-11,
+      "sheet": "0.05315",
+      "how": "R = 2 * 0.5 * 0.053150"
+    },
+    { "name": "voltage lost at 20 C", "unit": "V", "value": 0.1063, "tolerance": 1.06e-10, "sheet": "0.1063", "how": "2 * 0.05315" },
+    {
+      "name": "voltage lost at 60 C",
+      "unit": "V",
+      "value": 0.12301036,
+      "tolerance": 1.23e-10,
+      "sheet": "0.1230",
+      "how": "0.1063 * (1 + 0.00393*(60 - 20)) = 0.1063 * 1.1572"
+    }
+  ],
+  "plantedErrors": [
+    { "error": "One wire is counted.", "name": "voltage lost at 20 C", "unit": "V", "value": 0.05315 }
+  ]
+}

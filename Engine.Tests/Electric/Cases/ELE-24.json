@@ -1,0 +1,71 @@
+{
+  "case": "ELE-24",
+  "title": "A wire of the rule for boats",
+  "source": "electronique, case 24; 4.8; faits-a-confirmer 3.1 row 31",
+  "rows": ["S5.4"],
+  "checked": "one calculation, with its formula beside each answer. An answer with \"sheet\" also agrees with the number that the sheet gives. An answer without it has one set",
+  "given": [
+    {
+      "name": "formula",
+      "value": "4.8: for each metre and for each wire, P = I*I*R. N wires together have the diameter N-factor * D. rise = P*(N/(pi*Db*h) + inside), and R grows with the heat"
+    },
+    { "name": "AWG 18", "value": "0.02044 ohm/m, outside 2.3 mm, stranded conductor 1.21 mm" },
+    { "name": "wires together", "value": 1 },
+    { "name": "air", "value": 30, "unit": "C" },
+    { "name": "current", "value": 20, "unit": "A" },
+    { "name": "insulation of the rule", "value": 105, "unit": "C" },
+    {
+      "name": "correlation",
+      "value": "Nu = 1.02*Ra^0.148 for a level cylinder in still air, with air at the mean of the two temperatures, Pr = 0.71, and radiation with an emissivity of 0.9. Balance for each metre: I*I*R*(1 + 0.00393*(T - 20)) = (Nu*k/D + 0.9*5.670e-8*(Ts^2 + Ta^2)*(Ts + Ta))*pi*D*(Ts - Ta), in kelvin. T = Ts + the drop in the insulation at 0.2 W/m.K"
+    }
+  ],
+  "answers": [
+    {
+      "name": "20 A: low temperature",
+      "unit": "C",
+      "value": 61.7491617838,
+      "tolerance": 0.317,
+      "sheet": "61.7",
+      "how": "Bundle 2.3 mm. Strongest: h = 0.0416/0.0023 + 23.4 = 41.487, 1/(pi*0.0023*h) = 3.33588 K.m/W. Weakest: h = 0.0182/0.0023 + 4.0 = 11.913, 1/(pi*0.0023*h) = 11.61715, insulation (D/d - 1)/(2*pi*0.16) = 0.89607, together 12.51322 K.m/W. A = 8.176 W/m * 3.33588 K.m/W = 27.27417. rise = A*1.0393/(1 - 0.00393*A) = 31.7492 K, + 30"
+    },
+    {
+      "name": "20 A: high temperature",
+      "unit": "C",
+      "value": 207.828343861,
+      "tolerance": 1.78,
+      "sheet": "207.5",
+      "how": "A = 8.176 W/m * 12.51322 K.m/W = 102.30807. rise = A*1.0393/(1 - 0.00393*A) = 177.8283 K, + 30"
+    },
+    {
+      "name": "20 A: the 105 C of the rule is inside the range",
+      "property": "low temperature < 105 < high temperature",
+      "how": "61.7 < 105 < 207.8. The rule permits 20 A for this wire with an insulation of 105 C."
+    },
+    {
+      "name": "20 A: published correlation, surface of the wire",
+      "unit": "C",
+      "value": 79.2561330747,
+      "tolerance": 1.48,
+      "sheet": "78.8",
+      "how": "Ts = 79.26: Ra = 37.9, Nu = 1.747, 21.57 + 7.23 = 28.80 W/m2.K, 28.80*pi*0.0023*49.26 = 10.25 W/m = 400*0.020440*1.2534"
+    },
+    {
+      "name": "20 A: correlation inside the range",
+      "property": "low temperature < correlation < high temperature",
+      "how": "The surface has 79.3 C and the conductor 84.5 C. Both are inside."
+    }
+  ],
+  "plantedErrors": [
+    {
+      "error": "The weakest cooling is used without the growth of the resistance with heat.",
+      "name": "20 A: high temperature",
+      "unit": "C",
+      "value": 132.308068463
+    }
+  ],
+  "readings": [
+    "The sheet does not give the emissivity or the values of the air for its correlation. With an emissivity of 0.9 and the values of dry air, the surface has the four numbers of the sheet within 1 % of the rise. The tolerance is 3 % of the rise. This number is a check from outside: the app never holds it.",
+    "The sheet prints 207.5 C for the high side. Its own inputs give 207.8 C. The difference is 0.2 % of the rise, inside the tolerance of 1 %.",
+    "Air of 30 C is an assumption of the sheet: the rule does not give the air."
+  ]
+}

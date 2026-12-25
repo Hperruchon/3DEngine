@@ -1,0 +1,95 @@
+{
+  "case": "ELE-35",
+  "title": "The wiring picture",
+  "source": "electronique, case 35; 7; 4.1 item 7",
+  "rows": ["S5.16"],
+  "checked": "one calculation, with its formula beside each answer. The sheet gives no number, so there is one set",
+  "given": [
+    {
+      "name": "components",
+      "value": "BAT a pack of 5 NiMH cells, F1 a fuse, CARD a card, S1 and S2 two servos on one bus, DRV a driver, M1 a motor"
+    },
+    { "name": "factory address of each servo", "value": 1 },
+    { "name": "addresses that the person typed", "value": "S1: 2. S2: 3" },
+    {
+      "name": "connections, one wire each",
+      "value": "BAT.plus - F1.in; BAT.minus - CARD.minus; F1.out - CARD.plus; CARD.minus - S1.minus; CARD.minus - S2.minus; CARD.minus - DRV.minus; CARD.plus - S1.plus; CARD.plus - S2.plus; CARD.plus - DRV.plus; CARD.bus - S1.bus; CARD.bus - S2.bus; CARD.out - DRV.in; DRV.outA - M1.a; DRV.outB - M1.b"
+    },
+    { "name": "empty battery, no load", "value": 5, "unit": "V" },
+    { "name": "full battery, no load", "value": 7.25, "unit": "V" }
+  ],
+  "answers": [
+    {
+      "name": "number of steps",
+      "unit": "1",
+      "value": 16,
+      "tolerance": 1.6e-8,
+      "added": true,
+      "how": "2 addresses + 14 wires. One step is one wire (section 7)."
+    },
+    {
+      "name": "order of the steps",
+      "list": [
+        "steps 1 and 2: one address for each step, each servo alone: S1 gets 2, S2 gets 3",
+        "steps 3 to 5: minus wires, in any order: CARD.minus - S1.minus; CARD.minus - S2.minus; CARD.minus - DRV.minus",
+        "steps 6 to 9: plus wires, in any order: F1.out - CARD.plus; CARD.plus - S1.plus; CARD.plus - S2.plus; CARD.plus - DRV.plus",
+        "steps 10 to 12: signals, in any order: CARD.bus - S1.bus; CARD.bus - S2.bus; CARD.out - DRV.in",
+        "steps 13 and 14: motor wires, in any order: DRV.outA - M1.a; DRV.outB - M1.b",
+        "steps 15 and 16: battery, last, in any order: BAT.minus - CARD.minus; BAT.plus - F1.in"
+      ],
+      "how": "Section 7: addresses, minus wires, plus wires, signals, motors, battery always last. A wire of the battery is in the last group, also when it is a minus wire."
+    },
+    {
+      "name": "list before the first power",
+      "list": [
+        "no beep between plus and minus",
+        "a beep on each wire, end to end",
+        "the battery alone: the sign, and the voltage inside its range",
+        "the card alone, with no motor",
+        "one motor, then the others"
+      ],
+      "how": "Section 7, \"Before the first power\"."
+    },
+    {
+      "name": "battery alone: lowest expected voltage",
+      "unit": "V",
+      "value": 5,
+      "tolerance": 5e-9,
+      "added": true,
+      "how": "the empty battery with no load"
+    },
+    {
+      "name": "battery alone: highest expected voltage",
+      "unit": "V",
+      "value": 7.25,
+      "tolerance": 7.25e-9,
+      "added": true,
+      "how": "the full battery with no load"
+    },
+    {
+      "name": "each expected voltage",
+      "property": "It has a low and a high number, and the low number is not larger than the high number.",
+      "how": "Case 35: \"each expected voltage has its range\"."
+    },
+    { "name": "connectors", "property": "Each connector is seen from the side of the wire, with its pin numbers.", "how": "Section 7." },
+    {
+      "name": "list that two readers make from the pictures only",
+      "property": "It is the list of the 14 connections, with the pin at each end.",
+      "how": "Two agents that do not see the project read the pictures and write the list. Each list equals the given list."
+    }
+  ],
+  "plantedErrors": [
+    { "error": "The battery is first.", "name": "order of the steps", "property": "steps 1 and 2 are the two wires of BAT" },
+    {
+      "error": "Pin 1 is at the wrong side.",
+      "name": "list that two readers make from the pictures only",
+      "property": "plus and minus change places at one connector"
+    },
+    { "error": "One connection is missing in the pictures.", "name": "number of steps", "unit": "1", "value": 15 }
+  ],
+  "readings": [
+    "The sheet gives no machine for this case. The machine is a choice of this file. It has a wire of each kind.",
+    "The sheet does not give the order inside one kind. So each order inside a kind is correct.",
+    "Both typed addresses differ from the factory address, so each servo has its step. The sheet does not say if a servo that keeps the factory address has a step."
+  ]
+}
