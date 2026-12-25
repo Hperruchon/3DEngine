@@ -29,6 +29,9 @@ public sealed class GroundStep
     // A spot of a flat rim that goes into its plane faster than this gets its own push, in m/s: the largest error of the pushes.
     private const double Enters = -PushAnswer.LargestError;
 
+    // A contact that goes faster than this along its plane slides, in m/s: twice the largest error of the pushes.
+    private const double LargestSlip = 2 * PushAnswer.LargestError;
+
     // A friction or a twist below this part of its limit is only rounding.
     private const double PartOfLimit = 1e-6;
     private const double SameNormal = 1e-9;
@@ -47,11 +50,15 @@ public sealed class GroundStep
     private readonly GroundGroup[] groups;
     private readonly GroundPoint[] points;
     private readonly GroundJoint[] joints;
+    private readonly GroundPush[] pushes;
     private readonly GroundShapes shapes;
 
-    public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints)
+    public GroundStep(IReadOnlyList<GroundGroup> groups, IReadOnlyList<GroundPoint> points, IReadOnlyList<GroundJoint> joints, IReadOnlyList<GroundPush>? pushes = null)
     {
-        (this.groups, this.points, this.joints) = ([.. groups], [.. points], [.. joints]);
+        (this.groups, this.points, this.joints, this.pushes) = ([.. groups], [.. points], [.. joints], [.. pushes ?? []]);
+        if (!this.pushes.All(push => Exists(new(push.Group, push.Force.Body)) && (push.Force.Against is not { } against || Exists(new(push.Group, against)))
+            && push.Force is { Stiffness: null, Damping: null, TurnDamping: null }))
+            throw new ArgumentException("A push names a part that is not in the list, or it changes when the part moves.", nameof(pushes));
         if (!points.All(point => Exists(point.Of) && (point.Plane.On is not { } on || Exists(on) && on != point.Of && point.Plane.Motion is null)))
             throw new ArgumentException("A point or a plane names a part that is not in the list, or a point touches its own part.", nameof(points));
         if (!points.All(point => point.Radius >= 0 && double.IsFinite(point.Radius) && Math.Abs(point.Plane.Normal.Length() - 1) < 1e-9))
@@ -67,7 +74,8 @@ public sealed class GroundStep
             throw new ArgumentException("A friction is 0 or more. A motor has a largest effort and a free speed, and its command is not above this effort.", nameof(joints));
 
         // An unknown friction has no number to run with, so the word of its run is "not verified".
-        Status = groups.Select(group => group.Linked.Status).Concat(points.Select(point => point.Status)).Concat(joints.Select(joint => joint.Status)).Append(ValueState.Standard).Min();
+        Status = groups.Select(group => group.Linked.Status).Concat(points.Select(point => point.Status)).Concat(joints.Select(joint => joint.Status))
+            .Concat(this.pushes.Select(push => push.Force.Status)).Append(ValueState.Standard).Min();
         WeightSize = groups.Sum(group => group.Linked.WholeWeight.Length());
     }
 
@@ -312,9 +320,11 @@ public sealed class GroundStep
                 efforts[rows[row].Effort] = pushes[row] / size;
         }
         var work = rows.Select((row, i) => pushes[i] * row.Speed(mean)).Sum() + joints.Where(joint => joint.Motor is not null).Sum(joint =>
-            size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Group][joint.Joint]) * mean[joint.Group][joint.Joint]);
+            size * (Command(joint.Motor!) - joint.Motor!.Brake * speeds[joint.Group][joint.Joint]) * mean[joint.Group][joint.Joint])
+            + size * this.pushes.Sum(push => Power(push, half, mean));
+        var slips = rows.Any(row => row.Point is not null && !row.IsNormal && Math.Abs(row.Speed(speeds) - row.Target) > LargestSlip);
         var twist = Enumerable.Range(0, points.Length).Any(i => closed.Flat[i] && HasUnknownTwist(i, closed, rows, pushes, contacts, end, bodies, 1e-9 * WeightSize * size));
-        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies), twist);
+        return new(state, new(end, corrected, contacts, efforts), false, new(fall - Fall(Bodies(state.Groups)), work, 0, Fall(bodies) - fall), Kinetic(bodies), twist, slips);
     }
 
     // The solve puts the load of a flat rim on a few spots, and nobody knows how it really goes around the rim, or between two rims of one end. The size N of the
@@ -462,7 +472,7 @@ public sealed class GroundStep
         var mean = Mean(before, answer.Speeds);
         return new(
             state, state with { Groups = after, Contacts = [.. state.Contacts.Select((contact, i) => contact with { IsClosed = closed.Closed[i], IsFlat = closed.Flat[i] })] },
-            true, new(0, 0, rows.Select((row, i) => answer.Pushes[i] * row.Speed(mean)).Sum(), 0), Kinetic(Bodies(after)));
+            true, new(0, 0, rows.Select((row, i) => answer.Pushes[i] * row.Speed(mean)).Sum(), 0), Kinetic(Bodies(after)), HasSlip: true);
     }
 
     // One push: how it acts on the speeds of one group or of two, and the speed that it wants along its axis. A point has three rows: along the normal, and
@@ -499,7 +509,7 @@ public sealed class GroundStep
         {
             var (linked, speeds) = (groups[i].Linked, state.Groups[i].Speeds);
             var root = bodies[i][linked.Held];
-            var (needed, force, moment) = linked.Forces(Motions(middle[i]), root, []);
+            var (needed, force, moment) = linked.Forces(Motions(middle[i]), root, Outside(i));
             var change = new double[speeds.Length];
             for (var joint = 0; joint < needed.Length; joint++)
                 change[joint] = linked.Moves[joint] ? -size * needed[joint].Effort : 0;
@@ -537,6 +547,18 @@ public sealed class GroundStep
         return (rows, Push(rows, masses, free, out fault));
     }
 
+    private ForceRecord[] Outside(int group) => [.. pushes.Where(push => push.Group == group).Select(push => push.Force)];
+
+    // The work of a push in one second, in J/s: what it does when each speed alone is 1, for each speed.
+    private double Power(GroundPush push, BodyMotion[][] bodies, double[][] speeds)
+    {
+        var (own, force) = (bodies[push.Group], push.Force);
+        var place = own[force.Body].Position + own[force.Body].Turn * force.Point;
+        double Of(int part) => MotionAt(new(push.Group, part), bodies, place).Zip(speeds[push.Group], (one, speed) =>
+            speed * (one.Velocity.Dot(force.Force) + one.TurnRate.Dot(force.Moment))).Sum();
+        return Of(force.Body) - (force.Against is { } against ? Of(against) : 0);
+    }
+
     private static double Command(GroundMotor motor) => motor.Order is null ? motor.Command : 0;
 
     // The three rows of each spot that touches. The machine is at the time "at", and a floor that moves has its speed of the end of the piece. The search of the
@@ -569,14 +591,17 @@ public sealed class GroundStep
         return rows;
     }
 
-    private Vector3D[] Columns(GroundPart part, BodyMotion[][] bodies, Vector3D place)
+    private IEnumerable<Vector3D> Columns(GroundPart part, BodyMotion[][] bodies, Vector3D place) => MotionAt(part, bodies, place).Select(column => column.Velocity);
+
+    // How a place of a part moves, and how this part turns, when one speed of its group alone is 1.
+    private (Vector3D Velocity, Vector3D TurnRate)[] MotionAt(GroundPart part, BodyMotion[][] bodies, Vector3D place)
     {
         var (linked, own) = (groups[part.Group].Linked, bodies[part.Group]);
-        var joined = linked.Columns(own, part.Part, place).Select(column => column.Velocity);
+        var joined = linked.Columns(own, part.Part, place);
         if (!groups[part.Group].IsFree)
             return [.. joined];
         var arm = place - own[linked.Held].Position - own[linked.Held].Turn * linked.MassOf(linked.Held).Centre;
-        return [.. joined, .. Enumerable.Range(0, 6).Select(speed => LinkedParts.FreeColumn(speed, arm).Velocity)];
+        return [.. joined, .. Enumerable.Range(0, 6).Select(speed => LinkedParts.FreeColumn(speed, arm))];
     }
 
     // The mass that each group feels, with the brake of its motors: it acts on the speed at the end of the step.

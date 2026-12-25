@@ -43,6 +43,7 @@ Design.Tests.Mechanics.SolidCaseTests | Design.Tests/Mechanics/Cases/Solid
 Design.Tests.Mechanics.Ground.ContactSolverTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.GroundStepTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Mechanics.Ground.GroundShapeTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
+Design.Tests.Mechanics.Ground.MachineStandTests | Design.Tests/Mechanics/Cases/Ground/GND-*.json
 Design.Tests.Assembly.BookcaseCaseTests | eng/bookcase-compare
 Design.Tests.Scenarios.ScenarioHarnessTests | eng/scenario-run
 Design.Tests.Import.StlImportTests | testdata/stl
