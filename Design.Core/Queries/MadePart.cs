@@ -67,6 +67,15 @@ internal sealed class MadePart
 
     public bool Has(string key) => Value(key) is not null;
 
+    // One value of the process in mm, with its two sides, or null with the key in the list of the missing ones.
+    public LowHigh? Length(string key, List<MissingValue> missing)
+    {
+        if (Value(key) is { } value && DataValues.Numbers(value, "mm") is { } read && (read.Low ?? read.Value) is { } low && (read.High ?? read.Value) is { } high)
+            return new LowHigh(low, null, high, read.State);
+        missing.Add(new MissingValue(BodyId, key));
+        return null;
+    }
+
     // The error of one size, or null with the values that are missing. Band is the width of the slot or of the hole for the two sizes. The order is:
     // the two limits, then the line of the list "errors", then the grades. A limit that exists only with a condition is missing: a grade does not
     // take its place.
@@ -93,7 +102,7 @@ internal sealed class MadePart
 
         if (_errors.Where(line => line.Error.Key == feature).ToList() is { Count: > 0 } lines)
         {
-            if (lines.FirstOrDefault(line => !(Length(line.SizeFrom) >= band - FitTable.OnLimit) && !(Length(line.SizeTo) < band - FitTable.OnLimit)) is { } line
+            if (lines.FirstOrDefault(line => !(Edge(line.SizeFrom) >= band - FitTable.OnLimit) && !(Edge(line.SizeTo) < band - FitTable.OnLimit)) is { } line
                 && DataValues.Numbers(line.Error, "mm") is var half && (half.Low ?? half.Value) is { } best && (half.High ?? half.Value) is { } worst)
                 return (PartError.OfClass(best, worst, half.State), null, null);
             missing.Add(new MissingValue(BodyId, "error for this size"));
@@ -125,7 +134,7 @@ internal sealed class MadePart
 
     private static ValueState Weaker(ValueState a, ValueState b) => a < b ? a : b;
 
-    private static double? Length(string? text) => text is not null && DecimalText.Read(text) is { } typed ? Units.Read(null, typed, null, ValueState.Standard, "mm", "mm").Value : null;
+    private static double? Edge(string? text) => text is not null && DecimalText.Read(text) is { } typed ? Units.Read(null, typed, null, ValueState.Standard, "mm", "mm").Value : null;
 
     // A value with the state "unknown" has no number, so it is missing too.
     private DataValue? Value(string key) => _values.GetValueOrDefault(key) is { } value && ValueStates.Read(value.State) is > ValueState.Unknown ? value : null;

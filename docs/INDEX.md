@@ -38,7 +38,7 @@ plan, the table of the old numbers of the charter and the run sheet of the STL d
 | `Design.Values/` | The values, units and verdicts of the calculation blocks, and the data sheets of the app. |
 | `Design.Electric/` | The calculation of electricity (ADR-0400). |
 | `Design.Mechanics/` | Our own calculation of motion and strength (ADR-0801). |
-| `Design.Making/` | How a part is made: the gap between made parts, and a surface in the air (ADR-0613). |
+| `Design.Making/` | How a part is made: the gap between made parts, a surface in the air (ADR-0613), and the place of a part on the plate of its printer (ADR-0615). |
 | `Design.Cli/` | The embedded host with the verbs `apply` and `query`. |
 | `Design.Api.Http/` | The HTTP and WebSocket surface, as a library. |
 | `Design.Api.Http.Server/` | The program `design-api-http`. |

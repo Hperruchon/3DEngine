@@ -80,8 +80,8 @@ internal static class DataKeys
             ["plateX"] = new("mm"),
             ["plateY"] = new("mm"),
             ["plateZ"] = new("mm"),
-            ["cornerX"] = new("mm"),
-            ["cornerY"] = new("mm"),
+            ["cornerX"] = new("mm", Range.ZeroOrMore),
+            ["cornerY"] = new("mm", Range.ZeroOrMore),
         },
         // ADR-0807 item 1 (row S3.2, TASK-1626): the keys of a motor, a servo and a stepper, for mechanics and for electricity. The torques and the speed are
         // those of the output shaft, after the gears and their friction. A value that is good for one voltage has the condition "7.4 V".

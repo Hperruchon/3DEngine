@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: ['0252', '0299', '0305']
+amended-by: ['0252', '0299', '0305', '0615']
 affects:
   - Design.Core/Queries/CheckWallsAndGapsQuery.cs
   - Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs
@@ -120,3 +120,5 @@ same on each platform.
   and gives the pass or the fail of each measure against its value, with the class `DependsOnData`.
 - 2026-12-25 · TASK-0660 · ADR-0299 amends item 3: 120 degrees, or the nearest place. The query has the name `CheckWallsAndGaps`.
 - 2026-12-25 · TASK-0667 · ADR-0305 amends item 3: a sharp edge or a pinched place makes the answer not complete.
+- 2026-12-25 · TASK-1224 · ADR-0615 amends the last line of the limits: the person gives the face on the plate, and a surface in the air is
+  information.

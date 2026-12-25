@@ -17,6 +17,7 @@ public sealed class ObjectFileTests
     private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening"];
 
     private const string Sag = "sag of the lips";
+    private const string Plate = "both parts on a plate of 256 x 256";
 
     private static readonly JsonElement Today = ObjectFile.Read("today");
 
@@ -156,6 +157,12 @@ public sealed class ObjectFileTests
                 continue;
             }
 
+            if (name == Plate)
+            {
+                await PlateOf(file, answer.GetProperty("verdict").GetString()!);
+                continue;
+            }
+
             if (name == Sag)
             {
                 await SagOf(file, answer.GetProperty("verdict").GetString()!);
@@ -206,14 +213,25 @@ public sealed class ObjectFileTests
         }
     }
 
+    // The box and the lid on the printer of the library, each on its floor. The two answers about the print share the sheet.
+    private static async Task<Guid> PrintedOnFloor(ObjectFile file)
+    {
+        const string Key = "desktop-print";
+        var held = (await file.Objects.Asked<DataSheetsInfo>(new GetDataSheetsQuery())).Sheets.SingleOrDefault(sheet => sheet.Sheet.Key == Key);
+        if (held is not null)
+            return held.Sheet.Id;
+        var library = await file.Objects.Asked<LibraryInfo>(new GetLibraryQuery());
+        var print = await file.Objects.Made(new AddDataSheetCommand { Sheet = library.Sheets.Single(sheet => sheet.Key == Key).Text }, "sheetId");
+        foreach (var part in new[] { "box", "lid" })
+            Assert.Null((await file.Objects.Session.Apply(new SetBodyProcessCommand { BodyId = file.Body(part), ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 })).Error);
+        return print;
+    }
+
     // Row B7.2: box 1 printed on its floor. The two upper lips of the groove are in the air at the gap in height, and no value of the library gives their drop.
     // The upper side of the lid looks up, so it has no such line. The sides of the lid are across the plate.
     private static async Task SagOf(ObjectFile file, string word)
     {
-        var library = await file.Objects.Asked<LibraryInfo>(new GetLibraryQuery());
-        var print = await file.Objects.Made(new AddDataSheetCommand { Sheet = library.Sheets.Single(sheet => sheet.Key == "desktop-print").Text }, "sheetId");
-        foreach (var part in new[] { "box", "lid" })
-            Assert.Null((await file.Objects.Session.Apply(new SetBodyProcessCommand { BodyId = file.Body(part), ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 })).Error);
+        _ = await PrintedOnFloor(file);
 
         var info = await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery());
 
@@ -224,7 +242,21 @@ public sealed class ObjectFileTests
         Assert.Equal("not-verified", info.Verdict);
     }
 
-    private static bool IsMeasured(string answer) => answer == Sag || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
+    // Row B7.4: the two parts of box 1 on the plate that the case names, with its closed corner. The library has a plate for each printer, so a person types this one.
+    private static async Task PlateOf(ObjectFile file, string word)
+    {
+        var print = await PrintedOnFloor(file);
+        Assert.All((await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts, part => Assert.Equal(("not-verified", 5), (part.Plate.Verdict, part.Plate.Missing.Count)));
+        foreach (var (key, value) in new[] { ("plateX", "256"), ("plateY", "256"), ("plateZ", "250"), ("cornerX", "18"), ("cornerY", "28") })
+            Assert.Null((await file.Objects.Session.Apply(new SetDataValueCommand { SheetId = print, Key = key, Value = value, Unit = "mm", State = "typed", Source = "Test." })).Error);
+
+        var parts = (await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery())).Parts.ToDictionary(part => part.BodyId, part => part.Plate);
+
+        Assert.Equal((word, word), (parts[file.Body("box")].Verdict, parts[file.Body("lid")].Verdict));
+        Assert.Equal((106.4, 66.4, 104.8, 62.87), (Math.Round(parts[file.Body("box")].Length!.Value, 9), Math.Round(parts[file.Body("box")].Width!.Value, 9), Math.Round(parts[file.Body("lid")].Length!.Value, 9), Math.Round(parts[file.Body("lid")].Width!.Value, 9)));
+    }
+
+    private static bool IsMeasured(string answer) => answer is Sag or Plate || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
 
     private static string CheckOf(string answer) => answer switch
     {

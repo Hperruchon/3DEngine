@@ -221,7 +221,7 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
     }
 
     // Item 3: the answer of one body from its search.
-    private static WallMeasure Measure(CheckInterferenceQueryHandler.Body body, Wall wall)
+    internal static WallMeasure Measure(CheckInterferenceQueryHandler.Body body, Wall wall)
     {
         if (wall.Pair is not { } pair)
             return new WallMeasure(body.Id, null, null, null, wall.Complete, body.MeshOnly);

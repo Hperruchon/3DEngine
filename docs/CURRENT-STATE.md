@@ -866,3 +866,18 @@ New tests: 23. New diagnostic codes: none. Open entries: none. Open findings: no
 - A review by another agent found a wrong rib direction for a turn that is not of length one, two faults of the export lines and a pad that stayed at a sketch. All are corrected.
 - Open: the number pad can lie over the part. On a round face the direction is arbitrary. No test ran the export dialogs of a phone.
 - Open: `Ribs` is slow on a plate with many round holes: 4 to 5 s for 9 holes and 16 s for 16 (Debug build, loaded PC). This fault is not of this row.
+
+## v0.726 — CheckMaking says if each part goes on the plate of its printer, and if its thinnest wall is thick enough (B7.4, TASK-1224)
+
+`CheckMaking` gives a list `parts`: one line for each part that a person makes. It has the word of the plate and the word of the thinnest wall. ADR-0615 gives the rules.
+
+- **The plate:** the height, the outline, the closed corner, and a part at an angle. The rail of 440 mm is refused and its two halves are accepted.
+- **The wall:** the thinnest wall of `CheckWallsAndGaps`, against the requirement of the person, and else against `minWall` of the process.
+- **Not known:** an absent or unconfirmed value gives `not-verified`. A guess of the process gives `depends`. The size only is judged: no border has a place in the word.
+- **Overhang:** it is information and changes no word. Row B7.10 gives the areas.
+
+The review found seven errors, and each one is corrected with a test. Two were high: a round bar with a slanted top had a false `good`, and a torus stopped the query.
+
+Proof: M7-10, M7-11, M7-12, M7-21 and M7-24, a second calculation for 20000 rectangles, and five planted faults.
+Not verified: no part was printed, and nobody started the app. A slanted cut through a round face can give `not-verified` for a part that fits, and a torus that is too large is `not-verified` too. New tests: 12. New diagnostic
+codes: none. Open entries: none. Open findings: none of this row.

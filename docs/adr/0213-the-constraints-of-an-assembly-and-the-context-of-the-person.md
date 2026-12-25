@@ -1,13 +1,13 @@
 ---
 id: 0213
 title: The constraints of an assembly are a joint at the current place and a face-on-face constraint, with several parents later, and the person sends the context of the selection as a message of the session
-status: Accepted
+status: Amended
 topic: Assembly, agent
 date: 2026-12-05
 supersedes: []
 superseded-by: []
 amends: ['0214']
-amended-by: []
+amended-by: ['0615']
 affects:
   - docs/adr/0213-the-constraints-of-an-assembly-and-the-context-of-the-person.md
 enforced-by: Design.Tests/Governance/TaskGovernanceGateTests.cs
@@ -292,3 +292,5 @@ lane of the constraints; P26, R43 and P25 in the lane of the agent.
 - 2026-12-06 · TASK-0523 · The owner chose the words of the twenty-first objective (item 16).
 - 2026-12-06 · TASK-0523 · `main` took v0.509 (P26) and v0.510 (R43) before the merge, so this record is v0.511. R43 was
   done before G8 A and G12 item 2 A, so its row did not wait for P13a.
+- 2026-12-25 · TASK-1224 · ADR-0615 amends item 10: the person gives the face on the plate, and a surface in the air is
+  information.
