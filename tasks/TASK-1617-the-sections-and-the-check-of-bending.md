@@ -41,6 +41,7 @@ writes:
     - Design.Core/Hosting/HandlerCatalog.cs
     - Design.Mechanics/Bars/Bar.cs
     - Design.Tests/Governance/unused-known-cases.txt
+    - Design.Tests/Hosting/DocumentWriteGateTests.cs
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
     - docs/adr/0276-the-long-checks-run-after-the-serial-section.md
@@ -54,6 +55,7 @@ writes:
     - docs/fr/ou-on-en-est.md
     - docs/guides/agent-loop.md
     - docs/limits.md
+    - docs/register.md
     - docs/roadmap.md
     - eng/quick-check/readers.txt
     - eng/test-floor.txt
@@ -102,3 +104,4 @@ A person touches a thin part and types a force, and the app says how far the par
 - 2026-12-25: the tool "Ça tient ?" in the window, its card, its texts and its pictures at the two sizes.
 - 2026-12-25: the review of another agent found three ways to a false "good": a bar that shifts to one side, a round that meets the body at an angle, and
   a stiffness across the layers with no low side. They are corrected with their tests, and also the high, medium and low findings.
+- 2026-12-25: the full run of the tests found two lists that did not know the new query: the scene of `DocumentWriteGateTests` and `readers.txt`.
