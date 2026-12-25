@@ -160,20 +160,20 @@ public class GearedPushesTests
     private static (int One, double Difference) Count(bool holds)
     {
         var random = new Random(holds ? 41 : 14);
-        var (one, difference) = (0, 0.0);
-        for (var i = 0; i < 4500; i++)
+        var machines = Enumerable.Range(0, 4500).Select(_ => Draw(random, holds, inside: true)).ToList();
+        double? Difference((double[,] Matrix, double[] Right, Joint[] Joints) machine)
         {
-            var (matrix, right, joints) = Draw(random, holds, inside: true);
+            var (matrix, right, joints) = machine;
             var answers = Answers(matrix, right, joints);
             if (answers.Count != 1)
-                continue;
-            one++;
+                return null;
             var found = Search(matrix, right, joints, out var fault);
             Assert.Null(fault);
             var size = 1 + answers[0].Max(Math.Abs);
-            difference = Math.Max(difference, answers[0].Zip(found!.Moves, (a, b) => Math.Abs(a - b)).Max() / size);
+            return answers[0].Zip(found!.Moves, (a, b) => Math.Abs(a - b)).Max() / size;
         }
-        return (one, difference);
+        var differences = machines.AsParallel().Select(Difference).OfType<double>().ToList();
+        return (differences.Count, differences.Max());
     }
 
     private static readonly string[] Names =

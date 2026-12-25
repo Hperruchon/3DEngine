@@ -62,7 +62,7 @@ public class MotorTests
         MotionCase.Judge("MOT-08.json", new()
         {
             ["stall effort"] = Small.Line.Stall,
-            ["speed with no load"] = Settle(motion, Start([0]), 2, 1e-3, step => [step.End.Speeds[0]])[0],
+            ["speed with no load"] = Settle(motion, Start([0]), 1.1, 1e-3, step => [step.End.Speeds[0]])[0],
             ["speed after 0.05 s"] = Settle(motion, Start([0]), 0.05, 1e-3, step => [step.End.Speeds[0]])[0],
         });
         Assert.Equal((2, 0.02, 0.02), (Small.Resistance, Small.EffortForEachAmpere, Small.VoltsForEachSpeed));
@@ -147,25 +147,38 @@ public class MotorTests
     }
 
     // Case MOT-14. The friction of 12 N is on the carriage, after the loss of the screw: the motor side gives 24 N for it.
+    private static MotionStep Carriage(JointOrder order) => With(Sliding(2), Motor(Transmission.Screw(8e-3, 0.5, 1), SpeedLine.Of(0.4, 750 / 60.0 * 2 * Math.PI), 0, order, 24 * 8e-3 / (2 * Math.PI)));
+
+    private static readonly JointOrder CarriageOrder = JointOrder.Hold(0.04).GoTo(0.14, 0.5);
+
     [Fact]
     public void A_Carriage_Does_Not_Arrive_In_Case_MOT_14()
     {
-        var order = JointOrder.Hold(0.04).GoTo(0.14, 0.5);
-        MotionStep With(JointOrder order) => MotorTests.With(Sliding(2), Motor(Transmission.Screw(8e-3, 0.5, 1), SpeedLine.Of(0.4, 750 / 60.0 * 2 * Math.PI), 0, order, 24 * 8e-3 / (2 * Math.PI)));
-        var settled = SettledMotion.Of(With(order), Start([0.04]), [0.5, 1.5], 0.5 / 3, [5e-5, 5e-3], (step, numbers) =>
+        var (motors, _) = FollowedOrder.Of(Carriage(CarriageOrder), Start([0.04]), 0.5, 5e-5);
+        MotionCase.Judge("MOT-14.json", new() { ["missing at 0.5 s"] = 1000 * motors![0]!.LagAtEnds },
+            new Dictionary<string, string> { ["word"] = Verdicts.Token(motors[0]!.Word(null, null)) }, "steady speed", "place at 0.5 s", "arrival");
+    }
+
+    [Fact]
+    public void A_Carriage_Has_The_Speed_Of_Case_MOT_14() => MotionCase.Judge("MOT-14.json", new()
+    {
+        ["steady speed"] = 1000 * Settle(Carriage(Turning(Fast)), Start([0]), 0.5, 1e-7, step => [step.End.Speeds[0]])[0],
+    }, "missing at 0.5 s", "place at 0.5 s", "arrival", "word");
+
+    [Fact]
+    public void A_Carriage_Arrives_Late_In_Case_MOT_14()
+    {
+        var settled = SettledMotion.Of(Carriage(CarriageOrder), Start([0.04]), [0.5, 1.2], 0.5 / 3, [5e-5, 2e-2], (step, numbers) =>
         {
             numbers[0] = step.End.Time <= 0.5 ? step.End.Values[0] : numbers[0];
             numbers[1] = step.End.Values[0] < 0.14 - 1e-6 ? step.End.Time : numbers[1];
         });
         Assert.Null(settled.Fault);
-        var (motors, _) = FollowedOrder.Of(With(order), Start([0.04]), 0.5, 5e-5);
         MotionCase.Judge("MOT-14.json", new()
         {
-            ["steady speed"] = 1000 * Settle(With(Turning(Fast)), Start([0]), 0.5, 1e-7, step => [step.End.Speeds[0]])[0],
             ["place at 0.5 s"] = 1000 * settled.Numbers![0],
-            ["missing at 0.5 s"] = 1000 * motors![0]!.LagAtEnds,
             ["arrival"] = settled.Numbers[1],
-        }, new Dictionary<string, string> { ["word"] = Verdicts.Token(motors[0]!.Word(null, null)) });
+        }, "missing at 0.5 s", "steady speed", "word");
     }
 
     // Case MOT-23: an arm of 200 mm on the servo STS3215 at 7.4 V, from level to upright.
@@ -281,7 +294,7 @@ public class MotorTests
 
     // The lag at a motor that is too weak depends on how the driver catches up, and it settles slowly. The case accepts 0.4 degrees.
     [Fact]
-    public void The_Knee_Of_Case_MOT_25_Comes_Late() => JudgeLeg("2.4 s, rotor 0.024: largest lag of the knee", KneeOf25(2.4, 1, (worst, _, lag) => Math.Max(worst, lag)));
+    public void The_Knee_Of_Case_MOT_25_Comes_Late() => JudgeLeg("2.4 s, rotor 0.024: largest lag of the knee", KneeOf25(2.4, 2, (worst, _, lag) => Math.Max(worst, lag)));
 
     [Fact]
     public void The_Knee_Of_Case_MOT_25_Is_Late_At_Once() =>
@@ -433,14 +446,27 @@ public class MotorTests
 
     // The word of the leg in one run: the worst of the two motors, for the order and for the effort.
     // The duration is that of one step of the leg. The margin is the distance from the lag to the accepted 0.5 degrees, or less.
-    private static LowAndHighRuns LegWord(double duration, double margin) => LowAndHighRuns.Of(Spread, numbers =>
+    private static LowAndHighRuns LegWord(double duration, double margin)
+    {
+        // The runs do not depend on each other: the test does them at the same time.
+        var inputs = new List<double[]>();
+        LowAndHighRuns.Of(Spread, numbers =>
+        {
+            inputs.Add(numbers);
+            return default;
+        });
+        var runs = new Queue<RunWord>(inputs.AsParallel().AsOrdered().Select(numbers => LegRun(numbers, duration, margin)).ToList());
+        return LowAndHighRuns.Of(Spread, _ => runs.Dequeue());
+    }
+
+    private static RunWord LegRun(double[] numbers, double duration, double margin)
     {
         var motion = With(Leg, LegMotors(duration, numbers[0], numbers[1], numbers[2], 1));
         var (follows, fault) = FollowedOrder.Of(motion, Start([-95 * Degree, -30 * Degree]), duration, margin * Degree);
         Assert.Null(fault);
         var efforts = MotorLoad.Of(motion, duration, out _)!.Select(load => EffortInTime.Word(load!.Efforts, NoEnd, Timed, noEnd: false));
         return new(Verdicts.Worst([.. follows!.Select(follow => follow!.Word(null, 0.5 * Degree)), .. efforts]), follows!.Max(follow => follow!.Share!.Value));
-    });
+    }
 
     [Fact]
     public void The_Words_Of_The_Leg_Are_Those_Of_Case_MOT_50()

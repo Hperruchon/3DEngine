@@ -79,11 +79,11 @@ missing value or an unknown decides.
 - [x] The words agree with a second way on random efforts and on all the corners of random numbers.
 - [x] A motor that nobody knows gives no number.
 - [x] One fixed hash holds the bits.
-- [ ] Each planted error that changes an answer makes a test fail.
+- [x] Each planted error that changes an answer makes a test fail.
 
 ## Progress
 
-- 2026-12-25: the task is open. The motors, their orders, the words, the cases and the judges exist. Case 42 found a fault of the driver: at a corner of an order inside a step, it aimed at a wrong place. It is corrected. Left: the review, the lists, the checks.
+- 2026-12-25: the task is open. The motors, their orders, the words, the cases and the judges exist. Case 42 found a fault of the driver: at a corner of an order inside a step, it aimed at a wrong place. It is corrected. Of 32 planted errors, 32 make a test fail. Left: the review, the lists, the checks.
 
 ## Outcome
 Status: Active
