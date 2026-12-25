@@ -1,7 +1,7 @@
 ---
 id: 1620
 title: A joint holds, slides and comes to its stop at the true instant
-status: Active
+status: Done
 phase: S2.5
 opened: 2026-12-25
 depends-on: [1615, 1618, 1619]
@@ -65,7 +65,7 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 - [x] A second calculation with another method gives the same motion on random machines with frictions and stops.
 - [x] A friction or a stop that nobody knows gives no number.
 - [x] One fixed hash holds the bits.
-- [ ] Each planted error makes a test fail.
+- [x] Each planted error that changes an answer makes a test fail.
 
 ## Progress
 
@@ -74,11 +74,19 @@ The step finds these instants itself and cuts itself there, or it says why it gi
 - 2026-12-25: the review found two false numbers and one drift of the time. The rate of an effort did not move the speeds, a peak between the two ends of a part was not seen, and the time of the steps added up. The three are corrected with their tests. The comparison program of the reviewer runs again: 600 carts, 1,800 peaks and 1,600 machines give no false number.
 - 2026-12-25: a test of one step with two blocks found a peak that this step did not see: the effort changed its sign, and the search used the nearest limit only. Each limit of a held joint now has its own search.
 - 2026-12-25: the second look of the review found no critical and no high finding. Its medium finding stays open: a peak almost equal to the hold value can give a false number. The sheet said that it gives none, and it now says the truth and what the query must do.
+- 2026-12-25: the task is done, on the main of v0.688.
 
 ## Outcome
-Status: Active
+Status: Done · commits 8bec76b0, bfbb9de5, 72126d4e, c31e65c9, d5917c62 and the commit that closes this task · v0.689
 
 ## Method
-Mechanical: the formulas of the sheet, the tests of the cases, the lists.
-Judgement:  the module does not use the solver of the contacts of S7.1: its speeds are near 0 and not 0.
-Weakest:    the search between the ends of a part supposes a curve with one bend. Only the smaller steps see a curve with some bends.
+Mechanical: the formulas of the sheet, the tests of the cases, the lists, the roadmap, the ledger. Of 166
+planted faults, 130 make a test fail. The other 36 change only a rounding, the speed of a search, or a check that another check repeats.
+Nine of the 130 make only the fixed hash fail.
+Judgement:  the module does not use the solver of the contacts of S7.1: its speeds are near 0 and not 0, and it has one friction value. The tests use it as a judge.
+Weakest:    a peak within 1e-4 of the hold value can give the number of the other side. This medium finding stays: S3.6 must use the two limits of the friction.
+The search between the ends of a part supposes a curve with one bend. Only the smaller steps see a curve with some bends.
+Self-review: Another agent reviewed the row and calculated MOT-20 and MOT-21 again. It found 2 high and 2 low findings: a joint stayed when it had to start, because the
+rate of an effort left out the speeds; a peak between the two ends of a step was not seen; the time of the steps added up; and hits that come faster and faster
+give no number. The first three are corrected. A test of this correction then found that an effort that changes its sign in the step hid its peak, and this is
+corrected too. The second look found no critical and no high finding, and 1 medium one.

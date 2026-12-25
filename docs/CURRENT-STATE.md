@@ -1945,3 +1945,32 @@ corrected: a thin wall far from the origin is now refused, and the texts say thr
 
 The app was not started by hand. This task did not read a run of main. New tests: 40. New diagnostic codes: 2. Open entries: none.
 Open findings: none.
+
+## v0.689 — A joint holds, slides and comes to its stop at the true instant (S2.5, TASK-1620)
+
+The app looks and works as before. No program uses this code yet: the query of S3.6 calls it.
+
+- A joint can have a dry friction, with one value at rest and one in motion, and two stops. A joint that holds has the speed 0 exactly.
+- The step finds the instant of a turn, of a start and of a stop itself, and cuts itself there. A shock takes the speed of the joint, and the module gives its
+  instant, its speed and its lost energy.
+- An effort that passes the hold value between the two ends of a step, and comes back, also starts the joint.
+- A friction or a stop that nobody knows gives no number. More than 8 cuts in a step, or an instant that the search does not find, gives a reason and no number.
+- The time of each step comes from the start of its part. It added up before, and it could miss the instant of an order by a small error.
+
+Section 3.8 of `docs/design/sheets/pieces-reliees.md` changed: how the step finds a start, what a cut cannot see, how the joints that hold are found, and why
+the solver of S7.1 is a judge here and not a part of the step.
+
+Proofs, on Windows only. MOT-04, 05, 17, 20, 21, 22 and 49 give their answers. A second calculation with another method agrees on 700 random machines, and the
+program of the reviewer on 2,200 carts and machines and 1,800 peaks of a push. Of 166
+planted faults, 130 make a test fail. The other 36 change only a rounding, the speed of a search, or a check that another check repeats.
+
+Another agent reviewed the row and calculated MOT-20 and MOT-21 again. It found 2 high and 2 low findings: a joint stayed when it had to start, because the
+rate of an effort left out the speeds; a peak between the two ends of a step was not seen; the time of the steps added up; and hits that come faster and faster
+give no number. The first three are corrected. A test of this correction then found that an effort that changes its sign in the step hid its peak, and this is
+corrected too. The second look found no critical and no high finding, and 1 medium one.
+
+One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
+hand. This task did not read a run of main. New tests: 44. New diagnostic codes: 0. Open entries: 8 of 15.
+Open findings: 0 critical, 0 high, 1 medium and 1 low. Medium: when the peak of an effort is within 1e-4 of the hold value, or when a speed almost comes to 0, the
+number can be the one of the other side. The query of S3.6 must calculate with the two limits of the friction. Low: joints that hit their stops again and
+again, in a shorter and shorter time, give no number.
