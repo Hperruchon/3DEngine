@@ -1,7 +1,7 @@
 ---
 id: 1212
 title: More rows can start while the window is made
-status: Active
+status: Done
 phase: P0.505
 opened: 2026-12-25
 depends-on: [0652]
@@ -13,6 +13,7 @@ writes:
     - tasks/TASK-1212-the-answers-of-four-blocks.md
     - Design.Tests/Pipeline/LaneToolTests.cs
     - docs/CURRENT-STATE.md
+    - docs/INDEX.md
     - docs/adr/0291-four-lanes-two-for-each-list.md
     - docs/design/annex.md
     - docs/design/lane/order.template.md
@@ -63,14 +64,17 @@ A row outside the window waits only for what it uses.
 - [x] The old number makes a test fail.
 - [x] A freed answer is free before its end, waits after it, and goes after each other free row.
 - [x] `check.js` finds no fault in the plan.
-- [ ] Another agent reviewed the change.
+- [x] Another agent reviewed the change.
 
 ## Progress
 
 - 2026-12-25: the number, the freed answers, the rows, their tests, the order, the decision and the lists are written.
+- 2026-12-25: another agent reviewed the change and accepts items 6 and 7 of ADR-0291. It had three low findings. Two are corrected: a lane that helps the other
+  list also takes a far answer last, and `docs/INDEX.md` names B3.5. The third stays: the sentence of `order.md` on the rows "left on the day of the go" counts B3.5 too, because
+  the script makes the number.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.697
 
 ## Method
 Mechanical: three tests give the tool a list of blocks and demand the exact names of the blocks that are permitted.

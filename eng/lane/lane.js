@@ -183,9 +183,9 @@ function choices(p, lane) {
   const own = left(p.order[listOf(lane)]);
   const canCome = id => !p.parked[id] && !LANES.some(each => has(p.open[each], id)) && (p.left[id] ?? { lane }).lane === lane;
   const filler = id => freed(id) && tooFar(p, id) !== null;
-  const first = own.filter(id => !filler(id));
-  if (own.some(canCome)) return [...first.filter(apart), ...first.filter(id => !apart(id)), ...own.filter(filler)];
-  return left(p.order[otherList(lane)]).filter(apart);
+  const fillersLast = rows => [...rows.filter(id => !filler(id)), ...rows.filter(filler)];
+  if (own.some(canCome)) return fillersLast([...own.filter(apart), ...own.filter(id => !apart(id))]);
+  return fillersLast(left(p.order[otherList(lane)]).filter(apart));
 }
 
 // If a lane of each list wants the same shared files, the boxes go first: the lane of the calculation leaves them to the row that
