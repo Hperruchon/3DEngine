@@ -28,7 +28,7 @@
     { "name": "gap in height, lid moved 0.10", "unit": "mm", "value": 0.330312, "tolerance": 0.0005, "sheet": "0.33", "how": "the sum does not change" },
     { "name": "layers of 0.08, IT11, low", "unit": "mm", "value": 0.0740625, "tolerance": 0.0005, "sheet": "0.074", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.0375 + 0.0375 + 0.08)" },
     { "name": "layers of 0.08, IT11, high", "unit": "mm", "value": 0.5859375, "tolerance": 0.0005, "sheet": "0.586", "how": "0.33 ± (0.095 x 1.7 / 1.6 + 0.0375 + 0.0375 + 0.08)" },
-    { "name": "layers of 0.08, IT11: answer", "verdict": "depends", "how": "the interval leaves the range, and a better class gives \"good\"" },
+    { "name": "layers of 0.08, IT11: answer", "verdict": "depends", "how": "the interval leaves the range, and with no stair it is inside (0.154 to 0.506); half a layer is the limit of a stair, not its true height" },
     { "name": "layers of 0.08, IT9, low", "unit": "mm", "value": 0.1806875, "tolerance": 0.0005, "sheet": "0.181", "how": "0.33 ± (0.037 x 1.7 / 1.6 + 0.015 + 0.015 + 0.08)" },
     { "name": "layers of 0.08, IT9, high", "unit": "mm", "value": 0.4793125, "tolerance": 0.0005, "sheet": "0.479", "how": "0.33 ± (0.037 x 1.7 / 1.6 + 0.015 + 0.015 + 0.08)" },
     { "name": "layers of 0.08, IT9: answer", "verdict": "good", "how": "inside" },

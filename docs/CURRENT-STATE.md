@@ -2158,7 +2158,7 @@ corrected, and each has a test.
 One fixed hash is in a unit test, and the pipeline compares it on three systems after the merge. Android : pas encore vérifié (S3.12). The app was not started by
 hand. This task did not read a run of main. New tests: 74. New diagnostic codes: 0. Open entries: none new. Open findings: none.
 
-## v0.698 — The answers of "ready to make" exist before their code (B7.0, TASK-1215)
+## v0.699 — The answers of "ready to make" exist before their code (B7.0, TASK-1215)
 
 `Design.Tests/Making/Cases/` holds 33 cases: M7-1 to M7-30, DAT-112, DAT-116 and FIT-106. They have 409 answers, each with its formula, and 105 planted
 errors. No code reads them yet. The rows of B7, and B8.4, read them and must not change them.

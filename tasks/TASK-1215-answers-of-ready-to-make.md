@@ -1,11 +1,11 @@
 ---
 id: 1215
 title: The expected answers of "ready to make" exist before their code
-status: Active
+status: Done
 phase: B7.0
 opened: 2026-12-25
 depends-on: [0644]
-governed-by: [0289, 0290, 0291]
+governed-by: []
 writes:
   create:
     - tasks/TASK-1215-answers-of-ready-to-make.md
@@ -15,6 +15,9 @@ writes:
     - Design.Tests/Making/Cases/**
     - docs/CURRENT-STATE.md
     - docs/INDEX.md
+    - docs/design/lane/done.json
+    - docs/design/lane/packages-b.js
+    - docs/design/order.md
     - docs/design/sheets/faits-a-confirmer.md
     - docs/design/sheets/nervures-fabrication.md
     - docs/fr/choix-faits-sans-toi.md
@@ -54,14 +57,15 @@ Each case of the block has one file with its inputs, its answers, its formulas a
 
 - 2026-12-25: opened, with the 33 cases of the first agent and the two corrections of the sheet.
 - 2026-12-25: the second agent agrees on 274 of 274 numbers and on 59 of 60 words; the file keeps the word of the sheet. Four planted errors and one false "good" (M7-29) are corrected.
+- 2026-12-25: a second look of the same agent agrees on the corrected M7-29. Its two last findings are corrected.
 
 ## Outcome
 
-Status: Active
+Status: Done · the commit that closes this task · v0.699
 
 ## Method
 
 Mechanical: a script calculated each answer, compared it with the sheet, and refused a planted error that agrees with its answer.
 Judgement:  the pocket of IT11 keeps "refused"; the sheet has two sentences that do not agree.
 Weakest:    the sizes of the bit come from the edition of 1975, and nobody read the edition of 2001.
-Self-review: the diff was read again. The files hold short facts only, and no text of a standard.
+Self-review: another agent calculated first and read the diff after. Its findings are corrected, and the ledger names them. The diff was read again. The files hold short facts only, and no text of a standard.

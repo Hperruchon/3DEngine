@@ -21,7 +21,7 @@
     { "name": "answer", "verdict": "refused", "how": "the best class leaves the range" }
   ],
   "plantedErrors": [
-    { "error": "the word of the worst class: its interval holds the range", "name": "answer", "value": "depends" },
+    { "error": "a part of the worst interval in the range is sufficient for \"depends\"", "name": "answer", "value": "depends" },
     { "error": "a gap below zero becomes zero", "name": "best gap, low", "value": 0, "unit": "mm" }
   ]
 }
