@@ -696,6 +696,7 @@ What stays: a height of a print has no word before B7.3, and a tilted gap has no
 until the printer is measured (B7.9).
 
 Proofs, on Windows only: the cases of the row, 4000 random pairs with 25 choices of sizes and no false "good", a second way with `CheckFits`, and five planted faults.
-@@REVIEW@@
+Another agent reviewed the row: 1 high, 1 medium and 1 low finding, all corrected. A typed limit in the sheet of a printer made its parts bought ones, and a
+limit with a condition gave its place to a grade. Each one could give a false "good".
 The finding E287 is corrected in the register of names. The app was not started by hand. This task did not read a run of main.
-New tests: 25. New diagnostic codes: none. Open entries: none new. Open findings: none.
+New tests: 26. New diagnostic codes: none. Open entries: none new. Open findings: none.

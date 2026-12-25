@@ -63,7 +63,11 @@ its errors. The project needs a second word, for the gap that the made parts hav
    - The function is `press`: the interval is there, but no calculation gives the hold.
    - The function is `rest`, `never-touch` or `lock-turn`: no rule exists for it.
    - The gap has no function, or the drawing has another fault.
-   - A value of a process with a condition is not used, because nothing says that the part has this condition.
+   - A value of a process with a condition is not used, because nothing says that the part has this condition. A limit that exists only with a condition
+     is `missing`, and no grade takes its place.
+
+   A bought part has the sheet `bought`, or a sheet that says only limits, with no measured one. A sheet with a grade, a layer or a line of errors is a
+   process, also when it has typed limits.
 8. **The query.** `CheckMaking` takes `bodyIds` and `processId`. `processId` takes the place of the process of these bodies in the answer only, to compare two ways to make a part.
    A bought part keeps its own limits. The query has no code of its own.
 9. **Both ends outside.** A gap can be too tight at one end and too wide at the other end. The word is then `refused`, as section 11.2 of

@@ -40,6 +40,7 @@ writes:
     - docs/adr/README.md
     - docs/design/lane/done.json
     - docs/design/registry.md
+    - docs/design/sheets/nervures-fabrication.md
     - docs/fr/ce-que-l-app-sait-faire.md
     - docs/fr/choix-faits-sans-toi.md
     - docs/fr/ou-on-en-est.md
@@ -90,7 +91,7 @@ A person or an agent sees if two parts go together after they are made, and whic
 
 ## Progress
 
-- 2026-12-25: the code, the tests, the decision and the documents exist. The review comes next.
+- 2026-12-25: the code, the tests, the decision and the documents exist. The review gave three findings, and they are corrected.
 
 ## Outcome
 

@@ -19,7 +19,10 @@ internal sealed class MadePart
     // The keys that only a process with layers has. One of them is sufficient, so a sheet with some values left out is still a print.
     private static readonly string[] LayerKeys = ["firstLayer", "layer", "line", "minWall", DropKey, "plateX", "plateY", "plateZ", "cornerX", "cornerY"];
 
+    private static readonly string[] LimitKeys = ["insideLow", "insideHigh", "outsideLow", "outsideHigh"];
+
     private readonly Dictionary<string, DataValue> _values = [];
+    private readonly HashSet<string> _limits = [];
     private readonly IReadOnlyList<SizeError> _errors = [];
 
     private MadePart(Document document, BodyRecord body, Guid? process)
@@ -43,6 +46,7 @@ internal sealed class MadePart
         Layered = values.Any(value => LayerKeys.Contains(value.Key));
         foreach (var value in values.Where(value => value.Condition is null))
             _values.TryAdd(value.Key, value);
+        _limits.UnionWith(values.Where(IsLimit).Select(value => value.Key));
         _errors = DataSheetText.Read(sheet.Text).Sheet!.Errors;
     }
 
@@ -64,12 +68,13 @@ internal sealed class MadePart
     public bool Has(string key) => Value(key) is not null;
 
     // The error of one size, or null with the values that are missing. Band is the width of the slot or of the hole for the two sizes. The order is:
-    // the two limits, then the line of the list "errors", then the grades.
+    // the two limits, then the line of the list "errors", then the grades. A limit that exists only with a condition is missing: a grade does not
+    // take its place.
     public (PartError? Error, string? Best, string? Worst) ErrorOf(string feature, double band, List<MissingValue> missing)
     {
         var side = feature == Outside ? "outside" : "inside";
         var (lowKey, highKey) = ($"{side}Low", $"{side}High");
-        if (Value(lowKey) is not null || Value(highKey) is not null || Bought)
+        if (_limits.Contains(lowKey) || _limits.Contains(highKey) || Bought)
         {
             var (from, to) = (Number(lowKey, missing, value => value.Low ?? value.Value), Number(highKey, missing, value => value.High ?? value.Value));
             if (from is not { } low || to is not { } high)
@@ -106,9 +111,17 @@ internal sealed class MadePart
         return (null, bestGrade, worstGrade);
     }
 
-    // The library has a sheet for a bought part, with no value. A copy with the limits of the product keeps the key.
+    // The library has a sheet for a bought part, with no value. A copy with the limits of the product keeps the key. Another sheet is a bought part only
+    // when it says nothing but limits, and no limit is a measure: a limit in the sheet of a printer does not make its parts bought ones.
     private static bool IsBought(DataSheetRecord sheet, IReadOnlyList<DataValue> values)
-        => sheet.Key == BoughtSheet || values.Any(value => value.Key is "insideLow" or "insideHigh" or "outsideLow" or "outsideHigh" && ValueStates.Read(value.State) is not ValueState.Measured);
+        => sheet.Key == BoughtSheet
+            || (values.All(value => LimitKeys.Contains(value.Key))
+                && values.Where(IsLimit).ToList() is { Count: > 0 } limits
+                && limits.All(value => ValueStates.Read(value.State) is not ValueState.Measured)
+                && DataSheetText.Read(sheet.Text).Sheet!.Errors.Count == 0);
+
+    // A limit that the sheet knows, with a condition or not.
+    private static bool IsLimit(DataValue value) => LimitKeys.Contains(value.Key) && ValueStates.Read(value.State) is > ValueState.Unknown;
 
     private static ValueState Weaker(ValueState a, ValueState b) => a < b ? a : b;
 

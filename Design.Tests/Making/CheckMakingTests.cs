@@ -286,11 +286,47 @@ public sealed class CheckMakingTests
         await With([.. Grade(7), Value("minWall", "1.2")]);
         await Missing(MakingReason.ValueMissing, (lid, "down"));
 
+        // Limits that exist only with a condition: the grades do not take their place.
+        await With([.. Grade(7), Value("outsideLow", "0.18", "mm", "measured", "black PETG"), Value("outsideHigh", "0.2", "mm", "measured", "black PETG")]);
+        await Missing(MakingReason.ValueMissing, (lid, "outsideLow"), (lid, "outsideHigh"));
+
         // The states: a value that waits for a second reader, and a guess.
         await With(Grades(7, 7, 7, 7, "unconfirmed"));
         await Missing(MakingReason.NotConfirmed);
         await With(Grades(7, 7, 7, 7, "supposed"));
         Is(await Line(objects), "depends", MakingReason.Guessed);
+    }
+
+    // A bought part has a sheet that says only limits, and it needs no material. A sheet of a printer with a typed limit, with an unknown one beside the
+    // measured ones, or with a class is not the sheet of a bought part.
+    [NativeManifoldFact]
+    public async Task A_Limit_In_The_Sheet_Of_A_Process_Does_Not_Make_A_Bought_Part()
+    {
+        using var objects = new PlantedObjects();
+        var (box, lid) = await Slide(objects, 63.2, 62.87);
+        var other = await Own(objects, Grade(8));
+        await Way(objects, box, await Own(objects, Grade(7)), Under);
+        await Material(objects, box);
+        string[] Limits(string state) => [Value("outsideLow", "-0.01", "mm", state), Value("outsideHigh", "0.01", "mm", state)];
+        const string unknown = "{ \"key\": \"insideLow\", \"unit\": \"mm\", \"state\": \"unknown\", \"source\": \"Test.\" }";
+
+        foreach (var (values, bought) in new (string[] Values, bool Bought)[]
+        {
+            (Limits("typed"), true),
+            ([.. Limits("typed"), unknown], true),
+            ([.. Limits("typed"), Value("layer", "0.2")], false),
+            ([.. Limits("typed"), Value("gradeBestInside", "7", "1")], false),
+            ([.. Limits("measured"), unknown], false),
+        })
+        {
+            await Way(objects, lid, await Own(objects, values), Under);
+            var line = await Line(objects);
+            Is(line, bought ? "good" : "not-verified", bought ? null : MakingReason.ValueMissing);
+            Assert.Equal(bought ? [] : [new MissingValue(lid, "material")], line.Missing);
+
+            // The other process of the question takes the place of a process, and not of a bought part.
+            Assert.Equal(bought, Assert.Single((await Line(objects, other)).Sizes, size => size.BodyId == lid).ProcessId != other);
+        }
     }
 
     // The word again from the drawing: the two parts are drawn at the ends of their errors, and CheckFits gives the word of each of these pairs. The gap
