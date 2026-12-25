@@ -14,9 +14,34 @@ public sealed record CheckMakingQuery : Query
     public Guid? ProcessId { get; init; }
 }
 
-// Verdict is the word of the worst line, and "not-verified" when no line exists. Lines has the order of CheckFits. A line for a surface in the air
-// comes after the line of its gap.
-public sealed record MakingCheckInfo(string Verdict, IReadOnlyList<MakingLine> Lines);
+// Verdict is the word of the worst line, those of the parts too, and "not-verified" when no line exists. Lines has the order of CheckFits. A line for a
+// surface in the air comes after the line of its gap. Parts has each body that a person makes, and no bought part.
+public sealed record MakingCheckInfo(string Verdict, IReadOnlyList<MakingLine> Lines, IReadOnlyList<PartCheck> Parts);
+
+// ADR-0615 (row B7.4, TASK-1224): one body on the plate of its printer, and its thinnest wall.
+public sealed record PartCheck(Guid BodyId, Guid? ProcessId, PlateLine Plate, WallLine Wall);
+
+// Length and Width are the sides of the part when it stands straight on the plate, in mm. For a round part they are those of its flat facets, and the
+// word counts the true surface. Null when nobody said which side is down.
+public sealed record PlateLine(string Verdict, string? Reason)
+{
+    public double? Length { get; init; }
+    public double? Width { get; init; }
+    public double? Height { get; init; }
+    public IReadOnlyList<MissingValue> Missing { get; init; } = [];
+
+    // The size only: no border around the part has a place in this word.
+    public string NotCounted { get; init; } = "border around the part";
+}
+
+// The thinnest wall of the body against its limit, in mm. RequirementId is the requirement that gives the limit, and null when the process gives it.
+public sealed record WallLine(string Verdict, string? Reason)
+{
+    public double? Thickness { get; init; }
+    public double? Limit { get; init; }
+    public Guid? RequirementId { get; init; }
+    public IReadOnlyList<MissingValue> Missing { get; init; } = [];
+}
 
 // One line. Verdict is "good", "depends", "refused" or "not-verified". Each length is in mm, and it is null when it was not calculated.
 public sealed record MakingLine(string Verdict, string? Reason)
@@ -79,4 +104,15 @@ public static class MakingReason
     public const string PartsDecide = "the made parts decide";
     public const string OutOfRange = "errors larger than the range";
     public const string SurfaceInAir = "surface in the air";
+
+    // The plate and the walls (ADR-0615).
+    public const string TooHigh = "higher than the machine";
+    public const string TooLarge = "larger than the plate";
+    public const string ClosedCorner = "closed corner";
+    public const string TurnThePart = "turn the part on the plate";
+    public const string NoTurnFound = "no turn found";
+    public const string NearLimit = "too near the limit";
+    public const string ThinWall = "wall below the limit";
+    public const string NoOppositeSide = "no opposite side";
+    public const string SearchStopped = "search not complete";
 }

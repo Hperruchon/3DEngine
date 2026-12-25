@@ -99,6 +99,8 @@ the thickness after the step (row B4.4). A check of a fit on the outer side of a
   A contact on an edge, on a point or on a round face can have no function `rest`, so the answer stays "not verified".
 - `CheckMaking` gives a word for the gap between made parts, when `CheckFits` can measure it (ADR-0613). A gap along the direction down of a print, a tilted gap and
   the function `press` are "not verified". The sag of a lip in the air has a line, but no number. The errors of a print are those of a table, before the person measures the printer.
+- `CheckMaking` says if a part goes on the plate of its printer, and if its thinnest wall is thick enough (ADR-0615). The person types the plate, because the library
+  gives one for each printer. The word is about the size only: it counts no border, no support, and not how the part holds on the plate.
 - The check of a screw asks one whole turn of the thread in one hole (ADR-0305 item 3). It does not say how much the thread can hold. It does not see that a
   countersunk head stands out of a hole with no countersink (R-0111).
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).

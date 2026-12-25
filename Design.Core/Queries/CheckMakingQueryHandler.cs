@@ -11,12 +11,13 @@ using Design.Values;
 
 namespace Design.Core.Queries;
 
-// ADR-0613 (row B7.2, TASK-1221): the gap of each function when the parts are made, and the surfaces in the air at the gaps. The drawn gap comes from
+// ADR-0613 (row B7.2, TASK-1221): the gap of each function when the parts are made, and the surfaces in the air at the gaps. PartChecks has the plate and
+// the wall of each part (ADR-0615). The drawn gap comes from
 // CheckFits, so the two queries never measure a gap in two ways. A word "good" needs a good drawn gap and each value of the two makings.
 public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
 {
     // Below this sine an angle is the rounding of a placement and no tilt. Over 1000 mm it moves a surface by 0.001 mm.
-    private const double NoTilt = 1e-6;
+    internal const double NoTilt = 1e-6;
 
     public string QueryName => "CheckMaking";
     public int SchemaVersion => 1;
@@ -25,7 +26,7 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         new Dictionary<string, FieldSchema> { ["bodyIds"] = new("string", Required: false), ["processId"] = new("guid", Required: false) };
 
     public IReadOnlyDictionary<string, FieldSchema> Result { get; } =
-        new Dictionary<string, FieldSchema> { ["verdict"] = new("string"), ["lines"] = new("array") };
+        new Dictionary<string, FieldSchema> { ["verdict"] = new("string"), ["lines"] = new("array"), ["parts"] = new("array") };
 
     public Query Create(QueryInput input) => new CheckMakingQuery
     {
@@ -55,14 +56,16 @@ public sealed class CheckMakingQueryHandler : IQueryHandler, ISplitQueryHandler
         var chosen = ids!.ToHashSet();
         var parts = document.Bodies.ToDictionary(body => body.Handle.Id, body => MadePart.Of(document, body, chosen.Contains(body.Handle.Id) ? asked.ProcessId : null));
         var drawn = new CheckFitsQueryHandler().Begin(new CheckFitsQuery { QueryId = query.QueryId }, document, backend, ct);
+        var made = PartChecks.Begin(document, backend, ids!, parts);
         return token =>
         {
             var result = drawn(token);
             if (result.Result is not FitsCheckInfo fits)
                 return result;
             var lines = fits.Lines.Where(line => asked.BodyIds is null || IsOf(line, chosen)).SelectMany(line => LinesOf(line, parts)).ToList();
-            var worst = Verdicts.Worst([.. lines.Select(line => Verdicts.Of(line.Verdict))]);
-            return QueryHandlerResult.Success(new MakingCheckInfo(Verdicts.Token(worst), lines));
+            var checks = made(token);
+            var worst = Verdicts.Worst([.. lines.Select(line => line.Verdict).Concat(checks.SelectMany(part => new[] { part.Plate.Verdict, part.Wall.Verdict })).Select(Verdicts.Of)]);
+            return QueryHandlerResult.Success(new MakingCheckInfo(Verdicts.Token(worst), lines, checks));
         };
     }
 

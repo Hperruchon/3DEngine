@@ -32,8 +32,7 @@
       "order": "B5.5",
       "catch, falls": "B5.6",
       "catch, opens": "B5.6",
-      "catch, breaks": "B5.6",
-      "both parts on a plate of 256 x 256": "B7.4"
+      "catch, breaks": "B5.6"
     },
     "hinge-box": {
       "order": "B5.8",

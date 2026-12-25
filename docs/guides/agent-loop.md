@@ -188,6 +188,9 @@ refused, or an answer does not have its shape, the test fails.
 - **Keep a joint that closes a loop, such as a connecting rod.** Send `AddJoint` with `state` "waiting". It places nothing. `CheckTravel`, `CheckPoses` and
   `CheckEnvelope` ignore it and name it in `waitingJoints`. They do not follow a transmission to another joint, and they name it in `transmissions`. An absent
   `free` is not a free travel. Say this to the person (ADR-0807). To check linked joints, give the value of each one in `CheckPoses`.
+- **Read if a part can be printed.** The list `parts` of `CheckMaking` has one line for each made part. `plate` says if it goes on the printer, with its sides on the plate
+  and its height in mm. "turn the part on the plate" says that it enters only at an angle. `wall` compares the thinnest wall with a requirement, or with the value `minWall`.
+  Type the plate of the printer with `SetDataValue` (`plateX`, `plateY`, `plateZ`, `cornerX`, `cornerY`). A corner of 0 says that no corner is closed (ADR-0615).
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of
