@@ -262,3 +262,4 @@ half of it does not build. Start the app of the PC and the app of the phone. Ope
 - 2026-12-25: the judge, the gate program and the gates know both names.
 - 2026-12-25: the two pins give the new package names, 3.5.2.3 and 1.91.6.2.
 - 2026-12-25: the settings have the new group, and the old group is still read.
+- 2026-12-25: the script of the rename and the gate of the names are in eng/rename/.
