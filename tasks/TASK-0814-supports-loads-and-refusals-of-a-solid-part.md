@@ -1,7 +1,7 @@
 ---
 id: 0814
 title: A person says where a solid part is held and pushed, and a bad question gets its reason
-status: Done
+status: Active
 phase: S8.2
 opened: 2026-12-25
 depends-on: [0813]
@@ -78,6 +78,7 @@ instants of a motion and a part with no support (S8.8), the card (S8.11).
   and the zone beside a pad.
 - 2026-12-25: `main` is taken in again. `docs/roadmap.md` left there, thus it left the write set. The conflicts were in `docs/INDEX.md` and `eng/test-floor.txt`.
 - 2026-12-25: closed.
+- 2026-12-25: `main` was red on macOS (P0.509), thus the merge waited. `main` is taken in again. The conflicts were in the ledger and in the page of the owner.
 
 ## Outcome
 

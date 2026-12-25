@@ -732,23 +732,11 @@ Proofs, on Windows only: the tests of the pieces, and pictures of the two sizes.
 Nobody tried the ring on a phone, and the app was not started by hand. This task did not read a run of main.
 New diagnostic codes: none. Open entries: none new. Open findings: none.
 
-## v0.717 — A person can say where a solid part is held and pushed, and a bad question gets its reason (S8.2, TASK-0814)
+## v0.717 — The hash of the ground starts from the same bits on each system (P0.509, TASK-0815)
 
-`Design.Mechanics/Solid/Loads.cs` takes the supports and the loads of a part, and gives its movement and the force of each support, or one reason. A held face is
-now a bed of springs, 10000 times as stiff as a layer of its smallest brick. The springs replace the held nodes of row S8.1, thus the hash of its solver is new.
+The runs 51843911420, 51846691803 and 51847673357 of `main` were red on macOS: the hash of `GroundStepTests` (S7.2) was another one there. The fault was in the
+test. Its scene finds the pose of the robot with `Math.Acos` and `Math.Atan2`, and their last bit can differ between systems. The test now rounds the pose to 1e-9 rad.
 
-- The supports are "fixe" (also for "collé au sol"), "posé" and "axe", which only push. A part can turn and slide on an axis.
-- The loads are a force with a moment that is spread over a face, and a list of pressures for a later calculation of the air.
-- The case SOL-34 passes with its text. For SOL-33, a force on one point gives no answer, and a brick beside a support gives no stress.
-- The sums of the forces and the moments agree with the typed loads within 1e-6, or there is no number.
-- Each reason has one sentence in French and in English. "Tenue nulle part" is for a part with no support. A part that can still move has another sentence.
-
-What stays: no program calls this, and the app shows nothing. The grid has flat faces only, thus "axe" always gives a reason until the round holes of S8.4, and
-the cosine pressure of a pin is for S8.4 too. A part that only lies on a table has no number, because nothing stops it from sliding. The error of the grid is
-S8.3, and forces from a motion are S8.8. A thin blade that peels from a table needs up to 162 solutions, thus it is slow.
-
-Proofs, on Windows only. A bar with a moment and a bar with a pressure move as the exact formula says. A plate on three pads, a plate that lifts from its fourth
-pad and a bar with a pad under its end agree with the balance or the beam formula. Of 29 planted faults, 28 made a test fail. The other one is the limit of
-the last check of the sums, a second net behind the check of S8.1. Another agent reviewed the code two times. It found four high faults: an axis that pulled, a
-rounded edge that passed as an axis, separate points that passed as a face, and a plate that nobody could hold on its rim. All are corrected.
-New tests: 20. New diagnostic codes: none. Open entries: none. Open findings: one low, in the task file.
+Proof, on Windows: one last bit in one result of `Math.Acos` gives exactly the hash of macOS, C6DEC57F358AB45E. Thus the calculation of the ground gave the same
+bits there, and it did not change. The next complete run of `main` must show macOS green: this task did not wait for it.
+New diagnostic codes: none. Open entries: none. Open findings: none.
