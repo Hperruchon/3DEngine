@@ -92,7 +92,7 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
         status = ValueState.Standard;
         var (state, first) = (start, 0.0);
         var (gross, largest, error) = (0.0, 0.0, 0.0);
-        var works = new double[6];
+        var works = new double[7];
         foreach (var (time, size) in EachStep(start.Time, parts))
         {
             if (stop.IsCancellationRequested)
@@ -109,7 +109,7 @@ public sealed record SettledMotion(double[]? Numbers, double[] Changes, long Ste
                 state = step.End;
 
                 gross += step.Work.Gross;
-                double[] more = [step.Work.Weight, step.Work.Springs, step.Work.Outside, step.Work.Dampers, step.Work.Friction, step.Work.Shocks];
+                double[] more = [step.Work.Weight, step.Work.Springs, step.Work.Outside, step.Work.Dampers, step.Work.Friction, step.Work.Motors, step.Work.Shocks];
                 for (var i = 0; i < works.Length; i++)
                 {
                     works[i] += more[i];

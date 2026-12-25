@@ -1,0 +1,70 @@
+using Design.Mechanics.Motion;
+using Design.Values;
+
+namespace Design.Mechanics.Motors;
+
+// How one motor follows its order in one run (docs/design/sheets/pieces-reliees.md, sections 3.12 and 4). Lags are in rad or m.
+//
+// LargestLag  the largest gap to the wanted place.
+// LagAtEnds   the largest gap at the planned end of a move.
+// StuckAtEnds the largest gap at the planned end of a move when the motor is at its limit then: it gives all that it has, and its part is not there.
+// Error       the error of these gaps.
+// Share       how much of the motor the order asks: see MotorLoad. Null: nobody knows it.
+public sealed record FollowedOrder(double LargestLag, double LagAtEnds, double StuckAtEnds, double Error, double? Share)
+{
+    // A limit decides nothing when a number is nearer to it than this many times the error.
+    private const double Errors = 10;
+
+    // Nearer than this to the limit of the motor, the motor is at its limit.
+    private const double AtLimit = 1e-6;
+
+    private const double SameTime = 1e-9;
+
+    // The word of this run alone.
+    //
+    // gap       the largest gap that the function permits at the end of a move, or null: the project has none.
+    // accepted  the delay that the person accepts, or null: the app gives the delay, and "good" waits for his choice.
+    public Verdict Word(double? gap, double? accepted)
+    {
+        if (Share is not { } share || !double.IsFinite(LargestLag + LagAtEnds + StuckAtEnds + Error) || double.IsNaN(share))
+            return Verdict.NotVerified;
+        var near = Errors * Error;
+        if ((gap is { } most ? LagAtEnds > most + near : StuckAtEnds > near) || LargestLag > accepted + near)
+            return Verdict.Refused;
+        // Just at a limit, or a lag that waits for a choice.
+        return LagAtEnds > (gap - near ?? near) || LargestLag > (accepted - near ?? gap - near ?? near) || !(share < 1 - Errors * MotorLoad.ShareError)
+            ? Verdict.Depends : Verdict.Good;
+    }
+
+    // How each motor of the machine follows its order from the start of the state to the end, or null for a joint with no motor. No list: the calculation has no
+    // number, and Fault says why. Margin is the gap that must be exact: the calculation settles to 1/10 of it.
+    public static (IReadOnlyList<FollowedOrder?>? Motors, MotionFault? Fault) Of(MotionStep motion, MotionState start, double end, double margin, CancellationToken stop = default)
+    {
+        const int numbers = 3;
+        var motors = motion.Motors;
+        if (MotorLoad.Of(motion, end, out var fault) is not { } loads)
+            return (null, fault);
+        double[][] planned = [.. motors.Select(motor => motor is null ? [] : motor.Order.Ends.ToArray())];
+        void Read(StepResult step, double[] found)
+        {
+            for (var joint = 0; joint < motors.Count; joint++)
+            {
+                if (motors[joint] is not { } motor || motor.Lag(step) is not { } lag)
+                    continue;
+                var at = numbers * joint;
+                found[at] = Math.Max(found[at], lag);
+                if (!planned[joint].Any(time => Math.Abs(step.End.Time - time) <= SameTime * end))
+                    continue;
+                found[at + 1] = Math.Max(found[at + 1], lag);
+                if (motor.Share(step.Motors[joint], (step.Start.Speeds[joint] + step.End.Speeds[joint]) / 2) >= 1 - AtLimit)
+                    found[at + 2] = Math.Max(found[at + 2], lag);
+            }
+        }
+        double[] ends = [.. MotorLoad.Limits(motors, end).Skip(1)];
+        var settled = SettledMotion.Of(motion, start, ends, end, [.. Enumerable.Repeat(margin, numbers * motors.Count)], Read, stop);
+        return settled.Numbers is not { } found
+            ? (null, settled.Fault)
+            : ([.. motors.Select((motor, joint) => motor is null ? null : new FollowedOrder(
+                found[numbers * joint], found[numbers * joint + 1], found[numbers * joint + 2], settled.Changes.Skip(numbers * joint).Take(numbers).Max(), loads[joint]!.Share))], null);
+    }
+}

@@ -126,6 +126,7 @@ Reason: a free fall is exact, a spring keeps its energy, and a stiff spring does
 - **Almost on the limit (S2.5):** a peak within 1e-4 of the hold value, or a speed that almost comes to 0, can give the number of the other side. The first runs then agree, although a small step gives another answer. Nobody knows a friction so well. So the query (S3.6) must calculate with the two limits of the friction, and it never says "bon" with one value.
 - **Hits that come faster and faster (S2.5):** when two joints hit their stops again and again, in a shorter and shorter time, the module gives no number: pas vérifié.
 - **Solving P(u):** suppose for each joint that it stays or that it moves, solve directly, and check. Then change the first joint of the list that does not fit, and solve again, at most 2,000 times. Each answer is a direct solve, so a joint that stays has the speed 0 exactly. No fit: pas vérifié (S2.5). The solver of the contacts (`ContactSolver`, S7.1) has another aim: its speeds are near 0 and not 0, and it has one friction value. The tests use it as a judge.
+- **Solving with a motor (S2.6):** the loss of a transmission depends on the sense of the load, so the equations are not symmetric. When a machine has a motor, another search does the same work: each joint has a list of pieces (brakes, reaches its aim, is at its limit), and each piece has two senses of the load. A list of all the states gives the same answer on 9,000 random machines (case 41).
 - **Comparisons** use a tolerance relative to the largest effort of the step. In my trial an absolute tolerance failed when the step became very small.
 
 ### 3.9 Gear, belt, screw
@@ -158,6 +159,8 @@ Never divide the equation by s.
 
 **When there is one single answer.** Each eta_back is 0 or more: always one answer. An eta_back below 0: one answer if `J_i > n * |eta_back| * M_ii`, where n is the number of moving joints in the same tree. Reason: M is at most n times its diagonal. If the condition fails: pas vérifié « La vis peut se coincer pendant la descente ». Test: 9,000 random cases inside the conditions have one answer each, and the sweeps found it each time with at most 109 sweeps. Of 4,500 cases with holding screws and no condition, 1,087 had no answer and 1,209 had several.
 
+**What S2.6 fixed.** A screw that holds alone and moves outside the condition gives no number, also when the search finds one. When it stands still, the answer is good to use. The loss of a transmission does not count in the shock on a stop. In two stages, a last stage that holds alone holds the whole: `eta_back = eta_back of the last / eta of the first`.
+
 **Limits.** Loss in series multiplies. One motor that drives 2 to 4 joints with loss: try each state; if not exactly one fits, pas vérifié. Two motors on one joint, and a differential: refused with the reason.
 
 **Forbidden shortcut:** friction calculated from the load of the last pass. It gives 2.79 m for a true 3.81 m, and smaller steps do not show the fault (case 12).
@@ -171,6 +174,14 @@ Level 2 uses a perfect driver, limited by the strength of the motor. With the wa
 - keep u inside `v1 +- sqrt(2 * a * gap)`, where a is the largest wanted acceleration. So the part can brake in time.
 
 Do not aim at `2 * e / h - v`. That form changes the sign of an error at each step.
+
+What S2.6 fixed:
+
+- The driver aims one time in each full step, and its speed goes in a straight line. A driver that aims again after each cut never lets the instant of the cut settle.
+- The wanted place and speed are those of the end of the step, also when a corner of the order is inside the step.
+- The share of a motor comes from the wanted motion, with no calculation in time. The lag comes from the calculated motion.
+- The lag of a motor that is too weak settles slowly: half the step halves the error. The leg of case 25 needs about 0.13 ms for each step on the PC. The query (S3.6) must look at the share first, because it is much faster.
+- A share within 1e-4 of the whole motor, or above it, never gives bon.
 
 A result says « réglage du moteur » in the line of things not counted. The word bon speaks of strength and speed only.
 
