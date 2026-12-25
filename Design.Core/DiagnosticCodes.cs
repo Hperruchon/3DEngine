@@ -389,4 +389,9 @@ public static class DiagnosticCodes
     public const string HollowInvalid = "E-HOLLOW-INVALID";
     public const string HollowForm = "E-HOLLOW-FORM";
     public const string HollowSharpCorner = "W-HOLLOW-SHARP-CORNER";
+
+    // ADR-0616 item 3 (row B5.2, TASK-1225): the refusals of a lid.
+    public const string LidInvalid = "E-LID-INVALID";
+    public const string LidNoRoom = "E-LID-NO-ROOM";
+    public const string LidNotFound = "E-LID-NOT-FOUND";
 }

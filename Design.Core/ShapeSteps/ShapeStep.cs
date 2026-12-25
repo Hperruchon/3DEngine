@@ -38,6 +38,9 @@ internal abstract class ShapeStep(Command command)
     // ADR-0263 item 3: the identifiers of the bodies that the step makes beside the one with the identifier of its command.
     public abstract IEnumerable<Guid> Copies { get; }
 
+    // ADR-0616 item 5: the step whose numbers the result reads with no body of it consumed, or null. A change of that step makes the result again.
+    public Guid? Reads => (this as LidStep)?.Cut;
+
     // ADR-0262 item 1: the body whose shape the result shows without consuming it, or null.
     public abstract Guid? Source { get; }
 
@@ -63,8 +66,11 @@ internal abstract class ShapeStep(Command command)
     // ADR-0609 item 2: the edges in effect of a chamfer or a round, or null for each other step.
     public string? EdgeText => (this as EdgeStep)?.EdgeNames;
 
-    // ADR-0606 item 12: the shape, the section and the mode in effect of a row, or null for each other step.
-    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words;
+    // ADR-0606 item 12 and ADR-0616 item 6: the words in effect of a row or of a cut for a lid, or null for each other step.
+    public IReadOnlyDictionary<string, string>? Choices => (this as RepeatStep)?.Words ?? (this as LidCutStep)?.Words;
+
+    // ADR-0616 item 4: the values in effect of a cut for a lid, or null for each other step.
+    public CutForLidCommand? LidCut => (this as LidCutStep)?.Values;
 
     // ADR-0606 item 11: the values in effect of a row, or null for each other step.
     public RepeatShapeCommand? Row => (this as RepeatStep)?.Values;

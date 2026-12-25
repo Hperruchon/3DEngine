@@ -5,7 +5,7 @@
       { "line": "gap | box and lid | undecided | 0", "why": "a touch at the limit of the gap check: the function of the pair judges it (ADR-0299, item 1). No row removes this line", "removedBy": null },
       { "line": "order | fail | box | +x lid 0, -x lid 0.565, +y lid 0.165, -y lid 0.165, +z lid 0, -z lid 0.12", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
       { "line": "order | fail | lid | +x box 0.565, -x box 0, +y box 0.165, -y box 0.165, +z box 0.12, -z box 0", "why": "the hooks touch the bumps on the way out, at 0.565 mm along +x, and no answer says yet that this overlap is right", "removedBy": "B5.5" },
-      { "line": "travel | contact at 0.9981 mm", "why": "the hooks touch the bumps, and no answer says yet that this overlap is right", "removedBy": "B5.5" }
+      { "line": "travel | contact at 0.565 mm", "why": "the hooks touch the bumps, and no answer says yet that this overlap is right", "removedBy": "B5.5" }
     ],
     "hinge-box": [
       { "line": "fit | bit in its pocket | not-verified | round face near the other body | 0.14 | 10 times", "why": "a round face of one of the two bodies is near the pair, so CheckFits does not measure it (ADR-0303)", "removedBy": "B5.8" },
@@ -28,7 +28,6 @@
     "box-1": {
       "slide: way out": "B5.5",
       "slide: overlap of a hook and its bump": "B5.5",
-      "slide: way before a hook touches": "B5.2",
       "order": "B5.5",
       "catch, falls": "B5.6",
       "catch, opens": "B5.6",
@@ -71,7 +70,7 @@
       "1-D": { "lines": [
         "wall | box | fail | 0.4"
       ], "later": {} },
-      "1-E": { "lines": [], "later": { "slide: way before the lid stops": "B5.2" } },
+      "1-E": { "lines": [], "later": {} },
       "1-F": { "lines": [
         "fit | sides | refused | too wide | 20.33"
       ], "later": {} },

@@ -202,6 +202,9 @@ internal static class SchemaDiagnosticsEndpoint
         new(DiagnosticCodes.HollowInvalid,         "Error",   "HOLLOW"), // ADR-0607 item 5, TASK-1210
         new(DiagnosticCodes.HollowForm,            "Error",   "HOLLOW"), // ADR-0607 item 4, TASK-1210
         new(DiagnosticCodes.HollowSharpCorner,     "Warning", "HOLLOW"), // ADR-0608 item 5, TASK-1211
+        new(DiagnosticCodes.LidInvalid,            "Error",   "LID"), // ADR-0616 item 3, TASK-1225
+        new(DiagnosticCodes.LidNoRoom,             "Error",   "LID"), // ADR-0616 item 3, TASK-1225
+        new(DiagnosticCodes.LidNotFound,           "Error",   "LID"), // ADR-0616 item 3, TASK-1225
         new(DiagnosticCodes.SheetNotFound,         "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetInvalid,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389
         new(DiagnosticCodes.SheetIdInUse,          "Error",   "SHEET"), // ADR-0153 item 6, TASK-0389

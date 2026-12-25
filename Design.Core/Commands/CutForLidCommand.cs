@@ -1,0 +1,31 @@
+using Design.Contracts;
+
+namespace Design.Core.Commands;
+
+// ADR-0616 item 1 (row B5.2, TASK-1225): the walls, the groove and the opening of a box that takes a lid, as one step of the log. The body is a box
+// that HollowBody made hollow with one open face. Kind says how the lid opens; this row makes "slide" only. Direction is the way that the lid goes
+// out, in the frame of the body. GapFunction is the name of a function of a gap (FitRecord), and the lid of CreateLid takes the middle of its range.
+// LidLengthExtra and LidWidthExtra are the difference of the lid from the size that the box gives, and an absent one is 0. The command consumes the
+// body and makes a new body. The record holds the inputs only.
+public sealed record CutForLidCommand : Command
+{
+    public const string Slide = "slide";
+
+    public override string Name => "CutForLid";
+    public override int SchemaVersion => 1;
+
+    public required Guid BodyId { get; init; }
+    public required string Kind { get; init; }
+    public required string OpenFace { get; init; }
+    public required double DirectionX { get; init; }
+    public required double DirectionY { get; init; }
+    public required double DirectionZ { get; init; }
+    public required double WallSide { get; init; }
+    public required double GrooveDepth { get; init; }
+    public required double GrooveHeight { get; init; }
+    public required double LidThickness { get; init; }
+    public required double LipThickness { get; init; }
+    public required string GapFunction { get; init; }
+    public double? LidLengthExtra { get; init; }
+    public double? LidWidthExtra { get; init; }
+}

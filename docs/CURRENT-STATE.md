@@ -881,3 +881,20 @@ The review found seven errors, and each one is corrected with a test. Two were h
 Proof: M7-10, M7-11, M7-12, M7-21 and M7-24, a second calculation for 20000 rectangles, and five planted faults.
 Not verified: no part was printed, and nobody started the app. A slanted cut through a round face can give `not-verified` for a part that fits, and a torus that is too large is `not-verified` too. New tests: 12. New diagnostic
 codes: none. Open entries: none. Open findings: none of this row.
+
+## v0.727 — A box makes its own lid that slides, and the travel gives the place of its stop (B5.2, TASK-1225)
+
+Three commands make a lid from a hollow box (ADR-0616): `CutForLid` makes the groove and the opening, `CreateLid` makes the lid, `SetLid` changes the values.
+
+- From 100 to 140 mm the lid follows its box, and the gap stays 0.33 mm. The volumes are those of the good file of box 1.
+- `CheckTravel` gives the first overlap of the two bodies of a joint by halving. The case 1-E gives 51.200 mm, with a travel of 104.8 and with one of 110.
+- `E-LID-INVALID`, `E-LID-NO-ROOM` and `E-LID-NOT-FOUND` refuse a wrong value with its reason. `RemoveFeature` refuses the hollow under a lid.
+
+What stays: the window (B5.3), the catch (B5.5), the hinge (B5.8), the clip (B5.10) and the rim (B5.13). A box with a round or a hole is refused. The upper limit of
+the joint does not follow a longer box. With a thin layer along the way, the place can be up to 1 mm late or 0.05 mm early (`docs/limits.md`).
+
+Proofs, on Windows only. A second calculation gives the same box and lid for 180 random boxes. Five planted faults each make a test fail. Another agent calculated the
+volumes, 220 random sliders and 150 random pivots in its own way, and it accepts ADR-0616. One medium and two low findings are corrected. No agent read the
+correction, but the random sliders and pivots ran again on it with the same results. Nobody opened the app.
+
+New tests: 12. New diagnostic codes: three. Open entries: none. Open findings: none.

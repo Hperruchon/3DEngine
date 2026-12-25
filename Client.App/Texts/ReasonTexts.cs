@@ -167,6 +167,9 @@ internal static class ReasonTexts
         Codes.HollowInvalid => "reason.hollow-invalid",
         Codes.HollowForm => "reason.hollow-form",
         Codes.HollowSharpCorner => "reason.hollow-sharp-corner",
+        Codes.LidInvalid => "reason.lid-invalid",
+        Codes.LidNoRoom => "reason.lid-no-room",
+        Codes.LidNotFound => "reason.lid-not-found",
         _ => null,
     };
 }

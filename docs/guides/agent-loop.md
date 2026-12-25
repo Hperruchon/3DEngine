@@ -74,6 +74,13 @@ refused, or an answer does not have its shape, the test fails.
   space. A new size keeps the thickness. The ends of an extrude are `+z` and `-z`. The inside radius of a round is the outside radius less the
   wall, and `W-HOLLOW-SHARP-CORNER` says when it is a sharp corner. Round the edges of the open side after the hollow. A body with a hole or a chamfer is
   refused, so make it hollow first (ADR-0607, ADR-0608).
+- **Give a box a lid that slides, with `CutForLid`, `CreateLid`, `AddFit` and `AddJoint`.** Make the box hollow first, with one open face and no rounds. Then `CutForLid` takes
+  `bodyId`, `kind` = `slide`, `openFace`, the direction in which the lid goes out, `wallSide`, `grooveDepth`, `grooveHeight`, `lidThickness`, `lipThickness` and
+  `gapFunction` (`slide-fine` or `slide-wide`). It makes the outside of the box larger, and the space keeps its size. `CreateLid` takes `cutId` and makes the lid with the
+  middle of the range of the gap. Name the two sides of the groove with `groove-y` and `groove+y` in `AddFit`, for a lid along x. For the `Slider` joint, name the
+  end of the groove (`groove-x`) and the end of the lid (`-x`), at the distance 0. A joint with `asPlaced` does not follow a longer box. A new size of the space, or
+  `SetLid` with each value of the cut, makes the box and the lid again. The upper limit of the joint does not change with them: send `SetJointLimits`. Then `CheckTravel`
+  says where the lid stops (ADR-0616).
 - **Check that a tool reaches a screw with `CheckToolAccess`.** The query takes `screwId`, the `diameter` and the `length` of
   the tool. The tool goes from the top of the head away from the seat. `obstacles` gives each body in the way, with its
   distance from the head (ADR-0264). `undecided` with no obstacle says that the place is free and that the check finds no straight way to it (ADR-0305). `pose` gives the state of the joints to check, as one pose of
@@ -111,8 +118,8 @@ refused, or an answer does not have its shape, the test fails.
 - **Check that a pivot can turn.** `CheckTravel` takes `jointId` and an optional `tolerance` (0.01 mm by default). It turns the
   child and the bodies under it from the lower to the upper limit with no change of the Document, and gives `free`, or the first
   `contact` with the pair and its gap; no contact comes before it (ADR-0195). For a slider it gives the exact distance of the
-  first contact (ADR-0196). The contact of the two bodies of a joint does not stop the travel. Their overlap does, at the first
-  sample that finds it, with the gap 0. Between two samples no point moves more than 1 mm (ADR-0239).
+  first contact (ADR-0196). The contact of the two bodies of a joint does not stop the travel. Their overlap does, with
+  the gap 0. Between two samples no point moves more than 1 mm (ADR-0239). The place of the overlap is right to 0.001 mm (ADR-0616 item 7).
 - **Check the envelope.** `CheckEnvelope` takes a plane face (`bodyId`, `featureId`, `element`, optional `itemId`) and an
   optional `jointId` of a pivot or a slider with limits. It gives the largest `extent` of the bodies with the role `print` or
   `context` beyond the plane of the face, along its outward normal, over the travel of the joint, with the body and the

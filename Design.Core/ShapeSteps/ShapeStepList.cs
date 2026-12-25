@@ -29,6 +29,8 @@ internal static class ShapeStepList
         Of<RoundEdgesCommand, SetRoundCommand>(round => new RoundStep(round), set => set.RoundId),
         Of<RepeatShapeCommand, SetRepeatCommand>(repeat => new RepeatStep(repeat), set => set.RepeatId),
         Of<HollowBodyCommand>(hollow => new HollowStep(hollow)),
+        Of<CutForLidCommand, SetLidCommand>(cut => new LidCutStep(cut), set => set.CutId),
+        Of<CreateLidCommand>(lid => new LidStep(lid)),
         Of<AddInstanceCommand>(add => new InstanceStep(add)),
         Of<AddPatternCommand>(pattern => new PatternStep(pattern)),
         Of<MakeIndependentCommand>(make => new IndependentStep(make)),
