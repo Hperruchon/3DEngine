@@ -1,0 +1,11 @@
+<mujoco model="arm">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" boundmass="0" boundinertia="0"/>
+  <option integrator="RK4" timestep="0.001" gravity="0 0 -9.81" cone="elliptic" impratio="1" solver="Newton" iterations="100" tolerance="1e-14"/>
+  <worldbody>
+    <body name="arm">
+      <inertial pos="0.1 0 0" mass="0.0992" diaginertia="1e-9 0.00033397333333333337 0.00033397333333333337"/>
+      <joint name="shoulder" type="hinge" axis="0 -1 0"/>
+      <body name="load" pos="0.2 0 0"><inertial pos="0 0 0" mass="0.5" diaginertia="1e-9 1e-9 1e-9"/></body>
+    </body>
+  </worldbody>
+</mujoco>

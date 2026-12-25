@@ -67,3 +67,4 @@ window, and the last names of the window leave the list.
 
 - 2026-12-25 · TASK-0648 · Accepted during the run (ADR-0289), after the review of another agent.
 - 2026-12-25 · TASK-0809 · Item 3: `eng/long-cases` is no user of the code.
+- 2026-12-25 · TASK-1624 · Item 3: `eng/mujoco-judge` is no user of the code either, for the same reason.

@@ -1,0 +1,10 @@
+<mujoco model="block-on-slope">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" boundmass="0" boundinertia="0"/>
+  <option integrator="implicitfast" timestep="0.001" gravity="0 0 -9.81" cone="elliptic" impratio="1" solver="Newton" iterations="100" tolerance="1e-14"/>
+  <worldbody>
+    <body name="block">
+      <inertial pos="0 0 0" mass="0.1" diaginertia="1e-9 1e-9 1e-9"/>
+      <joint name="slope" type="slide" axis="0.984807753012208 0 -0.17364817766693033" frictionloss="0.2898289217113528"/>
+    </body>
+  </worldbody>
+</mujoco>

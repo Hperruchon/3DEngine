@@ -19,9 +19,9 @@ public class MotorTests
 
     private static JointOrder Turning(double speed) => JointOrder.Hold(0).Turn(speed, 1);
 
-    private static SpeedLine Constant(double effort) => new((0, effort), (2 * Fast, effort), (3 * Fast, 0));
+    internal static SpeedLine Constant(double effort) => new((0, effort), (2 * Fast, effort), (3 * Fast, 0));
 
-    private static JointMotor Motor(Transmission transmission, SpeedLine line, double rotor, JointOrder order, double friction = 0, int joint = 0)
+    internal static JointMotor Motor(Transmission transmission, SpeedLine line, double rotor, JointOrder order, double friction = 0, int joint = 0)
     {
         var (side, atJoint) = transmission.AtJoint(line, rotor, friction);
         return new(joint, side, atJoint, order, ValueState.Typed);
@@ -250,10 +250,10 @@ public class MotorTests
     }
 
     // The leg of case MOT-25: three steps. The times are parts of one step.
-    private static readonly LinkedParts Leg = LinkedPartsTests.Leg(
+    internal static readonly LinkedParts Leg = LinkedPartsTests.Leg(
         LinkedPartsTests.Bar(0.0496, 0.02) + new BodyMass(0.055, new(0.1, 0, 0), default), LinkedPartsTests.Bar(0.0496, 0.02));
 
-    private static JointMotor[] LegMotors(double duration, double strength = 1, double friction = 0.05, double rotor = 0.024, int steps = 3)
+    internal static JointMotor[] LegMotors(double duration, double strength = 1, double friction = 0.05, double rotor = 0.024, int steps = 3)
     {
         var step = duration / steps;
         var (hip, knee) = (JointOrder.Hold(-95 * Degree), JointOrder.Hold(-30 * Degree));

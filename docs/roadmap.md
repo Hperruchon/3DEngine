@@ -124,6 +124,7 @@ row that left is never used again.
 - B7.0 — The expected answers of "ready to make" are written, before their code. v0.699, TASK-1215.
 - S3.1 — A person can type the mass of a body, and one query gives its mass, its centre and its inertia. v0.700, TASK-1622, ADR-0805.
 - B5.0 — Box 1 and the hinge box exist as files that the program makes, with their answers and their first faults. v0.701, TASK-1213.
+- S2.7 — An outside judge confirms the motion of the linked parts, and five motions hold their hash. v0.702, TASK-1624.
 
 ## Track 0 — Foundations
 
@@ -553,7 +554,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | S2.4 | Step in time, springs, halving. A wind source of the test project moves a body with no change of the step. Done at v0.686 (TASK-1619). | 13 |
 | S2.5 | Friction, stops, solver. Done at v0.689 (TASK-1620). | 13 |
 | S2.6 | Motor, ratio, protection, low and high runs. Done at v0.698 (TASK-1621). | 13 |
-| S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. | 13 |
+| S2.7 | Outside judge (MuJoCo, PC only) and speed on PC and phone. Done at v0.702 (TASK-1624). The speed on the phone is not measured. | 13 |
 
 ### S3 — A machine in the window, then MACHINES STOP 1 (second lane)
 

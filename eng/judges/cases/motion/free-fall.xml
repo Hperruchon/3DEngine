@@ -1,0 +1,10 @@
+<mujoco model="free-fall">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" boundmass="0" boundinertia="0"/>
+  <option integrator="RK4" timestep="0.001" gravity="0 0 -9.81" cone="elliptic" impratio="1" solver="Newton" iterations="100" tolerance="1e-14"/>
+  <worldbody>
+    <body name="point">
+      <inertial pos="0 0 0" mass="1" diaginertia="1e-9 1e-9 1e-9"/>
+      <joint name="fall" type="slide" axis="0 0 1"/>
+    </body>
+  </worldbody>
+</mujoco>

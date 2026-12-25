@@ -55,7 +55,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0106 to R-0299 | B | R-0114 |
 | R-0300 to R-0499 | S | R-0300 |
 | R-0500 to R-0699 | B2 | R-0500 |
-| R-0700 to R-0899 | S2 | R-0701 |
+| R-0700 to R-0899 | S2 | R-0702 |
 
 ## Default lifetimes
 
@@ -186,6 +186,16 @@ The round of box 1 is drawn at exactly half of the arm width. A round that is ma
 Exit: B5.5 draws a larger round or B5.6 has the factor for a smaller one, and B5.10 draws the slope on the other part or has the law of a tooth.
 Progress 2026-12-25: TASK-1617 found that a bar with one round corner has a factor of 1.31 to 1.37 for a radius of half of the thickness. Each arm of the
 lid has one corner, and `Bar.CornerFactor` in `Catch.cs` is 1.3. `CheckBending` uses 1.4. B5.6 must take 1.4 for such an arm before it says "good".
+
+### R-0702 · Two joints that hit their stops in turn often get no number
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Mechanics/Motion/MotionStep.cs` (`MostCuts`), `docs/design/sheets/pieces-reliees.md` (sections 3.8 and 8.1), TASK-1624
+Two linked joints that hit their stops in turn hit more and more weakly, without an end. A step has at most 8 cuts, so the motion gets "pas vérifié". The word is safe,
+but 8 of 100 random machines got it. With 200 cuts, the 8 machines settled and agreed with MuJoCo. Two of them needed a smaller step.
+Exit: a step can end such hits with a rule that the outside judge confirms, or the row S3.6 says to the person why there is no number.
 
 ### R-0113 · Each command starts all the checks of the window again
 - class: debt

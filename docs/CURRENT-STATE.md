@@ -2223,3 +2223,26 @@ Proofs, on Windows only. Planted errors in the files each made a test fail. Anot
 All are corrected. The app was not started by hand, and no phone ran it.
 This task did not read a run of main. New tests: 31. New diagnostic codes: none. Open entries: R-0114, a pressed pin can be refused because of the direction
 of its round step. Open findings: none.
+
+## v0.702 — An outside judge confirms the motion of the linked parts (S2.7, TASK-1624)
+
+`eng/mujoco-judge` runs MuJoCo 4.2.0 on this PC, at the pin of ADR-0600. It writes `eng/judges/cases/motion/results.json`. A normal test compares our motion
+with these numbers. The quick check and GitHub do not run the judge. `Design.Mechanics` and the app do not change.
+
+- Our numbers agree with the judge in the 16 machines: at most 0.1 % on an effort and 1 % on a free motion. Each case runs at two steps, and a result that
+  changes too much with the step is "not decided". An absent program, or another version, gives "not run".
+- MuJoCo has another friction, softer stops and no loss in a gear. A block that holds is thus judged by the formula only. Section 8 of
+  `docs/design/sheets/pieces-reliees.md` gives the cases, the differences, what goes into the hash and the times.
+- Five motions hold their hash (case MOT-34). The tests read them on Windows here. GitHub reads them on the three systems after the merge.
+- Speed on this PC, in Release: 12, 45 and 88 microseconds for one step of 1, 2 and 18 joints. Three seconds of motion take 0.02, 0.04 and 2.7 seconds.
+  Not tried on the phone.
+- The gate of the unused code (ADR-0292) counts a program of a judge as a judge: an item that only a judge uses is refused.
+
+What stays: 200 random machines were compared by hand. 144 agree, 53 differ and 3 are not decided. Of the 22 worst, run again with a stiffer stop, 17 agree,
+3 differ less and 2 are not decided. 34 were not run again. R-0702: with 8 cuts of a step, 8 of 100 random machines get a reason and no number.
+`Design.Tests/Mechanics/Cases/MOT-34.json` still says that the sheet does not give the content of the hash. The sheet gives it now. This row cannot change
+that folder, so the next row that opens the file corrects it.
+
+Proofs, on Windows only. Eight planted errors in the module each make a test fail. Another agent calculated two cases and seven more motions again, and found
+four low findings. Three are corrected, and the fourth is the sentence of MOT-34. The app was not started by hand, and no phone ran it.
+This task did not read a run of main. New tests: 36. New diagnostic codes: none. Open entries: R-0702. Open findings: none.

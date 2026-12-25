@@ -1,0 +1,19 @@
+<mujoco model="leg-with-motors">
+  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="false" boundmass="0" boundinertia="0"/>
+  <option integrator="implicitfast" timestep="0.0001" gravity="0 0 -9.81" cone="elliptic" impratio="1" solver="Newton" iterations="100" tolerance="1e-14"/>
+  <worldbody>
+    <body name="thigh">
+      <inertial pos="0.05 0 0" mass="0.0496" diaginertia="1e-9 0.00004298666666666667 0.00004298666666666667"/>
+      <joint name="hip" type="hinge" axis="0 -1 0" armature="0.024" frictionloss="0.05" solreffriction="0.0004 1" solimpfriction="0.9999 0.9999 0.001 0.5 2"/>
+      <body name="servo" pos="0.1 0 0"><inertial pos="0 0 0" mass="0.055" diaginertia="1e-9 1e-9 1e-9"/></body>
+      <body name="shin" pos="0.1 0 0">
+        <inertial pos="0.05 0 0" mass="0.0496" diaginertia="1e-9 0.00004298666666666667 0.00004298666666666667"/>
+        <joint name="knee" type="hinge" axis="0 -1 0" armature="0.0015" frictionloss="0.02" solreffriction="0.0004 1" solimpfriction="0.9999 0.9999 0.001 0.5 2"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <general name="hip" joint="hip" gear="-345" gainprm="0" biastype="affine" biasprm="0.0055 0 -2.9e-6" forcerange="-0.0055 0.0055"/>
+    <general name="knee" joint="knee" gear="50" gainprm="0" biastype="affine" biasprm="0.012 0 -3e-5" forcerange="-0.012 0.012"/>
+  </actuator>
+</mujoco>
