@@ -1,7 +1,7 @@
 ---
 id: 1614
 title: A lid catch and a clip have their laws, and we have our own sine
-status: Active
+status: Done
 phase: S1.3
 opened: 2026-12-25
 depends-on: [1610, 1613]
@@ -68,3 +68,19 @@ The row S1.3 of `docs/design/order.md`. The rows S2.1, B5.5, B5.6, B11.16 and B1
 - 2026-12-25: the exact bar with its pull judges the two sides, and the sheet gives the range of the clip law.
 - 2026-12-25: the findings of the review are corrected: the play and the form of a clip, the closing, the made radius, a face near its lock.
 - 2026-12-25: the second look found that the play made the stretch of a clip smaller. This is corrected, and R-0701 names what B5.5 to B5.10 must do.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commits 36469c9c, 76762d11, 9fc48d30, 3b6afeaa, b7b6a357 and the commit that closes this task · v0.662
+
+## Method
+Mechanical: the sine, the laws of the side arms, the lists, the roadmap, the ledger.
+Judgement:  the range conditions of the clip. The sheet had none, and the exact bar with a pull at its edge gives them. A condition for one side takes
+away this side only, because the case STR-15 needs a refusal outside the range of "good". A clip must say its play, its rounded corners and its form.
+Weakest:    the clip. STR-14 and STR-15 are right for a slope on the other part only, and `The_Exact_Bar_With_Its_Pull_Is_Between_The_Two_Sides` judges
+that form only. The word of a repeated shake is a constant, so its test proves nothing. The low side of the arms rests on one plane calculation.
+Self-review: a fresh agent reviewed the diff and calculated STR-14 and the sudden stops of STR-ARM-ERRORS again with its own program: its numbers agree.
+It found 2 high, 3 medium and 8 low findings. The high ones could give a false "good" for a clip: its play was not counted, and its usual form is softer.
+Its second look, at the correction only, found 1 more high finding: the play made the stretch smaller. All high and medium findings are corrected or are
+in R-0701. Two low ones stay, on the safe side: the high force of a clip has the range of the corner factor, and the margin of 1.2 also applies to a
+stiffness that the person measured. No agent looked at the last correction: the high side of the play of a clip.
