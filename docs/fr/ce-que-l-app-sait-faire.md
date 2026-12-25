@@ -2,7 +2,7 @@
 
 État de la version v0.702. Les nombres ont été recomptés dans le code le 25 décembre 2026.
 
-L'app compte 99 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
+L'app compte 102 commandes, qui changent le dessin, et 46 questions, qui le lisent ou le vérifient. La fenêtre utilise 51
 commandes et 17 questions. Le reste passe par l'agent.
 
 - **Fenêtre** : tu peux le faire toi-même sur le PC.
@@ -38,6 +38,7 @@ Un outil qui n'existe pas encore n'est pas dessiné. Un outil gris dit ce qu'il 
 | Changer une rangée de nervures déjà faite : largeur, hauteur, sens, nombre, écart, marges | Agent |
 | Boîte creuse ou cylindre creux, avec des parois de même épaisseur | Agent |
 | Pièce creuse à partir d'un contour dessiné, avec ses arrondis | Agent |
+| Couvercle qui glisse dans une rainure de la boîte ; il suit la boîte quand elle change | Agent |
 
 ## Assembler
 

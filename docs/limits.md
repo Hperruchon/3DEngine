@@ -27,10 +27,10 @@ adds it.
   gives a warning only.
 - `OldProjectTests` opens eight projects that v0.622 wrote. No test opens an older project, so nobody can say that this list is complete.
 
-**Promise 8, the same commands for all.** The window sends 51 of the 99 commands and 17 of the 46 queries
-(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 48 commands have no place in the window:
+**Promise 8, the same commands for all.** The window sends 51 of the 102 commands and 17 of the 46 queries
+(`docs/fr/ce-que-l-app-sait-faire.md`, in French). These 51 commands have no place in the window:
 
-- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
+- bodies: `ChamferEdges`, `RoundEdges`, `SetChamfer`, `SetRound`, `RemoveFeature` (its list of steps shows a removed step as each other one), `SetRepeat`, `HollowBody`, `CutForLid`, `CreateLid`, `SetLid`, `Rotate` (the window turns a body with `PlaceBody`), `SetBodyRole`;
 - copies and references: `AddInstance`, `AddPattern`, `MakeIndependent`, `AddPartReference`, `AddSketchReference`;
 - joints and groups: `SetJointState`, `SetJointLimits`, `AddGroup`;
 - motion: `AddMotor`, `SetMotor`, `RemoveMotor`, `AddSpring`, `SetSpring`, `RemoveSpring`, `AddTransmission`, `SetTransmission`,
@@ -42,7 +42,7 @@ adds it.
 - `NoOp`, which changes nothing and is for the tests.
 
 Rows of `docs/design/order.md` give a place to some of them: B3.4 (`ChamferEdges`,
-`RoundEdges`), B4.4 (`HollowBody`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
+`RoundEdges`), B4.4 (`HollowBody`), B5.3 (`CutForLid`, `CreateLid`, `SetLid`) and B11.18 (`AddScrew`, `RemoveScrew`). The window draws no empty tool for a command with no place (ADR-0308). The space
 Animer has no tool yet.
 
 « Trou » in the window drills where the finger touches: nothing pulls the point to a centre, and only the agent gives the point as numbers. It takes a plane face only. On a PC with a keyboard, its number pad still shows the keys and can lie over the part.
@@ -89,6 +89,11 @@ eight rounds stops at its work limit and gives no verdict. A `Hole` after a holl
 no new warning. One face at least is open, and the side of a cylinder or of an extrude is never open. All walls have one thickness. The smallest wall and the
 smallest space are 0.001 mm, and more for a body over 1 km from the origin. A datum or a sketch cannot go on a face that the hollow makes. No command changes
 the thickness after the step (row B4.4). A check of a fit on the outer side of a cylinder with `keep` = `outside` says "not verified".
+
+`CutForLid` makes a lid that slides, on a whole box that `HollowBody` made hollow with one open face (ADR-0616). A box with a round, a hole or a chamfer is refused: make
+the lid first. The lid goes out along one of the four sides. The hinge, the rim and the clip wait for the rows B5.8, B5.13 and B5.10, and the catch for the row B5.5. `CreateLid` is refused after a move of the
+box. The upper limit of the joint does not follow a longer box. `CheckTravel` gives the first overlap of the two bodies of a joint to 0.001 mm. An overlap that starts and ends between two samples, at most 1 mm
+apart, is not found. When the two bodies share a thin layer along the way, the place can be up to 0.01 mm late.
 
 **Promise 9, nothing in silence.**
 

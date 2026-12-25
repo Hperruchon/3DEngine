@@ -1,13 +1,13 @@
 ---
 id: 0239
 title: The overlap of a joint pair is a fault
-status: Accepted
+status: Amended
 topic: Assembly, checks
 date: 2026-12-14
 supersedes: []
 superseded-by: []
 amends: ['0157', '0182', '0194', '0195', '0196', '0210', '0215']
-amended-by: []
+amended-by: ['0616']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -73,6 +73,7 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
 
    Each other pair keeps the exact first contact of ADR-0195 and ADR-0196. The answer for a joint pair is the first sample
    with an overlap, not the exact start of the overlap. This amends ADR-0195 item 2 and ADR-0196 items 1 and 3.
+   ADR-0616 item 7 amends this item: the travel halves the step before that sample, and gives the start of the overlap to 0.001 mm.
 3. **A joint pair of meshes that cross.** A joint pair whose class comes from the crossings of a mesh body keeps the class
    `Overlapping` and the basis `Crossings`, with `fault` false. The crossings give no thickness, and the triangles of two meshes
    that a joint puts in contact cross from the rounding of their files. So the 22 joined pairs of the SIXpack give no fault, as
@@ -88,7 +89,7 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
 ## Consequences
 
 - A Document whose joint hides an overlap now reports a fault. The shelf of P11c1 is one such Document.
-- A travel of a joint pair is sampled, not exact: a thin overlap that starts and ends between two samples is not found. Each
+- A travel of a joint pair is sampled: a thin overlap that starts and ends between two samples is not found. Each
   point moves at most 1 mm between two samples, so the overlap that a sample does not see is at most about 1 mm deep.
 - A travel with a joint pair takes more samples. The pivot of the tests turns its far corner on an arc of about 17.6 mm, and
   the travel takes at least 19 samples. A travel whose joint pair needs more than 4,096 samples is refused (ADR-0195 item 5).
@@ -103,3 +104,4 @@ The owner answered three questions on 2026-12-14, each with the recommended opti
 - 2026-12-14 · TASK-0552 · Accepted: the answers "Overlap at samples", "No fault, marked" and "Keep it" of the owner of
   2026-12-14. Amends ADR-0157 item 5, ADR-0182 item 5, ADR-0194 item 3, ADR-0195 item 2, ADR-0196 items 1 and 3, ADR-0210
   item 2 and ADR-0215 item 3. Closes R-0098.
+- 2026-12-25 · TASK-1225 · Amended by ADR-0616: item 2, the place of the overlap.

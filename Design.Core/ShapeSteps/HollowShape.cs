@@ -298,8 +298,15 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
         return (new HollowPart(sharp, rounds, own, volume, centre, curves, make), null, lost);
     }
 
+    // ADR-0616 item 2: the box of the handle with its map, or null for a body that is not a whole box or that has a round.
+    internal static KernelProjection.Placement? WholeBox(FeatureGraph graph, Guid handle)
+    {
+        var rounds = new List<RoundEdgesCommand>();
+        return Placed(graph, handle, rounds) is { Creator: CreateBoxCommand } placed && rounds.Count == 0 ? placed : null;
+    }
+
     // Each face of a box and of a cylinder is convex, and two faces share whole edges, so a fan of each face gives a closed mesh.
-    private static (double[] Positions, int[] Triangles) Mesh(KernelSolid solid)
+    internal static (double[] Positions, int[] Triangles) Mesh(KernelSolid solid)
     {
         var numbers = new Dictionary<Vector3R, int>();
         int Number(Vector3R corner) => numbers.TryGetValue(corner, out var known) ? known : numbers[corner] = numbers.Count;
@@ -320,6 +327,9 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
         var largest = new[] { body.Sizes.Max(size => size.ToDouble()), body.Contour?.Contour.Largest ?? 0, Math.Abs(at.X), Math.Abs(at.Y), Math.Abs(at.Z) }.Max();
         return Math.Max(Smallest, SmallestPart * largest);
     }
+
+    // The same law for a box with its map.
+    internal static double Least(Rational[] sizes, KernelProjection.Placement placed) => Least(new Body(placed, sizes, null, null, []));
 
     // ADR-0607 item 5: the reason that the values give no hollow body, or null.
     private static string? ValueFault(HollowBodyCommand hollow, string[] names, Body body, double least)
@@ -359,7 +369,7 @@ internal sealed record HollowShape(HollowPart Outer, HollowPart Cutter, HollowPa
         return null;
     }
 
-    private static KernelSolid Moved(KernelSolid solid, KernelProjection.Placement placed)
+    internal static KernelSolid Moved(KernelSolid solid, KernelProjection.Placement placed)
     {
         var still = KernelProjection.Placement.At(placed.Creator);
         return (placed with { Offset = still.Offset } == still ? solid : solid.Rotate(placed.X, placed.Y, placed.Z)).Translate(placed.Offset);

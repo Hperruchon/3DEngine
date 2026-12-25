@@ -27,6 +27,9 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
     // moves between two samples of a travel that moves a body of a joint pair.
     public const double JointStep = 1.0;
 
+    // ADR-0616 item 7: the length in millimetres at which the halving of a joint overlap stops, so the place is right to 0.001 mm.
+    private const double Fine = 0.0001;
+
     // Item 5: the most samples of one travel. A travel that needs more is refused, so it cannot hold the session.
     internal const int SampleLimit = 4096;
 
@@ -209,7 +212,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         // after it a contact comes before an overlap, because no step passes a gap. ADR-0206 item 3: a sample whose tests pass the
         // limit of one check gives null. ADR-0239 item 2: a joint pair whose overlap is thicker than the global length value gives
         // the gap 0 at each sample; its contact gives no gap.
-        (double Gap, Guid Moving, Guid Still)? Sample((double C, double S) value, bool first)
+        (double Gap, Guid Moving, Guid Still, bool Joint)? Sample((double C, double S) value, bool first)
         {
             var placed = At(Value(value));
             var work = new NearestPoints.WorkCount(travel.WorkLimit);
@@ -218,10 +221,10 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
                 case null:
                     return null;
                 case ({ } overlapMoving, { } overlapStill):
-                    return (0, overlapMoving, overlapStill);
+                    return (0, overlapMoving, overlapStill, true);
             }
 
-            var best = (Gap: double.PositiveInfinity, Moving: Guid.Empty, Still: Guid.Empty);
+            var best = (Gap: double.PositiveInfinity, Moving: Guid.Empty, Still: Guid.Empty, Joint: false);
             foreach (var group in pairs.GroupBy(pair => pair.Moving.Body.Handle.Id))
             {
                 var shape = group.First().Moving.Shape;
@@ -246,7 +249,7 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
                     else
                         return null;
                     if (gap < best.Gap)
-                        best = (gap, group.Key, other.Id);
+                        best = (gap, group.Key, other.Id, false);
                 }
             }
 
@@ -264,15 +267,31 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
         var (rc, rs) = ((uc * lc) + (us * ls), (us * lc) - (uc * ls));
         var belowHalf = rs.Sign > 0 || (rs.Sign == 0 && rc.Sign > 0);
 
+        // ADR-0616 item 7: the middle of the turn between two values, or null when no point goes more than Fine between them.
+        (double C, double S)? Middle((double C, double S) from, (double C, double S) to)
+        {
+            var turn = Divide(to, from);
+            return !Beyond(turn) && Chord(turn) * bound <= Fine ? null : Unit(Multiply(from, Half(turn)));
+        }
+
         var value = lower;
+        var clear = new List<(double C, double S)>();
         for (var samples = 1; ; samples++)
         {
             if (samples > SampleLimit)
                 return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel needs more than {SampleLimit} samples at the tolerance {tolerance} mm (ADR-0195 item 5).");
-            if ((pairs.Count + jointPairs.Count == 0 ? (double.PositiveInfinity, Guid.Empty, Guid.Empty) : Sample(value, samples == 1)) is not var (gap, movingId, stillId))
+            if ((pairs.Count + jointPairs.Count == 0 ? (double.PositiveInfinity, Guid.Empty, Guid.Empty, false) : Sample(value, samples == 1)) is not var (gap, movingId, stillId, overlaps))
                 return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
+            if (overlaps)
+            {
+                if (FirstOverlap(clear, value, (movingId, stillId), Middle, turn => At(Value(turn)), jointPairs, travel.WorkLimit, ct) is not var (place, one, other))
+                    return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {travel.WorkLimit} tests of the pieces of its bodies (ADR-0206 item 3).");
+                (value, movingId, stillId) = (place, one, other);
+            }
+
             if (gap <= tolerance)
                 return Success(new TravelInfo(joint.Id, false, Value(value), movingId, stillId, gap, samples, radius, tolerance, Value(lower), Value(upper)));
+            clear.Add(value);
 
             var rest = Divide(upper, value);
 
@@ -308,7 +327,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
     // first contact is the smallest distance of these events, each the root of one linear equation in rational numbers. The first
     // value also finds an overlap. The answer has the gap 0 at the contact; the tolerance is not used.
     // ADR-0239 item 2 (phase P11e, TASK-0552): a joint pair has no event of the sweep. Its overlap is tested at samples from the lower
-    // distance, at most JointStep apart, until the first contact of the sweep; the first sample with an overlap stops the travel.
+    // distance, at most JointStep apart, until the first contact of the sweep; the first sample with an overlap stops the travel. ADR-0616 item 7:
+    // the place of that contact is the last sample, so an overlap that comes just before it is found, and the place of an overlap is found by halving.
     private static QueryHandlerResult Slide(
         JointRecord joint,
         JointLimits limits,
@@ -374,22 +394,31 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             if (!(steps + 1 <= SampleLimit))
                 return Failure(DiagnosticCodes.CheckWorkLimit, $"The travel needs more than {SampleLimit} samples of its joint pairs (ADR-0195 item 5, ADR-0239 item 2).");
             var count = (int)steps;
+            var clear = new List<double>();
             for (var k = 0; k <= count; k++)
             {
                 var distance = k == count ? upper : lower + ((upper - lower) * k / count);
-                if (best is { } sweep && Rational.FromDouble(distance) - low >= sweep)
+                var last = best is { } sweep && Rational.FromDouble(distance) - low >= sweep;
+                if (last)
+                    distance = (low + best!.Value).ToDouble();
+                // The sweep names a contact at the lower limit, and an overlap at the same place says nothing more.
+                if (last && best!.Value.IsZero)
                     break;
-                samples = k + 1;
+                if (!last)
+                    samples = k + 1;
                 switch (JointOverlap(jointPairs, at(new JointValue(1, 0, distance)), new NearestPoints.WorkCount(limit), ct))
                 {
                     case null:
                         return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
                     case ({ } overlapMoving, { } overlapStill):
-                        return Success(new TravelInfo(joint.Id, false, new JointValue(1, 0, distance), overlapMoving, overlapStill, 0, samples, 0, tolerance, limits.Lower, limits.Upper));
+                        if (FirstOverlap(clear, distance, (overlapMoving, overlapStill), Middle, value => at(new JointValue(1, 0, value)), jointPairs, limit, ct) is not var (place, one, other))
+                            return Failure(DiagnosticCodes.CheckWorkLimit, $"One sample of the travel passed the limit of {limit} tests of the pieces of its bodies (ADR-0206 item 3).");
+                        return Success(new TravelInfo(joint.Id, false, new JointValue(1, 0, place), one, other, 0, samples, 0, tolerance, limits.Lower, limits.Upper));
                 }
 
-                if (count == 0)
+                if (count == 0 || last)
                     break;
+                clear.Add(distance);
             }
         }
 
@@ -398,9 +427,94 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             : new TravelInfo(joint.Id, true, null, null, null, null, samples, 0, tolerance, limits.Lower, limits.Upper));
     }
 
+    // ADR-0616 item 7: the middle of two distances, or null when they are not more than Fine apart.
+    private static double? Middle(double from, double to) => to - from <= Fine ? null : from + ((to - from) / 2);
+
+    // ADR-0616 item 7 (row B5.2, TASK-1225): the first place of an overlap of a joint pair between the last clear sample and the sample that found it,
+    // by halving. The answer is the end of the last half that has the overlap. A stop starts with an overlap of no thickness, so a half counts each
+    // overlap of a pair, and not only a thick one. A pair with a thin overlap at the clear sample is a contact that goes along, so it still needs a
+    // thick one. When that thin overlap was not at the sample before, it can be the start of the stop, so the search starts one sample earlier.
+    // Null when the work of one test passes its limit.
+    private static (T Place, Guid Moving, Guid Still)? FirstOverlap<T>(
+        List<T> clear,
+        T found,
+        (Guid Moving, Guid Still) pair,
+        Func<T, T, T?> middle,
+        Func<T, Dictionary<Guid, BodyPlacement>> at,
+        List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> jointPairs,
+        long limit,
+        CancellationToken ct)
+        where T : struct
+    {
+        if (clear.Count == 0)
+            return (found, pair.Moving, pair.Still);
+        HashSet<(Guid, Guid)>? Thin(T place)
+        {
+            var thin = new HashSet<(Guid, Guid)>();
+            foreach (var (moving, still, done, shared) in Overlaps(jointPairs, at(place), new NearestPoints.WorkCount(limit), ct))
+            {
+                if (!done)
+                    return null;
+                if (shared is not null && !LengthTolerance.IsRounding(shared))
+                    thin.Add((moving, still));
+            }
+
+            return thin;
+        }
+
+        var low = clear[^1];
+        if (Thin(low) is not { } layers)
+            return null;
+        if (layers.Count > 0 && clear.Count > 1)
+        {
+            if (Thin(clear[^2]) is not { } earlier)
+                return null;
+            if (!layers.IsSubsetOf(earlier))
+                (low, layers) = (clear[^2], earlier);
+        }
+
+        // Each half is one half of the one before, so the count stops only a length that the doubles cannot hold.
+        for (var i = 0; i < 100 && middle(low, found) is { } half; i++)
+        {
+            switch (JointOverlap(jointPairs, at(half), new NearestPoints.WorkCount(limit), ct, layers))
+            {
+                case null:
+                    return null;
+                case ({ } moving, { } still):
+                    (found, pair) = (half, (moving, still));
+                    break;
+                default:
+                    low = half;
+                    break;
+            }
+        }
+
+        return (found, pair.Moving, pair.Still);
+    }
+
     // ADR-0239 item 2 (phase P11e, TASK-0552): the first joint pair whose overlap at the placements is thicker than the global length
-    // value, as (Moving, Still); (null, null) when no joint pair overlaps; null when the work passes its limit.
+    // value, as (Moving, Still); (null, null) when no joint pair overlaps; null when the work passes its limit. With layers, each overlap of a pair
+    // that is not one of them counts (ADR-0616 item 7).
     private static (Guid? Moving, Guid? Still)? JointOverlap(
+        List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> jointPairs,
+        Dictionary<Guid, BodyPlacement> placed,
+        NearestPoints.WorkCount work,
+        CancellationToken ct,
+        HashSet<(Guid, Guid)>? layers = null)
+    {
+        foreach (var (moving, still, done, shared) in Overlaps(jointPairs, placed, work, ct))
+        {
+            if (!done)
+                return null;
+            if (shared is not null && !(layers is null || layers.Contains((moving, still)) ? LengthTolerance.IsContactOverlap(shared) : LengthTolerance.IsRounding(shared)))
+                return (moving, still);
+        }
+
+        return (null, null);
+    }
+
+    // The solid that each joint pair shares at the placements, or null when it shares none. Done is false when the work passes its limit.
+    private static IEnumerable<(Guid Moving, Guid Still, bool Done, KernelSolid? Shared)> Overlaps(
         List<((BodyRecord Body, KernelSolid Shape) Moving, Part Still)> jointPairs,
         Dictionary<Guid, BodyPlacement> placed,
         NearestPoints.WorkCount work,
@@ -413,13 +527,8 @@ public sealed class CheckTravelQueryHandler : IQueryHandler, ISplitQueryHandler
             if (!ShareVolume(part, still))
                 continue;
             var (done, shared) = CheckInterferenceQueryHandler.Boolean(count => PlanarBoolean.Intersect(part.Solid, still.Solid, count, ct), work);
-            if (!done)
-                return null;
-            if (shared is not null && !LengthTolerance.IsContactOverlap(shared))
-                return (moving.Body.Handle.Id, still.Id);
+            yield return (moving.Body.Handle.Id, still.Id, done, shared);
         }
-
-        return (null, null);
     }
 
     private static Part Of(Guid id, KernelSolid solid)

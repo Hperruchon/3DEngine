@@ -154,6 +154,17 @@ public sealed class DocumentFileTests : IDisposable
             DirectionX = 0.1 + 0.2, DirectionY = -2, DirectionZ = 3.5, Mode = "fixed", Pitch = 4.8, Count = 7, Margin = 3.2, MarginLow = 0.5, MarginHigh = 0.25, Clearance = 1.5,
         },
         // ADR-0607 item 1 (TASK-1210).
+        ["CutForLid"] = new CutForLidCommand
+        {
+            BodyId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
+            LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-wide", LidLengthExtra = -0.5, LidWidthExtra = 0.7,
+        },
+        ["CreateLid"] = new CreateLidCommand { CutId = Guid.NewGuid(), BodyName = "lid" },
+        ["SetLid"] = new SetLidCommand
+        {
+            CutId = Guid.NewGuid(), Kind = "slide", OpenFace = "+z", DirectionX = 0.1, DirectionY = 0.2, DirectionZ = 0.3, WallSide = 3.2, GrooveDepth = 1.6, GrooveHeight = 2.52,
+            LidThickness = 2.4, LipThickness = 0.1 + 0.2, GapFunction = "slide-fine", LidLengthExtra = 0.5, LidWidthExtra = -0.7,
+        },
         ["HollowBody"] = new HollowBodyCommand { BodyId = Guid.NewGuid(), Thickness = 0.1 + 0.2, OpenFaces = "+z|-x", Keep = "inside" },
         ["RenameBody"] = new RenameBodyCommand { BodyId = Guid.NewGuid(), NewName = "" },
         ["SetBodyVisibility"] = new SetBodyVisibilityCommand { BodyId = Guid.NewGuid(), Visible = false },

@@ -157,6 +157,15 @@ internal static class Regeneration
                 && !ends.Any(known => known.Handle.Id == last.Handle.Id))
                 ends.Add(last);
 
+            // ADR-0616 item 5: the body that reads the numbers of a step that the edit changes, as a lid reads its cut.
+            foreach (var command in list.Steps)
+            {
+                if (ShapeStepList.Of(command)?.Reads is { } read && Changes(read)
+                    && End(command.CommandId, $"The {command.Name} '{command.CommandId}' was consumed by a command that the feature graph does not know, so its solid does not follow the edit.") is { } reader
+                    && !ends.Any(known => known.Handle.Id == reader.Handle.Id))
+                    ends.Add(reader);
+            }
+
             // ADR-0055 item 2: the ends in the log order of the command that creates each one.
             foreach (var end in ends.OrderBy(body => list.Order(body.Handle.Id)))
             {
@@ -220,7 +229,7 @@ internal static class Regeneration
                 return previous is not { } p || next is not { } n || !ExtrudeProfile.Same(p, n);
             }
 
-            return step.Operands.Any(Changes);
+            return step.Operands.Any(Changes) || (step.Reads is { } read && Changes(read));
         }
 
         // Finding E126: the first datum, in the order of the operands, through which an extrude upstream of the handle is

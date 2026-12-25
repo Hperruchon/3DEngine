@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Design.Contracts;
 using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Tests.Governance;
@@ -14,7 +15,12 @@ namespace Design.Tests.Objects;
 public sealed class ObjectFileTests
 {
     private static readonly string[] Names = ["box-1", "hinge-box"];
-    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening"];
+    private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening", HookTouches, LidStops];
+
+    // Row B5.2: the two places where a slide stops. CheckTravel finds each one to 0.001 mm, also when the sheet has more digits.
+    private const string HookTouches = "way before a hook touches";
+    private const string LidStops = "way before the lid stops";
+    private const double PlaceStep = 0.001;
 
     private const string Sag = "sag of the lips";
     private const string Plate = "both parts on a plate of 256 x 256";
@@ -192,6 +198,19 @@ public sealed class ObjectFileTests
                     Near(value.GetDouble(), wall.Thickness!.Value);
                     Assert.True(wall.Complete);
                     break;
+                case HookTouches:
+                    Assert.InRange(Math.Abs(value.GetDouble() - await Stop(file)), 0, PlaceStep);
+                    break;
+                case LidStops:
+                    // The hooks touch the bumps first, and no answer says yet that this overlap is right (row B5.5). So this travel starts after the bumps.
+                    await Sent(file, new SetJointValueCommand { JointId = file.Joint, Distance = 10 });
+                    foreach (var way in new[] { 104.8, 110 })
+                    {
+                        await Sent(file, new SetJointLimitsCommand { JointId = file.Joint, LowerDistance = 10, UpperDistance = way });
+                        Assert.InRange(Math.Abs(value.GetDouble() - await Stop(file)), 0, PlaceStep);
+                    }
+
+                    break;
                 default:
                     var lines = said.Fits[of].ToList();
                     Assert.NotEmpty(lines);
@@ -225,6 +244,16 @@ public sealed class ObjectFileTests
         foreach (var part in new[] { "box", "lid" })
             Assert.Null((await file.Objects.Session.Apply(new SetBodyProcessCommand { BodyId = file.Body(part), ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 })).Error);
         return print;
+    }
+
+    private static async Task Sent(ObjectFile file, Command command) => Assert.Null((await file.Objects.Session.Apply(command with { CommandId = Guid.NewGuid() })).Error);
+
+    // The place where the slide of the file stops between its two limits.
+    private static async Task<double> Stop(ObjectFile file)
+    {
+        var travel = await file.Objects.Asked<TravelInfo>(new CheckTravelQuery { JointId = file.Joint });
+        Assert.False(travel.Free);
+        return travel.Contact!.Distance;
     }
 
     // Row B7.2: box 1 printed on its floor. The two upper lips of the groove are in the air at the gap in height, and no value of the library gives their drop.

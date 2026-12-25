@@ -44,6 +44,9 @@ public static class HandlerCatalog
         new RepeatShapeCommandHandler(), // ADR-0606, row B6.2, TASK-1209
         new SetRepeatCommandHandler(), // ADR-0606 item 11, row B6.3, TASK-1219
         new HollowBodyCommandHandler(), // ADR-0607, row B4.1, TASK-1210
+        new CutForLidCommandHandler(), // ADR-0616, row B5.2, TASK-1225
+        new CreateLidCommandHandler(), // ADR-0616 item 4, row B5.2, TASK-1225
+        new SetLidCommandHandler(), // ADR-0616 item 6, row B5.2, TASK-1225
         new RenameBodyCommandHandler(),
         new SetBodyVisibilityCommandHandler(),
         new SetBodyRoleCommandHandler(), // ADR-0197 item 2, TASK-0494
