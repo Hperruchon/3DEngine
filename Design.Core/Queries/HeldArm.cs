@@ -12,6 +12,7 @@ internal sealed record HeldArm(
     double LengthMm,
     double CornersMm,
     (double Least, double Most)? RadiusMm,
+    bool OneCorner,
     bool HolderIsDrawn,
     double HolderBend,
     double CarriedMm4,
@@ -21,7 +22,8 @@ internal sealed record HeldArm(
 {
     private const double Near = SolidSlices.Near;
 
-    // The bar changes its thickness by at most 1 for each 6 of its length (resistance.md, A7).
+    // The bar changes its thickness by at most 1 for each 6 of its length (resistance.md, A7). It leans by at most one half of this, because the two
+    // sides of a part that shifts keep their distance across the line, and its true thickness is smaller (ADR-0803 item 3).
     private const double Slope = 1.0 / 6 * (1 + 1e-9);
 
     // The planes of the sheet, A6: 41 from the force to the held end. One more plane between two of them looks for a neck.
@@ -103,14 +105,16 @@ internal sealed record HeldArm(
                 if (slices.Work > WorkLimit)
                     return (null, TooComplex);
                 if (Ends(region))
-                    return regions.Count == 0 ? (null, region.Faces.Any(face => Round(face) is not null) ? Curved : Shoulder) : End(regions, slices.Stations[region.Slab + 1]);
+                    return regions.Count == 0 ? (null, region.Faces.Any(face => Round(face) is not null) ? Curved : Shifts(region) ? HeldBar.NotStraight : Shoulder) : End(regions, slices.Stations[region.Slab + 1]);
                 regions.Add(region);
                 var station = slices.Stations[region.Slab];
                 if (slices.Cut(region, station) is not { } above || station < _face - (2 * Near))
                     return (null, NotOnFace);
                 var next = slices.Regions(region.Slab - 1).FirstOrDefault(other => slices.Cut(other, station)?.Contains(above.Inside()) == true);
+                if (next is null && Math.Abs(station - _face) <= 2 * Near)
+                    return EndOfPart(regions, station);
                 if (next is null)
-                    return Math.Abs(station - _face) <= 2 * Near ? EndOfPart(regions, station) : (null, NotOnFace);
+                    return (null, slices.Regions(region.Slab - 1).Any(other => slices.Cut(other, station)?.Corners.Any(corner => above.Away(corner) <= 2 * Near) == true) ? HeldBar.Hole : NotOnFace);
                 if (!IsSame(above, slices.Cut(next, station)!))
                     return End(regions, station);
                 region = next;
@@ -123,8 +127,14 @@ internal sealed record HeldArm(
             var faces = region.Faces.ToList();
             return faces.Any(face => Round(face) is { Inward: true })
                 || (faces.Max(face => Math.Abs(slices.Growth(face))) > Slope / 2
-                    && faces.Any(a => faces.Any(b => slices.Opposite(a, b) && Math.Abs(slices.Growth(a) + slices.Growth(b)) > Slope)));
+                    && faces.Any(a => faces.Any(b => slices.Opposite(a, b) && (Math.Abs(slices.Growth(a) + slices.Growth(b)) > Slope || Leans(a, b)))));
         }
+
+        // The middle between two faces goes to one side by more than 1 for each 12 of the length.
+        // The two faces lean together, and the thickness stays nearly the same.
+        private bool Shifts(SolidSlices.Region region) => region.Faces.Any(a => region.Faces.Any(b => Leans(a, b) && Math.Abs(slices.Growth(a) + slices.Growth(b)) <= Slope));
+
+        private bool Leans(int a, int b) => slices.Opposite(a, b) && Math.Abs(slices.Growth(a) - slices.Growth(b)) > Slope;
 
         // A round whose line goes across the bar. Inward: the air is inside the round, as in an inner corner.
         private (SideCurve Curve, bool Inward)? Round(int face)
@@ -144,7 +154,9 @@ internal sealed record HeldArm(
             var (size, all) = (a.WidthMm + a.ThicknessMm, a.SecondMomentMm4 + a.SideMomentMm4);
             return Math.Abs(a.AreaMm2 - b.AreaMm2) <= Near * a.AreaMm2 && Math.Abs(a.HoleAreaMm2 - b.HoleAreaMm2) <= Near * a.AreaMm2
                 && Math.Abs(a.Centre.U - b.Centre.U) + Math.Abs(a.Centre.V - b.Centre.V) <= Near * size
-                && Math.Abs(a.SecondMomentMm4 - b.SecondMomentMm4) + Math.Abs(a.SideMomentMm4 - b.SideMomentMm4) + Math.Abs(a.MixedMomentMm4 - b.MixedMomentMm4) <= 1e-5 * all;
+                && Math.Abs(a.SecondMomentMm4 - b.SecondMomentMm4) + Math.Abs(a.SideMomentMm4 - b.SideMomentMm4) + Math.Abs(a.MixedMomentMm4 - b.MixedMomentMm4) <= 1e-5 * all
+                // A square that turns by 45 degrees keeps each of these numbers.
+                && a.Corners.All(corner => b.Away(corner) <= 2 * Near) && b.Corners.All(corner => a.Away(corner) <= 2 * Near);
         }
 
         // The held face is the end of the solid.
@@ -152,7 +164,7 @@ internal sealed record HeldArm(
         {
             var end = slices.Cut(regions[^1], station)!;
             var (least, most) = (new SectionPoint(end.Least.U - Near, end.Least.V - Near), new SectionPoint(end.Most.U + Near, end.Most.V + Near));
-            return slices.AreaOn(held, least, most) >= slices.AreaOn(regions[^1], station, least, most) * (1 - 1e-5) ? Bar(regions, station, 0, null, null, end) : (null, NotOnFace);
+            return slices.AreaOn(held, least, most) >= slices.AreaOn(regions[^1], station, least, most) * (1 - 1e-5) ? Bar(regions, station, 0, null, false, null, end) : (null, NotOnFace);
         }
 
         // The bar stops at a station. From there the cut must become two times as large within one thickness: this is the held end with its
@@ -161,7 +173,7 @@ internal sealed record HeldArm(
         {
             var bar = slices.Cut(regions[^1], station)!;
             var (place, limit) = (bar.Inside(), station - bar.ThicknessMm - (2 * Near));
-            var (last, smooth) = (regions[^1], true);
+            var (last, smooth, root) = (regions[^1], true, new List<SolidSlices.Region>());
             var lost = regions[^1].Faces.Any(face => Round(face) is { Inward: false }) ? Curved : Shoulder;
             for (var slab = last.Slab; ;)
             {
@@ -177,38 +189,43 @@ internal sealed record HeldArm(
                 if (!IsSame(above, below))
                 {
                     if (below.AreaMm2 >= 2 * bar.AreaMm2 * (1 - 1e-9))
-                        return Body(regions, station, at, bar, last, next, smooth ? Radius(regions[^1], last, at, below) : null);
+                        return Body(regions, station, at, bar, last, next, smooth ? Radius(regions[^1], root, at, below) : null);
                     smooth = false;
                 }
                 if (next.Faces.Any(face => slices.Growth(face) < Math.Min(0, regions[^1].Faces.Min(slices.Growth)) - 1e-9))
-                    return (null, HeldBar.Hole);
+                    return (null, Shifts(next) ? HeldBar.NotStraight : HeldBar.Hole);
 
                 // The solid can also grow with no step, as a cone. Then no law knows its corner.
                 if (slices.Stations[slab - 1] < limit)
                     return slices.Cut(next, limit) is { } wide && wide.AreaMm2 >= 2 * bar.AreaMm2 ? Body(regions, station, limit, bar, next, next, null) : (null, lost);
                 (last, slab) = (next, slab - 1);
+                root.Add(next);
             }
         }
 
         private static bool Holds(Section wide, Section narrow)
             => wide.AreaMm2 >= narrow.AreaMm2 * (1 - Near) && narrow.Corners.All(corner => wide.Away(corner) <= 2 * Near);
 
-        // The radius of the round corners between the bar and the body. Each side of the last cut before the body is a round that touches the bar, or
-        // it goes straight on along the body. Another side has a sharp corner.
-        private (double Least, double Most)? Radius(SolidSlices.Region bar, SolidSlices.Region last, double station, Section body)
+        // The radius of the round corners between the bar and the body. In the cuts of the root, from the bar to the body, each face is a face of the bar
+        // that goes on, or it is a good round. A good round touches a face of the bar, and it lies along the body where it ends. So nothing is in front
+        // of it, and each other form has a sharp corner somewhere. A face of the bar that goes on is also a face of the body.
+        private (double Least, double Most)? Radius(SolidSlices.Region bar, List<SolidSlices.Region> root, double station, Section body)
         {
-            var (least, most) = (double.MaxValue, 0.0);
-            foreach (var face in last.Faces)
+            FaceTag Tag(int face) => brep.Faces[face].Tag;
+            var rounds = new Dictionary<FaceTag, double>();
+            foreach (var face in root.SelectMany(region => region.Faces))
             {
-                if (Round(face) is { Inward: true } round && bar.Faces.Any(flat => Touches(flat, round.Curve)))
-                {
-                    var radius = round.Curve.Radius.ToDouble();
-                    (least, most) = (Math.Min(least, radius), Math.Max(most, radius));
-                }
-                else if (!slices.SidesOn(last, face, station).All(side => body.HasOnSide(side.From, side.To, 2 * Near)))
+                if (rounds.ContainsKey(Tag(face)) || bar.Faces.Any(flat => brep.Faces[flat].Plane == brep.Faces[face].Plane || (Tag(flat) == Tag(face) && curves.ContainsKey(Tag(face)))))
+                    continue;
+                if (Round(face) is not { Inward: true, Curve: var curve } || !bar.Faces.Any(flat => Touches(flat, curve))
+                    || Math.Abs(slices.Place(curve.Base, axis).S - station - curve.Radius.ToDouble()) > 2 * Near)
                     return null;
+                rounds.Add(Tag(face), curve.Radius.ToDouble());
             }
-            return most > 0 ? (least, most) : null;
+
+            return rounds.Count > 0 && root[^1].Faces.Where(face => !rounds.ContainsKey(Tag(face)))
+                    .All(face => slices.SidesOn(root[^1], face, station).All(side => body.HasOnSide(side.From, side.To, 2 * Near)))
+                ? (rounds.Values.Min(), rounds.Values.Max()) : null;
         }
 
         private bool Touches(int flat, SideCurve curve)
@@ -246,7 +263,7 @@ internal sealed record HeldArm(
             if (rooms.Count == 0)
                 return (null, ThinBody);
             var (under, over) = rooms[0];
-            var (least, most) = (Least(under), Most(over));
+            var (least, most, oneCorner) = (Least(under), Most(over), under == 0 || over == 0);
             var covered = slices.AreaOn(held, least, most) + (around ? slices.AreaOn(last, station, least, most) : 0);
             if (covered < (most.U - least.U) * (most.V - least.V) * (1 - 1e-5))
                 return (null, NotOnFace);
@@ -255,10 +272,10 @@ internal sealed record HeldArm(
                 under += more;
             for (var more = 1.0; more < 100 && Full(under, over + more); more *= 2)
                 over += more;
-            return Bar(regions, start, start - station, radius, new(thick * (1 + under + over), Math.Max(0, deep - _face), -deep), bar);
+            return Bar(regions, start, start - station, radius, oneCorner, new(thick * (1 + under + over), Math.Max(0, deep - _face), -deep), bar);
         }
 
-        private (HeldArm?, string?) Bar(List<SolidSlices.Region> regions, double start, double corners, (double, double)? radius, Block? block, Section held)
+        private (HeldArm?, string?) Bar(List<SolidSlices.Region> regions, double start, double corners, (double, double)? radius, bool oneCorner, Block? block, Section held)
         {
             var (area, volume, turn) = slices.Beyond(regions[^1]);
             var shown = slices.Cut(regions[^1], start, flat: true)!.AreaMm2;
@@ -293,7 +310,7 @@ internal sealed record HeldArm(
                     return (null, ThinBody);
             }
             var (at, end) = (force.ToDoubles(), slices.Way(start, held.Centre.U, held.Centre.V));
-            return (new HeldArm(length, corners, radius, block is not null, gives, turn + (volume * corners), sections, at, (at.X + end.X, at.Y + end.Y, at.Z + end.Z)), null);
+            return (new HeldArm(length, corners, radius, oneCorner, block is not null, gives, turn + (volume * corners), sections, at, (at.X + end.X, at.Y + end.Y, at.Z + end.Z)), null);
         }
     }
 }

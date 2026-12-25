@@ -100,3 +100,5 @@ A person touches a thin part and types a force, and the app says how far the par
 
 - 2026-12-25: opened on the branch `s4-1-bending`, from main at v0.673. The cuts, the search in the solid, the laws and the query.
 - 2026-12-25: the tool "Ça tient ?" in the window, its card, its texts and its pictures at the two sizes.
+- 2026-12-25: the review of another agent found three ways to a false "good": a bar that shifts to one side, a round that meets the body at an angle, and
+  a stiffness across the layers with no low side. They are corrected with their tests, and also the high, medium and low findings.

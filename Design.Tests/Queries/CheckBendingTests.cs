@@ -5,7 +5,9 @@ using Design.Contracts;
 using Design.Contracts.Sketch;
 using Design.Core;
 using Design.Core.Commands;
+using Design.Core.Features;
 using Design.Core.Queries;
+using Design.Kernel;
 using Design.Mechanics.Bars;
 using Design.Tests.Geometry;
 using Design.Tests.Governance;
@@ -51,10 +53,10 @@ public sealed class CheckBendingTests
 
     private static readonly Force Push = new(18, 44, 5, 1, 0, 0);
 
-    private static async Task Printed(PlantedObjects objects, Guid body, string? filling = "full")
+    private static async Task Printed(PlantedObjects objects, Guid body, string? filling = "full", string? text = null)
     {
         var sheets = (await objects.Asked<DataSheetsInfo>(new GetDataSheetsQuery())).Sheets;
-        var sheet = sheets.Count > 0 ? sheets[0].Sheet.Id : await objects.Made(new AddDataSheetCommand { Sheet = Pla }, "sheetId");
+        var sheet = sheets.Count > 0 ? sheets[0].Sheet.Id : await objects.Made(new AddDataSheetCommand { Sheet = text ?? Pla }, "sheetId");
         Assert.Equal(CommandStatus.Applied, (await objects.Session.Apply(new SetBodyMaterialCommand { BodyId = body, MaterialId = sheet, Filling = filling })).Status);
     }
 
@@ -77,11 +79,11 @@ public sealed class CheckBendingTests
         => await Check(objects, body, await Face(objects, body, x, y, z, 0, -1, 0), force);
 
     // The lid of box 1 with one of its two arms (docs/design/objects.md, section 3.2). The end of the lid holds it.
-    private static async Task<BendingInfo> LidArm(PlantedObjects objects, string? filling)
+    private static async Task<BendingInfo> LidArm(PlantedObjects objects, string? filling, double high = 1)
     {
         var lid = await objects.Cut(await objects.Block(1.6, 106.4, 1.765, 64.635, 32.4, 34.8), await objects.Block(0, 58.6, 7.365, 8.965, 30, 40), await objects.Bar(5.6, 58.6, 10.165, 30, 40));
         await Printed(objects, lid, filling);
-        return await Check(objects, lid, await Face(objects, lid, 106.4, 40, 33.6, 1, 0, 0), new(3.6, 1.765, 33.6, 0, 1, 0));
+        return await Check(objects, lid, await Face(objects, lid, 106.4, 40, 33.6, 1, 0, 0), new(3.6, 1.765, 33.6, 0, 1, 0, 0, high));
     }
 
     // S25 of docs/design/sheets/resistance.md: a tapered bar, a T, a tube and one arm of the lid of box 1. The answers come from the formulas.
@@ -118,7 +120,7 @@ public sealed class CheckBendingTests
     public async Task The_Arm_Of_The_Lid_Depends_On_Its_Corner_Or_On_Its_Filling()
     {
         using var objects = new PlantedObjects();
-        var full = await LidArm(objects, "full");
+        var full = await LidArm(objects, "full", 0.8);
         Assert.Equal((Token(Design.Values.Verdict.Depends), HeldBar.Corner), (full.Verdict, full.Decides));
         Assert.True(full.StrainHigh is null && full.BendHigh > full.BendLow);
         Assert.Equal((58.6, 4.565, 33.6), (Math.Round(full.Bar!.Held.X, 9), Math.Round(full.Bar.Held.Y, 9), Math.Round(full.Bar.Held.Z, 9)));
@@ -165,6 +167,116 @@ public sealed class CheckBendingTests
         Assert.Equal((Depends, HeldBar.Force), (strong.Verdict, strong.Decides));
         Assert.Equal(Good, (await Held(objects, clip, Push with { High = strong.GoodForce!.Value })).Verdict);
         Assert.Equal((NotVerified, true), ((await Held(objects, clip, Push with { High = 50 })).Verdict, (await Held(objects, clip, Push with { High = 50 })).GoodForce > 1));
+    }
+
+    // The clip with the outline of its bar from the foot at y = 14 to the free end, and back.
+    private static Task<Guid> ClipWith(PlantedObjects objects, params Corner[] bar)
+        => Outline(objects, 10, [(0, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), .. bar, new Corner(18, 14, (16, 14)), (16, 12), (0, 12)]);
+
+    // Each corner at the foot is a good round, or the word is never "good".
+    [NativeManifoldTheory]
+    [InlineData("round", null)]
+    [InlineData("one side of the body", null)]
+    [InlineData("round that meets the body at an angle", HeldBar.Corner)]
+    [InlineData("round that nearly lies on the body", HeldBar.Corner)]
+    [InlineData("chamfer in front of the round", HeldBar.Corner)]
+    [InlineData("one sharp corner", HeldBar.Corner)]
+    [InlineData("chamfer", HeldBar.Corner)]
+    [InlineData("body that is wider", HeldBar.Corner)]
+    [InlineData("small round", HeldBar.Corner)]
+    [InlineData("large round", HeldBar.Corner)]
+    public async Task Only_A_Good_Round_On_Each_Side_Gives_The_Word_Good(string shape, string? decides)
+    {
+        using var objects = new PlantedObjects();
+        // The arc of the radius 2 touches the bar, and its centre is above the body by less than its radius.
+        Task<Guid> Angle(double up)
+        {
+            var out1 = Math.Sqrt(4 - (up * up));
+            return Outline(objects, 10, (0, 0), (40, 0), (40, 12), new Corner(23 - out1, 12, (23, 12 + up)), (21, 12 + up), (21, 46), (18, 46), new Corner(18, 12 + up, (16, 12 + up)), (16 + out1, 12), (0, 12));
+        }
+        var body = shape switch
+        {
+            "round" => await Clip(objects),
+            "one side of the body" => await Outline(objects, 10, (18, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (21, 14), (21, 46), (18, 46)),
+            "round that meets the body at an angle" => await Angle(1),
+            "round that nearly lies on the body" => await Angle(1.99),
+            // The chamfer covers the top of the arc, from 45 degrees up.
+            "chamfer in front of the round" => await Outline(objects, 10, (0, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (23 - Math.Sqrt(2), 14 - Math.Sqrt(2)), (21, 14.5), (21, 46), (18, 46),
+                new Corner(18, 14, (16, 14)), (16, 12), (0, 12)),
+            "one sharp corner" => await Outline(objects, 10, (0, 0), (40, 0), (40, 12), new Corner(23, 12, (23, 14)), (21, 14), (21, 46), (18, 46), (18, 12), (0, 12)),
+            "chamfer" => await Outline(objects, 10, (0, 0), (40, 0), (40, 12), (23, 12), (21, 14), (21, 46), (18, 46), (18, 14), (16, 12), (0, 12)),
+            "body that is wider" => await objects.Joined(await Clip(objects), await objects.Block(0, 40, 0, 12, -10, 20)),
+            "small round" => await Clip(objects, radius: 1.6),
+            _ => await Clip(objects, radius: 2.9),
+        };
+        await Printed(objects, body);
+
+        var info = await Held(objects, body, Push, shape == "one side of the body" ? 30 : 5);
+
+        Assert.Empty(info.Reasons);
+        Assert.Equal((decides is null ? Good : Depends, decides), (info.Verdict, info.Decides));
+        Assert.Equal((1.625, 2.875, decides is null), (info.CornerFrom, info.CornerTo, info.StrainHigh is not null));
+
+        // With one corner only, the stretch there is larger (ADR-0803 item 7).
+        if (shape == "one side of the body")
+            Assert.Equal(1.4 / 1.3, info.StrainHigh!.Value / (await Clipped()).StrainHigh!.Value, 1e-6);
+        async Task<BendingInfo> Clipped()
+        {
+            var clip = await Clip(objects);
+            await Printed(objects, clip);
+            return await Held(objects, clip, Push);
+        }
+    }
+
+    // A value of the material that has no side for the calculation is never a "good".
+    [NativeManifoldTheory]
+    [InlineData("stiffnessAcross", "\"low\":\"1890\",")]
+    [InlineData("stiffnessAcross", "\"low\":\"1890\",\"value\":\"2060\",")]
+    [InlineData("stiffnessAcross", null)]
+    [InlineData("stiffnessBending", "\"low\":\"2360\",")]
+    [InlineData("stiffnessBending", ",\"high\":\"2910\"")]
+    [InlineData("density", ",\"high\":\"1240\"")]
+    [InlineData("sideContraction", ",\"high\":\"0.43\"")]
+    [InlineData("strainMany", null)]
+    public async Task A_Missing_Side_Of_A_Value_Is_Not_Verified(string key, string? part)
+    {
+        using var objects = new PlantedObjects();
+        var clip = await Clip(objects);
+        var lines = Pla.Split('\n').ToList();
+        var at = lines.FindIndex(line => line.Contains($"\"{key}\"", StringComparison.Ordinal) && line.Contains("\"condition\":\"full\"", StringComparison.Ordinal));
+        if (part is null)
+            lines.RemoveAt(at);
+        else
+        {
+            Assert.Contains(part, lines[at]);
+            lines[at] = lines[at].Replace(part, string.Empty, StringComparison.Ordinal);
+        }
+        await Printed(objects, clip, "full", string.Join('\n', lines));
+
+        var info = await Held(objects, clip, Push);
+
+        Assert.Equal((NotVerified, BendingWords.MissingValue), (info.Verdict, Assert.Single(info.Reasons)));
+    }
+
+    // The neck of an hourglass is between two of the 41 planes. The bar holds its exact cut, and the stretch is not below the formula there.
+    [NativeManifoldFact]
+    public async Task A_Neck_Between_Two_Planes_Is_Seen()
+    {
+        using var objects = new PlantedObjects();
+        // Each side goes in by 1 for each 14 and out again. The neck of 1.8 is 81.5625 from the force, which is 36.25 of the 40 steps of 2.25. So it is
+        // also between two places of the 81.
+        var glass = await ClipWith(objects, (21, 14), (21, 14.0375), (20.4, 22.4375), (21, 30.8375), (21, 106), (18, 106), (18, 30.8375), (18.6, 22.4375), (18, 14.0375));
+        await Printed(objects, glass);
+        var held = await Face(objects, glass, 5, 0, 5, 0, -1, 0);
+        var info = await Check(objects, glass, held, Push with { Y = 104, High = 0.1 });
+
+        // The formula at the neck, with the made sizes and the soft stiffness, and the factor of the corner.
+        var neck = 1.3 * 0.1 * (81.5625 + 2 + 0.435) * (1.925 / 2) / (1890 * 9.82 * 1.675 * 1.675 * 1.675 / 12);
+        Assert.Empty(info.Reasons);
+        Assert.True(info.StrainHigh >= neck, $"{info.StrainHigh} is below {neck}.");
+        var arm = await objects.Session.Read((document, _) => HeldArm.Find(MeasureTarget.SolidOf(SectionView.Live(document), glass).Solid!, KernelProjection.Curves(SectionView.Live(document), glass),
+            new FaceTag(held.FeatureId, held.Element, held.ItemId), Vector3R.FromDoubles(18, 104, 5), (1, 0, 0), false, CancellationToken.None).Arm!);
+        Assert.Equal(1.8, arm.Sections.SelectMany(group => group).Min(section => section.ThicknessMm), 1e-9);
     }
 
     // A solid that is turned has the same answer: no step of the search reads an axis of the drawing.
@@ -228,6 +340,13 @@ public sealed class CheckBendingTests
     [InlineData("rib", BendingWords.Shoulder)]
     [InlineData("arch", BendingWords.HeldElsewhere)]
     [InlineData("leaning", HeldBar.NotStraight)]
+    [InlineData("shift", HeldBar.NotStraight)]
+    [InlineData("small shift", HeldBar.NotStraight)]
+    [InlineData("zigzag", HeldBar.NotStraight)]
+    [InlineData("square that turns", BendingWords.Shoulder)]
+    [InlineData("hollow", HeldBar.Hole)]
+    [InlineData("hole at the foot", HeldBar.Hole)]
+    [InlineData("tooth", BendingWords.Shoulder)]
     [InlineData("other foot", BendingWords.ThinBody)]
     [InlineData("one side", BendingWords.NotOnFace)]
     [InlineData("two pieces", BendingWords.Pieces)]
@@ -255,6 +374,17 @@ public sealed class CheckBendingTests
             "rib" => (await With(true, 20.5, 22, 30, 31), Push),
             "arch" => (await objects.Joined(await With(true, 18, 40, 42, 46), await objects.Block(37, 40, 10, 46, 0, 10)), Push with { Y = 38 }),
             "leaning" => (await Outline(objects, 8, (0, 0), (40, 0), (40, 12), (23, 12), (33, 42), (30, 42), (20, 12), (0, 12)), new(26.67, 32, 4, 1, 0, 0)),
+            // The two sides go to one side together, so each cut stays 3 thick. The true part is thinner there.
+            "shift" => (await ClipWith(objects, (21, 14), (21, 30), (22.5, 31.5), (22.5, 46), (19.5, 46), (19.5, 31.5), (18, 30)), Push with { X = 19.5 }),
+            "small shift" => (await ClipWith(objects, (21, 14), (21, 30), (21.5, 35), (21.5, 46), (18.5, 46), (18.5, 35), (18, 30)), Push with { X = 18.5 }),
+            "zigzag" => (await ClipWith(objects, (21, 14), (21, 30), (22, 31), (21, 32), (22, 33), (21, 34), (21, 46), (18, 46), (18, 34), (19, 33), (18, 32), (19, 31), (18, 30)), Push),
+            // The same square, turned by 45 degrees around its middle: the area, the centre and the second moments stay.
+            "square that turns" => (await objects.Joined(await Outline(objects, 6, (0, 0), (42, 0), (42, 12), new Corner(28, 12, (28, 16)), (24, 16), (24, 17), (18, 17), new Corner(18, 16, (14, 16)), (14, 12), (0, 12)),
+                await objects.Moved(await Turned(objects, await objects.Profile(63, (18 / Math.Sqrt(18), 0), (0, 18 / Math.Sqrt(18)), (-18 / Math.Sqrt(18), 0), (0, -18 / Math.Sqrt(18)))), 21, 17, 3)),
+                new(24, 78, 3, 1, 0, 0)),
+            "hollow" => (await objects.Cut(await Clip(objects), await objects.Block(19, 20, 28, 32, 4, 6)), Push),
+            "hole at the foot" => (await objects.Cut(await Clip(objects), await objects.Bar(0.5, 19.5, 13, -1, 11)), Push),
+            "tooth" => (await ClipWith(objects, (21, 14), (21, 40), (23, 40), (21, 46), (18, 46)), Push),
             "other foot" => (await With(false, 10, 41, -1, 3), Push),
             "two pieces" => (await With(false, -1, 41, 1, 2), Push),
             "one side" => (await Clip(objects), Push),
@@ -266,7 +396,7 @@ public sealed class CheckBendingTests
 
         // The face beside the foot of the clip holds one of its two sides only.
         var info = shape == "one side" ? await Check(objects, body, await Face(objects, body, 5, 12, 5, 0, 1, 0), force)
-            : await Held(objects, body, force, shape == "weak body" ? 20 : 5, shape switch { "weak body" => -88, "shallow body" => 6.1, _ => 0 });
+            : await Held(objects, body, force, shape == "weak body" ? 20 : 5, shape switch { "weak body" => -88, "shallow body" => 6.1, _ => 0 }, shape == "square that turns" ? 3 : 5);
 
         Assert.Equal((NotVerified, null), (info.Verdict, info.Decides));
         Assert.Contains(reason, info.Reasons);

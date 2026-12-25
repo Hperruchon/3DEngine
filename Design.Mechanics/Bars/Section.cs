@@ -12,7 +12,7 @@ public sealed class Section
     private const double Same = 1e-9;
 
     // A wide flange does not carry on its whole width. For a flange of L/10, the bend is less than 1 % larger, and the stretch at the held end
-    // at most 6 % larger (the rule of Eurocode 3, part 1-5, for a bar with one held end gives 5.5 %).
+    // at most 6 % larger (the rule of Eurocode 3, part 1-5, for a bar with one held end gives 5.5 %). The two factors together give this 6 %.
     private const double FlangeBend = 1.01;
     private const double FlangeFibre = 1.05;
 

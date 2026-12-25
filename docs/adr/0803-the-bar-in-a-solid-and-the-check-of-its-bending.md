@@ -40,7 +40,7 @@ their own cases.
 
 1. **The query.** `CheckBending` gets a body, the face that is held, a point, a direction and a force from low to high in newtons. `middle` puts the
    force in the middle of the width of the bar, because a finger does not touch this place. It gives the word of `docs/design/registry.md`, section 11.1,
-   the bar that it found, the bend, the stretch of the fibres, its limit, what decides, and the largest force that is still "good". A force with no direction or with a low side above its high
+   the bar that it found, the bend, the stretch of the fibres, its limit, what decides, the largest force that is still "good", and the radius that the corners need. A force with no direction or with a low side above its high
    side gives `E-CHECK-FORCE-INVALID`. The sheet also has the fields `materialId` and `ends`. They do not exist: the body has its material
    (ADR-0604), and two held ends come with S4.2.
 2. **The cuts.** `SolidSlices` cuts the exact solid across the line from the held face to the force. The edges of the solid join the pieces of a cut, so
@@ -49,9 +49,12 @@ their own cases.
    the corners of item 4.
 3. **The way.** The search starts at the cut under the force, and it goes to the held face one station at a time. A station is each place where the
    solid has a vertex. So it sees each neck, hole and step, and not only 41 places. It refuses a curved bar, a bar that changes by more than 1 for
-   each 6 of its length, a hole, a second piece, and a bar that another wall also holds.
+   each 6 of its length, a hole, a second piece, and a bar that another wall also holds. The middle of the bar goes to one side by at most 1 for each 12
+   of its length. A part that shifts has cuts as thick as before, and its true thickness is smaller. At this limit, our calculation of a plane gives at
+   most 1.19 times the stretch at 0.1 mm from a kink, and the root has 1.3. A tooth stays "not verified", as the sheet says.
 4. **The held end.** The bar ends where its cut becomes two times as large within one thickness. The round corners there have one radius or two, and the
-   smallest one and the largest one go to the law. A corner of another form has no radius. A face that is itself the end of the bar shows no body that holds it.
+   smallest one and the largest one go to the law. A round is good only if it touches the bar and lies along the body where it ends. A corner of
+   another form has no radius, and then the word is at most "depends". A face that is itself the end of the bar shows no body that holds it.
    Then the word is at most "depends".
 5. **The body behind.** The laws of the sheet need a body two thicknesses deep. The app also needs a full block that goes one thickness past the
    bar on its two sides, or two past one side. The held face must cover the end of this block. The block between
@@ -65,6 +68,7 @@ their own cases.
    | Limit | Number |
    |---|---|
    | Width of a full bar | at most one half of the length. A wider one is a plate |
+   | Stretch at the root with one corner, because the other side of the bar goes straight on along the body | 1.4 times, and not 1.3. Our calculation gives 1.31 to 1.37 for a radius of half of the thickness |
    | Force beside the middle | at most 1/100 of the length. An open cut permits no such force |
    | Turn over of a tall thin bar | at most one third of the force of the formula |
    | Fold of a thin wall | stretch at most 0.3 (thickness / width)² |
@@ -74,13 +78,16 @@ their own cases.
    person measured. When the word is "depends", one value decides: the filling, if it is not known. Then the force, the stiffness, the held end, the corner or the
    length. A filling that is not known never gives "good" to a bar thicker than 2.4 mm.
 9. **The material.** The values come from the sheet of the body and from its filling (ADR-0604). The app does not know the direction of the layers,
-   so the lower of the two stiffnesses is the low side. A missing side gives "not verified" with the reason `missing-value`.
+   so the lower of the two stiffnesses is the low side. A missing side gives "not verified" with the reason `missing-value`. The sheet
+   of the PLA has no number across the layers for the condition `part`. There the calculation uses 893 MPa in each direction, as
+   `docs/design/registry.md`, section 12.1, says, until S8 decides it.
 10. **The tool in the window.** The ring of a body and the command line have "Ça tient ?" (`BendingTool`). A person types the force on the pad, touches
     the place that it pushes, and touches the face that holds the part. The force goes straight into the touched face, without its part along the bar,
     and in the middle of the width. The answer card (ADR-0601) says what to touch next, and then the answer.
     - A change of the document or of the force asks again. The card then says "Calcul…", so no old word stays.
     - The question ends with Escape, with the button of the card, with another selection, and when the part moves.
     - The calculation runs off the thread of the frame, one at a time (`BendingChecks`). Nothing goes into the log.
+    - When the answer says that a touched place is wrong, the next tap gives this place again.
     - An arrow and a line on the part show the force and the bar that the app found.
     - Each number on the card loses its last digits to the safe side. The ring drops this tool first when it has no room, and it turns on a phone.
 
@@ -95,7 +102,7 @@ their own cases.
 
 **Good:** a tap on a clip gives an answer with its reason, and the shape can be any solid.
 
-**Bad:** the answer is often "not verified". A bar with a hole, a bend, a step or a thin base waits for the row S8. The numbers of item 7 have no measure.
+**Bad:** the answer is often "not verified". A bar with a hole, a bend, a step, a tooth or a thin base waits for the row S8. The numbers of item 7 have no measure.
 
 **Next:** S4.2 adds the plates, the compression and two supports.
 

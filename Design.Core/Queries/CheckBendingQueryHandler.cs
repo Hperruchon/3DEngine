@@ -1,6 +1,7 @@
 using Design.Contracts;
 using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
+using Design.Contracts.Making;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
 using Design.Core.Commands;
@@ -51,6 +52,8 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             ["strainHigh"] = new("number", Unit: UnitKinds.Ratio),
             ["strainLimit"] = new("number", Unit: UnitKinds.Ratio),
             ["goodForce"] = new("number", Unit: UnitKinds.Force),
+            ["cornerFrom"] = new("number", Unit: UnitKinds.Length),
+            ["cornerTo"] = new("number", Unit: UnitKinds.Length),
             ["condition"] = new("string"),
             ["notCounted"] = new("array"),
         };
@@ -122,8 +125,12 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             : null;
         static DecimalText? Number(string? text) => text is null ? null : DecimalText.Read(text);
 
-        // The direction of the layers is not known, so the weaker direction gives the low stiffness (resistance.md, B5).
+        // The direction of the layers is not known, so the weaker direction gives the low stiffness (resistance.md, B5). A full print must have the
+        // number across the layers. For the condition "part" no study gives it, and the sheet uses its low side in each direction (registry.md, 12.1).
+        // A number that is there with no low side is a missing value.
         var (stiffness, across) = (Of("stiffnessBending", "MPa"), Of("stiffnessAcross", "MPa"));
+        if ((condition == MakingRecord.Full || values.Any(value => value.Key == "stiffnessAcross")) && across is not { Low: > 0, State: > ValueState.Unconfirmed })
+            return (null, BendingWords.MissingValue);
         if (stiffness is not null && across?.Low < stiffness.Low)
             stiffness = new(across.Low, stiffness.Value < across.Low ? null : stiffness.Value, stiffness.High, stiffness.State < across.State ? stiffness.State : across.State);
         var (many, breaks) = (Of("strainMany", "1"), Of("strainBreak", "1"));
@@ -143,8 +150,10 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
     {
         var force = Vector3R.FromDoubles(check.X, check.Y, check.Z);
         var (arm, noBar) = HeldArm.Find(solid, curves, held, force, (check.Dx, check.Dy, check.Dz), check.Middle, ct);
+        var corners = arm is null ? null : HeldBar.Corners(arm.Sections[^1][0].ThicknessMm);
         BendingInfo NotVerified(IReadOnlyList<string> reasons, BendingBar? bar, double? good = null)
-            => new(check.BodyId, Verdicts.Token(Verdict.NotVerified), null, reasons, bar, null, null, null, null, matter?.StretchLimit.Low, good, matter?.Condition, BendingWords.NotCounted);
+            => new(check.BodyId, Verdicts.Token(Verdict.NotVerified), null, reasons, bar, null, null, null, null, matter?.StretchLimit.Low, good,
+                corners?.From, corners?.To, matter?.Condition, BendingWords.NotCounted);
 
         if (arm is null)
             return NotVerified(reason is null ? [noBar!] : [reason, noBar!], null);
@@ -161,6 +170,7 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
             LengthMm = arm.LengthMm,
             CornersMm = arm.CornersMm,
             RadiusMm = arm.RadiusMm,
+            OneCorner = arm.OneCorner,
             HolderIsDrawn = arm.HolderIsDrawn,
             HolderBend = arm.HolderBend,
             CarriedMm4 = arm.CarriedMm4,
@@ -175,6 +185,6 @@ public sealed class CheckBendingQueryHandler : IQueryHandler, ISplitQueryHandler
         return answer.Limits.Count > 0
             ? NotVerified(answer.Limits, bar, good)
             : new(check.BodyId, Verdicts.Token(answer.Verdict), answer.Decides, [], bar, answer.BendMm.Low, answer.BendMm.High, answer.Stretch.Low, answer.Stretch.High,
-                matter.StretchLimit.Low, good, matter.Condition, BendingWords.NotCounted);
+                matter.StretchLimit.Low, good, corners?.From, corners?.To, matter.Condition, BendingWords.NotCounted);
     }
 }

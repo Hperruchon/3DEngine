@@ -147,6 +147,12 @@ public sealed class SectionTests
     [Fact]
     public void The_Made_Section_Holds_Each_Shape_In_The_Errors()
     {
+        // A flange does not carry on its whole width: 1 % more bend and 6 % more stretch. A full bar has no flange.
+        var (tee, full) = (Of(Tee(12, 2, 2, 8)), Of([(0, 0), (4, 0), (4, 3), (0, 3)]));
+        Assert.Equal((1.01, 1.0605, 1.0), (Math.Round(tee.SecondMomentMm4 / tee.Made(0, 0).SecondMomentMm4.Low!.Value, 9),
+            Math.Round(tee.Made(0, 0).FarthestFibreMm.High!.Value / tee.Made(0, 0).SecondMomentMm4.Low!.Value * tee.SecondMomentMm4 / tee.FarthestFibreMm, 9),
+            Math.Round(full.Made(0, 0).FarthestFibreMm.High!.Value / full.FarthestFibreMm, 9)));
+
         var random = new Random(41);
         for (var i = 0; i < 600; i++)
         {

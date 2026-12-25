@@ -40,7 +40,9 @@ public sealed record BendingBar(double Length, double Width, double Thickness, d
 
 // The answer. Verdict is a word of registry.md, section 11.1. Bend is in mm, for a short load, and Strain is a part of 1. A side that is not known
 // is null. Decides is the value that changes the word "depends". Reasons says why the word is "not-verified". NotCounted is the same for each
-// part. Bar is null when the solid gives no bar. GoodForce is the largest force, up to ForceHigh, that has the word "good", in N.
+// part. Bar is null when the solid gives no bar. GoodForce is the largest force, up to ForceHigh, that has the word "good", in N. CornerFrom and
+// CornerTo are the smallest and the largest radius, as drawn, that each corner at the held end can have for the word "good". They are null when
+// there is no bar, or when it is too thin for a round corner.
 public sealed record BendingInfo(
     Guid BodyId,
     string Verdict,
@@ -53,6 +55,8 @@ public sealed record BendingInfo(
     double? StrainHigh,
     double? StrainLimit,
     double? GoodForce,
+    double? CornerFrom,
+    double? CornerTo,
     string? Condition,
     IReadOnlyList<string> NotCounted);
 
@@ -65,7 +69,7 @@ public static class BendingWords
     public const string NoMaterial = "no-material", LowFilling = "low-filling";
 
     // Why the solid gives no bar.
-    public const string RoundFace = "round-face", OffPart = "off-part", AlongBar = "along-bar", NotOnFace = "not-on-face", Curved = "curved", Shoulder = "shoulder",
+    public const string RoundFace = "round-face", OffPart = "off-part", AlongBar = "along-bar", NotOnFace = "not-on-face", Curved = "curved", Shoulder = HeldBar.Shoulder,
         ThinBody = "thin-body", Pieces = "pieces", HeldElsewhere = "held-elsewhere", TooComplex = "too-complex";
 
     // The limits that are the same for each part.

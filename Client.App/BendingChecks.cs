@@ -20,6 +20,9 @@ internal sealed class BendingChecks
     private PickHit? _pushed, _held;
     private DatumReference? _face;
 
+    // The last answer says that one of the two places is wrong, so the next tap gives this place again.
+    private bool _pushAgain, _heldAgain;
+
     // The question of the last calculation, and its answer when it ended.
     private (object Session, int? Version, double ForceN, DatumReference Face)? _key;
     private Task<QueryResult<BendingInfo>>? _reading;
@@ -39,7 +42,7 @@ internal sealed class BendingChecks
         (_asked, _forceN) = ((body, place), forceN);
     }
 
-    public void End() => (_asked, _pushed, _held, _face, _key, _reading) = (null, null, null, null, null, null);
+    public void End() => (_asked, _pushed, _held, _face, _key, _reading, _pushAgain, _heldAgain) = (null, null, null, null, null, null, false, false);
 
     // True when the question takes the intent: a tap to select gives the tap. The key Escape gives null and ends the question.
     public bool Take(Intent intent, out SelectIntent? tap)
@@ -52,7 +55,7 @@ internal sealed class BendingChecks
             return true;
         }
 
-        return tap is not null && _asked is not null && _face is null;
+        return tap is not null && _asked is not null && (_face is null || _pushAgain || _heldAgain);
     }
 
     // One of the two places, or the text of the message for a tap that gives none.
@@ -61,12 +64,13 @@ internal sealed class BendingChecks
         ArgumentNullException.ThrowIfNull(faceAt);
         if (hit is not { } on || on.Id != _asked?.Body)
             return WindowTexts.Say("strength.other-part");
-        if (_pushed is null)
+        if (_pushed is null || _pushAgain)
             _pushed = on;
         else if (faceAt(on) is { } face)
             (_held, _face) = (on, face);
         else
             return WindowTexts.Say("strength.no-face");
+        (_key, _pushAgain, _heldAgain) = (null, false, false);
         return null;
     }
 
@@ -90,6 +94,8 @@ internal sealed class BendingChecks
         if (pieces.AnswerCard.Body != body.Id)
             pieces.AnswerCard.Toggle(body.Id);
         var answer = Read(session, version, body.Id);
+        var reason = BendingCard.First(answer?.Result);
+        (_pushAgain, _heldAgain) = (reason is BendingWords.OffPart or BendingWords.AlongBar, reason is BendingWords.RoundFace or BendingWords.NotOnFace);
         Card = BendingCard.Of(body, _pushed is not null, _face is not null, _forceN, answer, pieces.Texts);
         pieces.AnswerCard.Show(Card, part);
         pieces.BendingTool.Show(body.Id, _forceN, MarksOf(answer?.Result?.Bar, camera, width, height));

@@ -29,6 +29,7 @@ public sealed class HeldBarTests
         LengthMm = length,
         CornersMm = 0,
         RadiusMm = null,
+        OneCorner = false,
         HolderIsDrawn = true,
         HolderBend = 0,
         CarriedMm4 = 0,
@@ -99,10 +100,36 @@ public sealed class HeldBarTests
         // The bars of the person need no margin.
         Assert.Equal(Verdict.Good, (Good(most * 1.19) with { CarriedMm4 = 0, StiffnessMPa = Range(1890, 2910, ValueState.Measured) }).Answer().Verdict);
 
-        // It breaks only when each side says it.
-        var breaks = Breaks * 2910 * (10.18 * 3.125 * 3.125 / 6) / (30 - 0.26);
-        var refused = Good() with { CarriedMm4 = 0, LengthMm = 30, ForceN = Range(breaks * 1.01, breaks * 1.02, ValueState.Typed) };
-        Assert.Contains(refused.Answer().Verdict, new[] { Verdict.Refused, Verdict.NotVerified });
+        // It breaks only when each side says it: the smallest stretch is above the limit. This plastic breaks early, so the bend is still small. The low
+        // side also counts that a bent bar has a shorter arm.
+        var breaks = 0.006 * 2910 * (10.18 * 3.125 * 3.125 * 3.125 / 12 / 1.4375) / (30 - 0.26);
+        Verdict Breaking(double part) => (Good() with { CarriedMm4 = 0, StretchLimit = Range(0.003, 0.006), ForceN = Range(breaks * part, breaks * part, ValueState.Typed) }).Answer().Verdict;
+        Assert.Equal((Verdict.Refused, Verdict.Depends), (Breaking(1.04), Breaking(0.995)));
+    }
+
+    // Our plane calculation gives up to 1.37 for a bar with one corner (ADR-0803 item 7). The radius of the card is the one that the person draws.
+    [Fact]
+    public void One_Corner_Has_A_Larger_Factor_And_Each_Thickness_Has_Its_Radius()
+    {
+        Assert.Equal(1.4 / 1.3, (Good() with { OneCorner = true }).Answer().Stretch.High!.Value / Good().Answer().Stretch.High!.Value, 1e-12);
+
+        foreach (var (thick, from, to) in new[] { (3, 1.625, 2.875), (2, 1.125, 1.875), (6.5, 3.4, 6.32) })
+        {
+            Assert.Equal((from, to), HeldBar.Corners(thick)!.Value);
+            Verdict With(double radius) => (Good(0.2) with { LengthMm = 60, Sections = [[Rectangle(10, thick)], [Rectangle(10, thick)]], RadiusMm = (radius, radius) }).Answer().Verdict;
+            Assert.Equal([Verdict.Good, Verdict.Good, Verdict.Depends, Verdict.Depends], new[] { from, to, from - 0.01, to + 0.01 }.Select(With));
+        }
+        Assert.Null(HeldBar.Corners(0.4));
+    }
+
+    // One third of the force that turns a tall thin bar over: 4.013 (E I_side G J)^0.5 / L^2, with the numbers of a bar of 1 x 20 and 100 long.
+    [Fact]
+    public void A_Tall_Thin_Bar_Stops_At_One_Third_Of_The_Force_That_Turns_It_Over()
+    {
+        const double Turn = 20.0 * 20 * 20 * 20 / (40 * ((8000 + 20) / 12.0));
+        var most = 4.013 * 1890 * Math.Sqrt(20 / 12.0 * Turn / (2 * 1.43)) / (100.435 * 100.435) / 3;
+        Assert.DoesNotContain(HeldBar.Sideways, Bar(0, most * 0.999, 100, [Rectangle(1, 20)]).Answer().Limits);
+        Assert.Contains(HeldBar.Sideways, Bar(0, most * 1.001, 100, [Rectangle(1, 20)]).Answer().Limits);
     }
 
     [Fact]

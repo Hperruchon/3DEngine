@@ -47,15 +47,23 @@ internal static class BendingCard
         if (refused)
             return With(texts.Get("strength.refused"), force);
         if (info.Verdict == Verdicts.Token(Verdict.Depends))
-            return With(texts.Get(Decides(info.Decides)), force);
-        return With(texts.Get("strength.not-verified"), With(texts.Get(Why(BendingWords.Reasons.FirstOrDefault(info.Reasons.Contains))), name));
+        {
+            // The radius is the one that the person draws. A very thin part has no such radius.
+            var corners = info is { CornerFrom: { } from, CornerTo: { } to } && Math.Ceiling(from * 100) <= Math.Floor(to * 100) ? (Up(from, 2), Down(to, 2)) : default((string From, string To)?);
+            return info.Decides != HeldBar.Corner ? With(texts.Get(Decides(info.Decides)), force)
+                : corners is { } round ? With(texts.Get("strength.depends-corner"), round.From, round.To) : texts.Get("strength.depends-corner-thin");
+        }
+
+        return With(texts.Get("strength.not-verified"), With(texts.Get(Why(First(info))), name));
     }
 
-    internal static string Decides(string? decides) => decides switch
+    // The reason that the card says, or null for another word.
+    internal static string? First(BendingInfo? info) => info is null ? null : BendingWords.Reasons.FirstOrDefault(info.Reasons.Contains);
+
+    private static string Decides(string? decides) => decides switch
     {
         HeldBar.Filling => "strength.depends-filling",
         HeldBar.Holder => "strength.depends-holder",
-        HeldBar.Corner => "strength.depends-corner",
         HeldBar.Length => "strength.depends-length",
         _ => "strength.depends-material",
     };

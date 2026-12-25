@@ -89,12 +89,13 @@ public sealed class BendingToolTests
 
         public string Label => BendingTool.Label(Ui.Pieces.Texts);
 
-        public static async Task<Screen> Open(uint width, uint height, bool phone)
+        // Lean: the side that a finger pushes leans by this at the free end.
+        public static async Task<Screen> Open(uint width, uint height, bool phone, double lean = 0)
         {
             var screen = new Screen(width, height, phone);
             var sketch = await screen.Made(new CreateSketchCommand { DatumId = Datums.XZ.Id }, "sketchId");
             Task<Guid> Point(double x, double y) => screen.Made(new AddSketchPointCommand { SketchId = sketch, X = x, Y = y }, "pointId");
-            (double X, double Y)[] corners = [(0, 0), (40, 0), (40, 12), (23, 12), (21, 14), (21, 46), (18, 46), (18, 14), (16, 12), (0, 12)];
+            (double X, double Y)[] corners = [(0, 0), (40, 0), (40, 12), (23, 12), (21, 14), (21, 46), (18 + lean, 46), (18, 14), (16, 12), (0, 12)];
             var points = new Guid[corners.Length];
             for (var i = 0; i < points.Length; i++)
                 points[i] = await Point(corners[i].X, corners[i].Y);
@@ -394,6 +395,28 @@ public sealed class BendingToolTests
         Ended();
     }
 
+    // A face that cannot hold the part gives its reason, and the next tap gives another face. A side that leans takes a push straight across the bar.
+    [Fact]
+    public async Task A_Wrong_Face_Is_Touched_Again()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+        using var screen = await Screen.Open(1440, 900, false, lean: 0.8);
+        await screen.Print("full");
+        screen.Bending.Ask(screen.Clip, 0.5, screen.Scene.Place);
+        screen.Frame();
+        Assert.True(screen.Tap(18.7, -5, 42));
+        Assert.True(screen.Tap(8, -5, 12));
+        await screen.Wait();
+        Assert.StartsWith("Pas vérifié. Cette face ne tient pas toute la partie mince.", screen.Card.Sentence);
+
+        screen.Look(-65, -35);
+        Assert.True(screen.Tap(30, -5, 0));
+        await screen.Wait();
+        Assert.StartsWith("Ça dépend des coins à son pied. Arrondis-les tous, avec un rayon de 1,63 à 2,87 mm.", screen.Card.Sentence);
+        Assert.Equal(2, screen.Bending.Computed);
+        Assert.False(screen.Tap(30, -5, 0));
+    }
+
     // Each reason of the query has its own sentence in the two languages, and no number of a card is better than the answer.
     [Fact]
     public void Each_Reason_Has_Its_Sentence_And_Each_Number_Goes_To_The_Safe_Side()
@@ -405,7 +428,7 @@ public sealed class BendingToolTests
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
         var texts = WindowTexts.Of(CultureInfo.CurrentUICulture);
         AnswerCard.Answer Of(BendingInfo info) => BendingCard.Of(new LiveBody(info.BodyId, "Box", "Clip", true), true, true, 3, new(string.Empty, 0, info, [], null, 0), texts);
-        var known = new BendingInfo(Guid.NewGuid(), Good, null, [], null, 0.1212, 0.1287, 0.001, 0.0037811, 0.0046599, 3, null, []);
+        var known = new BendingInfo(Guid.NewGuid(), Good, null, [], null, 0.1212, 0.1287, 0.001, 0.0037811, 0.0046599, 3, 1.625, 2.875, null, []);
         var card = Of(known);
         Assert.Equal("Bon. À 3 N, elle plie sans s’abîmer\u00A0: 0,379\u00A0% pour 0,465\u00A0% au plus.", card.Sentence);
         Assert.Equal("Plie de 0,12 à 0,13 mm, pour une charge courte.", card.Rows[0].Text);
@@ -413,6 +436,9 @@ public sealed class BendingToolTests
 
         foreach (var (force, text) in new[] { (1.8999, "1,8"), (0.02399, "0,023"), (2.0, "2"), (0.5, "0,5") })
             Assert.Contains($"Sûr jusqu’à {text} N, pour une charge courte.", Of(known with { Verdict = Verdicts.Token(Verdict.Refused), GoodForce = force }).Rows.Select(row => row.Text));
+        var corner = known with { Verdict = Verdicts.Token(Verdict.Depends), Decides = Design.Mechanics.Bars.HeldBar.Corner };
+        Assert.Equal("Ça dépend des coins à son pied. Arrondis-les tous, avec un rayon de 1,63 à 2,87 mm.", Of(corner).Sentence);
+        Assert.Equal("Ça dépend des coins à son pied, et elle est trop fine pour un bon arrondi.", Of(corner with { CornerFrom = null, CornerTo = null }).Sentence);
         var refused = Of(known with { Verdict = Verdicts.Token(Verdict.Refused) });
         Assert.Equal("Refusé. À 3 N, elle casse.", refused.Sentence);
         Assert.True(refused.Rows[0].Fails);

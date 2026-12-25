@@ -14,7 +14,7 @@ public sealed record HeldBar
 {
     // The limits, and the values that can decide.
     public const string TooLarge = "too-large", Short = "short", Wide = "wide", Hole = "hole", NotStraight = "not-straight", Beside = "beside",
-        Askew = "askew", LargeBend = "large-bend", Sideways = "sideways", ThinWall = "thin-wall";
+        Askew = "askew", Shoulder = "shoulder", LargeBend = "large-bend", Sideways = "sideways", ThinWall = "thin-wall";
     public const string Holder = "holder", Corner = "corner", Filling = "filling", Length = "length", Force = "force", Stiffness = "stiffness",
         Thickness = "thickness";
 
@@ -46,6 +46,9 @@ public sealed record HeldBar
     // The smallest and the largest radius of the corners. Null when a corner is sharp or has a shape with no law.
     public required (double Least, double Most)? RadiusMm { get; init; }
 
+    // True when one side of the bar goes straight on along the body, so only the other side has a corner.
+    public required bool OneCorner { get; init; }
+
     // False when the held face is the end of the bar, so the drawing does not show what holds it.
     public required bool HolderIsDrawn { get; init; }
 
@@ -67,6 +70,25 @@ public sealed record HeldBar
     public required LowHigh StretchLimit { get; init; }
 
     public required bool FillingIsKnown { get; init; }
+
+    // The sheet gives 1.3 for a bar between two corners. With one corner, our plane calculation gives 1.31 to 1.37 for a radius of half of the
+    // thickness, so the factor is 1.4 (choice).
+    private double CornerMost => OneCorner ? 1.4 : 1.3;
+
+    // The smallest and the largest radius that a person can draw at the held end, so that the made one is between half of the thickness and the
+    // thickness. Null for a bar that is too thin for one.
+    public static (double From, double To)? Corners(double thicknessMm)
+    {
+        var (from, to, before) = (default(double?), default(double?), 0.0);
+        foreach (var (upTo, error) in Errors)
+        {
+            var (low, high) = (thicknessMm / 2 + error, Math.Min(thicknessMm - error, upTo));
+            from ??= low <= upTo ? low : null;
+            to = high > before ? high : to;
+            before = upTo;
+        }
+        return from <= to ? (from.Value, to.Value) : null;
+    }
 
     private static double Error(double sizeMm) => Errors.First(error => sizeMm <= error.UpTo * (1 + Bar.OnTheLimit)).Error;
 
@@ -101,14 +123,14 @@ public sealed record HeldBar
         {
             // The made sizes are past a limit of the law, and the drawn sizes are not.
             var load = made.Max(section => force.Times(length).Times(length).DividedBy(StiffnessMPa).DividedBy(section.SecondMomentMm4).High ?? double.MaxValue);
-            limits.Add(made.Any(section => !(length.Low >= 6 * section.FarthestFibreMm.High)) ? Short : load > 0.4 ? LargeBend : NotStraight);
+            limits.Add(made.Any(section => !(length.Low >= 6 * section.FarthestFibreMm.High)) ? Short : load > 0.4 ? LargeBend : Shoulder);
         }
         else
             limits.AddRange(Folds(all, force, length, plain));
         if (limits.Count > 0)
             return new(Bar.NotKnown, Bar.NotKnown, Verdict.NotVerified, null, limits);
 
-        var stretch = new LowHigh(plain.Low, null, corner.High is { } factor ? plain.Times(LowHigh.Exact(factor)).High : null, plain.State);
+        var stretch = new LowHigh(plain.Low, null, corner.High is { } factor ? plain.Times(LowHigh.Exact(Math.Max(factor, CornerMost))).High : null, plain.State);
         var (verdict, decides) = Word(all, stretch, plain, corner.High is null);
         return new(bend.BendingMm.Plus(bend.ShearMm).Times(new(1, null, 1 + HolderBend, ValueState.Chosen)), stretch, verdict, decides, limits);
     }
@@ -213,7 +235,7 @@ public sealed record HeldBar
         var hollow = !FillingIsKnown && all.Any(section => Math.Min(section.WidthMm, section.ThicknessMm) > ClosedThicknessMm + 1e-6);
 
         // If a round corner would not be enough, the force or the material decides.
-        var numbers = cornerIsNotKnown ? Bar.Word(new(plain.Low, null, plain.Times(LowHigh.Exact(1.3)).High, plain.State), limit) : word;
+        var numbers = cornerIsNotKnown ? Bar.Word(new(plain.Low, null, plain.Times(LowHigh.Exact(CornerMost)).High, plain.State), limit) : word;
         if (numbers != Verdict.Good)
         {
             // The filling comes first, because the person can name it. Then the wider range of the force and of the material decides.
