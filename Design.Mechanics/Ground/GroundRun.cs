@@ -7,7 +7,7 @@ namespace Design.Mechanics.Ground;
 public static class GroundRun
 {
     // The first run has steps of 1 ms or less, and each next run has two times more steps. The last one has steps of 1/8 of the first ones.
-    private const double FirstStep = 0.001;
+    private const double LongestStep = 0.001;
     private const int MostTimes = 8;
 
     // The first run has at least this count of steps in the shortest time in which an order or a floor changes.
@@ -30,7 +30,7 @@ public static class GroundRun
         if (!(duration > 0 && double.IsFinite(duration) && shortest > 0) || !margins.All(margin => margin >= 0))
             throw new ArgumentException("A motion takes more than 0 s, and a margin is 0 or more.");
 
-        var first = (long)Math.Ceiling(duration / Math.Min(FirstStep, shortest / StepsInShortest) * (1 - 1e-12));
+        var first = (long)Math.Ceiling(duration / Math.Min(LongestStep, shortest / StepsInShortest) * (1 - 1e-12));
         double[]? before = null;
         var changes = Array.Empty<double>();
         for (var times = 1; ; times *= 2)

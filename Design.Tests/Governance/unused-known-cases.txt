@@ -235,6 +235,7 @@ Design.Mechanics.Motors.TimedLimit : used by row S3.6
 Design.Mechanics.Motors.Transmission : used by row S3.6
 Design.Mechanics.SymmetricSolver : used by row S3.6
 Design.Mechanics.UnitQuaternion.About(Design.Mechanics.Vector3D, double) : used by row S3.6
+Design.Mechanics.UnitQuaternion.Turned(Design.Mechanics.Vector3D, double) : used by row S7.12
 Design.Mechanics.Vector3D.Unit() : used by row S3.6
 Design.Values.SineCosine : used by row B5.6
 Design.Values.LowHigh.RootAbove(double) : used by row B5.6

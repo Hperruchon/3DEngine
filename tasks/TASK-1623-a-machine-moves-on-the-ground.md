@@ -1,7 +1,7 @@
 ---
 id: 1623
 title: A machine moves on the ground, with contact and a free base
-status: Active
+status: Done
 phase: S7.2
 opened: 2026-12-25
 depends-on: [1621]
@@ -68,12 +68,12 @@ verified".
 
 ## Acceptance criteria
 
-- [ ] GND-01, 02, 07, 11, 32 and 34 have each answer, and GND-09 too. The long ones run in `eng/long-cases`.
-- [ ] A second way explains the motion of a robot that falls: the momentum of its parts changes by its weight and the pushes of the floor only.
-- [ ] A free machine in the air keeps its momentum and its energy, and the errors become four times smaller with half the step.
-- [ ] A run that did not settle, an unknown number, a landing and an error of the energy give no number.
-- [ ] One fixed hash holds the bits.
-- [ ] Each planted error of the list below makes a test fail. The two rules with no test of their own are named.
+- [x] GND-01, 02, 07, 11, 32 and 34 have each answer, and GND-09 too. The long ones run in `eng/long-cases`.
+- [x] A second way explains the motion of a robot that falls: the momentum of its parts changes by its weight and the pushes of the floor only.
+- [x] A free machine in the air keeps its momentum and its energy, and the errors become four times smaller with half the step.
+- [x] A run that did not settle, an unknown number, a landing and an error of the energy give no number.
+- [x] One fixed hash holds the bits.
+- [x] Each planted error of the list below makes a test fail. The two rules with no test of their own are named.
 
 ## Progress
 
@@ -93,11 +93,20 @@ verified".
   limit of the energy.
 - Limit: a free body that turns fast can touch the floor by less than 0.1 mm with no landing (3 of 175 random bodies). Section 6.4 of the sheet says it.
 
+- 2026-12-25: the whole list, 40 planted errors, ran again on the last code. Each one makes a test fail. Only the fixed hash sees one of them, the open gap
+  that a closed contact may still use.
+- 2026-12-25: rebased on v0.702, then on v0.706. The lists and the ledger entry are written, and the row is marked as done.
+- 2026-12-25: the quick check found two gates. `UnitQuaternion.Turned` has its line for S7.12, and a constant has another name than the type `FirstStep`.
+- 2026-12-25: E295 is open in `LinkedParts.cs`: an inertia that no body can have is accepted. This task tried its correction and took it out. The check refuses
+  the bodies of 43 tests of the motion and the motors, and a fixed hash must then change. The last review gives E295 to S3.6, before the first query.
+
 ## Outcome
-Status: Active
+Status: Done
+
+The ledger entry of S7.2 in `docs/CURRENT-STATE.md` (v0.707) holds the result.
 
 ## Method
 Mechanical: the cases, the lists, the roadmap, the ledger.
 Judgement:  the friction acts on the speed at the end of the step, so its error is in proportion to the step. A floor that moves gives its speed at the end too.
 Weakest:    a landing gives no bounce, so a run with a landing has no number before S7.9.
-Self-review: the diff was read before the review.
+Self-review: the diff was read before the review. Another agent looked two times and found three high, one medium and one low finding. Each one is corrected.

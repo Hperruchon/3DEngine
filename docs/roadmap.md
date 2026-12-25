@@ -46,6 +46,7 @@ v0.681 left the same day: `git show c22b41cf:docs/roadmap.md`. The number of a r
 - B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.703, TASK-0672, ADR-0308.
 - B2.7 — The window has five spaces, one bar of tools and "Plus", and Back closes one thing at a time. v0.705, TASK-0672, ADR-0308.
 - S8.0 — The expected answers of the strength of a whole part exist before their code. v0.706, TASK-0812.
+- S7.2 — A machine moves on the ground: contact, friction and a free base in one step. v0.707, TASK-1623.
 
 ## Track 0 — Foundations
 
@@ -465,7 +466,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | Phase | Content | Milestone |
 |---|---|---|
 | S7.0 | Cases as data with DAT-113, and the ADR of the method. Folder `Design.Tests/Mechanics/Cases/Ground/`, no new test project. The program for the long cases of all blocks starts here. Done at v0.679 (TASK-0808). | 14 |
-| S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. | 14 |
+| S7.2 | Step with contact, free base. One quaternion step, which S11.7 uses again. Done at v0.707 (TASK-1623). | 14 |
 | S7.3 | Shapes on the floor. | 14 |
 | S7.4 | Does it stand? Friction needed. | 14 |
 | S7.5 | Saved data: floor, contact shape. A pair of surfaces is a data sheet. | 14 |
