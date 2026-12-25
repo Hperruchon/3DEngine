@@ -68,6 +68,24 @@ public sealed class BadObjectsTests
         Assert.Equal((word, thickness), (wall.Outcome, Math.Round(Assert.Single(info.Walls).Thickness!.Value, 9)));
     }
 
+    // Finding E292 (P0.504): two parallel faces at 0.01 or less are nearer than the length value of the app. The check left this wall out and said
+    // "pass". A plate has no other thin place, and the second body is a box whose wall is as thin as the plate.
+    [NativeManifoldTheory]
+    [InlineData(0.005, false, LimitCheck.Undecided)]
+    [InlineData(0.0099, true, LimitCheck.Undecided)]
+    [InlineData(0.0101, true, LimitCheck.Fail)]
+    public async Task A_Wall_Of_A_Hundredth_Does_Not_Pass(double thickness, bool box, string word)
+    {
+        using var objects = new PlantedObjects();
+        var body = await objects.Block(0, 20, 0, 20, 0, box ? 20 : thickness);
+        if (box)
+            await objects.Cut(body, await objects.Block(thickness, 15, 5, 15, 5, 21));
+
+        var (wall, _, _) = await objects.Measures();
+
+        Assert.Equal(word, wall.Outcome);
+    }
+
     // Item 2.2: the search of the pinched places has its own limit, so it takes nothing from the search of the walls. Above its limit the wall is still
     // measured, and the answer is not complete.
     [NativeManifoldFact]

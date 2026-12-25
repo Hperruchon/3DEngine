@@ -24,6 +24,7 @@ writes:
     - Design.Core/Queries/DrawnPieces.cs
     - Design.Core/Queries/RoundGap.cs
     - Design.Tests/Fits/NoFunctionTests.cs
+    - Design.Tests/Queries/PlantedFaults/BadObjectsTests.cs
     - docs/adr/0253-the-rule-of-a-gap-in-the-pair-check.md
     - docs/adr/0299-the-check-of-a-gap-and-what-is-a-wall.md
     - docs/adr/0303-the-parts-with-no-function.md
@@ -61,6 +62,7 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
 
 - E290: one function, `GapLimit`, compares the gap of a pair with its limit. `CheckInterference` and `CheckWallsAndGaps` call it.
 - E282: a gap on its limit passes in `CheckInterference`, as in the walls.
+- E292: a test holds that a wall of 0.01 mm or less does not pass. The row B1.5 corrected the code.
 - E283: an excluded body has no gap check, and a function that names it does not count in `CheckFits`.
 
 ## Scope (out)
@@ -93,6 +95,7 @@ The word of a gap limit holds for the true shapes, and two checks give the same 
   case that we tried, a flat end touches the edge, and the rule of the corner gives the same distance.
 - 2026-12-25: merged origin/main at v0.691 with row B1.5. ADR-0401 now names its two amendments, `docs/limits.md` keeps the new lines of B1.5 and drops
   the old line of E290, and the test floor is 3203 and 38.
+- 2026-12-25: a test with three cases for E292. The row B1.5 made the word "undecided".
 
 ## Outcome
 Status: Active
