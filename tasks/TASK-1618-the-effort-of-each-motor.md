@@ -73,3 +73,5 @@ motor a wanted motion needs.
 - 2026-12-25: the tree, the effort, the forces, the four cases and the judge exist. Left: the planted errors, the review, the lists, the checks.
 - 2026-12-25: the review found 1 high, 2 medium and 5 low findings, and no false number in the tree. A gate failed on a citation. At the end of a motion,
   the friction had the sign of a start. Corrected. Left: the second look, the planted errors, the lists, the checks.
+- 2026-12-25: the second look found 2 low findings. Two points in one part were refused, because a turn rounds their inertia to a little less than 0. The
+  two are corrected. Of 86 planted faults, 85 made a test fail. A test of a constant speed now sees the last one. Left: the lists, the checks.

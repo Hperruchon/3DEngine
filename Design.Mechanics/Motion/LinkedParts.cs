@@ -50,7 +50,7 @@ public sealed class LinkedParts
         bool Exists(int part) => part >= 0 && part < parts.Count;
         if (!Exists(held) || joints.Any(joint => !Exists(joint.Parent) || !Exists(joint.Child)))
             throw new ArgumentException("A joint or the holder names a part that is not in the list.");
-        if (!parts.All(part => part.Mass is { Mass: >= 0, Inertia: { XX: >= 0, YY: >= 0, ZZ: >= 0 } }))
+        if (!parts.All(part => HasMass(part.Mass)))
             throw new ArgumentException("A mass or an inertia is negative or is not a number.", nameof(parts));
 
         var reached = new HashSet<int> { held };
@@ -72,6 +72,14 @@ public sealed class LinkedParts
             throw new ArgumentException("No joint links a part to the held part.", nameof(joints));
         if (order.Count != joints.Count)
             throw new ArgumentException("The joints make a loop.", nameof(joints));
+    }
+
+    // A mass and an inertia of 0 or more. Two points in one part have no inertia about their line, and a turn can round this 0 to a little less.
+    private static bool HasMass(BodyMass body)
+    {
+        var (xx, yy, zz) = (body.Inertia.XX, body.Inertia.YY, body.Inertia.ZZ);
+        var least = (xx + yy + zz) * -1e-12;
+        return body.Mass >= 0 && xx >= least && yy >= least && zz >= least;
     }
 
     // Where each part is and how it moves, one motion for each joint. The held part does not move.

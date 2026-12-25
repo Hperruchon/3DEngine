@@ -276,6 +276,13 @@ public class LinkedPartsTests
             foreach (var mass in new BodyMass[]
                 { new(wrong, default, default), new(1, default, new(wrong, 1, 1, 0, 0, 0)), new(1, default, new(1, wrong, 1, 0, 0, 0)), new(1, default, new(1, 1, wrong, 0, 0, 0)) })
                 Assert.Contains("mass", Refused([Base, new(mass, ValueState.Typed)], 0, Joint(0, 1)));
+
+        // Two points of 0.05 kg on the axis z. A turn and the turn back can leave a little less than 0 about their line.
+        var points = new BodyMass(0.05, default, default) + new BodyMass(0.05, new(0, 0, 0.1), default);
+        var random = new Random(53);
+        BodyMass[] turned = [.. Enumerable.Range(0, 20).Select(_ => FrameOf(random).Frame.Turn).Select(turn => points.MovedBy(turn, default).MovedBy(turn.Inverse(), default))];
+        Assert.Contains(turned, mass => mass.Inertia.ZZ < 0);
+        Assert.All(turned, mass => new LinkedParts([Base, new(mass, ValueState.Typed)], [Joint(0, 1)], 0, At(0), Down));
     }
 
     [Fact]
@@ -322,6 +329,7 @@ public class LinkedPartsTests
         Assert.Equal(10 + 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 3, 4)));
         Assert.Equal(10 + 0.5 * 4 - 2, motor.NeededEffort(10, new(1, -3, 4)));
         Assert.Equal(10 - 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 3, -4)));
+        Assert.Equal((10 + 2, 10 - 2), (motor.NeededEffort(10, new(1, 3, 0)), motor.NeededEffort(10, new(1, -3, 0))));
         // A start or an end: the friction makes the effort larger, upwards and downwards.
         Assert.Equal(10 + 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 0, 4)));
         Assert.Equal(10 - 0.5 * 4 + 2, motor.NeededEffort(10, new(1, 0, -4)));
