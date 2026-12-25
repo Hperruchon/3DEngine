@@ -135,7 +135,8 @@ apart, is not found. When the two bodies share a thin layer along the way, the p
   The app does not know the direction of the layers of a print, so it uses the lower stiffness.
 - A pivot keeps no full turn. Stops typed as 350 and 370 degrees read as -10 and 10, so a free place of a spring typed as 5 is taken as 5, with no word. The
   answer can then be "good" with a wrong spring. Type the stops and the free place in the same turn (ADR-0809 item 5).
-- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 and S8.2) gives movements and the forces of the supports only, and no program uses it. It takes
+- The calculation of a whole part (`Design.Mechanics/Solid/`, S8.1 to S8.3) gives movements, their error and the forces of the supports only, and no program uses it. The error comes from three
+  grids (ADR-0404). It is an estimate and not a proof, and no outside program checked it. The calculation takes
   straight bricks, and no slanted or round side, thus an axis has no answer yet. It refuses bricks that touch at an edge only, a force or a support on points or
   lines, a part that can still slide on its table, and a very thin part: a bar that bends has no number at a length of 150 times its side. No stress is
   read beside a support. No phone and no emulator ran it.

@@ -69,6 +69,7 @@ Out: the error of a stress and the rule of 20 % (S8.6), the choice of the first 
 - 2026-12-25: opened.
 - 2026-12-25: a judge on 4260 random plane parts and on random solid parts compared the rule of the sheet with others before the first commit. ADR-0404 gives the rule.
 - 2026-12-25: five planted faults. Three passed at first: the arithmetic of the error had no direct test. It has one now, and each of the five fails.
+- 2026-12-25: documents written. The review of ADR-0404 and of the code starts.
 
 ## Outcome
 
