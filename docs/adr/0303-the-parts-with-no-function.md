@@ -51,16 +51,25 @@ two bodies hold together. They do not say that the contact is correct.
    A body with a fault and a limit of the work give "not verified" too. An excluded body has no line.
 2. **One line for all the contacts.** It has a list. Each contact has its two bodies, its gap, one of its points, and the text `faces`
    that `AddFit` takes with the function `rest`. The action "Poser" is one proposal with one `AddFit` for each text. No text exists
-   for a contact on an edge or a point, on a round face, or on a face that two bodies have. The contact then says why, and it stays "not verified".
-3. **Two bodies that have a function and touch in another place** are in the same list for this place. An edge or a point on a known contact is the
-   same contact. Two round faces on the axis of a good hole and its shaft do not count when that test proves a gap above 0.01 mm. An
-   overlap in another place has a line "refused" when no line of the two bodies shows it. When no hole and shaft
-   of the two bodies have a function, a round face at most 0.01 mm from the other body, plus the depth of its facets, now stops the word "good".
+   for a contact on an edge or a point, on a round face, or on a face that two bodies have. The contact then says why, and it stays "not verified". A contact with a
+   gap above 0.000001 mm also has a text. Its function `rest` then says "refused, too wide", because `rest` needs a gap of 0.
+3. **Two bodies that have a function and touch in another place** are in the same list for this place. An overlap in another place has a line
+   "refused" when no line of the two bodies shows it. A place is not another contact in three cases only:
+   1. Its point on each body is on the two faces of a known contact: a function, or two faces that touch over an area. The limit is 0.000004 mm, and
+      the depth of an overlap of this function more. A slope that starts at the edge of a known contact is the same contact when its
+      nearest place is on it. This is true for this piece of the slope only.
+   2. It is near a hole and its shaft, and the difference of the two distances from the axis is more than 0.01 mm. A point between the facets of
+      a clean wall, a cylinder or a cone and the true circle has the distance of this circle.
+   3. It is between the two walls of a function of a hole and its shaft.
+
+   The true surface of a round face that turns outward can touch where its facets do not. The search adds the depth of the facets. When it finds
+   such a place, and the two bodies have a "good" line, they get one more line, "round face near the other body".
 4. **A joint, a group and an intended contact change nothing here.** A function is the only record that says why two bodies touch.
 5. **The rule of a gap in `CheckInterference` (amends ADR-0253 items 2 and 3).** Each pair has one item. A fault fails. Each other pair
    that touches or overlaps is undecided, also when it is intended or in a joint.
 6. **The work.** The pieces of a body are read one time for all its pairs. The boxes come first, so a far pair reads nothing. An overlap uses the exact
-   solids. The distance and the places use doubles, whose rounding is far below 0.000001 mm. A distance at a limit gives a line.
+   solids. The distance and the places use doubles. The corners of a small piece can become one point as doubles, so a piece with no area has no
+   inside, and its edges give its distance. The error is then at most 0.000001 mm. A distance at a limit gives a line.
 
 ## Alternatives considered
 
@@ -72,7 +81,8 @@ two bodies hold together. They do not say that the contact is correct.
 
 ## Consequences
 
-**Good:** a forgotten function is visible. A whole answer "good" now says that no two bodies touch or are near with no function.
+**Good:** a forgotten function is visible. A whole answer "good" now says that no two bodies touch with no function, and that two bodies
+that are near have one.
 
 **Bad:** a contact on an edge or on a round face can have no function `rest`, so the answer of such a project stays "not verified". Two bodies that
 have a function and are near in another place, and do not touch there, have no line. `CheckInterference` keeps the exact search of the gap,

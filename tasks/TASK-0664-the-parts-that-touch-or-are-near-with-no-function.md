@@ -20,6 +20,7 @@ writes:
     - Design.Core/Queries/CheckInterferenceQuery.cs
     - Design.Core/Queries/CheckInterferenceQueryHandler.cs
     - Design.Core/Queries/FlatGap.cs
+    - Design.Core/Queries/RoundGap.cs
     - Design.Values/FitTable.cs
     - Design.Tests/Assembly/BookcaseScenarioTests.cs
     - Design.Tests/Fits/CheckFitsTests.cs
@@ -85,4 +86,6 @@ The cases were written before the code, and no case changed.
 
 ## Progress
 
-- 2026-12-25: opened on the branch `b1-4-poser`, from main at v0.668.
+- 2026-12-25: opened on the branch `b1-4-poser`, from main at v0.668. The code, the tests and ADR-0303.
+- 2026-12-25: the review found three ways to a false good word: a flat head on the sharp rim of its hole, a collar whose true edge touches, and a slope
+  that touches alone on a part of its length. Each one has its correction and its test. The search in doubles now knows a piece with no area.

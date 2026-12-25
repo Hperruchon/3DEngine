@@ -7,11 +7,19 @@ namespace Design.Core.Queries;
 // when the gap there is at most the global length value of 0.01 mm.
 internal static class ContactPlaces
 {
-    // Two faces whose contact is known, because they have a function. Extra is how far the drawn faces can be from their contact: the depth
-    // of an overlap of this function, or the depth of the facets of a round face.
+    // Two faces whose contact is known, because they have a function. Extra is the depth of an overlap of this function, or of the facets when
+    // this function has no gap.
     internal sealed record Known(FaceTag A, FaceTag B, double Extra);
 
-    // One place: its gap and one of its points. A and B are the two faces that touch over an area. They are null for an edge or a point.
+    // What the caller knows of the two bodies. Own gives the two round faces of a function. Depth gives how far the true surface of a round face can be out of
+    // its facets. Explains says that two points are near only because of the facets of a hole and its shaft.
+    internal sealed record Facts(IReadOnlyList<Known> Known, IReadOnlySet<(FaceTag A, FaceTag B)> Own, Func<FaceTag, FaceTag, double> Depth, Func<FlatGap.Point, FlatGap.Point, bool> Explains)
+    {
+        public static Facts None { get; } = new([], new HashSet<(FaceTag A, FaceTag B)>(), (_, _) => 0, (_, _) => false);
+    }
+
+    // One place: its gap and one of its points. A and B are the two faces that touch over an area. They are null for an edge or a point. A gap above
+    // the length value is a place where the true surface of a round face can touch, and the drawing does not.
     internal sealed record Place(double Gap, FlatGap.Point At, FaceTag? A, FaceTag? B);
 
     // The rounding of a double is far below this length.
@@ -22,12 +30,11 @@ internal static class ContactPlaces
 
     // One place for each pair of faces that touch over an area, then at most one place for an edge or a point that is on no known contact.
     // Null when the work passed its limit.
-    public static List<Place>? Of(DrawnPieces a, DrawnPieces b, IReadOnlyList<Known> known, NearestPoints.WorkCount work, CancellationToken ct)
+    public static List<Place>? Of(DrawnPieces a, DrawnPieces b, Facts facts, NearestPoints.WorkCount work, CancellationToken ct)
     {
-        var named = new Dictionary<(FaceTag, FaceTag), double>();
-        foreach (var pair in known)
-            named[(pair.A, pair.B)] = Math.Max(pair.Extra, named.GetValueOrDefault((pair.A, pair.B)));
-        if (DrawnPieces.Near(a, b, LengthTolerance.Length, (p, q) => named.ContainsKey((p, q)), work, ct) is not { } near)
+        var known = facts.Known.ToList();
+        var skip = known.Select(pair => (pair.A, pair.B)).Concat(facts.Own).ToHashSet();
+        if (DrawnPieces.Near(a, b, LengthTolerance.Length, facts.Depth, (p, q) => skip.Contains((p, q)), work, ct) is not { } near)
             return null;
 
         var places = new Dictionary<(FaceTag, FaceTag), Place>();
@@ -50,27 +57,29 @@ internal static class ContactPlaces
 
         // The edge of a face that rests on another face touches it too, and a face that starts at this edge with a small angle does so. This is
         // the same contact, so it counts only when its nearest place is on no contact of two faces. The faces with an angle come first, because
-        // the next face can start at their other edge.
-        foreach (var pair in places.Keys)
-            named.Add(pair, 0);
+        // the next face can start at their other edge. Only the two pieces of such a place are a known contact, and not their whole faces.
+        known.AddRange(places.Keys.Select(pair => new Known(pair.Item1, pair.Item2, 0)));
+        var leaning = new List<(FlatGap.Face P, FlatGap.Face Q)>();
+        bool Covered((FlatGap.Point A, FlatGap.Point B) at)
+            => known.Any(pair => a.Holds(pair.A, at.A, (4 * Rounding) + pair.Extra) && b.Holds(pair.B, at.B, (4 * Rounding) + pair.Extra))
+                || leaning.Any(pair => DrawnPieces.FromPiece(at.A, pair.P).Distance <= 4 * Rounding && DrawnPieces.FromPiece(at.B, pair.Q).Distance <= 4 * Rounding)
+                || facts.Explains(at.A, at.B);
+
         Place? edge = null;
         foreach (var (p, q, area, pair) in rest.OrderByDescending(item => item.Area).ThenBy(item => item.Pair.Distance))
         {
             ct.ThrowIfCancellationRequested();
-            if (named.ContainsKey((p.Tag, q.Tag)))
+            if (places.ContainsKey((p.Tag, q.Tag)) || (edge is not null && !area))
                 continue;
-            var least = pair.Distance + (4 * Rounding);
-            if (Ends(p, q, pair).All(point => named.Any(face => a.Holds(face.Key.Item1, point, least + face.Value) && b.Holds(face.Key.Item2, point, least + face.Value))))
+            if (Ends(p, q, pair).All(Covered))
             {
                 if (area)
-                    named.Add((p.Tag, q.Tag), 0);
-                continue;
+                    leaning.Add((p, q));
             }
-
-            if (area)
+            else if (area)
                 Add(new Place(pair.Distance, pair.At, p.Tag, q.Tag));
             else
-                edge ??= new Place(pair.Distance, pair.At, null, null);
+                edge = new Place(pair.Distance, pair.At, null, null);
         }
 
         return [.. places.Values, .. edge is null ? Array.Empty<Place>() : [edge]];
@@ -89,8 +98,8 @@ internal static class ContactPlaces
         return Math.Max(Math.Abs(gap.Low), Math.Abs(gap.High)) <= LengthTolerance.Length ? (Math.Max(0, gap.Low), Math.Max(0, gap.High)) : null;
     }
 
-    // The points that hold the nearest place of two convex pieces. This place is convex, so its ends and its middle are enough.
-    private static List<FlatGap.Point> Ends(FlatGap.Face p, FlatGap.Face q, DrawnPieces.Pair pair)
+    // The points of the two pieces at the ends of their nearest place. This place is convex, so its ends and its middle are enough.
+    private static List<(FlatGap.Point A, FlatGap.Point B)> Ends(FlatGap.Face p, FlatGap.Face q, DrawnPieces.Pair pair)
     {
         var distance = pair.Distance + Least;
         var ends = new List<FlatGap.Point> { pair.At };
@@ -108,7 +117,7 @@ internal static class ContactPlaces
         }
 
         ends.Add(new FlatGap.Point(ends.Average(point => point.X), ends.Average(point => point.Y), ends.Average(point => point.Z)));
-        return ends;
+        return [.. ends.Select(point => (DrawnPieces.FromPiece(point, p).At, DrawnPieces.FromPiece(point, q).At))];
     }
 
     // The part of an edge that is over a piece and at most a distance from its plane, from 0 to 1, or null.

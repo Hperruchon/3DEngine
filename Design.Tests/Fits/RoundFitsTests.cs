@@ -14,7 +14,7 @@ namespace Design.Tests.Fits;
 public sealed class RoundFitsTests
 {
     // The name of the only round face of a body with a radius, from the measured distance of its corners from the z axis or from (x, y).
-    private static async Task<string> Round(PlantedObjects objects, Guid body, string? element = null)
+    internal static async Task<string> Round(PlantedObjects objects, Guid body, string? element = null)
         => Name(Assert.Single((await objects.Asked<FacesInfo>(new GetFacesQuery { BodyId = body })).Faces, face => face.Normal is null && (element is null || face.Reference.Element == element)).Reference);
 
     // The block of the cases, with a hole on the z axis.

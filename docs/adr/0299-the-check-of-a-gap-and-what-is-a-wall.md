@@ -70,8 +70,7 @@ between two flanks at 90 degrees, for a thin wall. So a good box failed.
 6. **What must also be true for "good".** Three tests of the two bodies:
    1. They overlap in no place out of the layer between two faces of a function that are in each other, over their common area. That layer is
       the fault of that function only.
-   2. No round face that turns outward can be nearer than what decides: the largest side gap, or the minimum of `never-touch`, and
-      at least 0.01 mm when no hole of the two bodies has a function (ADR-0303 item 3). Its facets
+   2. No round face that turns outward can be nearer than what decides: the largest side gap, or the minimum of `never-touch`. Its facets
       are inside its true surface, so the test adds 0.0025 of the radius, and 0.035 for a ball. The design says which face is round, because a cut
       can leave one flat facet.
    3. No other place in the direction of the function has a smaller gap. A place with its own function counts too, because it also stops the
@@ -117,4 +116,4 @@ the pin has room. A part that a step puts inside the true circle of a hole stops
 - 2026-12-25 · TASK-0660 · Written.
 - 2026-12-25 · TASK-0661 · Item 8 is new: the gap of a hole and its shaft. Its point 7 changes the test of item 6.2.
 - 2026-12-25 · TASK-0663 · `GetWallRange` asks the rule of item 2 too (ADR-0302). No change of a decision.
-- 2026-12-25 · TASK-0664 · Amended by ADR-0303: item 7, and item 6.2 for `rest`.
+- 2026-12-25 · TASK-0664 · Amended by ADR-0303: item 7.

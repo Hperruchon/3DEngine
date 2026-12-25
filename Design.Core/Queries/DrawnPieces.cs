@@ -2,12 +2,15 @@ using Design.Kernel;
 
 namespace Design.Core.Queries;
 
-// ADR-0303 item 4 (row B1.4, TASK-0664): the pieces of a body as doubles, for the smallest distance of two bodies and for the places where they
+// ADR-0303 item 6 (row B1.4, TASK-0664): the pieces of a body as doubles, for the smallest distance of two bodies and for the places where they
 // touch. Each step uses + - * / and Math.Sqrt on doubles, whose rounding is far below the 0.000001 mm of a limit. The exact search of
 // NearestPoints gives the same distance, and it needs 50 times longer for a plate with ten holes. The caller tests an overlap with the exact
 // solids before.
 internal sealed class DrawnPieces
 {
+    // A piece below two times this area, in mm2, has no inside. Each point of it is at most 0.000001 mm from its edges.
+    private const double NoArea = 1e-12;
+
     private readonly NearestPoints.Tree _tree;
     private readonly FlatGap.Face?[] _faces;
     private readonly KernelSolid _solid;
@@ -46,13 +49,14 @@ internal sealed class DrawnPieces
         }, work, ct) ? best : null;
     }
 
-    // The pairs of pieces that are at most a distance apart, or null when the work passed its limit.
-    public static List<(int A, int B, Pair Pair)>? Near(DrawnPieces a, DrawnPieces b, double distance, Func<FaceTag, FaceTag, bool> skip, NearestPoints.WorkCount work, CancellationToken ct)
+    // The pairs of pieces that are at most a distance apart, and the depth of the facets of their two faces more, or null when the work passed its limit.
+    public static List<(int A, int B, Pair Pair)>? Near(DrawnPieces a, DrawnPieces b, double distance, Func<FaceTag, FaceTag, double> depth, Func<FaceTag, FaceTag, bool> skip, NearestPoints.WorkCount work, CancellationToken ct)
     {
         var found = new List<(int A, int B, Pair Pair)>();
-        return Walk(a, b, () => distance, skip, (i, j) =>
+        var most = distance + (from p in a._named from q in b._named select depth(p.Key, q.Key)).Max();
+        return Walk(a, b, () => most, skip, (i, j) =>
         {
-            if (Between(a.Face(i), b.Face(j)) is var pair && pair.Distance <= distance)
+            if (Between(a.Face(i), b.Face(j)) is var pair && pair.Distance <= distance + depth(a._solid.Polygons[i].Tag, b._solid.Polygons[j].Tag))
                 found.Add((i, j, pair));
         }, work, ct) ? found : null;
     }
@@ -157,19 +161,26 @@ internal sealed class DrawnPieces
         return best;
     }
 
-    // The distance of a point from a convex piece.
+    // The distance of a point from a convex piece, and the point of the piece at it.
     internal static Pair FromPiece(FlatGap.Point point, FlatGap.Face face)
     {
         var points = face.Pieces[0];
         if (Over(point, face))
-            return new Pair(Math.Abs(face.Normal.Dot(point.Less(points[0]))), point);
-        return new Pair(Enumerable.Range(0, points.Count).Min(i => Length(point.Less(Part(points[i], points[(i + 1) % points.Count], Foot(point, points[i], points[(i + 1) % points.Count]))))), point);
+            return face.Normal.Dot(point.Less(points[0])) is var height ? new Pair(Math.Abs(height), Along(point, face.Normal, -height)) : default;
+        return Enumerable.Range(0, points.Count).Select(i => Part(points[i], points[(i + 1) % points.Count], Foot(point, points[i], points[(i + 1) % points.Count])))
+            .Select(at => new Pair(Length(point.Less(at)), at)).MinBy(pair => pair.Distance);
     }
 
-    // True when a point is over the inside of a piece, or over its edge. The vertices turn counter-clockwise about the normal.
+    // True when a point is over the inside of a piece, or over its edge. The vertices turn counter-clockwise about the normal. The corners of a
+    // piece can become one point or one line as doubles. Such a piece has no inside, and its edges give each distance.
     private static bool Over(FlatGap.Point point, FlatGap.Face face)
     {
         var points = face.Pieces[0];
+        var area = 0.0;
+        for (var i = 1; i + 1 < points.Count; i++)
+            area += face.Normal.Dot(points[i].Less(points[0]).Cross(points[i + 1].Less(points[0])));
+        if (!(area > NoArea))
+            return false;
         for (var i = 0; i < points.Count; i++)
         {
             if (Inward(face, i).Dot(point.Less(points[i])) < 0)

@@ -1,4 +1,5 @@
 using Design.Core.Drawing;
+using Design.Core.Exact;
 using Design.Kernel;
 using Design.Values;
 
@@ -224,6 +225,24 @@ internal sealed class RoundGap
             || (Shaft.Radius > Hole.Radius && new Wall(Shaft, Hole).Has(part.Low, part.High) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Shaft.Radius)));
     }
 
+    // True when the drawn bodies are near at two points, and their true distance is more than a contact, or they are the two faces of this function.
+    // Two points are at least as far as the difference of their distances from the axis. A point between the facets of a round face and its true
+    // circle is on this circle.
+    public bool Explains(FlatGap.Point onHole, FlatGap.Point onShaft)
+    {
+        var ((atHole, holeHeight), (atShaft, shaftHeight)) = (Hole.View.Seen(onHole), Hole.View.Seen(onShaft));
+        var (hole, shaft) = (RoundFace.Length(atHole, Hole.Centre), RoundFace.Length(atShaft, Hole.Centre));
+        bool In(Wall wall, double radius) => wall.Has(holeHeight, holeHeight) && hole >= wall.Face.Facet - FitTable.OnLimit && hole <= radius + FitTable.OnLimit;
+        var pins = _shaft.Pins.Where(pin => pin.Has(shaftHeight, shaftHeight)).Select(pin => (pin.Face, Radius: pin.Face.Seen(Hole.View, shaftHeight)!.Value.Radius))
+            .Where(pin => shaft >= (pin.Radius * pin.Face.Facet / pin.Face.Radius) - FitTable.OnLimit && shaft <= pin.Radius + FitTable.OnLimit).ToList();
+        var trueHole = _hole.Walls.Where(wall => In(wall, wall.Face.Radius)).Select(wall => wall.Face.Radius).Append(hole).Max();
+        return trueHole - pins.Select(pin => pin.Radius).Append(shaft).Max() > LengthTolerance.Length
+            || (pins.Any(pin => pin.Face.Tag == Shaft.Tag) && _hole.Walls.Any(wall => wall.Face.Tag == Hole.Tag && In(wall, Math.Max(Hole.Radius, Shaft.Radius))));
+    }
+
+    // True when a solid is the body of the hole.
+    public bool IsHole(KernelSolid solid) => ReferenceEquals(solid, _hole.Solid);
+
     // True when, away from the axis, another place of the two bodies has a smaller gap than a length, or when this is not proved. With
     // "anywhere" each two places count, in each direction: two points are at least as far as the difference of their distances from the axis.
     public bool Nearer(double length, bool anywhere, NearestPoints.WorkCount work, CancellationToken ct)
@@ -316,6 +335,8 @@ internal sealed class RoundGap
                     Coaxial.Add(group.Key, face);
                     if (face is { Hole: true, Curve.Kind: SideCurveKind.Cylinder } && face.IsWhole())
                         Walls.Add(new Wall(face, axis));
+                    if (!face.Hole)
+                        Pins.Add(new Wall(face, axis));
                 }
 
                 var flat = curve is null && !MeasureTarget.IsCurved(solid, group.Key);
@@ -333,6 +354,9 @@ internal sealed class RoundGap
         public Dictionary<FaceTag, RoundFace> Coaxial { get; } = [];
 
         public List<Wall> Walls { get; } = [];
+
+        // The cylinders and the cones on the axis that turn outward, with the heights of their pieces.
+        public List<Wall> Pins { get; } = [];
 
         public IReadOnlyList<Part> Parts { get; }
 

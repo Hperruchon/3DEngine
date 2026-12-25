@@ -9,6 +9,7 @@ using Design.Tests.Geometry;
 using Design.Tests.Queries.PlantedFaults;
 using Design.Values;
 using static Design.Tests.Fits.CheckFitsTests;
+using static Design.Tests.Fits.RoundFitsTests;
 
 namespace Design.Tests.Fits;
 
@@ -345,6 +346,105 @@ public sealed class NoFunctionTests
         Assert.True(known is null || exact == known, $"{exact}");
     }
 
+    // Finding A of the review: the flat head of the pin rests on the sharp rim of the hole of a cone. Its gap away from the axis is good.
+    [NativeManifoldFact]
+    public async Task A_Head_On_The_Sharp_Rim_Of_Its_Hole_Is_A_Contact()
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(10.04, 0, 0, -20, 20);
+        var wall = await Round(objects, tool);
+        await objects.Cut(await objects.Made(new CreateConeCommand { Radius = 25, Height = 8 }), tool);
+        var pin = await objects.Bar(10, 0, 0, -10, 10);
+        var side = await Round(objects, pin);
+
+        // The cone goes from -4 to 4, and its radius is 5.02 at 4 - (8 x 5.02 / 25).
+        var top = 4 - (8 * 5.02 / 25);
+        await objects.Joined(pin, await objects.Block(-12, 12, -12, 12, top, 12));
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        var info = await Check(objects);
+
+        Assert.Equal(("good", FitReason.Contact, "not-verified"), (info.Lines[0].Verdict, info.Lines[1].Reason, info.Verdict));
+    }
+
+    // Finding B of the review: the true collar of 200 is above the edge of a post, 99.95 from the axis. Its facet is not, because it is 0.12 inside
+    // the circle there. The same collar 1 above the post, and a post out of the true circle, are good.
+    [NativeManifoldTheory]
+    [InlineData(99.83, 10, false)]
+    [InlineData(99.83, 9.995, false)]
+    [InlineData(99.83, 9, true)]
+    [InlineData(100.4, 10, true)]
+    public async Task A_Collar_Touches_With_Its_True_Edge(double from, double top, bool good)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(30, 0, 0, -10, 5);
+        var wall = await Round(objects, tool);
+        var block = await objects.Cut(await objects.Block(-20, 20, -20, 20, -10, 5), tool);
+        await objects.Joined(block, await objects.Block(16, 110, 4.85, 4.95, -10, -5), await objects.Block(from, 110, 4.85, 4.95, -10, top));
+        var pin = await objects.Bar(29.97, 0, 0, -15, 11);
+        var side = await Round(objects, pin);
+        await objects.Joined(pin, await objects.Bar(200, 0, 0, 10, 20));
+        await Fit(objects, FitRecord.TurnFine, side, wall);
+
+        var info = await Check(objects);
+
+        Assert.True(info.Verdict == (good ? "good" : "not-verified"), string.Join("; ", info.Lines));
+        Assert.True(good || info.Lines[1].Reason == FitReason.RoundFaceNear, info.Lines[^1].Reason);
+    }
+
+    // Finding C of the review: a slope starts at the edge of the known contact on one half of its length. On the other half it touches alone.
+    [NativeManifoldTheory]
+    [InlineData(-1, 8)]
+    [InlineData(12, 21)]
+    public async Task A_Slope_That_Touches_Alone_Is_Another_Contact(double from, double to)
+    {
+        using var objects = new PlantedObjects();
+        var table = await objects.Block(-50, 50, -10, 0, 0, 20);
+        var foot = await objects.Profile(20, (0, 0), (10, 0), (11, 0.009), (11, 5), (0, 5));
+        foot = await objects.Cut(foot, await objects.Block(9, 12, -1, 6, 8, 12), await objects.Block(-1, 10, -1, 1, from, to));
+        await Fit(objects, FitRecord.Rest, await Face(objects, foot, 'y', -1, 0, 0.0001), await Face(objects, table, 'y', 1, 0));
+
+        Assert.Equal("not-verified", (await Check(objects)).Verdict);
+    }
+
+    // The collar of 200 is on a pin of 199.9, and its true edge is above a post. The circle of the pin says nothing of the collar.
+    // The second collar is 0.005 smaller than the hole and 5 above it, so the circle of the pin decides in the hole. The third shaft ends in the
+    // plane of the end of its hole. These two are good.
+    [NativeManifoldTheory]
+    [InlineData(200.3, 199.9, 200, 99.845, false)]
+    [InlineData(200.01, 199.9, 200, 120, true)]
+    [InlineData(200.3, 199.98, 199.98, 120, true)]
+    public async Task The_True_Circle_At_The_Height_Of_A_Point_Decides(double hole, double shaft, double collar, double post, bool good)
+    {
+        using var objects = new PlantedObjects();
+        var tool = await objects.Bar(hole, 0, 0, -10, 5);
+        var wall = await Round(objects, tool);
+        var block = await objects.Cut(await objects.Block(-110, 125, -110, 110, -10, 5), tool);
+        await objects.Joined(block, await objects.Block(post, 125, 4.85, 4.95, 4, 10));
+        var pin = await objects.Bar(shaft, 0, 0, -10, 10);
+        var side = await Round(objects, pin);
+        if (collar > shaft)
+            await objects.Joined(pin, await objects.Bar(collar, 0, 0, 10, 20));
+        await Fit(objects, FitRecord.NeverTouch, 0.01, null, side, wall);
+
+        var info = await Check(objects);
+
+        Assert.True(info.Verdict == (good ? "good" : "not-verified"), string.Join("; ", info.Lines));
+    }
+
+    // Finding D of the review: a piece whose corners are one point as doubles has no inside.
+    [Fact]
+    public void A_Piece_With_No_Area_Has_No_Inside()
+    {
+        FlatGap.Face Piece(params (double X, double Y, double Z)[] points)
+            => new(new FaceTag(Guid.NewGuid(), "+z", null), new FlatGap.Point(0, 0, 1), [[.. points.Select(p => new FlatGap.Point(p.X, p.Y, p.Z))]]);
+        var other = Piece((-5, -5, 1), (5, -5, 1), (5, 5, 1), (-5, 5, 1));
+
+        Assert.Equal(Math.Sqrt(26), DrawnPieces.Between(Piece((10, 0, 0), (10, 0, 0), (10, 0, 0)), other).Distance, 1e-12);
+        Assert.Equal(Math.Sqrt(26), DrawnPieces.Between(Piece((10, 0, 0), (12, 0, 0), (11, 0, 0)), other).Distance, 1e-12);
+        Assert.Equal(1, DrawnPieces.Between(Piece((3, 0, 0), (3, 0, 0), (3, 0, 0)), other).Distance, 1e-12);
+    }
+
     // A search that passes its limit gives no distance and no list, so the line says "work limit".
     [NativeManifoldFact]
     public void A_Search_That_Passes_Its_Limit_Gives_Nothing()
@@ -354,7 +454,7 @@ public sealed class NoFunctionTests
         var drawn = new DrawnPieces(body);
 
         Assert.Null(DrawnPieces.Nearest(drawn, drawn, new NearestPoints.WorkCount(3), default));
-        Assert.Null(ContactPlaces.Of(drawn, drawn, [], new NearestPoints.WorkCount(3), default));
+        Assert.Null(ContactPlaces.Of(drawn, drawn, ContactPlaces.Facts.None, new NearestPoints.WorkCount(3), default));
         Assert.Equal(0, DrawnPieces.Nearest(drawn, drawn, new NearestPoints.WorkCount(1000), default)!.Value.Distance);
     }
 }
