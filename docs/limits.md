@@ -77,8 +77,14 @@ contour until row B4.2. One face at least is open, and the side of a cylinder is
 - The check of a tool looks for straight ways only: along the axis, and 16 directions to the side. A tool that must come with a tilt is "undecided" (ADR-0305 item 4).
 - The check of a screw and the check of its tool cannot read an STL model or a body with no exact solid. They say "undecided" and name the body, if
   it can be in the way (ADR-0401).
-- The gap limit of `CheckWallsAndGaps` and of `CheckInterference` measures the 64 flat faces of a round part. The true gap can be smaller: by
-  0.0012 x the radius for a cylinder and about 0.0024 x for a sphere, and the errors of the two parts add. The word can be "pass" for two parts that touch (E290 of the review of 2026-12-25-b). `CheckFits` does not have this fault.
+- The gap of a round part is the gap of its 64 flat faces. The word of its limit holds for the true part (ADR-0403), but the number can differ by
+  0.0012 x the radius of a cylinder and 0.0024 x the radius of a ball, for each of the two parts. When this decides, the word is "undecided".
+- An STL model does not say which of its faces is round, so the word of its gap is for its triangles. A torus that a cut makes very small can have a gap
+  smaller than its word says.
+- The check of a gap does not see a round surface that comes out of a flat face by less than the error of its drawing (ADR-0403). An example is a bar of
+  radius 100 in a block with its face at 99.9. The drawing is all inside the block, so another block at 100 passes with a true gap of zero.
+  The same is true where a round comes out of one flat face and goes on over the next, lower face, by less than this error.
+- The thin sharp edge of a cut round part has a larger error than the round part, so its word is "undecided" more often.
 - A step that cuts the face of a joint moves the attached body, and no message says so (E298).
 - The order of assembly has no step for a screw. It says "undecided" when a screw has no straight way out, with all the bodies in their places, and when a
   part slides with no gap (ADR-0305 item 5).

@@ -7,7 +7,7 @@ date: 2026-12-18
 supersedes: []
 superseded-by: []
 amends: ['0182']
-amended-by: ['0303', '0401']
+amended-by: ['0303', '0401', '0403']
 affects:
   - Design.Core/Queries/CheckInterferenceQuery.cs
   - Design.Core/Queries/CheckInterferenceQueryHandler.cs
@@ -73,3 +73,4 @@ contract changes. The rule reuses the check of ADR-0252, so the two answers have
   2026-12-18. Amends ADR-0182 items 1 and 5.
 - 2026-12-25 · TASK-0807 · ADR-0401 amends item 3: a check with no item is undecided.
 - 2026-12-25 · TASK-0664 · Amended by ADR-0303: items 2 and 3. A contact is undecided, and an overlap fails.
+- 2026-12-25 · TASK-0811 · Amended by ADR-0403: the word holds for the true round faces, and an excluded body has no word.

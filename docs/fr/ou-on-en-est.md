@@ -1,6 +1,6 @@
 # Où on en est
 
-Mis à jour le 25 décembre 2026, à la version v0.691.
+Mis à jour le 25 décembre 2026, à la version v0.692.
 
 ## L'étape en cours : de petits objets imprimés
 
@@ -91,15 +91,15 @@ pas de l'auteur.
 Un essai gardait chaque « bon » faux trouvé dans les contrôles des parois, des vis, du tournevis et de l'ordre de montage. Ils sont tous corrigés : la réponse
 est maintenant « refusé » ou « pas vérifié ». Le calcul trop long de la boîte vient plus tard.
 
-- Corrigé, sauf pour les pièces rondes (voir plus bas) : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
+- Corrigé, aussi pour les pièces rondes : le contrôle du jeu ne répond plus « bon » pour deux pièces qui se touchent. Il dit « pas vérifié », et « refusé » si elles se
   traversent. Le contrôle des collisions répond maintenant la même chose.
 - Corrigé : une pièce en défaut garde sa marque après chaque étape. Les contrôles des vis et du tournevis disent « pas vérifié » quand ils ne peuvent
   pas lire une pièce, et ils la nomment. Le contrôle des parois aussi, quand il n'a pas fini de chercher. L'impression refuse une pièce en défaut.
 - Corrigé, à essayer sur le vrai téléphone : un enregistrement raté se voit, le travail reste, et le téléphone ne remplace plus tout seul un
   fichier que le PC a changé.
-- **À corriger en premier, trouvé par la deuxième relecture du code du 25 décembre :** le contrôle « jeu minimum » et celui des
-  collisions peuvent dire « bon » pour une grosse pièce ronde qui touche une autre pièce. L'app dessine un rond avec 64 petites faces plates, et ils mesurent ces faces. L'erreur est de 0,12 mm pour
-  un rayon de 100 mm. Le contrôle des fonctions, lui, dit bien « pas vérifié ».
+- Corrigé : pour une grosse pièce ronde, le contrôle « jeu minimum » et celui des collisions comptent maintenant le vrai rond, et plus les 64 petites
+  faces plates du dessin. Quand ces petites faces ne suffisent pas pour décider, la réponse est « pas vérifié ». Un cas rare reste : un rond qui dépasse d'une face plate de moins d'un
+  dixième de millimètre environ (0,12 mm pour un rayon de 100 mm). L'app ne voit pas ce dépassement et peut encore dire « bon ».
 - Quand tu coupes ou perces une face qui porte une pièce attachée, la pièce attachée peut bouger un peu, et l'app ne le dit pas encore. Un message sera ajouté.
 - Corrigé : une pièce en forme de coin et deux blocs qui tiennent par une seule arête ne sont plus « bons ». C'est « pas vérifié ».
 - Corrigé : une vis qui prend moins d'un tour de filet est « refusée ». Une vis qui traverse une pièce à côté de son axe aussi.

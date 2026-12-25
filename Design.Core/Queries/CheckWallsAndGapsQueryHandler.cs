@@ -3,6 +3,7 @@ using Design.Contracts.Geometry;
 using Design.Contracts.Handlers;
 using Design.Contracts.Schema;
 using Design.Contracts.Sketch;
+using Design.Core.Drawing;
 using Design.Kernel;
 using Design.Values;
 
@@ -87,11 +88,16 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
 
         // ADR-0299 item 1: an overlap that the Document declares (ADR-0254) is no fault here.
         var intended = Commands.ContactResults.Pairs(document, ids);
-        return token => Rest(ids, parts, intended, wallLimit, gapLimit, token);
+        var joined = CheckInterferenceQueryHandler.Joined(document, ids);
+
+        // ADR-0403 item 1: the round faces of the design for the limit of the gap.
+        var curves = gapLimit is null ? [] : GapLimit.Curves(document, parts);
+        return token => Rest(ids, parts, intended, joined, wallLimit, gapLimit, curves, token);
     }
 
     // ADR-0276 item 4: the part after the section. It reads the copy that Begin made, and no Document and no backend.
-    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit, CancellationToken ct)
+    private static QueryHandlerResult Rest(List<Guid> ids, List<CheckInterferenceQueryHandler.Part> parts, HashSet<(Guid, Guid)> intended, HashSet<(Guid, Guid)> joined, (Guid Id, double Limit)? wallLimit, (Guid Id, double Limit)? gapLimit,
+        Dictionary<Guid, IReadOnlyDictionary<FaceTag, SideCurve>?> curves, CancellationToken ct)
     {
         var bodies = new List<CheckInterferenceQueryHandler.Body>(parts.Count);
         foreach (var part in parts)
@@ -115,7 +121,10 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
 
         // Item 5: the gap, from the pairs of the pair check, with one count of work for each pair.
         GapMeasure? gap = null;
-        var contacts = new List<LimitItem>();
+        LimitItem? worst = null;
+        var contacts = 0;
+        var contactItems = new List<LimitItem>();
+        var sides = gapLimit is null ? [] : bodies.Select(body => new GapLimit.Side(body, curves[body.Id])).ToList();
         if (bodies.Count >= 2)
         {
             foreach (var body in bodies)
@@ -130,18 +139,23 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
                 {
                     ct.ThrowIfCancellationRequested();
                     var work = new NearestPoints.WorkCount(CheckInterferenceQueryHandler.WorkLimit);
-                    if (CheckInterferenceQueryHandler.Check(bodies[i], bodies[j], intended: false, joined: false, work, ct) is not { } pair)
+                    var key = CheckInterferenceQueryHandler.Key(bodies[i].Id, bodies[j].Id);
+                    if (CheckInterferenceQueryHandler.Check(bodies[i], bodies[j], intended.Contains(key), joined.Contains(key), work, ct) is not { } pair)
                         return QueryHandlerResult.Failure(Limit($"the gap of the bodies '{bodies[i].Id}' and '{bodies[j].Id}'"));
+                    var item = gapLimit is { } gapRule ? GapLimit.Item(pair, sides[i], sides[j], gapRule.Limit, ct) : null;
                     if (pair.Class != PairClass.Apart)
                     {
                         // ADR-0299 item 1: the gap of two bodies in contact is 0 or less. An overlap that nobody declared fails, and
                         // for each other contact its function decides, which CheckFits reads.
-                        var known = intended.Contains(CheckInterferenceQueryHandler.Key(pair.BodyIdA, pair.BodyIdB));
-                        contacts.Add(new LimitItem(pair.BodyIdA, pair.BodyIdB, pair.Gap,
-                            pair.Class == PairClass.Overlapping && !known ? LimitCheck.Fail : LimitCheck.Undecided, pair.MeshOnly));
+                        contacts++;
+                        if (item is not null)
+                            contactItems.Add(item);
                         continue;
                     }
 
+                    // ADR-0403 item 3: a pair with a larger gap can have a worse word, because of its round faces.
+                    if (item is not null && (worst is null || (Rank(item), item.Value!.Value).CompareTo((Rank(worst), worst.Value!.Value)) < 0))
+                        worst = item;
                     if (gap is null || pair.Gap < gap.Gap)
                         gap = new GapMeasure(pair.BodyIdA, pair.BodyIdB, pair.Gap, pair.PointA!, pair.PointB!, pair.MeshOnly);
                 }
@@ -153,12 +167,13 @@ public sealed class CheckWallsAndGapsQueryHandler : IQueryHandler, ISplitQueryHa
             limits.Add(Verdict(wallRequirement.Id, LimitCheck.Wall, wallRequirement.Limit,
                 [.. walls.Select(wall => new LimitItem(wall.BodyId, null, wall.Thickness, WallOutcome(wall, wallRequirement.Limit), wall.MeshOnly))]));
         if (gapLimit is { } gapRequirement)
-            limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, gap is null
-                ? contacts
-                : [new LimitItem(gap.BodyIdA, gap.BodyIdB, gap.Gap, IsBelow(gap.Gap, gapRequirement.Limit) ? LimitCheck.Fail : LimitCheck.Pass, gap.MeshOnly), .. contacts]));
+            limits.Add(Verdict(gapRequirement.Id, LimitCheck.Gap, gapRequirement.Limit, worst is null ? contactItems : [worst, .. contactItems]));
 
-        return QueryHandlerResult.Success(new WallsAndGapsInfo(ids, walls, gap, contacts.Count, CheckBasis.Guaranteed, limits));
+        return QueryHandlerResult.Success(new WallsAndGapsInfo(ids, walls, gap, contacts, CheckBasis.Guaranteed, limits));
     }
+
+    // The worst word comes first.
+    private static int Rank(LimitItem item) => item.Outcome switch { LimitCheck.Fail => 0, LimitCheck.Undecided => 1, _ => 2 };
 
     // ADR-0252 item 2: the limit of a requirement that the query names. The requirement is in the Document, its unit is mm, and its
     // value is a finite length above zero. Null and no error when the query names no requirement. ADR-0253 item 1: CheckInterference

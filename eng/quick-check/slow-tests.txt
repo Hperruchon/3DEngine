@@ -20,6 +20,10 @@ Design.Tests.ReplayDeterminism.CrossPlatformHashTests.A_Native_Replay_With_Geome
 # The walls of the good lid and of a pin (row B1.2).
 Design.Tests.Fits.WallCaseTests.The_Good_Lid_And_A_Pin_Have_Their_Wall_And_A_Complete_Answer | Design.Core/Queries/CheckWallsAndGapsQueryHandler.cs Design.Core/Queries/NearestPlaces.cs Design.Core/Queries/NearestPoints.cs
 
+# A ball has 3968 flat pieces, and the check reads each one (P0.504).
+Design.Tests.Queries.RoundGapLimitTests.The_Centre_Of_A_Ball_Decides | Design.Core/Queries
+Design.Tests.Queries.RoundGapLimitTests.A_Ball_On_A_Plate_Does_Not_Pass | Design.Core/Queries
+
 # The window.
 Client.App.Tests.ResponsiveLayoutTests | Client.App Client.Desktop Client.Core Client.Vulkan
 Client.App.Tests.DimensionLabelsTests.No_Plate_Is_Under_The_Arc_Of_A_Proposal | Client.App

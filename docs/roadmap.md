@@ -114,6 +114,7 @@ row that left is never used again.
 - S2.5 — A joint holds, slides and comes to its stop at the true instant. v0.689, TASK-1620.
 - B3.3 — The rounds of one step meet at a corner: two on a mitre, three on an eighth of a ball. v0.690, TASK-0668, ADR-0304.
 - B1.5 — The checks no longer say "good" for the known bad objects. v0.691, TASK-0667, ADR-0305.
+- P0.504 — The word of a gap holds for the true round faces, in the two checks. v0.692, TASK-0811, ADR-0403.
 
 ## Track 0 — Foundations
 
@@ -159,6 +160,7 @@ This track removes each condition that blocks other work.
 | P0.501 | One rule for a body with a fault, and a check that did not look does not pass. The findings E277 to E280, and E282, E283 and E286 in the check of the walls. Track 0. Done at v0.674 (TASK-0807). | 1 |
 | P0.502 | The phone keeps each working file that its origin does not hold completely, and the start screen offers it. "Saved" comes only after a complete write, a failure shows its reason, and an automatic write never replaces a change of another program (findings V251, V252 and V253 of the codebase review of 2026-12-25; ADR-0205). Track 0. Done at v0.675 (TASK-0665). | 1 |
 | P0.503 | The second codebase review of 2026-12-25 examines `fd40f981` at v0.682. It gives the state of the 31 findings that were open, and 10 new ones: 1 high, 6 medium and 3 low. Track 0. Done at v0.685 (TASK-0810). | 1 |
+| P0.504 | The gap limit counts the true round faces, with one function for the two checks. The findings E290, E282 and E283, and a test for E292. Track 0. Done at v0.692 (TASK-0811). | 1 |
 
 ## Track P — The platform
 

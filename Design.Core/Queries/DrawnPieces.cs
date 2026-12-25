@@ -40,6 +40,10 @@ internal sealed class DrawnPieces
     // True when a point is on a face of the body, or at most a distance from it.
     public bool Holds(FaceTag tag, FlatGap.Point point, double distance) => _named[tag].Any(i => FromPiece(point, Face(i)).Distance <= distance);
 
+    // The pieces of some faces that are at most their own distance from a point.
+    public IEnumerable<KernelPolygon> Around(IEnumerable<FaceTag> tags, FlatGap.Point point, Func<KernelPolygon, double> distance)
+        => tags.SelectMany(tag => _named[tag]).Where(i => FromPiece(point, Face(i)).Distance <= distance(_solid.Polygons[i])).Select(i => _solid.Polygons[i]);
+
     // True when each corner of a piece is on a flat face of the body or behind its plane. The middle of the corners in the plane must be on the face
     // too, because a face can have a pocket.
     public bool Bounds(FaceTag tag, FlatGap.Face piece, double distance)
