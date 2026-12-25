@@ -42,7 +42,7 @@ public class BuiltAssemblyReferenceTests
         // render kernel could reference Design.Contracts by the same property. The render kernel and the Vulkan layer are
         // not in the output of this project; the pipeline builds the solution before it runs the tests, so their assembly
         // is in their own output folder, with the configuration and the framework of this test run.
-        string[] engine = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Kernel", "Design.Mechanics", "Design.Values", "Design.Geometry.Manifold", "Design.Api.Http", "Design.Cli", "Design.Api.Http.Server"];
+        string[] engine = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Kernel", "Design.Making", "Design.Mechanics", "Design.Values", "Design.Geometry.Manifold", "Design.Api.Http", "Design.Cli", "Design.Api.Http.Server"];
         string[] render = ["Client.Core", "Client.Vulkan", "Client.App"];
         var output = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var (framework, configuration) = (output.Name, output.Parent!.Name);
@@ -50,7 +50,7 @@ public class BuiltAssemblyReferenceTests
         // Finding T142 (TASK-0198): Design.Kernel took an assembly of a third party by the same property, and each gate
         // passed. On the path of the log a built assembly references only the assemblies of the shared framework and the
         // first-party assemblies that its graph reaches (CLAUDE.md, determinism rules).
-        string[] log = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Kernel", "Design.Mechanics", "Design.Values"];
+        string[] log = ["Design.Contracts", "Design.Core", "Design.Electric", "Design.Kernel", "Design.Making", "Design.Mechanics", "Design.Values"];
         var shared = Directory.EnumerateFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll")
             .Select(Path.GetFileNameWithoutExtension).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var offences = new List<string>();

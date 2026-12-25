@@ -74,6 +74,10 @@ internal static class DataValues
 
     private static DecimalText? Number(string? text) => text is null ? null : DecimalText.Read(text);
 
+    // The numbers of a checked value in another unit of its dimension.
+    public static LowHigh Numbers(DataValue value, string unit)
+        => Units.Read(Number(value.Low), Number(value.Value), Number(value.High), ValueStates.Read(value.State) ?? ValueState.Unknown, value.Unit, unit);
+
     public static bool IsDate(string text) => DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
     // An empty text is an absent one.

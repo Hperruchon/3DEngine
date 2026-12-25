@@ -1,0 +1,141 @@
+using Design.Contracts;
+using Design.Contracts.Data;
+using Design.Core.Commands;
+using Design.Core.Data;
+using Design.Making;
+using Design.Values;
+
+namespace Design.Core.Queries;
+
+// ADR-0613 items 2 and 7 (row B7.2, TASK-1221): what the project says about how one body is made. A value with a condition is not used: nothing says
+// that this part has the condition. A value that is absent goes in the list of the missing ones, and no other value takes its place.
+internal sealed class MadePart
+{
+    public const string Inside = "inside", Hole = "hole", Outside = "outside";
+    public const string DropKey = "lipDrop";
+
+    private const string BoughtSheet = "bought";
+
+    // The keys that only a process with layers has. One of them is sufficient, so a sheet with some values left out is still a print.
+    private static readonly string[] LayerKeys = ["firstLayer", "layer", "line", "minWall", DropKey, "plateX", "plateY", "plateZ", "cornerX", "cornerY"];
+
+    private static readonly string[] LimitKeys = ["insideLow", "insideHigh", "outsideLow", "outsideHigh"];
+
+    private readonly Dictionary<string, DataValue> _values = [];
+    private readonly HashSet<string> _limits = [];
+    private readonly IReadOnlyList<SizeError> _errors = [];
+
+    private MadePart(Document document, BodyRecord body, Guid? process)
+    {
+        var making = MakingResults.Of(document, body).Making;
+        BodyId = body.Handle.Id;
+        HasMaterial = making?.MaterialId is { } material && DataSheetResults.Find(document, material) is not null;
+        if (making?.Down is { } down)
+        {
+            var (x, y, z) = Placements.Direction(Placements.Of(body), down.X, down.Y, down.Z);
+            Down = FlatGap.Point.Unit(new FlatGap.Point(x, y, z));
+        }
+
+        var own = making?.ProcessId is { } id ? DataSheetResults.Find(document, id) : null;
+        var sheet = process is { } other && (own is null || !IsBought(own, DataValues.InEffect(own))) ? DataSheetResults.Find(document, other) : own;
+        if (sheet is null)
+            return;
+        ProcessId = sheet.Id;
+        var values = DataValues.InEffect(sheet);
+        Bought = IsBought(sheet, values);
+        Layered = values.Any(value => LayerKeys.Contains(value.Key));
+        foreach (var value in values.Where(value => value.Condition is null))
+            _values.TryAdd(value.Key, value);
+        _limits.UnionWith(values.Where(IsLimit).Select(value => value.Key));
+        _errors = DataSheetText.Read(sheet.Text).Sheet!.Errors;
+    }
+
+    public static MadePart Of(Document document, BodyRecord body, Guid? process) => new(document, body, process);
+
+    public Guid BodyId { get; }
+
+    public Guid? ProcessId { get; }
+
+    public bool HasMaterial { get; }
+
+    public bool Bought { get; }
+
+    public bool Layered { get; }
+
+    // Down in the frame of the project, with the length 1.
+    public FlatGap.Point? Down { get; }
+
+    public bool Has(string key) => Value(key) is not null;
+
+    // The error of one size, or null with the values that are missing. Band is the width of the slot or of the hole for the two sizes. The order is:
+    // the two limits, then the line of the list "errors", then the grades. A limit that exists only with a condition is missing: a grade does not
+    // take its place.
+    public (PartError? Error, string? Best, string? Worst) ErrorOf(string feature, double band, List<MissingValue> missing)
+    {
+        var side = feature == Outside ? "outside" : "inside";
+        var (lowKey, highKey) = ($"{side}Low", $"{side}High");
+        if (_limits.Contains(lowKey) || _limits.Contains(highKey) || Bought)
+        {
+            var (from, to) = (Number(lowKey, missing, value => value.Low ?? value.Value), Number(highKey, missing, value => value.High ?? value.Value));
+            if (from is not { } low || to is not { } high)
+                return default;
+
+            // The two texts are two values, so the low one can be above the high one. This is a fault of the sheet, and no error comes from it.
+            if (low.Number > high.Number)
+            {
+                missing.Add(new MissingValue(BodyId, lowKey));
+                return default;
+            }
+
+            var measured = low.State == ValueState.Measured && high.State == ValueState.Measured;
+            return (PartError.OfLimits(low.Number, high.Number, Weaker(low.State, high.State), measured), null, null);
+        }
+
+        if (_errors.Where(line => line.Error.Key == feature).ToList() is { Count: > 0 } lines)
+        {
+            if (lines.FirstOrDefault(line => !(Length(line.SizeFrom) >= band - FitTable.OnLimit) && !(Length(line.SizeTo) < band - FitTable.OnLimit)) is { } line
+                && DataValues.Numbers(line.Error, "mm") is var half && (half.Low ?? half.Value) is { } best && (half.High ?? half.Value) is { } worst)
+                return (PartError.OfClass(best, worst, half.State), null, null);
+            missing.Add(new MissingValue(BodyId, "error for this size"));
+            return default;
+        }
+
+        var end = feature == Outside ? "Outside" : "Inside";
+        var (first, last) = (Number($"gradeBest{end}", missing, value => value.Low ?? value.Value), Number($"gradeWorst{end}", missing, value => value.High ?? value.Value));
+        if (first is not { } fine || last is not { } coarse)
+            return default;
+        var (bestGrade, worstGrade) = ($"IT{(int)fine.Number}", $"IT{(int)coarse.Number}");
+        if (FitTable.Width((int)fine.Number, band) is { } small && FitTable.Width((int)coarse.Number, band) is { } large)
+            return (PartError.OfClass(small / 2, large / 2, Weaker(fine.State, coarse.State)), bestGrade, worstGrade);
+        missing.Add(new MissingValue(BodyId, "error for this size"));
+        return (null, bestGrade, worstGrade);
+    }
+
+    // The library has a sheet for a bought part, with no value. A copy with the limits of the product keeps the key. Another sheet is a bought part only
+    // when it says nothing but limits, and no limit is a measure: a limit in the sheet of a printer does not make its parts bought ones.
+    private static bool IsBought(DataSheetRecord sheet, IReadOnlyList<DataValue> values)
+        => sheet.Key == BoughtSheet
+            || (values.All(value => LimitKeys.Contains(value.Key))
+                && values.Where(IsLimit).ToList() is { Count: > 0 } limits
+                && limits.All(value => ValueStates.Read(value.State) is not ValueState.Measured)
+                && DataSheetText.Read(sheet.Text).Sheet!.Errors.Count == 0);
+
+    // A limit that the sheet knows, with a condition or not.
+    private static bool IsLimit(DataValue value) => LimitKeys.Contains(value.Key) && ValueStates.Read(value.State) is > ValueState.Unknown;
+
+    private static ValueState Weaker(ValueState a, ValueState b) => a < b ? a : b;
+
+    private static double? Length(string? text) => text is not null && DecimalText.Read(text) is { } typed ? Units.Read(null, typed, null, ValueState.Standard, "mm", "mm").Value : null;
+
+    // A value with the state "unknown" has no number, so it is missing too.
+    private DataValue? Value(string key) => _values.GetValueOrDefault(key) is { } value && ValueStates.Read(value.State) is > ValueState.Unknown ? value : null;
+
+    // The number of a key in mm, or in units of 1 for a grade. Side takes the side that counts.
+    private (double Number, ValueState State)? Number(string key, List<MissingValue> missing, Func<LowHigh, double?> side)
+    {
+        if (Value(key) is { } value && DataValues.Numbers(value, key.StartsWith("grade", StringComparison.Ordinal) ? "1" : "mm") is var read && side(read) is { } number)
+            return (number, read.State);
+        missing.Add(new MissingValue(BodyId, key));
+        return null;
+    }
+}

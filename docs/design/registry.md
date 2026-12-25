@@ -629,6 +629,7 @@ Field `verdict` of each new line and each new result:
 | `depends` | ça dépend | the answer changes inside the range, or a guess decides. The answer names the value that decides |
 | `not-verified` | pas vérifié | no calculation, a case outside its limits, a missing value, or a run that did not end |
 
+- One exception for a gap: with both ends outside its range, the word is `refused`, also when a gap between the two ends is inside (11.2, item 2).
 - Two marks beside the word: `stale` (périmé) and `measured` (mesuré: a real object was measured).
 - "pas choisie" is not a verdict. It is the state of the making with no process. In the data: `verdict` = `not-verified` and `missing` = `process`.
 - « tient », « tombe », « s'ouvre », « glisse », « moteur trop faible » are causes in the sentence. They are not verdicts.

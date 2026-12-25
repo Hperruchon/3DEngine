@@ -298,7 +298,7 @@ Each answer shows two numbers: the drawn gap, and the worst case of the making.
 | Bon | the interval of the worst class is in the range. The limits are included |
 | Refusé | even the interval of the best class does not stay in the range |
 | Ça dépend | between the two. Name the size and the tolerance that decide |
-| Pas vérifié | a value is missing, no function, the function « Serrer » (below), a size above 250 mm in another class than H11/c11, a size above 500 mm, or a tilted gap (except the two slopes of a slanted lip, B8.4) |
+| Pas vérifié | a value is missing, no function, the function « Serrer » (below), a size for which the function or the process has no number (above 500 mm for a grade), or a tilted gap (except the two slopes of a slanted lip, B8.4) |
 | Pas choisie | the part has no process |
 
 **« Serrer »** (`press`). Before milestone 11 the answer is always "pas vérifié", because the hold is not calculated yet (`objects.md` 5.2). The app writes the interval, and it does not compare it with the range. Reason: the row "Refusé" would refuse the good hinge box with no proof. Its pin has the range -0.004 to 0.012, and the interval is -0.0155 to 0.0235 with IT9 and -0.033 to 0.041 with IT11.

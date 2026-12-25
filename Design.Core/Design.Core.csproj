@@ -17,6 +17,8 @@
     <ProjectReference Include="..\Design.Mechanics\Design.Mechanics.csproj" />
     <!-- ADR-0058 item 1 (row S5.1): the calculation of electricity. -->
     <ProjectReference Include="..\Design.Electric\Design.Electric.csproj" />
+    <!-- ADR-0058 item 1 (row B7.2): the calculation of how a part is made. -->
+    <ProjectReference Include="..\Design.Making\Design.Making.csproj" />
   </ItemGroup>
 
   <!-- ADR-0015 (TASK-0091): a test attaches a document file on a stream that fails. -->

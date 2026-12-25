@@ -386,7 +386,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         if (turned == 2 && references.Count == 2)
         {
             (round, var reason, var distance) = RoundGap.Between(FaceOf(bodyA, Tag(fit.FaceA)), bodyA.Round, FaceOf(bodyB, Tag(fit.FaceB)), bodyB.Round);
-            return round is null ? Line(fit, reason!) with { AxisDistance = distance } : OneAxis(fit, round);
+            return round is null ? Line(fit, reason!) with { AxisDistance = distance } : OneAxis(fit, round) with { Gap = new MeasuredGap(round.Hole.View.Normal, round.IsHole(bodyA.Solid)) { Round = true } };
         }
 
         if (turned > 0)
@@ -398,7 +398,8 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
         if (faces.Count == 2 && fit.Function is not (FitRecord.Rest or FitRecord.NeverTouch))
             return Line(fit, FitReason.NoOppositeFace) with { Opposite = OppositeOf(bodyA, bodyB, a, b) };
 
-        return faces.Count == 2 ? OneSide(fit, a, b) : TwoSides(fit, a, b, faces[2], faces[3]);
+        var line = faces.Count == 2 ? OneSide(fit, a, b) : TwoSides(fit, a, b, faces[2], faces[3]);
+        return line.Gap is { } gap ? line with { Gap = gap with { A = [.. faces.Where((_, i) => i % 2 == 0)], B = [.. faces.Where((_, i) => i % 2 == 1)], SolidA = bodyA.Solid, SolidB = bodyB.Solid } } : line;
     }
 
     private static RoundFace? FaceOf(Shape body, FaceTag tag) => RoundFace.Of(body.Solid, tag, body.Curves.GetValueOrDefault(tag));
@@ -439,7 +440,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             return Line(fit, FitReason.NotParallel) with { GapFrom = gap.Low, GapTo = gap.High };
 
         var range = fit.Function == FitRecord.Rest ? new FitRange(0, 0) : new FitRange(fit.Minimum!.Value, double.PositiveInfinity);
-        var line = Word(fit, range, gap.Middle, [gap.Middle], gap.Middle);
+        var line = Word(fit, range, gap.Middle, [gap.Middle], gap.Middle) with { Gap = new MeasuredGap(a.Normal, null) };
         return fit.Function == FitRecord.Rest ? line with { Touch = Math.Abs(gap.Middle) <= LengthTolerance.Length } : line;
     }
 
@@ -484,7 +485,7 @@ public sealed class CheckFitsQueryHandler : IQueryHandler, ISplitQueryHandler
             return Line(fit, FitReason.NoRange) with { Size = size, TotalGap = total.Middle, SideGaps = sides };
 
         // "never-touch" has its minimum on each side, so the smaller side decides.
-        return Word(fit, range, total.Middle, sides, fit.Function == FitRecord.NeverTouch ? sides.Min() : total.Middle) with { Size = size };
+        return Word(fit, range, total.Middle, sides, fit.Function == FitRecord.NeverTouch ? sides.Min() : total.Middle) with { Size = size, Gap = new MeasuredGap(view.Normal, slotIsA) };
     }
 
     // Item 5: the order is an overlap of the faces, the range, then what the function needs more.

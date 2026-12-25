@@ -77,6 +77,9 @@ public sealed record FitLine(string Verdict, string? Reason)
     // For a function that needs four faces and has two: the only opposite face of each body, with the two widths. Null when there is none or
     // more than one, and a person must then give the faces.
     public OppositeFaces? Opposite { get; init; }
+
+    // Where the gap is, for the check of the making. Internal, so the answer of the query to a client does not hold it. Null when no gap was measured.
+    internal MeasuredGap? Gap { get; init; }
 }
 
 public sealed record OppositeFaces(DatumReference FaceA, DatumReference FaceB, double WidthA, double WidthB);
