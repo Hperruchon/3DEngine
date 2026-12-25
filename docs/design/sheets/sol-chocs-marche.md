@@ -170,15 +170,19 @@ The step h is 1 ms, with values at the middle of the step.
 3. Each contact point enters with its own gap: un >= -gap / h when the gap is positive.
 4. New place = place + h (old speed + new speed) / 2.
 5. If a new point passes the floor or a part, find the instant (6.4).
-6. Correct the drift: solve (Wnn + 1e-9 x mean x I) q = -gap. Use only points that carried load or that have a negative gap. This changes no speed. If the correction is more than 1e-5 m, or its energy is more than 0.1 %, halve the step.
+6. Correct the drift: solve (Wnn + 1e-9 x mean x I) q = -gap. Use only points that carried load or that have a negative gap. This changes no speed. If the correction is more than 1e-5 m, halve the step, at most 3 times. The sizes of the corrections of a whole run give at most 0.1 % of the largest energy that moved, plus the work of the weight over 0.001 mm. Above this, the run has no number (S7.2).
 
 Do each run again at h / 2. If the difference is more than 1/10 of the margin that decides, halve again, down to 0.125 ms. Then stop with `W-MOTION-STEP`.
 
 Expected ratio of the errors between h and h/2: 3.5 to 4.5 for a smooth movement. About 2 when the direction of slip turns, or with shocks. Do not use the 14 to 18 of C3 here.
 
+The friction acts on the speed at the end of the step, so its error is in proportion to the step (`GND-11`). A floor that moves gives its speed at the end too. One step of the turn uses products and a square root only: q + (h / 2) w q, made unit again (S7.2).
+
 ### 6.4 Instant of a contact
 
 Divide the gap by the largest possible speed: |v| + |w| x farthest radius, for both bodies. Move by this time and repeat. This never jumps over a thin wall. Then bisect to 1e-12 s. Stop the step there, apply the shock, and do the rest of the step. Limits: 200 events for each step, 4,096 gap tests for each pair (ADR-0195). Above a limit: "pas vérifié".
+
+For a corner or a ball and a plane with no edge, the step looks at the gap at the end of the piece, then it finds the instant between the two gaps: the point is then at most 10 nanometres from its plane. A landing then has no bounce, and the friction and the contacts share its pushes. A run with a landing gives no number before the shocks of S7.9. The shapes of S7.3 to S7.5 bring the walk along the gap (S7.2).
 
 ### 6.5 Shock
 

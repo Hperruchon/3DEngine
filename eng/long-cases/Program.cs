@@ -10,7 +10,10 @@ using Design.Tests.Mechanics.Ground;
 // Each case gives null, or the reason of its failure. A row adds its cases here.
 Dictionary<string, Func<string?>> cases = new(StringComparer.Ordinal)
 {
+    ["GND-01"] = SlopeHolds,
+    ["GND-09"] = StacksStand,
     ["GND-19"] = ShockLaw,
+    ["GND-34"] = RobotStands,
 };
 
 var unknown = args.Where(name => !cases.ContainsKey(name)).ToArray();
@@ -59,6 +62,35 @@ static string? ShockLaw()
     return shocks.State != 107873666 ? $"the row of random numbers ends at {shocks.State}"
         : open.Count > 0 ? $"{open.Count} shocks have no solution: {string.Join(", ", open)}" : null;
 }
+
+// The case GND-01 (row S7.2): a block on a slope of 10 degrees does not creep in 10 s.
+static string? SlopeHolds()
+{
+    var motion = GroundScenes.BlockOnSlope(10, 0, 0.3);
+    var start = motion.Start([[]]);
+    return Above(1000 * (GroundScenes.Place(GroundScenes.Run(motion, start, 10, 10000)) - GroundScenes.Place(start)).Length(), 0.001, "mm");
+}
+
+// The case GND-09 (row S7.2): the largest move of each stack in 1 s.
+static string? StacksStand()
+{
+    (double Degrees, double[] Masses)[] stacks = [(0, [.. Enumerable.Repeat(0.1, 10)]), (0, [0.1, 10]), (0, [0.01, 0.01, 0.01, 10]), (10, [0.1, 10])];
+    return stacks.Select(stack => Above(GroundScenes.StackMove(1000, 1, stack.Degrees, stack.Masses), 0.001, "mm")).FirstOrDefault(fault => fault is not null);
+}
+
+// The case GND-34 (row S7.2): the robot with its motors off stands for 10 s on a friction of 0.3 N.m, and falls on 0.05 N.m, at each step of a settled run.
+static string? RobotStands()
+{
+    var (move, touches) = GroundScenes.Release(0.3, 10, 10000);
+    if (touches is not null || Above(move, 0.001, "mm") is not null)
+        return FormattableString.Invariant($"the trunk moves by {move} mm, and it touches the floor at {touches} s");
+    foreach (var perSecond in new[] { 1000, 2000, 4000, 8000 })
+        if (!(Math.Abs((GroundScenes.Release(0.05, 0.25, perSecond / 4).Touches ?? double.NaN) - 0.198) <= 0.01))
+            return $"with {perSecond} steps in 1 s, the trunk does not touch the floor at 0.198 s";
+    return null;
+}
+
+static string? Above(double found, double largest, string unit) => found <= largest ? null : FormattableString.Invariant($"{found} {unit} is above {largest} {unit}");
 
 static string Git(params string[] arguments)
 {
