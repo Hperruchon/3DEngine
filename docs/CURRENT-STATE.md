@@ -1687,3 +1687,22 @@ Another agent reviewed the row five times, because each correction had a fault. 
 pause of 1 ms made the fuse forget the heat of a peak. All are corrected. The row also corrects E285 and the part of E284 in `MotorRow` (the review of
 2026-12-25): exchanged sides are refused, and a motor row can be printed.
 New tests: 25. New diagnostic codes: 0. These results are local, on Windows. The phone was not used.
+
+## v0.677 — One function gives the places of a row of repeated shapes and the pieces of each copy (B6.1, TASK-1208)
+
+The window shows no change, and no command uses this function yet: the first one is `RepeatShape` (B6.2).
+
+- `RepeatLayout` of `Design.Kernel` gives the count, the pitch and the first place of a row, as exact numbers, in the three modes of
+  `docs/design/sheets/nervures-fabrication.md`, section 6.5. A value that misses a limit by 0.000001 mm or less counts as on the limit.
+- A refusal gives its numbers: the length that is needed and the length that is there, or the count that has room.
+- `Pieces` gives the parts of each copy between the openings. An opening is each place inside the convex hull of the outline that is not on the face,
+  so a hollow in the outline is an opening too. A margin at the end of a copy stays free, also when an opening ends in it.
+
+For B6.2: a copy that a sloped edge of the face makes short, or leaves out, is not "cut". With a margin of 0, a side that is 0.000002 mm or more out of
+upright makes the end copy short. The rounding of a turned body is far below this, but an imported body can reach it. The message must name such a copy.
+
+Proofs, on Windows only. REP-1, 2, 4, 5, 7, 8 and 22 and the pieces of REP-6, 24, 25, 26 and 27 give their answers, with exact numbers and with doubles.
+Forty-one planted faults of forty-one make a test fail. The review of another agent calculated REP-24 and REP-27 again and compared 8000 random faces
+with its own program: no real difference. It found 2 medium and 7 low findings, with no critical or high one. 1000 copies on a face with 644 edges
+take 0.2 s on the PC. The phone was not measured. This task did not read a run of main. Tests: 31 more. New diagnostic codes: 0. Open entries: none.
+Open findings: none.
