@@ -1612,7 +1612,7 @@ refuse "good" for a part thicker than 2.4 mm.
 
 This task also removed five double rows of `docs/INDEX.md` and an old row of `docs/fr/ou-on-en-est.md`, which merges had left.
 
-Proofs, on Windows only. DAT-105 and the part of DAT-111 for this row give their answers. Twenty-five planted faults of twenty-five made a test fail. The review of another agent compared each number with its line in
+Proofs, on Windows only. DAT-105 and the part of DAT-111 for this row give their answers. Twenty-four planted faults of twenty-four made a test fail. The review of another agent compared each number with its line in
 the plan. It found 5 medium and 7 low findings, with no critical or high one, and it accepts the items of ADR-0604 on three conditions, which are met. The app
 was not started by hand. This task did not read a run of main. Tests: 35 more, and 8 of them are in a gate. New diagnostic codes: 0. Open entries: none. Open findings: none.
 

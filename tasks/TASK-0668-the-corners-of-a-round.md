@@ -1,11 +1,11 @@
 ---
 id: 0668
 title: The rounds of one step meet at a corner
-status: Active
+status: Done
 phase: B3.3
 opened: 2026-12-25
 depends-on: [0666]
-governed-by: [0004, 0012, 0016, 0018, 0021, 0028, 0031, 0033, 0037, 0048, 0057, 0058, 0060, 0070, 0076, 0083, 0089, 0112, 0143, 0180, 0181, 0191, 0198, 0206, 0239, 0240, 0242, 0245, 0247, 0259, 0262, 0263, 0265, 0269, 0270, 0271, 0272, 0275, 0279, 0286, 0288, 0289, 0290, 0291, 0301, 0304, 0602]
+governed-by: [0004, 0012, 0016, 0018, 0021, 0028, 0031, 0033, 0037, 0048, 0057, 0058, 0060, 0070, 0076, 0083, 0089, 0112, 0143, 0180, 0181, 0191, 0198, 0206, 0239, 0240, 0242, 0245, 0247, 0259, 0262, 0263, 0265, 0269, 0270, 0271, 0272, 0275, 0279, 0286, 0288, 0289, 0290, 0291, 0301, 0304, 0602, 0606, 0607]
 writes:
   create:
     - tasks/TASK-0668-the-corners-of-a-round.md
@@ -99,3 +99,4 @@ finding in ADR-0304. Both are corrected.
 - 2026-12-25: the finding of the review is corrected. `ChamferEdges` had the same fault since v0.672.
 - 2026-12-25: the count of the tests is corrected: 32 more, not 33.
 - 2026-12-25: the second look found that the file still accepted a body that lost a blind hole of no size. It is refused now, with a test.
+- 2026-12-25: rebased on main at v0.689 (67493424), as v0.690. Main had the same method `KernelSolid.Apart`, so the one of this task is gone. The task is Done.
