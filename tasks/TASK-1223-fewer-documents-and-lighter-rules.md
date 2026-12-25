@@ -1,7 +1,7 @@
 ---
 id: 1223
 title: Fewer documents and lighter rules
-status: Active
+status: Done
 phase: P0.508
 opened: 2026-12-25
 depends-on: []
@@ -85,7 +85,7 @@ ADR-0614 is in force.
 - K14.0, K14, R24 and K22 need nothing: rows of `docs/design/order.md` replace them, or K29 above holds them.
 
 ## Outcome
-Status: Active
+Status: Done · the commit that closes this task · v0.715
 
 ## Method
 Mechanical: the links, the gates, the index. Two injected faults in the review gate, on the real ledger.

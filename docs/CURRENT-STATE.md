@@ -700,3 +700,17 @@ Another agent reviewed the row: 1 high, 1 medium and 1 low finding, all correcte
 limit with a condition gave its place to a grade. Each one could give a false "good".
 The finding E287 is corrected in the register of names. The app was not started by hand. This task did not read a run of main.
 New tests: 26. New diagnostic codes: none. Open entries: none new. Open findings: none.
+
+## v0.715 — Fewer documents and lighter rules (P0.508, TASK-1223)
+
+The owner decided lighter rules on 2026-12-25 (ADR-0614).
+
+- Five documents left: the roadmap, the old plan, the review of the plan, the table of old numbers and the test sheet of STL.
+  Git keeps them: `docs/INDEX.md`, section "The old documents".
+- `docs/INDEX.md` has one line for each folder.
+- A review by another agent is for a calculation, a gap or clearance, and the form of saved projects. Planted faults are
+  for a calculation, at most five. A row needs a short task file and a short entry. An ADR is for a real choice.
+- The review counter reads the phase in each heading. It refuses a phase with an unknown form. `ShippedGateTests` left.
+- `close.js` does not write the roadmap.
+
+The task file lists what moved from the roadmap. The app does not change.
