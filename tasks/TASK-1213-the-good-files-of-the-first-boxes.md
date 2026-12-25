@@ -1,7 +1,7 @@
 ---
 id: 1213
 title: The answers and the good files of box 1 and of the hinge box
-status: Done
+status: Active
 phase: B5.0
 opened: 2026-12-25
 depends-on: [1610, 1212]
@@ -100,3 +100,4 @@ are corrected: a tolerance that refused a right angle, answers of the sheet that
 - 2026-12-25: opened on the branch `b5-0-answers`. The three files, their tests and the five cases of the catch are written.
 - 2026-12-25: rebased on v0.700. Six planted errors in the files each made a test fail. The lists and the ledger entry are written.
 - 2026-12-25: the findings of the review are corrected. A wrong "gone" line and a wrong range of the tightening each made a test fail.
+- 2026-12-25: the quick check found a short path in `docs/INDEX.md`. It is corrected.
