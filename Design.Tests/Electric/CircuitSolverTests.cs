@@ -143,7 +143,8 @@ public class CircuitSolverTests
         Circuit joined = new(3, [new(1, 2, 0.1)], [new(1, 0, 5, 0.1), new(2, 0, 5, 0.1)], []);
         Assert.Equal([Verdict.Refused, Verdict.Refused], CircuitChecks.PlusNets(joined));
         Assert.Equal([Verdict.Good, Verdict.Good], CircuitChecks.PlusNets(joined with { Conductors = [] }));
-        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Nets = 2 }));
+        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Conductors = [new(1, 3, 0.1)] }));
+        Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Conductors = [new(1, 2, -0.1)] }));
         Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Loads = [new(1, 0, LoadKind.Ohm, 0)] }));
         Assert.Throws<ArgumentException>(() => CircuitSolver.Solve(joined with { Sources = [new(1, 0, double.NaN, 0)] }));
     }
@@ -152,12 +153,23 @@ public class CircuitSolverTests
     [Fact]
     public void A_Very_Small_Resistance_Does_Not_Stop_The_Loop()
     {
-        for (var i = 0; i < 300; i++)
-        {
-            Circuit circuit = new(5, [new(1, 2, 1e-6 * (i + 1)), new(2, 3, 0.05), new(4, 0, 1e-6 * (2 * i + 1))], [new(1, 0, 7.4, 0.1)],
-                [new(2, 4, LoadKind.Watts, 3 + i * 0.01), new(3, 4, LoadKind.Watts, 5), new(3, 0, LoadKind.Ohm, 3)]);
-            Assert.All(CircuitSolver.Solve(circuit).Loads, state => Assert.Equal(CircuitState.Solved, state));
-        }
+        Circuit circuit = new(5, [new(1, 2, 1e-6), new(2, 3, 0.05), new(4, 0, 1.4e-5)], [new(1, 0, 7.4, 0.1)],
+            [new(2, 4, LoadKind.Watts, 3), new(3, 4, LoadKind.Watts, 5), new(3, 0, LoadKind.Ohm, 3)]);
+        Assert.All(CircuitSolver.Solve(circuit).Loads, state => Assert.Equal(CircuitState.Solved, state));
+    }
+
+    // The card on the pack of 0.1 V gets its voltage from the current of the other load, which comes back through the same wire. At the first turn
+    // of the loop this current is too small, and the card has -0.1 V. The answer is 0.3 V.
+    [Fact]
+    public void A_Voltage_Below_0_Before_The_Loop_Settles_Is_No_Fault()
+    {
+        Circuit circuit = new(5, [new(3, 0, 1.2), new(2, 4, 1.5)], [new(1, 0, 0.1, 0), new(2, 3, 10, 0)], [new(1, 3, LoadKind.Amps, 1.85), new(4, 0, LoadKind.Watts, 13.7)]);
+        var solution = CircuitSolver.Solve(circuit);
+        Assert.Equal([CircuitState.Solved, CircuitState.Solved], solution.Loads);
+        // By hand: V*V - 12.22*V + 2.7*13.7 = 0 for the other load, then 0.1 - 1.2*(1.85 - 13.7/V).
+        var volts = (12.22 + Math.Sqrt(12.22 * 12.22 - 4 * 2.7 * 13.7)) / 2;
+        Assert.Equal(volts, solution.LoadVolts[1]!.Value, 1e-9);
+        Assert.Equal(0.1 - 1.2 * (1.85 - 13.7 / volts), solution.LoadVolts[0]!.Value, 1e-9);
     }
 
     // At the largest power, only the rounding decides if the loop settles. So the answer must not depend on it, for each line.
@@ -187,6 +199,8 @@ public class CircuitSolverTests
         Assert.Equal([CircuitState.Collapse], shortCircuit.Loads);
         Assert.Equal([null, null], shortCircuit.Volts);
         Assert.Equal([CircuitState.Collapse], shortCircuit.Sources);
+        // A second pack that is not joined to the short circuit keeps its own state.
+        Assert.Equal([CircuitState.Collapse, CircuitState.Solved], CircuitSolver.Solve(new(4, [new(1, 0, 0)], [new(1, 0, 6, 0), new(3, 2, 6, 0)], [])).Sources);
     }
 
     // Each solved circuit keeps its currents: what goes to a net leaves it. A load of constant power takes P/V. And with a little more

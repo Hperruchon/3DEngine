@@ -20,7 +20,7 @@ public enum LoadKind
     Watts,
 }
 
-// What the solver knows about a load or a net. Only Solved has a number (ADR-0400 item 4).
+// What the solver knows about a load or a source. Only Solved has a number (ADR-0400 item 4).
 public enum CircuitState
 {
     // The plus pin of the load reaches no source.
@@ -30,7 +30,7 @@ public enum CircuitState
     NoReturn,
 
     // No voltage solves the circuit, or the voltage has no margin: the smallest error makes it fall. It is the state of all loads and all
-    // sources that hold together. One of them is the cause, and this state does not say which one.
+    // sources that hold together. This state does not say which one is the cause.
     Collapse,
 
     // The loop did not settle. This proves nothing.

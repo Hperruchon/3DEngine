@@ -1,7 +1,7 @@
 ---
 id: 0803
 title: The app can calculate the voltages and the currents of a circuit
-status: Active
+status: Done
 phase: S5.2
 opened: 2026-12-25
 depends-on: [0802]
@@ -66,3 +66,18 @@ The row S5.2 of `docs/design/order.md`. The rows S5.3 and S5.4 put the motors, t
 - 2026-12-25: the solver passes the eight cases, and six planted faults of six make a test fail.
 - 2026-12-25: the review of another agent gave 1 high, 2 medium and 4 low findings. All are corrected. Fifteen planted faults of fifteen make a test fail.
 - 2026-12-25: `main` at v0.658 is in the branch. Four lists had a conflict, and each one keeps the lines of the two sides.
+- 2026-12-25: the second review read the correction only. Its two medium and two low findings are corrected. Nineteen planted faults of nineteen make a test
+  fail.
+- 2026-12-25: the task is done.
+
+## Outcome
+Status: Done · commits 78afca60 and 442ba652, and the commit that closes this task · v0.659
+
+## Method
+Mechanical: the lists of the known cases, of the readers and of the counts.
+Judgement:  the elimination exchanges no rows, because its pivots then prove that the voltage is stable. The plan asked for a partial pivot. A loop that does
+not settle is "not verified", because it proves nothing.
+Weakest:    a circuit that keeps less than one millionth of its stiffness gets "collapse" also when a voltage exists. It is less than 1E-12 below
+the largest power, so no real circuit is there.
+Self-review: a fresh agent read each line, wrote its own solver in Node.js and compared 60,000 random circuits: no wrong "solved". It found 1 high, 2 medium
+and 4 low findings, and its second review of the correction found 2 medium and 2 low ones. All are corrected.
