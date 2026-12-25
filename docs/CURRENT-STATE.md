@@ -681,3 +681,21 @@ the lines of the same task. When a place is missing, no file changes. `docs/desi
 
 Proofs, on Windows only: four tests, and three planted faults, each found by a test. The script closed this row again after a real rebase. New tests: 4. New diagnostic codes: none.
 Open entries: none. Open findings: none.
+
+## v0.712 — The gap between made parts has its word (B7.2, TASK-1221)
+
+`CheckMaking` says if two parts go together after they are made (ADR-0613). It takes the drawn gap of `CheckFits` and the errors of the process of each part.
+The calculation is in the new block `Design.Making`.
+
+- Each line gives the gap between the best parts and between the worst parts, the size that decides, and how wrong each size can be.
+- A value that is absent gives "not verified", and the line names it. The function `press` has its interval and no word.
+- A face that hangs in a print at a gap has its own line. The object test of box 1 now asks it.
+- `processId` compares another way to make a part, and it changes nothing in the project.
+
+What stays: a height of a print has no word before B7.3, and a tilted gap has none. The window has no place for the query. With the sheet `desktop-print`, almost each gap is "depends"
+until the printer is measured (B7.9).
+
+Proofs, on Windows only: the cases of the row, 4000 random pairs with 25 choices of sizes and no false "good", a second way with `CheckFits`, and five planted faults.
+@@REVIEW@@
+The finding E287 is corrected in the register of names. The app was not started by hand. This task did not read a run of main.
+New tests: 25. New diagnostic codes: none. Open entries: none new. Open findings: none.

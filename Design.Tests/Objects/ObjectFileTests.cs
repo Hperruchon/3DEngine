@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Design.Core.Commands;
 using Design.Core.Queries;
 using Design.Tests.Governance;
 using Design.Tests.Geometry;
@@ -14,6 +15,8 @@ public sealed class ObjectFileTests
 {
     private static readonly string[] Names = ["box-1", "hinge-box"];
     private static readonly string[] MeasuredKinds = ["volume", "size", "weight", "thinnest wall", "total gap", "gap", "distance", "tightening"];
+
+    private const string Sag = "sag of the lips";
 
     private static readonly JsonElement Today = ObjectFile.Read("today");
 
@@ -153,6 +156,12 @@ public sealed class ObjectFileTests
                 continue;
             }
 
+            if (name == Sag)
+            {
+                await SagOf(file, answer.GetProperty("verdict").GetString()!);
+                continue;
+            }
+
             var (of, kind) = (name[..name.IndexOf(": ", StringComparison.Ordinal)], name[(name.IndexOf(": ", StringComparison.Ordinal) + 2)..]);
             var tolerance = answer.GetProperty("tolerance").GetDouble();
             void Near(double value, double measured) => Assert.True(Math.Abs(value - measured) <= tolerance, Invariant($"{name}: {measured}, and not {value}."));
@@ -197,7 +206,25 @@ public sealed class ObjectFileTests
         }
     }
 
-    private static bool IsMeasured(string answer) => MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
+    // Row B7.2: box 1 printed on its floor. The two upper lips of the groove are in the air at the gap in height, and no value of the library gives their drop.
+    // The upper side of the lid looks up, so it has no such line. The sides of the lid are across the plate.
+    private static async Task SagOf(ObjectFile file, string word)
+    {
+        var library = await file.Objects.Asked<LibraryInfo>(new GetLibraryQuery());
+        var print = await file.Objects.Made(new AddDataSheetCommand { Sheet = library.Sheets.Single(sheet => sheet.Key == "desktop-print").Text }, "sheetId");
+        foreach (var part in new[] { "box", "lid" })
+            Assert.Null((await file.Objects.Session.Apply(new SetBodyProcessCommand { BodyId = file.Body(part), ProcessId = print, DownX = 0, DownY = 0, DownZ = -1 })).Error);
+
+        var info = await file.Objects.Asked<MakingCheckInfo>(new CheckMakingQuery());
+
+        var lip = Assert.Single(info.Lines, line => line.SurfaceBodyId is not null);
+        Assert.Equal((word, MakingReason.SurfaceInAir, file.Body("box"), new MissingValue(file.Body("box"), "lipDrop")), (lip.Verdict, lip.Reason, lip.SurfaceBodyId!.Value, Assert.Single(lip.Missing)));
+        Assert.Contains(info.Lines, line => line.FitId == lip.FitId && line is { SurfaceBodyId: null, Reason: MakingReason.Layers });
+        Assert.Contains(info.Lines, line => line.Reason == MakingReason.PartsDecide && line.Best is { Low: > 0.25 and < 0.26 });
+        Assert.Equal("not-verified", info.Verdict);
+    }
+
+    private static bool IsMeasured(string answer) => answer == Sag || MeasuredKinds.Any(kind => answer.EndsWith(": " + kind, StringComparison.Ordinal));
 
     private static string CheckOf(string answer) => answer switch
     {

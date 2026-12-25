@@ -168,6 +168,10 @@ refused, or an answer does not have its shape, the test fails.
   values again: an absent one is not chosen. `GetMaking` gives `processId` and `down` for each body, and its list `processes` gives the values and the `errors`
   of each process. `low` of an error is the half width of the best parts, and `high` is the one of the worst parts, for a size above `sizeFrom` up to and with
   `sizeTo`. A union of two parts with different values has none: read `GetMaking` after a union, and ask the person (ADR-0610).
+- **Read the gap between made parts.** `CheckMaking` gives one line for each line of `CheckFits`, with the word for the made parts. `best` and `worst` are the gaps between the best
+  and the worst parts, in mm. `permittedGap` gives the drawn gaps that the errors permit. `sizes` gives the errors of each part, its `permittedError`, and `decides` for the size
+  that decides. Read `missing` first: it names the body and the value that the project does not have, such as `process`, `material` or `down`. Ask the person for it.
+  A line with `surfaceBodyId` is for a face that hangs in a print. `bodyIds` selects bodies. `processId` compares another process and changes nothing (ADR-0613).
 - **Read the mass and the inertia of a body.** `GetInertia` takes a `bodyId`. `massFrom` says if the mass is `typed`, `calculated` from the material, or
   `not-verified`. `massLow`, `mass` and `massHigh` are in grams, and an absent one is not known. `centre` is in millimetres in the axes of the document.
   `inertiaLow`, `inertia` and `inertiaHigh` are in kg.m2, about this centre and along the axes of the document. Their `xy`, `xz` and `yz` are minus the sums of

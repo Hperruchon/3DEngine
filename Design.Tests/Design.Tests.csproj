@@ -37,6 +37,7 @@
     <ProjectReference Include="..\Design.Values\Design.Values.csproj" />
     <ProjectReference Include="..\Design.Mechanics\Design.Mechanics.csproj" />
     <ProjectReference Include="..\Design.Electric\Design.Electric.csproj" />
+    <ProjectReference Include="..\Design.Making\Design.Making.csproj" />
   </ItemGroup>
 
 </Project>
