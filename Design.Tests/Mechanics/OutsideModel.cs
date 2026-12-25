@@ -32,16 +32,18 @@ internal sealed record OutsideModel(
         return all;
     }
 
+    private const string Compiler = "angle=\"radian\" autolimits=\"true\" inertiafromgeom=\"false\" balanceinertia=\"false\" boundmass=\"0\" boundinertia=\"0\"";
+
     public static OutsideModel Read(string text)
     {
         var root = XDocument.Parse(text).Root!;
         Only(root, ["model"], ["compiler", "option", "worldbody", "actuator"]);
         var compiler = root.Element("compiler")!;
-        Only(compiler, ["angle", "autolimits", "inertiafromgeom", "balanceinertia", "boundmass", "boundinertia"], []);
-        if ((string?)compiler.Attribute("angle") != "radian" || (string?)compiler.Attribute("inertiafromgeom") != "false" || (string?)compiler.Attribute("autolimits") != "true")
-            throw new FormatException("The model has its angles in rad, its inertias in the file, and a stop where it has a range.");
+        if (compiler.HasElements || string.Join(" ", compiler.Attributes()) != Compiler)
+            throw new FormatException("The model has its angles in rad, its masses and inertias as the file gives them, and a stop where it has a range.");
         var option = root.Element("option")!;
         Only(option, ["gravity"], []);
+        Numbers(option, "gravity", 3);
 
         var parts = new List<LinkedPart> { new(default, ValueState.Typed) };
         var joints = new List<LinkedJoint>();
@@ -129,10 +131,12 @@ internal sealed record OutsideModel(
         return numbers.Length == count ? numbers : throw new FormatException($"{element.Name} needs {count} numbers in {name}.");
     }
 
+    // MuJoCo puts two sections with one name together, and we read the first one only.
     private static void Only(XElement element, string[] attributes, string[] children)
     {
         var others = element.Attributes().Select(attribute => attribute.Name.LocalName).Except(attributes).Except(OfTheJudge)
-            .Concat(element.Elements().Select(child => child.Name.LocalName).Except(children)).ToList();
+            .Concat(element.Elements().Select(child => child.Name.LocalName).Except(children))
+            .Concat(element.Elements().Select(child => child.Name.LocalName).Where(name => name is not ("body" or "general")).GroupBy(name => name).Where(same => same.Count() > 1).Select(same => same.Key)).ToList();
         if (others.Count > 0)
             throw new FormatException($"We do not read {string.Join(", ", others)} of {element.Name}.");
     }

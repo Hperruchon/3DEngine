@@ -134,6 +134,11 @@ public sealed class OutsideJudgeTests
     [InlineData("forcerange=\"-0.0055 0.0055\"", "forcerange=\"-0.0055 0.0066\"")]
     [InlineData("forcerange=\"-0.0055 0.0055\"", "")]
     [InlineData("gravity=\"0 0 -9.81\"", "gravity=\"0 0 -9.81\" density=\"1.2\"")]
+    [InlineData("gravity=\"0 0 -9.81\"", "")]
+    [InlineData("boundmass=\"0\"", "boundmass=\"1\"")]
+    [InlineData("<worldbody>", "<option gravity=\"0 0 -1\"/><worldbody>")]
+    [InlineData("<worldbody>", "<compiler boundmass=\"1\"/><worldbody>")]
+    [InlineData("<worldbody>", "<actuator/><worldbody>")]
     public void A_model_with_a_part_that_our_code_does_not_have_is_refused(string from, string to)
     {
         var model = File("leg-with-motors.xml");
