@@ -234,23 +234,10 @@ Findings of a plate below 1 s; milling reach in the background with cancel. Not 
 
 ## 14. The interface, inside C0 (no air calculation)
 
-C0 has one general record of a force. Give it these fields; air, water, magnets and wind then need no rewrite:
-
-```csharp
-public interface IForceSource {
-  string Id { get; }
-  int StateSize { get; }   // 0 = no memory; the first sources have 0
-  void Evaluate(double time, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Bound bound, ReadOnlySpan<double> state, IForceSink sink);
-  void Advance(double step, ReadOnlySpan<BodyMotion> bodies, IMedium medium, Span<double> state);
-}
-// BodyMotion: index, position, quaternion, velocity of the centre, turn rate, in the world, SI
-// ForceRecord: its fields are in registry.md, section 2
-// IMedium.At(point, time): density kg/m3, viscosity Pa.s, velocity of the medium m/s
-// Bound: Low, Nominal, High
-```
+One general record of a force serves air, water, magnets and wind with no rewrite. Row S1.1 made it: `Design.Mechanics/IForceSource.cs`, `ForceRecord.cs`, `BodyMotion.cs` and `IMedium.cs`, with ADR-0801.
 
 - `Evaluate` changes nothing: the step may call it many times in one step, also at half of a step. `Advance` runs one time for each accepted step. The interface does not fix the method of the step.
-- v(point) = v_centre + ω x r. u = v_air(point) - v(point). The force has the direction of u. Write this sign one time (A9).
+- v(point) = v_origin + ω x r, with r from the origin of the frame of the body. u = v_air(point) - v(point). The force has the direction of u. Write this sign one time (A9).
 - The state is saved, restored and set to zero with the simulation: a replay gives the same movement.
 - Low and high = two whole simulations. The result can be worse between them: say "deux calculs, pas une garantie".
 - `damping` = -dF/dv, positive when it resists. A simple step can use v' = v + hF/(m + h·damping): stable for a force in v². Without it, h must stay below m/(c·v). `turnDamping` is the same for a propeller torque.

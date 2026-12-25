@@ -326,7 +326,7 @@ The owner said: not now, but taken into account. One general record serves weigh
 
 `ForceRecord` (its fields are in `registry.md`, section 2)
 
-A source gets the time, the places, the speeds of the bodies and the speeds of the motors, at the middle of the step, in both passes. Its work enters the energy check. The first sources are load and push. A new source needs no change of the step.
+A source gets the time, the places and the speeds of the bodies, at the middle of the step, in both passes. A propeller on a motor is a body, so its turn speed is there (ADR-0801 item 6). Its work enters the energy check. The first sources are load and push. A new source needs no change of the step.
 
 - **Propeller, later:** `T = CT * rho * n^2 * D^4` and `Q = CP * rho * n^2 * D^5 / (2 pi)`, n in turns for each second. Or a table speed, thrust, torque, with straight lines between points. Outside the table: pas vérifié.
 - **Air density:** low 1.0161, normal 1.225, high 1.3137 kg/m3.

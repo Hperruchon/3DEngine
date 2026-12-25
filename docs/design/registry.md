@@ -34,19 +34,19 @@ Marks: [REPO] exists today, read on disk. [NEW] does not exist, checked by a sea
 
 ## 2. Projects and folders
 
-Since P0.280, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel` and `Design.Values` (`DependencyDirectionGateTests.cs`) [REPO].
+Since S1.1, `Design.Core` references exactly `Design.Contracts`, `Design.Kernel`, `Design.Values` and `Design.Mechanics` (`DependencyDirectionGateTests.cs`) [REPO].
 
 | Project | State | Package that makes it | References | Holds |
 |---|---|---|---|---|
-| `Design.Values` | [NEW] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B2.1) |
-| `Design.Mechanics` | [NEW] | S1.1 | `Design.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
+| `Design.Values` | [REPO] | P0.280 | none, no package | `DecimalText`, `Units` (one converter), `FitTable` (table of the gaps, B1.1), `SizeFormula` and `Fraction` (B17.18), `LowHigh`, `ValueState`, `Verdict`, `Verdicts.Worst`. Later `SineCosine` (S1.3) and `Library/` with its reader (B2.1) |
+| `Design.Mechanics` | [REPO] | S1.1 | `Design.Values` | `Motion/`, `Ground/`, `Bars/`, `Solid/`, `Air/`, `IForceSource`, `ForceRecord`, `BodyMotion`, `IMedium` |
 | `Design.AssemblyPlanning` | [NEW] | B11.9 | `Design.Kernel`, `Design.Values` | order of assembly, `IPairMotion` |
 | `Design.Making` | [NEW] | B7.2 | `Design.Values` | the print rules first; from B15.1 the rules of flat, wood, milling and bend |
 | `Design.Electric` | [NEW] | S5.1 | `Design.Values` | solver of circuits |
 | `Design.Boards` | [NEW] | S9.1 | `Design.Values` | board rules, KiCad, maker files |
 
 - No block references another block. `Design.Core` passes plain numbers between them.
-- **Fields of `ForceRecord`** (S1.1), written only here: `body`, `point` (in the frame of the body), `force` (in the world), `moment` (in the world), `damping` (3x3, optional), `turnDamping` (3x3, optional), `source`, `status`. The other texts cite this line.
+- **Fields of `ForceRecord`** (S1.1), written only here: `body`, `against` (the body that pushes, or none), `point` (in the frame of the body), `force` (in the world), `moment` (in the world), `stiffness`, `damping` and `turnDamping` (symmetric 3x3, optional), `source`, `status`. S1.1 added `against` and `stiffness` (ADR-0801). The other texts cite this line.
 - Reason for `Design.Values`: six sheets each made their own low and high value, their own words and their own rule for the worst word. Six copies of one rule drift, and one of them then gives a false "bon". A block stays usable alone, because `Design.Values` references nothing. [AGENT]
 - `Design.Contracts` references none of these projects. It holds the saved form, as texts. `Design.Core` converts.
 - P0.280 stays small: no library, no sine. Each part enters with its first use. `SineCosine` is here and not in `Design.Mechanics`, because the bend of a sheet needs the same function. S1.3 makes it with its proof (error below 1e-12, one fixed hash in a unit test on three systems; Android at S3.12): the tilt of the box needs it before S2.1.

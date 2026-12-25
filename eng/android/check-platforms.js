@@ -24,6 +24,7 @@ const projects = [
   'Design.Core',
   'Design.Geometry.Manifold',
   'Design.Kernel',
+  'Design.Mechanics',
   'Design.Values',
 ];
 
