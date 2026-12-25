@@ -1,7 +1,7 @@
 ---
 id: 0807
 title: A step, a check and an export have one rule for a body with a fault
-status: Active
+status: Done
 phase: P0.501
 opened: 2026-12-25
 depends-on: [0806]
@@ -15,6 +15,8 @@ writes:
     - docs/adr/0401-one-rule-for-a-body-with-a-fault.md
   modify:
     - tasks/TASK-0807-one-rule-for-a-body-with-a-fault.md
+    - Client.App.Tests/BodyActionsTests.cs
+    - Client.App/BodyActions.cs
     - Client.App/Texts/ReasonTexts.cs
     - Client.App/Texts/en.json
     - Client.App/Texts/fr.json
@@ -99,10 +101,23 @@ A body whose last rebuild failed never looks correct. No check says "pass" when 
 - [x] Each new rule has a test, and each test fails with the old code.
 - [x] Each query whose name starts with "Check" has a line in the test of the body with a fault.
 - [x] Each old project opens with the same steps and the same shapes, also the two that the review made.
-- [ ] Another agent reviewed the change.
+- [x] Another agent reviewed the change.
 
 ## Progress
 
 - 2026-12-25: the rules, the tests and ADR-0401 are written.
+- 2026-12-25: `main` is in the branch.
+- 2026-12-25: the review is done, and the task is done.
+- 2026-12-25: the entry R-0300 is in its section of the register, and the ledger names a run that stopped early.
 - 2026-12-25: the first review found two old projects that did not open (critical): the new body had the fault itself, and a joint, a function, a hole
   and `MakeIndependent` refuse a body with that fault. The new body now has a fault with its own code, which no command refuses.
+
+## Outcome
+Status: Done · the commit that closes this task · v0.674
+
+## Method
+Mechanical: a test goes over each query whose name starts with "Check", so a new one needs its line.
+Judgement:  the new fault has its own code, so no command changes its answer. The first form broke two old projects, and only the review saw it.
+Weakest:    a check judges the exact solid. It can say "pass" for a body whose triangles are old, and the window then shows "failed" for the same body.
+Self-review: an agent that did not write the code read the change two times. It found 2 critical, 1 medium and 7 low findings. All are corrected, and
+one observation is in the register (R-0300).

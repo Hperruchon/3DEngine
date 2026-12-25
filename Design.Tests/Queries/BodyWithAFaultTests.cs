@@ -138,7 +138,7 @@ public sealed class BodyWithAFaultTests : IDisposable
         var cube = await First(box);
         var cut = await _objects.Made(new ChamferEdgesCommand { BodyId = holed, Edges = $"face:{cube}:+x,face:{cube}:+y", Size = 1 });
         var plate = await _objects.Block(300, 310, 0, 10, 0, 10);
-        await _objects.Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = await First(plate), Element = "+x", JointId = joint });
+        Assert.NotNull(await _objects.Asked<EnvelopeInfo>(new CheckEnvelopeQuery { BodyId = plate, FeatureId = await First(plate), Element = "+x", JointId = joint }));
 
         Assert.Equal(DiagnosticCodes.GeomOperandFaulted, (await Body(cut)).Fault?.Code);
         Assert.Equal(DiagnosticCodes.GeomBodyFaulted, (await _objects.Session.ReadGeometry(StlExport.Write)).Error?.Code);
