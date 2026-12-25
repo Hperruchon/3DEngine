@@ -1195,7 +1195,7 @@ changes. `Design.Tests/Queries/PlantedFaults/` holds the wrong answers. A trait 
 - Limits, 5 tests: poses 20, sweep 100,000, contact 150,000, triangles 40,000, exact cuts 100,000. Above each one the answer is an error that
   names its limit. No check says "good". The contact runs with a limit of one test, to be fast.
 - Proof: for a moment the print measures counted a contact as a gap, the screw check and the tool check did not skip an STL, and the limit of
-  the order was 100 times higher. The ten tests of these four changes failed. The other tests had no such proof.
+  the order was 100 times higher. The ten cases that read these four changes failed. The other cases had no such proof.
 
 For the author of row B1.5: its sentence on a body with no pair of opposite faces finds neither the wedge nor the two blocks on one edge, because
 each has other opposite faces. The rule of `docs/design/sheets/forme-libre.md` finds the wedge: an edge below 45 degrees is a wall of 0.

@@ -73,7 +73,8 @@ pas de l'auteur.
 ## Les défauts connus
 
 Un essai garde maintenant chaque mauvaise réponse trouvée dans les contrôles. Il échoue quand le contrôle devient juste, donc aucune ne s'oublie.
-Le premier jalon les corrige.
+Le premier jalon les corrige ou les change en « pas vérifié ». Le calcul trop long de la boîte et les vis dans l'ordre de montage
+viennent plus tard.
 
 - Le contrôle du jeu saute deux pièces qui se touchent, et répond quand même « bon ». Un couvercle posé dans sa rainure passe
   toujours, même trop serré ou trop large.

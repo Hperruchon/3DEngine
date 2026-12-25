@@ -1,7 +1,7 @@
 ---
 id: 0801
 title: Each false answer of the present checks has a test that names it
-status: Active
+status: Done
 phase: P0.275
 opened: 2026-12-25
 depends-on: [0800]
@@ -113,3 +113,17 @@ No object of these sections has a screw, so the screw check and the tool check d
 - 2026-12-25: the paths have the new names of the projects. The list of the planted faults and their true answers exists. No handler was read and no check was run.
 - 2026-12-25: 27 tests hold the known false passes, the known false refusals and the limits. The records of v0.651 exist.
 - 2026-12-25: a fresh agent reviewed the change. Its findings are corrected: one more false pass (the order does not know the screws), one row, and the comments.
+
+## Outcome
+Status: Done · v0.651
+
+## Method
+Mechanical: the objects come from the coordinates of `objects.md`, and each answer of today comes from a run of the present check.
+Judgement:  a good object that gets no answer because of a limit has the mark "known false refusal", as row B1.5 expects with the number B5.1.
+            A fault that the check refuses, or does not check, has no new test: an older test holds the same rule.
+Weakest:    the pressed pin. It fails only when row B5.8 gives the pair its function `press`. The hinge box with its ten bits, and its travel from
+            0 to 110 degrees, did not run: they need more than one second, and the travel is not one of the five checks.
+Self-review: a fresh agent calculated each object again and found the sizes right. It found 2 high, 4 medium and 5 low findings. Corrected: a
+            false pass that no test held (the order does not know the screws), the condition of the pressed pin, the row of the pin with no
+            gap, and the comments and notes. Three partial duplicates stay: they are other queries, or they add the name of the limit. It read
+            the correction of the two high findings a second time.

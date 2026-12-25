@@ -199,7 +199,8 @@ public sealed class KnownFalsePassTests
     }
 
     // O3: the plate has a roof in one piece with it, 3 above the head. The screw is 25 long with its head, so it can never come to its
-    // hole. The order does not know the screws, and it says that the assembly is complete.
+    // hole. The order does not know the screws, and it says that the assembly is complete. No tapped plate is under it: with one, the order passes
+    // the limit of its sweep and gives no answer.
     [NativeManifoldFact]
     [Trait(Mark, "B1.5")]
     public async Task An_Assembly_Whose_Screw_Cannot_Come_In_Is_Complete()
