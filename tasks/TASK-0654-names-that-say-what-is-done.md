@@ -202,9 +202,9 @@ The row P0.286 of `docs/design/order.md`.
 - `3DEngine.sln`, the variables `ENGINE_*` and the form of a saved file.
 - A variable or a method that uses the word "engine" for the screen. The row that touches its file changes it.
 
-## The plan: three merges
+## The plan: three merges, and a small one for a package
 
-The task stays `Active` until the last merge. One ledger entry comes at the last merge. No other row runs. P0.275 is merged first.
+The task stays `Active` until the last merge. One ledger entry comes at the last merge. No other row runs. The branch of P0.275 gets the names later.
 
 ### Merge 1 — the judge and the gates know both names, and the packages get their new name
 
@@ -219,10 +219,8 @@ This merge is on `main` at `a8b71055`. The code keeps the old names. This merge 
 Use Git Bash. PowerShell changes the bytes of a package with `>`.
 
 ```bash
-git fetch origin && git merge --ff-only origin/main    # on the branch p0286-names; the package branches come from the merge a8b71055
+git fetch origin && git merge --ff-only origin/main    # on the branch p0286-rename
 ls -d ~/.nuget/packages/design.geometry.manifold.native/3.5.2.3 ~/.nuget/packages/client.native.dearimgui/1.91.6.2    # both must be absent
-git fetch origin native-package/3.5.2.3
-git show FETCH_HEAD:Design.Geometry.Manifold.Native.3.5.2.3.nupkg > nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg
 git fetch origin native-package-cimgui/1.91.6.2
 git show FETCH_HEAD:Client.Native.DearImGui.1.91.6.2.nupkg > nuget/Client.Native.DearImGui.1.91.6.2.nupkg
 dotnet build-server shutdown
@@ -249,13 +247,16 @@ trial package under a number that a real package has or gets.
 Then correct by hand each text that the script names, and the texts of the section "By hand". Commit the rename as one commit: a
 half of it does not build. Start the app of the PC and the app of the phone. Open an old project with a photo and one with an STL.
 
-If GitHub does not make the packages, stop. The trial used the old binaries in a package with the new name, made with
+**The package of Manifold is not in this merge.** GitHub gave no macOS runner two times (runs 51711961911 and 51717398227). The code keeps
+`Engine.Geometry.Manifold.Native` 3.5.2.2, so no binary of Manifold changes, and the determinism hash must stay the same.
+
+The trial used the old binaries in a package with the new name, made with
 `dotnet pack` on the PC. Such a package is not a build of GitHub, so it must not go into `main` or stay in the cache.
 
 ### By hand
 
-1. **`THIRD-PARTY-NOTICES.md`, section 2.1.** The script changes the tables only. Replace the paragraph after the table by this text,
-   with the numbers of the two runs and with the true sentence about the bytes:
+1. **`THIRD-PARTY-NOTICES.md`, section 2.1.** The script changes the tables only. Write the run of the cimgui package.
+   The text for the later merge of Manifold is this one, with the true sentence about the bytes:
 
    > The package version 3.5.2.3 is the fourth build of the Manifold source 3.5.2, with the new name of the package (TASK-0654). The
    > workflow `build-manifold-native.yml` built it in run <run> from the commit `a8b71055` of this repository, and pushed it to the
@@ -272,6 +273,20 @@ If GitHub does not make the packages, stop. The trial used the old binaries in a
    part. Install the APK, and look at the same things on the phone. The start proves the fonts, whose resource name changes.
 
 4. Read each file that `rename.js --same HEAD` names. Each such change must have a reason in the script.
+
+### The small merge — the package of Manifold
+
+It comes when the branch `native-package/3.5.2.3` exists. It can come before or after merge 3.
+
+1. Take the package as in merge 2, with these two commands, before each build:
+   `git fetch origin native-package/3.5.2.3` and
+   `git show FETCH_HEAD:Design.Geometry.Manifold.Native.3.5.2.3.nupkg > nuget/Design.Geometry.Manifold.Native.3.5.2.3.nupkg`.
+2. Delete the old package from `nuget/`. Change the name and the version in `Design.Geometry.Manifold.csproj`, `nuget.config`, the two
+   comments of `ManifoldGeometryBackend.cs`, `NativePackageGateTests.cs`, `SupportedPlatformsGateTests.cs`,
+   `DependencyDirectionGateTests.cs`, `BackendSelectionTests.cs`, `docs/INDEX.md` and `THIRD-PARTY-NOTICES.md`.
+3. Remove `PermittedPackage` from `ProjectNamesGateTests.cs`. The gate then names each place that stays. An old version number in a
+   record keeps the old name.
+4. Correct ADR-0294 item 7. Compare the bytes as "By hand", item 2, says.
 
 ### Merge 3 — the old names leave
 
@@ -298,6 +313,7 @@ No choice changes the form of a saved file.
 
 ## Acceptance criteria
 
+- [ ] The package of Manifold has its new name (the small merge).
 - [ ] Each old project opens with the same drawing and the same bytes. The hash does not change.
 - [ ] `rename.js --check` finds no old name outside the permitted places.
 - [ ] Each gate of trap 1 of `docs/design/registry.md`, section 2.1, fails on its planted fault after the rename.
@@ -319,3 +335,4 @@ No choice changes the form of a saved file.
 - 2026-12-25: two statements of this file are corrected.
 - 2026-12-25: merge 1 is on `main` at `a8b71055`. The findings of the review for merge 2 are in the script and in this file.
 - 2026-12-25: GitHub gave no macOS runner to the build of the Manifold package. A change of the pin file starts it again.
+- 2026-12-25: the package of Manifold leaves merge 2. It gets its new name in a small merge.

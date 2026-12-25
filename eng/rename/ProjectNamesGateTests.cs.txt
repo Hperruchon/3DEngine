@@ -19,6 +19,9 @@ public class ProjectNamesGateTests
     // The old projects of a person, the packages, and the script of the rename until the last merge of the row.
     private static readonly string[] PermittedFolders = ["testdata/", "nuget/", "eng/rename/"];
 
+    // The package of Manifold keeps its old name until GitHub has built it with the new name. Remove this line and its use then.
+    private static readonly Regex PermittedPackage = new(@"(?<![A-Za-z0-9_])Engine\.Geometry\.Manifold\.Native(?![;A-Za-z0-9_]|\.[A-Za-z])", RegexOptions.Compiled);
+
     // The words of ADR-0294 item 8 say nothing about the purpose of a class.
     private static readonly Regex EmptyWord = new(
         @"\b(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+(\w*(?:Helpers?|Managers?|Utils?|Utilities|Common|Misc))\b", RegexOptions.Compiled);
@@ -79,6 +82,9 @@ public class ProjectNamesGateTests
     [InlineData("3DEngine.sln", false)]
     [InlineData("The engine reads the file. Engine code knows no process.", false)]
     [InlineData("nuget/Engine.Geometry.Manifold.Native.3.5.2.1.nupkg", false)]
+    [InlineData("<PackageReference Include=\"Engine.Geometry.Manifold.Native\" Version=\"3.5.2.2\" />", false)]
+    [InlineData("using Engine.Geometry.Manifold.Native;", true)]
+    [InlineData("typeof(Engine.Geometry.Manifold.Native.ManifoldNative)", true)]
     public void The_Gate_Finds_An_Old_Name_Only(string line, bool offence) => Assert.Equal(offence, OldNames("a.md", line).Any());
 
     [Theory]
@@ -106,7 +112,7 @@ public class ProjectNamesGateTests
                 table = line.StartsWith("### 2.1 ", StringComparison.Ordinal);
             if (file == "docs/design/review-2026-12-24.md" && line.StartsWith('#'))
                 table = Regex.IsMatch(line, @"P0\.286|[Ss]ection 2\.1|trap 1");
-            if (!table && !(plan && line.Contains("P0.286", StringComparison.Ordinal)) && Old.Match(line) is { Success: true } match)
+            if (!table && !(plan && line.Contains("P0.286", StringComparison.Ordinal)) && Old.Match(PermittedPackage.Replace(line, "")) is { Success: true } match)
                 yield return $"{file}:{number}: {match.Value}";
         }
     }

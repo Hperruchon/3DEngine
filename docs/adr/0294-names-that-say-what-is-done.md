@@ -43,7 +43,8 @@ The owner decided on 2026-12-24 that a name says what the project does, or the p
 6. **A list of files with an absent file is an error.** A filter on a name that no project has finds nothing and passes. So a gate
    that filters on a name first checks that a project has this name.
 7. **The native packages** are `Design.Geometry.Manifold.Native` and `Client.Native.DearImGui`. Each one gets a new version, because
-   a version is used one time. Nothing is published outside the repository.
+   a version is used one time. Nothing is published outside the repository. The package of Manifold keeps its old name
+   `Engine.Geometry.Manifold.Native` 3.5.2.2 in the code until GitHub has built the new one. A small later merge changes it.
 8. A new type never ends with Helper, Manager, Utils, Common or Misc. A test checks it.
 
 ## Alternatives considered
