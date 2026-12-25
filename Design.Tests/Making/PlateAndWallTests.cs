@@ -113,6 +113,26 @@ public sealed class PlateAndWallTests
         Assert.Equal(("not-verified", MakingReason.NearLimit), (lying.Plate.Verdict, lying.Plate.Reason));
     }
 
+    // Found by the review. The drawn top of a slanted bar is at 249.98 and the true one at 250.1. The drawn tip beside a round cut is above 256 and the true one is at 255.9.
+    [NativeManifoldFact]
+    public async Task A_Cut_Through_A_Round_Face_Keeps_The_True_Height()
+    {
+        using var objects = new PlantedObjects();
+        async Task<Guid> Turned(Guid body, double half, bool up) => await objects.Made(new RotateCommand { BodyId = body, Qw = Math.Cos(half), Qx = 0, Qy = up ? 0 : Math.Sin(half), Qz = up ? Math.Sin(half) : 0 });
+        var plate = new[] { Value("plateX", 300), Value("plateY", 300), Value("cornerX", 0), Value("cornerY", 0) };
+        var tool = await objects.Moved(await Turned(await objects.Block(-500, 500, -500, 500, 0, 1000), Math.PI / 8, false), 0, 0, 150.1);
+        var slanted = await objects.Cut(await Turned(await objects.Bar(200, 0, 0, 0, 400), Math.PI / 128, true), tool);
+        var bar = await OnPlate(objects, await Printer(objects, [.. plate, Value("plateZ", 250)]), slanted);
+        Assert.InRange(bar.Height!.Value, 249, 250);
+        Assert.Equal(("not-verified", MakingReason.NearLimit), (bar.Verdict, bar.Reason));
+
+        var center = 255.9 + Math.Sqrt(10000 - (80 * 80));
+        var tip = await objects.Cut(await objects.Block(0, center, 0, 50, 0, 20), await objects.Bar(200, center, 80, -10, 30));
+        var beside = (await Asked(objects, await Printed(objects, tip, await Printer(objects, [.. plate, Value("plateZ", 255.95)]), (-1, 0, 0)))).Plate;
+        Assert.True(beside.Height > 255.95, $"{beside.Height}");
+        Assert.Equal(("not-verified", MakingReason.NearLimit), (beside.Verdict, beside.Reason));
+    }
+
     // Each value that is absent, guessed or not confirmed takes the word "good" away, and the line names what is missing.
     [NativeManifoldFact]
     public async Task A_Value_That_Nobody_Knows_Never_Gives_Good()
@@ -137,6 +157,7 @@ public sealed class PlateAndWallTests
         Is("not-verified", MakingReason.NotConfirmed, "", (await With([.. Plate[1..], .. Corner, Value("plateX", 256, "unconfirmed")])).Plate);
         Is("not-verified", MakingReason.NearLimit, "", (await With([.. Plate[..2], .. Corner, Value("plateZ", 0, "typed", 40).Replace("\"low\": \"0\"", "\"low\": \"20\"", StringComparison.Ordinal)])).Plate);
         Is("refused", MakingReason.TooHigh, "", (await With([.. Plate[..2], Value("plateZ", 20)])).Plate);
+        Is("depends", MakingReason.TurnThePart, "cornerX cornerY", await Block(objects, await Printer(objects, Plate), 257, 100));
 
         Is("not-verified", MakingReason.ValueMissing, "down", (await Asked(objects, await Printed(objects, part, await Printer(objects, [.. Plate, .. Corner]), null))).Plate);
         var bare = await Asked(objects, await objects.Block(100, 120, 0, 20, 0, 20));
@@ -178,6 +199,10 @@ public sealed class PlateAndWallTests
         Assert.Equal(strict, line.RequirementId);
         await Limit(0.8, RequirementRecord.Estimated);
         Is("not-verified", MakingReason.NotConfirmed, 0.8, await Of(thin));
+
+        // A guess of a requirement can refuse, with the same word as CheckWallsAndGaps.
+        await Limit(1.5, RequirementRecord.Estimated);
+        Is("refused", MakingReason.ThinWall, 1.5, await Of(thin));
         await Limit(2, RequirementRecord.Measured);
         Is("refused", MakingReason.ThinWall, 2, await Of(thin, Value("minWall", 0.5)));
     }

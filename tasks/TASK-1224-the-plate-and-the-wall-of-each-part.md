@@ -5,7 +5,7 @@ status: Active
 phase: B7.4
 opened: 2026-12-25
 depends-on: [1221]
-governed-by: [0213, 0250, 0252, 0289, 0290, 0299, 0305, 0604, 0610, 0613, 0615]
+governed-by: [0004, 0016, 0018, 0028, 0033, 0037, 0060, 0213, 0239, 0240, 0242, 0247, 0250, 0252, 0253, 0254, 0259, 0275, 0276, 0287, 0288, 0289, 0290, 0291, 0299, 0302, 0305, 0307, 0401, 0403, 0604, 0610, 0613, 0614, 0615, 0807]
 writes:
   create:
     - Design.Core/Queries/PartChecks.cs
@@ -73,6 +73,8 @@ A person or an agent sees before the print if a part is too large for the printe
 ## Progress
 
 - 2026-12-25: the code, the tests, the decision and the documents exist. The review is next.
+- 2026-12-25: the review found four errors, and each one is corrected with a test. A slanted top of a round bar gave a false `good` (high). A tip beside a round
+  cut gave a false `refused` (medium). ADR-0615 item 7 now agrees with ADR-0307 (medium). A line that is `depends` names the absent corner (low).
 
 ## Outcome
 

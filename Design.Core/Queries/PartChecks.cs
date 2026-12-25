@@ -36,7 +36,7 @@ internal static class PartChecks
             pieces += job.Part?.Pieces ?? 0;
             var stopped = pieces > CheckInterferenceQueryHandler.PieceLimit ? MakingReason.SearchStopped : FitReason.BodyFault;
             var body = job.Part is not null && stopped == FitReason.BodyFault ? CheckInterferenceQueryHandler.Resolve(job.Part, ct).Body : null;
-            checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body),
+            checks.Add(new PartCheck(job.Made.BodyId, job.Made.ProcessId, body is null ? new PlateLine(Unknown, stopped) : OnPlate(job, body) with { NotCounted = "border around the part" },
                 body is null ? new WallLine(Unknown, stopped) : WallOf(job, body, ct)));
         }
 
@@ -71,14 +71,20 @@ internal static class PartChecks
         var position = new PlatePosition((down.X, down.Y, down.Z));
         var faces = new RoundFaces(body.Solid, job.Curves);
         List<(double X, double Y, double Z)> points = [], around = [];
+        var moving = new HashSet<(double X, double Y, double Z)>();
         foreach (var polygon in body.Solid.Polygons)
         {
             var corners = polygon.Vertices.Select(FlatGap.Point.Of).Select(point => (point.X, point.Y, point.Z)).ToList();
             points.AddRange(corners);
+            if (faces.Behind(polygon) > 0)
+                moving.UnionWith(corners);
             if (faces.Out(polygon) is > 0 and var reach)
             {
-                // A round wall that stands on the plate has its true height, because its faces look only to the sides.
-                var stands = Math.Abs(FlatGap.Point.Unit(FlatGap.Point.Of(new NearestPoints.Piece(polygon.Vertices).Normal)).Dot(down)) <= CheckMakingQueryHandler.NoTilt;
+                // A round wall that stands on the plate has its true height, because its faces look only to the sides. A slanted cut across it moves its
+                // edge up or down, and the reach is then more than the depth of the facet.
+                var piece = new NearestPoints.Piece(polygon.Vertices);
+                var stands = Math.Abs(FlatGap.Point.Unit(FlatGap.Point.Of(piece.Normal)).Dot(down)) <= CheckMakingQueryHandler.NoTilt
+                    && reach <= RoundGap.FacetDepth(job.Curves?.GetValueOrDefault(polygon.Tag), [piece]) * (1 + 1e-9);
                 around.AddRange(corners.SelectMany(corner => position.Around(corner, reach, true).Concat(stands ? [] : position.Around(corner, reach, false))));
             }
         }
@@ -86,6 +92,10 @@ internal static class PartChecks
         var small = position.Placed([.. points.Distinct()]);
         var large = around.Count == 0 ? small : position.Placed([.. points.Concat(around).Distinct()]);
         var height = small.Max(point => point.Z);
+
+        // Only the points that the true body has can prove a refusal. A round cut can remove the points at its edge. One point alone proves nothing.
+        var sure = points.Distinct().Where(point => !moving.Contains(point)).ToList();
+        var kept = position.Placed(sure.Count > 0 ? sure : [(0, 0, 0)]);
         if (x is null || y is null || z is null)
         {
             var sides = new PrinterPlate(0, 0, height, 0, 0).Word(Seen(small), height);
@@ -94,7 +104,9 @@ internal static class PartChecks
 
         // The corner that is not known can only take a word "good" away, so it is first counted as open.
         var least = new PrinterPlate(x.Low!.Value, y.Low!.Value, z.Low!.Value, cornerX?.High ?? 0, cornerY?.High ?? 0).Word(Seen(large), large.Max(point => point.Z));
-        var most = new PrinterPlate(x.High!.Value, y.High!.Value, z.High!.Value, cornerX?.Low ?? 0, cornerY?.Low ?? 0).Word(Seen(small), height);
+        var largest = new PrinterPlate(x.High!.Value, y.High!.Value, z.High!.Value, cornerX?.Low ?? 0, cornerY?.Low ?? 0);
+        var most = largest.Word(Seen(kept), kept.Max(point => point.Z));
+        var drawn = largest.Word(Seen(small), height);
         var state = new[] { x, y, z, cornerX, cornerY }.OfType<LowHigh>().Min(value => value.State);
         var (word, reason) = most.Word == Verdict.Refused ? (most.Word, Text(most.Reason))
             : least.Word != most.Word ? (Verdict.NotVerified, MakingReason.NearLimit)
@@ -103,7 +115,7 @@ internal static class PartChecks
         (word, reason) = Trusted(word, reason, state);
         return new PlateLine(Verdicts.Token(word), reason)
         {
-            Length = most.Length, Width = most.Width, Height = height, Missing = reason == MakingReason.ValueMissing ? open : [],
+            Length = drawn.Length, Width = drawn.Width, Height = height, Missing = reason == MakingReason.ValueMissing || word == Verdict.Depends ? open : [],
         };
     }
 
@@ -121,14 +133,16 @@ internal static class PartChecks
         _ => null,
     };
 
-    // ADR-0613 item 3: a guess gives no word "good" and no refusal, and a value that nobody confirmed gives no word.
+    // ADR-0615 item 7: a guess gives no word "good" and no refusal, and a value that nobody confirmed gives no word.
     private static (Verdict Word, string? Reason) Trusted(Verdict word, string? reason, ValueState state)
         => word == Verdict.NotVerified ? (word, reason)
             : state <= ValueState.Unconfirmed ? (Verdict.NotVerified, MakingReason.NotConfirmed)
             : state == ValueState.Supposed && word != Verdict.Depends ? (Verdict.Depends, MakingReason.Guessed)
             : (word, reason);
 
-    // The limit of a requirement comes before the limit of the process. With more than one requirement, the worst line stays.
+    // The limit of a requirement comes before the limit of the process. With more than one requirement, the worst line stays, and between
+    // equal words the highest limit. A guess of a requirement can
+    // refuse, as in CheckWallsAndGaps, and it never gives "good" (ADR-0615 item 7).
     private static WallLine WallOf(Job job, CheckInterferenceQueryHandler.Body body, CancellationToken ct)
     {
         var missing = new List<MissingValue>();
@@ -150,7 +164,7 @@ internal static class PartChecks
         if (own is null)
         {
             var lines = job.Walls.Select(rule => Line(rule, rule, rule.Id)).ToList();
-            return lines.MinBy(line => Verdicts.Of(line.Verdict) switch { Verdict.Refused => 0, Verdict.NotVerified => 1, _ => 2 })!;
+            return lines.OrderBy(line => Verdicts.Of(line.Verdict) switch { Verdict.Refused => 0, Verdict.NotVerified => 1, _ => 2 }).ThenByDescending(line => line.Limit).First();
         }
 
         WallLimit.Rule At(double limit) => new(default, limit, null, true, false, null);

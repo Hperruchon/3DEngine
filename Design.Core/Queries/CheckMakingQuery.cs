@@ -30,8 +30,8 @@ public sealed record PlateLine(string Verdict, string? Reason)
     public double? Height { get; init; }
     public IReadOnlyList<MissingValue> Missing { get; init; } = [];
 
-    // The size only: no border around the part has a place in this word.
-    public string NotCounted { get; init; } = "border around the part";
+    // The word is about the size only. This names what has no place in it, and it is null when the body has no size.
+    public string? NotCounted { get; init; }
 }
 
 // The thinnest wall of the body against its limit, in mm. RequirementId is the requirement that gives the limit, and null when the process gives it.

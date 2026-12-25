@@ -42,12 +42,14 @@ the process gives the plate and the least wall. `docs/design/sheets/nervures-fab
    part as it is drawn. `refused` then needs a proof: the part is longer than the diagonal of the plate, or its least width is above the short side. Else 127 angles are
    tried. When none is found, the word is `depends`, with the reason "no turn found".
 4. **The size only.** `good` says nothing about a border, a support or how the part holds on the plate. The line says it in `notCounted`.
-5. **A round face.** The drawn facets of a body are inside or outside of its true surface. `good` needs the largest outline, and `refused` needs the drawn one. Between
-   them the word is `not-verified`, with the reason "too near the limit". A mesh is made as it is drawn, so it has no such margin.
+5. **A round face.** The drawn facets of a body are inside or outside of its true surface. `good` needs the largest outline and the largest
+   height. `refused` needs a proof from the drawn points that the true body has: a round cut can remove the points at its edge. Between them the word is `not-verified`, with the reason "too near the limit". A mesh is made as it is drawn, so it has no such margin.
 6. **The wall.** The thinnest wall is the one of `CheckWallsAndGaps`. A requirement of the person comes before the value `minWall` of the process. When no wall is found, the
    word is `not-verified`, and never `good`.
-7. **What is not known.** The rules of ADR-0613 stay. A value that is absent, or one that nobody confirmed, gives `not-verified`. A guess gives `depends`. A side of the
-   closed corner can be 0, which says that no corner is closed. An absent side is not 0.
+7. **What is not known.** The rules of ADR-0613 stay. A value that is absent, or one that nobody confirmed, gives `not-verified`. A guess of the process gives `depends`. A
+   guess of a requirement can refuse a wall and never accept it, as in `CheckWallsAndGaps` (ADR-0307 item 3): two queries give one word for one requirement. A side of
+   the closed corner can be 0, which says that no corner is closed. An absent side is not 0: it takes only the word `good` away, and each line that is not
+   refused names it.
 8. **The lines.** Each made part has one line in `parts`, also when its process has no plate. A bought part and an excluded part have none. The word of the whole answer is
    the worst word of the gaps and of the parts.
 9. **The face on the plate and the overhang.** This item amends ADR-0213 item 10 and ADR-0250. The person gives the face on the plate as the direction down. A surface
