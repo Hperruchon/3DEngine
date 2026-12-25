@@ -65,3 +65,4 @@ The row S1.3 of `docs/design/order.md`. The rows S2.1, B5.5, B5.6, B11.16 and B1
 - 2026-12-25: the sine and the cosine exist.
 - 2026-12-25: the laws of the catch exist, and the 18 case files pass.
 - 2026-12-25: the exact bar with its pull judges the two sides, and the sheet gives the range of the clip law.
+- 2026-12-25: the findings of the review are corrected: the play and the form of a clip, the closing, the made radius, a face near its lock.

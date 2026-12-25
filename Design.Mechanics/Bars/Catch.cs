@@ -31,7 +31,7 @@ public abstract record Catch
 
     public required LowHigh AcrossBendMm { get; init; }
 
-    // The radius of the inner corners at the held end.
+    // The radius of the inner corners at the held end, as it is made.
     public required LowHigh RootRadiusMm { get; init; }
 
     public required LowHigh StiffnessMPa { get; init; }
@@ -39,6 +39,9 @@ public abstract record Catch
     public required LowHigh SideContraction { get; init; }
 
     public required LowHigh Friction { get; init; }
+
+    // How much the print rounds the corners of the bump and of the hook, from 0 to its largest value.
+    public required LowHigh PrintedCornersMm { get; init; }
 
     // How far the arms must move to pass: the mean of the arms, which gives the force, and one arm alone, which gives the stretch.
     public abstract LowHigh OverlapMm { get; }
@@ -55,9 +58,10 @@ public abstract record Catch
     protected abstract LowHigh SoftRoot { get; }
 
     // The stiffness of the arm over the one of a bar with a perfect clamp. The high side is this clamp, for an arm so wide that its sides
-    // cannot contract. It needs three conditions. The length is at least 5 times the size along the bend, and at most 40 times, as in the
-    // calculation of the corner factor. And the overlap is at most 0.6 of the size along the bend: above 0.625 the pull makes the arm stiffer
-    // than the clamp. Then F L^2 / (E I) stays below 0.4, the limit of a small bend.
+    // cannot contract. The length is at least 5 times the size along the bend, and at most 40 times, as in the calculation of the corner factor.
+    // The overlap is at most 0.6 of the size along the bend: above 0.625 the pull makes the arm stiffer than the clamp. A pull near the lock of
+    // the face does this too, so its moment on the overlap is at most the moment of the force across. In the exact bar the limit is 1.35 times.
+    // Then F L^2 / (E I) stays below 0.4, the limit of a small bend.
     public LowHigh RootFactor
     {
         get
@@ -66,7 +70,8 @@ public abstract record Catch
             var root = SoftRoot;
             if (root.High is null || !inputs.All(input => input.Low >= 0) || !(SideContraction.High <= 0.5))
                 return Bar.NotKnown;
-            var stiff = Within(LengthMm.Value / AlongBendMm.Value, 5, 40) && OverlapOfOneArmMm.High <= 0.6 * AlongBendMm.Low;
+            var stiff = Within(LengthMm.Value / AlongBendMm.Value, 5, 40) && OverlapOfOneArmMm.High <= 0.6 * AlongBendMm.Low
+                && SlidePerCross.High * OverlapOfOneArmMm.High <= LengthMm.Low;
             var clamp = One.DividedBy(One.Minus(SideContraction.Times(SideContraction)));
             return new(root.Low, null, stiff ? clamp.High : null, Bar.Weakest(root.State, inputs.Min(input => input.State)));
         }
@@ -80,12 +85,17 @@ public abstract record Catch
     // The pull along the slide that the arms resist.
     public LowHigh HoldN => ArmForceN.Times(SlidePerCross).Times(Arms);
 
-    // The caller gives the weight that rubs on the slide.
-    public LowHigh OpeningN(LowHigh weightN) => HoldN.Plus(Friction.Times(NotNegative(weightN)));
+    // The caller gives the force that presses the lid on its slide. This is the weight of the lid. One clip alone also presses the lid
+    // against the opposite wall with ArmForceN, and two equal arms do not.
+    public LowHigh OpeningN(LowHigh pressesN) => HoldN.Plus(Friction.Times(NotNegative(pressesN)));
 
-    // The push of the closing presses the edge of the arm, so the arm gets stiffer.
-    public LowHigh ClosingN(LowHigh weightN)
-        => HoldN.DividedBy(One.Minus(EdgePush.Times(LowHigh.Exact(1.5)))).Plus(Friction.Times(NotNegative(weightN)));
+    // The push of the closing presses the edge of the arm, so the arm gets stiffer. A deep overlap takes a part of this away, so the low side
+    // is 0.
+    public LowHigh ClosingN(LowHigh pressesN)
+    {
+        var closing = HoldN.DividedBy(One.Minus(EdgePush.Times(LowHigh.Exact(1.5)))).Plus(Friction.Times(NotNegative(pressesN)));
+        return new(0, null, closing.High, closing.State);
+    }
 
     // The largest stretch of a fibre at the held end, as a part of 1. The low side is the soft root with no factor for the corner.
     public LowHigh Stretch
@@ -96,7 +106,7 @@ public abstract record Catch
             var low = bend.Times(RootFactor);
             // 1 + a / (2 - 3 a) = (1 - a) / (1 - 1.5 a), with a only one time above and one time below.
             var push = One.Plus(EdgePush.DividedBy(Two.Minus(EdgePush.Times(LowHigh.Exact(3)))));
-            var high = bend.Times(Bar.CornerFactor(Drawn(RootRadiusMm), Drawn(AlongBendMm))).Times(push);
+            var high = bend.Times(Bar.CornerFactor(RootRadiusMm, Drawn(AlongBendMm))).Times(push);
             return new(low.Low, null, low.High is null ? null : high.High, Bar.Weakest(low.State, high.State));
         }
     }
@@ -152,7 +162,8 @@ public abstract record Catch
         return run > 0 ? Angle(Math.Max(friction, lid / run)) : 90;
     }
 
-    // The mass of a body. No solid matter has less than 100 or more than 23 000 kg/m3, so a density outside comes from a wrong unit.
+    // The mass of a body. No solid has more than 23 000 kg/m3, and below 100 there are only foams, which hold no catch. So a density outside
+    // comes from a wrong unit. A mass that is too small would give a false "good".
     public static LowHigh MassKg(LowHigh volumeMm3, LowHigh densityKgPerM3)
         => volumeMm3.Low > 0 && densityKgPerM3.Low >= 100 && densityKgPerM3.High <= 23_000
             ? volumeMm3.Times(densityKgPerM3).DividedBy(LowHigh.Exact(1e9))
@@ -171,6 +182,13 @@ public abstract record Catch
             steps *= 10;
         return Math.Floor(number * steps) / steps;
     }
+
+    // The overlap of a bump after the play and the rounded corners. A play below 0 is a lid that does not enter. This is a line of the gap,
+    // and not a larger bend.
+    protected LowHigh Overlap(LowHigh bumpMm, LowHigh playMm) => AtLeastZero(bumpMm.Minus(AtLeastZero(playMm)).Minus(NotNegative(PrintedCornersMm)));
+
+    protected static LowHigh AtLeastZero(LowHigh number)
+        => new(number.Low is { } low ? Math.Max(0, low) : null, null, number.High is { } high ? Math.Max(0, high) : null, number.State);
 
     protected static double? WithMargin(LowHigh number) => number.DividedBy(LowHigh.Exact(Margin)).Low;
 
@@ -222,12 +240,7 @@ public sealed record SideArms : Catch
     // The two sides together.
     public required LowHigh SidePlayMm { get; init; }
 
-    // How much the print rounds the corners of the bump and of the hook, from 0 to its largest value.
-    public required LowHigh PrintedCornersMm { get; init; }
-
-    // A play below 0 is a lid that does not enter. This is a line of the gap, and not a larger bend.
-    public override LowHigh OverlapMm
-        => AtLeastZero(BumpMm.Minus(AtLeastZero(SidePlayMm).DividedBy(LowHigh.Exact(2))).Minus(NotNegative(PrintedCornersMm)));
+    public override LowHigh OverlapMm => Overlap(BumpMm, SidePlayMm.DividedBy(LowHigh.Exact(2)));
 
     // The lid can lie against one side, so one arm can have the whole bump.
     protected override LowHigh OverlapOfOneArmMm => new(OverlapMm.Low, null, AtLeastZero(BumpMm).High, OverlapMm.State);
@@ -268,7 +281,7 @@ public sealed record SideArms : Catch
     }
 
     // The speed of a box that stops at once, in m/s. Below the low side the lid stays shut, and above the high side it opens. No low side: no
-    // speed is sure.
+    // speed is sure. The high side is not for a box with its opening up, because the lid then also lifts its weight.
     public LowHigh SpeedThatOpens(LowHigh weightN, LowHigh workMJ, bool openingDown)
     {
         LowHigh Speed(LowHigh energyMJ) => energyMJ.DividedBy(LowHigh.Exact(500)).DividedBy(MassOf(weightN)).SquareRoot();
@@ -290,24 +303,29 @@ public sealed record SideArms : Catch
         var spare = new LowHigh(WithMargin(HoldN), null, null, HoldN.State).Minus(NotNegative(weightN));
         return new(spare.Low > 0 ? spare.Low : null, null, null, spare.State);
     }
-
-    private static LowHigh AtLeastZero(LowHigh number)
-        => new(number.Low is { } low ? Math.Max(0, low) : null, null, number.High is { } high ? Math.Max(0, high) : null, number.State);
 }
 
-// One clip on a thick wall (docs/design/sheets/resistance.md, A5).
+// One clip on a thick wall (docs/design/sheets/resistance.md, A5). The hook is flush with the arm, and the slope is on the other part. So the
+// slope does not turn with the arm, and the force acts at the edge of the arm. The two faces of the slope have the same angle.
 public sealed record Clip : Catch
 {
     public required LowHigh UndercutMm { get; init; }
+
+    // The whole play, because the lid can lie against the other side.
+    public required LowHigh PlayMm { get; init; }
+
+    // False for a tooth that stands out of the arm: it turns with the arm, and its force acts farther from the arm. The exact bar then gives
+    // 17.6 N to open the clip of STR-15 with the undercut 1.5, and this law gives 25.1 N. So such a clip has no number.
+    public required bool SlopeIsOnTheOtherPart { get; init; }
 
     // How thick the body is behind the held end.
     public required LowHigh BodyMm { get; init; }
 
     public required LowHigh FaceDegrees { get; init; }
 
-    public override LowHigh OverlapMm => UndercutMm;
+    public override LowHigh OverlapMm => Overlap(UndercutMm, PlayMm);
 
-    protected override LowHigh OverlapOfOneArmMm => UndercutMm;
+    protected override LowHigh OverlapOfOneArmMm => OverlapMm;
 
     protected override LowHigh Arms => One;
 
@@ -321,10 +339,10 @@ public sealed record Clip : Catch
         {
             var along = Drawn(AlongBendMm);
             var held = Bar.HeldLength(LengthMm, along, BodyMm);
-            if (!(LengthMm.Value / along.Value >= 3 * (1 - Bar.OnTheLimit)) || held.High is not { } longest || LengthMm.High is not { } length)
+            if (!SlopeIsOnTheOtherPart || !(LengthMm.Value / along.Value >= 3 * (1 - Bar.OnTheLimit)) || held.High is not { } longest || LengthMm.High is not { } length)
                 return Bar.NotKnown;
             var low = Cube(LowHigh.Exact(length).DividedBy(LowHigh.Exact(longest))).Times(LowHigh.Exact(0.9)).Low;
-            var pull = SlidePerCross.Low * (0.75 * AlongBendMm.High - 1.2 * UndercutMm.Low) / LengthMm.Low;
+            var pull = SlidePerCross.Low * (0.75 * AlongBendMm.High - 1.2 * OverlapMm.Low) / LengthMm.Low;
             return new(pull <= 1 / 0.9 - 1 ? low : 0, null, 1, held.State);
         }
     }

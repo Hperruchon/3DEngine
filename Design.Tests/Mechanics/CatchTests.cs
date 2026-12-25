@@ -70,6 +70,10 @@ public class CatchTests
         RootRadiusMm = Of(along / 2),
         BodyMm = Of(2 * along),
         UndercutMm = Size(undercut, 0.25),
+        // The cases of the clip count no play and no rounded corner, and they need a slope on the other part.
+        PlayMm = Zero,
+        PrintedCornersMm = Zero,
+        SlopeIsOnTheOtherPart = true,
         FaceDegrees = Of(45),
         StiffnessMPa = Range(stiffness, 2910),
         SideContraction = Of(0.43),
@@ -430,6 +434,7 @@ public class CatchTests
     [
         .. Words(clip with { LengthMm = weak(clip.LengthMm) }), .. Words(clip with { AlongBendMm = weak(clip.AlongBendMm) }),
         .. Words(clip with { AcrossBendMm = weak(clip.AcrossBendMm) }), .. Words(clip with { UndercutMm = weak(clip.UndercutMm) }),
+        .. Words(clip with { PlayMm = weak(clip.PlayMm) }), .. Words(clip with { PrintedCornersMm = weak(clip.PrintedCornersMm) }),
         .. Words(clip with { BodyMm = weak(clip.BodyMm) }), .. Words(clip with { FaceDegrees = weak(clip.FaceDegrees) }),
         .. Words(clip with { StiffnessMPa = weak(clip.StiffnessMPa) }), .. Words(clip with { SideContraction = weak(clip.SideContraction) }),
         .. Words(clip with { Friction = weak(clip.Friction) }), Breaks(clip with { RootRadiusMm = weak(clip.RootRadiusMm) }),
@@ -479,6 +484,12 @@ public class CatchTests
         Assert.Equal([yes, unsure, unsure], Of3(ClipOf(9.9) with { UndercutMm = Of(1.1) }));
         Assert.Equal([no, no, no], Of3(ClipOf(5.9) with { UndercutMm = Of(1.1) }));
         Assert.Equal([yes, unsure, unsure], Of3(ClipOf(80.1)));
+        Assert.Equal([no, no, no], Of3(ClipOf() with { SlopeIsOnTheOtherPart = false }));
+        // The play and the rounded corners take away the hold of STR-14: 0.88 of the weight.
+        Assert.Equal(Verdict.Depends, Falls(ClipOf(stiffness: Full) with { PlayMm = Range(0, 0.26), PrintedCornersMm = Range(0, 0.12) }, Of(0.19236)));
+        Assert.Equal([unsure, yes, yes], Of3(ClipOf(undercut: 0.2)));
+        // The made radius counts, and not the drawn one.
+        Assert.Equal([yes, yes, unsure], Of3(ClipOf() with { RootRadiusMm = Size(1, 0.1) }));
         // A deep undercut on a thin clip, a short clip with a small undercut, and a face that can lock itself.
         Assert.Equal([yes, unsure, unsure], Of3(ClipOf(undercut: 0.9)));
         Assert.Equal([unsure, yes, yes], Of3(ClipOf(12, undercut: 0.3)));
@@ -499,8 +510,11 @@ public class CatchTests
     private static (double Force, double Moment) ExactBar(double length, double along, double overlap, double factor, int sign)
     {
         var (edge, f) = (along / 2 / length, factor * sign);
+        // A pull that straightens the arm more than the force across bends it: no force opens the catch.
+        if (sign > 0 && 1 / f + edge <= overlap / length)
+            return (double.PositiveInfinity, double.PositiveInfinity);
         double Rest(double x) => (1 / f + edge - overlap / length) * (sign > 0 ? Math.Cosh(x) : Math.Cos(x)) - (sign > 0 ? Math.Sinh(x) : Math.Sin(x)) / (f * x) - edge;
-        var x = Change(1e-3, sign > 0 ? 10 : Math.PI / 2, x => Rest(x) > 0);
+        var x = Change(1e-3, sign > 0 ? 30 : Math.PI / 2, x => Rest(x) > 0);
         var force = x * x / factor;
         var simple = 3 * overlap / length;
         return (force / simple, force * (1 + f * (edge - overlap / length)) / simple);
@@ -514,7 +528,7 @@ public class CatchTests
         foreach (var along in new[] { 0.8, 1.5, 3 })
         foreach (var slender in new[] { 3, 4, 5, 7, 12, 25, 40 })
         foreach (var overlap in new[] { 0.05, 0.2, 0.4, 0.59, 0.8 })
-        foreach (var face in new[] { 30, 45, 60 })
+        foreach (var face in new[] { 30, 45, 60, 68 })
         foreach (var friction in new[] { 0.12, 0.38 })
         {
             var length = along * slender;
@@ -608,6 +622,6 @@ public class CatchTests
         ];
         var numbers = results.SelectMany(result => new[] { Low(result), High(result) }).Append(Catch.WorstTiltDegrees(Of(0.019604), Of(0.1), Of(0.38), Of(0.12))!.Value);
         var hash = Convert.ToHexString(SHA256.HashData([.. numbers.SelectMany(BitConverter.GetBytes)]));
-        Assert.True(hash == "DA8C23A7B2EE3B31638C739A0E9853BDF0AE1753BAA353687790CE6DA1BB7EF6", $"The results changed: {hash}");
+        Assert.True(hash == "101A0A0AD4CA2D44DBF56F4740D4B97AED9DE476B3800C260A52E0A602E3CEC5", $"The results changed: {hash}");
     }
 }
