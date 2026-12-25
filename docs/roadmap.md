@@ -83,6 +83,7 @@ row that left is never used again.
 - B1.1 — The function of the gap between two faces is saved, and one table gives its range. v0.658, TASK-0659, ADR-0298.
 - S5.2 — The voltages and the currents of a circuit. v0.659, TASK-0803.
 - B2.3 — The answer card shows near its part, and a person moves it and docks it. v0.660, TASK-1202, ADR-0601.
+- P0.288 — One class for each step that makes a shape, so a missing part does not compile. v0.661, TASK-1203, ADR-0602.
 
 ## Track 0 — Foundations
 
@@ -199,7 +200,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.280 | Project `Design.Values`: LowHigh, Units, DecimalText, Verdict, and one test of the names of the register. Track 0. Done at v0.648 (TASK-0655). | preparation |
 | P0.274 | W2. Each step records the version of the app. Done at v0.649 (TASK-0656). | preparation |
 | P0.287 | One general way to record a kind of data: one description for each kind, read by the command bus, the history, the file, the fork and the differences. Done at v0.656 (TASK-0657). | preparation |
-| P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. | preparation |
+| P0.288 | One place for each step that makes a shape: its shape, its rebuild, its line in the list, its volume and its planes. Done at v0.661 (TASK-1203). | preparation |
 
 ### B1 — A right verdict (first lane)
 

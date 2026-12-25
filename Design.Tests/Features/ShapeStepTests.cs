@@ -1,10 +1,11 @@
 using System.Reflection;
 using Design.Core.ShapeSteps;
+using Design.Tests.Governance;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Design.Tests.Governance;
+namespace Design.Tests.Features;
 
 // The gate of ADR-0602 (row P0.288, TASK-1203): a step that makes a shape has one place, its class in Design.Core/ShapeSteps/.
 //
@@ -13,7 +14,7 @@ namespace Design.Tests.Governance;
 // 2. Each part of a step is abstract, so a class with a missing part does not compile. A class between ShapeStep and a step can give a part
 //    for its family, and then no step can change it.
 // 3. Each class of a step, and each command whose handler makes a body, has its line in ShapeStepList.
-public class ShapeStepGateTests
+public class ShapeStepTests
 {
     private const string Folder = "Design.Core/ShapeSteps/";
 
@@ -53,6 +54,8 @@ public class ShapeStepGateTests
     [InlineData("bool F(Command c) => c.Name == \"CreateBox\";", true)]
     [InlineData("int F(Command c) => c.Name switch { \"Hole\" => 1, _ => 0 };", true)]
     [InlineData("bool F(object c) => c is ExtrudeStep;", true)]
+    [InlineData("object F(object c) => (ExtrudeCommand?)c;", true)]
+    [InlineData("bool F(Command c) => c.Name.Equals(\"Hole\");", true)]
     [InlineData("object F() => new ExtrudeCommand { Distance = 1 };", false)]
     [InlineData("double F(ExtrudeCommand extrude) => extrude.Distance;", false)]
     [InlineData("bool F(AddPatternCommand p) => p.Kind is not (AddPatternCommand.Linear or AddPatternCommand.Grid);", false)]
@@ -63,6 +66,7 @@ public class ShapeStepGateTests
     [Fact]
     public void The_Handler_Of_A_Command_Can_Cast_To_It()
     {
+        Assert.NotEmpty(Asks("Design.Core/X.cs", "using Cut = Design.Core.Commands.HoleCommand; class X { }"));
         Assert.Empty(Asks("Design.Core/X.cs", "class HoleCommandHandler { object F(object c) => (HoleCommand)c; }"));
         Assert.NotEmpty(Asks("Design.Core/X.cs", "class HoleCommandHandler { object F(object c) => (UnionCommand)c; }"));
     }
@@ -104,8 +108,10 @@ public class ShapeStepGateTests
             whole = (ExpressionSyntax)whole.Parent;
         }
 
-        var asks = whole.Parent switch
+        var asks = (whole.Parent is NullableTypeSyntax nullable ? nullable.Parent : whole.Parent) switch
         {
+            // Another name for the command hides each later question.
+            UsingDirectiveSyntax => true,
             PatternSyntax or CaseSwitchLabelSyntax or CastExpressionSyntax or TypeOfExpressionSyntax => true,
             BinaryExpressionSyntax binary => binary.IsKind(SyntaxKind.IsExpression) || binary.IsKind(SyntaxKind.AsExpression),
             TypeArgumentListSyntax { Parent: GenericNameSyntax { Identifier.ValueText: "OfType" or "Cast" } } => true,
@@ -116,6 +122,7 @@ public class ShapeStepGateTests
 
     private static bool Compared(SyntaxNode literal)
         => literal.Parent is ConstantPatternSyntax or CaseSwitchLabelSyntax
+            || literal.Parent is ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Equals" } } }
             || (literal.Parent is BinaryExpressionSyntax binary && (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression)));
 
     [Fact]
@@ -157,28 +164,38 @@ public class ShapeStepGateTests
         Assert.Equal(typeof(ShapeStep).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ShapeStep)) && !type.IsAbstract).Select(type => type.Name).Order(), made.Select(step => step.GetType().Name).Order());
         Assert.All(made.Zip(ShapeStepList.All), pair => Assert.IsType(pair.Second.Command, pair.First.Command));
 
-        var makers = WindowTextGateTests.Sources(["Design.Core"]).SelectMany(file => Makers(file.Text)).ToList();
+        // A step whose size a command changes names this command in its line, and its class answers with the new size and the names of the sizes.
+        Assert.All(made.Zip(ShapeStepList.All), pair =>
+        {
+            Assert.Equal(pair.Second.SizeCommand is not null, pair.First.Sizes is not null);
+            Assert.Equal(pair.First.Chain == ChainPart.Moves, pair.First.Move is not null);
+        });
+
+        var makers = Makers(WindowTextGateTests.Sources(["Design.Core"]).Select(file => file.Text));
         Assert.Equal(Commands.Order(), makers.Order());
     }
 
     [Theory]
     [InlineData("class ChamferCommandHandler { object F() => CommandHandlerResult.Success(outputs, createdBodies: [body]); }", "ChamferCommand")]
-    [InlineData("class ChamferCommandHandler { object F() => BooleanStep.Handle(document); }", "ChamferCommand")]
-    [InlineData("class ChamferCommandHandler { object F() => RecordChange.Created(new BodyRecord(handle, \"Solid\")); }", "ChamferCommand")]
+    [InlineData("class ChamferCommandHandler { object F() => CommandHandlerResult.Success(outputs, [new BodyRecord(handle, \"Solid\")]); }", "ChamferCommand")]
+    [InlineData("class ChamferCommandHandler { object F() => EdgeWork.Handle(document); } class EdgeWork { object Handle() => Body(); object Body() => new BodyRecord(handle, \"Solid\"); }", "ChamferCommand")]
+    [InlineData("class ChamferCommandHandler { object F() => Outer.Handle(); } class Outer { object Handle() => Inner.Make(); } class Inner { object Make() => new BodyRecord(handle, \"Solid\"); }", "ChamferCommand")]
     [InlineData("class ChamferCommandHandler { object F() => CommandHandlerResult.Success(outputs, changedBodies: [body]); }", null)]
-    public void A_Command_That_Makes_A_Body_Is_Found(string source, string? command) => Assert.Equal(command is null ? [] : [command], Makers(source));
+    public void A_Command_That_Makes_A_Body_Is_Found(string source, string? command) => Assert.Equal(command is null ? [] : [command], Makers([source]));
 
-    // The command of each handler of a file that makes a body; the handlers of the sphere and of the torus share the code that does it.
-    private static List<string> Makers(string source)
+    // The command of each handler that makes a body, itself or through a class that is not a handler.
+    private static List<string> Makers(IEnumerable<string> sources)
     {
-        var nodes = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().ToList();
-        return nodes.Any(MakesBody)
-            ? [.. nodes.OfType<ClassDeclarationSyntax>().Select(type => type.Identifier.ValueText).Where(name => name.EndsWith("CommandHandler", StringComparison.Ordinal)).Select(name => name[..^"Handler".Length])]
-            : [];
+        const string Handler = "CommandHandler";
+        var types = sources.SelectMany(source => CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
+            .Select(type => (Name: type.Identifier.ValueText, Makes: type.DescendantNodes().Any(MakesBody), Uses: type.DescendantTokens().Where(token => token.IsKind(SyntaxKind.IdentifierToken)).Select(token => token.ValueText).ToHashSet()))
+            .ToList();
+        var makers = types.Where(type => type.Makes).Select(type => type.Name).ToHashSet();
+        while (types.Where(type => !makers.Contains(type.Name) && type.Uses.Any(name => makers.Contains(name) && !name.EndsWith(Handler, StringComparison.Ordinal))).Select(type => type.Name).ToList() is { Count: > 0 } more)
+            makers.UnionWith(more);
+        return [.. makers.Where(name => name.EndsWith(Handler, StringComparison.Ordinal)).Select(name => name[..^"Handler".Length])];
     }
 
     private static bool MakesBody(SyntaxNode node) => node is NameColonSyntax { Name.Identifier.ValueText: "createdBodies" }
-        or MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "BooleanStep" }, Name.Identifier.ValueText: "Handle" }
-        || (node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Created" } } call
-            && call.ArgumentList.DescendantTokens().Any(token => token.ValueText == "BodyRecord"));
+        or ObjectCreationExpressionSyntax { Type: IdentifierNameSyntax { Identifier.ValueText: "BodyRecord" } };
 }

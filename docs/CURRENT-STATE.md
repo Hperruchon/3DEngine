@@ -1372,3 +1372,21 @@ on conditions. All are corrected, except the folded card that covers a tool of t
 The test list holds 4512 (2838 in `Design.Tests`). Open entries: 5 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high,
 0 medium and 2 low.
 These results are local, on Windows.
+
+## v0.661 — Each step that makes a shape has one place (P0.288, TASK-1203)
+
+A move of code with no new behaviour (ADR-0602). `Design.Core/ShapeSteps/` holds one class for each of the sixteen steps, and `ShapeStepList` is their list.
+
+- A class gives the line of the step in the list, its rebuild, its shape, its planes and its volume. Each part is abstract.
+- The walks of the engine (`KernelProjection`, `Regeneration`, `DatumResolver`, `CutMass`, `MeasureCurve`, `FeatureList`) ask the step for its answer.
+- `ShapeStepTests` refuses a question for the type of the command of a step in another file, a part with a default answer, and a step with no line.
+
+**Proof.** The kept old projects give the same drawing. The determinism file (47 lines) is equal, byte for byte, to the one of v0.660. This is a local
+result on Windows. Six planted faults of six were caught: a question, a step with no line, a size command with no line, a default answer, a new maker of
+bodies with no line, and a step without its part `Removal`, which does not compile (CS0534).
+
+**Limits.** The gate does not find a comparison with a constant, or a table of names. Eighteen files still name the kind of a mesh file (R-0500).
+
+A review by another agent found 0 high, 4 medium and 5 low findings and no change of an answer. It accepted ADR-0602 on conditions, and they are met.
+Two low findings stay as they are: a move takes two frames of the stack, and it computes its turn two times.
+New tests: 30. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.

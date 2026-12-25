@@ -1,7 +1,7 @@
 ---
 id: 1203
 title: One place for each step that makes a shape
-status: Active
+status: Done
 phase: P0.288
 opened: 2026-12-25
 depends-on: [0657]
@@ -11,12 +11,13 @@ writes:
     - tasks/TASK-1203-one-place-for-each-step-that-makes-a-shape.md
     - docs/adr/0602-one-place-for-each-step-that-makes-a-shape.md
     - Design.Core/ShapeSteps/*.cs
-    - Design.Tests/Governance/ShapeStepGateTests.cs
+    - Design.Tests/Features/ShapeStepTests.cs
   modify:
+    - Design.Tests/Governance/ShapeStepGateTests.cs
     - tasks/TASK-1203-one-place-for-each-step-that-makes-a-shape.md
     - docs/adr/0602-one-place-for-each-step-that-makes-a-shape.md
     - Design.Core/ShapeSteps/*.cs
-    - Design.Tests/Governance/ShapeStepGateTests.cs
+    - Design.Tests/Features/ShapeStepTests.cs
     - Design.Core/Commands/FitResults.cs
     - Design.Core/Commands/InstanceFollow.cs
     - Design.Core/Commands/JointFollow.cs
@@ -50,10 +51,13 @@ writes:
     - docs/adr/0265-an-instance-becomes-independent.md
     - docs/adr/0286-a-frozen-body-reads-the-sketch-at-its-step.md
     - docs/adr/README.md
+    - Design.Tests/Features/KernelWalkTests.cs
     - docs/design/lane/done.json
     - docs/fr/ou-on-en-est.md
+    - docs/register.md
     - docs/roadmap.md
     - docs/templates.md
+    - eng/test-floor.txt
     - eng/quick-check/readers.txt
   forbid:
     - Design.Contracts/**
@@ -86,11 +90,27 @@ A new step that makes a shape needs its command, its handler, one class and one 
 
 ## Acceptance criteria
 
-- [ ] A test fails when a file outside the place asks for the type of a step.
-- [ ] A planted new step with one missing part does not compile, or fails a test that names the part.
-- [ ] Each old project gives the same drawing and the same hash.
+- [x] A test fails when a file outside the place asks for the type of a step.
+- [x] A planted new step with one missing part does not compile, or fails a test that names the part.
+- [x] Each old project gives the same drawing and the same hash.
+
+## Outcome
+
+Status: Done · v0.661. See the ledger entry v0.661.
+
+## Method
+
+Mechanical: each arm of the old lists of types is now the member of one class.
+Judgement: the parts are abstract with no default answer, and the walks stay in their files (ADR-0602, items 1 and 4). The test is in `Features/` and
+not a gate file, because it runs engine code and `eng/repo-gates` compiles only file gates. The first commit had it as `ShapeStepGateTests`, with a row in `docs/templates.md`; both are gone. The question for the kind of a mesh file stays (R-0500).
+Weakest: `StepMove`, which keeps the exact map and the map in doubles apart. The determinism file and the old projects hold it.
+The row names the finding B2 of the review of 2026-12-24. No file of the repository with this name was found, so the row alone was the authority.
+
+Self-review: another agent compared each old arm with its new member and found no difference in an answer. It found 0 critical, 0 high, 4 medium and
+5 low findings. The size line, the nullable cast, the new makers of bodies and the statements of the ADR are corrected, and the kind of a mesh file has
+R-0500. Two low findings about cost stay in the ledger entry. No second look was necessary.
 
 ## Progress
 
-- 2026-12-25: opened on the branch `p0288-shape-steps`, from main at v0.660. The sixteen steps are in their place, with the gate. Left: the review, the
-  comparison of the determinism hash, the ledger and the last check.
+- 2026-12-25: opened on the branch `p0288-shape-steps`, from main at v0.660. The sixteen steps are in their place, with the gate.
+- 2026-12-25: the review of another agent is corrected, the six planted faults are caught, and the determinism file is equal to v0.660. Done at v0.661.

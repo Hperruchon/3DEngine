@@ -48,7 +48,7 @@ public sealed class KernelWalkTests
         walk.Join();
 
         Assert.Null(error);
-        Assert.True(used > 0 && used < ThreadStack, $"The walk of 450 steps takes {used} bytes of the stack, and a thread has {ThreadStack}. Put the new case of KernelProjection.Solid in a method of its own.");
+        Assert.True(used > 0 && used < ThreadStack, $"The walk of 450 steps takes {used} bytes of the stack, and a thread has {ThreadStack}. Put the new case of the member Solid of a step in a method of its own.");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

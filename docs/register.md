@@ -54,7 +54,7 @@ successfully months before, and two questions from 2026-05-06 had no change. Thi
 | R-0001 to R-0105 | before the lanes | R-0105 |
 | R-0106 to R-0299 | B | R-0109 |
 | R-0300 to R-0499 | S | none |
-| R-0500 to R-0699 | B2 | none |
+| R-0500 to R-0699 | B2 | R-0500 |
 | R-0700 to R-0899 | S2 | none |
 
 ## Default lifetimes
@@ -130,6 +130,16 @@ of 14.51. The binaries of macOS and Android have the same bytes. With the two ne
 newer library of C++ (`CXXABI_1.3.15` in place of `1.3.9`), so an older Linux can refuse them. The code thus keeps `Engine.Geometry.Manifold.Native` 3.5.2.2, and a
 reader finds two names for one thing.
 Exit: another agent or the owner accepts the new binaries, a task follows the steps of the section "The new name of the package", and `PermittedPackage` is not in the gate any more.
+
+### R-0500 · Eighteen files of the engine ask if a body is a mesh file by the text of its kind
+- class: debt
+- opened: 2026-12-25
+- due: 2027-06-23
+- extended: no
+- refs: `Design.Core/Commands/ImportStlCommandHandler.cs` (`MeshKind`), TASK-1203, ADR-0602
+Eighteen files of `Design.Core` name `ImportStlCommandHandler.MeshKind`, and most compare the kind of a body with it. The question is about a body with
+no exact solid, and not about a step. A second step that makes such a body must change each of these files, and no test names a forgotten one.
+Exit: one member of the engine answers if a body has an exact solid, and a gate refuses another comparison with the kind.
 
 ### R-0700 · A person cannot choose the language in the window
 - class: debt
