@@ -73,7 +73,7 @@ public sealed class AnswerCardTests
 
         private Screen(uint width, uint height, bool phone) => (Width, Height, _phone) = (width, height, phone);
 
-        public uint Width { get; }
+        public uint Width { get; set; }
 
         public uint Height { get; }
 
@@ -140,6 +140,15 @@ public sealed class AnswerCardTests
 
         private static Guid Output(CommandResult result, string key)
             => result.Outputs.TryGet<Guid>(key, out var id) ? id : throw new InvalidOperationException($"No output {key}.");
+
+        public void Reopen()
+        {
+            Card.Toggle(_board);
+            Frame();
+            Card.Toggle(_board);
+            for (var i = 0; i < 4; i++)
+                Frame();
+        }
 
         // A new window on the same document, with the settings that the device kept.
         public void Restart()
@@ -257,20 +266,25 @@ public sealed class AnswerCardTests
 
     // The pictures of each place on each size. In each one the card is inside the window and it does not hide its part.
     [VulkanImageFact]
-    public async Task The_Card_Never_Hides_Its_Part()
+    public async Task Each_Place_Has_Its_Picture()
     {
-        await Pictures(1440, 900, false);
-        await Pictures(384, 823, true);
-        await Pictures(823, 384, true);
-        await Pictures(360, 640, true);
+        await Places(1440, 900, false, true);
+        await Places(384, 823, true, true);
+        await Places(823, 384, true, true);
+        await Places(360, 640, true, true);
     }
 
-    private static async Task Pictures(uint width, uint height, bool phone)
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public Task The_Card_Never_Hides_Its_Part(uint width, uint height, bool phone) => Places(width, height, phone, false);
+
+    private static async Task Places(uint width, uint height, bool phone, bool pictures)
     {
         using var screen = await Screen.Open(width, height, phone, "fr");
         void Look(string state)
         {
-            screen.Picture($"answer-card-{width}x{height}-{state}");
+            if (pictures)
+                screen.Picture($"answer-card-{width}x{height}-{state}");
             var box = screen.Box;
             Assert.True(box.X >= 0 && box.Y >= 0 && box.Z <= width && box.W <= height, $"{state}: the card {box} is outside the window.");
             Assert.False(screen.HidesPart, $"{state}: the card {box} hides the part {screen.Part}.");
@@ -373,6 +387,65 @@ public sealed class AnswerCardTests
         Assert.Equal((AnswerPlace.Bottom, false), (screen.Card.Place, screen.Folded));
     }
 
+    // screens.md 5.3, items 5 and 6: a turn that puts the part under the card moves the card, and a card that the person moved stays for the
+    // next answer only when it does not hide its part. A new size of the window keeps it too.
+    [Fact]
+    public async Task The_Card_Goes_Away_From_Its_Part_Unless_The_Person_Put_It_There()
+    {
+        using var screen = await Screen.Open(1440, 900, false);
+        var middle = new Vector2(screen.Box.X + screen.Box.Z, screen.Box.Y + screen.Box.W) / 2f;
+        var part = new Vector2(screen.Part.X + screen.Part.Z, screen.Part.Y + screen.Part.W) / 2f;
+        screen.Camera.Pan(middle.X - part.X, middle.Y - part.Y, screen.Height);
+        Assert.True(screen.HidesPart);
+        screen.Frame();
+        Assert.False(screen.HidesPart);
+
+        part = new Vector2(screen.Part.X + screen.Part.Z, screen.Part.Y + screen.Part.W) / 2f;
+        screen.Drag(part - screen.Middle(AnswerCard.Bar));
+        Assert.True(screen.HidesPart);
+        var held = screen.Box;
+        screen.Width -= 10;
+        screen.Frame();
+        Assert.Equal(held, screen.Box);
+        screen.Reopen();
+        Assert.False(screen.HidesPart);
+
+        screen.Drag(new Vector2(20f, 300f));
+        held = screen.Box;
+        screen.Reopen();
+        Assert.Equal(held, screen.Box);
+    }
+
+    // ADR-0601 item 3: a zoom of the person stays, also when the card docks because no place is left near the part.
+    [Fact]
+    public async Task A_Zoom_Of_The_Person_Stays_When_The_Card_Docks()
+    {
+        using var screen = await Screen.Open(1440, 900, false);
+        screen.Choose(AnswerPlace.Near);
+        Assert.Equal(AnswerPlace.Near, screen.Card.Place);
+        screen.Camera.Orbit(0, 60);
+        screen.Camera.Zoom(0.2);
+        var distance = screen.Camera.Distance;
+        for (var i = 0; i < 4; i++)
+            screen.Frame();
+        Assert.NotEqual(AnswerPlace.Near, screen.Card.Place);
+        Assert.Equal(distance, screen.Camera.Distance);
+    }
+
+    // screens.md 5.2: at 360 x 640 the card starts folded, also with a kept place, and it is open after a press.
+    [Fact]
+    public async Task On_A_Small_Phone_Each_Answer_Starts_Folded()
+    {
+        using var screen = await Screen.Open(360, 640, true);
+        Assert.Equal((AnswerPlace.Bottom, true), (screen.Card.Place, screen.Folded));
+        screen.Press(AnswerCard.FoldButton);
+        Assert.False(screen.Folded);
+        screen.Choose(AnswerPlace.Bottom);
+        Assert.False(screen.Folded);
+        screen.Restart();
+        Assert.True(screen.Folded);
+    }
+
     // A file that a person or another version wrote stops nothing, and an unknown field stays.
     [Fact]
     public void A_File_Of_Settings_With_Another_Content_Gives_The_First_Place()
@@ -381,7 +454,7 @@ public sealed class AnswerCardTests
         try
         {
             var file = Path.Combine(folder.FullName, DeviceSettings.FileName);
-            foreach (var text in new[] { "", "[1]", "{\"answerCard\":3}", "{\"answerCard\":{\"place\":\"Left\"}}", "{\"answerCard\":{\"place\":4}}", "{\"answerCard\":{\"place\":\"7\"}}" })
+            foreach (var text in new[] { "", "[1]", "{\"answerCard\":3}", "{\"answerCard\":{\"place\":\"Left\"}}", "{\"answerCard\":{\"place\":4}}", "{\"answerCard\":{\"place\":\"7\"}}", "{\"a\":1,\"a\":2}" })
             {
                 File.WriteAllText(file, text);
                 Assert.Equal((AnswerPlace.Near, false), new DeviceSettings(file).AnswerCard);
@@ -390,6 +463,11 @@ public sealed class AnswerCardTests
             File.WriteAllText(file, "{\"later\":1}");
             new DeviceSettings(file).AnswerCard = (AnswerPlace.Bottom, true);
             Assert.Equal((AnswerPlace.Bottom, true), new DeviceSettings(file).AnswerCard);
+            Assert.Contains("\"later\":1", File.ReadAllText(file));
+
+            // A file that another program holds keeps its fields.
+            using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
+                new DeviceSettings(file).AnswerCard = (AnswerPlace.Right, false);
             Assert.Contains("\"later\":1", File.ReadAllText(file));
         }
         finally

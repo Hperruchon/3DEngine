@@ -53,6 +53,9 @@ internal sealed class AnswerCard(WindowTexts texts)
     private Vector2 _press, _grab;
     private bool _dragging;
 
+    // True after the camera of the person took the room near the part: the card docks, and the camera stays.
+    private bool _pushed;
+
     // The top of the controls at the bottom, and the room that the docked card takes from the view.
     private float _bottom;
     private Vector4? _docked;
@@ -86,7 +89,12 @@ internal sealed class AnswerCard(WindowTexts texts)
             (Body, _fresh, _menu, _answer) = (body, true, false, null);
     }
 
-    public void Close() => (Body, _answer, _docked, _framed, Rectangle, _dragging) = (null, null, null, null, null, false);
+    public void Close()
+    {
+        if (_dragging)
+            _moved = null;
+        (Body, _answer, _docked, _framed, Rectangle, _dragging, DockTarget) = (null, null, null, null, null, false, null);
+    }
 
     // The answer closes when its body is no longer the one that has it.
     public void Keep(Guid? body)
@@ -134,13 +142,14 @@ internal sealed class AnswerCard(WindowTexts texts)
         var box = PlaceCard(size, answer, around);
         Rectangle = box;
         _docked = _moved is null && Place != AnswerPlace.Near ? box : null;
-        // The host frames the part again when the room of a docked card changes, and not while the person holds the card.
+        // The host frames the scene again when a docked card comes over the part or its tools, and not while the person holds the card. A view
+        // that the person zoomed stays when nothing is under the card.
         (AnswerPlace, bool, Vector2)? framed = _docked is null ? null : (Place, _folded, around.Display);
         if (framed != _framed && !_dragging)
         {
-            if (framed is not null)
+            if (framed is not null && !_pushed && (_part is not { } under || Touch(box, under, 0f) || around.Tools.Any(tool => Touch(box, tool, 0f))))
                 actions.Add(new FrameAction());
-            _framed = framed;
+            (_framed, _pushed) = (framed, false);
         }
 
         if (_docked is null && _part is { } part)
@@ -183,11 +192,11 @@ internal sealed class AnswerCard(WindowTexts texts)
     private void Start(Around around)
     {
         if (_display != around.Display)
-            (_fresh, _moved, _display) = (true, null, around.Display);
+            (_fresh, _near, _display) = (_fresh || _moved is null, null, around.Display);
         if (_fresh)
         {
             (_place, _folded, _near, _fresh) = (_choice.Place, _choice.Folded, null, false);
-            if (_place == AnswerPlace.Near && !Offered(AnswerPlace.Right, around) && around.Display.Y < LeastForOpen && Offered(AnswerPlace.Bottom, around))
+            if (!Offered(AnswerPlace.Right, around) && around.Display.Y < LeastForOpen && Offered(AnswerPlace.Bottom, around))
                 (_place, _folded) = (AnswerPlace.Bottom, true);
             // screens.md 5.3, item 6: the place that the person gave stays for the next answer only when it does not hide its part.
             if (_moved is { } kept && _part is { } part && _answer is { } answer && Touch(Box(kept, SizeOf(answer, around, AnswerPlace.Near)), part, 0f))
@@ -248,11 +257,13 @@ internal sealed class AnswerCard(WindowTexts texts)
         {
             // screens.md 5.3, item 5: a turn of the view that puts the part under the card moves the card after the end of the gesture.
             var still = around.Gesture || ImGui.IsMouseDown(ImGuiMouseButton.Left);
+            var seen = _near is not null;
             if (_near is not { } kept || (!still && !Free(Box(kept, size), around)))
                 _near = Search(size, around);
             if (_near is { } near)
                 return Box(near, size);
             // Item 3: no place beside the part, so the card docks for this answer.
+            _pushed = seen;
             Place = _place = Offered(AnswerPlace.Bottom, around) ? AnswerPlace.Bottom : AnswerPlace.Right;
             size = SizeOf(answer, around, Place);
         }

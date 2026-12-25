@@ -1,7 +1,7 @@
 ---
 id: 1202
 title: The answer card that a person moves and docks
-status: Active
+status: Done
 phase: B2.3
 opened: 2026-12-25
 depends-on: [1604]
@@ -48,6 +48,7 @@ writes:
     - docs/adr/README.md
     - docs/INDEX.md
     - docs/design/lane/leaves.js
+    - docs/design/lane/packages-b.js
     - docs/design/lane/done.json
     - docs/design/order.md
     - docs/roadmap.md
@@ -79,16 +80,32 @@ Out: the curve, the action buttons and « Corriger » (the rows that need them),
 
 ## Acceptance criteria
 
-- [ ] The pictures at 1440 x 900, 384 x 823, 823 x 384 and 360 x 640 show the card in each place, with no cut text.
-- [ ] The card never opens over its part.
-- [ ] The place and the folded state stay after a restart, in a file of the device and not in the project.
-- [ ] One planted fault for the move, the dock and the restart makes its test fail.
+- [x] The pictures at 1440 x 900, 384 x 823, 823 x 384 and 360 x 640 show the card in each place, with no cut text.
+- [x] The card never opens over its part.
+- [x] The place and the folded state stay after a restart, in a file of the device and not in the project.
+- [x] One planted fault for the move, the dock and the restart makes its test fail.
 
 ## Outcome
 
+Status: Done · see the ledger entry v0.660
+
 ## Method
+
+Mechanical: the texts, the lists of the gates and the affects fields.
+Judgement: "Status" uses the card now, so `UnusedGateTests` needs no known case and the old card leaves. The camera moves only when the docked
+card comes over the part or its tools. A place that a person gives stays, also over the part (`screens.md` 5.3, item 6).
+Weakest: a person did not try the card on a real phone. On the phone sizes the old ring takes the room near the part.
+
+Seven planted faults of seven made their test fail: the move, the dock, the restart, a card over the part, a turn of the view, the zoom of
+the person and the next answer.
+
+Self-review: another agent read the diff and the pictures. It gave 0 critical, 0 high, 5 medium and 6 low findings, and it accepted ADR-0601 on
+conditions. All are corrected but one: on a phone on its side the folded card covers the tool "Status" of the old ring, until B2.8. The
+agent did not read the corrections, because no finding was critical or high.
 
 ## Progress
 
+- 2026-12-25: done at v0.660.
+- 2026-12-25: the findings of the review are corrected.
 - 2026-12-25: four planted faults make their tests fail (move, dock, restart, card over the part). The desktop starts.
 - 2026-12-25: opened on the branch `b2-3-card`. The card works, and "Status" uses it.

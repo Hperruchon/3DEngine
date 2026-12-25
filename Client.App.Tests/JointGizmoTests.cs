@@ -418,7 +418,7 @@ public sealed class JointGizmoTests
 
         var card = ConstraintCard.Of(board, joints, bodies, motions, Document.Millimetre, English);
         Assert.Equal(("Status of Board", "Free motions: 1 move."), (card.Title, card.Sentence));
-        Assert.Equal([new("Slider on Left: places the part", false), new("Planar on Right: fails, -3\u00A0mm from its face, 0° off", true)], card.Rows);
+        Assert.Equal([new("Slider on Left: places the part", false), new("Planar on Right: fails, 3\u00A0mm too close", true)], card.Rows);
         Assert.Equal("Reading the joints…", ConstraintCard.Of(board, joints, bodies, null, Document.Millimetre, English).Sentence);
         Assert.Equal("The part is free.", ConstraintCard.Of(left, joints, bodies, motions, Document.Millimetre, English).Sentence);
     }

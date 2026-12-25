@@ -20,11 +20,11 @@ internal sealed class DeviceSettings(string file)
         {
             try
             {
-                return Read()[Card] is JsonObject card && Enum.TryParse<AnswerPlace>((string?)card["place"], out var place) && Enum.IsDefined(place)
+                return Read()?[Card] is JsonObject card && Enum.TryParse<AnswerPlace>((string?)card["place"], out var place) && Enum.IsDefined(place)
                     ? (place, (bool?)card["folded"] ?? false)
                     : default;
             }
-            catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+            catch (Exception ex) when (ex is InvalidOperationException or FormatException or ArgumentException)
             {
                 return default;
             }
@@ -32,7 +32,9 @@ internal sealed class DeviceSettings(string file)
 
         set
         {
-            var all = Read();
+            // A file that does not open now keeps its settings.
+            if (Read() is not { } all)
+                return;
             all[Card] = new JsonObject { ["place"] = value.Place.ToString(), ["folded"] = value.Folded };
             try
             {
@@ -48,13 +50,19 @@ internal sealed class DeviceSettings(string file)
         }
     }
 
-    private JsonObject Read()
+    // The settings, none for a file that is absent or that is not correct JSON, or null for a file that does not open.
+    private JsonObject? Read()
     {
         try
         {
-            return File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject all ? all : [];
+            // The count reads the names, and a name that comes two times fails here.
+            return File.Exists(file) && JsonNode.Parse(File.ReadAllText(file)) is JsonObject { Count: > 0 } all ? all : [];
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+        catch (Exception ex) when (ex is JsonException or ArgumentException)
         {
             return [];
         }

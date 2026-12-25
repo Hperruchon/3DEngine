@@ -39,9 +39,12 @@ the card "Status" of a body that a joint holds (ADR-0240 item 5). It had a fixed
 
 1. **The card.** `AnswerCard` draws an answer: a title, one sentence and at most four lines, the lines that fail first.
    `docs/design/screens.md`, section 5, gives its sizes, its places and its gestures. "Status" is its first answer (amends ADR-0240 item 5).
+   Its sentence gives the free motions, and no longer the words "partly fixed".
 2. **It does not open over its part.** The card tries the places near the part. It also avoids the tools around the part. With no free
    place it docks for this answer. A card that a person puts over the part stays there.
-3. **A docked card takes its room from the view.** The free part of the scene (ADR-0140) becomes smaller, and the host frames the part again.
+3. **A docked card takes its room from the view.** The free part of the scene (ADR-0140) becomes smaller. The host frames
+   the scene again, as "Frame" does, when the card comes over the part or its tools. If not, the camera of the person stays. The camera
+   also stays when the card docks because the person zoomed.
 4. **The settings of the device.** `DeviceSettings` keeps the place and the folded state in `settings.json`, in the local application data.
    A project never holds them (ADR-0007). A field that a version does not know stays in the file. A fault of the file stops nothing.
 5. **The keyboard** gets the three places with the command field (B2.9). Until then a press on the button gives them.
@@ -56,7 +59,8 @@ the card "Status" of a body that a joint holds (ADR-0240 item 5). It had a fixed
 **Good:** each later row gives only its answer. The old file `WindowUi.Card.cs` is gone.
 
 **Bad:** until B2.8 the old ring is around the part, so the card has fewer places. On a phone of 360 x 640 the open card, the ring and the
-rows of the body are close together. On a phone on its side the folded card covers a corner of a tool of the old ring. The text of 15 is smaller than the text of the old window.
+rows of the body are close together. On a phone on its side the folded card covers most of the tool "Status" of the old ring. On a phone of 384 x 823 "near" docks at the bottom,
+because the old ring takes the room. The text of 15 is smaller than the text of the old window.
 
 **Next:** B2.4 opens the card from a check. The curve, the action buttons and « Corriger » come with the rows that need them.
 

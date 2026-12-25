@@ -82,6 +82,7 @@ row that left is never used again.
 - S1.2 — A bar has its laws, with a low side, a high side and a word. v0.657, TASK-1613.
 - B1.1 — The function of the gap between two faces is saved, and one table gives its range. v0.658, TASK-0659, ADR-0298.
 - S5.2 — The voltages and the currents of a circuit. v0.659, TASK-0803.
+- B2.3 — The answer card shows near its part, and a person moves it and docks it. v0.660, TASK-1202, ADR-0601.
 
 ## Track 0 — Foundations
 
@@ -220,7 +221,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | B2.0 | Answers: list of units, five bad sheets, wall of 1.0 mm for 1.2 mm. Done at v0.637 (TASK-0649). | 2 |
 | B2.1 | COMMON. One value with low, high, unit, state and source. One store of sheets (hash and text). All unit kinds in one time. The record `MakingRecord` with MaterialId and Filling (`full`, or a percent), `SetBodyMaterial`, `GetMaking`. | 2 |
 | B2.2 | COMMON. Store of results beside the project, key, "périmé". The one calculation runner, with POST, GET and DELETE /runs. | 2 |
-| B2.3 | COMMON. The card that moves and docks right or at the bottom. | 2 |
+| B2.3 | COMMON. The card that moves and docks right or at the bottom. Done at v0.660 (TASK-1202). | 2 |
 | B2.4 | List of all the checks (it becomes the list of Vérifier), marks on the part, wall requirement with measure and source. | 2 |
 | B2.7 | The five spaces, the bar of eight slots (five on the phone), "Plus", Back of Android. | 2 |
 | B2.8 | Ring, gestures and keys. A long press opens the ring and no longer hides a part. | 2 |

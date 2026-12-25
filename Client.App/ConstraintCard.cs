@@ -45,14 +45,21 @@ internal static class ConstraintCard
             });
             var text = With(texts.Get("status.joint"), kind, Name(joint.ParentBodyId, bodies, texts), state);
             if (constraint.Miss is { } miss)
-                text += With(texts.Get("status.miss"), Number(miss.Gap), unit, Number(Math.Atan2(miss.Sin, miss.Cos) * 180 / Math.PI));
+            {
+                var (gap, angle) = (Number(Math.Abs(miss.Gap)), Number(Math.Atan2(miss.Sin, miss.Cos) * 180 / Math.PI));
+                if (gap != "0")
+                    text += With(texts.Get(miss.Gap < 0 ? "status.near" : "status.far"), gap, unit);
+                if (angle != "0")
+                    text += With(texts.Get("status.turned"), angle);
+            }
+
             rows.Add(new AnswerCard.Row(text, constraint.State == ConstraintStates.Fails));
         }
 
         return new AnswerCard.Answer(title, State(known, texts), rows);
     }
 
-    // Item 5: the state of the body with its free motions, as "Partly fixed: 2 moves, 1 turn."
+    // Item 5: the state of the body with its free motions, as "Free motions: 2 moves, 1 turn."
     private static string State(BodyMotions body, WindowTexts texts)
     {
         if (body.State != BodyMotions.PartlyFixed)
