@@ -253,7 +253,7 @@ internal sealed class SheetCommandQueue
         _ended = false;
         if (_running is { IsCompleted: true } done)
         {
-            var text = done.IsCompletedSuccessfully ? done.Result : $"The command failed: {done.Exception?.GetBaseException().Message}";
+            var text = done.IsCompletedSuccessfully ? done.Result : WindowTexts.Say("sheet.command-failed", done.Exception?.GetBaseException().Message);
             if (text is not null)
                 texts.Add(text);
             (_running, _ended) = (null, true);

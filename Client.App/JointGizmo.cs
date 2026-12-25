@@ -300,6 +300,6 @@ internal sealed class JointMoveActions(DocumentSession session)
         if (result.Status == CommandStatus.Applied)
             return null;
         Console.WriteLine($"[WARN] The command {result.CommandName} was not applied: {result.Error?.Code} {result.Error?.Message}");
-        return $"{result.Error?.Code}: {result.Error?.Message}";
+        return ReasonTexts.Line(result.Error);
     }
 }

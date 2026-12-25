@@ -123,7 +123,7 @@ internal sealed unsafe partial class WindowUi
             top = displaySize.Y / 2f;
             bottom = Math.Min(bottom, (RingTop() ?? float.MaxValue) - 8f);
             // ADR-0135 item 3 (phase R18o, TASK-0368): the sheet of a proposal is under the arc at the top, so the rows no
-            // longer end above it, as ADR-0131 item 1 said.
+            // longer end above it.
         }
         // ADR-0117 item 1: the first row is one row when the state fits after the name, else the name and a line of the state.
         _titleHeight = RowTitle(body).OneLine ? TargetSize : TargetSize + ImGui.GetTextLineHeight();
@@ -200,11 +200,11 @@ internal sealed unsafe partial class WindowUi
 
         // ADR-0099 item 3: the lines that the panel gave until TASK-0313, each where it has room: the selected face, the
         // selected edge, the size while the dimensions show (ADR-0056 item 6), and the message of the document.
-        var step = ImGui.GetTextLineHeight() + 12f;
         foreach (var (item, text) in new[] { (FaceLabel, _face?.Text), (EdgeLabel, _face?.EdgeText), (SizeLabel, _dimensions ? _size : null), (DocumentMessageLabel, document?.Message) })
         {
-            if (text is null || y + step > bottom)
-                continue;
+            var (step, last) = (ImGui.GetTextLineHeight() + 12f, _rowsUnder && !limited && item == DocumentMessageLabel ? float.MaxValue : bottom); // TASK-1204: on a phone the rows go up for a complete message
+            if (text is null || y + step > last) continue;
+            step = ImGui.CalcTextSize(text, false, right - left).Y + 12f is var all && y + all <= last ? all : step;
             _rowLines.Add((item, text, new Vector4(left, y, right, y + step)));
             y += step;
         }
@@ -455,7 +455,7 @@ internal sealed unsafe partial class WindowUi
         // ADR-0099 item 3: the lines under the values, in the quiet colour, with no tap.
         foreach (var (item, shown, rectangle) in _rowLines)
         {
-            list.AddText(new Vector2(rectangle.X, rectangle.Y + 6f), quiet, Fit(shown, _rowsWidth));
+            list.AddText(ImGui.GetFont(), ImGui.GetFontSize(), new Vector2(rectangle.X, rectangle.Y + 6f), quiet, rectangle.W - rectangle.Y > (2f * ImGui.GetTextLineHeight()) + 11f ? shown : Fit(shown, _rowsWidth), _rowsWidth);
             _items[item] = rectangle;
         }
     }

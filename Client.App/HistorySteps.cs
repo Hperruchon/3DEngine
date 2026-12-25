@@ -91,9 +91,9 @@ internal static class HistorySteps
         if (feature.Kind == "CreateSketch")
         {
             // The name of the sketch, or "Sketch", and its plane: an origin plane, or "a face" for a datum of the Document.
-            var plane = feature.Inputs.Count > 0 && Datums.Find(feature.Inputs[0]) is { } datum ? datum.Name : "a face";
-            var name = names.GetValueOrDefault(feature.FeatureId) ?? "Sketch";
-            return new HistoryStep(feature.FeatureId, feature.Kind, $"{name} on {plane}", feature.State, code, HistoryTap.EditSketch);
+            var plane = feature.Inputs.Count > 0 && Datums.Find(feature.Inputs[0]) is { } datum ? datum.Name : WindowTexts.Say("step.face");
+            var name = names.GetValueOrDefault(feature.FeatureId) ?? WindowTexts.Say("step.kind-sketch");
+            return new HistoryStep(feature.FeatureId, feature.Kind, WindowTexts.Say("step.on", name, plane), feature.State, code, HistoryTap.EditSketch);
         }
 
         // A body step: the name of the live body, or the word of its kind. Only a live body that is not consumed takes a tap.
@@ -105,17 +105,17 @@ internal static class HistorySteps
     // The word of the kind of a feature, as the person knows it from the controls of the desktop.
     internal static string KindText(string kind) => kind switch
     {
-        "CreateBox" => "Box",
-        "CreateCylinder" => "Cylinder",
-        "CreateCone" => "Cone",
-        "CreateSphere" => "Sphere",
-        "CreateTorus" => "Torus",
-        "ImportStl" => "Mesh",
-        "Translate" => "Move",
-        "Subtract" => "Cut",
-        "CreateDatum" => "Datum",
-        "CreateSketch" => "Sketch",
-        "PlaceImage" => "Image",
+        "CreateBox" => WindowTexts.Say("step.kind-box"),
+        "CreateCylinder" => WindowTexts.Say("step.kind-cylinder"),
+        "CreateCone" => WindowTexts.Say("step.kind-cone"),
+        "CreateSphere" => WindowTexts.Say("step.kind-sphere"),
+        "CreateTorus" => WindowTexts.Say("step.kind-torus"),
+        "ImportStl" => WindowTexts.Say("step.kind-mesh"),
+        "Translate" => WindowTexts.Say("step.kind-move"),
+        "Subtract" => WindowTexts.Say("step.kind-cut"),
+        "CreateDatum" => WindowTexts.Say("step.kind-datum"),
+        "CreateSketch" => WindowTexts.Say("step.kind-sketch"),
+        "PlaceImage" => WindowTexts.Say("step.kind-image"),
         _ => kind,
     };
 }

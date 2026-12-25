@@ -1453,3 +1453,19 @@ The cases ELE-06, 07, 09, 11 to 16, 45, 47 and 49 pass. A search with each choic
 "refused". Two reviews by another agent, with its own solver, found 2 critical, 2 high, 7 medium and 6 low findings. All are corrected. The critical ones
 were two false "good" of the first form. Of 54 planted faults, 53 made a test fail, and the task names the other one.
 New tests: 30. New diagnostic codes: 0. These results are local, on Windows. The phone was not used.
+
+## v0.665 — The messages, the reasons, the steps and the start errors are in French and in English (P0.278, TASK-1204)
+
+A person reads each message outside the screens of milestone 2 in the language of the system (ADR-0800, item 9).
+
+- `WindowTexts.Say` gives a text with its values. `ReasonTexts` gives a sentence for each diagnostic code that the window can show, and `StepTexts`
+  gives the name of each step. A code or a command with no sentence makes a test fail.
+- The French sentence of a code does not repeat the details of the English message. The code stays in front of it.
+- A long message wraps in the rows of a selected body and in the pad. One state is left: on a phone, a proposal waits and a body is selected (B2.13).
+- A project that cannot be made or read at the start now gives its true reason. The refusal of a sheet starts with its code and not with the name of the command.
+- The buttons, the titles and the labels of the present screens stay in English. The task has their list, each with its row.
+
+The list of the old places of `WindowTextGateTests` is shorter, and no file of the old window grew. The pictures at 1440 x 900 and 384 x 823 are
+from the tests; the app was not started by hand, and no phone ran it. A review by another agent found 5 high, 6 medium and 6 low findings, and its second look
+found 3 medium and 3 low ones. All are corrected, except the state above and the refusal of a travel, which shows its code only, as before. This task did not
+read a run of main. New tests: 16. Open entries: 6 of 15. New diagnostic codes: 0. Open findings: 0 critical, 0 high, 0 medium and 2 low.

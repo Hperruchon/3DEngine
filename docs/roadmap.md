@@ -87,6 +87,7 @@ row that left is never used again.
 - S1.3 — A lid catch and a clip have their laws, and we have our own sine. v0.662, TASK-1614.
 - B1.2 — The app says if the gap of a function is good between flat faces, and what is a wall. v0.663, TASK-0660, ADR-0299.
 - S5.3 — Each load and each wire of a circuit gets a word that holds inside the sides of its numbers. v0.664, TASK-0804.
+- P0.278 — The messages, the reasons, the steps, the files and the start errors are in French and in English. v0.665, TASK-1204, ADR-0800.
 
 ## Track 0 — Foundations
 
@@ -487,7 +488,7 @@ it. A row takes about one session. A session that adds a row to the plan adds it
 | P0.283 | Find why the start on the emulator failed one time: « after the picker: the engine drew no frame in 60 seconds ». Run 51438539407, attempt 1. That commit changed no program. Track 0. Done at v0.643 (TASK-1601). | preparation |
 | P0.277 | W5a. Texts out of the code: mechanism and one screen. Track 0. Done at v0.650 (TASK-1603). | preparation |
 | P0.289 | The frame of the new window: separate pieces, each with its own class, its own state and its own test. The old window draws only what is not replaced yet. Track 0. Done at v0.653 (TASK-1604). | preparation |
-| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. | preparation |
+| P0.278 | W5b. The texts outside the screens that milestone 2 replaces: messages, reasons, steps, files, start errors, phone. Done at v0.665 (TASK-1204). | preparation |
 | P0.279 | W5c. English, one time, on the new window. | preparation |
 
 ### S1 — The module and the bars (second lane)

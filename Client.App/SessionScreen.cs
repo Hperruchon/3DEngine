@@ -284,10 +284,10 @@ public sealed class SessionScreen : IDisposable
         {
             _actions?.Select(imported);
             _ui?.ShowDimensionsOn();
-            _line.Text = $"Opened {import.Name}";
+            _line.Text = WindowTexts.Say("file.opened", import.Name);
         }
         else
-            _ui?.ShowMessage((error?.Code ?? string.Empty, $"{import.Name}: {error?.Message}"));
+            _ui?.ShowMessage((error?.Code ?? string.Empty, WindowTexts.Say("file.name-reason", import.Name, ReasonTexts.Of(error))));
     }
 
     // ADR-0083 D1 and D3: the file that the dialog gave, read through SDL and checked with the reader of the engine. A
@@ -310,7 +310,7 @@ public sealed class SessionScreen : IDisposable
             if (path is null)
             {
                 if (failure is not null)
-                    _line.Text = $"The file dialog did not open: {failure}";
+                    _line.Text = WindowTexts.Say("file.dialog-failed", failure);
                 return;
             }
 
@@ -336,7 +336,7 @@ public sealed class SessionScreen : IDisposable
         if (path is null)
         {
             if (failure is not null)
-                _ui.ShowMessage((string.Empty, $"The file dialog did not open: {failure}"));
+                _ui.ShowMessage((string.Empty, WindowTexts.Say("file.dialog-failed", failure)));
             return;
         }
 
@@ -356,27 +356,27 @@ public sealed class SessionScreen : IDisposable
     internal static (string Code, string Text)? ImportFile(string path, Design.Core.Assets.AssetStore? assets, IDocumentFiles? document)
     {
         var name = StlOpening.FileName(path);
-        if (StlOpening.TooLarge(Window.FileSize(path)) is { } tooLarge)
-            return (tooLarge.Code, $"{name}: {tooLarge.Message}");
+        if (StlOpening.TooLarge(name, Window.FileSize(path)) is { } tooLarge)
+            return (tooLarge.Code, tooLarge.Message);
 
         // E183 (TASK-0281): the read stops after the limit, also when SDL does not know the size and FileSize gives -1.
         // E190 (TASK-0295): a stop at the limit gives the code of a file too large, as a known size does.
         var (content, readError, overLimit) = Window.LoadFile(path, StlOpening.MaximumBytes);
         if (content is null)
         {
-            var over = StlOpening.OverLimit($"The file has more than {StlOpening.MaximumBytes} bytes");
-            return overLimit ? (over.Code, $"{name}: {over.Message}") : (string.Empty, $"The file {name} could not be read: {readError}");
+            var over = StlOpening.OverLimit(name);
+            return overLimit ? (over.Code, over.Message) : (string.Empty, WindowTexts.Say("file.read-failed", name, readError));
         }
 
         if (assets is null || document is null)
-            return (string.Empty, "This program has no store of the assets, so it opens no STL file.");
+            return (string.Empty, WindowTexts.Say("file.no-store"));
 
         var (import, fault) = StlOpening.Prepare(path, content, assets).GetAwaiter().GetResult();
         if (import is null)
-            return (fault?.Code ?? string.Empty, $"{name}: {fault?.Message}");
+            return (fault?.Code ?? string.Empty, WindowTexts.Say("file.name-reason", name, ReasonTexts.Of(fault)));
 
         // V125 (TASK-0270): a request that an open of another file refuses gives its message, and the home screen stays.
-        return document.RequestNew(import) is { } refused ? (refused.Code, $"{name}: {refused.Message}") : null;
+        return document.RequestNew(import) is { } refused ? (refused.Code, WindowTexts.Say("file.other-open", name)) : null;
     }
 
     public void Update(TimeSpan deltaTime)
@@ -956,7 +956,7 @@ public sealed class SessionScreen : IDisposable
             if (accepted.IsCompletedSuccessfully && accepted.Result is { State: "accepted", Count: > 0 } done)
                 _ui.ShowProposalOutcome(done.AppliedText(_dispatch.AcceptedBody, _dispatch.AcceptedBodyRemoved), undoAt: _dispatch.AcceptedCommands is { } commands ? _steps.CountAfter(commands) ?? _steps.LogCount : _steps.LogCount);
             else
-                _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : $"The accept failed: {accepted.Exception?.GetBaseException().Message}");
+                _ui.ShowProposalOutcome(accepted.IsCompletedSuccessfully ? accepted.Result.Text : WindowTexts.Say("accept.failed", accepted.Exception?.GetBaseException().Message));
             _dispatch!.ProposalAccept = null;
             _steps.Forget();
         }
@@ -1094,7 +1094,7 @@ public sealed class SessionScreen : IDisposable
         _ui.ShowUnresolved(_actions?.Unresolved(_steps.LogCount));
         _ui.ShowStatus(new SessionStatus(_steps.LogCount, _host.Listeners > 0, _steps.Undo, _projects is null ? null : _host.FileName is not null, overlaps)
         {
-            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : "a body"),
+            Change = _sizeNote?.Text(id => _renderer.LiveBodies.FirstOrDefault(live => live.Id == id) is { } live ? live.Name ?? live.ShownKind : WindowTexts.Say("body.unnamed")),
         });
         _dispatch!.Cards = proposals;
         // ADR-0168 item 1: the sheet page replaces the scene, so the frame gets no selection, ring, values or dimensions of it.

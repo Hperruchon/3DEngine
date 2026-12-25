@@ -45,7 +45,7 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
             .GetAwaiter().GetResult();
         if (face.Result is not { } found)
         {
-            Message = face.Error is { } error ? $"{error.Code}: {error.Message}" : "The face was not read.";
+            Message = face.Error is { } error ? ReasonTexts.Line(error) : WindowTexts.Say("face-arm.not-read");
             return null;
         }
 
@@ -247,5 +247,5 @@ internal sealed class SketchActions(DocumentSession session) : ISketchEditor
 
     private static string? Rejection(CommandResult result) => result.Status == CommandStatus.Applied ? null : Text(result);
 
-    private static string Text(CommandResult result) => $"{result.Error?.Code}: {result.Error?.Message}";
+    private static string Text(CommandResult result) => ReasonTexts.Line(result.Error);
 }

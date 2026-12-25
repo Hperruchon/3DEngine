@@ -195,7 +195,7 @@ internal sealed class FaceDrag
                 if (shift != 0 && next is { } value)
                     rejection = send(target, value);
                 else if (next is null)
-                    rejection = $"The {target.Field} must stay above zero.";
+                    rejection = WindowTexts.Say("body.above-zero", target.Field);
                 return true;
             case GizmoCancelIntent when _target is not null:
                 (_target, Offset) = (null, 0);

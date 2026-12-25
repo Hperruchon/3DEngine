@@ -139,7 +139,7 @@ internal sealed class PhoneFiles : IDocumentFiles
     {
         ArgumentNullException.ThrowIfNull(session);
         if (_folder is null)
-            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, "This phone has no project files.");
+            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.no-phone-files"));
         if (session.FilePath is not { } held || !Inside(held, _folder) || Inside(held, UnsavedFolder!))
         {
             Directory.CreateDirectory(_folder);
@@ -155,7 +155,7 @@ internal sealed class PhoneFiles : IDocumentFiles
 
     // ADR-0205 item 2: "Save" writes the working file to its origin.
     public ErrorDetail? Save(DocumentSession session)
-        => Origin is { } origin ? Write(session, origin) : new ErrorDetail(DiagnosticCodes.IoSaveFailed, "The document has no file yet: use Save as.");
+        => Origin is { } origin ? Write(session, origin) : new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.no-origin"));
 
     // Deletes a working file of the private folder, when the session that held it is closed.
     public void Drop(string? path)
@@ -184,7 +184,7 @@ internal sealed class PhoneFiles : IDocumentFiles
     private ErrorDetail? Write(DocumentSession session, string address)
     {
         if (_write is null || session.FilePath is not { } held)
-            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, "The session has no working file.");
+            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.no-working-file"));
         byte[] content;
         try
         {
@@ -192,14 +192,14 @@ internal sealed class PhoneFiles : IDocumentFiles
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, $"The working file could not be read: {ex.Message}");
+            return new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.working-unreadable", ex.Message));
         }
 
         string? failure;
         lock (_writing)
             failure = _write(address, content);
         return failure is not null
-            ? new ErrorDetail(DiagnosticCodes.IoSaveFailed, $"The save to {StlOpening.FileName(address)} failed: {failure}")
+            ? new ErrorDetail(DiagnosticCodes.IoSaveFailed, WindowTexts.Say("file.write-failed", StlOpening.FileName(address), failure))
             : null;
     }
 
